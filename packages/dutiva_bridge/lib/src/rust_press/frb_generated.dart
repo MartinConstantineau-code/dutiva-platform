@@ -66,7 +66,7 @@ class RustLibPress extends BaseEntrypoint<RustLibPressApi, RustLibPressApiImpl, 
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 629525725;
+  int get rustContentHash => 836115800;
 
   static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
     stem: 'dutiva_bridge',
@@ -520,6 +520,34 @@ abstract class RustLibPressApi extends BaseApi {
     required String email,
     required String code,
   });
+
+  Future<PressAsset> crateApiPressPressAssetDefault();
+
+  Future<PressBrief> crateApiPressPressBriefDefault();
+
+  Future<PressCampaign> crateApiPressPressCampaignDefault();
+
+  Future<PressContact> crateApiPressPressContactDefault();
+
+  Future<PressContent> crateApiPressPressContentDefault();
+
+  Future<PressFeed> crateApiPressPressFeedDefault();
+
+  Future<PressGeoPrompt> crateApiPressPressGeoPromptDefault();
+
+  Future<PressKeyword> crateApiPressPressKeywordDefault();
+
+  Future<PressList> crateApiPressPressListDefault();
+
+  Future<PressListMember> crateApiPressPressListMemberDefault();
+
+  Future<PressMention> crateApiPressPressMentionDefault();
+
+  Future<PressOutlet> crateApiPressPressOutletDefault();
+
+  Future<PressPitch> crateApiPressPressPitchDefault();
+
+  Future<PressRelease> crateApiPressPressReleaseDefault();
 
   RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_PressCore;
 
@@ -3481,6 +3509,272 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
 
   TaskConstMeta get kCrateApiPressPressCoreVerifyCodeConstMeta =>
       const TaskConstMeta(debugName: "PressCore_verify_code", argNames: ["that", "email", "code"]);
+
+  @override
+  Future<PressAsset> crateApiPressPressAssetDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 103, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_press_asset, decodeErrorData: null),
+        constMeta: kCrateApiPressPressAssetDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressAssetDefaultConstMeta =>
+      const TaskConstMeta(debugName: "press_asset_default", argNames: []);
+
+  @override
+  Future<PressBrief> crateApiPressPressBriefDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 104, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_press_brief, decodeErrorData: null),
+        constMeta: kCrateApiPressPressBriefDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressBriefDefaultConstMeta =>
+      const TaskConstMeta(debugName: "press_brief_default", argNames: []);
+
+  @override
+  Future<PressCampaign> crateApiPressPressCampaignDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 105, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_press_campaign, decodeErrorData: null),
+        constMeta: kCrateApiPressPressCampaignDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressCampaignDefaultConstMeta =>
+      const TaskConstMeta(debugName: "press_campaign_default", argNames: []);
+
+  @override
+  Future<PressContact> crateApiPressPressContactDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 106, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_press_contact, decodeErrorData: null),
+        constMeta: kCrateApiPressPressContactDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressContactDefaultConstMeta =>
+      const TaskConstMeta(debugName: "press_contact_default", argNames: []);
+
+  @override
+  Future<PressContent> crateApiPressPressContentDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 107, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_press_content, decodeErrorData: null),
+        constMeta: kCrateApiPressPressContentDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressContentDefaultConstMeta =>
+      const TaskConstMeta(debugName: "press_content_default", argNames: []);
+
+  @override
+  Future<PressFeed> crateApiPressPressFeedDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 108, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_press_feed, decodeErrorData: null),
+        constMeta: kCrateApiPressPressFeedDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressFeedDefaultConstMeta =>
+      const TaskConstMeta(debugName: "press_feed_default", argNames: []);
+
+  @override
+  Future<PressGeoPrompt> crateApiPressPressGeoPromptDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 109, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_press_geo_prompt, decodeErrorData: null),
+        constMeta: kCrateApiPressPressGeoPromptDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressGeoPromptDefaultConstMeta =>
+      const TaskConstMeta(debugName: "press_geo_prompt_default", argNames: []);
+
+  @override
+  Future<PressKeyword> crateApiPressPressKeywordDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 110, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_press_keyword, decodeErrorData: null),
+        constMeta: kCrateApiPressPressKeywordDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressKeywordDefaultConstMeta =>
+      const TaskConstMeta(debugName: "press_keyword_default", argNames: []);
+
+  @override
+  Future<PressList> crateApiPressPressListDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 111, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_press_list, decodeErrorData: null),
+        constMeta: kCrateApiPressPressListDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressListDefaultConstMeta =>
+      const TaskConstMeta(debugName: "press_list_default", argNames: []);
+
+  @override
+  Future<PressListMember> crateApiPressPressListMemberDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 112, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_press_list_member, decodeErrorData: null),
+        constMeta: kCrateApiPressPressListMemberDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressListMemberDefaultConstMeta =>
+      const TaskConstMeta(debugName: "press_list_member_default", argNames: []);
+
+  @override
+  Future<PressMention> crateApiPressPressMentionDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 113, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_press_mention, decodeErrorData: null),
+        constMeta: kCrateApiPressPressMentionDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressMentionDefaultConstMeta =>
+      const TaskConstMeta(debugName: "press_mention_default", argNames: []);
+
+  @override
+  Future<PressOutlet> crateApiPressPressOutletDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 114, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_press_outlet, decodeErrorData: null),
+        constMeta: kCrateApiPressPressOutletDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressOutletDefaultConstMeta =>
+      const TaskConstMeta(debugName: "press_outlet_default", argNames: []);
+
+  @override
+  Future<PressPitch> crateApiPressPressPitchDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 115, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_press_pitch, decodeErrorData: null),
+        constMeta: kCrateApiPressPressPitchDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressPitchDefaultConstMeta =>
+      const TaskConstMeta(debugName: "press_pitch_default", argNames: []);
+
+  @override
+  Future<PressRelease> crateApiPressPressReleaseDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 116, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_press_release, decodeErrorData: null),
+        constMeta: kCrateApiPressPressReleaseDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressReleaseDefaultConstMeta =>
+      const TaskConstMeta(debugName: "press_release_default", argNames: []);
 
   RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_PressCore => wire
       .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPressCore;

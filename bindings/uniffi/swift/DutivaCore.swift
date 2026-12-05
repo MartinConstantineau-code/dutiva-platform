@@ -2482,11 +2482,6 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func clearOwnVoice() throws 
     
     /**
-     * Forgets the member's own model and its key.
-     */
-    func clearPressPaigeOwnModel() throws 
-    
-    /**
      * Forgets the member's own model and its key; Vigil goes back to `dutiva` if it was there.
      */
     func clearSentinelVigilOwnModel() throws 
@@ -2821,11 +2816,6 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * A store failure.
      */
     func forgetMoneyFeelings() throws 
-    
-    /**
-     * Forgets a conversation kept on this device only.
-     */
-    func forgetPressPaigeThread(threadId: String) throws 
     
     /**
      * Forgets a conversation kept on this device only.
@@ -4465,371 +4455,6 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func post(spaceId: String, parentId: String?, body: String, mediaPath: String?, audience: String) throws  -> PostOutcome
     
     /**
-     * The organization the member works in.
-     */
-    func pressActiveMembership() throws  -> PressMembership?
-    
-    /**
-     * Puts a contact on a list, once (offline, queued).
-     */
-    func pressAddToList(listId: String, contactId: String) throws  -> String
-    
-    /**
-     * Press: how far the organization lets Paige go, kind by kind
-     * (only the kinds it lowers).
-     */
-    func pressAgentCeiling() throws  -> [AgentCap]
-    
-    /**
-     * The desk's assets (offline).
-     */
-    func pressAssets() throws  -> [PressAsset]
-    
-    /**
-     * The desk's briefs (offline).
-     */
-    func pressBriefs() throws  -> [PressBrief]
-    
-    /**
-     * The editorial calendar between two days (offline).
-     */
-    func pressCalendar(from: String, to: String, lang: String) throws  -> [PressCalendarItem]
-    
-    /**
-     * The desk's campaigns (offline).
-     */
-    func pressCampaigns() throws  -> [PressCampaign]
-    
-    /**
-     * Records a person's spot-check of an AI-answer prompt.
-     */
-    func pressCheckGeoPrompt(id: String, result: String, note: String) throws 
-    
-    /**
-     * Records a human's check of a keyword's rank (none: not in the first hundred).
-     */
-    func pressCheckKeyword(id: String, position: UInt8?) throws 
-    
-    /**
-     * The desk's contacts (offline).
-     */
-    func pressContacts() throws  -> [PressContact]
-    
-    /**
-     * The desk's content (offline).
-     */
-    func pressContent() throws  -> [PressContent]
-    
-    /**
-     * Creates the member's organization's desk (self-serve); they own it.
-     */
-    func pressCreateOrganization(name: String) throws  -> PressDoor
-    
-    /**
-     * Deletes a record (offline, queued); what went out is kept.
-     */
-    func pressDeleteRecord(kind: String, id: String) throws 
-    
-    /**
-     * The Desk's counts as of `today` (offline).
-     */
-    func pressDeskCounts(today: String) throws  -> PressDeskCounts
-    
-    /**
-     * The sweep's latest runs, as last synced (offline).
-     */
-    func pressDeskRuns() throws  -> [PressDeskRun]
-    
-    /**
-     * Press's door (online): claims any waiting invitation, then reads the
-     * member's organizations. Run after sign-in.
-     */
-    func pressDoor() throws  -> PressDoor
-    
-    /**
-     * A content draft in both languages (online); it fills the form only.
-     */
-    func pressDraftContent(kind: String, channel: String, title: String, notes: String) throws  -> PressDraft
-    
-    /**
-     * The desk's feeds (offline).
-     */
-    func pressFeeds() throws  -> [PressFeed]
-    
-    /**
-     * What a pasted link says about itself (online; no model).
-     */
-    func pressFetchMeta(url: String) throws  -> PressLinkMeta
-    
-    /**
-     * The desk's geo prompts (offline).
-     */
-    func pressGeoPrompts() throws  -> [PressGeoPrompt]
-    
-    /**
-     * The desk's keywords (offline).
-     */
-    func pressKeywords() throws  -> [PressKeyword]
-    
-    /**
-     * Leaves the active organization (online); `last_owner` for its only owner.
-     */
-    func pressLeaveOrganization() throws  -> PressDoor
-    
-    /**
-     * Who is on a list (offline).
-     */
-    func pressListMembers(listId: String) throws  -> [PressListMember]
-    
-    /**
-     * The desk's lists (offline).
-     */
-    func pressLists() throws  -> [PressList]
-    
-    /**
-     * Marks a pitch sent, as the human says it was.
-     */
-    func pressMarkPitchSent(id: String, at: String?) throws 
-    
-    /**
-     * The member's organizations, as last read.
-     */
-    func pressMemberships() throws  -> [PressMembership]
-    
-    /**
-     * The desk's mentions (offline).
-     */
-    func pressMentions() throws  -> [PressMention]
-    
-    /**
-     * The month's opening paragraph over the core's own numbers (online).
-     */
-    func pressMonthSummary(month: String, today: String, lang: String) throws  -> String
-    
-    /**
-     * The newsroom's contact email, as last read; empty when none.
-     */
-    func pressNewsroomEmail() throws  -> String
-    
-    /**
-     * The public newsroom's address in `lang`, or a release's there (none
-     * for a release not in the newsroom).
-     */
-    func pressNewsroomUrl(lang: String, releaseId: String?) throws  -> String?
-    
-    /**
-     * The desk's outlets (offline).
-     */
-    func pressOutlets() throws  -> [PressOutlet]
-    
-    /**
-     * Where Paige thinks on this device: `dutiva`, `device` or `own`.
-     */
-    func pressPaigeBrain() throws  -> String
-    
-    /**
-     * Files a reply from this device's model in the conversation kept here.
-     */
-    func pressPaigeLocalAnswer(threadId: String?, text: String, reply: String, fileNames: [String]) throws  -> PressPaigeReply
-    
-    /**
-     * The turn for a model on this device (or the fixed reply for a crisis turn).
-     */
-    func pressPaigeLocalTurn(threadId: String?, text: String, lang: String, files: [PressAttachment]) throws  -> PressPaigeTurn
-    
-    /**
-     * A conversation's messages (offline).
-     */
-    func pressPaigeMessages(threadId: String) throws  -> [PressPaigeMessage]
-    
-    /**
-     * The member's own model for Paige, if set.
-     */
-    func pressPaigeOwnModel() throws  -> PressOwnModel?
-    
-    /**
-     * The models an own address offers ("Find it for me").
-     */
-    func pressPaigeOwnProbe(url: String, key: String?) throws  -> [String]
-    
-    /**
-     * Sends the member's words to Paige where she thinks (`dutiva` or `own`).
-     */
-    func pressPaigeSend(threadId: String?, text: String, lang: String, files: [PressAttachment]) throws  -> PressPaigeReply
-    
-    /**
-     * The member's conversations with Paige, newest first (offline).
-     */
-    func pressPaigeThreads() throws  -> [PressPaigeThread]
-    
-    /**
-     * Undoes what Paige did in an assistant turn, while the server can (online).
-     */
-    func pressPaigeUndo(threadId: String, messageId: String) throws 
-    
-    /**
-     * The `mailto:` that hands a pitch to the member's own mail.
-     */
-    func pressPitchMailto(id: String, lang: String) throws  -> String
-    
-    /**
-     * Records what came of a sent pitch.
-     */
-    func pressPitchOutcome(id: String, outcome: String, note: String) throws 
-    
-    /**
-     * The desk's pitches (offline).
-     */
-    func pressPitches() throws  -> [PressPitch]
-    
-    /**
-     * Asks Paige for a brief (`interview_prep` or `crisis`), for the review queue (online).
-     */
-    func pressProposeBrief(kind: String, subject: String, contactId: String?) throws 
-    
-    /**
-     * Asks Paige which contacts suit a story, for the review queue (online).
-     */
-    func pressProposeMediaList(story: String, listId: String?, listName: String, lang: String) throws 
-    
-    /**
-     * Asks Paige for a pitch to a contact, for the review queue (online).
-     */
-    func pressProposePitch(contactId: String, angle: String, lang: String) throws 
-    
-    /**
-     * Asks Paige for prompts worth tracking, for the review queue (online).
-     */
-    func pressProposePrompts(lang: String) throws 
-    
-    /**
-     * Publishes a release to the newsroom: the human act.
-     */
-    func pressPublishRelease(id: String) throws 
-    
-    /**
-     * The desk's releases (offline).
-     */
-    func pressReleases() throws  -> [PressRelease]
-    
-    /**
-     * The month's report (`YYYY-MM`), from stored rows, as of the reader's `today`.
-     */
-    func pressReport(month: String, today: String) throws  -> PressReport
-    
-    /**
-     * Accepts or dismisses a review-queue proposal (online); a release for the
-     * newsroom comes back by id, for the person's own publish.
-     */
-    func pressResolveSuggestion(id: String, accept: Bool) throws  -> String?
-    
-    /**
-     * Asks the sweep to run now: `sync-feeds` or `check-prompts` (online).
-     */
-    func pressRunSweep(what: String) throws 
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    func pressSaveAsset(asset: PressAsset) throws  -> String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    func pressSaveBrief(brief: PressBrief) throws  -> String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    func pressSaveCampaign(campaign: PressCampaign) throws  -> String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    func pressSaveContact(contact: PressContact) throws  -> String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    func pressSaveContent(content: PressContent) throws  -> String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    func pressSaveFeed(feed: PressFeed) throws  -> String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    func pressSaveGeoPrompt(geoPrompt: PressGeoPrompt) throws  -> String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    func pressSaveKeyword(keyword: PressKeyword) throws  -> String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    func pressSaveList(list: PressList) throws  -> String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    func pressSaveMention(mention: PressMention) throws  -> String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    func pressSaveOutlet(outlet: PressOutlet) throws  -> String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    func pressSavePitch(pitch: PressPitch) throws  -> String
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-    func pressSaveRelease(release: PressRelease) throws  -> String
-    
-    /**
-     * Press: sets the organization's ceiling (an admin's). `rejected`
-     * (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
-     */
-    func pressSetAgentCeiling(caps: [AgentCap]) throws  -> [AgentCap]
-    
-    /**
-     * Shows a press-kit asset in the public newsroom, or takes it out: the human act.
-     */
-    func pressSetAssetVisible(id: String, visible: Bool) throws 
-    
-    /**
-     * Sets the newsroom's contact email (online; owners and admins).
-     */
-    func pressSetNewsroomEmail(email: String) throws 
-    
-    /**
-     * The machine's tone for a headline: a suggestion, never the person's mark.
-     */
-    func pressSuggestTone(title: String, source: String, mentionId: String?) throws  -> String
-    
-    /**
-     * The review queue's pending proposals, as last synced (offline).
-     */
-    func pressSuggestions() throws  -> [PressSuggestion]
-    
-    /**
-     * Takes a release back out of the newsroom.
-     */
-    func pressUnpublishRelease(id: String) throws 
-    
-    /**
-     * A release draft in both languages (online); it fills the form only.
-     */
-    func pressWriteRelease(angle: String, facts: String) throws  -> PressDraft
-    
-    /**
      * Whether "Private moments in my feed" is on.
      */
     func privateMomentsOn() throws  -> Bool
@@ -4885,7 +4510,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidAmount`; `Rejected` (`position_not_found`), the online
      * errors.
      */
-    func recordDividend(accountId: String, symbol: String, amount: String) throws 
+    func recordDividend(accountId: String, symbol: String, amount: String) throws
     
     /**
      * Your record, newest first.
@@ -4902,7 +4527,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (as a draft, `invalid_date`, the server's own), the
      * online errors.
      */
-    func recordPastTrade(trade: NewPastTrade) throws 
+    func recordPastTrade(trade: NewPastTrade) throws
     
     /**
      * A split on a holding: `ratio` new units for each one held.
@@ -4911,7 +4536,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (`invalid_ratio`, `position_not_found`), the online
      * errors.
      */
-    func recordSplit(accountId: String, symbol: String, ratio: String) throws 
+    func recordSplit(accountId: String, symbol: String, ratio: String) throws
     
     /**
      * "I made this trade", through the server and its Charter.
@@ -4945,7 +4570,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (`rewrite_reason_required`, `check_not_found`), the
      * online errors.
      */
-    func removeCheck(thesisId: String, checkId: String, reason: String?) throws 
+    func removeCheck(thesisId: String, checkId: String, reason: String?) throws
     
     /**
      * Removes a line (archived).
@@ -4953,7 +4578,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidGuide` for a line that is gone.
      */
-    func removeGuideLine(id: String) throws 
+    func removeGuideLine(id: String) throws
     
     /**
      * Removes a habit (archived).
@@ -4961,7 +4586,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidCheckin` for a habit that is gone.
      */
-    func removeHabit(id: String) throws 
+    func removeHabit(id: String) throws
     
     /**
      * Removes a record item.
@@ -4969,12 +4594,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidCheckin` for an item that is gone.
      */
-    func removeRecordItem(id: String) throws 
+    func removeRecordItem(id: String) throws
     
     /**
      * Take a topic off.
      */
-    func removeTopic(key: String) throws 
+    func removeTopic(key: String) throws
     
     /**
      * Renames an account.
@@ -4982,13 +4607,13 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `Rejected("account_name")`, `AccountNotFound`, the online errors.
      */
-    func renameAccount(id: String, name: String) throws 
+    func renameAccount(id: String, name: String) throws
     
     /**
      * Names a conversation on this device; an empty name goes back to
      * its first words.
      */
-    func renameHrAdvisorThread(threadId: String, title: String) throws 
+    func renameHrAdvisorThread(threadId: String, title: String) throws
     
     /**
      * Gives a conversation the member's own title; empty resets it.
@@ -4996,7 +4621,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidMessage` for a long title, as `mira_thread`.
      */
-    func renameMiraThread(threadId: String, title: String) throws 
+    func renameMiraThread(threadId: String, title: String) throws
     
     /**
      * Reports a note.
@@ -5004,7 +4629,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidPost`, the online errors.
      */
-    func reportNote(messageId: String, reason: String, note: String?) throws 
+    func reportNote(messageId: String, reason: String, note: String?) throws
     
     /**
      * Reports a post.
@@ -5012,7 +4637,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidPost`, the online errors.
      */
-    func reportPost(postId: String, reason: String, note: String?) throws 
+    func reportPost(postId: String, reason: String, note: String?) throws
     
     /**
      * Emails a sign-in code (invite-only).
@@ -5020,7 +4645,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `Offline`, `Rejected`.
      */
-    func requestCode(email: String) throws 
+    func requestCode(email: String) throws
     
     /**
      * Asks Tally to research ideas now (internal tier only).
@@ -5028,7 +4653,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * A network, refusal or store failure.
      */
-    func requestInvestIdeas() throws 
+    func requestInvestIdeas() throws
     
     /**
      * Asks to write to a post's author.
@@ -5060,7 +4685,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidGuide`, the online errors.
      */
-    func restoreGuideVersion(versionId: String) throws 
+    func restoreGuideVersion(versionId: String) throws
     
     /**
      * Decides one item: approve, publish, send back (with a note), retire.
@@ -5068,7 +4693,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `InvalidPractice`, the online errors.
      */
-    func reviewKnowledgeItem(kind: String, key: String, action: String, note: String?) throws 
+    func reviewKnowledgeItem(kind: String, key: String, action: String, note: String?) throws
     
     /**
      * Marks a topic as looked at today.
@@ -5076,7 +4701,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * `Rejected("topic_not_found")`, the online errors.
      */
-    func reviewTopic(id: String) throws 
+    func reviewTopic(id: String) throws
     
     /**
      * Withdraws the assistant's access to every memory.
@@ -5084,7 +4709,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * A store failure.
      */
-    func revokeAllMemoryConsent() throws 
+    func revokeAllMemoryConsent() throws
     
     /**
      * Sends the draft's unsent changes.
@@ -5092,7 +4717,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * The online errors; the changes stay for the next try.
      */
-    func saveCharterDraft() throws 
+    func saveCharterDraft() throws
     
     /**
      * Writes a business check with how it is measured: a new one, or a
@@ -5103,7 +4728,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `check_operator`, `check_source`, `check_max`, `check_not_found`,
      * `rewrite_reason_required`, …), the online errors.
      */
-    func saveCheck(thesisId: String, check: CheckInput, reason: String?) throws 
+    func saveCheck(thesisId: String, check: CheckInput, reason: String?) throws
     
     /**
      * Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
@@ -5133,7 +4758,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (`invalid_reminder`) for an unknown platform or a
      * token outside the server's bound; the online errors.
      */
-    func saveDeviceToken(platform: String, token: String) throws 
+    func saveDeviceToken(platform: String, token: String) throws
     
     /**
      * Writes a goal; its id.
@@ -5150,7 +4775,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * The online errors.
      */
-    func saveGuideVersion() throws 
+    func saveGuideVersion() throws
     
     /**
      * Replaces the themes Tally researches (internal tier only).
@@ -5158,7 +4783,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * A network, refusal or store failure.
      */
-    func saveInvestIdeaThemes(themes: [String]) throws 
+    func saveInvestIdeaThemes(themes: [String]) throws
     
     /**
      * Keeps where to reach this browser or device for reminders: its push
@@ -5168,7 +4793,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (`invalid_reminder`) for an address or keys the browser
      * didn't give; the online errors.
      */
-    func savePushEndpoint(endpoint: String, p256dh: String, auth: String) throws 
+    func savePushEndpoint(endpoint: String, p256dh: String, auth: String) throws
     
     /**
      * Adds or changes a recurring contribution.
@@ -5808,21 +5433,6 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setPostSaved(postId: String, saved: Bool) throws 
     
     /**
-     * Works in another of the member's organizations.
-     */
-    func setPressActiveOrganization(organizationId: String) throws 
-    
-    /**
-     * Chooses where Paige thinks on this device; never synced.
-     */
-    func setPressPaigeBrain(brain: String) throws 
-    
-    /**
-     * Keeps the member's own model (its key, if typed, stays in the vault).
-     */
-    func setPressPaigeOwnModel(url: String, model: String, key: String?) throws 
-    
-    /**
      * Turns private moments in the feed on or off.
      */
     func setPrivateMomentsOn(on: Bool) throws 
@@ -6386,21 +5996,6 @@ public static func openOps(dbPath: String, key: Data, supabaseUrl: String, anonK
     return try  FfiConverterTypeDutivaCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_ops(
-        FfiConverterString.lower(dbPath),
-        FfiConverterData.lower(key),
-        FfiConverterString.lower(supabaseUrl),
-        FfiConverterString.lower(anonKey),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Opens Dutiva Press (ADR-0022): its organizations and their desks.
-     */
-public static func openPress(dbPath: String, key: Data, supabaseUrl: String, anonKey: String)throws  -> DutivaCore  {
-    return try  FfiConverterTypeDutivaCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_press(
         FfiConverterString.lower(dbPath),
         FfiConverterData.lower(key),
         FfiConverterString.lower(supabaseUrl),
@@ -7373,17 +6968,6 @@ open func clearOwnVoice()throws   {try rustCallWithError(FfiConverterTypeDutivaE
 }
     
     /**
-     * Forgets the member's own model and its key.
-     */
-open func clearPressPaigeOwnModel()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_clear_press_paige_own_model(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-}
-}
-    
-    /**
      * Forgets the member's own model and its key; Vigil goes back to `dutiva` if it was there.
      */
 open func clearSentinelVigilOwnModel()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
@@ -8046,18 +7630,6 @@ open func forgetMoneyFeelings()throws   {try rustCallWithError(FfiConverterTypeD
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_forget_money_feelings(
             self.uniffiCloneHandle(),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Forgets a conversation kept on this device only.
-     */
-open func forgetPressPaigeThread(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_forget_press_paige_thread(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(threadId),uniffiCallStatus
     )
 }
 }
@@ -12001,949 +11573,6 @@ open func post(spaceId: String, parentId: String?, body: String, mediaPath: Stri
 }
     
     /**
-     * The organization the member works in.
-     */
-open func pressActiveMembership()throws  -> PressMembership?  {
-    return try  FfiConverterOptionTypePressMembership.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_active_membership(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Puts a contact on a list, once (offline, queued).
-     */
-open func pressAddToList(listId: String, contactId: String)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_add_to_list(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(listId),
-        FfiConverterString.lower(contactId),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Press: how far the organization lets Paige go, kind by kind
-     * (only the kinds it lowers).
-     */
-open func pressAgentCeiling()throws  -> [AgentCap]  {
-    return try  FfiConverterSequenceTypeAgentCap.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_agent_ceiling(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The desk's assets (offline).
-     */
-open func pressAssets()throws  -> [PressAsset]  {
-    return try  FfiConverterSequenceTypePressAsset.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_assets(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The desk's briefs (offline).
-     */
-open func pressBriefs()throws  -> [PressBrief]  {
-    return try  FfiConverterSequenceTypePressBrief.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_briefs(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The editorial calendar between two days (offline).
-     */
-open func pressCalendar(from: String, to: String, lang: String)throws  -> [PressCalendarItem]  {
-    return try  FfiConverterSequenceTypePressCalendarItem.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_calendar(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(from),
-        FfiConverterString.lower(to),
-        FfiConverterString.lower(lang),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The desk's campaigns (offline).
-     */
-open func pressCampaigns()throws  -> [PressCampaign]  {
-    return try  FfiConverterSequenceTypePressCampaign.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_campaigns(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Records a person's spot-check of an AI-answer prompt.
-     */
-open func pressCheckGeoPrompt(id: String, result: String, note: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_check_geo_prompt(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),
-        FfiConverterString.lower(result),
-        FfiConverterString.lower(note),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Records a human's check of a keyword's rank (none: not in the first hundred).
-     */
-open func pressCheckKeyword(id: String, position: UInt8?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_check_keyword(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),
-        FfiConverterOptionUInt8.lower(position),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * The desk's contacts (offline).
-     */
-open func pressContacts()throws  -> [PressContact]  {
-    return try  FfiConverterSequenceTypePressContact.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_contacts(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The desk's content (offline).
-     */
-open func pressContent()throws  -> [PressContent]  {
-    return try  FfiConverterSequenceTypePressContent.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_content(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Creates the member's organization's desk (self-serve); they own it.
-     */
-open func pressCreateOrganization(name: String)throws  -> PressDoor  {
-    return try  FfiConverterTypePressDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_create_organization(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(name),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Deletes a record (offline, queued); what went out is kept.
-     */
-open func pressDeleteRecord(kind: String, id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_delete_record(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(kind),
-        FfiConverterString.lower(id),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * The Desk's counts as of `today` (offline).
-     */
-open func pressDeskCounts(today: String)throws  -> PressDeskCounts  {
-    return try  FfiConverterTypePressDeskCounts_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_desk_counts(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(today),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The sweep's latest runs, as last synced (offline).
-     */
-open func pressDeskRuns()throws  -> [PressDeskRun]  {
-    return try  FfiConverterSequenceTypePressDeskRun.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_desk_runs(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Press's door (online): claims any waiting invitation, then reads the
-     * member's organizations. Run after sign-in.
-     */
-open func pressDoor()throws  -> PressDoor  {
-    return try  FfiConverterTypePressDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_door(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * A content draft in both languages (online); it fills the form only.
-     */
-open func pressDraftContent(kind: String, channel: String, title: String, notes: String)throws  -> PressDraft  {
-    return try  FfiConverterTypePressDraft_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_draft_content(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(kind),
-        FfiConverterString.lower(channel),
-        FfiConverterString.lower(title),
-        FfiConverterString.lower(notes),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The desk's feeds (offline).
-     */
-open func pressFeeds()throws  -> [PressFeed]  {
-    return try  FfiConverterSequenceTypePressFeed.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_feeds(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * What a pasted link says about itself (online; no model).
-     */
-open func pressFetchMeta(url: String)throws  -> PressLinkMeta  {
-    return try  FfiConverterTypePressLinkMeta_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_fetch_meta(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(url),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The desk's geo prompts (offline).
-     */
-open func pressGeoPrompts()throws  -> [PressGeoPrompt]  {
-    return try  FfiConverterSequenceTypePressGeoPrompt.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_geo_prompts(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The desk's keywords (offline).
-     */
-open func pressKeywords()throws  -> [PressKeyword]  {
-    return try  FfiConverterSequenceTypePressKeyword.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_keywords(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Leaves the active organization (online); `last_owner` for its only owner.
-     */
-open func pressLeaveOrganization()throws  -> PressDoor  {
-    return try  FfiConverterTypePressDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_leave_organization(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Who is on a list (offline).
-     */
-open func pressListMembers(listId: String)throws  -> [PressListMember]  {
-    return try  FfiConverterSequenceTypePressListMember.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_list_members(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(listId),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The desk's lists (offline).
-     */
-open func pressLists()throws  -> [PressList]  {
-    return try  FfiConverterSequenceTypePressList.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_lists(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Marks a pitch sent, as the human says it was.
-     */
-open func pressMarkPitchSent(id: String, at: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_mark_pitch_sent(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),
-        FfiConverterOptionString.lower(at),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * The member's organizations, as last read.
-     */
-open func pressMemberships()throws  -> [PressMembership]  {
-    return try  FfiConverterSequenceTypePressMembership.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_memberships(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The desk's mentions (offline).
-     */
-open func pressMentions()throws  -> [PressMention]  {
-    return try  FfiConverterSequenceTypePressMention.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_mentions(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The month's opening paragraph over the core's own numbers (online).
-     */
-open func pressMonthSummary(month: String, today: String, lang: String)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_month_summary(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(month),
-        FfiConverterString.lower(today),
-        FfiConverterString.lower(lang),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The newsroom's contact email, as last read; empty when none.
-     */
-open func pressNewsroomEmail()throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_newsroom_email(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The public newsroom's address in `lang`, or a release's there (none
-     * for a release not in the newsroom).
-     */
-open func pressNewsroomUrl(lang: String, releaseId: String?)throws  -> String?  {
-    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_newsroom_url(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(lang),
-        FfiConverterOptionString.lower(releaseId),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The desk's outlets (offline).
-     */
-open func pressOutlets()throws  -> [PressOutlet]  {
-    return try  FfiConverterSequenceTypePressOutlet.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_outlets(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Where Paige thinks on this device: `dutiva`, `device` or `own`.
-     */
-open func pressPaigeBrain()throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_brain(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Files a reply from this device's model in the conversation kept here.
-     */
-open func pressPaigeLocalAnswer(threadId: String?, text: String, reply: String, fileNames: [String])throws  -> PressPaigeReply  {
-    return try  FfiConverterTypePressPaigeReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_local_answer(
-            self.uniffiCloneHandle(),
-        FfiConverterOptionString.lower(threadId),
-        FfiConverterString.lower(text),
-        FfiConverterString.lower(reply),
-        FfiConverterSequenceString.lower(fileNames),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The turn for a model on this device (or the fixed reply for a crisis turn).
-     */
-open func pressPaigeLocalTurn(threadId: String?, text: String, lang: String, files: [PressAttachment])throws  -> PressPaigeTurn  {
-    return try  FfiConverterTypePressPaigeTurn_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_local_turn(
-            self.uniffiCloneHandle(),
-        FfiConverterOptionString.lower(threadId),
-        FfiConverterString.lower(text),
-        FfiConverterString.lower(lang),
-        FfiConverterSequenceTypePressAttachment.lower(files),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * A conversation's messages (offline).
-     */
-open func pressPaigeMessages(threadId: String)throws  -> [PressPaigeMessage]  {
-    return try  FfiConverterSequenceTypePressPaigeMessage.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_messages(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(threadId),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The member's own model for Paige, if set.
-     */
-open func pressPaigeOwnModel()throws  -> PressOwnModel?  {
-    return try  FfiConverterOptionTypePressOwnModel.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_own_model(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The models an own address offers ("Find it for me").
-     */
-open func pressPaigeOwnProbe(url: String, key: String?)throws  -> [String]  {
-    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_own_probe(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(url),
-        FfiConverterOptionString.lower(key),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Sends the member's words to Paige where she thinks (`dutiva` or `own`).
-     */
-open func pressPaigeSend(threadId: String?, text: String, lang: String, files: [PressAttachment])throws  -> PressPaigeReply  {
-    return try  FfiConverterTypePressPaigeReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_send(
-            self.uniffiCloneHandle(),
-        FfiConverterOptionString.lower(threadId),
-        FfiConverterString.lower(text),
-        FfiConverterString.lower(lang),
-        FfiConverterSequenceTypePressAttachment.lower(files),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The member's conversations with Paige, newest first (offline).
-     */
-open func pressPaigeThreads()throws  -> [PressPaigeThread]  {
-    return try  FfiConverterSequenceTypePressPaigeThread.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_threads(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Undoes what Paige did in an assistant turn, while the server can (online).
-     */
-open func pressPaigeUndo(threadId: String, messageId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_undo(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(threadId),
-        FfiConverterString.lower(messageId),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * The `mailto:` that hands a pitch to the member's own mail.
-     */
-open func pressPitchMailto(id: String, lang: String)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitch_mailto(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),
-        FfiConverterString.lower(lang),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Records what came of a sent pitch.
-     */
-open func pressPitchOutcome(id: String, outcome: String, note: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitch_outcome(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),
-        FfiConverterString.lower(outcome),
-        FfiConverterString.lower(note),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * The desk's pitches (offline).
-     */
-open func pressPitches()throws  -> [PressPitch]  {
-    return try  FfiConverterSequenceTypePressPitch.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_pitches(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Asks Paige for a brief (`interview_prep` or `crisis`), for the review queue (online).
-     */
-open func pressProposeBrief(kind: String, subject: String, contactId: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_propose_brief(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(kind),
-        FfiConverterString.lower(subject),
-        FfiConverterOptionString.lower(contactId),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Asks Paige which contacts suit a story, for the review queue (online).
-     */
-open func pressProposeMediaList(story: String, listId: String?, listName: String, lang: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_propose_media_list(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(story),
-        FfiConverterOptionString.lower(listId),
-        FfiConverterString.lower(listName),
-        FfiConverterString.lower(lang),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Asks Paige for a pitch to a contact, for the review queue (online).
-     */
-open func pressProposePitch(contactId: String, angle: String, lang: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_propose_pitch(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(contactId),
-        FfiConverterString.lower(angle),
-        FfiConverterString.lower(lang),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Asks Paige for prompts worth tracking, for the review queue (online).
-     */
-open func pressProposePrompts(lang: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_propose_prompts(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(lang),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Publishes a release to the newsroom: the human act.
-     */
-open func pressPublishRelease(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_publish_release(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * The desk's releases (offline).
-     */
-open func pressReleases()throws  -> [PressRelease]  {
-    return try  FfiConverterSequenceTypePressRelease.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_releases(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The month's report (`YYYY-MM`), from stored rows, as of the reader's `today`.
-     */
-open func pressReport(month: String, today: String)throws  -> PressReport  {
-    return try  FfiConverterTypePressReport_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_report(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(month),
-        FfiConverterString.lower(today),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Accepts or dismisses a review-queue proposal (online); a release for the
-     * newsroom comes back by id, for the person's own publish.
-     */
-open func pressResolveSuggestion(id: String, accept: Bool)throws  -> String?  {
-    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_resolve_suggestion(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),
-        FfiConverterBool.lower(accept),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Asks the sweep to run now: `sync-feeds` or `check-prompts` (online).
-     */
-open func pressRunSweep(what: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_run_sweep(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(what),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-open func pressSaveAsset(asset: PressAsset)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_asset(
-            self.uniffiCloneHandle(),
-        FfiConverterTypePressAsset_lower(asset),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-open func pressSaveBrief(brief: PressBrief)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_brief(
-            self.uniffiCloneHandle(),
-        FfiConverterTypePressBrief_lower(brief),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-open func pressSaveCampaign(campaign: PressCampaign)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_campaign(
-            self.uniffiCloneHandle(),
-        FfiConverterTypePressCampaign_lower(campaign),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-open func pressSaveContact(contact: PressContact)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_contact(
-            self.uniffiCloneHandle(),
-        FfiConverterTypePressContact_lower(contact),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-open func pressSaveContent(content: PressContent)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_content(
-            self.uniffiCloneHandle(),
-        FfiConverterTypePressContent_lower(content),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-open func pressSaveFeed(feed: PressFeed)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_feed(
-            self.uniffiCloneHandle(),
-        FfiConverterTypePressFeed_lower(feed),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-open func pressSaveGeoPrompt(geoPrompt: PressGeoPrompt)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_geo_prompt(
-            self.uniffiCloneHandle(),
-        FfiConverterTypePressGeoPrompt_lower(geoPrompt),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-open func pressSaveKeyword(keyword: PressKeyword)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_keyword(
-            self.uniffiCloneHandle(),
-        FfiConverterTypePressKeyword_lower(keyword),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-open func pressSaveList(list: PressList)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_list(
-            self.uniffiCloneHandle(),
-        FfiConverterTypePressList_lower(list),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-open func pressSaveMention(mention: PressMention)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_mention(
-            self.uniffiCloneHandle(),
-        FfiConverterTypePressMention_lower(mention),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-open func pressSaveOutlet(outlet: PressOutlet)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_outlet(
-            self.uniffiCloneHandle(),
-        FfiConverterTypePressOutlet_lower(outlet),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-open func pressSavePitch(pitch: PressPitch)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_pitch(
-            self.uniffiCloneHandle(),
-        FfiConverterTypePressPitch_lower(pitch),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Saves one (offline, queued); its id.
-     */
-open func pressSaveRelease(release: PressRelease)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_release(
-            self.uniffiCloneHandle(),
-        FfiConverterTypePressRelease_lower(release),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Press: sets the organization's ceiling (an admin's). `rejected`
-     * (`unknown_kind`, `unknown_level`); the product's `not_allowed`.
-     */
-open func pressSetAgentCeiling(caps: [AgentCap])throws  -> [AgentCap]  {
-    return try  FfiConverterSequenceTypeAgentCap.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_set_agent_ceiling(
-            self.uniffiCloneHandle(),
-        FfiConverterSequenceTypeAgentCap.lower(caps),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Shows a press-kit asset in the public newsroom, or takes it out: the human act.
-     */
-open func pressSetAssetVisible(id: String, visible: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_set_asset_visible(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),
-        FfiConverterBool.lower(visible),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Sets the newsroom's contact email (online; owners and admins).
-     */
-open func pressSetNewsroomEmail(email: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_set_newsroom_email(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(email),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * The machine's tone for a headline: a suggestion, never the person's mark.
-     */
-open func pressSuggestTone(title: String, source: String, mentionId: String?)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_suggest_tone(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(title),
-        FfiConverterString.lower(source),
-        FfiConverterOptionString.lower(mentionId),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * The review queue's pending proposals, as last synced (offline).
-     */
-open func pressSuggestions()throws  -> [PressSuggestion]  {
-    return try  FfiConverterSequenceTypePressSuggestion.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_suggestions(
-            self.uniffiCloneHandle(),uniffiCallStatus
-    )
-})
-}
-    
-    /**
-     * Takes a release back out of the newsroom.
-     */
-open func pressUnpublishRelease(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_unpublish_release(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(id),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * A release draft in both languages (online); it fills the form only.
-     */
-open func pressWriteRelease(angle: String, facts: String)throws  -> PressDraft  {
-    return try  FfiConverterTypePressDraft_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_press_write_release(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(angle),
-        FfiConverterString.lower(facts),uniffiCallStatus
-    )
-})
-}
-    
-    /**
      * Whether "Private moments in my feed" is on.
      */
 open func privateMomentsOn()throws  -> Bool  {
@@ -15110,44 +13739,6 @@ open func setPostSaved(postId: String, saved: Bool)throws   {try rustCallWithErr
             self.uniffiCloneHandle(),
         FfiConverterString.lower(postId),
         FfiConverterBool.lower(saved),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Works in another of the member's organizations.
-     */
-open func setPressActiveOrganization(organizationId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_active_organization(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(organizationId),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Chooses where Paige thinks on this device; never synced.
-     */
-open func setPressPaigeBrain(brain: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_brain(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(brain),uniffiCallStatus
-    )
-}
-}
-    
-    /**
-     * Keeps the member's own model (its key, if typed, stays in the vault).
-     */
-open func setPressPaigeOwnModel(url: String, model: String, key: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
-        uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_dutivacore_set_press_paige_own_model(
-            self.uniffiCloneHandle(),
-        FfiConverterString.lower(url),
-        FfiConverterString.lower(model),
-        FfiConverterOptionString.lower(key),uniffiCallStatus
     )
 }
 }
@@ -76727,9 +75318,6 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_voice() != 5541) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_press_paige_own_model() != 39963) {
-        return InitializationResult.apiChecksumMismatch
-    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_sentinel_vigil_own_model() != 34395) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -76863,9 +75451,6 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings() != 50792) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_press_paige_thread() != 23478) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_sentinel_vigil_thread() != 36779) {
@@ -77732,222 +76317,6 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_post() != 61048) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_active_membership() != 44056) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_add_to_list() != 33852) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_agent_ceiling() != 60506) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_assets() != 7399) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_briefs() != 49420) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_calendar() != 53391) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_campaigns() != 26306) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_check_geo_prompt() != 30787) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_check_keyword() != 1708) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_contacts() != 54506) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_content() != 30780) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_create_organization() != 2124) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_delete_record() != 57222) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_desk_counts() != 50877) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_desk_runs() != 9951) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_door() != 48293) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_draft_content() != 28823) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_feeds() != 57711) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_fetch_meta() != 33127) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_geo_prompts() != 27939) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_keywords() != 28248) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_leave_organization() != 24576) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_list_members() != 52728) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_lists() != 38628) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_mark_pitch_sent() != 48838) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_memberships() != 57740) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_mentions() != 29715) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_month_summary() != 58371) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_newsroom_email() != 57306) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_newsroom_url() != 60704) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_outlets() != 49522) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_brain() != 20364) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_local_answer() != 31771) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_local_turn() != 3881) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_messages() != 43846) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_own_model() != 39073) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_own_probe() != 65051) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_send() != 4435) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_threads() != 7259) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_undo() != 47649) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitch_mailto() != 3171) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitch_outcome() != 39228) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitches() != 33274) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_brief() != 28160) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_media_list() != 23841) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_pitch() != 4625) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_prompts() != 35813) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_publish_release() != 63043) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_releases() != 56421) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_report() != 33921) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_resolve_suggestion() != 38259) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_run_sweep() != 17676) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_asset() != 22242) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_brief() != 28252) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_campaign() != 9914) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_contact() != 38048) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_content() != 8636) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_feed() != 42276) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_geo_prompt() != 32075) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_keyword() != 45519) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_list() != 21323) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_mention() != 56872) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_outlet() != 26809) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_pitch() != 19139) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_release() != 19918) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_agent_ceiling() != 29445) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_asset_visible() != 60417) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_newsroom_email() != 25319) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_suggest_tone() != 42524) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_suggestions() != 23565) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_unpublish_release() != 56164) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_write_release() != 47966) {
-        return InitializationResult.apiChecksumMismatch
-    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_private_moments_on() != 49864) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -78399,15 +76768,6 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_post_saved() != 60899) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_active_organization() != 41516) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_brain() != 22140) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_press_paige_own_model() != 50118) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_private_moments_on() != 50449) {
@@ -79206,9 +77566,6 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_ops() != 24954) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_press() != 49207) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_sentinel() != 64879) {

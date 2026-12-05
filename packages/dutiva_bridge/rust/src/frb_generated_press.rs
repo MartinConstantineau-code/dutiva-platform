@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 629525725;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 836115800;
 
 // Section: executor
 
@@ -2754,7 +2754,8 @@ fn wire__crate__api__press__PressCore_press_paige_local_turn_impl(
             let api_thread_id = <Option<String>>::sse_decode(&mut deserializer);
             let api_text = <String>::sse_decode(&mut deserializer);
             let api_lang = <String>::sse_decode(&mut deserializer);
-            let api_files = <Vec<crate::api::core::PressAttachment>>::sse_decode(&mut deserializer);
+            let api_files =
+                <Vec<crate::api::press::PressAttachment>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -2971,7 +2972,8 @@ fn wire__crate__api__press__PressCore_press_paige_send_impl(
             let api_thread_id = <Option<String>>::sse_decode(&mut deserializer);
             let api_text = <String>::sse_decode(&mut deserializer);
             let api_lang = <String>::sse_decode(&mut deserializer);
-            let api_files = <Vec<crate::api::core::PressAttachment>>::sse_decode(&mut deserializer);
+            let api_files =
+                <Vec<crate::api::press::PressAttachment>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -3782,7 +3784,7 @@ fn wire__crate__api__press__PressCore_press_save_asset_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
             >>::sse_decode(&mut deserializer);
-            let api_asset = <crate::api::core::PressAsset>::sse_decode(&mut deserializer);
+            let api_asset = <crate::api::press::PressAsset>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -3835,7 +3837,7 @@ fn wire__crate__api__press__PressCore_press_save_brief_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
             >>::sse_decode(&mut deserializer);
-            let api_brief = <crate::api::core::PressBrief>::sse_decode(&mut deserializer);
+            let api_brief = <crate::api::press::PressBrief>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -3888,7 +3890,7 @@ fn wire__crate__api__press__PressCore_press_save_campaign_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
             >>::sse_decode(&mut deserializer);
-            let api_campaign = <crate::api::core::PressCampaign>::sse_decode(&mut deserializer);
+            let api_campaign = <crate::api::press::PressCampaign>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -3941,7 +3943,7 @@ fn wire__crate__api__press__PressCore_press_save_contact_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
             >>::sse_decode(&mut deserializer);
-            let api_contact = <crate::api::core::PressContact>::sse_decode(&mut deserializer);
+            let api_contact = <crate::api::press::PressContact>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -3994,7 +3996,7 @@ fn wire__crate__api__press__PressCore_press_save_content_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
             >>::sse_decode(&mut deserializer);
-            let api_content = <crate::api::core::PressContent>::sse_decode(&mut deserializer);
+            let api_content = <crate::api::press::PressContent>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -4047,7 +4049,7 @@ fn wire__crate__api__press__PressCore_press_save_feed_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
             >>::sse_decode(&mut deserializer);
-            let api_feed = <crate::api::core::PressFeed>::sse_decode(&mut deserializer);
+            let api_feed = <crate::api::press::PressFeed>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -4098,7 +4100,7 @@ fn wire__crate__api__press__PressCore_press_save_geo_prompt_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
             >>::sse_decode(&mut deserializer);
-            let api_geo_prompt = <crate::api::core::PressGeoPrompt>::sse_decode(&mut deserializer);
+            let api_geo_prompt = <crate::api::press::PressGeoPrompt>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -4151,7 +4153,7 @@ fn wire__crate__api__press__PressCore_press_save_keyword_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
             >>::sse_decode(&mut deserializer);
-            let api_keyword = <crate::api::core::PressKeyword>::sse_decode(&mut deserializer);
+            let api_keyword = <crate::api::press::PressKeyword>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -4204,7 +4206,7 @@ fn wire__crate__api__press__PressCore_press_save_list_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
             >>::sse_decode(&mut deserializer);
-            let api_list = <crate::api::core::PressList>::sse_decode(&mut deserializer);
+            let api_list = <crate::api::press::PressList>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -4255,7 +4257,7 @@ fn wire__crate__api__press__PressCore_press_save_mention_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
             >>::sse_decode(&mut deserializer);
-            let api_mention = <crate::api::core::PressMention>::sse_decode(&mut deserializer);
+            let api_mention = <crate::api::press::PressMention>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -4308,7 +4310,7 @@ fn wire__crate__api__press__PressCore_press_save_outlet_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
             >>::sse_decode(&mut deserializer);
-            let api_outlet = <crate::api::core::PressOutlet>::sse_decode(&mut deserializer);
+            let api_outlet = <crate::api::press::PressOutlet>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -4361,7 +4363,7 @@ fn wire__crate__api__press__PressCore_press_save_pitch_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
             >>::sse_decode(&mut deserializer);
-            let api_pitch = <crate::api::core::PressPitch>::sse_decode(&mut deserializer);
+            let api_pitch = <crate::api::press::PressPitch>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -4414,7 +4416,7 @@ fn wire__crate__api__press__PressCore_press_save_release_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
             >>::sse_decode(&mut deserializer);
-            let api_release = <crate::api::core::PressRelease>::sse_decode(&mut deserializer);
+            let api_release = <crate::api::press::PressRelease>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -5372,6 +5374,454 @@ fn wire__crate__api__press__PressCore_verify_code_impl(
         },
     )
 }
+fn wire__crate__api__press__press_asset_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "press_asset_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::press::PressAsset::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__press_brief_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "press_brief_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::press::PressBrief::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__press_campaign_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "press_campaign_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::press::PressCampaign::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__press_contact_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "press_contact_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::press::PressContact::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__press_content_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "press_content_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::press::PressContent::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__press_feed_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "press_feed_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::press::PressFeed::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__press_geo_prompt_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "press_geo_prompt_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::press::PressGeoPrompt::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__press_keyword_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "press_keyword_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::press::PressKeyword::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__press_list_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "press_list_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::press::PressList::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__press_list_member_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "press_list_member_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::press::PressListMember::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__press_mention_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "press_mention_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::press::PressMention::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__press_outlet_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "press_outlet_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::press::PressOutlet::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__press_pitch_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "press_pitch_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::press::PressPitch::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__press_release_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "press_release_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::press::PressRelease::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 
 // Section: static_checks
 
@@ -5426,12 +5876,12 @@ const _: fn() = || {
         let _: Vec<String> = AgentStep.args;
     }
     {
-        let PressAttachment = None::<crate::api::core::PressAttachment>.unwrap();
+        let PressAttachment = None::<crate::api::press::PressAttachment>.unwrap();
         let _: String = PressAttachment.name;
         let _: Vec<u8> = PressAttachment.bytes;
     }
     {
-        let PressCalendarItem = None::<crate::api::core::PressCalendarItem>.unwrap();
+        let PressCalendarItem = None::<crate::api::press::PressCalendarItem>.unwrap();
         let _: String = PressCalendarItem.kind;
         let _: String = PressCalendarItem.id;
         let _: String = PressCalendarItem.title;
@@ -5439,12 +5889,12 @@ const _: fn() = || {
         let _: Option<String> = PressCalendarItem.end;
     }
     {
-        let PressChatLine = None::<crate::api::core::PressChatLine>.unwrap();
+        let PressChatLine = None::<crate::api::press::PressChatLine>.unwrap();
         let _: String = PressChatLine.role;
         let _: String = PressChatLine.content;
     }
     {
-        let PressDeskCounts = None::<crate::api::core::PressDeskCounts>.unwrap();
+        let PressDeskCounts = None::<crate::api::press::PressDeskCounts>.unwrap();
         let _: u32 = PressDeskCounts.active_campaigns;
         let _: u32 = PressDeskCounts.scheduled_this_week;
         let _: u32 = PressDeskCounts.coverage_last_30_days;
@@ -5452,7 +5902,7 @@ const _: fn() = || {
         let _: u32 = PressDeskCounts.prompts_cited;
     }
     {
-        let PressDeskRun = None::<crate::api::core::PressDeskRun>.unwrap();
+        let PressDeskRun = None::<crate::api::press::PressDeskRun>.unwrap();
         let _: String = PressDeskRun.kind;
         let _: String = PressDeskRun.status;
         let _: i64 = PressDeskRun.feeds_polled;
@@ -5461,28 +5911,28 @@ const _: fn() = || {
         let _: String = PressDeskRun.created_at;
     }
     {
-        let PressDraft = None::<crate::api::core::PressDraft>.unwrap();
+        let PressDraft = None::<crate::api::press::PressDraft>.unwrap();
         let _: String = PressDraft.title_en;
         let _: String = PressDraft.title_fr;
         let _: String = PressDraft.body_en;
         let _: String = PressDraft.body_fr;
     }
     {
-        let PressLinkMeta = None::<crate::api::core::PressLinkMeta>.unwrap();
+        let PressLinkMeta = None::<crate::api::press::PressLinkMeta>.unwrap();
         let _: String = PressLinkMeta.title;
         let _: String = PressLinkMeta.source;
         let _: Option<String> = PressLinkMeta.published_at;
         let _: String = PressLinkMeta.url;
     }
     {
-        let PressOwnModel = None::<crate::api::core::PressOwnModel>.unwrap();
+        let PressOwnModel = None::<crate::api::press::PressOwnModel>.unwrap();
         let _: String = PressOwnModel.url;
         let _: String = PressOwnModel.model;
         let _: bool = PressOwnModel.has_key;
         let _: bool = PressOwnModel.cloud;
     }
     {
-        let PressPaigeAction = None::<crate::api::core::PressPaigeAction>.unwrap();
+        let PressPaigeAction = None::<crate::api::press::PressPaigeAction>.unwrap();
         let _: String = PressPaigeAction.kind;
         let _: String = PressPaigeAction.detail;
         let _: bool = PressPaigeAction.ok;
@@ -5490,46 +5940,46 @@ const _: fn() = || {
         let _: bool = PressPaigeAction.undone;
     }
     {
-        let PressPaigeMessage = None::<crate::api::core::PressPaigeMessage>.unwrap();
+        let PressPaigeMessage = None::<crate::api::press::PressPaigeMessage>.unwrap();
         let _: String = PressPaigeMessage.role;
         let _: String = PressPaigeMessage.content;
         let _: Option<String> = PressPaigeMessage.at;
         let _: Option<String> = PressPaigeMessage.message_id;
-        let _: Option<crate::api::core::PressPaigeAction> = PressPaigeMessage.action;
+        let _: Option<crate::api::press::PressPaigeAction> = PressPaigeMessage.action;
     }
     {
-        let PressPaigeReply = None::<crate::api::core::PressPaigeReply>.unwrap();
+        let PressPaigeReply = None::<crate::api::press::PressPaigeReply>.unwrap();
         let _: String = PressPaigeReply.kind;
         let _: Option<String> = PressPaigeReply.thread_id;
         let _: String = PressPaigeReply.reply;
         let _: bool = PressPaigeReply.others;
-        let _: Option<crate::api::core::PressPaigeAction> = PressPaigeReply.action;
+        let _: Option<crate::api::press::PressPaigeAction> = PressPaigeReply.action;
         let _: Vec<String> = PressPaigeReply.sources;
         let _: Vec<String> = PressPaigeReply.suggests;
     }
     {
-        let PressPaigeThread = None::<crate::api::core::PressPaigeThread>.unwrap();
+        let PressPaigeThread = None::<crate::api::press::PressPaigeThread>.unwrap();
         let _: String = PressPaigeThread.id;
         let _: String = PressPaigeThread.title;
         let _: Option<String> = PressPaigeThread.updated_at;
         let _: bool = PressPaigeThread.local;
     }
     {
-        let PressPaigeTurn = None::<crate::api::core::PressPaigeTurn>.unwrap();
+        let PressPaigeTurn = None::<crate::api::press::PressPaigeTurn>.unwrap();
         let _: String = PressPaigeTurn.kind;
         let _: bool = PressPaigeTurn.others;
         let _: Option<String> = PressPaigeTurn.crisis_reply;
-        let _: Vec<crate::api::core::PressChatLine> = PressPaigeTurn.lines;
+        let _: Vec<crate::api::press::PressChatLine> = PressPaigeTurn.lines;
     }
     {
-        let PressReport = None::<crate::api::core::PressReport>.unwrap();
+        let PressReport = None::<crate::api::press::PressReport>.unwrap();
         let _: String = PressReport.month;
         let _: Vec<String> = PressReport.months;
         let _: u32 = PressReport.coverage;
         let _: u32 = PressReport.positive;
         let _: u32 = PressReport.neutral;
         let _: u32 = PressReport.negative;
-        let _: Vec<crate::api::core::PressReportOutlet> = PressReport.top_outlets;
+        let _: Vec<crate::api::press::PressReportOutlet> = PressReport.top_outlets;
         let _: u32 = PressReport.content_published;
         let _: u32 = PressReport.campaigns_draft;
         let _: u32 = PressReport.campaigns_active;
@@ -5547,12 +5997,12 @@ const _: fn() = || {
         let _: u32 = PressReport.prompts_manual;
     }
     {
-        let PressReportOutlet = None::<crate::api::core::PressReportOutlet>.unwrap();
+        let PressReportOutlet = None::<crate::api::press::PressReportOutlet>.unwrap();
         let _: String = PressReportOutlet.name;
         let _: u32 = PressReportOutlet.count;
     }
     {
-        let PressSuggestion = None::<crate::api::core::PressSuggestion>.unwrap();
+        let PressSuggestion = None::<crate::api::press::PressSuggestion>.unwrap();
         let _: String = PressSuggestion.id;
         let _: String = PressSuggestion.kind;
         let _: String = PressSuggestion.title_en;
@@ -5823,25 +6273,25 @@ impl SseDecode for Vec<crate::api::core::AgentStep> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::PressAsset> {
+impl SseDecode for Vec<crate::api::press::PressAsset> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressAsset>::sse_decode(deserializer));
+            ans_.push(<crate::api::press::PressAsset>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::PressAttachment> {
+impl SseDecode for Vec<crate::api::press::PressAttachment> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressAttachment>::sse_decode(
+            ans_.push(<crate::api::press::PressAttachment>::sse_decode(
                 deserializer,
             ));
         }
@@ -5849,25 +6299,25 @@ impl SseDecode for Vec<crate::api::core::PressAttachment> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::PressBrief> {
+impl SseDecode for Vec<crate::api::press::PressBrief> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressBrief>::sse_decode(deserializer));
+            ans_.push(<crate::api::press::PressBrief>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::PressCalendarItem> {
+impl SseDecode for Vec<crate::api::press::PressCalendarItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressCalendarItem>::sse_decode(
+            ans_.push(<crate::api::press::PressCalendarItem>::sse_decode(
                 deserializer,
             ));
         }
@@ -5875,121 +6325,85 @@ impl SseDecode for Vec<crate::api::core::PressCalendarItem> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::PressCampaign> {
+impl SseDecode for Vec<crate::api::press::PressCampaign> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressCampaign>::sse_decode(deserializer));
+            ans_.push(<crate::api::press::PressCampaign>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::PressChatLine> {
+impl SseDecode for Vec<crate::api::press::PressChatLine> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressChatLine>::sse_decode(deserializer));
+            ans_.push(<crate::api::press::PressChatLine>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::PressContact> {
+impl SseDecode for Vec<crate::api::press::PressContact> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressContact>::sse_decode(deserializer));
+            ans_.push(<crate::api::press::PressContact>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::PressContent> {
+impl SseDecode for Vec<crate::api::press::PressContent> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressContent>::sse_decode(deserializer));
+            ans_.push(<crate::api::press::PressContent>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::PressDeskRun> {
+impl SseDecode for Vec<crate::api::press::PressDeskRun> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressDeskRun>::sse_decode(deserializer));
+            ans_.push(<crate::api::press::PressDeskRun>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::PressFeed> {
+impl SseDecode for Vec<crate::api::press::PressFeed> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressFeed>::sse_decode(deserializer));
+            ans_.push(<crate::api::press::PressFeed>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::core::PressGeoPrompt> {
+impl SseDecode for Vec<crate::api::press::PressGeoPrompt> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressGeoPrompt>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::PressKeyword> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressKeyword>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::PressList> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressList>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::PressListMember> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressListMember>::sse_decode(
+            ans_.push(<crate::api::press::PressGeoPrompt>::sse_decode(
                 deserializer,
             ));
         }
@@ -5997,13 +6411,37 @@ impl SseDecode for Vec<crate::api::core::PressListMember> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::PressMembership> {
+impl SseDecode for Vec<crate::api::press::PressKeyword> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressMembership>::sse_decode(
+            ans_.push(<crate::api::press::PressKeyword>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::press::PressList> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::press::PressList>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::press::PressListMember> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::press::PressListMember>::sse_decode(
                 deserializer,
             ));
         }
@@ -6011,37 +6449,13 @@ impl SseDecode for Vec<crate::api::core::PressMembership> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::PressMention> {
+impl SseDecode for Vec<crate::api::press::PressMembership> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressMention>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::PressOutlet> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressOutlet>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::PressPaigeMessage> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressPaigeMessage>::sse_decode(
+            ans_.push(<crate::api::press::PressMembership>::sse_decode(
                 deserializer,
             ));
         }
@@ -6049,13 +6463,37 @@ impl SseDecode for Vec<crate::api::core::PressPaigeMessage> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::PressPaigeThread> {
+impl SseDecode for Vec<crate::api::press::PressMention> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressPaigeThread>::sse_decode(
+            ans_.push(<crate::api::press::PressMention>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::press::PressOutlet> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::press::PressOutlet>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::press::PressPaigeMessage> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::press::PressPaigeMessage>::sse_decode(
                 deserializer,
             ));
         }
@@ -6063,37 +6501,13 @@ impl SseDecode for Vec<crate::api::core::PressPaigeThread> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::PressPitch> {
+impl SseDecode for Vec<crate::api::press::PressPaigeThread> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressPitch>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::PressRelease> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressRelease>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::core::PressReportOutlet> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressReportOutlet>::sse_decode(
+            ans_.push(<crate::api::press::PressPaigeThread>::sse_decode(
                 deserializer,
             ));
         }
@@ -6101,13 +6515,51 @@ impl SseDecode for Vec<crate::api::core::PressReportOutlet> {
     }
 }
 
-impl SseDecode for Vec<crate::api::core::PressSuggestion> {
+impl SseDecode for Vec<crate::api::press::PressPitch> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::core::PressSuggestion>::sse_decode(
+            ans_.push(<crate::api::press::PressPitch>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::press::PressRelease> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::press::PressRelease>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::press::PressReportOutlet> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::press::PressReportOutlet>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::press::PressSuggestion> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::press::PressSuggestion>::sse_decode(
                 deserializer,
             ));
         }
@@ -6149,11 +6601,11 @@ impl SseDecode for Option<String> {
     }
 }
 
-impl SseDecode for Option<crate::api::core::PressMembership> {
+impl SseDecode for Option<crate::api::press::PressMembership> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::PressMembership>::sse_decode(
+            return Some(<crate::api::press::PressMembership>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -6162,22 +6614,22 @@ impl SseDecode for Option<crate::api::core::PressMembership> {
     }
 }
 
-impl SseDecode for Option<crate::api::core::PressOwnModel> {
+impl SseDecode for Option<crate::api::press::PressOwnModel> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::PressOwnModel>::sse_decode(deserializer));
+            return Some(<crate::api::press::PressOwnModel>::sse_decode(deserializer));
         } else {
             return None;
         }
     }
 }
 
-impl SseDecode for Option<crate::api::core::PressPaigeAction> {
+impl SseDecode for Option<crate::api::press::PressPaigeAction> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::core::PressPaigeAction>::sse_decode(
+            return Some(<crate::api::press::PressPaigeAction>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -6208,7 +6660,7 @@ impl SseDecode for Option<u8> {
     }
 }
 
-impl SseDecode for crate::api::core::PressAsset {
+impl SseDecode for crate::api::press::PressAsset {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6220,7 +6672,7 @@ impl SseDecode for crate::api::core::PressAsset {
         let mut var_newsroomVisible = <bool>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::PressAsset {
+        return crate::api::press::PressAsset {
             id: var_id,
             kind: var_kind,
             title: var_title,
@@ -6234,19 +6686,19 @@ impl SseDecode for crate::api::core::PressAsset {
     }
 }
 
-impl SseDecode for crate::api::core::PressAttachment {
+impl SseDecode for crate::api::press::PressAttachment {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_bytes = <Vec<u8>>::sse_decode(deserializer);
-        return crate::api::core::PressAttachment {
+        return crate::api::press::PressAttachment {
             name: var_name,
             bytes: var_bytes,
         };
     }
 }
 
-impl SseDecode for crate::api::core::PressBrief {
+impl SseDecode for crate::api::press::PressBrief {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6258,7 +6710,7 @@ impl SseDecode for crate::api::core::PressBrief {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::PressBrief {
+        return crate::api::press::PressBrief {
             id: var_id,
             kind: var_kind,
             title_en: var_titleEn,
@@ -6272,7 +6724,7 @@ impl SseDecode for crate::api::core::PressBrief {
     }
 }
 
-impl SseDecode for crate::api::core::PressCalendarItem {
+impl SseDecode for crate::api::press::PressCalendarItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <String>::sse_decode(deserializer);
@@ -6280,7 +6732,7 @@ impl SseDecode for crate::api::core::PressCalendarItem {
         let mut var_title = <String>::sse_decode(deserializer);
         let mut var_start = <String>::sse_decode(deserializer);
         let mut var_end = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::PressCalendarItem {
+        return crate::api::press::PressCalendarItem {
             kind: var_kind,
             id: var_id,
             title: var_title,
@@ -6290,7 +6742,7 @@ impl SseDecode for crate::api::core::PressCalendarItem {
     }
 }
 
-impl SseDecode for crate::api::core::PressCampaign {
+impl SseDecode for crate::api::press::PressCampaign {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6304,7 +6756,7 @@ impl SseDecode for crate::api::core::PressCampaign {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::PressCampaign {
+        return crate::api::press::PressCampaign {
             id: var_id,
             name: var_name,
             channel: var_channel,
@@ -6320,19 +6772,19 @@ impl SseDecode for crate::api::core::PressCampaign {
     }
 }
 
-impl SseDecode for crate::api::core::PressChatLine {
+impl SseDecode for crate::api::press::PressChatLine {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_role = <String>::sse_decode(deserializer);
         let mut var_content = <String>::sse_decode(deserializer);
-        return crate::api::core::PressChatLine {
+        return crate::api::press::PressChatLine {
             role: var_role,
             content: var_content,
         };
     }
 }
 
-impl SseDecode for crate::api::core::PressContact {
+impl SseDecode for crate::api::press::PressContact {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6343,7 +6795,7 @@ impl SseDecode for crate::api::core::PressContact {
         let mut var_note = <String>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::PressContact {
+        return crate::api::press::PressContact {
             id: var_id,
             outlet_id: var_outletId,
             name: var_name,
@@ -6356,7 +6808,7 @@ impl SseDecode for crate::api::core::PressContact {
     }
 }
 
-impl SseDecode for crate::api::core::PressContent {
+impl SseDecode for crate::api::press::PressContent {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6374,7 +6826,7 @@ impl SseDecode for crate::api::core::PressContent {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::PressContent {
+        return crate::api::press::PressContent {
             id: var_id,
             campaign_id: var_campaignId,
             kind: var_kind,
@@ -6394,7 +6846,7 @@ impl SseDecode for crate::api::core::PressContent {
     }
 }
 
-impl SseDecode for crate::api::core::PressDeskCounts {
+impl SseDecode for crate::api::press::PressDeskCounts {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_activeCampaigns = <u32>::sse_decode(deserializer);
@@ -6402,7 +6854,7 @@ impl SseDecode for crate::api::core::PressDeskCounts {
         let mut var_coverageLast30Days = <u32>::sse_decode(deserializer);
         let mut var_pitchesWaiting = <u32>::sse_decode(deserializer);
         let mut var_promptsCited = <u32>::sse_decode(deserializer);
-        return crate::api::core::PressDeskCounts {
+        return crate::api::press::PressDeskCounts {
             active_campaigns: var_activeCampaigns,
             scheduled_this_week: var_scheduledThisWeek,
             coverage_last_30_days: var_coverageLast30Days,
@@ -6412,7 +6864,7 @@ impl SseDecode for crate::api::core::PressDeskCounts {
     }
 }
 
-impl SseDecode for crate::api::core::PressDeskRun {
+impl SseDecode for crate::api::press::PressDeskRun {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <String>::sse_decode(deserializer);
@@ -6421,7 +6873,7 @@ impl SseDecode for crate::api::core::PressDeskRun {
         let mut var_itemsAdded = <i64>::sse_decode(deserializer);
         let mut var_promptsChecked = <i64>::sse_decode(deserializer);
         let mut var_createdAt = <String>::sse_decode(deserializer);
-        return crate::api::core::PressDeskRun {
+        return crate::api::press::PressDeskRun {
             kind: var_kind,
             status: var_status,
             feeds_polled: var_feedsPolled,
@@ -6432,27 +6884,27 @@ impl SseDecode for crate::api::core::PressDeskRun {
     }
 }
 
-impl SseDecode for crate::api::core::PressDoor {
+impl SseDecode for crate::api::press::PressDoor {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_needsOrganization = <bool>::sse_decode(deserializer);
         let mut var_memberships =
-            <Vec<crate::api::core::PressMembership>>::sse_decode(deserializer);
-        return crate::api::core::PressDoor {
+            <Vec<crate::api::press::PressMembership>>::sse_decode(deserializer);
+        return crate::api::press::PressDoor {
             needs_organization: var_needsOrganization,
             memberships: var_memberships,
         };
     }
 }
 
-impl SseDecode for crate::api::core::PressDraft {
+impl SseDecode for crate::api::press::PressDraft {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_titleEn = <String>::sse_decode(deserializer);
         let mut var_titleFr = <String>::sse_decode(deserializer);
         let mut var_bodyEn = <String>::sse_decode(deserializer);
         let mut var_bodyFr = <String>::sse_decode(deserializer);
-        return crate::api::core::PressDraft {
+        return crate::api::press::PressDraft {
             title_en: var_titleEn,
             title_fr: var_titleFr,
             body_en: var_bodyEn,
@@ -6461,7 +6913,7 @@ impl SseDecode for crate::api::core::PressDraft {
     }
 }
 
-impl SseDecode for crate::api::core::PressFeed {
+impl SseDecode for crate::api::press::PressFeed {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6471,7 +6923,7 @@ impl SseDecode for crate::api::core::PressFeed {
         let mut var_lastItemCount = <Option<i64>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::PressFeed {
+        return crate::api::press::PressFeed {
             id: var_id,
             url: var_url,
             label: var_label,
@@ -6483,7 +6935,7 @@ impl SseDecode for crate::api::core::PressFeed {
     }
 }
 
-impl SseDecode for crate::api::core::PressGeoPrompt {
+impl SseDecode for crate::api::press::PressGeoPrompt {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6496,7 +6948,7 @@ impl SseDecode for crate::api::core::PressGeoPrompt {
         let mut var_checkedVia = <String>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::PressGeoPrompt {
+        return crate::api::press::PressGeoPrompt {
             id: var_id,
             prompt: var_prompt,
             engine: var_engine,
@@ -6511,7 +6963,7 @@ impl SseDecode for crate::api::core::PressGeoPrompt {
     }
 }
 
-impl SseDecode for crate::api::core::PressKeyword {
+impl SseDecode for crate::api::press::PressKeyword {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6522,7 +6974,7 @@ impl SseDecode for crate::api::core::PressKeyword {
         let mut var_checkedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::PressKeyword {
+        return crate::api::press::PressKeyword {
             id: var_id,
             keyword: var_keyword,
             target_url: var_targetUrl,
@@ -6535,14 +6987,14 @@ impl SseDecode for crate::api::core::PressKeyword {
     }
 }
 
-impl SseDecode for crate::api::core::PressLinkMeta {
+impl SseDecode for crate::api::press::PressLinkMeta {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_title = <String>::sse_decode(deserializer);
         let mut var_source = <String>::sse_decode(deserializer);
         let mut var_publishedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_url = <String>::sse_decode(deserializer);
-        return crate::api::core::PressLinkMeta {
+        return crate::api::press::PressLinkMeta {
             title: var_title,
             source: var_source,
             published_at: var_publishedAt,
@@ -6551,7 +7003,7 @@ impl SseDecode for crate::api::core::PressLinkMeta {
     }
 }
 
-impl SseDecode for crate::api::core::PressList {
+impl SseDecode for crate::api::press::PressList {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6560,7 +7012,7 @@ impl SseDecode for crate::api::core::PressList {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::PressList {
+        return crate::api::press::PressList {
             id: var_id,
             name: var_name,
             note: var_note,
@@ -6571,7 +7023,7 @@ impl SseDecode for crate::api::core::PressList {
     }
 }
 
-impl SseDecode for crate::api::core::PressListMember {
+impl SseDecode for crate::api::press::PressListMember {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6579,7 +7031,7 @@ impl SseDecode for crate::api::core::PressListMember {
         let mut var_contactId = <String>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::PressListMember {
+        return crate::api::press::PressListMember {
             id: var_id,
             list_id: var_listId,
             contact_id: var_contactId,
@@ -6589,7 +7041,7 @@ impl SseDecode for crate::api::core::PressListMember {
     }
 }
 
-impl SseDecode for crate::api::core::PressMembership {
+impl SseDecode for crate::api::press::PressMembership {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_organizationId = <String>::sse_decode(deserializer);
@@ -6597,7 +7049,7 @@ impl SseDecode for crate::api::core::PressMembership {
         let mut var_slug = <String>::sse_decode(deserializer);
         let mut var_role = <String>::sse_decode(deserializer);
         let mut var_manages = <bool>::sse_decode(deserializer);
-        return crate::api::core::PressMembership {
+        return crate::api::press::PressMembership {
             organization_id: var_organizationId,
             name: var_name,
             slug: var_slug,
@@ -6607,7 +7059,7 @@ impl SseDecode for crate::api::core::PressMembership {
     }
 }
 
-impl SseDecode for crate::api::core::PressMention {
+impl SseDecode for crate::api::press::PressMention {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6621,7 +7073,7 @@ impl SseDecode for crate::api::core::PressMention {
         let mut var_publishedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::PressMention {
+        return crate::api::press::PressMention {
             id: var_id,
             outlet_id: var_outletId,
             campaign_id: var_campaignId,
@@ -6637,7 +7089,7 @@ impl SseDecode for crate::api::core::PressMention {
     }
 }
 
-impl SseDecode for crate::api::core::PressOutlet {
+impl SseDecode for crate::api::press::PressOutlet {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6649,7 +7101,7 @@ impl SseDecode for crate::api::core::PressOutlet {
         let mut var_note = <String>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::PressOutlet {
+        return crate::api::press::PressOutlet {
             id: var_id,
             name: var_name,
             kind: var_kind,
@@ -6663,14 +7115,14 @@ impl SseDecode for crate::api::core::PressOutlet {
     }
 }
 
-impl SseDecode for crate::api::core::PressOwnModel {
+impl SseDecode for crate::api::press::PressOwnModel {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_url = <String>::sse_decode(deserializer);
         let mut var_model = <String>::sse_decode(deserializer);
         let mut var_hasKey = <bool>::sse_decode(deserializer);
         let mut var_cloud = <bool>::sse_decode(deserializer);
-        return crate::api::core::PressOwnModel {
+        return crate::api::press::PressOwnModel {
             url: var_url,
             model: var_model,
             has_key: var_hasKey,
@@ -6679,7 +7131,7 @@ impl SseDecode for crate::api::core::PressOwnModel {
     }
 }
 
-impl SseDecode for crate::api::core::PressPaigeAction {
+impl SseDecode for crate::api::press::PressPaigeAction {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <String>::sse_decode(deserializer);
@@ -6687,7 +7139,7 @@ impl SseDecode for crate::api::core::PressPaigeAction {
         let mut var_ok = <bool>::sse_decode(deserializer);
         let mut var_refId = <Option<String>>::sse_decode(deserializer);
         let mut var_undone = <bool>::sse_decode(deserializer);
-        return crate::api::core::PressPaigeAction {
+        return crate::api::press::PressPaigeAction {
             kind: var_kind,
             detail: var_detail,
             ok: var_ok,
@@ -6697,15 +7149,16 @@ impl SseDecode for crate::api::core::PressPaigeAction {
     }
 }
 
-impl SseDecode for crate::api::core::PressPaigeMessage {
+impl SseDecode for crate::api::press::PressPaigeMessage {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_role = <String>::sse_decode(deserializer);
         let mut var_content = <String>::sse_decode(deserializer);
         let mut var_at = <Option<String>>::sse_decode(deserializer);
         let mut var_messageId = <Option<String>>::sse_decode(deserializer);
-        let mut var_action = <Option<crate::api::core::PressPaigeAction>>::sse_decode(deserializer);
-        return crate::api::core::PressPaigeMessage {
+        let mut var_action =
+            <Option<crate::api::press::PressPaigeAction>>::sse_decode(deserializer);
+        return crate::api::press::PressPaigeMessage {
             role: var_role,
             content: var_content,
             at: var_at,
@@ -6715,17 +7168,18 @@ impl SseDecode for crate::api::core::PressPaigeMessage {
     }
 }
 
-impl SseDecode for crate::api::core::PressPaigeReply {
+impl SseDecode for crate::api::press::PressPaigeReply {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <String>::sse_decode(deserializer);
         let mut var_threadId = <Option<String>>::sse_decode(deserializer);
         let mut var_reply = <String>::sse_decode(deserializer);
         let mut var_others = <bool>::sse_decode(deserializer);
-        let mut var_action = <Option<crate::api::core::PressPaigeAction>>::sse_decode(deserializer);
+        let mut var_action =
+            <Option<crate::api::press::PressPaigeAction>>::sse_decode(deserializer);
         let mut var_sources = <Vec<String>>::sse_decode(deserializer);
         let mut var_suggests = <Vec<String>>::sse_decode(deserializer);
-        return crate::api::core::PressPaigeReply {
+        return crate::api::press::PressPaigeReply {
             kind: var_kind,
             thread_id: var_threadId,
             reply: var_reply,
@@ -6737,14 +7191,14 @@ impl SseDecode for crate::api::core::PressPaigeReply {
     }
 }
 
-impl SseDecode for crate::api::core::PressPaigeThread {
+impl SseDecode for crate::api::press::PressPaigeThread {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_title = <String>::sse_decode(deserializer);
         let mut var_updatedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_local = <bool>::sse_decode(deserializer);
-        return crate::api::core::PressPaigeThread {
+        return crate::api::press::PressPaigeThread {
             id: var_id,
             title: var_title,
             updated_at: var_updatedAt,
@@ -6753,14 +7207,14 @@ impl SseDecode for crate::api::core::PressPaigeThread {
     }
 }
 
-impl SseDecode for crate::api::core::PressPaigeTurn {
+impl SseDecode for crate::api::press::PressPaigeTurn {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_kind = <String>::sse_decode(deserializer);
         let mut var_others = <bool>::sse_decode(deserializer);
         let mut var_crisisReply = <Option<String>>::sse_decode(deserializer);
-        let mut var_lines = <Vec<crate::api::core::PressChatLine>>::sse_decode(deserializer);
-        return crate::api::core::PressPaigeTurn {
+        let mut var_lines = <Vec<crate::api::press::PressChatLine>>::sse_decode(deserializer);
+        return crate::api::press::PressPaigeTurn {
             kind: var_kind,
             others: var_others,
             crisis_reply: var_crisisReply,
@@ -6769,7 +7223,7 @@ impl SseDecode for crate::api::core::PressPaigeTurn {
     }
 }
 
-impl SseDecode for crate::api::core::PressPitch {
+impl SseDecode for crate::api::press::PressPitch {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6786,7 +7240,7 @@ impl SseDecode for crate::api::core::PressPitch {
         let mut var_followUpOn = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::PressPitch {
+        return crate::api::press::PressPitch {
             id: var_id,
             contact_id: var_contactId,
             outlet_id: var_outletId,
@@ -6805,7 +7259,7 @@ impl SseDecode for crate::api::core::PressPitch {
     }
 }
 
-impl SseDecode for crate::api::core::PressRelease {
+impl SseDecode for crate::api::press::PressRelease {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6822,7 +7276,7 @@ impl SseDecode for crate::api::core::PressRelease {
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
         let mut var_syncError = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::PressRelease {
+        return crate::api::press::PressRelease {
             id: var_id,
             campaign_id: var_campaignId,
             slug: var_slug,
@@ -6841,7 +7295,7 @@ impl SseDecode for crate::api::core::PressRelease {
     }
 }
 
-impl SseDecode for crate::api::core::PressReport {
+impl SseDecode for crate::api::press::PressReport {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_month = <String>::sse_decode(deserializer);
@@ -6851,7 +7305,7 @@ impl SseDecode for crate::api::core::PressReport {
         let mut var_neutral = <u32>::sse_decode(deserializer);
         let mut var_negative = <u32>::sse_decode(deserializer);
         let mut var_topOutlets =
-            <Vec<crate::api::core::PressReportOutlet>>::sse_decode(deserializer);
+            <Vec<crate::api::press::PressReportOutlet>>::sse_decode(deserializer);
         let mut var_contentPublished = <u32>::sse_decode(deserializer);
         let mut var_campaignsDraft = <u32>::sse_decode(deserializer);
         let mut var_campaignsActive = <u32>::sse_decode(deserializer);
@@ -6867,7 +7321,7 @@ impl SseDecode for crate::api::core::PressReport {
         let mut var_promptsAbsent = <u32>::sse_decode(deserializer);
         let mut var_promptsAuto = <u32>::sse_decode(deserializer);
         let mut var_promptsManual = <u32>::sse_decode(deserializer);
-        return crate::api::core::PressReport {
+        return crate::api::press::PressReport {
             month: var_month,
             months: var_months,
             coverage: var_coverage,
@@ -6894,19 +7348,19 @@ impl SseDecode for crate::api::core::PressReport {
     }
 }
 
-impl SseDecode for crate::api::core::PressReportOutlet {
+impl SseDecode for crate::api::press::PressReportOutlet {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_count = <u32>::sse_decode(deserializer);
-        return crate::api::core::PressReportOutlet {
+        return crate::api::press::PressReportOutlet {
             name: var_name,
             count: var_count,
         };
     }
 }
 
-impl SseDecode for crate::api::core::PressSuggestion {
+impl SseDecode for crate::api::press::PressSuggestion {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6916,7 +7370,7 @@ impl SseDecode for crate::api::core::PressSuggestion {
         let mut var_payload = <String>::sse_decode(deserializer);
         let mut var_source = <String>::sse_decode(deserializer);
         let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
-        return crate::api::core::PressSuggestion {
+        return crate::api::press::PressSuggestion {
             id: var_id,
             kind: var_kind,
             title_en: var_titleEn,
@@ -7498,6 +7952,44 @@ fn pde_ffi_dispatcher_primary_impl(
         102 => {
             wire__crate__api__press__PressCore_verify_code_impl(port, ptr, rust_vec_len, data_len)
         }
+        103 => wire__crate__api__press__press_asset_default_impl(port, ptr, rust_vec_len, data_len),
+        104 => wire__crate__api__press__press_brief_default_impl(port, ptr, rust_vec_len, data_len),
+        105 => {
+            wire__crate__api__press__press_campaign_default_impl(port, ptr, rust_vec_len, data_len)
+        }
+        106 => {
+            wire__crate__api__press__press_contact_default_impl(port, ptr, rust_vec_len, data_len)
+        }
+        107 => {
+            wire__crate__api__press__press_content_default_impl(port, ptr, rust_vec_len, data_len)
+        }
+        108 => wire__crate__api__press__press_feed_default_impl(port, ptr, rust_vec_len, data_len),
+        109 => wire__crate__api__press__press_geo_prompt_default_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        110 => {
+            wire__crate__api__press__press_keyword_default_impl(port, ptr, rust_vec_len, data_len)
+        }
+        111 => wire__crate__api__press__press_list_default_impl(port, ptr, rust_vec_len, data_len),
+        112 => wire__crate__api__press__press_list_member_default_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        113 => {
+            wire__crate__api__press__press_mention_default_impl(port, ptr, rust_vec_len, data_len)
+        }
+        114 => {
+            wire__crate__api__press__press_outlet_default_impl(port, ptr, rust_vec_len, data_len)
+        }
+        115 => wire__crate__api__press__press_pitch_default_impl(port, ptr, rust_vec_len, data_len),
+        116 => {
+            wire__crate__api__press__press_release_default_impl(port, ptr, rust_vec_len, data_len)
+        }
         _ => unreachable!(),
     }
 }
@@ -7719,7 +8211,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::FailureKind>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressAsset {
+impl flutter_rust_bridge::IntoDart for crate::api::press::PressAsset {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -7735,16 +8227,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PressAsset {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::PressAsset {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressAsset>
-    for crate::api::core::PressAsset
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::press::PressAsset {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressAsset>
+    for crate::api::press::PressAsset
 {
-    fn into_into_dart(self) -> crate::api::core::PressAsset {
+    fn into_into_dart(self) -> crate::api::press::PressAsset {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressAttachment> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::press::PressAttachment> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.name.into_into_dart().into_dart(),
@@ -7754,18 +8246,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressAttachm
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::PressAttachment>
+    for FrbWrapper<crate::api::press::PressAttachment>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressAttachment>>
-    for crate::api::core::PressAttachment
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::press::PressAttachment>>
+    for crate::api::press::PressAttachment
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressAttachment> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::press::PressAttachment> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressBrief {
+impl flutter_rust_bridge::IntoDart for crate::api::press::PressBrief {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -7781,16 +8273,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PressBrief {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::PressBrief {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressBrief>
-    for crate::api::core::PressBrief
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::press::PressBrief {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressBrief>
+    for crate::api::press::PressBrief
 {
-    fn into_into_dart(self) -> crate::api::core::PressBrief {
+    fn into_into_dart(self) -> crate::api::press::PressBrief {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressCalendarItem> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::press::PressCalendarItem> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.kind.into_into_dart().into_dart(),
@@ -7803,18 +8295,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressCalenda
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::PressCalendarItem>
+    for FrbWrapper<crate::api::press::PressCalendarItem>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressCalendarItem>>
-    for crate::api::core::PressCalendarItem
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::press::PressCalendarItem>>
+    for crate::api::press::PressCalendarItem
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressCalendarItem> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::press::PressCalendarItem> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressCampaign {
+impl flutter_rust_bridge::IntoDart for crate::api::press::PressCampaign {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -7833,18 +8325,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PressCampaign {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressCampaign
+    for crate::api::press::PressCampaign
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressCampaign>
-    for crate::api::core::PressCampaign
+impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressCampaign>
+    for crate::api::press::PressCampaign
 {
-    fn into_into_dart(self) -> crate::api::core::PressCampaign {
+    fn into_into_dart(self) -> crate::api::press::PressCampaign {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressChatLine> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::press::PressChatLine> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.role.into_into_dart().into_dart(),
@@ -7854,18 +8346,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressChatLin
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::PressChatLine>
+    for FrbWrapper<crate::api::press::PressChatLine>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressChatLine>>
-    for crate::api::core::PressChatLine
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::press::PressChatLine>>
+    for crate::api::press::PressChatLine
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressChatLine> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::press::PressChatLine> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressContact {
+impl flutter_rust_bridge::IntoDart for crate::api::press::PressContact {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -7881,18 +8373,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PressContact {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressContact
+    for crate::api::press::PressContact
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressContact>
-    for crate::api::core::PressContact
+impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressContact>
+    for crate::api::press::PressContact
 {
-    fn into_into_dart(self) -> crate::api::core::PressContact {
+    fn into_into_dart(self) -> crate::api::press::PressContact {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressContent {
+impl flutter_rust_bridge::IntoDart for crate::api::press::PressContent {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -7915,18 +8407,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PressContent {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressContent
+    for crate::api::press::PressContent
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressContent>
-    for crate::api::core::PressContent
+impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressContent>
+    for crate::api::press::PressContent
 {
-    fn into_into_dart(self) -> crate::api::core::PressContent {
+    fn into_into_dart(self) -> crate::api::press::PressContent {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressDeskCounts> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::press::PressDeskCounts> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.active_campaigns.into_into_dart().into_dart(),
@@ -7939,18 +8431,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressDeskCou
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::PressDeskCounts>
+    for FrbWrapper<crate::api::press::PressDeskCounts>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressDeskCounts>>
-    for crate::api::core::PressDeskCounts
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::press::PressDeskCounts>>
+    for crate::api::press::PressDeskCounts
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressDeskCounts> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::press::PressDeskCounts> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressDeskRun> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::press::PressDeskRun> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.kind.into_into_dart().into_dart(),
@@ -7964,18 +8456,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressDeskRun
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::PressDeskRun>
+    for FrbWrapper<crate::api::press::PressDeskRun>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressDeskRun>>
-    for crate::api::core::PressDeskRun
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::press::PressDeskRun>>
+    for crate::api::press::PressDeskRun
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressDeskRun> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::press::PressDeskRun> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressDoor {
+impl flutter_rust_bridge::IntoDart for crate::api::press::PressDoor {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.needs_organization.into_into_dart().into_dart(),
@@ -7984,16 +8476,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PressDoor {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::PressDoor {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressDoor>
-    for crate::api::core::PressDoor
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::press::PressDoor {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressDoor>
+    for crate::api::press::PressDoor
 {
-    fn into_into_dart(self) -> crate::api::core::PressDoor {
+    fn into_into_dart(self) -> crate::api::press::PressDoor {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressDraft> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::press::PressDraft> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.title_en.into_into_dart().into_dart(),
@@ -8005,18 +8497,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressDraft> 
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::PressDraft>
+    for FrbWrapper<crate::api::press::PressDraft>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressDraft>>
-    for crate::api::core::PressDraft
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::press::PressDraft>>
+    for crate::api::press::PressDraft
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressDraft> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::press::PressDraft> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressFeed {
+impl flutter_rust_bridge::IntoDart for crate::api::press::PressFeed {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -8030,16 +8522,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PressFeed {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::PressFeed {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressFeed>
-    for crate::api::core::PressFeed
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::press::PressFeed {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressFeed>
+    for crate::api::press::PressFeed
 {
-    fn into_into_dart(self) -> crate::api::core::PressFeed {
+    fn into_into_dart(self) -> crate::api::press::PressFeed {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressGeoPrompt {
+impl flutter_rust_bridge::IntoDart for crate::api::press::PressGeoPrompt {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -8057,18 +8549,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PressGeoPrompt {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressGeoPrompt
+    for crate::api::press::PressGeoPrompt
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressGeoPrompt>
-    for crate::api::core::PressGeoPrompt
+impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressGeoPrompt>
+    for crate::api::press::PressGeoPrompt
 {
-    fn into_into_dart(self) -> crate::api::core::PressGeoPrompt {
+    fn into_into_dart(self) -> crate::api::press::PressGeoPrompt {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressKeyword {
+impl flutter_rust_bridge::IntoDart for crate::api::press::PressKeyword {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -8084,18 +8576,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PressKeyword {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressKeyword
+    for crate::api::press::PressKeyword
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressKeyword>
-    for crate::api::core::PressKeyword
+impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressKeyword>
+    for crate::api::press::PressKeyword
 {
-    fn into_into_dart(self) -> crate::api::core::PressKeyword {
+    fn into_into_dart(self) -> crate::api::press::PressKeyword {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressLinkMeta> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::press::PressLinkMeta> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.title.into_into_dart().into_dart(),
@@ -8107,18 +8599,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressLinkMet
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::PressLinkMeta>
+    for FrbWrapper<crate::api::press::PressLinkMeta>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressLinkMeta>>
-    for crate::api::core::PressLinkMeta
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::press::PressLinkMeta>>
+    for crate::api::press::PressLinkMeta
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressLinkMeta> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::press::PressLinkMeta> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressList {
+impl flutter_rust_bridge::IntoDart for crate::api::press::PressList {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -8131,16 +8623,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PressList {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::PressList {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressList>
-    for crate::api::core::PressList
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::press::PressList {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressList>
+    for crate::api::press::PressList
 {
-    fn into_into_dart(self) -> crate::api::core::PressList {
+    fn into_into_dart(self) -> crate::api::press::PressList {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressListMember {
+impl flutter_rust_bridge::IntoDart for crate::api::press::PressListMember {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -8153,18 +8645,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PressListMember {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressListMember
+    for crate::api::press::PressListMember
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressListMember>
-    for crate::api::core::PressListMember
+impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressListMember>
+    for crate::api::press::PressListMember
 {
-    fn into_into_dart(self) -> crate::api::core::PressListMember {
+    fn into_into_dart(self) -> crate::api::press::PressListMember {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressMembership {
+impl flutter_rust_bridge::IntoDart for crate::api::press::PressMembership {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.organization_id.into_into_dart().into_dart(),
@@ -8177,18 +8669,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PressMembership {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressMembership
+    for crate::api::press::PressMembership
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressMembership>
-    for crate::api::core::PressMembership
+impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressMembership>
+    for crate::api::press::PressMembership
 {
-    fn into_into_dart(self) -> crate::api::core::PressMembership {
+    fn into_into_dart(self) -> crate::api::press::PressMembership {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressMention {
+impl flutter_rust_bridge::IntoDart for crate::api::press::PressMention {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -8207,18 +8699,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PressMention {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressMention
+    for crate::api::press::PressMention
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressMention>
-    for crate::api::core::PressMention
+impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressMention>
+    for crate::api::press::PressMention
 {
-    fn into_into_dart(self) -> crate::api::core::PressMention {
+    fn into_into_dart(self) -> crate::api::press::PressMention {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressOutlet {
+impl flutter_rust_bridge::IntoDart for crate::api::press::PressOutlet {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -8234,16 +8726,19 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PressOutlet {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::PressOutlet {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressOutlet>
-    for crate::api::core::PressOutlet
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::press::PressOutlet
 {
-    fn into_into_dart(self) -> crate::api::core::PressOutlet {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressOutlet>
+    for crate::api::press::PressOutlet
+{
+    fn into_into_dart(self) -> crate::api::press::PressOutlet {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressOwnModel> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::press::PressOwnModel> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.url.into_into_dart().into_dart(),
@@ -8255,18 +8750,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressOwnMode
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::PressOwnModel>
+    for FrbWrapper<crate::api::press::PressOwnModel>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressOwnModel>>
-    for crate::api::core::PressOwnModel
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::press::PressOwnModel>>
+    for crate::api::press::PressOwnModel
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressOwnModel> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::press::PressOwnModel> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressPaigeAction> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::press::PressPaigeAction> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.kind.into_into_dart().into_dart(),
@@ -8279,18 +8774,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressPaigeAc
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::PressPaigeAction>
+    for FrbWrapper<crate::api::press::PressPaigeAction>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressPaigeAction>>
-    for crate::api::core::PressPaigeAction
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::press::PressPaigeAction>>
+    for crate::api::press::PressPaigeAction
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressPaigeAction> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::press::PressPaigeAction> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressPaigeMessage> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::press::PressPaigeMessage> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.role.into_into_dart().into_dart(),
@@ -8303,18 +8798,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressPaigeMe
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::PressPaigeMessage>
+    for FrbWrapper<crate::api::press::PressPaigeMessage>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressPaigeMessage>>
-    for crate::api::core::PressPaigeMessage
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::press::PressPaigeMessage>>
+    for crate::api::press::PressPaigeMessage
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressPaigeMessage> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::press::PressPaigeMessage> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressPaigeReply> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::press::PressPaigeReply> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.kind.into_into_dart().into_dart(),
@@ -8329,18 +8824,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressPaigeRe
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::PressPaigeReply>
+    for FrbWrapper<crate::api::press::PressPaigeReply>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressPaigeReply>>
-    for crate::api::core::PressPaigeReply
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::press::PressPaigeReply>>
+    for crate::api::press::PressPaigeReply
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressPaigeReply> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::press::PressPaigeReply> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressPaigeThread> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::press::PressPaigeThread> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -8352,18 +8847,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressPaigeTh
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::PressPaigeThread>
+    for FrbWrapper<crate::api::press::PressPaigeThread>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressPaigeThread>>
-    for crate::api::core::PressPaigeThread
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::press::PressPaigeThread>>
+    for crate::api::press::PressPaigeThread
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressPaigeThread> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::press::PressPaigeThread> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressPaigeTurn> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::press::PressPaigeTurn> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.kind.into_into_dart().into_dart(),
@@ -8375,18 +8870,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressPaigeTu
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::PressPaigeTurn>
+    for FrbWrapper<crate::api::press::PressPaigeTurn>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressPaigeTurn>>
-    for crate::api::core::PressPaigeTurn
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::press::PressPaigeTurn>>
+    for crate::api::press::PressPaigeTurn
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressPaigeTurn> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::press::PressPaigeTurn> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressPitch {
+impl flutter_rust_bridge::IntoDart for crate::api::press::PressPitch {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -8407,16 +8902,16 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PressPitch {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::PressPitch {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressPitch>
-    for crate::api::core::PressPitch
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::press::PressPitch {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressPitch>
+    for crate::api::press::PressPitch
 {
-    fn into_into_dart(self) -> crate::api::core::PressPitch {
+    fn into_into_dart(self) -> crate::api::press::PressPitch {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::core::PressRelease {
+impl flutter_rust_bridge::IntoDart for crate::api::press::PressRelease {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -8438,18 +8933,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PressRelease {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::core::PressRelease
+    for crate::api::press::PressRelease
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::core::PressRelease>
-    for crate::api::core::PressRelease
+impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressRelease>
+    for crate::api::press::PressRelease
 {
-    fn into_into_dart(self) -> crate::api::core::PressRelease {
+    fn into_into_dart(self) -> crate::api::press::PressRelease {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressReport> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::press::PressReport> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.month.into_into_dart().into_dart(),
@@ -8479,18 +8974,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressReport>
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::PressReport>
+    for FrbWrapper<crate::api::press::PressReport>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressReport>>
-    for crate::api::core::PressReport
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::press::PressReport>>
+    for crate::api::press::PressReport
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressReport> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::press::PressReport> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressReportOutlet> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::press::PressReportOutlet> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.name.into_into_dart().into_dart(),
@@ -8500,18 +8995,18 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressReportO
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::PressReportOutlet>
+    for FrbWrapper<crate::api::press::PressReportOutlet>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressReportOutlet>>
-    for crate::api::core::PressReportOutlet
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::press::PressReportOutlet>>
+    for crate::api::press::PressReportOutlet
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressReportOutlet> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::press::PressReportOutlet> {
         self.into()
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressSuggestion> {
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::press::PressSuggestion> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.0.id.into_into_dart().into_dart(),
@@ -8526,13 +9021,13 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::core::PressSuggest
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::core::PressSuggestion>
+    for FrbWrapper<crate::api::press::PressSuggestion>
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::core::PressSuggestion>>
-    for crate::api::core::PressSuggestion
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::press::PressSuggestion>>
+    for crate::api::press::PressSuggestion
 {
-    fn into_into_dart(self) -> FrbWrapper<crate::api::core::PressSuggestion> {
+    fn into_into_dart(self) -> FrbWrapper<crate::api::press::PressSuggestion> {
         self.into()
     }
 }
@@ -8755,232 +9250,232 @@ impl SseEncode for Vec<crate::api::core::AgentStep> {
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressAsset> {
+impl SseEncode for Vec<crate::api::press::PressAsset> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressAsset>::sse_encode(item, serializer);
+            <crate::api::press::PressAsset>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressAttachment> {
+impl SseEncode for Vec<crate::api::press::PressAttachment> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressAttachment>::sse_encode(item, serializer);
+            <crate::api::press::PressAttachment>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressBrief> {
+impl SseEncode for Vec<crate::api::press::PressBrief> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressBrief>::sse_encode(item, serializer);
+            <crate::api::press::PressBrief>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressCalendarItem> {
+impl SseEncode for Vec<crate::api::press::PressCalendarItem> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressCalendarItem>::sse_encode(item, serializer);
+            <crate::api::press::PressCalendarItem>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressCampaign> {
+impl SseEncode for Vec<crate::api::press::PressCampaign> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressCampaign>::sse_encode(item, serializer);
+            <crate::api::press::PressCampaign>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressChatLine> {
+impl SseEncode for Vec<crate::api::press::PressChatLine> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressChatLine>::sse_encode(item, serializer);
+            <crate::api::press::PressChatLine>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressContact> {
+impl SseEncode for Vec<crate::api::press::PressContact> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressContact>::sse_encode(item, serializer);
+            <crate::api::press::PressContact>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressContent> {
+impl SseEncode for Vec<crate::api::press::PressContent> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressContent>::sse_encode(item, serializer);
+            <crate::api::press::PressContent>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressDeskRun> {
+impl SseEncode for Vec<crate::api::press::PressDeskRun> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressDeskRun>::sse_encode(item, serializer);
+            <crate::api::press::PressDeskRun>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressFeed> {
+impl SseEncode for Vec<crate::api::press::PressFeed> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressFeed>::sse_encode(item, serializer);
+            <crate::api::press::PressFeed>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressGeoPrompt> {
+impl SseEncode for Vec<crate::api::press::PressGeoPrompt> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressGeoPrompt>::sse_encode(item, serializer);
+            <crate::api::press::PressGeoPrompt>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressKeyword> {
+impl SseEncode for Vec<crate::api::press::PressKeyword> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressKeyword>::sse_encode(item, serializer);
+            <crate::api::press::PressKeyword>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressList> {
+impl SseEncode for Vec<crate::api::press::PressList> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressList>::sse_encode(item, serializer);
+            <crate::api::press::PressList>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressListMember> {
+impl SseEncode for Vec<crate::api::press::PressListMember> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressListMember>::sse_encode(item, serializer);
+            <crate::api::press::PressListMember>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressMembership> {
+impl SseEncode for Vec<crate::api::press::PressMembership> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressMembership>::sse_encode(item, serializer);
+            <crate::api::press::PressMembership>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressMention> {
+impl SseEncode for Vec<crate::api::press::PressMention> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressMention>::sse_encode(item, serializer);
+            <crate::api::press::PressMention>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressOutlet> {
+impl SseEncode for Vec<crate::api::press::PressOutlet> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressOutlet>::sse_encode(item, serializer);
+            <crate::api::press::PressOutlet>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressPaigeMessage> {
+impl SseEncode for Vec<crate::api::press::PressPaigeMessage> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressPaigeMessage>::sse_encode(item, serializer);
+            <crate::api::press::PressPaigeMessage>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressPaigeThread> {
+impl SseEncode for Vec<crate::api::press::PressPaigeThread> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressPaigeThread>::sse_encode(item, serializer);
+            <crate::api::press::PressPaigeThread>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressPitch> {
+impl SseEncode for Vec<crate::api::press::PressPitch> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressPitch>::sse_encode(item, serializer);
+            <crate::api::press::PressPitch>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressRelease> {
+impl SseEncode for Vec<crate::api::press::PressRelease> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressRelease>::sse_encode(item, serializer);
+            <crate::api::press::PressRelease>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressReportOutlet> {
+impl SseEncode for Vec<crate::api::press::PressReportOutlet> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressReportOutlet>::sse_encode(item, serializer);
+            <crate::api::press::PressReportOutlet>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::core::PressSuggestion> {
+impl SseEncode for Vec<crate::api::press::PressSuggestion> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::core::PressSuggestion>::sse_encode(item, serializer);
+            <crate::api::press::PressSuggestion>::sse_encode(item, serializer);
         }
     }
 }
@@ -9015,32 +9510,32 @@ impl SseEncode for Option<String> {
     }
 }
 
-impl SseEncode for Option<crate::api::core::PressMembership> {
+impl SseEncode for Option<crate::api::press::PressMembership> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::core::PressMembership>::sse_encode(value, serializer);
+            <crate::api::press::PressMembership>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::core::PressOwnModel> {
+impl SseEncode for Option<crate::api::press::PressOwnModel> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::core::PressOwnModel>::sse_encode(value, serializer);
+            <crate::api::press::PressOwnModel>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::core::PressPaigeAction> {
+impl SseEncode for Option<crate::api::press::PressPaigeAction> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::core::PressPaigeAction>::sse_encode(value, serializer);
+            <crate::api::press::PressPaigeAction>::sse_encode(value, serializer);
         }
     }
 }
@@ -9065,7 +9560,7 @@ impl SseEncode for Option<u8> {
     }
 }
 
-impl SseEncode for crate::api::core::PressAsset {
+impl SseEncode for crate::api::press::PressAsset {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9080,7 +9575,7 @@ impl SseEncode for crate::api::core::PressAsset {
     }
 }
 
-impl SseEncode for crate::api::core::PressAttachment {
+impl SseEncode for crate::api::press::PressAttachment {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.name, serializer);
@@ -9088,7 +9583,7 @@ impl SseEncode for crate::api::core::PressAttachment {
     }
 }
 
-impl SseEncode for crate::api::core::PressBrief {
+impl SseEncode for crate::api::press::PressBrief {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9103,7 +9598,7 @@ impl SseEncode for crate::api::core::PressBrief {
     }
 }
 
-impl SseEncode for crate::api::core::PressCalendarItem {
+impl SseEncode for crate::api::press::PressCalendarItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.kind, serializer);
@@ -9114,7 +9609,7 @@ impl SseEncode for crate::api::core::PressCalendarItem {
     }
 }
 
-impl SseEncode for crate::api::core::PressCampaign {
+impl SseEncode for crate::api::press::PressCampaign {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9131,7 +9626,7 @@ impl SseEncode for crate::api::core::PressCampaign {
     }
 }
 
-impl SseEncode for crate::api::core::PressChatLine {
+impl SseEncode for crate::api::press::PressChatLine {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.role, serializer);
@@ -9139,7 +9634,7 @@ impl SseEncode for crate::api::core::PressChatLine {
     }
 }
 
-impl SseEncode for crate::api::core::PressContact {
+impl SseEncode for crate::api::press::PressContact {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9153,7 +9648,7 @@ impl SseEncode for crate::api::core::PressContact {
     }
 }
 
-impl SseEncode for crate::api::core::PressContent {
+impl SseEncode for crate::api::press::PressContent {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9174,7 +9669,7 @@ impl SseEncode for crate::api::core::PressContent {
     }
 }
 
-impl SseEncode for crate::api::core::PressDeskCounts {
+impl SseEncode for crate::api::press::PressDeskCounts {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <u32>::sse_encode(self.active_campaigns, serializer);
@@ -9185,7 +9680,7 @@ impl SseEncode for crate::api::core::PressDeskCounts {
     }
 }
 
-impl SseEncode for crate::api::core::PressDeskRun {
+impl SseEncode for crate::api::press::PressDeskRun {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.kind, serializer);
@@ -9197,15 +9692,15 @@ impl SseEncode for crate::api::core::PressDeskRun {
     }
 }
 
-impl SseEncode for crate::api::core::PressDoor {
+impl SseEncode for crate::api::press::PressDoor {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.needs_organization, serializer);
-        <Vec<crate::api::core::PressMembership>>::sse_encode(self.memberships, serializer);
+        <Vec<crate::api::press::PressMembership>>::sse_encode(self.memberships, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::PressDraft {
+impl SseEncode for crate::api::press::PressDraft {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.title_en, serializer);
@@ -9215,7 +9710,7 @@ impl SseEncode for crate::api::core::PressDraft {
     }
 }
 
-impl SseEncode for crate::api::core::PressFeed {
+impl SseEncode for crate::api::press::PressFeed {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9228,7 +9723,7 @@ impl SseEncode for crate::api::core::PressFeed {
     }
 }
 
-impl SseEncode for crate::api::core::PressGeoPrompt {
+impl SseEncode for crate::api::press::PressGeoPrompt {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9244,7 +9739,7 @@ impl SseEncode for crate::api::core::PressGeoPrompt {
     }
 }
 
-impl SseEncode for crate::api::core::PressKeyword {
+impl SseEncode for crate::api::press::PressKeyword {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9258,7 +9753,7 @@ impl SseEncode for crate::api::core::PressKeyword {
     }
 }
 
-impl SseEncode for crate::api::core::PressLinkMeta {
+impl SseEncode for crate::api::press::PressLinkMeta {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.title, serializer);
@@ -9268,7 +9763,7 @@ impl SseEncode for crate::api::core::PressLinkMeta {
     }
 }
 
-impl SseEncode for crate::api::core::PressList {
+impl SseEncode for crate::api::press::PressList {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9280,7 +9775,7 @@ impl SseEncode for crate::api::core::PressList {
     }
 }
 
-impl SseEncode for crate::api::core::PressListMember {
+impl SseEncode for crate::api::press::PressListMember {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9291,7 +9786,7 @@ impl SseEncode for crate::api::core::PressListMember {
     }
 }
 
-impl SseEncode for crate::api::core::PressMembership {
+impl SseEncode for crate::api::press::PressMembership {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.organization_id, serializer);
@@ -9302,7 +9797,7 @@ impl SseEncode for crate::api::core::PressMembership {
     }
 }
 
-impl SseEncode for crate::api::core::PressMention {
+impl SseEncode for crate::api::press::PressMention {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9319,7 +9814,7 @@ impl SseEncode for crate::api::core::PressMention {
     }
 }
 
-impl SseEncode for crate::api::core::PressOutlet {
+impl SseEncode for crate::api::press::PressOutlet {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9334,7 +9829,7 @@ impl SseEncode for crate::api::core::PressOutlet {
     }
 }
 
-impl SseEncode for crate::api::core::PressOwnModel {
+impl SseEncode for crate::api::press::PressOwnModel {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.url, serializer);
@@ -9344,7 +9839,7 @@ impl SseEncode for crate::api::core::PressOwnModel {
     }
 }
 
-impl SseEncode for crate::api::core::PressPaigeAction {
+impl SseEncode for crate::api::press::PressPaigeAction {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.kind, serializer);
@@ -9355,31 +9850,31 @@ impl SseEncode for crate::api::core::PressPaigeAction {
     }
 }
 
-impl SseEncode for crate::api::core::PressPaigeMessage {
+impl SseEncode for crate::api::press::PressPaigeMessage {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.role, serializer);
         <String>::sse_encode(self.content, serializer);
         <Option<String>>::sse_encode(self.at, serializer);
         <Option<String>>::sse_encode(self.message_id, serializer);
-        <Option<crate::api::core::PressPaigeAction>>::sse_encode(self.action, serializer);
+        <Option<crate::api::press::PressPaigeAction>>::sse_encode(self.action, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::PressPaigeReply {
+impl SseEncode for crate::api::press::PressPaigeReply {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.kind, serializer);
         <Option<String>>::sse_encode(self.thread_id, serializer);
         <String>::sse_encode(self.reply, serializer);
         <bool>::sse_encode(self.others, serializer);
-        <Option<crate::api::core::PressPaigeAction>>::sse_encode(self.action, serializer);
+        <Option<crate::api::press::PressPaigeAction>>::sse_encode(self.action, serializer);
         <Vec<String>>::sse_encode(self.sources, serializer);
         <Vec<String>>::sse_encode(self.suggests, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::PressPaigeThread {
+impl SseEncode for crate::api::press::PressPaigeThread {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9389,17 +9884,17 @@ impl SseEncode for crate::api::core::PressPaigeThread {
     }
 }
 
-impl SseEncode for crate::api::core::PressPaigeTurn {
+impl SseEncode for crate::api::press::PressPaigeTurn {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.kind, serializer);
         <bool>::sse_encode(self.others, serializer);
         <Option<String>>::sse_encode(self.crisis_reply, serializer);
-        <Vec<crate::api::core::PressChatLine>>::sse_encode(self.lines, serializer);
+        <Vec<crate::api::press::PressChatLine>>::sse_encode(self.lines, serializer);
     }
 }
 
-impl SseEncode for crate::api::core::PressPitch {
+impl SseEncode for crate::api::press::PressPitch {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9419,7 +9914,7 @@ impl SseEncode for crate::api::core::PressPitch {
     }
 }
 
-impl SseEncode for crate::api::core::PressRelease {
+impl SseEncode for crate::api::press::PressRelease {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -9439,7 +9934,7 @@ impl SseEncode for crate::api::core::PressRelease {
     }
 }
 
-impl SseEncode for crate::api::core::PressReport {
+impl SseEncode for crate::api::press::PressReport {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.month, serializer);
@@ -9448,7 +9943,7 @@ impl SseEncode for crate::api::core::PressReport {
         <u32>::sse_encode(self.positive, serializer);
         <u32>::sse_encode(self.neutral, serializer);
         <u32>::sse_encode(self.negative, serializer);
-        <Vec<crate::api::core::PressReportOutlet>>::sse_encode(self.top_outlets, serializer);
+        <Vec<crate::api::press::PressReportOutlet>>::sse_encode(self.top_outlets, serializer);
         <u32>::sse_encode(self.content_published, serializer);
         <u32>::sse_encode(self.campaigns_draft, serializer);
         <u32>::sse_encode(self.campaigns_active, serializer);
@@ -9467,7 +9962,7 @@ impl SseEncode for crate::api::core::PressReport {
     }
 }
 
-impl SseEncode for crate::api::core::PressReportOutlet {
+impl SseEncode for crate::api::press::PressReportOutlet {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.name, serializer);
@@ -9475,7 +9970,7 @@ impl SseEncode for crate::api::core::PressReportOutlet {
     }
 }
 
-impl SseEncode for crate::api::core::PressSuggestion {
+impl SseEncode for crate::api::press::PressSuggestion {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);

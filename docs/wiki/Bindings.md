@@ -153,9 +153,8 @@ width 80, and the repo's format check is at 100.
   generator.
 - **It is still the monolithic native slice** for the other products while
   ADR-0031 moves product by product. Library's shelf/own surface is only on
-  its owned `LibraryCore` product object. Careers' product surface is only on
-  its owned `CareersCore` object. Press's product surface is also on its
-  owned `PressCore` object while its monolithic compatibility methods remain;
+  its owned `LibraryCore` product object. Careers' and Press's product
+  surfaces are only on their owned `CareersCore`/`PressCore` objects;
   the crate itself still depends on
   `all-products` and `preview`.
 - **Library's facade records, Wellness's extracted exact-shape records, HR's

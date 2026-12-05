@@ -151,7 +151,12 @@ impl Core {
     /// # Errors
     /// As [`Core::open`].
     #[cfg(feature = "press_workspace")]
-    pub fn open_press(db_path: &Path, key: &[u8; 32], url: &str, anon_key: &str) -> Result<Self> {
+    pub(crate) fn open_press(
+        db_path: &Path,
+        key: &[u8; 32],
+        url: &str,
+        anon_key: &str,
+    ) -> Result<Self> {
         Self::open(
             db_path,
             key,
