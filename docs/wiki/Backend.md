@@ -153,8 +153,8 @@ As of 2026-12-06:
   APNs and FCM all send the same fixed-text wake, with dead tokens
   pruned. Wellness's platform apps now implement owner-scoped token
   registration, rotation refresh and removal; native delivery remains
-  inactive until the founder sets the APNs/FCM secrets, supplies the
-  client Firebase configuration and verifies a live wake on hardware.
+  inactive until the founder sets the APNs/FCM secrets, supplies Android's
+  Android client Firebase configuration, completes iOS signing and verifies a live wake on hardware.
 - **AI-gateway controls are implemented but inactive.** Wellness and
   Invest carry provider-chain routing tests, OpenRouter zero-retention
   routing preferences, priced cost telemetry and spend/usage ceiling
@@ -170,7 +170,7 @@ From ADR-0001, section 3:
   general row-level replication model is still not built; current sync is
   feature-specific.
 - **Native push activation**: founder-set Apple/Firebase secrets, the
-  client Firebase dart-defines, signing-capability verification and a live
+  Android client Firebase dart-defines, iOS signing-capability verification and a live
   wake on Android/iOS hardware. Token registration itself is implemented.
 - **Cloud re-enable verification** after the legal/consent gate: active
   budget values, cost alerts, evals, provider enablement and rollback.

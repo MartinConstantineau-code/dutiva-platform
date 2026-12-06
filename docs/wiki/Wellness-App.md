@@ -637,23 +637,23 @@ cd apps/wellness && flutter run --dart-define=SUPABASE_URL=... --dart-define=SUP
 cd apps/wellness && flutter build apk --release --target-platform android-arm64,android-x64
 ```
 
-Native push registration additionally takes the Wellness Firebase app's
+Android push registration additionally takes the Wellness Firebase app's
 public configuration as dart-defines (none is a delivery secret; APNs
-signing keys and FCM service-account credentials stay in the backend):
+signing keys and FCM service-account credentials stay in the backend).
+iOS registers with APNs directly through Runner and needs no Firebase
+configuration:
 
 ```bash
 --dart-define=FIREBASE_PROJECT_ID=...
 --dart-define=FIREBASE_SENDER_ID=...
 --dart-define=FIREBASE_ANDROID_API_KEY=...
 --dart-define=FIREBASE_ANDROID_APP_ID=...
---dart-define=FIREBASE_IOS_API_KEY=...
---dart-define=FIREBASE_IOS_APP_ID=...
 ```
 
 The Firebase Android app is package `ca.dutiva.wellness`; the iOS bundle
 and the backend's APNs topic are `ca.dutiva.dutivaWellness`. Without the
-dart-defines the app still runs; native reminders stay hidden, as they do
-when the platform cannot receive push.
+Android dart-defines the app still runs; Android reminders stay hidden, as
+they do when a platform cannot receive push.
 
 The Supabase settings are Wellness's own project, never Invest's or
 Dutiva Web's. The launch activity is
@@ -758,16 +758,17 @@ product's public key, `--dart-define=VAPID_PUBLIC=...`, the web's
 `VITE_VAPID_PUBLIC`); the address and keys go to the server through the
 core. On Android and iOS the same switch asks the system's notification
 permission and saves the native address through `save_device_token`: FCM
-on Android, the underlying APNs device token on iOS. A later open
-re-saves a rotated token without prompting; both off, sign-out and
-erasure remove the server registration as their rules require. While
+on Android, the operating system's APNs device token on iOS through
+Runner's direct platform channel (Firebase's iOS app-delegate proxy
+stays off). A later open re-saves a rotated token without prompting;
+both off, sign-out and erasure remove the server registration as their rules require. While
 on: the time, the days (one always stays) and a quiet week. Both off
 unsubscribe and forget the address. Notifications blocked, a browser
 that can't (on iPhone, before the app is installed) and a failed save
 each read as the web's line. Native delivery still needs the founder's
-APNs/FCM server secrets, the build's Firebase dart-defines and a live
-hardware wake. A refusal from the browser's push service reads as the
-failed save. 9 widget tests plus 5 native-registration tests.
+APNs/FCM server secrets, Android's Firebase dart-defines, iOS signing and
+a live hardware wake. A refusal from the browser's push service reads as the
+failed save. 9 widget tests plus 6 native-registration tests.
 
 **Carrying a memory** (ADR-0002) in the browser: sending uses the
 browser's share sheet (`navigator.share`, through `share_plus`);

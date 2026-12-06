@@ -42,8 +42,9 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_secure_storage: ^11.2.0
-  # Native APNs/FCM registration; Firebase project details arrive as build
-  # dart-defines, while all delivery credentials stay on the server.
+  # Android's native FCM registration (iOS uses Runner's direct APNs
+  # channel); Firebase project details arrive as build dart-defines, while
+  # all delivery credentials stay on the server.
   firebase_core: ^5.2.0
   firebase_messaging: ^17.1.0
   image_picker: ^1.2.4

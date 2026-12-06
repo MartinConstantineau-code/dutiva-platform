@@ -113,10 +113,10 @@ class NativePushRegistration implements NativePushPort {
       _synced = true;
       return;
     }
-    if (!await offer.allowed()) {
-      _synced = true;
-      return;
-    }
+    // Not being allowed is not terminal: the member can open the system's
+    // settings and allow notifications without the app learning of it. A
+    // later successful sync looks again; this check never prompts.
+    if (!await offer.allowed()) return;
     final token = await offer.token();
     final platform = await _platform;
     if (token == null || token.isEmpty || platform == null) return;

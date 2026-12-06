@@ -101,4 +101,21 @@ void main() {
     await push.subscribe();
     expect(await store.getString('${NativePushRegistration.tokenKey}.other'), 'token-other');
   });
+  test('permission refused outside the app does not end rotation refresh', () async {
+    final core = FakeCore()
+      ..reminders = const ReminderPrefs(
+        checkin: true,
+        habits: false,
+        timeLocal: '19:30',
+        days: 127,
+      );
+    final device = _Device()..allowedNow = false;
+    final push = _registration(core, device, const {});
+    await push.syncRegistered();
+    expect(core.deviceTokens, isEmpty);
+    device.allowedNow = true;
+    await push.syncRegistered();
+    expect(core.deviceTokens, {'token-a': 'fcm'});
+    expect(device.prompts, 0);
+  });
 }
