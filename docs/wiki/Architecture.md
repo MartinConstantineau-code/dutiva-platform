@@ -66,21 +66,34 @@ functions stay in the product repos (`dutiva-canada/invest`,
 
 ## Cargo features: one core, sliced per device
 
-`dutiva-core` builds only what a device class needs:
+`dutiva-core` builds only what a product and device class need
+([ADR-0031](../adr/0031-per-product-cores.md)). The core's default set is
+only `store` + `sync`. One umbrella feature per product composes its
+granular rules:
 
 | Feature | Pulls in | Used by |
 |---|---|---|
-| `store` | rusqlite, libsqlite3-sys, `dutiva-sqlcipher` | everything |
-| `sync` | `store`, ureq | everything that talks to a server |
-| `preview` | `sync` | both adapters (the seeded offline book) |
-| `memory` | `store` | default, and both adapters: the memory record (`memory.rs`) |
-| `voice` | `mira`, `lipsync` | default, and both adapters: Mira's voice (`voice.rs`, `call.rs`) |
-| `lipsync` | nothing | in `voice`: Mira's lips (`lipsync.rs`) |
-| `ai` | `memory` | on-device inference; not written yet |
+| `store` | rusqlite, libsqlite3-sys, `dutiva-sqlcipher` | every stateful build |
+| `sync` | `store`, ureq and the browser binding crates | everything that talks to a server |
+| `preview` | `sync` | seeded offline books/vaults for previews and binding checks |
+| `memory` | `store`, `dutiva-types` | the memory record (`memory.rs`) |
+| `invest`, `wellness`, `hr`, `careers`, `press`, `ops`, `sentinel`, `library` | each product's granular modules | one per app/product object |
+| `ai` | `memory` | reserved for on-device embeddings/small models; not implemented yet |
 
-The default set is `store`, `sync`, `memory`. The Flutter adapter takes
-the default set plus `preview`. The UniFFI adapter is the watch slice:
-`default-features = false` with `store`, `sync`, `memory`, `preview`.
+The granular module features (`steady`, `portfolio`, `checkups`,
+`trades`, `charter`, `news`, `checkin`, `mira`, `guide`, `practice`,
+`community`, `photo`, `live`, `habits`, `journal`, `voice`, `safety`,
+`reminders`, the workspace features, `shelf`, `agent` and the rest) are
+documented where they are defined in `core/dutiva-core/Cargo.toml`; the
+product umbrellas above compose them. `all-products` is only the explicit
+aggregate check surface; product clients should not name it.
+
+The Flutter bridge has an empty default surface; each app's cargokit
+configuration builds `--no-default-features --features <product>` (debug
+builds may add `preview`, `local-voice` or `voice-tuning`). The UniFFI
+crate's default is `all-products,preview` because the committed
+Kotlin/Swift sources are the cross-product check surface; a native client
+names only its own product, as Invest Wear does with `invest,preview`.
 
 ## Threading
 

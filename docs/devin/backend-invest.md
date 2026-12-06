@@ -6,62 +6,74 @@ Paste after `shared-rules.md` and `supabase-conventions.md`.
 
 ## Task
 
-Make Invest's backend serve every request the native core sends, so the
-live sync can be verified: `invest-bot` with every action the core
-calls (starting with `record-cash`), `invest-ai` for Tally's server
-turns, and the tables and views the core reads, all under RLS. Prepare;
-the founder applies and deploys.
+Verify and finish Invest's live backend rollout for the native core. The
+backend implementation now exists in the repository; the remaining work is
+deployment evidence, live contract verification, and any mismatch fixes.
+Do not redo already implemented schema or function work merely because the
+older prompt listed it.
 
 ## Repositories
 
 - `dutiva-canada/invest` (write): `supabase/migrations`,
   `supabase/functions/invest-bot`, `supabase/functions/invest-ai`,
   `docs/FACTS.md`.
-- `martin.constantineau/dutiva-platform` (read-only): the contract.
-  `docs/wiki/Backend.md` has the full table of calls; the source is
-  `core/dutiva-core/src/supabase.rs` and the Invest modules
-  (`ledger.rs`, `portfolio.rs`, `checkups.rs`, `charter*.rs`,
-  `trades.rs`, `tally.rs`, `news.rs`, `steady.rs`, and others the grep
-  finds).
+- `martin.constantineau/dutiva-platform` (read-only): the client contract.
+  `docs/wiki/Backend.md` has the call table; the source is
+  `core/dutiva-core/src/supabase.rs` and the Invest modules (`ledger.rs`,
+  `portfolio.rs`, `checkups.rs`, `charter*.rs`, `trades.rs`, `tally.rs`,
+  `news.rs`, `steady.rs`, and others the grep finds).
 
-## Where it stands
+## Where it stands (2026-12-06)
 
-The Invest web app runs against this project today; the native core is
-built and its live sync is not verified. Sign-in is invite-only
-(`create_user: false`; unknown emails get no code), and `redirect_to`
-is `https://invest.dutiva.ca/app`.
+- `invest-bot` implements the actions the native core calls, including
+  `record-cash` with one-application-per-`opId` handling, trade/dividend/
+  split actions, Charter actions, suggestion acceptance and
+  `delete-account`.
+- Migration `0030_invest_memory_vault` implements
+  `invest_memory_items`; migration `0034_memory_housekeeping_cron`
+  schedules the vault sweep. `invest-ai` reads confirmed, consented,
+  unexpired rows from the vault for Tally's context.
+- The provider-chain implementation includes OpenRouter routing
+  preferences with `provider.data_collection: "deny"`, usage claims,
+  priced telemetry and monthly budget/ceiling machinery. Provider rows
+  are still disabled and Dutiva cloud AI is off under ADR-0018.
+- What is **not** verified from the platform repository: whether the
+  current migrations and functions are applied/deployed live, and whether
+  a signed-in native holder can complete sync end to end.
 
 ## Work, one merge request each
 
-1. **Contract audit.** For every row of the Backend wiki page's table,
-   confirm the table, columns, filters, ordering and `::text` casts
-   exist, and every `invest-bot` and `invest-ai` action exists with the
-   body and answer the core expects. One table in the merge request:
-   call, present or missing, the file that serves it.
-2. **`invest-bot` actions the core needs**, missing ones first:
-   `record-cash` (applied once per `opId`; server computes
-   `balance_after`), `answer-check`, `save-checks` (409
-   `rewrite_reason_required`), `sign-charter`, `confirm-charter`,
-   `withdraw-charter`, `answer-decision`, `accept-suggestion`,
-   `execute-order` (the charter's 409 codes with `breaks, glass, needs,
-   words, minWords, coolingUntil`), `import-fill`, `record-dividend`,
-   `record-split`, `delete-account`. `ledger_write_failed` and
-   `rate_limited` mean "try later".
-3. **`invest-ai`**: `chat`, `reaction`, `undo-chat-action`,
-   `model-status`, through the AI gateway's provider chain. A crisis
-   turn never reaches a model (the device keeps it; the server refuses
-   one if it arrives).
-4. **RLS tests**: the enumeration test for every table the core reads or
-   writes; order approval and cancel only on `draft` or `queued`; a
-   holder reaches only their own rows.
-5. **AI gateway spend caps and per-route cost telemetry** (roadmap item
-   6): a cap per member per day, a refusal code when it is reached, and
-   a cost row per call.
-6. **Export and erasure** tested: the export reads each table in 1,000-row
-   pages; `delete-account` removes only Invest's account and data.
-7. **Founder actions**: the commands to apply the migrations and deploy
-   both functions, the redirect allow-list entry, and how to invite a
-   test holder so the platform's live sync can be checked.
+1. **Live deployment evidence.** Without changing production data, verify
+   and record which migrations are applied and which function revisions
+   are deployed. Produce one table: migration/function, live or missing,
+   evidence, action needed. Any live access or deployment remains a
+   founder-approved action under `shared-rules.md`.
+2. **Contract audit refresh.** Compare every row of the platform's
+   Backend wiki table with the current tables, columns, filters, ordering
+   and `::text` casts, and every `invest-bot`/`invest-ai` action, body,
+   answer and refusal code. Fix real mismatches; do not treat already
+   implemented actions as missing.
+3. **Signed-in native smoke.** With the founder's invited test holder,
+   verify the smallest live path: sign-in, one offline `record-cash`
+   resend with the same `opId` applied once, memory create/confirm/
+   consent/edit/delete sync, and pull. Clean up synthetic rows. Record
+   exact evidence and any failure codes.
+4. **Memory cutover verification.** Check the vault's row counts,
+   invariants, mirror behaviour, context view and housekeeping outcome on
+   scratch/local first; then verify live state where founder-approved.
+   Keep legacy `invest_memories` compatibility until the deliberate
+   cutover step.
+5. **Export and erasure verification.** Prove the export reads every
+   member-owned table in pages and `delete-account` removes only Invest's
+   account and data. Use synthetic data and clean it up.
+6. **Cloud re-enable preparation only after the legal/consent gate.**
+   Confirm budget rows and prices, unreadable/unpriced cost behaviour,
+   near/at-ceiling notices, eval results for the candidate route, consent
+   copy naming the aggregator, and rollback. Do not enable a provider row
+   in this session.
+7. **Founder actions** listed exactly: migrations/functions to apply or
+   deploy, auth/invite settings, test-account steps, provider secrets if
+   later approved, and rollback commands.
 
 ## Rules that bite here
 
@@ -69,10 +81,14 @@ is `https://invest.dutiva.ca/app`.
   and refusals hold to `docs/FACTS.md`.
 - Every check-up status, goal evaluation, signal and balance is written
   by the server; no client policy may write those columns.
+- Money and quantities are decimal text at the client boundary.
+- A crisis turn never reaches a model.
 - Vocabulary: "portfolio", never "book", in every user-facing string the
   functions return, in English and French.
 
 ## Done
 
-`supabase db reset` passes; function and RLS tests pass; the contract
-table has no "missing"; the founder actions are listed.
+`supabase db reset`, function tests and RLS tests pass; the contract
+table distinguishes implemented, live-verified, missing and not yet
+deployed; live evidence is recorded without exposing secrets or member
+data; founder actions are listed exactly.

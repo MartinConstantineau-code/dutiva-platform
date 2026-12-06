@@ -18,7 +18,9 @@ code in this repository. Read it alongside:
   it is stored.
 - [ADR-0004](../adr/0004-voice-sources.md) (proposed): where Mira's
   voice comes from, one contract for every source, the same voice on the
-  device before the server. Not built.
+  device before the server. The core/app/server pieces are implemented;
+  recordings, hosting secrets and device listening verification are not
+  done.
 - [ADR-0005](../adr/0005-local-first.md) (proposed): local-first.
   Offline is whole, safety never needs the network, Mira thinks on the
   device first, and the server is pay-per-use in Canada. Not built.
@@ -236,7 +238,7 @@ change. `dart run tool/check_docs.dart` catches the drift it can detect
 | [Internationalization](Internationalization.md) | `dutiva_l10n`: en/fr pairs, placeholders, money and date formats |
 | [Mira's voice](Voice.md) | Dictation, read aloud, the voice call and the video call (her lip-synced figure) in Wellness: where speech goes (ADR-0003), the core's rules, `dutiva_voice`, `dutiva_mira`, the app |
 | [Carrying memories](Carrying-Memories.md) | One memory from one Dutiva app to another, by the member's hand: the core's rules, `dutiva_carry`, the shared words, each app's screens |
-| [Memory and AI](Memory-and-AI.md) | The memory record (specified, with schema drafts) and cloud inference: not built yet |
+| [Memory and AI](Memory-and-AI.md) | The memory record and cloud inference: device/core and backend implementations, with live rollout verification mixed |
 | [Backend](Backend.md) | What the core calls on Supabase, and what stays in the product repos |
 | [Build and toolchain](Build-and-Toolchain.md) | Versions, machine setup, every build, running on emulators |
 | [Testing](Testing.md) | What is tested where, fakes, the preview book, the pre-commit gate |
