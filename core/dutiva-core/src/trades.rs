@@ -2870,6 +2870,58 @@ mod row_sync_tests {
         assert_eq!(fake.upserts.lock().unwrap().len(), 1);
     }
     #[test]
+    fn ordered_writes_to_one_row_all_go_even_with_one_stamp() {
+        let (core, fake, mut session) = row_core();
+        let stamp = "2026-12-06T10:00:00Z";
+        for symbol in ["XEQT", "XEQT.TO"] {
+            crate::row_sync::enqueue(
+                &core.db().conn,
+                "invest_watchlist",
+                "row-1",
+                "upsert",
+                &json!({
+                    "id": "row-1",
+                    "user_id": "user",
+                    "asset_class": "etf",
+                    "symbol": symbol,
+                    "updated_at": stamp,
+                }),
+                stamp,
+            )
+            .unwrap();
+        }
+
+        let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
+        assert_eq!(pushed, 2);
+        assert_eq!(fake.upserts.lock().unwrap().len(), 2);
+        assert_eq!(
+            fake.rows
+                .lock()
+                .unwrap()
+                .get(&("invest_watchlist".into(), "row-1".into()))
+                .cloned()
+                .unwrap()["symbol"],
+            "XEQT.TO"
+        );
+    }
+
+    #[test]
+    fn a_newer_server_tombstone_wins_without_recreating_the_row() {
+        let (core, fake, mut session) = row_core();
+        core.invest().watch("XEQT", "etf").unwrap();
+        let op = only_row_op(&core);
+        fake.tombs.lock().unwrap().insert(
+            ("invest_watchlist".into(), op.row_id.clone()),
+            "2999-01-01T00:00:00Z".into(),
+        );
+
+        let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
+        assert_eq!(pushed, 0);
+        assert!(fake.upserts.lock().unwrap().is_empty());
+        assert_eq!(core.db().pending_row_ops().unwrap(), Vec::new());
+    }
+
+    #[test]
     fn a_refusal_stays_but_does_not_block_an_independent_row() {
         let (core, fake, mut session) = row_core();
         core.invest().watch("XEQT", "etf").unwrap();
