@@ -637,6 +637,24 @@ cd apps/wellness && flutter run --dart-define=SUPABASE_URL=... --dart-define=SUP
 cd apps/wellness && flutter build apk --release --target-platform android-arm64,android-x64
 ```
 
+Native push registration additionally takes the Wellness Firebase app's
+public configuration as dart-defines (none is a delivery secret; APNs
+signing keys and FCM service-account credentials stay in the backend):
+
+```bash
+--dart-define=FIREBASE_PROJECT_ID=...
+--dart-define=FIREBASE_SENDER_ID=...
+--dart-define=FIREBASE_ANDROID_API_KEY=...
+--dart-define=FIREBASE_ANDROID_APP_ID=...
+--dart-define=FIREBASE_IOS_API_KEY=...
+--dart-define=FIREBASE_IOS_APP_ID=...
+```
+
+The Firebase Android app is package `ca.dutiva.wellness`; the iOS bundle
+and the backend's APNs topic are `ca.dutiva.dutivaWellness`. Without the
+dart-defines the app still runs; native reminders stay hidden, as they do
+when the platform cannot receive push.
+
 The Supabase settings are Wellness's own project, never Invest's or
 Dutiva Web's. The launch activity is
 `ca.dutiva.wellness/ca.dutiva.dutiva_wellness.MainActivity`.
@@ -731,17 +749,25 @@ Binding the vault's key to the passkey (WebAuthn PRF) is planned in
 [ADR-0032](../adr/0032-web-vault-key-on-the-passkey.md).
 
 **Reminders** (`reminders_card.dart`, on You; `web/push.js`;
-`reminders.rs` in the core): the web's rhythm for one quiet daily push,
-in the web's words. A switch turned on while this browser has no
-subscription (the first one on, or any change in a second browser while
-reminders are already on) asks the browser's permission and subscribes it (with the product's public key,
-`--dart-define=VAPID_PUBLIC=...`, the web's `VITE_VAPID_PUBLIC`); the
-address and keys go to the server through the core. While on: the time,
-the days (one always stays) and a quiet week. Both off unsubscribe and
-forget the address. Notifications blocked, a browser that can't (on
-iPhone, before the app is installed) and a failed save each read as the
-web's line. Shown only where a push can arrive: no device has push yet
-(ADR-0001, APNs and FCM). A refusal from the browser's push service reads as the failed save. 8 tests.
+`device_push.dart` and `native_push.dart` on Android/iOS; `reminders.rs`
+in the core): the web's rhythm for one quiet daily push, in the web's
+words. A switch turned on while this browser has no subscription (the
+first one on, or any change in a second browser while reminders are
+already on) asks the browser's permission and subscribes it (with the
+product's public key, `--dart-define=VAPID_PUBLIC=...`, the web's
+`VITE_VAPID_PUBLIC`); the address and keys go to the server through the
+core. On Android and iOS the same switch asks the system's notification
+permission and saves the native address through `save_device_token`: FCM
+on Android, the underlying APNs device token on iOS. A later open
+re-saves a rotated token without prompting; both off, sign-out and
+erasure remove the server registration as their rules require. While
+on: the time, the days (one always stays) and a quiet week. Both off
+unsubscribe and forget the address. Notifications blocked, a browser
+that can't (on iPhone, before the app is installed) and a failed save
+each read as the web's line. Native delivery still needs the founder's
+APNs/FCM server secrets, the build's Firebase dart-defines and a live
+hardware wake. A refusal from the browser's push service reads as the
+failed save. 9 widget tests plus 5 native-registration tests.
 
 **Carrying a memory** (ADR-0002) in the browser: sending uses the
 browser's share sheet (`navigator.share`, through `share_plus`);

@@ -1,13 +1,15 @@
 # ADR-0001: Native-first Dutiva platform — shared Rust core, Flutter clients, aggregator cloud inference
 
-**Status:** Proposed
+**Status:** Accepted (2026-12-06, confirmed by the founder)
 **Date:** 2026-11-08
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** Dutiva Wellness, Dutiva Invest, and every later Dutiva app
 and device.
 **Amended:** 2026-11-08 — moved to `dutiva-platform`; device reach
 (spatial computing, smartwatches, other devices) added as section 6;
-Invest replaces Wellness as the first product and the spike.
+Invest replaces Wellness as the first product and the spike. 2026-12-06 —
+accepted; action items 5 and 6 updated from the product backends' current
+migrations and edge functions.
 
 ## Context
 
@@ -563,10 +565,12 @@ headset builds (need macOS), a live sync against the Invest project
 3. [x] Specify the memory record and its sync rules as a schema +
        migration draft, mapping the existing `invest_memories` and Mira
        memory rows onto it (2026-11-10: `docs/specs/memory-record.md`
-       and its drafts in `docs/specs/memory/`; not applied. It refines
-       section 4: `source` names the author only, `scope` splits from a
-       consent column, and a delete erases the content at once and
-       keeps a tombstone).
+       and its drafts in `docs/specs/memory/`. The product backends now
+       carry the implementations: Wellness's
+       `20261120000000_portal_memory_items` and Invest's
+       `0030_invest_memory_vault`. It refines section 4: `source` names
+       the author only, `scope` splits from a consent column, and a delete
+       erases the content at once and keeps a tombstone).
 4. [x] Port the design tokens and the en/fr catalogues into
        `dutiva_design` and `dutiva_l10n` (2026-11-10, for Invest: tokens
        in one JSON source generating Dart and Kotlin; the shared common,
@@ -575,10 +579,20 @@ headset builds (need macOS), a live sync against the Invest project
        Android and Apple string resources generated from the catalogue
        for native clients, and Swift token output for both products.
        See the wiki's Design system and Internationalization pages).
-5. [ ] Add APNs/FCM to `portal-notify` alongside web push.
-6. [ ] AI gateway: add spend caps and per-route cost telemetry; add a
+5. [x] Add APNs/FCM to `portal-notify` alongside web push (2026-11-28:
+       Wellness's `portal_device_tokens` migration is applied and
+       `portal-notify` carries fixed-text APNs and FCM send paths beside
+       web push. Wellness's Android/iOS token registration is implemented
+       in the platform; the native channels still need founder-set secrets,
+       Firebase/APNs project configuration and live device verification
+       before a device can receive one).
+6. [x] AI gateway: add spend caps and per-route cost telemetry; add a
        `routingPrefs` entry and test for each new aggregator before its
-       row exists.
+       row exists (implemented in the Wellness and Invest backend repos:
+       priced telemetry, usage/spend ceilings, cloud-off tests, and
+       OpenRouter `provider.data_collection: "deny"` routing-pref tests.
+       Provider rows remain disabled; live activation, budget values and
+       alerting remain rollout verification).
 7. [ ] Privacy impact assessment (Law 25) for the cloud rung; update the
        Wellness and Invest consent notices to name the aggregator.
 8. [x] Write ADR-0002 (shared identity and cross-domain memory):

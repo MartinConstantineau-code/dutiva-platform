@@ -2497,6 +2497,7 @@ class FakeCore implements CorePort {
     days: 127,
   );
   final pushEndpoints = <String>[];
+  final deviceTokens = <String, String>{};
 
   @override
   Future<ReminderPrefs> reminderPrefs() async {
@@ -2520,6 +2521,18 @@ class FakeCore implements CorePort {
   Future<void> dropPushEndpoint(String endpoint) async {
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');
     pushEndpoints.remove(endpoint);
+  }
+
+  @override
+  Future<void> saveDeviceToken(String platform, String token) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    deviceTokens[token] = platform;
+  }
+
+  @override
+  Future<void> dropDeviceToken(String token) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    deviceTokens.remove(token);
   }
 
   @override

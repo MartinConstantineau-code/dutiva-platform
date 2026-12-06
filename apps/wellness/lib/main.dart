@@ -34,6 +34,7 @@ import 'core_port.dart';
 import 'failures.dart';
 import 'home_shell.dart';
 import 'mira_bubble.dart';
+import 'native_push.dart';
 import 'own_server.dart';
 import 'page_address.dart';
 import 'restart.dart';
@@ -164,10 +165,12 @@ Future<Vault> _boot(Prefs prefs) async {
 /// never mix.
 Future<Vault> _open(OwnServer? own) async {
   if (_preview) {
+    final core = RustCore(await WellnessCore.wellnessPreview());
     final vault = Vault(
-      RustCore(await WellnessCore.wellnessPreview()),
+      core,
       preview: true,
       device: const PlatformDeviceAi(),
+      nativePush: NativePushRegistration(core: core),
     );
     await vault.load();
     return vault;
@@ -186,10 +189,15 @@ Future<Vault> _open(OwnServer? own) async {
       anonKey: server.key,
       vaultName: webVaultName(server.own),
     );
+    final port = RustCore(core);
     final vault = Vault(
-      RustCore(core),
+      port,
       connectivity: Connectivity().onConnectivityChanged,
       device: const PlatformDeviceAi(),
+      nativePush: NativePushRegistration(
+        core: port,
+        storageKey: '${NativePushRegistration.tokenKey}.${serverTag(server.url)}',
+      ),
     );
     await vault.load();
     return vault;
@@ -214,10 +222,15 @@ Future<Vault> _open(OwnServer? own) async {
   // The held crisis turn goes the moment the network returns
   // (ADR-0005, decision 3) — connectivity_plus is the platform's word
   // for that return.
+  final port = RustCore(core);
   final vault = Vault(
-    RustCore(core),
+    port,
     connectivity: Connectivity().onConnectivityChanged,
     device: const PlatformDeviceAi(),
+    nativePush: NativePushRegistration(
+      core: port,
+      storageKey: '${NativePushRegistration.tokenKey}.${serverTag(server.url)}',
+    ),
   );
   await vault.load();
   return vault;

@@ -135,17 +135,42 @@ client.
 
 ## Status
 
-The live sync against the Invest project is **not verified yet**. It
-needs `invest-bot` deployed with the `record-cash` action and an invited,
-signed-in holder. That work is on hold while Supabase work is postponed
-([Roadmap](Roadmap.md)).
+As of 2026-12-06:
+
+- **Invest's backend implementation is present, but live rollout is not
+  verified here.** The Invest repository carries `record-cash` with
+  `opId` handling in `invest-bot`, the memory vault in migration
+  `0030_invest_memory_vault`, its housekeeping schedule in `0034`, and
+  `invest-ai` reading `invest_memory_items`. Confirming that these
+  migrations and functions are applied/deployed, then running a sync with
+  an invited signed-in holder, remains open.
+- **Wellness's memory vault is live.** `portal_memory_items` has been
+  applied since 2026-11-20 and `mira-chat` reads
+  `portal_memory_context`. The housekeeping and device-token migrations
+  were applied 2026-11-28. A real native member turn still has not been
+  watched end to end.
+- **`portal-notify` implements all three push channels.** Web push,
+  APNs and FCM all send the same fixed-text wake, with dead tokens
+  pruned. Wellness's platform apps now implement owner-scoped token
+  registration, rotation refresh and removal; native delivery remains
+  inactive until the founder sets the APNs/FCM secrets, supplies the
+  client Firebase configuration and verifies a live wake on hardware.
+- **AI-gateway controls are implemented but inactive.** Wellness and
+  Invest carry provider-chain routing tests, OpenRouter zero-retention
+  routing preferences, priced cost telemetry and spend/usage ceiling
+  machinery. Cloud provider rows remain disabled, Dutiva cloud AI is off
+  under ADR-0018, and live budget/alert behaviour is unverified.
 
 ## Planned
 
 From ADR-0001, section 3:
 
-- **Push** moves from web push to APNs and FCM (`portal-notify`), keeping
-  the rule: push a wake with fixed text, never record content.
-- **Sync endpoints** for change-feed reads and batched upserts under
-  RLS, with server-side conflict rules for server-owned rows.
-- **The AI gateway** gains spend caps and per-route cost telemetry.
+- **Generic sync endpoints** for change-feed reads and batched upserts
+  under RLS, with server-side conflict rules for server-owned rows. The
+  general row-level replication model is still not built; current sync is
+  feature-specific.
+- **Native push activation**: founder-set Apple/Firebase secrets, the
+  client Firebase dart-defines, signing-capability verification and a live
+  wake on Android/iOS hardware. Token registration itself is implemented.
+- **Cloud re-enable verification** after the legal/consent gate: active
+  budget values, cost alerts, evals, provider enablement and rollback.

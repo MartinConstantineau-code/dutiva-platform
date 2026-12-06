@@ -5,6 +5,7 @@
 import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/wellness.dart';
+import 'package:dutiva_wellness/native_push.dart';
 import 'package:dutiva_wellness/push_offer.dart';
 import 'package:dutiva_wellness/reminders_card.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,12 +55,45 @@ class _Push implements PushOffer {
   }
 }
 
+class _Native implements NativePushPort {
+  bool allow = true;
+  int subscriptions = 0;
+  int unsubscribed = 0;
+  bool holds = false;
+
+  @override
+  bool get supported => true;
+  @override
+  Future<bool> denied() async => !allow;
+  @override
+  Future<bool> registered() async => holds;
+  @override
+  Future<bool> subscribe() async {
+    if (!allow) return false;
+    subscriptions++;
+    holds = true;
+    return true;
+  }
+
+  @override
+  Future<void> unsubscribe() async {
+    unsubscribed++;
+    holds = false;
+  }
+
+  @override
+  Future<void> syncRegistered() async {}
+  @override
+  Future<void> forgetLocal() async {}
+}
+
 Future<void> pumpCard(
   WidgetTester tester,
   FakeCore core,
   PushOffer push, {
   String lang = 'en',
   bool inBrowser = true,
+  NativePushPort? native,
 }) async {
   tester.view.physicalSize = const Size(500, 1400);
   tester.view.devicePixelRatio = 1;
@@ -76,6 +110,7 @@ Future<void> pumpCard(
             core: core,
             offer: push,
             inBrowser: inBrowser,
+            nativePush: native,
             today: () => DateTime(2026, 11, 18),
           ),
         ),
@@ -190,6 +225,21 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('reminders-checkin')));
     await tester.pumpAndSettle();
     expect(find.text(WellnessReminders.saveError.en), findsOneWidget);
+    expect(core.reminders.checkin, isFalse);
+  });
+
+  testWidgets('a native device registers its token; both off drops it', (tester) async {
+    final core = FakeCore();
+    final native = _Native();
+    await pumpCard(tester, core, _Push(supported: false), inBrowser: false, native: native);
+    expect(find.text(WellnessReminders.title.en), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('reminders-checkin')));
+    await tester.pumpAndSettle();
+    expect(native.subscriptions, 1);
+    expect(core.reminders.checkin, isTrue);
+    await tester.tap(find.byKey(const ValueKey('reminders-checkin')));
+    await tester.pumpAndSettle();
+    expect(native.unsubscribed, 1);
     expect(core.reminders.checkin, isFalse);
   });
 

@@ -16,8 +16,12 @@ Future<WellnessCore> openWebCore({
 }) => openProductWebVault<WellnessCore>(
   name: vaultName,
   dbPath: '/wellness.db',
-  open: (dbPath, key) =>
-      WellnessCore.openWellness(dbPath: dbPath, key: key, supabaseUrl: supabaseUrl, anonKey: anonKey),
+  open: (dbPath, key) => WellnessCore.openWellness(
+    dbPath: dbPath,
+    key: key,
+    supabaseUrl: supabaseUrl,
+    anonKey: anonKey,
+  ),
   restore: (path, bytes) => WellnessCore.restoreVaultSnapshot(dbPath: path, bytes: bytes),
   snapshot: (core) => core.vaultSnapshot(),
   changes: (core) => core.vaultChanges(),

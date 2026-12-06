@@ -5,8 +5,7 @@
 // the reminder), each finished by the member, nothing ever sent.
 
 import 'package:dutiva_assistant/dutiva_assistant.dart';
-import 'package:dutiva_bridge/wellness.dart'
-    show AgentProposal, AgentRun, AgentSettings, Failure;
+import 'package:dutiva_bridge/wellness.dart' show AgentProposal, AgentRun, AgentSettings, Failure;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:material_ui/material_ui.dart';
@@ -102,7 +101,7 @@ AssistantLook wellnessLook(Vault vault) => AssistantLook(
               body: SafeArea(
                 child: ListView(
                   padding: const EdgeInsets.all(16),
-                  children: [RemindersCard(core: vault.core)],
+                  children: [RemindersCard(core: vault.core, nativePush: vault.nativePush)],
                 ),
               ),
             ),

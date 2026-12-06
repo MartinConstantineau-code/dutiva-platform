@@ -8,6 +8,7 @@ section records the measurements. This page says where each one stands.
 
 | When | What |
 |---|---|
+| 2026-12-06 | Wellness native reminders register device tokens end to end ([Wellness app](Wellness-App.md), ADR-0001 item 5): Android asks notification permission and saves its FCM registration token, iOS saves the underlying APNs device token, the core/server contract is exposed through `CorePort`, rotation is refreshed after a later open without prompting, and both-off/sign-out/erasure remove the registration. Firebase project details are runtime dart-defines; APNs/FCM delivery secrets stay server-side. 9 reminder widget tests, 5 lifecycle tests and vault wiring tests. Live hardware delivery still waits on founder Firebase/APNs configuration and secrets. |
 | 2026-12-06 | Invest Check-ups takes the web app's D42 holdings triage in the native app ([Invest app](Invest-App.md#check-ups)): one next step, state cards as overview and filters, fixed collapsible Needs you / Waiting on the app / On track groups, search, a persisted compact-row choice, progressive disclosure and rows that open the existing detailed card inline. Server statuses, scheduling and writes stay in the core/server; the change is Flutter/catalogue/tests only. |
 | 2026-12-05 | ADR-0031 is complete: the monolithic behavior surface is gone; every product's behavior sits behind owned product objects in the core, Flutter and UniFFI, adapter type ownership is product-local, duplicate free functions are retired, native UniFFI builds compose per product feature, and implementation rules run through narrow borrowing product contexts (the shared-assistant persona seam closed). Quick gates pass on the merged tree. |
 | 2026-12-05 | Invest reaches Kotlin and Swift as a product object ([ADR-0031](../adr/0031-per-product-cores.md), step 7): UniFFI exposes `InvestCore` while the monolithic compatibility object remains. |
@@ -46,6 +47,7 @@ section records the measurements. This page says where each one stands.
 | 2026-12-05 | Ops’ exact-shape facade records move into `dutiva-types` ([ADR-0031](../adr/0031-per-product-cores.md), step 4): balance/audit/export/recent-item, team/invitation, record-reference/workflow-run, attachment and Helm records are re-exported by the core; Flutter uses compile-checked mirrors, UniFFI uses remote records, and both adapters drop the matching conversion glue. Ops WebAssembly is 6,471,167 bytes (1,948,904 gzip), 124,904 below the typed-stub measurement; sync-reshaped records still convert intentionally. |
 | 2026-12-05 | Sentinel’s exact-shape facade records move into `dutiva-types` ([ADR-0031](../adr/0031-per-product-cores.md), step 4): verification/proof/scope/check/gate/import/intel/posture/run, team/invite/watch-summary, attachment and Vigil records are re-exported by the core; Flutter uses compile-checked mirrors, UniFFI uses remote records, and both adapters drop the matching conversion glue. Sentinel WebAssembly is 5,802,676 bytes (1,736,756 gzip), 120,225 below the typed-stub measurement; sync-reshaped records still convert intentionally. |
 | 2026-12-05 | Press’ exact-shape facade records move into `dutiva-types` ([ADR-0031](../adr/0031-per-product-cores.md), step 4): attachment, calendar/desk-count, Paige, draft/link, review, sweep and report records are re-exported by the core; Flutter uses compile-checked mirrors, UniFFI uses remote records, and both adapters drop the matching conversion glue. Press WebAssembly is 5,854,319 bytes (1,744,579 gzip), 112,093 below the typed-stub measurement; sync-reshaped records still convert intentionally. |
+| 2026-12-04 | Library’s compatibility surface is removed ([ADR-0031](../adr/0031-per-product-cores.md), step 4): `LibraryCore::open` is the only public core constructor for the shelf, the monolithic core and both adapters no longer carry shelf/own methods, Kotlin and Swift checks use `LibraryCore`, and Library’s generated Dart keeps shared assistant types canonical while shelf records become product types. The all-products UniFFI dependency, hand-written adapter conversion glue, the internal borrowing seam and the other products remain ahead. |
 | 2026-12-04 | Careers’ exact-shape facade records move into `dutiva-types` ([ADR-0031](../adr/0031-per-product-cores.md), step 4): board, résumé, agent-scan/tool and Claire records are re-exported by the core, Flutter uses compile-checked mirrors, UniFFI uses remote records, and both adapters drop the matching conversion glue. Careers WebAssembly is 6,642,923 bytes (2,123,040 gzip), 108,393 below the typed-stub measurement; sync-reshaped records still convert intentionally. UniFFI’s all-products dependency, the remaining borrowing seam and other-product facades remain ahead. |
 | 2026-12-04 | HR’s assistant sweep moves into `hr_agent.rs` ([ADR-0031](../adr/0031-per-product-cores.md), step 4): candidates, apply and undo now live with HR’s workspace rules, `agent.rs` keeps the shared scheme plus compatibility re-exports, and the task lookup used by Advisor undo moves beside HR’s tasks so `hr_workspace` composes without `agent`. The borrowing seam, UniFFI’s all-products dependency and other-product facades remain ahead. |
 | 2026-12-04 | Library’s assistant rules move into `shelf.rs` ([ADR-0031](../adr/0031-per-product-cores.md), step 4): proposal, apply and undo logic now lives with Library’s product module behind its narrow implementation context, while `agent.rs` keeps only the shared scheme and compatibility re-exports. HR’s shared-agent block, the remaining borrowing seam, UniFFI’s all-products dependency and other-product facades remain ahead. |
@@ -205,21 +207,23 @@ section records the measurements. This page says where each one stands.
 
 | Item | Waiting on |
 |---|---|
-| Live sync against the Invest project | Supabase work, postponed: `invest-bot` with `record-cash` deployed, and a signed-in holder |
-| Mira's face, C2 (June), and [ADR-0004](../adr/0004-voice-sources.md) (proposed 2026-11-12) | The core half and the app half are built (above), not yet heard on a device. Next: the listening test (underway; June's model not chosen), the founder accepting ADR-0004, the recordings (the greeting and her safety replies, both languages), and the Wellness repo's `portal-voice` speak action (streaming parts, naming its voice) and host ([plan](../plans/mira-avatar.md#ready-for-june-on-the-device)) |
-| Item 5: APNs and FCM in `portal-notify` | Supabase work |
-| Item 6: AI gateway spend caps and cost telemetry | Supabase work |
+| Live sync against the Invest project | Confirming the current Invest migrations/functions are applied and deployed, then an invited signed-in holder; `record-cash` and the memory vault exist in the backend repo |
+| Mira's face, C2 (June), and [ADR-0004](../adr/0004-voice-sources.md) (proposed 2026-11-12) | The core, app and server speak-action pieces are built, not yet heard on a device; the listening test chose Pocket TTS. Next: the founder accepting ADR-0004, the recordings (the greeting and her safety replies, both languages), and the host/secrets for `portal-voice` ([plan](../plans/mira-avatar.md#ready-for-june-on-the-device)) |
+| Native APNs/FCM delivery | The founder's Apple/Firebase server secrets, client Firebase dart-defines and live hardware verification; platform token registration and `portal-notify` implement both channels |
+| Cloud AI spend-control activation | Live budget values, deployment verification and the legal/consent gate; cost telemetry and ceiling machinery exist in the backends |
 | Item 7: the Law 25 privacy impact assessment | A legal review |
 | Separate accounts in each product's privacy notice (ADR-0002 item 5) | Legal review (item 6); the wording is drafted in both languages: [privacy-separate-accounts](../drafts/privacy-separate-accounts.md) |
-| Applying the memory schemas | Supabase work and a run on a scratch schema (the spec's questions are answered) |
+| Invest memory-vault rollout | Confirming/apply migrations `0030`–`0034` on the live project, then a signed-in native sync; Wellness's schema is live |
 | iOS signing and a device run; watchOS and visionOS builds | An Apple account, physical hardware or a hosted runner |
 | The Wear OS app on a watch or emulator | A machine with more free memory, or a real watch |
 | Cold start and memory on real hardware | A real phone |
 
 ## Known gaps
 
-- **Sync covers the cash ledger only.** The general row-level
-  replication in ADR-0001 is not built ([Sync](Sync.md#not-built-yet)).
+- **Generic row-level replication is not built.** Sync is still
+  feature-specific: cash, memories and several Wellness records have
+  offline-first paths, while many product writes remain online-only
+  ([Sync](Sync.md#not-built-yet)).
 - **Background sync is Android-only.** The apps sync on start, after a
   change, on returning to the foreground, every 15 minutes while open, and
   on request; on Android the member may also turn on an hourly sync while
@@ -237,7 +241,7 @@ section records the measurements. This page says where each one stands.
   Wellness's project (2026-11-20), mirrored from `portal_mira_memories`.
   `mira-chat` reads the vault's `portal_memory_context` (live
   2026-11-20, with migration `20261120000001`), so a memory kept in the
-  native app is in her context. Not yet watched end to end with a real
-  member's turn. The housekeeping job
-  (`portal_memory_housekeeping`) is not scheduled.| 2026-12-04 | Library’s compatibility surface is removed ([ADR-0031](../adr/0031-per-product-cores.md), step 4): `LibraryCore::open` is the only public core constructor for the shelf, the monolithic core and both adapters no longer carry shelf/own methods, Kotlin and Swift checks use `LibraryCore`, and Library’s generated Dart keeps shared assistant types canonical while shelf records become product types. The all-products UniFFI dependency, hand-written adapter conversion glue, the internal borrowing seam and the other products remain ahead. |
+  native app is expected to be in her context. The housekeeping job was
+  scheduled by the migration applied 2026-11-28. Not yet watched end to
+  end with a real member's turn.
 
