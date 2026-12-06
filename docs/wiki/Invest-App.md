@@ -29,9 +29,11 @@ memories and sync.
 | `lib/tally_thinks.dart` | Where Tally thinks: the shared screen (`dutiva_device_ai`'s `WhereItThinks`) in Invest's words, over the book (ADR-0015, ADR-0018). |
 | `lib/tally_screen.dart` | Tally: the review inbox and memories, conversations, a conversation with the composer (reactions, undo, proposals), the crisis card (`CrisisCard`), and the inbox to accept or dismiss proposals. |
 | `lib/trades_screen.dart` | Trades: every trade from draft to done in its group, a trade's sheet (record it, approve it, sleep on it, cancel it; the Charter's pause), drafting one, recording a past trade, a dividend or a split, the watchlist, recurring contributions, "what if prices moved?" and this year's gains as a CSV; Portfolio's `TradesCard`. |
-| `lib/checkups_screen.dart` | Check-ups: each holding's reason with the server's status and the reason in words, its kind of bet, normal drop, next review, what it isn't betting on and what must go right, what's left to finish and worth fixing, its business checks to answer (Yes, No, Not sure yet) with how each is measured, to add, change or remove (a reached one asks why), and its history (`CheckupHistory`); goals and topics to add, change or remove, alerts to triage and the alert rules (on or off at a switch); and Today's holdings by check-up state (`HeldByStateCard`). |
+| `lib/checkups_screen.dart` | Check-ups: the triage above the detailed cards; writing a check-up; the detailed card with the server's status and the reason in words, its structure, business checks to answer (Yes, No, Not sure yet) with how each is measured, to add, change or remove (a reached one asks why), and its history (`CheckupHistory`); goals and topics to add, change or remove, alerts to triage and the alert rules (on or off at a switch); and Today's holdings by check-up state (`HeldByStateCard`). |
+| `lib/checkups_triage.dart` | Check-ups' holdings triage (the web's D42 structure, adapted to the native shell): one clear next step, state cards that are overview and filters, fixed collapsible needs/waiting/on-track groups, search, compact rows persisted as a preference, progressive disclosure, and rows that open their detailed card inline. |
+| `lib/status_chip.dart` | A status in its one fixed colour, shared by Check-ups' rows and detailed cards. |
 | `lib/checkup_forms.dart` | Writing a check-up (`CheckupForm`: the holding, why the holder owns it, its role, kind of bet, normal drop, what must go right, next review and what it isn't betting on; an off-track one asks why it changes), a business check with how it's measured (`CheckForm`), a goal (`GoalForm`), a topic (`TopicForm`) and an alert rule (`RuleForm`: its conditions, the holdings it watches, how often it runs, on or off), each a sheet on phones and a dialog when wide (`showInvestForm`); the rewrite reason (`askRewriteReason`). |
-| `lib/thesis_text.dart` | A check-up's structure in words (the web's `thesis.ts`): each finding as its fix-it line, a check's measure ("Gross margin below 47% · 2 quarters in a row · Results report"), the normal drop and the next review. |
+| `lib/thesis_text.dart` | A check-up's structure and status in words (the web's `thesis.ts` and `verdict.ts`): each finding as its fix-it line, a check's measure ("Gross margin below 47% · 2 quarters in a row · Results report"), the normal drop, the next review and the status reason shared by rows and detailed cards. |
 | `lib/account_form.dart` | Adding an account (its name, at a broker or for practice, CAD or USD) and renaming one. |
 | `lib/headlines.dart` | Headlines: Today's `HeadlinesCard`, a holding's list (`showHoldingNews`: a sheet on phones, a dialog when wide), the shared `NewsList` (days, rows, folded price stories, more and fewer, the paywall line, muted sources), and Your plan's `MutedSources`. |
 | `lib/plan_screen.dart` | Your plan: steadying (the check-in on or off, hide amounts, delete my check-ins), appearance, language, the lock, background sync, account, the core's version and the disclaimer. |
@@ -344,12 +346,28 @@ D17 in the Invest repo's `docs/EXPERIENCE.md`). The server writes every
 status; the core says which to show, what's left to finish and when
 each question comes back ([Core](Core.md#check-ups)).
 
-- **A card per check-up,** what needs a look first: the status chip in
-  its one colour, the ticker and role, the holder's reason in their
-  words, and the reason for the status in a sentence. An on-track
-  check-up with a question waiting says "Nothing you set has been
-  reached, but 1 business check is waiting for your answer."; a
-  reached deal-breaker adds the day to decide by.
+- **The triage first** (the web's D42 structure, adapted to the native
+  shell): one clear next step ("Start with …"), the count that needs
+  the holder and when the daily check last looked. Four state cards —
+  All, Needs you, Waiting and On track — are both overview and filters.
+  Search matches the company, ticker, role and, where it needs the
+  holder, the reason. Compact rows are a persisted preference
+  (`invest.checkups-compact`).
+- **Fixed collapsible groups:** **Needs you** stays open first, ordered
+  broken, drifting, not ready, then waiting for an answer, largest
+  positions first; **Waiting on the app** and **On track** start closed
+  with a short preview of names. Needs you shows three rows before
+  **Show more**; filtering or searching opens the groups that match. On
+  wide windows the rows keep the web's columns (position, share since
+  bought, check-up or role, next step); on phones compact rows keep one
+  scan line. Tapping a row opens its detailed card inline, and a newly
+  written check-up opens itself.
+- **The detailed card:** the status chip in its one colour, the ticker
+  and role, the holder's reason in their words, and the reason for the
+  status in a sentence. An on-track check-up with a question waiting
+  says "Nothing you set has been reached, but 1 business check is
+  waiting for your answer."; a reached deal-breaker adds the day to
+  decide by.
 - **Its structure,** under the reason: the kind of bet, the normal drop
   ("40–60% from a high"), the next review ("Next results report · Feb
   12, 2027 (expected, from market data)" when the market gave the day)
@@ -382,7 +400,8 @@ each question comes back ([Core](Core.md#check-ups)).
   and never blocks the save. A new one reads "Not checked yet" (or "Not
   ready") until the next daily check, and its questions are added on
   its card. A holding has one check-up: a second says to edit the
-  first.
+  first. When holdings still have no reason, the count card under the
+  triage opens the same form with those holdings first.
 - **Edit** on each card changes all of it. One that is off track asks
   why first (a rewrite, kept in its history); **Delete the check-up**
   asks first, and its questions go with it.

@@ -69,6 +69,102 @@ abstract final class InvestCheckups {
   static const noCheckup = Msg('No check-ups yet', 'Pas encore de suivi'); // [FR self-authored]
   static const openCheckups = Msg('Open Check-ups', 'Ouvrir le suivi'); // [FR self-authored]
 
+  // ── holdings triage (the web's D42 redesign) ───────────────────────
+  static const startWith = Msg('Start with {name}.', 'Commencez par {name}.');
+  static const nothingNeedsYou = Msg(
+    'Nothing needs you right now.',
+    'Rien n’a besoin de vous pour l’instant.',
+  );
+  static const positionsNeedYouOne = Msg(
+    '{n} position needs you.',
+    '{n} placement a besoin de vous.',
+  );
+  static const positionsNeedYou = Msg(
+    '{n} positions need you.',
+    '{n} placements ont besoin de vous.',
+  );
+  static const sumNothingNeeds = Msg(
+    'Everything is either checked or waiting on the daily check.',
+    'Tout est vérifié ou attend la vérification quotidienne.',
+  ); // [FR self-authored]
+  static const asOf = Msg(
+    'Checked {when}. These are your own reasons, checked for you — not advice.',
+    'Vérifié {when}. Ce sont vos propres raisons, vérifiées pour vous — pas un conseil.',
+  );
+  static const asOfNever = Msg(
+    'The daily check hasn’t looked at these yet. Your own reasons, checked for you — not advice.',
+    'La vérification quotidienne ne les a pas encore examinés. Vos propres raisons, vérifiées pour vous — pas un conseil.',
+  );
+  static const allPositions = Msg('All', 'Tout');
+  static const needsYou = Msg('Needs you', 'À traiter');
+  static const waitingOnApp = Msg('Waiting', 'En attente');
+  static const onTrackCard = Msg('On track', 'En bonne voie');
+  static const searchPositions = Msg(
+    'Search company or ticker',
+    'Chercher une société ou un symbole',
+  );
+  static const positionsMatchAll = Msg(
+    'All {n} positions match',
+    'Les {n} placements correspondent',
+  );
+  static const positionsMatch = Msg(
+    '{shown} of {total} positions match',
+    '{shown} placements sur {total} correspondent',
+  );
+  static const useCompactRows = Msg('Use compact rows', 'Utiliser des lignes compactes');
+  static const useComfortableRows = Msg('Use comfortable rows', 'Utiliser des lignes confortables');
+  static const groupNeedsYouDesc = Msg(
+    'Review, finish, or answer — most urgent first.',
+    'Réviser, terminer ou répondre — le plus urgent d’abord.',
+  );
+  static const groupWaitingApp = Msg('Waiting on the app', 'En attente de l’application');
+  static const groupWaitingAppDesc = Msg('Not checked yet.', 'Pas encore vérifié.');
+  static const groupOnTrackDesc = Msg(
+    'No deal-breaker or early warning reached.',
+    'Aucune condition de rupture ni signal précoce atteint.',
+  );
+  static const showOneMoreNeed = Msg(
+    'Show 1 more position that needs you',
+    'Afficher 1 autre placement à traiter',
+  );
+  static const showMoreNeeds = Msg(
+    'Show {n} more positions that need you',
+    'Afficher {n} autres placements à traiter',
+  );
+  static const showFewerPositions = Msg('Show fewer positions', 'Afficher moins de placements');
+  static const noPositionsHere = Msg(
+    'No positions here match.',
+    'Aucun placement ne correspond ici.',
+  );
+  static const noPositionsMatch = Msg('No positions match.', 'Aucun placement ne correspond.');
+  static const tryDifferentSearch = Msg(
+    'Try a different search or show everything.',
+    'Essayez une autre recherche ou affichez tout.',
+  );
+  static const positionsCountOne = Msg('{n} position', '{n} placement');
+  static const positionsCount = Msg('{n} positions', '{n} placements');
+  static const positionCol = Msg('Position', 'Placement');
+  static const shareSinceCol = Msg('Share · since bought', 'Part · depuis l’achat');
+  static const checkupCol = Msg('Check-up', 'Suivi');
+  static const roleCol = Msg('Role', 'Rôle');
+  static const nextStepCol = Msg('Next step', 'Prochaine étape');
+  static const notHeldWatch = Msg(
+    'Not held — on your watchlist',
+    'Non détenu — liste de surveillance',
+  );
+  static const reviewRow = Msg('Review', 'Revoir');
+  static const openRow = Msg('Open', 'Ouvrir');
+  static const finishRow = Msg('Finish', 'Terminer');
+  static const answerRow = Msg('Answer', 'Répondre');
+  static const uncoveredOne = Msg(
+    '{n} holding has no reason yet.',
+    '{n} placement n’a pas encore de raison.',
+  );
+  static const uncovered = Msg(
+    '{n} holdings have no reason yet.',
+    '{n} placements n’ont pas encore de raison.',
+  );
+
   // ── writing a check-up [FR self-authored] ──────────────────────────
   static const write = Msg('Write a check-up', 'Rédiger un suivi');
   static const edit = Msg('Edit', 'Modifier');

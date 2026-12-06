@@ -16,7 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_test.dart' show laptop, pumpApp;
-import 'checkups_test.dart' show openCheckups, seeKey, tapIn, tapKey;
+import 'checkups_test.dart' show openCheckupDetail, openCheckups, seeKey, tapIn, tapKey;
 import 'fake_core.dart';
 
 /// Picks [option] in the dropdown under [key], in an open form.
@@ -32,6 +32,7 @@ void main() {
   ) async {
     await pumpApp(tester);
     await openCheckups(tester);
+    await openCheckupDetail(tester, 't1');
     final card = find.byKey(const ValueKey('checkup-t1'));
     Finder inCard(String text) => find.descendant(of: card, matching: find.text(text));
     expect(inCard('Kind of bet: Priced for perfection'), findsOneWidget);
@@ -55,7 +56,7 @@ void main() {
       ),
     );
     // XEQT.TO is finished: no lines about what's left.
-    await seeKey(tester, 'checkup-t2');
+    await openCheckupDetail(tester, 't2');
     expect(find.byKey(const ValueKey('worth-fixing-t2')), findsNothing);
     expect(find.text('Kind of bet: Index or ETF'), findsOneWidget);
   });
@@ -112,7 +113,7 @@ void main() {
     expect(saved.drivers.single.text, 'Les entreprises américaines continuent de croître');
     // One thing must go right where 2 are needed: not ready yet.
     await seeKey(tester, 'checkup-new-t0');
-    expect(find.text(InvestThesis.notReadyLineOne.fr), findsOneWidget);
+    expect(find.text(InvestThesis.notReadyLineOne.fr), findsWidgets);
     expect(find.byKey(const ValueKey('to-finish-new-t0')), findsOneWidget);
     expect(
       find.text('• Nommez 2 à 4 choses qui doivent bien aller (vous en avez 1).'),
@@ -142,6 +143,7 @@ void main() {
     final core = FakeCore()..reached = true;
     await pumpApp(tester, core: core, size: laptop);
     await openCheckups(tester);
+    await openCheckupDetail(tester, 't1');
     await tapKey(tester, 'edit-check-c1');
     expect(find.byType(CheckForm), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('check-level')), '10');
@@ -183,6 +185,7 @@ void main() {
     );
     await pumpApp(tester, core: core);
     await openCheckups(tester);
+    await openCheckupDetail(tester, 'new-t0');
     await tapKey(tester, 'add-check-new-t0');
     expect(find.byKey(const ValueKey('check-no-drivers')), findsOneWidget);
     expect(find.byKey(const ValueKey('check-driver')), findsNothing);
@@ -192,6 +195,7 @@ void main() {
     final core = FakeCore();
     await pumpApp(tester, core: core);
     await openCheckups(tester);
+    await openCheckupDetail(tester, 't1');
     await tapKey(tester, 'history-t1');
     expect(find.byType(CheckupHistory), findsOneWidget);
     expect(core.historyAsked, [('t1', 'en')]);
@@ -208,6 +212,7 @@ void main() {
     expect(find.byType(CheckupHistory), findsNothing);
 
     // One with none says so.
+    await openCheckupDetail(tester, 't2');
     await tapKey(tester, 'history-t2');
     expect(find.text(InvestThesis.histEmpty.en), findsOneWidget);
   });
