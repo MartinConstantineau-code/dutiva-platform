@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'core_port.dart';
 import 'mira_device.dart';
+import 'native_push.dart';
 import 'mira.dart';
 import 'voice.dart';
 
@@ -22,6 +23,7 @@ class Vault extends ChangeNotifier {
     DateTime Function()? now,
     Stream<List<ConnectivityResult>>? connectivity,
     this.device = const NoDeviceAi(),
+    this.nativePush,
   }) : _now = now ?? DateTime.now {
     // The network's return sends the held crisis turn (ADR-0005,
     // decision 3) — it never waits for the next sync.
@@ -38,6 +40,9 @@ class Vault extends ChangeNotifier {
   /// The model on this device (ADR-0018): Mira's mind when she thinks
   /// here, and the shared "Where Mira thinks" screen's.
   final DeviceAi device;
+
+  /// Native push registration on Android/iOS; null in tests or previews.
+  final NativePushPort? nativePush;
 
   /// The clock (a fixed one in tests).
   DateTime get now => _now();
@@ -142,7 +147,11 @@ class Vault extends ChangeNotifier {
   /// Erases the account on the server; then this device forgets it all.
   Future<void> deleteAccount() async {
     await _core.deleteAccount();
-    await _forget();
+    try {
+      await nativePush?.forgetLocal();
+    } finally {
+      await _forget();
+    }
   }
 
   /// What the app held for the member beyond the core's vault: Mira's
@@ -280,6 +289,14 @@ class Vault extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
+    // The server row belongs to the account being left: this device must
+    // stop receiving its wakes even when another account signs in later.
+    // A network failure never traps the member in the account.
+    try {
+      await nativePush?.unsubscribe();
+    } on Object catch (e) {
+      debugPrint('wellness: native push not dropped before sign-out: ${e.runtimeType}');
+    }
     await _core.signOut();
     await _forget();
   }
@@ -420,6 +437,7 @@ class Vault extends ChangeNotifier {
           syncFailure = null;
           // A sync that landed proves the network: the held crisis turn goes.
           unawaited(mira.retryUnsent());
+          unawaited(nativePush?.syncRegistered());
         } on Failure catch (f) {
           syncFailure = f;
           _again = false;

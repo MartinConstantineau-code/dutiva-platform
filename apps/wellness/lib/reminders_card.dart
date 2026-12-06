@@ -10,9 +10,11 @@
 //   server.
 // - While on: the time, the days (at least one stays chosen) and a quiet
 //   week that pauses without losing the rest.
-// - Offered where pushes can arrive: a browser that supports them. On
-//   iPhone or iPad that's the installed app; the web's line says so. A
-//   device has no push yet, so nothing shows there.
+// - Offered where pushes can arrive: a browser that supports them, or a
+//   native Android/iOS build carrying its Firebase registration details. On
+//   iPhone or iPad the browser's line still asks for the installed app.
+
+import 'dart:async';
 
 import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
@@ -24,6 +26,7 @@ import 'package:material_ui/material_ui.dart';
 import 'adaptive.dart';
 import 'calendar.dart';
 import 'core_port.dart';
+import 'native_push.dart';
 import 'push_offer.dart';
 
 class RemindersCard extends StatefulWidget {
@@ -32,6 +35,7 @@ class RemindersCard extends StatefulWidget {
     required this.core,
     this.offer = const PushOffer(),
     this.inBrowser = kIsWeb,
+    this.nativePush,
     this.today,
   });
   final CorePort core;
@@ -39,6 +43,10 @@ class RemindersCard extends StatefulWidget {
 
   /// In a browser, an unsupported one says why; a device shows nothing.
   final bool inBrowser;
+
+  /// Native token registration on Android/iOS (`Vault`'s in the app; a
+  /// test gives its own). Null falls back to the browser offer alone.
+  final NativePushPort? nativePush;
 
   /// The clock, for tests.
   final DateTime Function()? today;
@@ -55,7 +63,8 @@ class _RemindersCardState extends State<RemindersCard> {
   @override
   void initState() {
     super.initState();
-    if (widget.offer.supported) _load();
+    if (_native || widget.offer.supported) _load();
+    if (_native) unawaited(widget.nativePush!.syncRegistered());
   }
 
   Future<void> _load() async {
@@ -78,6 +87,8 @@ class _RemindersCardState extends State<RemindersCard> {
     );
   }
 
+  bool get _native => widget.nativePush?.supported ?? false;
+
   Future<void> _save(ReminderPrefs next) async {
     final before = _prefs!;
     final wasOn = before.checkin || before.habits;
@@ -87,20 +98,36 @@ class _RemindersCardState extends State<RemindersCard> {
       _problem = null;
     });
     try {
-      if (isOn && !await widget.offer.subscribed()) {
-        final sub = await widget.offer.subscribe();
-        if (sub == null) {
-          if (mounted) {
-            setState(() => _problem = widget.offer.denied ? WellnessReminders.denied : null);
+      if (_native) {
+        final push = widget.nativePush!;
+        if (isOn && !await push.registered()) {
+          final yes = await push.subscribe();
+          if (!yes) {
+            final denied = await push.denied();
+            if (mounted) {
+              setState(() => _problem = denied ? WellnessReminders.denied : null);
+            }
+            return;
           }
-          return;
         }
-        await widget.core.savePushEndpoint(sub.$1, sub.$2, sub.$3);
-      }
-      await widget.core.saveReminderPrefs(next);
-      if (!isOn && wasOn) {
-        final endpoint = await widget.offer.unsubscribe();
-        if (endpoint != null) await widget.core.dropPushEndpoint(endpoint);
+        await widget.core.saveReminderPrefs(next);
+        if (!isOn && wasOn) await push.unsubscribe();
+      } else {
+        if (isOn && !await widget.offer.subscribed()) {
+          final sub = await widget.offer.subscribe();
+          if (sub == null) {
+            if (mounted) {
+              setState(() => _problem = widget.offer.denied ? WellnessReminders.denied : null);
+            }
+            return;
+          }
+          await widget.core.savePushEndpoint(sub.$1, sub.$2, sub.$3);
+        }
+        await widget.core.saveReminderPrefs(next);
+        if (!isOn && wasOn) {
+          final endpoint = await widget.offer.unsubscribe();
+          if (endpoint != null) await widget.core.dropPushEndpoint(endpoint);
+        }
       }
       Feel.selection();
       if (mounted) setState(() => _prefs = next);
@@ -121,7 +148,7 @@ class _RemindersCardState extends State<RemindersCard> {
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
     final text = Theme.of(context).textTheme;
-    if (!widget.offer.supported) {
+    if (!_native && !widget.offer.supported) {
       if (!widget.inBrowser || !widget.offer.configured) return const SizedBox.shrink();
       return _frame(context, [
         Text(

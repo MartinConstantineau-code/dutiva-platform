@@ -5,10 +5,32 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dutiva_wellness/native_push.dart';
 import 'package:dutiva_wellness/vault.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_core.dart';
+
+class _NativePush implements NativePushPort {
+  int unsubscribes = 0;
+  int forgets = 0;
+  int syncs = 0;
+
+  @override
+  bool get supported => true;
+  @override
+  Future<bool> denied() async => false;
+  @override
+  Future<bool> registered() async => true;
+  @override
+  Future<bool> subscribe() async => true;
+  @override
+  Future<void> unsubscribe() async => unsubscribes++;
+  @override
+  Future<void> syncRegistered() async => syncs++;
+  @override
+  Future<void> forgetLocal() async => forgets++;
+}
 
 /// A core whose sync waits until the test lets it finish.
 class _SlowSync extends FakeCore {
@@ -84,6 +106,27 @@ void main() {
     expect(core.syncs, 2);
     expect(vault.syncFailure, isNotNull);
     expect(vault.syncing, isFalse);
+  });
+
+  test('the first successful sync refreshes native registration', () async {
+    final core = FakeCore();
+    final push = _NativePush();
+    final vault = Vault(core, now: () => DateTime(2026, 11, 10, 9), nativePush: push);
+    await vault.load();
+    await settle();
+    expect(push.syncs, greaterThan(0));
+  });
+
+  test('sign-out drops native registration and erasure forgets its local memory', () async {
+    final core = FakeCore();
+    final push = _NativePush();
+    final vault = Vault(core, now: () => DateTime(2026, 11, 10, 9), nativePush: push);
+    await vault.signOut();
+    expect(push.unsubscribes, 1);
+
+    final second = Vault(FakeCore(), now: () => DateTime(2026, 11, 10, 9), nativePush: push);
+    await second.deleteAccount();
+    expect(push.forgets, 1);
   });
 
   for (final erase in [false, true]) {

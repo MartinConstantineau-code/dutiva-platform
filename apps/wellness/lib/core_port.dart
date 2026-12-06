@@ -176,6 +176,10 @@ abstract interface class CorePort {
   Future<void> saveReminderPrefs(ReminderPrefs prefs);
   Future<void> savePushEndpoint(String endpoint, String p256dh, String auth);
   Future<void> dropPushEndpoint(String endpoint);
+
+  /// This device's native push address (`fcm` or `apns`; reminders.rs).
+  Future<void> saveDeviceToken(String platform, String token);
+  Future<void> dropDeviceToken(String token);
   Future<String> photoUrl(String path);
   Future<List<LibraryRead>> libraryReads(String lang);
   Future<List<KnowledgeTopic>> knowledgeTopics();
@@ -894,6 +898,11 @@ class RustCore implements CorePort {
       _core.savePushEndpoint(endpoint: endpoint, p256Dh: p256dh, auth: auth);
   @override
   Future<void> dropPushEndpoint(String endpoint) => _core.dropPushEndpoint(endpoint: endpoint);
+  @override
+  Future<void> saveDeviceToken(String platform, String token) =>
+      _core.saveDeviceToken(platform: platform, token: token);
+  @override
+  Future<void> dropDeviceToken(String token) => _core.dropDeviceToken(token: token);
   @override
   Future<String> uploadPhoto(Uint8List bytes) => _core.uploadPhoto(bytes: bytes);
   @override

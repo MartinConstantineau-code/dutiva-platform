@@ -107,7 +107,8 @@ class YouScreen extends StatelessWidget {
                   if (!vault.preview) LetterSwitch(prefs: prefs),
                   VoiceRepliesSwitch(prefs: prefs, speech: vault.speech),
                   if (!vault.preview) LockSwitch(prefs: prefs),
-                  if (!vault.preview) RemindersCard(core: vault.core, offer: push),
+                  if (!vault.preview)
+                    RemindersCard(core: vault.core, offer: push, nativePush: vault.nativePush),
                   // How much Mira may do (ADR-0034).
                   if (!vault.preview) ...[
                     AgentSettingsSection(

@@ -34,9 +34,10 @@ and any mismatch fixes.
   `20261124000001_portal_device_tokens` were applied 2026-11-28; the
   memory housekeeping cron exists and device tokens are owner-scoped.
 - `portal-notify` implements fixed-text web push, APNs and FCM, pruning
-  dead endpoints/tokens. Native channels remain inactive until the
-  founder sets `APNS_*`/`FCM_*` secrets and the platform apps register
-  tokens.
+  dead endpoints/tokens. The platform apps implement token registration;
+  native channels remain inactive until the founder sets `APNS_*`/`FCM_*`
+  secrets, supplies Android's client Firebase configuration, completes
+  iOS signing and verifies a live wake on hardware.
 - `portal-voice` implements `action: "speak"` with `format: "parts"` as
   an NDJSON stream of exact speech parts, bounded by sentence/total
   deadlines and a one-voice rule. It still needs the production
@@ -68,9 +69,9 @@ and any mismatch fixes.
    member content.
 4. **Push activation checklist.** Verify token insertion/deletion RLS,
    fixed-text payloads, dead-token pruning and web-push regression.
-   Native token collection is platform work; this backend session only
-   verifies the server contract and lists the exact `APNS_*`/`FCM_*`
-   founder secrets.
+   Native token collection is implemented in the platform; this backend
+   session verifies the server contract, lists the exact `APNS_*`/`FCM_*`
+   founder secrets and records live-send evidence once they exist.
 5. **Voice activation checklist.** Test `format=parts` against a fake
    engine: sentence splitting, stream order, exact captions, voice id,
    refusal codes, deadlines and safety behaviour. List the founder's

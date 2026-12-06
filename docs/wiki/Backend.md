@@ -151,8 +151,11 @@ As of 2026-12-06:
   watched end to end.
 - **`portal-notify` implements all three push channels.** Web push,
   APNs and FCM all send the same fixed-text wake, with dead tokens
-  pruned. Native delivery remains inactive until the founder sets the
-  APNs/FCM secrets and the platform apps register device tokens.
+  pruned. Wellness's platform apps now implement owner-scoped token
+  registration, rotation refresh and removal; native delivery remains
+  inactive until the founder sets the APNs/FCM secrets, supplies
+  Android's client Firebase configuration, completes iOS signing and
+  verifies a live wake on hardware.
 - **AI-gateway controls are implemented but inactive.** Wellness and
   Invest carry provider-chain routing tests, OpenRouter zero-retention
   routing preferences, priced cost telemetry and spend/usage ceiling
@@ -167,7 +170,9 @@ From ADR-0001, section 3:
   under RLS, with server-side conflict rules for server-owned rows. The
   general row-level replication model is still not built; current sync is
   feature-specific.
-- **Native push rollout** in the platform apps: Firebase/APNs client
-  setup, `save_device_token` registration and live wake verification.
+- **Native push activation**: founder-set Apple/Firebase secrets, the
+  Android client Firebase dart-defines, iOS signing-capability
+  verification and a live wake on Android/iOS hardware. Token registration
+  itself is implemented.
 - **Cloud re-enable verification** after the legal/consent gate: active
   budget values, cost alerts, evals, provider enablement and rollback.
