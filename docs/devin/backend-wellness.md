@@ -37,9 +37,10 @@ and any mismatch fixes.
   dead endpoints/tokens. Native channels remain inactive until the
   founder sets `APNS_*`/`FCM_*` secrets and the platform apps register
   tokens.
-- `portal-voice` implements `action=speak&format=parts` as an NDJSON
-  stream of exact speech parts, bounded by sentence/total deadlines and a
-  one-voice rule. It still needs the chosen voice engine host and secrets.
+- `portal-voice` implements `action: "speak"` with `format: "parts"` as
+  an NDJSON stream of exact speech parts, bounded by sentence/total
+  deadlines and a one-voice rule. It still needs the production
+  voice-engine host and secrets.
 - The AI provider chain includes consent-gated rungs, OpenRouter
   `provider.data_collection: "deny"` routing preferences, telemetry
   without bodies, priced cost estimates, usage allowances and monthly
@@ -74,7 +75,7 @@ and any mismatch fixes.
    engine: sentence splitting, stream order, exact captions, voice id,
    refusal codes, deadlines and safety behaviour. List the founder's
    voice-host secrets. Do not choose or enable June's production engine
-   without the listening-test/founder decision.
+   without the founder's production-engine decision.
 6. **Cloud re-enable preparation only after the legal/consent gate.**
    Confirm prices, allowance/ceiling values, unreadable-spend refusals,
    eval results for the candidate route, consent copy naming the
