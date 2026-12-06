@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_test.dart' show laptop, openYou, pumpApp;
-import 'checkups_test.dart' show openCheckups, tapKey;
+import 'checkups_test.dart' show openCheckupDetail, openCheckups, tapKey;
 import 'fake_core.dart';
 
 Future<void> showOnToday(WidgetTester tester, Finder f) async {
@@ -100,6 +100,7 @@ void main() {
     final core = FakeCore()..showPaywalled = true;
     await pumpApp(tester, core: core, size: laptop);
     await openCheckups(tester);
+    await openCheckupDetail(tester, 't1');
     await tapKey(tester, 'news-t1');
     final list = find.byKey(const ValueKey('holding-news-SHOP.TO'));
     expect(list, findsOneWidget);
@@ -120,6 +121,7 @@ void main() {
   testWidgets('a holding\'s headlines are a sheet on a phone', (tester) async {
     await pumpApp(tester);
     await openCheckups(tester);
+    await openCheckupDetail(tester, 't1');
     await tapKey(tester, 'news-t1');
     expect(find.byKey(const ValueKey('holding-news-SHOP.TO')), findsOneWidget);
     expect(find.byType(BottomSheet), findsOneWidget);

@@ -76,3 +76,44 @@ String? reviewText(BuildContext context, Checkup c) {
   }
   return parts.join(' · ');
 }
+
+/// The sentence under a check-up's status (the web's `thesisReason`).
+String checkupReason(BuildContext context, Checkup c) {
+  final r = c.reason;
+  final n = {'n': '${r.waiting}'};
+  final q = {'q': r.question ?? ''};
+  final base = switch (r.kind) {
+    'waiting' =>
+      r.waiting == 1 ? context.t(InvestCheckups.gapsOne) : context.tf(InvestCheckups.gapsMany, n),
+    'ok_waiting' =>
+      r.waiting == 1 ? context.t(InvestCheckups.okButOne) : context.tf(InvestCheckups.okButMany, n),
+    'reached' => context.tf(switch ((r.bucket, r.answer)) {
+      ('break', 'no') => InvestCheckups.reachedBreakNo,
+      ('break', _) => InvestCheckups.reachedBreakUnsure,
+      (_, 'no') => InvestCheckups.reachedDriftNo,
+      _ => InvestCheckups.reachedDriftUnsure,
+    }, q),
+    'healing' =>
+      r.healLeft <= 1
+          ? context.t(InvestCheckups.healingOne)
+          : context.tf(InvestCheckups.healingMany, {'n': '${r.healLeft}'}),
+    _ => context.t(switch (c.shown) {
+      'healthy' => InvestCommon.verdictOk,
+      'awaiting' => InvestCommon.verdictAwaiting,
+      _ => InvestCommon.verdictNotChecked,
+    }),
+  };
+  final by = c.decideBy;
+  if (by == null) return base;
+  return '$base ${context.tf(InvestCheckups.decideBy, {'date': formatDay(by, french: context.isFrench)})}';
+}
+
+/// The triage row's reason: what is left before it can be checked while
+/// it isn't ready; the server's reason otherwise.
+String checkupTriageReason(BuildContext context, Checkup c) {
+  if (c.shown != 'not_ready') return checkupReason(context, c);
+  final n = c.findings.where((f) => f.error).length;
+  return n == 1
+      ? context.t(InvestThesis.notReadyLineOne)
+      : context.tf(InvestThesis.notReadyLine, {'n': '$n'});
+}

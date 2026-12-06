@@ -19,20 +19,29 @@ import 'strings.dart';
 const themeKey = 'invest.theme';
 const languageKey = 'invest.language';
 const lockKey = 'invest.lock';
+const checkupsCompactKey = 'invest.checkups-compact';
 
 typedef PrefWriter = Future<void> Function(String key, String? value);
 
 class Prefs extends ChangeNotifier {
-  Prefs({this.themeMode = ThemeMode.system, this.language, this.lock = false, required this.write});
+  Prefs({
+    this.themeMode = ThemeMode.system,
+    this.language,
+    this.lock = false,
+    this.checkupsCompact = false,
+    required this.write,
+  });
 
   /// From stored values; anything unknown falls back to the system.
   factory Prefs.fromStored({
     String? theme,
     String? language,
     bool lock = false,
+    bool checkupsCompact = false,
     required PrefWriter write,
   }) => Prefs(
     lock: lock,
+    checkupsCompact: checkupsCompact,
     themeMode: ThemeMode.values.where((m) => m.name == theme).firstOrNull ?? ThemeMode.system,
     language: language == 'en' || language == 'fr' ? language : null,
     write: write,
@@ -65,6 +74,15 @@ class Prefs extends ChangeNotifier {
     lock = on;
     notifyListeners();
     await write(lockKey, on ? 'on' : null);
+  }
+
+  /// Check-ups rows prefer the dense scan view.
+  bool checkupsCompact;
+
+  Future<void> setCheckupsCompact(bool on) async {
+    checkupsCompact = on;
+    notifyListeners();
+    await write(checkupsCompactKey, on ? 'on' : null);
   }
 
   Future<void> setLanguage(String? code) async {

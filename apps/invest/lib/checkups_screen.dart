@@ -1,12 +1,12 @@
-// Check-ups: why the holder owns each holding (phase 2 of
-// docs/plans/invest-native.md). One card per check-up with the server's
-// status, the reason in words, its kind of bet, normal drop, next review,
-// what it isn't betting on and what must go right, what's left to finish,
-// its business checks to answer (with how each is measured) and its
-// history; then goals, topics, alerts and the holder's alert rules. Every status is the
-// server's; the core says which to show and when each question comes
-// back. An unanswered check never reads as fine (D15), and "Not sure yet"
-// is a fine answer. Answers need a connection: they are never queued.
+// Check-ups: why the holder owns each holding. The top is the web's D42
+// triage — one next step, state cards as filters, fixed collapsible groups,
+// search and compact rows — adapted to the native shell. Opening a row
+// keeps the detailed card with the server's status, the reason in words,
+// its structure, questions, history and news; goals, topics, alerts and
+// alert rules follow. Every status is the server's; the core says which to
+// show and when each question comes back. An unanswered check never reads
+// as fine (D15), and "Not sure yet" is a fine answer. Answers need a
+// connection: they are never queued.
 
 import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_design/frame.dart';
@@ -19,8 +19,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'adaptive.dart';
 import 'book.dart';
 import 'checkup_forms.dart';
+import 'checkups_triage.dart';
 import 'failures.dart';
 import 'headlines.dart';
+import 'status_chip.dart';
 import 'strings.dart';
 import 'thesis_text.dart';
 
@@ -33,60 +35,6 @@ String _dayOf(String iso) {
 }
 
 String _day(BuildContext context, String iso) => formatDay(_dayOf(iso), french: context.isFrench);
-
-/// The sentence under a check-up's status (the web's `thesisReason`).
-String checkupReason(BuildContext context, Checkup c) {
-  final r = c.reason;
-  final n = {'n': '${r.waiting}'};
-  final q = {'q': r.question ?? ''};
-  final base = switch (r.kind) {
-    'waiting' =>
-      r.waiting == 1 ? context.t(InvestCheckups.gapsOne) : context.tf(InvestCheckups.gapsMany, n),
-    'ok_waiting' =>
-      r.waiting == 1 ? context.t(InvestCheckups.okButOne) : context.tf(InvestCheckups.okButMany, n),
-    'reached' => context.tf(switch ((r.bucket, r.answer)) {
-      ('break', 'no') => InvestCheckups.reachedBreakNo,
-      ('break', _) => InvestCheckups.reachedBreakUnsure,
-      (_, 'no') => InvestCheckups.reachedDriftNo,
-      _ => InvestCheckups.reachedDriftUnsure,
-    }, q),
-    'healing' =>
-      r.healLeft <= 1
-          ? context.t(InvestCheckups.healingOne)
-          : context.tf(InvestCheckups.healingMany, {'n': '${r.healLeft}'}),
-    _ => context.t(switch (c.shown) {
-      'healthy' => InvestCommon.verdictOk,
-      'awaiting' => InvestCommon.verdictAwaiting,
-      _ => InvestCommon.verdictNotChecked,
-    }),
-  };
-  final by = c.decideBy;
-  if (by == null) return base;
-  return '$base ${context.tf(InvestCheckups.decideBy, {'date': formatDay(by, french: context.isFrench)})}';
-}
-
-/// A status in its one fixed colour: a small outlined chip.
-class StatusChip extends StatelessWidget {
-  const StatusChip(this.status, {super.key});
-  final String status;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = DutivaTokens.of(context);
-    final c = t.status(status);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: 2),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.pill),
-        border: Border.all(color: c),
-      ),
-      child: Text(
-        context.t(statusLabel(status)),
-        style: TextStyle(color: c, fontSize: TypeScale.label, fontWeight: FontWeight.w600),
-      ),
-    );
-  }
-}
 
 class CheckupsScreen extends StatelessWidget {
   const CheckupsScreen({super.key, required this.book});
@@ -102,6 +50,7 @@ class CheckupsScreen extends StatelessWidget {
         return DutivaPage(
           title: context.t(S.checkupsTab),
           listKey: const ValueKey('checkups-list'),
+          width: PageWidth.working,
           padding: const EdgeInsets.all(Space.lg),
           children: [
             Text(context.t(InvestCheckups.intro), style: TextStyle(color: t.text2)),
@@ -132,7 +81,48 @@ class CheckupsScreen extends StatelessWidget {
                 ),
               ),
             if (v != null) ...[
-              for (final c in v.checkups) _CheckupCard(book: book, checkup: c),
+              if (v.checkups.isNotEmpty) ...[
+                CheckupsTriage(
+                  book: book,
+                  view: v,
+                  detail: (c) => _CheckupCard(book: book, checkup: c),
+                ),
+                const SizedBox(height: Space.lg),
+              ],
+              if (v.held.any((h) => h.checkupId == null))
+                Card(
+                  key: const ValueKey('checkups-uncovered'),
+                  margin: const EdgeInsets.only(bottom: Space.lg),
+                  child: Padding(
+                    padding: const EdgeInsets.all(Space.lg),
+                    child: Wrap(
+                      spacing: Space.md,
+                      runSpacing: Space.sm,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          context.tf(
+                            v.held.where((h) => h.checkupId == null).length == 1
+                                ? InvestCheckups.uncoveredOne
+                                : InvestCheckups.uncovered,
+                            {'n': '${v.held.where((h) => h.checkupId == null).length}'},
+                          ),
+                        ),
+                        TextButton(
+                          key: const ValueKey('checkup-write-uncovered'),
+                          onPressed: () => showInvestForm<void>(
+                            context,
+                            CheckupForm(
+                              book: book,
+                              without: [...v.held.where((h) => h.checkupId == null)],
+                            ),
+                          ),
+                          child: Text(context.t(InvestCheckups.write)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               _GoalsCard(book: book, goals: v.goals),
               _TopicsCard(
                 book: book,
@@ -166,11 +156,7 @@ class _CheckupCard extends StatelessWidget {
   /// while it isn't ready; the server's reason otherwise.
   String _reason(BuildContext context) {
     final c = checkup;
-    if (c.shown != 'not_ready') return checkupReason(context, c);
-    final n = c.findings.where((f) => f.error).length;
-    return n == 1
-        ? context.t(InvestThesis.notReadyLineOne)
-        : context.tf(InvestThesis.notReadyLine, {'n': '$n'});
+    return checkupTriageReason(context, c);
   }
 
   Widget _fact(BuildContext context, Msg label, String? value) {
@@ -218,7 +204,7 @@ class _CheckupCard extends StatelessWidget {
     final warnings = c.findings.where((f) => !f.error).toList();
     return Card(
       key: ValueKey('checkup-${c.id}'),
-      margin: const EdgeInsets.only(bottom: Space.lg),
+      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(Space.lg),
         child: Column(

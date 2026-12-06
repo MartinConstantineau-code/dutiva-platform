@@ -10,6 +10,7 @@
 import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_invest/checkup_forms.dart';
 import 'package:dutiva_invest/checkups_screen.dart';
+import 'package:dutiva_invest/settings.dart';
 import 'package:dutiva_invest/strings.dart';
 import 'package:dutiva_l10n/invest.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,6 +46,26 @@ Future<void> tapKey(WidgetTester tester, String key) async {
   await tester.pumpAndSettle();
 }
 
+/// Opens one check-up's detailed card from its triage row, opening its
+/// fixed group first when the row is collapsed away.
+Future<void> openCheckupDetail(WidgetTester tester, String id) async {
+  if (find.byKey(ValueKey('checkup-$id')).evaluate().isNotEmpty) return;
+  if (find.byKey(ValueKey('checkup-row-$id')).evaluate().isEmpty) {
+    final symbol = id == 't1'
+        ? 'SHOP'
+        : id == 't2'
+        ? 'XEQT'
+        : 'VTI';
+    final field = find.byKey(const ValueKey('checkups-search'));
+    await tester.ensureVisible(field);
+    await tester.pumpAndSettle();
+    await tester.enterText(field, symbol);
+    await tester.pumpAndSettle();
+  }
+  await tapKey(tester, 'checkup-row-$id');
+  expect(find.byKey(ValueKey('checkup-$id')), findsOneWidget);
+}
+
 /// Taps a control in an open form, scrolled into view first. The field
 /// being typed in lets go first: a focused field keeps its caret in view,
 /// and would scroll a long form back to it.
@@ -59,37 +80,98 @@ Future<void> tapIn(WidgetTester tester, String key) async {
 }
 
 void main() {
+  testWidgets('triage leads with the next step; filters, search and fixed groups work', (
+    tester,
+  ) async {
+    await pumpApp(tester, size: laptop);
+    await openCheckups(tester);
+    expect(find.byKey(const ValueKey('checkups-triage-summary')), findsOneWidget);
+    expect(find.text('Start with SHOP.TO.'), findsOneWidget);
+    expect(find.text('1 position needs you.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('checkup-row-t1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('checkup-row-t2')), findsNothing);
+
+    await tapKey(tester, 'checkups-group-toggle-ontrack');
+    expect(find.byKey(const ValueKey('checkup-row-t2')), findsOneWidget);
+    expect(find.text(InvestCheckups.positionCol.en.toUpperCase()), findsWidgets);
+    expect(find.text(InvestCheckups.nextStepCol.en.toUpperCase()), findsWidgets);
+
+    await tester.enterText(find.byKey(const ValueKey('checkups-search')), 'XEQT');
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 2 positions match'), findsOneWidget);
+    expect(find.byKey(const ValueKey('checkup-row-t2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('checkup-row-t1')), findsNothing);
+
+    await tester.enterText(find.byKey(const ValueKey('checkups-search')), '');
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'checkups-filter-waiting');
+    expect(find.text('0 of 2 positions match'), findsOneWidget);
+    expect(find.byKey(const ValueKey('checkups-group-waiting')), findsOneWidget);
+    await tapKey(tester, 'checkups-filter-needs');
+    expect(find.text('1 of 2 positions match'), findsOneWidget);
+    expect(find.byKey(const ValueKey('checkup-row-t1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('checkup-row-t2')), findsNothing);
+  });
+
+  testWidgets('compact rows keep the scan dense and the choice persists', (tester) async {
+    final (_, prefs, written) = await pumpApp(tester);
+    await openCheckups(tester);
+    expect(prefs.checkupsCompact, isFalse);
+    expect(find.text(InvestCheckups.gapsOne.en), findsOneWidget);
+
+    await tapKey(tester, 'checkups-compact-toggle');
+    expect(prefs.checkupsCompact, isTrue);
+    expect(written[checkupsCompactKey], 'on');
+    expect(find.text(InvestCheckups.gapsOne.en), findsNothing);
+
+    await tapKey(tester, 'checkups-compact-toggle');
+    expect(prefs.checkupsCompact, isFalse);
+    expect(written[checkupsCompactKey], isNull);
+    expect(find.text(InvestCheckups.gapsOne.en), findsOneWidget);
+  });
+
+  testWidgets('the needs-you group shows three rows first, then more or fewer', (tester) async {
+    final core = FakeCore();
+    for (final symbol in ['ABC', 'DEF', 'GHI', 'JKL']) {
+      await core.saveCheckup(
+        CheckupInput(
+          assetClass: 'equity',
+          symbol: symbol,
+          thesis: 'A reason.',
+          intent: 'core',
+          drivers: const [],
+        ),
+      );
+    }
+    await pumpApp(tester, core: core);
+    await openCheckups(tester);
+    int rowCount() => tester.widgetList<InkWell>(find.byType(InkWell)).where((w) {
+      final key = w.key;
+      return key is ValueKey<String> && key.value.startsWith('checkup-row-');
+    }).length;
+    expect(rowCount(), 3);
+    await tapKey(tester, 'checkups-show-more-needs');
+    expect(rowCount(), 5);
+    await tapKey(tester, 'checkups-show-fewer-needs');
+    expect(rowCount(), 3);
+  });
+
   testWidgets('a waiting question never reads as fine; answering it goes to the server', (
     tester,
   ) async {
     final core = FakeCore();
     await pumpApp(tester, core: core);
     await openCheckups(tester);
-    expect(find.text(statusLabel('awaiting').en), findsOneWidget);
-    expect(find.text(InvestCheckups.gapsOne.en), findsOneWidget);
+    await openCheckupDetail(tester, 't1');
+    expect(find.text(statusLabel('awaiting').en), findsWidgets);
+    expect(find.text(InvestCheckups.gapsOne.en), findsWidgets);
     expect(find.text('Do its managers still expect growth?'), findsOneWidget);
     // On track has its own line, from the web's words.
-    await tester.scrollUntilVisible(
-      find.text(InvestCommon.verdictOk.en),
-      200,
-      scrollable: find
-          .descendant(
-            of: find.byKey(const ValueKey('checkups-list')),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
+    await openCheckupDetail(tester, 't2');
     expect(find.text(InvestCommon.verdictOk.en), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('answer-c1-unsure')),
-      -200,
-      scrollable: find
-          .descendant(
-            of: find.byKey(const ValueKey('checkups-list')),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
+    await openCheckupDetail(tester, 't1');
+    await tester.ensureVisible(find.byKey(const ValueKey('answer-c1-unsure')));
+    await tester.pumpAndSettle();
     await tapKey(tester, 'answer-c1-unsure');
     expect(core.answers, [('t1', 'c1', 'unsure')]);
     expect(find.text(InvestCheckups.answerSaved.en), findsOneWidget);
@@ -101,6 +183,7 @@ void main() {
     final core = FakeCore()..onlineFailure = const Failure(kind: FailureKind.offline, code: '');
     await pumpApp(tester, core: core);
     await openCheckups(tester);
+    await openCheckupDetail(tester, 't1');
     await tapKey(tester, 'answer-c1-yes');
     expect(core.answers, isEmpty);
     expect(find.text(InvestCheckups.offline.en), findsOneWidget);
@@ -111,6 +194,7 @@ void main() {
     final core = FakeCore();
     await pumpApp(tester, core: core, size: laptop, theme: ThemeMode.dark, language: 'fr');
     await openCheckups(tester, french: true);
+    await openCheckupDetail(tester, 't1');
     expect(find.text('Ses dirigeants prévoient-ils encore de la croissance?'), findsOneWidget);
     await tapKey(tester, 'add-check-t1');
     await tapIn(tester, 'check-save');
@@ -131,6 +215,7 @@ void main() {
     final core = FakeCore()..reached = true;
     await pumpApp(tester, core: core);
     await openCheckups(tester);
+    await openCheckupDetail(tester, 't1');
     await tapKey(tester, 'remove-c1');
     await tester.tap(find.text(InvestCheckups.remove.en).last);
     await tester.pumpAndSettle();
@@ -151,13 +236,23 @@ void main() {
       matching: find.byType(Scrollable),
     );
     await tester.scrollUntilVisible(
-      find.byKey(const ValueKey('alerts')),
+      find.byKey(const ValueKey('goals')),
       300,
       scrollable: list.first,
     );
     expect(find.text('“Keep cash at 10%”'), findsOneWidget);
     expect(find.text('Now 11.8%. Target: at least 10%.'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('topics')),
+      300,
+      scrollable: list.first,
+    );
     expect(find.text('The Canadian dollar'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('alerts')),
+      300,
+      scrollable: list.first,
+    );
     expect(find.text('Weight limit'), findsOneWidget);
     await tapKey(tester, 'alert-seen-al1');
     expect(find.byKey(const ValueKey('alert-seen-al1')), findsNothing);
@@ -233,6 +328,7 @@ void main() {
     await core.answerCheck('t1', 'c1', 'no');
     await pumpApp(tester, core: core, theme: ThemeMode.dark);
     await openCheckups(tester);
+    await openCheckupDetail(tester, 't1');
     await tapKey(tester, 'edit-checkup-t1');
     await tester.enterText(
       find.byKey(const ValueKey('checkup-thesis')),
@@ -249,6 +345,8 @@ void main() {
     expect(core.savedCheckups.single.reason, 'Margins matter more now.');
     expect(find.text('“Merchants keep moving online, and margins grow.”'), findsOneWidget);
 
+    await tapKey(tester, 'checkup-row-t1');
+    await openCheckupDetail(tester, 't2');
     await tapKey(tester, 'edit-checkup-t2');
     await tapIn(tester, 'checkup-delete');
     expect(find.text(InvestCheckups.deleteBody.en), findsOneWidget);
