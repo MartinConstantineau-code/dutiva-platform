@@ -176,17 +176,21 @@ memory changes after refreshing the cash ledger
   device's own unsent changes are then laid back over it, so a pull
   never undoes an edit or a consent withdrawal still in the queue. A
   tombstone removes the memory and its queue.
-- **Over Supabase:** the calls are written against the Invest draft
-  (`docs/specs/memory/invest.sql`):
-  - a create is an insert that ignores duplicates;
+- **Over Supabase:** the calls use the product's vault prefix
+  (`invest` in Invest, `portal` in Wellness):
+  - a create is an insert that ignores duplicates on
+    `<prefix>_memory_items`;
   - a patch or delete is a PATCH on the row;
-  - confirm and consent go through `invest_memory_confirm` and
-    `invest_memory_set_consent`;
-  - the pull is `invest_memory_changes`.
+  - confirm and consent go through `<prefix>_memory_confirm` and
+    `<prefix>_memory_set_consent`;
+  - the pull is `<prefix>_memory_changes`.
 
-  A database rule's `raise exception` arrives as code `P0001`; the core
-  reads the real code from its message. **This path is untested
-  against a real project** until that schema is applied.
+  Both backend repositories now implement this shape. Wellness's vault is
+  live; Invest's implementation is in migrations `0030`–`0034` but its
+  live deployment is not verified from this repo. A database rule's
+  `raise exception` arrives as code `P0001`; the core reads the real code
+  from its message. **The native path has not run against a real project
+  yet.**
 - **A project without its vault yet:** PostgREST answers a missing
   table (`PGRST205`) or function (`PGRST202`) with a 404. The core reads
   that as `Server("vault_absent")` (`remote::VAULT_ABSENT`), never as a

@@ -584,8 +584,8 @@ headset builds (need macOS), a live sync against the Invest project
        `portal-notify` carries fixed-text APNs and FCM send paths beside
        web push. Wellness's Android/iOS token registration is implemented
        in the platform; the native channels still need founder-set secrets,
-       Android Firebase configuration, iOS signing/provisioning and live device verification
-       before a device can receive one).
+       Android Firebase configuration, iOS signing/provisioning and live
+       device verification before a device can receive one).
 6. [x] AI gateway: add spend caps and per-route cost telemetry; add a
        `routingPrefs` entry and test for each new aggregator before its
        row exists (implemented in the Wellness and Invest backend repos:

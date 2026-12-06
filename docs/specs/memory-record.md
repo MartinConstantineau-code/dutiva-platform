@@ -1,24 +1,34 @@
 # Spec: the memory record and its sync rules
 
-**Status:** Draft, 2026-11-10.
+**Status:** Implemented in the device core and in both product backend
+repositories, 2026-12-06; live rollout verification is mixed.
 - **Device side: built.** `dutiva-core`'s `memory.rs` and store
   migration 2 (`core/dutiva-core/src/migrations/0002_memory.sql`), tested
   against a fake server; [Core](../wiki/Core.md#memory).
-- **Server side: drafted.** Not applied to any Supabase project.
+- **Wellness server side: live.** Migration
+  `20261120000000_portal_memory_items` is applied, `mira-chat` reads
+  `portal_memory_context`, and the housekeeping/device-token migrations
+  were applied 2026-11-28.
+- **Invest server side: implemented, live verification open.** Migration
+  `0030_invest_memory_vault` implements the vault, `0034` schedules its
+  housekeeping sweep, and `invest-ai` reads it in the backend repository;
+  live deployment and native sync are not verified from this repository.
 
 **Implements:** [ADR-0001](../adr/0001-native-platform.md), section 4 and
 action item 3.
-**Schema:** the server drafts [`memory/invest.sql`](memory/invest.sql)
-and [`memory/wellness.sql`](memory/wellness.sql); the device's, in the
-core ([`0002_memory.sql`](../../core/dutiva-core/src/migrations/0002_memory.sql)).
+**Schema:** the reference drafts [`memory/invest.sql`](memory/invest.sql)
+and [`memory/wellness.sql`](memory/wellness.sql); the authoritative
+implementations are the migrations in the product backend repositories.
+The device's schema is in the core
+([`0002_memory.sql`](../../core/dutiva-core/src/migrations/0002_memory.sql)).
 
 This spec turns the memory record sketched in ADR-0001 into exact
-fields, invariants and sync rules, and maps today's two memory tables
-onto it: Invest's `invest_memories` and Wellness's `portal_mira_memories`
-(plus Wellness's device-only store). Where it refines the ADR, it says
-so.
+fields, invariants and sync rules, and maps the two pre-vault memory
+tables onto it: Invest's `invest_memories` and Wellness's
+`portal_mira_memories` (plus Wellness's device-only store). Where it
+refines the ADR, it says so.
 
-## 1. What exists today
+## 1. What the pre-vault tables looked like
 
 | | Invest `invest_memories` | Wellness `portal_mira_memories` | Wellness device store |
 |---|---|---|---|
@@ -43,9 +53,10 @@ Two facts shape the mapping:
    migrated row starts with assistant consent set, to keep today's
    behaviour.
 
-Today's gaps against ADR-0001 rule 3 ("delete means gone on every device
-and on the server"): Wellness's forget keeps the text on the server, and
-Invest has no tombstone, so a deletion cannot reach another device.
+The pre-vault gaps against ADR-0001 rule 3 ("delete means gone on every
+device and on the server") were: Wellness's forget kept the text on the
+server, and Invest had no tombstone, so a deletion could not reach
+another device.
 
 ## 2. The record
 
@@ -245,17 +256,17 @@ row.
 
 - **Sign-out** wipes the device's memories with the rest of the store
   (unsent operations included, after the warning the app already shows).
-- **Another person signing in** starts from an empty store, as today.
+- **Another person signing in** starts from an empty store.
 - **Erasure** (`erase_member`) deletes every memory row and tombstone of
   the member. Export includes every live memory, its provenance, and its
   consent and review fields; tombstones and embeddings are left out.
 
-## 7. Mapping today's rows
+## 7. Mapping the pre-vault rows
 
-Each draft migration creates the new table, copies today's rows into it
-with their ids, and (while the web app still writes the old table)
-mirrors new writes across with triggers. Nothing is deleted from the old
-tables until cutover.
+Each implementation migration creates the new table, copies the pre-vault
+rows into it with their ids, and (while the web app still writes the old
+table) mirrors new writes across with triggers. Nothing is deleted from
+the old tables until the deliberate cutover step.
 
 ### Invest: `invest_memories` → `invest_memory_items`
 
@@ -268,7 +279,7 @@ tables until cutover.
 | `text` | `text` (cut to 4,000 characters) |
 | `source` | `manual` → `member_entered`; `tally` → `model_proposed` |
 | `confirmed_at` | `created_at`: every row was accepted |
-| `assistant_consent_at` | `created_at`: every row rides chat turns today |
+| `assistant_consent_at` | `created_at`: every pre-vault row rode chat turns |
 | `scope` | `synced` |
 | `provenance` | `[]` (Invest did not record it) |
 | `updated_at` | `created_at` |
@@ -283,15 +294,15 @@ tables until cutover.
 | `text` | `content`; null for a forgotten row |
 | `source` | `member` → `member_entered`; `mira_proposed` → `model_proposed` |
 | `confirmed_at` | `created_at`: every row was confirmed |
-| `assistant_consent_at` | `created_at` for a live row: every live row is in Mira's context today |
+| `assistant_consent_at` | `created_at` for a live row: every live pre-vault row was in Mira's context |
 | `scope` | `synced` |
 | `provenance` | `[]` |
 | `updated_at` | `updated_at` |
 | `deleted_at` | `forgotten_at`; such a row arrives as a tombstone, its text not copied |
 
-The old forgotten rows still hold their text. At cutover the draft
-deletes them from the old table too, so a forgotten memory is gone from
-the server as ADR-0001 rule 3 requires. That is safe: the web app lists
+The old forgotten rows still held their text before the vault. The
+cutover step deletes them from the old table too, so a forgotten memory
+is gone from the server as ADR-0001 rule 3 requires. That is safe: the web app lists
 only unforgotten rows, and Mira memories are not among the collections
 Wellness's device sync replicates (`deviceSync.ts`), so nothing pushes
 them back. The step deletes live data, so it ships commented out and
@@ -351,19 +362,19 @@ Decided 2026-11-10 by the founder.
    (`scope = 'synced'`, consent unset) or keeps it in that browser.
    Nothing moves without the member's yes, and the native app starts
    with an empty device store (section 7).
-2. **Default consent for a typed memory:** on, as both products behave
-   today, with the switch on the form so the member can turn it off
+2. **Default consent for a typed memory:** on, matching the pre-vault
+   products' behaviour, with the switch on the form so the member can turn it off
    before saving. The core's `assistant_may_read` carries the choice.
 3. **Review dates:** by kind. A `plan` or `goal` confirmed without a
    date is asked about 90 days after confirmation; every other kind
    only when the member or the app sets a date. The core sets it in
-   `remember` and `confirm_memory`, the server drafts in the insert
-   trigger and the confirm function; backfilled rows keep what they had,
+   `remember` and `confirm_memory`, and the server implementations in
+   the insert trigger and the confirm function; backfilled rows keep what they had,
    so nothing leaves the assistant's context at cutover.
 4. **Kinds:** `philosophy` stays (Invest's word, not a preference).
    Wellness keeps what Mira points at out of memory: she never files a
    `pattern`, which would turn "points at" into a remembered fact. The
-   Wellness draft refuses a model-proposed `pattern`
+   Wellness implementation refuses a model-proposed `pattern`
    (`portal_memory_no_model_pattern`) and maps any such old row to
    `fact`; a member may still type one.
 5. **Drafts on the server:** rows, as this spec describes, so a draft
@@ -373,14 +384,23 @@ Decided 2026-11-10 by the founder.
    `portal_memory_items`, with functions to match. The core picks the
    prefix from its backend's domain (`memory_prefix` in `supabase.rs`).
 
-## 10. Verification before anything is applied
+## 10. Verification status
 
-- Run each draft against a scratch copy of its project's schema (a
-  Supabase branch or a local `supabase db reset`), then:
-  - check the row counts match;
-  - check every migrated row passes the invariants;
-  - check the context query returns what today's queries return.
-- Run each product's AI evals against the new context view before the
-  assistant reads it.
-- Build the device store and its rules in `dutiva-core` with tests for
-  every invariant and merge rule above, and both binding surfaces.
+Done:
+
+- the device store and rules are built in `dutiva-core`, tested for the
+  invariants and merge rules above, and exposed on both binding surfaces;
+- Wellness's vault is applied and its assistant reads the vault context;
+- both backend repositories carry the vault schema, invariants, mirror
+  mapping and housekeeping implementation, with SQL/function tests.
+
+Still open:
+
+- record the scratch migration rehearsal/evidence for Invest's rollout;
+- confirm Invest's migrations and edge functions are applied/deployed to
+  the live project;
+- run a signed-in native memory sync against Invest;
+- watch a real Wellness member turn end to end, from a native memory to
+  Mira's context;
+- run each product's AI evals against the live vault context before any
+  provider or route is enabled.

@@ -36,8 +36,8 @@ and any mismatch fixes.
 - `portal-notify` implements fixed-text web push, APNs and FCM, pruning
   dead endpoints/tokens. The platform apps implement token registration;
   native channels remain inactive until the founder sets `APNS_*`/`FCM_*`
-  secrets, supplies Android's client Firebase configuration, completes iOS signing
-  and verifies a live wake on hardware.
+  secrets, supplies Android's client Firebase configuration, completes
+  iOS signing and verifies a live wake on hardware.
 - `portal-voice` implements `action: "speak"` with `format: "parts"` as
   an NDJSON stream of exact speech parts, bounded by sentence/total
   deadlines and a one-voice rule. It still needs the production
