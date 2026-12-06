@@ -19,6 +19,7 @@ use crate::ledger::{AccountView, CashKind, CashTotal, EntryView, InvestCoreRef};
 use crate::memory::{MemoryView, NewMemory};
 use crate::news::NewsView;
 use crate::portfolio::{OvernightItem, PortfolioView, ValueTrend};
+use crate::row_sync::RejectedRowWrite;
 use crate::steady::SteadyView;
 use crate::tally::{MessageView, TallySent, TallyView};
 use crate::trades::{
@@ -695,6 +696,17 @@ delegate_product! {
     /// `Rejected`: `invalid_ratio`, `position_not_found` and the server's
     /// own; the online errors.
     pub fn record_split(&self, account_id: &str, symbol: &str, ratio: &str) -> Result<()>;
+    /// Row writes the server definitively refused, oldest first.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn rejected_row_writes(&self) -> Result<Vec<RejectedRowWrite>>;
+    /// Dismisses one refused row write after the member has seen it.
+    ///
+    /// # Errors
+    /// `Rejected("row_write_not_found")` when it is not waiting for dismissal;
+    /// a store failure.
+    pub fn dismiss_rejected_row_write(&self, seq: i64) -> Result<()>;
     /// Adds an instrument to the watchlist.
     ///
     /// # Errors

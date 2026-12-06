@@ -173,6 +173,19 @@ pub struct CashTotal {
     pub accounts: u32,
 }
 
+/// Invest: one member-owned row write the server definitively refused.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct RejectedRowWrite {
+    /// Outbox order; also the dismissal key.
+    pub seq: i64,
+    /// Server table.
+    pub table: String,
+    /// Stable row id.
+    pub row_id: String,
+    /// Stable server refusal code.
+    pub error: String,
+}
+
 /// Dutiva HR: an estimate of statutory termination pay in lieu of notice
 /// (ADR-0019). Severance is separate; common-law notice may be higher.
 #[derive(Debug, Clone, uniffi::Record)]
@@ -14881,6 +14894,31 @@ impl InvestCore {
     /// A store failure.
     pub fn dismiss_rejected(&self, op_id: String) -> Result<()> {
         Ok(self.0.dismiss_rejected(&op_id)?)
+    }
+    /// Member-owned row writes the server definitively refused, oldest first.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn rejected_row_writes(&self) -> Result<Vec<RejectedRowWrite>> {
+        Ok(self
+            .0
+            .rejected_row_writes()?
+            .into_iter()
+            .map(|r| RejectedRowWrite {
+                seq: r.seq,
+                table: r.table,
+                row_id: r.row_id,
+                error: r.error,
+            })
+            .collect())
+    }
+    /// Dismisses one refused row write after the member has seen it.
+    ///
+    /// # Errors
+    /// `Rejected("row_write_not_found")` when it is not waiting for dismissal;
+    /// a store failure.
+    pub fn dismiss_rejected_row_write(&self, seq: i64) -> Result<()> {
+        Ok(self.0.dismiss_rejected_row_write(seq)?)
     }
     /// RFC 3339 time of the last complete sync.
     ///

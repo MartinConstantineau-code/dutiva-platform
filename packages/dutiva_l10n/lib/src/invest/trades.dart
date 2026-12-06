@@ -291,6 +291,25 @@ abstract final class InvestTrades {
   static const held = Msg('Held', 'Détenu'); // [FR self-authored]
   static const noPrice = Msg('No price yet', 'Pas encore de prix'); // [FR self-authored]
 
+  // ── row sync ───────────────────────────────────────────────────────
+  static const rowRefused = Msg(
+    'The server didn’t keep this {place}: {reason}',
+    'Le serveur n’a pas gardé ce changement ({place}) : {reason}',
+  ); // [FR self-authored]
+  static const rowRefusedWatchlist = Msg(
+    'watchlist change',
+    'changement de suivi',
+  ); // [FR self-authored]
+  static const rowRefusedRecurring = Msg(
+    'recurring contribution change',
+    'changement de cotisation récurrente',
+  ); // [FR self-authored]
+  static const rowRefusedScenario = Msg(
+    'saved “what if” change',
+    'changement d’« et si » gardé',
+  ); // [FR self-authored]
+  static const rowRefusedDismiss = Msg('Dismiss', 'Retirer'); // [FR self-authored]
+
   // ── recurring contributions ────────────────────────────────────────
   static const recurring = Msg(
     'Recurring contributions',

@@ -47,7 +47,7 @@ use crate::error::{CoreError, Result};
 use crate::ledger::InvestCoreRef;
 use crate::money::{parse_cash_amount, to_wire};
 use crate::portfolio::Shocks;
-use crate::row_sync::{ServerTombstone, server_wins};
+use crate::row_sync::{RejectedRowWrite, ServerTombstone, server_wins};
 use crate::store::Store;
 
 /// Orders the device reads, newest first (the web reads as many).
@@ -1253,6 +1253,27 @@ impl InvestCoreRef<'_> {
                 call(&s.access_token, &s.user_id)
             }
             other => other,
+        }
+    }
+
+    /// Row writes the server definitively refused, oldest first.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub(crate) fn rejected_row_writes(&self) -> Result<Vec<RejectedRowWrite>> {
+        self.db().rejected_row_writes()
+    }
+
+    /// Dismisses one refused row write after the member has seen it.
+    ///
+    /// # Errors
+    /// `Rejected("row_write_not_found")` when it is not waiting for dismissal;
+    /// a store failure.
+    pub(crate) fn dismiss_rejected_row_write(&self, seq: i64) -> Result<()> {
+        if self.db().dismiss_rejected_row_write(seq)? {
+            Ok(())
+        } else {
+            Err(CoreError::Rejected("row_write_not_found".into()))
         }
     }
 
@@ -2942,6 +2963,13 @@ mod row_sync_tests {
             .collect();
         assert_eq!(left, [("rejected".into(), "forbidden".into())]);
         assert_eq!(fake.rows.lock().unwrap().len(), 1);
+        let refused = core.invest().rejected_row_writes().unwrap();
+        assert_eq!(refused.len(), 1);
+        assert_eq!(refused[0].error, "forbidden");
+        core.invest()
+            .dismiss_rejected_row_write(refused[0].seq)
+            .unwrap();
+        assert_eq!(core.invest().rejected_row_writes().unwrap(), Vec::new());
     }
 
     #[test]

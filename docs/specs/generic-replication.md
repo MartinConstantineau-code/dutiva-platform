@@ -60,7 +60,8 @@ recompute or write verdicts.
 - `Offline` and `Server` leave the operation pending and retry with the
   same row id.
 - `Rejected(code)` is a definitive server refusal. The operation stays
-  visible in the store with its code for product UI treatment; it does
-  not block independent later row operations.
+  visible in the store with its code for product UI treatment; the product
+  shows it and the member can dismiss that stored refusal. It does not
+  block independent later row operations.
 - Schema-absent answers mean the backend is behind the client; they are
   server gaps, not member-change refusals.

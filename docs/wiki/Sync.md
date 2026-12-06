@@ -76,8 +76,9 @@ proven Wellness one, row-level rather than field-level:
   they are not replayed.
 - **Failures keep the contract.** `Offline` and `Server` leave the write
   pending; `Rejected(code)` marks that row operation rejected without
-  blocking independent rows behind it. Schema-absent answers stay server
-  gaps and retry.
+  blocking independent rows behind it. Invest lists each refused row with
+  its server code and a dismiss act; dismissing removes only that stored
+  refusal. Schema-absent answers stay server gaps and retry.
 
 A server-side trigger stamps `updated_at` when a web or server write does
 not provide one. The native write sends the device clock's stamp so the

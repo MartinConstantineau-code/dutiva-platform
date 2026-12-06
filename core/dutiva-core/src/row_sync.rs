@@ -33,6 +33,20 @@ pub(crate) struct RowOp {
     pub write_at: String,
 }
 
+/// One row write the server definitively refused, kept until the member
+/// dismisses it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RejectedRowWrite {
+    /// Outbox order.
+    pub seq: i64,
+    /// Server table.
+    pub table: String,
+    /// Stable row id.
+    pub row_id: String,
+    /// Stable server refusal code.
+    pub error: String,
+}
+
 /// One server tombstone (`invest_sync_tombstones`).
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct ServerTombstone {
@@ -111,6 +125,38 @@ impl Store {
             params![seq, code],
         )?;
         Ok(())
+    }
+
+    /// Row writes the server definitively refused, oldest first.
+    ///
+    /// # Errors
+    /// Any SQLite failure.
+    pub(crate) fn rejected_row_writes(&self) -> Result<Vec<RejectedRowWrite>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT seq, table_name, row_id, error FROM row_outbox
+             WHERE state = 'rejected' ORDER BY seq",
+        )?;
+        let rows = stmt.query_map([], |r| {
+            Ok(RejectedRowWrite {
+                seq: r.get(0)?,
+                table: r.get(1)?,
+                row_id: r.get(2)?,
+                error: r.get(3)?,
+            })
+        })?;
+        rows.collect::<std::result::Result<Vec<_>, _>>()
+            .map_err(Into::into)
+    }
+
+    /// Dismisses one refused row write after the member has seen it.
+    ///
+    /// # Errors
+    /// Any SQLite failure.
+    pub(crate) fn dismiss_rejected_row_write(&self, seq: i64) -> Result<bool> {
+        Ok(self.conn.execute(
+            "DELETE FROM row_outbox WHERE seq = ?1 AND state = 'rejected'",
+            params![seq],
+        )? == 1)
     }
 
     /// Counts a send that may or may not have arrived.

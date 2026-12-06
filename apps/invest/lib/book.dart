@@ -39,6 +39,9 @@ class Book extends ChangeNotifier implements AssistantHost {
   /// The last sync's failure, shown as a banner until the next success.
   Failure? syncFailure;
 
+  /// Member-owned row writes the server definitively refused.
+  List<RejectedRowWrite> rejectedRowWrites = const [];
+
   /// Bumped whenever ledger rows may have changed, so open lists reload.
   int revision = 0;
 
@@ -211,6 +214,12 @@ class Book extends ChangeNotifier implements AssistantHost {
 
   Future<void> dismiss(String opId) async {
     await _core.dismissRejected(opId);
+    await _reload();
+  }
+
+  /// Clears one refused row write after the holder has seen why.
+  Future<void> dismissRowWrite(PlatformInt64 seq) async {
+    await _core.dismissRejectedRowWrite(seq);
     await _reload();
   }
 
@@ -633,6 +642,7 @@ class Book extends ChangeNotifier implements AssistantHost {
     accounts = await _core.accounts();
     totals = await _core.cashTotals();
     lastSyncAt = await _core.lastSyncAt();
+    rejectedRowWrites = await _core.rejectedRowWrites();
     memories = await _core.memories();
     _due = await _core.memoriesDueForReview();
     steady = await _core.steady(today);

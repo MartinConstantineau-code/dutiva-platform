@@ -9,6 +9,7 @@ cd "$(dirname "$0")/.."
   cd packages/dutiva_bridge
   flutter_rust_bridge_codegen generate \
     --rust-input crate::api::invest \
+    --rust-features invest \
     --rust-root rust/ \
     --dart-output lib/src/rust_invest \
     --rust-output rust/src/frb_generated_invest.rs \
