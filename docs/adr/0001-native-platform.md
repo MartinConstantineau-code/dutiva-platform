@@ -505,9 +505,9 @@ from Kotlin and Swift with no Flutter involved:
   pending entries with cancel, and recent history, in en/fr. Gradle
   builds the core for arm64-v8a (3.8 MB), armeabi-v7a (3.1 MB) and
   x86_64 (4.1 MB) through cargo-ndk; the release APK with all three is
-  13.9 MB (R8 on). It has not run on a watch or emulator yet, and it has
-  no sign-in or phone-companion sync: those come with the watch product
-  work.
+  13.9 MB (R8 on). It has run on a Wear OS 5 emulator (below), but not on
+  a physical watch, and it has no sign-in or phone-companion sync: those
+  come with the watch product work.
 - Found: current androidx releases require compile SDK 37; Java 25
   wants `--enable-native-access` for JNA; on Android, `kotlin.test` needs
   its JUnit 5 adapter named; UniFFI's generated Swift module map names
@@ -540,6 +540,21 @@ Developer Mode was on.
   navigation crashed SurfaceFlinger's region sampling, and `screencap`
   failed the same way, so screenshots were taken from the emulator host
   side. Its UWB service also crash-loops. None of this involves the app.
+
+**Wellness on Android, 2026-12-06.** The same Android 17 emulator image
+(API 37, x86_64, Google Play, GMS core 26.11.36) booted and ran the
+configured Wellness debug build once three-button navigation was selected
+with `cmd overlay enable-exclusive --category
+com.android.internal.systemui.navbar.threebutton`. Before that switch the
+image's gesture-navigation region sampling repeatedly crashed
+SurfaceFlinger and took the package service down with it. The x86_64
+split debug APK installed, cold-started in 8.9 s, and drew the member
+sign-in screen; debug memory was 386 MB PSS / 490 MB RSS, with the
+notification permission still undecided until the reminders switch asks
+for it. Firebase client dart-defines were not available, so native
+reminders stayed hidden and no live push registration or delivery was
+validated. These are emulator figures and a sign-in-surface check, not
+physical-phone or push evidence.
 
 The Wear OS 7 signed emulator image did not boot far enough to run the
 watch app. It never reached adb in two tries of 10 minutes or more on a
