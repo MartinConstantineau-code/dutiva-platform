@@ -862,7 +862,7 @@ impl InvestCoreRef<'_> {
     }
 }
 
-pub(crate) fn tally_system(core: &InvestCoreRef<'_>, lang: &str) -> String {
+pub(crate) fn tally_system(core: &InvestCoreRef<'_>, lang: &str, query: &str) -> String {
     let fr = lang == "fr";
     let mut s = String::from(if fr {
         TALLY_LOCAL_PROMPT_FR
@@ -935,7 +935,7 @@ pub(crate) fn tally_system(core: &InvestCoreRef<'_>, lang: &str) -> String {
     {
         let memories: Vec<String> = core
             .db()
-            .assistant_context(MEMORIES)
+            .assistant_context_for_query(query, MEMORIES)
             .unwrap_or_default()
             .into_iter()
             .map(|m| m.text)

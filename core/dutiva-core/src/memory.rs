@@ -334,10 +334,13 @@ struct Row {
     created_at: String,
     updated_at: Option<String>,
     deleted_at: Option<String>,
+    embedding: Option<Vec<u8>>,
 }
 
 const COLUMNS: &str = "id, domain, kind, subject_kind, subject_ref, text, source, scope, \
      assistant_consent_at, confirmed_at, review_at, expires_at, created_at, updated_at, deleted_at";
+const READ_COLUMNS: &str = "id, domain, kind, subject_kind, subject_ref, text, source, scope, \
+     assistant_consent_at, confirmed_at, review_at, expires_at, created_at, updated_at, deleted_at, embedding";
 
 impl Row {
     fn read(r: &rusqlite::Row<'_>) -> rusqlite::Result<Self> {
@@ -357,6 +360,7 @@ impl Row {
             created_at: r.get(12)?,
             updated_at: r.get(13)?,
             deleted_at: r.get(14)?,
+            embedding: r.get(15)?,
         })
     }
 
@@ -412,7 +416,7 @@ impl Store {
     fn memory_row(&self, id: &str) -> Result<Row> {
         self.conn
             .query_row(
-                &format!("SELECT {COLUMNS} FROM memories WHERE id = ?1"),
+                &format!("SELECT {READ_COLUMNS} FROM memories WHERE id = ?1"),
                 [id],
                 Row::read,
             )
@@ -475,9 +479,9 @@ impl Store {
     }
 
     fn rows(&self, filter: &str) -> Result<Vec<Row>> {
-        let mut stmt = self
-            .conn
-            .prepare(&format!("SELECT {COLUMNS} FROM memories WHERE {filter}"))?;
+        let mut stmt = self.conn.prepare(&format!(
+            "SELECT {READ_COLUMNS} FROM memories WHERE {filter}"
+        ))?;
         let rows = stmt
             .query_map([], Row::read)?
             .collect::<std::result::Result<Vec<_>, _>>()?;
@@ -538,6 +542,7 @@ impl Store {
             created_at: at,
             updated_at: None,
             deleted_at: None,
+            embedding: None,
         };
         self.insert_row(&row)?;
         if row.synced() {
@@ -581,6 +586,7 @@ impl Store {
             created_at: at,
             updated_at: None,
             deleted_at: None,
+            embedding: None,
         };
         self.insert_row(&row)?;
         let provenance = if device_only {
@@ -892,6 +898,96 @@ impl Store {
             .take(usize::try_from(limit).unwrap_or(usize::MAX))
             .map(|r| r.view(false))
             .collect())
+    }
+
+    /// Recomputes derived memory vectors on this device. Nothing here is
+    /// sent to the server; the vector and embedder version stay in the
+    /// vault and are dropped with the memory.
+    #[cfg(feature = "ai")]
+    pub(crate) fn reembed_memories(&self, limit: u32) -> Result<u32> {
+        let mut stmt = self.conn.prepare(
+            "SELECT id, text FROM memories
+              WHERE deleted_at IS NULL
+                AND (embedding IS NULL OR embedding_model IS NOT ?1)
+              ORDER BY coalesce(updated_at, created_at) DESC, id LIMIT ?2",
+        )?;
+        let rows = stmt
+            .query_map(params![crate::ai::EMBEDDING_MODEL, limit], |r| {
+                Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        let n = u32::try_from(rows.len()).unwrap_or(u32::MAX);
+        for (id, text) in rows {
+            let vector = crate::ai::vector_bytes(&crate::ai::embed(&text));
+            self.conn.execute(
+                "UPDATE memories SET embedding = ?2, embedding_model = ?3 WHERE id = ?1",
+                params![id, vector, crate::ai::EMBEDDING_MODEL],
+            )?;
+        }
+        Ok(n)
+    }
+
+    /// What the assistant may read, ranked by similarity to this turn.
+    /// Memories without a usable vector, or with no overlap, keep the
+    /// newest-first order as their tie-break rather than disappearing.
+    #[cfg(feature = "ai")]
+    pub(crate) fn assistant_context_similar(
+        &self,
+        query: &str,
+        limit: u32,
+    ) -> Result<Vec<MemoryView>> {
+        if query.trim().is_empty() {
+            return self.assistant_context(limit);
+        }
+        self.reembed_memories(100)?;
+        let at = now();
+        let rows = self.rows(
+            "deleted_at IS NULL AND confirmed_at IS NOT NULL AND assistant_consent_at IS NOT NULL \
+             AND scope = 'synced' ORDER BY coalesce(updated_at, created_at) DESC, id",
+        )?;
+        let query_vector = crate::ai::embed(query);
+        let mut scored = Vec::new();
+        for (position, row) in rows.into_iter().enumerate() {
+            if passed(row.expires_at.as_deref(), at) || passed(row.review_at.as_deref(), at) {
+                continue;
+            }
+            let pending = self.has_pending_ops(&row.id)?;
+            let score = row
+                .embedding
+                .as_deref()
+                .and_then(crate::ai::vector_read)
+                .map_or(0.0, |v| crate::ai::cosine(&query_vector, &v));
+            let view = row.view(pending);
+            scored.push((score, position, view));
+        }
+        scored.sort_by(|a, b| b.0.total_cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
+        Ok(scored
+            .into_iter()
+            .take(usize::try_from(limit).unwrap_or(usize::MAX))
+            .map(|(_, _, view)| view)
+            .collect())
+    }
+
+    /// Similarity-ranked where the `ai` rung is present, newest-first
+    /// where a small build leaves it out.
+    #[cfg(not(feature = "ai"))]
+    pub(crate) fn assistant_context_for_query(
+        &self,
+        query: &str,
+        limit: u32,
+    ) -> Result<Vec<MemoryView>> {
+        let _ = query;
+        self.assistant_context(limit)
+    }
+
+    /// Similarity-ranked retrieval for the assistant.
+    #[cfg(feature = "ai")]
+    pub(crate) fn assistant_context_for_query(
+        &self,
+        query: &str,
+        limit: u32,
+    ) -> Result<Vec<MemoryView>> {
+        self.assistant_context_similar(query, limit)
     }
 
     // ── sync ──────────────────────────────────────────────────────────
@@ -1340,6 +1436,35 @@ mod tests {
         assert_eq!(m.source, "member_entered");
         assert_eq!(ops(&s), ["create"]);
         assert_eq!(s.assistant_context(15).unwrap().len(), 1);
+    }
+
+    #[cfg(feature = "ai")]
+    #[test]
+    fn assistant_context_ranks_the_memory_like_the_turn_first() {
+        let s = store();
+        let relevant = s
+            .remember("invest", &typed("I feel calmer when I walk after supper"))
+            .unwrap();
+        s.remember("invest", &typed("Quarterly revenue margin expanded"))
+            .unwrap();
+
+        let picked = s
+            .assistant_context_similar("calm walk before bed", 15)
+            .unwrap();
+        assert_eq!(
+            picked.first().map(|m| m.id.as_str()),
+            Some(relevant.as_str())
+        );
+        assert_eq!(
+            s.assistant_context_similar("zzzz qqqq", 15).unwrap().len(),
+            2
+        );
+        for pending in s.pending_memory_ops().unwrap() {
+            if let MemoryOp::Create { fields, .. } = pending.op {
+                assert!(fields.get("embedding").is_none());
+                assert!(fields.get("embedding_model").is_none());
+            }
+        }
     }
 
     #[test]

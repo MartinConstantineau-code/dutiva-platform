@@ -532,12 +532,12 @@ impl Core {
         Ok(p)
     }
 
-    fn persona_system(&self, p: &Persona, lang: &str) -> String {
+    fn persona_system(&self, p: &Persona, lang: &str, query: &str) -> String {
         match p.domain {
             #[cfg(feature = "mira")]
-            "wellness" => crate::mira::mira_system(&self.wellness(), lang),
+            "wellness" => crate::mira::mira_system(&self.wellness(), lang, query),
             #[cfg(feature = "tally")]
-            "invest" => crate::tally::tally_system(&self.invest(), lang),
+            "invest" => crate::tally::tally_system(&self.invest(), lang, query),
             _ => String::new(),
         }
     }
@@ -750,7 +750,7 @@ impl Core {
         // Built with no lock held: the context reads the vault itself.
         let mut lines = vec![ChatLine {
             role: "system".into(),
-            content: self.persona_system(p, lang),
+            content: self.persona_system(p, lang, text),
         }];
         let skip = history.len().saturating_sub(p.history);
         for m in &history[skip..] {
@@ -923,7 +923,7 @@ impl Core {
             Some(ask) => vec![
                 ChatLine {
                     role: "system".into(),
-                    content: self.persona_system(p, lang),
+                    content: self.persona_system(p, lang, &ask),
                 },
                 ChatLine {
                     role: "user".into(),

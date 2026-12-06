@@ -20,9 +20,12 @@ Back to [Home](Home.md).
 >   ([Invest app](Invest-App.md#memories)) works on the device and the
 >   preview book; its live sync is unverified.
 >
-> The `ai` feature (on-device inference) is still empty. Cloud inference
-> below summarizes [ADR-0001](../adr/0001-native-platform.md), section 5,
-> as amended by the later assistant ADRs.
+> The `ai` feature now carries device-only memory embeddings and
+> similarity-ranked retrieval. It uses the portable `lexical-v1` embedder,
+> not a neural model runtime; small local conversation/ambient models remain
+> open. Cloud inference below summarizes
+> [ADR-0001](../adr/0001-native-platform.md), section 5, as amended by the
+> later assistant ADRs.
 
 ## Why memory is at the center
 
@@ -320,9 +323,18 @@ their streaming are unverified on hardware. On the founder's laptop, in
 the browser, Gemma's first turn took 28 s including loading the model,
 then 1.2 s for a short turn (before streaming).
 
-The `ai` feature will carry embeddings and small local models on phones,
-laptops and headsets, so the cloud is used only for conversation and
-reasoning. Watches leave it out.
+The `ai` feature carries memory embeddings and similarity retrieval on the
+device. The first embedder, `lexical-v1`, is deliberately portable: normalized
+words and character trigrams are feature-hashed into a 256-dimensional unit
+vector inside `dutiva-core`, so phones, desktops, headsets and the browser use
+the same implementation with no download or network call. The vector and its
+model version stay in the encrypted vault, are invalidated when text changes,
+and are never written to a server sync payload. Mira and Tally rank the memories
+they may read by similarity to the current turn; newest-first remains the
+tie-break and the fallback in small builds without `ai`. A neural embedder can
+replace `lexical-v1` under a new model version. Small local models for ambient
+or conversation work remain future work, and watch-sized builds can still leave
+the feature out.
 
 ## Next steps
 
@@ -332,8 +344,10 @@ reasoning. Watches leave it out.
 - **Watch Wellness end to end:** a memory kept in the native app reaching
   Mira's context in a real member turn, plus the scheduled housekeeping
   result.
-- **Implement or amend the `ai` rung:** embeddings and small local models
-  are still absent, so retrieval is not yet embedding-based.
+- **Evaluate the next embedding rung:** compare `lexical-v1` against a small
+  multilingual neural embedder for quality, size, startup cost and Wasm/native
+  portability before replacing the bootstrap embedder. Small local models for
+  ambient work remain absent.
 - **The share and receive flows of ADR-0002,** once a second native
   app exists, and memory screens in the Wear client.
 

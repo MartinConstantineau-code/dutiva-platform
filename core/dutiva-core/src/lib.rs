@@ -14,6 +14,8 @@
 pub mod account;
 #[cfg(feature = "agent")]
 pub mod agent;
+#[cfg(feature = "ai")]
+pub mod ai;
 #[cfg(feature = "voice")]
 pub mod call;
 mod error;
