@@ -296,8 +296,21 @@ class FakeCore implements CorePort {
   @override
   Future<String> recordCash(String accountId, CashMove kind, String amount, String? note) async =>
       'op-new';
+
+  /// Row-write refusals tests can plant.
+  final rowWrites = <RejectedRowWrite>[];
+  final dismissedRowWrites = <PlatformInt64>[];
+
   @override
   Future<void> dismissRejected(String opId) async {}
+  @override
+  Future<List<RejectedRowWrite>> rejectedRowWrites() async => rowWrites;
+  @override
+  Future<void> dismissRejectedRowWrite(PlatformInt64 seq) async {
+    dismissedRowWrites.add(seq);
+    rowWrites.removeWhere((r) => r.seq == seq);
+  }
+
   @override
   Future<String?> lastSyncAt() async => null;
   @override

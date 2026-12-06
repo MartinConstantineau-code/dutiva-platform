@@ -109,10 +109,12 @@ if a pure Swift/Kotlin client ever appears). It owns:
   held in the platform secure store, never in app files.
 - **Memory engine** — the ecosystem's center (see 4).
 - **Sync** — offline-first replication against each product's Supabase:
-  row-level change log, tombstones, last-writer-wins per field with a
-  server clock, and server-owned rows (verdicts) that the client never
-  writes. Wellness's `deviceSync.ts` + `portal_sync_tombstones` is the
-  prior art to port.
+  row-level replication, tombstones, last-writer-wins per row with the
+  writing device's clock (the server wins ties), and server-owned rows
+  (verdicts) that the client never writes. Wellness's `deviceSync.ts` +
+  `portal_sync_tombstones` is the prior art to port. Amended 2026-12-06:
+  row-level, not field-level, conflict resolution; the first port favours
+  the proven Wellness shape over a larger sync engine.
 - **On-device AI rung** — embeddings and small local models for ambient
   and retrieval work, so the cloud is used for conversation and
   reasoning only.

@@ -76,6 +76,19 @@ pub struct Account {
     pub pending_count: u32,
 }
 
+/// One member-owned row write the server definitively refused.
+#[derive(Debug, Clone)]
+pub struct RejectedRowWrite {
+    /// Outbox order; also the dismissal key.
+    pub seq: i64,
+    /// Server table.
+    pub table: String,
+    /// Stable row id.
+    pub row_id: String,
+    /// Stable server refusal code.
+    pub error: String,
+}
+
 /// Cash in one currency across every account. Currencies never mix.
 #[derive(Debug, Clone)]
 pub struct CashTotal {
@@ -2390,6 +2403,26 @@ impl InvestCore {
     #[cfg(feature = "invest")]
     pub fn dismiss_rejected(&self, op_id: String) -> Result<(), Failure> {
         Ok(self.0.dismiss_rejected(&op_id)?)
+    }
+    /// Member-owned row writes the server definitively refused, oldest first.
+    #[cfg(feature = "invest")]
+    pub fn rejected_row_writes(&self) -> Result<Vec<RejectedRowWrite>, Failure> {
+        Ok(self
+            .0
+            .rejected_row_writes()?
+            .into_iter()
+            .map(|r| RejectedRowWrite {
+                seq: r.seq,
+                table: r.table,
+                row_id: r.row_id,
+                error: r.error,
+            })
+            .collect())
+    }
+    /// Dismisses one refused row write after the member has seen it.
+    #[cfg(feature = "invest")]
+    pub fn dismiss_rejected_row_write(&self, seq: i64) -> Result<(), Failure> {
+        Ok(self.0.dismiss_rejected_row_write(seq)?)
     }
     /// Today as the steadying rules see it, for `day` (`YYYY-MM-DD`).
     #[cfg(feature = "invest")]

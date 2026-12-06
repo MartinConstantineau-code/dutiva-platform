@@ -9,10 +9,10 @@ product's Supabase project: `api.rs`, `ledger.rs`, `remote.rs` and
 - **Recording never waits for the network.** `record_cash` writes an
   outbox row and returns. The entry shows at once as pending, with the
   projected balance beside the synced one.
-- **The server is the source of truth.** A sync sends the queue, then
-  replaces the device's copy of the accounts and the last 500 cash
-  events with what the server holds, in one transaction: it lands whole
-  or not at all.
+- **The server is the source of truth.** A sync sends the queues, then
+  replaces the device's copy of the accounts, the last 500 cash events
+  and Invest's trades with what the server holds, in one transaction:
+  it lands whole or not at all.
 - **Each entry carries an idempotency key.** Its `op_id` is a UUID made
   when it is recorded. The server applies each `op_id` once, so sending
   the same entry twice is safe.
@@ -41,12 +41,48 @@ product's Supabase project: `api.rs`, `ledger.rs`, `remote.rs` and
       attempt and stops. Later entries wait, so entries always reach the
       server in the order the member made them.
 4. **Refreshes the device's copy** of accounts and the 500 most recent
-   cash events, then (Invest) the portfolio, read whole and replaced in
-   one transaction ([Core](Core.md#the-portfolio)), and records the time
-   as `last_sync_at`. A failed portfolio read fails the sync and keeps
-   the last copy.
+   cash events, then (Invest) the portfolio and check-ups, read whole and
+   replaced in one transaction ([Core](Core.md#the-portfolio)). Invest's
+   member-owned row queue is pushed next ([below](#member-owned-row-replication)),
+   then the trades are read whole and replaced before the time is recorded
+   as `last_sync_at`. A failed portfolio or trades read fails the sync and
+   keeps the last copy.
 
 It returns `SyncReport { pushed, rejected, accounts, events }`.
+
+## Member-owned row replication
+
+Invest's watchlist, recurring contributions and saved scenarios use the
+generic row outbox (`row_outbox`, `row_sync.rs`), the first tables of
+[generic replication](../specs/generic-replication.md). The shape is the
+proven Wellness one, row-level rather than field-level:
+
+- **The write is local first.** The product row and its outbox operation
+  are written in one SQLite transaction. Creates carry a client-generated
+  UUID, so a retry cannot make a second row.
+- **Whole rows, in order.** Each operation is an upsert with the whole
+  row or a delete. A sync reads the server collection's `(id, updated_at)`
+  stamps and tombstones before pushing a table's queue.
+- **Newest stamp wins; the server wins ties.** A server row or tombstone
+  at least as new as the device's write supersedes it. Otherwise the
+  upsert goes through PostgREST's id merge (`on_conflict=id`); a delete
+  removes the row and upserts `invest_sync_tombstones`. The tombstone is
+  what lets another device retire the same row.
+- **The pull reconciles.** After the queue, `read_trades` replaces the
+  device's copy from the server. This is why the layer does not need a
+  change-feed cursor for these small member-owned collections.
+- **Verdicts never use it.** Orders, fills, settlements and every other
+  verdict-producing operation remain explicit server operations. Offline
+  they are not replayed.
+- **Failures keep the contract.** `Offline` and `Server` leave the write
+  pending; `Rejected(code)` marks that row operation rejected without
+  blocking independent rows behind it. Invest lists each refused row with
+  its server code and a dismiss act; dismissing removes only that stored
+  refusal. Schema-absent answers stay server gaps and retry.
+
+A server-side trigger stamps `updated_at` when a web or server write does
+not provide one. The native write sends the device clock's stamp so the
+conflict rule is the writing device's clock, as ADR-0001 now says.
 
 ## Cancelling a pending entry
 
@@ -269,11 +305,11 @@ part of the sync: they are online only, held by the server
 
 ## Not built yet
 
-- **Generic replication.** The sync covers the cash ledger, memories,
-  and Wellness's check-ins, field guide, habits, journal and record.
-  ADR-0001 plans a row-level change log with tombstones and
-  last-writer-wins per field for member-owned rows, porting Wellness's
-  `deviceSync.ts`.
+- **Replication beyond Invest's first row tables.** The generic row
+  outbox covers Invest's watchlist, recurring contributions and saved
+  scenarios. Check-ups, goals, scan topics and alert rules are still
+  online-only member rows until they are ported; verdict-producing
+  operations remain online-only by design.
 - **A check on physical hardware, and an observed iOS closed task.** The apps
   sync on start, after a change, when they return to the foreground, every
   15 minutes while open, and on request. On Android and iOS the member may

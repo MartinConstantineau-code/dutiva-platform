@@ -22,10 +22,12 @@
 //! through the portfolio's own marking. The year's realized gains on sales
 //! export as the web's CSV.
 //!
-//! Drafts, approvals, cancels, the watchlist, recurring contributions and
-//! saved scenarios are the holder's own rows, written straight to the
-//! server and kept here once it answers. None takes an operation id there,
-//! so none is queued offline: the holder does it again once connected.
+//! Drafts, approvals and cancels still go straight to the server: they can
+//! move a verdict-bearing order, so they stay online. The watchlist,
+//! recurring contributions and saved scenarios are member-owned rows in the
+//! generic row replication layer (`row_sync.rs`): they land in this store
+//! and its outbox in one transaction, then sync pushes them with the same
+//! client-generated id. Orders' verdicts remain the server's.
 
 use std::collections::HashMap;
 use std::str::FromStr;
@@ -37,12 +39,15 @@ use serde_json::{Value, json};
 use time::format_description::well_known::Rfc3339;
 use time::macros::format_description;
 use time::{Date, Duration, OffsetDateTime};
+use uuid::Uuid;
 
+use crate::api::{load_session, now_rfc3339};
 use crate::checkups::{checked_class, checked_symbol};
 use crate::error::{CoreError, Result};
 use crate::ledger::InvestCoreRef;
 use crate::money::{parse_cash_amount, to_wire};
 use crate::portfolio::Shocks;
+use crate::row_sync::{RejectedRowWrite, ServerTombstone, server_wins};
 use crate::store::Store;
 
 /// Orders the device reads, newest first (the web reads as many).
@@ -1184,12 +1189,6 @@ impl Store {
         )?)
     }
 
-    fn drop_row(&self, table: &str, id: &str) -> Result<()> {
-        self.conn
-            .execute(&format!("DELETE FROM {table} WHERE id = ?1"), params![id])?;
-        Ok(())
-    }
-
     fn set_order_row_status(&self, id: &str, status: &str) -> Result<()> {
         self.conn.execute(
             "UPDATE orders SET status = ?2 WHERE id = ?1",
@@ -1206,6 +1205,23 @@ impl Store {
         )?;
         Ok(())
     }
+}
+
+fn stamp_map(rows: &[Value], key: &str, stamp: &str) -> HashMap<String, String> {
+    rows.iter()
+        .filter_map(|r| {
+            Some((
+                r.get(key)?.as_str()?.to_owned(),
+                r.get(stamp)?.as_str()?.to_owned(),
+            ))
+        })
+        .collect()
+}
+
+fn tombstone_map(rows: &[ServerTombstone]) -> HashMap<String, String> {
+    rows.iter()
+        .map(|t| (t.row_id.clone(), t.deleted_at.clone()))
+        .collect()
 }
 
 fn parsed<T: for<'de> Deserialize<'de>>(v: Value) -> Result<T> {
@@ -1235,6 +1251,119 @@ impl InvestCoreRef<'_> {
             Err(CoreError::SignedOut) => {
                 let s = self.renew(&session)?;
                 call(&s.access_token, &s.user_id)
+            }
+            other => other,
+        }
+    }
+
+    /// Row writes the server definitively refused, oldest first.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub(crate) fn rejected_row_writes(&self) -> Result<Vec<RejectedRowWrite>> {
+        self.db().rejected_row_writes()
+    }
+
+    /// Dismisses one refused row write after the member has seen it.
+    ///
+    /// # Errors
+    /// `Rejected("row_write_not_found")` when it is not waiting for dismissal;
+    /// a store failure.
+    pub(crate) fn dismiss_rejected_row_write(&self, seq: i64) -> Result<()> {
+        if self.db().dismiss_rejected_row_write(seq)? {
+            Ok(())
+        } else {
+            Err(CoreError::Rejected("row_write_not_found".into()))
+        }
+    }
+
+    /// Pushes member-owned row writes whose conflicts this layer owns,
+    /// newest stamp winning and the server winning ties. Verdict-producing
+    /// operations never use this path. Returns confirmed pushes; rows the
+    /// server's newer state superseded are cleared but not counted.
+    pub(crate) fn push_row_sync(&self, session: &mut crate::remote::Session) -> Result<(u32, u32)> {
+        if self.remote.domain() != "invest" {
+            return Ok((0, 0));
+        }
+        let ops = self.db().pending_row_ops()?;
+        let mut pushed = 0;
+        let mut rejected = 0;
+        let mut rows: HashMap<String, HashMap<String, String>> = HashMap::new();
+        let mut tombs: HashMap<String, HashMap<String, String>> = HashMap::new();
+        for op in ops {
+            if !rows.contains_key(&op.table) {
+                let fetched = self.row_online(session, |token| {
+                    self.remote.fetch_sync_rows(token, &op.table)
+                })?;
+                rows.insert(op.table.clone(), stamp_map(&fetched, "id", "updated_at"));
+                let fetched_tombs = self.row_online(session, |token| {
+                    self.remote.fetch_sync_tombstones(token, &op.table)
+                })?;
+                tombs.insert(op.table.clone(), tombstone_map(&fetched_tombs));
+            }
+            let row_stamp = rows.get(&op.table).and_then(|m| m.get(&op.row_id)).cloned();
+            let tomb_stamp = tombs
+                .get(&op.table)
+                .and_then(|m| m.get(&op.row_id))
+                .cloned();
+            let server_stamp = [row_stamp, tomb_stamp]
+                .into_iter()
+                .flatten()
+                .reduce(|a, b| if server_wins(&b, &a) { b } else { a })
+                .unwrap_or_default();
+            if !server_stamp.is_empty() && server_wins(&server_stamp, &op.write_at) {
+                self.db().row_op_done(op.seq)?;
+                continue;
+            }
+
+            self.db().row_op_attempted(op.seq)?;
+            let sent = if op.op == "upsert" {
+                let body: Value = serde_json::from_str(&op.body)
+                    .map_err(|_| CoreError::Server("bad_row_outbox".into()))?;
+                self.row_online(session, |token| {
+                    self.remote.upsert_sync_row(token, &op.table, &body)
+                })
+            } else {
+                let user_id = session.user_id.clone();
+                self.row_online(session, |token| {
+                    self.remote.delete_sync_row(token, &op.table, &op.row_id)
+                })
+                .and_then(|()| {
+                    self.row_online(session, |token| {
+                        self.remote.put_sync_tombstone(
+                            token,
+                            &user_id,
+                            &op.table,
+                            &op.row_id,
+                            &op.write_at,
+                        )
+                    })
+                })
+            };
+            match sent {
+                Ok(()) => {
+                    self.db().row_op_done(op.seq)?;
+                    pushed += 1;
+                }
+                Err(CoreError::Rejected(code)) => {
+                    self.db().row_op_rejected(op.seq, &code)?;
+                    rejected += 1;
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        Ok((pushed, rejected))
+    }
+
+    fn row_online<T>(
+        &self,
+        session: &mut crate::remote::Session,
+        call: impl Fn(&str) -> Result<T>,
+    ) -> Result<T> {
+        match call(&session.access_token) {
+            Err(CoreError::SignedOut) => {
+                *session = self.renew(session)?;
+                call(&session.access_token)
             }
             other => other,
         }
@@ -1563,7 +1692,7 @@ impl InvestCoreRef<'_> {
     ///
     /// # Errors
     /// `Rejected`: `invalid_symbol`, `invalid_asset_class`,
-    /// `already_watched`; the online errors.
+    /// `already_watched`; a store failure or `SignedOut`.
     pub(crate) fn watch(&self, symbol: &str, asset_class: &str) -> Result<()> {
         self.trades_only()?;
         let symbol = checked_symbol(symbol)?;
@@ -1571,25 +1700,44 @@ impl InvestCoreRef<'_> {
         if self.db().watching(class, &symbol)? {
             return Err(CoreError::Rejected("already_watched".into()));
         }
-        let row = self.trades_online(|token, user| {
-            self.remote.put_trade_row(
-                token,
-                "invest_watchlist",
-                &json!({ "user_id": user, "asset_class": class, "symbol": symbol }),
-            )
-        })?;
-        let w: ServerWatch = parsed(row)?;
-        put_watch(&self.db().conn, &w)
+        let mut db = self.db();
+        let user = load_session(&db)?.ok_or(CoreError::SignedOut)?.user_id;
+        let id = Uuid::new_v4().to_string();
+        let stamp = now_rfc3339();
+        let local = ServerWatch {
+            id: id.clone(),
+            asset_class: class.to_string(),
+            symbol: symbol.clone(),
+            created_at: stamp.clone(),
+        };
+        let body = json!({
+            "id": id,
+            "user_id": user,
+            "asset_class": class,
+            "symbol": symbol,
+            "created_at": stamp,
+            "updated_at": stamp,
+        });
+        let tx = db.conn.transaction()?;
+        put_watch(&tx, &local)?;
+        crate::row_sync::enqueue(&tx, "invest_watchlist", &local.id, "upsert", &body, &stamp)?;
+        tx.commit()?;
+        Ok(())
     }
 
     /// Takes an instrument off the watchlist.
     ///
     /// # Errors
-    /// The online errors.
+    /// A store failure or `SignedOut`.
     pub(crate) fn unwatch(&self, id: &str) -> Result<()> {
         self.trades_only()?;
-        self.trades_online(|token, _| self.remote.delete_trade_row(token, "invest_watchlist", id))?;
-        self.db().drop_row("watchlist", id)
+        let stamp = now_rfc3339();
+        let mut db = self.db();
+        let tx = db.conn.transaction()?;
+        tx.execute("DELETE FROM watchlist WHERE id = ?1", params![id])?;
+        crate::row_sync::enqueue(&tx, "invest_watchlist", id, "delete", &json!({}), &stamp)?;
+        tx.commit()?;
+        Ok(())
     }
 
     /// Adds a recurring contribution, or changes one. Changing the amount
@@ -1598,7 +1746,8 @@ impl InvestCoreRef<'_> {
     ///
     /// # Errors
     /// [`CoreError::InvalidAmount`]; `Rejected`: `invalid_cadence`,
-    /// `invalid_date`, `account_not_found`; the online errors.
+    /// `invalid_date`, `account_not_found`, `recurring_not_found`; a store failure
+    /// or `SignedOut`.
     pub(crate) fn save_recurring(&self, r: &RecurringInput) -> Result<()> {
         self.trades_only()?;
         let amount = to_wire(parse_cash_amount(&r.amount)?);
@@ -1614,42 +1763,98 @@ impl InvestCoreRef<'_> {
         if !self.db().account_active(&r.account_id)? {
             return Err(CoreError::Rejected("account_not_found".into()));
         }
-        let row = self.trades_online(|token, user| {
-            let mut row = json!({
-                "user_id": user,
-                "account_id": r.account_id,
-                "amount": amount,
-                "cadence": r.cadence,
-                "enabled": r.enabled,
-            });
-            if let Some(id) = &r.id {
-                row["id"] = json!(id);
+        let id = r.id.clone().unwrap_or_else(|| Uuid::new_v4().to_string());
+        let stamp = now_rfc3339();
+        let mut db = self.db();
+        let user = load_session(&db)?.ok_or(CoreError::SignedOut)?.user_id;
+        let mut row = json!({
+            "id": id,
+            "user_id": user,
+            "account_id": r.account_id,
+            "amount": amount,
+            "cadence": r.cadence,
+            "enabled": r.enabled,
+            "updated_at": stamp,
+        });
+        let next = next.or_else(|| r.id.is_none().then(|| OffsetDateTime::now_utc().date()));
+        if let Some(d) = next {
+            row["next_run_on"] = json!(d.to_string());
+            row["anchor_day"] = json!(d.day());
+        }
+        let stored_next = if row.get("next_run_on").is_none() && r.id.is_some() {
+            db.conn
+                .query_row(
+                    "SELECT next_run_on FROM recurring WHERE id = ?1",
+                    params![id],
+                    |row| row.get(0),
+                )
+                .optional()?
+        } else {
+            None
+        };
+        let next_on = row
+            .get("next_run_on")
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+            .or(stored_next)
+            .ok_or_else(|| CoreError::Rejected("recurring_not_found".into()))?;
+        let local = ServerRecurring {
+            id: id.clone(),
+            account_id: r.account_id.clone(),
+            amount,
+            cadence: r.cadence.clone(),
+            next_run_on: next_on,
+            enabled: r.enabled,
+        };
+        let tx = db.conn.transaction()?;
+        let seq = if r.id.is_some() {
+            match tx
+                .query_row(
+                    "SELECT seq FROM recurring WHERE id = ?1",
+                    params![id],
+                    |row| row.get(0),
+                )
+                .optional()?
+            {
+                Some(seq) => seq,
+                None => next_seq(&tx, "recurring")?,
             }
-            let next = next.or_else(|| r.id.is_none().then(|| OffsetDateTime::now_utc().date()));
-            if let Some(d) = next {
-                row["next_run_on"] = json!(d.to_string());
-                row["anchor_day"] = json!(d.day());
-            }
-            self.remote
-                .put_trade_row(token, "invest_recurring_contributions", &row)
-        })?;
-        let saved: ServerRecurring = parsed(stringify_numbers(row))?;
-        let db = self.db();
-        let seq = next_seq(&db.conn, "recurring")?;
-        put_recurring(&db.conn, &saved, seq)
+        } else {
+            next_seq(&tx, "recurring")?
+        };
+        put_recurring(&tx, &local, seq)?;
+        crate::row_sync::enqueue(
+            &tx,
+            "invest_recurring_contributions",
+            &id,
+            "upsert",
+            &row,
+            &stamp,
+        )?;
+        tx.commit()?;
+        Ok(())
     }
 
     /// Stops a recurring contribution.
     ///
     /// # Errors
-    /// The online errors.
+    /// A store failure or `SignedOut`.
     pub(crate) fn delete_recurring(&self, id: &str) -> Result<()> {
         self.trades_only()?;
-        self.trades_online(|token, _| {
-            self.remote
-                .delete_trade_row(token, "invest_recurring_contributions", id)
-        })?;
-        self.db().drop_row("recurring", id)
+        let stamp = now_rfc3339();
+        let mut db = self.db();
+        let tx = db.conn.transaction()?;
+        tx.execute("DELETE FROM recurring WHERE id = ?1", params![id])?;
+        crate::row_sync::enqueue(
+            &tx,
+            "invest_recurring_contributions",
+            id,
+            "delete",
+            &json!({}),
+            &stamp,
+        )?;
+        tx.commit()?;
+        Ok(())
     }
 
     /// "What if prices moved?": the book under `shocks`, on the device's
@@ -1668,7 +1873,7 @@ impl InvestCoreRef<'_> {
     ///
     /// # Errors
     /// `Rejected`: `scenario_name` (blank or over 80 characters),
-    /// `invalid_shock`; the online errors.
+    /// `invalid_shock`; a store failure or `SignedOut`.
     pub(crate) fn save_scenario(&self, name: &str, shocks: &[Shock]) -> Result<()> {
         self.trades_only()?;
         let name = name.trim();
@@ -1684,30 +1889,50 @@ impl InvestCoreRef<'_> {
                 json!({ "match": m, "pct": pct, "kind": if *fx { "fx" } else { "price" } })
             })
             .collect();
-        let row = self.trades_online(|token, user| {
-            self.remote.put_trade_row(
-                token,
-                "invest_stress_scenarios",
-                &json!({ "user_id": user, "name": name, "shocks": wire }),
-            )
-        })?;
-        let saved: ServerScenario = parsed(row)?;
-        let db = self.db();
-        let seq = next_seq(&db.conn, "scenarios")?;
-        put_scenario(&db.conn, &saved, seq)
+        let id = Uuid::new_v4().to_string();
+        let stamp = now_rfc3339();
+        let mut db = self.db();
+        let user = load_session(&db)?.ok_or(CoreError::SignedOut)?.user_id;
+        let row = json!({
+            "id": id,
+            "user_id": user,
+            "name": name,
+            "shocks": wire.clone(),
+            "updated_at": stamp,
+        });
+        let saved = ServerScenario {
+            id: id.clone(),
+            name: name.to_owned(),
+            shocks: Value::Array(wire),
+        };
+        let tx = db.conn.transaction()?;
+        let seq = next_seq(&tx, "scenarios")?;
+        put_scenario(&tx, &saved, seq)?;
+        crate::row_sync::enqueue(&tx, "invest_stress_scenarios", &id, "upsert", &row, &stamp)?;
+        tx.commit()?;
+        Ok(())
     }
 
     /// Forgets a saved "what if".
     ///
     /// # Errors
-    /// The online errors.
+    /// A store failure or `SignedOut`.
     pub(crate) fn delete_scenario(&self, id: &str) -> Result<()> {
         self.trades_only()?;
-        self.trades_online(|token, _| {
-            self.remote
-                .delete_trade_row(token, "invest_stress_scenarios", id)
-        })?;
-        self.db().drop_row("scenarios", id)
+        let stamp = now_rfc3339();
+        let mut db = self.db();
+        let tx = db.conn.transaction()?;
+        tx.execute("DELETE FROM scenarios WHERE id = ?1", params![id])?;
+        crate::row_sync::enqueue(
+            &tx,
+            "invest_stress_scenarios",
+            id,
+            "delete",
+            &json!({}),
+            &stamp,
+        )?;
+        tx.commit()?;
+        Ok(())
     }
 
     /// This year's realized gains on sales as CSV text (the web's
@@ -1952,7 +2177,6 @@ impl InvestCoreRef<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
     fn order(id: &str, status: &str, created: &str) -> ServerOrder {
         ServerOrder {
             id: id.into(),
@@ -2381,5 +2605,446 @@ mod assistant {
                 .iter()
                 .all(|p| p.action != INVEST_REBALANCE_DRAFT)
         );
+    }
+}
+
+#[cfg(test)]
+mod row_sync_tests {
+    use super::*;
+
+    use crate::remote::{AuthUser, Session};
+    use crate::store::Store;
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Clone, Default)]
+    struct RowFake {
+        rows: Arc<Mutex<HashMap<(String, String), Value>>>,
+        tombs: Arc<Mutex<HashMap<(String, String), String>>>,
+        upserts: Arc<Mutex<Vec<(String, String)>>>,
+        deletes: Arc<Mutex<Vec<(String, String)>>>,
+        fail_next_upsert: Arc<Mutex<Option<CoreError>>>,
+    }
+
+    impl crate::remote::Remote for RowFake {
+        fn request_code(&self, _: &str) -> Result<()> {
+            Ok(())
+        }
+
+        fn verify_code(&self, _: &str, _: &str) -> Result<Session> {
+            Err(CoreError::Rejected("bad_code".into()))
+        }
+
+        fn get_user(&self, _: &str) -> Result<AuthUser> {
+            Ok(AuthUser {
+                id: "user".into(),
+                email: "member@example.com".into(),
+            })
+        }
+
+        fn refresh(&self, _: &str) -> Result<Session> {
+            Err(CoreError::SignedOut)
+        }
+
+        fn record_cash(&self, _: &str, _: &crate::ledger::PendingCash) -> Result<()> {
+            Ok(())
+        }
+
+        fn fetch_accounts(&self, _: &str) -> Result<Vec<crate::ledger::ServerAccount>> {
+            Ok(Vec::new())
+        }
+
+        fn fetch_cash_events(
+            &self,
+            _: &str,
+            _: u32,
+        ) -> Result<Vec<crate::ledger::ServerCashEvent>> {
+            Ok(Vec::new())
+        }
+
+        fn push_memory(&self, _: &str, _: &crate::memory::MemoryOp) -> Result<()> {
+            Ok(())
+        }
+
+        fn fetch_memory_changes(
+            &self,
+            _: &str,
+            _: Option<&str>,
+            _: Option<&str>,
+            _: u32,
+        ) -> Result<Vec<crate::memory::ServerMemory>> {
+            Ok(Vec::new())
+        }
+
+        fn fetch_sync_rows(&self, _: &str, table: &str) -> Result<Vec<Value>> {
+            Ok(self
+                .rows
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|((t, _), _)| t == table)
+                .map(|((_, id), row)| {
+                    json!({ "id": id, "updated_at": row.get("updated_at").cloned().unwrap_or_default() })
+                })
+                .collect())
+        }
+
+        fn upsert_sync_row(&self, _: &str, table: &str, row: &Value) -> Result<()> {
+            if let Some(e) = self.fail_next_upsert.lock().unwrap().take() {
+                return Err(e);
+            }
+            let id = row["id"].as_str().unwrap().to_owned();
+            self.upserts
+                .lock()
+                .unwrap()
+                .push((table.to_owned(), id.clone()));
+            self.rows
+                .lock()
+                .unwrap()
+                .insert((table.to_owned(), id), row.clone());
+            Ok(())
+        }
+
+        fn delete_sync_row(&self, _: &str, table: &str, id: &str) -> Result<()> {
+            self.deletes
+                .lock()
+                .unwrap()
+                .push((table.to_owned(), id.to_owned()));
+            self.rows
+                .lock()
+                .unwrap()
+                .remove(&(table.to_owned(), id.to_owned()));
+            Ok(())
+        }
+
+        fn fetch_sync_tombstones(
+            &self,
+            _: &str,
+            table: &str,
+        ) -> Result<Vec<crate::row_sync::ServerTombstone>> {
+            Ok(self
+                .tombs
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|((t, _), _)| t == table)
+                .map(|((_, id), deleted_at)| crate::row_sync::ServerTombstone {
+                    row_id: id.clone(),
+                    deleted_at: deleted_at.clone(),
+                })
+                .collect())
+        }
+
+        fn put_sync_tombstone(
+            &self,
+            _: &str,
+            _: &str,
+            table: &str,
+            row_id: &str,
+            deleted_at: &str,
+        ) -> Result<()> {
+            self.tombs
+                .lock()
+                .unwrap()
+                .insert((table.to_owned(), row_id.to_owned()), deleted_at.to_owned());
+            Ok(())
+        }
+    }
+
+    fn row_core() -> (crate::Core, RowFake, Session) {
+        let session = Session {
+            access_token: "access".into(),
+            refresh_token: "refresh".into(),
+            expires_at: OffsetDateTime::now_utc().unix_timestamp() + 3600,
+            user_id: "user".into(),
+            email: "member@example.com".into(),
+        };
+        let store = Store::open_in_memory(&[7; 32]).unwrap();
+        store
+            .meta_set("session", Some(&serde_json::to_string(&session).unwrap()))
+            .unwrap();
+        let fake = RowFake::default();
+        (
+            crate::Core::with_store(store, Box::new(fake.clone())),
+            fake,
+            session,
+        )
+    }
+
+    fn only_row_op(core: &crate::Core) -> crate::row_sync::RowOp {
+        let ops = core.db().pending_row_ops().unwrap();
+        assert_eq!(ops.len(), 1);
+        ops[0].clone()
+    }
+
+    #[test]
+    fn a_watch_is_local_first_and_pushes_with_the_same_id() {
+        let (core, fake, mut session) = row_core();
+        core.invest().watch("xeqt", "etf").unwrap();
+        assert!(core.db().watching("etf", "XEQT").unwrap());
+        let op = only_row_op(&core);
+        assert_eq!(op.table, "invest_watchlist");
+        assert_eq!(op.op, "upsert");
+
+        let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
+        assert_eq!(pushed, 1);
+        assert_eq!(core.db().pending_row_ops().unwrap(), Vec::new());
+        let row = fake
+            .rows
+            .lock()
+            .unwrap()
+            .get(&("invest_watchlist".into(), op.row_id.clone()))
+            .cloned()
+            .unwrap();
+        assert_eq!(row["symbol"], "XEQT");
+        assert_eq!(row["updated_at"], op.write_at);
+    }
+
+    #[test]
+    fn an_unwatch_is_local_first_and_leaves_a_tombstone() {
+        let (core, fake, mut session) = row_core();
+        core.invest().watch("XEQT", "etf").unwrap();
+        let id = only_row_op(&core).row_id;
+        core.invest().push_row_sync(&mut session).unwrap();
+
+        core.invest().unwatch(&id).unwrap();
+        assert!(!core.db().watching("etf", "XEQT").unwrap());
+        let op = only_row_op(&core);
+        assert_eq!(op.op, "delete");
+
+        let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
+        assert_eq!(pushed, 1);
+        assert!(
+            !fake
+                .rows
+                .lock()
+                .unwrap()
+                .contains_key(&("invest_watchlist".into(), id.clone()))
+        );
+        assert_eq!(
+            fake.tombs
+                .lock()
+                .unwrap()
+                .get(&("invest_watchlist".into(), id))
+                .cloned(),
+            Some(op.write_at)
+        );
+    }
+
+    #[test]
+    fn a_newer_server_row_wins_without_sending_the_stale_write() {
+        let (core, fake, mut session) = row_core();
+        core.invest().watch("XEQT", "etf").unwrap();
+        let op = only_row_op(&core);
+        fake.rows.lock().unwrap().insert(
+            ("invest_watchlist".into(), op.row_id.clone()),
+            json!({
+                "id": op.row_id,
+                "asset_class": "etf",
+                "symbol": "XEQT",
+                "updated_at": "2999-01-01T00:00:00Z",
+            }),
+        );
+
+        let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
+        assert_eq!(pushed, 0);
+        assert_eq!(core.db().pending_row_ops().unwrap(), Vec::new());
+        assert!(fake.upserts.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn an_equal_server_stamp_wins_the_tie() {
+        let (core, fake, mut session) = row_core();
+        core.invest().watch("XEQT", "etf").unwrap();
+        let op = only_row_op(&core);
+        fake.rows.lock().unwrap().insert(
+            ("invest_watchlist".into(), op.row_id.clone()),
+            json!({
+                "id": op.row_id,
+                "asset_class": "etf",
+                "symbol": "XEQT",
+                "updated_at": op.write_at,
+            }),
+        );
+
+        let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
+        assert_eq!(pushed, 0);
+        assert!(fake.upserts.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn an_older_server_row_loses_to_the_device_write() {
+        let (core, fake, mut session) = row_core();
+        core.invest().watch("XEQT", "etf").unwrap();
+        let op = only_row_op(&core);
+        fake.rows.lock().unwrap().insert(
+            ("invest_watchlist".into(), op.row_id.clone()),
+            json!({
+                "id": op.row_id,
+                "asset_class": "etf",
+                "symbol": "XEQT",
+                "updated_at": "2000-01-01T00:00:00Z",
+            }),
+        );
+
+        let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
+        assert_eq!(pushed, 1);
+        assert_eq!(fake.upserts.lock().unwrap().len(), 1);
+    }
+    #[test]
+    fn ordered_writes_to_one_row_all_go_even_with_one_stamp() {
+        let (core, fake, mut session) = row_core();
+        let stamp = "2026-12-06T10:00:00Z";
+        for symbol in ["XEQT", "XEQT.TO"] {
+            crate::row_sync::enqueue(
+                &core.db().conn,
+                "invest_watchlist",
+                "row-1",
+                "upsert",
+                &json!({
+                    "id": "row-1",
+                    "user_id": "user",
+                    "asset_class": "etf",
+                    "symbol": symbol,
+                    "updated_at": stamp,
+                }),
+                stamp,
+            )
+            .unwrap();
+        }
+
+        let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
+        assert_eq!(pushed, 2);
+        assert_eq!(fake.upserts.lock().unwrap().len(), 2);
+        assert_eq!(
+            fake.rows
+                .lock()
+                .unwrap()
+                .get(&("invest_watchlist".into(), "row-1".into()))
+                .cloned()
+                .unwrap()["symbol"],
+            "XEQT.TO"
+        );
+    }
+
+    #[test]
+    fn a_newer_server_tombstone_wins_without_recreating_the_row() {
+        let (core, fake, mut session) = row_core();
+        core.invest().watch("XEQT", "etf").unwrap();
+        let op = only_row_op(&core);
+        fake.tombs.lock().unwrap().insert(
+            ("invest_watchlist".into(), op.row_id.clone()),
+            "2999-01-01T00:00:00Z".into(),
+        );
+
+        let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
+        assert_eq!(pushed, 0);
+        assert!(fake.upserts.lock().unwrap().is_empty());
+        assert_eq!(core.db().pending_row_ops().unwrap(), Vec::new());
+    }
+
+    #[test]
+    fn a_refusal_stays_but_does_not_block_an_independent_row() {
+        let (core, fake, mut session) = row_core();
+        core.invest().watch("XEQT", "etf").unwrap();
+        core.invest().watch("VFV", "etf").unwrap();
+        *fake.fail_next_upsert.lock().unwrap() = Some(CoreError::Rejected("forbidden".into()));
+
+        let (pushed, rejected) = core.invest().push_row_sync(&mut session).unwrap();
+        assert_eq!((pushed, rejected), (1, 1));
+        assert_eq!(core.db().pending_row_ops().unwrap(), Vec::new());
+        let left: Vec<(String, String)> = core
+            .db()
+            .conn
+            .prepare("SELECT state, error FROM row_outbox")
+            .unwrap()
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap()
+            .map(|r| r.unwrap())
+            .collect();
+        assert_eq!(left, [("rejected".into(), "forbidden".into())]);
+        assert_eq!(fake.rows.lock().unwrap().len(), 1);
+        let refused = core.invest().rejected_row_writes().unwrap();
+        assert_eq!(refused.len(), 1);
+        assert_eq!(refused[0].error, "forbidden");
+        core.invest()
+            .dismiss_rejected_row_write(refused[0].seq)
+            .unwrap();
+        assert_eq!(core.invest().rejected_row_writes().unwrap(), Vec::new());
+    }
+
+    #[test]
+    fn a_scenario_is_local_first_and_carries_its_whole_row() {
+        let (core, fake, mut session) = row_core();
+        core.invest()
+            .save_scenario(
+                "Oil up",
+                &[Shock {
+                    symbol: "XEG".into(),
+                    pct: "10".into(),
+                    fx: false,
+                }],
+            )
+            .unwrap();
+        let op = only_row_op(&core);
+        assert_eq!(op.table, "invest_stress_scenarios");
+
+        let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
+        assert_eq!(pushed, 1);
+        let row = fake
+            .rows
+            .lock()
+            .unwrap()
+            .get(&("invest_stress_scenarios".into(), op.row_id))
+            .cloned()
+            .unwrap();
+        assert_eq!(row["name"], "Oil up");
+        assert_eq!(row["shocks"][0]["match"], "XEG");
+        assert_eq!(row["shocks"][0]["kind"], "price");
+    }
+    #[test]
+    fn a_recurring_contribution_is_local_first_and_replays_whole() {
+        let (core, fake, mut session) = row_core();
+        {
+            let mut db = core.db();
+            db.replace_server_rows(
+                &[crate::ledger::ServerAccount {
+                    id: "acc".into(),
+                    name: "TFSA".into(),
+                    kind: "external".into(),
+                    base_currency: "CAD".into(),
+                    cash_balance: "0.00".into(),
+                    status: "active".into(),
+                }],
+                &[],
+            )
+            .unwrap();
+        }
+        core.invest()
+            .save_recurring(&RecurringInput {
+                id: None,
+                account_id: "acc".into(),
+                amount: "100.00".into(),
+                cadence: "monthly".into(),
+                next_run_on: Some("2026-12-15".into()),
+                enabled: true,
+            })
+            .unwrap();
+        let op = only_row_op(&core);
+        assert_eq!(op.table, "invest_recurring_contributions");
+        let body: Value = serde_json::from_str(&op.body).unwrap();
+        assert_eq!(body["next_run_on"], "2026-12-15");
+        assert_eq!(body["anchor_day"], 15);
+
+        let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
+        assert_eq!(pushed, 1);
+        let row = fake
+            .rows
+            .lock()
+            .unwrap()
+            .get(&("invest_recurring_contributions".into(), op.row_id))
+            .cloned()
+            .unwrap();
+        assert_eq!(row["amount"], "100.00");
+        assert_eq!(row["cadence"], "monthly");
     }
 }

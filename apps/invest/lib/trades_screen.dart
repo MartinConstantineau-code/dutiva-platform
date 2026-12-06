@@ -5,7 +5,8 @@
 // settles the book. A trade the Charter flags waits for the holder's
 // reason, then for the end of the cooling-off (D34); the server says so
 // and the screen says what it said. "Sleep on it" sits beside every yes.
-// Every write needs a connection: none is queued.
+// Watchlist, recurring and kept “what if” writes land on the device first
+// and sync; order writes still need a connection because the server settles them.
 
 import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
@@ -245,6 +246,7 @@ class TradesScreen extends StatelessWidget {
                   _Group(book: book, label: InvestTrades.done, list: v.done),
                   _Group(book: book, label: InvestTrades.closed, list: v.closed),
                 ],
+                _RejectedRows(book: book),
                 _RecordSomething(book: book),
                 _Watchlist(book: book),
                 _RecurringList(book: book),
@@ -1301,6 +1303,62 @@ class _HoldingFormState extends State<_HoldingForm> {
               context.t(InvestTrades.recordedSomething),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── refused row writes ───────────────────────────────────────────────
+
+class _RejectedRows extends StatelessWidget {
+  const _RejectedRows({required this.book});
+  final Book book;
+
+  Msg _place(String table) => switch (table) {
+    'invest_watchlist' => InvestTrades.rowRefusedWatchlist,
+    'invest_recurring_contributions' => InvestTrades.rowRefusedRecurring,
+    _ => InvestTrades.rowRefusedScenario,
+  };
+
+  Future<void> _dismiss(BuildContext context, RejectedRowWrite row) async {
+    try {
+      await book.dismissRowWrite(row.seq);
+    } on Failure catch (f) {
+      if (context.mounted) _explain(context, f);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = book.rejectedRowWrites;
+    if (rows.isEmpty) return const SizedBox.shrink();
+    final t = DutivaTokens.of(context);
+    return Card(
+      key: const ValueKey('rejected-row-writes'),
+      margin: const EdgeInsets.only(bottom: Space.lg),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.panel),
+        side: BorderSide(color: t.warn),
+      ),
+      child: Column(
+        children: [
+          for (final row in rows)
+            ListTile(
+              key: ValueKey('rejected-row-${row.seq}'),
+              leading: Icon(LucideIcons.triangleAlert, color: t.warn),
+              title: Text(
+                context.tf(InvestTrades.rowRefused, {
+                  'place': context.t(_place(row.table)),
+                  'reason': context.t(investErrorMessage(row.error)),
+                }),
+              ),
+              trailing: TextButton(
+                key: ValueKey('dismiss-row-${row.seq}'),
+                onPressed: () => _dismiss(context, row),
+                child: Text(context.t(InvestTrades.rowRefusedDismiss)),
+              ),
+            ),
         ],
       ),
     );

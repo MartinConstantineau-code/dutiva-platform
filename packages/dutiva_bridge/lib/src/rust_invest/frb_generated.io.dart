@@ -412,6 +412,9 @@ abstract class RustLibInvestApiImplPlatform extends BaseApiImpl<RustLibInvestWir
   List<RehearsalDrop> dco_decode_list_rehearsal_drop(dynamic raw);
 
   @protected
+  List<RejectedRowWrite> dco_decode_list_rejected_row_write(dynamic raw);
+
+  @protected
   List<ReviewAnswer> dco_decode_list_review_answer(dynamic raw);
 
   @protected
@@ -542,6 +545,9 @@ abstract class RustLibInvestApiImplPlatform extends BaseApiImpl<RustLibInvestWir
 
   @protected
   RehearsalDrop dco_decode_rehearsal_drop(dynamic raw);
+
+  @protected
+  RejectedRowWrite dco_decode_rejected_row_write(dynamic raw);
 
   @protected
   ReviewAnswer dco_decode_review_answer(dynamic raw);
@@ -1037,6 +1043,9 @@ abstract class RustLibInvestApiImplPlatform extends BaseApiImpl<RustLibInvestWir
   List<RehearsalDrop> sse_decode_list_rehearsal_drop(SseDeserializer deserializer);
 
   @protected
+  List<RejectedRowWrite> sse_decode_list_rejected_row_write(SseDeserializer deserializer);
+
+  @protected
   List<ReviewAnswer> sse_decode_list_review_answer(SseDeserializer deserializer);
 
   @protected
@@ -1167,6 +1176,9 @@ abstract class RustLibInvestApiImplPlatform extends BaseApiImpl<RustLibInvestWir
 
   @protected
   RehearsalDrop sse_decode_rehearsal_drop(SseDeserializer deserializer);
+
+  @protected
+  RejectedRowWrite sse_decode_rejected_row_write(SseDeserializer deserializer);
 
   @protected
   ReviewAnswer sse_decode_review_answer(SseDeserializer deserializer);
@@ -1671,6 +1683,9 @@ abstract class RustLibInvestApiImplPlatform extends BaseApiImpl<RustLibInvestWir
   void sse_encode_list_rehearsal_drop(List<RehearsalDrop> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_rejected_row_write(List<RejectedRowWrite> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_review_answer(List<ReviewAnswer> self, SseSerializer serializer);
 
   @protected
@@ -1807,6 +1822,9 @@ abstract class RustLibInvestApiImplPlatform extends BaseApiImpl<RustLibInvestWir
 
   @protected
   void sse_encode_rehearsal_drop(RehearsalDrop self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_rejected_row_write(RejectedRowWrite self, SseSerializer serializer);
 
   @protected
   void sse_encode_review_answer(ReviewAnswer self, SseSerializer serializer);

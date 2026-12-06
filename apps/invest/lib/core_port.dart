@@ -20,6 +20,8 @@ abstract interface class CorePort {
   Future<String> recordCash(String accountId, CashMove kind, String amount, String? note);
   Future<void> cancelPending(String opId);
   Future<void> dismissRejected(String opId);
+  Future<List<RejectedRowWrite>> rejectedRowWrites();
+  Future<void> dismissRejectedRowWrite(PlatformInt64 seq);
   Future<String?> lastSyncAt();
   Future<void> sync();
 
@@ -249,6 +251,11 @@ class RustCore implements CorePort {
   Future<void> cancelPending(String opId) => _core.cancelPending(opId: opId);
   @override
   Future<void> dismissRejected(String opId) => _core.dismissRejected(opId: opId);
+  @override
+  Future<List<RejectedRowWrite>> rejectedRowWrites() => _core.rejectedRowWrites();
+  @override
+  Future<void> dismissRejectedRowWrite(PlatformInt64 seq) =>
+      _core.dismissRejectedRowWrite(seq: seq);
   @override
   Future<String?> lastSyncAt() => _core.lastSyncAt();
   // `sync` is reserved in Dart; the generated binding is `sync_`.

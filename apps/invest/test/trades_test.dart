@@ -188,6 +188,28 @@ void main() {
     expect(find.text('Une mauvaise année'), findsOneWidget);
   });
 
+  testWidgets('a refused row write is shown and dismissed', (tester) async {
+    final core = FakeCore()
+      ..rowWrites.add(
+        const RejectedRowWrite(
+          seq: 7,
+          table: 'invest_watchlist',
+          rowId: 'row-1',
+          error: 'duplicate',
+        ),
+      );
+    await pumpApp(tester, core: core);
+    await openTradesTab(tester);
+
+    final banner = find.byKey(const ValueKey('rejected-row-writes'));
+    await tester.scrollUntilVisible(banner, 200, scrollable: find.byType(Scrollable).last);
+    expect(banner, findsOneWidget);
+    expect(find.textContaining('watchlist change'), findsOneWidget);
+    await tapKey(tester, 'dismiss-row-7');
+    expect(core.dismissedRowWrites, [7]);
+    expect(find.byKey(const ValueKey('rejected-row-writes')), findsNothing);
+  });
+
   test('every trades string has French', () {
     for (final m in [
       InvestTrades.title,
@@ -195,6 +217,8 @@ void main() {
       InvestTrades.oopStart,
       InvestTrades.whatIf,
       InvestTrades.gainsExport,
+      InvestTrades.rowRefused,
+      InvestTrades.rowRefusedDismiss,
     ]) {
       expect(m.fr, isNotEmpty);
       expect(m.fr, isNot(m.en));

@@ -33,6 +33,12 @@ older prompt listed it.
   `invest_memory_items`; migration `0034_memory_housekeeping_cron`
   schedules the vault sweep. `invest-ai` reads confirmed, consented,
   unexpired rows from the vault for Tally's context.
+- Migration `0039_row_sync` is the new member-row replication contract:
+  `updated_at` on `invest_watchlist`, `invest_recurring_contributions`
+  and `invest_stress_scenarios`, a stamping trigger for writes that omit
+  it, and `invest_sync_tombstones` under holder-scoped RLS. It must be
+  applied before the platform release that queues those rows, or sync
+  correctly treats the project as behind the client and keeps them queued.
 - The provider-chain implementation includes OpenRouter routing
   preferences with `provider.data_collection: "deny"`, usage claims,
   priced telemetry and monthly budget/ceiling machinery. Provider rows
@@ -56,7 +62,8 @@ older prompt listed it.
 3. **Signed-in native smoke.** With the founder's invited test holder,
    verify the smallest live path: sign-in, one offline `record-cash`
    resend with the same `opId` applied once, memory create/confirm/
-   consent/edit/delete sync, and pull. Clean up synthetic rows. Record
+   consent/edit/delete sync, one offline watchlist/scenario write with
+   the same client-generated id resent once, and pull. Clean up synthetic rows. Record
    exact evidence and any failure codes.
 4. **Memory cutover verification.** Check the vault's row counts,
    invariants, mirror behaviour, context view and housekeeping outcome on

@@ -9,7 +9,7 @@ import 'core.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `business_check`, `checkup`, `checkups_of`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `headline`, `holding`, `invest_call`, `invest_calls`, `invest_score`, `portfolio`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// The memory words carried in from another Dutiva app, or none when what
 /// was pasted is not one carried item.
@@ -331,6 +331,9 @@ abstract class InvestCore implements RustOpaqueInterface {
 
   Future<void> dismissRejected({required String opId});
 
+  /// Dismisses one refused row write after the member has seen it.
+  Future<void> dismissRejectedRowWrite({required PlatformInt64 seq});
+
   /// Dismisses a proposal.
   ///
   /// # Errors
@@ -439,7 +442,7 @@ abstract class InvestCore implements RustOpaqueInterface {
   /// The book marked at the last prices the device read.
   Future<Portfolio> portfolio();
 
-  /// Invest's preview book: seeded local rows, nobody signed in, no network.
+  /// Preview is out of release builds (ADR-0031).
   static Future<InvestCore> preview() =>
       RustLibInvest.instance.api.crateApiInvestInvestCorePreview();
 
@@ -495,6 +498,9 @@ abstract class InvestCore implements RustOpaqueInterface {
   /// `Rejected` (`order_not_open`, `invalid_price`, the server's own),
   /// the online errors.
   Future<TradeOutcome> recordTrade({required String id, required RecordTrade record});
+
+  /// Member-owned row writes the server definitively refused, oldest first.
+  Future<List<RejectedRowWrite>> rejectedRowWrites();
 
   Future<String> remember({required NewMemory new_});
 
@@ -3505,6 +3511,41 @@ class RehearsalDrop {
           after == other.after &&
           months == other.months &&
           answer == other.answer;
+}
+
+/// One member-owned row write the server definitively refused.
+class RejectedRowWrite {
+  /// Outbox order; also the dismissal key.
+  final PlatformInt64 seq;
+
+  /// Server table.
+  final String table;
+
+  /// Stable row id.
+  final String rowId;
+
+  /// Stable server refusal code.
+  final String error;
+
+  const RejectedRowWrite({
+    required this.seq,
+    required this.table,
+    required this.rowId,
+    required this.error,
+  });
+
+  @override
+  int get hashCode => seq.hashCode ^ table.hashCode ^ rowId.hashCode ^ error.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RejectedRowWrite &&
+          runtimeType == other.runtimeType &&
+          seq == other.seq &&
+          table == other.table &&
+          rowId == other.rowId &&
+          error == other.error;
 }
 
 /// A falsification test's answer at the annual review (Invest).
