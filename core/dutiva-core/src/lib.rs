@@ -51,6 +51,8 @@ pub mod journal;
 pub mod ledger;
 #[cfg(feature = "journal")]
 pub mod record;
+#[cfg(feature = "trades")]
+pub mod row_sync;
 #[cfg(feature = "store")]
 pub mod store;
 

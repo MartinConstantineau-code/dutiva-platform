@@ -69,7 +69,7 @@ All through `core/dutiva-core/src/supabase.rs`
 | Watchlist | `GET /rest/v1/invest_watchlist` | `id, asset_class, symbol, created_at`, oldest first |
 | Recurring | `GET /rest/v1/invest_recurring_contributions` | `id, account_id, amount::text, cadence, next_run_on, enabled`, oldest first |
 | Scenarios | `GET /rest/v1/invest_stress_scenarios` | `id, name, shocks`, oldest first |
-| Draft, watch, contribution, scenario | `POST` (new) or `PATCH ?id=eq.…` (change) on the table | the holder's own row with `user_id`, `Prefer: return=representation` |
+| Draft an order | `POST /rest/v1/invest_orders` or `PATCH ?id=eq.…` | the holder's own row with `user_id`, `Prefer: return=representation`; still online because it can become a verdict-bearing order |
 | Approve or cancel | `PATCH /rest/v1/invest_orders?id=eq.…&status=in.(draft,queued)` | `{ status: "queued" \| "cancelled" }`; an empty answer (or `order_not_open`) means it was no longer open |
 | Unwatch, stop, forget | `DELETE` on the table `?id=eq.…` | |
 | Record a trade | `POST /functions/v1/invest-bot` | `{ action: "execute-order", orderId, fillPrice, quantity: null, reason?, expected?, glass? }`; answers `{ ok }`, `{ ok, status: "cooling", coolingUntil }`, or 409 `charter_out_of_plan`, `charter_reason_short`, `charter_cooling`, `charter_guardrail_*` with `breaks, glass, needs, words, minWords, coolingUntil` |
@@ -118,6 +118,11 @@ repo owns only the client contract. The feed-specific rules are:
   core keeps the entry queued instead of marking it rejected.
 - **Numerics come back as text** through `::text` casts, so no amount
   passes through a JSON float.
+- **Replicated member rows carry `updated_at`.** Invest migration
+  `0039_row_sync` adds the merge stamp to the watchlist, recurring
+  contributions and scenarios, plus `invest_sync_tombstones`. A trigger
+  stamps web writes that omit it; native writes send the writing device's
+  stamp. Row conflicts are last-writer-wins, server wins ties.
 - **The server computes balances** and writes `balance_after`. The
   device only shows them.
 

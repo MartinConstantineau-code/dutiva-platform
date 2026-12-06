@@ -287,7 +287,7 @@ class Book extends ChangeNotifier implements AssistantHost {
   Future<void> renameAccount(String id, String name) =>
       _online(() => _core.renameAccount(id, name));
 
-  // ── trades (straight to the server; never queued) ────────────────────
+  // ── trades ───────────────────────────────────────────────────────────
   // Only the holder makes a trade, at their broker; the server records it
   // and settles the book. A failure reaches the caller to explain.
 
@@ -302,14 +302,14 @@ class Book extends ChangeNotifier implements AssistantHost {
   Future<void> recordSplit(String accountId, String symbol, String ratio) =>
       _online(() => _core.recordSplit(accountId, symbol, ratio));
   Future<void> watch(String symbol, String assetClass) =>
-      _online(() => _core.watch(symbol, assetClass));
-  Future<void> unwatch(String id) => _online(() => _core.unwatch(id));
+      _change(() => _core.watch(symbol, assetClass));
+  Future<void> unwatch(String id) => _change(() => _core.unwatch(id));
   Future<void> saveRecurring(RecurringInput recurring) =>
-      _online(() => _core.saveRecurring(recurring));
-  Future<void> deleteRecurring(String id) => _online(() => _core.deleteRecurring(id));
+      _change(() => _core.saveRecurring(recurring));
+  Future<void> deleteRecurring(String id) => _change(() => _core.deleteRecurring(id));
   Future<void> saveScenario(String name, List<StressShock> shocks) =>
-      _online(() => _core.saveScenario(name, shocks));
-  Future<void> deleteScenario(String id) => _online(() => _core.deleteScenario(id));
+      _change(() => _core.saveScenario(name, shocks));
+  Future<void> deleteScenario(String id) => _change(() => _core.deleteScenario(id));
 
   // ── Tally (a crisis turn never leaves the device) ───────────────────
 

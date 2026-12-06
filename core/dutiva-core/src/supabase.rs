@@ -891,6 +891,83 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "trades")]
+    fn fetch_sync_rows(&self, access_token: &str, table: &str) -> Result<Vec<Value>> {
+        self.get(
+            &format!("/rest/v1/{table}?select=id,updated_at"),
+            access_token,
+        )
+    }
+
+    #[cfg(feature = "trades")]
+    fn upsert_sync_row(&self, access_token: &str, table: &str, row: &Value) -> Result<()> {
+        let (status, body) = self.write(
+            false,
+            &format!("/rest/v1/{table}?on_conflict=id"),
+            access_token,
+            row,
+            Some("resolution=merge-duplicates,return=minimal"),
+        )?;
+        write_status_any(status, &body)
+    }
+
+    #[cfg(feature = "trades")]
+    fn delete_sync_row(&self, access_token: &str, table: &str, id: &str) -> Result<()> {
+        let resp = self
+            .agent
+            .send(
+                Request::new(
+                    Method::Delete,
+                    format!("{}/rest/v1/{table}?id=eq.{}", self.base, query_value(id)),
+                )
+                .header("apikey", &self.anon_key)
+                .header("Authorization", format!("Bearer {access_token}")),
+            )
+            .map_err(|()| CoreError::Offline)?;
+        let status = resp.status;
+        let body = resp.json_value();
+        write_status_any(status, &body)
+    }
+
+    #[cfg(feature = "trades")]
+    fn fetch_sync_tombstones(
+        &self,
+        access_token: &str,
+        table: &str,
+    ) -> Result<Vec<crate::row_sync::ServerTombstone>> {
+        self.get(
+            &format!(
+                "/rest/v1/invest_sync_tombstones?select=row_id,deleted_at&coll=eq.{}",
+                query_value(table)
+            ),
+            access_token,
+        )
+    }
+
+    #[cfg(feature = "trades")]
+    fn put_sync_tombstone(
+        &self,
+        access_token: &str,
+        user_id: &str,
+        table: &str,
+        row_id: &str,
+        deleted_at: &str,
+    ) -> Result<()> {
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/invest_sync_tombstones?on_conflict=user_id,coll,row_id",
+            access_token,
+            &json!({
+                "user_id": user_id,
+                "coll": table,
+                "row_id": row_id,
+                "deleted_at": deleted_at,
+            }),
+            Some("resolution=merge-duplicates,return=minimal"),
+        )?;
+        write_status_any(status, &body)
+    }
+
+    #[cfg(feature = "trades")]
     fn set_order_status(&self, access_token: &str, id: &str, status: &str) -> Result<bool> {
         // Only an open order moves (the server's guard says the same).
         let (code, body) = self.write(

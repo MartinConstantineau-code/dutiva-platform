@@ -515,7 +515,12 @@ impl Core {
             #[cfg(feature = "checkups")]
             self.invest().read_checkups(&session)?;
             #[cfg(feature = "trades")]
-            self.invest().read_trades(&session)?;
+            {
+                let (pushed, rejected) = self.invest().push_row_sync(&mut session)?;
+                report.pushed += pushed;
+                report.rejected += rejected;
+                self.invest().read_trades(&session)?;
+            }
             #[cfg(feature = "tally")]
             self.invest().read_tally(&session)?;
             #[cfg(feature = "charter")]
