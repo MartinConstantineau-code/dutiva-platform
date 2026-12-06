@@ -78,7 +78,7 @@ granular rules:
 | `preview` | `sync` | seeded offline books/vaults for previews and binding checks |
 | `memory` | `store`, `dutiva-types` | the memory record (`memory.rs`) |
 | `invest`, `wellness`, `hr`, `careers`, `press`, `ops`, `sentinel`, `library` | each product's granular modules | one per app/product object |
-| `ai` | `memory` | reserved for on-device embeddings/small models; not implemented yet |
+| `ai` | `memory`, unicode normalization | device-only memory embeddings (`lexical-v1`) and similarity-ranked assistant retrieval; small local model runtimes remain open |
 
 The granular module features (`steady`, `portfolio`, `checkups`,
 `trades`, `charter`, `news`, `checkin`, `mira`, `guide`, `practice`,

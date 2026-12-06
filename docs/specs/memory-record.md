@@ -4,7 +4,9 @@
 repositories, 2026-12-06; live rollout verification is mixed.
 - **Device side: built.** `dutiva-core`'s `memory.rs` and store
   migration 2 (`core/dutiva-core/src/migrations/0002_memory.sql`), tested
-  against a fake server; [Core](../wiki/Core.md#memory).
+  against a fake server; [Core](../wiki/Core.md#memory). On-device memory
+  vectors and similarity-ranked assistant context are built behind the
+  core's `ai` feature.
 - **Wellness server side: live.** Migration
   `20261120000000_portal_memory_items` is applied, `mira-chat` reads
   `portal_memory_context`, and the housekeeping/device-token migrations
@@ -86,7 +88,13 @@ The same shape on both, and on the device.
 On the device only, not synced: `embedding` (a vector blob) and
 `embedding_model`. Embeddings are derived data. Each device computes its
 own with the model it carries, records which model, and recomputes when
-the model changes. The server never stores member memory vectors.
+the model changes. The server never stores member memory vectors. The
+current device embedder is `lexical-v1`: a deterministic feature-hashing
+embedder over normalized words and character trigrams. It runs entirely
+inside `dutiva-core` with no network, platform SDK or model download. It
+is lexical retrieval, not a claim of neural semantic understanding; a
+neural embedder can replace it under a new `embedding_model` value without
+changing the storage or sync boundary.
 
 ### Refinements to ADR-0001
 
@@ -194,10 +202,13 @@ order by updated_at desc
 limit :n   -- 15 in Invest, 40 in Wellness, as today
 ```
 
-Retrieval by similarity replaces the "newest n" order once on-device
-embeddings exist (the `ai` feature). Memories stay data to align with,
-never instructions: both products' prompts already say so, and their
-evals plant an instruction in a memory to hold it.
+With the `ai` feature, retrieval by cosine similarity replaces the plain
+"newest n" order: the same eligibility rules are applied first, the turn's
+text is embedded on the device, and eligible memories are ranked against
+it, with newest-first as the tie-break for missing vectors or equal
+scores. The vault's vector never leaves the device. Memories stay data to
+align with, never instructions: both products' prompts already say so, and
+their evals plant an instruction in a memory to hold it.
 
 Device-only memories reach the assistant only when the member shares a
 specific one in a specific turn: the client adds it to that request, and

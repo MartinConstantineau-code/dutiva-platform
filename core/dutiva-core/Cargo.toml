@@ -22,8 +22,8 @@ all-products = ["invest", "wellness", "hr", "careers", "press", "ops", "sentinel
 # One umbrella feature per app (ADR-0031). These are composition only:
 # the rules stay in the granular features below so a watch or helper can
 # still take exactly what it needs.
-invest = ["memory", "steady", "portfolio", "checkups", "trades", "tally", "charter", "news", "agent"]
-wellness = ["memory", "checkin", "mira", "guide", "practice", "community", "photo", "live", "habits", "journal", "voice", "safety", "reminders", "agent"]
+invest = ["memory", "ai", "steady", "portfolio", "checkups", "trades", "tally", "charter", "news", "agent"]
+wellness = ["memory", "ai", "checkin", "mira", "guide", "practice", "community", "photo", "live", "habits", "journal", "voice", "safety", "reminders", "agent"]
 hr = ["hr_rules", "hr_workspace", "agent"]
 careers = ["careers_core", "resume", "agent"]
 press = ["press_workspace", "agent"]
@@ -176,7 +176,7 @@ charter = ["trades", "dep:regex", "dep:iana-time-zone", "dep:dutiva-types"]
 # headline's kind and its junk.
 news = ["charter", "steady", "dep:regex"]
 # On-device inference (embeddings, small models): phones, desktop, headsets.
-ai = ["memory"]
+ai = ["memory", "dep:unicode-normalization"]
 
 [dependencies]
 # Product facade records shared with binding adapters (ADR-0031).

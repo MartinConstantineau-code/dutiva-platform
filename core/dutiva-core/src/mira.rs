@@ -1520,7 +1520,7 @@ pub(crate) static MIRA: Persona = Persona {
 };
 
 /// Her rules, then only the memories the member lets her read.
-pub(crate) fn mira_system(core: &WellnessCoreRef<'_>, lang: &str) -> String {
+pub(crate) fn mira_system(core: &WellnessCoreRef<'_>, lang: &str, query: &str) -> String {
     let mut system = String::from(if lang == "fr" {
         LOCAL_PROMPT_FR
     } else {
@@ -1529,7 +1529,7 @@ pub(crate) fn mira_system(core: &WellnessCoreRef<'_>, lang: &str) -> String {
     #[cfg(feature = "memory")]
     let memories: Vec<String> = core
         .db()
-        .assistant_context(LOCAL_MEMORIES)
+        .assistant_context_for_query(query, LOCAL_MEMORIES)
         .unwrap_or_default()
         .into_iter()
         .map(|m| m.text)
@@ -2456,6 +2456,34 @@ mod tests {
         );
         assert_eq!(seen.lock().unwrap().len(), asked);
         assert!(server.lock().unwrap().0.is_empty());
+    }
+
+    #[cfg(feature = "ai")]
+    #[test]
+    fn mira_turn_ranks_memories_by_the_members_words() {
+        let (core, _) = online_core();
+        core.set_assistant_brain("device").unwrap();
+        let thread = core.wellness().mira_thread().unwrap();
+        let typed = |text: &str| crate::memory::NewMemory {
+            text: text.into(),
+            kind: "fact".into(),
+            assistant_may_read: true,
+            ..crate::memory::NewMemory::default()
+        };
+        core.wellness()
+            .remember(&typed("I feel calmer when I walk after supper"))
+            .unwrap();
+        core.wellness()
+            .remember(&typed("A quarterly budget review is due"))
+            .unwrap();
+
+        let turn = core
+            .assistant_turn(Some(&thread), "calm walk before bed", "en")
+            .unwrap();
+        let system = &turn.lines[0].content;
+        let relevant = system.find("calmer when I walk").unwrap();
+        let unrelated = system.find("quarterly budget").unwrap();
+        assert!(relevant < unrelated);
     }
 
     #[test]
