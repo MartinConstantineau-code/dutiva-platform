@@ -490,7 +490,7 @@ from Kotlin and Swift with no Flutter involved:
   seeded with two sample accounts and an always-offline backend. Every
   local rule runs for real. It serves SwiftUI and Compose previews,
   demos, and the binding checks below.
-- **Kotlin, run:** 6 JUnit tests on JVM 25 (Gradle 9.9, JNA 5.19)
+- **Kotlin, run:** 33 JUnit tests on JVM 25 (Gradle 9.9, JNA 5.19)
   against the Linux build of the core: the preview book's rules,
   refusals as typed exceptions (`DutivaException.Overdraft`…), French
   amounts and exact decimals, an encrypted file that refuses a wrong
@@ -541,14 +541,21 @@ Developer Mode was on.
   failed the same way, so screenshots were taken from the emulator host
   side. Its UWB service also crash-loops. None of this involves the app.
 
-The Wear OS 7 emulator did not boot far enough to run the watch app.
-It never reached adb in two tries of 10 minutes or more, while the
-laptop had under 1 GB of memory free. A watch run waits for a quieter
-machine or a real watch.
+The Wear OS 7 signed emulator image did not boot far enough to run the
+watch app. It never reached adb in two tries of 10 minutes or more on a
+memory-constrained laptop, and again did not reach adb after nine
+minutes on 2026-12-06 with about 20 GB free. That is an emulator-image
+limit, not evidence against the app: a Wear OS 5 emulator (API 34,
+x86_64) booted normally on the same machine, installed the debug APK,
+and cold-started the preview in 3.5 s. The app drew the portfolio,
+cash and account rows, scrolled without a crash, and measured 88 MB
+PSS / 207 MB RSS in the debug build. These are emulator figures, not a
+physical watch's.
 
-**Not yet done:** the Wear OS app on a watch or emulator, iOS and the Apple watch and
-headset builds (need macOS), a live sync against the Invest project
-(needs a signed-in holder), and cold-start and memory on real hardware.
+**Not yet done:** the Wear OS app on a physical watch or the signed
+Wear OS 7 emulator image, iOS and the Apple watch and headset builds
+(need macOS), a live sync against the Invest project (needs a
+signed-in holder), and cold-start and memory on real hardware.
 
 ## Action items
 

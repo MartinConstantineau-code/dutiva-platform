@@ -76,12 +76,12 @@ class CoreFromKotlinTest {
     }
 
     @Test
-    fun `Mira needs a signed-in Wellness member and a message in words`() {
+    fun `Mira keeps her conversation on this device and needs words`() {
         val listener = object : MiraListener {
             override fun onEvent(event: MiraEvent): Boolean = true
         }
         WellnessCore.preview().use { core ->
-            assertFailsWith<DutivaException.SignedOut> { core.miraThread() }
+            assertTrue(core.miraThread().startsWith("local-"))
             assertFailsWith<DutivaException.InvalidMessage> {
                 core.miraSend("t1", "   ", "en", listener)
             }
@@ -97,7 +97,7 @@ class CoreFromKotlinTest {
         assertFailsWith<DutivaException> { ownModelAddress("http://api.openai.com") }
         assertTrue(ownModelIsCloud("https://openrouter.ai/api/v1"))
         assertFalse(ownModelIsCloud("http://localhost:11434"))
-        InvestCore.preview().use { core -> assertEquals("dutiva", core.assistantBrain()) }
+        InvestCore.preview().use { core -> assertEquals("device", core.assistantBrain()) }
     }
 
     @Test
@@ -194,7 +194,7 @@ class CoreFromKotlinTest {
         assertEquals("exercise", link?.linkType)
         WellnessCore.preview().use { core ->
             assertFailsWith<DutivaException.SignedOut> { core.communityPulse() }
-            assertFailsWith<DutivaException.SignedOut> { core.miraThreads() }
+            assertTrue(core.miraThreads().isEmpty())
             assertFailsWith<DutivaException.InvalidMessage> { core.miraFeedback("m1", "love") }
             assertFalse(core.hideBots())
             val walk = core.addHabit("Walk")
@@ -462,7 +462,7 @@ class CoreFromKotlinTest {
         WellnessCore.preview().use { core ->
             assertFailsWith<DutivaException.SignedOut> { core.exercises() }
             assertFailsWith<DutivaException.SignedOut> { core.spaces() }
-            assertFailsWith<DutivaException.InvalidPost> { core.post("s1", null, "   ", null) }
+            assertFailsWith<DutivaException.InvalidPost> { core.post("s1", null, "   ", null, "square") }
         }
     }
 
@@ -565,9 +565,10 @@ class CoreFromKotlinTest {
             assertEquals(listOf("preview-chat"), t.threads.map { it.id })
             assertEquals("Garder XEQT près de 40 % du portefeuille", t.suggestions.first().title)
             assertEquals(2, core.tallyMessages("preview-chat", "en").size)
-            val sent = core.tallySend(null, "I want to kill myself", "en")
-            assertEquals("crisis", sent.kind)
-            assertEquals(null, sent.threadId)
+            val e = assertFailsWith<DutivaException.Rejected> {
+                core.tallySend(null, "I want to kill myself", "en")
+            }
+            assertEquals("device_brain", e.code)
         }
     }
 
@@ -656,7 +657,7 @@ class CoreFromKotlinTest {
             assertEquals(1, core.shelfSearch("notaire").size)
             val ftyp = core.shelfMp4Box(byteArrayOf(0, 0, 0, 24) + "ftypisom".toByteArray())
             assertEquals("ftyp", ftyp?.kind)
-            assertEquals(24L, ftyp?.size)
+            assertEquals(24uL, ftyp?.size)
             val e2 = assertFailsWith<DutivaException.InvalidShelf> { core.shelfStreamOpen(item.id, ByteArray(8)) }
             assertEquals("not_streamable", e2.code)
         }
