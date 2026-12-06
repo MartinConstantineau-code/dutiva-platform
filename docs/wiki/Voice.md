@@ -7,9 +7,9 @@ plan](../plans/mira-avatar.md), release C1).
 [ADR-0003](../adr/0003-voice-processing.md) decides where speech is
 processed; [the plan](../plans/mira-voice.md) holds the founder's five
 decisions. [ADR-0004](../adr/0004-voice-sources.md) (proposed) sets the speaking
-order for June, release C2: the core half and the app half are built
-(below); the server (`portal-voice`'s speak action) and the recordings
-are not.
+order for June, release C2: the core half, the app half and the server
+speak action are implemented (below); the recordings, voice-engine
+host/secrets and a real-device listen are not.
 Invest has no voice.
 
 ## Where speech goes
@@ -30,9 +30,9 @@ Wellness reports facts for the call's language (`SpeakFacts`, built in
 device has a player and the core's recipe check passes
 (`voice_pack_voice`: an approved recipe for that voice; none, as the
 index ships, means no pack); the voice `portal-voice` speaks the language
-in, asked only when the service says it speaks (`VoiceCaps.tts`) and
-the device has a player, and today always none, since the speak action
-is not built; a platform voice that needs no network) and the core
+in (empty until the service is configured with its voice-engine host and
+secrets), asked only when the service says it speaks (`VoiceCaps.tts`)
+and the device has a player; a platform voice that needs no network) and the core
 gives the call's plan
 (`speak_plan`): one voice for the call, and sources by stable names in
 the order `recorded` (a line in the app's pack, in the call's voice),

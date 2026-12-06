@@ -2,21 +2,27 @@
 
 Back to [Home](Home.md).
 
-> **Status: the device side is built; the server side is drafted.**
-> The memory record is specified in
+> **Status: the device side and both backend schemas are built; rollout
+> verification is mixed.** The memory record is specified in
 > [the memory record spec](../specs/memory-record.md).
 > - **Built:** the device's store and rules, in `dutiva-core`
 >   ([Core](Core.md#memory), [Sync](Sync.md#memories)), with both binding
 >   surfaces.
-> - **Not applied:** the Supabase schemas for Invest and Wellness, still
->   drafts.
+> - **Wellness:** `portal_memory_items` is live since 2026-11-20;
+>   `mira-chat` reads `portal_memory_context`; the housekeeping and
+>   device-token migrations were applied 2026-11-28. A real member turn
+>   through the native app has not been watched end to end.
+> - **Invest:** `0030_invest_memory_vault` implements
+>   `invest_memory_items`, `0034_memory_housekeeping_cron` schedules its
+>   sweep, and `invest-ai` reads the vault in the backend repository.
+>   Live deployment and native sync remain unverified from this repo.
 > - **Screens:** the Invest app's Memories screen
 >   ([Invest app](Invest-App.md#memories)) works on the device and the
->   preview book. Its sync is unverified until the Invest schema is
->   applied.
+>   preview book; its live sync is unverified.
 >
 > The `ai` feature (on-device inference) is still empty. Cloud inference
-> below summarizes [ADR-0001](../adr/0001-native-platform.md), section 5.
+> below summarizes [ADR-0001](../adr/0001-native-platform.md), section 5,
+> as amended by the later assistant ADRs.
 
 ## Why memory is at the center
 
@@ -27,17 +33,23 @@ the Invest companion (Tally) both draw on it.
 
 ## What exists today
 
-Both products already follow "the model proposes, the member confirms":
+Both products now have the vault shape beside their legacy memory tables:
 
-- **Invest** keeps `invest_memories`: kind, an optional symbol, the
-  text, and whether the holder or Tally wrote it. Its 15 newest
-  memories ride every chat turn.
-- **Wellness** keeps `portal_mira_memories`, with a soft "forget", plus
-  up to 40 memories in the browser alone. Its 40 newest unforgotten
-  memories go into Mira's context.
+- **Invest:** the backend repository carries `invest_memory_items`
+  (migration `0030_invest_memory_vault`), with legacy `invest_memories`
+  mirrored during cutover and `invest_memory_housekeeping` scheduled by
+  migration `0034`. `invest-ai` reads confirmed, consented, unexpired
+  vault rows for Tally's context. Live deployment and the native sync
+  path still need verification.
+- **Wellness:** `portal_memory_items` is live, mirrored from
+  `portal_mira_memories` during cutover, and `mira-chat` reads
+  `portal_memory_context`. The housekeeping cron and native device-token
+  table were applied 2026-11-28. A real native member turn has not been
+  watched end to end.
 
-Neither has review dates, expiry or a consent column on the memory, and
-Wellness's forget keeps the text on the server.
+The vault record carries review dates, expiry, explicit assistant consent
+and content-free tombstones. The pre-vault tables did not; they remain
+only as legacy/write-through cutover compatibility.
 
 ## The memory record
 
@@ -125,10 +137,13 @@ those items.
 
 ## Cloud inference
 
-- **Server-side only.** Model calls stay in each product's AI gateway
-  edge function (`mira-chat` in Wellness, `invest-ai` in Invest). The
-  apps never hold a provider key and never call a model vendor
-  (`AGENTS.md` rule 5).
+- **Dutiva providers stay server-side.** Dutiva's model calls stay in
+  each product's AI gateway edge function (`mira-chat` in Wellness,
+  `invest-ai` in Invest). The apps never hold a Dutiva provider key.
+  Later ADRs add a narrow member-owned exception — the person's own
+  model, voice or provider with their own key under the rules in
+  `AGENTS.md` rule 5 — described below; it does not put Dutiva provider
+  keys in a client.
 - **Providers are data.** Each is an OpenAI-compatible row (`endpoint`,
   `model`, `api_key_env`, `enabled`, `kind`) in the product's provider
   chain tables. OpenRouter is the first cloud provider, staged and
@@ -147,7 +162,10 @@ those items.
   consent notice before the route flips.
 - **Cost control:** a model tier per route, prompt budgets, per-member
   and global spend caps that fail to a clear "try later" state, and
-  token and cost telemetry per route, never message bodies.
+  token and cost telemetry per route, never message bodies. The Wellness
+  and Invest backend repos now implement the price/cost telemetry and
+  ceiling machinery; active budget values, alerts and provider enablement
+  remain rollout configuration and verification.
 - **Evals gate every model or provider change.**
 
 ## On the device
@@ -308,13 +326,15 @@ reasoning. Watches leave it out.
 
 ## Next steps
 
-- **Apply Invest's Postgres draft** after a scratch run (spec section
-  10). Wellness's is live (migration `20261120000000_portal_memory_items`
-  in the Wellness repo, 2026-11-20). The core's Supabase calls for
-  Invest's memories are untested until then.
+- **Verify and finish Invest's rollout:** confirm migrations
+  `0030`–`0034` and the current `invest-bot`/`invest-ai` functions are
+  applied/deployed, then run a signed-in native memory sync.
+- **Watch Wellness end to end:** a memory kept in the native app reaching
+  Mira's context in a real member turn, plus the scheduled housekeeping
+  result.
+- **Implement or amend the `ai` rung:** embeddings and small local models
+  are still absent, so retrieval is not yet embedding-based.
 - **The share and receive flows of ADR-0002,** once a second native
   app exists, and memory screens in the Wear client.
-- **ADR-0002's share action and receive screen,** once both native apps
-  exist.
 
 See [Roadmap](Roadmap.md).
