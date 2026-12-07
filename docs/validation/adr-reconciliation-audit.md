@@ -132,3 +132,7 @@ See [round 8 integration report](adr-round-8-integration.md). Consolidated five 
 ## Round 9 — replay and ambiguous delivery integrity
 
 See [round 9 release handoff](adr-round-9-release-handoff.md). Platform !134 corrects queued confirmation overlay of withdrawn consent; HR !10 treats ambiguous dispatch as unconfirmed and stops retaining upstream response bodies. Reran 22 reference tests; four isolated SQLite statement checks and three actual pure TypeScript helper test groups passed, plus strict helper typecheck. Product integration tests, CI quota, Wellness access and coordinated consent/authorization decisions remain outstanding. No new MR or deployment.
+
+## Round 10 — synchronization cleanup and test gates
+
+See [round 10 report](adr-round-10-test-gates.md). Platform !134 makes deletion acknowledgement and remote tombstone cleanup transactional; two unexecuted Rust tests added. HR !10 adds a required CI job for its actual pure submission helper. Locally 32 cases/groups passed across five reference/query/helper suites (including reproduction of old cleanup failure), and strict helper typecheck passed. Full integration and release blockers remain; no new MR or deployment.
