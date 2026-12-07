@@ -93,28 +93,27 @@ Cloud inference
 
 ### 1. Clients: Flutter
 
-`/app` is one Flutter application and one codebase across all products,
-compiled for web, Android, iOS, Linux and Windows. Each product remains a
-standalone domain experience inside that application. UI is rebuilt from
-scratch against a shared design-system package that carries
-the semantic tokens (light and dark as designed peers), typography and
-components. Strings stay `{ en, fr }` pairs in a shared localization
-package (amended 2026-11-10: as Dart `Msg` pairs ported from each
-product's catalogue, not ARB files, so every French string sits beside
-its English for hedge review and nothing is code-generated; an ARB
-export for translators can be produced from them later); the "never
-upgrade a hedge" rule and both
-products' fact sheets keep governing copy.
+One shared Flutter codebase (`/app`) powers all standalone products across
+web, Android, iOS, Linux and Windows. This repository is the sole frontend
+source of truth.
 
-Native capabilities go through platform channels or established plugins:
-on-device speech (iOS Speech, Android SpeechRecognizer, a local model on
-Linux), APNs/FCM push, Keychain/Keystore/libsecret for keys, Face ID /
-fingerprint app lock.
+`dutiva_design` defines semantic tokens, typography, components and equal
+light/dark themes.
 
-The **web app** is the Flutter build of the same app, served at `/app` on
-the product host. The **marketing and legacy shell** stays outside the
-signed-in app: small public pages remain fast and indexable, and they do
-not implement member functionality that `/app` owns.
+Accessibility requires WCAG 2.2 AA, screen reader support, keyboard
+navigation, scalable text, accessible touch targets and reduced motion.
+
+`dutiva_l10n` uses `{ en, fr }` Dart `Msg` pairs, without code generation.
+ARB exports are optional. Preserve factual accuracy and never strengthen
+hedged claims.
+
+Native capabilities use platform channels or established plugins:
+on-device speech (iOS Speech, Android SpeechRecognizer, local Linux
+models), APNs/FCM push, secure key storage (Keychain/Keystore/libsecret)
+and biometric app lock.
+
+Web builds run at `/app` on each product host. Public pages remain fast
+and indexable. Legacy routes must not duplicate member functionality.
 
 ### 2. Core: Rust (`dutiva-core`)
 
