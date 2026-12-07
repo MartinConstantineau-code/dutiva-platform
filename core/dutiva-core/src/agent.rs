@@ -164,6 +164,31 @@ pub(crate) fn caps_from(v: &Value) -> Vec<AgentCap> {
         .collect()
 }
 
+/// A known organization's cached policy is authoritative only when it is
+/// a valid object. Missing or malformed data is not an unrestricted policy.
+/// A valid empty object still means no extra organization restrictions.
+/// Freshness/revocation across devices is a separate server-side boundary.
+#[cfg(any(
+    feature = "hr_workspace",
+    feature = "ops_workspace",
+    feature = "press_workspace",
+    feature = "sentinel_workspace"
+))]
+pub(crate) fn caps_from_synced(v: &Value) -> Vec<AgentCap> {
+    if let Some(map) = v.as_object()
+        && map.iter().all(|(kind, level)| {
+            KINDS.contains(&kind.as_str())
+                && level.as_str().and_then(Level::parse_cap).is_some()
+        })
+    {
+        return caps_from(v);
+    }
+    KINDS.iter().map(|kind| AgentCap {
+        kind: (*kind).to_owned(),
+        level: "off".to_owned(),
+    }).collect()
+}
+
 /// The stored form of a ceiling: every kind it lowers, by name.
 ///
 /// # Errors
@@ -386,7 +411,7 @@ impl Core {
             .meta_get(&format!("agent_ceiling:{org}"))?
             .and_then(|v| serde_json::from_str(&v).ok())
             .unwrap_or(Value::Null);
-        Ok(caps_from(&value))
+        Ok(caps_from_synced(&value))
     }
 
     /// The organization's ceiling, from the product that has one.
@@ -1536,5 +1561,34 @@ mod tests {
         assert!(s.chosen);
         assert_eq!(core.agent_proposals().unwrap(), Vec::new());
         assert_eq!(core.agent_log(10).unwrap()[0].state, "withdrawn");
+    }
+}
+
+#[cfg(all(test, any(
+    feature = "hr_workspace",
+    feature = "ops_workspace",
+    feature = "press_workspace",
+    feature = "sentinel_workspace"
+)))]
+mod cached_org_ceiling_tests {
+    use super::{caps_from_synced, cap_of, Level, KINDS};
+    use serde_json::{json, Value};
+
+    #[test]
+    fn missing_or_invalid_policy_is_not_unrestricted() {
+        for invalid in [Value::Null, json!([]), json!({"record":"unknown"}), json!({"new_kind":"act"})] {
+            let caps = caps_from_synced(&invalid);
+            for kind in KINDS {
+                assert_eq!(cap_of(&caps, kind), Level::Off);
+            }
+        }
+    }
+
+    #[test]
+    fn valid_empty_policy_and_explicit_restrictions_are_distinct() {
+        assert!(caps_from_synced(&json!({})).is_empty());
+        let caps = caps_from_synced(&json!({"record":"off","organize":"prepare"}));
+        assert_eq!(cap_of(&caps, "record"), Level::Off);
+        assert_eq!(cap_of(&caps, "organize"), Level::Prepare);
     }
 }

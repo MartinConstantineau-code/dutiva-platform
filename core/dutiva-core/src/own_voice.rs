@@ -344,7 +344,7 @@ impl WellnessCoreRef<'_> {
         if said.is_empty() || !matches!(lang, "en" | "fr") {
             return Err(CoreError::InvalidMessage);
         }
-        let client = Client::new(CALL_TIMEOUT);
+        let client = Client::new_own(CALL_TIMEOUT);
         let mut parts = Vec::with_capacity(said.len());
         for sentence in said {
             let mut body = serde_json::json!({
@@ -391,7 +391,7 @@ impl WellnessCoreRef<'_> {
                 format!("multipart/form-data; boundary={boundary}"),
             )
             .bytes(&body);
-        let client = Client::new(CALL_TIMEOUT);
+        let client = Client::new_own(CALL_TIMEOUT);
         let mut resp = client.send(req).map_err(|()| CoreError::Offline)?;
         if matches!(resp.status, 400 | 415 | 422) {
             // A provider that wants the audio as JSON (`OpenRouter`'s

@@ -152,6 +152,26 @@ impl Client {
         }
     }
 
+    /// Member-selected inference and speech endpoints must not redirect
+    /// credentials or private request content to another address. Native
+    /// ureq returns the original 3xx rather than following it. The browser
+    /// uses synchronous XHR, which cannot disable redirects; its existing
+    /// behavior is unchanged pending the worker transport hardening.
+    #[allow(dead_code)] // selected product builds can omit own providers
+    pub(crate) fn new_own(timeout: Duration) -> Self {
+        Self {
+            #[cfg(not(target_arch = "wasm32"))]
+            agent: ureq::Agent::config_builder()
+                .timeout_global(Some(timeout))
+                .http_status_as_error(false)
+                .max_redirects(0)
+                .user_agent(concat!("dutiva-core/", env!("CARGO_PKG_VERSION")))
+                .build()
+                .into(),
+            timeout,
+        }
+    }
+
     /// Sends `req`. `Err(())` is a transport failure (see the module docs).
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn send(&self, req: Request) -> Result<Response, ()> {
@@ -234,5 +254,61 @@ impl Client {
             headers,
             body: Box::new(std::io::Cursor::new(body)),
         })
+    }
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod own_redirect_tests {
+    use super::{Client, Method, Request};
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+    use std::time::Duration;
+
+    #[test]
+    fn own_requests_return_redirect_without_contacting_target() {
+        for (method, status) in [(Method::Get, 302), (Method::Post, 307)] {
+            let source = TcpListener::bind("127.0.0.1:0").unwrap();
+            let target = TcpListener::bind("127.0.0.1:0").unwrap();
+            let source_addr = source.local_addr().unwrap();
+            let target_addr = target.local_addr().unwrap();
+            target.set_nonblocking(true).unwrap();
+            let server = std::thread::spawn(move || {
+                let (mut stream, _) = source.accept().unwrap();
+                stream.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+                let mut bytes = Vec::new();
+                let mut buf = [0u8; 1024];
+                let end = loop {
+                    let n = stream.read(&mut buf).unwrap();
+                    assert!(n > 0, "request ended before headers");
+                    bytes.extend_from_slice(&buf[..n]);
+                    if let Some(end) = bytes.windows(4).position(|w| w == b"\r\n\r\n") {
+                        break end + 4;
+                    }
+                };
+                let headers = String::from_utf8_lossy(&bytes[..end]).to_ascii_lowercase();
+                assert!(headers.contains("authorization: bearer fixture-only"));
+                let length = headers.lines()
+                    .find_map(|l| l.strip_prefix("content-length:"))
+                    .and_then(|l| l.trim().parse::<usize>().ok()).unwrap_or(0);
+                while bytes.len() < end + length {
+                    let n = stream.read(&mut buf).unwrap();
+                    assert!(n > 0);
+                    bytes.extend_from_slice(&buf[..n]);
+                }
+                if method == Method::Post {
+                    assert!(String::from_utf8_lossy(&bytes[end..]).contains("synthetic"));
+                }
+                write!(stream, "HTTP/1.1 {status} Redirect\r\nLocation: http://{target_addr}/other\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").unwrap();
+            });
+            let req = Request::new(method, format!("http://{source_addr}/original"))
+                .header("Authorization", "Bearer fixture-only");
+            let req = if method == Method::Post {
+                req.json(&serde_json::json!({"input": "synthetic"}))
+            } else { req };
+            let response = Client::new_own(Duration::from_secs(3)).send(req);
+            server.join().unwrap();
+            assert_eq!(response.unwrap().status, status);
+            assert!(matches!(target.accept(), Err(e) if e.kind() == std::io::ErrorKind::WouldBlock));
+        }
     }
 }

@@ -544,6 +544,7 @@ impl Store {
             deleted_at: None,
             embedding: None,
         };
+        let tx = self.conn.unchecked_transaction()?;
         self.insert_row(&row)?;
         if row.synced() {
             self.queue(&MemoryOp::Create {
@@ -551,6 +552,7 @@ impl Store {
                 fields: row.create_fields(),
             })?;
         }
+        tx.commit()?;
         Ok(row.id)
     }
 
@@ -588,6 +590,7 @@ impl Store {
             deleted_at: None,
             embedding: None,
         };
+        let tx = self.conn.unchecked_transaction()?;
         self.insert_row(&row)?;
         let provenance = if device_only {
             json!([])
@@ -606,6 +609,7 @@ impl Store {
                 fields,
             })?;
         }
+        tx.commit()?;
         Ok(row.id)
     }
 
@@ -644,7 +648,8 @@ impl Store {
         let row = self.live_row(id)?;
         let text = check_text(text)?;
         let kind = check_kind(kind)?;
-        self.conn.execute(
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute(
             "UPDATE memories SET text = ?2, kind = ?3, embedding = NULL, embedding_model = NULL \
              WHERE id = ?1",
             params![id, text, kind],
@@ -655,7 +660,7 @@ impl Store {
                 fields: json!({ "text": text, "kind": kind }),
             })?;
         }
-        Ok(())
+        Ok(tx.commit()?)
     }
 
     /// Confirms a draft the model proposed, and lets the assistant read it
@@ -685,7 +690,10 @@ impl Store {
         #[cfg(not(feature = "journal"))]
         let pattern_closed = false;
         let consent: Option<String> = (!pattern_closed).then(|| stamp(confirmed));
-        self.conn.execute(
+        // The local state and all queued operations must survive or roll
+        // back together, including the closed-pattern consent withdrawal.
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute(
             "UPDATE memories SET confirmed_at = ?2, assistant_consent_at = ?3, review_at = ?4 \
              WHERE id = ?1",
             params![id, stamp(confirmed), consent, review_at],
@@ -699,7 +707,7 @@ impl Store {
                 })?;
             }
         }
-        Ok(())
+        Ok(tx.commit()?)
     }
 
     /// Lets the assistant read a confirmed, synced memory, or stops it.
@@ -710,6 +718,14 @@ impl Store {
     /// when the member shares it in a turn), or letting the assistant
     /// read a pattern while the patterns journey switch is closed.
     pub fn set_memory_consent(&self, id: &str, allow: bool) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        self.set_memory_consent_in_transaction(id, allow)?;
+        Ok(tx.commit()?)
+    }
+
+    // The caller owns the SQLite transaction. This also lets global local
+    // withdrawal commit all affected rows and sync operations together.
+    fn set_memory_consent_in_transaction(&self, id: &str, allow: bool) -> Result<()> {
         let row = self.live_row(id)?;
         if row.confirmed_at.is_none() || !row.synced() {
             return Err(CoreError::InvalidMemory);
@@ -750,10 +766,11 @@ impl Store {
     /// # Errors
     /// Any SQLite failure.
     pub fn revoke_all_memory_consent(&self) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
         for row in self.rows("deleted_at IS NULL AND assistant_consent_at IS NOT NULL")? {
-            self.set_memory_consent(&row.id, false)?;
+            self.set_memory_consent_in_transaction(&row.id, false)?;
         }
-        Ok(())
+        Ok(tx.commit()?)
     }
 
     /// Deletes a memory: gone from this device now, and from the server and
@@ -763,11 +780,16 @@ impl Store {
     /// # Errors
     /// [`CoreError::MemoryNotFound`].
     pub fn forget_memory(&self, id: &str) -> Result<()> {
-        let row = self.live_row(id)?;
         let tx = self.conn.unchecked_transaction()?;
+        self.forget_memory_in_transaction(id, &tx)?;
+        Ok(tx.commit()?)
+    }
+
+    fn forget_memory_in_transaction(&self, id: &str, tx: &Transaction<'_>) -> Result<()> {
+        let row = self.live_row(id)?;
         if !row.synced() {
             tx.execute("DELETE FROM memories WHERE id = ?1", [id])?;
-            return Ok(tx.commit()?);
+            return Ok(());
         }
         // Never sent: the server cannot hold it, so nothing needs telling.
         let untried_create: bool = tx
@@ -783,14 +805,14 @@ impl Store {
         if untried_create && row.updated_at.is_none() {
             tx.execute("DELETE FROM memories WHERE id = ?1", [id])?;
         } else {
-            tombstone(&tx, id, &stamp(now()))?;
+            tombstone(tx, id, &stamp(now()))?;
             tx.execute(
                 "INSERT INTO memory_outbox (memory_id, op, payload, created_at) \
                  VALUES (?1, 'delete', '{}', ?2)",
                 params![id, stamp(now())],
             )?;
         }
-        Ok(tx.commit()?)
+        Ok(())
     }
 
     /// Declines a draft the model proposed: it is deleted.
@@ -820,6 +842,7 @@ impl Store {
         if device_only != row.synced() {
             return Ok(row.id);
         }
+        let tx = self.conn.unchecked_transaction()?;
         if device_only {
             let copy = Row {
                 id: Uuid::new_v4().to_string(),
@@ -829,16 +852,17 @@ impl Store {
                 ..row
             };
             self.insert_row(&copy)?;
-            self.forget_memory(id)?;
+            self.forget_memory_in_transaction(id, &tx)?;
+            tx.commit()?;
             Ok(copy.id)
         } else {
-            self.conn
-                .execute("UPDATE memories SET scope = 'synced' WHERE id = ?1", [id])?;
+            tx.execute("UPDATE memories SET scope = 'synced' WHERE id = ?1", [id])?;
             let row = self.live_row(id)?;
             self.queue(&MemoryOp::Create {
                 id: id.to_owned(),
                 fields: row.create_fields(),
             })?;
+            tx.commit()?;
             Ok(row.id)
         }
     }
@@ -868,7 +892,8 @@ impl Store {
             return self.forget_memory(id);
         }
         let next = stamp(now() + REVIEW_AGAIN);
-        self.conn.execute(
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute(
             "UPDATE memories SET review_at = ?2 WHERE id = ?1",
             params![id, next],
         )?;
@@ -878,7 +903,7 @@ impl Store {
                 fields: json!({ "review_at": next }),
             })?;
         }
-        Ok(())
+        Ok(tx.commit()?)
     }
 
     /// What the assistant may read (spec section 5): confirmed, consented,
@@ -1038,15 +1063,17 @@ impl Store {
 
     /// The server has the change. A delivered delete ends the tombstone.
     pub(crate) fn memory_op_done(&self, op: &PendingMemoryOp) -> Result<()> {
-        self.conn
-            .execute("DELETE FROM memory_outbox WHERE seq = ?1", [op.seq])?;
+        // Acknowledging a delete and removing its local tombstone are one
+        // durable change. If either write fails, retain the queued delete.
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute("DELETE FROM memory_outbox WHERE seq = ?1", [op.seq])?;
         if let MemoryOp::Delete { id } = &op.op {
-            self.conn.execute(
+            tx.execute(
                 "DELETE FROM memories WHERE id = ?1 AND deleted_at IS NOT NULL",
                 [id],
             )?;
         }
-        Ok(())
+        Ok(tx.commit()?)
     }
 
     /// The server refused the change. `memory_deleted` means another device
@@ -1054,11 +1081,10 @@ impl Store {
     pub(crate) fn memory_op_rejected(&self, op: &PendingMemoryOp, code: &str) -> Result<()> {
         if code == "memory_deleted" {
             let id = op.op.id();
-            self.conn
-                .execute("DELETE FROM memory_outbox WHERE memory_id = ?1", [id])?;
-            self.conn
-                .execute("DELETE FROM memories WHERE id = ?1", [id])?;
-            return Ok(());
+            let tx = self.conn.unchecked_transaction()?;
+            tx.execute("DELETE FROM memory_outbox WHERE memory_id = ?1", [id])?;
+            tx.execute("DELETE FROM memories WHERE id = ?1", [id])?;
+            return Ok(tx.commit()?);
         }
         self.conn.execute(
             "UPDATE memory_outbox SET state = 'rejected', error = ?2, attempts = attempts + 1 \
@@ -1200,9 +1226,13 @@ fn reapply_unsent(tx: &Transaction<'_>, id: &str) -> Result<()> {
                 apply_patch(tx, id, &fields)?;
             }
             MemoryOp::Confirm { .. } => {
+                // Match the server's one-way confirmation: when a pull
+                // already contains a confirmed row, a queued confirmation
+                // must not restore consent that another device withdrew.
                 tx.execute(
-                    "UPDATE memories SET confirmed_at = coalesce(confirmed_at, ?2), \
-                       assistant_consent_at = coalesce(assistant_consent_at, ?2) WHERE id = ?1",
+                    "UPDATE memories SET confirmed_at = ?2, \
+                       assistant_consent_at = coalesce(assistant_consent_at, ?2) \
+                     WHERE id = ?1 AND confirmed_at IS NULL AND deleted_at IS NULL",
                     params![id, at],
                 )?;
             }
@@ -1751,6 +1781,39 @@ mod tests {
     }
 
     #[test]
+    fn a_pending_confirmation_never_overrides_pulled_revocation() {
+        let mut s = store();
+        let draft = server("m1", "2026-11-10T00:00:01Z");
+        s.apply_memory_changes("invest", std::slice::from_ref(&draft))
+            .unwrap();
+        s.confirm_memory("m1").unwrap();
+        assert!(s.memory("m1").unwrap().assistant_may_read);
+
+        // A still-unconfirmed server row preserves the local confirmation.
+        s.apply_memory_changes("invest", std::slice::from_ref(&draft))
+            .unwrap();
+        assert!(s.memory("m1").unwrap().assistant_may_read);
+
+        // The server confirms, then another device withdraws consent,
+        // before our original confirmation leaves the outbox.
+        s.apply_memory_changes(
+            "invest",
+            &[ServerMemory {
+                confirmed_at: Some("2026-11-10T00:00:02Z".into()),
+                assistant_consent_at: None,
+                updated_at: "2026-11-10T00:00:03Z".into(),
+                ..draft
+            }],
+        )
+        .unwrap();
+        let memory = s.memory("m1").unwrap();
+        assert!(memory.confirmed);
+        assert!(!memory.assistant_may_read);
+        assert!(s.assistant_context(15).unwrap().is_empty());
+        assert_eq!(ops(&s), ["confirm"]);
+    }
+
+    #[test]
     fn a_tombstone_from_the_server_removes_the_memory_and_its_queue() {
         let mut s = store();
         s.apply_memory_changes(
@@ -1865,6 +1928,125 @@ mod tests {
     }
 
     #[test]
+    fn failed_outbox_insert_rolls_back_confirmation() {
+        let mut s = store();
+        s.apply_memory_changes("invest", &[server("d1", "2026-11-10T00:00:01Z")])
+            .unwrap();
+        s.conn.execute_batch(
+            "CREATE TEMP TRIGGER fail_confirm BEFORE INSERT ON memory_outbox
+             WHEN NEW.op = 'confirm' BEGIN SELECT RAISE(ABORT, 'injected'); END;",
+        ).unwrap();
+        assert!(s.confirm_memory("d1").is_err());
+        let m = s.memory("d1").unwrap();
+        assert!(!m.confirmed && !m.assistant_may_read);
+        assert!(ops(&s).is_empty());
+        s.conn.execute_batch("DROP TRIGGER fail_confirm").unwrap();
+        s.confirm_memory("d1").unwrap();
+        assert!(s.memory("d1").unwrap().assistant_may_read);
+        assert_eq!(ops(&s), ["confirm"]);
+    }
+
+    #[test]
+    fn failed_outbox_insert_rolls_back_consent_change() {
+        let s = store();
+        let id = s.remember("invest", &typed("Fixture")).unwrap();
+        s.conn.execute_batch(
+            "CREATE TEMP TRIGGER fail_consent BEFORE INSERT ON memory_outbox
+             WHEN NEW.op = 'consent' BEGIN SELECT RAISE(ABORT, 'injected'); END;",
+        ).unwrap();
+        assert!(s.set_memory_consent(&id, false).is_err());
+        assert!(s.memory(&id).unwrap().assistant_may_read);
+        assert_eq!(ops(&s), ["create"]);
+        s.conn.execute_batch("DROP TRIGGER fail_consent").unwrap();
+        s.set_memory_consent(&id, false).unwrap();
+        assert!(!s.memory(&id).unwrap().assistant_may_read);
+        assert_eq!(ops(&s), ["create", "consent"]);
+    }
+
+    #[test]
+    fn failed_second_withdrawal_rolls_back_local_revoke_all() {
+        let s = store();
+        s.remember("invest", &typed("One")).unwrap();
+        s.remember("invest", &typed("Two")).unwrap();
+        s.conn.execute_batch(
+            "CREATE TEMP TRIGGER fail_second BEFORE INSERT ON memory_outbox
+             WHEN NEW.op = 'consent' AND EXISTS
+               (SELECT 1 FROM memory_outbox WHERE op = 'consent')
+             BEGIN SELECT RAISE(ABORT, 'injected'); END;",
+        ).unwrap();
+        assert!(s.revoke_all_memory_consent().is_err());
+        assert!(s.memories().unwrap().iter().all(|m| m.assistant_may_read));
+        assert_eq!(ops(&s), ["create", "create"]);
+        s.conn.execute_batch("DROP TRIGGER fail_second").unwrap();
+        s.revoke_all_memory_consent().unwrap();
+        assert!(s.memories().unwrap().iter().all(|m| !m.assistant_may_read));
+        assert_eq!(ops(&s), ["create", "create", "consent", "consent"]);
+    }
+
+    #[test]
+    fn failed_create_outbox_rolls_back_new_memory_and_provenance() {
+        let s = store();
+        s.conn.execute_batch(
+            "CREATE TEMP TRIGGER fail_create BEFORE INSERT ON memory_outbox
+             WHEN NEW.op = 'create' BEGIN SELECT RAISE(ABORT, 'injected'); END;",
+        ).unwrap();
+        assert!(s.remember("invest", &typed("New fixture")).is_err());
+        assert!(s.keep_proposed_memory("invest", "Draft fixture", false, &json!([])).is_err());
+        assert!(s.memories().unwrap().is_empty());
+        assert!(ops(&s).is_empty());
+        s.conn.execute_batch("DROP TRIGGER fail_create").unwrap();
+        assert!(s.remember("invest", &typed("Retry")).is_ok());
+        assert_eq!(ops(&s), ["create"]);
+    }
+
+    #[test]
+    fn failed_patch_outbox_preserves_text_and_review() {
+        let s = store();
+        let id = s.remember("invest", &typed("Original")).unwrap();
+        let original = s.memory(&id).unwrap();
+        s.conn.execute_batch(
+            "CREATE TEMP TRIGGER fail_patch BEFORE INSERT ON memory_outbox
+             WHEN NEW.op = 'patch' BEGIN SELECT RAISE(ABORT, 'injected'); END;",
+        ).unwrap();
+        assert!(s.edit_memory(&id, "Changed", "plan").is_err());
+        assert!(s.answer_memory_review(&id, true).is_err());
+        let after = s.memory(&id).unwrap();
+        assert_eq!(after.text, original.text);
+        assert_eq!(after.review_at, original.review_at);
+        assert_eq!(ops(&s), ["create"]);
+    }
+
+    #[test]
+    fn failed_device_only_move_does_not_leave_duplicate_or_change_scope() {
+        let mut s = store();
+        let row = ServerMemory {
+            confirmed_at: Some("2026-11-10T00:00:01Z".into()),
+            assistant_consent_at: Some("2026-11-10T00:00:01Z".into()),
+            ..server("m1", "2026-11-10T00:00:01Z")
+        };
+        s.apply_memory_changes("invest", &[row]).unwrap();
+        s.conn.execute_batch(
+            "CREATE TEMP TRIGGER fail_delete BEFORE INSERT ON memory_outbox
+             WHEN NEW.op = 'delete' BEGIN SELECT RAISE(ABORT, 'injected'); END;",
+        ).unwrap();
+        assert!(s.set_memory_device_only("m1", true).is_err());
+        assert_eq!(s.memories().unwrap().len(), 1);
+        assert!(!s.memory("m1").unwrap().device_only);
+        assert!(ops(&s).is_empty());
+        s.conn.execute_batch("DROP TRIGGER fail_delete").unwrap();
+        let local = s.set_memory_device_only("m1", true).unwrap();
+        assert!(s.memory(&local).unwrap().device_only);
+        assert_eq!(ops(&s), ["delete"]);
+        s.conn.execute_batch(
+            "CREATE TEMP TRIGGER fail_move_create BEFORE INSERT ON memory_outbox
+             WHEN NEW.op = 'create' BEGIN SELECT RAISE(ABORT, 'injected'); END;",
+        ).unwrap();
+        assert!(s.set_memory_device_only(&local, false).is_err());
+        assert!(s.memory(&local).unwrap().device_only);
+        assert_eq!(ops(&s), ["delete"]);
+    }
+
+    #[test]
     fn the_server_says_another_device_deleted_it() {
         let s = store();
         let id = s.remember("invest", &typed("Doomed")).unwrap();
@@ -1872,6 +2054,49 @@ mod tests {
         s.memory_op_rejected(&op, "memory_deleted").unwrap();
         assert!(matches!(s.memory(&id), Err(CoreError::MemoryNotFound)));
         assert_eq!(ops(&s), Vec::<&str>::new());
+    }
+
+    #[test]
+    fn failed_ack_cleanup_retains_pending_delete_and_tombstone() {
+        let s = store();
+        let id = s.remember("invest", &typed("Synthetic")).unwrap();
+        let create = s.pending_memory_ops().unwrap().remove(0);
+        s.memory_op_done(&create).unwrap();
+        s.forget_memory(&id).unwrap();
+        let delete = s.pending_memory_ops().unwrap().remove(0);
+        s.conn.execute_batch(
+            "CREATE TEMP TRIGGER fail_cleanup BEFORE DELETE ON memories
+             BEGIN SELECT RAISE(ABORT, 'injected'); END;",
+        ).unwrap();
+        assert!(s.memory_op_done(&delete).is_err());
+        assert_eq!(ops(&s), ["delete"]);
+        let tombstone: bool = s.conn.query_row(
+            "SELECT deleted_at IS NOT NULL AND text IS NULL FROM memories WHERE id = ?1",
+            [&id], |r| r.get(0),
+        ).unwrap();
+        assert!(tombstone);
+        s.conn.execute_batch("DROP TRIGGER fail_cleanup").unwrap();
+        s.memory_op_done(&delete).unwrap();
+        assert!(ops(&s).is_empty());
+        assert!(s.memories().unwrap().is_empty());
+    }
+
+    #[test]
+    fn failed_remote_tombstone_cleanup_retains_entire_outbox_for_retry() {
+        let s = store();
+        let id = s.remember("invest", &typed("Synthetic")).unwrap();
+        s.edit_memory(&id, "Edited", "fact").unwrap();
+        let op = s.pending_memory_ops().unwrap().remove(0);
+        s.conn.execute_batch(
+            "CREATE TEMP TRIGGER fail_cleanup BEFORE DELETE ON memories
+             BEGIN SELECT RAISE(ABORT, 'injected'); END;",
+        ).unwrap();
+        assert!(s.memory_op_rejected(&op, "memory_deleted").is_err());
+        assert_eq!(ops(&s), ["create", "patch"]);
+        s.conn.execute_batch("DROP TRIGGER fail_cleanup").unwrap();
+        s.memory_op_rejected(&op, "memory_deleted").unwrap();
+        assert!(ops(&s).is_empty());
+        assert!(matches!(s.memory(&id), Err(CoreError::MemoryNotFound)));
     }
 
     #[test]

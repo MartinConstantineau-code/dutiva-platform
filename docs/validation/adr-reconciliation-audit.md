@@ -112,3 +112,27 @@ The previous merge pipeline was reported successful with warnings; its returned 
 ## Round 4 — platform, voice and backend enforcement
 
 See [the detailed round 4 audit](adr-round-4-backend-enforcement.md). Two additional active ADRs were reduced by 56.1% combined; the voice/wiki and two replication specifications were reconciled. Six backend repositories (including Careers via HR) were statically sampled at pinned refs. High-priority findings: confirmation replay after consent withdrawal, Careers stale/non-atomic auto-submit checks, endpoint redirect verification and voice server activation safety/consent review. The apparent Invest calls read-policy gap is already addressed by later migration 0037 in source; deployment and negative tests remain open. All product backend repositories were read-only. Round 4 is stacked on the unmerged round 3 branch; CI and founder gates remain separate.
+
+## Round 5 — implementation remediation
+
+See [round 5 remediation and verification](adr-round-5-remediation.md). Invest !16 and HR !10 are draft corrective MRs; Wellness access denied, proposed SQL and test preserved here. Native own-provider redirect hardening committed; browser and server voice gates remain open. No runtime tests executed or migrations applied; quota still blocks required checks. Round 5 is stacked on round 4.
+
+## Round 6 — authorization integrity and consent protocol
+
+See [round 6 audit](adr-round-6-authorization.md). HR !10 now binds exact board provenance and includes a two-session contention test; the platform candidate fails closed on missing/malformed organization policy. Local Node Fetch redirect test passed five statuses, Chromium worker attempts timed out. Consent revision protocol, browser integration, voice safety and full organization revocation remain proposed. No live migration, external application or production change.
+
+## Round 7 — transactional corrections and executable contract fixtures
+
+See [round 7 report](adr-round-7-verification.md). Local memory consent/outbox atomicity and HR !10 atomic settlement are committed candidates; Rust and SQL regression tests remain unexecuted. The proposed consent reference model passed 12/12 local Node tests, and a separate browser worker fixture was blocked by Chromium administrator policy before test execution. No production protocol implementation, deployment or policy acceptance is implied.
+
+## Round 8 — consolidated reviews and transactional consent verification
+
+See [round 8 integration report](adr-round-8-integration.md). Consolidated five platform MRs into !131 (documentation to main) and !134 (code draft on round 4); closed superseded !130/!132/!133 with branches retained. Extended local memory/outbox transactions to remaining mutations, with unexecuted Rust tests. Reran 12 Node tests and executed 10 SQLite reference tests including concurrent writers and stale creates, all passed. Verified legacy insert/mirror paths that must be addressed in coordinated consent cutover. Required CI and production implementation still blocked; no deployment.
+
+## Round 9 — replay and ambiguous delivery integrity
+
+See [round 9 release handoff](adr-round-9-release-handoff.md). Platform !134 corrects queued confirmation overlay of withdrawn consent; HR !10 treats ambiguous dispatch as unconfirmed and stops retaining upstream response bodies. Reran 22 reference tests; four isolated SQLite statement checks and three actual pure TypeScript helper test groups passed, plus strict helper typecheck. Product integration tests, CI quota, Wellness access and coordinated consent/authorization decisions remain outstanding. No new MR or deployment.
+
+## Round 10 — synchronization cleanup and test gates
+
+See [round 10 report](adr-round-10-test-gates.md). Platform !134 makes deletion acknowledgement and remote tombstone cleanup transactional; two unexecuted Rust tests added. HR !10 adds a required CI job for its actual pure submission helper. Locally 32 cases/groups passed across five reference/query/helper suites (including reproduction of old cleanup failure), and strict helper typecheck passed. Full integration and release blockers remain; no new MR or deployment.

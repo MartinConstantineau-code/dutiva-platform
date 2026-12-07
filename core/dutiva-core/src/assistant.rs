@@ -629,7 +629,7 @@ impl Core {
             Some(k) => Some(k),
             None => self.kept_key_for(&base)?,
         };
-        let client = Client::new(PROBE_TIMEOUT);
+        let client = Client::new_own(PROBE_TIMEOUT);
         let get = |address: String| {
             let mut req = Request::new(Method::Get, address);
             if let Some(k) = key.as_deref().filter(|k| !k.is_empty()) {
@@ -646,6 +646,7 @@ impl Core {
                     return Ok(names);
                 }
             }
+            s @ 300..=399 => return Err(CoreError::Server(format!("own_http_{s}"))),
             s if cloud => return Err(CoreError::Server(format!("own_http_{s}"))),
             _ => {}
         }
@@ -1031,7 +1032,7 @@ impl Core {
         if let Some(k) = key.as_deref().filter(|k| !k.is_empty()) {
             req = req.header("Authorization", format!("Bearer {k}"));
         }
-        let resp = Client::new(ANSWER_TIMEOUT)
+        let resp = Client::new_own(ANSWER_TIMEOUT)
             .send(req)
             .map_err(|()| CoreError::Rejected("own_model_unreachable".into()))?;
         match resp.status {
