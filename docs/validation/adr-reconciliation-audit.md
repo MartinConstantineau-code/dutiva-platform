@@ -112,3 +112,7 @@ The previous merge pipeline was reported successful with warnings; its returned 
 ## Round 4 — platform, voice and backend enforcement
 
 See [the detailed round 4 audit](adr-round-4-backend-enforcement.md). Two additional active ADRs were reduced by 56.1% combined; the voice/wiki and two replication specifications were reconciled. Six backend repositories (including Careers via HR) were statically sampled at pinned refs. High-priority findings: confirmation replay after consent withdrawal, Careers stale/non-atomic auto-submit checks, endpoint redirect verification and voice server activation safety/consent review. The apparent Invest calls read-policy gap is already addressed by later migration 0037 in source; deployment and negative tests remain open. All product backend repositories were read-only. Round 4 is stacked on the unmerged round 3 branch; CI and founder gates remain separate.
+
+## Round 5 — implementation remediation
+
+See [round 5 remediation and verification](adr-round-5-remediation.md). Invest !16 and HR !10 are draft corrective MRs; Wellness access denied, proposed SQL and test preserved here. Native own-provider redirect hardening committed; browser and server voice gates remain open. No runtime tests executed or migrations applied; quota still blocks required checks. Round 5 is stacked on round 4.
