@@ -44,6 +44,12 @@ end-to-end encrypted chunks, no transcoding, storage paid past 5 GB),
 **Amends:** ADR-0028, decision 2 (the chunk format) and decision 10
 (what the allowance counts).
 
+## Current reading
+
+The accepted format uses within-library deduplication and authenticated encryption. Bit-for-bit reconstruction is required except the explicitly consented PNG transform, for which pixels and permitted metadata treatment govern; the original byte hash cannot be required to match a fresh PNG. Preserve the privacy disclosure that equality of chunks within one library is observable. No cross-library deduplication, lossy conversion or unsupported performance claims are authorized. The benchmark and native rollout gates are evidence, not a general guarantee.
+
+The dated text below preserves decision history; later accepted amendments govern where they explicitly supersede earlier text.
+
 ## Context
 
 - **The founder's direction (2026-11-24):** a proprietary technology in
@@ -120,12 +126,15 @@ end-to-end encrypted chunks, no transcoding, storage paid past 5 GB),
      versioned with the format. They matter most for small files.
    - A chunk is kept raw when compressing would not shrink it: films,
      music, archives.
-6. **Nothing is ever lost.**
+6. **Verified reconstruction, with the explicit PNG exception in decision 4.**
    - Before an original's bytes are dropped from the device or the
      upload, the core rebuilds the file from what will be stored and
-     compares its hash.
-   - The original's hash is kept, sealed, with the item. Export checks
-     it again.
+     verifies byte identity, except for the opt-in PNG transform in
+     decision 4, which verifies pixel identity and its metadata limits.
+   - The original's hash is kept, sealed, with the item. Export verifies
+     byte identity for byte-preserving formats; a reconstructed PNG is
+     verified under the consented transform contract, not against the
+     original PNG's byte hash.
    - The core's tests run every transform against a fixed corpus of
      odd files: truncated JPEGs, CMYK, progressive and arithmetic-coded
      JPEGs, empty files, files of exactly one chunk.

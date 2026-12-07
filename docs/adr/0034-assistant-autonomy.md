@@ -21,6 +21,12 @@ any model), [ADR-0002](0002-identity-and-cross-domain-memory.md)
 and 4 (the core holds the rules; the server writes verdicts; a
 model-proposed memory stays a draft until the person confirms it).
 
+## Current reading
+
+Current rule: per-product autonomy is bounded by the person's level, action-kind ceiling and organization ceiling; deterministic core actions are distinct from model outputs. The final Careers amendment permits only the recorded server auto-apply consent, daily cap and revocation mechanism; it does not lift the general send ceiling. Press's recorded memory exception must be reconciled with ADR-0001/0002's explicit confirmation rule; no cross-product memory transfer is authorized. The general reversible-act promise does not authorize irreversible deletion, publication, external sends, financial actions or verdicts. Library's permanent deletion example needs clarification before autonomous use. Implementation proof remains as recorded in close-out.
+
+The dated text below preserves decision history; later accepted amendments govern where they explicitly supersede earlier text.
+
 ## Context
 
 - **The founder's direction (2026-11-26):** the apps can be agentic,
@@ -110,7 +116,7 @@ model-proposed memory stays a draft until the person confirms it).
 
 ## What each assistant does at `prepare` (first cut)
 
-- **HR (the Advisor):** a weekly sweep that returns what needs the
+- **HR (Ellis):** a weekly sweep that returns what needs the
   organization: a policy due for review, a change in the law that touches
   one of its documents, a probation period ending, each with its draft
   and the statute named. Filing a signed document and setting a reminder
@@ -192,7 +198,7 @@ admin setting, and comes with the first HR kind that may act.
 
 ## Amended 2026-11-27: Careers, Invest and Sentinel (step 5)
 
-**Careers.** The job-search agent's `auto_submit` (ADR-0026, decision 9)
+**Careers (historical decision, replaced by the later consent amendment).** The job-search agent's `auto_submit` (ADR-0026, decision 9)
 is retired: it let the server apply on the candidate's behalf, which
 decision 2 never allows for `send`. The core refuses it when saved, and a
 row still saying it (set before, or by another client) goes back to

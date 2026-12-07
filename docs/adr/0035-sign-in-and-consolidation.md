@@ -19,6 +19,12 @@ direction), [ADR-0001](0001-native-platform.md) (separate native apps),
 and [ADR-0033](0033-pricing.md) (no agent or bundle works across products
 on the server under ADR-0002).
 
+## Current reading
+
+Proposed only: no production federation, database consolidation or relaxation of product separation is authorized. The accepted HR/Careers shared-account arrangement in ADR-0026 predates this draft and must be addressed explicitly in a successor decision. Pairwise identifiers, opt-in linking, erasure, legal review and synthetic rehearsals remain gates, not implementation authorization. Provider prices and rehearsal results are dated evidence. The existing separate Press/Ops/Sentinel backends are recorded by ADR-0031.
+
+The dated text below preserves decision history; later accepted amendments govern where they explicitly supersede earlier text.
+
 ## Context
 
 ADR-0002 chose one account per product, in that product's own Supabase

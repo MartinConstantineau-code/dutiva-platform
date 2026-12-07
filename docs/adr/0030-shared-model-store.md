@@ -37,6 +37,12 @@ shared app group or container"), for public model files only.
 pinned by revision and SHA-256, downloaded on the person's say),
 [ADR-0005](0005-local-first.md), [ADR-0008](0008-web-apps.md).
 
+## Current reading
+
+This is the accepted narrow exception to device-container isolation: pinned public model files and the minimal manifest only. No personal embeddings, conversation caches, preferences, account identifiers or credentials may enter. Sharing is default-on with an effective opt-out, and the cross-app presence signal must be disclosed. The December amendment adds the public Blink model files, not generated memory vectors. Verification evidence and platform rollout limitations must not be represented as completed hardware coverage.
+
+The dated text below preserves decision history; later accepted amendments govern where they explicitly supersede earlier text.
+
 ## Context
 
 - **The founder's direction (2026-11-25):** a model downloaded on a

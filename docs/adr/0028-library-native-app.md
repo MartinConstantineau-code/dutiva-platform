@@ -79,6 +79,12 @@ use),
 [ADR-0027](0027-one-project-app-subdomains.md) (each app on its own
 subdomain at `/app`; a build with no backend is a testing build).
 
+## Current reading
+
+Library is a standalone private vault; ADR-0029 amends the chunk format and storage accounting, not the end-to-end privacy goal. Its disclosed within-library deduplication leakage is a narrow exception to the original metadata statement. ADR-0033 records preview pricing, not an activated paid plan. Alma follows ADR-0034's reversible personal-organization limits; file plaintext must not be disclosed to Dutiva's server. The own-storage route and device-only use remain authorized; the browser's quota, eviction and recovery risks must be stated. Unresolved release gates and hardware measurements remain open.
+
+The dated text below preserves decision history; later accepted amendments govern where they explicitly supersede earlier text.
+
 ## Context
 
 - **The founder's direction (2026-11-24):** a full digital library in
@@ -346,7 +352,7 @@ subdomain at `/app`; a build with no backend is a testing build).
 6. **The allowance and plans,** once the provider's real costs are
    known, and the legal review.
 
-## Open questions, with proposed answers (2026-11-24)
+## Resolved founder questions (2026-11-24)
 
 1. **Its own product:** answered by the founder. Its own product that
    fits within the family (decision 1).
