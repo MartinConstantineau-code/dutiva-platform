@@ -36,26 +36,22 @@ repos.
    never compute or write a verdict.
 4. **Memory records carry provenance, scope, consent and expiry.** A
    model-proposed memory stays a draft until the person confirms it.
-   Vaults are per domain; nothing crosses between products by default.
-5. **No provider keys in any client.** Model calls go through the
-   product's server-side AI gateway and its provider chain. The one
-   exception is a member's own local model (their device or home
-   network, no key), never on a crisis turn
-   ([ADR-0011](docs/adr/0011-wellness-open-signup-ai-invite.md));
-   a member's own speech provider with their own key, typed by
-   them, kept in their vault and sent only to that provider, never
-   for a safety reply
-   ([ADR-0014](docs/adr/0014-wellness-own-voice.md)); Invest's
-   Tally on the device's own model or the holder's own model or
-   provider with their own key, kept the same way, never on a crisis
-   turn, with the conversation kept on the device
-   ([ADR-0015](docs/adr/0015-invest-tally-own-and-device-models.md));
-   HR's Advisor the same way, seeing only the conversation, never
-   on a crisis turn
-   ([ADR-0021](docs/adr/0021-hr-advisor-ai.md)); and Careers' Claire
-   the same way, seeing only the conversation and the profile parts
-   the candidate shares, never on a crisis turn
-   ([ADR-0026](docs/adr/0026-careers-native-app.md)).
+   [ADR-0034](docs/adr/0034-assistant-autonomy.md) records the narrow
+   Press memory exception, pending reconciliation with this rule; do not
+   generalize it. Vaults are per domain; nothing crosses between products
+   by default.
+5. **Dutiva provider credentials stay on the server.** On-device,
+   in-service/self-hosted and external inference are authorized under
+   [ADR-0001](docs/adr/0001-native-platform.md); Dutiva-managed external
+   calls use the product-owned gateway. [ADR-0018](docs/adr/0018-one-ai-pattern.md)
+   governs device execution and member-owned endpoints and records the
+   hosted-AI off decision. Member-owned keys follow its vault-only,
+   endpoint-bound, never-synced rules; speech has its separately
+   recorded rules in [ADR-0014](docs/adr/0014-wellness-own-voice.md).
+   The existing direct own-cloud and platform-cloud speech exceptions
+   remain a founder reconciliation item in ADR-0001; do not expand
+   them or activate hosted AI without authorization. Crisis handling
+   and the stricter context/action limits in each product ADR stand.
 6. **Money is fixed-precision decimal**, never floating point, with one
    conversion path.
 7. **Every screen is adaptive.** Phone, tablet, a resizable laptop
@@ -88,13 +84,16 @@ repos.
 
 ## Identity and cross-product data ([ADR-0002](docs/adr/0002-identity-and-cross-domain-memory.md))
 
-- One account per product, in that product's Supabase project. No shared
-  sign-in, session or account between products.
+- One account and Supabase project per product by default. The recorded
+  HR/Careers exception in [ADR-0026](docs/adr/0026-careers-native-app.md)
+  is not authorization for further consolidation. Shared sign-in remains
+  proposed under [ADR-0035](docs/adr/0035-sign-in-and-consolidation.md).
 - Nothing joins one product's people with another's: no cross-project
   query, replication or shared service key, and no telemetry identifier
   stable across products (no shared device id or email hash).
-- No shared keychain access group, app group or container between Dutiva
-  apps.
+- No shared private keychain, session or data container between Dutiva
+  apps. [ADR-0030](docs/adr/0030-shared-model-store.md) permits a shared
+  store for pinned public model files and its minimal manifest only.
 - Memory crosses only as a member-carried copy through the OS share
   sheet, one item, shown in full and kept by the member in the receiving
   app: `source = 'imported'`, `provenance = []`, no assistant consent.
@@ -178,7 +177,10 @@ dart run tool/frb_pool.dart --check   # the web's worker pool starts small, afte
 ## Two binding surfaces
 
 The Flutter bridge (`packages/dutiva_bridge/rust`) and the UniFFI adapter
-(`bindings/uniffi`) expose the same core surface. A change to the core's
+(`bindings/uniffi`) expose the owning product's core surface under
+[ADR-0031](docs/adr/0031-per-product-cores.md). Each release builds only
+its own product facade plus shared services; aggregate bindings are a
+check surface, not a production API. A change to the core's
 public API lands in both, in the same commit, with both sets of generated
 code regenerated (`README.md`, Commands). Neither adapter holds a rule.
 The one exception is what only a browser needs (ADR-0008: the vault's
