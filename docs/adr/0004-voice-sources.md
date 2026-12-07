@@ -1,4 +1,4 @@
-# ADR-0004: One voice-source contract, with local June
+# ADR-0004: Where Mira's voice comes from: one contract for every source
 
 **Status:** Proposed (2026-11-12); individually approved founder decisions
 are identified below. Implementation does not imply acceptance or release

@@ -7,8 +7,8 @@ Baseline: platform round 3 head `4e1712f3100c9c5b3196462fc0167bf7f845920d` (MR !
 | Active ADR | Before | After | Reduction |
 |---|---:|---:|---:|
 | 0001 | 22,810 | 13,826 | 39.4% |
-| 0004 | 39,555 | 13,505 | 65.9% |
-| Combined | 62,365 | 27,331 | 56.2% |
+| 0004 | 39,555 | 13,523 | 65.8% |
+| Combined | 62,365 | 27,349 | 56.1% |
 
 Original text retained in [platform history](0001-platform-decision-history.md) and [voice history](0004-voice-history.md), with numbered ADR relative links adjusted. All original section headings were preserved (23 and 20 respectively). ADR-0004 remains Proposed except specifically recorded founder approvals. The local June decision does not authorize a server voice deployment; Android engine release, device proof, French voice and donor/licensing review remain gates. [Voice](../wiki/Voice.md) now distinguishes the reserved server interface from activated June. [Generic replication](../specs/generic-replication.md) and the [memory record](../specs/memory-record.md) now explicitly identify the existing divergent merge contracts and replay question instead of asserting a single algorithm for all rows.
 
