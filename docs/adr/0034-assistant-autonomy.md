@@ -1,465 +1,232 @@
 # ADR-0034: How much each assistant may do, chosen by the person
 
-**Status:** Accepted (2026-12-03, the founder's go-ahead). Built across
-the platform (2026-11-26 to 2026-11-28): the core's `agent.rs` (the level,
-the kinds and their ceilings, proposals, the log; both bindings), the
-shared screens in all eight apps, each product's proposals, the
-organization ceiling, one queue for conversation offers, grouped
-suggestions, background looks and the quiet word. A proposal waits 7 days.
-Remaining work is rollout or proof outside this repo, listed in the close-out
-amendment below.
+**Status:** Accepted (2026-12-03, the founder's go-ahead).
+Consolidated from the recorded amendments; no new action authority.
 **Date:** 2026-11-26
 **Deciders:** Martin Constantineau (founder)
-**Applies to:** every Dutiva assistant (HR's Ellis, Careers' Claire,
-Invest's Tally, Wellness's Mira, Press's Paige, Ops's Helm, Sentinel's
-Vigil, Library's Alma), `core/dutiva-core`, both binding surfaces, every
-app's settings.
-**Builds on:** [ADR-0018](0018-one-ai-pattern.md) (one AI pattern:
-`dutiva`, `device` or `own`; the core builds every turn; safety before
-any model), [ADR-0002](0002-identity-and-cross-domain-memory.md)
-(nothing crosses between products), AGENTS.md's architecture rules 1, 3
-and 4 (the core holds the rules; the server writes verdicts; a
-model-proposed memory stays a draft until the person confirms it).
+**Applies to:** every Dutiva assistant, both binding surfaces and each product.
+**Builds on:** [ADR-0018](0018-one-ai-pattern.md),
+[ADR-0002](0002-identity-and-cross-domain-memory.md),
+AGENTS.md architecture rules 1, 3 and 4.
 
 ## Current reading
 
-Current rule: per-product autonomy is bounded by the person's level, action-kind ceiling and organization ceiling; deterministic core actions are distinct from model outputs. The final Careers amendment permits only the recorded server auto-apply consent, daily cap and revocation mechanism; it does not lift the general send ceiling. Press's recorded memory exception must be reconciled with ADR-0001/0002's explicit confirmation rule; no cross-product memory transfer is authorized. The general reversible-act promise does not authorize irreversible deletion, publication, external sends, financial actions or verdicts. Library's permanent deletion example needs clarification before autonomous use. Implementation proof remains as recorded in close-out.
-
-The dated text below preserves decision history; later accepted amendments govern where they explicitly supersede earlier text.
+Autonomy is an explicitly granted, product-local capability, not an
+assistant's general permission. The accepted rules and narrow exceptions
+are consolidated below. [The historical record](../validation/0034-autonomy-history.md)
+preserves original decisions, amendments, technical details and evidence.
 
 ## Context
 
-- **The founder's direction (2026-11-26):** the apps can be agentic,
-  with the person choosing how much. Some people want the assistant to
-  do the legwork; some want none of it.
-- **Where the apps are today.** Every assistant answers and drafts when
-  asked; the decisions stay the person's. A memory a model proposes stays
-  a draft until it is confirmed (AGENTS.md, rule 4). That is one level
-  of autonomy, the same for everyone.
-- **What "agentic" would add.** An assistant that works without being
-  asked: notices what needs doing, prepares it, and, where the person
-  allows it, does routine things itself.
-- **What must not change.** The server writes verdicts (rule 3). Invest
-  is informational tooling, not advice. A crisis turn never goes to a
-  model the person chose and never to an automated path (ADR-0011,
-  ADR-0015, ADR-0021, ADR-0026). Nothing joins one product's people with
-  another's (ADR-0002). Every app works fully with no assistant at all.
+The founder chose assistants that can do legwork and perform permitted
+routine actions. People must retain control, be able to work manually,
+and never be pushed to increase autonomy. Product safety, data isolation
+and server verdict authority remain unchanged.
 
 ## Decision
 
-1. **One setting, four levels, per app.** Each product's vault keeps the
-   person's level:
-   - `off`: no assistant. The app works by hand, every screen included.
-   - `suggest`: the assistant answers and drafts when asked. The default
-     for everyone, and today's behaviour.
-   - `prepare`: the assistant also works unasked and queues what it
-     prepares as proposals (decision 3). Nothing changes, and nothing
-     leaves the device, until the person approves.
-   - `act`: routine actions the person has allowed run on their own,
-     inside limits the person sets (decision 4), each logged and
-     undoable. Anything outside the limits becomes a proposal.
-2. **Kinds of action, and a ceiling for each.** The core names every
-   action an assistant can take by kind, and each kind has a ceiling no
-   setting can lift:
+1. **Four levels per product.** Stored in that product's vault:
+   - `off`: no assistant; manual work remains available.
+   - `suggest`: answer and draft on request (default).
+   - `prepare`: also look unasked and queue proposals, without
+     carrying out their proposed changes.
+   - `act`: execute explicitly permitted routine, reversible
+     actions within the person's limits; log them and offer undo.
+     Other eligible actions remain proposals.
+   Crisis handling is independent of assistant level. A user-chosen
+   weekly look is a specific exception to request-only suggestions,
+   not an increase in action authority (see the amendment below).
+2. **Action-kind ceilings.** These are ceilings, not automatic grants.
 
-   | Kind | Examples | Highest level |
+   | Kind | Scope | Highest level |
    |---|---|---|
-   | `read` | summarize, search, explain | `act` |
-   | `organize` | tag, file, group the person's own items | `act` |
-   | `remind` | set or move a reminder for the person | `act` |
-   | `draft` | write a document, a reply, a plan, kept on the device | `act` |
-   | `record` | change a record others in the organization see | `prepare` |
-   | `send` | anything that reaches another person | `prepare` |
-   | `money` | a trade, a payment, a price, a cash entry | `prepare` |
-   | `verdict` | a compliance finding, a legal step, a termination | `suggest` |
+   | `read` | Summarize, search, explain | `act` |
+   | `organize` | Tag, file, group own items | `act` |
+   | `remind` | Own reminders | `act` |
+   | `draft` | Local documents, replies, plans | `act` |
+   | `record` | Records other organization members see | `prepare` |
+   | `send` | Anything reaching another person | `prepare` |
+   | `money` | Trades, payments, prices, cash entries | `prepare` |
+   | `verdict` | Compliance findings, legal steps, termination | `suggest` |
 
-   A crisis turn is outside the scheme: the crisis rule answers it, as
-   today, at every level.
-3. **A proposal is a record, like a memory.** The core keeps each
-   proposal with the action it would take, its kind, its provenance (the
-   turn or scheduled run that made it, and the sources it read), what it
-   touches, and when it expires. Approving it turns it into the ordinary
-   change through the existing outbox, so the server checks it exactly as
-   if the person had made it by hand. Declining it, or letting it expire,
-   leaves nothing behind but the log line.
-4. **Limits for `act`.** Per kind, the person can narrow what runs on its
-   own: which collections or record types, which hours (Invest's quiet
-   hours, A8.3, apply), and how many actions a day. An action at `act`
-   is an approved proposal with its approval made by the rule; it keeps
-   the same record and log.
-5. **People can always see and stop it.** Each app shows "What
-   [assistant] did" (every action, its proposal, and undo while the change
-   can still be undone) and one switch, "Pause [assistant]", which drops
-   the app to `suggest` until turned back on.
-6. **The core enforces the level, not the screens.** The level, the
-   ceilings and the limits live in `dutiva-core`; every client, the
-   browser, the watch and native ones included, gets the same rules.
-   No screen can run an action the core would not.
-7. **Where it runs.** Work the person can do on the device runs on the
-   device or with the person's own model (ADR-0018). A scheduled run that
-   needs the product's server (HR's weekly sweep) runs in that product's
-   project only, reads only that organization's records, and writes only
-   proposals. The product's usage limits (`ai_usage_limit`) cap it.
-8. **Organizations set a ceiling.** In HR, Ops, Press and Sentinel an
-   organization's owner or admin chooses the highest level allowed for
-   the organization, per kind; each member chooses at or below it.
-9. **Choosing is easy and never pushed.** On first use the app asks once,
-   with three choices ("Just let me work", "Help when I ask", "Do the
-   legwork for me", which map to `off`, `suggest`, `prepare`); `act` is
-   opened per kind from settings. No screen, notification or assistant
-   turn nudges anyone toward a higher level, and turning it down is as
-   easy as turning it up. Wellness's Mira never asks for more autonomy and
-   steps back on a hard day (the day's mode).
-10. **Bilingual and worded like the rest.** Every level, kind, proposal
-    and log line is a `Msg`; the hedge strength is the same in English
-    and French.
+   No automated model path answers crisis turns. The product's
+   stricter rules always apply. Careers' recorded server-side auto-apply
+   consent is the narrow exception to the send ceiling (below);
+   it is not a general authorization to send. Press's recorded memory
+   exception is unresolved against ADR-0001/0002. Permanent Library
+   deletion is unresolved against the reversible-act requirement.
+3. **One proposal queue.** Keep the action, kind, provenance, touched
+   records, origin and expiry (seven days). Conversation and scheduled
+   proposals use the same queue and can be settled from either surface.
+   Approval runs through ordinary domain and server checks; decline or
+   expiry leaves the log line. Explain why it exists, when, source
+   record count, why approval is required and expiry. "Later" snoozes
+   for three days by default, at most thirty, without duplicating it;
+   it returns with seven days to wait. "Fewer like this" suppresses
+   that suggestion kind on the device, even when asked, until restored.
+4. **Act limits.** The person explicitly narrows permitted collections
+   or record types, hours and daily action counts per kind; quiet
+   hours apply. Rule-approved actions have the same proposal and
+   audit record. No broader kind may be enabled without a new
+   approved amendment specifying scope, consent, limits, reversibility
+   or irreversible-action disclosure, and tests.
+5. **Visibility and control.** Keep "What [assistant] did", with the
+   proposal, result and undo while possible. The log stays device-local.
+   Pause lowers the effective level to `suggest` until resumed.
+   Grouped proposals show each step and use its kind ceiling; mixed
+   kinds must not evade any applicable ceiling. For HR's grouped
+   conversation plan, run ordinary server checks in order, stop at
+   the first refusal, log completed steps, and undo only those still
+   reversible; attestations and external acts are not undone.
+6. **Enforcement in code.** The core enforces levels, kind ceilings
+   and limits, not the UI or model prompt. Server authority over
+   writes and verdicts remains binding. Deterministic core-generated
+   suggestions are distinct from model-generated proposals; local
+   model restrictions in product ADRs remain binding.
+7. **Execution boundary.** Device-eligible work runs locally or
+   through the selected own model under ADR-0018 and the product's
+   context limits. Server-dependent scheduled work runs only in the
+   product project, within its authorized tenant scope and usage
+   limits; general scheduled work writes proposals, not unapproved
+   changes. Disclose any new server-side scheduled processing before
+   shipment. HR's sweep was amended to run on the device using
+   permitted cached organization records; it produces record
+   proposals, not autonomous changes. Background looks respect
+   runtime availability and existing sync rules.
+8. **Organization ceiling.** In HR, Ops, Press and Sentinel an owner
+   or admin sets per-kind limits, stored on the server and synced.
+   The lowest of personal level, kind ceiling and organization
+   ceiling governs. Off suppresses even requested proposals, withdraws
+   pending ones and refuses approval. A ceiling below act prevents
+   autonomous action. Existing server write authorization still
+   applies; stale offline permission/revocation behavior needs
+   implementation verification.
+9. **Choice without pressure.** First-use choices map to off,
+   suggest and prepare. Act is opened per kind in settings.
+   Lowering must be as easy as raising. No nudges toward more
+   autonomy. Mira never asks for more and steps back on a hard day.
+10. **Shared bilingual experience.** Same interaction pattern,
+    settings, proposal explanations and log semantics, with equal
+    English/French hedge strength. No cross-product data or identity
+    sharing; every assistant's context and choices stay in its product.
 
 ## What each assistant does at `prepare` (first cut)
 
-- **HR (Ellis):** a weekly sweep that returns what needs the
-  organization: a policy due for review, a change in the law that touches
-  one of its documents, a probation period ending, each with its draft
-  and the statute named. Filing a signed document and setting a reminder
-  can run at `act`; sending anything to an employee never runs alone.
-- **Careers (Claire):** watches the board for roles that match the
-  profile, prepares a tailored résumé and cover letter for each, tracks
-  deadlines. Applying is always the candidate's tap.
-- **Invest (Tally):** checks holdings against the Charter, prepares
-  answers to check-ups, flags a broken rule and drafts the trade for
-  review. It never places or approves one (`money`).
-- **Wellness (Mira):** prepares the Sunday letter, suggests a smaller
-  habit on a low-battery week, moves a reminder. Nothing more.
-- **Library:** tags, builds collections, finds duplicates, makes scans
-  searchable, empties Recently deleted on its schedule: all on the device
-  and reversible, so the first assistant to reach `act`.
-- **Press (Paige), Ops (Helm), Sentinel (Vigil):** Paige drafts
-  follow-ups; Helm proposes the next move and prepares the workflow;
-  Vigil sorts findings and drafts the ticket for each. Sentinel's
-  findings stay findings (`verdict` stays at `suggest`).
+| Assistant | Recorded scope and boundary |
+|---|---|
+| Ellis (HR) | Deterministic expiry, policy, review and overdue-task suggestions using the device's authorized organization cache; record changes require approval. Local model context and write limits in ADR-0021 stand. Law/probation suggestions remain dependent on missing data. |
+| Claire (Careers) | Job discovery, tailored drafts, deadlines and review packages; server auto-apply only under the separate recorded consent below. |
+| Tally (Invest) | Check-up and decision reminders, draft cancellation and review-only draft sales when the server's Charter verdict identifies an eligible breach. Money never acts alone; no broker execution. |
+| Mira (Wellness) | Sunday letter, low-battery habit and reminder suggestions; approval opens what the member finishes; no streaks or pressure. |
+| Alma (Library) | Reversible personal tagging, collections and duplicate suggestions; permanent deletion is not established as reversible and requires clarification. |
+| Paige (Press) | Follow-ups, review queue and campaign-completion proposals; no sending or publishing. Recorded memory exception below. |
+| Helm (Ops) | Late-task and pending-approval suggestions; shared-record changes require approval. |
+| Vigil (Sentinel) | Attestation renewal; risk acceptance or finding acknowledgement only when requested and allowed; server owns findings and verdicts. |
+
+Domain specifics remain in the product ADRs. No shared feature expands
+their permissions.
 
 ## Consequences
 
-- Every assistant gains a queue of proposals and a log; the apps gain one
-  settings section and one first-use question.
-- A server-side scheduled run is new for the products that use one (HR
-  first): it needs its own consent line in each product's privacy notice
-  and fact sheet before it ships.
-- The fact sheets govern what the site and the apps may say about it
-  (no "autopilot", no "it handles compliance for you").
+- One shared control and audit model, independently enforced in every
+  product. No "autopilot" or guaranteed outcome claims.
+- Approval and undo must reflect the actual operation, including
+  partial failure and irreversible steps; no generic undo guarantee.
+- Release proof and the original detailed action rules remain in the
+  [historical record](../validation/0034-autonomy-history.md).
 
 ## Open questions
 
-1. Does `act` for `record` ever make sense for an organization (an admin
-   allowing, say, the Advisor to update the policy register itself)? The
-   table above says no until there is a reason.
-2. How long does a proposal live by default: a week, or until the
-   underlying record changes?
-3. Is the log kept on the device only, or synced so another device shows
-   what ran?
+- No general promotion of record, send, money or verdict ceilings
+  has been approved. Decide any future change kind by kind.
+- Reconcile Press's recorded memory exception with explicit memory
+  confirmation, and Library's permanent deletion with reversible act.
+- Verify revocation/stale organization ceiling and action-limit
+  enforcement, including grouped proposals.
+- The original expiry and log questions are settled for the recorded
+  implementation: seven-day proposals, device-local log.
 
 ## Build order
 
-1. The core: the level, the kinds and their ceilings, the proposal record
-   (a migration), approval through the outbox, the log. Both bindings.
-2. Library at `prepare` and `act` (all on the device): tags, collections,
-   duplicates.
-3. The shared screens: the first-use question, the settings section,
-   "What [assistant] did" and the pause switch, in every app.
-4. HR's weekly sweep at `prepare`, with the organization ceiling, behind
-   its privacy-notice line. (Amended 2026-11-27, below: on the device;
-   the ceiling later.)
-5. Careers, Invest and Sentinel at `prepare`; Wellness last, with its own
-   review of what Mira may prepare.
+Historical sequencing and implementation status are preserved in the
+[historical record](../validation/0034-autonomy-history.md#build-order).
+The accepted end-state rules above govern current engineering work.
 
 ## Amended 2026-11-27: HR's sweep runs on the device
 
-Step 4 is built on the device, not as a server job. The core reads the
-active organization's records it already keeps on the device (expiries,
-policies, reviews, tasks) each time the app reads its copy (opening, every
-sync), and writes only proposals, kept in the member's own vault; approving
-one writes the task through the same path as the Tasks screen, queued for
-the server. So nothing new runs on the server, no organization's records
-are read by anything but the member's own device, and the privacy-notice
-line the server run needed is not needed. The cost: it looks only when
-someone opens HR, and each member sees their own suggestions.
-
-What it prepares, all `record` (decision 2, so never alone): a renewal task
-for a certification or document expiring within 30 days, a review task
-for a policy marked `needs_review` or `missing` or past the organization's
-`policy_review_days`, a task for a performance review whose next date is
-within 14 days, and a new due date a week on for an overdue task. A change
-in the law that touches a document needs the law feed on the device and
-waits; so does a probation ending (no probation date is kept yet).
-
-The organization ceiling (decision 8) is not built yet: each member
-chooses their own level, and since every HR kind is capped at `prepare`,
-no member can let the Advisor act alone. It needs a server column and an
-admin setting, and comes with the first HR kind that may act.
+Integrated in decision 7 and the product scope table. It produces
+record proposals from the permitted cache, not autonomous changes.
 
 ## Amended 2026-11-27: Careers, Invest and Sentinel (step 5)
 
-**Careers (historical decision, replaced by the later consent amendment).** The job-search agent's `auto_submit` (ADR-0026, decision 9)
-is retired: it let the server apply on the candidate's behalf, which
-decision 2 never allows for `send`. The core refuses it when saved, and a
-row still saying it (set before, or by another client) goes back to
-`review` on the next sync, with a note in the candidate's log. Each
-package waiting is a `send` proposal: approving sends it, declining skips
-it. The server's own check still accepts `auto_submit`; closing that
-needs a migration on HR's project and the web portal's setting removed.
-
-**Invest.** Tally prepares from the device's copy: reminders for the
-check-up questions due and the decisions to look back on (`remind`, done
-by opening them), cancelling a draft about to end (`money`), and, when
-the server reads the Charter in breach on one holding above its limit, a
-draft sale back to the limit (`money`). A draft is never a trade: the
-holder approves it and makes it at their broker. A breach on a sleeve or
-a theme is left to the holder: no single sale answers it.
-
-**Sentinel.** Vigil prepares the renewal of an attestation (`record`) and,
-only when asked, accepting a lapsing risk again or acknowledging a finding
-untouched for a week (`verdict`). The server's review queue shows in the
-same card, by what accepting each item changes; declining dismisses it
-there. To make `verdict` reachable at all, "Look now" proposes every kind
-up to its ceiling, `verdict` included; a run nobody asked for still
-proposes only at `prepare`.
+The initial Careers auto-submit retirement was explicitly superseded
+by the later consent amendment. Invest and Sentinel's action-kind
+restrictions are retained in the product scope table.
 
 ## Amended 2026-11-27 (later): auto-apply kept, on consent; Wellness
 
-**Careers' auto-apply is kept, on the candidate's consent.** This replaces
-the retirement above. Sending applications in the candidate's name stays
-a `send`, which never runs alone on the device; the job-search agent on
-the server may send them only while the candidate's consent stands. The
-consent is a record, kept with the agent's settings on HR's project
-(migration `candidate_auto_submit_consent`): when they agreed, which
-wording (a version the core and the app share), and the daily limit they
-agreed to. The server's check refuses `auto_submit` without it or above
-that limit, so another client cannot turn it on unasked; the core refuses
-the same. Raising the limit asks again; stopping is one tap and clears
-the consent. Giving and withdrawing it are noted in the log. Packages
-that wait (the candidate's `review`) stay `send` suggestions.
-
-**Wellness (step 5).** Mira prepares from the member's own week on the
-device, and approving only opens what the member finishes: this week's
-Sunday letter (`draft`), a low-battery version of a habit on a week with
-low-battery days (`organize`), a better time for the check-in reminder
-when most of the week's check-ins came at another time (`remind`).
-Nothing is sent, nothing counts against anyone, and the words keep the
-field guide's rule (no "missed", no streaks).
+Careers' server job-search agent may submit applications only while
+the candidate's specific recorded consent remains valid. The record
+contains the consent time, versioned wording and agreed daily cap.
+The server and core refuse missing consent or exceeding the cap.
+Raising it requires new consent; stopping clears consent in one
+tap. Giving/withdrawing is logged. Review packages remain send
+proposals. No other product gains autonomous sending authority.
+Wellness's device preparation scope is retained above.
 
 ## Amended 2026-11-27 (last): the organization's ceiling, one queue, Ops and Press, a quiet word
 
-**The organization's ceiling (decision 8), on HR first.** An admin lowers
-a kind for every member on the organization's screen; it is kept on the
-organization's row on the server (`organizations.agent_ceiling`, HR
-project migration 0253, checked there to name only real kinds and
-levels) and synced with its other settings. On every member's device the
-lowest of three holds: the person's own level, the kind's ceiling, the
-organization's. A kind the organization turned off is not proposed even
-when asked, what waits in it is withdrawn, and approving one is refused;
-a kind kept below `act` cannot be let run alone. The settings section
-says what the organization lowers. Ops, Press and Sentinel have no live
-backend yet; their organizations will carry the same column when they
-do.
-
-**One queue for the assistant's own proposals in a conversation.**
-What Tally or Mira offered in a conversation kept on the device (a
-memory, a ticker to watch) and each change the HR Advisor proposed in a
-conversation wait in the same suggestions, settled from either side.
-Nothing new is proposed: the queue shows what the conversation already
-offered, under the same levels (none at `off` for the Advisor's).
-
-**Ops and Press (step 5).** Helm moves the member's own late task a week
-on (`record`, undoable) and points a manager at an approval that has
-waited a week (`remind`; the decision stays theirs). Paige reminds of a
-planned follow-up (`remind`), marks a campaign past its end done
-(`record`), and shows the review queue. Nothing is sent or published.
-The testing builds run the same rules on a stand-in.
-
-**The log stays on the device**, for now: it is the person's record of
-what their assistant did there, and syncing it would put it on a server
-no rule here needs it on.
-
-**Background looks and a quiet word.** Where the app already syncs while
-closed (Invest and Wellness, Android), the background sync is followed by
-the same unasked look the app makes when it opens (nothing below
-`prepare` or while paused). A per-app switch, off by default and only
-with the background sync on, lets a notification say that a suggestion
-waits, once per suggestion, never what it is (Wellness's: no count).
-Neither has run on a device yet.
+Integrated in decisions 3, 5, 7 and 8. A quiet notification requires
+the per-app opt-in and enabled background look; it tells only that
+a suggestion waits, once per suggestion (no Wellness count), never
+the record content. Background runs do not act while paused or below
+prepare except the specifically opted-in weekly look.
 
 ## Amended 2026-11-27 (evening): "Why this?", "Later", grouped suggestions
 
-**"Why this?"** on every suggestion says, from the proposal itself, how it
-came (a look the person didn't ask for, "Look now", or a conversation),
-the day and how many of their records it was made from, why its kind
-waits (a record others see, another person, money, a judgment) and when
-it expires. No new data: a proposal now keeps its origin.
-
-**"Later"** sets a suggestion aside for three days (at most thirty): out
-of sight, not made again meanwhile, not in the log, then back with its
-seven days to wait. Declining stays what it was: not suggested again.
-
-**Grouped suggestions.** One proposal can hold several steps, shown one
-by one and applied by one approval: HR proposes a new person's first
-weeks (their first day prepared, the policies gone over, a 30-day
-check-in, the probation review) as one; Press folds two or more of one
-campaign's follow-ups into one reminder. Undo takes back the steps not
-yet worked on. The group's kind is its steps' kind, so its ceiling is
-theirs.
-
-**Paige may keep the review queue's memories without asking**, at "Do
-the legwork for me" with the switch (`organize`), logged. A kept memory
-carries its server id in the proposal's undo record, and Undo asks
-Press's server to forget it (`press-ai`'s `forget-memory`, RLS-checked as
-the member's own) while it is there.
-
-**Background looks for HR, Ops, Press, Sentinel, Careers and Library.**
-They get Android projects (store IDs `ca.dutiva.hr`, `.ops`, `.press`,
-`.sentinel`, `.careers`, `.library`; permanent once published) and the
-same two switches as Invest and Wellness, now shared in `dutiva_notice`:
-the look while closed (about hourly, synced first where the app has a
-server, which waits for a network; Library has none, so it only looks,
-offline too) and, with it on, the quiet word. A look with the word off
-does not count as being told of, so what still waits can be fresh when it
-is turned on.
-A browser tab can't look while closed, so the web builds don't offer them.
-Every app's Rust build for Android now shares one folder outside the
-repository (`~/.dutiva/cargo-android`, or `DUTIVA_CARGO_TARGET_DIR`): one
-app's took about 10 GB. Library's look and quiet word have run on an
-Android 17 emulator. Invest, Wellness, HR and Careers release builds have
-run there with synthetic accounts: their closed workers ran live server
-reads in fresh processes; HR also proved an offline-created write reaching
-the server; Wellness's and HR's quiet words posted once per new suggestion,
-private and without content, and were not repeated by a second look.
-Invest's and Careers' quiet words remain unposted because their fresh
-accounts had no suggestion and producing one needs domain seeding. Ops's,
-Press's and Sentinel's release testing builds showed the closed look
-truthfully unavailable and no job scheduled; they have no backend project,
-so no server-backed look of those three has run.
+Proposal explanations, snooze and grouped actions are integrated
+in decisions 3 and 5. **Recorded Press exception:** Paige may keep
+review-queue memories at "Do the legwork for me" with the switch;
+the action is logged and its server memory id permits an
+RLS-checked forget request. The conflict with per-memory confirmation
+remains open; this text neither extends the exception nor authorizes
+cross-product memory transfer.
 
 ## Amended 2026-11-27 (night): one assistant across the apps; fewer like this; a weekly look
 
-**One assistant, each app its own.** The names stay (the Advisor, Helm,
-Paige, Vigil, Tally, Mira, Claire, Alma); every settings section now says
-the same line: it is part of Dutiva, the same help working the same way in
-every app, and what the person chooses and what it sees stay in that
-app (ADR-0002 holds: nothing is shared between products). Every app
-draws the suggestions first on its main screen, after the screen's own
-opening, and the settings in its settings place, with the look while
-closed beside them. Invest and Wellness now use the shared background
-look too (their system task names kept). `tool/check_assistant.dart`
-fails the gates and CI when an app misses a shared piece or leaves an
-action the core can propose without words.
-
-**"Fewer like this"**, in "Why this?", declines a suggestion and stops
-that kind of suggestion on the device, even when asked; Settings lists
-what was stopped, each with "Suggest again".
-
-**A weekly look.** The person may pick a day: on it, the assistant looks
-as "Look now" does, even at "Help when I ask", and prepares suggestions
-for them to decide; nothing acts that wouldn't otherwise. The card and
-"Why this?" say it came from the weekly look; with the look while closed
-on, the quiet word tells them it's there.
+Integrated in decisions 1, 3 and 10. A person's selected weekly day
+allows a look as if requested, even at suggest; it only prepares
+suggestions and never raises action authority. The quiet word obeys
+the same notification settings.
 
 ## Amended 2026-11-27 (late): the direction is acting on their own, once approved
 
-The founder set the direction: the assistants move toward acting on their
-own wherever the person has approved it, and, in an organization, its
-admin's limit allows it (decision 8). The levels already allow this for
-`read`, `organize`, `remind` and `draft` at `act`.
-
-What this changes today: no ceiling moves. `record`, `send` and `money`
-stay at `prepare`, and `verdict` at `suggest`, until an amendment lifts
-one kind at a time. Each such amendment says:
-
-- the kind, and which apps' actions it covers;
-- who must approve it: the person, and the organization's admin where
-  there is one;
-- the limits the person sets (amounts, recipients, how often);
-- how an action is taken back, or, where it can't be (a message sent, a
-  payment made), how the person is told before and after;
-- the tests that hold it.
-
-Open: which kinds come first. Until then, what the site and the
-marketing say matches what's built: the assistants act on their own only
-for the kinds and the limits the person has allowed.
+No ceilings were raised by this direction; future amendments require
+the approvals, limits, disclosures and tests in decision 4.
 
 ## Amended 2026-11-27 (late night): one answer, one plan
 
-**A conversation's writes are grouped.** When one answer of HR's Advisor
-proposes two or more writes the member may run, the core files one
-proposal, `hr.advisor_plan`, rather than one for each. Its steps are the
-answer's actions in order; one approval runs them through the same
-`hr_run_action` checks as a card. The run stops at the first refusal, and
-the undo record keeps what ran. Undo takes back the steps that still can
-be (a created task not yet touched is cancelled; a task the plan completed
-returns to its earlier status). Records that are attestations or external
-acts — a message logged or marked sent, a document approved or sent for
-signature — stay, as a person's own undo would.
+HR conversation-plan execution and limited undo are integrated in
+decision 5.
 
 ## Amended 2026-11-28: the ceiling reaches Ops, Press and Sentinel
 
-The organization ceiling of the 2026-11-27 amendment is no longer HR's
-alone. Ops, Press and Sentinel carry the same `agent_ceiling` object on
-their organization rows (migration 0007 in each backend repository,
-committed there but not applied by the client); the core reads it with
-the organization record, and an owner or admin sets it from the app's
-organization settings. Ops lists Helm's `record` and `remind`; Press
-lists Paige's `remind`, `record` and `organize`; Sentinel lists Vigil's
-`record`, `organize` and `verdict`. The same rule holds everywhere: the
-lowest of the person's choice, the kind's own ceiling and the
-organization's applies, a kind turned off is not proposed even when
-asked, what waited in it is withdrawn, and nothing the organization
-keeps below `act` may run alone.
+Integrated in decision 8.
 
 ## Amended 2026-11-27 (late night): the same two switches on iOS
 
-HR, Ops, Press, Sentinel, Careers and Library now have iOS projects, and
-all eight apps use the same two switches there. `dutiva_notice` treats
-iOS as a background-look platform; the workmanager plugin's
-BGTaskScheduler path submits each app's existing identifier as a
-`BGAppRefreshTask`, with the next hour as its earliest-begin hint. iOS
-still chooses when the task runs. The quiet word is a passive,
-badgeless, soundless notification and still says only that something
-waits.
-
-The UIScene lifecycle makes each app's AppDelegate re-register the
-persisted launch handlers before `application(_:didFinishLaunchingWithOptions:)`
-returns, as workmanager_apple requires. The Rust bridge's Apple static
-library now carries SQLCipher's objects (`static:+bundle`); without that
-the iOS linker saw SQLite's API as undefined. `dutiva_device_ai` builds
-in Swift 5 language mode because Flutter's platform-channel types are
-not yet Swift-6 concurrency-safe.
-
-Every app's debug iOS device build passed without code signing. Library's
-normally signed simulator build opened its encrypted store; the unsigned
-simulator build could not use the keychain. No closed BGTaskScheduler run,
-notification-permission flow, physical device, TestFlight build or App Store
-signing has been verified.
+All eight apps use the background-look and quiet-word settings where
+supported. iOS scheduling is system-controlled, not a guaranteed
+hourly execution. Browsers do not offer closed-tab background looks.
+Implementation details and platform evidence are in the historical
+record; compilation is not proof of a scheduled run.
 
 ## Amended 2026-12-03: implementation close-out
 
-The platform feature work above is built. The remaining gaps are external
-rollout or proof, not more core rules:
-
-- Ops, Press and Sentinel have live backend projects with their
-  `agent_ceiling` migrations applied; their server-backed closed looks
-  still need an end-to-end signed-in device run.
-- Careers' candidate portal is the native web app; its consent surface,
-  the server-side refusal and the shared consent wording are built. There
-  is no separate React portal surface left to wire.
-- Android closed looks were exercised on an emulator for Invest,
-  Wellness, HR, Careers and Library. Invest's and Careers' quiet words
-  still need seeded domain data before they can be observed; physical
-  hardware remains unchecked.
-- iOS builds compile, and Library opened its encrypted store in a signed
-  simulator build, but no closed BGTaskScheduler run, notification
-  permission flow, physical device, TestFlight build or App Store signing
-  has been verified.
-- Press's live `forget-memory` path was proved with a seeded memory on
-  2026-11-28; a production member flow still waits for a signed-in device
-  run.
-
-Until those are closed, the product rule stays narrower than the direction:
-assistants act on their own only for the kinds and limits the person and,
-in an organization, its admin have allowed.
+The original close-out is preserved in the
+[historical record](../validation/0034-autonomy-history.md#amended-2026-12-03-implementation-close-out).
+It records the platform feature implementation, live organization
+ceiling migrations, Careers consent integration, emulator evidence,
+and remaining signed-in device, notification, physical hardware and
+store-signing proof. Press's production memory-undo flow still needs
+its signed-in device run. No new validation is asserted here.
