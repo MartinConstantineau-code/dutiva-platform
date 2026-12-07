@@ -66,7 +66,7 @@ Future<FakeCore> pumpApp(
   FakeCore? core,
   FakeDeviceModels? models,
   String? signToken,
-  // Hart's first-use question (ADR-0034) answered already, so the
+  // Ellis's first-use question (ADR-0034) answered already, so the
   // home screen is the one every other test reads.
   bool agentAsked = true,
 }) async {
@@ -683,7 +683,7 @@ void main() {
     });
   });
 
-  group('Hart’s suggestions (ADR-0034)', () {
+  group('Ellis’s suggestions (ADR-0034)', () {
     Future<FakeCore> seeded() async {
       final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
       await core.savePerson(
@@ -712,7 +712,7 @@ void main() {
     testWidgets('asked once on home, with the three levels worded alike', (tester) async {
       final core = await pumpApp(tester, core: await seeded(), agentAsked: false);
       expect(find.byKey(const ValueKey('agent-question')), findsOneWidget);
-      expect(find.text('How much should Hart do for you?'), findsOneWidget);
+      expect(find.text('How much should Ellis do for you?'), findsOneWidget);
       await press(tester, 'agent-choose-off');
       expect(core.agentLevel, 'off');
       expect(find.byKey(const ValueKey('agent-question')), findsNothing);
@@ -735,7 +735,7 @@ void main() {
       expect(find.byKey(const ValueKey('agent-suggestions')), findsNothing);
     });
 
-    testWidgets('one grouped Hart plan is approved once', (tester) async {
+    testWidgets('one grouped Ellis plan is approved once', (tester) async {
       final core = await seeded()
         ..agentLevel = 'prepare'
         ..addAdvisorPlan(const [
@@ -756,7 +756,7 @@ void main() {
         ]);
       await pumpApp(tester, core: core);
       expect(
-        find.text('From a conversation with Hart: run these 2 changes together?'),
+        find.text('From a conversation with Ellis: run these 2 changes together?'),
         findsOneWidget,
       );
       expect(find.textContaining('Mark payroll preparation done'), findsOneWidget);
@@ -782,7 +782,7 @@ void main() {
         findsOneWidget,
       );
       await press(tester, 'decline-p-1');
-      expect(find.text(AgentText.declined.fr.replaceAll('{assistant}', 'Hart')), findsOneWidget);
+      expect(find.text(AgentText.declined.fr.replaceAll('{assistant}', 'Ellis')), findsOneWidget);
       expect((await core.agentLog(10)).single.state, 'declined');
       expect((await core.tasks()).single.dueDate, '2026-11-15');
     });
@@ -821,7 +821,7 @@ void main() {
     });
   });
 
-  group('where Hart runs (Dutiva staff)', () {
+  group('where Ellis runs (Dutiva staff)', () {
     Future<void> openModels(WidgetTester tester) async {
       await openSettings(tester);
       await reach(tester, find.byKey(const ValueKey('open-models')));
@@ -835,7 +835,7 @@ void main() {
       expect(find.byKey(const ValueKey('open-models')), findsNothing);
     });
 
-    testWidgets('staff register a provider and point Hart at it', (tester) async {
+    testWidgets('staff register a provider and point Ellis at it', (tester) async {
       final core = FakeCore(signedIn: 'staff@dutiva.ca', organization: 'Maple Bakery')
         ..staff = true;
       await pumpApp(tester, core: core);
@@ -1083,7 +1083,7 @@ void main() {
     });
   });
 
-  group('Hart', () {
+  group('Ellis', () {
     tearDown(() => advisorFilePicker = pickAdvisorFiles);
 
     const create = HrProposedAction(
@@ -1346,7 +1346,7 @@ void main() {
       expect(find.text(HrAdvisor.errNoDeviceModel.en), findsOneWidget);
     });
 
-    testWidgets('where Hart thinks: choose this device, keep an own model', (tester) async {
+    testWidgets('where Ellis thinks: choose this device, keep an own model', (tester) async {
       final core = await pumpApp(tester);
       await openTab(tester, HrCommon.advisor);
       await press(tester, 'advisor-settings');
@@ -1643,7 +1643,7 @@ void main() {
       expect(core.asked, contains('save organization Maple Bakery Co. off=hiring'));
     });
 
-    testWidgets('the organization lowers Hart for everyone, said in each one’s settings', (
+    testWidgets('the organization lowers Ellis for everyone, said in each one’s settings', (
       tester,
     ) async {
       final core = await pumpApp(tester);

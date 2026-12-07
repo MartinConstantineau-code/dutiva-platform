@@ -11,8 +11,8 @@
    "fr": "Centre d’aide — guides et soutien pour Dutiva"
   },
   "description": {
-   "en": "Self-service Help Centre for Dutiva — sign-in, HR documents, Hart (AI assistant), billing, privacy, security, and how digital-first support works. Bilingual EN/FR.",
-   "fr": "Centre d’aide Dutiva — connexion, documents RH, Hart (assistante IA), facturation, confidentialité, sécurité et soutien numérique. Bilingue FR/EN."
+   "en": "Self-service Help Centre for Dutiva — sign-in, HR documents, Ellis (AI assistant), billing, privacy, security, and how digital-first support works. Bilingual EN/FR.",
+   "fr": "Centre d’aide Dutiva — connexion, documents RH, Ellis (assistante IA), facturation, confidentialité, sécurité et soutien numérique. Bilingue FR/EN."
   },
   "body": {
    "en": [
@@ -81,25 +81,25 @@
       },
       {
        "t": "h3",
-       "text": "Hart (AI assistant)"
+       "text": "Ellis (AI assistant)"
       },
       {
        "t": "p",
-       "text": "Getting useful, grounded answers — and knowing Hart’s limits.",
+       "text": "Getting useful, grounded answers — and knowing Ellis’s limits.",
        "small": true
       },
       {
        "t": "cards",
        "items": [
         {
-         "title": "Getting useful answers from Hart",
-         "body": "Ask clear questions, set your jurisdiction, and Hart grounds answers in HR guidance.",
-         "href": "/help/using-hart"
+         "title": "Getting useful answers from Ellis",
+         "body": "Ask clear questions, set your jurisdiction, and Ellis grounds answers in HR guidance.",
+         "href": "/help/using-ellis"
         },
         {
-         "title": "Why Hart asks you to get human review",
+         "title": "Why Ellis asks you to get human review",
          "body": "AI can be wrong. Dutiva flags high-risk matters for qualified review and never makes decisions for you.",
-         "href": "/help/hart-limits-and-review"
+         "href": "/help/ellis-limits-and-review"
         }
        ]
       },
@@ -255,25 +255,25 @@
       },
       {
        "t": "h3",
-       "text": "Hart (assistante IA)"
+       "text": "Ellis (assistante IA)"
       },
       {
        "t": "p",
-       "text": "Obtenir des réponses utiles et fondées — et connaître les limites de Hart.",
+       "text": "Obtenir des réponses utiles et fondées — et connaître les limites d’Ellis.",
        "small": true
       },
       {
        "t": "cards",
        "items": [
         {
-         "title": "Obtenir des réponses utiles de Hart",
-         "body": "Posez des questions claires, précisez votre régime, et Hart fonde ses réponses sur des directives RH.",
-         "href": "/fr/aide/utiliser-hart"
+         "title": "Obtenir des réponses utiles d’Ellis",
+         "body": "Posez des questions claires, précisez votre régime, et Ellis fonde ses réponses sur des directives RH.",
+         "href": "/fr/aide/utiliser-ellis"
         },
         {
-         "title": "Pourquoi Hart vous invite à obtenir une révision humaine",
+         "title": "Pourquoi Ellis vous invite à obtenir une révision humaine",
          "body": "L’IA peut se tromper. Dutiva signale les situations à risque élevé pour révision qualifiée et ne décide jamais à votre place.",
-         "href": "/fr/aide/limites-de-hart"
+         "href": "/fr/aide/limites-de-ellis"
         }
        ]
       },
@@ -789,7 +789,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Two suggestion chips under the composer on Home send a starter question to Hart — for example, what to set up first when you’re on your own. It’s a way in, not a script."
+         "text": "Two suggestion chips under the composer on Home send a starter question to Ellis — for example, what to set up first when you’re on your own. It’s a way in, not a script."
         },
         {
          "t": "p",
@@ -893,7 +893,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Deux suggestions sous le champ de rédaction sur Accueil envoient une question de départ à Hart — par exemple, quoi configurer en premier quand on est seul. C’est un point d’entrée, pas un script."
+         "text": "Deux suggestions sous le champ de rédaction sur Accueil envoient une question de départ à Ellis — par exemple, quoi configurer en premier quand on est seul. C’est un point d’entrée, pas un script."
         },
         {
          "t": "p",
@@ -1236,19 +1236,19 @@
   }
  },
  {
-  "id": "helpDoc:using-hart",
+  "id": "helpDoc:using-ellis",
   "section": "help",
   "path": {
-   "en": "/help/using-hart",
-   "fr": "/fr/aide/utiliser-hart"
+   "en": "/help/using-ellis",
+   "fr": "/fr/aide/utiliser-ellis"
   },
   "title": {
-   "en": "Getting useful answers from Hart | Dutiva Help",
-   "fr": "Obtenir des réponses utiles de Hart | Aide Dutiva"
+   "en": "Getting useful answers from Ellis | Dutiva Help",
+   "fr": "Obtenir des réponses utiles d’Ellis | Aide Dutiva"
   },
   "description": {
-   "en": "Ask clear questions, set your jurisdiction, and Hart grounds answers in HR guidance. — Dutiva, Canadian HR compliance for employers.",
-   "fr": "Posez des questions claires, précisez votre régime, et Hart fonde ses réponses sur des directives RH. — Dutiva, conformité RH canadienne pour"
+   "en": "Ask clear questions, set your jurisdiction, and Ellis grounds answers in HR guidance. — Dutiva, Canadian HR compliance for employers.",
+   "fr": "Posez des questions claires, précisez votre régime, et Ellis fonde ses réponses sur des directives RH. — Dutiva, conformité RH canadienne pour"
   },
   "body": {
    "en": [
@@ -1264,7 +1264,7 @@
        "href": "/help"
       },
       {
-       "name": "Getting useful answers from Hart"
+       "name": "Getting useful answers from Ellis"
       }
      ]
     },
@@ -1274,15 +1274,15 @@
       "label": "Back to Help Centre",
       "href": "/help"
      },
-     "kicker": "Hart (AI assistant)",
-     "title": "Getting useful answers from Hart",
-     "lead": "Ask clear questions, set your jurisdiction, and Hart grounds answers in HR guidance.",
+     "kicker": "Ellis (AI assistant)",
+     "title": "Getting useful answers from Ellis",
+     "lead": "Ask clear questions, set your jurisdiction, and Ellis grounds answers in HR guidance.",
      "sections": [
       {
        "blocks": [
         {
          "t": "p",
-         "text": "Hart is an AI assistant for HR workflow questions. She works best when you set the relevant province, territory, or federal regime and describe your situation plainly. She draws on Dutiva’s HR guidance to ground her answers and flags where a matter should go to a professional."
+         "text": "Ellis is an AI assistant for HR workflow questions. She works best when you set the relevant province, territory, or federal regime and describe your situation plainly. She draws on Dutiva’s HR guidance to ground her answers and flags where a matter should go to a professional."
         }
        ]
       },
@@ -1304,8 +1304,8 @@
       "title": "More in this topic",
       "items": [
        {
-        "label": "Why Hart asks you to get human review",
-        "href": "/help/hart-limits-and-review"
+        "label": "Why Ellis asks you to get human review",
+        "href": "/help/ellis-limits-and-review"
        }
       ]
      },
@@ -1336,7 +1336,7 @@
        "href": "/fr/aide"
       },
       {
-       "name": "Obtenir des réponses utiles de Hart"
+       "name": "Obtenir des réponses utiles d’Ellis"
       }
      ]
     },
@@ -1346,15 +1346,15 @@
       "label": "Retour au centre d’aide",
       "href": "/fr/aide"
      },
-     "kicker": "Hart (assistante IA)",
-     "title": "Obtenir des réponses utiles de Hart",
-     "lead": "Posez des questions claires, précisez votre régime, et Hart fonde ses réponses sur des directives RH.",
+     "kicker": "Ellis (assistante IA)",
+     "title": "Obtenir des réponses utiles d’Ellis",
+     "lead": "Posez des questions claires, précisez votre régime, et Ellis fonde ses réponses sur des directives RH.",
      "sections": [
       {
        "blocks": [
         {
          "t": "p",
-         "text": "Hart est une assistante IA pour les questions de flux de travail RH. Elle fonctionne mieux lorsque vous précisez la province, le territoire ou le régime fédéral pertinent et décrivez votre situation simplement. Elle s’appuie sur les directives RH de Dutiva pour fonder ses réponses et signale les situations à confier à un professionnel."
+         "text": "Ellis est une assistante IA pour les questions de flux de travail RH. Elle fonctionne mieux lorsque vous précisez la province, le territoire ou le régime fédéral pertinent et décrivez votre situation simplement. Elle s’appuie sur les directives RH de Dutiva pour fonder ses réponses et signale les situations à confier à un professionnel."
         }
        ]
       },
@@ -1376,8 +1376,8 @@
       "title": "Plus dans ce sujet",
       "items": [
        {
-        "label": "Pourquoi Hart vous invite à obtenir une révision humaine",
-        "href": "/fr/aide/limites-de-hart"
+        "label": "Pourquoi Ellis vous invite à obtenir une révision humaine",
+        "href": "/fr/aide/limites-de-ellis"
        }
       ]
      },
@@ -1398,15 +1398,15 @@
   }
  },
  {
-  "id": "helpDoc:hart-limits-and-review",
+  "id": "helpDoc:ellis-limits-and-review",
   "section": "help",
   "path": {
-   "en": "/help/hart-limits-and-review",
-   "fr": "/fr/aide/limites-de-hart"
+   "en": "/help/ellis-limits-and-review",
+   "fr": "/fr/aide/limites-de-ellis"
   },
   "title": {
-   "en": "Why Hart asks you to get human review | Dutiva Help",
-   "fr": "Pourquoi Hart vous invite à obtenir une révision humaine | Aide Dutiva"
+   "en": "Why Ellis asks you to get human review | Dutiva Help",
+   "fr": "Pourquoi Ellis vous invite à obtenir une révision humaine | Aide Dutiva"
   },
   "description": {
    "en": "AI can be wrong. Dutiva flags high-risk matters for qualified review and never makes decisions for you. — Dutiva, Canadian HR compliance for employers.",
@@ -1426,7 +1426,7 @@
        "href": "/help"
       },
       {
-       "name": "Why Hart asks you to get human review"
+       "name": "Why Ellis asks you to get human review"
       }
      ]
     },
@@ -1436,8 +1436,8 @@
       "label": "Back to Help Centre",
       "href": "/help"
      },
-     "kicker": "Hart (AI assistant)",
-     "title": "Why Hart asks you to get human review",
+     "kicker": "Ellis (AI assistant)",
+     "title": "Why Ellis asks you to get human review",
      "lead": "AI can be wrong. Dutiva flags high-risk matters for qualified review and never makes decisions for you.",
      "sections": [
       {
@@ -1448,7 +1448,7 @@
         },
         {
          "t": "p",
-         "text": "For higher-risk matters — terminations, layoffs, accommodations, investigations, privacy incidents, pay equity, or unionized-workplace issues — Hart will point you toward qualified legal or professional review. That’s by design: you remain responsible for reviewing outputs, confirming facts, and applying current law."
+         "text": "For higher-risk matters — terminations, layoffs, accommodations, investigations, privacy incidents, pay equity, or unionized-workplace issues — Ellis will point you toward qualified legal or professional review. That’s by design: you remain responsible for reviewing outputs, confirming facts, and applying current law."
         }
        ]
       }
@@ -1457,8 +1457,8 @@
       "title": "More in this topic",
       "items": [
        {
-        "label": "Getting useful answers from Hart",
-        "href": "/help/using-hart"
+        "label": "Getting useful answers from Ellis",
+        "href": "/help/using-ellis"
        }
       ]
      },
@@ -1489,7 +1489,7 @@
        "href": "/fr/aide"
       },
       {
-       "name": "Pourquoi Hart vous invite à obtenir une révision humaine"
+       "name": "Pourquoi Ellis vous invite à obtenir une révision humaine"
       }
      ]
     },
@@ -1499,8 +1499,8 @@
       "label": "Retour au centre d’aide",
       "href": "/fr/aide"
      },
-     "kicker": "Hart (assistante IA)",
-     "title": "Pourquoi Hart vous invite à obtenir une révision humaine",
+     "kicker": "Ellis (assistante IA)",
+     "title": "Pourquoi Ellis vous invite à obtenir une révision humaine",
      "lead": "L’IA peut se tromper. Dutiva signale les situations à risque élevé pour révision qualifiée et ne décide jamais à votre place.",
      "sections": [
       {
@@ -1511,7 +1511,7 @@
         },
         {
          "t": "p",
-         "text": "Pour les situations à risque plus élevé — congédiements, mises à pied, mesures d’adaptation, enquêtes, incidents de confidentialité, équité salariale ou questions liées à un milieu syndiqué — Hart vous orientera vers une révision juridique ou professionnelle qualifiée. C’est voulu : vous demeurez responsable de relire les résultats, de confirmer les faits et d’appliquer le droit en vigueur."
+         "text": "Pour les situations à risque plus élevé — congédiements, mises à pied, mesures d’adaptation, enquêtes, incidents de confidentialité, équité salariale ou questions liées à un milieu syndiqué — Ellis vous orientera vers une révision juridique ou professionnelle qualifiée. C’est voulu : vous demeurez responsable de relire les résultats, de confirmer les faits et d’appliquer le droit en vigueur."
         }
        ]
       }
@@ -1520,8 +1520,8 @@
       "title": "Plus dans ce sujet",
       "items": [
        {
-        "label": "Obtenir des réponses utiles de Hart",
-        "href": "/fr/aide/utiliser-hart"
+        "label": "Obtenir des réponses utiles d’Ellis",
+        "href": "/fr/aide/utiliser-ellis"
        }
       ]
      },

@@ -120,7 +120,7 @@ const hr = Product(
         'avec un document prêt à réviser.',
   ),
   access: Access.open,
-  assistant: 'Hart',
+  assistant: 'Ellis',
   side: Side.organizations,
   mark: 'marks/dutiva.webp',
   app: 'https://hr.dutiva.ca/app',

@@ -20,7 +20,7 @@
      "t": "hero",
      "eyebrow": "Legal & compliance",
      "title": "Policies and compliance documentation.",
-     "intro": "Every policy governing your use of Dutiva — privacy, terms, Canadian compliance frameworks, and how Hart is built and governed. Questions on any of these can be sent to legal@dutiva.ca."
+     "intro": "Every policy governing your use of Dutiva — privacy, terms, Canadian compliance frameworks, and how Ellis is built and governed. Questions on any of these can be sent to legal@dutiva.ca."
     },
     {
      "t": "section",
@@ -98,7 +98,7 @@
        "items": [
         {
          "title": "AI & Technology Policy",
-         "body": "How Hart and generation features are built and used",
+         "body": "How Ellis and generation features are built and used",
          "href": "/legal/ai-technology"
         },
         {
@@ -196,7 +196,7 @@
        "items": [
         {
          "title": "Acceptable Use Policy",
-         "body": "Prohibited uses of Dutiva and Hart",
+         "body": "Prohibited uses of Dutiva and Ellis",
          "href": "/legal/acceptable-use"
         },
         {
@@ -230,7 +230,7 @@
      "t": "hero",
      "eyebrow": "Juridique et conformité",
      "title": "Politiques et documentation de conformité.",
-     "intro": "Toutes les politiques régissant votre utilisation de Dutiva — confidentialité, conditions, cadres de conformité canadiens, et la façon dont Hart est conçue et encadrée. Toute question à ce sujet peut être envoyée à legal@dutiva.ca."
+     "intro": "Toutes les politiques régissant votre utilisation de Dutiva — confidentialité, conditions, cadres de conformité canadiens, et la façon dont Ellis est conçue et encadrée. Toute question à ce sujet peut être envoyée à legal@dutiva.ca."
     },
     {
      "t": "section",
@@ -308,7 +308,7 @@
        "items": [
         {
          "title": "Politique sur l’IA et la technologie",
-         "body": "Comment Hart et les fonctions de génération sont conçus et utilisés",
+         "body": "Comment Ellis et les fonctions de génération sont conçus et utilisés",
          "href": "/fr/juridique/politique-ia-technologie"
         },
         {
@@ -406,7 +406,7 @@
        "items": [
         {
          "title": "Politique d’utilisation acceptable",
-         "body": "Utilisations interdites de Dutiva et de Hart",
+         "body": "Utilisations interdites de Dutiva et d’Ellis",
          "href": "/fr/juridique/utilisation-acceptable"
         },
         {
@@ -518,7 +518,7 @@
          "items": [
           "HR document templates, generated drafts, saved document workflows, exports, and workspace review tools.",
           "Jurisdiction-specific HR compliance guidance, checklist workflows, employer profile context, and employee-lifecycle workflow support.",
-          "AI-assisted Hart responses, document generation support, and practical workflow guidance.",
+          "AI-assisted Ellis responses, document generation support, and practical workflow guidance.",
           "Billing, plan gates, usage metering, beta features, and optional electronic signature workflows."
          ]
         },
@@ -608,7 +608,7 @@
         },
         {
          "t": "p",
-         "text": "Dutiva does not sell Customer Data. Dutiva does not use customer HR documents or Hart messages for third-party advertising."
+         "text": "Dutiva does not sell Customer Data. Dutiva does not use customer HR documents or Ellis messages for third-party advertising."
         },
         {
          "t": "p",
@@ -845,7 +845,7 @@
          "items": [
           "des modèles de documents RH, des ébauches générées, des processus documentaires sauvegardés, des exportations et des outils de révision dans l’espace de travail ;",
           "un accompagnement RH propre à la province, au territoire ou au régime applicable, des listes de contrôle, le contexte du profil employeur et un soutien aux processus liés au cycle de vie de l’employé ;",
-          "des réponses de Hart, assistées par l’IA, un soutien à la génération de documents et un accompagnement pratique des processus ;",
+          "des réponses d’Ellis, assistées par l’IA, un soutien à la génération de documents et un accompagnement pratique des processus ;",
           "la facturation, les limites par forfait, le suivi de l’utilisation, les fonctionnalités bêta et les processus facultatifs de signature électronique."
          ]
         },
@@ -935,7 +935,7 @@
         },
         {
          "t": "p",
-         "text": "Dutiva ne vend pas les Données du client. Dutiva n’utilise pas les documents RH des clients ni les messages envoyés à Hart à des fins de publicité de tiers."
+         "text": "Dutiva ne vend pas les Données du client. Dutiva n’utilise pas les documents RH des clients ni les messages envoyés à Ellis à des fins de publicité de tiers."
         },
         {
          "t": "p",
@@ -1161,7 +1161,7 @@
       }
      ],
      "callout": [
-      "Dutiva Canada Inc. (“Dutiva,” “we,” “us,” or “our”) provides HR compliance software for Canadian employers, HR professionals, and business operators. This Privacy Policy explains how we collect, use, disclose, retain, and protect personal information when you use Dutiva, including our website, application, Hart, document workflows, beta access, support, and related services.",
+      "Dutiva Canada Inc. (“Dutiva,” “we,” “us,” or “our”) provides HR compliance software for Canadian employers, HR professionals, and business operators. This Privacy Policy explains how we collect, use, disclose, retain, and protect personal information when you use Dutiva, including our website, application, Ellis, document workflows, beta access, support, and related services.",
       "This Policy is designed to support compliance with the Personal Information Protection and Electronic Documents Act (PIPEDA) and applicable provincial privacy laws, including Quebec privacy requirements where they apply. It does not replace any separate Data Processing Agreement, subscription agreement, or organization-specific privacy obligations that may apply to your use of Dutiva."
      ],
      "sections": [
@@ -1199,7 +1199,7 @@
           "Account information — name, work email, authentication details, organization name, province or territory, role, plan, account status, and related account settings.",
           "Workspace information — onboarding answers, employer profile details, selected province, territory, or applicable federal regime, organization size, preferred language, workflow preferences, saved settings, and in-app configuration choices.",
           "Document information — document titles, template selections, jurisdiction or coverage-context codes, document inputs, saved drafts, generated documents, lifecycle status, export records, and electronic-signature workflow records.",
-          "Hart messages — messages you submit to Hart, limited conversation history needed to provide the response, selected province, territory, or applicable federal regime, retrieved guidance context, and limited workspace context needed to make the response useful.",
+          "Ellis messages — messages you submit to Ellis, limited conversation history needed to provide the response, selected province, territory, or applicable federal regime, retrieved guidance context, and limited workspace context needed to make the response useful.",
           "Usage, device, and security data — log data, IP address, browser and device information, pages or features used, timestamps, rate-limit signals, error logs, authentication events, and security events generated by our infrastructure.",
           "Billing data — subscription status, invoice, payment, tax, and billing portal information processed through Stripe. Dutiva does not store full card numbers or banking credentials.",
           "Beta, support, and communications data — beta waitlist submissions, feedback consent, support messages, survey responses, transactional email records, and communication preferences."
@@ -1220,7 +1220,7 @@
           "provide, authenticate, operate, maintain, and secure the Dutiva service;",
           "create accounts, manage access, apply plan limits, and support organization-level administration;",
           "generate, save, review, export, and administer HR documents and electronic-signature workflows;",
-          "deliver Hart responses, retrieve relevant guidance context, and improve the reliability and safety of HR compliance workflows;",
+          "deliver Ellis responses, retrieve relevant guidance context, and improve the reliability and safety of HR compliance workflows;",
           "process subscriptions, invoices, receipts, account notices, support requests, and service updates;",
           "measure aggregate feature usage, troubleshoot errors, prevent abuse, enforce rate limits, and monitor service performance;",
           "protect the security, availability, integrity, and lawful operation of Dutiva; and",
@@ -1229,7 +1229,7 @@
         },
         {
          "t": "p",
-         "text": "We do not sell personal information. We do not use customer HR documents or Hart messages for third-party advertising."
+         "text": "We do not sell personal information. We do not use customer HR documents or Ellis messages for third-party advertising."
         }
        ]
       },
@@ -1248,7 +1248,7 @@
          "t": "list",
          "items": [
           "Infrastructure and hosting — Supabase (database, authentication, storage, and edge functions) and Vercel (hosting, serverless functions, deployment, and operational logs) store and process account, workspace, document, and operational data needed to run Dutiva.",
-          "AI inference — DigitalOcean Gradient AI processes Hart message content and limited context to generate responses. Data is sent only as needed for inference. Under Dutiva’s arrangement, customer content is not used to train third-party foundation models.",
+          "AI inference — DigitalOcean Gradient AI processes Ellis message content and limited context to generate responses. Data is sent only as needed for inference. Under Dutiva’s arrangement, customer content is not used to train third-party foundation models.",
           "Payments — Stripe processes subscription, payment, invoice, tax, and billing portal data. Dutiva does not store full card numbers or banking credentials.",
           "Email — Resend (or an equivalent transactional email provider) delivers account, billing, document, and support emails.",
           "Network, security, and availability — Cloudflare provides DNS, network security, performance, and availability services, and may provide bot protection on public forms when configured.",
@@ -1281,7 +1281,7 @@
           "Optional processing — beta feedback communications, optional marketing communications, third-party website analytics (Google Tag Manager and Google Analytics), and first-party support analytics are optional. These load or run only when you have granted consent through the consent banner or an explicit preference control, except where a communication is transactional and necessary to the service you requested.",
           "Customer-controlled data — where an employer or organization enters personal information about employees, candidates, contractors, or other individuals, that organization is responsible for having the authority, consent, notice, and internal policies required to use Dutiva for that information.",
           "Withdrawal — you may withdraw optional consent by using unsubscribe or preference controls where available, adjusting consent through the consent banner where applicable, or contacting us at privacy@dutiva.ca. Withdrawing optional consent does not affect processing that is required to provide the service, maintain security, complete billing, or meet legal obligations.",
-          "Hart — Hart is a core product feature. You cannot opt out of Hart processing while using Hart; you can choose not to use Hart. See Sections 7 and 8 for AI and automated-processing notices."
+          "Ellis — Ellis is a core product feature. You cannot opt out of Ellis processing while using Ellis; you can choose not to use Ellis. See Sections 7 and 8 for AI and automated-processing notices."
          ]
         }
        ]
@@ -1300,28 +1300,28 @@
        ]
       },
       {
-       "heading": "7. Notice about Hart, the AI assistant",
+       "heading": "7. Notice about Ellis, the AI assistant",
        "blocks": [
         {
          "t": "p",
-         "text": "Hart is an AI-powered workflow guidance feature. Hart messages are sent to our server-side Hart endpoint and then, where needed, to a third-party AI model provider for inference. We do not include payment details in AI requests, and we limit workspace context to the fields needed to make the response useful."
+         "text": "Ellis is an AI-powered workflow guidance feature. Ellis messages are sent to our server-sid’Ellis endpoint and then, where needed, to a third-party AI model provider for inference. We do not include payment details in AI requests, and we limit workspace context to the fields needed to make the response useful."
         },
         {
          "t": "p",
-         "text": "When you use Hart, keep the following in mind:"
+         "text": "When you use Ellis, keep the following in mind:"
         },
         {
          "t": "list",
          "items": [
-          "Do not submit social insurance numbers, medical records, banking credentials, personal health information, or highly sensitive employee records to Hart unless Dutiva expressly provides a controlled workflow for that type of information.",
-          "Hart responses are generated by AI and are not reviewed by a lawyer before delivery.",
-          "Hart responses provide general HR workflow support and compliance-oriented guidance. They are not legal advice and should not be treated as a substitute for professional review.",
+          "Do not submit social insurance numbers, medical records, banking credentials, personal health information, or highly sensitive employee records to Ellis unless Dutiva expressly provides a controlled workflow for that type of information.",
+          "Ellis responses are generated by AI and are not reviewed by a lawyer before delivery.",
+          "Ellis responses provide general HR workflow support and compliance-oriented guidance. They are not legal advice and should not be treated as a substitute for professional review.",
           "Dutiva does not make employment decisions for you. Employers, HR professionals, and authorized users remain responsible for reviewing outputs and making workplace decisions."
          ]
         },
         {
          "t": "p",
-         "text": "Dutiva does not use customer Hart prompts or generated HR documents to train third-party foundation models unless a separate written agreement or explicit opt-in provides otherwise."
+         "text": "Dutiva does not use customer Ellis prompts or generated HR documents to train third-party foundation models unless a separate written agreement or explicit opt-in provides otherwise."
         },
         {
          "t": "p",
@@ -1362,7 +1362,7 @@
          "items": [
           "Account and workspace data — retained while the account is active, then deleted or anonymized after account deletion unless retained for legal, billing, security, support, audit, or dispute purposes.",
           "Generated documents, inputs, and saved drafts — retained until a user or authorized administrator deletes or archives them, the account is deleted, or a required retention period ends, subject to legal, security, and backup limitations.",
-          "Hart messages and AI workflow context — current browser workflows may keep conversation state for the in-session user experience. Server-side calls may process limited context for inference, safety, troubleshooting, rate limiting, and service reliability.",
+          "Ellis messages and AI workflow context — current browser workflows may keep conversation state for the in-session user experience. Server-side calls may process limited context for inference, safety, troubleshooting, rate limiting, and service reliability.",
           "First-party support analytics raw event data — retained for 90 days, then deleted. Daily aggregates, which no longer identify an individual in a reasonably foreseeable way, are retained indefinitely.",
           "Billing, tax, security, and audit records — retained for required statutory or operational periods.",
           "Backups — retained until they expire through the normal backup lifecycle. Backups may not allow selective deletion before expiry, but they are protected by access controls and are not used for ordinary production access.",
@@ -1498,7 +1498,7 @@
       }
      ],
      "callout": [
-      "Dutiva Canada Inc. (« Dutiva », « nous », « notre » ou « nos ») fournit un logiciel de conformité RH destiné aux employeurs, aux professionnels des RH et aux responsables d’entreprise au Canada. La présente Politique de confidentialité explique comment nous recueillons, utilisons, communiquons, conservons et protégeons les renseignements personnels lorsque vous utilisez Dutiva, y compris notre site Web, notre application, Hart, les processus documentaires, l’accès bêta, le soutien et les services connexes.",
+      "Dutiva Canada Inc. (« Dutiva », « nous », « notre » ou « nos ») fournit un logiciel de conformité RH destiné aux employeurs, aux professionnels des RH et aux responsables d’entreprise au Canada. La présente Politique de confidentialité explique comment nous recueillons, utilisons, communiquons, conservons et protégeons les renseignements personnels lorsque vous utilisez Dutiva, y compris notre site Web, notre application, Ellis, les processus documentaires, l’accès bêta, le soutien et les services connexes.",
       "La présente Politique est conçue pour soutenir la conformité à la Loi sur la protection des renseignements personnels et les documents électroniques (LPRPDE) et aux lois provinciales applicables en matière de protection des renseignements personnels, y compris les exigences québécoises lorsqu’elles s’appliquent. Elle ne remplace pas tout accord de traitement des données, contrat d’abonnement ou obligation de protection des renseignements personnels propre à votre organisation qui pourrait s’appliquer à votre utilisation de Dutiva."
      ],
      "sections": [
@@ -1536,7 +1536,7 @@
           "Renseignements de compte — nom, adresse courriel professionnelle, renseignements d’authentification, nom de l’organisation, province ou territoire, rôle, forfait, état du compte et paramètres connexes du compte.",
           "Renseignements de l’espace de travail — réponses d’intégration, renseignements sur le profil de l’employeur, province, territoire ou régime fédéral applicable sélectionné, taille de l’organisation, langue préférée, préférences liées aux processus, paramètres enregistrés et choix de configuration dans l’application.",
           "Renseignements liés aux documents — titres de documents, choix de modèles, codes de territoire ou de contexte de couverture, données saisies dans les documents, ébauches enregistrées, documents générés, état du cycle de vie, dossiers d’exportation et dossiers liés aux processus de signature électronique.",
-          "Messages à Hart — messages que vous soumettez à Hart, historique limité de conversation nécessaire pour fournir la réponse, province, territoire ou régime fédéral applicable sélectionné, contexte d’accompagnement récupéré et contexte limité de l’espace de travail nécessaire pour rendre la réponse utile.",
+          "Messages à Ellis — messages que vous soumettez à Ellis, historique limité de conversation nécessaire pour fournir la réponse, province, territoire ou régime fédéral applicable sélectionné, contexte d’accompagnement récupéré et contexte limité de l’espace de travail nécessaire pour rendre la réponse utile.",
           "Données d’utilisation, d’appareil et de sécurité — données de journalisation, adresse IP, renseignements sur le navigateur et l’appareil, pages ou fonctionnalités utilisées, horodatages, signaux de limitation de débit, journaux d’erreurs, événements d’authentification et événements de sécurité générés par notre infrastructure.",
           "Données de facturation — état de l’abonnement, factures, paiements, taxes et renseignements liés au portail de facturation traités par Stripe. Dutiva ne conserve pas les numéros complets de carte ni les identifiants bancaires.",
           "Données liées à la bêta, au soutien et aux communications — inscriptions à la liste d’attente bêta, consentement aux commentaires, messages de soutien, réponses à des sondages, dossiers de courriels transactionnels et préférences de communication."
@@ -1557,7 +1557,7 @@
           "fournir, authentifier, exploiter, maintenir et sécuriser le service Dutiva ;",
           "créer des comptes, gérer les accès, appliquer les limites des forfaits et soutenir l’administration au niveau de l’organisation ;",
           "générer, enregistrer, réviser, exporter et administrer des documents RH et des processus de signature électronique ;",
-          "fournir les réponses de Hart, récupérer le contexte d’accompagnement pertinent et améliorer la fiabilité et la sécurité des processus de conformité RH ;",
+          "fournir les réponses d’Ellis, récupérer le contexte d’accompagnement pertinent et améliorer la fiabilité et la sécurité des processus de conformité RH ;",
           "traiter les abonnements, factures, reçus, avis de compte, demandes de soutien et mises à jour du service ;",
           "mesurer l’utilisation globale des fonctionnalités, résoudre les erreurs, prévenir les abus, appliquer les limites de débit et surveiller le rendement du service ;",
           "protéger la sécurité, la disponibilité, l’intégrité et l’exploitation licite de Dutiva ;",
@@ -1566,7 +1566,7 @@
         },
         {
          "t": "p",
-         "text": "Nous ne vendons pas de renseignements personnels. Nous n’utilisons pas les documents RH des clients ni les messages à Hart à des fins de publicité de tiers."
+         "text": "Nous ne vendons pas de renseignements personnels. Nous n’utilisons pas les documents RH des clients ni les messages à Ellis à des fins de publicité de tiers."
         }
        ]
       },
@@ -1585,7 +1585,7 @@
          "t": "list",
          "items": [
           "Infrastructure et hébergement — Supabase (base de données, authentification, stockage et fonctions en périphérie) et Vercel (hébergement, fonctions sans serveur, déploiement et journaux opérationnels) stockent et traitent les données de compte, d’espace de travail, de documents et opérationnelles nécessaires au fonctionnement de Dutiva.",
-          "Inférence par IA — DigitalOcean Gradient AI traite le contenu des messages à Hart et un contexte limité pour produire des réponses. Les données ne sont transmises que dans la mesure nécessaire à l’inférence. Selon l’entente de Dutiva, le contenu des clients n’est pas utilisé pour entraîner des modèles de fondation de tiers.",
+          "Inférence par IA — DigitalOcean Gradient AI traite le contenu des messages à Ellis et un contexte limité pour produire des réponses. Les données ne sont transmises que dans la mesure nécessaire à l’inférence. Selon l’entente de Dutiva, le contenu des clients n’est pas utilisé pour entraîner des modèles de fondation de tiers.",
           "Paiements — Stripe traite les données d’abonnement, de paiement, de facturation, de taxes et du portail de facturation. Dutiva ne conserve pas les numéros complets de carte ni les identifiants bancaires.",
           "Courriel — Resend (ou un fournisseur équivalent de courriels transactionnels) transmet les courriels liés au compte, à la facturation, aux documents et au soutien.",
           "Réseau, sécurité et disponibilité — Cloudflare fournit les services DNS, de sécurité réseau, de performance et de disponibilité, et peut fournir une protection contre les robots sur les formulaires publics lorsqu’elle est configurée.",
@@ -1618,7 +1618,7 @@
           "Traitement facultatif — les communications liées aux commentaires sur la bêta, les communications de marketing facultatives, l’analytique de site Web de tiers (Google Tag Manager et Google Analytics) et l’analytique de support interne sont facultatives. Elles ne se chargent ou ne s’exécutent que lorsque vous avez accordé votre consentement au moyen de la bannière de consentement ou d’un contrôle de préférences explicite, sauf lorsqu’une communication est transactionnelle et nécessaire au service demandé.",
           "Données contrôlées par le client — lorsqu’un employeur ou une organisation saisit des renseignements personnels concernant des employés, des candidats, des contractuels ou d’autres personnes, cette organisation est responsable de disposer de l’autorité, du consentement, des avis et des politiques internes requis pour utiliser Dutiva à l’égard de ces renseignements.",
           "Retrait — vous pouvez retirer un consentement facultatif en utilisant les mécanismes de désabonnement ou de préférences lorsqu’ils sont disponibles, en ajustant le consentement au moyen de la bannière de consentement le cas échéant, ou en communiquant avec nous à l’adresse privacy@dutiva.ca. Le retrait d’un consentement facultatif n’affecte pas le traitement requis pour fournir le service, maintenir la sécurité, compléter la facturation ou respecter les obligations légales.",
-          "Hart — Hart est une fonctionnalité principale du produit. Vous ne pouvez pas refuser le traitement de Hart tout en l’utilisant ; vous pouvez choisir de ne pas utiliser Hart. Voir les sections 7 et 8 pour les avis relatifs à l’IA et au traitement automatisé."
+          "Ellis — Ellis est une fonctionnalité principale du produit. Vous ne pouvez pas refuser le traitement d’Ellis tout en l’utilisant ; vous pouvez choisir de ne pas utiliser Ellis. Voir les sections 7 et 8 pour les avis relatifs à l’IA et au traitement automatisé."
          ]
         }
        ]
@@ -1637,28 +1637,28 @@
        ]
       },
       {
-       "heading": "7. Avis relatif à Hart, l’assistante IA",
+       "heading": "7. Avis relatif à Ellis, l’assistante IA",
        "blocks": [
         {
          "t": "p",
-         "text": "Hart est une fonctionnalité d’accompagnement des processus assistée par l’IA. Les messages à Hart sont envoyés à notre point de terminaison serveur de Hart puis, au besoin, à un fournisseur tiers de modèles d’IA aux fins de produire la réponse. Nous n’incluons pas les renseignements de paiement dans les requêtes d’IA, et nous limitons le contexte de l’espace de travail aux champs nécessaires pour rendre la réponse utile."
+         "text": "Ellis est une fonctionnalité d’accompagnement des processus assistée par l’IA. Les messages à Ellis sont envoyés à notre point de terminaison serveur d’Ellis puis, au besoin, à un fournisseur tiers de modèles d’IA aux fins de produire la réponse. Nous n’incluons pas les renseignements de paiement dans les requêtes d’IA, et nous limitons le contexte de l’espace de travail aux champs nécessaires pour rendre la réponse utile."
         },
         {
          "t": "p",
-         "text": "Lorsque vous utilisez Hart, gardez les points suivants à l’esprit :"
+         "text": "Lorsque vous utilisez Ellis, gardez les points suivants à l’esprit :"
         },
         {
          "t": "list",
          "items": [
-          "Ne soumettez pas de numéros d’assurance sociale, de dossiers médicaux, d’identifiants bancaires, de renseignements personnels sur la santé ou de dossiers d’employés hautement sensibles à Hart, sauf si Dutiva fournit expressément un processus contrôlé pour ce type de renseignements.",
-          "Les réponses de Hart sont générées par l’IA et ne sont pas examinées par un avocat avant leur transmission.",
-          "Les réponses de Hart fournissent un soutien général aux processus RH et un accompagnement axé sur la conformité. Elles ne constituent pas des conseils juridiques et ne doivent pas être traitées comme un substitut à un examen professionnel.",
+          "Ne soumettez pas de numéros d’assurance sociale, de dossiers médicaux, d’identifiants bancaires, de renseignements personnels sur la santé ou de dossiers d’employés hautement sensibles à Ellis, sauf si Dutiva fournit expressément un processus contrôlé pour ce type de renseignements.",
+          "Les réponses d’Ellis sont générées par l’IA et ne sont pas examinées par un avocat avant leur transmission.",
+          "Les réponses d’Ellis fournissent un soutien général aux processus RH et un accompagnement axé sur la conformité. Elles ne constituent pas des conseils juridiques et ne doivent pas être traitées comme un substitut à un examen professionnel.",
           "Dutiva ne prend pas de décisions d’emploi pour vous. Les employeurs, professionnels des RH et utilisateurs autorisés demeurent responsables de réviser les résultats et de prendre les décisions relatives au milieu de travail."
          ]
         },
         {
          "t": "p",
-         "text": "Dutiva n’utilise pas les messages à Hart ni les documents RH générés des clients pour entraîner des modèles de fondation de tiers, sauf si un accord écrit distinct ou un consentement explicite prévoit autrement."
+         "text": "Dutiva n’utilise pas les messages à Ellis ni les documents RH générés des clients pour entraîner des modèles de fondation de tiers, sauf si un accord écrit distinct ou un consentement explicite prévoit autrement."
         },
         {
          "t": "p",
@@ -1699,7 +1699,7 @@
          "items": [
           "Données de compte et d’espace de travail — conservées tant que le compte est actif, puis supprimées ou anonymisées après la suppression du compte, sauf conservation requise à des fins juridiques, de facturation, de sécurité, de soutien, d’audit ou de différend.",
           "Documents générés, données saisies et ébauches enregistrées — conservés jusqu’à ce qu’un utilisateur ou un administrateur autorisé les supprime ou les archive, que le compte soit supprimé, ou qu’une période de conservation requise prenne fin, sous réserve des limitations juridiques, de sécurité et de sauvegarde.",
-          "Messages à Hart et contexte de processus d’IA — les processus actuels dans le navigateur peuvent conserver l’état de conversation pour l’expérience utilisateur en session. Les appels côté serveur peuvent traiter un contexte limité aux fins d’inférence, de sécurité, de dépannage, de limitation de débit et de fiabilité du service.",
+          "Messages à Ellis et contexte de processus d’IA — les processus actuels dans le navigateur peuvent conserver l’état de conversation pour l’expérience utilisateur en session. Les appels côté serveur peuvent traiter un contexte limité aux fins d’inférence, de sécurité, de dépannage, de limitation de débit et de fiabilité du service.",
           "Données brutes d’événements d’analytique de support interne — conservées pendant 90 jours, puis supprimées. Les agrégats quotidiens, qui ne permettent plus d’identifier une personne de façon raisonnablement prévisible, sont conservés indéfiniment.",
           "Dossiers de facturation, de taxes, de sécurité et d’audit — conservés pendant les périodes statutaires ou opérationnelles requises.",
           "Sauvegardes — conservées jusqu’à leur expiration dans le cycle normal de sauvegarde. Les sauvegardes peuvent ne pas permettre une suppression sélective avant l’expiration, mais elles sont protégées par des contrôles d’accès et ne sont pas utilisées pour l’accès ordinaire en production.",
@@ -1875,7 +1875,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Using Dutiva, contacting Dutiva support, generating documents, or asking Hart questions does not create a solicitor-client, attorney-client, paralegal-client, consultant-client, fiduciary, or other professional advisory relationship."
+         "text": "Using Dutiva, contacting Dutiva support, generating documents, or asking Ellis questions does not create a solicitor-client, attorney-client, paralegal-client, consultant-client, fiduciary, or other professional advisory relationship."
         },
         {
          "t": "p",
@@ -2057,7 +2057,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "L’utilisation de Dutiva, la communication avec le soutien de Dutiva, la génération de documents ou les questions posées à Hart ne créent aucune relation avocat-client, parajuriste-client, consultant-client, fiduciaire ou autre relation professionnelle de conseil."
+         "text": "L’utilisation de Dutiva, la communication avec le soutien de Dutiva, la génération de documents ou les questions posées à Ellis ne créent aucune relation avocat-client, parajuriste-client, consultant-client, fiduciaire ou autre relation professionnelle de conseil."
         },
         {
          "t": "p",
@@ -2265,7 +2265,7 @@
           "Authentication: Supabase session storage keeps you signed in and supports secure magic-link authentication.",
           "Security and reliability: Infrastructure providers may use operational cookies, logs, and request metadata to route traffic, prevent abuse, maintain availability, and protect the service.",
           "Public-site security trustmark: the marketing site loads TrustedSite (Halo Security) so visitors can see website security-scan status. That script may set cookies or similar storage on TrustedSite’s domain. It is not loaded in the signed-in workspace and is not used for advertising.",
-          "Workflow continuity: In-browser state helps prevent disruption while you move through onboarding, document, Hart, and workspace flows.",
+          "Workflow continuity: In-browser state helps prevent disruption while you move through onboarding, document, Ellis, and workspace flows.",
           "Billing and checkout: Stripe may use cookies or similar technologies when you access checkout, invoices, the billing portal, or related payment workflows.",
           "Without necessary storage, account access, security features, billing workflows, and core application features may not work."
          ]
@@ -2460,7 +2460,7 @@
           "Authentification : le stockage de session de Supabase permet de maintenir votre connexion et de prendre en charge l’authentification sécurisée par lien de connexion.",
           "Sécurité et fiabilité : les fournisseurs d’infrastructure peuvent utiliser des témoins opérationnels, des journaux et des métadonnées de requête pour acheminer le trafic, prévenir les abus, maintenir la disponibilité et protéger le service.",
           "Sceau de sécurité du site public : le site marketing charge TrustedSite (Halo Security) pour que les visiteurs puissent voir l’état du balayage de sécurité du site. Ce script peut déposer des témoins ou un stockage similaire sur le domaine de TrustedSite. Il n’est pas chargé dans l’espace de travail authentifié et n’est pas utilisé à des fins publicitaires.",
-          "Continuité des processus : l’état conservé dans le navigateur aide à éviter les interruptions lorsque vous progressez dans les processus d’intégration, de documents, de Hart et d’espace de travail.",
+          "Continuité des processus : l’état conservé dans le navigateur aide à éviter les interruptions lorsque vous progressez dans les processus d’intégration, de documents, d’Ellis et d’espace de travail.",
           "Facturation et paiement : Stripe peut utiliser des témoins ou des technologies similaires lorsque vous accédez au paiement, aux factures, au portail de facturation ou aux processus de paiement connexes.",
           "Sans ce stockage nécessaire, l’accès au compte, les fonctions de sécurité, les processus de facturation et les principales fonctions de l’application pourraient ne pas fonctionner."
          ]
@@ -2668,7 +2668,7 @@
         },
         {
          "t": "p",
-         "text": "We are conducting accessibility reviews, remediating issues on a rolling basis, and prioritizing WCAG 2.1 Level AA conformance for core user flows, including account access, navigation, Hart, document generation, workspace review, billing and account management, and support. We also monitor WCAG 2.2 guidance as the product evolves."
+         "text": "We are conducting accessibility reviews, remediating issues on a rolling basis, and prioritizing WCAG 2.1 Level AA conformance for core user flows, including account access, navigation, Ellis, document generation, workspace review, billing and account management, and support. We also monitor WCAG 2.2 guidance as the product evolves."
         }
        ]
       },
@@ -2706,7 +2706,7 @@
          "t": "list",
          "items": [
           "Some dynamically generated document content may not always be announced reliably by all screen readers.",
-          "Hart’s interface is undergoing review for streaming responses, screen reader announcements, live-region behaviour, and focus management.",
+          "Ellis’s interface is undergoing review for streaming responses, screen reader announcements, live-region behaviour, and focus management.",
           "Some data tables, calculator-style components, and workflow status views may require enhanced table semantics, ARIA annotations, or header associations in certain browser and assistive-technology combinations.",
           "Some third-party checkout, authentication, analytics, or embedded service flows may have accessibility behaviours outside Dutiva’s direct control.",
           "Newly released beta features may require additional accessibility testing after deployment.",
@@ -2887,7 +2887,7 @@
         },
         {
          "t": "p",
-         "text": "Nous effectuons des examens d’accessibilité, corrigeons les problèmes de façon continue et accordons la priorité à la conformité WCAG 2.1, niveau AA, dans les principaux parcours utilisateurs, notamment l’accès au compte, la navigation, Hart, la génération de documents, la révision dans l’espace de travail, la facturation, la gestion du compte et le soutien. Nous suivons également l’évolution des WCAG 2.2 à mesure que le produit évolue."
+         "text": "Nous effectuons des examens d’accessibilité, corrigeons les problèmes de façon continue et accordons la priorité à la conformité WCAG 2.1, niveau AA, dans les principaux parcours utilisateurs, notamment l’accès au compte, la navigation, Ellis, la génération de documents, la révision dans l’espace de travail, la facturation, la gestion du compte et le soutien. Nous suivons également l’évolution des WCAG 2.2 à mesure que le produit évolue."
         }
        ]
       },
@@ -2925,7 +2925,7 @@
          "t": "list",
          "items": [
           "certains contenus de documents générés dynamiquement peuvent ne pas toujours être annoncés de façon fiable par tous les lecteurs d’écran ;",
-          "l’interface de Hart, l’assistante IA, fait l’objet d’un examen concernant les réponses en continu, les annonces par lecteur d’écran, le comportement des régions dynamiques et la gestion du focus ;",
+          "l’interface d’Ellis, l’assistante IA, fait l’objet d’un examen concernant les réponses en continu, les annonces par lecteur d’écran, le comportement des régions dynamiques et la gestion du focus ;",
           "certains tableaux de données, composants de type calculateur et vues d’état des processus peuvent nécessiter des sémantiques de tableau, des annotations ARIA ou des associations d’en-têtes améliorées dans certaines combinaisons de navigateurs et de technologies d’assistance ;",
           "certains processus tiers de paiement, d’authentification, d’analyse ou de services intégrés peuvent présenter des comportements d’accessibilité qui échappent au contrôle direct de Dutiva ;",
           "les nouvelles fonctionnalités bêta peuvent nécessiter des essais d’accessibilité supplémentaires après leur déploiement ;",
@@ -3099,7 +3099,7 @@
      ],
      "callout": [
       "This PIPEDA Compliance Statement explains how Dutiva Canada Inc. (“Dutiva,” “we,” “us,” or “our”) designs its privacy program around the 10 fair information principles under the Personal Information Protection and Electronic Documents Act (PIPEDA).",
-      "This Statement summarizes program controls, public commitments, and operating practices that support responsible handling of personal information in Dutiva’s website, application, Hart, document workflows, beta access, support, and related services.",
+      "This Statement summarizes program controls, public commitments, and operating practices that support responsible handling of personal information in Dutiva’s website, application, Ellis, document workflows, beta access, support, and related services.",
       "This Statement should be read with Dutiva’s Privacy Policy, Data Processing Agreement, Data Retention and Deletion Policy, Incident and Breach Response Policy, Cookie Policy, AI Usage Disclosure, AI & Technology Policy, and any applicable subscription or order terms. It is not an independent audit, certification, or legal opinion."
      ],
      "sections": [
@@ -3116,7 +3116,7 @@
         },
         {
          "t": "p",
-         "text": "Where a customer submits personal information about employees, candidates, contractors, or other individuals into Dutiva for HR workflows, generated documents, Hart context, electronic-signature workflows, or saved records, the customer generally determines the purposes for that processing and Dutiva processes the information as a service provider or processor, subject to the Data Processing Agreement and applicable customer instructions."
+         "text": "Where a customer submits personal information about employees, candidates, contractors, or other individuals into Dutiva for HR workflows, generated documents, Ellis context, electronic-signature workflows, or saved records, the customer generally determines the purposes for that processing and Dutiva processes the information as a service provider or processor, subject to the Data Processing Agreement and applicable customer instructions."
         },
         {
          "t": "p",
@@ -3150,7 +3150,7 @@
         },
         {
          "t": "p",
-         "text": "Core purposes include account access, authentication, HR document workflows, Hart responses, employer-profile context, billing, support, product security, usage metering, service reliability, legal compliance, tax and accounting records, incident response, and audit needs."
+         "text": "Core purposes include account access, authentication, HR document workflows, Ellis responses, employer-profile context, billing, support, product security, usage metering, service reliability, legal compliance, tax and accounting records, incident response, and audit needs."
         },
         {
          "t": "p",
@@ -3184,7 +3184,7 @@
         },
         {
          "t": "p",
-         "text": "Dutiva limits Hart context and AI requests to the message content and workspace context reasonably needed to produce useful workflow guidance. Product guidance warns users not to enter social insurance numbers, payment card numbers, banking credentials, medical records, protected health information, or highly sensitive employee records unless a specific Dutiva workflow expressly supports that data type."
+         "text": "Dutiva limits Ellis context and AI requests to the message content and workspace context reasonably needed to produce useful workflow guidance. Product guidance warns users not to enter social insurance numbers, payment card numbers, banking credentials, medical records, protected health information, or highly sensitive employee records unless a specific Dutiva workflow expressly supports that data type."
         },
         {
          "t": "p",
@@ -3201,7 +3201,7 @@
         },
         {
          "t": "p",
-         "text": "Dutiva does not sell personal information. Dutiva does not use customer HR documents or Hart messages for third-party advertising."
+         "text": "Dutiva does not sell personal information. Dutiva does not use customer HR documents or Ellis messages for third-party advertising."
         },
         {
          "t": "p",
@@ -3222,7 +3222,7 @@
         },
         {
          "t": "p",
-         "text": "Product settings, profile flows, workspace configuration, and support channels allow users to update information used by the dashboard, Hart, document generator, workspace, billing, and related workflows where applicable."
+         "text": "Product settings, profile flows, workspace configuration, and support channels allow users to update information used by the dashboard, Ellis, document generator, workspace, billing, and related workflows where applicable."
         },
         {
          "t": "p",
@@ -3256,7 +3256,7 @@
         },
         {
          "t": "p",
-         "text": "Dutiva’s Privacy Policy describes information categories, purposes, service providers, cross-border processing, processing by Hart (AI assistant), automated processing, retention, individual rights, cookies, security, and contact information."
+         "text": "Dutiva’s Privacy Policy describes information categories, purposes, service providers, cross-border processing, processing by Ellis (AI assistant), automated processing, retention, individual rights, cookies, security, and contact information."
         },
         {
          "t": "p",
@@ -3400,7 +3400,7 @@
      "callout": [
       "Juridique | Dernière mise à jour le 1er juin 2026 | Entrée en vigueur le 1er juin 2026",
       "Le présent Énoncé de conformité à la LPRPDE explique comment Dutiva Canada Inc. (« Dutiva », « nous », « notre » ou « nos ») conçoit son programme de protection des renseignements personnels autour des dix principes relatifs à l’équité dans le traitement de l’information prévus par la Loi sur la protection des renseignements personnels et les documents électroniques (LPRPDE).",
-      "Le présent Énoncé résume les contrôles du programme, les engagements publics et les pratiques opérationnelles qui soutiennent le traitement responsable des renseignements personnels dans le site Web, l’application, Hart, les processus documentaires, l’accès bêta, le soutien et les services connexes de Dutiva.",
+      "Le présent Énoncé résume les contrôles du programme, les engagements publics et les pratiques opérationnelles qui soutiennent le traitement responsable des renseignements personnels dans le site Web, l’application, Ellis, les processus documentaires, l’accès bêta, le soutien et les services connexes de Dutiva.",
       "Le présent Énoncé devrait être lu avec la Politique de confidentialité, l’Accord de traitement des données, la Politique de conservation et de suppression des données, la Politique de réponse aux incidents et aux atteintes, la Politique relative aux témoins, la Divulgation relative à l’utilisation de l’IA, la Politique relative à l’IA et à la technologie et toute condition d’abonnement ou de commande applicable de Dutiva. Il ne constitue pas un audit indépendant, une certification ni un avis juridique."
      ],
      "sections": [
@@ -3417,7 +3417,7 @@
         },
         {
          "t": "p",
-         "text": "Lorsqu’un client soumet dans Dutiva des renseignements personnels concernant des employés, des candidats, des contractuels ou d’autres personnes aux fins des processus RH, des documents générés, du contexte de Hart, des processus de signature électronique ou des dossiers enregistrés, le client détermine généralement les fins de ce traitement et Dutiva traite les renseignements à titre de fournisseur de services ou de sous-traitant, sous réserve de l’Accord de traitement des données et des instructions applicables du client."
+         "text": "Lorsqu’un client soumet dans Dutiva des renseignements personnels concernant des employés, des candidats, des contractuels ou d’autres personnes aux fins des processus RH, des documents générés, du contexte d’Ellis, des processus de signature électronique ou des dossiers enregistrés, le client détermine généralement les fins de ce traitement et Dutiva traite les renseignements à titre de fournisseur de services ou de sous-traitant, sous réserve de l’Accord de traitement des données et des instructions applicables du client."
         },
         {
          "t": "p",
@@ -3451,7 +3451,7 @@
         },
         {
          "t": "p",
-         "text": "Les fins principales comprennent l’accès aux comptes, l’authentification, les processus documentaires RH, les réponses de Hart, le contexte du profil employeur, la facturation, le soutien, la sécurité du produit, le suivi de l’utilisation, la fiabilité du service, la conformité juridique, les dossiers fiscaux et comptables, la réponse aux incidents et les besoins d’audit."
+         "text": "Les fins principales comprennent l’accès aux comptes, l’authentification, les processus documentaires RH, les réponses d’Ellis, le contexte du profil employeur, la facturation, le soutien, la sécurité du produit, le suivi de l’utilisation, la fiabilité du service, la conformité juridique, les dossiers fiscaux et comptables, la réponse aux incidents et les besoins d’audit."
         },
         {
          "t": "p",
@@ -3485,7 +3485,7 @@
         },
         {
          "t": "p",
-         "text": "Dutiva limite le contexte de Hart et les requêtes d’IA au contenu du message et au contexte de l’espace de travail raisonnablement nécessaires pour produire un accompagnement utile des processus. Les indications du produit avertissent les utilisateurs de ne pas saisir de numéros d’assurance sociale, numéros de carte de paiement, identifiants bancaires, dossiers médicaux, renseignements médicaux protégés ou dossiers d’employés hautement sensibles, sauf si un processus précis de Dutiva prend expressément en charge ce type de données."
+         "text": "Dutiva limite le contexte d’Ellis et les requêtes d’IA au contenu du message et au contexte de l’espace de travail raisonnablement nécessaires pour produire un accompagnement utile des processus. Les indications du produit avertissent les utilisateurs de ne pas saisir de numéros d’assurance sociale, numéros de carte de paiement, identifiants bancaires, dossiers médicaux, renseignements médicaux protégés ou dossiers d’employés hautement sensibles, sauf si un processus précis de Dutiva prend expressément en charge ce type de données."
         },
         {
          "t": "p",
@@ -3502,7 +3502,7 @@
         },
         {
          "t": "p",
-         "text": "Dutiva ne vend pas de renseignements personnels. Dutiva n’utilise pas les documents RH des clients ni les messages envoyés à Hart à des fins de publicité de tiers."
+         "text": "Dutiva ne vend pas de renseignements personnels. Dutiva n’utilise pas les documents RH des clients ni les messages envoyés à Ellis à des fins de publicité de tiers."
         },
         {
          "t": "p",
@@ -3523,7 +3523,7 @@
         },
         {
          "t": "p",
-         "text": "Les paramètres du produit, les parcours de profil, la configuration de l’espace de travail et les canaux de soutien permettent aux utilisateurs de mettre à jour les renseignements utilisés par le tableau de bord, Hart, le générateur de documents, l’espace de travail, la facturation et les processus connexes, lorsque cela est applicable."
+         "text": "Les paramètres du produit, les parcours de profil, la configuration de l’espace de travail et les canaux de soutien permettent aux utilisateurs de mettre à jour les renseignements utilisés par le tableau de bord, Ellis, le générateur de documents, l’espace de travail, la facturation et les processus connexes, lorsque cela est applicable."
         },
         {
          "t": "p",
@@ -3557,7 +3557,7 @@
         },
         {
          "t": "p",
-         "text": "La Politique de confidentialité de Dutiva décrit les catégories de renseignements, les fins, les fournisseurs de services, le traitement transfrontalier, le traitement par Hart, l’assistante IA, le traitement automatisé, la conservation, les droits des personnes, les témoins, la sécurité et les coordonnées."
+         "text": "La Politique de confidentialité de Dutiva décrit les catégories de renseignements, les fins, les fournisseurs de services, le traitement transfrontalier, le traitement par Ellis, l’assistante IA, le traitement automatisé, la conservation, les droits des personnes, les témoins, la sécurité et les coordonnées."
         },
         {
          "t": "p",
@@ -3727,11 +3727,11 @@
        "blocks": [
         {
          "t": "p",
-         "text": "This Documentation applies to Dutiva’s handling of personal information where Quebec’s private-sector privacy law applies, including account, website, support, billing, security, product-usage, Hart, document-workflow, and related service information."
+         "text": "This Documentation applies to Dutiva’s handling of personal information where Quebec’s private-sector privacy law applies, including account, website, support, billing, security, product-usage, Ellis, document-workflow, and related service information."
         },
         {
          "t": "p",
-         "text": "For account, website, billing, support, security, and product-operations information that Dutiva collects directly from users, Dutiva is responsible for that processing under applicable privacy law. For personal information that a customer submits, uploads, generates, or otherwise makes available for HR workflows, generated documents, Hart context, e-signature workflows, or saved records, the customer generally determines the purposes of processing and Dutiva acts as a service provider or processor, as described in the Data Processing Agreement."
+         "text": "For account, website, billing, support, security, and product-operations information that Dutiva collects directly from users, Dutiva is responsible for that processing under applicable privacy law. For personal information that a customer submits, uploads, generates, or otherwise makes available for HR workflows, generated documents, Ellis context, e-signature workflows, or saved records, the customer generally determines the purposes of processing and Dutiva acts as a service provider or processor, as described in the Data Processing Agreement."
         },
         {
          "t": "p",
@@ -3812,7 +3812,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Dutiva identifies purposes for collection and limits collection to information needed for account access, HR document workflows, Hart responses, billing, support, security, usage metering, beta access, product operation, and legal compliance."
+         "text": "Dutiva identifies purposes for collection and limits collection to information needed for account access, HR document workflows, Ellis responses, billing, support, security, usage metering, beta access, product operation, and legal compliance."
         },
         {
          "t": "p",
@@ -3854,7 +3854,7 @@
         },
         {
          "t": "p",
-         "text": "Hart responses and generated content are not legal advice and are not reviewed by a lawyer before delivery. Customers and authorized users remain responsible for reviewing outputs, confirming facts, applying workplace context, and obtaining qualified professional review for high-risk matters."
+         "text": "Ellis responses and generated content are not legal advice and are not reviewed by a lawyer before delivery. Customers and authorized users remain responsible for reviewing outputs, confirming facts, applying workplace context, and obtaining qualified professional review for high-risk matters."
         },
         {
          "t": "p",
@@ -4016,11 +4016,11 @@
        "blocks": [
         {
          "t": "p",
-         "text": "La présente Documentation s’applique au traitement des renseignements personnels par Dutiva lorsque la loi québécoise applicable au secteur privé s’applique, y compris les renseignements liés aux comptes, au site Web, au soutien, à la facturation, à la sécurité, à l’utilisation du produit, à Hart, aux processus documentaires et aux services connexes."
+         "text": "La présente Documentation s’applique au traitement des renseignements personnels par Dutiva lorsque la loi québécoise applicable au secteur privé s’applique, y compris les renseignements liés aux comptes, au site Web, au soutien, à la facturation, à la sécurité, à l’utilisation du produit, à Ellis, aux processus documentaires et aux services connexes."
         },
         {
          "t": "p",
-         "text": "Pour les renseignements relatifs aux comptes, au site Web, à la facturation, au soutien, à la sécurité et aux opérations du produit que Dutiva recueille directement auprès des utilisateurs, Dutiva est responsable de ce traitement en vertu des lois applicables en matière de protection des renseignements personnels. Pour les renseignements personnels qu’un client soumet, téléverse, génère ou rend autrement disponibles pour les processus RH, les documents générés, le contexte de Hart, les processus de signature électronique ou les dossiers sauvegardés, le client détermine généralement les fins du traitement, et Dutiva agit comme fournisseur de services ou sous-traitant, comme il est décrit dans l’Accord de traitement des données."
+         "text": "Pour les renseignements relatifs aux comptes, au site Web, à la facturation, au soutien, à la sécurité et aux opérations du produit que Dutiva recueille directement auprès des utilisateurs, Dutiva est responsable de ce traitement en vertu des lois applicables en matière de protection des renseignements personnels. Pour les renseignements personnels qu’un client soumet, téléverse, génère ou rend autrement disponibles pour les processus RH, les documents générés, le contexte d’Ellis, les processus de signature électronique ou les dossiers sauvegardés, le client détermine généralement les fins du traitement, et Dutiva agit comme fournisseur de services ou sous-traitant, comme il est décrit dans l’Accord de traitement des données."
         },
         {
          "t": "p",
@@ -4101,7 +4101,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Dutiva identifie les fins de la collecte et limite la collecte aux renseignements nécessaires pour l’accès au compte, les processus documentaires RH, les réponses de Hart, la facturation, le soutien, la sécurité, le suivi de l’utilisation, l’accès bêta, l’exploitation du produit et la conformité légale."
+         "text": "Dutiva identifie les fins de la collecte et limite la collecte aux renseignements nécessaires pour l’accès au compte, les processus documentaires RH, les réponses d’Ellis, la facturation, le soutien, la sécurité, le suivi de l’utilisation, l’accès bêta, l’exploitation du produit et la conformité légale."
         },
         {
          "t": "p",
@@ -4143,7 +4143,7 @@
         },
         {
          "t": "p",
-         "text": "Les réponses de Hart et le contenu généré ne constituent pas des conseils juridiques et ne sont pas examinés par un avocat avant leur transmission. Les clients et les utilisateurs autorisés demeurent responsables de réviser les résultats, de confirmer les faits, d’appliquer le contexte du milieu de travail et d’obtenir une révision professionnelle qualifiée pour les questions à risque élevé."
+         "text": "Les réponses d’Ellis et le contenu généré ne constituent pas des conseils juridiques et ne sont pas examinés par un avocat avant leur transmission. Les clients et les utilisateurs autorisés demeurent responsables de réviser les résultats, de confirmer les faits, d’appliquer le contexte du milieu de travail et d’obtenir une révision professionnelle qualifiée pour les questions à risque élevé."
         },
         {
          "t": "p",
@@ -5180,8 +5180,8 @@
    "fr": "Politique sur l’IA et la technologie | Dutiva"
   },
   "description": {
-   "en": "AI & Technology Policy: How Hart and generation features are built and used. Official Dutiva Canada Inc. policy document.",
-   "fr": "Politique sur l’IA et la technologie: Comment Hart et les fonctions de génération sont conçus et utilisés. Document officiel Dutiva Canada Inc."
+   "en": "AI & Technology Policy: How Ellis and generation features are built and used. Official Dutiva Canada Inc. policy document.",
+   "fr": "Politique sur l’IA et la technologie: Comment Ellis et les fonctions de génération sont conçus et utilisés. Document officiel Dutiva Canada Inc."
   },
   "body": {
    "en": [
@@ -5221,7 +5221,7 @@
       }
      ],
      "callout": [
-      "This Policy explains the technology used to operate Dutiva, including the current Hart model flow, technology providers, data-handling boundaries, retrieval controls, and safeguards around AI-assisted HR workflows.",
+      "This Policy explains the technology used to operate Dutiva, including the current Ellis model flow, technology providers, data-handling boundaries, retrieval controls, and safeguards around AI-assisted HR workflows.",
       "This Policy should be read together with the Privacy Policy, Terms of Service, Legal Disclaimer, AI Usage Disclosure, Data Processing Agreement, and Data Retention and Deletion Policy."
      ],
      "sections": [
@@ -5239,11 +5239,11 @@
        ]
       },
       {
-       "heading": "2. Current Hart Model Flow",
+       "heading": "2. Current Ellis Model Flow",
        "blocks": [
         {
          "t": "p",
-         "text": "Hart is served through Dutiva’s server-side advisor-chat edge function. The current production configuration routes Hart messages to DigitalOcean Gradient AI and uses DeepSeek 3.2 (`deepseek-3.2`) to generate responses. The provider and model are resolved at request time from Dutiva’s routing table and can change without a software deploy."
+         "text": "Ellis is served through Dutiva’s server-side advisor-chat edge function. The current production configuration routes Ellis messages to DigitalOcean Gradient AI and uses DeepSeek 3.2 (`deepseek-3.2`) to generate responses. The provider and model are resolved at request time from Dutiva’s routing table and can change without a software deploy."
         },
         {
          "t": "p",
@@ -5256,7 +5256,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Hart requests may include:"
+         "text": "Ellis requests may include:"
         },
         {
          "t": "list",
@@ -5275,7 +5275,7 @@
         },
         {
          "t": "p",
-         "text": "Users should not submit social insurance numbers, medical records, personal health information, banking details, protected employee records, collective agreement files, or other highly sensitive employee information to Hart unless Dutiva expressly provides a controlled workflow for that information and the customer has a lawful basis to use it."
+         "text": "Users should not submit social insurance numbers, medical records, personal health information, banking details, protected employee records, collective agreement files, or other highly sensitive employee information to Ellis unless Dutiva expressly provides a controlled workflow for that information and the customer has a lawful basis to use it."
         }
        ]
       },
@@ -5288,7 +5288,7 @@
         },
         {
          "t": "p",
-         "text": "Hart is instructed to use retrieved guidance where available, avoid inventing citations or statutory references, identify assumptions and uncertainty, and flag high-risk matters for qualified HR, legal, payroll, privacy, or other professional review."
+         "text": "Ellis is instructed to use retrieved guidance where available, avoid inventing citations or statutory references, identify assumptions and uncertainty, and flag high-risk matters for qualified HR, legal, payroll, privacy, or other professional review."
         },
         {
          "t": "p",
@@ -5332,7 +5332,7 @@
          "items": [
           "Supabase: authentication, database, storage, edge functions, and app data infrastructure.",
           "Vercel: hosting, serverless functions, deployment, and operational logs.",
-          "DigitalOcean Gradient AI: AI model routing and inference for Hart-related features.",
+          "DigitalOcean Gradient AI: AI model routing and inference for Ellis-related features.",
           "Stripe: subscription billing, checkout, invoices, tax, and payment processing.",
           "Cloudflare: DNS, traffic routing, performance, availability, and network protection.",
           "Google Analytics, if enabled: product or website analytics.",
@@ -5367,11 +5367,11 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Dutiva’s current browser workflow may keep Hart conversation state in-session for user experience and workflow continuity. Dutiva may also process limited operational records, logs, usage signals, and security events to provide, troubleshoot, secure, monitor, and improve the service as described in the Privacy Policy and Data Retention and Deletion Policy."
+         "text": "Dutiva’s current browser workflow may keep Ellis conversation state in-session for user experience and workflow continuity. Dutiva may also process limited operational records, logs, usage signals, and security events to provide, troubleshoot, secure, monitor, and improve the service as described in the Privacy Policy and Data Retention and Deletion Policy."
         },
         {
          "t": "p",
-         "text": "Dutiva does not use customer Hart prompts or generated HR documents to train third-party foundation models unless a separate written agreement or explicit opt-in provides otherwise."
+         "text": "Dutiva does not use customer Ellis prompts or generated HR documents to train third-party foundation models unless a separate written agreement or explicit opt-in provides otherwise."
         },
         {
          "t": "p",
@@ -5455,7 +5455,7 @@
      ],
      "callout": [
       "Juridique | Dernière mise à jour : 15 juillet 2026",
-      "La présente Politique explique les technologies utilisées pour exploiter Dutiva, y compris le fonctionnement actuel de Hart, les fournisseurs technologiques, les limites de traitement des données, les mécanismes de récupération du contexte et les mesures de protection entourant les processus RH assistés par l’IA.",
+      "La présente Politique explique les technologies utilisées pour exploiter Dutiva, y compris le fonctionnement actuel d’Ellis, les fournisseurs technologiques, les limites de traitement des données, les mécanismes de récupération du contexte et les mesures de protection entourant les processus RH assistés par l’IA.",
       "La présente Politique doit être lue avec la Politique de confidentialité, les Conditions d’utilisation, l’Avis de non-responsabilité juridique, la Divulgation relative à l’utilisation de l’IA, l’Accord de traitement des données et la Politique de conservation et de suppression des données."
      ],
      "sections": [
@@ -5473,11 +5473,11 @@
        ]
       },
       {
-       "heading": "2. Fonctionnement actuel de Hart",
+       "heading": "2. Fonctionnement actuel d’Ellis",
        "blocks": [
         {
          "t": "p",
-         "text": "Hart fonctionne au moyen de la fonction en périphérie côté serveur advisor-chat de Dutiva. La configuration de production actuelle achemine les messages de Hart vers DigitalOcean Gradient AI et utilise DeepSeek 3.2 (`deepseek-3.2`) pour générer les réponses. Le fournisseur et le modèle sont résolus au moment de la requête à partir de la table d’acheminement de Dutiva et peuvent changer sans déploiement logiciel."
+         "text": "Ellis fonctionne au moyen de la fonction en périphérie côté serveur advisor-chat de Dutiva. La configuration de production actuelle achemine les messages d’Ellis vers DigitalOcean Gradient AI et utilise DeepSeek 3.2 (`deepseek-3.2`) pour générer les réponses. Le fournisseur et le modèle sont résolus au moment de la requête à partir de la table d’acheminement de Dutiva et peuvent changer sans déploiement logiciel."
         },
         {
          "t": "p",
@@ -5490,7 +5490,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Les requêtes à Hart peuvent comprendre :"
+         "text": "Les requêtes à Ellis peuvent comprendre :"
         },
         {
          "t": "list",
@@ -5509,7 +5509,7 @@
         },
         {
          "t": "p",
-         "text": "Les utilisateurs ne devraient pas soumettre de numéros d’assurance sociale, de dossiers médicaux, de renseignements personnels sur la santé, de renseignements bancaires, de dossiers d’employés protégés, de fichiers de conventions collectives ou d’autres renseignements d’employés hautement sensibles à Hart, sauf si Dutiva fournit expressément un processus contrôlé pour ce type de renseignements et que le client dispose d’un fondement légal pour les utiliser."
+         "text": "Les utilisateurs ne devraient pas soumettre de numéros d’assurance sociale, de dossiers médicaux, de renseignements personnels sur la santé, de renseignements bancaires, de dossiers d’employés protégés, de fichiers de conventions collectives ou d’autres renseignements d’employés hautement sensibles à Ellis, sauf si Dutiva fournit expressément un processus contrôlé pour ce type de renseignements et que le client dispose d’un fondement légal pour les utiliser."
         }
        ]
       },
@@ -5522,7 +5522,7 @@
         },
         {
          "t": "p",
-         "text": "Hart reçoit des instructions pour utiliser le contexte récupéré lorsqu’il est disponible, éviter d’inventer des citations ou des références législatives, identifier les hypothèses et les incertitudes, et signaler les questions à risque élevé qui devraient faire l’objet d’une révision par des professionnels qualifiés en RH, en droit, en paie, en protection des renseignements personnels ou dans tout autre domaine pertinent."
+         "text": "Ellis reçoit des instructions pour utiliser le contexte récupéré lorsqu’il est disponible, éviter d’inventer des citations ou des références législatives, identifier les hypothèses et les incertitudes, et signaler les questions à risque élevé qui devraient faire l’objet d’une révision par des professionnels qualifiés en RH, en droit, en paie, en protection des renseignements personnels ou dans tout autre domaine pertinent."
         },
         {
          "t": "p",
@@ -5566,7 +5566,7 @@
          "items": [
           "Supabase : authentification, base de données, stockage, fonctions en périphérie et infrastructure de données de l’application.",
           "Vercel : hébergement, fonctions sans serveur, déploiement et journaux opérationnels.",
-          "DigitalOcean Gradient AI : acheminement des modèles d’IA et inférence pour les fonctionnalités liées à Hart.",
+          "DigitalOcean Gradient AI : acheminement des modèles d’IA et inférence pour les fonctionnalités liées à Ellis.",
           "Stripe : facturation des abonnements, paiement en ligne, factures, taxes et traitement des paiements.",
           "Cloudflare : DNS, acheminement du trafic, performance, disponibilité et protection du réseau.",
           "Google Analytics, s’il est activé : analytique du produit ou du site Web.",
@@ -5601,11 +5601,11 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Le flux actuel du navigateur de Dutiva peut conserver l’état de conversation de Hart en session pour l’expérience utilisateur et la continuité du processus. Dutiva peut également traiter des dossiers opérationnels limités, des journaux, des signaux d’utilisation et des événements de sécurité afin de fournir, dépanner, sécuriser, surveiller et améliorer le service, comme il est décrit dans la Politique de confidentialité et la Politique de conservation et de suppression des données."
+         "text": "Le flux actuel du navigateur de Dutiva peut conserver l’état de conversation d’Ellis en session pour l’expérience utilisateur et la continuité du processus. Dutiva peut également traiter des dossiers opérationnels limités, des journaux, des signaux d’utilisation et des événements de sécurité afin de fournir, dépanner, sécuriser, surveiller et améliorer le service, comme il est décrit dans la Politique de confidentialité et la Politique de conservation et de suppression des données."
         },
         {
          "t": "p",
-         "text": "Dutiva n’utilise pas les requêtes envoyées à Hart ni les documents RH générés par les clients pour entraîner des modèles de fondation de tiers, sauf si une entente écrite distincte ou un consentement explicite le prévoit."
+         "text": "Dutiva n’utilise pas les requêtes envoyées à Ellis ni les documents RH générés par les clients pour entraîner des modèles de fondation de tiers, sauf si une entente écrite distincte ou un consentement explicite le prévoit."
         },
         {
          "t": "p",
@@ -5732,10 +5732,10 @@
         {
          "t": "list",
          "items": [
-          "Hart: conversational HR compliance guidance, suggested next steps, risk flags, and suggested documents.",
+          "Ellis: conversational HR compliance guidance, suggested next steps, risk flags, and suggested documents.",
           "Document workflows: drafting support, contextual suggestions, generated text, and structured document assistance based on user inputs, templates, and selected workflow context.",
           "Compliance review and issue spotting: summaries, checklist support, consistency flags, and prompts that help users review documents or workflows.",
-          "Context retrieval and guidance support: retrieval of relevant internal HR guidance context to help ground Hart responses and workflow suggestions.",
+          "Context retrieval and guidance support: retrieval of relevant internal HR guidance context to help ground Ellis responses and workflow suggestions.",
           "Internal quality and safety workflows: operational summaries, testing, content improvement, abuse prevention, debugging, and reliability review where personal information is minimized or restricted to what is reasonably necessary."
          ]
         }
@@ -5851,7 +5851,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Dutiva does not use customer Hart prompts or generated HR documents to train third-party foundation models unless a separate written agreement or explicit opt-in provides otherwise."
+         "text": "Dutiva does not use customer Ellis prompts or generated HR documents to train third-party foundation models unless a separate written agreement or explicit opt-in provides otherwise."
         },
         {
          "t": "p",
@@ -5993,10 +5993,10 @@
         {
          "t": "list",
          "items": [
-          "Hart : accompagnement conversationnel en conformité RH, prochaines étapes suggérées, indicateurs de risque et documents suggérés.",
+          "Ellis : accompagnement conversationnel en conformité RH, prochaines étapes suggérées, indicateurs de risque et documents suggérés.",
           "Processus documentaires : soutien à la rédaction, suggestions contextuelles, texte généré et aide structurée aux documents selon les données saisies, les modèles et le contexte du processus sélectionné.",
           "Révision de conformité et repérage des enjeux : résumés, listes de contrôle, signaux de cohérence et invites qui aident les utilisateurs à réviser des documents ou des processus.",
-          "Récupération de contexte et soutien à l’accompagnement : récupération de contexte interne d’accompagnement RH pertinent afin de mieux ancrer les réponses de Hart et les suggestions liées aux processus.",
+          "Récupération de contexte et soutien à l’accompagnement : récupération de contexte interne d’accompagnement RH pertinent afin de mieux ancrer les réponses d’Ellis et les suggestions liées aux processus.",
           "Processus internes de qualité et de sécurité : résumés opérationnels, tests, amélioration du contenu, prévention des abus, débogage et vérification de la fiabilité lorsque les renseignements personnels sont minimisés ou limités à ce qui est raisonnablement nécessaire."
          ]
         }
@@ -6112,7 +6112,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Dutiva n’utilise pas les requêtes des clients à Hart ni les documents RH générés par les clients pour entraîner des modèles de fondation de tiers, sauf si une entente écrite distincte ou un consentement explicite le prévoit."
+         "text": "Dutiva n’utilise pas les requêtes des clients à Ellis ni les documents RH générés par les clients pour entraîner des modèles de fondation de tiers, sauf si une entente écrite distincte ou un consentement explicite le prévoit."
         },
         {
          "t": "p",
@@ -6241,7 +6241,7 @@
       }
      ],
      "callout": [
-      "Dutiva uses artificial intelligence to power Hart and document generation features. This framework discloses the risks associated with AI-generated outputs, explains the limitations of the technology, identifies scenarios where human professional review is required, and describes the responsibilities of users who rely on Dutiva’s AI features."
+      "Dutiva uses artificial intelligence to power Ellis and document generation features. This framework discloses the risks associated with AI-generated outputs, explains the limitations of the technology, identifies scenarios where human professional review is required, and describes the responsibilities of users who rely on Dutiva’s AI features."
      ],
      "sections": [
       {
@@ -6266,7 +6266,7 @@
         },
         {
          "t": "p",
-         "text": "Before relying on any legal reference, statutory citation, or numerical threshold generated by Hart or the document generator, verify it against the primary source. Do not assume a citation is accurate because it appears in a well-formatted response."
+         "text": "Before relying on any legal reference, statutory citation, or numerical threshold generated by Ellis or the document generator, verify it against the primary source. Do not assume a citation is accurate because it appears in a well-formatted response."
         }
        ]
       },
@@ -6327,7 +6327,7 @@
         },
         {
          "t": "p",
-         "text": "If a Hart response appears incorrect, outdated, or potentially harmful, do not rely on it. Report the issue to support@dutiva.ca with details of the question and response so we can investigate and update our guidance content."
+         "text": "If an Ellis response appears incorrect, outdated, or potentially harmful, do not rely on it. Report the issue to support@dutiva.ca with details of the question and response so we can investigate and update our guidance content."
         }
        ]
       },
@@ -6562,7 +6562,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Dutiva’s AI features — including Hart and the document generator — are designed to operate autonomously in most situations. However, Dutiva recognizes that AI outputs can cause harm if they are factually wrong, biased, unsafe, or used to make high-risk employment decisions without qualified review."
+         "text": "Dutiva’s AI features — including Ellis and the document generator — are designed to operate autonomously in most situations. However, Dutiva recognizes that AI outputs can cause harm if they are factually wrong, biased, unsafe, or used to make high-risk employment decisions without qualified review."
         },
         {
          "t": "p",
@@ -6580,9 +6580,9 @@
         {
          "t": "list",
          "items": [
-          "Hart responses or generated content that contains potential safety concerns, including references to self-harm, workplace violence, or emergency situations.",
+          "Ellis responses or generated content that contains potential safety concerns, including references to self-harm, workplace violence, or emergency situations.",
           "Content flagged by automated safety classifiers as potentially harmful, discriminatory, or outside the scope of HR compliance guidance.",
-          "Repeated user feedback signals indicating that a particular type of Hart response or template output is consistently incorrect, unhelpful, or potentially harmful.",
+          "Repeated user feedback signals indicating that a particular type of Ellis response or template output is consistently incorrect, unhelpful, or potentially harmful.",
           "Attempted use of the platform for purposes that fall outside the permitted scope of the Acceptable Use Policy, as detected by platform monitoring."
          ]
         }
@@ -6598,7 +6598,7 @@
         {
          "t": "list",
          "items": [
-          "Using the feedback or flag mechanism within Hart’s interface (where available) to mark a response as incorrect, harmful, or unhelpful.",
+          "Using the feedback or flag mechanism within Ellis’s interface (where available) to mark a response as incorrect, harmful, or unhelpful.",
           "Emailing support@dutiva.ca with the subject line ’AI Output Review Request’, including a description of the output you believe is problematic and why. Do not include sensitive personal data beyond what is necessary to describe the issue."
          ]
         }
@@ -6876,7 +6876,7 @@
         },
         {
          "t": "p",
-         "text": "For personal information a customer submits, uploads, generates, or otherwise makes available to Dutiva for HR workflows, generated documents, Hart context, electronic-signature workflows, saved records, or related workspace use, the customer determines the purposes for processing and Dutiva processes the information as a service provider or processor, as applicable under the relevant privacy law."
+         "text": "For personal information a customer submits, uploads, generates, or otherwise makes available to Dutiva for HR workflows, generated documents, Ellis context, electronic-signature workflows, saved records, or related workspace use, the customer determines the purposes for processing and Dutiva processes the information as a service provider or processor, as applicable under the relevant privacy law."
         },
         {
          "t": "p",
@@ -6897,7 +6897,7 @@
         },
         {
          "t": "p",
-         "text": "Processing may include hosting, storing, retrieving, generating, displaying, transmitting, exporting, deleting, securing, monitoring, troubleshooting, metering, logging, supporting, and administering customer HR workflows, documents, Hart interactions, electronic-signature workflows, and related workspace activity."
+         "text": "Processing may include hosting, storing, retrieving, generating, displaying, transmitting, exporting, deleting, securing, monitoring, troubleshooting, metering, logging, supporting, and administering customer HR workflows, documents, Ellis interactions, electronic-signature workflows, and related workspace activity."
         },
         {
          "t": "p",
@@ -6918,7 +6918,7 @@
           "user, organization, and workspace details, such as names, work email addresses, organization names, roles, province, territory, federal-regime selection, language, plan, account status, and settings;",
           "employer profile and HR workflow context entered by the customer, including organization size, workplace facts, role details, policy context, onboarding answers, and information used in lifecycle workflows;",
           "document information, including template selections, document titles, document inputs, saved drafts, generated documents, review notes, export records, electronic-signature records, and document-workflow metadata;",
-          "Hart information, including prompts, limited recent conversation context, selected province, territory, or federal regime, retrieved guidance context, and limited workspace context needed to produce a useful response;",
+          "Ellis information, including prompts, limited recent conversation context, selected province, territory, or federal regime, retrieved guidance context, and limited workspace context needed to produce a useful response;",
           "electronic-signature information, where enabled, including signing workflow records, recipient details, audit events, delivery status, completion status, and related metadata; and",
           "support, security, and operational information associated with customer workflows, authorized users, error reports, troubleshooting requests, security logs, and usage records."
          ]
@@ -6959,11 +6959,11 @@
         },
         {
          "t": "p",
-         "text": "Dutiva does not sell Customer Personal Information. Dutiva does not use customer HR documents or Hart messages for third-party advertising."
+         "text": "Dutiva does not sell Customer Personal Information. Dutiva does not use customer HR documents or Ellis messages for third-party advertising."
         },
         {
          "t": "p",
-         "text": "Dutiva does not use customer Hart prompts or generated customer documents to train third-party foundation models unless the customer separately agrees or expressly opts in to a specific training or improvement program."
+         "text": "Dutiva does not use customer Ellis prompts or generated customer documents to train third-party foundation models unless the customer separately agrees or expressly opts in to a specific training or improvement program."
         }
        ]
       },
@@ -7055,7 +7055,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Hart and document-workflow features may send limited Customer Personal Information to AI model providers or routing providers acting as subprocessors, only as reasonably needed to generate responses, retrieve context, support document workflows, or operate safety and reliability controls."
+         "text": "Ellis and document-workflow features may send limited Customer Personal Information to AI model providers or routing providers acting as subprocessors, only as reasonably needed to generate responses, retrieve context, support document workflows, or operate safety and reliability controls."
         },
         {
          "t": "p",
@@ -7218,7 +7218,7 @@
         },
         {
          "t": "p",
-         "text": "Pour les renseignements personnels qu’un client soumet, téléverse, génère ou rend autrement disponibles à Dutiva aux fins de processus RH, de documents générés, de contexte de Hart, de processus de signature électronique, de dossiers enregistrés ou d’utilisation connexe de l’espace de travail, le client détermine les fins du traitement et Dutiva traite les renseignements à titre de fournisseur de services ou de sous-traitant, selon la loi applicable en matière de protection des renseignements personnels."
+         "text": "Pour les renseignements personnels qu’un client soumet, téléverse, génère ou rend autrement disponibles à Dutiva aux fins de processus RH, de documents générés, de contexte d’Ellis, de processus de signature électronique, de dossiers enregistrés ou d’utilisation connexe de l’espace de travail, le client détermine les fins du traitement et Dutiva traite les renseignements à titre de fournisseur de services ou de sous-traitant, selon la loi applicable en matière de protection des renseignements personnels."
         },
         {
          "t": "p",
@@ -7239,7 +7239,7 @@
         },
         {
          "t": "p",
-         "text": "Le traitement peut comprendre l’hébergement, la conservation, la récupération, la génération, l’affichage, la transmission, l’exportation, la suppression, la sécurisation, la surveillance, le dépannage, la mesure de l’utilisation, la journalisation, le soutien et l’administration des processus RH du client, des documents, des interactions avec Hart, des processus de signature électronique et des activités connexes dans l’espace de travail."
+         "text": "Le traitement peut comprendre l’hébergement, la conservation, la récupération, la génération, l’affichage, la transmission, l’exportation, la suppression, la sécurisation, la surveillance, le dépannage, la mesure de l’utilisation, la journalisation, le soutien et l’administration des processus RH du client, des documents, des interactions avec Ellis, des processus de signature électronique et des activités connexes dans l’espace de travail."
         },
         {
          "t": "p",
@@ -7260,7 +7260,7 @@
           "des renseignements relatifs aux utilisateurs, à l’organisation et à l’espace de travail, comme les noms, les adresses courriel professionnelles, les noms d’organisations, les rôles, la province, le territoire, le régime fédéral sélectionné, la langue, le forfait, l’état du compte et les paramètres ;",
           "le profil de l’employeur et le contexte des processus RH saisis par le client, y compris la taille de l’organisation, les faits propres au milieu de travail, les détails de rôle, le contexte des politiques, les réponses d’intégration et les renseignements utilisés dans les processus liés au cycle de vie de l’employé ;",
           "les renseignements documentaires, y compris les choix de modèles, les titres de documents, les données saisies dans les documents, les ébauches enregistrées, les documents générés, les notes de révision, les dossiers d’exportation, les dossiers de signature électronique et les métadonnées liées aux processus documentaires ;",
-          "les renseignements de Hart, y compris les requêtes, le contexte limité de conversations récentes, la province, le territoire ou le régime fédéral sélectionné, le contexte d’accompagnement récupéré et le contexte limité de l’espace de travail nécessaire pour produire une réponse utile ;",
+          "les renseignements d’Ellis, y compris les requêtes, le contexte limité de conversations récentes, la province, le territoire ou le régime fédéral sélectionné, le contexte d’accompagnement récupéré et le contexte limité de l’espace de travail nécessaire pour produire une réponse utile ;",
           "les renseignements de signature électronique, lorsque cette fonctionnalité est activée, y compris les dossiers de processus de signature, les renseignements sur les destinataires, les événements d’audit, l’état de livraison, l’état d’achèvement et les métadonnées connexes ;",
           "les renseignements de soutien, de sécurité et d’exploitation associés aux processus du client, aux utilisateurs autorisés, aux rapports d’erreurs, aux demandes de dépannage, aux journaux de sécurité et aux dossiers d’utilisation."
          ]
@@ -7301,11 +7301,11 @@
         },
         {
          "t": "p",
-         "text": "Dutiva ne vend pas les Renseignements personnels du client. Dutiva n’utilise pas les documents RH des clients ni les messages envoyés à Hart à des fins de publicité de tiers."
+         "text": "Dutiva ne vend pas les Renseignements personnels du client. Dutiva n’utilise pas les documents RH des clients ni les messages envoyés à Ellis à des fins de publicité de tiers."
         },
         {
          "t": "p",
-         "text": "Dutiva n’utilise pas les requêtes des clients à Hart ni les documents générés des clients pour entraîner des modèles fondamentaux de tiers, sauf si le client y consent séparément ou adhère expressément à un programme particulier d’entraînement ou d’amélioration."
+         "text": "Dutiva n’utilise pas les requêtes des clients à Ellis ni les documents générés des clients pour entraîner des modèles fondamentaux de tiers, sauf si le client y consent séparément ou adhère expressément à un programme particulier d’entraînement ou d’amélioration."
         }
        ]
       },
@@ -7397,7 +7397,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Les fonctionnalités de Hart et les processus documentaires peuvent transmettre des Renseignements personnels du client limités à des fournisseurs de modèles d’IA ou à des fournisseurs de routage agissant comme sous-traitants, uniquement dans la mesure raisonnablement nécessaire pour générer des réponses, récupérer du contexte, soutenir les processus documentaires ou appliquer les contrôles de sécurité et de fiabilité."
+         "text": "Les fonctionnalités d’Ellis et les processus documentaires peuvent transmettre des Renseignements personnels du client limités à des fournisseurs de modèles d’IA ou à des fournisseurs de routage agissant comme sous-traitants, uniquement dans la mesure raisonnablement nécessaire pour générer des réponses, récupérer du contexte, soutenir les processus documentaires ou appliquer les contrôles de sécurité et de fiabilité."
         },
         {
          "t": "p",
@@ -7601,11 +7601,11 @@
          "t": "list",
          "items": [
           "Account and profile data: retained while the account is active, then deleted or anonymized after account deletion unless retained for legal, billing, security, fraud-prevention, support, audit, or dispute purposes.",
-          "Organization and workspace settings: retained while the organization account is active so dashboards, Hart, document workflows, templates, settings, permissions, and product configuration can function together.",
+          "Organization and workspace settings: retained while the organization account is active so dashboards, Ellis, document workflows, templates, settings, permissions, and product configuration can function together.",
           "Onboarding and employer profile context: retained while the account or organization workspace is active, or until deleted, replaced, archived, or reset through available product functionality.",
           "Generated documents, document inputs, and saved drafts: retained until a user or authorized customer administrator deletes or archives the document, the account or organization is deleted, or a required retention period ends, subject to legal, security, and backup limitations.",
           "Electronic-signature records, if enabled: retained while needed to prove signing workflow status, recipient activity, audit events, cancellation, expiry, completion, delivery, or dispute handling.",
-          "Hart messages and AI workflow context: current browser workflows may keep conversation state for the in-session user experience. Server-side calls may process limited context for inference, safety, troubleshooting, rate limiting, and service reliability. Dutiva does not use customer Hart messages or generated HR documents to train third-party foundation models unless separately agreed or expressly opted in.",
+          "Ellis messages and AI workflow context: current browser workflows may keep conversation state for the in-session user experience. Server-side calls may process limited context for inference, safety, troubleshooting, rate limiting, and service reliability. Dutiva does not use customer Ellis messages or generated HR documents to train third-party foundation models unless separately agreed or expressly opted in.",
           "Billing, tax, and subscription records: retained for required accounting, tax, payment processing, fraud-prevention, chargeback, subscription administration, and business-record purposes.",
           "Support, communications, and beta feedback records: retained as needed to respond to requests, maintain support history, improve service reliability, document consent or preferences, and protect Dutiva and its users.",
           "Usage, analytics, and device information: retained as needed for service operations, aggregate usage measurement, troubleshooting, abuse prevention, rate limiting, security monitoring, and product improvement. First-party support analytics raw event data is retained for 90 days, after which it is automatically deleted; daily aggregates (which no longer identify an individual in a reasonably foreseeable way) are retained indefinitely. Optional third-party analytics are handled as described in the Privacy Policy and Cookie Policy.",
@@ -7853,11 +7853,11 @@
          "t": "list",
          "items": [
           "Données de compte et de profil : conservées tant que le compte est actif, puis supprimées ou anonymisées après la suppression du compte, sauf lorsqu’elles sont conservées à des fins juridiques, de facturation, de sécurité, de prévention de la fraude, de soutien, d’audit ou de différend.",
-          "Paramètres de l’organisation et de l’espace de travail : conservés tant que le compte de l’organisation est actif afin que les tableaux de bord, Hart, les processus documentaires, les modèles, les paramètres, les permissions et la configuration du produit puissent fonctionner ensemble.",
+          "Paramètres de l’organisation et de l’espace de travail : conservés tant que le compte de l’organisation est actif afin que les tableaux de bord, Ellis, les processus documentaires, les modèles, les paramètres, les permissions et la configuration du produit puissent fonctionner ensemble.",
           "Contexte d’intégration et profil employeur : conservés tant que le compte ou l’espace de travail de l’organisation est actif, ou jusqu’à ce qu’ils soient supprimés, remplacés, archivés ou réinitialisés au moyen des fonctionnalités disponibles.",
           "Documents générés, données saisies dans les documents et ébauches enregistrées : conservés jusqu’à ce qu’un utilisateur ou un administrateur autorisé du client supprime ou archive le document, que le compte ou l’organisation soit supprimé, ou qu’une période de conservation requise prenne fin, sous réserve des limites juridiques, de sécurité et de sauvegarde.",
           "Dossiers de signature électronique, si cette fonctionnalité est activée : conservés aussi longtemps que nécessaire pour prouver l’état du processus de signature, l’activité des destinataires, les événements d’audit, l’annulation, l’expiration, l’achèvement, la livraison ou le traitement d’un différend.",
-          "Messages à Hart et contexte des processus d’IA : les processus actuels dans le navigateur peuvent conserver l’état de la conversation pour l’expérience utilisateur pendant la session. Les appels côté serveur peuvent traiter un contexte limité aux fins d’inférence, de sécurité, de dépannage, de limitation du débit et de fiabilité du service. Dutiva n’utilise pas les messages des clients à Hart ni les documents RH générés pour entraîner des modèles de fondation de tiers, sauf accord distinct ou consentement explicite.",
+          "Messages à Ellis et contexte des processus d’IA : les processus actuels dans le navigateur peuvent conserver l’état de la conversation pour l’expérience utilisateur pendant la session. Les appels côté serveur peuvent traiter un contexte limité aux fins d’inférence, de sécurité, de dépannage, de limitation du débit et de fiabilité du service. Dutiva n’utilise pas les messages des clients à Ellis ni les documents RH générés pour entraîner des modèles de fondation de tiers, sauf accord distinct ou consentement explicite.",
           "Dossiers de facturation, de taxes et d’abonnement : conservés aux fins requises de comptabilité, de fiscalité, de traitement des paiements, de prévention de la fraude, de rétrofacturation, d’administration des abonnements et de tenue de dossiers d’affaires.",
           "Dossiers de soutien, de communications et de commentaires bêta : conservés au besoin pour répondre aux demandes, maintenir l’historique du soutien, améliorer la fiabilité du service, documenter les consentements ou préférences et protéger Dutiva et ses utilisateurs.",
           "Données d’utilisation, d’analytique et d’appareil : conservées au besoin pour l’exploitation du service, la mesure globale de l’utilisation, le dépannage, la prévention des abus, la limitation du débit, la surveillance de la sécurité et l’amélioration du produit. Les données d’événements brutes de l’analytique de support interne sont conservées pendant 90 jours, après quoi elles sont automatiquement supprimées ; les agrégats quotidiens (qui ne permettent plus d’identifier une personne de façon raisonnablement prévisible) sont conservés indéfiniment. L’analytique facultative tierce est traitée comme il est décrit dans la Politique de confidentialité et la Politique relative aux témoins.",
@@ -8119,7 +8119,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "A full deletion request will result in deletion of the following data associated with your account: account credentials and profile data; workspace configuration and preferences; generated documents and document history; Hart conversation logs; billing history and payment method references (payment card data is stored by Stripe and subject to Stripe’s data deletion terms); usage logs attributable to your account; and support communications except where retention is required."
+         "text": "A full deletion request will result in deletion of the following data associated with your account: account credentials and profile data; workspace configuration and preferences; generated documents and document history; Ellis conversation logs; billing history and payment method references (payment card data is stored by Stripe and subject to Stripe’s data deletion terms); usage logs attributable to your account; and support communications except where retention is required."
         },
         {
          "t": "p",
@@ -8397,7 +8397,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "This Policy applies to suspected or confirmed incidents involving Dutiva systems, production infrastructure, authentication systems, provider credentials, customer data, personal information, generated documents, Hart processing, AI model-provider requests, electronic-signature workflows, payment-related integrations, support systems, subprocessors, or related operational records."
+         "text": "This Policy applies to suspected or confirmed incidents involving Dutiva systems, production infrastructure, authentication systems, provider credentials, customer data, personal information, generated documents, Ellis processing, AI model-provider requests, electronic-signature workflows, payment-related integrations, support systems, subprocessors, or related operational records."
         },
         {
          "t": "p",
@@ -8678,7 +8678,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "La présente Politique s’applique aux incidents soupçonnés ou confirmés visant les systèmes de Dutiva, l’infrastructure de production, les systèmes d’authentification, les identifiants de fournisseurs, les données des clients, les renseignements personnels, les documents générés, le traitement par Hart, les requêtes aux fournisseurs de modèles d’IA, les processus de signature électronique, les intégrations liées au paiement, les systèmes de soutien, les sous-traitants ou les dossiers opérationnels connexes."
+         "text": "La présente Politique s’applique aux incidents soupçonnés ou confirmés visant les systèmes de Dutiva, l’infrastructure de production, les systèmes d’authentification, les identifiants de fournisseurs, les données des clients, les renseignements personnels, les documents générés, le traitement par Ellis, les requêtes aux fournisseurs de modèles d’IA, les processus de signature électronique, les intégrations liées au paiement, les systèmes de soutien, les sous-traitants ou les dossiers opérationnels connexes."
         },
         {
          "t": "p",
@@ -9053,7 +9053,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Queries sent to Hart and the document generator are processed using third-party AI APIs. We minimize the data submitted to AI providers to what is required for the specific request. We do not send social insurance numbers, medical records, full payment credentials, or other highly sensitive data to AI APIs."
+         "text": "Queries sent to Ellis and the document generator are processed using third-party AI APIs. We minimize the data submitted to AI providers to what is required for the specific request. We do not send social insurance numbers, medical records, full payment credentials, or other highly sensitive data to AI APIs."
         },
         {
          "t": "p",
@@ -9313,7 +9313,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "DigitalOcean Gradient AI — Purpose: AI model routing and inference services powering Hart responses and document generation. Data processed: Hart message text, jurisdiction context, selected template inputs, retrieved guidance context. Processing location: Canada, the United States, or the Netherlands (serverless inference; the provider routes each request to the nearest available region and does not offer region selection on serverless). Data submitted for inference is subject to the provider’s data processing terms and is not used to train third-party foundation models under Dutiva’s arrangement."
+         "text": "DigitalOcean Gradient AI — Purpose: AI model routing and inference services powering Ellis responses and document generation. Data processed: Ellis message text, jurisdiction context, selected template inputs, retrieved guidance context. Processing location: Canada, the United States, or the Netherlands (serverless inference; the provider routes each request to the nearest available region and does not offer region selection on serverless). Data submitted for inference is subject to the provider’s data processing terms and is not used to train third-party foundation models under Dutiva’s arrangement."
         }
        ]
       },
@@ -9457,7 +9457,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "DigitalOcean Gradient AI — Rôle : services d’acheminement et d’inférence de modèles d’IA alimentant les réponses de Hart et la génération de documents. Données traitées : texte des messages de Hart, contexte de compétence, saisies de modèles sélectionnés, contexte d’orientation récupéré. Lieu de traitement : Canada, États-Unis ou Pays-Bas (inférence sans serveur ; le fournisseur achemine chaque requête vers la région disponible la plus proche et n’offre pas de sélection de région en mode sans serveur). Les données soumises pour inférence sont assujetties aux conditions de traitement des données du fournisseur et ne sont pas utilisées pour entraîner des modèles de fondation de tiers dans le cadre de l’entente de Dutiva."
+         "text": "DigitalOcean Gradient AI — Rôle : services d’acheminement et d’inférence de modèles d’IA alimentant les réponses d’Ellis et la génération de documents. Données traitées : texte des messages d’Ellis, contexte de compétence, saisies de modèles sélectionnés, contexte d’orientation récupéré. Lieu de traitement : Canada, États-Unis ou Pays-Bas (inférence sans serveur ; le fournisseur achemine chaque requête vers la région disponible la plus proche et n’offre pas de sélection de région en mode sans serveur). Les données soumises pour inférence sont assujetties aux conditions de traitement des données du fournisseur et ne sont pas utilisées pour entraîner des modèles de fondation de tiers dans le cadre de l’entente de Dutiva."
         }
        ]
       },
@@ -9662,7 +9662,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Each plan includes defined monthly usage limits for Hart messages, document generations, saved documents, exports, compliance reviews, and other features as set out on the pricing page. Usage resets at the start of each billing cycle. Unused entitlements do not carry over."
+         "text": "Each plan includes defined monthly usage limits for Ellis messages, document generations, saved documents, exports, compliance reviews, and other features as set out on the pricing page. Usage resets at the start of each billing cycle. Unused entitlements do not carry over."
         },
         {
          "t": "p",
@@ -9818,7 +9818,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Chaque forfait comprend des limites d’utilisation mensuelles définies pour les messages à Hart, les générations de documents, les documents enregistrés, les exportations, les révisions de conformité et d’autres fonctionnalités tels qu’indiqués sur la page de tarification. L’utilisation est réinitialisée au début de chaque cycle de facturation. Les droits non utilisés ne sont pas reportés."
+         "text": "Chaque forfait comprend des limites d’utilisation mensuelles définies pour les messages à Ellis, les générations de documents, les documents enregistrés, les exportations, les révisions de conformité et d’autres fonctionnalités tels qu’indiqués sur la page de tarification. L’utilisation est réinitialisée au début de chaque cycle de facturation. Les droits non utilisés ne sont pas reportés."
         },
         {
          "t": "p",
@@ -9915,7 +9915,7 @@
       }
      ],
      "callout": [
-      "This Refund and Cancellation Policy explains how to cancel a Dutiva subscription, what happens to your data and access after cancellation, refund eligibility criteria, prepaid Hart reply packs, and how to reactivate your account. This policy applies to all paid Dutiva subscription plans and to optional prepaid Hart reply packs."
+      "This Refund and Cancellation Policy explains how to cancel a Dutiva subscription, what happens to your data and access after cancellation, refund eligibility criteria, prepaid Ellis reply packs, and how to reactivate your account. This policy applies to all paid Dutiva subscription plans and to optional prepaid Ellis reply packs."
      ],
      "sections": [
       {
@@ -10031,11 +10031,11 @@
        ]
       },
       {
-       "heading": "9. Prepaid Hart Reply Packs",
+       "heading": "9. Prepaid Ellis Reply Packs",
        "blocks": [
         {
          "t": "p",
-         "text": "Prepaid Hart reply packs are an optional one-time purchase. They are not a subscription plan feature. Unused pack replies are not refunded as cash, in the same way unused time on a monthly subscription is not refunded as cash when you cancel."
+         "text": "Prepaid Ellis reply packs are an optional one-time purchase. They are not a subscription plan feature. Unused pack replies are not refunded as cash, in the same way unused time on a monthly subscription is not refunded as cash when you cancel."
         },
         {
          "t": "p",
@@ -10083,7 +10083,7 @@
       }
      ],
      "callout": [
-      "Cette politique décrit les modalités d’annulation de votre abonnement Dutiva Canada Inc., ce qu’il advient de vos données et de votre accès après l’annulation, les critères d’éligibilité aux remboursements, les forfaits prépayés de réponses de Hart, ainsi que la façon de réactiver votre compte. En vous abonnant à Dutiva, vous acceptez les termes de cette politique."
+      "Cette politique décrit les modalités d’annulation de votre abonnement Dutiva Canada Inc., ce qu’il advient de vos données et de votre accès après l’annulation, les critères d’éligibilité aux remboursements, les forfaits prépayés de réponses d’Ellis, ainsi que la façon de réactiver votre compte. En vous abonnant à Dutiva, vous acceptez les termes de cette politique."
      ],
      "sections": [
       {
@@ -10220,11 +10220,11 @@
        ]
       },
       {
-       "heading": "9. Forfaits prépayés de réponses de Hart",
+       "heading": "9. Forfaits prépayés de réponses d’Ellis",
        "blocks": [
         {
          "t": "p",
-         "text": "Les forfaits prépayés de réponses de Hart sont un achat unique facultatif. Ils ne font pas partie d’un forfait d’abonnement. Les réponses de forfait inutilisées ne sont pas remboursées en argent, de la même façon que le temps inutilisé d’un abonnement mensuel n’est pas remboursé en argent lorsque vous annulez."
+         "text": "Les forfaits prépayés de réponses d’Ellis sont un achat unique facultatif. Ils ne font pas partie d’un forfait d’abonnement. Les réponses de forfait inutilisées ne sont pas remboursées en argent, de la même façon que le temps inutilisé d’un abonnement mensuel n’est pas remboursé en argent lorsque vous annulez."
         },
         {
          "t": "p",
@@ -10392,7 +10392,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Support covers account access and authentication, billing and subscriptions, technical issues and error reports, product and workflow questions, Hart response quality concerns, accessibility feedback, privacy and security matters, and complaints."
+         "text": "Support covers account access and authentication, billing and subscriptions, technical issues and error reports, product and workflow questions, Ellis response quality concerns, accessibility feedback, privacy and security matters, and complaints."
         },
         {
          "t": "p",
@@ -10564,7 +10564,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Le soutien couvre l’accès au compte et l’authentification, la facturation et les abonnements, les problèmes techniques et les signalements d’erreurs, les questions sur le produit et les processus, les préoccupations sur la qualité des réponses de Hart, la rétroaction sur l’accessibilité, les questions de confidentialité et de sécurité, ainsi que les plaintes."
+         "text": "Le soutien couvre l’accès au compte et l’authentification, la facturation et les abonnements, les problèmes techniques et les signalements d’erreurs, les questions sur le produit et les processus, les préoccupations sur la qualité des réponses d’Ellis, la rétroaction sur l’accessibilité, les questions de confidentialité et de sécurité, ainsi que les plaintes."
         },
         {
          "t": "p",
@@ -10611,8 +10611,8 @@
    "fr": "Politique d’utilisation acceptable | Dutiva"
   },
   "description": {
-   "en": "Acceptable Use Policy: Prohibited uses of Dutiva and Hart. — Dutiva. Bilingual EN/FR. For Canadian employers. Published by Dutiva Canada Inc.",
-   "fr": "Politique d’utilisation acceptable: Utilisations interdites de Dutiva et de Hart. Document officiel Dutiva Canada Inc."
+   "en": "Acceptable Use Policy: Prohibited uses of Dutiva and Ellis. — Dutiva. Bilingual EN/FR. For Canadian employers. Published by Dutiva Canada Inc.",
+   "fr": "Politique d’utilisation acceptable: Utilisations interdites de Dutiva et d’Ellis. Document officiel Dutiva Canada Inc."
   },
   "body": {
    "en": [
@@ -10652,7 +10652,7 @@
       }
      ],
      "callout": [
-      "This Acceptable Use Policy (“AUP”) governs your use of Dutiva’s platform, services, templates, Hart, and generated content. By accessing or using Dutiva, you agree to comply with this AUP. Violations may result in suspension or termination of access."
+      "This Acceptable Use Policy (“AUP”) governs your use of Dutiva’s platform, services, templates, Ellis, and generated content. By accessing or using Dutiva, you agree to comply with this AUP. Violations may result in suspension or termination of access."
      ],
      "sections": [
       {
@@ -10680,8 +10680,8 @@
          "items": [
           "Generate documents that discriminate against employees or applicants on the basis of a protected ground under the Canadian Human Rights Act, the Ontario Human Rights Code, Quebec’s Charter of Human Rights and Freedoms, or any other applicable human rights legislation, including but not limited to race, national or ethnic origin, colour, religion, age, sex, sexual orientation, gender identity or expression, marital status, family status, or disability.",
           "Produce, distribute, or use documents designed to circumvent or violate applicable employment standards legislation, including minimum wage obligations, overtime entitlements, statutory leave rights, termination notice requirements, or pay equity obligations.",
-          "Represent or imply that AI-generated outputs, Hart responses, or template drafts constitute legal advice, legal opinions, or a solicitor-client relationship.",
-          "Use Hart or any AI feature to solicit or fabricate legal positions, regulatory opinions, or binding workplace determinations.",
+          "Represent or imply that AI-generated outputs, Ellis responses, or template drafts constitute legal advice, legal opinions, or a solicitor-client relationship.",
+          "Use Ellis or any AI feature to solicit or fabricate legal positions, regulatory opinions, or binding workplace determinations.",
           "Input social insurance numbers, full financial account credentials, medical records, protected health information, or other highly sensitive personal data into AI prompts or template fields where Dutiva does not expressly support that data type.",
           "Attempt to reverse-engineer, scrape, extract, or reproduce Dutiva’s template content, AI models, guidance databases, or platform infrastructure for use outside Dutiva.",
           "Use Dutiva to facilitate harassment, intimidation, or retaliation against employees, former employees, or any other individual.",
@@ -10712,7 +10712,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "You are responsible for the accuracy and appropriateness of all information you enter into Dutiva, including names, roles, compensation, dates, policy choices, and Hart message content. Do not enter false, fabricated, or misleading information in connection with an actual employment relationship."
+         "text": "You are responsible for the accuracy and appropriateness of all information you enter into Dutiva, including names, roles, compensation, dates, policy choices, and Ellis message content. Do not enter false, fabricated, or misleading information in connection with an actual employment relationship."
         },
         {
          "t": "p",
@@ -10791,7 +10791,7 @@
       }
      ],
      "callout": [
-      "La présente politique d’utilisation acceptable (« PUA ») régit votre utilisation de la plateforme, des services, des modèles, de Hart et des contenus générés de Dutiva. En accédant à Dutiva ou en l’utilisant, vous acceptez de vous conformer à cette PUA. Toute violation peut entraîner la suspension ou la résiliation de l’accès."
+      "La présente politique d’utilisation acceptable (« PUA ») régit votre utilisation de la plateforme, des services, des modèles, d’Ellis et des contenus générés de Dutiva. En accédant à Dutiva ou en l’utilisant, vous acceptez de vous conformer à cette PUA. Toute violation peut entraîner la suspension ou la résiliation de l’accès."
      ],
      "sections": [
       {
@@ -10819,8 +10819,8 @@
          "items": [
           "Générer des documents discriminatoires à l’égard de salariés ou de candidats en raison d’un motif protégé en vertu de la Loi canadienne sur les droits de la personne, du Code des droits de la personne de l’Ontario, de la Charte des droits et libertés de la personne du Québec ou de toute autre loi applicable sur les droits de la personne.",
           "Produire, distribuer ou utiliser des documents conçus pour contourner ou violer les normes du travail applicables, notamment les obligations relatives au salaire minimum, aux heures supplémentaires, aux congés statutaires, aux délais de préavis de licenciement ou à l’équité salariale.",
-          "Présenter ou laisser entendre que les résultats générés par l’IA, les réponses de Hart ou les modèles de documents constituent des conseils juridiques, des avis juridiques ou une relation avocat-client.",
-          "Utiliser Hart ou toute fonctionnalité d’IA pour solliciter ou fabriquer des positions juridiques, des avis réglementaires ou des déterminations contraignantes en milieu de travail.",
+          "Présenter ou laisser entendre que les résultats générés par l’IA, les réponses d’Ellis ou les modèles de documents constituent des conseils juridiques, des avis juridiques ou une relation avocat-client.",
+          "Utiliser Ellis ou toute fonctionnalité d’IA pour solliciter ou fabriquer des positions juridiques, des avis réglementaires ou des déterminations contraignantes en milieu de travail.",
           "Saisir des numéros d’assurance sociale, des identifiants de comptes financiers complets, des dossiers médicaux, des renseignements médicaux protégés ou d’autres données personnelles très sensibles dans des invites IA ou des champs de modèles là où Dutiva ne prend pas expressément en charge ce type de données.",
           "Tenter de désosser, de récupérer, d’extraire ou de reproduire le contenu des modèles, les modèles IA, les bases de données d’orientation ou l’infrastructure de la plateforme de Dutiva pour une utilisation en dehors de Dutiva.",
           "Utiliser Dutiva pour faciliter le harcèlement, l’intimidation ou des représailles à l’encontre de salariés, d’anciens salariés ou de toute autre personne.",
@@ -10850,7 +10850,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "Vous êtes responsable de l’exactitude et du caractère approprié de toutes les informations que vous saisissez dans Dutiva, notamment les noms, les rôles, la rémunération, les dates, les choix de politiques et le contenu des messages à Hart. Ne saisissez pas de fausses informations, fabriquées ou trompeuses en lien avec une relation de travail réelle."
+         "text": "Vous êtes responsable de l’exactitude et du caractère approprié de toutes les informations que vous saisissez dans Dutiva, notamment les noms, les rôles, la rémunération, les dates, les choix de politiques et le contenu des messages à Ellis. Ne saisissez pas de fausses informations, fabriquées ou trompeuses en lien avec une relation de travail réelle."
         },
         {
          "t": "p",
@@ -10968,7 +10968,7 @@
        "blocks": [
         {
          "t": "p",
-         "text": "You retain ownership of all content you provide to Dutiva, including company names, employee details, workplace policy choices, and Hart message content (“User Content”). By submitting User Content to Dutiva, you grant Dutiva a limited, non-exclusive license to process, store, and use your User Content solely as required to operate and provide the platform services to you."
+         "text": "You retain ownership of all content you provide to Dutiva, including company names, employee details, workplace policy choices, and Ellis message content (“User Content”). By submitting User Content to Dutiva, you grant Dutiva a limited, non-exclusive license to process, store, and use your User Content solely as required to operate and provide the platform services to you."
         },
         {
          "t": "p",

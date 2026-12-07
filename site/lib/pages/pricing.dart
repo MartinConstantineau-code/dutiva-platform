@@ -79,15 +79,15 @@ final _groups = [
       _unlimited,
     ]),
   ]),
-  _Group(const Msg('Hart (AI assistant)', 'Hart (assistante IA)'), [
-    _Row(const Msg('Hart replies / month', 'Réponses de Hart / mois'), [
+  _Group(const Msg('Ellis (AI assistant)', 'Ellis (assistante IA)'), [
+    _Row(const Msg('Ellis replies / month', 'Réponses d’Ellis / mois'), [
       _per('20', '20'),
       _per('80', '80'),
       _per('200', '200'),
       _per('400', '400'),
       _per('1,000', '1 000'),
     ]),
-    const _Row(Msg('Hart reply rollover', 'Report des réponses de Hart'), [
+    const _Row(Msg('Ellis reply rollover', 'Report des réponses d’Ellis'), [
       false,
       Msg('Up to 80 for 90 days', 'Jusqu’à 80 pendant 90 jours'),
       Msg('Up to 200 for 90 days', 'Jusqu’à 200 pendant 90 jours'),
@@ -96,11 +96,11 @@ final _groups = [
     ]),
     const _Row(Msg('Prepaid reply packs', 'Forfaits de réponses prépayés'), _paid),
     const _Row(Msg('Opt-in metered overage', 'Dépassement mesuré (sur demande)'), _paid),
-    const _Row(Msg('Hart’s memory across records', 'Mémoire de Hart entre dossiers'), _growthUp),
+    const _Row(Msg('Ellis’s memory across records', 'Mémoire d’Ellis entre dossiers'), _growthUp),
     const _Row(
       Msg(
-        'Hart on your device or your own model',
-        'Hart sur votre appareil ou votre propre modèle',
+        'Ellis on your device or your own model',
+        'Ellis sur votre appareil ou votre propre modèle',
       ),
       [_unlimited, _unlimited, _unlimited, _unlimited, _unlimited],
     ), // [FR self-authored]
@@ -270,8 +270,8 @@ const _footnotes = [
     'Seuls les employés actifs comptent. Les personnes parties ou archivées ne comptent pas.',
   ),
   Msg(
-    'On a paid plan, Hart replies you don’t use carry over for 90 days, up to one month’s worth. Replies from packs or overage don’t carry over.',
-    'Sur un forfait payant, les réponses de Hart que vous n’utilisez pas restent 90 jours, jusqu’à l’équivalent d’un mois. Celles des forfaits prépayés ou du dépassement ne restent pas.',
+    'On a paid plan, Ellis replies you don’t use carry over for 90 days, up to one month’s worth. Replies from packs or overage don’t carry over.',
+    'Sur un forfait payant, les réponses d’Ellis que vous n’utilisez pas restent 90 jours, jusqu’à l’équivalent d’un mois. Celles des forfaits prépayés ou du dépassement ne restent pas.',
   ),
   Msg(
     'A document counts the first time it’s saved. On Free that’s a lifetime total; paid plans start fresh each calendar month (UTC).',
@@ -309,8 +309,8 @@ const _hrFaq = [
   Card(
     Msg('Is there a free trial?', 'Y a-t-il un essai gratuit ?'),
     Msg(
-      'There’s nothing to run out. The Free plan is open to anyone and doesn’t expire. Once paid plans open, you’d move up when you need more people, more employees or more Hart replies.',
-      'Il n’y a rien qui expire. Le forfait gratuit est ouvert à tous et n’a pas de date de fin. Quand les forfaits payants ouvriront, vous passerez à l’un d’eux s’il vous faut plus de personnes, d’employés ou de réponses de Hart.',
+      'There’s nothing to run out. The Free plan is open to anyone and doesn’t expire. Once paid plans open, you’d move up when you need more people, more employees or more Ellis replies.',
+      'Il n’y a rien qui expire. Le forfait gratuit est ouvert à tous et n’a pas de date de fin. Quand les forfaits payants ouvriront, vous passerez à l’un d’eux s’il vous faut plus de personnes, d’employés ou de réponses d’Ellis.',
     ),
   ),
   Card(
@@ -345,7 +345,7 @@ const _hrFaq = [
     ),
   ),
   Card(
-    Msg('What if I need more Hart replies?', 'Et s’il me faut plus de réponses de Hart ?'),
+    Msg('What if I need more Ellis replies?', 'Et s’il me faut plus de réponses d’Ellis ?'),
     Msg(
       'Every plan comes with a set number each month: 20 on Free, 80 on Starter, 200 on Growth, 400 on Professional and 1,000 on Scale. On a paid plan you can add a pack (50 for {money:CAD:5} or 200 for {money:CAD:15}), or turn on extra replies in Settings at {money:CAD:0.12} each, up to 500 a month.',
       'Chaque forfait comprend un nombre de réponses par mois : 20 sur Gratuit, 80 sur Starter, 200 sur Growth, 400 sur Professional et 1 000 sur Scale. Sur un forfait payant, vous pouvez ajouter un forfait prépayé (50 pour {money:CAD:5} ou 200 pour {money:CAD:15}), ou activer les réponses en trop dans les paramètres à {money:CAD:0.12} chacune, jusqu’à 500 par mois.',

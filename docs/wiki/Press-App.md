@@ -89,7 +89,7 @@ set says so.
   reads text only, said plainly). A crisis message
   reaches no model anywhere: the core's fixed reply in a card with 988
   (and 911 when someone else is in danger). **Where Paige thinks** is
-  Hart's screen (HR) in Press's words: `dutiva`, this device's model
+  Ellis's screen (HR) in Press's words: `dutiva`, this device's model
   (the platform's own, or Gemma downloaded on the person's say, its size
   first) or their own model with "Find it for me" and the address, model
   and key under Advanced. The turn on this device is built by the core

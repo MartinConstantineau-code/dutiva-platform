@@ -1,7 +1,8 @@
 # ADR-0021: HR's Advisor on the one AI pattern
 
 **Status:** Accepted (2026-11-22). Built in step 3 of ADR-0020. Amended
-2026-11-30: the assistant is named **Hart** (decision 1, below).
+2026-11-30: the assistant is named **Hart**. Amended 2026-12-06: Hart is
+renamed **Ellis** (decision 1, below).
 **Date:** 2026-11-22
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** the Advisor in `apps/hr` and `dutiva-core`'s HR domain.
@@ -30,7 +31,8 @@ decision 10 asks each product to adopt it in an ADR of its own),
 1. **The assistant is "the Advisor"** (`Conseiller` in French), in HR
    only. *Amended 2026-11-30: it is **Hart**, in both languages, named in
    the pattern of the other apps' assistants (Claire, Helm, Mira, Paige,
-   Tally, Vigil). See the amendment at the end.*
+   Tally, Vigil). Amended 2026-12-06: it is **Ellis**, in both languages.
+   See the amendments at the end.*
 2. **All three places to think.** `dutiva` is `advisor-chat` and the
    default; `device` is the device's own model through
    `dutiva_device_ai`; `own` is the organization's or member's own
@@ -112,3 +114,21 @@ the local prompt: "Vous êtes Hart, l’assistante de Dutiva RH").
   this size needs, notice in its province). A model on the device shows
   its words as they come. "Dutiva" in "Where Hart thinks" shows off
   while Dutiva's cloud AI is off.
+
+## Amendment (2026-12-06): Ellis replaces Hart
+
+The founder renamed HR's assistant **Ellis**. The assistant, portrait and
+persona are otherwise the same one formerly named Hart; the name is the
+same in French.
+
+- **What changed.** Every current string the person sees (the rail, the
+  tab, page titles, "Ask Ellis", "Where Ellis thinks"), the local prompt,
+  the site's assistants page and HR's product, help, pricing and legal
+  pages. The app's addresses moved to `/ellis`, `/ellis/<id>`,
+  `/ellis/new`, `/ellis/device` and `/ellis/estimates`; old `/hart` and
+  `/advisor` links still land. The site's Hart help-page addresses
+  redirect to their Ellis addresses.
+- **What did not.** Internal identifiers keep their names where changing
+  them would churn the API or server contract: `advisor-chat`, the
+  `conversations` table, the core's `hr_advisor_*` calls and the HR access
+  module. "Conseiller juridique" (legal counsel) stays.

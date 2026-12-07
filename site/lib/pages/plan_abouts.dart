@@ -1099,14 +1099,14 @@ const _careers = <String, About>{
 // ------------------------------------------------------------------- HR --
 
 const _hr = <String, About>{
-  'Hart on your device or your own model': About(
+  'Ellis on your device or your own model': About(
     Msg(
-      'Use Hart with a model that runs on your own device, or with a model you connect yourself.',
-      'Utilisez Hart avec un modèle qui roule sur votre appareil, ou avec un modèle que vous branchez vous-même.',
+      'Use Ellis with a model that runs on your own device, or with a model you connect yourself.',
+      'Utilisez Ellis avec un modèle qui roule sur votre appareil, ou avec un modèle que vous branchez vous-même.',
     ),
     Msg(
-      'Choose where Hart thinks: Dutiva, this device, or your own model. On your device or your own model, nothing goes through Dutiva’s servers.',
-      'Choisissez où Hart réfléchit : Dutiva, cet appareil ou votre propre modèle. Sur votre appareil ou votre modèle, rien ne passe par les serveurs de Dutiva.',
+      'Choose where Ellis thinks: Dutiva, this device, or your own model. On your device or your own model, nothing goes through Dutiva’s servers.',
+      'Choisissez où Ellis réfléchit : Dutiva, cet appareil ou votre propre modèle. Sur votre appareil ou votre modèle, rien ne passe par les serveurs de Dutiva.',
     ),
     Msg(
       'It costs us nothing, so it’s never counted, on any plan.',
@@ -1147,8 +1147,8 @@ const _hr = <String, About>{
     Msg('Tasks that aren’t done yet.', 'Les tâches qui ne sont pas encore faites.'),
     Msg('Ticking a task done frees its place.', 'Cocher une tâche comme faite libère sa place.'),
   ),
-  'Hart replies / month': About(
-    Msg('Answers from Hart on Dutiva’s server.', 'Les réponses de Hart sur le serveur de Dutiva.'),
+  'Ellis replies / month': About(
+    Msg('Answers from Ellis on Dutiva’s server.', 'Les réponses d’Ellis sur le serveur de Dutiva.'),
     Msg(
       'Each reply names the jurisdiction and legal basis it rests on. The count starts fresh each month.',
       'Chaque réponse indique la compétence et le fondement juridique sur lesquels elle repose. Le compte repart à zéro chaque mois.',
@@ -1158,10 +1158,10 @@ const _hr = <String, About>{
       'Ce sont des orientations générales, pas un avis juridique.',
     ),
   ),
-  'Hart reply rollover': About(
+  'Ellis reply rollover': About(
     Msg(
-      'Hart replies you don’t use, kept for later.',
-      'Les réponses de Hart que vous n’utilisez pas, gardées pour plus tard.',
+      'Ellis replies you don’t use, kept for later.',
+      'Les réponses d’Ellis que vous n’utilisez pas, gardées pour plus tard.',
     ),
     Msg(
       'On a paid plan, unused replies carry over for 90 days, up to one month’s worth.',
@@ -1174,8 +1174,8 @@ const _hr = <String, About>{
   ),
   'Prepaid reply packs': About(
     Msg(
-      'Extra Hart replies you buy ahead, in packs.',
-      'Des réponses de Hart supplémentaires achetées d’avance, en forfaits.',
+      'Extra Ellis replies you buy ahead, in packs.',
+      'Des réponses d’Ellis supplémentaires achetées d’avance, en forfaits.',
     ),
     Msg(
       'On a paid plan, add a pack of 50 or 200 when you need more. Prices are in Common questions below.',
@@ -1184,18 +1184,18 @@ const _hr = <String, About>{
   ),
   'Opt-in metered overage': About(
     Msg(
-      'Extra Hart replies, billed one by one, only if you turn it on.',
-      'Des réponses de Hart supplémentaires, facturées à l’unité, seulement si vous l’activez.',
+      'Extra Ellis replies, billed one by one, only if you turn it on.',
+      'Des réponses d’Ellis supplémentaires, facturées à l’unité, seulement si vous l’activez.',
     ),
     Msg(
       'Turn it on in Settings, on a paid plan. It stops at 500 a month.',
       'Activez-le dans les paramètres, sur un forfait payant. Il s’arrête à 500 par mois.',
     ),
   ),
-  'Hart’s memory across records': About(
+  'Ellis’s memory across records': About(
     Msg(
-      'Hart keeps facts about your organization and its people from one conversation to the next.',
-      'Hart garde des faits sur votre organisation et ses personnes d’une conversation à l’autre.',
+      'Ellis keeps facts about your organization and its people from one conversation to the next.',
+      'Ellis garde des faits sur votre organisation et ses personnes d’une conversation à l’autre.',
     ),
     Msg(
       'See what it keeps for the organization or for one person, then confirm, correct or forget each fact.',
@@ -1326,8 +1326,8 @@ const _hr = <String, About>{
       'Un rappel quand une politique doit être révisée.',
     ),
     Msg(
-      'Hart can suggest the review as a task. Nothing changes until someone accepts it.',
-      'Hart peut suggérer la révision comme tâche. Rien ne change tant que personne ne l’accepte.',
+      'Ellis can suggest the review as a task. Nothing changes until someone accepts it.',
+      'Ellis peut suggérer la révision comme tâche. Rien ne change tant que personne ne l’accepte.',
     ),
   ),
   'Document templates': About(
@@ -1482,8 +1482,8 @@ const _hr = <String, About>{
       'Un registre des messages en milieu de travail.',
     ),
     Msg(
-      'Find it in All areas, as the Message log. Hart can propose an entry; nothing is added until you confirm.',
-      'Il se trouve dans Toutes les sections, sous Journal des messages. Hart peut proposer une entrée; rien n’est ajouté avant votre confirmation.',
+      'Find it in All areas, as the Message log. Ellis can propose an entry; nothing is added until you confirm.',
+      'Il se trouve dans Toutes les sections, sous Journal des messages. Ellis peut proposer une entrée; rien n’est ajouté avant votre confirmation.',
     ),
   ),
   'Compensation register': About(

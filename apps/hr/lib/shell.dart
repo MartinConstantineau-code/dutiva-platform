@@ -71,9 +71,10 @@ class _ShellState extends State<Shell> with PlacesShell<Shell> {
   @override
   PlaceTarget? resolvePlace(Uri uri) {
     final segments = uri.pathSegments;
-    // Hart (the Advisor's old addresses read the same): a conversation,
+    // Ellis (old Hart and Advisor addresses read the same): a conversation,
     // where it thinks, the estimates, a new conversation.
-    if (segments.isNotEmpty && (segments.first == 'hart' || segments.first == 'advisor')) {
+    if (segments.isNotEmpty &&
+        (segments.first == 'ellis' || segments.first == 'hart' || segments.first == 'advisor')) {
       final core = widget.core;
       final models = widget.workspace.models;
       if (segments.length == 1) return const PlaceTarget(1);
@@ -84,7 +85,7 @@ class _ShellState extends State<Shell> with PlacesShell<Shell> {
           'estimates' => estimatesRoute(core),
           'new' => conversationRoute(core, models, null, workspace: widget.workspace),
           final id => placeRoute(
-            path: '$hartPath/${Uri.encodeComponent(id)}',
+            path: '$ellisPath/${Uri.encodeComponent(id)}',
             label: hrLabel(HrAdvisor.ask),
             builder: (_) => ConversationScreen(
               core: core,

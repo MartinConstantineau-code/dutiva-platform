@@ -392,21 +392,21 @@
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/how-templates-work"/>
 <xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/aide/fonctionnement-des-modeles"/>
 </url>
-<url><loc>https://dutiva.ca/help/using-hart</loc>
-<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/using-hart"/>
-<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/aide/utiliser-hart"/>
+<url><loc>https://dutiva.ca/help/using-ellis</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/using-ellis"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/aide/utiliser-ellis"/>
 </url>
-<url><loc>https://dutiva.ca/fr/aide/utiliser-hart</loc>
-<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/using-hart"/>
-<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/aide/utiliser-hart"/>
+<url><loc>https://dutiva.ca/fr/aide/utiliser-ellis</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/using-ellis"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/aide/utiliser-ellis"/>
 </url>
-<url><loc>https://dutiva.ca/help/hart-limits-and-review</loc>
-<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/hart-limits-and-review"/>
-<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/aide/limites-de-hart"/>
+<url><loc>https://dutiva.ca/help/ellis-limits-and-review</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/ellis-limits-and-review"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/aide/limites-de-ellis"/>
 </url>
-<url><loc>https://dutiva.ca/fr/aide/limites-de-hart</loc>
-<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/hart-limits-and-review"/>
-<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/aide/limites-de-hart"/>
+<url><loc>https://dutiva.ca/fr/aide/limites-de-ellis</loc>
+<xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/ellis-limits-and-review"/>
+<xhtml:link rel="alternate" hreflang="fr-CA" href="https://dutiva.ca/fr/aide/limites-de-ellis"/>
 </url>
 <url><loc>https://dutiva.ca/help/plans-and-invoices</loc>
 <xhtml:link rel="alternate" hreflang="en-CA" href="https://dutiva.ca/help/plans-and-invoices"/>

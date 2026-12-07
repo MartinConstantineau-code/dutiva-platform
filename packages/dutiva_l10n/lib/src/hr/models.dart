@@ -7,14 +7,14 @@ abstract final class HrModels {
   static const title = Msg('AI models', 'Modèles d’IA'); // [FR self-authored]
   static const staffNote = Msg(
     // [FR self-authored]
-    'Dutiva staff only: these routes serve every organization. A change applies to Hart’s next message.',
-    'Personnel de Dutiva seulement : ces routes servent toutes les organisations. Un changement s’applique au prochain message de Hart.',
+    'Dutiva staff only: these routes serve every organization. A change applies to Ellis’s next message.',
+    'Personnel de Dutiva seulement : ces routes servent toutes les organisations. Un changement s’applique au prochain message d’Ellis.',
   );
   static const providers = Msg('Model providers', 'Fournisseurs de modèles'); // [FR self-authored]
   static const providersNote = Msg(
     // [FR self-authored]
-    'Hart calls the active route’s provider over an OpenAI-compatible endpoint. A local server (Ollama, LM Studio, vLLM) on your network works the same way — register its URL, then point a route at it. The URL must be reachable from Dutiva’s cloud, not just this browser — a LAN address needs a tunnel or a public hostname.',
-    'Hart appelle le fournisseur de la route active via un point de terminaison compatible OpenAI. Un serveur local (Ollama, LM Studio, vLLM) sur votre réseau fonctionne de la même façon — enregistrez son URL, puis dirigez une route vers lui. L’URL doit être joignable depuis l’infonuagique de Dutiva, pas seulement depuis ce navigateur — une adresse de réseau local exige un tunnel ou un nom d’hôte public.',
+    'Ellis calls the active route’s provider over an OpenAI-compatible endpoint. A local server (Ollama, LM Studio, vLLM) on your network works the same way — register its URL, then point a route at it. The URL must be reachable from Dutiva’s cloud, not just this browser — a LAN address needs a tunnel or a public hostname.',
+    'Ellis appelle le fournisseur de la route active via un point de terminaison compatible OpenAI. Un serveur local (Ollama, LM Studio, vLLM) sur votre réseau fonctionne de la même façon — enregistrez son URL, puis dirigez une route vers lui. L’URL doit être joignable depuis l’infonuagique de Dutiva, pas seulement depuis ce navigateur — une adresse de réseau local exige un tunnel ou un nom d’hôte public.',
   );
   static const providersEmpty = Msg(
     // [FR self-authored]
@@ -77,11 +77,11 @@ abstract final class HrModels {
     'Fournisseur enregistré.',
   ); // [FR self-authored]
 
-  static const routes = Msg('Hart’s route', 'Route de Hart'); // [FR self-authored]
+  static const routes = Msg('Ellis’s route', 'Route d’Ellis'); // [FR self-authored]
   static const routesNote = Msg(
     // [FR self-authored]
-    'Each of Hart’s turns resolves this route. Point it at a provider and model name — changes take effect on the next message.',
-    'Chaque tour de Hart résout cette route. Dirigez-la vers un fournisseur et un nom de modèle — le changement s’applique au prochain message.',
+    'Each of Ellis’s turns resolves this route. Point it at a provider and model name — changes take effect on the next message.',
+    'Chaque tour d’Ellis résout cette route. Dirigez-la vers un fournisseur et un nom de modèle — le changement s’applique au prochain message.',
   );
   static const routesMissing = Msg(
     // [FR self-authored]

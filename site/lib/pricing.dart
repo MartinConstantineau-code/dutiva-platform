@@ -155,7 +155,7 @@ const hrFree = Plan(
     // The template counts follow lib/hr_templates.dart (the founder,
     // 2026-11-30); the tests hold them equal.
     Msg('10 core templates', '10 modèles de base'), // [FR self-authored]
-    Msg('20 Hart replies / month', '20 réponses de Hart / mois'),
+    Msg('20 Ellis replies / month', '20 réponses d’Ellis / mois'),
     Msg('Help Centre and email (2 business days)', 'Centre d’aide et courriel (2 jours ouvrables)'),
     Msg('Open to everyone, with no time limit', 'Ouvert à tous, sans limite de durée'),
   ], // [FR self-authored] (the last line)
@@ -174,7 +174,7 @@ const hrStarter = Plan(
       '24 templates, for teams up to 10',
       '24 modèles, pour les équipes de 10 personnes ou moins',
     ), // [FR self-authored]
-    Msg('80 Hart replies / month', '80 réponses de Hart / mois'),
+    Msg('80 Ellis replies / month', '80 réponses d’Ellis / mois'),
     Msg('Email support — paid tickets first', 'Soutien par courriel — billets payants en premier'),
   ],
 );
@@ -193,7 +193,7 @@ const hrGrowth = Plan(
       '40 templates, for teams up to 50',
       '40 modèles, pour les équipes de 50 personnes ou moins',
     ), // [FR self-authored]
-    Msg('200 Hart replies / month', '200 réponses de Hart / mois'),
+    Msg('200 Ellis replies / month', '200 réponses d’Ellis / mois'),
     Msg('Operational dashboard and analytics', 'Tableau de bord opérationnel et analytique'),
   ],
 );
@@ -211,7 +211,7 @@ const hrProfessional = Plan(
       '47 templates, for teams up to 100',
       '47 modèles, pour les équipes de 100 personnes ou moins',
     ), // [FR self-authored]
-    Msg('400 Hart replies / month', '400 réponses de Hart / mois'),
+    Msg('400 Ellis replies / month', '400 réponses d’Ellis / mois'),
     Msg('Scheduled onboarding call', 'Appel d’accueil planifié'),
   ],
 );
@@ -226,7 +226,7 @@ const hrScale = Plan(
   features: [
     Msg('25 users, 250 active employees', '25 utilisateurs, 250 employés actifs'),
     Msg('All 50 templates', 'Les 50 modèles'), // [FR self-authored]
-    Msg('1,000 Hart replies / month', '1 000 réponses de Hart / mois'),
+    Msg('1,000 Ellis replies / month', '1 000 réponses d’Ellis / mois'),
     Msg('Everything in Professional', 'Tout ce que comprend Professional'),
   ], // [FR self-authored]
 );
@@ -264,8 +264,8 @@ const hrLadder = Ladder(
   [hrFree, hrStarter, hrGrowth, hrProfessional, hrScale],
   extras: [
     Msg(
-      'Need more Hart replies? Add 50 for {money:CAD:5}, or 200 for {money:CAD:15}.',
-      'Besoin de plus de réponses de Hart ? Ajoutez-en 50 pour {money:CAD:5}, ou 200 pour {money:CAD:15}.',
+      'Need more Ellis replies? Add 50 for {money:CAD:5}, or 200 for {money:CAD:15}.',
+      'Besoin de plus de réponses d’Ellis ? Ajoutez-en 50 pour {money:CAD:5}, ou 200 pour {money:CAD:15}.',
     ), // [FR self-authored]
   ],
 );

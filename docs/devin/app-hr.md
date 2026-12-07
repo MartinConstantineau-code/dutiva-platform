@@ -23,17 +23,17 @@ backend changes are `backend-hr.md`.
 
 `docs/wiki/HR-App.md` (its "Not yet" section is the gap list),
 `docs/wiki/Core.md`, `docs/wiki/Sync.md`; ADR-0019, ADR-0020, ADR-0021
-(Hart), ADR-0018, ADR-0026 (the applications inbox in Hiring),
+(Ellis), ADR-0018, ADR-0026 (the applications inbox in Hiring),
 ADR-0027.
 
 ## Where it stands
 
 Built over the fake with 80-odd widget tests: sign-in and the door,
-people, cases, tasks, policies, compliance, notifications, Hart,
+people, cases, tasks, policies, compliance, notifications, Ellis,
 documents and signing (including the public `/sign/<token>` page),
 hiring and the applications inbox, analytics, settings, billing, help,
 export and deletion. Not yet: the web's on-device browser models
-(captioning, transcribing; never Hart); the web's screen for an
+(captioning, transcribing; never Ellis); the web's screen for an
 organization's deletion; seen on a device; the web build served with
 `/sign/*` and `/fr/sign/*` routed to the app's page.
 
@@ -47,7 +47,7 @@ organization's deletion; seen on a device; the web build served with
    make the same screen work in the browser build, refusals and all.
 3. **On-device captioning and transcribing in the browser**, if the
    parity table shows the workspace uses them, through
-   `packages/dutiva_device_ai`; never for Hart.
+   `packages/dutiva_device_ai`; never for Ellis.
 4. **Missing features** from the table, smallest first, each over the
    core with its fake and tests (phone and laptop, EN and FR, light and
    dark, iOS platform).
@@ -62,7 +62,7 @@ organization's deletion; seen on a device; the web build served with
 - Statutory estimates come from the core; the app never computes them.
 - Roles and scopes come from the server; a role that may not act never
   sees the action.
-- Hart's crisis turn gets HR's fixed reply and 9-8-8 everywhere.
+- Ellis's crisis turn gets HR's fixed reply and 9-8-8 everywhere.
 - The HR app has no share target and never receives a carried memory.
 
 ## Done
