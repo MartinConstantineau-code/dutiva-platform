@@ -1063,15 +1063,17 @@ impl Store {
 
     /// The server has the change. A delivered delete ends the tombstone.
     pub(crate) fn memory_op_done(&self, op: &PendingMemoryOp) -> Result<()> {
-        self.conn
-            .execute("DELETE FROM memory_outbox WHERE seq = ?1", [op.seq])?;
+        // Acknowledging a delete and removing its local tombstone are one
+        // durable change. If either write fails, retain the queued delete.
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute("DELETE FROM memory_outbox WHERE seq = ?1", [op.seq])?;
         if let MemoryOp::Delete { id } = &op.op {
-            self.conn.execute(
+            tx.execute(
                 "DELETE FROM memories WHERE id = ?1 AND deleted_at IS NOT NULL",
                 [id],
             )?;
         }
-        Ok(())
+        Ok(tx.commit()?)
     }
 
     /// The server refused the change. `memory_deleted` means another device
@@ -1079,11 +1081,10 @@ impl Store {
     pub(crate) fn memory_op_rejected(&self, op: &PendingMemoryOp, code: &str) -> Result<()> {
         if code == "memory_deleted" {
             let id = op.op.id();
-            self.conn
-                .execute("DELETE FROM memory_outbox WHERE memory_id = ?1", [id])?;
-            self.conn
-                .execute("DELETE FROM memories WHERE id = ?1", [id])?;
-            return Ok(());
+            let tx = self.conn.unchecked_transaction()?;
+            tx.execute("DELETE FROM memory_outbox WHERE memory_id = ?1", [id])?;
+            tx.execute("DELETE FROM memories WHERE id = ?1", [id])?;
+            return Ok(tx.commit()?);
         }
         self.conn.execute(
             "UPDATE memory_outbox SET state = 'rejected', error = ?2, attempts = attempts + 1 \
@@ -2053,6 +2054,49 @@ mod tests {
         s.memory_op_rejected(&op, "memory_deleted").unwrap();
         assert!(matches!(s.memory(&id), Err(CoreError::MemoryNotFound)));
         assert_eq!(ops(&s), Vec::<&str>::new());
+    }
+
+    #[test]
+    fn failed_ack_cleanup_retains_pending_delete_and_tombstone() {
+        let s = store();
+        let id = s.remember("invest", &typed("Synthetic")).unwrap();
+        let create = s.pending_memory_ops().unwrap().remove(0);
+        s.memory_op_done(&create).unwrap();
+        s.forget_memory(&id).unwrap();
+        let delete = s.pending_memory_ops().unwrap().remove(0);
+        s.conn.execute_batch(
+            "CREATE TEMP TRIGGER fail_cleanup BEFORE DELETE ON memories
+             BEGIN SELECT RAISE(ABORT, 'injected'); END;",
+        ).unwrap();
+        assert!(s.memory_op_done(&delete).is_err());
+        assert_eq!(ops(&s), ["delete"]);
+        let tombstone: bool = s.conn.query_row(
+            "SELECT deleted_at IS NOT NULL AND text IS NULL FROM memories WHERE id = ?1",
+            [&id], |r| r.get(0),
+        ).unwrap();
+        assert!(tombstone);
+        s.conn.execute_batch("DROP TRIGGER fail_cleanup").unwrap();
+        s.memory_op_done(&delete).unwrap();
+        assert!(ops(&s).is_empty());
+        assert!(s.memories().unwrap().is_empty());
+    }
+
+    #[test]
+    fn failed_remote_tombstone_cleanup_retains_entire_outbox_for_retry() {
+        let s = store();
+        let id = s.remember("invest", &typed("Synthetic")).unwrap();
+        s.edit_memory(&id, "Edited", "fact").unwrap();
+        let op = s.pending_memory_ops().unwrap().remove(0);
+        s.conn.execute_batch(
+            "CREATE TEMP TRIGGER fail_cleanup BEFORE DELETE ON memories
+             BEGIN SELECT RAISE(ABORT, 'injected'); END;",
+        ).unwrap();
+        assert!(s.memory_op_rejected(&op, "memory_deleted").is_err());
+        assert_eq!(ops(&s), ["create", "patch"]);
+        s.conn.execute_batch("DROP TRIGGER fail_cleanup").unwrap();
+        s.memory_op_rejected(&op, "memory_deleted").unwrap();
+        assert!(ops(&s).is_empty());
+        assert!(matches!(s.memory(&id), Err(CoreError::MemoryNotFound)));
     }
 
     #[test]
