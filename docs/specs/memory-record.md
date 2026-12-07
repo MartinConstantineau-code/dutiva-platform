@@ -16,8 +16,9 @@ repositories, 2026-12-06; live rollout verification is mixed.
   housekeeping sweep, and `invest-ai` reads it in the backend repository;
   live deployment and native sync are not verified from this repository.
 
-**Implements:** [ADR-0001](../adr/0001-native-platform.md), section 4 and
-action item 3.
+**Implements:** [ADR-0001](../adr/0001-native-platform.md), section 4.
+Implementation history and validation evidence are in
+[the ADR-0001 validation record](../validation/0001-native-platform-spike.md).
 **Schema:** the reference drafts [`memory/invest.sql`](memory/invest.sql)
 and [`memory/wellness.sql`](memory/wellness.sql); the authoritative
 implementations are the migrations in the product backend repositories.

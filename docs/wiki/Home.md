@@ -1,15 +1,18 @@
 # Dutiva platform: engineering wiki
 
-The native Dutiva platform: one Rust core, and thin clients over it for
-phones, laptops, watches and, later, headsets. Dutiva Invest is the first
-product built on it; Dutiva Wellness is the second.
+The native Dutiva platform: one Rust core, one shared Flutter codebase
+and thin clients over it for phones, laptops, watches and, later,
+headsets. It powers eight independently distributed standalone products:
+Wellness, Invest, HR, Careers, Library, Press, Ops and Sentinel.
 
 This wiki documents **how the platform is actually built**, as of the
 code in this repository. Read it alongside:
 
 - [`AGENTS.md`](../../AGENTS.md): the rules every change follows.
 - [ADR-0001](../adr/0001-native-platform.md): why the platform is shaped
-  this way, the options it rejected, and the spike results so far.
+  this way and the options it rejected. Measurements and implementation
+  evidence are in
+  [the validation record](../validation/0001-native-platform-spike.md).
 - [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md)
   (accepted): one account per product, no server-side link between
   products, and memory crosses only when the member carries it.
