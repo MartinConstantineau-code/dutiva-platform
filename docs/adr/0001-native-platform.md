@@ -16,24 +16,17 @@ to the eight apps and assistants already in the platform.
 ## Context
 
 Wellness (`wellness.dutiva.ca`) and Invest (`invest.dutiva.ca`) are
-bilingual (en/fr) product hosts served on Vercel, and the first two of an
-eight-app family already in this repository: Wellness, Invest, HR,
-Careers, Library, Press, Ops and Sentinel. Their eight assistants are
-Mira, Tally, HR's Advisor, Careers' Claire, Library, Press's Paige, Ops's
-Helm and Sentinel's Vigil. The signed-in product surface is `/app`:
-one cross-platform Flutter application in this repository, running over
-the shared Rust core and targeting web, Android, iOS, Linux, Windows and
-later device classes. On the product host, the
-browser `/app` path serves that app's web build. The legacy web shell
-answers public and legacy paths outside `/app`; it is not a parallel
-member app, product implementation, or source of truth. Each product has
-its own Supabase project (Postgres + RLS + Deno edge functions), carries
-an AI companion (Mira, Tally), and routes server-side model calls through
-a **provider chain stored as data** (`portal_ai_providers` /
-`portal_ai_routes` in Wellness, `ai_model_providers` / `ai_model_routes`
-in Invest): ordered rungs, consent-gated cloud rungs, telemetry without
-bodies or PII. OpenRouter is staged in both as the cloud rung, disabled,
-with `provider.data_collection: "deny"` on every call.
+bilingual product hosts on Vercel, the first two of eight apps in this
+repository: Wellness, Invest, HR, Careers, Library, Press, Ops and
+Sentinel. Their assistants are Mira, Tally, HR's Advisor, Careers'
+Claire, Library, Press's Paige, Ops's Helm and Sentinel's Vigil. The
+canonical signed-in surface is `/app`: one cross-platform Flutter
+application over the shared Rust core, targeting web, Android, iOS,
+Linux, Windows and later devices. The legacy web shell serves only
+public and legacy paths; it is not a product implementation or source of
+truth. Each product keeps its own Supabase project and server-side
+provider chain, with OpenRouter staged disabled and
+`provider.data_collection: "deny"` on every call.
 
 The direction is:
 
