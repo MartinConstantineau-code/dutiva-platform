@@ -140,3 +140,7 @@ See [round 10 report](adr-round-10-test-gates.md). Platform !134 makes deletion 
 ## Round 11 — compliance traceability and post-merge acceptance
 
 See [architecture compliance matrix](adr-compliance-round-11.md) and [ADR blob inventory](adr-compliance-snapshot.json). All 36 ADRs mapped at grouped-decision level, with 18 individual high-priority controls, pinned product snapshots, evidence classes and closure gates. All six locally tested files match merged source; 32 local cases/groups and strict helper typecheck passed. Post-merge main pipelines for platform, Invest and HR failed on quota, including Invest deployment jobs. No full product acceptance certificate, policy approval or production deployment verification. Clause-level mapping and actual runtime acceptance remain outstanding.
+
+## Round 12 — coordinated authorization contracts
+
+See [round 12 implementation contracts](adr-round-12-contracts.md). Added withheld-execution existing-row consent v2 SQL candidates and disposable DB fixtures for Invest/Wellness outside deployable migrations; 12 new receipt adapter tests passed, 32 existing cases/groups rerun successfully (44 total), strict helper typecheck passed. SQL source checks only; no PostgreSQL execution. Browser, organization and voice contracts and 10 review decisions specified; no policy approval, production integration, deployment or change to accepted ADRs implied. CI and Wellness access still block runtime closure.
