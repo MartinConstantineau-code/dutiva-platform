@@ -117,27 +117,22 @@ and indexable. Legacy routes must not duplicate member functionality.
 
 ### 2. Core: Rust (`dutiva-core`)
 
-All state that matters lives in one Rust library, called from Dart
-through generated bindings (`flutter_rust_bridge`; UniFFI stays an option
-if a pure Swift/Kotlin client ever appears). It owns:
+One shared Rust library owns application state and domain logic across all
+products and platforms. Flutter uses `flutter_rust_bridge`; native
+Swift/Kotlin clients use UniFFI.
 
-- **Store** — SQLite with SQLCipher-class encryption at rest; the key is
-  held in the platform secure store, never in app files.
-- **Memory engine** — the ecosystem's center (see 4).
-- **Sync** — offline-first replication against each product's Supabase:
-  row-level replication, tombstones, last-writer-wins per row with the
-  writing device's clock (the server wins ties), and server-owned rows
-  (verdicts) that the client never writes. Wellness's `deviceSync.ts` +
-  `portal_sync_tombstones` is the prior art to port. Amended 2026-12-06:
-  row-level, not field-level, conflict resolution; the first port favours
-  the proven Wellness shape over a larger sync engine.
-- **On-device AI rung** — embeddings and small local models for ambient
-  and retrieval work, so the cloud is used for conversation and
-  reasoning only.
-- **Shared domain rules** — logic the client and server must compute
-  identically (Invest's fixed-precision money and FX, for one), so one
-  implementation exists, not one in Rust and one in TypeScript that
-  drift apart.
+- **Store** — SQLCipher-encrypted SQLite; keys reside exclusively in
+  platform secure storage.
+- **Memory** — typed records, provenance, consent, lifecycle and retrieval
+  (section 4).
+- **Sync** — offline-first, per-product Supabase replication, tombstones
+  and row-level last-writer-wins using device timestamps; server wins
+  ties. Clients cannot write server-owned verdicts.
+- **On-device AI** — embeddings and small local models for ambient and
+  retrieval tasks. Cloud inference is reserved for conversation and
+  reasoning.
+- **Domain rules** — one implementation of shared client/server logic,
+  including fixed-precision money and FX calculations.
 
 ### 3. Backend: Supabase stays, one project per product
 
