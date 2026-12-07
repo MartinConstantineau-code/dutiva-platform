@@ -128,3 +128,7 @@ See [round 7 report](adr-round-7-verification.md). Local memory consent/outbox a
 ## Round 8 — consolidated reviews and transactional consent verification
 
 See [round 8 integration report](adr-round-8-integration.md). Consolidated five platform MRs into !131 (documentation to main) and !134 (code draft on round 4); closed superseded !130/!132/!133 with branches retained. Extended local memory/outbox transactions to remaining mutations, with unexecuted Rust tests. Reran 12 Node tests and executed 10 SQLite reference tests including concurrent writers and stale creates, all passed. Verified legacy insert/mirror paths that must be addressed in coordinated consent cutover. Required CI and production implementation still blocked; no deployment.
+
+## Round 9 — replay and ambiguous delivery integrity
+
+See [round 9 release handoff](adr-round-9-release-handoff.md). Platform !134 corrects queued confirmation overlay of withdrawn consent; HR !10 treats ambiguous dispatch as unconfirmed and stops retaining upstream response bodies. Reran 22 reference tests; four isolated SQLite statement checks and three actual pure TypeScript helper test groups passed, plus strict helper typecheck. Product integration tests, CI quota, Wellness access and coordinated consent/authorization decisions remain outstanding. No new MR or deployment.
