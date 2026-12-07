@@ -919,9 +919,10 @@ impl HrCoreRef<'_> {
             .records(Kind::Organization, &m.organization_id)?
             .into_iter()
             .next();
-        Ok(found.map_or_else(Vec::new, |(v, _)| {
-            crate::agent::caps_from(&v["agent_ceiling"])
-        }))
+        Ok(found.map_or_else(
+            || crate::agent::caps_from_synced(&Value::Null),
+            |(v, _)| crate::agent::caps_from_synced(&v["agent_ceiling"]),
+        ))
     }
 
     /// Sets the organization's ceiling (an admin's), replacing the one
