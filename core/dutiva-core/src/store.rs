@@ -18,7 +18,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::error::{CoreError, Result};
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 40;
+const SCHEMA_VERSION: i64 = 41;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -146,6 +146,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0039_vault_milestones.sql"),
     // 40 — generic member-owned row replication (row_sync.rs)
     include_str!("migrations/0040_row_sync.sql"),
+    // 41 — bind organization proposals to the workspace in which they were filed.
+    include_str!("migrations/0041_agent_organization.sql"),
 ];
 
 /// An open, unlocked database.

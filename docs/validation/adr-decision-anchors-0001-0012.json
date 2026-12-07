@@ -1,0 +1,1122 @@
+{
+  "schema_version": 1,
+  "baseline": "163ff3d8020e5b101b9b44acf8e925b21e39320e",
+  "description": "Mechanical index, not exhaustive normative extraction or certification; review supersession and actual evidence.",
+  "adr_count": 12,
+  "anchor_count": 113,
+  "adrs": [
+    {
+      "id": "0001",
+      "path": "docs/adr/0001-native-platform.md",
+      "git_blob_id": "28bb207e57ad25ebd4376181c315dc90ad5b0776",
+      "policy_status": "Accepted",
+      "anchors": [
+        {
+          "id": "ADR-0001-L37",
+          "line": 37,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 1. Clients: Flutter",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0001-L54",
+          "line": 54,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 2. Core: Rust (`dutiva-core`)",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0001-L85",
+          "line": 85,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 3. Backend: Supabase",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0001-L102",
+          "line": 102,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 4. Memory layer",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0001-L110",
+          "line": 110,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "1. **Confirmation:** model proposals remain drafts until confirmed.",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0001-L114",
+          "line": 114,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "2. **Isolation:** explicit member-carried copies only, subject to",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0001-L116",
+          "line": 116,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "3. **Member control:** visible, traceable, editable and deletable.",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0001-L119",
+          "line": 119,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "4. **Relevance:** review and expiry exclude stale records from context.",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0001-L120",
+          "line": 120,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "5. **Consent:** row-level eligibility is enforced before retrieval",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0001-L131",
+          "line": 131,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 5. Inference locations and provider governance",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0001-L170",
+          "line": 170,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 6. Device reach",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        }
+      ]
+    },
+    {
+      "id": "0002",
+      "path": "docs/adr/0002-identity-and-cross-domain-memory.md",
+      "git_blob_id": "b674c3bc3edc7eebd75423e136ea5043f17b1f26",
+      "policy_status": "Accepted; identity direction amended",
+      "anchors": [
+        {
+          "id": "ADR-0002-L78",
+          "line": 78,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "1. **Each product keeps its own identity.** One account per product, in",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L81",
+          "line": 81,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "2. **No server-side link between products, ever, by default.** No table,",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L85",
+          "line": 85,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "3. **Memory crosses only when the member carries it, one item at a",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L98",
+          "line": 98,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "4. **Wellness is never joined with Dutiva Web.** Not by single sign-on,",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L105",
+          "line": 105,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "5. **The apps share no device container.** No shared keychain access",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L108",
+          "line": 108,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "6. **The same person may use the same email in two products.** That is",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L253",
+          "line": 253,
+          "section": "Rules for code (binding until superseded)",
+          "kind": "rule_list_item",
+          "anchor": "- No cross-project query, foreign data wrapper, replication or shared",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L255",
+          "line": 255,
+          "section": "Rules for code (binding until superseded)",
+          "kind": "rule_list_item",
+          "anchor": "- No analytics or telemetry event carries an identifier that is stable",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L257",
+          "line": 257,
+          "section": "Rules for code (binding until superseded)",
+          "kind": "rule_list_item",
+          "anchor": "- No shared keychain access group, app group or shared container",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L259",
+          "line": 259,
+          "section": "Rules for code (binding until superseded)",
+          "kind": "rule_list_item",
+          "anchor": "- Only a confirmed memory can be sent; an unconfirmed draft has no share",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L261",
+          "line": 261,
+          "section": "Rules for code (binding until superseded)",
+          "kind": "rule_list_item",
+          "anchor": "- A carried memory is created only by the receiving app's own",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L264",
+          "line": 264,
+          "section": "Rules for code (binding until superseded)",
+          "kind": "rule_list_item",
+          "anchor": "- No screen marks a kept memory as carried: no origin line or badge.",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L265",
+          "line": 265,
+          "section": "Rules for code (binding until superseded)",
+          "kind": "rule_list_item",
+          "anchor": "- Dutiva Web never registers as a receiver for carried items, and never",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L267",
+          "line": 267,
+          "section": "Rules for code (binding until superseded)",
+          "kind": "rule_list_item",
+          "anchor": "- Each product's erasure deletes only that product's account and data.",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L304",
+          "line": 304,
+          "section": "Answered questions",
+          "kind": "numbered_decision_or_history",
+          "anchor": "1. **Does a carried memory say where it came from?** No. Once kept, it",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L310",
+          "line": 310,
+          "section": "Answered questions",
+          "kind": "numbered_decision_or_history",
+          "anchor": "2. **Which memories can be sent?** Only confirmed ones, in every product:",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L314",
+          "line": 314,
+          "section": "Answered questions",
+          "kind": "numbered_decision_or_history",
+          "anchor": "3. **Can Dutiva Web ever receive a carried item?** Never. Decision 4",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L318",
+          "line": 318,
+          "section": "Answered questions",
+          "kind": "numbered_decision_or_history",
+          "anchor": "4. **Can a memory kept on this device only be sent?** No (2026-11-11,",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L345",
+          "line": 345,
+          "section": "Amended 2026-11-27: the direction is one opt-in Dutiva sign-in",
+          "kind": "numbered_decision_or_history",
+          "anchor": "1. **Is HR inside the single sign-in?** Condition 2 keeps Wellness from",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L348",
+          "line": 348,
+          "section": "Amended 2026-11-27: the direction is one opt-in Dutiva sign-in",
+          "kind": "numbered_decision_or_history",
+          "anchor": "2. **Where the provider runs,** and who at Dutiva can reach its graph of",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L350",
+          "line": 350,
+          "section": "Amended 2026-11-27: the direction is one opt-in Dutiva sign-in",
+          "kind": "numbered_decision_or_history",
+          "anchor": "3. **The privacy impact assessment and notices** (condition 3), before",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0002-L352",
+          "line": 352,
+          "section": "Amended 2026-11-27: the direction is one opt-in Dutiva sign-in",
+          "kind": "numbered_decision_or_history",
+          "anchor": "4. **Account linking** for people who already have separate accounts.",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        }
+      ]
+    },
+    {
+      "id": "0003",
+      "path": "docs/adr/0003-voice-processing.md",
+      "git_blob_id": "b7751ff8382aaf8efc793537d1dbb20448f034dc",
+      "policy_status": "Accepted",
+      "anchors": [
+        {
+          "id": "ADR-0003-L43",
+          "line": 43,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "1. **Listening, in this order:**",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0003-L51",
+          "line": 51,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "2. **Speaking, in this order:** a voice on the device (never one that",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0003-L54",
+          "line": 54,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "3. **Nothing is stored.** Audio exists for one phrase, in memory, and is",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0003-L58",
+          "line": 58,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "4. **The member starts every listening.** A tap opens the microphone;",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0003-L61",
+          "line": 61,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "5. **The rule lives in the core** (`voice::listen_route`, and for",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0003-L87",
+          "line": 87,
+          "section": "Rules for code (binding until superseded)",
+          "kind": "rule_list_item",
+          "anchor": "- No speech is processed off the device except by the product's own",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0003-L90",
+          "line": 90,
+          "section": "Rules for code (binding until superseded)",
+          "kind": "rule_list_item",
+          "anchor": "- No audio is written to disk, logs, crash reports or analytics (as",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0003-L92",
+          "line": 92,
+          "section": "Rules for code (binding until superseded)",
+          "kind": "rule_list_item",
+          "anchor": "- The microphone is opened only by a member's tap, and closed when the",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0003-L94",
+          "line": 94,
+          "section": "Rules for code (binding until superseded)",
+          "kind": "rule_list_item",
+          "anchor": "- A control for listening or speaking appears only where its route",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        }
+      ]
+    },
+    {
+      "id": "0004",
+      "path": "docs/adr/0004-voice-sources.md",
+      "git_blob_id": "32420795e292d52405c11faf7d2279ffa64713fc",
+      "policy_status": "Proposed; approved amendments",
+      "anchors": [
+        {
+          "id": "ADR-0004-L40",
+          "line": 40,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "1. **Voice identity is separate from execution location.** Identify",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0004-L44",
+          "line": 44,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "2. **Proposed source order.** For a call's chosen voice: compatible",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0004-L51",
+          "line": 51,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "3. **One voice per call (founder reaffirmed November 14).** A failed",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0004-L56",
+          "line": 56,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "4. **Safety replies.** Never synthesize them through June, another",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0004-L62",
+          "line": 62,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "5. **One exact speech-part contract.** Sources other than platform",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0004-L70",
+          "line": 70,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "6. **Core owns rules, not runtimes.** Source selection, voice matching,",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0004-L77",
+          "line": 77,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "7. **Bilingual pronunciation.** Core-owned lexicon, respellings and",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0004-L82",
+          "line": 82,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "8. **Audio retention boundary.** Member audio and synthesized lines",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        }
+      ]
+    },
+    {
+      "id": "0005",
+      "path": "docs/adr/0005-local-first.md",
+      "git_blob_id": "4790336d123d6adcba3da4facf79ad7280e1738c",
+      "policy_status": "Proposed",
+      "anchors": [
+        {
+          "id": "ADR-0005-L109",
+          "line": 109,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "1. **Offline is whole; online makes it better.** An outage of any kind",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0005-L126",
+          "line": 126,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "2. **The server is optional, piece by piece.** Each thing that needs a",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0005-L137",
+          "line": 137,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "3. **Safety never depends on the network or on a model.** Crisis",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0005-L150",
+          "line": 150,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "4. **Where Mira thinks is a core rule, like where she speaks.** A",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0005-L173",
+          "line": 173,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "5. **Dutiva's own knowledge ships with the app.**",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0005-L182",
+          "line": 182,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "6. **On the server, pay per use, in Canada, with no fixed machine.** The",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0005-L199",
+          "line": 199,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "7. **In phases.**",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0005-L273",
+          "line": 273,
+          "section": "Rules for code (binding once accepted)",
+          "kind": "rule_list_item",
+          "anchor": "- Every feature works, waits or explains itself offline. None shows a",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0005-L275",
+          "line": 275,
+          "section": "Rules for code (binding once accepted)",
+          "kind": "rule_list_item",
+          "anchor": "- Safety never needs the network: crisis detection, the fixed replies",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0005-L277",
+          "line": 277,
+          "section": "Rules for code (binding once accepted)",
+          "kind": "rule_list_item",
+          "anchor": "- Where Mira thinks is a core rule returning a `ThinkSource`; apps",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0005-L279",
+          "line": 279,
+          "section": "Rules for code (binding once accepted)",
+          "kind": "rule_list_item",
+          "anchor": "- A crisis turn never reaches a generative model on the device.",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0005-L280",
+          "line": 280,
+          "section": "Rules for code (binding once accepted)",
+          "kind": "rule_list_item",
+          "anchor": "- Textbook corpus text never ships in an app.",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0005-L281",
+          "line": 281,
+          "section": "Rules for code (binding once accepted)",
+          "kind": "rule_list_item",
+          "anchor": "- No provider keys in any client (AGENTS.md rule 5). A platform model",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0005-L286",
+          "line": 286,
+          "section": "Open questions",
+          "kind": "numbered_decision_or_history",
+          "anchor": "1. **An account-optional mode:** everything on the device with no",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        }
+      ]
+    },
+    {
+      "id": "0006",
+      "path": "docs/adr/0006-who-pays.md",
+      "git_blob_id": "1401741fb7c872280c6e86f331cc192586649cc9",
+      "policy_status": "Proposed",
+      "anchors": [
+        {
+          "id": "ADR-0006-L59",
+          "line": 59,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "1. **Free is what costs nothing per use, plus a small daily",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0006-L69",
+          "line": 69,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "2. **Safety is never paid for.** Crisis detection, the fixed safety",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0006-L73",
+          "line": 73,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "3. **A paid subscription for heavy server use.** It may cover:",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0006-L85",
+          "line": 85,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "4. **The server decides what a member may use.** Entitlements are",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0006-L93",
+          "line": 93,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "5. **A ceiling the founder sets.** A monthly spending ceiling for the",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0006-L99",
+          "line": 99,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "6. **What isn't done:**",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0006-L114",
+          "line": 114,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "7. **Order of work:**",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0006-L187",
+          "line": 187,
+          "section": "Rules for code (binding once accepted)",
+          "kind": "rule_list_item",
+          "anchor": "- Safety features are never metered, limited or upsold, and a crisis",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0006-L189",
+          "line": 189,
+          "section": "Rules for code (binding once accepted)",
+          "kind": "rule_list_item",
+          "anchor": "- The server decides entitlements and allowances; apps display them.",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0006-L190",
+          "line": 190,
+          "section": "Rules for code (binding once accepted)",
+          "kind": "rule_list_item",
+          "anchor": "- Purchases are verified on the server, with the store's or Stripe's",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0006-L192",
+          "line": 192,
+          "section": "Rules for code (binding once accepted)",
+          "kind": "rule_list_item",
+          "anchor": "- No provider keys in any client; no member-supplied keys.",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0006-L193",
+          "line": 193,
+          "section": "Rules for code (binding once accepted)",
+          "kind": "rule_list_item",
+          "anchor": "- Billing data stays in the product's own project; nothing links it to",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        }
+      ]
+    },
+    {
+      "id": "0007",
+      "path": "docs/adr/0007-wellness-social-first.md",
+      "git_blob_id": "102d27f39fc38d3eaca0b1560683ea85080c05ce",
+      "policy_status": "Accepted; feed amended",
+      "anchors": [
+        {
+          "id": "ADR-0007-L90",
+          "line": 90,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 1. One product, one person, two faces",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0007-L110",
+          "line": 110,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 2. Four places, the same on every surface",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0007-L140",
+          "line": 140,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 3. Social mechanics that serve feeling better",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0007-L161",
+          "line": 161,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 4. Listeners: trained volunteers, never \"counsellors\"",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0007-L184",
+          "line": 184,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 5. Safety is one rule in every composer",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0007-L193",
+          "line": 193,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 6. The record grows into the member's whole history",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0007-L217",
+          "line": 217,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 7. Joining is an agreement; trust is earned",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0007-L238",
+          "line": 238,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 8. Design is the product",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0007-L275",
+          "line": 275,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 9. Still out of scope",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        }
+      ]
+    },
+    {
+      "id": "0008",
+      "path": "docs/adr/0008-web-apps.md",
+      "git_blob_id": "a6c6384a6216c807794851e6442b0cb95c251793",
+      "policy_status": "Accepted",
+      "anchors": [
+        {
+          "id": "ADR-0008-L56",
+          "line": 56,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "1. **The web app is the same Flutter app, built for the web (Wasm).**",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0008-L60",
+          "line": 60,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "2. **It's a progressive web app.** It has a manifest",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0008-L67",
+          "line": 67,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "3. **Parity is the rule; the browser's limits are the only exceptions,",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0008-L81",
+          "line": 81,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "4. **The core runs in a worker, never on the page's main thread.**",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0008-L91",
+          "line": 91,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "5. **The vault stays encrypted at rest in the browser.**",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0008-L114",
+          "line": 114,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "6. **Hosting:** each product's web app is served from its own origin",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0008-L136",
+          "line": 136,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "7. **Every screen is checked in a browser before it's called done,** as",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0008-L168",
+          "line": 168,
+          "section": "Open technical questions",
+          "kind": "numbered_decision_or_history",
+          "anchor": "2. **Streaming Mira's reply in the worker:** a reader filled by the",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0008-L171",
+          "line": 171,
+          "section": "Open technical questions",
+          "kind": "numbered_decision_or_history",
+          "anchor": "3. **iOS Safari:** it supports install, Web Push (16.4 and later, when",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        }
+      ]
+    },
+    {
+      "id": "0009",
+      "path": "docs/adr/0009-wellness-feels-social.md",
+      "git_blob_id": "ec60bb67cb5abb494c138161c204fa79fc21273d",
+      "policy_status": "Proposed; founder-selected mechanics",
+      "anchors": [
+        {
+          "id": "ADR-0009-L47",
+          "line": 47,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 1. Borrow the form, refuse the hooks",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0009-L75",
+          "line": 75,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 2. For you is chosen on the device, from the member's own topics",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0009-L98",
+          "line": 98,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 3. The private journey is woven into the member's own feed",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0009-L126",
+          "line": 126,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 4. Today's check-ins: a row that fades",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0009-L142",
+          "line": 142,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 5. Following is quiet",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0009-L151",
+          "line": 151,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 6. Profiles show what the member chose",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        }
+      ]
+    },
+    {
+      "id": "0010",
+      "path": "docs/adr/0010-wellness-home-grove.md",
+      "git_blob_id": "e9fc87293efc78dd961ecfea9465c59255993333",
+      "policy_status": "Accepted in part",
+      "anchors": [
+        {
+          "id": "ADR-0010-L43",
+          "line": 43,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 1. Built: Home's form, on today's data and rules",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0010-L66",
+          "line": 66,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 2. Proposed, not built",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0010-L79",
+          "line": 79,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 3. Chosen by the founder on 2026-11-19, and built",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0010-L131",
+          "line": 131,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "### 4. The prototype's look, from its source (2026-11-19)",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        }
+      ]
+    },
+    {
+      "id": "0011",
+      "path": "docs/adr/0011-wellness-open-signup-ai-invite.md",
+      "git_blob_id": "79e84e0fa051db4746df822a9083ddf08386d4d3",
+      "policy_status": "Accepted",
+      "anchors": [
+        {
+          "id": "ADR-0011-L34",
+          "line": 34,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "1. **Anyone may sign up for Wellness.** The core asks for a code that",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0011-L38",
+          "line": 38,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "2. **The cloud AI is invite-only for now.** The invite tables",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0011-L53",
+          "line": 53,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "3. **Safety is never invite-only** (ADR-0006, decision 2). Crisis",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0011-L58",
+          "line": 58,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "4. **A member's own local model is welcome.** A model the member runs",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        }
+      ]
+    },
+    {
+      "id": "0012",
+      "path": "docs/adr/0012-wellness-own-model-own-storage.md",
+      "git_blob_id": "3ca289dcc7e821550cf57d49e587821c23627f23",
+      "policy_status": "Accepted; D1 superseded",
+      "anchors": [
+        {
+          "id": "ADR-0012-L27",
+          "line": 27,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "1. **Original model choices: `dutiva` or `local` (superseded by ADR-0018).** The member chooses in",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0012-L46",
+          "line": 46,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "2. **Safety comes first, as on the server.** The core checks the",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0012-L53",
+          "line": 53,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "3. **Only a private address.** localhost, loopback, link-local, home",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0012-L59",
+          "line": 59,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "4. **Where the words are kept: `synced`, `device`, or the member's own",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        },
+        {
+          "id": "ADR-0012-L74",
+          "line": 74,
+          "section": "Decision",
+          "kind": "numbered_decision_or_history",
+          "anchor": "5. **The screens hide the technical parts.** \"Find it for me\" tries the",
+          "verification": "unverified",
+          "binding_status": "review_context_and_supersession"
+        }
+      ]
+    }
+  ]
+}

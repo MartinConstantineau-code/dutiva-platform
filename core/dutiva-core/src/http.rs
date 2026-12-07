@@ -135,6 +135,8 @@ impl Response {
 pub(crate) struct Client {
     #[cfg(not(target_arch = "wasm32"))]
     agent: ureq::Agent,
+    #[cfg(target_arch = "wasm32")]
+    own_endpoint: bool,
     timeout: Duration,
 }
 
@@ -148,6 +150,8 @@ impl Client {
                 .user_agent(concat!("dutiva-core/", env!("CARGO_PKG_VERSION")))
                 .build()
                 .into(),
+            #[cfg(target_arch = "wasm32")]
+            own_endpoint: false,
             timeout,
         }
     }
@@ -155,8 +159,9 @@ impl Client {
     /// Member-selected inference and speech endpoints must not redirect
     /// credentials or private request content to another address. Native
     /// ureq returns the original 3xx rather than following it. The browser
-    /// uses synchronous XHR, which cannot disable redirects; its existing
-    /// behavior is unchanged pending the worker transport hardening.
+    /// uses synchronous XHR, which cannot disable redirects. Refuse own
+    /// endpoint requests before constructing XHR until the redirect-safe
+    /// asynchronous worker transport is integrated and verified.
     #[allow(dead_code)] // selected product builds can omit own providers
     pub(crate) fn new_own(timeout: Duration) -> Self {
         Self {
@@ -168,6 +173,8 @@ impl Client {
                 .user_agent(concat!("dutiva-core/", env!("CARGO_PKG_VERSION")))
                 .build()
                 .into(),
+            #[cfg(target_arch = "wasm32")]
+            own_endpoint: true,
             timeout,
         }
     }
@@ -212,6 +219,11 @@ impl Client {
     #[allow(clippy::needless_pass_by_value)] // one signature on every target
     pub(crate) fn send(&self, req: Request) -> Result<Response, ()> {
         use wasm_bindgen::JsCast;
+        if self.own_endpoint {
+            // Never hand member credentials or private content to an
+            // HTTP transport that cannot refuse redirects.
+            return Err(());
+        }
         let xhr = web_sys::XmlHttpRequest::new().map_err(|_| ())?;
         let method = req.method.as_str();
         xhr.open_with_async(method, &req.url, false)

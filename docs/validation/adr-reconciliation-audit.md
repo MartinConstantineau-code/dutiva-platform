@@ -148,3 +148,11 @@ See [round 12 implementation contracts](adr-round-12-contracts.md). Added withhe
 ## Round 13 — consent creation and migration compatibility
 
 See [round 13 report](adr-round-13-compatibility.md). Added withheld-execution versioned create RPC candidates and disposable SQL fixtures for both products, read-only privilege/trigger/RLS inventory, and legacy operation plus account-withdrawal receipt adapters. 12 new Node tests passed; 44 previous cases/groups rerun successfully (56 total). SQL structurally inspected, not executed. Production client migration, old-writer cutover, receipt/compatibility policy and runtime validation remain outstanding; no new policy or activation.
+
+## Round 14 — rejected privacy operations and integration gate
+
+See [round 14 client privacy report](adr-round-14-client-privacy.md). Actual candidate Rust pull overlay preserves rejected withdrawal and content-free deletion; three Rust tests written, unexecuted. Eight new isolated SQL tests passed on hash-matched merged memory schema and candidate SQL statements; 56 previous cases/groups rerun (64 total), strict TypeScript helper check passed. Full v2 integration, rejected-operation recovery UX, real PostgreSQL/Rust tests and legacy cutover remain outstanding. Draft correction, no production activation.
+
+## Rounds 15–20 — finite closure program
+
+See [closure report](adr-rounds-15-20-closure.md). Existing draft !138 extended with explicit withdrawal retry/grant gating, proposed Wasm own-XHR refusal, local originating-organization binding and schema 41, isolated worker and voice request-binding tests, and 359 decision/rule anchors across all 36 ADRs. 64 prior and 24 new cases/groups/subchecks passed (88 total); actual Rust/PostgreSQL/browser/product authorization tests and production integration still blocked. No new MR layer or deployment, and no architectural acceptance certificate.

@@ -3406,6 +3406,44 @@ mod tests {
 
     #[test]
     #[cfg(feature = "agent")]
+    fn organization_proposal_cannot_be_applied_in_another_workspace() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        core.press().press_save_campaign(&PressCampaign {
+            name: "Synthetic campaign".into(),
+            status: "active".into(),
+            ends_on: Some("2026-02-01".into()),
+            ..PressCampaign::default()
+        }).unwrap();
+        core.agent_set_level("prepare").unwrap();
+        assert_eq!(core.agent_run().unwrap().proposed, 1);
+        let p = core.agent_proposals().unwrap().remove(0);
+        let recorded: Option<String> = core.db().conn.query_row(
+            "SELECT organization_id FROM agent_proposals WHERE id = ?1",
+            [&p.id], |r| r.get(0),
+        ).unwrap();
+        assert_eq!(recorded.as_deref(), Some(org.as_str()));
+        // Simulate a proposal from a different workspace, then an unbound
+        // pre-migration proposal. Neither may change this workspace.
+        for scope in [Some("other-workspace"), None] {
+            core.db().conn.execute(
+                "UPDATE agent_proposals SET organization_id = ?2 WHERE id = ?1",
+                rusqlite::params![p.id, scope],
+            ).unwrap();
+            assert!(matches!(core.agent_approve(&p.id), Err(CoreError::Rejected(c)) if c == "org_scope"));
+            assert!(matches!(core.agent_decline(&p.id), Err(CoreError::Rejected(c)) if c == "org_scope"));
+            assert_eq!(core.press().press_campaigns().unwrap()[0].status, "active");
+        }
+        core.db().conn.execute(
+            "UPDATE agent_proposals SET organization_id = ?2 WHERE id = ?1",
+            rusqlite::params![p.id, org],
+        ).unwrap();
+        assert_eq!(core.agent_approve(&p.id).unwrap().state, "done");
+        assert_eq!(core.press().press_campaigns().unwrap()[0].status, "done");
+    }
+
+    #[test]
+    #[cfg(feature = "agent")]
     fn the_organizations_ceiling_lowers_paige() {
         use crate::agent::AgentCap;
         let cap = |kind: &str, level: &str| AgentCap {

@@ -730,6 +730,29 @@ impl Store {
         if row.confirmed_at.is_none() || !row.synced() {
             return Err(CoreError::InvalidMemory);
         }
+        // A withdrawal without a server acknowledgement is unresolved.
+        // Do not add a new grant behind it. An explicit withdrawal can
+        // requeue a rejected withdrawal, but never a rejected grant.
+        if allow {
+            let unresolved: bool = self.conn.query_row(
+                "SELECT EXISTS (SELECT 1 FROM memory_outbox WHERE memory_id = ?1 \
+                 AND state IN ('pending', 'rejected') AND op = 'consent' \
+                 AND json_type(payload, '$.allow') = 'false')",
+                [id],
+                |r| r.get(0),
+            )?;
+            if unresolved {
+                return Err(CoreError::InvalidMemory);
+            }
+        } else {
+            // Retain the original ordering and attempts.
+            self.conn.execute(
+                "UPDATE memory_outbox SET state = 'pending', error = NULL \
+                 WHERE memory_id = ?1 AND state = 'rejected' AND op = 'consent' \
+                 AND json_type(payload, '$.allow') = 'false'",
+                [id],
+            )?;
+        }
         if row.assistant_consent_at.is_some() == allow {
             return Ok(());
         }
@@ -767,7 +790,12 @@ impl Store {
     /// Any SQLite failure.
     pub fn revoke_all_memory_consent(&self) -> Result<()> {
         let tx = self.conn.unchecked_transaction()?;
-        for row in self.rows("deleted_at IS NULL AND assistant_consent_at IS NOT NULL")? {
+        for row in self.rows(
+            "deleted_at IS NULL AND confirmed_at IS NOT NULL AND scope = 'synced' \
+             AND (assistant_consent_at IS NOT NULL OR EXISTS (SELECT 1 FROM memory_outbox \
+               WHERE memory_id = memories.id AND state = 'rejected' AND op = 'consent' \
+               AND json_type(payload, '$.allow') = 'false'))",
+        )? {
             self.set_memory_consent_in_transaction(&row.id, false)?;
         }
         Ok(tx.commit()?)
@@ -1172,6 +1200,9 @@ impl Store {
                 ],
             )?;
             reapply_unsent(&tx, &s.id)?;
+            // A refusal is not confirmation of a privacy operation.
+            // Keep the local denial/tombstone until it is reconciled.
+            reapply_rejected_privacy(&tx, &s.id)?;
         }
         if let Some(last) = rows.last() {
             for (k, v) in [(CURSOR_AT, &last.updated_at), (CURSOR_ID, &last.id)] {
@@ -1245,6 +1276,33 @@ fn reapply_unsent(tx: &Transaction<'_>, id: &str) -> Result<()> {
             MemoryOp::Delete { .. } => tombstone(tx, id, &at)?,
         }
     }
+    Ok(())
+}
+
+/// Rejected privacy operations must not be replayed to the server blindly,
+/// but a pull must not silently reverse their local effect. Keep a failed
+/// withdrawal suppressed and a failed deletion content-free. A server
+/// tombstone still clears the row and all its operations in apply_memory_changes.
+/// This conservative overlay is not a server-side revocation guarantee.
+fn reapply_rejected_privacy(tx: &Transaction<'_>, id: &str) -> Result<()> {
+    let deleted_at: Option<String> = tx
+        .query_row(
+            "SELECT created_at FROM memory_outbox WHERE memory_id = ?1 \
+             AND state = 'rejected' AND op = 'delete' ORDER BY seq DESC LIMIT 1",
+            [id],
+            |r| r.get(0),
+        )
+        .optional()?;
+    if let Some(at) = deleted_at {
+        return tombstone(tx, id, &at);
+    }
+    tx.execute(
+        "UPDATE memories SET assistant_consent_at = NULL WHERE id = ?1 \
+         AND EXISTS (SELECT 1 FROM memory_outbox WHERE memory_id = ?1 \
+           AND state = 'rejected' AND op = 'consent' \
+           AND json_type(payload, '$.allow') = 'false')",
+        [id],
+    )?;
     Ok(())
 }
 
@@ -1778,6 +1836,121 @@ mod tests {
             s.memory_cursor().unwrap(),
             (Some("2026-11-10T00:00:02Z".into()), Some("m1".into()))
         );
+    }
+
+    #[test]
+    fn rejected_withdrawal_still_suppresses_context_after_pull() {
+        let mut s = store();
+        let row = ServerMemory {
+            confirmed_at: Some("2026-11-01T00:00:00Z".into()),
+            assistant_consent_at: Some("2026-11-01T00:00:00Z".into()),
+            ..server("m1", "2026-11-10T00:00:01Z")
+        };
+        s.apply_memory_changes("invest", std::slice::from_ref(&row)).unwrap();
+        s.set_memory_consent("m1", false).unwrap();
+        let withdrawal = s.pending_memory_ops().unwrap().remove(0);
+        s.memory_op_rejected(&withdrawal, "fixture_refusal").unwrap();
+        s.apply_memory_changes("invest", &[ServerMemory {
+            updated_at: "2026-11-10T00:00:02Z".into(),
+            ..row
+        }]).unwrap();
+        assert!(!s.memory("m1").unwrap().assistant_may_read);
+        assert!(s.assistant_context(15).unwrap().is_empty());
+        assert!(s.pending_memory_ops().unwrap().is_empty());
+        let state: String = s.conn.query_row(
+            "SELECT state FROM memory_outbox WHERE seq = ?1",
+            [withdrawal.seq], |r| r.get(0),
+        ).unwrap();
+        assert_eq!(state, "rejected");
+    }
+
+    #[test]
+    fn rejected_withdrawal_requires_explicit_retry_before_new_grant() {
+        let s = store();
+        let id = s.remember("invest", &typed("Synthetic")).unwrap();
+        let create = s.pending_memory_ops().unwrap().remove(0);
+        s.memory_op_done(&create).unwrap();
+        s.set_memory_consent(&id, false).unwrap();
+        let withdrawal = s.pending_memory_ops().unwrap().remove(0);
+        s.memory_op_rejected(&withdrawal, "fixture_refusal").unwrap();
+        assert!(matches!(s.set_memory_consent(&id, true), Err(CoreError::InvalidMemory)));
+        assert!(ops(&s).is_empty());
+        s.set_memory_consent(&id, false).unwrap();
+        assert_eq!(s.pending_memory_ops().unwrap()[0].seq, withdrawal.seq);
+        assert!(!s.memory(&id).unwrap().assistant_may_read);
+        assert!(matches!(s.set_memory_consent(&id, true), Err(CoreError::InvalidMemory)));
+        s.memory_op_done(&withdrawal).unwrap();
+        s.set_memory_consent(&id, true).unwrap();
+        assert_eq!(ops(&s), ["consent"]);
+    }
+
+    #[test]
+    fn local_revoke_all_requeues_rejected_withdrawals_even_if_already_off() {
+        let s = store();
+        let id = s.remember("invest", &typed("Synthetic")).unwrap();
+        let create = s.pending_memory_ops().unwrap().remove(0);
+        s.memory_op_done(&create).unwrap();
+        s.set_memory_consent(&id, false).unwrap();
+        let withdrawal = s.pending_memory_ops().unwrap().remove(0);
+        s.memory_op_rejected(&withdrawal, "fixture_refusal").unwrap();
+        s.revoke_all_memory_consent().unwrap();
+        assert_eq!(s.pending_memory_ops().unwrap()[0].seq, withdrawal.seq);
+        assert!(!s.memory(&id).unwrap().assistant_may_read);
+    }
+
+    #[test]
+    fn rejected_deletion_does_not_restore_content_from_a_pull() {
+        let mut s = store();
+        let row = ServerMemory {
+            confirmed_at: Some("2026-11-01T00:00:00Z".into()),
+            assistant_consent_at: Some("2026-11-01T00:00:00Z".into()),
+            ..server("m1", "2026-11-10T00:00:01Z")
+        };
+        s.apply_memory_changes("invest", std::slice::from_ref(&row)).unwrap();
+        s.forget_memory("m1").unwrap();
+        let deletion = s.pending_memory_ops().unwrap().remove(0);
+        s.memory_op_rejected(&deletion, "fixture_refusal").unwrap();
+        s.apply_memory_changes("invest", &[ServerMemory {
+            updated_at: "2026-11-10T00:00:02Z".into(),
+            ..row.clone()
+        }]).unwrap();
+        assert!(matches!(s.memory("m1"), Err(CoreError::MemoryNotFound)));
+        assert!(s.assistant_context(15).unwrap().is_empty());
+        assert!(s.pending_memory_ops().unwrap().is_empty());
+        let content_free: bool = s.conn.query_row(
+            "SELECT deleted_at IS NOT NULL AND text IS NULL AND embedding IS NULL \
+             FROM memories WHERE id = 'm1'", [], |r| r.get(0),
+        ).unwrap();
+        assert!(content_free);
+        s.apply_memory_changes("invest", &[ServerMemory {
+            text: None, kind: None,
+            deleted_at: Some("2026-11-10T00:00:03Z".into()),
+            updated_at: "2026-11-10T00:00:03Z".into(),
+            ..row
+        }]).unwrap();
+        let remaining: i64 = s.conn.query_row(
+            "SELECT count(*) FROM memory_outbox WHERE memory_id = 'm1'", [], |r| r.get(0),
+        ).unwrap();
+        assert_eq!(remaining, 0);
+    }
+
+    #[test]
+    fn rejected_positive_consent_does_not_change_pulled_state() {
+        let mut s = store();
+        let row = ServerMemory {
+            confirmed_at: Some("2026-11-01T00:00:00Z".into()),
+            ..server("m1", "2026-11-10T00:00:01Z")
+        };
+        s.apply_memory_changes("invest", std::slice::from_ref(&row)).unwrap();
+        s.set_memory_consent("m1", true).unwrap();
+        let grant = s.pending_memory_ops().unwrap().remove(0);
+        s.memory_op_rejected(&grant, "fixture_refusal").unwrap();
+        s.apply_memory_changes("invest", &[ServerMemory {
+            updated_at: "2026-11-10T00:00:02Z".into(), ..row
+        }]).unwrap();
+        assert!(!s.memory("m1").unwrap().assistant_may_read);
+        assert!(s.assistant_context(15).unwrap().is_empty());
+        assert!(s.pending_memory_ops().unwrap().is_empty());
     }
 
     #[test]
