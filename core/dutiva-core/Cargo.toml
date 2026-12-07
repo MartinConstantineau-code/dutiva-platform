@@ -255,6 +255,9 @@ getrandom = { version = "0.4.3", features = ["wasm_js"], optional = true }
 # In the browser, BLAKE3 in plain Rust (no SIMD intrinsics or assembly).
 blake3 = { version = "1.8.7", features = ["pure"], optional = true }
 
+[target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+wasm-bindgen-test = "=0.3.80"
+
 [[example]]
 # Emits the recall set's expected signals for tool/gen_crisis.dart.
 name = "crisis_cases"

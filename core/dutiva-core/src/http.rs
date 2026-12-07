@@ -343,3 +343,26 @@ mod own_redirect_tests {
         }
     }
 }
+
+#[cfg(all(test, target_arch = "wasm32"))]
+mod own_transport_wasm_tests {
+    use super::{Client, Method, Request};
+    use std::time::Duration;
+    use wasm_bindgen_test::{wasm_bindgen_test, wasm_bindgen_test_configure};
+
+    wasm_bindgen_test_configure!(run_in_browser);
+
+    #[wasm_bindgen_test]
+    fn browser_own_endpoint_requests_are_refused_before_xhr() {
+        for method in [Method::Get, Method::Post] {
+            let req = Request::new(method, "http://127.0.0.1:9/redirect")
+                .header("Authorization", "Bearer fixture-only");
+            let req = if method == Method::Post {
+                req.json(&serde_json::json!({"input": "synthetic"}))
+            } else {
+                req
+            };
+            assert!(Client::new_own(Duration::from_secs(1)).send(req).is_err());
+        }
+    }
+}
