@@ -124,3 +124,7 @@ See [round 6 audit](adr-round-6-authorization.md). HR !10 now binds exact board 
 ## Round 7 — transactional corrections and executable contract fixtures
 
 See [round 7 report](adr-round-7-verification.md). Local memory consent/outbox atomicity and HR !10 atomic settlement are committed candidates; Rust and SQL regression tests remain unexecuted. The proposed consent reference model passed 12/12 local Node tests, and a separate browser worker fixture was blocked by Chromium administrator policy before test execution. No production protocol implementation, deployment or policy acceptance is implied.
+
+## Round 8 — consolidated reviews and transactional consent verification
+
+See [round 8 integration report](adr-round-8-integration.md). Consolidated five platform MRs into !131 (documentation to main) and !134 (code draft on round 4); closed superseded !130/!132/!133 with branches retained. Extended local memory/outbox transactions to remaining mutations, with unexecuted Rust tests. Reran 12 Node tests and executed 10 SQLite reference tests including concurrent writers and stale creates, all passed. Verified legacy insert/mirror paths that must be addressed in coordinated consent cutover. Required CI and production implementation still blocked; no deployment.
