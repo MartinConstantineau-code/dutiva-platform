@@ -1225,9 +1225,13 @@ fn reapply_unsent(tx: &Transaction<'_>, id: &str) -> Result<()> {
                 apply_patch(tx, id, &fields)?;
             }
             MemoryOp::Confirm { .. } => {
+                // Match the server's one-way confirmation: when a pull
+                // already contains a confirmed row, a queued confirmation
+                // must not restore consent that another device withdrew.
                 tx.execute(
-                    "UPDATE memories SET confirmed_at = coalesce(confirmed_at, ?2), \
-                       assistant_consent_at = coalesce(assistant_consent_at, ?2) WHERE id = ?1",
+                    "UPDATE memories SET confirmed_at = ?2, \
+                       assistant_consent_at = coalesce(assistant_consent_at, ?2) \
+                     WHERE id = ?1 AND confirmed_at IS NULL AND deleted_at IS NULL",
                     params![id, at],
                 )?;
             }
@@ -1773,6 +1777,39 @@ mod tests {
             s.memory_cursor().unwrap(),
             (Some("2026-11-10T00:00:02Z".into()), Some("m1".into()))
         );
+    }
+
+    #[test]
+    fn a_pending_confirmation_never_overrides_pulled_revocation() {
+        let mut s = store();
+        let draft = server("m1", "2026-11-10T00:00:01Z");
+        s.apply_memory_changes("invest", std::slice::from_ref(&draft))
+            .unwrap();
+        s.confirm_memory("m1").unwrap();
+        assert!(s.memory("m1").unwrap().assistant_may_read);
+
+        // A still-unconfirmed server row preserves the local confirmation.
+        s.apply_memory_changes("invest", std::slice::from_ref(&draft))
+            .unwrap();
+        assert!(s.memory("m1").unwrap().assistant_may_read);
+
+        // The server confirms, then another device withdraws consent,
+        // before our original confirmation leaves the outbox.
+        s.apply_memory_changes(
+            "invest",
+            &[ServerMemory {
+                confirmed_at: Some("2026-11-10T00:00:02Z".into()),
+                assistant_consent_at: None,
+                updated_at: "2026-11-10T00:00:03Z".into(),
+                ..draft
+            }],
+        )
+        .unwrap();
+        let memory = s.memory("m1").unwrap();
+        assert!(memory.confirmed);
+        assert!(!memory.assistant_may_read);
+        assert!(s.assistant_context(15).unwrap().is_empty());
+        assert_eq!(ops(&s), ["confirm"]);
     }
 
     #[test]
