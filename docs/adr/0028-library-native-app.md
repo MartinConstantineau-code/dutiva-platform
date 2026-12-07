@@ -352,7 +352,7 @@ The dated text below preserves decision history; later accepted amendments gover
 6. **The allowance and plans,** once the provider's real costs are
    known, and the legal review.
 
-## Resolved founder questions (2026-11-24)
+## Open questions, with proposed answers (2026-11-24)
 
 1. **Its own product:** answered by the founder. Its own product that
    fits within the family (decision 1).

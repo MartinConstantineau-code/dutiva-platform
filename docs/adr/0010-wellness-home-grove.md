@@ -38,7 +38,7 @@ The dated text below retains original rationale and decision history; later acce
 - **Where it departs** from accepted decisions is listed under
   "Proposed, not built".
 
-## Decision history
+## Decision
 
 ### 1. Built: Home's form, on today's data and rules
 

@@ -82,7 +82,7 @@ The dated text below retains original rationale and decision history; later acce
    between products ([ADR-0002](0002-identity-and-cross-domain-memory.md)).
    Each product keeps its own name, mark and fact sheet.
 
-## Initial decisions (2026-11-22; later amendment below governs)
+## Decided (2026-11-22)
 
 The founder took these recommendations, and moved Invest's web brand
 to the calm palette:
