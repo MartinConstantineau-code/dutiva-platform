@@ -6,10 +6,13 @@ the video call (her illustrated figure, lip-synced; [the
 plan](../plans/mira-avatar.md), release C1).
 [ADR-0003](../adr/0003-voice-processing.md) decides where speech is
 processed; [the plan](../plans/mira-voice.md) holds the founder's five
-decisions. [ADR-0004](../adr/0004-voice-sources.md) (proposed) sets the speaking
-order for June, release C2: the core half, the app half and the server
-speak action are implemented (below); the recordings, voice-engine
-host/secrets and a real-device listen are not.
+decisions. [ADR-0004](../adr/0004-voice-sources.md) (proposed) consolidates the
+speaking contract and individually approved amendments. The founder's
+November 21 decision selected local June (Pocket TTS), not deployment
+of a June voice server. The server speak interface is implemented but
+reserved; native release eligibility, donor permission, recordings and
+real-device evidence remain distinct gates. See the preserved
+[decision and validation history](../validation/0004-voice-history.md).
 Invest has no voice.
 
 ## Where speech goes
@@ -37,7 +40,8 @@ gives the call's plan
 (`speak_plan`): one voice for the call, and sources by stable names in
 the order `recorded` (a line in the app's pack, in the call's voice),
 `local` (June on the device: `june-pocket@1`, Pocket TTS; only when installed and the device check passes), `server`
-(June through `portal-voice`), `platform` (today's `device`),
+(reserved compatible product source through `portal-voice`, not an
+activated June deployment), `platform` (today's `device`),
 `captions`. A call in June's voice never falls back to the platform
 voice: a line that fails finishes in captions. Per line, `line_source`
 picks the first source that can say it; a safety reply plays from the

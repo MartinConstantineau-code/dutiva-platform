@@ -29,7 +29,11 @@ This spec turns the memory record sketched in ADR-0001 into exact
 fields, invariants and sync rules, and maps the two pre-vault memory
 tables onto it: Invest's `invest_memories` and Wellness's
 `portal_mira_memories` (plus Wellness's device-only store). Where it
-refines the ADR, it says so.
+refines the ADR, it says so. ADR-0001 now records the existing divergence
+from [generic row replication](generic-replication.md): the following
+memory-specific contract uses field patches and the server's ordering.
+Its continued scope and consent replay semantics remain open for explicit
+reconciliation; this clarification does not change either implementation.
 
 ## 1. What the pre-vault tables looked like
 
@@ -248,9 +252,16 @@ first that cannot be delivered, as the cash queue does
   later arrival wins.
 - **Delete beats edit.** A patch for a tombstone is refused with
   `memory_deleted`; the device drops its local edit and the memory.
-- **A consent withdrawal is never undone by a stale write.** Consent
+- **A stale ordinary edit must not restore withdrawn consent.** Consent
   changes only through `consent` and `confirm`, never through `patch`
   (invariant 11), so an edit made offline cannot switch consent back on.
+  **Open enforcement issue:** this separation does not prove safety against
+  replayed `confirm` or `consent(on)` operations. The Invest and Wellness
+  migration functions currently coalesce consent even on an already
+  confirmed row. Repeating confirmation after withdrawal can therefore
+  restore it in the inspected SQL. Require a replay/revocation test and a
+  reviewed ordering or version contract before claiming all stale writes
+  are safe; see [the audit register](../validation/adr-reconciliation-audit.md).
 - **A confirmation is never undone** (invariant 6).
 
 ### Pull
