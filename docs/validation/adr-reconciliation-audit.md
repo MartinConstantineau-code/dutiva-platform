@@ -120,3 +120,7 @@ See [round 5 remediation and verification](adr-round-5-remediation.md). Invest !
 ## Round 6 — authorization integrity and consent protocol
 
 See [round 6 audit](adr-round-6-authorization.md). HR !10 now binds exact board provenance and includes a two-session contention test; the platform candidate fails closed on missing/malformed organization policy. Local Node Fetch redirect test passed five statuses, Chromium worker attempts timed out. Consent revision protocol, browser integration, voice safety and full organization revocation remain proposed. No live migration, external application or production change.
+
+## Round 7 — transactional corrections and executable contract fixtures
+
+See [round 7 report](adr-round-7-verification.md). Local memory consent/outbox atomicity and HR !10 atomic settlement are committed candidates; Rust and SQL regression tests remain unexecuted. The proposed consent reference model passed 12/12 local Node tests, and a separate browser worker fixture was blocked by Chromium administrator policy before test execution. No production protocol implementation, deployment or policy acceptance is implied.
