@@ -905,6 +905,13 @@ impl Store {
     /// vault and are dropped with the memory.
     #[cfg(feature = "ai")]
     pub(crate) fn reembed_memories(&self, limit: u32) -> Result<u32> {
+        // A zero vector is a cache miss, not an embedding: rows keep any
+        // previous vector until the neural model is installed, and a row
+        // with no vector keeps no vector. The next retrieval after
+        // installation recomputes them under the new model version.
+        if !crate::ai::embedding_model_ready() {
+            return Ok(0);
+        }
         let mut stmt = self.conn.prepare(
             "SELECT id, text FROM memories
               WHERE deleted_at IS NULL
@@ -936,7 +943,7 @@ impl Store {
         query: &str,
         limit: u32,
     ) -> Result<Vec<MemoryView>> {
-        if query.trim().is_empty() {
+        if query.trim().is_empty() || !crate::ai::embedding_model_ready() {
             return self.assistant_context(limit);
         }
         self.reembed_memories(100)?;
@@ -1440,21 +1447,27 @@ mod tests {
 
     #[cfg(feature = "ai")]
     #[test]
-    fn assistant_context_ranks_the_memory_like_the_turn_first() {
+    fn assistant_context_falls_back_newest_first_until_blink_is_installed() {
         let s = store();
-        let relevant = s
-            .remember("invest", &typed("I feel calmer when I walk after supper"))
+        s.remember("invest", &typed("I feel calmer when I walk after supper"))
             .unwrap();
-        s.remember("invest", &typed("Quarterly revenue margin expanded"))
+        let newest = s
+            .remember("invest", &typed("Quarterly revenue margin expanded"))
             .unwrap();
 
         let picked = s
             .assistant_context_similar("calm walk before bed", 15)
             .unwrap();
-        assert_eq!(
-            picked.first().map(|m| m.id.as_str()),
-            Some(relevant.as_str())
-        );
+        assert_eq!(picked.first().map(|m| m.id.as_str()), Some(newest.as_str()));
+        let embedded: i64 = s
+            .conn
+            .query_row(
+                "SELECT count(*) FROM memories WHERE embedding IS NOT NULL",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(embedded, 0);
         assert_eq!(
             s.assistant_context_similar("zzzz qqqq", 15).unwrap().len(),
             2

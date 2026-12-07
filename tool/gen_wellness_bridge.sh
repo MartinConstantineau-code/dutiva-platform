@@ -9,6 +9,7 @@ cd "$(dirname "$0")/.."
   cd packages/dutiva_bridge
   flutter_rust_bridge_codegen generate \
     --rust-input crate::api::wellness,crate::api::wellness_voice \
+    --rust-features wellness \
     --rust-root rust/ \
     --dart-output lib/src/rust_wellness \
     --rust-output rust/src/frb_generated_wellness.rs \

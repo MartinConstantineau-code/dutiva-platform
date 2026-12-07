@@ -51,6 +51,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/carry.dart',
   'packages/dutiva_l10n/lib/src/agent.dart',
   'packages/dutiva_l10n/lib/src/device_setup.dart',
+  'packages/dutiva_l10n/lib/src/memory_model.dart',
   'packages/dutiva_l10n/lib/src/quick_reply.dart',
   'packages/dutiva_l10n/lib/src/access.dart',
   'packages/dutiva_l10n/lib/src/conversation.dart',
@@ -381,6 +382,8 @@ String _csv(String s) => '"${s.replaceAll('"', '""')}"';
         ? 'Every app: how much the assistant may do'
         : i.source.endsWith('src/device_setup.dart')
         ? 'Every app: a model on this device'
+        : i.source.endsWith('src/memory_model.dart')
+        ? 'Every app: memory matching on this device'
         : i.source.endsWith('src/quick_reply.dart')
         ? 'Every app: instant replies'
         : i.source.contains('/hr/')

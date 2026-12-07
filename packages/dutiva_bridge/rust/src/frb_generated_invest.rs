@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1603953776;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 424971439;
 
 // Section: executor
 
@@ -7456,6 +7456,74 @@ fn wire__crate__api__invest__core_version_impl(
         },
     )
 }
+fn wire__crate__api__invest__install_memory_embedding_model_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "install_memory_embedding_model",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_tokenizer_bytes = <Vec<u8>>::sse_decode(&mut deserializer);
+            let api_model_bytes = <Vec<u8>>::sse_decode(&mut deserializer);
+            let api_config_bytes = <Vec<u8>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let output_ok = crate::api::invest::install_memory_embedding_model(
+                        api_tokenizer_bytes,
+                        api_model_bytes,
+                        api_config_bytes,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__invest__memory_embedding_model_ready_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "memory_embedding_model_ready",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::invest::memory_embedding_model_ready())?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__invest__own_model_address_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -11719,6 +11787,12 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
+        143 => wire__crate__api__invest__install_memory_embedding_model_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         _ => unreachable!(),
     }
 }
@@ -11734,9 +11808,12 @@ fn pde_ffi_dispatcher_sync_impl(
         81 => wire__crate__api__invest__InvestCore_reason_words_impl(ptr, rust_vec_len, data_len),
         141 => wire__crate__api__invest__carried_text_impl(ptr, rust_vec_len, data_len),
         142 => wire__crate__api__invest__core_version_impl(ptr, rust_vec_len, data_len),
-        143 => wire__crate__api__invest__own_model_address_impl(ptr, rust_vec_len, data_len),
-        144 => wire__crate__api__invest__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
-        145 => wire__crate__api__invest__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
+        144 => {
+            wire__crate__api__invest__memory_embedding_model_ready_impl(ptr, rust_vec_len, data_len)
+        }
+        145 => wire__crate__api__invest__own_model_address_impl(ptr, rust_vec_len, data_len),
+        146 => wire__crate__api__invest__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
+        147 => wire__crate__api__invest__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }

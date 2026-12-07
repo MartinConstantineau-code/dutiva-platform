@@ -71,6 +71,37 @@ ModelPin gemmaDevicePin() => ModelPin(
   source: GemmaModel.gemma4E2B.source(GemmaModel.gemma4E2B.deviceFile),
 );
 
+/// Blink's tokenizer (MIT), one of the two shared files behind memory
+/// retrieval's neural embeddings. Its config is small enough to pin in
+/// code; the large tokenizer and weights are shared model-store files.
+ModelPin blinkTokenizerPin() => ModelPin(
+  id: 'blink-multilingual-64m-int8',
+  name: 'Blink multilingual 64M int8',
+  revision: 'be9afd08023ccaee679d5a8039c05dc16e3c6d38',
+  file: 'tokenizer.json',
+  size: 11647800,
+  sha256: 'ef35c27d219591f17dede1e0c14f4c5b9ccf5240faad4b1bb24bcbf51470b97d',
+  source: Uri.parse(
+    'https://huggingface.co/minishlab/blink-multilingual-64M-int8/resolve/be9afd08023ccaee679d5a8039c05dc16e3c6d38/tokenizer.json',
+  ),
+);
+
+/// Blink's int8 embedding table (MIT).
+ModelPin blinkWeightsPin() => ModelPin(
+  id: 'blink-multilingual-64m-int8',
+  name: 'Blink multilingual 64M int8',
+  revision: 'be9afd08023ccaee679d5a8039c05dc16e3c6d38',
+  file: 'model.safetensors',
+  size: 64000088,
+  sha256: '728507cfe6788644c6186c18d883c3804468cd14fa317d938a596c12b34df88d',
+  source: Uri.parse(
+    'https://huggingface.co/minishlab/blink-multilingual-64M-int8/resolve/be9afd08023ccaee679d5a8039c05dc16e3c6d38/model.safetensors',
+  ),
+);
+
+/// Every file in Blink's package, in download order.
+List<ModelPin> blinkPins() => [blinkTokenizerPin(), blinkWeightsPin()];
+
 /// The web build of the same model.
 ModelPin gemmaWebPin() => ModelPin(
   id: 'gemma-4-e2b-web',
@@ -455,7 +486,7 @@ ModelStore modelStore({List<ModelPin>? pins}) {
   return IoModelStore(
     dir: dir,
     appId: IoModelStore.product(),
-    pins: pins ?? [gemmaDevicePin(), gemmaWebPin()],
+    pins: pins ?? [gemmaDevicePin(), gemmaWebPin(), ...blinkPins()],
   );
 }
 

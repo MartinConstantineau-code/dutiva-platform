@@ -36,6 +36,20 @@ const PINNED = {
     file: 'gemma-4-E2B-it-web.litertlm',
     size: 2008432640,
   },
+  // Blink multilingual 64M int8 (MIT): memory retrieval's static neural
+  // embedding table and tokenizer (ADR-0030 amended 2026-12-07).
+  'ef35c27d219591f17dede1e0c14f4c5b9ccf5240faad4b1bb24bcbf51470b97d': {
+    name: 'blink-multilingual-64M-int8',
+    revision: 'be9afd08023ccaee679d5a8039c05dc16e3c6d38',
+    file: 'tokenizer.json',
+    size: 11647800,
+  },
+  '728507cfe6788644c6186c18d883c3804468cd14fa317d938a596c12b34df88d': {
+    name: 'blink-multilingual-64M-int8',
+    revision: 'be9afd08023ccaee679d5a8039c05dc16e3c6d38',
+    file: 'model.safetensors',
+    size: 64000088,
+  },
   // The ear's models (ADR-0016): Wellness's on-device speech, English
   // (Moonshine) and French (Whisper), quantized encoder and decoder.
   'c6fc4b7bc5af75c0591fd157a1f3829b533d18e9769a888fd95a62e470dd4f4a': {

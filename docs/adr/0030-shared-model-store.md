@@ -14,6 +14,15 @@ their pins, the desktop store exercised on Linux (WSL) and Windows, the
 screens in widget tests. Not yet seen: two apps sharing Gemma on one
 Android emulator (host memory), the web Gemma path end to end, and
 anything on iOS or macOS, which need a Mac runner and the App Group.
+
+**Amended:** 2026-12-07 — Blink multilingual 64M int8, memory retrieval's
+static neural embedding model, is pinned as shared-store files (`tokenizer.json`,
+`model.safetensors`; its 86-byte config is pinned in the package). Android,
+desktop and browser builds expose its download on "Where [assistant] thinks",
+verify both hashes, share/reuse the files under the same manifest and switch, and install
+the bytes in `dutiva-core`. The iOS/macOS App Group path is not wired for
+Blink yet; iOS reports it unsupported rather than downloading outside this ADR.
+
 **Date:** 2026-11-25
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** `packages/dutiva_device_ai` (and the web ear and voice
