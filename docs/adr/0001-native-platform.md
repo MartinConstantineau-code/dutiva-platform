@@ -490,7 +490,7 @@ from Kotlin and Swift with no Flutter involved:
   seeded with two sample accounts and an always-offline backend. Every
   local rule runs for real. It serves SwiftUI and Compose previews,
   demos, and the binding checks below.
-- **Kotlin, run:** 6 JUnit tests on JVM 25 (Gradle 9.9, JNA 5.19)
+- **Kotlin, run:** 33 JUnit tests on JVM 25 (Gradle 9.9, JNA 5.19)
   against the Linux build of the core: the preview book's rules,
   refusals as typed exceptions (`DutivaException.Overdraft`…), French
   amounts and exact decimals, an encrypted file that refuses a wrong
@@ -505,9 +505,9 @@ from Kotlin and Swift with no Flutter involved:
   pending entries with cancel, and recent history, in en/fr. Gradle
   builds the core for arm64-v8a (3.8 MB), armeabi-v7a (3.1 MB) and
   x86_64 (4.1 MB) through cargo-ndk; the release APK with all three is
-  13.9 MB (R8 on). It has not run on a watch or emulator yet, and it has
-  no sign-in or phone-companion sync: those come with the watch product
-  work.
+  13.9 MB (R8 on). It has run on a Wear OS 5 emulator (below), but not on
+  a physical watch, and it has no sign-in or phone-companion sync: those
+  come with the watch product work.
 - Found: current androidx releases require compile SDK 37; Java 25
   wants `--enable-native-access` for JNA; on Android, `kotlin.test` needs
   its JUnit 5 adapter named; UniFFI's generated Swift module map names
@@ -541,14 +541,36 @@ Developer Mode was on.
   failed the same way, so screenshots were taken from the emulator host
   side. Its UWB service also crash-loops. None of this involves the app.
 
-The Wear OS 7 emulator did not boot far enough to run the watch app.
-It never reached adb in two tries of 10 minutes or more, while the
-laptop had under 1 GB of memory free. A watch run waits for a quieter
-machine or a real watch.
+**Wellness on Android, 2026-12-06.** The same Android 17 emulator image
+(API 37, x86_64, Google Play, GMS core 26.11.36) booted and ran the
+configured Wellness debug build once three-button navigation was selected
+with `cmd overlay enable-exclusive --category
+com.android.internal.systemui.navbar.threebutton`. Before that switch the
+image's gesture-navigation region sampling repeatedly crashed
+SurfaceFlinger and took the package service down with it. The x86_64
+split debug APK installed, cold-started in 8.9 s, and drew the member
+sign-in screen; debug memory was 386 MB PSS / 490 MB RSS, with the
+notification permission still undecided until the reminders switch asks
+for it. Firebase client dart-defines were not available, so native
+reminders stayed hidden and no live push registration or delivery was
+validated. These are emulator figures and a sign-in-surface check, not
+physical-phone or push evidence.
 
-**Not yet done:** the Wear OS app on a watch or emulator, iOS and the Apple watch and
-headset builds (need macOS), a live sync against the Invest project
-(needs a signed-in holder), and cold-start and memory on real hardware.
+The Wear OS 7 signed emulator image did not boot far enough to run the
+watch app. It never reached adb in two tries of 10 minutes or more on a
+memory-constrained laptop, and again did not reach adb after nine
+minutes on 2026-12-06 with about 20 GB free. That is an emulator-image
+limit, not evidence against the app: a Wear OS 5 emulator (API 34,
+x86_64) booted normally on the same machine, installed the debug APK,
+and cold-started the preview in 3.5 s. The app drew the portfolio,
+cash and account rows, scrolled without a crash, and measured 88 MB
+PSS / 207 MB RSS in the debug build. These are emulator figures, not a
+physical watch's.
+
+**Not yet done:** the Wear OS app on a physical watch or the signed
+Wear OS 7 emulator image, iOS and the Apple watch and headset builds
+(need macOS), a live sync against the Invest project (needs a
+signed-in holder), and cold-start and memory on real hardware.
 
 ## Action items
 
