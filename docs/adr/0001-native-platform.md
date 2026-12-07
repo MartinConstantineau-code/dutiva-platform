@@ -15,17 +15,16 @@ to the eight apps and assistants already in the platform.
 
 ## Context
 
-Wellness and Invest are the first two of eight bilingual apps in this
-repository: Wellness, Invest, HR, Careers, Library, Press, Ops and
-Sentinel. Their assistants are Mira, Tally, HR's Advisor, Careers'
-Claire, Library, Press's Paige, Ops's Helm and Sentinel's Vigil. The
-canonical production surface is `/app`: one cross-platform Flutter
-application over the shared Rust core, targeting web, Android, iOS,
-Linux, Windows and later devices. Any legacy shell outside `/app` is
-transitional, not a product implementation or source of truth. Each
-product keeps its own Supabase project and server-side provider chain,
-with OpenRouter staged disabled and `provider.data_collection: "deny"`
-on every call.
+Eight bilingual apps are being built together in this repository:
+Wellness, Invest, HR, Careers, Library, Press, Ops and Sentinel. Their
+assistants are Mira, Tally, HR's Advisor, Careers' Claire, Library,
+Press's Paige, Ops's Helm and Sentinel's Vigil. The canonical production
+surface is `/app`: one cross-platform Flutter application over the
+shared Rust core, targeting web, Android, iOS, Linux, Windows and later
+devices. Any legacy shell outside `/app` is transitional, not a product
+implementation or source of truth. Each product keeps its own Supabase
+project and server-side provider chain, with OpenRouter staged disabled
+and `provider.data_collection: "deny"` on every call.
 
 The direction is:
 
