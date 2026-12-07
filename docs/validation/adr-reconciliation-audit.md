@@ -79,3 +79,36 @@ For each numbered row, work against the current repository and product-owned spe
 ## Validation scope
 
 All 36 ADR files present; 35 modified in this tranche. All 36 were re-fetched on the audit branch for a heading/filename check; each of the 35 contains exactly one Current reading section. Markdown links to numbered ADR filenames had no missing targets in that check. This does not validate all anchors, links to other documents, domain implementation, legal claims, or runtime behavior. CI results must be checked separately. No change to production settings is authorized by this register.
+
+## Round 3 — consolidation and enforcement trace (2026-12-07)
+
+Baseline: [8a748e80](https://gitlab.com/martin.constantineau/dutiva-platform/-/commit/8a748e80f9498782a2a2fd7df6dd33d7efb47212). The previous round's 36 ADR revisions were merged. This round consolidates two high-impact records and the agent guidance without authorizing any new inference route, action kind, service activation or identity architecture.
+
+| Record | Before (characters) | After (characters) | Change |
+|---|---:|---:|---:|
+| ADR-0018 | 16,870 | 7,321 | -56.6% |
+| ADR-0034 | 26,704 | 12,645 | -52.6% |
+| Combined | 43,574 | 19,966 | -54.2% |
+
+Original text is preserved in [0018 history](0018-assistant-history.md) and [0034 history](0034-autonomy-history.md), with ADR-relative links adjusted. Original section headings remain in the active ADRs so existing heading links still resolve. AGENTS.md now distinguishes Dutiva-managed credentials from recorded own-endpoint exceptions, names the HR/Careers and public-model-store exceptions, and points to product-owned binding surfaces. No unresolved founder decision has been silently closed.
+
+### Link and CI verification
+
+Read all 36 ADRs at the round branch and checked 218 relative Markdown link occurrences against the repository tree; no missing files. Verified all 17 distinct referenced heading anchors using the same slug convention as the existing checker. Also checked 20 relative links in eight existing validation records and 12 in AGENTS.md; no missing files, and the one validation anchor was already verified. This is outgoing link validation in the named scope, not verification of external URLs or all links from the rest of the repository. The new shared-runner `adr-links` job invokes `dart tool/check_docs.dart --adr-links-only` to protect these links and anchors on future pipelines; the normal no-argument full checker remains unchanged in scope.
+
+### Static enforcement evidence, not test execution
+
+The following platform source was inspected at the round branch. Test names indicate existing regression coverage, not passing test results for this audit.
+
+| Boundary | Source and evidence | Still to prove |
+|---|---|---|
+| Hosted AI operational choice | `core/dutiva-core/src/brain.rs`: `pick_brain` maps unset/dutiva to device when cloud is off and preserves own/device. Two tests cover the on/off choice. | Actual server routes disabled across every applicable product; fail-closed behavior for unavailable device engines. |
+| Own endpoint and credentials | `brain.rs`: `set_own_model_of` forgets a kept key when the configured address changes without a new key, and returns only a has-key flag. `model_api.rs`: `chat_base` permits HTTPS and private HTTP only; `assistant.rs` contains address tests. | End-to-end credential isolation across redirects, probes, errors and provider changes; review actual request paths and server policy. No direct-route policy decision made. |
+| Autonomy ceilings and approval | `agent.rs`: `ceiling` matches the eight kinds in ADR-0034. `agent_approve` expires proposals, checks organization-off ceiling, and calls the ordinary apply path; tests cover kind ceilings, act limits, expiry, decline and changed items. | Fresh organization revocation when offline, atomic daily-limit enforcement across workers, mixed-kind plans and server-side consent checks. Cached organization ceilings are not proof of current server permission. |
+| Memory consent and erasure | `memory.rs` has named tests for unconfirmed drafts, device-only exclusion, carried-copy consent, consent revocation, expiry, tombstones and sign-out. | Inspect product-specific server context, deletion propagation, and the distinct Press memory exception; verify real device and server behavior. |
+
+The previous merge pipeline was reported successful with warnings; its returned job listing showed failed optional `voice-local` and `voice-tuning` jobs (allow_failure). This is not evidence of passing voice builds or the full Rust/Dart gates. The new MR's pipeline and job status must be checked separately. No application code or production environment was changed. Remaining full-ADR rewrites (especially ADR-0004), complete code/authorization verification across product repositories, physical-device tests and legal review remain open.
+
+## Round 4 — platform, voice and backend enforcement
+
+See [the detailed round 4 audit](adr-round-4-backend-enforcement.md). Two additional active ADRs were reduced by 56.1% combined; the voice/wiki and two replication specifications were reconciled. Six backend repositories (including Careers via HR) were statically sampled at pinned refs. High-priority findings: confirmation replay after consent withdrawal, Careers stale/non-atomic auto-submit checks, endpoint redirect verification and voice server activation safety/consent review. The apparent Invest calls read-policy gap is already addressed by later migration 0037 in source; deployment and negative tests remain open. All product backend repositories were read-only. Round 4 is stacked on the unmerged round 3 branch; CI and founder gates remain separate.

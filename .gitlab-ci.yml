@@ -18,6 +18,14 @@ stages:
 - gates
 - voice
 
+# ADR and validation links, including heading anchors, and agent guidance.
+# Pure dart:io, no Flutter SDK or local runner required.
+adr-links:
+  stage: test
+  image: dart:3.14.0
+  script:
+  - dart tool/check_docs.dart --adr-links-only
+
 # Nothing of June's engine may reach a release, Wear or Invest build
 # (the H2 guard). Pure `dart:io`, no pub resolution — seconds, on the
 # default path.

@@ -1,8 +1,11 @@
 # Generic row replication
 
 Working contract for the first generic offline-first replication layer.
-This implements ADR-0001 as amended on 2026-12-06: row-level conflict
-resolution, not field-level merging.
+This implements [ADR-0001](../adr/0001-native-platform.md)'s generic
+row-level conflict contract as amended on 2026-12-06. It is not the
+[memory-specific patch and consent contract](memory-record.md), whose
+server-ordered field merge is separately recorded. Reconcile their scope
+explicitly before unifying the two implementations.
 
 ## Shape
 
