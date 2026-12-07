@@ -15,18 +15,17 @@ to the eight apps and assistants already in the platform.
 
 ## Context
 
-Wellness (`wellness.dutiva.ca`) and Invest (`invest.dutiva.ca`) are
-bilingual product hosts on Vercel, the first two of eight apps in this
+Wellness and Invest are the first two of eight bilingual apps in this
 repository: Wellness, Invest, HR, Careers, Library, Press, Ops and
 Sentinel. Their assistants are Mira, Tally, HR's Advisor, Careers'
 Claire, Library, Press's Paige, Ops's Helm and Sentinel's Vigil. The
-canonical signed-in surface is `/app`: one cross-platform Flutter
+canonical production surface is `/app`: one cross-platform Flutter
 application over the shared Rust core, targeting web, Android, iOS,
-Linux, Windows and later devices. The legacy web shell serves only
-public and legacy paths; it is not a product implementation or source of
-truth. Each product keeps its own Supabase project and server-side
-provider chain, with OpenRouter staged disabled and
-`provider.data_collection: "deny"` on every call.
+Linux, Windows and later devices. Any legacy shell outside `/app` is
+transitional, not a product implementation or source of truth. Each
+product keeps its own Supabase project and server-side provider chain,
+with OpenRouter staged disabled and `provider.data_collection: "deny"`
+on every call.
 
 The direction is:
 
