@@ -6,7 +6,8 @@ Instructions for AI coding agents working in this repository.
 
 The native Dutiva platform ([ADR-0001](docs/adr/0001-native-platform.md)):
 the shared Rust core, its bindings, the shared Flutter packages, and the
-apps. Invest is the first product. Backends live in the product repos.
+independently distributed product apps. Backends live in the product
+repos.
 
 ## Docs
 

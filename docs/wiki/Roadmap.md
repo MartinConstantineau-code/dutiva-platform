@@ -1,8 +1,9 @@
 # Roadmap
 
 Back to [Home](Home.md). The action items are those of
-[ADR-0001](../adr/0001-native-platform.md); the ADR's Spike results
-section records the measurements. This page says where each one stands.
+[ADR-0001](../adr/0001-native-platform.md); the spike-results section of
+[the validation record](../validation/0001-native-platform-spike.md)
+records the measurements. This page says where each one stands.
 
 ## Done
 
