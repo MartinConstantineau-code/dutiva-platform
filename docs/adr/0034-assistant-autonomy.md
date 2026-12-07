@@ -12,8 +12,8 @@ amendment below.
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** every Dutiva assistant (HR's Advisor, Careers' Claire,
 Invest's Tally, Wellness's Mira, Press's Paige, Ops's Helm, Sentinel's
-Vigil, Library), `core/dutiva-core`, both binding surfaces, every app's
-settings.
+Vigil, Library's Alma), `core/dutiva-core`, both binding surfaces, every
+app's settings.
 **Builds on:** [ADR-0018](0018-one-ai-pattern.md) (one AI pattern:
 `dutiva`, `device` or `own`; the core builds every turn; safety before
 any model), [ADR-0002](0002-identity-and-cross-domain-memory.md)
@@ -334,8 +334,8 @@ so no server-backed look of those three has run.
 ## Amended 2026-11-27 (night): one assistant across the apps; fewer like this; a weekly look
 
 **One assistant, each app its own.** The names stay (the Advisor, Helm,
-Paige, Vigil, Tally, Mira, Claire); every settings section now says the
-same line: it is part of Dutiva, the same help working the same way in
+Paige, Vigil, Tally, Mira, Claire, Alma); every settings section now says
+the same line: it is part of Dutiva, the same help working the same way in
 every app, and what the person chooses and what it sees stay in that
 app (ADR-0002 holds: nothing is shared between products). Every app
 draws the suggestions first on its main screen, after the screen's own

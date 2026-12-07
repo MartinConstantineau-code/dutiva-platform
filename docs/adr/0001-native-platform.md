@@ -15,16 +15,19 @@ to the eight apps and assistants already in the platform.
 
 ## Context
 
-Eight bilingual apps are being built together in this repository:
-Wellness, Invest, HR, Careers, Library, Press, Ops and Sentinel. Their
-assistants are Mira, Tally, HR's Advisor, Careers' Claire, Library,
-Press's Paige, Ops's Helm and Sentinel's Vigil. The canonical production
-surface is `/app`: one cross-platform Flutter application over the
-shared Rust core, targeting web, Android, iOS, Linux, Windows and later
-devices. Any legacy shell outside `/app` is transitional, not a product
-implementation or source of truth. Each product keeps its own Supabase
-project and server-side provider chain, with OpenRouter staged disabled
-and `provider.data_collection: "deny"` on every call.
+Dutiva's eight standalone bilingual (en/fr) apps and assistants:
+Wellness (Mira), Invest (Tally), HR (Advisor), Careers (Claire), Library
+(Alma), Press (Paige), Ops (Helm) and Sentinel (Vigil).
+
+`/app` is the canonical production surface: Flutter over a shared Rust
+core, targeting web, Android, iOS, Linux, Windows and future devices.
+Legacy shells are transitional, not product implementations or sources of
+truth.
+
+Each product maintains an isolated Supabase project and server-side AI
+provider chain. OpenRouter remains staged but disabled. All providers
+must guarantee zero retention and no training on member data (OpenRouter:
+`provider.data_collection: "deny"` on every call).
 
 The direction is:
 

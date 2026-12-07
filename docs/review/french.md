@@ -5648,7 +5648,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `LibraryRules.rejected['rate_limited']` | The server asked to slow down — try again in a moment. | Le serveur a demandé de ralentir — réessayez dans un moment. | _not shown yet_ |
 | `LibraryRules.rejected['no_space']` | The server is full. | Le serveur est plein. | _not shown yet_ |
 | `LibraryRules.rejectedRemote` | The server refused that request. | Le serveur a refusé cette demande. | _not shown yet_ |
-| `LibraryAgent.assistant` | Library | Bibliothèque | _not shown yet_ |
+| `LibraryAgent.assistant` | Alma | Alma | _not shown yet_ |
 | `LibraryAgent.trashDuplicate` | Move “{copy}” to Recently deleted? It’s an exact copy of “{keep}”, and you can bring it back for 30 days. | Déplacer « {copy} » dans Supprimés récemment? C’est une copie exacte de « {keep} », et vous pouvez la récupérer pendant 30 jours. | _not shown yet_ |
 | `LibraryAgent.trashDuplicateDone` | Moved “{copy}”, an exact copy of “{keep}”, to Recently deleted | « {copy} », une copie exacte de « {keep} », déplacé dans Supprimés récemment | _not shown yet_ |
 | `LibraryAgent.collectAuthor` | Gather the {n} items by {author} in a collection named “{author}”? | Réunir les {n} éléments de {author} dans une collection nommée « {author} »? | _not shown yet_ |

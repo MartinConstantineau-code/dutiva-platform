@@ -1,7 +1,6 @@
-// Library's help with tidying (ADR-0034), in Library's words. The screens
-// are the shared ones (`dutiva_assistant`); every rule is the core's
-// (`agent.rs`). Library has no assistant of its own, so `{assistant}` is
-// the app, and only tidying (`organize`) may run without asking.
+// Alma's help with tidying in Library (ADR-0034), in Library's words. The
+// screens are the shared ones (`dutiva_assistant`); every rule is the
+// core's (`agent.rs`), and only tidying (`organize`) may run without asking.
 
 import 'package:dutiva_assistant/dutiva_assistant.dart';
 import 'package:dutiva_design/dutiva_design.dart';
@@ -17,7 +16,11 @@ export 'package:dutiva_assistant/dutiva_assistant.dart'
     show AgentQuestion, AgentSettingsSection, AgentSuggestions;
 
 /// A proposal in Library's words: what it would do, or what it did.
-String proposalWords(BuildContext context, AgentProposal p, {bool done = false}) {
+String proposalWords(
+  BuildContext context,
+  AgentProposal p, {
+  bool done = false,
+}) {
   String arg(int i) => i < p.args.length ? p.args[i] : '';
   return switch (p.action) {
     'shelf.trash_duplicate' => context.tf(
@@ -51,6 +54,8 @@ class ShelfAssistant extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) =>
-      Padding(padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md), child: child);
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
+    child: child,
+  );
 }
