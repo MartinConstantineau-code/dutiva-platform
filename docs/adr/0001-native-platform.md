@@ -10,15 +10,20 @@ and device.
 Invest replaces Wellness as the first product and the spike. 2026-12-06 —
 accepted; action items 5 and 6 updated from the product backends' current
 migrations and edge functions; `/app` confirmed as the canonical product
-surface and the stale React-portal context rewritten.
+surface, the stale React-portal context rewritten, and the context widened
+to the eight apps and assistants already in the platform.
 
 ## Context
 
 Wellness (`wellness.dutiva.ca`) and Invest (`invest.dutiva.ca`) are
-bilingual (en/fr) product hosts served on Vercel. The signed-in product
-surface is `/app`: one cross-platform Flutter application in this
-repository, running over the shared Rust core and targeting web, Android,
-iOS, Linux, Windows and later device classes. On the product host, the
+bilingual (en/fr) product hosts served on Vercel, and the first two of an
+eight-app family already in this repository: Wellness, Invest, HR,
+Careers, Library, Press, Ops and Sentinel. Their eight assistants are
+Mira, Tally, HR's Advisor, Careers' Claire, Library, Press's Paige, Ops's
+Helm and Sentinel's Vigil. The signed-in product surface is `/app`:
+one cross-platform Flutter application in this repository, running over
+the shared Rust core and targeting web, Android, iOS, Linux, Windows and
+later device classes. On the product host, the
 browser `/app` path serves that app's web build. The legacy web shell
 answers public and legacy paths outside `/app`; it is not a parallel
 member app, product implementation, or source of truth. Each product has
@@ -66,7 +71,7 @@ Forces at play:
 Build one platform and many thin apps on it:
 
 ```
- Apps (Wellness, Invest, later ones) ── Flutter (Dart)
+ Apps (the eight products, and later ones) ── Flutter (Dart)
    Web · Android · iOS · Linux · Windows; further devices through the same core
    shared packages: dutiva_design (tokens, components), dutiva_l10n (en/fr)
         │  flutter_rust_bridge
