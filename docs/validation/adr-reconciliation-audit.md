@@ -116,3 +116,7 @@ See [the detailed round 4 audit](adr-round-4-backend-enforcement.md). Two additi
 ## Round 5 — implementation remediation
 
 See [round 5 remediation and verification](adr-round-5-remediation.md). Invest !16 and HR !10 are draft corrective MRs; Wellness access denied, proposed SQL and test preserved here. Native own-provider redirect hardening committed; browser and server voice gates remain open. No runtime tests executed or migrations applied; quota still blocks required checks. Round 5 is stacked on round 4.
+
+## Round 6 — authorization integrity and consent protocol
+
+See [round 6 audit](adr-round-6-authorization.md). HR !10 now binds exact board provenance and includes a two-session contention test; the platform candidate fails closed on missing/malformed organization policy. Local Node Fetch redirect test passed five statuses, Chromium worker attempts timed out. Consent revision protocol, browser integration, voice safety and full organization revocation remain proposed. No live migration, external application or production change.
