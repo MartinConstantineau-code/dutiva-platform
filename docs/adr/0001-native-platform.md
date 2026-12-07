@@ -9,27 +9,34 @@ and device.
 (spatial computing, smartwatches, other devices) added as section 6;
 Invest replaces Wellness as the first product and the spike. 2026-12-06 —
 accepted; action items 5 and 6 updated from the product backends' current
-migrations and edge functions.
+migrations and edge functions; `/app` confirmed as the canonical product
+surface and the stale React-portal context rewritten.
 
 ## Context
 
 Wellness (`wellness.dutiva.ca`) and Invest (`invest.dutiva.ca`) are
-React 19 + Vite single-page apps on Vercel, each with its own Supabase
-project (Postgres + RLS + Deno edge functions). Both are bilingual
-(en/fr), both carry an AI companion (Mira, Tally), and both already route
-model calls through a **provider chain stored as data**
-(`portal_ai_providers` / `portal_ai_routes` in Wellness,
-`ai_model_providers` / `ai_model_routes` in Invest): ordered rungs,
-consent-gated cloud rungs, telemetry without bodies or PII. OpenRouter is
-staged in both as the cloud rung, disabled, with
-`provider.data_collection: "deny"` on every call.
+bilingual (en/fr) product hosts served on Vercel. The signed-in product
+surface is `/app`: one cross-platform Flutter application in this
+repository, running over the shared Rust core and targeting web, Android,
+iOS, Linux, Windows and later device classes. On the product host, the
+browser `/app` path serves that app's web build. The legacy web shell
+answers public and legacy paths outside `/app`; it is not a parallel
+member app, product implementation, or source of truth. Each product has
+its own Supabase project (Postgres + RLS + Deno edge functions), carries
+an AI companion (Mira, Tally), and routes server-side model calls through
+a **provider chain stored as data** (`portal_ai_providers` /
+`portal_ai_routes` in Wellness, `ai_model_providers` / `ai_model_routes`
+in Invest): ordered rungs, consent-gated cloud rungs, telemetry without
+bodies or PII. OpenRouter is staged in both as the cloud rung, disabled,
+with `provider.data_collection: "deny"` on every call.
 
-The direction has changed:
+The direction is:
 
-1. **Native first.** The products are rebuilt as native apps for iOS,
-   Android and Linux. The website comes later, rebuilt, with the app
-   available on the web as a built-in web app. A full redesign and
-   rebuild of the client is accepted.
+1. **Cross-platform `/app` first.** Each product is one cross-platform
+   Flutter application across web, Android, iOS, Linux, Windows and future
+   device targets. `/app` is the canonical signed-in surface moving
+   forward; public and legacy web routes exist only around it. A full
+   redesign and rebuild of the client is accepted.
 2. **Speed and efficiency are requirements**, not polish: fast cold
    start, low memory, small binaries, smooth scrolling on mid-range
    Android, good battery behaviour.
@@ -60,7 +67,7 @@ Build one platform and many thin apps on it:
 
 ```
  Apps (Wellness, Invest, later ones) ── Flutter (Dart)
-   iOS · Android · Linux now; Web (Wasm) later
+   Web · Android · iOS · Linux · Windows; further devices through the same core
    shared packages: dutiva_design (tokens, components), dutiva_l10n (en/fr)
         │  flutter_rust_bridge
  dutiva-core ── Rust, one library for every app and platform
@@ -78,9 +85,9 @@ Build one platform and many thin apps on it:
 
 ### 1. Clients: Flutter
 
-Every app is a Flutter app, compiled ahead of time to native code on
-iOS, Android and Linux (Linux is a stable Flutter desktop target). UI is
-rebuilt from scratch against a shared design-system package that carries
+Every app is a Flutter app, one cross-platform codebase compiled for
+web, Android, iOS, Linux and Windows. UI is rebuilt from scratch against
+a shared design-system package that carries
 the semantic tokens (light and dark as designed peers), typography and
 components. Strings stay `{ en, fr }` pairs in a shared localization
 package (amended 2026-11-10: as Dart `Msg` pairs ported from each
@@ -95,9 +102,10 @@ on-device speech (iOS Speech, Android SpeechRecognizer, a local model on
 Linux), APNs/FCM push, Keychain/Keystore/libsecret for keys, Face ID /
 fingerprint app lock.
 
-The **web app** arrives later as the Flutter Wasm build of the same apps.
-The **marketing sites** stay as small static pages (fast first paint,
-indexable) and are not Flutter.
+The **web app** is the Flutter build of the same app, served at `/app` on
+the product host. The **marketing and legacy shell** stays outside the
+signed-in app: small public pages remain fast and indexable, and they do
+not implement member functionality that `/app` owns.
 
 ### 2. Core: Rust (`dutiva-core`)
 
@@ -235,14 +243,15 @@ only as an iPad app), and Wear OS support is partial. So the rule is:
 
   | Device class | Client | Notes |
   |---|---|---|
-  | Phone, tablet, Linux desktop | Flutter | the main apps |
+  | Android/iOS phone and tablet | Flutter | the main mobile apps |
+  | Linux/Windows desktop | Flutter | the main desktop apps |
+  | Web | Flutter web/Wasm | `/app` in the browser |
   | Googlebook OS laptops (and Chromebooks) | Flutter, the Android build | Android-based laptop OS on Intel, Qualcomm and MediaTek: ship arm64-v8a and x86_64, touchscreen not required, resizable windows, keyboard / mouse / trackpad first-class, adaptive layouts for large screens |
   | Apple Watch | SwiftUI (watchOS) over UniFFI | glances, quick capture, complications |
   | Wear OS | Jetpack Compose for Wear over UniFFI | tiles, quick capture |
   | Vision Pro | SwiftUI + RealityKit (visionOS) over UniFFI | windows first, volumes and spaces where they earn it |
   | Android XR | Jetpack Compose for XR over UniFFI | same core, same memory |
   | Meta Quest | Android-based; Compose or a native panel app over UniFFI | evaluate when wanted |
-  | Web | Flutter Wasm, or a thin web client over the core built to Wasm | later |
 
 - **Cargo features per device class.** `store`, `sync`, `memory` and
   `ai` are features. A watch build carries `store` + `sync` and the
@@ -271,7 +280,7 @@ only as an iPad app), and Wear OS support is partial. So the rule is:
 | Complexity     | High at the start (two client languages, a bridge), then flat as apps are added   |
 | Cost           | One UI codebase and one core for every app and platform                           |
 | Performance    | AOT-compiled UI with its own renderer; hot paths and storage in Rust              |
-| Platform reach | iOS, Android, Linux stable; Web via Wasm later; macOS/Windows available if wanted |
+| Platform reach | Web, Android, iOS, Linux and Windows from one codebase; macOS available if wanted |
 | Familiarity    | New: Dart and Rust both have to be learned                                        |
 
 **Pros:** the only mature option where one UI codebase covers iOS,
@@ -408,9 +417,10 @@ time to do it.
    assessment before personal information is sent outside Quebec; this
    needs doing (and legal review) before the cloud rung is enabled for
    members.
-4. **What happens to the current React portals** during the rebuild:
-   frozen, maintained, or retired per product once the native app
-   reaches parity.
+4. **When the remaining legacy shell shrinks further.** Member-facing
+   functionality is no longer a parallel implementation: `/app` is
+   the source of truth moving forward, and the legacy shell is limited to
+   public and legacy routes until those routes are retired or narrowed.
 
 ## Spike results (2026-11-09, in progress)
 
@@ -612,7 +622,7 @@ signed-in holder), and cold-start and memory on real hardware.
        device verification before a device can receive one).
 6. [x] AI gateway: add spend caps and per-route cost telemetry; add a
        `routingPrefs` entry and test for each new aggregator before its
-       row exists (implemented in the Wellness and Invest backend repos:
+       row exists (implemented in the Wellness and Invest backends:
        priced telemetry, usage/spend ceilings, cloud-off tests, and
        OpenRouter `provider.data_collection: "deny"` routing-pref tests.
        Provider rows remain disabled; live activation, budget values and
