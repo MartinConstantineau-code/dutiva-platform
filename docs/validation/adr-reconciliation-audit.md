@@ -136,3 +136,7 @@ See [round 9 release handoff](adr-round-9-release-handoff.md). Platform !134 cor
 ## Round 10 — synchronization cleanup and test gates
 
 See [round 10 report](adr-round-10-test-gates.md). Platform !134 makes deletion acknowledgement and remote tombstone cleanup transactional; two unexecuted Rust tests added. HR !10 adds a required CI job for its actual pure submission helper. Locally 32 cases/groups passed across five reference/query/helper suites (including reproduction of old cleanup failure), and strict helper typecheck passed. Full integration and release blockers remain; no new MR or deployment.
+
+## Round 11 — compliance traceability and post-merge acceptance
+
+See [architecture compliance matrix](adr-compliance-round-11.md) and [ADR blob inventory](adr-compliance-snapshot.json). All 36 ADRs mapped at grouped-decision level, with 18 individual high-priority controls, pinned product snapshots, evidence classes and closure gates. All six locally tested files match merged source; 32 local cases/groups and strict helper typecheck passed. Post-merge main pipelines for platform, Invest and HR failed on quota, including Invest deployment jobs. No full product acceptance certificate, policy approval or production deployment verification. Clause-level mapping and actual runtime acceptance remain outstanding.
