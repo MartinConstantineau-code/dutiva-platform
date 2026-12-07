@@ -1,4 +1,4 @@
-# ADR-0001: Native-first Dutiva platform — shared Rust core, shared Flutter `/app`, aggregator cloud inference
+# ADR-0001: Native-first Dutiva platform — shared Rust core, Flutter clients, and governed inference
 
 **Status:** Accepted (2026-12-06, confirmed by the founder)
 **Date:** 2026-11-08
@@ -8,6 +8,8 @@ Sentinel, every later Dutiva product and every device client.
 **Amended:** 2026-11-08 — device reach added. 2026-12-06 — accepted;
 `/app` confirmed as canonical; eight-product context corrected;
 architectural decisions separated from validation evidence.
+**Audit reconciliation (draft):** clarifies authorized inference locations and
+cross-references accepted exceptions; unresolved policy questions remain open.
 
 ## Context
 
@@ -21,10 +23,12 @@ products across web, Android, iOS, Linux, Windows and future devices.
 Legacy shells are transitional, not product implementations or sources of
 truth.
 
-Each product maintains an isolated Supabase project and server-side AI
-provider chain. OpenRouter remains staged but disabled. All providers
-must guarantee zero retention and no training on member data (OpenRouter:
-`provider.data_collection: "deny"` on every call).
+The default backend boundary is an isolated Supabase project and a
+product-owned server AI gateway. ADR-0026 records the existing HR/Careers
+shared-backend exception; its continued scope needs reconciliation with the
+standalone-product direction. Dutiva-managed external providers must meet
+the retention, training and consent requirements in section 5. Operational
+availability is distinct from architectural authorization (ADR-0018).
 
 ## Direction
 
@@ -36,8 +40,10 @@ must guarantee zero retention and no training on member data (OpenRouter:
    binaries, smooth scrolling on mid-range Android and battery efficiency.
 3. **Memory as the product.** Retain relevant personal information over
    time and act on the member's behalf through domain-specific apps.
-4. **Aggregator-based inference.** OpenRouter or a lower-cost
-   OpenAI-compatible aggregator, avoiding single-vendor dependency.
+4. **Governed inference.** Authorize on-device, in-service/self-hosted
+   and external inference. Dutiva-managed external calls pass through the
+   product-owned server gateway; provider independence avoids single-vendor
+   dependency.
 
 ## Forces at play
 
@@ -77,16 +83,16 @@ dutiva-core — Rust
        │
        │ HTTPS (PostgREST, edge functions, realtime)
        ▼
-Supabase — one isolated project per product
+Supabase — isolated product projects (ADR-0026 exception)
   PostgreSQL · RLS · Deno/TypeScript
   Verdicts · AI gateway · APNs/FCM · Accounts
        │
        │ OpenAI-compatible API
        ▼
-Cloud inference
-  OpenRouter or equivalent aggregator
-  Database-configured provider chains
-  Zero retention · No training on member data
+Server-side inference
+  In-service / self-hosted models, or external providers
+  Database-configured external provider chains
+  External providers: zero retention · no training on member data
 ```
 
 ### 1. Clients: Flutter
@@ -121,23 +127,28 @@ Swift/Kotlin clients use UniFFI. [ADR-0031](0031-per-product-cores.md)
 keeps one crate while slicing features and facades so each product
 distribution builds only its own surface.
 
-- **Store** — SQLCipher-encrypted SQLite; keys reside exclusively in
-  platform secure storage.
+- **Store** — SQLCipher-encrypted SQLite; native keys reside in platform
+  secure storage. Browser vault key storage is governed by
+  [ADR-0008](0008-web-apps.md); passkey-bound wrapping is proposed in
+  [ADR-0032](0032-web-vault-key-on-the-passkey.md), not a general production
+  guarantee.
 - **Memory** — typed records, provenance, consent, lifecycle and retrieval
   (section 4).
 - **Sync** — offline-first, per-product Supabase replication, tombstones
   and row-level last-writer-wins using device timestamps; server wins
   ties. Clients cannot write server-owned verdicts.
-- **On-device AI** — embeddings and small local models for ambient and
-  retrieval tasks. Cloud inference is reserved for conversation and
-  reasoning.
+- **On-device AI** — embeddings and capability-appropriate local models
+  for retrieval, ambient tasks, conversation and reasoning, subject to
+  the shared assistant pattern ([ADR-0018](0018-one-ai-pattern.md)).
 - **Domain rules** — one implementation of shared client/server logic,
   including fixed-precision money and FX calculations.
 
 ### 3. Backend: Supabase
 
-One Supabase project per product. Retain existing migrations, RLS, consent
-columns, edge functions and eval harnesses.
+One Supabase project per product is the default boundary. ADR-0026,
+decision 2, records the existing HR/Careers shared project and accounts;
+it is not authorization to consolidate any other products. Retain existing
+migrations, RLS, consent columns, edge functions and eval harnesses.
 
 - **Push** — APNs/FCM; wake signals and fixed text only, never record
   content.
@@ -146,9 +157,14 @@ columns, edge functions and eval harnesses.
 - **Verdicts** — server-generated only. Offline clients read and draft;
   verdicts arrive on sync.
 
-Each product maintains an independent identity, database and memory vault.
-Cross-product memory requires explicit member-carried copies
-([ADR-0002](0002-identity-and-cross-domain-memory.md)).
+Product identities, databases and memory vaults are isolated, subject to
+ADR-0026's recorded HR/Careers backend and account exception. Cross-product
+memory requires explicit member-carried copies
+([ADR-0002](0002-identity-and-cross-domain-memory.md)). The proposed unified
+sign-in in [ADR-0035](0035-sign-in-and-consolidation.md) does not supersede
+ADR-0002. Public model files alone may be shared under
+[ADR-0030](0030-shared-model-store.md); accounts, credentials and member
+records must not enter that store.
 
 ### 4. Memory layer
 
@@ -188,26 +204,41 @@ memories remain local unless explicitly shared for a specific turn.
 Category-level end-to-end encryption remains possible where server-side
 functionality is unnecessary.
 
-### 5. Cloud inference
+### 5. Inference locations and provider governance
 
-Model calls run exclusively through each product's server-side AI gateway
-and provider chain. Clients never hold provider keys or call vendors
-directly.
+Inference may execute on the device, within a Dutiva-controlled service
+(including self-hosted models), or through an external provider. External
+inference operated by Dutiva must pass through each product's server-side
+AI gateway. Dutiva's provider credentials must never be distributed to
+clients, and clients must not call Dutiva-managed external vendors directly.
 
-- **Provider independence** — OpenAI-compatible provider records:
+ADR-0018 and ADR-0014 also record accepted member-owned model and speech
+provider configurations, including member-supplied keys. These are distinct
+from Dutiva-managed routes. Reconciliation of their direct external calls,
+and ADR-0003's platform cloud speech route, with the founder's external
+inference gateway direction is an outstanding policy question; this edit
+does not broaden or revoke those existing decisions.
+
+- **Provider independence** — external OpenAI-compatible provider records:
   `endpoint`, `model`, `api_key_env`, `enabled`, `kind`. Switch providers
   through routing configuration, not application code.
-- **Privacy** — mandatory zero retention and no training on member data.
+- **Privacy** — mandatory zero retention and no training on member data
+  for Dutiva-managed external providers.
   Every provider requires tested `routingPrefs` enforcement (OpenRouter:
   `provider.data_collection: "deny"`). Noncompliant providers are
   ineligible.
-- **Inference hierarchy** — on-device first; consent-gated cloud
-  inference for conversation and reasoning; self-hosted fallback and
-  moderation (`judge.dutiva.ca`). Embeddings and ambient processing
-  remain local, enforced by `guard_cloud_routes`.
+- **Inference hierarchy** — use capability-appropriate on-device inference;
+  in-service/self-hosted inference is authorized, not limited to fallback;
+  authorized external inference is subject to gateway, consent and privacy
+  controls. Embeddings and ambient processing remain local, enforced by
+  `guard_cloud_routes`. Reconciliation of product knowledge-corpus indexing
+  under ADR-0005 remains open. ADR-0018 governs the shared assistant choices
+  and records the operational cloud-off decision; architectural authorization
+  alone does not activate a provider.
 - **Consent** — server-enforced `requires_consent` using member-specific
-  records. Consent notices and store disclosures must identify the
-  aggregator and precede provider changes.
+  records. Consent notices and store disclosures must identify the relevant
+  external providers and precede provider changes. Residency alone does not
+  resolve the outstanding consent-policy reconciliation with ADR-0005.
 - **Cost control** — route-specific model tiers, eval-justified
   escalation, prompt budgets, per-member and global spend caps, explicit
   retry-later states, token and cost telemetry without content.
@@ -318,14 +349,14 @@ embeddings and local models. Moving from Dart to Rust later would mean
 rewriting the core while it holds live user data, which is the worst
 time to do it.
 
-### Cloud inference
+### Inference deployment options
 
 | Option                                                                        | Verdict                                                                                                                           |
 | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | **Aggregator (OpenRouter or a cheaper equivalent) behind the provider chain** | Chosen — price and model competition, one wire, switching is a row change, zero-retention routing per call                        |
 | Direct vendor APIs                                                            | Kept possible (same row shape) for a route where a vendor contract is cheaper or required; not the default                        |
-| Self-hosted only                                                              | Not viable as the only cloud rung: one machine is a single point of failure for every member. Kept as fallback and for moderation |
-| On-device only                                                                | Not enough model quality for conversation on mid-range phones yet; used for embeddings and ambient work                           |
+| In-service / self-hosted                                                      | Authorized; reliability, deployment cost and applicable evaluation govern routing. A single founder-operated machine is a reliability risk. |
+| On-device only                                                                | Preferred where capability and evaluation permit; hardware limits and unavailable capabilities require a defined fallback or degraded state. |
 
 ## Trade-off analysis
 
@@ -341,7 +372,9 @@ time to do it.
 - **Local-first vs "the server writes verdicts".** Local-first makes the
   app fast and usable offline; server verdicts keep one source of truth.
   The split: the client owns drafts, reads and member-entered rows; the
-  server owns verdicts and AI outputs. Offline shows the last synced
+  server owns authoritative verdicts and server-side AI outputs. Local
+  assistant outputs follow ADR-0018 and its product-specific restrictions.
+  Offline shows the last synced
   verdicts, clearly dated.
 - **Privacy vs assistant usefulness.** Full end-to-end encryption would
   blind the server-side assistant and the verdict engine. The decision
@@ -388,6 +421,14 @@ time to do it.
    personal information outside Quebec and Canada. Quebec Law 25 privacy
    impact assessment and legal review must finish before cloud inference
    is enabled for members.
+3. **External inference exception scope.** Reconcile member-owned cloud
+   credentials (ADR-0014, ADR-0018), platform cloud speech (ADR-0003), and
+   the external gateway direction without silently weakening accepted
+   decisions.
+4. **Product identity boundary.** Resolve whether the recorded HR/Careers
+   shared backend (ADR-0026) is retained or superseded.
+5. **Memory and autonomy.** Reconcile explicit confirmation (section 4)
+   with ADR-0034's narrow Press memory exception and general autonomy rules.
 
 ## Validation evidence
 
