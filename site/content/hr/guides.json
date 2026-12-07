@@ -12,7 +12,7 @@
   },
   "description": {
    "en": "Practical HR guides for Canadian employers — contracts, probation, accommodation, and termination, written to complement Dutiva templates and AI guidance.",
-   "fr": "Guides RH pratiques pour employeurs canadiens — contrats, probation, accommodement et cessation, pour compléter les modèles et Hart de Dutiva."
+   "fr": "Guides RH pratiques pour employeurs canadiens — contrats, probation, accommodement et cessation, pour compléter les modèles et Ellis de Dutiva."
   },
   "body": {
    "en": [
@@ -20,7 +20,7 @@
      "t": "hero",
      "eyebrow": "Guides",
      "title": "Guidance for the documents you have to get right.",
-     "intro": "Plain-language guides to help Canadian employers understand and comply with employment law — contracts, probation, accommodation, termination, and more — designed to complement Hart, our AI assistant, and document templates. If you have any doubts or concerns, legal counsel should always be your first port of call."
+     "intro": "Plain-language guides to help Canadian employers understand and comply with employment law — contracts, probation, accommodation, termination, and more — designed to complement Ellis, our AI assistant, and document templates. If you have any doubts or concerns, legal counsel should always be your first port of call."
     },
     {
      "t": "section",
@@ -94,7 +94,7 @@
     {
      "t": "cta",
      "title": "Have a question a guide doesn’t answer?",
-     "body": "Ask Hart inside the workspace, or reach out directly.",
+     "body": "Ask Ellis inside the workspace, or reach out directly.",
      "action": "See plans",
      "href": "/pricing"
     }
@@ -104,7 +104,7 @@
      "t": "hero",
      "eyebrow": "Guides",
      "title": "Des repères pour les documents que vous devez réussir.",
-     "intro": "Des guides en langage clair pour aider les employeurs canadiens à comprendre le droit du travail et à s’y conformer — contrats, probation, accommodement, cessation d’emploi, et plus encore — conçus pour compléter notre assistante IA, Hart, et nos modèles de documents. En cas de doute ou d’inquiétude, un avocat devrait toujours être votre premier recours."
+     "intro": "Des guides en langage clair pour aider les employeurs canadiens à comprendre le droit du travail et à s’y conformer — contrats, probation, accommodement, cessation d’emploi, et plus encore — conçus pour compléter notre assistante IA, Ellis, et nos modèles de documents. En cas de doute ou d’inquiétude, un avocat devrait toujours être votre premier recours."
     },
     {
      "t": "section",
@@ -178,7 +178,7 @@
     {
      "t": "cta",
      "title": "Une question sans réponse dans nos guides ?",
-     "body": "Posez la question à Hart dans l’espace de travail, ou contactez-nous directement.",
+     "body": "Posez la question à Ellis dans l’espace de travail, ou contactez-nous directement.",
      "action": "Voir les forfaits",
      "href": "/fr/tarifs"
     }
@@ -284,7 +284,7 @@
        "items": [
         "Review every draft before use — it’s a starting point, not a final document.",
         "Verify statutory citations and thresholds against the primary source.",
-        "Escalate high-risk matters to qualified counsel — Hart flags when to.",
+        "Escalate high-risk matters to qualified counsel — Ellis flags when to.",
         "Confirm the correct jurisdiction (Ontario, Quebec, or federal) before generating."
        ]
       }
@@ -381,7 +381,7 @@
        "items": [
         "Révisez chaque ébauche avant utilisation — c’est un point de départ, pas un document final.",
         "Vérifiez les citations législatives et les seuils auprès de la source primaire.",
-        "Confiez les enjeux à risque élevé à un conseiller juridique qualifié — Hart indique quand.",
+        "Confiez les enjeux à risque élevé à un conseiller juridique qualifié — Ellis indique quand.",
         "Confirmez la bonne compétence (Ontario, Québec ou fédéral) avant de générer."
        ]
       }

@@ -2,7 +2,7 @@
 // anywhere in the window and keeps to its column; each page has an address
 // and a title; the rail carries the mark and the settings; the keyboard goes
 // back, scrolls and finds; a person, a case or a conversation opens beside
-// its list; Hart's conversations are named, renamed and deleted there, and
+// its list; Ellis's conversations are named, renamed and deleted there, and
 // Enter sends (the Advisor audit, 2026-11-30); Analytics' cards sit in even rows; the library finds a template;
 // dates are typed; the lock asks first and only its switch turns it on. A
 // phone keeps its layout.
@@ -368,7 +368,7 @@ void main() {
     });
   });
 
-  group('Hart on a computer', () {
+  group('Ellis on a computer', () {
     HrAdvisorMessage said(String role, String content) => HrAdvisorMessage(
       role: role,
       content: content,
@@ -384,10 +384,10 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
       final (core, places) = await pump(tester);
       await tab(tester, HrCommon.advisor);
-      expect(places.uri.path, '/hart');
+      expect(places.uri.path, '/ellis');
       await tester.tap(find.byKey(const ValueKey('new-conversation')));
       await tester.pumpAndSettle();
-      expect(places.uri.path, '/hart/new');
+      expect(places.uri.path, '/ellis/new');
       await tester.tap(find.byKey(const ValueKey('advisor-input')));
       await tester.enterText(find.byKey(const ValueKey('advisor-input')), 'Notice in Ontario?');
       await keys(tester, const [LogicalKeyboardKey.shiftLeft], LogicalKeyboardKey.enter);
@@ -395,7 +395,7 @@ void main() {
       await keys(tester, const [], LogicalKeyboardKey.enter);
       expect(core.sentToServer, ['Notice in Ontario?']);
       // The conversation takes its address and its name; the list keeps it.
-      expect(places.uri.path, startsWith('/hart/conv-'));
+      expect(places.uri.path, startsWith('/ellis/conv-'));
       expect(find.byKey(const ValueKey('conversation-title')), findsOneWidget);
       expect(find.text('Eight weeks for eight years.'), findsOneWidget);
       expect(find.byKey(const ValueKey('reply-copy')), findsOneWidget);
@@ -410,7 +410,7 @@ void main() {
         said('assistant', 'Eight weeks.'),
       ];
       final (_, places) = await pump(tester, core: core);
-      places.go(Uri(path: '/hart/conv-1'));
+      places.go(Uri(path: '/ellis/conv-1'));
       await tester.pumpAndSettle();
       expect(find.text('Eight weeks.'), findsOneWidget);
       // Rename from the conversation's own menu.
@@ -437,7 +437,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('delete-confirm')));
       await tester.pumpAndSettle();
       expect(core.threads, isEmpty);
-      expect(places.uri.path, '/hart');
+      expect(places.uri.path, '/ellis');
       expect(find.text(HrAdvisor.noConversations.en), findsOneWidget);
     });
 
@@ -457,16 +457,19 @@ void main() {
       expect(find.text(HrAdvisor.noneFound.en), findsOneWidget);
     });
 
-    testWidgets('Hart has addresses, and an old Advisor link still lands', (tester) async {
+    testWidgets('Ellis has addresses, and an old Advisor link still lands', (tester) async {
       final (_, places) = await pump(tester);
       places.go(Uri(path: '/advisor'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('new-conversation')), findsOneWidget);
-      places.go(Uri(path: '/hart/estimates'));
+      places.go(Uri(path: '/hart'));
       await tester.pumpAndSettle();
-      expect(places.uri.path, '/hart/estimates');
-      expect(places.title, '${HrAdvisor.estimates.en} · Hart · Dutiva HR');
-      places.go(Uri(path: '/hart/device'));
+      expect(find.byKey(const ValueKey('new-conversation')), findsOneWidget);
+      places.go(Uri(path: '/ellis/estimates'));
+      await tester.pumpAndSettle();
+      expect(places.uri.path, '/ellis/estimates');
+      expect(places.title, '${HrAdvisor.estimates.en} · Ellis · Dutiva HR');
+      places.go(Uri(path: '/ellis/device'));
       await tester.pumpAndSettle();
       expect(find.text(HrAdvisor.safetyNote.en), findsOneWidget);
     });

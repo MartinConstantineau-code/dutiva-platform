@@ -15,7 +15,7 @@ abstract final class HrCommon {
   // Advisor, Employees and Policies are ported (advisorCore.ts); the rest
   // [FR self-authored].
   static const home = Msg('Home', 'Accueil');
-  static const advisor = Msg('Hart', 'Hart');
+  static const advisor = Msg('Ellis', 'Ellis');
   static const people = Msg('People', 'Employés');
   static const cases = Msg('Cases', 'Dossiers');
   static const allAreas = Msg('All areas', 'Toutes les sections');
@@ -66,7 +66,7 @@ abstract final class HrCommon {
     'No open cases. Resolved cases are listed at the end.',
     'Aucun dossier ouvert. Les dossiers réglés sont listés à la fin.',
   );
-  static const advisorTitle = Msg('Ask Hart', 'Demander à Hart');
+  static const advisorTitle = Msg('Ask Ellis', 'Demander à Ellis');
   static const advisorIntro = Msg(
     'These estimates check the statutory minimums. They’re estimates, not legal advice.',
     'Ces estimations vérifient les minimums prévus par la loi. Ce sont des estimations, pas un avis juridique.',
@@ -153,8 +153,8 @@ abstract final class HrCommon {
   // A wide window (the desktop audit, 2026-11-30) [FR self-authored].
   static const settingsSummary = Msg(
     // [FR self-authored]
-    'Language, theme, display and accessibility, your organization and Hart.',
-    'Langue, thème, affichage et accessibilité, votre organisation et Hart.',
+    'Language, theme, display and accessibility, your organization and Ellis.',
+    'Langue, thème, affichage et accessibilité, votre organisation et Ellis.',
   );
   static const setupIntro = Msg(
     // [FR self-authored]

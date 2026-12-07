@@ -10,7 +10,7 @@
 // each React page renders, and writes content/hr/*.json. Nothing is
 // rewritten except the few lines in FIXES below, where a newer accepted ADR
 // wins over the old copy, the links that ADR-0027 moved (HR's app is at
-// https://hr.dutiva.ca/app), and the assistant's name, Hart (HART, every
+// https://hr.dutiva.ca/app), and the assistant's name, Ellis (ELLIS, every
 // page). The JSON is committed; the HR repo is only read.
 //
 // Strings are resolved per language: the policy documents' English and French
@@ -953,94 +953,94 @@ function helpPage(a) {
   })
 }
 
-// ------------------------------------------------------------- Hart --
+// ------------------------------------------------------------- Ellis --
 
-/* HR's assistant is Hart, and Hart is "she" / "elle" (ADR-0021, amended
-   2026-11-30; the founder's name and pronoun, in the pattern of the other
+/* HR's assistant is Ellis, and Ellis is "she" / "elle" (ADR-0021, amended
+   2026-12-06; the founder's name and pronoun, in the pattern of the other
    apps' assistants). Every page says so, the legal texts included: the
    longer phrases first (French agreements with them), then the name alone.
    The legal texts' lowercase "le conseiller" for the product too, by its
    phrases, and the two help articles' addresses (the old ones redirect,
    redirects.json); "conseillers" (people) and "conseiller juridique" (legal
    counsel) stay. */
-const HART = [
-  ["/help/using-the-advisor", "/help/using-hart"],
-  ["/help/advisor-limits-and-review", "/help/hart-limits-and-review"],
-  ["/fr/aide/utiliser-le-conseiller", "/fr/aide/utiliser-hart"],
-  ["/fr/aide/limites-du-conseiller", "/fr/aide/limites-de-hart"],
-  ["helpDoc:using-the-advisor", "helpDoc:using-hart"],
-  ["helpDoc:advisor-limits-and-review", "helpDoc:hart-limits-and-review"],
-  ["Cross-record Advisor memory", "Hart’s memory across records"],
-  ["AI Advisor processing", "processing by Hart (AI assistant)"],
-  ["the Dutiva Advisor and document generator", "Hart and the document generator"],
-  ["the Advisor interface", "Hart’s interface"],
-  ["an Advisor", "a Hart"],
-  ["An Advisor", "A Hart"],
-  ["par le Conseiller par IA", "par Hart, l’assistante IA"],
-  ["des réponses assistées par l’IA du Conseiller", "des réponses de Hart, assistées par l’IA"],
-  ["du Conseiller Dutiva", "de Hart"],
-  ["au Conseiller Dutiva", "à Hart"],
-  ["le Conseiller Dutiva", "Hart"],
-  ["AI Advisor Notice", "Notice about Hart, the AI assistant"],
-  ["The AI Advisor interface", "Hart’s interface"],
-  ["HR Advisor", "Hart"],
-  ["The Dutiva Advisor", "Hart"],
-  ["the Dutiva Advisor", "Hart"],
-  ["Dutiva Advisor", "Hart"],
-  ["the AI Advisor’s", "Hart’s"],
-  ["the AI Advisor", "Hart"],
-  ["The AI Advisor", "Hart"],
-  ["our AI Advisor", "Hart, our AI assistant,"],
-  ["an AI Advisor", "an AI assistant like Hart"],
-  ["AI Advisor", "Hart (AI assistant)"],
-  ["the Advisor’s", "Hart’s"],
-  ["The Advisor’s", "Hart’s"],
-  ["the Advisor's", "Hart's"],
-  ["The Advisor's", "Hart's"],
-  ["the Advisor", "Hart"],
-  ["The Advisor", "Hart"],
-  ["Avis relatif au Conseiller assisté par l’IA", "Avis relatif à Hart, l’assistante IA"],
-  ["l’interface du Conseiller par IA", "l’interface de Hart, l’assistante IA,"],
-  ["du Conseiller RH", "de Hart"],
-  ["dont Hart est conçu et encadré", "dont Hart est conçue et encadrée"],
-  ["Le Conseiller Dutiva est un assistant IA", "Hart est une assistante IA"],
-  ["Le Conseiller est ancré", "Hart est ancrée"],
-  ["Le Conseiller Dutiva", "Hart"],
-  ["notre Conseiller IA", "notre assistante IA, Hart,"],
-  ["pas de Conseiller IA", "pas d’assistante IA comme Hart"],
-  ["du Conseiller IA", "de Hart"],
-  ["au Conseiller IA", "à Hart"],
-  ["le Conseiller IA", "Hart"],
-  ["Le Conseiller IA", "Hart"],
-  ["Conseiller IA", "Hart (assistante IA)"],
-  ["du Conseiller", "de Hart"],
-  ["au Conseiller", "à Hart"],
-  ["le Conseiller", "Hart"],
-  ["Le Conseiller", "Hart"],
+const ELLIS = [
+  ["/help/using-the-advisor", "/help/using-ellis"],
+  ["/help/advisor-limits-and-review", "/help/ellis-limits-and-review"],
+  ["/fr/aide/utiliser-le-conseiller", "/fr/aide/utiliser-ellis"],
+  ["/fr/aide/limites-du-conseiller", "/fr/aide/limites-de-ellis"],
+  ["helpDoc:using-the-advisor", "helpDoc:using-ellis"],
+  ["helpDoc:advisor-limits-and-review", "helpDoc:ellis-limits-and-review"],
+  ["Cross-record Advisor memory", "Ellis’s memory across records"],
+  ["AI Advisor processing", "processing by Ellis (AI assistant)"],
+  ["the Dutiva Advisor and document generator", "Ellis and the document generator"],
+  ["the Advisor interface", "Ellis’s interface"],
+  ["an Advisor", "an Ellis"],
+  ["An Advisor", "An Ellis"],
+  ["par le Conseiller par IA", "par Ellis, l’assistante IA"],
+  ["des réponses assistées par l’IA du Conseiller", "des réponses d’Ellis, assistées par l’IA"],
+  ["du Conseiller Dutiva", "d’Ellis"],
+  ["au Conseiller Dutiva", "à Ellis"],
+  ["le Conseiller Dutiva", "Ellis"],
+  ["AI Advisor Notice", "Notice about Ellis, the AI assistant"],
+  ["The AI Advisor interface", "Ellis’s interface"],
+  ["HR Advisor", "Ellis"],
+  ["The Dutiva Advisor", "Ellis"],
+  ["the Dutiva Advisor", "Ellis"],
+  ["Dutiva Advisor", "Ellis"],
+  ["the AI Advisor’s", "Ellis’s"],
+  ["the AI Advisor", "Ellis"],
+  ["The AI Advisor", "Ellis"],
+  ["our AI Advisor", "Ellis, our AI assistant,"],
+  ["an AI Advisor", "an AI assistant like Ellis"],
+  ["AI Advisor", "Ellis (AI assistant)"],
+  ["the Advisor’s", "Ellis’s"],
+  ["The Advisor’s", "Ellis’s"],
+  ["the Advisor's", "Ellis's"],
+  ["The Advisor's", "Ellis's"],
+  ["the Advisor", "Ellis"],
+  ["The Advisor", "Ellis"],
+  ["Avis relatif au Conseiller assisté par l’IA", "Avis relatif à Ellis, l’assistante IA"],
+  ["l’interface du Conseiller par IA", "l’interface d’Ellis, l’assistante IA,"],
+  ["du Conseiller RH", "d’Ellis"],
+  ["dont Ellis est conçu et encadré", "dont Ellis est conçue et encadrée"],
+  ["Le Conseiller Dutiva est un assistant IA", "Ellis est une assistante IA"],
+  ["Le Conseiller est ancré", "Ellis est ancrée"],
+  ["Le Conseiller Dutiva", "Ellis"],
+  ["notre Conseiller IA", "notre assistante IA, Ellis,"],
+  ["pas de Conseiller IA", "pas d’assistante IA comme Ellis"],
+  ["du Conseiller IA", "d’Ellis"],
+  ["au Conseiller IA", "à Ellis"],
+  ["le Conseiller IA", "Ellis"],
+  ["Le Conseiller IA", "Ellis"],
+  ["Conseiller IA", "Ellis (assistante IA)"],
+  ["du Conseiller", "d’Ellis"],
+  ["au Conseiller", "à Ellis"],
+  ["le Conseiller", "Ellis"],
+  ["Le Conseiller", "Ellis"],
   ["It works best when you set", "She works best when you set"],
   ["It draws on Dutiva’s HR guidance to ground its answers", "She draws on Dutiva’s HR guidance to ground her answers"],
   ["Il fonctionne mieux lorsque vous précisez", "Elle fonctionne mieux lorsque vous précisez"],
   ["Il s’appuie sur les directives RH de Dutiva", "Elle s’appuie sur les directives RH de Dutiva"],
-  ["Utiliser le conseiller ou toute fonctionnalité d’IA", "Utiliser Hart ou toute fonctionnalité d’IA"],
-  ["les réponses du conseiller ou les modèles", "les réponses de Hart ou les modèles"],
-  ["les messages du conseiller, les générations de documents", "les messages à Hart, les générations de documents"],
-  ["le contenu des messages au conseiller", "le contenu des messages à Hart"],
-  ["des modèles, du conseiller et des contenus générés", "des modèles, de Hart et des contenus générés"],
+  ["Utiliser le conseiller ou toute fonctionnalité d’IA", "Utiliser Ellis ou toute fonctionnalité d’IA"],
+  ["les réponses du conseiller ou les modèles", "les réponses d’Ellis ou les modèles"],
+  ["les messages du conseiller, les générations de documents", "les messages à Ellis, les générations de documents"],
+  ["le contenu des messages au conseiller", "le contenu des messages à Ellis"],
+  ["des modèles, du conseiller et des contenus générés", "des modèles, d’Ellis et des contenus générés"],
 ]
 
-function hart(v) {
+function ellis(v) {
   if (typeof v === 'string') {
     let s = v
-    for (const [a, b] of HART) s = s.split(a).join(b)
+    for (const [a, b] of ELLIS) s = s.split(a).join(b)
     return s
-      .replace(/(?<![A-Za-z_])Advisor(?![A-Za-z_])/g, 'Hart')
-      .replace(/(?<![A-Za-zÀ-ÿ_])Conseiller(?![A-Za-zÀ-ÿ_])(?! juridique)/g, 'Hart')
-      .split('dont Hart est conçu et encadré').join('dont Hart est conçue et encadrée')
+      .replace(/(?<![A-Za-z_])Advisor(?![A-Za-z_])/g, 'Ellis')
+      .replace(/(?<![A-Za-zÀ-ÿ_])Conseiller(?![A-Za-zÀ-ÿ_])(?! juridique)/g, 'Ellis')
+      .split('dont Ellis est conçu et encadré').join('dont Ellis est conçue et encadrée')
       .replace(/juridiction/g, 'compétence')
       .replace(/Juridiction/g, 'Compétence')
   }
-  if (Array.isArray(v)) return v.map(hart)
-  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, hart(x)]))
+  if (Array.isArray(v)) return v.map(ellis)
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ellis(x)]))
   return v
 }
 
@@ -1067,7 +1067,7 @@ for (const f of FIXES) {
 mkdirSync(OUT, { recursive: true })
 const json = (v) => `${JSON.stringify(v, null, 1)}\n`
 for (const [name, pages] of Object.entries(files)) {
-  writeFileSync(path.join(OUT, name), json(hart(pages)))
+  writeFileSync(path.join(OUT, name), json(ellis(pages)))
 }
 writeFileSync(
   path.join(OUT, 'fixes.json'),

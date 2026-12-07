@@ -116,10 +116,10 @@ final hrPage = Page(
           Card(
             Msg('Ask', 'Demandez'),
             Msg(
-              'Ask in your own words. Hart tells you which statute applies, not just '
+              'Ask in your own words. Ellis tells you which statute applies, not just '
                   'which province.',
               // [FR self-authored]
-              'Demandez dans vos propres mots. Hart vous dit quelle loi s’applique, pas '
+              'Demandez dans vos propres mots. Ellis vous dit quelle loi s’applique, pas '
                   'seulement quelle province.',
             ),
           ),
@@ -184,12 +184,12 @@ final hrPage = Page(
           const Msg('What’s in the workspace', 'Ce que contient l’espace de travail'),
           cards(l, const [
             Card(
-              Msg('Hart (AI assistant)', 'Hart (assistante IA)'),
+              Msg('Ellis (AI assistant)', 'Ellis (assistante IA)'),
               Msg(
-                'Ask an HR question. Hart names the statute, not just the province, and '
+                'Ask an HR question. Ellis names the statute, not just the province, and '
                     'can draft the next step for your review.',
                 // [FR self-authored]
-                'Posez une question RH. Hart nomme la loi, pas seulement la province, '
+                'Posez une question RH. Ellis nomme la loi, pas seulement la province, '
                     'et peut rédiger la prochaine étape pour que vous la révisiez.',
               ),
             ),

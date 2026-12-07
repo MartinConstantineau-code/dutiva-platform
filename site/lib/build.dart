@@ -138,7 +138,7 @@ const assetSources = [
   'marks/press.webp',
   'favicon.png',
   'apple-touch-icon.png',
-  'assistants/hart.webp',
+  'assistants/ellis.webp',
   'assistants/claire.webp',
   'assistants/mira.webp',
   'assistants/tally.webp',

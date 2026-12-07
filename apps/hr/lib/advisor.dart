@@ -1,6 +1,7 @@
-// Hart, HR's assistant (ADR-0021; the Advisor until 2026-11-30): its
+// Ellis, HR's assistant (ADR-0021; the Advisor, then Hart, before
+// 2026-12-06): its
 // conversations, a conversation, and the statutory estimates. The core
-// decides everything: where Hart thinks, the crisis rule before any model
+// decides everything: where Ellis thinks, the crisis rule before any model
 // (a crisis turn shows HR's fixed reply and the 988 card, and goes
 // nowhere), what a device model sees, whether a reply stopped too soon.
 // On `device` the app only runs the model between the core's turn and the
@@ -138,7 +139,7 @@ class Exchange {
   String partial = '';
 }
 
-/// Sends one message where Hart thinks. Returns the core's reply, or
+/// Sends one message where Ellis thinks. Returns the core's reply, or
 /// throws its [Failure]; a device with no model throws
 /// `rejected`/`no_device_model`. A model on this device hands its words to
 /// [onWords] as they come.
@@ -175,11 +176,11 @@ Future<HrAdvisorReply> askAdvisor(
   return core.advisorLocalAnswer(threadId, text, words.toString());
 }
 
-/// Hart's place and the pages under it (an old `/advisor` link reads the
-/// same).
-const hartPath = '/hart';
+/// Ellis's place and the pages under it (old `/hart` and `/advisor` links
+/// read the same).
+const ellisPath = '/ellis';
 
-/// A conversation's page: its address once it has a thread, `/hart/new`
+/// A conversation's page: its address once it has a thread, `/ellis/new`
 /// before.
 Route<void> conversationRoute(
   CorePort core,
@@ -188,7 +189,7 @@ Route<void> conversationRoute(
   Workspace? workspace,
   bool instant = false,
 }) => placeRoute(
-  path: thread == null ? '$hartPath/new' : '$hartPath/${Uri.encodeComponent(thread.id)}',
+  path: thread == null ? '$ellisPath/new' : '$ellisPath/${Uri.encodeComponent(thread.id)}',
   label: thread == null
       ? PlaceLabel((c) => c.t(HrAdvisor.newConversation))
       : PlaceLabel((_) => thread.title),
@@ -202,16 +203,16 @@ Route<void> conversationRoute(
   ),
 );
 
-/// Where Hart thinks, at its own address.
+/// Where Ellis thinks, at its own address.
 Route<void> thinksRoute(CorePort core, DeviceModels models) => placeRoute(
-  path: '$hartPath/device',
+  path: '$ellisPath/device',
   label: PlaceLabel((c) => c.t(HrAdvisor.thinksTitle)),
   builder: (_) => AdvisorSettings(core: core, models: models),
 );
 
 /// The statutory estimates, at their own address.
 Route<void> estimatesRoute(CorePort core) => placeRoute(
-  path: '$hartPath/estimates',
+  path: '$ellisPath/estimates',
   label: PlaceLabel((c) => c.t(HrAdvisor.estimates)),
   builder: (_) => EstimatesScreen(core: core),
 );
@@ -343,7 +344,7 @@ Future<bool> deleteConversation(BuildContext context, CorePort core, HrAdvisorTh
   }
 }
 
-/// The conversations, a new one, where Hart thinks and the estimates.
+/// The conversations, a new one, where Ellis thinks and the estimates.
 class AdvisorPane extends StatefulWidget {
   const AdvisorPane({
     super.key,
@@ -543,7 +544,7 @@ class _AdvisorPaneState extends State<AdvisorPane> {
   }
 }
 
-/// Hart's tab: ask, the conversations, the estimates.
+/// Ellis's tab: ask, the conversations, the estimates.
 class AdvisorScreen extends StatelessWidget {
   const AdvisorScreen({super.key, required this.core, required this.models, this.workspace});
   final CorePort core;
@@ -641,7 +642,7 @@ class CrisisCard extends StatelessWidget {
 
 /// What to ask first, from the workspace: an overdue task, the policies an
 /// employer this size needs, notice in its province, an accommodation.
-List<String> hartStarters(BuildContext context, Workspace? w) {
+List<String> ellisStarters(BuildContext context, Workspace? w) {
   final counts = <String, int>{};
   for (final p in w?.people ?? const <HrPerson>[]) {
     final j = p.jurisdiction;
@@ -958,7 +959,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
           spacing: Space.sm,
           runSpacing: Space.sm,
           children: [
-            for (final (i, s) in hartStarters(context, widget.workspace).indexed)
+            for (final (i, s) in ellisStarters(context, widget.workspace).indexed)
               ActionChip(
                 key: ValueKey('starter-$i'),
                 label: Text(s),

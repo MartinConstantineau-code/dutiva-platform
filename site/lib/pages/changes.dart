@@ -45,6 +45,18 @@ String longDay(String iso, Lang l) {
 /// Newest first. Add to the top; never rewrite an entry once published.
 const changes = [
   _Change(
+    '2026-12-06',
+    [hr],
+    Msg('Hart is now Ellis', 'Hart devient Ellis'),
+    Msg(
+      'HR’s assistant has a new name, Ellis. Old Hart links still land, and the assistant, portrait '
+          'and conversations work as before.',
+      // [FR self-authored]
+      'L’assistante de RH porte désormais le nom Ellis. Les anciens liens Hart aboutissent '
+          'toujours, et l’assistante, son portrait et les conversations fonctionnent comme avant.',
+    ),
+  ),
+  _Change(
     '2026-11-30',
     [hr, careers, wellness, invest, press, ops, sentinel],
     Msg('Meet Hart, and steadier conversations', 'Voici Hart, et des conversations plus stables'),

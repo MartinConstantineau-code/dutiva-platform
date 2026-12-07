@@ -31,7 +31,7 @@ const only = {
 
 /// Each assistant's conversation, by app (the Library has none).
 const assistants = {
-  'hr': 'Hart',
+  'hr': 'Ellis',
   'ops': 'Helm',
   'press': 'Paige',
   'sentinel': 'Vigil',

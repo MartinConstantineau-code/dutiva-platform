@@ -1442,8 +1442,8 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `ConversationText.copied` | Copied | Copié | _not shown yet_ |
 | `ConversationText.cutShort` | This answer stopped before it was finished. | Cette réponse s’est arrêtée avant la fin. | _not shown yet_ |
 | `ConversationText.keepGoing` | Continue | Continuer | _not shown yet_ |
-| `ConversationText.keepGoingAsk` | Please continue where you stopped. | Veuillez continuer là où la réponse s’est arrêtée. | HR: Hart; Invest: tally_screen; Wellness: Mira |
-| `ConversationText.enterSends` | Enter sends · Shift+Enter adds a line | Entrée envoie · Maj+Entrée ajoute une ligne | HR: Hart; Invest: tally_screen; Wellness: Mira |
+| `ConversationText.keepGoingAsk` | Please continue where you stopped. | Veuillez continuer là où la réponse s’est arrêtée. | HR: Ellis; Invest: tally_screen; Wellness: Mira |
+| `ConversationText.enterSends` | Enter sends · Shift+Enter adds a line | Entrée envoie · Maj+Entrée ajoute une ligne | HR: Ellis; Invest: tally_screen; Wellness: Mira |
 | `ConversationText.cloudOff` | Off for now: Dutiva’s cloud AI isn’t answering yet. | Désactivé pour l’instant : l’IA infonuagique de Dutiva ne répond pas encore. | _not shown yet_ |
 | `FrameText.find` | Find | Trouver | Invest: Navigation; Wellness: Navigation |
 | `FrameText.findBox` | Find and go | Trouver et y aller | HR: Navigation; Invest: Navigation; Wellness: Navigation |
@@ -2353,9 +2353,9 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | String | English | French | Where it shows |
 |---|---|---|---|
 | `HrCommon.appName` | Dutiva HR | Dutiva RH | HR: Home, All areas; HR: Navigation; HR: background_look |
-| `HrCommon.disclaimer` | Dutiva provides practical HR workflow support and compliance-oriented guidance. It does not provide legal advice. | Dutiva offre un soutien pratique aux flux de travail RH et des conseils axés sur la conformité. Il ne fournit pas de conseils juridiques. | HR: Documents; HR: Hart; HR: Home, All areas; HR: The public signing page; HR: Workflows and knowledge |
+| `HrCommon.disclaimer` | Dutiva provides practical HR workflow support and compliance-oriented guidance. It does not provide legal advice. | Dutiva offre un soutien pratique aux flux de travail RH et des conseils axés sur la conformité. Il ne fournit pas de conseils juridiques. | HR: Documents; HR: Ellis; HR: Home, All areas; HR: The public signing page; HR: Workflows and knowledge |
 | `HrCommon.home` | Home | Accueil | HR: hr_places |
-| `HrCommon.advisor` | Hart | Hart | HR: Hart; HR: Settings: organization, team, billing; HR: assistant; HR: hr_places |
+| `HrCommon.advisor` | Ellis | Ellis | HR: Ellis; HR: Settings: organization, team, billing; HR: assistant; HR: hr_places |
 | `HrCommon.people` | People | Employés | HR: Home, All areas; HR: Settings: organization, team, billing; HR: hr_places |
 | `HrCommon.cases` | Cases | Dossiers | HR: Settings: organization, team, billing; HR: hr_places |
 | `HrCommon.allAreas` | All areas | Toutes les sections | HR: Home, All areas |
@@ -2385,15 +2385,15 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `HrCommon.peopleEmpty` | No one here yet. People you add show up here. | Personne pour l’instant. Les personnes que vous ajoutez s’affichent ici. | HR: People and Cases |
 | `HrCommon.casesTitle` | Open cases | Dossiers ouverts | HR: People and Cases |
 | `HrCommon.casesEmpty` | No open cases. Resolved cases are listed at the end. | Aucun dossier ouvert. Les dossiers réglés sont listés à la fin. | HR: People and Cases |
-| `HrCommon.advisorTitle` | Ask Hart | Demander à Hart | HR: Hart |
-| `HrCommon.advisorIntro` | These estimates check the statutory minimums. They’re estimates, not legal advice. | Ces estimations vérifient les minimums prévus par la loi. Ce sont des estimations, pas un avis juridique. | HR: Hart |
+| `HrCommon.advisorTitle` | Ask Ellis | Demander à Ellis | HR: Ellis |
+| `HrCommon.advisorIntro` | These estimates check the statutory minimums. They’re estimates, not legal advice. | Ces estimations vérifient les minimums prévus par la loi. Ce sont des estimations, pas un avis juridique. | HR: Ellis |
 | `HrCommon.language` | Language | Langue | HR: Home, All areas |
 | `HrCommon.theme` | Theme | Thème | HR: Home, All areas |
 | `HrCommon.themeSystem` | Device | Appareil | HR: Home, All areas |
 | `HrCommon.themeLight` | Light | Clair | HR: Home, All areas |
 | `HrCommon.themeDark` | Dark | Sombre | HR: Home, All areas |
 | `HrCommon.crisisLine` | In crisis? In Canada, call or text 9‑8‑8, the Suicide Crisis Helpline, any time. | En crise? Au Canada, appelez ou textez le 9‑8‑8, la Ligne d’aide en cas de crise de suicide, en tout temps. | HR: Home, All areas |
-| `HrCommon.crisisCall` | Call 9‑8‑8 | Appeler le 9‑8‑8 | HR: Hart; HR: Home, All areas |
+| `HrCommon.crisisCall` | Call 9‑8‑8 | Appeler le 9‑8‑8 | HR: Ellis; HR: Home, All areas |
 | `HrCommon.notScreening` | Dutiva HR is workplace support software. It does not screen, assess or diagnose anyone. | Dutiva RH est un logiciel de soutien en milieu de travail. Il ne dépiste, n’évalue ni ne diagnostique personne. | HR: Home, All areas |
 | `HrCommon.lockSwitch` | Lock with Face ID, fingerprint or passcode | Verrouiller avec Face ID, l’empreinte ou le code | HR: Home, All areas |
 | `HrCommon.lockHint` | Asked when the app opens and when you come back to it. Your device checks it; the app never sees it. | Demandé à l’ouverture et à votre retour dans l’application. Votre appareil le vérifie; l’application ne le voit jamais. | HR: Home, All areas |
@@ -2408,7 +2408,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `HrCommon.dueSoonWords` | Some tasks are due this week | Des tâches sont dues cette semaine | HR: Home, All areas |
 | `HrCommon.openCasesWords` | Open cases | Dossiers ouverts | HR: Home, All areas |
 | `HrCommon.focusNothing` | No task is due this week. Everything else stays in its own tab. | Aucune tâche n’est due cette semaine. Tout le reste demeure dans son onglet. | HR: Home, All areas |
-| `HrCommon.settingsSummary` | Language, theme, display and accessibility, your organization and Hart. | Langue, thème, affichage et accessibilité, votre organisation et Hart. | HR: Home, All areas |
+| `HrCommon.settingsSummary` | Language, theme, display and accessibility, your organization and Ellis. | Langue, thème, affichage et accessibilité, votre organisation et Ellis. | HR: Home, All areas |
 | `HrCommon.setupIntro` | One step at a time, in this order, when you’re ready. | Une étape à la fois, dans cet ordre, à votre rythme. | HR: Home, All areas |
 | `HrCommon.setupProfile` | Company profile | Profil de l’entreprise | HR: Home, All areas |
 | `HrCommon.setupDocuments` | First-hire documents | Documents de la première embauche | HR: Home, All areas |
@@ -2476,7 +2476,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `HrAccess.switchOrg` | Switch organization | Changer d’organisation | HR: Home, All areas |
 | `HrAccess.offline` | You’re offline. Changes are kept on this device and sent when you’re back. | Vous êtes hors ligne. Les changements restent sur cet appareil et partent à votre retour. | HR: Sign-in and the organization door; HR: Sync and errors |
 | `HrAccess.signedOut` | Your session ended. Sign in again; nothing on this device is lost. | Votre session a pris fin. Reconnectez-vous; rien n’est perdu sur cet appareil. | HR: Sync and errors |
-| `HrAccess.serverError` | Dutiva HR can’t be reached right now. Try again in a moment. | Dutiva RH est injoignable pour le moment. Réessayez dans un moment. | HR: Export, help, Hart's memory; HR: Sign-in and the organization door; HR: Sync and errors |
+| `HrAccess.serverError` | Dutiva HR can’t be reached right now. Try again in a moment. | Dutiva RH est injoignable pour le moment. Réessayez dans un moment. | HR: Export, help, Ellis's memory; HR: Sign-in and the organization door; HR: Sync and errors |
 | `HrAccess.storeError` | This device’s copy couldn’t be opened. | La copie de cet appareil n’a pas pu être ouverte. | HR: Navigation; HR: Sync and errors |
 | `HrAccess.openElsewhere` | Dutiva HR is open in another window or tab. Close it there and it opens here. | Dutiva RH est ouverte dans une autre fenêtre ou un autre onglet. Fermez-la là-bas et elle s’ouvrira ici. | HR: Navigation |
 | `HrAccess.useHere` | Use it here | L’utiliser ici | HR: Navigation |
@@ -2489,8 +2489,8 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `HrAccess.refusedInvalid` | One of its details isn’t valid. | Un de ses renseignements n’est pas valide. | HR: People and Cases |
 | `HrAccess.refusedOther` | The server didn’t accept it. | Le serveur ne l’a pas accepté. | HR: People and Cases |
 | `HrAccess.readOnly` | You can view this area. Only an owner or admin can change it. | Vous pouvez consulter cette section. Seul un propriétaire ou un administrateur peut la modifier. | HR: Documents; HR: People and Cases; HR: People records, hiring, wellbeing, messages, pay; HR: Settings: organization, team, billing; HR: Tasks, policies, compliance, notifications; HR: applications |
-| `HrAccess.save` | Save | Enregistrer | HR: Export, help, Hart's memory; HR: Hart; HR: People and Cases; HR: People records, hiring, wellbeing, messages, pay; HR: Settings: organization, team, billing; HR: Tasks, policies, compliance, notifications |
-| `HrAccess.cancel` | Cancel | Annuler | HR: Export, help, Hart's memory; HR: Hart; HR: Navigation |
+| `HrAccess.save` | Save | Enregistrer | HR: Ellis; HR: Export, help, Ellis's memory; HR: People and Cases; HR: People records, hiring, wellbeing, messages, pay; HR: Settings: organization, team, billing; HR: Tasks, policies, compliance, notifications |
+| `HrAccess.cancel` | Cancel | Annuler | HR: Ellis; HR: Export, help, Ellis's memory; HR: Navigation |
 | `HrAccess.retry` | Try again | Réessayer | HR: Home, All areas |
 | `HrAccess.syncNow` | Sync now | Synchroniser | HR: Home, All areas |
 | `HrAccess.ruleBlankName` | Enter a name. | Entrez un nom. | HR: Sync and errors |
@@ -2502,7 +2502,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `HrAccess.ruleNotAllowed` | Your role can’t make this change. | Votre rôle ne permet pas ce changement. | HR: Settings: AI models (Dutiva staff); HR: Sync and errors |
 | `HrAccess.ruleTooLong` | That’s too long. | C’est trop long. | HR: Sync and errors |
 | `HrAccess.ruleBadManager` | Choose someone else on the team who doesn’t report to this person. | Choisissez une autre personne de l’équipe qui ne relève pas de celle-ci. | HR: Sync and errors |
-| `HrAccess.ruleGeneric` | That couldn’t be saved. | Impossible d’enregistrer. | HR: Sync and errors; HR: Where Hart thinks; HR: assistant |
+| `HrAccess.ruleGeneric` | That couldn’t be saved. | Impossible d’enregistrer. | HR: Sync and errors; HR: Where Ellis thinks; HR: assistant |
 | `HrRecords.addPerson` | Add a person | Ajouter une personne | HR: People and Cases |
 | `HrRecords.editPerson` | Edit | Modifier | HR: People and Cases; HR: Tasks, policies, compliance, notifications |
 | `HrRecords.name` | Name | Nom | HR: People and Cases |
@@ -2629,92 +2629,92 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `HrCompliance.dueSoonOther` | {n} tasks due this week | {n} tâches dues cette semaine | HR: Home, All areas |
 | `HrCompliance.overdueCount` | {n} task overdue | {n} tâche en retard | HR: Home, All areas |
 | `HrCompliance.overdueCountOther` | {n} tasks overdue | {n} tâches en retard | HR: Home, All areas |
-| `HrAdvisor.newConversation` | New conversation | Nouvelle conversation | HR: Hart |
-| `HrAdvisor.conversations` | Conversations | Conversations | HR: Hart |
-| `HrAdvisor.pickConversation` | Pick a conversation, or start a new one. | Choisissez une conversation ou commencez-en une nouvelle. | HR: Hart |
-| `HrAdvisor.noConversations` | No conversations yet. Ask anything about HR at work in Canada. | Aucune conversation pour l’instant. Posez toute question sur les RH au travail au Canada. | HR: Hart |
-| `HrAdvisor.ask` | Ask Hart | Demandez à Hart | HR: Hart; HR: Navigation |
+| `HrAdvisor.newConversation` | New conversation | Nouvelle conversation | HR: Ellis |
+| `HrAdvisor.conversations` | Conversations | Conversations | HR: Ellis |
+| `HrAdvisor.pickConversation` | Pick a conversation, or start a new one. | Choisissez une conversation ou commencez-en une nouvelle. | HR: Ellis |
+| `HrAdvisor.noConversations` | No conversations yet. Ask anything about HR at work in Canada. | Aucune conversation pour l’instant. Posez toute question sur les RH au travail au Canada. | HR: Ellis |
+| `HrAdvisor.ask` | Ask Ellis | Demandez à Ellis | HR: Ellis; HR: Navigation |
 | `HrAdvisor.askHint` | Name the province (or say federal) when you ask about numbers. | Nommez la province (ou dites fédéral) quand vous demandez un chiffre. | _not shown yet_ |
-| `HrAdvisor.send` | Send | Envoyer | HR: Hart |
-| `HrAdvisor.thinking` | Hart is thinking… | Hart réfléchit… | HR: Hart |
+| `HrAdvisor.send` | Send | Envoyer | HR: Ellis |
+| `HrAdvisor.thinking` | Ellis is thinking… | Ellis réfléchit… | HR: Ellis |
 | `HrAdvisor.you` | You | Vous | _not shown yet_ |
-| `HrAdvisor.onDevice` | On this device | Sur cet appareil | HR: Hart |
-| `HrAdvisor.legalBasis` | Legal basis | Fondement juridique | HR: Hart |
-| `HrAdvisor.jurisdiction` | Jurisdiction | Compétence | HR: Hart |
-| `HrAdvisor.review` | Have qualified employment counsel review this before acting. | Faites réviser ceci par un conseiller juridique qualifié en droit du travail avant d’agir. | HR: Hart |
-| `HrAdvisor.estimates` | Statutory estimates | Estimations prévues par la loi | HR: Hart |
+| `HrAdvisor.onDevice` | On this device | Sur cet appareil | HR: Ellis |
+| `HrAdvisor.legalBasis` | Legal basis | Fondement juridique | HR: Ellis |
+| `HrAdvisor.jurisdiction` | Jurisdiction | Compétence | HR: Ellis |
+| `HrAdvisor.review` | Have qualified employment counsel review this before acting. | Faites réviser ceci par un conseiller juridique qualifié en droit du travail avant d’agir. | HR: Ellis |
+| `HrAdvisor.estimates` | Statutory estimates | Estimations prévues par la loi | HR: Ellis |
 | `HrAdvisor.forget` | Delete this conversation | Supprimer cette conversation | _not shown yet_ |
-| `HrAdvisor.rename` | Rename | Renommer | HR: Hart |
-| `HrAdvisor.delete` | Delete | Supprimer | HR: Hart |
-| `HrAdvisor.more` | More for {title} | Plus pour {title} | HR: Hart |
-| `HrAdvisor.close` | Close the conversation | Fermer la conversation | HR: Hart |
-| `HrAdvisor.renameTitle` | Rename the conversation | Renommer la conversation | HR: Hart |
-| `HrAdvisor.renameHint` | Kept on this device. Leave it empty to use its first question as the name again. | Gardé sur cet appareil. Laissez vide pour reprendre sa première question comme nom. | HR: Hart |
-| `HrAdvisor.deleteAsk` | Delete “{title}”? | Supprimer « {title} »? | HR: Hart |
-| `HrAdvisor.deleteBody` | The conversation and its replies are gone for good, here and on Dutiva. | La conversation et ses réponses disparaissent pour de bon, ici et sur Dutiva. | HR: Hart |
-| `HrAdvisor.deleteLocalBody` | The conversation and its replies are gone for good from this device. | La conversation et ses réponses disparaissent pour de bon de cet appareil. | HR: Hart |
-| `HrAdvisor.findConversation` | Find a conversation | Trouver une conversation | HR: Hart |
-| `HrAdvisor.noneFound` | No conversation matches. | Aucune conversation ne correspond. | HR: Hart |
-| `HrAdvisor.titleTooLong` | Keep the name to 80 characters. | Gardez le nom sous 80 caractères. | HR: Hart |
-| `HrAdvisor.today` | Today | Aujourd’hui | HR: Hart |
-| `HrAdvisor.emptyIntro` | Ask about HR at work in Canada, in plain words. Name the province (or say federal) when you ask about numbers. | Posez vos questions sur les RH au travail au Canada, en mots simples. Nommez la province (ou dites fédéral) quand vous demandez un chiffre. | HR: Hart |
-| `HrAdvisor.starterNotice` | How much notice does an employee get after {years} years {where}? | Quel préavis reçoit un employé après {years} ans {where}? | HR: Hart |
-| `HrAdvisor.starterPolicies` | Which policies does an employer with {n} people need {where}? | De quelles politiques un employeur de {n} personnes a-t-il besoin {where}? | HR: Hart |
-| `HrAdvisor.starterFirstHire` | What do I need ready before a first hire {where}? | Que dois-je préparer avant une première embauche {where}? | HR: Hart |
-| `HrAdvisor.starterOverdue` | Help me plan this overdue task: {task} | Aidez-moi à planifier cette tâche en retard : {task} | HR: Hart |
-| `HrAdvisor.starterAccommodation` | How do I handle a request for accommodation, step by step? | Comment traiter une demande de mesure d’adaptation, étape par étape? | HR: Hart |
-| `HrAdvisor.whereUnknown` | in my province | dans ma province | HR: Hart |
-| `HrAdvisor.whereOntario` | in Ontario | en Ontario | HR: Hart |
-| `HrAdvisor.whereQuebec` | in Québec | au Québec | HR: Hart |
-| `HrAdvisor.whereBritishColumbia` | in British Columbia | en Colombie-Britannique | HR: Hart |
-| `HrAdvisor.whereAlberta` | in Alberta | en Alberta | HR: Hart |
-| `HrAdvisor.whereFederal` | under federal rules | sous le régime fédéral | HR: Hart |
-| `HrAdvisor.crisisTitle` | Help is here, right now | De l’aide, dès maintenant | HR: Hart |
-| `HrAdvisor.call911` | Call 911 | Appeler le 911 | HR: Hart |
-| `HrAdvisor.errOffline` | Hart on Dutiva needs a connection. Your words are still here. | Hart sur Dutiva a besoin d’une connexion. Vos mots sont toujours là. | HR: Hart |
-| `HrAdvisor.errLimit` | You’ve reached Hart’s limit for now. Try again later. | Vous avez atteint la limite de Hart pour le moment. Réessayez plus tard. | HR: Hart |
-| `HrAdvisor.errTooLong` | That’s too long for one message (4,000 characters at most). | C’est trop long pour un message (4 000 caractères au plus). | HR: Hart |
-| `HrAdvisor.errNoDeviceModel` | No model is ready on this device. Set one up in Where Hart thinks. | Aucun modèle n’est prêt sur cet appareil. Configurez-en un dans Où Hart réfléchit. | HR: Hart |
-| `HrAdvisor.errOwn` | Your own model didn’t answer. Check its address and key. | Votre propre modèle n’a pas répondu. Vérifiez son adresse et sa clé. | HR: Hart; HR: Where Hart thinks |
-| `HrAdvisor.errGeneric` | Hart couldn’t answer this time. Try again. | Hart n’a pas pu répondre cette fois. Réessayez. | HR: Hart |
-| `HrAdvisor.thinksTitle` | Where Hart thinks | Où Hart réfléchit | HR: Hart; HR: Where Hart thinks |
-| `HrAdvisor.thinksIntro` | This choice is for this device only. | Ce choix vaut pour cet appareil seulement. | HR: Where Hart thinks |
-| `HrAdvisor.brainDutiva` | Dutiva | Dutiva | HR: Where Hart thinks |
-| `HrAdvisor.brainDutivaNote` | Dutiva’s server answers, grounded in HR guidance and what your organization keeps for Hart. | Le serveur de Dutiva répond, en s’appuyant sur des conseils RH et sur ce que votre organisation garde pour Hart. | HR: Where Hart thinks |
-| `HrAdvisor.brainDevice` | This device | Cet appareil | HR: Where Hart thinks |
-| `HrAdvisor.brainDeviceNote` | A model on this device answers, offline. It sees only the conversation, never your workspace. The conversation stays on this device. | Un modèle sur cet appareil répond, hors ligne. Il ne voit que la conversation, jamais votre espace. La conversation reste sur cet appareil. | HR: Where Hart thinks |
-| `HrAdvisor.brainOwn` | Your own model | Votre propre modèle | HR: Where Hart thinks |
-| `HrAdvisor.brainOwnNote` | A model you run or pick answers it. Dutiva doesn’t check it. It sees only the conversation; the conversation stays on this device. | Un modèle que vous exploitez ou choisissez répond. Dutiva ne le vérifie pas. Il ne voit que la conversation; celle-ci reste sur cet appareil. | HR: Where Hart thinks |
-| `HrAdvisor.cloudNote` | This is a cloud provider: what you type goes to it, under its terms. | Il s’agit d’un fournisseur infonuagique : ce que vous tapez lui est transmis, selon ses conditions. | HR: Where Hart thinks |
-| `HrAdvisor.safetyNote` | Whatever you choose, a crisis message never goes to a model. It gets a set reply with 9‑8‑8. | Quel que soit votre choix, un message de crise ne va jamais à un modèle. Il reçoit une réponse fixe avec le 9‑8‑8. | HR: Where Hart thinks |
-| `HrAdvisor.deviceReady` | Ready on this device: {name} | Prêt sur cet appareil : {name} | HR: Where Hart thinks |
-| `HrAdvisor.deviceNone` | This device has no model of its own. | Cet appareil n’a pas de modèle à lui. | HR: Where Hart thinks |
-| `HrAdvisor.getBuiltIn` | Turn on the built-in model ({name}) | Activer le modèle intégré ({name}) | HR: Where Hart thinks |
-| `HrAdvisor.dutivaOff` | Off for now: Dutiva’s cloud AI isn’t answering yet. | Désactivé pour l’instant : l’IA infonuagique de Dutiva ne répond pas encore. | HR: Where Hart thinks |
-| `HrAdvisor.downloadGemma` | Download {name} ({size}) | Télécharger {name} ({size}) | HR: Where Hart thinks |
-| `HrAdvisor.removeGemma` | Remove {name} | Retirer {name} | HR: Where Hart thinks |
-| `HrAdvisor.address` | Address | Adresse | HR: Where Hart thinks |
-| `HrAdvisor.modelName` | Model | Modèle | HR: Where Hart thinks |
-| `HrAdvisor.key` | Key (if it needs one) | Clé (s’il en faut une) | HR: Where Hart thinks |
-| `HrAdvisor.keyKept` | A key is kept. Type a new one to replace it. | Une clé est gardée. Tapez-en une nouvelle pour la remplacer. | HR: Where Hart thinks |
-| `HrAdvisor.findIt` | Find it for me | Le trouver pour moi | HR: Where Hart thinks |
-| `HrAdvisor.advanced` | Advanced | Avancé | HR: Where Hart thinks |
-| `HrAdvisor.keep` | Keep this model | Garder ce modèle | HR: Where Hart thinks |
-| `HrAdvisor.forgetModel` | Forget this model | Oublier ce modèle | HR: Where Hart thinks |
-| `HrAdvisor.badAddress` | Use https, or http at a private address on your network. | Utilisez https, ou http à une adresse privée de votre réseau. | HR: Where Hart thinks |
-| `HrAdvisor.nothingFound` | Nothing answered there. | Rien n’a répondu à cette adresse. | HR: Where Hart thinks |
-| `HrAdvisor.attach` | Attach a file | Joindre un fichier | HR: Hart |
-| `HrAdvisor.attachRemove` | Remove {name} | Retirer {name} | HR: Hart |
-| `HrAdvisor.attachTruncated` | truncated | tronqué | HR: Hart |
-| `HrAdvisor.attachUnsupported` | That file type isn’t supported. Try an image, PDF, DOCX, XLSX, or text file. | Ce type de fichier n’est pas pris en charge. Essayez une image, un PDF, DOCX, XLSX ou un fichier texte. | HR: Hart |
-| `HrAdvisor.attachTooLarge` | That file is too large to attach. | Ce fichier est trop volumineux pour être joint. | HR: Hart |
-| `HrAdvisor.attachEmpty` | That file looks empty. | Ce fichier semble vide. | HR: Hart |
-| `HrAdvisor.attachTooMany` | You can attach up to 4 files per message. | Vous pouvez joindre jusqu’à 4 fichiers par message. | HR: Hart |
-| `HrAdvisor.attachRead` | That file couldn’t be read. Try another format. | Ce fichier n’a pas pu être lu. Essayez un autre format. | HR: Hart |
-| `HrAdvisor.attachModality` | This model can’t read images. Remove the image, or choose a model that can. | Ce modèle ne peut pas lire les images. Retirez l’image, ou choisissez un modèle qui le peut. | HR: Hart |
-| `HrAdvisor.attachTooMuchText` | These files already hold as much text as one message can take. | Ces fichiers contiennent déjà autant de texte qu’un message peut en prendre. | HR: Hart |
-| `HrAdvisor.attachImageDutiva` | Images go to Hart on Dutiva only. Remove the image, or choose Dutiva in Where Hart thinks. | Les images ne vont qu’à Hart sur Dutiva. Retirez l’image, ou choisissez Dutiva dans Où Hart réfléchit. | HR: Hart |
-| `HrAdvisor.attachRefused` | These files couldn’t be sent. Remove them and try again. | Ces fichiers n’ont pas pu être envoyés. Retirez-les et réessayez. | HR: Hart |
+| `HrAdvisor.rename` | Rename | Renommer | HR: Ellis |
+| `HrAdvisor.delete` | Delete | Supprimer | HR: Ellis |
+| `HrAdvisor.more` | More for {title} | Plus pour {title} | HR: Ellis |
+| `HrAdvisor.close` | Close the conversation | Fermer la conversation | HR: Ellis |
+| `HrAdvisor.renameTitle` | Rename the conversation | Renommer la conversation | HR: Ellis |
+| `HrAdvisor.renameHint` | Kept on this device. Leave it empty to use its first question as the name again. | Gardé sur cet appareil. Laissez vide pour reprendre sa première question comme nom. | HR: Ellis |
+| `HrAdvisor.deleteAsk` | Delete “{title}”? | Supprimer « {title} »? | HR: Ellis |
+| `HrAdvisor.deleteBody` | The conversation and its replies are gone for good, here and on Dutiva. | La conversation et ses réponses disparaissent pour de bon, ici et sur Dutiva. | HR: Ellis |
+| `HrAdvisor.deleteLocalBody` | The conversation and its replies are gone for good from this device. | La conversation et ses réponses disparaissent pour de bon de cet appareil. | HR: Ellis |
+| `HrAdvisor.findConversation` | Find a conversation | Trouver une conversation | HR: Ellis |
+| `HrAdvisor.noneFound` | No conversation matches. | Aucune conversation ne correspond. | HR: Ellis |
+| `HrAdvisor.titleTooLong` | Keep the name to 80 characters. | Gardez le nom sous 80 caractères. | HR: Ellis |
+| `HrAdvisor.today` | Today | Aujourd’hui | HR: Ellis |
+| `HrAdvisor.emptyIntro` | Ask about HR at work in Canada, in plain words. Name the province (or say federal) when you ask about numbers. | Posez vos questions sur les RH au travail au Canada, en mots simples. Nommez la province (ou dites fédéral) quand vous demandez un chiffre. | HR: Ellis |
+| `HrAdvisor.starterNotice` | How much notice does an employee get after {years} years {where}? | Quel préavis reçoit un employé après {years} ans {where}? | HR: Ellis |
+| `HrAdvisor.starterPolicies` | Which policies does an employer with {n} people need {where}? | De quelles politiques un employeur de {n} personnes a-t-il besoin {where}? | HR: Ellis |
+| `HrAdvisor.starterFirstHire` | What do I need ready before a first hire {where}? | Que dois-je préparer avant une première embauche {where}? | HR: Ellis |
+| `HrAdvisor.starterOverdue` | Help me plan this overdue task: {task} | Aidez-moi à planifier cette tâche en retard : {task} | HR: Ellis |
+| `HrAdvisor.starterAccommodation` | How do I handle a request for accommodation, step by step? | Comment traiter une demande de mesure d’adaptation, étape par étape? | HR: Ellis |
+| `HrAdvisor.whereUnknown` | in my province | dans ma province | HR: Ellis |
+| `HrAdvisor.whereOntario` | in Ontario | en Ontario | HR: Ellis |
+| `HrAdvisor.whereQuebec` | in Québec | au Québec | HR: Ellis |
+| `HrAdvisor.whereBritishColumbia` | in British Columbia | en Colombie-Britannique | HR: Ellis |
+| `HrAdvisor.whereAlberta` | in Alberta | en Alberta | HR: Ellis |
+| `HrAdvisor.whereFederal` | under federal rules | sous le régime fédéral | HR: Ellis |
+| `HrAdvisor.crisisTitle` | Help is here, right now | De l’aide, dès maintenant | HR: Ellis |
+| `HrAdvisor.call911` | Call 911 | Appeler le 911 | HR: Ellis |
+| `HrAdvisor.errOffline` | Ellis on Dutiva needs a connection. Your words are still here. | Ellis sur Dutiva a besoin d’une connexion. Vos mots sont toujours là. | HR: Ellis |
+| `HrAdvisor.errLimit` | You’ve reached Ellis’s limit for now. Try again later. | Vous avez atteint la limite d’Ellis pour le moment. Réessayez plus tard. | HR: Ellis |
+| `HrAdvisor.errTooLong` | That’s too long for one message (4,000 characters at most). | C’est trop long pour un message (4 000 caractères au plus). | HR: Ellis |
+| `HrAdvisor.errNoDeviceModel` | No model is ready on this device. Set one up in Where Ellis thinks. | Aucun modèle n’est prêt sur cet appareil. Configurez-en un dans Où Ellis réfléchit. | HR: Ellis |
+| `HrAdvisor.errOwn` | Your own model didn’t answer. Check its address and key. | Votre propre modèle n’a pas répondu. Vérifiez son adresse et sa clé. | HR: Ellis; HR: Where Ellis thinks |
+| `HrAdvisor.errGeneric` | Ellis couldn’t answer this time. Try again. | Ellis n’a pas pu répondre cette fois. Réessayez. | HR: Ellis |
+| `HrAdvisor.thinksTitle` | Where Ellis thinks | Où Ellis réfléchit | HR: Ellis; HR: Where Ellis thinks |
+| `HrAdvisor.thinksIntro` | This choice is for this device only. | Ce choix vaut pour cet appareil seulement. | HR: Where Ellis thinks |
+| `HrAdvisor.brainDutiva` | Dutiva | Dutiva | HR: Where Ellis thinks |
+| `HrAdvisor.brainDutivaNote` | Dutiva’s server answers, grounded in HR guidance and what your organization keeps for Ellis. | Le serveur de Dutiva répond, en s’appuyant sur des conseils RH et sur ce que votre organisation garde pour Ellis. | HR: Where Ellis thinks |
+| `HrAdvisor.brainDevice` | This device | Cet appareil | HR: Where Ellis thinks |
+| `HrAdvisor.brainDeviceNote` | A model on this device answers, offline. It sees only the conversation, never your workspace. The conversation stays on this device. | Un modèle sur cet appareil répond, hors ligne. Il ne voit que la conversation, jamais votre espace. La conversation reste sur cet appareil. | HR: Where Ellis thinks |
+| `HrAdvisor.brainOwn` | Your own model | Votre propre modèle | HR: Where Ellis thinks |
+| `HrAdvisor.brainOwnNote` | A model you run or pick answers it. Dutiva doesn’t check it. It sees only the conversation; the conversation stays on this device. | Un modèle que vous exploitez ou choisissez répond. Dutiva ne le vérifie pas. Il ne voit que la conversation; celle-ci reste sur cet appareil. | HR: Where Ellis thinks |
+| `HrAdvisor.cloudNote` | This is a cloud provider: what you type goes to it, under its terms. | Il s’agit d’un fournisseur infonuagique : ce que vous tapez lui est transmis, selon ses conditions. | HR: Where Ellis thinks |
+| `HrAdvisor.safetyNote` | Whatever you choose, a crisis message never goes to a model. It gets a set reply with 9‑8‑8. | Quel que soit votre choix, un message de crise ne va jamais à un modèle. Il reçoit une réponse fixe avec le 9‑8‑8. | HR: Where Ellis thinks |
+| `HrAdvisor.deviceReady` | Ready on this device: {name} | Prêt sur cet appareil : {name} | HR: Where Ellis thinks |
+| `HrAdvisor.deviceNone` | This device has no model of its own. | Cet appareil n’a pas de modèle à lui. | HR: Where Ellis thinks |
+| `HrAdvisor.getBuiltIn` | Turn on the built-in model ({name}) | Activer le modèle intégré ({name}) | HR: Where Ellis thinks |
+| `HrAdvisor.dutivaOff` | Off for now: Dutiva’s cloud AI isn’t answering yet. | Désactivé pour l’instant : l’IA infonuagique de Dutiva ne répond pas encore. | HR: Where Ellis thinks |
+| `HrAdvisor.downloadGemma` | Download {name} ({size}) | Télécharger {name} ({size}) | HR: Where Ellis thinks |
+| `HrAdvisor.removeGemma` | Remove {name} | Retirer {name} | HR: Where Ellis thinks |
+| `HrAdvisor.address` | Address | Adresse | HR: Where Ellis thinks |
+| `HrAdvisor.modelName` | Model | Modèle | HR: Where Ellis thinks |
+| `HrAdvisor.key` | Key (if it needs one) | Clé (s’il en faut une) | HR: Where Ellis thinks |
+| `HrAdvisor.keyKept` | A key is kept. Type a new one to replace it. | Une clé est gardée. Tapez-en une nouvelle pour la remplacer. | HR: Where Ellis thinks |
+| `HrAdvisor.findIt` | Find it for me | Le trouver pour moi | HR: Where Ellis thinks |
+| `HrAdvisor.advanced` | Advanced | Avancé | HR: Where Ellis thinks |
+| `HrAdvisor.keep` | Keep this model | Garder ce modèle | HR: Where Ellis thinks |
+| `HrAdvisor.forgetModel` | Forget this model | Oublier ce modèle | HR: Where Ellis thinks |
+| `HrAdvisor.badAddress` | Use https, or http at a private address on your network. | Utilisez https, ou http à une adresse privée de votre réseau. | HR: Where Ellis thinks |
+| `HrAdvisor.nothingFound` | Nothing answered there. | Rien n’a répondu à cette adresse. | HR: Where Ellis thinks |
+| `HrAdvisor.attach` | Attach a file | Joindre un fichier | HR: Ellis |
+| `HrAdvisor.attachRemove` | Remove {name} | Retirer {name} | HR: Ellis |
+| `HrAdvisor.attachTruncated` | truncated | tronqué | HR: Ellis |
+| `HrAdvisor.attachUnsupported` | That file type isn’t supported. Try an image, PDF, DOCX, XLSX, or text file. | Ce type de fichier n’est pas pris en charge. Essayez une image, un PDF, DOCX, XLSX ou un fichier texte. | HR: Ellis |
+| `HrAdvisor.attachTooLarge` | That file is too large to attach. | Ce fichier est trop volumineux pour être joint. | HR: Ellis |
+| `HrAdvisor.attachEmpty` | That file looks empty. | Ce fichier semble vide. | HR: Ellis |
+| `HrAdvisor.attachTooMany` | You can attach up to 4 files per message. | Vous pouvez joindre jusqu’à 4 fichiers par message. | HR: Ellis |
+| `HrAdvisor.attachRead` | That file couldn’t be read. Try another format. | Ce fichier n’a pas pu être lu. Essayez un autre format. | HR: Ellis |
+| `HrAdvisor.attachModality` | This model can’t read images. Remove the image, or choose a model that can. | Ce modèle ne peut pas lire les images. Retirez l’image, ou choisissez un modèle qui le peut. | HR: Ellis |
+| `HrAdvisor.attachTooMuchText` | These files already hold as much text as one message can take. | Ces fichiers contiennent déjà autant de texte qu’un message peut en prendre. | HR: Ellis |
+| `HrAdvisor.attachImageDutiva` | Images go to Ellis on Dutiva only. Remove the image, or choose Dutiva in Where Ellis thinks. | Les images ne vont qu’à Ellis sur Dutiva. Retirez l’image, ou choisissez Dutiva dans Où Ellis réfléchit. | HR: Ellis |
+| `HrAdvisor.attachRefused` | These files couldn’t be sent. Remove them and try again. | Ces fichiers n’ont pas pu être envoyés. Retirez-les et réessayez. | HR: Ellis |
 | `HrAgent.renewal` | Add a task to renew {name}{who}? It expires {date}. | Ajouter une tâche pour renouveler {name}{who}? Échéance : {date}. | HR: assistant |
 | `HrAgent.renewalDone` | Added a task to renew {name}{who} | Tâche ajoutée pour renouveler {name}{who} | HR: assistant |
 | `HrAgent.policyNeedsReview` | Add a task to review the {name} policy? It’s marked as needing review. | Ajouter une tâche pour réviser la politique {name}? Elle est marquée « à réviser ». | HR: assistant |
@@ -2726,17 +2726,17 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `HrAgent.reviewDone` | Added a task for {who}’s performance review | Tâche ajoutée pour l’évaluation du rendement de {who} | HR: assistant |
 | `HrAgent.moveDue` | Move “{title}” to {to}? It was due {from}. | Reporter « {title} » au {to}? L’échéance était le {from}. | HR: assistant |
 | `HrAgent.moveDueDone` | Moved “{title}” from {from} to {to} | « {title} » reporté du {from} au {to} | HR: assistant |
-| `HrAgent.advisorAction` | From a conversation with Hart: {summary} | D’une conversation avec Hart : {summary} | HR: assistant |
-| `HrAgent.advisorActionDone` | Done, from a conversation with Hart: {summary} | Fait, d’une conversation avec Hart : {summary} | HR: assistant |
-| `HrAgent.advisorPlan` | From a conversation with Hart: run these {n} changes together? | D’une conversation avec Hart : faire ces {n} changements ensemble? | HR: assistant |
-| `HrAgent.advisorPlanDone` | Ran {n} changes from a conversation with Hart | {n} changements faits à partir d’une conversation avec Hart | HR: assistant |
+| `HrAgent.advisorAction` | From a conversation with Ellis: {summary} | D’une conversation avec Ellis : {summary} | HR: assistant |
+| `HrAgent.advisorActionDone` | Done, from a conversation with Ellis: {summary} | Fait, d’une conversation avec Ellis : {summary} | HR: assistant |
+| `HrAgent.advisorPlan` | From a conversation with Ellis: run these {n} changes together? | D’une conversation avec Ellis : faire ces {n} changements ensemble? | HR: assistant |
+| `HrAgent.advisorPlanDone` | Ran {n} changes from a conversation with Ellis | {n} changements faits à partir d’une conversation avec Ellis | HR: assistant |
 | `HrAgent.onboarding` | Set up {name}’s first weeks? They start {date}. {n} tasks your team will see: | Préparer les premières semaines de {name}? Cette personne commence le {date}. {n} tâches que votre équipe verra : | HR: assistant |
 | `HrAgent.onboardingDone` | Set up {name}’s first weeks ({n} tasks) | Premières semaines de {name} préparées ({n} tâches) | HR: assistant |
 | `HrAgent.taskStep` | {title}, due {date} | {title}, pour le {date} | HR: assistant |
-| `HrAgent.orgTitle` | How far Hart may go here | Jusqu’où Hart peut aller ici | HR: Settings: organization, team, billing |
+| `HrAgent.orgTitle` | How far Ellis may go here | Jusqu’où Ellis peut aller ici | HR: Settings: organization, team, billing |
 | `HrAgent.orgNote` | For everyone in this organization. Each person still chooses their own level, and the lower of the two holds. | Pour tout le monde dans cette organisation. Chaque personne choisit toujours son propre niveau, et le plus bas des deux s’applique. | HR: Settings: organization, team, billing |
 | `HrAgent.capEach` | As each person chooses | Selon le choix de chaque personne | HR: Settings: organization, team, billing |
-| `HrAgent.what` | Hart looks at expiring certifications, policies due for review, upcoming performance reviews and overdue tasks, on this device. Every suggestion is a task your team will see, so each one waits for you. | Hart regarde les certifications qui expirent, les politiques à réviser, les évaluations du rendement à venir et les tâches en retard, sur cet appareil. Chaque suggestion est une tâche que votre équipe verra : chacune attend votre accord. | HR: Home, All areas |
+| `HrAgent.what` | Ellis looks at expiring certifications, policies due for review, upcoming performance reviews and overdue tasks, on this device. Every suggestion is a task your team will see, so each one waits for you. | Ellis regarde les certifications qui expirent, les politiques à réviser, les évaluations du rendement à venir et les tâches en retard, sur cet appareil. Chaque suggestion est une tâche que votre équipe verra : chacune attend votre accord. | HR: Home, All areas |
 | `HrDocuments.title` | Your documents | Vos documents | _not shown yet_ |
 | `HrDocuments.yours` | Documents | Documents | HR: Documents |
 | `HrDocuments.library` | Library | Bibliothèque | HR: Documents |
@@ -3006,38 +3006,38 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `HrSettings.billingNote` | Payment happens on Stripe, in your browser. Your plan changes here once Stripe confirms it. | Le paiement se fait sur Stripe, dans votre navigateur. Votre forfait change ici dès que Stripe le confirme. | HR: Settings: organization, team, billing |
 | `HrSettings.billingNeedsNetwork` | Billing needs a connection. | La facturation demande une connexion. | HR: Settings: organization, team, billing |
 | `HrSettings.pricing` | Compare plans | Comparer les forfaits | _not shown yet_ |
-| `HrCare.export` | Export your data | Exporter vos données | HR: Export, help, Hart's memory; HR: Settings: organization, team, billing; HR: hr_places |
-| `HrCare.exportNote` | One file with everything you can see in this organization, as this device holds it, conversations kept on this device included. Sync first for the latest. | Un fichier avec tout ce que vous voyez dans cette organisation, tel que cet appareil le conserve, y compris les conversations gardées sur cet appareil. Synchronisez d’abord pour la version la plus récente. | HR: Export, help, Hart's memory |
-| `HrCare.exportNow` | Export | Exporter | HR: Export, help, Hart's memory |
-| `HrCare.exportSubject` | Dutiva HR export | Exportation Dutiva RH | HR: Export, help, Hart's memory |
-| `HrCare.help` | Get help | Obtenir de l’aide | HR: Export, help, Hart's memory; HR: Settings: organization, team, billing; HR: hr_places |
-| `HrCare.helpNote` | Write to Dutiva. You get a reference, and an answer by email. | Écrivez à Dutiva. Vous recevez une référence, puis une réponse par courriel. | HR: Export, help, Hart's memory |
-| `HrCare.topic` | About | Sujet | HR: Export, help, Hart's memory |
-| `HrCare.subject` | In a few words | En quelques mots | HR: Export, help, Hart's memory |
-| `HrCare.details` | What happened, or what you need | Ce qui s’est passé, ou ce dont vous avez besoin | HR: Export, help, Hart's memory |
-| `HrCare.sendHelp` | Send | Envoyer | HR: Export, help, Hart's memory |
-| `HrCare.helpSent` | Sent. Your reference: {ref}. | Envoyé. Votre référence : {ref}. | HR: Export, help, Hart's memory |
-| `HrCare.helpNeedsNetwork` | Sending needs a connection. Your words are still here. | L’envoi demande une connexion. Vos mots sont toujours là. | HR: Export, help, Hart's memory |
-| `HrCare.topicAccount` | Signing in | Connexion | HR: Export, help, Hart's memory |
-| `HrCare.topicBilling` | Billing | Facturation | HR: Export, help, Hart's memory |
-| `HrCare.topicTechnical` | Something isn’t working | Quelque chose ne fonctionne pas | HR: Export, help, Hart's memory |
-| `HrCare.topicQuestion` | A question about the product | Une question sur le produit | HR: Export, help, Hart's memory |
-| `HrCare.topicPrivacy` | Privacy, or deleting our data | Confidentialité ou suppression de nos données | HR: Export, help, Hart's memory |
-| `HrCare.topicSecurity` | Security | Sécurité | HR: Export, help, Hart's memory |
-| `HrCare.topicAccessibility` | Accessibility | Accessibilité | HR: Export, help, Hart's memory |
-| `HrCare.topicComplaint` | A complaint | Une plainte | HR: Export, help, Hart's memory |
-| `HrCare.topicOther` | Something else | Autre chose | HR: Export, help, Hart's memory |
-| `HrCare.memory` | What Hart remembers | Ce que Hart retient | HR: Export, help, Hart's memory; HR: People records, hiring, wellbeing, messages, pay; HR: Settings: organization, team, billing; HR: hr_places |
-| `HrCare.memoryNote` | Facts Hart keeps to answer better. One she inferred waits for a person to confirm it; forget anything that shouldn’t be kept. | Les faits que Hart garde pour mieux répondre. Un fait déduit attend qu’une personne le confirme; oubliez ce qui ne devrait pas être gardé. | HR: Export, help, Hart's memory |
-| `HrCare.memoryEmpty` | Nothing kept yet. | Rien de gardé pour l’instant. | HR: Export, help, Hart's memory |
-| `HrCare.inferred` | Inferred, not confirmed | Déduit, non confirmé | HR: Export, help, Hart's memory |
-| `HrCare.confirmed` | Confirmed | Confirmé | HR: Export, help, Hart's memory |
-| `HrCare.sensitive` | Sensitive | Sensible | HR: Export, help, Hart's memory |
-| `HrCare.held` | Under legal hold, so it can’t be forgotten | Sous retenue légale, il ne peut donc pas être oublié | HR: Export, help, Hart's memory |
-| `HrCare.confirm` | Confirm | Confirmer | HR: Export, help, Hart's memory |
-| `HrCare.correct` | Edit | Corriger | HR: Export, help, Hart's memory |
-| `HrCare.forget` | Forget | Oublier | HR: Export, help, Hart's memory |
-| `HrCare.correctTitle` | Correct this fact | Corriger ce fait | HR: Export, help, Hart's memory |
+| `HrCare.export` | Export your data | Exporter vos données | HR: Export, help, Ellis's memory; HR: Settings: organization, team, billing; HR: hr_places |
+| `HrCare.exportNote` | One file with everything you can see in this organization, as this device holds it, conversations kept on this device included. Sync first for the latest. | Un fichier avec tout ce que vous voyez dans cette organisation, tel que cet appareil le conserve, y compris les conversations gardées sur cet appareil. Synchronisez d’abord pour la version la plus récente. | HR: Export, help, Ellis's memory |
+| `HrCare.exportNow` | Export | Exporter | HR: Export, help, Ellis's memory |
+| `HrCare.exportSubject` | Dutiva HR export | Exportation Dutiva RH | HR: Export, help, Ellis's memory |
+| `HrCare.help` | Get help | Obtenir de l’aide | HR: Export, help, Ellis's memory; HR: Settings: organization, team, billing; HR: hr_places |
+| `HrCare.helpNote` | Write to Dutiva. You get a reference, and an answer by email. | Écrivez à Dutiva. Vous recevez une référence, puis une réponse par courriel. | HR: Export, help, Ellis's memory |
+| `HrCare.topic` | About | Sujet | HR: Export, help, Ellis's memory |
+| `HrCare.subject` | In a few words | En quelques mots | HR: Export, help, Ellis's memory |
+| `HrCare.details` | What happened, or what you need | Ce qui s’est passé, ou ce dont vous avez besoin | HR: Export, help, Ellis's memory |
+| `HrCare.sendHelp` | Send | Envoyer | HR: Export, help, Ellis's memory |
+| `HrCare.helpSent` | Sent. Your reference: {ref}. | Envoyé. Votre référence : {ref}. | HR: Export, help, Ellis's memory |
+| `HrCare.helpNeedsNetwork` | Sending needs a connection. Your words are still here. | L’envoi demande une connexion. Vos mots sont toujours là. | HR: Export, help, Ellis's memory |
+| `HrCare.topicAccount` | Signing in | Connexion | HR: Export, help, Ellis's memory |
+| `HrCare.topicBilling` | Billing | Facturation | HR: Export, help, Ellis's memory |
+| `HrCare.topicTechnical` | Something isn’t working | Quelque chose ne fonctionne pas | HR: Export, help, Ellis's memory |
+| `HrCare.topicQuestion` | A question about the product | Une question sur le produit | HR: Export, help, Ellis's memory |
+| `HrCare.topicPrivacy` | Privacy, or deleting our data | Confidentialité ou suppression de nos données | HR: Export, help, Ellis's memory |
+| `HrCare.topicSecurity` | Security | Sécurité | HR: Export, help, Ellis's memory |
+| `HrCare.topicAccessibility` | Accessibility | Accessibilité | HR: Export, help, Ellis's memory |
+| `HrCare.topicComplaint` | A complaint | Une plainte | HR: Export, help, Ellis's memory |
+| `HrCare.topicOther` | Something else | Autre chose | HR: Export, help, Ellis's memory |
+| `HrCare.memory` | What Ellis remembers | Ce que Ellis retient | HR: Export, help, Ellis's memory; HR: People records, hiring, wellbeing, messages, pay; HR: Settings: organization, team, billing; HR: hr_places |
+| `HrCare.memoryNote` | Facts Ellis keeps to answer better. One she inferred waits for a person to confirm it; forget anything that shouldn’t be kept. | Les faits que Ellis garde pour mieux répondre. Un fait déduit attend qu’une personne le confirme; oubliez ce qui ne devrait pas être gardé. | HR: Export, help, Ellis's memory |
+| `HrCare.memoryEmpty` | Nothing kept yet. | Rien de gardé pour l’instant. | HR: Export, help, Ellis's memory |
+| `HrCare.inferred` | Inferred, not confirmed | Déduit, non confirmé | HR: Export, help, Ellis's memory |
+| `HrCare.confirmed` | Confirmed | Confirmé | HR: Export, help, Ellis's memory |
+| `HrCare.sensitive` | Sensitive | Sensible | HR: Export, help, Ellis's memory |
+| `HrCare.held` | Under legal hold, so it can’t be forgotten | Sous retenue légale, il ne peut donc pas être oublié | HR: Export, help, Ellis's memory |
+| `HrCare.confirm` | Confirm | Confirmer | HR: Export, help, Ellis's memory |
+| `HrCare.correct` | Edit | Corriger | HR: Export, help, Ellis's memory |
+| `HrCare.forget` | Forget | Oublier | HR: Export, help, Ellis's memory |
+| `HrCare.correctTitle` | Correct this fact | Corriger ce fait | HR: Export, help, Ellis's memory |
 | `HrStats.liveNote` | From your workspace records. | À partir des dossiers de votre espace de travail. | HR: analytics |
 | `HrStats.emptyTitle` | Nothing to report yet | Rien à rapporter pour l’instant | HR: analytics |
 | `HrStats.emptyBody` | Analytics builds itself from your real workspace — add employees, cases, tasks, findings, or policies and the numbers appear here. | La page Analytique se construit à partir de votre espace de travail réel — ajoutez des employés, des dossiers, des tâches, des constats ou des politiques et les chiffres apparaîtront ici. | HR: analytics |
@@ -3292,9 +3292,9 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `HrActions.more` | +{n} more | +{n} autre | HR: The Advisor: a proposed action |
 | `HrActions.moreOther` | +{n} more | +{n} autres | HR: The Advisor: a proposed action |
 | `HrModels.title` | AI models | Modèles d’IA | HR: Settings: AI models (Dutiva staff); HR: hr_places |
-| `HrModels.staffNote` | Dutiva staff only: these routes serve every organization. A change applies to Hart’s next message. | Personnel de Dutiva seulement : ces routes servent toutes les organisations. Un changement s’applique au prochain message de Hart. | HR: Settings: AI models (Dutiva staff) |
+| `HrModels.staffNote` | Dutiva staff only: these routes serve every organization. A change applies to Ellis’s next message. | Personnel de Dutiva seulement : ces routes servent toutes les organisations. Un changement s’applique au prochain message d’Ellis. | HR: Settings: AI models (Dutiva staff) |
 | `HrModels.providers` | Model providers | Fournisseurs de modèles | HR: Settings: AI models (Dutiva staff) |
-| `HrModels.providersNote` | Hart calls the active route’s provider over an OpenAI-compatible endpoint. A local server (Ollama, LM Studio, vLLM) on your network works the same way — register its URL, then point a route at it. The URL must be reachable from Dutiva’s cloud, not just this browser — a LAN address needs a tunnel or a public hostname. | Hart appelle le fournisseur de la route active via un point de terminaison compatible OpenAI. Un serveur local (Ollama, LM Studio, vLLM) sur votre réseau fonctionne de la même façon — enregistrez son URL, puis dirigez une route vers lui. L’URL doit être joignable depuis l’infonuagique de Dutiva, pas seulement depuis ce navigateur — une adresse de réseau local exige un tunnel ou un nom d’hôte public. | HR: Settings: AI models (Dutiva staff) |
+| `HrModels.providersNote` | Ellis calls the active route’s provider over an OpenAI-compatible endpoint. A local server (Ollama, LM Studio, vLLM) on your network works the same way — register its URL, then point a route at it. The URL must be reachable from Dutiva’s cloud, not just this browser — a LAN address needs a tunnel or a public hostname. | Ellis appelle le fournisseur de la route active via un point de terminaison compatible OpenAI. Un serveur local (Ollama, LM Studio, vLLM) sur votre réseau fonctionne de la même façon — enregistrez son URL, puis dirigez une route vers lui. L’URL doit être joignable depuis l’infonuagique de Dutiva, pas seulement depuis ce navigateur — une adresse de réseau local exige un tunnel ou un nom d’hôte public. | HR: Settings: AI models (Dutiva staff) |
 | `HrModels.providersEmpty` | No providers yet — register one below. | Aucun fournisseur pour l’instant — enregistrez-en un ci-dessous. | HR: Settings: AI models (Dutiva staff) |
 | `HrModels.active` | Active | Actif | HR: Settings: AI models (Dutiva staff) |
 | `HrModels.inactive` | Inactive | Inactif | HR: Settings: AI models (Dutiva staff) |
@@ -3318,8 +3318,8 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `HrModels.documents` | Documents | Documents | HR: Settings: AI models (Dutiva staff) |
 | `HrModels.registerSubmit` | Register provider | Enregistrer le fournisseur | HR: Settings: AI models (Dutiva staff) |
 | `HrModels.registered` | Provider registered. | Fournisseur enregistré. | HR: Settings: AI models (Dutiva staff) |
-| `HrModels.routes` | Hart’s route | Route de Hart | HR: Settings: AI models (Dutiva staff) |
-| `HrModels.routesNote` | Each of Hart’s turns resolves this route. Point it at a provider and model name — changes take effect on the next message. | Chaque tour de Hart résout cette route. Dirigez-la vers un fournisseur et un nom de modèle — le changement s’applique au prochain message. | HR: Settings: AI models (Dutiva staff) |
+| `HrModels.routes` | Ellis’s route | Route d’Ellis | HR: Settings: AI models (Dutiva staff) |
+| `HrModels.routesNote` | Each of Ellis’s turns resolves this route. Point it at a provider and model name — changes take effect on the next message. | Chaque tour d’Ellis résout cette route. Dirigez-la vers un fournisseur et un nom de modèle — le changement s’applique au prochain message. | HR: Settings: AI models (Dutiva staff) |
 | `HrModels.routesMissing` | No route exists yet — routes are seeded server-side. | Aucune route n’existe encore — les routes sont créées côté serveur. | HR: Settings: AI models (Dutiva staff) |
 | `HrModels.current` | Currently | Actuellement | HR: Settings: AI models (Dutiva staff) |
 | `HrModels.provider` | Provider | Fournisseur | HR: Settings: AI models (Dutiva staff) |

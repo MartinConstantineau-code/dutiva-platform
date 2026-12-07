@@ -100,7 +100,7 @@ code in this repository. Read it alongside:
   parity before it ships; HR keeps its Supabase project; the core caches
   an organization's records and syncs them; the React workspace retired
   at cutover. Being built: sign-in, the door, people, cases, tasks,
-  policies, compliance, notifications, Hart.
+  policies, compliance, notifications, Ellis.
 - [ADR-0022](../adr/0022-press-native.md) (accepted 2026-11-23):
   Dutiva Press native and self-serve for any organization, its own
   Supabase project, the specs' domain kept with the core holding its
@@ -125,7 +125,7 @@ code in this repository. Read it alongside:
   enforced by tests, Press, Ops and Sentinel marked in development. Built;
   dutiva.ca's cutover waits on its list.
 - [ADR-0021](../adr/0021-hr-advisor-ai.md) (accepted 2026-11-22): HR's
-  Hart on ADR-0018: all three places to think, the server decides
+  Ellis on ADR-0018: all three places to think, the server decides
   what `dutiva` sees, a local model sees only the conversation, and a
   crisis turn gets HR's fixed reply and 988 on every place.
 - [ADR-0026](../adr/0026-careers-native-app.md) (accepted 2026-11-23):

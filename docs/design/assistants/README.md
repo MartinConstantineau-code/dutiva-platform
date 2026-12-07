@@ -6,7 +6,7 @@ Made by `tool/assistant_portraits.py` from Mira's own head in
 
 | Assistant | App | Who they are |
 |---|---|---|
-| Hart | HR | In her fifties: dark hair with a grey streak in a low bun, pearl studs, a navy blazer |
+| Ellis | HR | In her fifties: dark hair with a grey streak in a low bun, pearl studs, a navy blazer |
 | Claire | Careers | Young: long straight black hair with a middle part, a green top |
 | Mira | Wellness | Her own bob and sage cardigan, unchanged |
 | Tally | Invest | Older: grey hair and beard, round glasses, a navy sweater |

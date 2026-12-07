@@ -1,7 +1,7 @@
 part of '../../hr.dart';
 
-/// Hart's conversations and "Where Hart thinks" (ADR-0021; Hart was
-/// the Advisor until 2026-11-30).
+/// Ellis's conversations and "Where Ellis thinks" (ADR-0021; Ellis was
+/// the Advisor, then Hart, before 2026-12-06).
 /// All [FR self-authored]; the same hedges in both languages.
 abstract final class HrAdvisor {
   static const newConversation = Msg('New conversation', 'Nouvelle conversation');
@@ -15,13 +15,13 @@ abstract final class HrAdvisor {
     'No conversations yet. Ask anything about HR at work in Canada.',
     'Aucune conversation pour l’instant. Posez toute question sur les RH au travail au Canada.',
   );
-  static const ask = Msg('Ask Hart', 'Demandez à Hart');
+  static const ask = Msg('Ask Ellis', 'Demandez à Ellis');
   static const askHint = Msg(
     'Name the province (or say federal) when you ask about numbers.',
     'Nommez la province (ou dites fédéral) quand vous demandez un chiffre.',
   );
   static const send = Msg('Send', 'Envoyer');
-  static const thinking = Msg('Hart is thinking…', 'Hart réfléchit…');
+  static const thinking = Msg('Ellis is thinking…', 'Ellis réfléchit…');
   static const you = Msg('You', 'Vous');
   static const onDevice = Msg('On this device', 'Sur cet appareil');
   static const legalBasis = Msg('Legal basis', 'Fondement juridique');
@@ -61,7 +61,7 @@ abstract final class HrAdvisor {
   );
   static const today = Msg('Today', 'Aujourd’hui');
 
-  // An empty conversation: what Hart can help with, and the hint that used
+  // An empty conversation: what Ellis can help with, and the hint that used
   // to sit under the box.
   static const emptyIntro = Msg(
     'Ask about HR at work in Canada, in plain words. Name the province (or say federal) when you ask about numbers.',
@@ -102,40 +102,40 @@ abstract final class HrAdvisor {
 
   // Failures, by the core's codes.
   static const errOffline = Msg(
-    'Hart on Dutiva needs a connection. Your words are still here.',
-    'Hart sur Dutiva a besoin d’une connexion. Vos mots sont toujours là.',
+    'Ellis on Dutiva needs a connection. Your words are still here.',
+    'Ellis sur Dutiva a besoin d’une connexion. Vos mots sont toujours là.',
   );
   static const errLimit = Msg(
-    'You’ve reached Hart’s limit for now. Try again later.',
-    'Vous avez atteint la limite de Hart pour le moment. Réessayez plus tard.',
+    'You’ve reached Ellis’s limit for now. Try again later.',
+    'Vous avez atteint la limite d’Ellis pour le moment. Réessayez plus tard.',
   );
   static const errTooLong = Msg(
     'That’s too long for one message (4,000 characters at most).',
     'C’est trop long pour un message (4 000 caractères au plus).',
   );
   static const errNoDeviceModel = Msg(
-    'No model is ready on this device. Set one up in Where Hart thinks.',
-    'Aucun modèle n’est prêt sur cet appareil. Configurez-en un dans Où Hart réfléchit.',
+    'No model is ready on this device. Set one up in Where Ellis thinks.',
+    'Aucun modèle n’est prêt sur cet appareil. Configurez-en un dans Où Ellis réfléchit.',
   );
   static const errOwn = Msg(
     'Your own model didn’t answer. Check its address and key.',
     'Votre propre modèle n’a pas répondu. Vérifiez son adresse et sa clé.',
   );
   static const errGeneric = Msg(
-    'Hart couldn’t answer this time. Try again.',
-    'Hart n’a pas pu répondre cette fois. Réessayez.',
+    'Ellis couldn’t answer this time. Try again.',
+    'Ellis n’a pas pu répondre cette fois. Réessayez.',
   );
 
-  // Where Hart thinks (ADR-0018, decision 8).
-  static const thinksTitle = Msg('Where Hart thinks', 'Où Hart réfléchit');
+  // Where Ellis thinks (ADR-0018, decision 8).
+  static const thinksTitle = Msg('Where Ellis thinks', 'Où Ellis réfléchit');
   static const thinksIntro = Msg(
     'This choice is for this device only.',
     'Ce choix vaut pour cet appareil seulement.',
   );
   static const brainDutiva = Msg('Dutiva', 'Dutiva');
   static const brainDutivaNote = Msg(
-    'Dutiva’s server answers, grounded in HR guidance and what your organization keeps for Hart.',
-    'Le serveur de Dutiva répond, en s’appuyant sur des conseils RH et sur ce que votre organisation garde pour Hart.',
+    'Dutiva’s server answers, grounded in HR guidance and what your organization keeps for Ellis.',
+    'Le serveur de Dutiva répond, en s’appuyant sur des conseils RH et sur ce que votre organisation garde pour Ellis.',
   );
   static const brainDevice = Msg('This device', 'Cet appareil');
   static const brainDeviceNote = Msg(
@@ -228,8 +228,8 @@ abstract final class HrAdvisor {
   );
   static const attachImageDutiva = Msg(
     // [FR self-authored]
-    'Images go to Hart on Dutiva only. Remove the image, or choose Dutiva in Where Hart thinks.',
-    'Les images ne vont qu’à Hart sur Dutiva. Retirez l’image, ou choisissez Dutiva dans Où Hart réfléchit.',
+    'Images go to Ellis on Dutiva only. Remove the image, or choose Dutiva in Where Ellis thinks.',
+    'Les images ne vont qu’à Ellis sur Dutiva. Retirez l’image, ou choisissez Dutiva dans Où Ellis réfléchit.',
   );
   static const attachRefused = Msg(
     // [FR self-authored]

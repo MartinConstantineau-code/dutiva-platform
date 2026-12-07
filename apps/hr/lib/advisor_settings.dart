@@ -1,4 +1,4 @@
-// "Where Hart thinks" (ADR-0018, decision 8; ADR-0021): the three
+// "Where Ellis thinks" (ADR-0018, decision 8; ADR-0021): the three
 // choices for this device (Dutiva's own shown off while its cloud AI is), the device's model (the platform's own, or Gemma
 // downloaded on the member's say with its size shown first), and the
 // member's own model with "Find it for me" and the address, model and key

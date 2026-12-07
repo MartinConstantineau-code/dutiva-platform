@@ -16,7 +16,7 @@ to the eight apps and assistants already in the platform.
 ## Context
 
 Dutiva's eight standalone bilingual (en/fr) apps and assistants:
-Wellness (Mira), Invest (Tally), HR (Advisor), Careers (Claire), Library
+Wellness (Mira), Invest (Tally), HR (Ellis), Careers (Claire), Library
 (Alma), Press (Paige), Ops (Helm) and Sentinel (Vigil).
 
 `/app` is the canonical production surface: Flutter over a shared Rust
@@ -29,57 +29,63 @@ provider chain. OpenRouter remains staged but disabled. All providers
 must guarantee zero retention and no training on member data (OpenRouter:
 `provider.data_collection: "deny"` on every call).
 
-The direction is:
+## Direction
 
-1. **Cross-platform `/app` first.** Each product is one cross-platform
-   Flutter application across web, Android, iOS, Linux, Windows and future
-   device targets. `/app` is the canonical signed-in surface moving
-   forward; public and legacy web routes exist only around it. A full
-   redesign and rebuild of the client is accepted.
-2. **Speed and efficiency are requirements**, not polish: fast cold
-   start, low memory, small binaries, smooth scrolling on mid-range
-   Android, good battery behaviour.
-3. **These apps are the heart of a larger ecosystem** whose job is to
-   hold, over time, the relevant information about one person, and to
-   use it on their behalf. Memory is the product, and the apps are how
-   people get at it.
-4. **Cloud inference goes through an aggregator** — OpenRouter, or a
-   cheaper OpenAI-compatible service of the same kind — not a direct
-   contract with one model vendor.
+1. **Cross-platform first.** One Flutter codebase per product. `/app` owns
+   all signed-in functionality. Full client redesign and rebuild accepted.
+2. **Performance by design.** Fast cold starts, low memory usage, small
+   binaries, smooth rendering and battery efficiency, including on
+   mid-range devices.
+3. **Memory as the product.** The ecosystem retains relevant personal
+   information over time and acts on the member's behalf. Apps provide
+   domain-specific access to memory.
+4. **Aggregator-based inference.** OpenRouter or a lower-cost
+   OpenAI-compatible aggregator, avoiding single-vendor dependency.
 
-Forces at play:
+## Forces at play
 
-- One developer (plus AI agents) builds and maintains this. Every extra
-  codebase is paid for again in every app of the ecosystem.
-- The data is health-adjacent (Wellness) and financial (Invest). Mixing
-  them by default is a trust and legal risk (PIPEDA; Quebec Law 25).
-- The existing server rules work and stay: RLS scopes every row to its
-  owner, consent is a column on the row, the server writes verdicts,
-  the model proposes and code disposes.
-- App Store and Play policy: a wrapped website gets rejected for
-  minimum functionality; health, finance and third-party AI each carry
-  disclosure duties; account deletion must exist in the app.
+- **Maintainability.** One developer supported by AI agents; minimize code
+  duplication and maintenance overhead.
+- **Privacy.** Sensitive data remains isolated by product (PIPEDA; Quebec
+  Law 25).
+- **Server authority.** Owner-scoped RLS, row-level consent, server-owned
+  verdicts. Models propose; code decides.
+- **Store compliance.** Native functionality, applicable health, financial
+  and AI disclosures, and in-app account deletion.
 
 ## Decision
 
-Build one platform and many thin apps on it:
+**One shared platform, independent thin clients.**
 
 ```
- Apps (the eight products, and later ones) ── Flutter (Dart)
-   Web · Android · iOS · Linux · Windows; further devices through the same core
-   shared packages: dutiva_design (tokens, components), dutiva_l10n (en/fr)
-        │  flutter_rust_bridge
- dutiva-core ── Rust, one library for every app and platform
-   store    encrypted SQLite on the device, migrations, typed queries
-   memory   items with provenance, scope, consent, expiry; retrieval
-   sync     offline-first replication to Supabase, tombstones, conflicts
-   ai       on-device rung (embeddings, small models), context assembly
-   domain   pure rules shared with the server where both must agree
-        │  HTTPS (PostgREST, edge functions, realtime)
- Supabase per product ── Postgres + RLS, edge functions (Deno, TypeScript)
-   verdicts, AI gateway (provider chain), push (APNs/FCM), accounts
-        │  OpenAI-compatible wire
- Cloud inference ── OpenRouter or an equivalent aggregator, as data rows
+Apps — Flutter (Dart)
+  All eight products and future additions
+  Web · Android · iOS · Linux · Windows
+  Future devices through the shared core
+  dutiva_design — tokens, components
+  dutiva_l10n   — en/fr
+       │
+       │ flutter_rust_bridge
+       ▼
+dutiva-core — Rust
+  One library for every app and platform
+  store  — encrypted on-device SQLite, migrations, typed queries
+  memory — provenance, scope, consent, expiry, retrieval
+  sync   — offline-first replication, tombstones, conflicts
+  ai     — on-device embeddings, small models, context assembly
+  domain — shared client/server rules
+       │
+       │ HTTPS (PostgREST, edge functions, realtime)
+       ▼
+Supabase — isolated per product
+  PostgreSQL · RLS · Deno/TypeScript
+  Verdicts · AI gateway · APNs/FCM · Accounts
+       │
+       │ OpenAI-compatible API
+       ▼
+Cloud inference
+  OpenRouter or equivalent aggregator
+  Database-configured provider chains
 ```
 
 ### 1. Clients: Flutter

@@ -316,8 +316,8 @@ def vigil():
              over='<path d="M262 336 C260 354 266 370 278 382 L300 364 L322 382 C334 370 340 354 338 336 C328 350 314 356 300 356 C286 356 272 350 262 336 Z" fill="#4a5ea0" stroke="#1f2b4e" stroke-width="1.6"/><path d="M320 410 L346 404" stroke="#1f2b4e" stroke-width="1.2" opacity=".5"/>')
     return portrait('Vigil', '#2c3d6b', cl, hair_front=hair+sweep+stud, skin=.02, brows='#7c8290', iris='#4e6a8a', lid='#3a3e48', face_w=.99, lips=('#bd7470','#cf8a84'), smile=.75, brow=(1,.9,0), jaw='round', blush=.6)
 
-def hart():
-    # Hart (HR; the Advisor until 2026-11-30). A woman in her fifties: dark hair with a grey streak, in a low bun.
+def ellis():
+    # Ellis (HR; the Advisor, then Hart, before 2026-12-06). A woman in her fifties: dark hair with a grey streak, in a low bun.
     hair=short_hair(('#4a362c','#35261f','#241913','#140d09','#8a7a70'), seed=6,
         fringe='M238 300 C238 262 250 232 270 220 C292 206 330 210 348 226 C362 240 370 268 372 302',
         outline='M238 300 C226 268 224 236 232 210 C242 174 270 154 306 152 C346 152 378 176 384 222 C386 254 382 282 372 302', part='M270 220 C276 196 288 176 300 166', sideburn=False)
@@ -327,7 +327,7 @@ def hart():
     pearls='<circle cx="380" cy="330" r="3.8" fill="#f6f1e8" stroke="#c9bfae" stroke-width=".8"/><circle cx="379" cy="328.8" r="1.1" fill="#fff"/>'
     cl=torso('#25324f','#18223a','#0f1729', inner='<path d="M272 349 C280 372 296 384 300 392 C304 384 320 372 328 349 Z" fill="#f7f4ee" stroke="#d6cfc2" stroke-width="1.2"/>',
              over='<path d="M270 345 L244 362 L262 380 L250 392 L294 452 L276 452 Z M330 345 L356 362 L338 380 L350 392 L306 452 L324 452 Z" fill="#2e3d5f" stroke="#0f1729" stroke-width="1.5"/><path d="M246 364 L262 381 M354 364 L338 381" stroke="#4a5d86" stroke-width="1.2" opacity=".6"/><circle cx="300" cy="364" r="2.6" fill="#d6b25e"/>')
-    return portrait('Hart', '#c39a3a', cl, hair_back=bun, hair_front=hair+streak+pearls, skin=.3, target=(120,72,44), brows='#2b1d16', iris='#3e2a1c', lid='#22150e', lashes=True, age=.5, lips=('#a8605a','#bb746c'), smile=.85, nose=(1.0,1.06), brow=(1,1.1,0))
+    return portrait('Ellis', '#c39a3a', cl, hair_back=bun, hair_front=hair+streak+pearls, skin=.3, target=(120,72,44), brows='#2b1d16', iris='#3e2a1c', lid='#22150e', lashes=True, age=.5, lips=('#a8605a','#bb746c'), smile=.85, nose=(1.0,1.06), brow=(1,1.1,0))
 
 def claire():
     # A young woman: long straight black hair, middle part, behind her shoulders.
@@ -340,7 +340,7 @@ def claire():
     cl=torso('#2f6a47','#235237','#173b27', inner='', over='<path d="M270 347 C278 364 290 372 300 374 C310 372 322 364 330 347" fill="none" stroke="#173b27" stroke-width="2"/><path d="M272 349 C282 364 318 364 328 349" fill="#ffffff" opacity=".12"/>')
     return portrait('Claire', '#27573a', cl, hair_back=back, hair_front=hair, skin=.12, target=(150,105,70), brows='#151518', iris='#2a1d14', lid='#151518', lashes=True, face_w=.97, lips=('#c36d6b','#d78682'), eye_shape=.8, nose=(.92,.96), brow=(.95,.9,1))
 
-ALL=(hart, claire, mira, tally, paige, helm, vigil)
+ALL=(ellis, claire, mira, tally, paige, helm, vigil)
 if __name__=='__main__':
     out=os.path.join(ROOT,'docs','design','assistants'); os.makedirs(out,exist_ok=True)
     for f in ALL: open(f'{out}/{f.__name__}.svg','w',encoding='utf-8').write(f())

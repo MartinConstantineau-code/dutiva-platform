@@ -10,7 +10,7 @@ Remaining work is rollout or proof outside this repo, listed in the close-out
 amendment below.
 **Date:** 2026-11-26
 **Deciders:** Martin Constantineau (founder)
-**Applies to:** every Dutiva assistant (HR's Advisor, Careers' Claire,
+**Applies to:** every Dutiva assistant (HR's Ellis, Careers' Claire,
 Invest's Tally, Wellness's Mira, Press's Paige, Ops's Helm, Sentinel's
 Vigil, Library's Alma), `core/dutiva-core`, both binding surfaces, every
 app's settings.

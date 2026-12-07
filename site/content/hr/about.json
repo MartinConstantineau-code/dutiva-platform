@@ -440,11 +440,11 @@
         },
         {
          "q": "Does Dutiva give legal advice?",
-         "a": "No. Dutiva names the applicable statute and structures the work, but high-risk matters should be reviewed with qualified counsel — Hart flags when to escalate."
+         "a": "No. Dutiva names the applicable statute and structures the work, but high-risk matters should be reviewed with qualified counsel — Ellis flags when to escalate."
         },
         {
          "q": "How accurate is the AI?",
-         "a": "Hart is grounded in the actual employment standards, but AI can make mistakes. Always verify statutory citations and thresholds against the primary source before relying on them."
+         "a": "Ellis is grounded in the actual employment standards, but AI can make mistakes. Always verify statutory citations and thresholds against the primary source before relying on them."
         }
        ]
       }
@@ -463,7 +463,7 @@
         },
         {
          "q": "Is my data used to train AI models?",
-         "a": "No. Inputs sent to AI providers are processed transiently and are not retained to train third-party foundation models under Dutiva’s arrangement. Do not paste highly sensitive information — such as full SINs, medical details, or privileged legal notes — into Hart unless your organization has a lawful basis and a controlled workflow for that data."
+         "a": "No. Inputs sent to AI providers are processed transiently and are not retained to train third-party foundation models under Dutiva’s arrangement. Do not paste highly sensitive information — such as full SINs, medical details, or privileged legal notes — into Ellis unless your organization has a lawful basis and a controlled workflow for that data."
         },
         {
          "q": "How do I delete my data?",
@@ -486,7 +486,7 @@
         },
         {
          "q": "Is there a free trial?",
-         "a": "There’s no trial to run out: the Free plan is open to everyone and has no time limit. Paid plans with more users, employees and Hart replies are on the pricing page."
+         "a": "There’s no trial to run out: the Free plan is open to everyone and has no time limit. Paid plans with more users, employees and Ellis replies are on the pricing page."
         },
         {
          "q": "What is your refund policy?",
@@ -509,7 +509,7 @@
        "items": [
         {
          "q": "What does Dutiva actually do?",
-         "a": "Hart is AI-powered HR compliance software for Canadian employers. Describe a workplace situation, choose Ontario, Quebec, or federal, and get jurisdiction-aware guidance, risk flags, and review-ready HR documents from hiring through termination, in English or French. Not a substitute for your lawyer. Dutiva provides compliance-oriented support. It does not provide legal advice."
+         "a": "Ellis is AI-powered HR compliance software for Canadian employers. Describe a workplace situation, choose Ontario, Quebec, or federal, and get jurisdiction-aware guidance, risk flags, and review-ready HR documents from hiring through termination, in English or French. Not a substitute for your lawyer. Dutiva provides compliance-oriented support. It does not provide legal advice."
         },
         {
          "q": "How do I choose an HR compliance provider in this space?",
@@ -517,7 +517,7 @@
         },
         {
          "q": "What should I know before committing to Dutiva?",
-         "a": "Dutiva currently covers Ontario, Quebec, and federally regulated workplaces. Alberta and British Columbia are not covered yet. It is compliance-oriented software, not legal advice, and Hart can be wrong — verify citations before you rely on them. Read known limitations and the legal documents before you check out."
+         "a": "Dutiva currently covers Ontario, Quebec, and federally regulated workplaces. Alberta and British Columbia are not covered yet. It is compliance-oriented software, not legal advice, and Ellis can be wrong — verify citations before you rely on them. Read known limitations and the legal documents before you check out."
         },
         {
          "q": "Is Dutiva reputable?",
@@ -529,7 +529,7 @@
         },
         {
          "q": "How do I contact Dutiva support?",
-         "a": "Email support@dutiva.ca or send a written request at dutiva.ca/contact without an account — product questions, privacy, security, and accessibility. We reply in writing to the same ticket. The Help Centre covers sign-in, documents, Hart, billing, and privacy. General inbound phone support is not offered. When writing cannot reasonably resolve it, we may arrange a scheduled call."
+         "a": "Email support@dutiva.ca or send a written request at dutiva.ca/contact without an account — product questions, privacy, security, and accessibility. We reply in writing to the same ticket. The Help Centre covers sign-in, documents, Ellis, billing, and privacy. General inbound phone support is not offered. When writing cannot reasonably resolve it, we may arrange a scheduled call."
         }
        ]
       }
@@ -590,11 +590,11 @@
         },
         {
          "q": "Dutiva donne-t-il des conseils juridiques ?",
-         "a": "Non. Dutiva nomme la loi applicable et structure le travail, mais les enjeux à risque élevé devraient être révisés avec un conseiller juridique qualifié — Hart indique quand escalader."
+         "a": "Non. Dutiva nomme la loi applicable et structure le travail, mais les enjeux à risque élevé devraient être révisés avec un conseiller juridique qualifié — Ellis indique quand escalader."
         },
         {
          "q": "Quelle est la fiabilité de l’IA ?",
-         "a": "Hart est ancrée dans les normes du travail réelles, mais l’IA peut se tromper. Vérifiez toujours les citations législatives et les seuils auprès de la source primaire avant de vous y fier."
+         "a": "Ellis est ancrée dans les normes du travail réelles, mais l’IA peut se tromper. Vérifiez toujours les citations législatives et les seuils auprès de la source primaire avant de vous y fier."
         }
        ]
       }
@@ -613,7 +613,7 @@
         },
         {
          "q": "Mes données servent-elles à entraîner des modèles d’IA ?",
-         "a": "Non. Les données envoyées aux fournisseurs d’IA sont traitées de façon transitoire et ne sont pas conservées pour entraîner des modèles de fondation tiers dans le cadre de l’entente de Dutiva. Ne collez pas de renseignements hautement sensibles — tels que des NAS complets, des détails médicaux ou des notes juridiques confidentielles — dans Hart, sauf si votre organisation dispose d’un fondement légal et d’un processus contrôlé pour ces données."
+         "a": "Non. Les données envoyées aux fournisseurs d’IA sont traitées de façon transitoire et ne sont pas conservées pour entraîner des modèles de fondation tiers dans le cadre de l’entente de Dutiva. Ne collez pas de renseignements hautement sensibles — tels que des NAS complets, des détails médicaux ou des notes juridiques confidentielles — dans Ellis, sauf si votre organisation dispose d’un fondement légal et d’un processus contrôlé pour ces données."
         },
         {
          "q": "Comment supprimer mes données ?",
@@ -636,7 +636,7 @@
         },
         {
          "q": "Y a-t-il un essai gratuit ?",
-         "a": "Il n’y a pas d’essai qui expire : le forfait gratuit est ouvert à tous, sans limite de durée. Les forfaits payants, avec plus d’utilisateurs, d’employés et de réponses de Hart, sont présentés sur la page des tarifs."
+         "a": "Il n’y a pas d’essai qui expire : le forfait gratuit est ouvert à tous, sans limite de durée. Les forfaits payants, avec plus d’utilisateurs, d’employés et de réponses d’Ellis, sont présentés sur la page des tarifs."
         },
         {
          "q": "Quelle est votre politique de remboursement ?",
@@ -659,7 +659,7 @@
        "items": [
         {
          "q": "Qu’est-ce que Dutiva fait, concrètement ?",
-         "a": "Hart est un logiciel de conformité RH propulsé par l’IA pour les employeurs canadiens. Décrivez une situation de milieu de travail, choisissez l’Ontario, le Québec ou le fédéral, et obtenez des conseils adaptés à la compétence, un niveau de risque et des documents RH prêts à réviser, de l’embauche à la cessation d’emploi, en français ou en anglais. Ce n’est pas un substitut à votre avocat. Dutiva offre un soutien axé sur la conformité. Il ne fournit pas de conseils juridiques."
+         "a": "Ellis est un logiciel de conformité RH propulsé par l’IA pour les employeurs canadiens. Décrivez une situation de milieu de travail, choisissez l’Ontario, le Québec ou le fédéral, et obtenez des conseils adaptés à la compétence, un niveau de risque et des documents RH prêts à réviser, de l’embauche à la cessation d’emploi, en français ou en anglais. Ce n’est pas un substitut à votre avocat. Dutiva offre un soutien axé sur la conformité. Il ne fournit pas de conseils juridiques."
         },
         {
          "q": "Comment choisir un fournisseur de conformité RH dans ce domaine ?",
@@ -667,7 +667,7 @@
         },
         {
          "q": "Que devrais-je savoir avant de m’engager avec Dutiva ?",
-         "a": "Dutiva couvre actuellement l’Ontario, le Québec et les milieux de travail sous réglementation fédérale. L’Alberta et la Colombie-Britannique ne sont pas encore couvertes. C’est un logiciel axé sur la conformité, pas un avis juridique, et Hart peut se tromper — vérifiez les citations avant de vous y fier. Lisez les limites connues et les documents juridiques avant de payer."
+         "a": "Dutiva couvre actuellement l’Ontario, le Québec et les milieux de travail sous réglementation fédérale. L’Alberta et la Colombie-Britannique ne sont pas encore couvertes. C’est un logiciel axé sur la conformité, pas un avis juridique, et Ellis peut se tromper — vérifiez les citations avant de vous y fier. Lisez les limites connues et les documents juridiques avant de payer."
         },
         {
          "q": "Dutiva est-il une entreprise sérieuse ?",
@@ -679,7 +679,7 @@
         },
         {
          "q": "Comment joindre le soutien Dutiva ?",
-         "a": "Écrivez à support@dutiva.ca ou envoyez une demande écrite sur dutiva.ca/contact sans compte — questions produit, confidentialité, sécurité et accessibilité. Nous répondons par écrit dans le même billet. Le Centre d’aide couvre la connexion, les documents, Hart, la facturation et la confidentialité. Le soutien téléphonique entrant général n’est pas offert. Lorsque l’écrit ne peut raisonnablement pas régler la situation, nous pouvons organiser un appel planifié."
+         "a": "Écrivez à support@dutiva.ca ou envoyez une demande écrite sur dutiva.ca/contact sans compte — questions produit, confidentialité, sécurité et accessibilité. Nous répondons par écrit dans le même billet. Le Centre d’aide couvre la connexion, les documents, Ellis, la facturation et la confidentialité. Le soutien téléphonique entrant général n’est pas offert. Lorsque l’écrit ne peut raisonnablement pas régler la situation, nous pouvons organiser un appel planifié."
         }
        ]
       }
@@ -707,8 +707,8 @@
    "fr": "Limites connues de Dutiva"
   },
   "description": {
-   "en": "What Dutiva cannot do — current limitations of Hart and generated HR documents, stated plainly for Canadian employers using the product.",
-   "fr": "Ce que Dutiva ne peut pas faire — limites actuelles de Hart et des documents RH générés, énoncées clairement pour les employeurs canadiens."
+   "en": "What Dutiva cannot do — current limitations of Ellis and generated HR documents, stated plainly for Canadian employers using the product.",
+   "fr": "Ce que Dutiva ne peut pas faire — limites actuelles d’Ellis et des documents RH générés, énoncées clairement pour les employeurs canadiens."
   },
   "body": {
    "en": [
@@ -716,7 +716,7 @@
      "t": "hero",
      "eyebrow": "Transparency",
      "title": "Known limitations.",
-     "intro": "Dutiva is built to be useful and honest about what it can’t do. These are the current limitations to keep in mind when using Hart and generated documents."
+     "intro": "Dutiva is built to be useful and honest about what it can’t do. These are the current limitations to keep in mind when using Ellis and generated documents."
     },
     {
      "t": "section",
@@ -764,7 +764,7 @@
         {
          "t": "p",
          "lead": "Human review for high-risk",
-         "text": " — Hart flags when a matter should be escalated for qualified review."
+         "text": " — Ellis flags when a matter should be escalated for qualified review."
         }
        ]
       }
@@ -809,7 +809,7 @@
      "t": "hero",
      "eyebrow": "Transparence",
      "title": "Limites connues.",
-     "intro": "Dutiva est conçu pour être utile et honnête sur ce qu’il ne peut pas faire. Voici les limites actuelles à garder à l’esprit lorsque vous utilisez Hart et les documents générés."
+     "intro": "Dutiva est conçu pour être utile et honnête sur ce qu’il ne peut pas faire. Voici les limites actuelles à garder à l’esprit lorsque vous utilisez Ellis et les documents générés."
     },
     {
      "t": "section",
@@ -857,7 +857,7 @@
         {
          "t": "p",
          "lead": "Révision humaine pour les cas à risque élevé",
-         "text": " — Hart indique quand un dossier devrait être acheminé pour une révision qualifiée."
+         "text": " — Ellis indique quand un dossier devrait être acheminé pour une révision qualifiée."
         }
        ]
       }
@@ -942,13 +942,13 @@
        "date": "2026-08-27",
        "when": "August 2026 · 2026-08-27",
        "title": "Public demo — explore the workspace without signing in (retired 2026-11-22)",
-       "body": "dutiva.ca/demo offered a read-only preview of the Northgate Logistics sample workspace: guided tour stops, landing-page mini-simulations, and the full Hart and Documents experience. We tightened the layout so the tour bar, thread list, and compliance panel share space more comfortably, and document labels render correctly in English and French."
+       "body": "dutiva.ca/demo offered a read-only preview of the Northgate Logistics sample workspace: guided tour stops, landing-page mini-simulations, and the full Ellis and Documents experience. We tightened the layout so the tour bar, thread list, and compliance panel share space more comfortably, and document labels render correctly in English and French."
       },
       {
        "date": "2026-08-26",
        "when": "August 2026 · 2026-08-26",
-       "title": "Optional Hart reply packs when you pass the included monthly amount",
-       "body": "Every admitted account has the same included Hart replies each month. If you use them, you can buy a prepaid pack. Packs are not a plan feature — paying for a plan still buys support straight from the people who build Dutiva, not extra modules. Unused pack replies are not a cash refund."
+       "title": "Optional Ellis reply packs when you pass the included monthly amount",
+       "body": "Every admitted account has the same included Ellis replies each month. If you use them, you can buy a prepaid pack. Packs are not a plan feature — paying for a plan still buys support straight from the people who build Dutiva, not extra modules. Unused pack replies are not a cash refund."
       },
       {
        "date": "2026-08-26",
@@ -985,7 +985,7 @@
     {
      "t": "cta",
      "title": "Try what we ship.",
-     "body": "Open Hart and generate a document to see how Dutiva works in practice.",
+     "body": "Open Ellis and generate a document to see how Dutiva works in practice.",
      "action": "See plans",
      "href": "/pricing"
     }
@@ -1017,13 +1017,13 @@
        "date": "2026-08-27",
        "when": "août 2026 · 2026-08-27",
        "title": "Démo publique — explorez l’espace de travail sans connexion (retirée le 2026-11-22)",
-       "body": "dutiva.ca/demo offrait un aperçu en lecture seule de l’espace d’exemple Northgate Logistics : arrêts de visite guidée, mini-simulations depuis l’accueil, et l’expérience complète Hart et Documents. Nous avons resserré la mise en page pour que la barre de visite, la liste de fils et le volet conformité partagent l’espace plus confortablement, et les libellés Documents s’affichent correctement en anglais et en français."
+       "body": "dutiva.ca/demo offrait un aperçu en lecture seule de l’espace d’exemple Northgate Logistics : arrêts de visite guidée, mini-simulations depuis l’accueil, et l’expérience complète Ellis et Documents. Nous avons resserré la mise en page pour que la barre de visite, la liste de fils et le volet conformité partagent l’espace plus confortablement, et les libellés Documents s’affichent correctement en anglais et en français."
       },
       {
        "date": "2026-08-26",
        "when": "août 2026 · 2026-08-26",
-       "title": "Forfaits facultatifs de réponses de Hart une fois le volume mensuel inclus dépassé",
-       "body": "Chaque compte admis a le même nombre de réponses de Hart incluses chaque mois. Si vous les utilisez, vous pouvez acheter un forfait prépayé. Les forfaits ne sont pas une fonction d’abonnement — payer un forfait achète encore du soutien offert directement par les personnes qui conçoivent Dutiva, pas des modules supplémentaires. Les réponses de forfait inutilisées ne sont pas remboursées en argent."
+       "title": "Forfaits facultatifs de réponses d’Ellis une fois le volume mensuel inclus dépassé",
+       "body": "Chaque compte admis a le même nombre de réponses d’Ellis incluses chaque mois. Si vous les utilisez, vous pouvez acheter un forfait prépayé. Les forfaits ne sont pas une fonction d’abonnement — payer un forfait achète encore du soutien offert directement par les personnes qui conçoivent Dutiva, pas des modules supplémentaires. Les réponses de forfait inutilisées ne sont pas remboursées en argent."
       },
       {
        "date": "2026-08-26",
@@ -1060,7 +1060,7 @@
     {
      "t": "cta",
      "title": "Essayez ce que nous livrons.",
-     "body": "Ouvrez Hart et générez un document pour voir comment Dutiva fonctionne en pratique.",
+     "body": "Ouvrez Ellis et générez un document pour voir comment Dutiva fonctionne en pratique.",
      "action": "Voir les forfaits",
      "href": "/fr/tarifs"
     }
