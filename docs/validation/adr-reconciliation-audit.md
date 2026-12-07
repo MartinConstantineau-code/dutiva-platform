@@ -144,3 +144,7 @@ See [architecture compliance matrix](adr-compliance-round-11.md) and [ADR blob i
 ## Round 12 — coordinated authorization contracts
 
 See [round 12 implementation contracts](adr-round-12-contracts.md). Added withheld-execution existing-row consent v2 SQL candidates and disposable DB fixtures for Invest/Wellness outside deployable migrations; 12 new receipt adapter tests passed, 32 existing cases/groups rerun successfully (44 total), strict helper typecheck passed. SQL source checks only; no PostgreSQL execution. Browser, organization and voice contracts and 10 review decisions specified; no policy approval, production integration, deployment or change to accepted ADRs implied. CI and Wellness access still block runtime closure.
+
+## Round 13 — consent creation and migration compatibility
+
+See [round 13 report](adr-round-13-compatibility.md). Added withheld-execution versioned create RPC candidates and disposable SQL fixtures for both products, read-only privilege/trigger/RLS inventory, and legacy operation plus account-withdrawal receipt adapters. 12 new Node tests passed; 44 previous cases/groups rerun successfully (56 total). SQL structurally inspected, not executed. Production client migration, old-writer cutover, receipt/compatibility policy and runtime validation remain outstanding; no new policy or activation.
