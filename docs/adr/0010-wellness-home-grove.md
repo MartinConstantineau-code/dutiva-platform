@@ -15,6 +15,12 @@ changes proposed below would also amend ADR-0007, decisions 2 and 3,
 and [ADR-0009](0009-wellness-feels-social.md), decision 1; none of
 those is built.
 
+## Current reading
+
+Current accepted navigation is Home, Journey, Mira, Messages and Circles, with the Grove in Circles. ADR-0017 governs shared tokens, typography and access settings; product art remains a permitted distinction. Decision 2 is not accepted merely because the concept was approved. Public counts, check-in counts and unapproved post features still require sign-off. The asset licence and release gates remain binding.
+
+The dated text below retains original rationale and decision history; later accepted amendments govern where they explicitly supersede earlier text.
+
 ## Context
 
 - **The founder's direction (2026-11-19):** a screen recording of a
@@ -32,7 +38,7 @@ those is built.
 - **Where it departs** from accepted decisions is listed under
   "Proposed, not built".
 
-## Decision
+## Decision history
 
 ### 1. Built: Home's form, on today's data and rules
 

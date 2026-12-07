@@ -18,6 +18,12 @@ the core), [ADR-0012](0012-wellness-own-model-own-storage.md),
 [ADR-0016](0016-wellness-mind-on-the-phone.md),
 [ADR-0017](0017-one-shared-look.md) (one shared look).
 
+## Current reading
+
+Authoritative shared pattern: dutiva (product-owned gateway), device (shared plugin hand-off, no local server), own (member-selected endpoint). ADR-0001 authorizes in-service/self-hosted and external inference; authorization does not switch hosted AI on. The November 28 operational cloud-off decision remains recorded. ADR-0030 permits shared pinned public model assets; ADR-0031 requires per-product facades. ADR-0034 governs autonomy, with stricter product-specific data/action limits preserved. Own-cloud direct calls remain an explicit policy reconciliation item, not a general exemption for Dutiva credentials.
+
+The dated text below retains original rationale and decision history; later accepted amendments govern where they explicitly supersede earlier text.
+
 ## Context
 
 - **The two products agree in rules but not in code.** Both let the
@@ -58,7 +64,7 @@ the core), [ADR-0012](0012-wellness-own-model-own-storage.md),
    writes a prompt or interprets a reply. The core speaks to every model
    that isn't Dutiva's through one interface, the `OpenAI` chat API at an
    address (`model_api.rs`).
-3. **One device package, one local address.** `dutiva_device_ai`
+3. **Original local-address design (superseded by amendment 1).** `dutiva_device_ai`
    becomes the only package that runs models on the device; it absorbs
    `dutiva_mind`. It serves every engine behind the one `OpenAI`-style
    address:
@@ -118,7 +124,7 @@ the core), [ADR-0012](0012-wellness-own-model-own-storage.md),
    The screen is built from shared widgets in `dutiva_device_ai`, styled
    by the shared look (ADR-0017). The words are each product's `Msg`s,
    in English and French with the same hedges.
-9. **Nothing is shared between products.** Each app downloads its own
+9. **Product data isolation (public model file exception: ADR-0030).** Each app downloads its own
    copy of a model, in its own storage or origin. There is no shared app
    group or container (ADR-0002), and no key or conversation crosses.
 10. **A new product adopts this ADR in its own ADR.** That ADR names its
@@ -207,10 +213,10 @@ and both bindings where the core's API changes, in the same commit.
 
 - A new product gets a device model, an own model and the safety rule
   by implementing its turn in the core, with no device code of its own.
-- The local address carries every on-device engine, so the platform's
-  model and Gemma are tested once, not per product.
-- Two copies of a 2 GB model sit on a phone that has both apps; that is
-  the price of keeping products apart.
+- The shared plugin hand-off carries on-device engines, so platform
+  models and Gemma can be tested once, not per product.
+- Public model files may be shared under ADR-0030; private data and
+  credentials remain isolated.
 
 ## Amended 2026-11-28: one brain for every assistant, and the cloud off
 

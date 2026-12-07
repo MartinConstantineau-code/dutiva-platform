@@ -8,6 +8,12 @@ server. Invest stays invite-only.
 **Amends:** [ADR-0006](0006-who-pays.md), decisions 1 and 6, and
 AGENTS.md rule 5 (a member's own local model).
 
+## Current reading
+
+Open Wellness signup does not grant hosted AI access; the server must fail closed on paid entitlements and safety stays universal. ADR-0018 records the later hosted-AI shutdown and permits member-owned models. ADR-0012 and ADR-0014 record the own-provider credential exceptions. Community participation and moderation retain ADR-0007's separate safety gates.
+
+The dated text below retains original rationale and decision history; later accepted amendments govern where they explicitly supersede earlier text.
+
 ## Context
 
 - **Self-serve, every product** (AGENTS.md): a person can find the
