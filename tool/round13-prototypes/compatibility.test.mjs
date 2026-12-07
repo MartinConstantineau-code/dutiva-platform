@@ -1,0 +1,18 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {classifyLegacy, reconcileGlobalWithdrawal} from './compatibility.mjs';
+const op = (kind, extra={}) => ({id:'fixture-memory',kind,...extra});
+test('all legacy creates held, regardless of consent timestamp',()=>{for(const fields of [{assistant_consent_at:'old'},{assistant_consent_at:null},{}]) assert.equal(classifyLegacy(op('create',{fields})),'hold_content_for_review')});
+test('legacy confirmation held',()=>assert.equal(classifyLegacy(op('confirm')),'hold_confirmation_for_review'));
+test('legacy positive consent requires a fresh choice',()=>assert.equal(classifyLegacy(op('consent',{allow:true})),'require_fresh_choice'));
+test('withdrawal and deletion preserved',()=>{assert.equal(classifyLegacy(op('consent',{allow:false})),'preserve_withdrawal'); assert.equal(classifyLegacy(op('delete')),'preserve_delete')});
+test('ordinary content patch held until row reconciled',()=>assert.equal(classifyLegacy(op('patch',{fields:{text:'fixture',review_at:null}})),'hold_until_row_reconciled'));
+test('patch cannot smuggle authorization or ownership',()=>{for(const key of ['assistant_consent_at','confirmed_at','user_id','scope','deleted_at','consent_revision']) assert.equal(classifyLegacy(op('patch',{fields:{[key]:true}})),'quarantine')});
+test('malformed operations quarantined',()=>{for(const value of [null,{},op('consent',{allow:'false'}),op('patch',{fields:[]}),op('unknown'),op('patch',{fields:{}})]) assert.equal(classifyLegacy(value),'quarantine')});
+const local={epoch:'3'}, pending={kind:'revoke_all',operation_id:'fixture-global',observedEpoch:'3'};
+const reply=(extra={})=>({operation_id:'fixture-global',memory_id:null,state:null,epoch:'4',result:'ok',...extra});
+test('valid global acknowledgement still suppresses context and requires pull',()=>assert.deepEqual(reconcileGlobalWithdrawal(local,pending,reply()),{status:'acknowledged',epoch:'4',suppressContext:true,keepPending:false,requireFullPull:true}));
+test('outdated receipt cannot settle pending withdrawal',()=>{for(const epoch of ['2','3']) assert.equal(reconcileGlobalWithdrawal(local,pending,reply({epoch})).status,'outdated'); assert.equal(reconcileGlobalWithdrawal({epoch:'5'},pending,reply()).keepPending,true)});
+test('rejected or conflicting receipt retains suppression and pending operation',()=>{for(const result of ['denied','stale','not_found','key_conflict']) assert.deepEqual(reconcileGlobalWithdrawal(local,pending,reply({result})),{status:'rejected',suppressContext:true,keepPending:true,requireFullPull:true})});
+test('wrong operation, row-shaped state, invalid versions refused',()=>{for(const change of [{operation_id:'wrong'},{memory_id:'row'},{state:{}},{epoch:4},{epoch:'04'},{epoch:'9223372036854775808'}]) assert.equal(reconcileGlobalWithdrawal(local,pending,reply(change)).status,'invalid')});
+test('bigint epochs handled exactly and later local revocation stays suppressed',()=>{const r=reconcileGlobalWithdrawal({epoch:'9007199254740993'},{...pending,observedEpoch:'9007199254740993'},reply({epoch:'9007199254740994'})); assert.equal(r.status,'acknowledged');assert.equal(r.suppressContext,true);assert.equal(r.requireFullPull,true)});
