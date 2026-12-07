@@ -134,21 +134,21 @@ Swift/Kotlin clients use UniFFI.
 - **Domain rules** — one implementation of shared client/server logic,
   including fixed-precision money and FX calculations.
 
-### 3. Backend: Supabase stays, one project per product
+### 3. Backend: Supabase
 
-No backend rebuild. Migrations, RLS, consent columns, edge functions and
-eval harnesses carry over. Changes:
+One Supabase project per product. Retain existing migrations, RLS, consent
+columns, edge functions and eval harnesses.
 
-- **Push** moves from web push (`sw.js`, VAPID) to APNs/FCM; the
-  "push a wake, fixed text, no record content" rule carries over as is.
-- **Sync endpoints**: change-feed reads and batched upserts that respect
-  RLS, plus server-side conflict rules for server-owned rows.
-- **The server writes verdicts.** Offline, the app reads and drafts;
-  verdicts arrive on the next sync. The client never recomputes them.
+- **Push** — APNs/FCM; wake signals and fixed text only, never record
+  content.
+- **Sync** — change-feed reads, batched upserts, RLS enforcement and
+  server-side conflict resolution for server-owned rows.
+- **Verdicts** — server-generated only. Offline clients read and draft;
+  verdicts arrive on sync.
 
-A shared Dutiva identity and cross-product memory are **out of scope for
-this record** (see Open questions). Each product keeps its own project
-and its own vault.
+Each product maintains an independent identity, database and memory vault.
+Cross-product memory requires explicit member-carried copies
+([ADR-0002](0002-identity-and-cross-domain-memory.md)).
 
 ### 4. Memory layer
 
