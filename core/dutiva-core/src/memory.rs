@@ -730,22 +730,22 @@ impl Store {
         if row.confirmed_at.is_none() || !row.synced() {
             return Err(CoreError::InvalidMemory);
         }
-        // A rejected withdrawal is unresolved, not a fresh permission to
-        // grant. Only a new explicit withdrawal may put it back in the queue.
-        let rejected_withdrawal: bool = self.conn.query_row(
-            "SELECT EXISTS (SELECT 1 FROM memory_outbox WHERE memory_id = ?1 \
-             AND state = 'rejected' AND op = 'consent' \
-             AND json_type(payload, '$.allow') = 'false')",
-            [id],
-            |r| r.get(0),
-        )?;
-        if rejected_withdrawal {
-            if allow {
+        // A withdrawal without a server acknowledgement is unresolved.
+        // Do not add a new grant behind it. An explicit withdrawal can
+        // requeue a rejected withdrawal, but never a rejected grant.
+        if allow {
+            let unresolved: bool = self.conn.query_row(
+                "SELECT EXISTS (SELECT 1 FROM memory_outbox WHERE memory_id = ?1 \
+                 AND state IN ('pending', 'rejected') AND op = 'consent' \
+                 AND json_type(payload, '$.allow') = 'false')",
+                [id],
+                |r| r.get(0),
+            )?;
+            if unresolved {
                 return Err(CoreError::InvalidMemory);
             }
-            // A fresh explicit withdrawal is privacy-preserving even if
-            // the earlier response was lost. Retain its original ordering
-            // and attempts. Never requeue a rejected positive grant here.
+        } else {
+            // Retain the original ordering and attempts.
             self.conn.execute(
                 "UPDATE memory_outbox SET state = 'pending', error = NULL \
                  WHERE memory_id = ?1 AND state = 'rejected' AND op = 'consent' \
@@ -1878,6 +1878,7 @@ mod tests {
         s.set_memory_consent(&id, false).unwrap();
         assert_eq!(s.pending_memory_ops().unwrap()[0].seq, withdrawal.seq);
         assert!(!s.memory(&id).unwrap().assistant_may_read);
+        assert!(matches!(s.set_memory_consent(&id, true), Err(CoreError::InvalidMemory)));
         s.memory_op_done(&withdrawal).unwrap();
         s.set_memory_consent(&id, true).unwrap();
         assert_eq!(ops(&s), ["consent"]);
