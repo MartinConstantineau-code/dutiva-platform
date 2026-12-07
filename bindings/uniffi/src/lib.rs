@@ -139,6 +139,30 @@ impl From<CoreError> for DutivaError {
 
 type Result<T> = std::result::Result<T, DutivaError>;
 
+/// Installs the shared model store's verified Blink embedding model bytes
+/// for memory retrieval in this process. The model never leaves the device.
+#[cfg(any(feature = "invest", feature = "wellness"))]
+#[uniffi::export]
+pub fn install_memory_embedding_model(
+    tokenizer_bytes: Vec<u8>,
+    model_bytes: Vec<u8>,
+    config_bytes: Vec<u8>,
+) -> Result<()> {
+    Ok(dutiva_core::ai::install_embedding_model(
+        &tokenizer_bytes,
+        &model_bytes,
+        &config_bytes,
+    )?)
+}
+
+/// Whether memory retrieval's neural embedding model is installed here.
+#[cfg(any(feature = "invest", feature = "wellness"))]
+#[must_use]
+#[uniffi::export]
+pub fn memory_embedding_model_ready() -> bool {
+    dutiva_core::ai::embedding_model_ready()
+}
+
 /// Deposit or withdrawal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum CashMove {

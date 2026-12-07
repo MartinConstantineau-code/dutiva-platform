@@ -117,6 +117,16 @@ class VaultThinks implements ThinksPort {
   bool isCloud(String url) => vault.core.ownModelIsCloud(url);
   @override
   DeviceAi get device => vault.device;
+
+  @override
+  bool embeddingsReady() => memoryEmbeddingModelReady();
+
+  @override
+  Future<void> installEmbeddings(EmbeddingModelBytes bytes) => installMemoryEmbeddingModel(
+    tokenizerBytes: bytes.tokenizer,
+    modelBytes: bytes.weights,
+    configBytes: bytes.config,
+  );
 }
 
 /// Where Mira thinks, from "Mira & your data".

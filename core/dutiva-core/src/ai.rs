@@ -1,86 +1,85 @@
 //! The memory embedding rung, on the device only.
 //!
-//! `lexical-v1` is deliberately portable: a normalized lexical vector with
-//! no network, platform SDK or large dependency. It is the bootstrap engine
-//! behind the same storage and ranking seam a neural embedder can later use;
-//! it is honest lexical similarity, not a claim of semantic understanding.
+//! Blink is a trained static neural embedding model: one multilingual token
+//! embedding table with mean pooling, not a transformer and never a network
+//! service. The shared model store supplies its pinned tokenizer, weights and
+//! config; the core keeps the loaded model in memory, computes vectors in the
+//! vault's process, and never sends a vector anywhere.
 
-use unicode_normalization::UnicodeNormalization;
+use std::sync::{OnceLock, RwLock};
+
+use model2vec_rs::model::StaticModel;
+
+use crate::error::{CoreError, Result};
 
 /// The embedder version written beside each vector.
-pub(crate) const EMBEDDING_MODEL: &str = "lexical-v1";
-/// One vector's width. Small enough for watches, wide enough to keep token
-/// collisions rare for memory-sized text.
+pub(crate) const EMBEDDING_MODEL: &str = "blink-multilingual-64m-int8-v1";
+/// Blink's vector width. It matches the vault width used by the first
+/// embedder, so stored vector serialization does not change shape.
 pub(crate) const DIMENSIONS: usize = 256;
 
-fn fnv1a(bytes: &[u8]) -> u64 {
-    let mut h = 0xcbf2_9ce4_8422_2325_u64;
-    for b in bytes {
-        h ^= u64::from(*b);
-        h = h.wrapping_mul(0x0100_0000_01b3);
+static EMBEDDER: OnceLock<RwLock<Option<StaticModel>>> = OnceLock::new();
+
+fn cell() -> &'static RwLock<Option<StaticModel>> {
+    EMBEDDER.get_or_init(|| RwLock::new(None))
+}
+
+fn invalid_model() -> CoreError {
+    CoreError::Store("invalid_embedding_model".into())
+}
+
+/// Installs the pinned embedding model's bytes for this process. The host
+/// verifies the model store pin before calling; this call checks that the
+/// pieces parse and produce the vector width the vault expects.
+///
+/// # Errors
+/// A store-shaped `invalid_embedding_model` error when the bytes are not a
+/// readable 256-dimensional `Model2Vec` static model.
+pub fn install_embedding_model(
+    tokenizer_bytes: &[u8],
+    model_bytes: &[u8],
+    config_bytes: &[u8],
+) -> Result<()> {
+    let model = StaticModel::from_bytes(tokenizer_bytes, model_bytes, config_bytes, Some(true))
+        .map_err(|_| invalid_model())?;
+    if model.dim() != DIMENSIONS {
+        return Err(invalid_model());
     }
-    h
+    *cell()
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(model);
+    Ok(())
 }
 
-fn add_feature(v: &mut [f32], feature: &str, weight: f32) {
-    let h = fnv1a(feature.as_bytes());
-    let sign_h = fnv1a(format!("sign:{feature}").as_bytes());
-    let sign = if sign_h & 1 == 0 { 1.0 } else { -1.0 };
-    let index = usize::try_from(h % DIMENSIONS as u64).unwrap_or(0);
-    v[index] += sign * weight;
+/// Whether the neural embedding model is installed in this process.
+#[must_use]
+pub fn embedding_model_ready() -> bool {
+    cell()
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .is_some()
 }
 
-fn combining_mark(c: char) -> bool {
-    matches!(
-        c as u32,
-        0x0300..=0x036f | 0x1ab0..=0x1aff | 0x1dc0..=0x1dff | 0x20d0..=0x20ff | 0xfe20..=0xfe2f
-    )
-}
-
-fn normalized_words(text: &str) -> Vec<String> {
-    let mut words = Vec::new();
-    let mut word = String::new();
-    for c in text.nfkd() {
-        if c.is_alphanumeric() {
-            word.push(c);
-        } else if combining_mark(c) {
-            // A combining accent belongs to the letter before it; NFKD has
-            // separated the two, and the letter alone carries the token.
-        } else if !word.is_empty() {
-            words.push(std::mem::take(&mut word));
-        }
+/// The installed embedder's version, or `none` until the host installs it.
+#[must_use]
+pub fn embedding_model_version() -> &'static str {
+    if embedding_model_ready() {
+        EMBEDDING_MODEL
+    } else {
+        "none"
     }
-    if !word.is_empty() {
-        words.push(word);
-    }
-    words
-        .into_iter()
-        .map(|w| w.to_lowercase())
-        .filter(|w| w.chars().count() >= 2)
-        .collect()
 }
 
-/// Embeds text as a unit vector. Whole words carry most of the weight;
-/// character trigrams catch inflections and small spelling differences.
+/// Embeds text as a unit vector. Without the model this is the zero vector:
+/// every memory then ties at score zero and retrieval keeps its newest-first
+/// order rather than pretending a lexical match is semantic similarity.
 pub(crate) fn embed(text: &str) -> Vec<f32> {
-    let mut v = vec![0.0_f32; DIMENSIONS];
-    for word in normalized_words(text) {
-        add_feature(&mut v, &format!("w:{word}"), 1.0);
-        let chars: Vec<char> = word.chars().collect();
-        if chars.len() >= 3 {
-            for n in 0..=chars.len() - 3 {
-                let tri: String = chars[n..n + 3].iter().collect();
-                add_feature(&mut v, &format!("t:{tri}"), 0.25);
-            }
-        }
-    }
-    let norm = v.iter().map(|x| x * x).sum::<f32>().sqrt();
-    if norm > 0.0 {
-        for x in &mut v {
-            *x /= norm;
-        }
-    }
-    v
+    let guard = cell()
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    guard
+        .as_ref()
+        .map_or_else(|| vec![0.0_f32; DIMENSIONS], |m| m.encode_single(text))
 }
 
 /// Cosine similarity of two unit vectors (a dot product). Missing or
@@ -115,24 +114,40 @@ mod tests {
     use super::*;
 
     #[test]
-    fn similar_words_score_above_unrelated_words() {
-        let memory = embed("I feel calmer when I walk after supper");
-        let query = embed("calm walk");
-        let unrelated = embed("quarterly revenue margin");
-        assert!(cosine(&memory, &query) > 0.3);
-        assert!(cosine(&memory, &unrelated) < 0.05);
-    }
-
-    #[test]
-    fn accents_and_inflections_still_meet() {
-        let a = embed("Je pre\u{301}fe\u{300}re marcher calmement");
-        let b = embed("prefere marche calme");
-        assert!(cosine(&a, &b) > 0.15);
-    }
-
-    #[test]
     fn vectors_round_trip() {
-        let v = embed("a memory vector");
+        let v = vec![0.25_f32; DIMENSIONS];
         assert_eq!(vector_read(&vector_bytes(&v)), Some(v));
+    }
+
+    #[test]
+    fn malformed_vectors_do_not_match() {
+        assert_eq!(cosine(&[1.0], &[1.0]), 0.0);
+    }
+
+    /// Manual validation against the pinned upstream artifacts, which are far
+    /// too large to commit. Put `tokenizer.json`, `model.safetensors` and
+    /// `config.json` under `/tmp/blink/` and run with `--ignored`.
+    #[test]
+    #[ignore = "needs the pinned 76 MB Blink artifacts under /tmp/blink"]
+    fn blink_semantics_beat_an_unrelated_turn() {
+        let read = |name| std::fs::read(format!("/tmp/blink/{name}")).expect(name);
+        install_embedding_model(
+            &read("tokenizer.json"),
+            &read("model.safetensors"),
+            &read("config.json"),
+        )
+        .expect("blink installs");
+        assert!(embedding_model_ready());
+        assert_eq!(embedding_model_version(), EMBEDDING_MODEL);
+
+        let memory = embed("Je me sens plus calme quand je marche après le souper");
+        let query = embed("evening walks help me feel calm");
+        let unrelated = embed("quarterly revenue margin");
+        assert!(
+            cosine(&memory, &query) > cosine(&memory, &unrelated) + 0.2,
+            "similar {} unrelated {}",
+            cosine(&memory, &query),
+            cosine(&memory, &unrelated)
+        );
     }
 }

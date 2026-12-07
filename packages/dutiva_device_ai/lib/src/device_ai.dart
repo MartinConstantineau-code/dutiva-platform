@@ -9,6 +9,7 @@ import 'package:flutter/services.dart' show PlatformException;
 
 import 'device_ai_io.dart' if (dart.library.js_interop) 'device_ai_web.dart' as platform;
 import 'device_ai_types.dart';
+import 'embedding_models.dart';
 import 'quick_reply.dart';
 
 /// An address the app names for Gemma's files instead of Hugging Face
@@ -39,6 +40,9 @@ abstract interface class DeviceAi {
   /// nor reads a peer's.
   Future<bool> modelsSharing();
   Future<GemmaState> setModelsSharing(bool on);
+
+  /// Memory retrieval's embedding model package (ADR-0030).
+  EmbeddingModels get embeddings;
 
   /// Gemma's size here, shown before the download.
   int get gemmaBytes;
@@ -77,6 +81,8 @@ class PlatformDeviceAi implements DeviceAi {
   Future<bool> modelsSharing() => platform.modelsSharing();
   @override
   Future<GemmaState> setModelsSharing(bool on) => platform.setModelsSharing(on);
+  @override
+  EmbeddingModels get embeddings => embeddingModels();
   @override
   int get gemmaBytes => platform.gemmaBytes(GemmaModel.gemma4E2B);
   @override
@@ -169,6 +175,8 @@ class NoDeviceAi implements DeviceAi {
   Future<bool> modelsSharing() async => true;
   @override
   Future<GemmaState> setModelsSharing(bool on) async => GemmaState.unsupported;
+  @override
+  EmbeddingModels get embeddings => const UnsupportedEmbeddingModels();
   @override
   int get gemmaBytes => GemmaModel.gemma4E2B.deviceBytes;
   @override

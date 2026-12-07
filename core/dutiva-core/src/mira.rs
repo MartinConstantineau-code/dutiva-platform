@@ -2460,7 +2460,7 @@ mod tests {
 
     #[cfg(feature = "ai")]
     #[test]
-    fn mira_turn_ranks_memories_by_the_members_words() {
+    fn mira_turn_falls_back_to_newest_memories_before_blink() {
         let (core, _) = online_core();
         core.set_assistant_brain("device").unwrap();
         let thread = core.wellness().mira_thread().unwrap();
@@ -2481,9 +2481,9 @@ mod tests {
             .assistant_turn(Some(&thread), "calm walk before bed", "en")
             .unwrap();
         let system = &turn.lines[0].content;
-        let relevant = system.find("calmer when I walk").unwrap();
-        let unrelated = system.find("quarterly budget").unwrap();
-        assert!(relevant < unrelated);
+        let older = system.find("calmer when I walk").unwrap();
+        let newest = system.find("quarterly budget").unwrap();
+        assert!(newest < older);
     }
 
     #[test]

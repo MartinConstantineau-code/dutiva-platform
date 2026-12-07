@@ -2,6 +2,8 @@ package ca.dutiva.dutiva_device_ai
 
 import android.content.ComponentCallbacks2
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
@@ -72,6 +74,7 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
     private var events: EventChannel? = null
     private var context: Context? = null
     private var gemma: GemmaFile? = null
+    private var sharedFiles: SharedFiles? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val main = Handler(Looper.getMainLooper())
     private val gemmaLock = Mutex()
@@ -103,6 +106,7 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
         gemma = GemmaFile(binding.applicationContext)
+        sharedFiles = SharedFiles(binding.applicationContext)
         channel = MethodChannel(binding.binaryMessenger, CHANNEL).also { it.setMethodCallHandler(this) }
         events = EventChannel(binding.binaryMessenger, "$CHANNEL/generate").also { it.setStreamHandler(this) }
         binding.applicationContext.registerComponentCallbacks(trim)
@@ -149,6 +153,22 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
                         val kept = it.remove()
                         it.state() + mapOf("keptBy" to kept)
                     }
+                    "modelLocalDir" -> sharedFiles?.localDir()
+                    "onUnmeteredNetwork" -> onUnmeteredNetwork()
+                    "sharedModelFile" -> pin(call)?.let { sharedFiles?.file(it) }
+                    "sharedModelOffer" -> pin(call)?.let { p ->
+                        call.argument<String>("path")?.let { sharedFiles?.offer(p, it) }
+                    }
+                    "sharedModelUse" -> pin(call)?.let {
+                        sharedFiles?.use(it)
+                        null
+                    }
+                    "sharedModelUnuse" -> pin(call)?.let {
+                        mapOf("apps" to (sharedFiles?.unuse(it) ?: emptyList<String>()))
+                    }
+                    "sharedModelApps" -> pin(call)?.let {
+                        mapOf("apps" to (sharedFiles?.apps(it) ?: emptyList<String>()))
+                    }
                     "modelsSharing" -> mapOf("sharing" to (gemma?.store?.sharing ?: true))
                     "setModelsSharing" -> gemma?.let {
                         it.store.sharing = call.argument<Boolean>("on") ?: true
@@ -165,6 +185,27 @@ class DutivaDeviceAiPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Eve
                 )
             }
         }
+    }
+
+
+
+    private fun onUnmeteredNetwork(): Boolean {
+        val ctx = context ?: return true
+        val cm = ctx.getSystemService(ConnectivityManager::class.java) ?: return true
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+    }
+
+    private fun pin(call: MethodCall): ModelPin? {
+        val sha = call.argument<String>("sha256") ?: return null
+        val size = call.argument<Number>("size")?.toLong() ?: return null
+        return ModelPin(
+            call.argument<String>("name") ?: "model",
+            call.argument<String>("revision") ?: "main",
+            call.argument<String>("file") ?: sha,
+            size,
+            sha,
+        )
     }
 
     private suspend fun status(): Map<String, Any> {

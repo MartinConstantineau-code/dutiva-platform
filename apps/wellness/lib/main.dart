@@ -7,7 +7,7 @@ import 'package:dutiva_notice/background.dart' show initBackgroundLook;
 import 'background_sync.dart';
 import 'bubble_view.dart';
 
-import 'package:dutiva_device_ai/dutiva_device_ai.dart' show PlatformDeviceAi;
+import 'package:dutiva_device_ai/dutiva_device_ai.dart' show PlatformDeviceAi, embeddingModels;
 import 'package:dutiva_web/browser_bar.dart';
 
 import 'dart:math';
@@ -144,6 +144,27 @@ Future<void> main() async {
 /// The bridge is loaded (`RustLib.init` runs once per process).
 bool _rustReady = false;
 
+/// Loads Blink into the core when its verified shared-store files are
+/// already on this device. Nothing is downloaded here: downloads stay on
+/// the person's say (ADR-0030); before that, memory retrieval keeps its
+/// documented newest-first fallback.
+void _installMemoryEmbeddings() {
+  if (memoryEmbeddingModelReady()) return;
+  unawaited(
+    () async {
+      final bytes = await embeddingModels().bytes();
+      if (bytes == null || memoryEmbeddingModelReady()) return;
+      await installMemoryEmbeddingModel(
+        tokenizerBytes: bytes.tokenizer,
+        modelBytes: bytes.weights,
+        configBytes: bytes.config,
+      );
+    }().catchError(
+      (Object e) => debugPrint('wellness: memory embeddings unavailable: ${e.runtimeType}'),
+    ),
+  );
+}
+
 /// Opens the encrypted vault. The 32-byte key is made once per install and
 /// lives only in the platform's secure store; losing it means a fresh
 /// sync, never lost account data.
@@ -156,6 +177,7 @@ Future<Vault> _boot(Prefs prefs) async {
     _rustReady = true;
   }
   final vault = await _open(prefs.ownServer);
+  _installMemoryEmbeddings();
   markVaultReady();
   return vault;
 }

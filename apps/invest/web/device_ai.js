@@ -269,7 +269,11 @@
         })();
       });
       modelsReady.then(function (ok) {
-        if (!ok) modelsReady = null;
+        if (!ok) {
+          modelsReady = null;
+          if (modelsFrame) modelsFrame.remove();
+          modelsFrame = null;
+        }
       });
     }
     return modelsReady;
@@ -283,7 +287,12 @@
       var id = ++modelsSeq;
       return new Promise(function (resolve) {
         modelsCalls.set(id, resolve);
-        modelsFrame.contentWindow.postMessage(Object.assign({ id: id }, msg), modelsOrigin());
+        var request = Object.assign({ id: id }, msg);
+        modelsFrame.contentWindow.postMessage(
+          request,
+          modelsOrigin(),
+          msg.stream ? [msg.stream] : [],
+        );
         setTimeout(function () {
           if (modelsCalls.delete(id)) resolve(null);
         }, 120000);
@@ -325,6 +334,204 @@
   }
 
   self.dutivaModels = { on: modelsOn, set: modelsSet, ask: modelsAsk, port: modelsPort };
+
+  // ── Blink: memory retrieval's embedding model (ADR-0030) ───────────
+  //
+  // Two public pinned files. A copy lives in this origin's OPFS so it is
+  // available even when sharing is off; when sharing is on the verified
+  // file is offered to models.dutiva.ca, and a peer app's copy is taken
+  // from there without a second download. Every load is hashed here too.
+
+  var BLINK = [
+    {
+      kind: 'tokenizer',
+      sha: 'ef35c27d219591f17dede1e0c14f4c5b9ccf5240faad4b1bb24bcbf51470b97d',
+      size: 11647800,
+      url: 'https://huggingface.co/minishlab/blink-multilingual-64M-int8/resolve/be9afd08023ccaee679d5a8039c05dc16e3c6d38/tokenizer.json',
+    },
+    {
+      kind: 'weights',
+      sha: '728507cfe6788644c6186c18d883c3804468cd14fa317d938a596c12b34df88d',
+      size: 64000088,
+      url: 'https://huggingface.co/minishlab/blink-multilingual-64M-int8/resolve/be9afd08023ccaee679d5a8039c05dc16e3c6d38/model.safetensors',
+    },
+  ];
+  var BLINK_TOTAL = BLINK.reduce(function (n, p) { return n + p.size; }, 0);
+  var blinkListeners = new Set();
+
+  function blinkTell(state) {
+    blinkListeners.forEach(function (f) { f(Object.assign({}, state)); });
+  }
+
+  async function blinkDir(create) {
+    var root = await navigator.storage.getDirectory();
+    return root.getDirectoryHandle('blink-embedding', { create: create });
+  }
+
+  async function blinkHandle(pin, create) {
+    try {
+      return await (await blinkDir(create)).getFileHandle(pin.sha, { create: create });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function hex(buffer) {
+    return Array.from(new Uint8Array(buffer), function (x) { return x.toString(16).padStart(2, '0'); }).join('');
+  }
+
+  async function sha256Bytes(bytes) {
+    return hex(await crypto.subtle.digest('SHA-256', bytes));
+  }
+
+  async function blinkWriteMark(pin, f) {
+    var h = await blinkHandle({ sha: pin.sha + '.mark', size: 0 }, true);
+    var w = await h.createWritable();
+    await w.write(JSON.stringify({ size: f.size, mtime: f.lastModified }));
+    await w.close();
+  }
+
+  async function blinkLocal(pin, needBytes) {
+    var h = await blinkHandle(pin, false);
+    if (!h) return null;
+    var f = await h.getFile();
+    if (f.size !== pin.size) return null;
+    var marked = false;
+    var mh = await blinkHandle({ sha: pin.sha + '.mark', size: 0 }, false);
+    if (mh) {
+      try {
+        var mark = JSON.parse(await (await mh.getFile()).text());
+        marked = mark.size === f.size && mark.mtime === f.lastModified;
+      } catch (e) {
+        marked = false;
+      }
+    }
+    var bytes = marked && needBytes === false ? null : await f.arrayBuffer();
+    if (!marked) {
+      if ((await sha256Bytes(bytes)) !== pin.sha) {
+        try { await (await blinkDir(false)).removeEntry(pin.sha); } catch (e) { /* gone */ }
+        return null;
+      }
+      await blinkWriteMark(pin, f);
+    }
+    return needBytes === false ? true : bytes;
+  }
+
+  async function blinkShared(pin) {
+    if (!modelsOn()) return null;
+    var wanted = await modelsAsk({ type: 'want', sha: pin.sha });
+    if (!wanted || !wanted.ok) return null;
+    var sent = await modelsAsk({ type: 'send', sha: pin.sha, from: 0 });
+    if (!sent || !sent.ok || !sent.stream) return null;
+    var bytes = await new Response(sent.stream).arrayBuffer();
+    if (bytes.byteLength !== pin.size || (await sha256Bytes(bytes)) !== pin.sha) return null;
+    await modelsAsk({ type: 'use', sha: pin.sha });
+    return bytes;
+  }
+
+  async function blinkOne(pin) {
+    return (await blinkLocal(pin)) || (await blinkShared(pin));
+  }
+
+  function blinkStateObject(state, done, why) {
+    return { state: state, done: done, total: BLINK_TOTAL, why: why || null };
+  }
+
+  async function blinkState() {
+    for (var pin of BLINK) {
+      var local = !!(await blinkLocal(pin, false));
+      var shared = false;
+      if (!local && modelsOn()) {
+        var wanted = await modelsAsk({ type: 'want', sha: pin.sha });
+        shared = !!(wanted && wanted.ok);
+      }
+      if (!local && !shared) return blinkStateObject('absent', 0);
+    }
+    return blinkStateObject('ready', BLINK_TOTAL);
+  }
+
+  function concatChunks(chunks, size) {
+    var out = new Uint8Array(size);
+    var at = 0;
+    for (var chunk of chunks) {
+      out.set(chunk, at);
+      at += chunk.length;
+    }
+    return out.buffer;
+  }
+
+  async function downloadBlink() {
+    var done = 0;
+    try {
+      for (var pin of BLINK) {
+        if (await blinkOne(pin)) {
+          done += pin.size;
+          blinkTell(blinkStateObject('downloading', done));
+          continue;
+        }
+        var response = await fetch(pin.url);
+        if (!response.ok || !response.body) throw new Error('download_' + response.status);
+        var reader = response.body.getReader();
+        var chunks = [];
+        var got = 0;
+        for (;;) {
+          var next = await reader.read();
+          if (next.done) break;
+          chunks.push(next.value);
+          got += next.value.length;
+          blinkTell(blinkStateObject('downloading', done + got));
+        }
+        if (got !== pin.size) throw new Error('download_short');
+        blinkTell(blinkStateObject('checking', done + got));
+        var bytes = concatChunks(chunks, got);
+        if ((await sha256Bytes(bytes)) !== pin.sha) throw new Error('checksum');
+        var h = await blinkHandle(pin, true);
+        var w = await h.createWritable();
+        await w.write(bytes);
+        await w.close();
+        var f = await h.getFile();
+        await blinkWriteMark(pin, f);
+        if (modelsOn()) {
+          await modelsAsk({ type: 'give', sha: pin.sha, size: pin.size, stream: f.stream() });
+        }
+        done += pin.size;
+      }
+      var ready = blinkStateObject('ready', BLINK_TOTAL);
+      blinkTell(ready);
+      return ready;
+    } catch (e) {
+      var failed = blinkStateObject('failed', 0, e && e.message ? e.message : 'download');
+      blinkTell(failed);
+      return failed;
+    }
+  }
+
+  async function blinkBytes() {
+    var tokenizer = await blinkOne(BLINK[0]);
+    var weights = await blinkOne(BLINK[1]);
+    if (!tokenizer || !weights) return null;
+    return { tokenizer: tokenizer, weights: weights };
+  }
+
+  async function removeBlink() {
+    try {
+      var d = await blinkDir(false);
+      for (var pin of BLINK) {
+        try { await d.removeEntry(pin.sha); } catch (e) { /* gone */ }
+        try { await d.removeEntry(pin.sha + '.mark'); } catch (e) { /* gone */ }
+        await modelsAsk({ type: 'unuse', sha: pin.sha });
+      }
+    } catch (e) {
+      // Nothing to remove.
+    }
+    var absent = blinkStateObject('absent', 0);
+    blinkTell(absent);
+    return absent;
+  }
+
+  function onBlinkUpdate(f) {
+    blinkListeners.add(f);
+  }
 
   // ── Gemma: the worker (mind/worker.js) ────────────────────────────
 
@@ -488,5 +695,10 @@
     streamGemma: streamGemma,
     modelsSharing: modelsSharing,
     setModelsSharing: setModelsSharing,
+    blinkState: blinkState,
+    downloadBlink: downloadBlink,
+    blinkBytes: blinkBytes,
+    removeBlink: removeBlink,
+    onBlinkUpdate: onBlinkUpdate,
   };
 })();

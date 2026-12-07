@@ -29,6 +29,22 @@ bool ownModelIsCloud({required String url}) =>
 /// The core's version, for the app's "about" line.
 String coreVersion() => RustLibWellness.instance.api.crateApiWellnessCoreVersion();
 
+/// Installs the shared model store's verified Blink embedding model bytes
+/// for memory retrieval in this process. The model never leaves the device.
+Future<void> installMemoryEmbeddingModel({
+  required List<int> tokenizerBytes,
+  required List<int> modelBytes,
+  required List<int> configBytes,
+}) => RustLibWellness.instance.api.crateApiWellnessInstallMemoryEmbeddingModel(
+  tokenizerBytes: tokenizerBytes,
+  modelBytes: modelBytes,
+  configBytes: configBytes,
+);
+
+/// Whether memory retrieval's neural embedding model is installed here.
+bool memoryEmbeddingModelReady() =>
+    RustLibWellness.instance.api.crateApiWellnessMemoryEmbeddingModelReady();
+
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<WellnessCore>>
 abstract class WellnessCore implements RustOpaqueInterface {
   /// Accepts the emailed sign-in link's landing URL.
@@ -850,7 +866,7 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// provider speaks, else empty.
   Future<String> voiceServerVoice({required String lang});
 
-  /// Wellness' preview book: seeded local rows, nobody signed in, no network.
+  /// Preview is out of release builds (ADR-0031).
   static Future<WellnessCore> wellnessPreview() =>
       RustLibWellness.instance.api.crateApiWellnessWellnessCoreWellnessPreview();
 

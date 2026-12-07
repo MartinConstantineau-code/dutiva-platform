@@ -89,12 +89,14 @@ On the device only, not synced: `embedding` (a vector blob) and
 `embedding_model`. Embeddings are derived data. Each device computes its
 own with the model it carries, records which model, and recomputes when
 the model changes. The server never stores member memory vectors. The
-current device embedder is `lexical-v1`: a deterministic feature-hashing
-embedder over normalized words and character trigrams. It runs entirely
-inside `dutiva-core` with no network, platform SDK or model download. It
-is lexical retrieval, not a claim of neural semantic understanding; a
-neural embedder can replace it under a new `embedding_model` value without
-changing the storage or sync boundary.
+current device embedder is `blink-multilingual-64m-int8-v1`: Blink's
+trained static neural embedding table with mean pooling, loaded by
+`dutiva-core` through `model2vec-rs`. It runs entirely on the device with
+no network call at inference time. Its tokenizer and int8 weights are
+public pinned files in the shared model store (ADR-0030), downloaded only
+on the person's say; until they are installed, retrieval falls back to
+newest-first rather than pretending lexical matching is semantic
+similarity.
 
 ### Refinements to ADR-0001
 
