@@ -1,0 +1,18 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {reconcileReceipt} from './consent-receipt.mjs';
+const local = {epoch:'0',revision:'0',confirmed:true,consent:false,deleted:false};
+const pending = {operation_id:'fixture-op',memory_id:'fixture-row',kind:'grant'};
+const reply = (state={}, result='ok') => ({operation_id:pending.operation_id,memory_id:pending.memory_id,result,state:{...local,revision:'1',...state}});
+test('fresh grant may be eligible',()=>assert.equal(reconcileReceipt(local,pending,reply({consent:true})).mayRead,true));
+test('historical success never restores withdrawn consent',()=>assert.equal(reconcileReceipt(local,pending,reply({revision:'2',consent:false})).mayRead,false));
+test('stale rejected grant remains ineligible even with current consent',()=>assert.equal(reconcileReceipt(local,pending,reply({consent:true},'stale')).mayRead,false));
+test('older account epoch cannot replace current state',()=>assert.equal(reconcileReceipt({...local,epoch:'2'},pending,reply({consent:true})).status,'outdated'));
+test('older row revision cannot replace current state',()=>assert.equal(reconcileReceipt({...local,revision:'2'},pending,reply({consent:true})).status,'outdated'));
+test('equal versions must agree on state',()=>assert.equal(reconcileReceipt(local,pending,reply({revision:'0',consent:true})).status,'conflict'));
+test('pending local withdrawal suppresses an acknowledged grant',()=>assert.equal(reconcileReceipt({...local,withdrawalPending:true},pending,reply({consent:true})).mayRead,false));
+test('withdrawal receipt never enables context',()=>assert.equal(reconcileReceipt(local,{...pending,kind:'withdraw'},reply({consent:true})).mayRead,false));
+test('mismatched operation or row is invalid',()=>{for(const field of ['operation_id','memory_id']) assert.equal(reconcileReceipt(local,pending,{...reply(),[field]:'wrong'}).status,'invalid')});
+test('invalid consent on unconfirmed or deleted row is rejected',()=>{for(const state of [{confirmed:false,consent:true},{deleted:true,consent:true}]) assert.equal(reconcileReceipt(local,pending,reply(state)).status,'invalid')});
+test('versions use exact bigint strings, not rounded JSON numbers',()=>{assert.equal(reconcileReceipt({...local,revision:'9007199254740993'},pending,reply({revision:'9007199254740994',consent:true})).mayRead,true); for(const revision of [9007199254740994,'01','-1','9223372036854775808']) assert.equal(reconcileReceipt(local,pending,reply({revision})).status,'invalid')});
+test('final tombstone suppresses context',()=>assert.equal(reconcileReceipt(local,pending,reply({deleted:true,confirmed:false})).mayRead,false));
