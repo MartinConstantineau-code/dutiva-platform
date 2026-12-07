@@ -148,3 +148,7 @@ See [round 12 implementation contracts](adr-round-12-contracts.md). Added withhe
 ## Round 13 — consent creation and migration compatibility
 
 See [round 13 report](adr-round-13-compatibility.md). Added withheld-execution versioned create RPC candidates and disposable SQL fixtures for both products, read-only privilege/trigger/RLS inventory, and legacy operation plus account-withdrawal receipt adapters. 12 new Node tests passed; 44 previous cases/groups rerun successfully (56 total). SQL structurally inspected, not executed. Production client migration, old-writer cutover, receipt/compatibility policy and runtime validation remain outstanding; no new policy or activation.
+
+## Round 14 — rejected privacy operations and integration gate
+
+See [round 14 client privacy report](adr-round-14-client-privacy.md). Actual candidate Rust pull overlay preserves rejected withdrawal and content-free deletion; three Rust tests written, unexecuted. Eight new isolated SQL tests passed on hash-matched merged memory schema and candidate SQL statements; 56 previous cases/groups rerun (64 total), strict TypeScript helper check passed. Full v2 integration, rejected-operation recovery UX, real PostgreSQL/Rust tests and legacy cutover remain outstanding. Draft correction, no production activation.
