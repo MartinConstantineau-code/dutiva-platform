@@ -269,7 +269,11 @@
         })();
       });
       modelsReady.then(function (ok) {
-        if (!ok) modelsReady = null;
+        if (!ok) {
+          modelsReady = null;
+          if (modelsFrame) modelsFrame.remove();
+          modelsFrame = null;
+        }
       });
     }
     return modelsReady;
@@ -283,7 +287,12 @@
       var id = ++modelsSeq;
       return new Promise(function (resolve) {
         modelsCalls.set(id, resolve);
-        modelsFrame.contentWindow.postMessage(Object.assign({ id: id }, msg), modelsOrigin());
+        var request = Object.assign({ id: id }, msg);
+        modelsFrame.contentWindow.postMessage(
+          request,
+          modelsOrigin(),
+          msg.stream ? [msg.stream] : [],
+        );
         setTimeout(function () {
           if (modelsCalls.delete(id)) resolve(null);
         }, 120000);
