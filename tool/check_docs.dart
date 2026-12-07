@@ -1,6 +1,7 @@
 // check_docs: a drift guard between the code and its docs.
 //
 //   dart run tool/check_docs.dart      (from the repository root)
+//   dart tool/check_docs.dart --adr-links-only  (lightweight ADR/validation links)
 //
 // Fails when:
 // 1. a relative Markdown link (or its #anchor) in the docs points nowhere;
@@ -194,13 +195,29 @@ void checkErrors() {
   }
 }
 
-void main() {
-  final files = markdownFiles();
+void main(List<String> args) {
+  final adrOnly = args.length == 1 && args.single == '--adr-links-only';
+  if (args.isNotEmpty && !adrOnly) {
+    stderr.writeln('Usage: dart tool/check_docs.dart [--adr-links-only]');
+    exit(2);
+  }
+  final files = adrOnly
+      ? [
+          for (final path in ['docs/adr', 'docs/validation'])
+            ...Directory(path)
+                .listSync(recursive: true, followLinks: false)
+                .whereType<File>()
+                .where((f) => f.path.endsWith('.md')),
+          File('AGENTS.md'),
+        ]
+      : markdownFiles();
   checkLinks(files);
-  checkIndex();
-  checkParity();
-  checkModules();
-  checkErrors();
+  if (!adrOnly) {
+    checkIndex();
+    checkParity();
+    checkModules();
+    checkErrors();
+  }
   if (failures.isNotEmpty) {
     stderr.writeln('check_docs: ${failures.length} problem(s):');
     for (final f in failures) {
