@@ -2614,7 +2614,7 @@ impl LibraryCoreRef<'_> {
         })
     }
 }
-// ── Library assistant rules (ADR-0034) ─────────────────────────────
+// ── Alma's assistant rules in Library (ADR-0034) ───────────────────
 
 #[cfg(feature = "agent")]
 use crate::agent::Candidate;

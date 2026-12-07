@@ -156,15 +156,15 @@ and on the French review list. Sizes read the person's way
 Library's assistant settings ([ADR-0034](../adr/0034-assistant-autonomy.md);
 `assistant.dart` over the shared screens of `dutiva_assistant`; the core's `agent.rs`, see [Core](Core.md#the-assistants-autonomy)).
 Once the key's notice is read and a first file is kept, the shelf asks
-once how much Library should do: "Just let me work" (`off`), "Help when I
+once how much Alma should do: "Just let me work" (`off`), "Help when I
 ask" (`suggest`, the default until answered) or "Do the legwork for me"
 (`prepare`), worded alike, none marked as the one to pick (`AgentText` in
 `dutiva_l10n`, shared by every app). What it suggests waits on the shelf
 with "Do it" and "No, thanks"; nothing changes until one is pressed.
 Settings hold the level, "Do it without asking" for tidying (only at
-`prepare`), "Pause Library", "Look now" (suggestions only, at `suggest` or
-above) and "What Library did", the log with Undo while a change can still
-be taken back. Library suggests two things, both on the device and
+`prepare`), "Pause Alma", "Look now" (suggestions only, at `suggest` or
+above) and "What Alma did", the log with Undo while a change can still
+be taken back. Alma suggests two things, both on the device and
 reversible: moving an exact copy that holds nothing of its own to Recently
 deleted, and gathering three or more items by one author in a collection.
 The app runs the core after opening and after each import; the core does

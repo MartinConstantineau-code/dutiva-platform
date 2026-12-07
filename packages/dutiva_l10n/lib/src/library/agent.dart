@@ -1,11 +1,10 @@
 part of '../../library.dart';
 
-/// Library's help with tidying (ADR-0034): what it suggests, in Library's
-/// words. The levels, the suggestions card and the log are the shared
-/// `AgentText`; Library has no assistant of its own, so `{assistant}` is
-/// the app. [FR self-authored]
+/// Alma's help with tidying in Library (ADR-0034): what Alma suggests, in
+/// Library's words. The levels, the suggestions card and the log are the
+/// shared `AgentText`, with `{assistant}` naming Alma. [FR self-authored]
 abstract final class LibraryAgent {
-  static const assistant = Msg('Library', 'Bibliothèque');
+  static const assistant = Msg('Alma', 'Alma');
 
   // `shelf.trash_duplicate`: {copy} and {keep} are the two items' titles.
   static const trashDuplicate = Msg(

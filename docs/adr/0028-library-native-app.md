@@ -261,14 +261,12 @@ subdomain at `/app`; a build with no backend is a testing build).
       invoice, before plans are priced. Because the files are already
       encrypted, moving to another object store later is a copy, not a
       migration.
-12. **Assistant: shared autonomy, no separate persona.** Amended
-    2026-12-06: the original decision said Library had no assistant in
-    v1. ADR-0034 has since been adopted: Library uses the shared
-    assistant scheme for reversible tidying proposals, while the shared
-    screens label that assistant as “Library” rather than giving it a
-    separate conversational persona. Any broader assistant would still
-    run on `device` or `own` first, since the server can't read the
-    files.
+12. **Assistant: Alma.** Amended 2026-12-06: the original decision
+    said Library had no assistant in v1. ADR-0034 has since been
+    adopted: Alma is Library's assistant, using the shared assistant
+    scheme for reversible tidying proposals. Any broader assistance
+    still runs on `device` or `own` first, since the server can't read
+    the files.
 13. **The web build stays inside the browser's limits (ADR-0008,
     decision 3).** It uploads, browses, searches and plays synced items.
     `device` items in a browser are limited by its storage quota, and
