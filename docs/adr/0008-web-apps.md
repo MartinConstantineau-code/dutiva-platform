@@ -4,9 +4,7 @@
 **Amended 2026-11-24** by [ADR-0027](0027-one-project-app-subdomains.md): every web app is served from one Vercel project, each on its own subdomain at `/app`.
 **Date:** 2026-11-17
 **Deciders:** Martin Constantineau (founder)
-**Applies to:** Dutiva Wellness and Dutiva Invest: their apps
-(`apps/wellness`, `apps/invest`), the shared core (`core/dutiva-core`)
-and the Flutter bridge (`packages/dutiva_bridge`).
+**Applies to:** every Dutiva product web app, the shared Rust core and Flutter bridge.
 **Builds on:** [ADR-0001](0001-native-platform.md), which planned "the
 Flutter Wasm build of the same apps" for the web and left open "whether
 Flutter web is good enough for the signed-in web app, or the web needs
@@ -16,6 +14,12 @@ account per product, nothing joined across products), ADR-0004 (June's
 on-device engine never ships in a web build),
 [ADR-0005](0005-local-first.md) and
 [ADR-0007](0007-wellness-social-first.md).
+
+## Current reading
+
+Applies to all product web apps, subject to their domain requirements. [ADR-0027](0027-one-project-app-subdomains.md) supersedes the old HR shared-origin exception: each app has its own subdomain and canonical `/app`. The shared public model origin in [ADR-0030](0030-shared-model-store.md) is a narrow exception to first-party asset isolation; [ADR-0016](0016-wellness-mind-on-the-phone.md) and ADR-0004 record model download/voice amendments. [ADR-0032](0032-web-vault-key-on-the-passkey.md) proposes PRF wrapping, not a general shipped guarantee. Explicitly distinguish display lock, at-rest encryption and protection of a live unlocked core. Browser storage and capability limits must be disclosed.
+
+The dated text below preserves the original rationale and decision history; explicitly superseded statements are not independent requirements.
 
 ## Context
 

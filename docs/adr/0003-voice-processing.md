@@ -10,6 +10,12 @@ Wellness (Mira's voice), and Dutiva Invest if it gains voice.
 decision 2 to be replaced by [ADR-0004](0004-voice-sources.md)
 (proposed).
 
+## Current reading
+
+The microphone requires an explicit member gesture. No member audio or synthesized conversation audio is retained; downloadable public voice assets are distinct. [ADR-0004](0004-voice-sources.md) records approved voice-source amendments without making every proposed rule binding. [ADR-0014](0014-wellness-own-voice.md) records the member-owned speech-provider exception. The direct platform cloud recognizer and own cloud speech routes need reconciliation with [ADR-0001](0001-native-platform.md), section 5; do not expand these routes pending resolution.
+
+The dated text below preserves the original rationale and decision history; explicitly superseded statements are not independent requirements.
+
 ## Context
 
 Mira's voice turns speech into text (to dictate, and to talk with her in
