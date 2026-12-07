@@ -188,42 +188,33 @@ memories remain local unless explicitly shared for a specific turn.
 Category-level end-to-end encryption remains possible where server-side
 functionality is unnecessary.
 
-### 5. Cloud inference: aggregator behind the existing provider chain
+### 5. Cloud inference
 
-Model calls stay server-side, in each product's AI gateway edge function
-(`mira-chat`, `invest-ai`), resolving routes from the provider-chain
-tables. The native apps never hold a provider key and never call a model
-vendor directly.
+Model calls run exclusively through each product's server-side AI gateway
+and provider chain. Clients never hold provider keys or call vendors
+directly.
 
-- **Provider-agnostic wire.** Every provider is an OpenAI-compatible
-  row: `endpoint`, `model`, `api_key_env`, `enabled`, `kind`. OpenRouter
-  is the first cloud provider. A cheaper aggregator is added as another
-  row and promoted by changing routes — a data change, not a code change.
-- **Eligibility bar for any aggregator.** A provider is enabled only if
-  it can guarantee, on every call, that the upstream does not keep or
-  train on prompts (OpenRouter: `provider.data_collection: "deny"`,
-  already enforced in `routingPrefs`). Each provider gets its own
-  `routingPrefs` entry and a test like
-  `routingPrefs.test.ts`. No such guarantee, no row.
-- **Rung order per route.** On-device first where the task fits
-  (embeddings, ambient summaries, classification), then cloud
-  (consent-gated) for conversation and reasoning, with self-hosted
-  (`judge.dutiva.ca`) kept as a fallback and for moderation. Embedding
-  and ambient routes never go to the cloud (`guard_cloud_routes` today).
-- **Consent names the provider.** Cloud rungs stay `requires_consent`,
-  resolved server-side from the member's own row. The consent notice and
-  the store disclosures name the actual aggregator; changing aggregator
-  means updating the notice before the route flips.
-- **Cost control** is built in, not bolted on: a model tier per route
-  (small model for routine turns, larger only where evals show it is
-  needed), the existing prompt budgets (`fitChatPrompt`), per-member and
-  global spend caps that fail to a clear "try later" state, and
-  telemetry of tokens and cost per route — never bodies.
-- **The reply records where it ran** (`meta.provider`, `meta.where`), as
-  both products already do, and the app shows it.
-- **Evals gate every model or provider change.** The Mira, moderation
-  and Tally eval suites run against a candidate route before it is
-  promoted.
+- **Provider independence** — OpenAI-compatible provider records:
+  `endpoint`, `model`, `api_key_env`, `enabled`, `kind`. Switch providers
+  through routing configuration, not application code.
+- **Privacy** — mandatory zero retention and no training on member data.
+  Every provider requires tested `routingPrefs` enforcement (OpenRouter:
+  `provider.data_collection: "deny"`). Noncompliant providers are
+  ineligible.
+- **Inference hierarchy** — on-device first; consent-gated cloud
+  inference for conversation and reasoning; self-hosted fallback and
+  moderation (`judge.dutiva.ca`). Embeddings and ambient processing
+  remain local, enforced by `guard_cloud_routes`.
+- **Consent** — server-enforced `requires_consent` using member-specific
+  records. Consent notices and store disclosures must identify the
+  aggregator and precede provider changes.
+- **Cost control** — route-specific model tiers, eval-justified
+  escalation, prompt budgets, per-member and global spend caps, explicit
+  retry-later states, token and cost telemetry without content.
+- **Transparency** — responses expose `meta.provider` and `meta.where` in
+  the UI.
+- **Evaluation** — all model and provider changes require passing
+  applicable eval suites before promotion.
 
 ### 6. Device reach: spatial computing, watches and what comes next
 
