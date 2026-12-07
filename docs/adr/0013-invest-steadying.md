@@ -13,6 +13,12 @@ server. Not built in the app; drawn in
 core's), [ADR-0011](0011-wellness-open-signup-ai-invite.md), decision 4
 (a crisis turn never reaches a model).
 
+## Current reading
+
+Proposed except the founder-selected defaults in decisions 1, 2 and 6. ADR-0017 governs the shared visual system. ADR-0036 creates an internal-tier-only exception for tailored calls; the external product remains informational. ADR-0034 governs autonomy, with money actions never autonomous. Check-ins remain product-local and cannot change authoritative verdicts.
+
+The dated text below retains original rationale and decision history; later accepted amendments govern where they explicitly supersede earlier text.
+
 ## Context
 
 - **Money is a common source of worry**, and the moments Invest

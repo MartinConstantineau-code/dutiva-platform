@@ -14,6 +14,12 @@ own model), [ADR-0014](0014-wellness-own-voice.md) (a member's own key,
 kept in their vault), [ADR-0013](0013-invest-steadying.md) (no model
 writes a crisis reply).
 
+## Current reading
+
+ADR-0018 governs the shared device hand-off, runtime selection and hosted-AI off state; ADR-0030 governs approved public model sharing rather than per-app downloads. ADR-0034 governs proposal limits. Local replies do not receive server claim/figure checks; do not present prompt instructions as equivalent enforcement. Internal-tier calls remain governed by ADR-0036.
+
+The dated text below retains original rationale and decision history; later accepted amendments govern where they explicitly supersede earlier text.
+
 ## Context
 
 - Every Tally turn goes to Invest's server (`invest-ai`) and its

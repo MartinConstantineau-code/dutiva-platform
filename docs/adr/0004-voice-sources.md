@@ -27,6 +27,12 @@ through the core onto each sentence ([below](#amendment-2026-11-13-the-servers-s
 the pack's voice is reported only with an approved recipe for it; and
 `speak_route` is gone.
 
+## Current reading
+
+This ADR remains Proposed except for individually approved amendments. Preserve one voice per call, safe recorded/platform/caption sources for crisis replies and model integrity. Android store-delivered assets remain per app; downloaded public speech models follow [ADR-0030](0030-shared-model-store.md). The browser voice amendment supersedes the earlier browser exclusion. [ADR-0014](0014-wellness-own-voice.md) governs member-owned speech. Server safety marks must not remove the local crisis path; release evidence and licensing gates remain open where recorded.
+
+The dated text below preserves the original rationale and decision history; explicitly superseded statements are not independent requirements.
+
 ## Context
 
 ADR-0003 set the speaking order: a voice on the device, else Dutiva's

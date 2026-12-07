@@ -10,6 +10,12 @@ server. No other product.
 and 3, and its rejection of "a conventional feed". Everything else in
 ADR-0007 stands.
 
+## Current reading
+
+The founder-selected four mechanics are recorded here; the design specification remains proposed. ADR-0010 subsequently places the Grove in Circles, not Home, and changes navigation. The approved private ranking, author-only support counts, finite feed, no engagement ranking and member-only private moments stand; no proposed public counts are adopted.
+
+The dated text below retains original rationale and decision history; later accepted amendments govern where they explicitly supersede earlier text.
+
 ## Context
 
 - **The founder's direction (2026-11-18):** Wellness should feel and
@@ -42,7 +48,7 @@ ADR-0007 stands.
 
 Wellness takes the mainstream feed's form:
 
-- **The feed is Home.** It has a row of today's check-ins at the top,
+- **The feed was Home (superseded by ADR-0010's November 29 amendment).** It has a row of today's check-ins at the top,
   two tabs, a composer, and rich post cards with an action row.
 - **People can be followed**, as well as rooms.
 - **Handles have a profile.**

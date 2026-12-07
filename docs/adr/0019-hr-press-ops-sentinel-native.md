@@ -15,6 +15,12 @@ one product's people with another's),
 [ADR-0017](0017-one-shared-look.md) (one shared look),
 [ADR-0018](0018-one-ai-pattern.md) (one AI pattern).
 
+## Current reading
+
+ADR-0031 governs product-only builds and generated facades over shared Rust services; ADR-0027 governs web deployment. Press, Ops and Sentinel have live backends per ADR-0031; production stand-ins are retired. The one-backend-per-product principle and no-demo rule stand, with ADR-0026's recorded HR/Careers exception. Each product's domain-specific authorization and AI rules remain in its own ADR.
+
+The dated text below retains original rationale and decision history; explicitly superseded deployment and implementation descriptions are historical.
+
 ## Context
 
 - **The HR repo holds more than HR.** `dutiva-canada/hr` (package
@@ -120,8 +126,8 @@ one product's people with another's),
 
 ## Consequences
 
-- Five product apps share one core, so a core change is checked in
-  each of them.
+- All applicable product apps share Rust services but build only their own
+  product surface (ADR-0031); shared changes are checked across products.
 - The HR repo shrinks to one product; every cross-product path that
   ran inside one Supabase project goes away.
 - The specs in `pr`, `ops` and `cyber-security` change where they

@@ -15,6 +15,12 @@ source, every client), [ADR-0002](0002-identity-and-cross-domain-memory.md)
 [ADR-0008](0008-web-apps.md) (web apps at parity),
 [ADR-0013](0013-invest-steadying.md) (Invest's calm palette).
 
+## Current reading
+
+The last accepted amendment governs shared palette, access settings and semantic roles; product-specific drawings and title faces are the permitted visual distinctions. ADR-0027 supersedes the copied-token website arrangement. Token values and implementation details are maintained in their generated-source specifications, with accessibility requirements retained.
+
+The dated text below retains original rationale and decision history; later accepted amendments govern where they explicitly supersede earlier text.
+
 ## Context
 
 - **Each product has its own token file** in

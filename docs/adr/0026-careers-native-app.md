@@ -24,6 +24,12 @@ in the product repo; no demo in any app),
 [ADR-0020](0020-hr-native-workspace.md) (its decision 10: "the careers
 portal stays on the web until its own app").
 
+## Current reading
+
+ADR-0027 governs the current careers.dutiva.ca/app address. The accepted HR/Careers account/backend arrangement in decision 2 is an explicit existing exception to general product isolation, with separate app vaults and candidate/employer access boundaries. Its continued scope must be decided against the standalone-product direction; do not migrate or merge identities without approval. ADR-0034's final consent amendment governs auto-apply; earlier retirement text is superseded. ADR-0031 governs the product facade.
+
+The dated text below retains original rationale and decision history; explicitly superseded deployment and implementation descriptions are historical.
+
 ## Context
 
 - **The portal is the last React app in the HR repo.** The workspace
@@ -120,7 +126,7 @@ portal stays on the web until its own app").
    Inside the app the board is native: browse, filter, open a posting,
    apply. A posting's Apply opens the app: on the web at its posting,
    on a phone through an app link when the app is installed.
-7. **The web build serves `/careers/portal`.** It replaces the React
+7. **Original portal route (superseded by ADR-0027): `/careers/portal`.** It replaces the React
    portal at the same paths, so links in sent emails keep working. Like
    `/app`, it is an installable, offline web app with its own
    permissions policy (ADR-0008, `tool/check_pwa.dart`).

@@ -8,6 +8,12 @@ product), and every later Dutiva app.
 **Answers:** [ADR-0001](0001-native-platform.md), open question 1 and
 action item 8.
 
+## Current reading
+
+Separate product identities and vaults remain binding; [ADR-0035](0035-sign-in-and-consolidation.md) is a proposal, not authorization to federate or consolidate. [ADR-0026](0026-careers-native-app.md) records the existing HR/Careers shared-account and project exception; its continued scope needs founder resolution. [ADR-0030](0030-shared-model-store.md) permits only pinned public model assets and their minimal manifest to cross device containers. No member data, credentials or session may enter that store. Member-carried memory still requires explicit confirmation; the Press autonomy exception in ADR-0034 does not authorize cross-product transfers.
+
+The dated text below preserves the original rationale and decision history; explicitly superseded statements are not independent requirements.
+
 ## Context
 
 ADR-0001 left two questions open: whether people should have one Dutiva

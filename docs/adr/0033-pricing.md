@@ -16,6 +16,12 @@ use), [ADR-0006](0006-who-pays.md) (who pays; answers its open question 1
 for HR and proposes it for the rest), [ADR-0025](0025-one-marketing-site.md)
 (a product not open states no price).
 
+## Current reading
+
+The accepted HR plan decisions and preview-only public display amendments are distinct from proposed non-HR prices, bundles and agent budgets. No plan is represented as purchasable until sale activation, billing enforcement and release checks are explicitly approved. Safety remains unmetered; the device/own usage rule governs member pricing, not total service operating costs. ADR-0034 governs permitted autonomous actions and its specific Careers consent exception; pricing cannot grant action authority.
+
+The dated text below preserves decision history; later accepted amendments govern where they explicitly supersede earlier text.
+
 ## Context
 
 - ADR-0006 settled the shape (free on the device, a small allowance, paid
@@ -53,7 +59,7 @@ for HR and proposes it for the rest), [ADR-0025](0025-one-marketing-site.md)
    500 GB CA$8.99, 1 TB CA$15.99 (no 2 TB until download costs are
    confirmed: at Backblaze's list price it loses money below CA$27.99);
    Careers Plus CA$9.99 or a 3-month pass CA$24.99 that does not renew.
-4. **Shown one app at a time.** `site/lib/pricing.dart` holds every plan
+4. **Original price-display rollout (superseded by the preview amendments below).** `site/lib/pricing.dart` holds every plan
    and a switch, `pricesLive`. A product's prices appear on the site only
    once its id is there; until then its block says its plans are not
    listed yet. HR is the only one on. The site's tests hold that no price
@@ -140,7 +146,7 @@ for HR and proposes it for the rest), [ADR-0025](0025-one-marketing-site.md)
 
 ## Consequences
 
-- **HR's repo and Stripe must match before the site deploys:** an open Free
+- **HR's repo and Stripe must match before paid sales are activated:** an open Free
   plan with no waitlist and no expiry; yearly prices; Scale and Partner as
   products, with Partner billing several organizations to one payer. The
   site shows what can be bought.

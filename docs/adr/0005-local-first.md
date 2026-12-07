@@ -12,6 +12,12 @@ whose shape decision 4 reuses for thinking).
 fact sheet's "self-hosted first" (`docs/CANONICAL_FACTS.md`); those
 changes land there, under this decision.
 
+## Current reading
+
+Proposed: accepted [ADR-0001](0001-native-platform.md) and [ADR-0018](0018-one-ai-pattern.md) govern authorized inference locations; [ADR-0018](0018-one-ai-pattern.md) records hosted AI operationally off. Offline means local reads, eligible local actions and explicit degraded states for server-only capabilities, not parity with live network data. Crisis detection must remain independent of network or model availability. Managed Canadian inference and embedding proposals below do not override accepted consent or local-memory embedding requirements. Resolve consent and distinguish public knowledge-corpus indexing from private memory retrieval before changing either.
+
+The dated text below preserves the original rationale and decision history; explicitly superseded statements are not independent requirements.
+
 ## Context
 
 The founder's goals, 2026-11-14:

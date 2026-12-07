@@ -1,4 +1,4 @@
-# ADR-0021: HR's Advisor on the one AI pattern
+# ADR-0021: HR's Ellis on the one AI pattern
 
 **Status:** Accepted (2026-11-22). Built in step 3 of ADR-0020. Amended
 2026-11-30: the assistant is named **Hart**. Amended 2026-12-06: Hart is
@@ -9,6 +9,12 @@ renamed **Ellis** (decision 1, below).
 **Builds on:** [ADR-0018](0018-one-ai-pattern.md) (one AI pattern; its
 decision 10 asks each product to adopt it in an ADR of its own),
 [ADR-0020](0020-hr-native-workspace.md) (HR's whole workspace, native).
+
+## Current reading
+
+Ellis is the current public name in both languages; Hart and Advisor are historical names or stable internal identifiers. ADR-0018 governs hosted AI operational availability, ADR-0031 the product facade, and ADR-0034 autonomy. Device/own conversations receive no automatic workspace-record context, and local model replies cannot propose writes; deterministic core suggestions and server proposals are distinct. Do not loosen these boundaries through a shared assistant implementation.
+
+The dated text below retains original rationale and decision history; explicitly superseded deployment and implementation descriptions are historical.
 
 ## Context
 
@@ -28,11 +34,9 @@ decision 10 asks each product to adopt it in an ADR of its own),
 
 ## Decision
 
-1. **The assistant is "the Advisor"** (`Conseiller` in French), in HR
-   only. *Amended 2026-11-30: it is **Hart**, in both languages, named in
-   the pattern of the other apps' assistants (Claire, Helm, Mira, Paige,
-   Tally, Vigil). Amended 2026-12-06: it is **Ellis**, in both languages.
-   See the amendments at the end.*
+1. **The assistant is Ellis**, in both languages, in HR only. The former
+   names Advisor and Hart are retained only as historical names or stable
+   internal identifiers. See the amendments at the end.
 2. **All three places to think.** `dutiva` is `advisor-chat` and the
    default; `device` is the device's own model through
    `dutiva_device_ai`; `own` is the organization's or member's own

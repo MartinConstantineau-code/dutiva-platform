@@ -19,6 +19,12 @@ Thesis spec (Invest `docs/THESIS-PRINCIPLES.md`),
 [ADR-0013](0013-invest-steadying.md) (steadying),
 [ADR-0034](0034-assistant-autonomy.md) (money never acts alone).
 
+## Current reading
+
+Internal-tier-only tailored calls are an explicit product exception, not a relaxation of the external informational-only boundary. The server must enforce access on writers, reads, tools and exports; hiding UI alone is insufficient. ADR-0034 keeps money actions non-autonomous, and the product has no broker execution. ADR-0018 governs hosted model availability; a scheduled research feature cannot assume a disabled provider is enabled. The legal rationale is recorded, not independently verified by this documentation audit.
+
+The dated text below preserves decision history; later accepted amendments govern where they explicitly supersede earlier text.
+
 ## Context
 
 - **The founder's direction (2026-12-01):** Invest should tell him where

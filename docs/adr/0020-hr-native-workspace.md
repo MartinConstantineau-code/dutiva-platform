@@ -1,6 +1,6 @@
 # ADR-0020: HR's whole workspace, native, and the React app retired
 
-**Status:** Accepted (2026-11-22). Not built.
+**Status:** Accepted (2026-11-22). See the cutover amendment and ADR-0027 for the subsequent deployment decision; current implementation verification is separate.
 **Amended 2026-11-24** by [ADR-0027](0027-one-project-app-subdomains.md): the app moves to `hr.dutiva.ca/app`; `dutiva.ca/app` redirects there.
 **Date:** 2026-11-22
 **Deciders:** Martin Constantineau (founder)
@@ -13,6 +13,12 @@ the native platform, one product per repo, no demo in any build),
 [ADR-0005](0005-local-first.md) (local-first),
 [ADR-0002](0002-identity-and-cross-domain-memory.md) (one account per
 product).
+
+## Current reading
+
+The November 23 cutover amendment is historical; ADR-0027 governs the current HR host at hr.dutiva.ca/app and redirects. ADR-0031 governs the product facade; ADR-0021 names Ellis and limits own/device model context and writes. The server remains the authority for organization membership, roles, scope and writes. Offline authorization revocation and stale-cache treatment need explicit enforcement verification, not a claim that RLS alone protects already-cached records.
+
+The dated text below retains original rationale and decision history; explicitly superseded deployment and implementation descriptions are historical.
 
 ## Context
 

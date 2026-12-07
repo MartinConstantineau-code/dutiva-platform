@@ -1,8 +1,6 @@
 # ADR-0023: Dutiva Ops, native and self-serve, with Helm
 
-**Status:** Accepted (2026-11-23). To be built over an in-memory fake,
-as Press is; its Supabase project waits on a paid Supabase plan (the
-free plan's two projects are HR's and Invest's).
+**Status:** Accepted (2026-11-23). Initial testing preceded the live backend; ADR-0031 records retirement of serverless testing.
 **Date:** 2026-11-23
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** Dutiva Ops: `apps/ops`, `dutiva-core`'s Ops domain, and
@@ -13,6 +11,12 @@ look), [ADR-0018](0018-one-ai-pattern.md) (one AI pattern; its
 decision 10 asks each product to adopt it),
 [ADR-0022](0022-press-native.md) (Press, the pattern Ops follows),
 [ADR-0008](0008-web-apps.md) (the web app at parity).
+
+## Current reading
+
+The Ops backend is live per ADR-0031. Product authority, organization scope, consultant expiry and fixed-precision amounts remain explicit. ADR-0034 governs autonomy: shared records, money and sends cannot act alone, and correspondence remains draft/log only. Own-cloud routing is an open platform-policy reconciliation. Production stand-ins are retired; test-only fakes are permitted.
+
+The dated text below retains original rationale and decision history; explicitly superseded deployment and implementation descriptions are historical.
 
 ## Context
 

@@ -10,6 +10,12 @@ of the passkey wrapping.
 **Amends:** [ADR-0008](0008-web-apps.md), decision 3 (the lock in the
 browser) and decision 5 (the vault between visits).
 
+## Current reading
+
+Proposed, not a platform-wide deployed encryption guarantee. Current enrollment/unlock separation and the Invest opt-in preview are distinct from general PRF rollout. A cold locked vault protected by PRF is different from a live tab whose core already has the key. Non-PRF authenticators retain the disclosed display-only lock. Migration, recovery and device-only data loss require explicit testing and acceptance before rollout.
+
+The dated text below preserves decision history; later accepted amendments govern where they explicitly supersede earlier text.
+
 ## Context
 
 - **What the lock does today.** `passkey_lock.js` asks the device's
@@ -52,8 +58,10 @@ browser) and decision 5 (the vault between visits).
 
 ## Consequences
 
-- With the lock on and PRF available, a script on the page can no
-  longer read the vault while the app is locked.
+- With PRF wrapping in use, the cold vault key is not unwrapped before
+  successful authentication. This does not protect an already-open
+  in-memory core or guarantee protection against arbitrary same-origin
+  script execution while the vault is unlocked.
 - An error in decision 2 can lose a vault, including device-only
   records. Build it with tests in a real browser (Chrome and Safari,
   platform authenticators and a security key) before it ships, and keep

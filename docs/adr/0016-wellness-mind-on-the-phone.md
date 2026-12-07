@@ -5,13 +5,18 @@ allow for model downloads from users' devices/phones? Like for example,
 Gemma 4"). Built on Android; not yet run on a phone.
 **Date:** 2026-11-21
 **Deciders:** Martin Constantineau (founder)
-**Applies to:** Dutiva Wellness on Android: `packages/dutiva_mind`, the
-app. The core is unchanged.
+**Applies to:** Wellness's downloadable device models, including Android and browser support; shared execution is governed by ADR-0018.
 **Builds on:** [ADR-0012](0012-wellness-own-model-own-storage.md) (Mira on
 the member's own model; its prompt, crisis rule and history),
 [ADR-0011](0011-wellness-open-signup-ai-invite.md), decision 4 (a
 member's own local model, never on a crisis turn), AGENTS.md rule 5 (the
 one exception: a member's own local model on their device, no key).
+
+## Current reading
+
+The final amendment and ADR-0018 replace the localhost model server and browser relay with the shared plugin hand-off. ADR-0030 supersedes per-app public model copies. Keep pinned integrity checks, explicit downloads, removal and lifecycle management. The recorded benchmarks are evidence, not hardware-wide guarantees.
+
+The dated text below retains original rationale and decision history; later accepted amendments govern where they explicitly supersede earlier text.
 
 ## Context
 

@@ -11,6 +11,12 @@ on the device costs nothing per use),
 [ADR-0002](0002-identity-and-cross-domain-memory.md) (one account per
 product, nothing joined across products).
 
+## Current reading
+
+This remains Proposed; [ADR-0033](0033-pricing.md) governs the accepted pricing decisions and proposed plan catalogue, with sales currently described as preview-only. [ADR-0011](0011-wellness-open-signup-ai-invite.md), [ADR-0014](0014-wellness-own-voice.md) and [ADR-0018](0018-one-ai-pattern.md) amend the blanket own-key prohibition; Dutiva credentials remain server-only. Safety remains outside invitations, payments and meters. A spend ceiling must be defined as either a hard cap or an escalation threshold before enforcement; no cap semantics are changed here. Device/own usage is free to the member under the recorded pricing direction, not a claim of zero total operating cost.
+
+The dated text below preserves the original rationale and decision history; explicitly superseded statements are not independent requirements.
+
 ## Context
 
 - **No capital to carry members.** The founder can't fund members' use

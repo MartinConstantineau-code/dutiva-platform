@@ -9,6 +9,12 @@ app and its web app.
 decision 4 (a member's own local model is allowed),
 [ADR-0005](0005-local-first.md) (the `device` source of a turn).
 
+## Current reading
+
+ADR-0018 replaces the original local-only model choice with dutiva/device/own and the direct member-owned cloud-provider exception. The device-only conversation rule and choice of synced, device-only or member-owned backend remain separate decisions. The own-cloud route must be reconciled with ADR-0001's gateway direction; do not extend the exception. Turning off sync does not erase existing remote data.
+
+The dated text below retains original rationale and decision history; later accepted amendments govern where they explicitly supersede earlier text.
+
 ## Context
 
 Sign-up is open and the cloud AI is invite-only (ADR-0011). The founder
@@ -18,7 +24,7 @@ technical parts (addresses, tokens) out of the way for general use.
 
 ## Decision
 
-1. **Where Mira thinks: `dutiva` or `local`.** The member chooses in
+1. **Original model choices: `dutiva` or `local` (superseded by ADR-0018).** The member chooses in
    "Mira & your data". With `local`, the core answers every one of
    Mira's calls itself (`local.rs`), so the app changes very little:
    - the conversations are kept in the encrypted vault (migration 13),

@@ -12,6 +12,12 @@ only. **Builds on:** [ADR-0012](0012-wellness-own-model-own-storage.md)
 voice per call, a voice's id), [ADR-0011](0011-wellness-open-signup-ai-invite.md)
 (the cloud AI is invite-only).
 
+## Current reading
+
+Member-owned speech is a recorded accepted exception to the older blanket client-key prohibition; Dutiva-owned keys never ship to clients. Resolve whether the direct external route remains authorized under ADR-0001. Crisis replies must not use generated own-provider speech; speech input can reach a chosen recognizer before text-based crisis detection, and that limitation must be disclosed. One voice per call remains binding.
+
+The dated text below retains original rationale and decision history; later accepted amendments govern where they explicitly supersede earlier text.
+
 ## Context
 
 - Mira's call speaks with the platform's voice or in captions: the
@@ -43,7 +49,7 @@ voice per call, a voice's id), [ADR-0011](0011-wellness-open-signup-ai-invite.md
    typed by the member, kept in the encrypted vault (never synced, never
    sent to Dutiva's server, never shown again), and sent only to that
    provider's host, in its `Authorization` header, over `https` (or to a
-   private address). This is the one exception to AGENTS.md rule 5, and
+   private address). This is a speech-specific exception to AGENTS.md rule 5, and
    it narrows ADR-0006 decision 6 to Dutiva's own keys: Dutiva never
    holds, supplies or pays for a member's provider. Forgetting the
    provider forgets the key.

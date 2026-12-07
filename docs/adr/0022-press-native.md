@@ -1,8 +1,6 @@
 # ADR-0022: Dutiva Press, native and self-serve, with Paige
 
-**Status:** Accepted (2026-11-23). Being built over an in-memory fake;
-its Supabase project waits on a paid Supabase plan (the free plan's two
-projects are HR's and Invest's).
+**Status:** Accepted (2026-11-23). Initial testing preceded the live backend; ADR-0031 records retirement of serverless testing.
 **Date:** 2026-11-23
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** Dutiva Press: `apps/press`, `dutiva-core`'s Press domain,
@@ -13,6 +11,12 @@ look), [ADR-0018](0018-one-ai-pattern.md) (one AI pattern; its
 decision 10 asks each product to adopt it),
 [ADR-0020](0020-hr-native-workspace.md) (HR, the pattern Press
 follows), [ADR-0008](0008-web-apps.md) (the web app at parity).
+
+## Current reading
+
+The Press backend is live per ADR-0031; serverless stand-ins are retired. ADR-0034 governs autonomy and preserves the human publishing boundary. Low-risk records visible to other organization members cannot act alone under its record ceiling; reversible personal organization and the explicitly recorded memory exception are narrower. The own-cloud route remains subject to the ADR-0001 reconciliation. The newsroom is distinct from the signed-in app; verify its current deployment against ADR-0027.
+
+The dated text below retains original rationale and decision history; explicitly superseded deployment and implementation descriptions are historical.
 
 ## Context
 

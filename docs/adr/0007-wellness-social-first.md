@@ -17,6 +17,12 @@ volunteer-first" with its refusal of a listener tier
 (`docs/PORTAL_REBUILD.md`, `docs/wiki/Roadmap.md`,
 `docs/wiki/Unified-Home.md`, `docs/wiki/Moderation.md`).
 
+## Current reading
+
+The accepted product boundary and safeguards stand. [ADR-0009](0009-wellness-feels-social.md) records founder-selected feed mechanics (the design spec remains proposed); [ADR-0010](0010-wellness-home-grove.md) records five destinations, the Grove in Circles, and Messages rather than Listeners. Its unapproved public support counts and check-in counts remain unapproved. [ADR-0011](0011-wellness-open-signup-ai-invite.md) opens app registration, not unrestricted paid AI or automatic permission to join community surfaces. Private/public record boundaries and listener readiness remain mandatory.
+
+The dated text below preserves the original rationale and decision history; explicitly superseded statements are not independent requirements.
+
 ## Amendment (proposed, 2026-11-18)
 
 **Status:** Proposed — approved only when the founder signs off the
