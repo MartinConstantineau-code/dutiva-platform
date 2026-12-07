@@ -152,42 +152,41 @@ Cross-product memory requires explicit member-carried copies
 
 ### 4. Memory layer
 
-Every memory is a typed record, never a loose string:
+Every memory is a typed record.
 
-| Field                      | Meaning                                                                             |
-| -------------------------- | ----------------------------------------------------------------------------------- |
-| `domain`                   | `wellness`, `invest`, … — which vault it belongs to                                 |
-| `kind`                     | fact, preference, goal, pattern, event, …                                           |
-| `source`                   | who or what produced it: member-entered, member-confirmed, model-proposed, imported |
-| `provenance`               | the rows or turns it came from                                                      |
-| `scope`                    | `device_only`, `synced`, `shared_with_assistant`                                    |
-| `confirmed_at`             | null until the member confirms a model-proposed memory                              |
-| `expires_at` / `review_at` | when it lapses or should be re-asked                                                |
-| `embedding`                | on-device vector for retrieval                                                      |
+| Field         | Meaning                                      |
+| ------------- | -------------------------------------------- |
+| `domain`      | Product vault                                |
+| `kind`        | Fact, preference, goal, pattern, event, etc. |
+| `source`      | Record author                                |
+| `provenance`  | Originating records or conversation turns    |
+| `scope`       | `device_only` or `synced`                    |
+| `consent`     | Assistant access authorization               |
+| `confirmed_at` | Member confirmation timestamp                |
+| `expires_at`  | Expiration timestamp                         |
+| `review_at`   | Review timestamp                             |
+| `embedding`   | On-device retrieval vector                   |
 
 Rules:
 
-1. **Model proposes, member confirms.** A model-proposed memory is a
-   draft until confirmed (Invest's `invest_memories` and Wellness's Mira
-   memory already lean this way).
-2. **Vaults are per domain.** Nothing crosses from Wellness to Invest or
-   back. Crossing is a later, explicit, per-item or per-category opt-in.
-3. **Visible, editable, deletable.** The member can list every memory,
-   see where it came from, correct it, and delete it. Delete means gone
-   on every device and on the server (tombstoned, then purged).
-4. **Relevance is earned.** Items carry review dates; stale items decay
-   out of retrieval before they are deleted.
-5. **Consent stays a column on the row**, checked where context is
-   assembled, so an assistant cannot read past it.
+1. **Confirmation.** Models propose; members confirm. Unconfirmed
+   memories remain drafts.
+2. **Isolation.** Product-specific vaults. Cross-product transfers
+   require explicit member-carried copies
+   ([ADR-0002](0002-identity-and-cross-domain-memory.md)).
+3. **Member control.** Memories are visible, traceable, editable and
+   deletable. Deletion erases content immediately, with tombstones
+   propagating across devices and servers.
+4. **Relevance.** Review dates govern retrieval; stale memories decay out
+   of retrieval before deletion.
+5. **Consent.** Row-level consent is enforced during context assembly.
 
-**Encryption boundary, stated plainly.** Cloud inference needs readable
-context, so memories that an assistant may use are **not** end-to-end
-encrypted from the server: they are encrypted at rest, scoped by RLS,
-and sent per turn only as the minimum needed. Items marked
-`device_only` never leave the device unless the member shares a
-specific one in a specific turn (the pattern `clientContextAllowed()`
-already follows). End-to-end encryption for whole categories is
-possible later, at the cost of server-side features for those items.
+**Encryption boundary.** Server-accessible memories are encrypted at
+rest, protected by RLS and not end-to-end encrypted. Cloud inference
+receives only necessary, consented context per turn. `device_only`
+memories remain local unless explicitly shared for a specific turn.
+Category-level end-to-end encryption remains possible where server-side
+functionality is unnecessary.
 
 ### 5. Cloud inference: aggregator behind the existing provider chain
 
