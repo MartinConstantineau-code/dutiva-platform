@@ -1754,7 +1754,26 @@ mod tests {
                 "create_organization" => {
                     let id = Uuid::new_v4().to_string();
                     let name = args["org_name"].as_str().unwrap_or_default().to_owned();
-                    s.orgs.push((id.clone(), name));
+                    s.orgs.push((id.clone(), name.clone()));
+                    s.tables.entry("organizations".into()).or_default().insert(
+                        id.clone(),
+                        json!({
+                            "id": id,
+                            "name": name,
+                            "legal_name": Value::Null,
+                            "default_jurisdiction": "Ontario",
+                            "default_language": "EN",
+                            "jurisdictions": ["Ontario"],
+                            "enabled_modules": {},
+                            "policy_review_days": 90,
+                            "signing_reminder_days": 3,
+                            "plan": "free",
+                            "subscription_status": "inactive",
+                            "billing_period": "monthly",
+                            "agent_ceiling": {},
+                            "created_at": "2026-12-01T12:00:00Z"
+                        }),
+                    );
                     s.role = "owner".into();
                     Ok(json!({"id": id, "member_role": "owner"}))
                 }
@@ -4069,6 +4088,10 @@ Leave: two weeks.
         fn seeded(fake: &Fake) -> Core {
             let core = core(fake);
             core.hr().hr_create_organization("Maple", None).unwrap();
+            // The assistant's organization ceiling is a server authority
+            // cache: a newly created organization must be synced before
+            // its explicit empty ceiling is available offline.
+            core.sync().unwrap();
             let ada = core.hr().hr_save_person(person("Ada")).unwrap();
             core.hr()
                 .hr_save_record(
@@ -4455,6 +4478,7 @@ Leave: two weeks.
             let fake = Fake::default();
             let core = core(&fake);
             core.hr().hr_create_organization("Maple", None).unwrap();
+            core.sync().unwrap();
             let propose = |title: &str| {
                 fake.0.lock().unwrap().advisor_extra = Some(json!({
                     "route": {"responseMode": "hr", "actionsAllowed": true},
@@ -4507,6 +4531,7 @@ Leave: two weeks.
             let fake = Fake::default();
             let core = core(&fake);
             core.hr().hr_create_organization("Maple", None).unwrap();
+            core.sync().unwrap();
             core.hr()
                 .hr_save_task(HrTask {
                     title: "Prepare payroll".into(),
@@ -4590,6 +4615,7 @@ Leave: two weeks.
             let fake = Fake::default();
             let core = core(&fake);
             core.hr().hr_create_organization("Maple", None).unwrap();
+            core.sync().unwrap();
             fake.0.lock().unwrap().advisor_extra = Some(json!({
                 "route": {"responseMode": "hr", "actionsAllowed": true},
                 "proposedActions": [
@@ -4647,6 +4673,7 @@ Leave: two weeks.
             let fake = Fake::default();
             let core = core(&fake);
             core.hr().hr_create_organization("Maple", None).unwrap();
+            core.sync().unwrap();
             core.agent_set_level("prepare").unwrap();
             // A record the advisor proposed waits in the queue.
             fake.0.lock().unwrap().advisor_extra = Some(json!({

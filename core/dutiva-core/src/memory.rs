@@ -1282,7 +1282,7 @@ fn reapply_unsent(tx: &Transaction<'_>, id: &str) -> Result<()> {
 /// Rejected privacy operations must not be replayed to the server blindly,
 /// but a pull must not silently reverse their local effect. Keep a failed
 /// withdrawal suppressed and a failed deletion content-free. A server
-/// tombstone still clears the row and all its operations in apply_memory_changes.
+/// tombstone still clears the row and all its operations in `apply_memory_changes`.
 /// This conservative overlay is not a server-side revocation guarantee.
 fn reapply_rejected_privacy(tx: &Transaction<'_>, id: &str) -> Result<()> {
     let deleted_at: Option<String> = tx
@@ -1846,21 +1846,31 @@ mod tests {
             assistant_consent_at: Some("2026-11-01T00:00:00Z".into()),
             ..server("m1", "2026-11-10T00:00:01Z")
         };
-        s.apply_memory_changes("invest", std::slice::from_ref(&row)).unwrap();
+        s.apply_memory_changes("invest", std::slice::from_ref(&row))
+            .unwrap();
         s.set_memory_consent("m1", false).unwrap();
         let withdrawal = s.pending_memory_ops().unwrap().remove(0);
-        s.memory_op_rejected(&withdrawal, "fixture_refusal").unwrap();
-        s.apply_memory_changes("invest", &[ServerMemory {
-            updated_at: "2026-11-10T00:00:02Z".into(),
-            ..row
-        }]).unwrap();
+        s.memory_op_rejected(&withdrawal, "fixture_refusal")
+            .unwrap();
+        s.apply_memory_changes(
+            "invest",
+            &[ServerMemory {
+                updated_at: "2026-11-10T00:00:02Z".into(),
+                ..row
+            }],
+        )
+        .unwrap();
         assert!(!s.memory("m1").unwrap().assistant_may_read);
-        assert!(s.assistant_context(15).unwrap().is_empty());
-        assert!(s.pending_memory_ops().unwrap().is_empty());
-        let state: String = s.conn.query_row(
-            "SELECT state FROM memory_outbox WHERE seq = ?1",
-            [withdrawal.seq], |r| r.get(0),
-        ).unwrap();
+        assert_eq!(s.assistant_context(15).unwrap(), Vec::new());
+        assert_eq!(s.pending_memory_ops().unwrap(), Vec::new());
+        let state: String = s
+            .conn
+            .query_row(
+                "SELECT state FROM memory_outbox WHERE seq = ?1",
+                [withdrawal.seq],
+                |r| r.get(0),
+            )
+            .unwrap();
         assert_eq!(state, "rejected");
     }
 
@@ -1872,13 +1882,20 @@ mod tests {
         s.memory_op_done(&create).unwrap();
         s.set_memory_consent(&id, false).unwrap();
         let withdrawal = s.pending_memory_ops().unwrap().remove(0);
-        s.memory_op_rejected(&withdrawal, "fixture_refusal").unwrap();
-        assert!(matches!(s.set_memory_consent(&id, true), Err(CoreError::InvalidMemory)));
-        assert!(ops(&s).is_empty());
+        s.memory_op_rejected(&withdrawal, "fixture_refusal")
+            .unwrap();
+        assert!(matches!(
+            s.set_memory_consent(&id, true),
+            Err(CoreError::InvalidMemory)
+        ));
+        assert_eq!(ops(&s), Vec::<&str>::new());
         s.set_memory_consent(&id, false).unwrap();
         assert_eq!(s.pending_memory_ops().unwrap()[0].seq, withdrawal.seq);
         assert!(!s.memory(&id).unwrap().assistant_may_read);
-        assert!(matches!(s.set_memory_consent(&id, true), Err(CoreError::InvalidMemory)));
+        assert!(matches!(
+            s.set_memory_consent(&id, true),
+            Err(CoreError::InvalidMemory)
+        ));
         s.memory_op_done(&withdrawal).unwrap();
         s.set_memory_consent(&id, true).unwrap();
         assert_eq!(ops(&s), ["consent"]);
@@ -1892,7 +1909,8 @@ mod tests {
         s.memory_op_done(&create).unwrap();
         s.set_memory_consent(&id, false).unwrap();
         let withdrawal = s.pending_memory_ops().unwrap().remove(0);
-        s.memory_op_rejected(&withdrawal, "fixture_refusal").unwrap();
+        s.memory_op_rejected(&withdrawal, "fixture_refusal")
+            .unwrap();
         s.revoke_all_memory_consent().unwrap();
         assert_eq!(s.pending_memory_ops().unwrap()[0].seq, withdrawal.seq);
         assert!(!s.memory(&id).unwrap().assistant_may_read);
@@ -1906,31 +1924,51 @@ mod tests {
             assistant_consent_at: Some("2026-11-01T00:00:00Z".into()),
             ..server("m1", "2026-11-10T00:00:01Z")
         };
-        s.apply_memory_changes("invest", std::slice::from_ref(&row)).unwrap();
+        s.apply_memory_changes("invest", std::slice::from_ref(&row))
+            .unwrap();
         s.forget_memory("m1").unwrap();
         let deletion = s.pending_memory_ops().unwrap().remove(0);
         s.memory_op_rejected(&deletion, "fixture_refusal").unwrap();
-        s.apply_memory_changes("invest", &[ServerMemory {
-            updated_at: "2026-11-10T00:00:02Z".into(),
-            ..row.clone()
-        }]).unwrap();
+        s.apply_memory_changes(
+            "invest",
+            &[ServerMemory {
+                updated_at: "2026-11-10T00:00:02Z".into(),
+                ..row.clone()
+            }],
+        )
+        .unwrap();
         assert!(matches!(s.memory("m1"), Err(CoreError::MemoryNotFound)));
-        assert!(s.assistant_context(15).unwrap().is_empty());
-        assert!(s.pending_memory_ops().unwrap().is_empty());
-        let content_free: bool = s.conn.query_row(
-            "SELECT deleted_at IS NOT NULL AND text IS NULL AND embedding IS NULL \
-             FROM memories WHERE id = 'm1'", [], |r| r.get(0),
-        ).unwrap();
+        assert_eq!(s.assistant_context(15).unwrap(), Vec::new());
+        assert_eq!(s.pending_memory_ops().unwrap(), Vec::new());
+        let content_free: bool = s
+            .conn
+            .query_row(
+                "SELECT deleted_at IS NOT NULL AND text IS NULL AND embedding IS NULL \
+             FROM memories WHERE id = 'm1'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
         assert!(content_free);
-        s.apply_memory_changes("invest", &[ServerMemory {
-            text: None, kind: None,
-            deleted_at: Some("2026-11-10T00:00:03Z".into()),
-            updated_at: "2026-11-10T00:00:03Z".into(),
-            ..row
-        }]).unwrap();
-        let remaining: i64 = s.conn.query_row(
-            "SELECT count(*) FROM memory_outbox WHERE memory_id = 'm1'", [], |r| r.get(0),
-        ).unwrap();
+        s.apply_memory_changes(
+            "invest",
+            &[ServerMemory {
+                text: None,
+                kind: None,
+                deleted_at: Some("2026-11-10T00:00:03Z".into()),
+                updated_at: "2026-11-10T00:00:03Z".into(),
+                ..row
+            }],
+        )
+        .unwrap();
+        let remaining: i64 = s
+            .conn
+            .query_row(
+                "SELECT count(*) FROM memory_outbox WHERE memory_id = 'm1'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
         assert_eq!(remaining, 0);
     }
 
@@ -1941,16 +1979,22 @@ mod tests {
             confirmed_at: Some("2026-11-01T00:00:00Z".into()),
             ..server("m1", "2026-11-10T00:00:01Z")
         };
-        s.apply_memory_changes("invest", std::slice::from_ref(&row)).unwrap();
+        s.apply_memory_changes("invest", std::slice::from_ref(&row))
+            .unwrap();
         s.set_memory_consent("m1", true).unwrap();
         let grant = s.pending_memory_ops().unwrap().remove(0);
         s.memory_op_rejected(&grant, "fixture_refusal").unwrap();
-        s.apply_memory_changes("invest", &[ServerMemory {
-            updated_at: "2026-11-10T00:00:02Z".into(), ..row
-        }]).unwrap();
+        s.apply_memory_changes(
+            "invest",
+            &[ServerMemory {
+                updated_at: "2026-11-10T00:00:02Z".into(),
+                ..row
+            }],
+        )
+        .unwrap();
         assert!(!s.memory("m1").unwrap().assistant_may_read);
-        assert!(s.assistant_context(15).unwrap().is_empty());
-        assert!(s.pending_memory_ops().unwrap().is_empty());
+        assert_eq!(s.assistant_context(15).unwrap(), Vec::new());
+        assert_eq!(s.pending_memory_ops().unwrap(), Vec::new());
     }
 
     #[test]
@@ -1982,7 +2026,7 @@ mod tests {
         let memory = s.memory("m1").unwrap();
         assert!(memory.confirmed);
         assert!(!memory.assistant_may_read);
-        assert!(s.assistant_context(15).unwrap().is_empty());
+        assert_eq!(s.assistant_context(15).unwrap(), Vec::new());
         assert_eq!(ops(&s), ["confirm"]);
     }
 
@@ -2105,14 +2149,16 @@ mod tests {
         let mut s = store();
         s.apply_memory_changes("invest", &[server("d1", "2026-11-10T00:00:01Z")])
             .unwrap();
-        s.conn.execute_batch(
-            "CREATE TEMP TRIGGER fail_confirm BEFORE INSERT ON memory_outbox
+        s.conn
+            .execute_batch(
+                "CREATE TEMP TRIGGER fail_confirm BEFORE INSERT ON memory_outbox
              WHEN NEW.op = 'confirm' BEGIN SELECT RAISE(ABORT, 'injected'); END;",
-        ).unwrap();
+            )
+            .unwrap();
         assert!(s.confirm_memory("d1").is_err());
         let m = s.memory("d1").unwrap();
         assert!(!m.confirmed && !m.assistant_may_read);
-        assert!(ops(&s).is_empty());
+        assert_eq!(ops(&s), Vec::<&str>::new());
         s.conn.execute_batch("DROP TRIGGER fail_confirm").unwrap();
         s.confirm_memory("d1").unwrap();
         assert!(s.memory("d1").unwrap().assistant_may_read);
@@ -2123,10 +2169,12 @@ mod tests {
     fn failed_outbox_insert_rolls_back_consent_change() {
         let s = store();
         let id = s.remember("invest", &typed("Fixture")).unwrap();
-        s.conn.execute_batch(
-            "CREATE TEMP TRIGGER fail_consent BEFORE INSERT ON memory_outbox
+        s.conn
+            .execute_batch(
+                "CREATE TEMP TRIGGER fail_consent BEFORE INSERT ON memory_outbox
              WHEN NEW.op = 'consent' BEGIN SELECT RAISE(ABORT, 'injected'); END;",
-        ).unwrap();
+            )
+            .unwrap();
         assert!(s.set_memory_consent(&id, false).is_err());
         assert!(s.memory(&id).unwrap().assistant_may_read);
         assert_eq!(ops(&s), ["create"]);
@@ -2141,12 +2189,14 @@ mod tests {
         let s = store();
         s.remember("invest", &typed("One")).unwrap();
         s.remember("invest", &typed("Two")).unwrap();
-        s.conn.execute_batch(
-            "CREATE TEMP TRIGGER fail_second BEFORE INSERT ON memory_outbox
+        s.conn
+            .execute_batch(
+                "CREATE TEMP TRIGGER fail_second BEFORE INSERT ON memory_outbox
              WHEN NEW.op = 'consent' AND EXISTS
                (SELECT 1 FROM memory_outbox WHERE op = 'consent')
              BEGIN SELECT RAISE(ABORT, 'injected'); END;",
-        ).unwrap();
+            )
+            .unwrap();
         assert!(s.revoke_all_memory_consent().is_err());
         assert!(s.memories().unwrap().iter().all(|m| m.assistant_may_read));
         assert_eq!(ops(&s), ["create", "create"]);
@@ -2159,14 +2209,19 @@ mod tests {
     #[test]
     fn failed_create_outbox_rolls_back_new_memory_and_provenance() {
         let s = store();
-        s.conn.execute_batch(
-            "CREATE TEMP TRIGGER fail_create BEFORE INSERT ON memory_outbox
+        s.conn
+            .execute_batch(
+                "CREATE TEMP TRIGGER fail_create BEFORE INSERT ON memory_outbox
              WHEN NEW.op = 'create' BEGIN SELECT RAISE(ABORT, 'injected'); END;",
-        ).unwrap();
+            )
+            .unwrap();
         assert!(s.remember("invest", &typed("New fixture")).is_err());
-        assert!(s.keep_proposed_memory("invest", "Draft fixture", false, &json!([])).is_err());
-        assert!(s.memories().unwrap().is_empty());
-        assert!(ops(&s).is_empty());
+        assert!(
+            s.keep_proposed_memory("invest", "Draft fixture", false, &json!([]))
+                .is_err()
+        );
+        assert_eq!(s.memories().unwrap(), Vec::new());
+        assert_eq!(ops(&s), Vec::<&str>::new());
         s.conn.execute_batch("DROP TRIGGER fail_create").unwrap();
         assert!(s.remember("invest", &typed("Retry")).is_ok());
         assert_eq!(ops(&s), ["create"]);
@@ -2177,10 +2232,12 @@ mod tests {
         let s = store();
         let id = s.remember("invest", &typed("Original")).unwrap();
         let original = s.memory(&id).unwrap();
-        s.conn.execute_batch(
-            "CREATE TEMP TRIGGER fail_patch BEFORE INSERT ON memory_outbox
+        s.conn
+            .execute_batch(
+                "CREATE TEMP TRIGGER fail_patch BEFORE INSERT ON memory_outbox
              WHEN NEW.op = 'patch' BEGIN SELECT RAISE(ABORT, 'injected'); END;",
-        ).unwrap();
+            )
+            .unwrap();
         assert!(s.edit_memory(&id, "Changed", "plan").is_err());
         assert!(s.answer_memory_review(&id, true).is_err());
         let after = s.memory(&id).unwrap();
@@ -2198,22 +2255,26 @@ mod tests {
             ..server("m1", "2026-11-10T00:00:01Z")
         };
         s.apply_memory_changes("invest", &[row]).unwrap();
-        s.conn.execute_batch(
-            "CREATE TEMP TRIGGER fail_delete BEFORE INSERT ON memory_outbox
+        s.conn
+            .execute_batch(
+                "CREATE TEMP TRIGGER fail_delete BEFORE INSERT ON memory_outbox
              WHEN NEW.op = 'delete' BEGIN SELECT RAISE(ABORT, 'injected'); END;",
-        ).unwrap();
+            )
+            .unwrap();
         assert!(s.set_memory_device_only("m1", true).is_err());
         assert_eq!(s.memories().unwrap().len(), 1);
         assert!(!s.memory("m1").unwrap().device_only);
-        assert!(ops(&s).is_empty());
+        assert_eq!(ops(&s), Vec::<&str>::new());
         s.conn.execute_batch("DROP TRIGGER fail_delete").unwrap();
         let local = s.set_memory_device_only("m1", true).unwrap();
         assert!(s.memory(&local).unwrap().device_only);
         assert_eq!(ops(&s), ["delete"]);
-        s.conn.execute_batch(
-            "CREATE TEMP TRIGGER fail_move_create BEFORE INSERT ON memory_outbox
+        s.conn
+            .execute_batch(
+                "CREATE TEMP TRIGGER fail_move_create BEFORE INSERT ON memory_outbox
              WHEN NEW.op = 'create' BEGIN SELECT RAISE(ABORT, 'injected'); END;",
-        ).unwrap();
+            )
+            .unwrap();
         assert!(s.set_memory_device_only(&local, false).is_err());
         assert!(s.memory(&local).unwrap().device_only);
         assert_eq!(ops(&s), ["delete"]);
@@ -2237,21 +2298,27 @@ mod tests {
         s.memory_op_done(&create).unwrap();
         s.forget_memory(&id).unwrap();
         let delete = s.pending_memory_ops().unwrap().remove(0);
-        s.conn.execute_batch(
-            "CREATE TEMP TRIGGER fail_cleanup BEFORE DELETE ON memories
+        s.conn
+            .execute_batch(
+                "CREATE TEMP TRIGGER fail_cleanup BEFORE DELETE ON memories
              BEGIN SELECT RAISE(ABORT, 'injected'); END;",
-        ).unwrap();
+            )
+            .unwrap();
         assert!(s.memory_op_done(&delete).is_err());
         assert_eq!(ops(&s), ["delete"]);
-        let tombstone: bool = s.conn.query_row(
-            "SELECT deleted_at IS NOT NULL AND text IS NULL FROM memories WHERE id = ?1",
-            [&id], |r| r.get(0),
-        ).unwrap();
+        let tombstone: bool = s
+            .conn
+            .query_row(
+                "SELECT deleted_at IS NOT NULL AND text IS NULL FROM memories WHERE id = ?1",
+                [&id],
+                |r| r.get(0),
+            )
+            .unwrap();
         assert!(tombstone);
         s.conn.execute_batch("DROP TRIGGER fail_cleanup").unwrap();
         s.memory_op_done(&delete).unwrap();
-        assert!(ops(&s).is_empty());
-        assert!(s.memories().unwrap().is_empty());
+        assert_eq!(ops(&s), Vec::<&str>::new());
+        assert_eq!(s.memories().unwrap(), Vec::new());
     }
 
     #[test]
@@ -2260,15 +2327,17 @@ mod tests {
         let id = s.remember("invest", &typed("Synthetic")).unwrap();
         s.edit_memory(&id, "Edited", "fact").unwrap();
         let op = s.pending_memory_ops().unwrap().remove(0);
-        s.conn.execute_batch(
-            "CREATE TEMP TRIGGER fail_cleanup BEFORE DELETE ON memories
+        s.conn
+            .execute_batch(
+                "CREATE TEMP TRIGGER fail_cleanup BEFORE DELETE ON memories
              BEGIN SELECT RAISE(ABORT, 'injected'); END;",
-        ).unwrap();
+            )
+            .unwrap();
         assert!(s.memory_op_rejected(&op, "memory_deleted").is_err());
         assert_eq!(ops(&s), ["create", "patch"]);
         s.conn.execute_batch("DROP TRIGGER fail_cleanup").unwrap();
         s.memory_op_rejected(&op, "memory_deleted").unwrap();
-        assert!(ops(&s).is_empty());
+        assert_eq!(ops(&s), Vec::<&str>::new());
         assert!(matches!(s.memory(&id), Err(CoreError::MemoryNotFound)));
     }
 

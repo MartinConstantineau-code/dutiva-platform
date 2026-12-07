@@ -291,17 +291,65 @@ fn hex(bytes: &[u8]) -> String {
 mod tests {
     use super::*;
 
-    /// A vault at schema 21 with `old` run on it, then migrated.
-    fn migrated_from_21(old: &str) -> Store {
+    /// A vault at `version` with `old` run on it, then migrated.
+    fn migrated_from(version: usize, old: &str) -> Store {
         let conn = Connection::open_in_memory().unwrap();
-        for sql in &MIGRATIONS[..21] {
+        for sql in &MIGRATIONS[..version] {
             conn.execute_batch(sql).unwrap();
         }
-        conn.pragma_update(None, "user_version", 21).unwrap();
+        conn.pragma_update(None, "user_version", i64::try_from(version).unwrap())
+            .unwrap();
         conn.execute_batch(old).unwrap();
         let mut s = Store { conn };
         s.migrate().unwrap();
         s
+    }
+
+    fn migrated_from_21(old: &str) -> Store {
+        migrated_from(21, old)
+    }
+
+    #[test]
+    fn migration_41_preserves_and_leaves_legacy_proposals_unbound() {
+        let s = migrated_from(
+            40,
+            "INSERT INTO agent_proposals
+               (id, kind, action, dedupe, state, created_at, expires_at)
+             VALUES
+               ('p-old', 'record', 'press.server_suggestion', 'd1', 'pending',
+                '2026-12-01T00:00:00Z', '2026-12-08T00:00:00Z');",
+        );
+        let kept: Option<String> = s
+            .conn
+            .query_row(
+                "SELECT organization_id FROM agent_proposals WHERE id = 'p-old'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(kept, None);
+
+        // An old client's insert still fits the additive schema. Its
+        // proposal is unbound too, so the scope check must refuse it.
+        s.conn
+            .execute(
+                "INSERT INTO agent_proposals
+               (id, kind, action, dedupe, state, created_at, expires_at)
+             VALUES
+               ('p-old-client', 'record', 'press.server_suggestion', 'd2', 'pending',
+                '2026-12-01T00:00:00Z', '2026-12-08T00:00:00Z')",
+                [],
+            )
+            .unwrap();
+        let legacy: Option<String> = s
+            .conn
+            .query_row(
+                "SELECT organization_id FROM agent_proposals WHERE id = 'p-old-client'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(legacy, None);
     }
 
     #[test]
