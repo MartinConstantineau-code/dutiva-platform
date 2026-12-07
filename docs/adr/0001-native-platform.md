@@ -216,51 +216,44 @@ directly.
 - **Evaluation** — all model and provider changes require passing
   applicable eval suites before promotion.
 
-### 6. Device reach: spatial computing, watches and what comes next
+### 6. Device reach
 
-The platform must extend natively to spatial computing (Apple Vision
-Pro / visionOS, Android XR, Meta Quest), smartwatches (watchOS, Wear OS)
-and device classes not yet known. Flutter does not reach all of them:
-it has no watchOS or visionOS target (a Flutter app runs on Vision Pro
-only as an iPad app), and Wear OS support is partial. So the rule is:
+Flutter is the default client framework. Where native device support is
+insufficient, use platform-specific thin clients over `dutiva-core`. All
+clients reside in this repository.
 
-> **The core is the product; every UI is a thin, replaceable client.**
+Bindings: one binding-agnostic Rust API, two thin adapters:
 
-- **Two binding surfaces over one core.** The `flutter_rust_bridge`
-  adapter (built as `packages/dutiva_bridge/rust`, inside the Flutter
-  plugin) serves the Flutter apps; `bindings/uniffi`
-  (UniFFI) generates Swift and Kotlin for native clients. The core's
-  public API is written once, binding-agnostic, and both crates are thin
-  adapters over it.
-- **Native clients where Flutter cannot go:**
+- `packages/dutiva_bridge/rust` — `flutter_rust_bridge` for Flutter.
+- `bindings/uniffi` — UniFFI for native Swift/Kotlin clients.
 
-  | Device class | Client | Notes |
-  |---|---|---|
-  | Android/iOS phone and tablet | Flutter | the main mobile apps |
-  | Linux/Windows desktop | Flutter | the main desktop apps |
-  | Web | Flutter web/Wasm | `/app` in the browser |
-  | Googlebook OS laptops (and Chromebooks) | Flutter, the Android build | Android-based laptop OS on Intel, Qualcomm and MediaTek: ship arm64-v8a and x86_64, touchscreen not required, resizable windows, keyboard / mouse / trackpad first-class, adaptive layouts for large screens |
-  | Apple Watch | SwiftUI (watchOS) over UniFFI | glances, quick capture, complications |
-  | Wear OS | Jetpack Compose for Wear over UniFFI | tiles, quick capture |
-  | Vision Pro | SwiftUI + RealityKit (visionOS) over UniFFI | windows first, volumes and spaces where they earn it |
-  | Android XR | Jetpack Compose for XR over UniFFI | same core, same memory |
-  | Meta Quest | Android-based; Compose or a native panel app over UniFFI | evaluate when wanted |
+| Platform | Client | Requirements |
+| --- | --- | --- |
+| Android / iOS | Flutter | Phones and tablets |
+| Linux / Windows | Flutter | Desktop |
+| Web | Flutter / Wasm | `/app` |
+| Googlebook OS / ChromeOS | Flutter Android build | `arm64-v8a`, `x86_64`, adaptive layouts, resizable windows, keyboard/mouse/trackpad support; no touchscreen dependency |
+| watchOS | SwiftUI / UniFFI | Glances, quick capture, complications |
+| Wear OS | Compose for Wear / UniFFI | Tiles, quick capture |
+| visionOS | SwiftUI + RealityKit / UniFFI | Windows first; volumes and spaces where appropriate |
+| Android XR | Compose for XR / UniFFI | Spatial interfaces |
+| Meta Quest | Compose or native panel / UniFFI | Evaluate before implementation |
+| Future devices | Flutter or native bindings | Shared core |
 
-- **Cargo features per device class.** `store`, `sync`, `memory` and
-  `ai` are features. A watch build carries `store` + `sync` and the
-  narrow slice of memory it shows; on-device inference ships only where
-  the hardware carries it.
-- **Companion-aware sync.** A watch syncs through its paired phone
-  (WatchConnectivity, the Wear Data Layer) when it can and directly to
-  the backend when it must; both paths run the same core sync protocol,
-  so the server sees one kind of client.
-- **Device-neutral design tokens.** `dutiva_design` is generated from a
-  single token source (JSON) that also emits Swift and Kotlin constants,
-  so a watch face and a headset window use the same colours, type scale
-  and en/fr strings as the phone.
-- **Interaction is per device, meaning is shared.** Each client designs
-  for its device (a glance on the wrist, a window in space); what a
-  memory, a verdict or a check-in *is* stays in the core.
+Device requirements:
+
+- **Modular builds** — Cargo features (`store`, `sync`, `memory`, `ai`)
+  selected by device capability. Watches carry storage, sync and required
+  memory functionality. Local inference requires sufficient hardware.
+- **Companion sync** — paired-phone synchronization through
+  WatchConnectivity or Wear Data Layer; direct backend synchronization
+  when necessary. Both use the same core protocol.
+- **Design consistency** — one JSON token source generates Dart, Swift
+  and Kotlin constants. Shared typography, colours, accessibility
+  requirements and en/fr localization.
+- **Device-specific interaction** — interfaces adapt to device
+  capabilities; state, memory, domain rules and semantics remain in the
+  shared core.
 
 ## Options considered
 
