@@ -31,20 +31,19 @@ must guarantee zero retention and no training on member data (OpenRouter:
 
 ## Direction
 
-1. **Cross-platform first.** One Flutter codebase per product. `/app` owns
-   all signed-in functionality. Full client redesign and rebuild accepted.
+1. **Cross-platform first.** One Flutter application (`/app`), one codebase
+   for all products, targeting web, Android, iOS, Linux, Windows and future
+   devices. Full client redesign and rebuild accepted.
 2. **Performance by design.** Fast cold starts, low memory usage, small
-   binaries, smooth rendering and battery efficiency, including on
-   mid-range devices.
-3. **Memory as the product.** The ecosystem retains relevant personal
-   information over time and acts on the member's behalf. Apps provide
-   domain-specific access to memory.
+   binaries, smooth scrolling on mid-range Android and battery efficiency.
+3. **Memory as the product.** Retain relevant personal information over
+   time and act on the member's behalf through domain-specific apps.
 4. **Aggregator-based inference.** OpenRouter or a lower-cost
    OpenAI-compatible aggregator, avoiding single-vendor dependency.
 
 ## Forces at play
 
-- **Maintainability.** One developer supported by AI agents; minimize code
+- **Maintainability.** One developer supported by AI agents; minimize
   duplication and maintenance overhead.
 - **Privacy.** Sensitive data remains isolated by product (PIPEDA; Quebec
   Law 25).
@@ -55,20 +54,23 @@ must guarantee zero retention and no training on member data (OpenRouter:
 
 ## Decision
 
-**One shared platform, independent thin clients.**
-
 ```
-Apps — Flutter (Dart)
-  All eight products and future additions
+/app — Flutter (Dart)
+  One application, one codebase, eight standalone products
+  Wellness · Invest · HR · Careers
+  Library · Press · Ops · Sentinel
+
   Web · Android · iOS · Linux · Windows
   Future devices through the shared core
-  dutiva_design — tokens, components
+
+  dutiva_design — tokens, typography, components
   dutiva_l10n   — en/fr
        │
        │ flutter_rust_bridge
        ▼
 dutiva-core — Rust
-  One library for every app and platform
+  One library across all products and platforms
+
   store  — encrypted on-device SQLite, migrations, typed queries
   memory — provenance, scope, consent, expiry, retrieval
   sync   — offline-first replication, tombstones, conflicts
@@ -77,7 +79,7 @@ dutiva-core — Rust
        │
        │ HTTPS (PostgREST, edge functions, realtime)
        ▼
-Supabase — isolated per product
+Supabase — one isolated project per product
   PostgreSQL · RLS · Deno/TypeScript
   Verdicts · AI gateway · APNs/FCM · Accounts
        │
@@ -86,13 +88,15 @@ Supabase — isolated per product
 Cloud inference
   OpenRouter or equivalent aggregator
   Database-configured provider chains
+  Zero retention · No training on member data
 ```
 
 ### 1. Clients: Flutter
 
-Every app is a Flutter app, one cross-platform codebase compiled for
-web, Android, iOS, Linux and Windows. UI is rebuilt from scratch against
-a shared design-system package that carries
+`/app` is one Flutter application and one codebase across all products,
+compiled for web, Android, iOS, Linux and Windows. Each product remains a
+standalone domain experience inside that application. UI is rebuilt from
+scratch against a shared design-system package that carries
 the semantic tokens (light and dark as designed peers), typography and
 components. Strings stay `{ en, fr }` pairs in a shared localization
 package (amended 2026-11-10: as Dart `Msg` pairs ported from each
