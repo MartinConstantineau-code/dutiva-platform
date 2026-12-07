@@ -1,4 +1,4 @@
-# ADR-0025: One marketing site for every product, in its own repo
+# ADR-0025: One marketing site for every product (hosting amended by ADR-0027)
 
 **Status:** Accepted (2026-11-23). Built: `dutiva-canada/website`, every
 product's page in English and French, served from a preview address. The
@@ -18,6 +18,12 @@ look), [ADR-0019](0019-hr-press-ops-sentinel-native.md) (one product per
 repo; a demo lives only outside the apps),
 [ADR-0020](0020-hr-native-workspace.md) (decision 10: HR's marketing site
 moves to its own website repo).
+
+## Current reading
+
+ADR-0027 explicitly supersedes the separate website repository, copied-token generation and old app addresses. The site is in site/ and shares the web deployment, with public content distinct from app storage and authentication. Product facts and honest release status remain binding; ADR-0033 governs preview pricing. ADR-0027 records interactive route and product-site exceptions to the initial static-only plan.
+
+The dated text below retains original rationale and decision history; explicitly superseded deployment and implementation descriptions are historical.
 
 ## Context
 

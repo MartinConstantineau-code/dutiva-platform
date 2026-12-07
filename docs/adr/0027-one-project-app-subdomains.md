@@ -14,6 +14,12 @@ its cutover), [ADR-0020](0020-hr-native-workspace.md) (HR's app address),
 (nothing joins one product's people with another's),
 [ADR-0019](0019-hr-press-ops-sentinel-native.md) (no demo in any app).
 
+## Current reading
+
+This ADR is authoritative for web hosting, canonical /app routes, host isolation and shared deployment; ADR-0030 adds the public-model origin only. The December 4 amendment and ADR-0031 retire production stand-ins for Press, Ops and Sentinel; Library retains its recorded device-only mode. Shared deployment and rollback create a shared availability boundary, not authorization to share data or credentials. Verify host rewrites, security headers, worker scope and product-specific secrets before release.
+
+The dated text below retains original rationale and decision history; explicitly superseded deployment and implementation descriptions are historical.
+
 ## Context
 
 - The marketing site lived in `dutiva-canada/website` and copied this
