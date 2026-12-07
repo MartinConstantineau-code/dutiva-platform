@@ -685,7 +685,10 @@ impl Store {
         #[cfg(not(feature = "journal"))]
         let pattern_closed = false;
         let consent: Option<String> = (!pattern_closed).then(|| stamp(confirmed));
-        self.conn.execute(
+        // The local state and all queued operations must survive or roll
+        // back together, including the closed-pattern consent withdrawal.
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute(
             "UPDATE memories SET confirmed_at = ?2, assistant_consent_at = ?3, review_at = ?4 \
              WHERE id = ?1",
             params![id, stamp(confirmed), consent, review_at],
@@ -699,7 +702,7 @@ impl Store {
                 })?;
             }
         }
-        Ok(())
+        Ok(tx.commit()?)
     }
 
     /// Lets the assistant read a confirmed, synced memory, or stops it.
@@ -710,6 +713,14 @@ impl Store {
     /// when the member shares it in a turn), or letting the assistant
     /// read a pattern while the patterns journey switch is closed.
     pub fn set_memory_consent(&self, id: &str, allow: bool) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        self.set_memory_consent_in_transaction(id, allow)?;
+        Ok(tx.commit()?)
+    }
+
+    // The caller owns the SQLite transaction. This also lets global local
+    // withdrawal commit all affected rows and sync operations together.
+    fn set_memory_consent_in_transaction(&self, id: &str, allow: bool) -> Result<()> {
         let row = self.live_row(id)?;
         if row.confirmed_at.is_none() || !row.synced() {
             return Err(CoreError::InvalidMemory);
@@ -750,10 +761,11 @@ impl Store {
     /// # Errors
     /// Any SQLite failure.
     pub fn revoke_all_memory_consent(&self) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
         for row in self.rows("deleted_at IS NULL AND assistant_consent_at IS NOT NULL")? {
-            self.set_memory_consent(&row.id, false)?;
+            self.set_memory_consent_in_transaction(&row.id, false)?;
         }
-        Ok(())
+        Ok(tx.commit()?)
     }
 
     /// Deletes a memory: gone from this device now, and from the server and
@@ -1862,6 +1874,62 @@ mod tests {
         s.revoke_all_memory_consent().unwrap();
         assert_eq!(s.assistant_context(15).unwrap(), Vec::<MemoryView>::new());
         assert!(s.memories().unwrap().iter().all(|m| !m.assistant_may_read));
+    }
+
+    #[test]
+    fn failed_outbox_insert_rolls_back_confirmation() {
+        let mut s = store();
+        s.apply_memory_changes("invest", &[server("d1", "2026-11-10T00:00:01Z")])
+            .unwrap();
+        s.conn.execute_batch(
+            "CREATE TEMP TRIGGER fail_confirm BEFORE INSERT ON memory_outbox
+             WHEN NEW.op = 'confirm' BEGIN SELECT RAISE(ABORT, 'injected'); END;",
+        ).unwrap();
+        assert!(s.confirm_memory("d1").is_err());
+        let m = s.memory("d1").unwrap();
+        assert!(!m.confirmed && !m.assistant_may_read);
+        assert!(ops(&s).is_empty());
+        s.conn.execute_batch("DROP TRIGGER fail_confirm").unwrap();
+        s.confirm_memory("d1").unwrap();
+        assert!(s.memory("d1").unwrap().assistant_may_read);
+        assert_eq!(ops(&s), ["confirm"]);
+    }
+
+    #[test]
+    fn failed_outbox_insert_rolls_back_consent_change() {
+        let s = store();
+        let id = s.remember("invest", &typed("Fixture")).unwrap();
+        s.conn.execute_batch(
+            "CREATE TEMP TRIGGER fail_consent BEFORE INSERT ON memory_outbox
+             WHEN NEW.op = 'consent' BEGIN SELECT RAISE(ABORT, 'injected'); END;",
+        ).unwrap();
+        assert!(s.set_memory_consent(&id, false).is_err());
+        assert!(s.memory(&id).unwrap().assistant_may_read);
+        assert_eq!(ops(&s), ["create"]);
+        s.conn.execute_batch("DROP TRIGGER fail_consent").unwrap();
+        s.set_memory_consent(&id, false).unwrap();
+        assert!(!s.memory(&id).unwrap().assistant_may_read);
+        assert_eq!(ops(&s), ["create", "consent"]);
+    }
+
+    #[test]
+    fn failed_second_withdrawal_rolls_back_local_revoke_all() {
+        let s = store();
+        s.remember("invest", &typed("One")).unwrap();
+        s.remember("invest", &typed("Two")).unwrap();
+        s.conn.execute_batch(
+            "CREATE TEMP TRIGGER fail_second BEFORE INSERT ON memory_outbox
+             WHEN NEW.op = 'consent' AND EXISTS
+               (SELECT 1 FROM memory_outbox WHERE op = 'consent')
+             BEGIN SELECT RAISE(ABORT, 'injected'); END;",
+        ).unwrap();
+        assert!(s.revoke_all_memory_consent().is_err());
+        assert!(s.memories().unwrap().iter().all(|m| m.assistant_may_read));
+        assert_eq!(ops(&s), ["create", "create"]);
+        s.conn.execute_batch("DROP TRIGGER fail_second").unwrap();
+        s.revoke_all_memory_consent().unwrap();
+        assert!(s.memories().unwrap().iter().all(|m| !m.assistant_may_read));
+        assert_eq!(ops(&s), ["create", "create", "consent", "consent"]);
     }
 
     #[test]
