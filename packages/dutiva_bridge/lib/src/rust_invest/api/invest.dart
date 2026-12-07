@@ -32,6 +32,22 @@ bool ownModelIsCloud({required String url}) =>
 /// The core's version, for the app's "about" line.
 String coreVersion() => RustLibInvest.instance.api.crateApiInvestCoreVersion();
 
+/// Installs the shared model store's verified Blink embedding model bytes
+/// for memory retrieval in this process. The model never leaves the device.
+Future<void> installMemoryEmbeddingModel({
+  required List<int> tokenizerBytes,
+  required List<int> modelBytes,
+  required List<int> configBytes,
+}) => RustLibInvest.instance.api.crateApiInvestInstallMemoryEmbeddingModel(
+  tokenizerBytes: tokenizerBytes,
+  modelBytes: modelBytes,
+  configBytes: configBytes,
+);
+
+/// Whether memory retrieval's neural embedding model is installed here.
+bool memoryEmbeddingModelReady() =>
+    RustLibInvest.instance.api.crateApiInvestMemoryEmbeddingModelReady();
+
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<InvestCore>>
 abstract class InvestCore implements RustOpaqueInterface {
   /// Accepts the emailed sign-in link's landing URL.

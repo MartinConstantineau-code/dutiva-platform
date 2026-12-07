@@ -783,9 +783,13 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_hr_termination_pay(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_install_memory_embedding_model(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_lipsync_line_key(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_lipsync_spoken_form(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_memory_embedding_model_ready(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_own_model_address(
     ): Int
@@ -4934,10 +4938,14 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_hr_termination_pay(`jurisdiction`: RustBuffer.ByValue,`completedMonths`: Int,`annualSalary`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_install_memory_embedding_model(`tokenizerBytes`: RustBuffer.ByValue,`modelBytes`: RustBuffer.ByValue,`configBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_func_lipsync_line_key(`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_lipsync_spoken_form(`caption`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_memory_embedding_model_ready(uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
     external fun uniffi_dutiva_uniffi_fn_func_own_model_address(`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_own_model_is_cloud(`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -5156,10 +5164,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_func_hr_termination_pay() and 0xFFFF) != 64969) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_install_memory_embedding_model() and 0xFFFF) != 56144) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_lipsync_line_key() and 0xFFFF) != 41736) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_lipsync_spoken_form() and 0xFFFF) != 2327) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_memory_embedding_model_ready() and 0xFFFF) != 31380) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_own_model_address() and 0xFFFF) != 18227) {
@@ -82352,6 +82366,23 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
 
 
         /**
+         * Installs the shared model store's verified Blink embedding model bytes
+         * for memory retrieval in this process. The model never leaves the device.
+         */
+    @Throws(DutivaException::class) fun `installMemoryEmbeddingModel`(`tokenizerBytes`: kotlin.ByteArray, `modelBytes`: kotlin.ByteArray, `configBytes`: kotlin.ByteArray)
+        =
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_install_memory_embedding_model(
+
+
+        FfiConverterByteArray.lower(`tokenizerBytes`),
+        FfiConverterByteArray.lower(`modelBytes`),
+        FfiConverterByteArray.lower(`configBytes`),_status)
+}
+
+
+
+        /**
          * A line's key in a recorded pack: its words, whatever its spacing (how
          * the core matches a caption to a pack line).
          */ fun `lipsyncLineKey`(`text`: kotlin.String): kotlin.String {
@@ -82377,6 +82408,19 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
 
         FfiConverterString.lower(`caption`),
         FfiConverterString.lower(`lang`),_status)
+}
+    )
+    }
+
+
+        /**
+         * Whether memory retrieval's neural embedding model is installed here.
+         */ fun `memoryEmbeddingModelReady`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_memory_embedding_model_ready(
+
+        _status)
 }
     )
     }

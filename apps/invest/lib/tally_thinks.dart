@@ -110,6 +110,16 @@ class BookThinks implements ThinksPort {
   bool isCloud(String url) => book.ownModelIsCloud(url);
   @override
   DeviceAi get device => book.deviceAi;
+
+  @override
+  bool embeddingsReady() => memoryEmbeddingModelReady();
+
+  @override
+  Future<void> installEmbeddings(EmbeddingModelBytes bytes) => installMemoryEmbeddingModel(
+    tokenizerBytes: bytes.tokenizer,
+    modelBytes: bytes.weights,
+    configBytes: bytes.config,
+  );
 }
 
 /// Where Tally thinks, for the Tally tab's settings.

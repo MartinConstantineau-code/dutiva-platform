@@ -80,6 +80,9 @@ class FakeDeviceAi implements DeviceAi {
   bool sharing = true;
   List<String> removeKeptBy = const [];
   @override
+  EmbeddingModels get embeddings => const UnsupportedEmbeddingModels();
+
+  @override
   int get gemmaBytes => GemmaModel.gemma4E2B.deviceBytes;
   @override
   bool get wifiChoice => true;

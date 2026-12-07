@@ -175,10 +175,20 @@ charter = ["trades", "dep:regex", "dep:iana-time-zone", "dep:dutiva-types"]
 # anxious day and in drop mode (`steady`, `charter`). `regex` reads a
 # headline's kind and its junk.
 news = ["charter", "steady", "dep:regex"]
-# On-device inference (embeddings, small models): phones, desktop, headsets.
-ai = ["memory", "dep:unicode-normalization"]
+# On-device inference (embeddings, small models): phones, desktop, browser, headsets.
+ai = ["memory", "dep:model2vec-rs", "dep:tokenizers"]
 
 [dependencies]
+
+# The on-device memory embedder: a pinned static neural embedding model,
+# loaded by the host from the shared model store. Local files/bytes only;
+# the core never downloads it itself.
+model2vec-rs = { version = "0.6.0", default-features = false, features = ["local-only"], optional = true }
+# model2vec-rs leaves tokenizers' regex backend to the consumer.
+# unstable_wasm chooses the portable Rust fancy-regex backend and enables
+# getrandom's JavaScript backend, so the same tokenizer composes natively
+# and in the browser; oniguruma is a native C dependency.
+tokenizers = { version = "0.21", default-features = false, features = ["unstable_wasm"], optional = true }
 # Product facade records shared with binding adapters (ADR-0031).
 dutiva-types = { path = "../dutiva-types", optional = true }
 rust_decimal = { version = "1.43.0", default-features = false, features = ["std"] }

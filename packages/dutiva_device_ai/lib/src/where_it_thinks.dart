@@ -22,6 +22,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'device_ai.dart';
 import 'device_ai_types.dart';
+import 'embedding_models.dart';
 
 /// The person's own model as the screen shows it (never its key).
 class ThinksOwn {
@@ -57,6 +58,13 @@ abstract interface class ThinksPort {
 
   /// The model on this device.
   DeviceAi get device;
+
+  /// Whether the core already has the embedding model in memory.
+  bool embeddingsReady();
+
+  /// Installs verified embedding bytes in the app's core. The bytes never
+  /// leave the device; implementations normally hand them to Rust once.
+  Future<void> installEmbeddings(EmbeddingModelBytes bytes);
 }
 
 /// The product's words for the screen, each an EN and FR pair. `{name}`
@@ -239,8 +247,10 @@ class _WhereItThinksState extends State<WhereItThinks> {
   ThinksOwn? _own;
   DeviceAiStatus _device = DeviceAiStatus.none;
   GemmaState _gemma = GemmaState.unsupported;
+  EmbeddingModelState _embeddings = EmbeddingModelState.absent;
   bool _deviceReady = false;
   bool _wifiOnly = true;
+  bool _embeddingWifiOnly = true;
   bool _sharing = true;
   bool _ownOpen = false;
   bool _deviceOpen = false;
@@ -298,6 +308,19 @@ class _WhereItThinksState extends State<WhereItThinks> {
 
   Future<void> _refreshDevice({bool useIfReady = false}) async {
     final d = port.device;
+    unawaited(
+      d.embeddings
+          .state()
+          .then((state) async {
+            if (!mounted) return;
+            setState(() => _embeddings = state);
+            if (state.ready && !port.embeddingsReady()) {
+              final bytes = await d.embeddings.bytes();
+              if (bytes != null) await port.installEmbeddings(bytes);
+            }
+          })
+          .catchError((Object _) {}),
+    );
     final status = await d.status();
     final gemma = status.gemma ? await d.gemmaState() : GemmaState.unsupported;
     final ready = await d.ready();
@@ -493,6 +516,107 @@ class _WhereItThinksState extends State<WhereItThinks> {
     await _changed();
   });
 
+  String _mb(int bytes) =>
+      context.tf(MemoryModelText.megabytes, {'n': (bytes / 1e6).round().toString()});
+
+  void _downloadEmbeddings() {
+    final embeddings = port.device.embeddings;
+    setState(() => _embeddings = const EmbeddingModelState(state: 'downloading'));
+    embeddings
+        .download(wifiOnly: _embeddingWifiOnly)
+        .listen(
+          (state) async {
+            if (!mounted) return;
+            setState(() => _embeddings = state);
+            if (state.ready && !port.embeddingsReady()) {
+              final bytes = await embeddings.bytes();
+              if (bytes != null) await port.installEmbeddings(bytes);
+            }
+          },
+          onError: (Object _) {
+            if (mounted) {
+              setState(
+                () => _embeddings = EmbeddingModelState(
+                  state: 'failed',
+                  total: blinkEmbeddingBytesTotal,
+                  why: 'download',
+                ),
+              );
+            }
+          },
+        );
+  }
+
+  Future<void> _removeEmbeddings() => _run(() async {
+    final state = await port.device.embeddings.remove();
+    if (mounted) setState(() => _embeddings = state);
+  });
+
+  List<Widget> _embeddingSection(BuildContext context, TextStyle quiet) {
+    final e = _embeddings;
+    if (e.state == 'unsupported') return const [];
+    final percent = e.total == 0 ? 0 : ((e.done / e.total) * 100).round();
+    return [
+      const SizedBox(height: Space.xl),
+      Text(context.t(MemoryModelText.title), style: Theme.of(context).textTheme.titleMedium),
+      const SizedBox(height: Space.sm),
+      Text(context.t(MemoryModelText.body), style: quiet),
+      const SizedBox(height: Space.md),
+      if (e.ready)
+        Text(context.t(MemoryModelText.ready), key: const ValueKey('memory-model-ready'))
+      else if (e.moving) ...[
+        Text(
+          e.state == 'checking'
+              ? context.t(MemoryModelText.checking)
+              : context.tf(MemoryModelText.downloading, {'percent': '$percent'}),
+          style: quiet,
+        ),
+        const SizedBox(height: Space.sm),
+        LinearProgressIndicator(
+          key: const ValueKey('memory-model-progress'),
+          value: e.state == 'downloading' && e.total > 0 ? e.done / e.total : null,
+        ),
+      ] else ...[
+        if (e.state == 'failed')
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.sm),
+            child: Text(
+              context.t(MemoryModelText.failed),
+              key: const ValueKey('memory-model-failed'),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
+        if (port.device.wifiChoice)
+          SwitchListTile.adaptive(
+            key: const ValueKey('memory-model-wifi'),
+            contentPadding: EdgeInsets.zero,
+            value: _embeddingWifiOnly,
+            onChanged: (v) {
+              HapticFeedback.selectionClick();
+              setState(() => _embeddingWifiOnly = v);
+            },
+            title: Text(context.t(w.gemmaWifiOnly)),
+          ),
+        FilledButton(
+          key: const ValueKey('memory-model-download'),
+          onPressed: _busy ? null : _downloadEmbeddings,
+          child: Text(
+            context.tf(MemoryModelText.download, {'size': _mb(blinkEmbeddingBytesTotal)}),
+          ),
+        ),
+      ],
+      if (e.ready)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            key: const ValueKey('memory-model-remove'),
+            onPressed: _busy ? null : _removeEmbeddings,
+            child: Text(context.t(MemoryModelText.remove)),
+          ),
+        ),
+    ];
+  }
+
   String _gb(int bytes) => context.tf(w.gigabytes, {'n': _decimal(bytes / 1e9)});
 
   String _decimal(double v) {
@@ -566,6 +690,7 @@ class _WhereItThinksState extends State<WhereItThinks> {
                       title: Text(context.t(w.shareModels)),
                       subtitle: Text(context.t(w.shareModelsHint), style: quiet),
                     ),
+                  ..._embeddingSection(context, quiet),
                   if ((_deviceOpen || _brain == 'device') && offers)
                     ..._deviceSection(context, quiet),
                   if (_ownOpen || _own != null) ..._ownSection(context, quiet),

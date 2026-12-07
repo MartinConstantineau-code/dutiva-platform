@@ -41,7 +41,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1331633044;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 235553706;
 
 // Section: executor
 
@@ -13791,6 +13791,45 @@ fn wire__crate__api__wellness_voice__guide_suggest_link_impl(
         },
     )
 }
+fn wire__crate__api__wellness__install_memory_embedding_model_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "install_memory_embedding_model",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_tokenizer_bytes = <Vec<u8>>::sse_decode(&mut deserializer);
+            let api_model_bytes = <Vec<u8>>::sse_decode(&mut deserializer);
+            let api_config_bytes = <Vec<u8>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let output_ok = crate::api::wellness::install_memory_embedding_model(
+                        api_tokenizer_bytes,
+                        api_model_bytes,
+                        api_config_bytes,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__wellness_voice__lipsync_line_key_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -13851,6 +13890,35 @@ fn wire__crate__api__wellness_voice__lipsync_spoken_form_impl(
                     api_caption,
                     api_lang,
                 ))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__wellness__memory_embedding_model_ready_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "memory_embedding_model_ready",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::wellness::memory_embedding_model_ready())?;
                 std::result::Result::Ok(output_ok)
             })())
         },
@@ -19028,6 +19096,12 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
+        266 => wire__crate__api__wellness__install_memory_embedding_model_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         _ => unreachable!(),
     }
 }
@@ -19157,33 +19231,38 @@ fn pde_ffi_dispatcher_sync_impl(
         265 => {
             wire__crate__api__wellness_voice__guide_suggest_link_impl(ptr, rust_vec_len, data_len)
         }
-        266 => wire__crate__api__wellness_voice__lipsync_line_key_impl(ptr, rust_vec_len, data_len),
-        267 => {
+        267 => wire__crate__api__wellness_voice__lipsync_line_key_impl(ptr, rust_vec_len, data_len),
+        268 => {
             wire__crate__api__wellness_voice__lipsync_spoken_form_impl(ptr, rust_vec_len, data_len)
         }
-        268 => wire__crate__api__wellness__own_model_address_impl(ptr, rust_vec_len, data_len),
-        269 => wire__crate__api__wellness__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
-        270 => wire__crate__api__wellness__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
-        271 => wire__crate__api__wellness_voice__think_source_impl(ptr, rust_vec_len, data_len),
-        272 => wire__crate__api__wellness_voice__thread_crisis_impl(ptr, rust_vec_len, data_len),
-        273 => {
-            wire__crate__api__wellness_voice__voice_line_source_impl(ptr, rust_vec_len, data_len)
-        }
-        274 => {
-            wire__crate__api__wellness_voice__voice_listen_route_impl(ptr, rust_vec_len, data_len)
-        }
-        275 => wire__crate__api__wellness_voice__voice_local_ok_impl(ptr, rust_vec_len, data_len),
-        276 => wire__crate__api__wellness_voice__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
-        277 => wire__crate__api__wellness_voice__voice_recipe_problems_impl(
+        269 => wire__crate__api__wellness__memory_embedding_model_ready_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        278 => wire__crate__api__wellness_voice__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
-        279 => {
+        270 => wire__crate__api__wellness__own_model_address_impl(ptr, rust_vec_len, data_len),
+        271 => wire__crate__api__wellness__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
+        272 => wire__crate__api__wellness__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
+        273 => wire__crate__api__wellness_voice__think_source_impl(ptr, rust_vec_len, data_len),
+        274 => wire__crate__api__wellness_voice__thread_crisis_impl(ptr, rust_vec_len, data_len),
+        275 => {
+            wire__crate__api__wellness_voice__voice_line_source_impl(ptr, rust_vec_len, data_len)
+        }
+        276 => {
+            wire__crate__api__wellness_voice__voice_listen_route_impl(ptr, rust_vec_len, data_len)
+        }
+        277 => wire__crate__api__wellness_voice__voice_local_ok_impl(ptr, rust_vec_len, data_len),
+        278 => wire__crate__api__wellness_voice__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
+        279 => wire__crate__api__wellness_voice__voice_recipe_problems_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        280 => wire__crate__api__wellness_voice__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
+        281 => {
             wire__crate__api__wellness_voice__voice_spoken_text_impl(ptr, rust_vec_len, data_len)
         }
-        280 => wire__crate__api__wellness_voice__voices_match_impl(ptr, rust_vec_len, data_len),
+        282 => wire__crate__api__wellness_voice__voices_match_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }

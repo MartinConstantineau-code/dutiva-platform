@@ -67,7 +67,7 @@ class RustLibInvest
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1603953776;
+  int get rustContentHash => 424971439;
 
   static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
     stem: 'dutiva_bridge',
@@ -725,6 +725,14 @@ abstract class RustLibInvestApi extends BaseApi {
   String? crateApiInvestCarriedText({required String raw});
 
   String crateApiInvestCoreVersion();
+
+  Future<void> crateApiInvestInstallMemoryEmbeddingModel({
+    required List<int> tokenizerBytes,
+    required List<int> modelBytes,
+    required List<int> configBytes,
+  });
+
+  bool crateApiInvestMemoryEmbeddingModelReady();
 
   String crateApiInvestOwnModelAddress({required String url});
 
@@ -4800,13 +4808,60 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
       const TaskConstMeta(debugName: "core_version", argNames: []);
 
   @override
+  Future<void> crateApiInvestInstallMemoryEmbeddingModel({
+    required List<int> tokenizerBytes,
+    required List<int> modelBytes,
+    required List<int> configBytes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_prim_u_8_loose(tokenizerBytes, serializer);
+          sse_encode_list_prim_u_8_loose(modelBytes, serializer);
+          sse_encode_list_prim_u_8_loose(configBytes, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 143, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiInvestInstallMemoryEmbeddingModelConstMeta,
+        argValues: [tokenizerBytes, modelBytes, configBytes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiInvestInstallMemoryEmbeddingModelConstMeta => const TaskConstMeta(
+    debugName: "install_memory_embedding_model",
+    argNames: ["tokenizerBytes", "modelBytes", "configBytes"],
+  );
+
+  @override
+  bool crateApiInvestMemoryEmbeddingModelReady() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 144)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
+        constMeta: kCrateApiInvestMemoryEmbeddingModelReadyConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiInvestMemoryEmbeddingModelReadyConstMeta =>
+      const TaskConstMeta(debugName: "memory_embedding_model_ready", argNames: []);
+
+  @override
   String crateApiInvestOwnModelAddress({required String url}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(url, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 143)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 145)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiInvestOwnModelAddressConstMeta,
@@ -4826,7 +4881,7 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(url, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 144)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 146)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
         constMeta: kCrateApiInvestOwnModelIsCloudConstMeta,
@@ -4845,7 +4900,7 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 145)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 147)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_String, decodeErrorData: null),
         constMeta: kCrateApiInvestOwnModelSuggestionsConstMeta,

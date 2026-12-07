@@ -77786,6 +77786,19 @@ public func hrTerminationPay(jurisdiction: String, completedMonths: UInt32, annu
 })
 }
 /**
+ * Installs the shared model store's verified Blink embedding model bytes
+ * for memory retrieval in this process. The model never leaves the device.
+ */
+public func installMemoryEmbeddingModel(tokenizerBytes: Data, modelBytes: Data, configBytes: Data)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_install_memory_embedding_model(
+        FfiConverterData.lower(tokenizerBytes),
+        FfiConverterData.lower(modelBytes),
+        FfiConverterData.lower(configBytes),uniffiCallStatus
+    )
+}
+}
+/**
  * A line's key in a recorded pack: its words, whatever its spacing (how
  * the core matches a caption to a pack line).
  */
@@ -77807,6 +77820,16 @@ public func lipsyncSpokenForm(caption: String, lang: String) -> String  {
     uniffi_dutiva_uniffi_fn_func_lipsync_spoken_form(
         FfiConverterString.lower(caption),
         FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+/**
+ * Whether memory retrieval's neural embedding model is installed here.
+ */
+public func memoryEmbeddingModelReady() -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_memory_embedding_model_ready(uniffiCallStatus
     )
 })
 }
@@ -78107,10 +78130,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_func_hr_termination_pay() != 64969) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_func_install_memory_embedding_model() != 56144) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_func_lipsync_line_key() != 41736) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_lipsync_spoken_form() != 2327) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_memory_embedding_model_ready() != 31380) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_own_model_address() != 18227) {
