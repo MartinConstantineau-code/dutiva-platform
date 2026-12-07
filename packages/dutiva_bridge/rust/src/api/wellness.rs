@@ -44,6 +44,27 @@ pub fn core_version() -> String {
     dutiva_core::version().to_owned()
 }
 
+/// Installs the shared model store's verified Blink embedding model bytes
+/// for memory retrieval in this process. The model never leaves the device.
+pub fn install_memory_embedding_model(
+    tokenizer_bytes: Vec<u8>,
+    model_bytes: Vec<u8>,
+    config_bytes: Vec<u8>,
+) -> Result<(), Failure> {
+    Ok(dutiva_core::ai::install_embedding_model(
+        &tokenizer_bytes,
+        &model_bytes,
+        &config_bytes,
+    )?)
+}
+
+/// Whether memory retrieval's neural embedding model is installed here.
+#[frb(sync)]
+#[must_use]
+pub fn memory_embedding_model_ready() -> bool {
+    dutiva_core::ai::embedding_model_ready()
+}
+
 // ------------------------------------------------- Dutiva Wellness
 
 /// What kind of [`MiraEvent`]: a plain enum, so every language gets one.

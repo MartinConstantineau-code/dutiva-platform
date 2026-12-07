@@ -10,7 +10,8 @@ import 'background_sync.dart';
 import 'dart:math';
 
 import 'package:dutiva_bridge/invest.dart';
-import 'package:dutiva_device_ai/dutiva_device_ai.dart' show PlatformDeviceAi, setGemmaMirror;
+import 'package:dutiva_device_ai/dutiva_device_ai.dart'
+    show PlatformDeviceAi, embeddingModels, setGemmaMirror;
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_design/frame.dart' show FocusRingLayer, keepSemanticsOn;
@@ -99,7 +100,10 @@ Future<void> main() async {
   await initBackgroundLook(backgroundSyncDispatcher);
   setGemmaMirror(_gemmaMirror.isEmpty ? null : _gemmaMirror);
   final protectedBrowserVault = sealed || passkeyVaultPreview;
-  Future<Book> boot() => _boot(link, preserveDeviceCopy: protectedBrowserVault);
+  Future<Book> boot() => _boot(link, preserveDeviceCopy: protectedBrowserVault).then((book) {
+    _installMemoryEmbeddings();
+    return book;
+  });
   Future<void> reset({bool requireClosed = false}) => resetWebVault(
     webVaultName,
     requireClosed: requireClosed,
@@ -121,6 +125,27 @@ Future<void> main() async {
             },
       resetDeviceCopy: bootReady == null ? null : reset,
       resetLockedDeviceCopy: bootReady == null ? null : () => reset(requireClosed: true),
+    ),
+  );
+}
+
+/// Loads Blink into the core when its verified shared-store files are
+/// already on this device. Nothing is downloaded here: downloads stay on
+/// the person's say (ADR-0030); before that, memory retrieval keeps its
+/// documented newest-first fallback.
+void _installMemoryEmbeddings() {
+  if (memoryEmbeddingModelReady()) return;
+  unawaited(
+    () async {
+      final bytes = await embeddingModels().bytes();
+      if (bytes == null || memoryEmbeddingModelReady()) return;
+      await installMemoryEmbeddingModel(
+        tokenizerBytes: bytes.tokenizer,
+        modelBytes: bytes.weights,
+        configBytes: bytes.config,
+      );
+    }().catchError(
+      (Object e) => debugPrint('invest: memory embeddings unavailable: ${e.runtimeType}'),
     ),
   );
 }

@@ -21,6 +21,7 @@ export 'src/format.dart';
 export 'src/conversation.dart';
 export 'src/frame.dart';
 export 'src/install.dart';
+export 'src/memory_model.dart';
 export 'src/msg.dart';
 export 'src/quick_reply.dart';
 

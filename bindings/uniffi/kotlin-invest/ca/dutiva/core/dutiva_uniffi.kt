@@ -745,6 +745,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_core_version(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_install_memory_embedding_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_memory_embedding_model_ready(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_own_model_address(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_own_model_is_cloud(
@@ -863,6 +867,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_dismiss_rejected(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_investcore_dismiss_rejected_row_write(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_dismiss_suggestion(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_draft_trade(
@@ -918,6 +924,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_record_split(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_record_trade(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_investcore_rejected_row_writes(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_remember(
     ): Int
@@ -1188,6 +1196,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_investcore_dismiss_rejected(`ptr`: Long,`opId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_dismiss_rejected_row_write(`ptr`: Long,`seq`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_investcore_dismiss_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_investcore_draft_trade(`ptr`: Long,`trade`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1243,6 +1253,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_investcore_record_split(`ptr`: Long,`accountId`: RustBuffer.ByValue,`symbol`: RustBuffer.ByValue,`ratio`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_investcore_record_trade(`ptr`: Long,`id`: RustBuffer.ByValue,`record`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_rejected_row_writes(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_investcore_remember(`ptr`: Long,`new`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1380,6 +1392,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_core_version(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_install_memory_embedding_model(`tokenizerBytes`: RustBuffer.ByValue,`modelBytes`: RustBuffer.ByValue,`configBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_func_memory_embedding_model_ready(uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
     external fun uniffi_dutiva_uniffi_fn_func_own_model_address(`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_own_model_is_cloud(`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1509,6 +1525,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_core_version() and 0xFFFF) != 15204) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_install_memory_embedding_model() and 0xFFFF) != 56144) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_memory_embedding_model_ready() and 0xFFFF) != 31380) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_own_model_address() and 0xFFFF) != 18227) {
@@ -1688,6 +1710,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_dismiss_rejected() and 0xFFFF) != 55855) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_dismiss_rejected_row_write() and 0xFFFF) != 11345) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_dismiss_suggestion() and 0xFFFF) != 2616) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1770,6 +1795,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_record_trade() and 0xFFFF) != 14035) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_rejected_row_writes() and 0xFFFF) != 56497) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_remember() and 0xFFFF) != 721) {
@@ -3236,6 +3264,15 @@ public interface InvestCoreInterface {
     fun `dismissRejected`(`opId`: kotlin.String)
     
     /**
+     * Dismisses one refused row write after the member has seen it.
+     *
+     * # Errors
+     * `Rejected("row_write_not_found")` when it is not waiting for dismissal;
+     * a store failure.
+     */
+    fun `dismissRejectedRowWrite`(`seq`: kotlin.Long)
+
+    /**
      * Dismisses a proposal.
      *
      * # Errors
@@ -3468,6 +3505,14 @@ public interface InvestCoreInterface {
      */
     fun `recordTrade`(`id`: kotlin.String, `record`: RecordTrade): TradeOutcome
     
+    /**
+     * Member-owned row writes the server definitively refused, oldest first.
+     *
+     * # Errors
+     * A store failure.
+     */
+    fun `rejectedRowWrites`(): List<RejectedRowWrite>
+
     /**
      * Writes a memory the member typed or carried in; returns its id.
      *
@@ -5141,6 +5186,27 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
 
     
     /**
+     * Dismisses one refused row write after the member has seen it.
+     *
+     * # Errors
+     * `Rejected("row_write_not_found")` when it is not waiting for dismissal;
+     * a store failure.
+     */
+    @Throws(DutivaException::class)override fun `dismissRejectedRowWrite`(`seq`: kotlin.Long)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_dismiss_rejected_row_write(
+        it,
+
+        FfiConverterLong.lower(`seq`),_status)
+}
+    }
+
+
+
+
+    /**
      * Dismisses a proposal.
      *
      * # Errors
@@ -5737,6 +5803,26 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     
 
     
+    /**
+     * Member-owned row writes the server definitively refused, oldest first.
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class)override fun `rejectedRowWrites`(): List<RejectedRowWrite> {
+            return FfiConverterSequenceTypeRejectedRowWrite.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_rejected_row_writes(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
     /**
      * Writes a memory the member typed or carried in; returns its id.
      *
@@ -34893,6 +34979,69 @@ public object FfiConverterTypeRehearsalDrop: FfiConverterRustBuffer<RehearsalDro
 
 
 /**
+ * Invest: one member-owned row write the server definitively refused.
+ */
+data class RejectedRowWrite (
+    /**
+     * Outbox order; also the dismissal key.
+     */
+    var `seq`: kotlin.Long
+    ,
+    /**
+     * Server table.
+     */
+    var `table`: kotlin.String
+    ,
+    /**
+     * Stable row id.
+     */
+    var `rowId`: kotlin.String
+    ,
+    /**
+     * Stable server refusal code.
+     */
+    var `error`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRejectedRowWrite: FfiConverterRustBuffer<RejectedRowWrite> {
+    override fun read(buf: ByteBuffer): RejectedRowWrite {
+        return RejectedRowWrite(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RejectedRowWrite) = (
+            FfiConverterLong.allocationSize(value.`seq`) +
+            FfiConverterString.allocationSize(value.`table`) +
+            FfiConverterString.allocationSize(value.`rowId`) +
+            FfiConverterString.allocationSize(value.`error`)
+    )
+
+    override fun write(value: RejectedRowWrite, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`seq`, buf)
+            FfiConverterString.write(value.`table`, buf)
+            FfiConverterString.write(value.`rowId`, buf)
+            FfiConverterString.write(value.`error`, buf)
+    }
+}
+
+
+
+/**
  * The member's reminder settings (Wellness): one quiet daily push at
  * `time_local` (`HH:MM`) on `days` (Monday 1 … Sunday 64; 127 is every
  * day), paused through `quiet_until` (`YYYY-MM-DD`) when set.
@@ -45853,6 +46002,34 @@ public object FfiConverterSequenceTypeRehearsalDrop: FfiConverterRustBuffer<List
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeRejectedRowWrite: FfiConverterRustBuffer<List<RejectedRowWrite>> {
+    override fun read(buf: ByteBuffer): List<RejectedRowWrite> {
+        val len = buf.getInt()
+        return List<RejectedRowWrite>(len) {
+            FfiConverterTypeRejectedRowWrite.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<RejectedRowWrite>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeRejectedRowWrite.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<RejectedRowWrite>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeRejectedRowWrite.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeReviewAnswer: FfiConverterRustBuffer<List<ReviewAnswer>> {
     override fun read(buf: ByteBuffer): List<ReviewAnswer> {
         val len = buf.getInt()
@@ -46573,6 +46750,36 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
     )
     }
     
+
+        /**
+         * Installs the shared model store's verified Blink embedding model bytes
+         * for memory retrieval in this process. The model never leaves the device.
+         */
+    @Throws(DutivaException::class) fun `installMemoryEmbeddingModel`(`tokenizerBytes`: kotlin.ByteArray, `modelBytes`: kotlin.ByteArray, `configBytes`: kotlin.ByteArray)
+        =
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_install_memory_embedding_model(
+
+
+        FfiConverterByteArray.lower(`tokenizerBytes`),
+        FfiConverterByteArray.lower(`modelBytes`),
+        FfiConverterByteArray.lower(`configBytes`),_status)
+}
+
+
+
+        /**
+         * Whether memory retrieval's neural embedding model is installed here.
+         */ fun `memoryEmbeddingModelReady`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_memory_embedding_model_ready(
+
+        _status)
+}
+    )
+    }
+
 
         /**
          * A model's address as the core would keep it, or why not
