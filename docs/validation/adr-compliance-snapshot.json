@@ -1,0 +1,296 @@
+{
+  "schema_version": 1,
+  "baseline": "70ca4758ee3ea14b9fa6adc987334a77e1bb51ba",
+  "assessment_date": "2026-12-07",
+  "coverage": "ADR-level grouped traceability; clause-level verification incomplete",
+  "adrs": [
+    {
+      "id": "0001",
+      "path": "docs/adr/0001-native-platform.md",
+      "git_blob_id": "28bb207e57ad25ebd4376181c315dc90ad5b0776",
+      "policy_status": "Accepted",
+      "evidence": "S/T; L for consent/query fixtures only",
+      "acceptance": "open"
+    },
+    {
+      "id": "0002",
+      "path": "docs/adr/0002-identity-and-cross-domain-memory.md",
+      "git_blob_id": "b674c3bc3edc7eebd75423e136ea5043f17b1f26",
+      "policy_status": "Accepted; identity direction amended",
+      "evidence": "S/T; open identity exception",
+      "acceptance": "open"
+    },
+    {
+      "id": "0003",
+      "path": "docs/adr/0003-voice-processing.md",
+      "git_blob_id": "b7751ff8382aaf8efc793537d1dbb20448f034dc",
+      "policy_status": "Accepted",
+      "evidence": "S/T; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0004",
+      "path": "docs/adr/0004-voice-sources.md",
+      "git_blob_id": "32420795e292d52405c11faf7d2279ffa64713fc",
+      "policy_status": "Proposed; approved amendments",
+      "evidence": "S/T; P/G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0005",
+      "path": "docs/adr/0005-local-first.md",
+      "git_blob_id": "4790336d123d6adcba3da4facf79ad7280e1738c",
+      "policy_status": "Proposed",
+      "evidence": "S/T for accepted overlapping controls; P",
+      "acceptance": "open"
+    },
+    {
+      "id": "0006",
+      "path": "docs/adr/0006-who-pays.md",
+      "git_blob_id": "1401741fb7c872280c6e86f331cc192586649cc9",
+      "policy_status": "Proposed",
+      "evidence": "S for prior routing review; P/G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0007",
+      "path": "docs/adr/0007-wellness-social-first.md",
+      "git_blob_id": "102d27f39fc38d3eaca0b1560683ea85080c05ce",
+      "policy_status": "Accepted; feed amended",
+      "evidence": "S/T; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0008",
+      "path": "docs/adr/0008-web-apps.md",
+      "git_blob_id": "a6c6384a6216c807794851e6442b0cb95c251793",
+      "policy_status": "Accepted",
+      "evidence": "S; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0009",
+      "path": "docs/adr/0009-wellness-feels-social.md",
+      "git_blob_id": "ec60bb67cb5abb494c138161c204fa79fc21273d",
+      "policy_status": "Proposed; founder-selected mechanics",
+      "evidence": "S for paths; P/G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0010",
+      "path": "docs/adr/0010-wellness-home-grove.md",
+      "git_blob_id": "e9fc87293efc78dd961ecfea9465c59255993333",
+      "policy_status": "Accepted in part",
+      "evidence": "S for paths; P/G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0011",
+      "path": "docs/adr/0011-wellness-open-signup-ai-invite.md",
+      "git_blob_id": "79e84e0fa051db4746df822a9083ddf08386d4d3",
+      "policy_status": "Accepted",
+      "evidence": "S/T; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0012",
+      "path": "docs/adr/0012-wellness-own-model-own-storage.md",
+      "git_blob_id": "3ca289dcc7e821550cf57d49e587821c23627f23",
+      "policy_status": "Accepted; D1 superseded",
+      "evidence": "S/T; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0013",
+      "path": "docs/adr/0013-invest-steadying.md",
+      "git_blob_id": "2b0ebe7f8ccc10c8ddf8b29b007f950e07154324",
+      "policy_status": "Proposed; selected defaults",
+      "evidence": "S for paths; P/G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0014",
+      "path": "docs/adr/0014-wellness-own-voice.md",
+      "git_blob_id": "982e8de257fb6032cda23f1590a9d936c13fa307",
+      "policy_status": "Accepted",
+      "evidence": "S/T; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0015",
+      "path": "docs/adr/0015-invest-tally-own-and-device-models.md",
+      "git_blob_id": "9ca48a0c17ca3203c364f258471322351109c8cd",
+      "policy_status": "Accepted",
+      "evidence": "S/T; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0016",
+      "path": "docs/adr/0016-wellness-mind-on-the-phone.md",
+      "git_blob_id": "2328c892190e3bd894335d3d873ef6ad20c09b67",
+      "policy_status": "Accepted; runtime amended",
+      "evidence": "S; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0017",
+      "path": "docs/adr/0017-one-shared-look.md",
+      "git_blob_id": "d91e7d8966e445477609adc7ed46f51195e18c6d",
+      "policy_status": "Accepted; visual amendments",
+      "evidence": "S; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0018",
+      "path": "docs/adr/0018-one-ai-pattern.md",
+      "git_blob_id": "9a3764eb51694bb84a3d6cae400348af583c9e02",
+      "policy_status": "Accepted",
+      "evidence": "S/T; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0019",
+      "path": "docs/adr/0019-hr-press-ops-sentinel-native.md",
+      "git_blob_id": "1b14a1e5b77989ac0b410080623aa6a54714b32b",
+      "policy_status": "Accepted",
+      "evidence": "S; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0020",
+      "path": "docs/adr/0020-hr-native-workspace.md",
+      "git_blob_id": "66d6ab696d3930798a3a3b9e09090fa2bd62bf88",
+      "policy_status": "Accepted; cutover amended",
+      "evidence": "S; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0021",
+      "path": "docs/adr/0021-hr-advisor-ai.md",
+      "git_blob_id": "daa64c0a83265bcc936eeb516f420874f833de6a",
+      "policy_status": "Accepted; name amended",
+      "evidence": "S; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0022",
+      "path": "docs/adr/0022-press-native.md",
+      "git_blob_id": "cfe09b1c7069af3e6870f060a470ad46d0877c14",
+      "policy_status": "Accepted",
+      "evidence": "S/T; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0023",
+      "path": "docs/adr/0023-ops-native.md",
+      "git_blob_id": "985139c5b93a36932c41d6d419ae49008cee858a",
+      "policy_status": "Accepted",
+      "evidence": "S/T; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0024",
+      "path": "docs/adr/0024-sentinel-native.md",
+      "git_blob_id": "a24e6498105af79c4214f2d10370cad38469338a",
+      "policy_status": "Accepted",
+      "evidence": "S/T; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0025",
+      "path": "docs/adr/0025-one-marketing-site.md",
+      "git_blob_id": "ba60c06d3c50ccb7a4e9bf92ff2e1e040b78cdca",
+      "policy_status": "Accepted; hosting superseded",
+      "evidence": "S; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0026",
+      "path": "docs/adr/0026-careers-native-app.md",
+      "git_blob_id": "4eed123114f8640ab024d54203cc922a5d942cea",
+      "policy_status": "Accepted",
+      "evidence": "S/T; L for helper only; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0027",
+      "path": "docs/adr/0027-one-project-app-subdomains.md",
+      "git_blob_id": "2222465971a2432b54cbc4e12182d50353d21de2",
+      "policy_status": "Accepted; amendments",
+      "evidence": "S; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0028",
+      "path": "docs/adr/0028-library-native-app.md",
+      "git_blob_id": "52ab07a289bb02cf4198269cb714cc82c01b4c8e",
+      "policy_status": "Accepted",
+      "evidence": "S/T; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0029",
+      "path": "docs/adr/0029-shelf-compression-dedup.md",
+      "git_blob_id": "ab6b46c99ca83cff01eeff67060c0e909eb5dfe0",
+      "policy_status": "Accepted",
+      "evidence": "S/T; historical benchmark; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0030",
+      "path": "docs/adr/0030-shared-model-store.md",
+      "git_blob_id": "86c299dc808a912cecdb99e2001ebb5a6b01781f",
+      "policy_status": "Accepted",
+      "evidence": "S for paths; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0031",
+      "path": "docs/adr/0031-per-product-cores.md",
+      "git_blob_id": "bcadd8d9ddef16bf53912b1811335e47383fd0bb",
+      "policy_status": "Accepted",
+      "evidence": "S; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0032",
+      "path": "docs/adr/0032-web-vault-key-on-the-passkey.md",
+      "git_blob_id": "7c28d7eb64bd9513f1f9e071bd677680f6ea0bf5",
+      "policy_status": "Proposed",
+      "evidence": "S for paths; P/G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0033",
+      "path": "docs/adr/0033-pricing.md",
+      "git_blob_id": "6780cd37390cc8a01d3b2895ac5058ce953763fb",
+      "policy_status": "Accepted HR and preview amendments; other offers proposed",
+      "evidence": "S for paths; P/G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0034",
+      "path": "docs/adr/0034-assistant-autonomy.md",
+      "git_blob_id": "b9b9528c4a334ffd48383c1b6010b7120f995943",
+      "policy_status": "Accepted; recorded exceptions unresolved",
+      "evidence": "S/T; L for helper; G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0035",
+      "path": "docs/adr/0035-sign-in-and-consolidation.md",
+      "git_blob_id": "50d2fdd486e8d2acce861e1f1a40ebeb8cb3df90",
+      "policy_status": "Proposed",
+      "evidence": "Historical synthetic evidence; P/G",
+      "acceptance": "open"
+    },
+    {
+      "id": "0036",
+      "path": "docs/adr/0036-invest-calls.md",
+      "git_blob_id": "c1c477cab35dd54196e6b16c21ae8cd64ba6cc3e",
+      "policy_status": "Accepted",
+      "evidence": "S/T; G",
+      "acceptance": "open"
+    }
+  ]
+}
