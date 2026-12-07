@@ -445,6 +445,42 @@ impl Core {
         Ok(Vec::new())
     }
 
+    // A proposal belongs to the organization selected when it was filed.
+    // This is a local anti-confusion check, not fresh server authorization.
+    fn agent_current_organization(&self) -> Result<Option<String>> {
+        match self.domain() {
+            #[cfg(feature = "hr_workspace")]
+            "hr" => Ok(self.hr().hr_active_membership()?.map(|m| m.organization_id)),
+            #[cfg(feature = "press_workspace")]
+            "press" => Ok(self.press().press_active_membership()?.map(|m| m.organization_id)),
+            #[cfg(feature = "ops_workspace")]
+            "ops" => Ok(self.ops().ops_active_membership()?.map(|m| m.organization_id)),
+            #[cfg(feature = "sentinel_workspace")]
+            "sentinel" => Ok(self.sentinel().sentinel_active_membership()?.map(|m| m.organization_id)),
+            _ => Ok(None),
+        }
+    }
+
+    fn agent_organization_product(&self) -> bool {
+        matches!(self.domain(), "hr" | "press" | "ops" | "sentinel")
+    }
+
+    fn agent_require_proposal_scope(&self, id: &str) -> Result<()> {
+        if !self.agent_organization_product() {
+            return Ok(());
+        }
+        let recorded: Option<String> = self.db().conn.query_row(
+            "SELECT organization_id FROM agent_proposals WHERE id = ?1",
+            [id],
+            |r| r.get(0),
+        ).optional()?.ok_or_else(|| rejected("not_found"))?;
+        let current = self.agent_current_organization()?;
+        if recorded.is_none() || current.is_none() || recorded != current {
+            return Err(rejected("org_scope"));
+        }
+        Ok(())
+    }
+
     /// Withdraws what waits in a kind the organization turned off.
     pub(crate) fn agent_withdraw_capped(&self, caps: &[AgentCap]) -> Result<()> {
         for c in caps.iter().filter(|c| c.level == "off") {
@@ -748,6 +784,7 @@ impl Core {
     /// `Rejected`: `not_found`, `not_pending`.
     pub(crate) fn agent_decline(&self, id: &str) -> Result<AgentProposal> {
         self.agent_pending_only(id)?;
+        self.agent_require_proposal_scope(id)?;
         let (action, payload): (String, String) = self.db().conn.query_row(
             "SELECT action, payload FROM agent_proposals WHERE id = ?1",
             [id],
@@ -771,6 +808,7 @@ impl Core {
     /// `Rejected`: `not_found`, `not_done`, `cannot_undo` (the change can no
     /// longer be taken back).
     pub(crate) fn agent_undo(&self, id: &str) -> Result<AgentProposal> {
+        self.agent_require_proposal_scope(id)?;
         let (state, action, undo) = self.agent_row_parts(id)?;
         if state != "done" {
             return Err(rejected("not_done"));
@@ -887,12 +925,16 @@ impl Core {
     }
 
     fn agent_keep(&self, c: &Candidate, now: OffsetDateTime, origin: &str) -> Result<String> {
+        let organization = self.agent_current_organization()?;
+        if self.agent_organization_product() && organization.is_none() {
+            return Err(rejected("org_scope"));
+        }
         let id = Uuid::new_v4().to_string();
         let enc = |v: &Vec<String>| serde_json::to_string(v).unwrap_or_else(|_| "[]".into());
         self.db().conn.execute(
             "INSERT INTO agent_proposals (id, kind, action, dedupe, subject, args, payload, \
-             sources, state, created_at, expires_at, origin) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 'pending', ?9, ?10, ?11)",
+             sources, state, created_at, expires_at, origin, organization_id) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 'pending', ?9, ?10, ?11, ?12)",
             params![
                 id,
                 c.kind,
@@ -905,6 +947,7 @@ impl Core {
                 rfc(now),
                 rfc(now + time::Duration::days(PROPOSAL_DAYS)),
                 origin,
+                organization,
             ],
         )?;
         Ok(id)
@@ -946,6 +989,7 @@ impl Core {
     /// kept on the proposal (`failed`), not returned.
     fn agent_apply(&self, id: &str, by: &str, now: OffsetDateTime) -> Result<AgentProposal> {
         self.agent_pending_only(id)?;
+        self.agent_require_proposal_scope(id)?;
         let (action, payload): (String, String) = self.db().conn.query_row(
             "SELECT action, payload FROM agent_proposals WHERE id = ?1",
             [id],
