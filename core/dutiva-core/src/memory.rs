@@ -730,6 +730,29 @@ impl Store {
         if row.confirmed_at.is_none() || !row.synced() {
             return Err(CoreError::InvalidMemory);
         }
+        // A rejected withdrawal is unresolved, not a fresh permission to
+        // grant. Only a new explicit withdrawal may put it back in the queue.
+        let rejected_withdrawal: bool = self.conn.query_row(
+            "SELECT EXISTS (SELECT 1 FROM memory_outbox WHERE memory_id = ?1 \
+             AND state = 'rejected' AND op = 'consent' \
+             AND json_type(payload, '$.allow') = 'false')",
+            [id],
+            |r| r.get(0),
+        )?;
+        if rejected_withdrawal {
+            if allow {
+                return Err(CoreError::InvalidMemory);
+            }
+            // A fresh explicit withdrawal is privacy-preserving even if
+            // the earlier response was lost. Retain its original ordering
+            // and attempts. Never requeue a rejected positive grant here.
+            self.conn.execute(
+                "UPDATE memory_outbox SET state = 'pending', error = NULL \
+                 WHERE memory_id = ?1 AND state = 'rejected' AND op = 'consent' \
+                 AND json_type(payload, '$.allow') = 'false'",
+                [id],
+            )?;
+        }
         if row.assistant_consent_at.is_some() == allow {
             return Ok(());
         }
@@ -767,7 +790,12 @@ impl Store {
     /// Any SQLite failure.
     pub fn revoke_all_memory_consent(&self) -> Result<()> {
         let tx = self.conn.unchecked_transaction()?;
-        for row in self.rows("deleted_at IS NULL AND assistant_consent_at IS NOT NULL")? {
+        for row in self.rows(
+            "deleted_at IS NULL AND confirmed_at IS NOT NULL AND scope = 'synced' \
+             AND (assistant_consent_at IS NOT NULL OR EXISTS (SELECT 1 FROM memory_outbox \
+               WHERE memory_id = memories.id AND state = 'rejected' AND op = 'consent' \
+               AND json_type(payload, '$.allow') = 'false'))",
+        )? {
             self.set_memory_consent_in_transaction(&row.id, false)?;
         }
         Ok(tx.commit()?)
@@ -1834,6 +1862,39 @@ mod tests {
             [withdrawal.seq], |r| r.get(0),
         ).unwrap();
         assert_eq!(state, "rejected");
+    }
+
+    #[test]
+    fn rejected_withdrawal_requires_explicit_retry_before_new_grant() {
+        let s = store();
+        let id = s.remember("invest", &typed("Synthetic")).unwrap();
+        let create = s.pending_memory_ops().unwrap().remove(0);
+        s.memory_op_done(&create).unwrap();
+        s.set_memory_consent(&id, false).unwrap();
+        let withdrawal = s.pending_memory_ops().unwrap().remove(0);
+        s.memory_op_rejected(&withdrawal, "fixture_refusal").unwrap();
+        assert!(matches!(s.set_memory_consent(&id, true), Err(CoreError::InvalidMemory)));
+        assert!(ops(&s).is_empty());
+        s.set_memory_consent(&id, false).unwrap();
+        assert_eq!(s.pending_memory_ops().unwrap()[0].seq, withdrawal.seq);
+        assert!(!s.memory(&id).unwrap().assistant_may_read);
+        s.memory_op_done(&withdrawal).unwrap();
+        s.set_memory_consent(&id, true).unwrap();
+        assert_eq!(ops(&s), ["consent"]);
+    }
+
+    #[test]
+    fn local_revoke_all_requeues_rejected_withdrawals_even_if_already_off() {
+        let s = store();
+        let id = s.remember("invest", &typed("Synthetic")).unwrap();
+        let create = s.pending_memory_ops().unwrap().remove(0);
+        s.memory_op_done(&create).unwrap();
+        s.set_memory_consent(&id, false).unwrap();
+        let withdrawal = s.pending_memory_ops().unwrap().remove(0);
+        s.memory_op_rejected(&withdrawal, "fixture_refusal").unwrap();
+        s.revoke_all_memory_consent().unwrap();
+        assert_eq!(s.pending_memory_ops().unwrap()[0].seq, withdrawal.seq);
+        assert!(!s.memory(&id).unwrap().assistant_may_read);
     }
 
     #[test]
