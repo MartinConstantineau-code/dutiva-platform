@@ -1,0 +1,810 @@
+[
+  {
+    "id": "crm.search_contacts",
+    "params": [
+      {
+        "name": "query",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "lead",
+          "prospect",
+          "customer",
+          "partner",
+          "churned"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "crm.pipeline",
+    "params": []
+  },
+  {
+    "id": "crm.upcoming_followups",
+    "params": []
+  },
+  {
+    "id": "crm.add_contact",
+    "params": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "email",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "phone",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "company",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "role",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "lead",
+          "prospect",
+          "customer",
+          "partner",
+          "churned"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "crm.log_activity",
+    "params": [
+      {
+        "name": "type",
+        "type": "enum",
+        "required": true,
+        "enum": [
+          "call",
+          "email",
+          "meeting",
+          "note",
+          "task"
+        ]
+      },
+      {
+        "name": "summary",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "contact",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "company",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "deal",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "date",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "followUpDate",
+        "type": "date",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "crm.move_deal_stage",
+    "params": [
+      {
+        "name": "deal",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "stage",
+        "type": "enum",
+        "required": true,
+        "enum": [
+          "lead",
+          "qualified",
+          "proposal",
+          "negotiation",
+          "won",
+          "lost"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tasks.list",
+    "params": [
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "open",
+          "done",
+          "all"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tasks.create",
+    "params": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "priority",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ]
+      },
+      {
+        "name": "dueDate",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "details",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "tasks.complete",
+    "params": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "communications.list",
+    "params": [
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "draft",
+          "scheduled",
+          "sent"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "communications.log",
+    "params": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "audience",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "channel",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "email",
+          "meeting",
+          "intranet",
+          "letter",
+          "other"
+        ]
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "draft",
+          "scheduled",
+          "sent"
+        ]
+      },
+      {
+        "name": "scheduledFor",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "communications.mark_sent",
+    "params": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "governance.records",
+    "params": [
+      {
+        "name": "recordType",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "articles",
+          "bylaw",
+          "resolution",
+          "minutes",
+          "register"
+        ]
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "active",
+          "superseded",
+          "pending_review"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "governance.decisions",
+    "params": [
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "proposed",
+          "adopted",
+          "rescinded"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "governance.officers",
+    "params": []
+  },
+  {
+    "id": "governance.add_decision",
+    "params": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "proposed",
+          "adopted",
+          "rescinded"
+        ]
+      },
+      {
+        "name": "decidedBy",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "rationale",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "date",
+        "type": "date",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "governance.adopt_decision",
+    "params": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "governance.add_record",
+    "params": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "recordType",
+        "type": "enum",
+        "required": true,
+        "enum": [
+          "articles",
+          "bylaw",
+          "resolution",
+          "minutes",
+          "register"
+        ]
+      },
+      {
+        "name": "jurisdiction",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "effectiveDate",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "reviewDueDate",
+        "type": "date",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "finance.invoices",
+    "params": [
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "draft",
+          "issued",
+          "partial",
+          "paid",
+          "overdue",
+          "disputed",
+          "written_off",
+          "cancelled"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "finance.spend_requests",
+    "params": [
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "draft",
+          "submitted",
+          "approved",
+          "rejected",
+          "committed",
+          "cancelled"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "finance.obligations",
+    "params": [
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "planned",
+          "in_preparation",
+          "reviewed",
+          "filed",
+          "paid",
+          "confirmed",
+          "overdue",
+          "withdrawn"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "finance.mark_invoice_paid",
+    "params": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "finance.add_spend_request",
+    "params": [
+      {
+        "name": "purpose",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "amount",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "currency",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "CAD",
+          "USD",
+          "EUR",
+          "GBP"
+        ]
+      },
+      {
+        "name": "requester",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "finance.approve_spend",
+    "params": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "finance.add_obligation",
+    "params": [
+      {
+        "name": "type",
+        "type": "enum",
+        "required": true,
+        "enum": [
+          "income_tax",
+          "gst_hst",
+          "qst",
+          "payroll_source_deductions",
+          "employer_contributions",
+          "other"
+        ]
+      },
+      {
+        "name": "period",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "dueDate",
+        "type": "date",
+        "required": true
+      },
+      {
+        "name": "estimatedAmount",
+        "type": "number",
+        "required": false
+      },
+      {
+        "name": "jurisdiction",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "operations.projects",
+    "params": [
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "planning",
+          "active",
+          "on_hold",
+          "completed",
+          "cancelled"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "operations.vendors",
+    "params": [
+      {
+        "name": "vendorType",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "supplier",
+          "logistics",
+          "technology",
+          "professional_service"
+        ]
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "active",
+          "inactive",
+          "under_review"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "operations.logistics",
+    "params": []
+  },
+  {
+    "id": "operations.add_vendor",
+    "params": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "vendorType",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "supplier",
+          "logistics",
+          "technology",
+          "professional_service"
+        ]
+      },
+      {
+        "name": "contractExpiry",
+        "type": "date",
+        "required": false
+      },
+      {
+        "name": "notes",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "operations.deliver_shipment",
+    "params": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "operations.update_project",
+    "params": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "status",
+        "type": "enum",
+        "required": true,
+        "enum": [
+          "planning",
+          "active",
+          "on_hold",
+          "completed",
+          "cancelled"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "documents.list",
+    "params": [
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "draft",
+          "in_review",
+          "needs_revision",
+          "approved",
+          "sent_for_signature",
+          "partially_signed",
+          "signed",
+          "exported",
+          "archived",
+          "voided",
+          "deleted"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "documents.templates",
+    "params": [
+      {
+        "name": "match",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "documents.pending_signatures",
+    "params": []
+  },
+  {
+    "id": "documents.approve",
+    "params": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "documents.send_for_signature",
+    "params": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "email",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "security.incidents",
+    "params": [
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "open",
+          "contained",
+          "resolved",
+          "closed"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "security.risks",
+    "params": [
+      {
+        "name": "status",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "open",
+          "mitigated",
+          "accepted",
+          "closed"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "security.vendor_reviews",
+    "params": []
+  },
+  {
+    "id": "security.access_reviews",
+    "params": []
+  },
+  {
+    "id": "security.report_incident",
+    "params": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "severity",
+        "type": "enum",
+        "required": false,
+        "enum": [
+          "critical",
+          "high",
+          "medium",
+          "low"
+        ]
+      },
+      {
+        "name": "summary",
+        "type": "string",
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "security.resolve_incident",
+    "params": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "security.complete_access_review",
+    "params": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true
+      }
+    ]
+  }
+]
