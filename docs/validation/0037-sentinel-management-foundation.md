@@ -139,3 +139,26 @@ compromised keys, establish key custody/rotation and revoke linked
 command grants atomically with offboarding. A real client-side agent
 must keep private keys in the supported platform's secure store.
 No real client systems or credentials were used.
+
+## Sixth tranche: integrated enrollment and signed admission
+
+The test-only `tool/sentinel_integration_contract.test.mjs` reuses the
+enrollment and signature fixtures and models transactional admission,
+dispatch revalidation and signed device receipts. Signer trust is looked
+up by tenant and signer ID. Exact canonical approval is required even
+for a correctly signed modified command. The fixture rejects replay,
+expired or revoked authority at dispatch, replacement enrollment and
+foreign or revoked device receipt keys. A successful signed receipt
+moves a run only to awaiting independent verification.
+
+Local Node 22.16.0: 19 tests passed (13 existing plus six integration
+cases); Python 3.13.5: six existing admission tests passed. There are 25
+executed tests and 12 unexecuted Rust tests across the branch. This is
+an in-memory integration fixture, not a deployed agent or backend.
+Its grant is simplified; the separate SQLite admission fixture exercises
+more detailed scope matching and durable audit transactions. No actual
+network transport, independent evidence collector, timeout reconciliation,
+durable integration ledger or production key management is implemented.
+A revoked device receipt leaves an applying run unresolved; production
+must reconcile it without assuming no external change occurred. No
+client system was modified.

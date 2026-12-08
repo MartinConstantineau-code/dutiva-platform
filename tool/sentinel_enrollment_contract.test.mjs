@@ -140,3 +140,6 @@ test('offboarding withdraws unredeemed invitations', t => {
   assert.equal(offboard(db,'tenant-a','asset-a','admin-a'),true);
   assert.equal(redeem(db,request),null);
 });
+
+// Shared only by the isolated integration fixture.
+export { fixture, issue, redeem, deviceRequest, offboard, atomic, hash, publicBytes };

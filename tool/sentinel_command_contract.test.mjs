@@ -129,3 +129,6 @@ test('signature verification is not replay protection', () => {
   assert.equal(matchesSignature(envelope, payload, signature, publicKey, 1100), true);
   assert.equal(matchesSignature(envelope, payload, signature, publicKey, 1100), true);
 });
+
+// Shared only by the isolated integration fixture.
+export { canonical, sha256, matchesSignature };
