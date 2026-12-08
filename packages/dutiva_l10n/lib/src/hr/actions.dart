@@ -40,8 +40,13 @@ abstract final class HrActions {
   );
   static const failed = Msg(
     // [FR self-authored]
-    'The action couldn’t complete — nothing was changed.',
-    'L’action n’a pas abouti — rien n’a été modifié.',
+    'The action couldn’t complete.',
+    'L’action n’a pas abouti.',
+  );
+  static const staleProposal = Msg(
+    // [FR self-authored]
+    'This proposal is no longer current. Ask Ellis again before confirming it.',
+    'Cette proposition n’est plus à jour. Demandez à nouveau à Ellis avant de la confirmer.',
   );
   static const offline = Msg(
     // [FR self-authored]

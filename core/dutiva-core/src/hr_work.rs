@@ -1013,6 +1013,10 @@ impl<'a> HrCoreRef<'a> {
         self.core.fresh_session()
     }
 
+    pub(crate) fn sync(&self) -> Result<crate::api::SyncReport> {
+        self.core.sync()
+    }
+
     pub(crate) fn renew(&self, session: &Session) -> Result<Session> {
         self.core.renew(session)
     }
@@ -1627,10 +1631,90 @@ mod tests {
         closing: Vec<(String, String)>,
         /// The server's next refusal of a deletion (`billing_active`…).
         refuse_close: Option<String>,
+        /// Server-filed advisor proposals: id -> (tool, exact payload, settled).
+        agent_actions: BTreeMap<String, (String, Value, bool)>,
+        /// Proposal ids a declined card asked the server to withdraw.
+        agent_withdrawals: Vec<String>,
+        /// The immutable organization behind each server-filed proposal.
+        agent_action_orgs: BTreeMap<String, String>,
     }
 
     #[derive(Clone, Default)]
     struct Fake(Arc<Mutex<Server>>);
+
+    /// The one exact target the server-filed payload names, or none when a
+    /// title is absent or ambiguous. Exact matches win; partial titles are
+    /// only a fallback, mirroring the filing endpoint.
+    fn fake_target(s: &Server, org: &str, tool: &str, payload: &Value) -> Option<String> {
+        let table = if tool.starts_with("tasks.") {
+            "compliance_tasks"
+        } else if tool.starts_with("communications.") {
+            "hr_communications"
+        } else {
+            "hr_generated_documents"
+        };
+        let keys: &[&str] = if table == "hr_generated_documents" {
+            &["title_en", "title_fr", "ref"]
+        } else {
+            &["title"]
+        };
+        let needle = payload["title"]
+            .as_str()
+            .unwrap_or_default()
+            .trim()
+            .to_lowercase();
+        if needle.is_empty() {
+            return None;
+        }
+        let rows: Vec<&Value> = s
+            .tables
+            .get(table)?
+            .values()
+            .filter(|row| row["organization_id"].as_str() == Some(org))
+            .collect();
+        let exact: Vec<String> = rows
+            .iter()
+            .filter(|row| {
+                keys.iter().any(|key| {
+                    row[*key].as_str().unwrap_or_default().trim().to_lowercase() == needle
+                })
+            })
+            .filter_map(|row| row["id"].as_str().map(str::to_owned))
+            .collect();
+        let partial: Vec<String> = rows
+            .iter()
+            .filter(|row| {
+                keys.iter().any(|key| {
+                    row[*key]
+                        .as_str()
+                        .unwrap_or_default()
+                        .trim()
+                        .to_lowercase()
+                        .contains(&needle)
+                })
+            })
+            .filter_map(|row| row["id"].as_str().map(str::to_owned))
+            .collect();
+        let matches = if exact.is_empty() { partial } else { exact };
+        (matches.len() == 1).then(|| matches[0].clone())
+    }
+
+    fn target_required(tool: &str) -> bool {
+        !matches!(tool, "tasks.create" | "communications.log")
+    }
+
+    /// The agent layer's role floor: member-and-above for tasks, owner/admin
+    /// where the record itself carries legal or organization-wide effect.
+    fn agent_role_writes(tool: &str, role: &str) -> bool {
+        if tool.starts_with("tasks.") {
+            matches!(
+                role,
+                "member" | "professional" | "manager" | "admin" | "owner"
+            )
+        } else {
+            matches!(role, "admin" | "owner")
+        }
+    }
 
     impl Remote for Fake {
         fn domain(&self) -> &'static str {
@@ -1856,7 +1940,7 @@ mod tests {
                 Vec::new,
                 |rows| {
                     rows.values()
-                        .filter(|r| r["organization_id"] == org)
+                        .filter(|r| r["organization_id"].as_str() == Some(org))
                         .cloned()
                         .collect()
                 },
@@ -1969,6 +2053,7 @@ mod tests {
                 _ => Ok(Value::Null),
             }
         }
+        #[allow(clippy::too_many_lines)] // one fixture server models the small backend surface
         fn call_function(&self, _: &str, name: &str, body: &Value) -> Result<Value> {
             if name == "create-support-ticket" {
                 assert_eq!(body["category"], json!("privacy"));
@@ -1999,6 +2084,140 @@ mod tests {
                 self.0.lock().unwrap().invites += 1;
                 return Ok(json!({"sent": 1}));
             }
+            if name == "advisor-agent-action" {
+                let mut s = self.0.lock().unwrap();
+                let org = body["organization_id"].as_str().unwrap().to_owned();
+                let id = body["proposal_id"].as_str().unwrap();
+                if s.agent_action_orgs.get(id) != Some(&org) {
+                    return Err(CoreError::Rejected("not_found".into()));
+                }
+                let Some((tool, payload, consumed)) = s.agent_actions.get(id).cloned() else {
+                    return Err(CoreError::Rejected("not_found".into()));
+                };
+                if body["withdraw"] == true {
+                    if consumed {
+                        return Ok(json!({"status":"already"}));
+                    }
+                    if let Some(row) = s.agent_actions.get_mut(id) {
+                        row.2 = true;
+                    }
+                    s.agent_withdrawals.push(id.to_owned());
+                    return Ok(json!({"status":"withdrawn"}));
+                }
+                if consumed {
+                    return Err(CoreError::Rejected("replayed".into()));
+                }
+                if let Some(row) = s.agent_actions.get_mut(id) {
+                    row.2 = true;
+                }
+                let table = if tool.starts_with("tasks.") {
+                    "compliance_tasks"
+                } else if tool.starts_with("communications.") {
+                    "hr_communications"
+                } else {
+                    "hr_generated_documents"
+                };
+                let rows = s.tables.entry(table.into()).or_default();
+                let target = payload["targetId"].as_str().map(str::to_owned);
+                let found = target.and_then(|id| {
+                    rows.get(&id)
+                        .filter(|r| r["organization_id"].as_str() == Some(org.as_str()))
+                        .and(Some(id))
+                });
+                let now = "2026-11-23T12:00:00+00:00";
+                let outcome = match tool.as_str() {
+                    "tasks.create" => {
+                        let id = Uuid::new_v4().to_string();
+                        rows.insert(id.clone(), json!({
+                            "id": id, "organization_id": org,
+                            "title": payload["title"], "description": payload["details"],
+                            "category": "general", "priority": payload["priority"].as_str().unwrap_or("medium"),
+                            "status": "open", "due_at": payload["dueDate"], "completed_at": null,
+                            "metadata": {"source": "advisor_action"}, "created_at": now, "updated_at": now,
+                        }));
+                        json!({"status":"done","entity_id":id,"count":0,
+                               "items":[{"title":payload["title"]}]})
+                    }
+                    "tasks.complete" => {
+                        let Some(id) = found else {
+                            return Err(CoreError::Rejected("not_found".into()));
+                        };
+                        let row = rows.get_mut(&id).unwrap();
+                        let status = if row["status"] == "completed" {
+                            "already"
+                        } else {
+                            "done"
+                        };
+                        row["status"] = json!("completed");
+                        row["completed_at"] = json!(now);
+                        json!({"status":status,"entity_id":id,"count":0,
+                               "items":[{"title":row["title"]}]})
+                    }
+                    "communications.log" => {
+                        let id = Uuid::new_v4().to_string();
+                        let status = payload["status"].as_str().unwrap_or("draft");
+                        rows.insert(id.clone(), json!({
+                            "id": id, "organization_id": org, "title": payload["title"],
+                            "audience": payload["audience"], "channel": payload["channel"].as_str().unwrap_or("other"),
+                            "status": status, "scheduled_for": payload["scheduledFor"],
+                            "sent_on": if status == "sent" { json!("2026-11-23") } else { Value::Null },
+                            "note": payload["note"], "created_at": now, "updated_at": now,
+                        }));
+                        json!({"status":"done","entity_id":id,"count":0,
+                               "items":[{"title":payload["title"],"detail":status}]})
+                    }
+                    "communications.mark_sent" => {
+                        let Some(id) = found else {
+                            return Err(CoreError::Rejected("not_found".into()));
+                        };
+                        let row = rows.get_mut(&id).unwrap();
+                        let status = if row["status"] == "sent" {
+                            "already"
+                        } else {
+                            "done"
+                        };
+                        row["status"] = json!("sent");
+                        row["sent_on"] = json!("2026-11-23");
+                        json!({"status":status,"entity_id":id,"count":0,
+                               "items":[{"title":row["title"]}]})
+                    }
+                    "documents.approve" => {
+                        let doc = found
+                            .as_deref()
+                            .and_then(|id| rows.get_mut(id))
+                            .filter(|r| r["organization_id"].as_str() == Some(org.as_str()));
+                        let Some(row) = doc else {
+                            return Err(CoreError::Rejected("not_found".into()));
+                        };
+                        let status = if row["status"] == "approved" {
+                            "already"
+                        } else {
+                            "done"
+                        };
+                        row["status"] = json!("approved");
+                        json!({"status":status,"entity_id":row["id"],"count":0,
+                               "items":[{"title":format!("{} — {}", row["ref"].as_str().unwrap_or_default(), row["title_en"].as_str().unwrap_or_default())}]})
+                    }
+                    "documents.send_for_signature" => {
+                        let doc = found
+                            .as_deref()
+                            .and_then(|id| rows.get_mut(id))
+                            .filter(|r| r["organization_id"].as_str() == Some(org.as_str()));
+                        let Some(row) = doc else {
+                            return Err(CoreError::Rejected("not_found".into()));
+                        };
+                        if row["signature_status"] != "not_sent" {
+                            return Err(CoreError::Rejected("already_sent".into()));
+                        }
+                        row["status"] = json!("sent_for_signature");
+                        row["signature_status"] = json!("sent");
+                        json!({"status":"done","entity_id":row["id"],"count":0,
+                               "items":[{"title":row["ref"]}]})
+                    }
+                    _ => return Err(CoreError::Rejected("unknown_tool".into())),
+                };
+                return Ok(outcome);
+            }
             assert_eq!(name, "advisor-chat");
             let mut s = self.0.lock().unwrap();
             s.advisor_calls.push(body.clone());
@@ -2014,6 +2233,55 @@ mod tests {
             if let Some(Value::Object(extra)) = &s.advisor_extra {
                 for (k, v) in extra {
                     response[k] = v.clone();
+                }
+            }
+            if let Some(actions) = response["proposedActions"].as_array_mut() {
+                for action in actions {
+                    let tool = action["toolId"].as_str().unwrap_or_default().to_owned();
+                    let writes = matches!(
+                        tool.as_str(),
+                        "tasks.create"
+                            | "tasks.complete"
+                            | "communications.log"
+                            | "communications.mark_sent"
+                            | "documents.approve"
+                            | "documents.send_for_signature"
+                    );
+                    if !writes || !agent_role_writes(&tool, &s.role) {
+                        continue;
+                    }
+                    let pid = Uuid::new_v4().to_string();
+                    let mut params = action["params"].clone();
+                    let mut exact = params.clone();
+                    if let Some(obj) = exact.as_object_mut() {
+                        obj.remove("__serverProposalId");
+                        obj.remove("__serverOrganizationId");
+                    }
+                    let org = body["organization_id"].as_str().unwrap_or_default();
+                    let mut wire_target = None;
+                    if target_required(&tool)
+                        && let Some(target) = fake_target(&s, org, &tool, &exact)
+                    {
+                        exact["targetId"] = json!(target.clone());
+                        wire_target = Some(target);
+                    }
+                    if target_required(&tool) && wire_target.is_none() {
+                        continue;
+                    }
+                    if let Some(obj) = params.as_object_mut() {
+                        if let Some(target) = wire_target {
+                            obj.insert("__serverTargetId".into(), json!(target));
+                        }
+                        obj.insert("__serverProposalId".into(), json!(pid));
+                        obj.insert(
+                            "__serverOrganizationId".into(),
+                            body["organization_id"].clone(),
+                        );
+                    }
+                    action["params"] = params;
+                    s.agent_actions
+                        .insert(pid.clone(), (tool.clone(), exact, false));
+                    s.agent_action_orgs.insert(pid, org.to_owned());
                 }
             }
             Ok(json!({"data": {
@@ -2044,6 +2312,33 @@ mod tests {
         );
         core.verify_code("owner@example.ca", "123456").unwrap();
         core
+    }
+
+    /// A wire param object as the server's proposal filing emits it: the exact
+    /// action params plus routing identity. The fake server keeps the exact
+    /// payload under that id, as the real table does.
+    fn advisor_wire_params(fake: &Fake, tool: &str, params: Value) -> String {
+        let mut s = fake.0.lock().unwrap();
+        let pid = Uuid::new_v4().to_string();
+        let org = s.orgs[0].0.clone();
+        let original = params;
+        let mut exact = original.clone();
+        let mut wire_target = None;
+        if target_required(tool) {
+            let target = fake_target(&s, &org, tool, &exact).expect("one target");
+            exact["targetId"] = json!(target.clone());
+            wire_target = Some(target);
+        }
+        s.agent_actions
+            .insert(pid.clone(), (tool.to_owned(), exact.clone(), false));
+        s.agent_action_orgs.insert(pid.clone(), org.clone());
+        let mut params = original;
+        if let Some(target) = wire_target {
+            params["__serverTargetId"] = json!(target);
+        }
+        params["__serverProposalId"] = json!(pid);
+        params["__serverOrganizationId"] = json!(org);
+        params.to_string()
     }
 
     #[test]
@@ -3081,6 +3376,7 @@ Leave: two weeks.
             .hr_run_action("tasks.create", &r.actions[0].params, "en", "2026-11-23")
             .unwrap();
         assert_eq!(created.status, "done");
+        core.sync().unwrap();
         let task = core
             .hr()
             .hr_tasks()
@@ -3090,21 +3386,21 @@ Leave: two weeks.
             .unwrap();
         assert_eq!(task.due_date.as_deref(), Some("2026-12-01"));
         assert_eq!(task.priority, "medium");
-        let finish = r#"{"title":"first-aid kit"}"#;
+        let finish =
+            advisor_wire_params(&fake, "tasks.complete", json!({"title": "first-aid kit"}));
         assert_eq!(
             core.hr()
-                .hr_run_action("tasks.complete", finish, "en", "2026-11-23")
+                .hr_run_action("tasks.complete", &finish, "en", "2026-11-23")
                 .unwrap()
                 .status,
             "done"
         );
-        assert_eq!(
+        assert!(matches!(
             core.hr()
-                .hr_run_action("tasks.complete", finish, "en", "2026-11-23")
-                .unwrap()
-                .status,
-            "already"
-        );
+                .hr_run_action("tasks.complete", &finish, "en", "2026-11-23"),
+            Err(CoreError::Rejected(c)) if c == "replayed"
+        ));
+        core.sync().unwrap();
         let open = core
             .hr()
             .hr_run_action("tasks.list", "{}", "en", "2026-11-23")
@@ -3120,24 +3416,29 @@ Leave: two weeks.
         );
 
         // The message log records; marking one sent stamps the member's day.
+        let log_params = advisor_wire_params(
+            &fake,
+            "communications.log",
+            json!({"title": "Holiday hours", "audience": "All staff"}),
+        );
         let logged = core
             .hr()
-            .hr_run_action(
-                "communications.log",
-                r#"{"title":"Holiday hours","audience":"All staff"}"#,
-                "en",
-                "2026-11-23",
-            )
+            .hr_run_action("communications.log", &log_params, "en", "2026-11-23")
             .unwrap();
         assert_eq!(logged.items[0].detail.as_deref(), Some("draft"));
         core.hr()
             .hr_run_action(
                 "communications.mark_sent",
-                r#"{"title":"holiday"}"#,
+                &advisor_wire_params(
+                    &fake,
+                    "communications.mark_sent",
+                    json!({"title": "holiday"}),
+                ),
                 "en",
                 "2026-11-23",
             )
             .unwrap();
+        core.sync().unwrap();
         let rec = &core.hr().hr_records("communication", None).unwrap()[0];
         let value = |k: &str| {
             rec.values
@@ -3162,7 +3463,7 @@ Leave: two weeks.
         };
         assert_eq!(
             refused("documents.approve", r#"{"title":"Offer"}"#),
-            "not_found"
+            "server_proposal_required"
         );
         assert_eq!(
             refused("tasks.create", r#"{"title":"x","owner":"me"}"#),
@@ -3177,11 +3478,13 @@ Leave: two weeks.
                 "documents.send_for_signature",
                 r#"{"title":"Offer","email":"ada"}"#
             ),
-            "not_found"
+            "server_proposal_required"
         );
 
-        // A member writes tasks, but not documents or the message log: the
-        // card says so, and running it anyway is refused.
+        // A member may use an assistant task proposal, but not documents or
+        // the message log: the server withholds those proposal identities,
+        // the card says so, and a direct local bypass has no server proposal
+        // to execute.
         fake.0.lock().unwrap().role = "member".into();
         core.sync().unwrap();
         propose(true, false);
@@ -3190,13 +3493,15 @@ Leave: two weeks.
             .hr_advisor_send(None, "Approve the offer", "en")
             .unwrap();
         assert!(r.actions[0].allowed && !r.actions[1].allowed);
+        assert!(r.actions[0].params.contains("__serverProposalId"));
+        assert!(!r.actions[1].params.contains("__serverProposalId"));
         assert_eq!(
             refused("documents.approve", r#"{"title":"Offer"}"#),
-            "not_allowed"
+            "server_proposal_required"
         );
         assert_eq!(
             refused("communications.log", r#"{"title":"x"}"#),
-            "not_allowed"
+            "server_proposal_required"
         );
         assert_eq!(
             core.hr()
@@ -4529,6 +4834,93 @@ Leave: two weeks.
         }
 
         #[test]
+        fn an_advisor_proposal_keeps_its_origin_after_workspace_switching() {
+            let fake = Fake::default();
+            let core = core(&fake);
+            core.hr().hr_create_organization("Maple", None).unwrap();
+            core.sync().unwrap();
+            let maple = core
+                .hr()
+                .hr_active_membership()
+                .unwrap()
+                .unwrap()
+                .organization_id;
+            let zinc = Uuid::new_v4().to_string();
+            fake.0
+                .lock()
+                .unwrap()
+                .orgs
+                .push((zinc.clone(), "Zinc".into()));
+            core.hr().hr_door().unwrap();
+            let propose = |title: &str| {
+                fake.0.lock().unwrap().advisor_extra = Some(json!({
+                    "route": {"responseMode": "hr", "actionsAllowed": true},
+                    "proposedActions": [
+                        {"toolId": "tasks.create", "summary": "Add a task",
+                         "params": {"title": title}}
+                    ]
+                }));
+                core.hr()
+                    .hr_advisor_send(None, "Add a task", "en")
+                    .unwrap()
+                    .actions[0]
+                    .params
+                    .clone()
+            };
+            let first = propose("Maple first");
+            let altered = propose("Maple second");
+            core.hr().set_hr_active_organization(&zinc).unwrap();
+
+            core.hr()
+                .hr_run_action("tasks.create", &first, "en", "2026-11-23")
+                .unwrap();
+            let mut wire: Value = serde_json::from_str(&altered).unwrap();
+            wire["__serverOrganizationId"] = json!(zinc);
+            assert!(matches!(
+                core.hr()
+                    .hr_run_action("tasks.create", &wire.to_string(), "en", "2026-11-23"),
+                Err(CoreError::Rejected(c)) if c == "not_found"
+            ));
+
+            let fake = fake.0.lock().unwrap();
+            let rows = &fake.tables["compliance_tasks"];
+            assert!(
+                rows.values()
+                    .any(|row| row["organization_id"] == maple && row["title"] == "Maple first")
+            );
+            assert!(!rows.values().any(|row| row["title"] == "Maple second"));
+        }
+
+        #[test]
+        fn a_declined_advisor_proposal_withdraws_its_server_identity() {
+            let fake = Fake::default();
+            let core = core(&fake);
+            core.hr().hr_create_organization("Maple", None).unwrap();
+            core.sync().unwrap();
+            fake.0.lock().unwrap().advisor_extra = Some(json!({
+                "route": {"responseMode": "hr", "actionsAllowed": true},
+                "proposedActions": [
+                    {"toolId": "tasks.create", "summary": "Add a task",
+                     "params": {"title": "Post the poster"}}
+                ]
+            }));
+            core.agent_set_level("suggest").unwrap();
+            core.hr().hr_advisor_send(None, "Add a task", "en").unwrap();
+            let proposal = core.agent_proposals().unwrap().remove(0);
+
+            core.agent_decline(&proposal.id).unwrap();
+
+            let fake = fake.0.lock().unwrap();
+            assert_eq!(fake.agent_withdrawals.len(), 1);
+            assert!(
+                !fake
+                    .tables
+                    .get("compliance_tasks")
+                    .is_some_and(|rows| rows.values().any(|row| row["title"] == "Post the poster"))
+            );
+        }
+
+        #[test]
         fn an_answers_writes_are_one_plan_run_in_order_and_undone() {
             use crate::hr_actions::{HR_ADVISOR_ACTION, HR_ADVISOR_PLAN};
             let fake = Fake::default();
@@ -4544,6 +4936,7 @@ Leave: two weeks.
                     ..HrTask::default()
                 })
                 .unwrap();
+            core.sync().unwrap();
             fake.0.lock().unwrap().advisor_extra = Some(json!({
                 "route": {"responseMode": "hr", "actionsAllowed": true},
                 "proposedActions": [
@@ -4619,12 +5012,23 @@ Leave: two weeks.
             let core = core(&fake);
             core.hr().hr_create_organization("Maple", None).unwrap();
             core.sync().unwrap();
+            let gone = core
+                .hr()
+                .hr_save_task(HrTask {
+                    title: "No such task".into(),
+                    category: "general".into(),
+                    priority: "medium".into(),
+                    status: "open".into(),
+                    ..HrTask::default()
+                })
+                .unwrap();
+            core.sync().unwrap();
             fake.0.lock().unwrap().advisor_extra = Some(json!({
                 "route": {"responseMode": "hr", "actionsAllowed": true},
                 "proposedActions": [
                     {"toolId": "tasks.create", "summary": "Add the first task",
                      "params": {"title": "First task"}},
-                    {"toolId": "tasks.complete", "summary": "Finish a missing task",
+                    {"toolId": "tasks.complete", "summary": "Finish a task gone by approval",
                      "params": {"title": "No such task"}},
                     {"toolId": "tasks.create", "summary": "Add the third task",
                      "params": {"title": "Third task"}}
@@ -4634,6 +5038,13 @@ Leave: two weeks.
             core.hr()
                 .hr_advisor_send(None, "Do these together", "en")
                 .unwrap();
+            fake.0
+                .lock()
+                .unwrap()
+                .tables
+                .get_mut("compliance_tasks")
+                .unwrap()
+                .remove(&gone);
             let plan = core.agent_proposals().unwrap().remove(0);
             assert_eq!(plan.action, HR_ADVISOR_PLAN);
             assert_eq!(plan.steps.len(), 3);
