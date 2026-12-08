@@ -21,6 +21,10 @@ case "$mode" in
     require npm
     (cd tool/hr-vitest && npm ci --ignore-scripts >/dev/null && npm test)
     ;;
+  hr-scanner)
+    require node
+    node backends/hr/services/attachment-scanner/harness.cjs
+    ;;
   hr-deno)
     require deno
     (
@@ -35,8 +39,8 @@ case "$mode" in
     (
       cd backends/invest
       mapfile -t entrypoints < <(find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts | sort)
-      deno test --allow-all --import-map=../../tool/backend-deno-imports.json supabase/functions/
-      deno check --import-map=../../tool/backend-deno-imports.json "${entrypoints[@]}"
+      deno test --allow-all --import-map=../../tool/backend-deno-imports.json --lock=../../tool/backend-deno-invest.lock supabase/functions/
+      deno check --import-map=../../tool/backend-deno-imports.json --lock=../../tool/backend-deno-invest.lock "${entrypoints[@]}"
     )
     ;;
   wellness-deno)
@@ -44,8 +48,8 @@ case "$mode" in
     (
       cd backends/wellness
       mapfile -t entrypoints < <(find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts | sort)
-      deno test --allow-all --import-map=../../tool/backend-deno-imports.json supabase/functions/
-      deno check --import-map=../../tool/backend-deno-imports.json "${entrypoints[@]}"
+      deno test --allow-all --import-map=../../tool/backend-deno-imports.json --lock=../../tool/backend-deno-wellness.lock supabase/functions/
+      deno check --import-map=../../tool/backend-deno-imports.json --lock=../../tool/backend-deno-wellness.lock "${entrypoints[@]}"
     )
     ;;
   invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql)
@@ -87,7 +91,7 @@ case "$mode" in
     fi
     ;;
   *)
-    echo "Usage: bash tool/backend_checks_local.sh {integrity|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|hr-vitest|hr-deno|invest-deno|wellness-deno|ops-deno|press-deno|sentinel-deno}" >&2
+    echo "Usage: bash tool/backend_checks_local.sh {integrity|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|hr-vitest|hr-scanner|hr-deno|invest-deno|wellness-deno|ops-deno|press-deno|sentinel-deno}" >&2
     exit 2
     ;;
 esac
