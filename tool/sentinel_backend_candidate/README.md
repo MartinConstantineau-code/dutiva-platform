@@ -130,3 +130,29 @@ key custody/rotation and recovery, actual ownership verification,
 current policy registry, protected audit, concurrent PostgreSQL tests,
 client UX and agent offboarding/uninstall verification. Never log the
 returned invitation token. No SQL or native security changes were made.
+
+## Consolidated enrollment candidate and validation
+
+The unreleased proof format is now V2: the signed LF-terminated message
+also binds the SHA-256 invitation token digest. A V1 signature is not
+accepted. The new `managed_enrollment_service.mjs` binds verified proof
+to the exact five consumption RPC arguments and returns a generic
+refusal/unavailable result without logging secrets. It is tested with
+an injected fake RPC, not a deployed Deno endpoint. Before wiring it
+to an actual database, require TLS, bounded request parsing, rate
+limits, a dedicated scoped principal, independent ownership checks
+and an actual PostgreSQL integration test. The broad service-role
+consume privilege is a production blocker, not a trusted proof
+boundary. Migration 0015 now requires the public key and a matching
+fingerprint; this assumes the earlier candidates have never been
+deployed or populated. Existing records must not be silently migrated.
+The superseded-invitation SQL test now uses its own correct token digest.
+
+Local validation from the platform root:
+`bash tool/sentinel_validate.sh local` (fixtures and optional lab),
+`bash tool/sentinel_validate.sh rust` and
+`bash tool/sentinel_validate.sh native` (strict: no skips).
+The dedicated native CI job is enabled only after provisioning a
+disposable runner tagged sentinel-disposable-lab and setting
+SENTINEL_NATIVE_LAB_RUNNER=1. An absent runner or skipped job is
+not native release evidence.

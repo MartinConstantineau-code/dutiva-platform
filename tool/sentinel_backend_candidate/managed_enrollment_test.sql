@@ -21,16 +21,17 @@ select pg_temp.eq(public.sentinel_managed_invite(:'maple',:'host'),
   null::jsonb,'member invite refused');
 select pg_temp.as_user(:'ada');
 -- Capture only digest and invitation id in psql variables.
-select (i->>'invitation') as first_invite from
-  (select public.sentinel_managed_invite(:'maple',:'host') i) s \gset
+select (i->>'invitation') as first_invite,
+  encode(extensions.digest(convert_to(i->>'token','UTF8'),'sha256'),'hex') as first_digest
+  from (select public.sentinel_managed_invite(:'maple',:'host') i) s \gset
 select (i->>'invitation') as second_invite,
   encode(extensions.digest(convert_to(i->>'token','UTF8'),'sha256'),'hex') as second_digest
   from (select public.sentinel_managed_invite(:'maple',:'host') i) s \gset
 
 -- This simulates the trusted service boundary; SQL does not verify Ed25519.
 set role service_role;
-select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host',:'first_invite',
-  :'second_digest',repeat('a',64)),null::uuid,'superseded invite refused');
+select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host', :'first_invite',
+  :'first_digest',repeat('a',64)),null::uuid,'superseded invite refused');
 select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host',:'second_invite',
   repeat('0',64),repeat('a',64)),null::uuid,'wrong token refused');
 select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'dom',:'second_invite',

@@ -532,3 +532,23 @@ native namespace tests passed (108 total). One firewall mutation skipped
 and 12 Rust tests remain unexecuted. PostgreSQL and Deno unavailable;
 candidate SQL tests are authored, not executed. Backend permissions and
 CI quota remain blocked; no production deployment or merge.
+
+## Consolidation: rounds 21–23
+
+Re-audited the four backend candidates against the backend's existing
+schema, RPC and role conventions. Corrected the unreleased enrollment
+signature format to bind the invitation token digest (V2), added a
+proof-to-consumption service boundary with five tests, strengthened
+the candidate public-key constraint and corrected the superseded
+invitation SQL fixture. SQL remains unexecuted. The service boundary
+has no endpoint and still needs a dedicated scoped DB principal;
+ordinary service-role bypass is a release blocker.
+
+Consolidated overlapping Python/Node/Rust CI jobs and added a strict
+native gate for an explicitly provisioned disposable lab runner.
+Local unified validation passed 64 Python, 47 Node and two real
+namespace tests (113 total), with one skipped native mutation test.
+Strict native mode returned nonzero as intended because nftables is
+absent. Rust, PostgreSQL and Deno remain unavailable. No production
+capability was enabled or merged. See the integration handoff for
+remaining dependency-ordered work and release acceptance gates.

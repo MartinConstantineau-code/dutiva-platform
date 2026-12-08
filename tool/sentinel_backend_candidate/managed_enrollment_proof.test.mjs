@@ -7,8 +7,9 @@ const hash = v => createHash('sha256').update(v).digest('hex');
 async function fixture() {
   const pair = await crypto.subtle.generateKey('Ed25519',true,['sign','verify']);
   const pub = new Uint8Array(await crypto.subtle.exportKey('raw',pair.publicKey));
-  const sig = new Uint8Array(await crypto.subtle.sign('Ed25519',pair.privateKey,enrollmentMessage(scope,hash(pub))));
-  return {pub,sig,token:randomBytes(32).toString('hex')};
+  const token = randomBytes(32).toString('hex');
+  const sig = new Uint8Array(await crypto.subtle.sign('Ed25519',pair.privateKey,enrollmentMessage(scope,hash(pub),hash(token))));
+  return {pub,sig,token};
 }
 test('proof binds exact raw public key and returns only digests and public material',async()=>{
   const f=await fixture();
@@ -30,9 +31,9 @@ test('malformed proof, token and scope fail closed',async()=>{
   assert.equal(await verifyEnrollmentProof(scope,f.token,f.pub,f.sig.subarray(1)),null);
   assert.equal(await verifyEnrollmentProof({...scope,asset:'bad'},f.token,f.pub,f.sig),null);
 });
-test('proof alone does not validate token or consume invitation',async()=>{
+test('substituted invitation secret fails; valid proof does not consume invitation',async()=>{
   const f=await fixture(), other=randomBytes(32).toString('hex');
   const a=await verifyEnrollmentProof(scope,f.token,f.pub,f.sig), b=await verifyEnrollmentProof(scope,other,f.pub,f.sig);
-  assert.notEqual(a.tokenDigest,b.tokenDigest);
-  assert.equal(a.keyFingerprint,b.keyFingerprint);
+  assert.equal(b,null);
+  assert.deepEqual(await verifyEnrollmentProof(scope,f.token,f.pub,f.sig),a);
 });

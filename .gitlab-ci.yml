@@ -26,111 +26,24 @@ adr-links:
   script:
   - dart tool/check_docs.dart --adr-links-only
 
-# ADR-0037's inert policy contract, no backend or native privileges needed.
+# ADR-0037 fixture suites: one job per toolchain, no duplicate Node imports.
 sentinel-management-contract:
   stage: test
   image: rust:1.99.1
   script:
-  - rustc --edition=2024 --test core/dutiva-core/src/sentinel_management.rs -o /tmp/sentinel-management-tests
-  - /tmp/sentinel-management-tests
+  - bash tool/sentinel_validate.sh rust
 
-# ADR-0037 cross-language signed-command fixture; no device or credentials.
-sentinel-command-contract:
+sentinel-python-contracts:
+  stage: test
+  image: python:3.13.5
+  script:
+  - bash tool/sentinel_validate.sh python
+
+sentinel-node-contracts:
   stage: test
   image: node:22.16.0
   script:
-  - node --test tool/sentinel_command_contract.test.mjs
-
-# ADR-0037 synthetic durable admission model; no live database.
-sentinel-admission-contract:
-  stage: test
-  image: python:3.13.5
-  script:
-  - python tool/sentinel_admission_test.py
-
-# ADR-0037 enrollment proof-of-possession and offboarding fixture.
-sentinel-enrollment-contract:
-  stage: test
-  image: node:22.16.0
-  script:
-  - node --test tool/sentinel_enrollment_contract.test.mjs
-
-# ADR-0037 combined enrollment, signed admission and receipt fixture.
-sentinel-integration-contract:
-  stage: test
-  image: node:22.16.0
-  script:
-  - node --test tool/sentinel_integration_contract.test.mjs
-
-# ADR-0037 synthetic persistent reconciliation and drift fixture.
-sentinel-reconciliation-contract:
-  stage: test
-  image: python:3.13.5
-  script:
-  - python tool/sentinel_reconciliation_test.py
-
-# ADR-0037 native firewall observation contracts (synthetic snapshots).
-sentinel-adapter-contract:
-  stage: test
-  image: python:3.13.5
-  script:
-  - python tool/sentinel_adapter_contract_test.py
-
-# ADR-0037 encryption observation and recovery-readiness fixture.
-sentinel-encryption-contract:
-  stage: test
-  image: python:3.13.5
-  script:
-  - python tool/sentinel_encryption_contract_test.py
-
-# ADR-0037 synthetic package integrity and compatibility verification.
-sentinel-package-contract:
-  stage: test
-  image: node:22.16.0
-  script:
-  - node --test tool/sentinel_package_contract.test.mjs
-
-# ADR-0037 lab-only native discovery and local journal fixture.
-sentinel-agent-contract:
-  stage: test
-  image: python:3.13.5
-  script:
-  - python -W error::ResourceWarning tool/sentinel_agent_lab_test.py
-
-# ADR-0037 durable update staging and signed health challenge fixtures.
-sentinel-update-health-contract:
-  stage: test
-  image: node:22.16.0
-  script:
-  - node --test tool/sentinel_update_contract.test.mjs tool/sentinel_health_contract.test.mjs
-
-# ADR-0037 lab-only transactional rollout admission fixture.
-sentinel-rollout-contract:
-  stage: test
-  image: python:3.13.5
-  script:
-  - python -W error::ResourceWarning tool/sentinel_rollout_contract_test.py
-
-# ADR-0037 standing-grant planning fixture; no native dispatch.
-sentinel-enforcement-contract:
-  stage: test
-  image: python:3.13.5
-  script:
-  - python -W error::ResourceWarning tool/sentinel_enforcement_contract_test.py
-
-# ADR-0037 lab-only cross-device security dependency planner.
-sentinel-orchestration-contract:
-  stage: test
-  image: python:3.13.5
-  script:
-  - python -W error::ResourceWarning tool/sentinel_orchestration_contract_test.py
-
-# ADR-0037 backend candidate proof verifier; no database or network.
-sentinel-managed-enrollment-proof:
-  stage: test
-  image: node:22.16.0
-  script:
-  - node --test tool/sentinel_backend_candidate/managed_enrollment_proof.test.mjs
+  - bash tool/sentinel_validate.sh node
 
 # Nothing of June's engine may reach a release, Wear or Invest build
 # (the H2 guard). Pure `dart:io`, no pub resolution — seconds, on the
@@ -228,6 +141,16 @@ gates-dart:
   extends: .local-gates
   script:
   - tool/gates.sh --dart
+
+# Strict native firewall evidence on a dedicated disposable lab runner.
+# Only enable after provisioning that runner; never substitute production hosts.
+sentinel-native-firewall:
+  stage: gates
+  tags: [sentinel-disposable-lab]
+  rules:
+  - if: $SENTINEL_NATIVE_LAB_RUNNER == "1"
+  script:
+  - bash tool/sentinel_validate.sh native
 
 # The local-voice matrix: the pinned ptts/xn tree compiles for minutes,
 # so these run manual — before a release decision, not on every push.
