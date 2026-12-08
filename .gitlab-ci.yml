@@ -34,6 +34,13 @@ sentinel-management-contract:
   - rustc --edition=2024 --test core/dutiva-core/src/sentinel_management.rs -o /tmp/sentinel-management-tests
   - /tmp/sentinel-management-tests
 
+# ADR-0037 cross-language signed-command fixture; no device or credentials.
+sentinel-command-contract:
+  stage: test
+  image: node:22.16.0
+  script:
+  - node --test tool/sentinel_command_contract.test.mjs
+
 # Nothing of June's engine may reach a release, Wear or Invest build
 # (the H2 guard). Pure `dart:io`, no pub resolution — seconds, on the
 # default path.

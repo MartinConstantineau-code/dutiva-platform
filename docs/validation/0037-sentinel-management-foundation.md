@@ -65,3 +65,29 @@ an independent executor check. Offboarding revokes the enrollment and
 cancels pending work; replacement identity cannot inherit old approvals.
 Actual cryptographic formats, transactions, RLS and adversarial tests must
 be implemented in the Sentinel backend before connecting any executor.
+
+## Third tranche: signed-command interoperability contract
+
+The test-only reference in `tool/sentinel_command_contract.test.mjs`
+uses Ed25519 over an ASCII, LF-delimited, domain-separated version 1
+envelope with a fixed field order. It binds the key, command, tenant,
+asset, enrollment, actor, grant, approval, capability, policy version,
+SHA-256 of exact payload bytes and issue/expiry timestamps. Identifiers
+are constrained ASCII; integers have canonical decimal spelling; extra
+or missing fields are rejected. Proposed command lifetime is at most
+300 seconds. The synthetic fixture key is public, never a trust anchor.
+
+Local execution with Node 22.16.0: six tests passed. Python cryptography
+46.0.4 independently reproduced the fixture signature and verified it.
+The reference has no runtime integration and the tests do not prove
+server authorization, enrollment, concurrency or replay protection.
+Signature verification can succeed twice; atomic consumption is required.
+
+For production, resolve the signing key through a provisioned, revocable
+tenant-scoped trust anchor, never from the envelope. Match the envelope
+against fresh authenticated enrollment, role, grant, policy and approval
+records, and consume the command/approval once in a database transaction.
+Recheck on the executor, reject unsupported typed payloads, and retain
+durable outcome and recovery evidence. The signed digest binds exact
+bytes but does not itself establish the semantics of those bytes.
+No live operation or private client key was used.
