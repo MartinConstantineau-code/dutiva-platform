@@ -1,0 +1,670 @@
+-- Sentinel's migrations against a plain Postgres with Supabase stand-ins: the
+-- self-serve door, every role's reach on every table (owner, admin, member,
+-- a member of another organization, a person in none), cross-organization
+-- isolation, the last owner, the estate's rules (canonical identifiers,
+-- verification the server's, probe policy and probing checks admin-only,
+-- triage never reaching `resolved`, risk-accepts, the finding history,
+-- assessments, attestations, the review queue), and an enumeration of what
+-- anon and authenticated can reach.
+-- Run: createdb sentinel_test && psql -d sentinel_test -f supabase/tests/sentinel_test.sql
+\set ON_ERROR_STOP on
+-- Supabase stand-ins, with its default grants to the API roles.
+do $$ begin create role anon nologin; exception when others then null; end $$;
+do $$ begin create role authenticated nologin; exception when others then null; end $$;
+do $$ begin create role service_role nologin bypassrls; exception when others then null; end $$;
+alter role service_role bypassrls;
+create schema auth;
+create schema extensions;
+create extension pgcrypto with schema extensions;
+create table auth.users (id uuid primary key, email text);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+create function auth.role() returns text language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), 'anon') $$;
+create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+grant usage on schema public, auth, extensions to anon, authenticated, service_role;
+grant execute on all functions in schema auth to anon, authenticated, service_role;
+grant execute on all functions in schema extensions to anon, authenticated, service_role;
+grant select on auth.users to service_role;
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+
+\ir ../migrations/0001_shared.sql
+\ir ../migrations/0002_sentinel.sql
+\ir ../migrations/0003_sentinel_self_serve.sql
+\ir ../migrations/0004_sentinel_lockdown.sql
+\ir ../migrations/0005_sentinel_functions.sql
+\ir ../migrations/0006_sentinel_sweep_schedule.sql
+\ir ../migrations/0007_organization_agent_ceiling.sql
+\ir ../migrations/0008_advisor_function_boundary.sql
+\ir ../migrations/0009_sentinel_watch_policy_split.sql
+\ir ../migrations/0010_ai_spend_caps.sql
+\ir ../migrations/0011_agent_suggestion_authorization.sql
+
+create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
+begin
+  if got is distinct from want then raise exception 'FAIL %: got %, want %', what, got, want; end if;
+  raise notice 'ok %', what;
+end $$;
+create function pg_temp.as_user(u text) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claim.sub', u, false);
+end $$;
+-- Runs a statement, keeps nothing: `ok` if it touched a row, '-' if row
+-- security hid every row or a privilege refused it. Any other error fails
+-- the suite.
+create function pg_temp.attempt(q text, ok text) returns text language plpgsql as $$
+declare n bigint;
+begin
+  begin
+    execute q;
+    get diagnostics n = row_count;
+    raise exception using errcode = 'P0099', message = n::text;
+  exception
+    when sqlstate 'P0099' then return case when sqlerrm::bigint > 0 then ok else '-' end;
+    when insufficient_privilege then return '-';
+  end;
+end $$;
+-- Expects a statement to fail with this message (a rule's code) or SQLSTATE.
+create function pg_temp.refused(q text, want text) returns text language plpgsql as $$
+begin
+  begin
+    execute q;
+  exception when others then
+    if sqlerrm = want or sqlstate = want then return 'refused'; end if;
+    return 'other ' || sqlstate || ': ' || sqlerrm;
+  end;
+  return 'FAIL ran';
+end $$;
+
+insert into auth.users values
+  ('00000000-0000-0000-0000-000000000001', 'ada@maple.ca'),
+  ('00000000-0000-0000-0000-000000000002', 'adam@maple.ca'),
+  ('00000000-0000-0000-0000-000000000003', 'Mia@Maple.ca'),
+  ('00000000-0000-0000-0000-000000000009', 'eve@other.ca'),
+  ('00000000-0000-0000-0000-000000000010', 'nobody@nowhere.ca');
+\set ada '00000000-0000-0000-0000-000000000001'
+\set adam '00000000-0000-0000-0000-000000000002'
+\set mia '00000000-0000-0000-0000-000000000003'
+\set eve '00000000-0000-0000-0000-000000000009'
+\set nob '00000000-0000-0000-0000-000000000010'
+
+-- ── The door ────────────────────────────────────────────────────────────────
+
+set role authenticated;
+select pg_temp.as_user('');
+select pg_temp.eq(public.sentinel_create_org('Maple') ->> 'error', 'not_signed_in', 'signed out creates nothing');
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_memberships(), '[]'::jsonb, 'a new person belongs nowhere');
+select pg_temp.eq(public.sentinel_claim_invitations(), 0, 'nothing to claim');
+select pg_temp.eq(public.sentinel_create_org('   ') ->> 'error', 'blank_name', 'blank name refused');
+select pg_temp.eq(public.sentinel_create_org(repeat('x', 201)) ->> 'error', 'too_long', 'long name refused');
+select public.sentinel_create_org('  Érable & Cie  ') ->> 'id' as maple \gset
+select pg_temp.eq((select name from public.organizations where id = :'maple'), 'Érable & Cie'::text, 'name trimmed');
+select pg_temp.eq(public.agent_ceiling_valid('{"record":"off","verdict":"suggest"}'::jsonb), true, 'a ceiling names real kinds and levels');
+select pg_temp.eq(public.agent_ceiling_valid('{"record":"always"}'::jsonb), false, 'not an unknown level');
+select pg_temp.eq(public.agent_ceiling_valid('{"other":"off"}'::jsonb), false, 'nor an unknown kind');
+select pg_temp.eq(pg_temp.attempt(format('update public.organizations set agent_ceiling = ''{"record":"off"}''::jsonb where id = %L', :'maple'), 'u'), 'u', 'an owner sets the organization ceiling');
+select pg_temp.eq(pg_temp.refused(format('update public.organizations set agent_ceiling = ''{"record":"always"}''::jsonb where id = %L', :'maple'), '23514'), 'refused', 'the row checks it');
+
+select pg_temp.eq((select role from public.organization_members where organization_id = :'maple'), 'owner'::text, 'creator is owner');
+select pg_temp.eq((public.sentinel_memberships() -> 0 ->> 'role'), 'owner', 'the door reads the membership');
+select pg_temp.eq((public.sentinel_memberships() -> 0 ->> 'scan_max_tier'), '1', 'the scan ceiling starts at fetch');
+
+-- Invitations: never an owner; only admins invite.
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.org_invites (organization_id, email, role, invited_by) values (%L, ''x@maple.ca'', ''owner'', auth.uid())', :'maple'),
+  '23514'), 'refused', 'no one is invited as owner');
+insert into public.org_invites (organization_id, email, role, invited_by) values (:'maple', 'adam@maple.ca', 'admin', :'ada');
+insert into public.org_invites (organization_id, email, role, invited_by) values (:'maple', 'mia@maple.ca', 'member', :'ada');
+insert into public.org_invites (organization_id, email, role, invited_by, created_at, expires_at)
+  values (:'maple', 'nobody@nowhere.ca', 'member', :'ada', now() - interval '20 days', now() - interval '6 days');
+select pg_temp.as_user(:'adam');
+select pg_temp.eq(public.sentinel_claim_invitations(), 1, 'adam claims his invitation');
+select pg_temp.eq(public.sentinel_claim_invitations(), 0, 'an invitation claims once');
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(public.sentinel_claim_invitations(), 1, 'the address matches case-blind');
+select pg_temp.as_user(:'nob');
+select pg_temp.eq(public.sentinel_claim_invitations(), 0, 'an expired invitation claims nothing');
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(pg_temp.attempt(format(
+  'insert into public.org_invites (organization_id, email, role, invited_by) values (%L, ''z@maple.ca'', ''member'', auth.uid())', :'maple'),
+  'w'), '-', 'a member does not invite');
+select pg_temp.as_user(:'eve');
+select public.sentinel_create_org('Other') ->> 'id' as other \gset
+
+-- The team: the last owner stays; an admin does not touch an owner.
+select pg_temp.as_user(:'adam');
+select pg_temp.eq(public.sentinel_set_role(:'maple', :'ada', 'member') ->> 'error', 'not_allowed', 'an admin does not demote an owner');
+select pg_temp.eq(public.sentinel_set_role(:'maple', :'mia', 'owner') ->> 'error', 'not_allowed', 'an admin names no owner');
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_set_role(:'maple', :'ada', 'admin') ->> 'error', 'last_owner', 'the last owner stays');
+select pg_temp.eq(public.sentinel_leave_org(:'maple') ->> 'error', 'last_owner', 'the last owner cannot leave');
+select pg_temp.eq(public.sentinel_set_role(:'maple', :'mia', 'manager') ->> 'error', 'bad_role', 'three roles only');
+select pg_temp.eq(public.sentinel_remove_member(:'maple', :'eve') ->> 'error', 'not_found', 'no such member');
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(public.sentinel_remove_member(:'maple', :'adam') ->> 'error', 'not_allowed', 'a member manages no one');
+
+-- The team: members see each other's sign-in email; no one else does.
+select pg_temp.as_user(:'mia');
+select pg_temp.eq((select string_agg(x ->> 'email' || ':' || (x ->> 'role'), ' ')
+                     from jsonb_array_elements(public.sentinel_team(:'maple')) x),
+  'ada@maple.ca:owner adam@maple.ca:admin mia@maple.ca:member', 'the team, owners first');
+select pg_temp.as_user(:'eve');
+select pg_temp.eq(public.sentinel_team(:'maple'), '[]'::jsonb, 'a stranger sees no team');
+
+-- Deleting an organization: an owner, by its name.
+select pg_temp.as_user(:'adam');
+select pg_temp.eq(public.sentinel_request_deletion(:'maple', 'Érable & Cie') ->> 'error', 'not_allowed', 'an admin does not delete');
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_request_deletion(:'maple', 'Maple') ->> 'error', 'name_mismatch', 'the name must be typed');
+select pg_temp.eq(public.sentinel_request_deletion(:'maple', 'Érable & Cie'), '{}'::jsonb, 'an owner asks');
+select pg_temp.eq((public.sentinel_memberships() -> 0 ->> 'deletion_requested_at') is not null, true, 'the door shows it');
+select pg_temp.eq(public.sentinel_cancel_deletion(:'maple'), '{}'::jsonb, 'and takes it back');
+select pg_temp.eq(public.sentinel_cancel_deletion(:'maple') ->> 'error', 'not_requested', 'once');
+
+-- ── The estate's rules ──────────────────────────────────────────────────────
+
+-- Canonical identifiers, as the core writes them.
+select pg_temp.eq(public.sentinel_identifier_ok('domain', 'maple.ca'), true, 'a domain');
+select pg_temp.eq(public.sentinel_identifier_ok('domain', 'Maple.ca'), false, 'a domain is lowercase');
+select pg_temp.eq(public.sentinel_identifier_ok('domain', 'maple'), false, 'a domain has a dot');
+select pg_temp.eq(public.sentinel_identifier_ok('host', '203.0.113.7'), true, 'an IPv4 host');
+select pg_temp.eq(public.sentinel_identifier_ok('host', '2001:db8::7'), true, 'an IPv6 host');
+select pg_temp.eq(public.sentinel_identifier_ok('host', '2001:DB8::7'), false, 'an IPv6 host as Postgres writes it');
+select pg_temp.eq(public.sentinel_identifier_ok('host', '203.0.113.7/24'), false, 'a host is one address');
+select pg_temp.eq(public.sentinel_identifier_ok('service', 'https://app.maple.ca'), true, 'a service origin');
+select pg_temp.eq(public.sentinel_identifier_ok('service', 'https://app.maple.ca:8443'), true, 'with a port');
+select pg_temp.eq(public.sentinel_identifier_ok('service', 'https://app.maple.ca/login'), false, 'an origin has no path');
+select pg_temp.eq(public.sentinel_identifier_ok('repo', 'gitlab.com/maple/site'), true, 'a repo');
+select pg_temp.eq(public.sentinel_identifier_ok('repo', 'gitlab.com/maple/../x'), false, 'no dot segments');
+select pg_temp.eq(public.sentinel_identifier_ok('device', ' Ada''s laptop'), false, 'a label is trimmed');
+select pg_temp.eq(public.sentinel_identifier_ok('email', 'a@maple.ca'), false, 'no personal register in v1');
+
+-- A member registers; the server decides verification.
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.sentinel_assets (organization_id, kind, identifier) values (%L, ''domain'', ''Maple.CA'')', :'maple'),
+  'bad_identifier'), 'refused', 'a non-canonical identifier is refused');
+insert into public.sentinel_assets (organization_id, kind, identifier, created_by)
+  values (:'maple', 'domain', 'maple.ca', :'eve') returning id as dom \gset
+select pg_temp.eq((select created_by from public.sentinel_assets where id = :'dom'), :'mia'::uuid, 'created_by is the caller');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.sentinel_assets (organization_id, kind, identifier) values (%L, ''domain'', ''maple.ca'')', :'maple'),
+  '23505'), 'refused', 'an identifier is kept once per organization');
+select pg_temp.eq(pg_temp.attempt(format(
+  'update public.sentinel_assets set verification = ''verified'' where id = %L', :'dom'), 'u'), '-',
+  'a member does not write verification');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.sentinel_assets set identifier = ''victim.ca'' where id = %L', :'dom'), 'identifier_fixed'),
+  'refused', 'an identifier is fixed once written');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.sentinel_assets (organization_id, kind, identifier, probe_max_tier) values (%L, ''host'', ''203.0.113.7'', 2)', :'maple'),
+  'admin_only'), 'refused', 'a member sets no probe policy');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.sentinel_assets (organization_id, kind, identifier, internal) values (%L, ''host'', ''10.0.0.4'', true)', :'maple'),
+  'admin_only'), 'refused', 'a member declares nothing internal');
+select pg_temp.as_user(:'adam');
+insert into public.sentinel_assets (organization_id, kind, identifier, probe_max_tier, probe_ports)
+  values (:'maple', 'host', '203.0.113.7', 2, '{22,443}') returning id as host \gset
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.sentinel_assets (organization_id, kind, identifier, probe_max_tier, probe_ports) values (%L, ''host'', ''203.0.113.8'', 2, ''{0}'')', :'maple'),
+  '23514'), 'refused', 'a port is 1–65535');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.sentinel_assets (organization_id, kind, identifier, internal, probe_max_tier) values (%L, ''host'', ''10.0.0.4'', true, 1)', :'maple'),
+  '23514'), 'refused', 'an internal asset is never probed');
+select pg_temp.as_user(:'mia');
+update public.sentinel_assets set probe_ports = '{443}' where id = :'host';
+select pg_temp.eq((select probe_ports from public.sentinel_assets where id = :'host'), '{443}'::integer[], 'a member narrows the ports');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.sentinel_assets set probe_ports = ''{22,443}'' where id = %L', :'host'), 'admin_only'),
+  'refused', 'a member does not widen them');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.sentinel_assets set probe_max_tier = 2 where id = %L', :'dom'), 'admin_only'),
+  'refused', 'or raise the tier');
+update public.sentinel_assets set probe_max_tier = 1 where id = :'host';
+select pg_temp.eq((select probe_max_tier from public.sentinel_assets where id = :'host'), 1::smallint, 'a member lowers the tier');
+
+-- Verification: a challenge minted on the server; only the server verifies.
+select pg_temp.eq(public.sentinel_start_verification(:'dom', 'file_challenge') ->> 'error', 'bad_method', 'a domain proves by DNS');
+select public.sentinel_start_verification(:'dom', 'dns_txt') as ch \gset
+select pg_temp.eq((:'ch'::jsonb ->> 'record_name'), '_sentinel-verify.maple.ca', 'the record to publish');
+select pg_temp.eq(length(:'ch'::jsonb ->> 'token'), 40, 'a 160-bit token');
+select pg_temp.eq((select verification from public.sentinel_assets where id = :'dom'), 'pending'::text, 'the asset is pending');
+select pg_temp.eq(public.sentinel_start_verification(:'host', 'file_challenge') ->> 'file_path',
+  '/.well-known/sentinel-verify.txt', 'a host proves by file');
+select pg_temp.eq(pg_temp.attempt(format(
+  'insert into public.sentinel_address_proofs (organization_id, asset_id, address) values (%L, %L, ''203.0.113.7'')', :'maple', :'host'), 'w'),
+  '-', 'a member writes no address proof');
+select pg_temp.eq(pg_temp.attempt(format(
+  'update public.sentinel_verifications set verified_at = now() where asset_id = %L', :'dom'), 'u'),
+  '-', 'nor marks a challenge met');
+select pg_temp.as_user(:'eve');
+select pg_temp.eq(public.sentinel_start_verification(:'dom', 'dns_txt') ->> 'error', 'not_found', 'a stranger starts nothing');
+
+-- The server (sentinel-bot, service role) verifies and proves addresses.
+reset role;
+select pg_temp.as_user('');
+update public.sentinel_verifications set verified_at = now() where asset_id = :'dom' and verified_at is null;
+update public.sentinel_assets set verification = 'verified', verification_method = 'dns_txt', verified_at = now() where id = :'dom';
+update public.sentinel_assets set verification = 'verified', verification_method = 'file_challenge', verified_at = now() where id = :'host';
+insert into public.sentinel_address_proofs (organization_id, asset_id, address) values (:'maple', :'host', '203.0.113.7');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.sentinel_address_proofs (organization_id, asset_id, address, expires_at) values (%L, %L, ''203.0.113.9'', now() + interval ''31 days'')', :'maple', :'host'),
+  '23514'), 'refused', 'a proof lasts 30 days at most');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.sentinel_address_proofs (organization_id, asset_id, address) values (%L, %L, ''203.0.113.0/24'')', :'maple', :'host'),
+  '23514'), 'refused', 'a proof is for one address');
+set role authenticated;
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(public.sentinel_start_verification(:'dom', 'dns_txt') ->> 'error', 'verified', 'a verified domain stays verified');
+select pg_temp.eq(public.sentinel_start_verification(:'host', 'file_challenge') ? 'token', true, 'a host re-proves its addresses');
+update public.sentinel_assets set note = 'apex' where id = :'dom';
+select pg_temp.eq((select verification from public.sentinel_assets where id = :'dom'), 'verified'::text, 'an edit keeps verification');
+
+-- Checks: a probing one arrives disabled unless an admin enables it.
+insert into public.sentinel_checks (organization_id, kind, title, enabled)
+  values (:'maple', 'dns_record', 'Mail auth', true) returning id as chk \gset
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.sentinel_checks (organization_id, kind, title, enabled) values (%L, ''port_surface'', ''Ports'', true)', :'maple'),
+  'admin_only'), 'refused', 'a member enables no probing check');
+insert into public.sentinel_checks (organization_id, kind, title) values (:'maple', 'port_surface', 'Ports') returning id as pchk \gset
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.sentinel_checks set enabled = true where id = %L', :'pchk'), 'admin_only'),
+  'refused', 'nor turns one on');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.sentinel_checks set kind = ''port_surface'' where id = %L', :'chk'), 'kind_fixed'),
+  'refused', 'a check keeps its kind');
+select pg_temp.eq(pg_temp.attempt(format(
+  'update public.sentinel_checks set last_evaluated_at = now() where id = %L', :'chk'), 'u'),
+  '-', 'the sweep keeps the clock');
+select pg_temp.as_user(:'adam');
+update public.sentinel_checks set enabled = true where id = :'pchk';
+select pg_temp.eq((select enabled from public.sentinel_checks where id = :'pchk'), true, 'an admin enables it');
+select pg_temp.as_user(:'mia');
+update public.sentinel_checks set enabled = false where id = :'pchk';
+select pg_temp.eq((select enabled from public.sentinel_checks where id = :'pchk'), false, 'anyone turns one off');
+
+-- Findings: the server files; a member triages, never resolves.
+reset role;
+select pg_temp.as_user('');
+insert into public.sentinel_findings (organization_id, asset_id, check_id, kind, severity, signature, dedupe_key, title_en, title_fr)
+  values (:'maple', :'dom', :'chk', 'dns_record', 'medium', 'dmarc_missing', 'dns_record:' || :'dom' || ':dmarc_missing',
+          'DMARC is missing', 'DMARC est absent') returning id as f1 \gset
+insert into public.sentinel_findings (organization_id, asset_id, kind, severity, signature, dedupe_key, title_en, title_fr)
+  values (:'maple', :'host', 'port_surface', 'high', 'open:23', 'port_surface:' || :'host' || ':open:23',
+          'Port 23 answers', 'Le port 23 répond') returning id as f2 \gset
+insert into public.sentinel_findings (organization_id, kind, severity, signature, dedupe_key, title_en, title_fr)
+  values (:'maple', 'insight', 'info', 'obs', 'insight:org:obs', 'An observation', 'Une observation') returning id as f3 \gset
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.sentinel_findings (organization_id, kind, severity, signature, dedupe_key, title_en, title_fr) values (%L, ''insight'', ''info'', ''obs'', ''insight:org:obs'', ''x'', ''x'')', :'maple'),
+  '23505'), 'refused', 'one row per dedupe slot');
+set role authenticated;
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(pg_temp.attempt(format(
+  'insert into public.sentinel_findings (organization_id, kind, severity, signature, dedupe_key, title_en, title_fr) values (%L, ''insight'', ''info'', ''s'', ''k'', ''x'', ''x'')', :'maple'), 'w'),
+  '-', 'a member files no finding');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.sentinel_findings set status = ''resolved'' where id = %L', :'f1'), 'bad_status'),
+  'refused', 'a member never resolves');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.sentinel_findings set status = ''reopened'' where id = %L', :'f1'), 'bad_status'),
+  'refused', 'nor reopens');
+select pg_temp.eq(pg_temp.attempt(format(
+  'update public.sentinel_findings set severity = ''info'' where id = %L', :'f1'), 'u'),
+  '-', 'nor writes a severity');
+update public.sentinel_findings set status = 'acknowledged', triage_note = 'On it' where id = :'f1';
+select pg_temp.eq((select triaged_by from public.sentinel_findings where id = :'f1'), :'mia'::uuid, 'triage is stamped');
+update public.sentinel_findings set status = 'dismissed', triage_note = 'Staging box' where id = :'f1';
+select pg_temp.eq((select dismissed_at is not null from public.sentinel_findings where id = :'f1'), true, 'a dismissal is dated');
+select pg_temp.eq((select string_agg(coalesce(from_status, '·') || '>' || to_status || ':' || actor, ' ' order by at, to_status)
+                     from public.sentinel_finding_events where finding_id = :'f1'),
+  '·>new:sweep new>acknowledged:user acknowledged>dismissed:user', 'every transition is history');
+select pg_temp.eq((select note from public.sentinel_finding_events where finding_id = :'f1' and to_status = 'dismissed'),
+  'Staging box', 'with the triage note');
+select pg_temp.eq(pg_temp.attempt(format(
+  'insert into public.sentinel_finding_events (organization_id, finding_id, to_status, actor) values (%L, %L, ''resolved'', ''sweep'')', :'maple', :'f1'), 'w'),
+  '-', 'no one writes history by hand');
+-- The sweep resolves (a passing check); a resolved finding stays out of triage.
+reset role;
+select pg_temp.as_user('');
+update public.sentinel_findings set status = 'resolved', resolved_at = now() where id = :'f1';
+set role authenticated;
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.sentinel_findings set status = ''acknowledged'' where id = %L', :'f1'), 'resolved'),
+  'refused', 'a resolved finding is the check''s');
+
+-- Risk-accepts: admins, within a year, on an open finding; it dismisses it.
+select pg_temp.eq(pg_temp.attempt(format(
+  'insert into public.sentinel_risk_accepts (organization_id, finding_id, reason, expires_at) values (%L, %L, ''x'', now() + interval ''30 days'')', :'maple', :'f2'), 'w'),
+  '-', 'a member accepts no risk');
+select pg_temp.as_user(:'adam');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.sentinel_risk_accepts (organization_id, finding_id, reason, expires_at) values (%L, %L, ''x'', now() + interval ''400 days'')', :'maple', :'f2'),
+  'bad_expiry'), 'refused', 'a risk-accept lasts a year at most');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.sentinel_risk_accepts (organization_id, finding_id, reason, expires_at) values (%L, %L, ''x'', now() + interval ''30 days'')', :'maple', :'f1'),
+  'resolved'), 'refused', 'not on a resolved finding');
+insert into public.sentinel_risk_accepts (organization_id, finding_id, reason, expires_at)
+  values (:'maple', :'f2', 'Legacy device, isolated VLAN', now() + interval '90 days') returning id as ra \gset
+select pg_temp.eq((select status || ':' || (risk_accept_id = :'ra')::text from public.sentinel_findings where id = :'f2'),
+  'dismissed:true', 'the accept dismisses the finding');
+select pg_temp.eq((select note || ':' || actor from public.sentinel_finding_events where finding_id = :'f2' and to_status = 'dismissed'),
+  'risk_accepted:user', 'and says so in its history');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.sentinel_risk_accepts set reason = ''y'' where id = %L', :'ra'), '42501'),
+  'refused', 'its reason stands');
+update public.sentinel_risk_accepts set revoked_at = now() where id = :'ra';
+select pg_temp.eq((select revoked_at is not null from public.sentinel_risk_accepts where id = :'ra'), true, 'an admin revokes it');
+
+-- Control assessments: admins; stamped as a person's; evidence the sweep's.
+select id as ctl from public.sentinel_controls where framework = 'cybersecure_ca' and code = 'BC.5' \gset
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(pg_temp.attempt(format(
+  'insert into public.sentinel_control_states (organization_id, control_id, status) values (%L, %L, ''met'')', :'maple', :'ctl'), 'w'),
+  '-', 'a member assesses no control');
+select pg_temp.as_user(:'adam');
+insert into public.sentinel_control_states (organization_id, control_id, status, note)
+  values (:'maple', :'ctl', 'met', 'MFA everywhere');
+select pg_temp.eq((select assessed_by || ':' || (assessor = :'adam')::text from public.sentinel_control_states where control_id = :'ctl'),
+  'user:true', 'an assessment is the person''s');
+select pg_temp.eq(pg_temp.attempt(format(
+  'update public.sentinel_control_states set evidence = ''[{"x":1}]'' where control_id = %L', :'ctl'), 'u'),
+  '-', 'evidence is the sweep''s');
+select pg_temp.eq((select count(*)::int from public.sentinel_controls where framework = 'cybersecure_ca'), 13, 'thirteen baseline controls');
+
+-- Attestations decay in 90 days.
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.sentinel_attestations (organization_id, subject, claim, attested_until) values (%L, ''Google Workspace'', ''mfa'', now() + interval ''120 days'')', :'maple'),
+  'bad_expiry'), 'refused', 'an attestation lasts 90 days at most');
+insert into public.sentinel_attestations (organization_id, subject, claim) values (:'maple', 'Google Workspace', 'mfa');
+select pg_temp.eq((select attested_until::date from public.sentinel_attestations where subject = 'Google Workspace'),
+  (now() + interval '90 days')::date, 'by default, 90 days');
+
+-- The review queue: the server files; a member dismisses; accepting is sentinel-ai's.
+reset role;
+select pg_temp.as_user('');
+insert into public.sentinel_suggestions (organization_id, kind, title_en, title_fr, payload, dedupe_key)
+  values (:'maple', 'check_add', 'Watch the certificate', 'Surveiller le certificat', '{"kind":"tls_cert"}', 'check_add:tls_cert:' || :'dom')
+  returning id as sg \gset
+insert into public.sentinel_suggestions (organization_id, kind, title_en, title_fr, dedupe_key)
+  values (:'maple', 'watch_add', 'Watch nginx', 'Surveiller nginx', 'watch_add:product:nginx') returning id as sg2 \gset
+set role authenticated;
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.sentinel_suggestions set status = ''accepted'' where id = %L', :'sg'), 'bad_status'),
+  'refused', 'a member does not accept by hand');
+update public.sentinel_suggestions set status = 'dismissed' where id = :'sg2';
+select pg_temp.eq((select resolved_by from public.sentinel_suggestions where id = :'sg2'), :'mia'::uuid, 'a dismissal is stamped');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.sentinel_suggestions set status = ''dismissed'' where id = %L', :'sg2'), 'bad_status'),
+  'refused', 'once');
+
+-- The member's own: memories and conversations.
+insert into public.sentinel_memories (organization_id, user_id, kind, text) values (:'maple', :'ada', 'context', 'Port 8443 is the staging box');
+select pg_temp.eq((select user_id from public.sentinel_memories), :'mia'::uuid, 'a memory is its writer''s');
+select pg_temp.as_user(:'ada');
+select pg_temp.eq((select count(*)::int from public.sentinel_memories), 0, 'an org-mate reads none of it');
+
+-- ── Reach: every role on every table ────────────────────────────────────────
+
+reset role;
+select pg_temp.as_user('');
+insert into public.sentinel_watch (organization_id, kind, value) values (:'maple', 'product', 'nginx');
+insert into public.sentinel_posture_marks (organization_id, mark_date, score, band) values (:'maple', current_date, 80, 'guarded');
+insert into public.sentinel_sweep_runs (organization_id) values (:'maple');
+insert into public.sentinel_sweep_runs (organization_id, summary) values (null, 'sweep — nothing due');
+insert into public.sentinel_probe_runs (organization_id, asset_id, tier, target, actor, status, reason)
+  values (:'maple', :'dom', 2, 'maple.ca', 'sweep', 'refused', 'no_proof');
+insert into public.sentinel_imports (organization_id, format, status) values (:'maple', 'nmap_xml', 'ok');
+insert into public.sentinel_intel (source, external_id, kind, title_en, title_fr) values ('kev', 'CVE-2026-0001', 'kev', 'x', 'x');
+insert into public.sentinel_chat_threads (organization_id, user_id, title) values (:'maple', :'ada', 'Mine');
+
+-- read, write (insert), update, delete, as `rwud` with '-' for each refused.
+create function pg_temp.reach(p_org uuid, p_dom uuid, p_f uuid, p_ctl uuid) returns text language plpgsql as $$
+declare
+  r record;
+  n bigint;
+  c text;
+  v_out text := '';
+begin
+  for r in select * from (values
+      (1, 'assets', 'sentinel_assets', 'note',
+       format('insert into public.sentinel_assets (organization_id, kind, identifier) values (%L, ''domain'', ''probe.maple.ca'')', p_org)),
+      (2, 'checks', 'sentinel_checks', 'title',
+       format('insert into public.sentinel_checks (organization_id, kind, title) values (%L, ''tls_cert'', ''Probe'')', p_org)),
+      (3, 'findings', 'sentinel_findings', 'triage_note',
+       format('insert into public.sentinel_findings (organization_id, kind, severity, signature, dedupe_key, title_en, title_fr) values (%L, ''insight'', ''info'', ''p'', ''p'', ''p'', ''p'')', p_org)),
+      (4, 'events', 'sentinel_finding_events', 'note',
+       format('insert into public.sentinel_finding_events (organization_id, finding_id, to_status, actor) values (%L, %L, ''new'', ''sweep'')', p_org, p_f)),
+      (5, 'accepts', 'sentinel_risk_accepts', 'revoked_at',
+       format('insert into public.sentinel_risk_accepts (organization_id, finding_id, reason, expires_at) values (%L, %L, ''p'', now() + interval ''9 days'')', p_org, p_f)),
+      (6, 'watch', 'sentinel_watch', 'value',
+       format('insert into public.sentinel_watch (organization_id, kind, value) values (%L, ''vendor'', ''Probe'')', p_org)),
+      (7, 'states', 'sentinel_control_states', 'note',
+       format('insert into public.sentinel_control_states (organization_id, control_id, status) values (%L, %L, ''gap'')', p_org, p_ctl)),
+      (8, 'attest', 'sentinel_attestations', 'note',
+       format('insert into public.sentinel_attestations (organization_id, subject, claim) values (%L, ''Probe'', ''firewall'')', p_org)),
+      (9, 'verif', 'sentinel_verifications', 'last_result',
+       format('insert into public.sentinel_verifications (organization_id, asset_id, method, token) values (%L, %L, ''dns_txt'', repeat(''a'', 40))', p_org, p_dom)),
+      (10, 'proofs', 'sentinel_address_proofs', 'expires_at',
+       format('insert into public.sentinel_address_proofs (organization_id, asset_id, address) values (%L, %L, ''198.51.100.1'')', p_org, p_dom)),
+      (11, 'marks', 'sentinel_posture_marks', 'score',
+       format('insert into public.sentinel_posture_marks (organization_id, mark_date, score, band) values (%L, current_date - 1, 1, ''critical'')', p_org)),
+      (12, 'runs', 'sentinel_sweep_runs', 'summary',
+       format('insert into public.sentinel_sweep_runs (organization_id) values (%L)', p_org)),
+      (13, 'probes', 'sentinel_probe_runs', 'detail',
+       format('insert into public.sentinel_probe_runs (organization_id, asset_id, tier, target, actor, status) values (%L, %L, 1, ''maple.ca'', ''user'', ''ok'')', p_org, p_dom)),
+      (14, 'imports', 'sentinel_imports', 'file_name',
+       format('insert into public.sentinel_imports (organization_id, format, status) values (%L, ''nmap_xml'', ''ok'')', p_org)),
+      (15, 'suggest', 'sentinel_suggestions', 'status',
+       format('insert into public.sentinel_suggestions (organization_id, kind, title_en, title_fr, dedupe_key) values (%L, ''memory'', ''p'', ''p'', ''p'')', p_org)),
+      (16, 'org', 'organizations', 'name',
+       'insert into public.organizations (name) values (''Probe'')'),
+      (17, 'members', 'organization_members', 'role',
+       format('insert into public.organization_members (organization_id, user_id) values (%L, %L)', p_org, '00000000-0000-0000-0000-000000000010')),
+      (18, 'invites', 'org_invites', 'email',
+       format('insert into public.org_invites (organization_id, email, invited_by) values (%L, ''probe@maple.ca'', auth.uid())', p_org))
+    ) t(o, label, tbl, col, ins) order by o
+  loop
+    if r.tbl = 'organizations' then
+      execute format('select count(*) from public.organizations where id = %L', p_org) into n;
+    else
+      execute format('select count(*) from public.%I where organization_id = %L', r.tbl, p_org) into n;
+    end if;
+    c := case when n > 0 then 'r' else '-' end;
+    c := c || pg_temp.attempt(r.ins, 'w');
+    -- A suggestion's one member write is a dismissal; the rest set a column to itself.
+    if r.tbl = 'sentinel_suggestions' then
+      c := c || pg_temp.attempt(format('update public.sentinel_suggestions set status = ''dismissed'' where organization_id = %L and status = ''pending''', p_org), 'u');
+    elsif r.tbl = 'organizations' then
+      c := c || pg_temp.attempt(format('update public.organizations set name = name where id = %L', p_org), 'u');
+    else
+      c := c || pg_temp.attempt(format('update public.%I set %I = %I where organization_id = %L', r.tbl, r.col, r.col, p_org), 'u');
+    end if;
+    if r.tbl = 'organizations' then
+      c := c || pg_temp.attempt(format('delete from public.organizations where id = %L', p_org), 'd');
+    else
+      c := c || pg_temp.attempt(format('delete from public.%I where organization_id = %L', r.tbl, p_org), 'd');
+    end if;
+    v_out := v_out || case when v_out = '' then '' else ' ' end || r.label || ':' || c;
+  end loop;
+  return v_out;
+end $$;
+
+-- An open finding and an unassessed control to aim the writes at.
+select id as ctl2 from public.sentinel_controls where framework = 'cybersecure_ca' and code = 'BC.9' \gset
+set role authenticated;
+
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(pg_temp.reach(:'maple', :'dom', :'f3', :'ctl2'),
+  'assets:rwud checks:rwud findings:r-u- events:r--- accepts:rwu- watch:rwud states:rwu- attest:rwud verif:r--- proofs:r--- marks:r--- runs:r--- probes:r--- imports:r--- suggest:r-u- org:r-u- members:r--- invites:rw-d',
+  'an owner''s reach');
+select pg_temp.as_user(:'adam');
+select pg_temp.eq(pg_temp.reach(:'maple', :'dom', :'f3', :'ctl2'),
+  'assets:rwud checks:rwud findings:r-u- events:r--- accepts:rwu- watch:rwud states:rwu- attest:rwud verif:r--- proofs:r--- marks:r--- runs:r--- probes:r--- imports:r--- suggest:r-u- org:r-u- members:r--- invites:rw-d',
+  'an admin''s reach');
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(pg_temp.reach(:'maple', :'dom', :'f3', :'ctl2'),
+  'assets:rwu- checks:rwu- findings:r-u- events:r--- accepts:r--- watch:rwud states:r--- attest:rwud verif:r--- proofs:r--- marks:r--- runs:r--- probes:r--- imports:r--- suggest:r-u- org:r--- members:r--- invites:----',
+  'a member''s reach');
+select pg_temp.as_user(:'eve');
+select pg_temp.eq(pg_temp.reach(:'maple', :'dom', :'f3', :'ctl2'),
+  'assets:---- checks:---- findings:---- events:---- accepts:---- watch:---- states:---- attest:---- verif:---- proofs:---- marks:---- runs:---- probes:---- imports:---- suggest:---- org:---- members:---- invites:----',
+  'another organization''s owner reaches nothing');
+select pg_temp.as_user(:'nob');
+select pg_temp.eq(pg_temp.reach(:'maple', :'dom', :'f3', :'ctl2'),
+  'assets:---- checks:---- findings:---- events:---- accepts:---- watch:---- states:---- attest:---- verif:---- proofs:---- marks:---- runs:---- probes:---- imports:---- suggest:---- org:---- members:---- invites:----',
+  'a person in no organization reaches nothing');
+
+-- The shared tables: anyone in an organization reads; no one writes.
+select pg_temp.as_user(:'eve');
+select pg_temp.eq((select count(*)::int > 0 from public.sentinel_intel), true, 'any member reads the feed');
+select pg_temp.eq((select count(*)::int from public.sentinel_controls), 17, 'and the catalogue');
+select pg_temp.eq(pg_temp.attempt('update public.sentinel_intel set exploited = exploited', 'u'), '-', 'no member writes the feed');
+select pg_temp.eq(pg_temp.attempt('delete from public.sentinel_controls', 'd'), '-', 'nor the catalogue');
+select pg_temp.as_user(:'nob');
+select pg_temp.eq((select count(*)::int from public.sentinel_intel), 0, 'a person in none reads no feed');
+select pg_temp.eq((select count(*)::int from public.sentinel_sweep_runs), 0, 'nor any run');
+select pg_temp.as_user(:'ada');
+select pg_temp.eq((select count(*)::int from public.sentinel_sweep_runs), 1, 'the heartbeat is the server''s');
+select pg_temp.eq(pg_temp.refused('select count(*) from public.ai_model_routes', '42501'), 'refused', 'model routing is the server''s');
+select pg_temp.eq(pg_temp.attempt(format(
+  'update public.organizations set scan_max_tier = 2 where id = %L', :'maple'), 'u'), 'u', 'an owner raises the scan ceiling');
+select pg_temp.eq(pg_temp.attempt(format(
+  'update public.organizations set deletion_requested_at = now() where id = %L', :'maple'), 'u'), '-', 'deletion goes through its function');
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(pg_temp.attempt(format(
+  'update public.organizations set scan_max_tier = 2 where id = %L', :'maple'), 'u'), '-', 'a member does not');
+
+-- A row can't point into another organization, even by a guessed id.
+select pg_temp.as_user(:'eve');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.sentinel_attestations (organization_id, asset_id, claim) values (%L, %L, ''mfa'')', :'other', :'dom'),
+  '23503'), 'refused', 'an attestation stays in its organization');
+
+-- Leaving takes the member's own rows with them.
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(public.sentinel_leave_org(:'maple'), '{}'::jsonb, 'a member leaves');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select count(*)::int from public.sentinel_memories where user_id = :'mia'), 0, 'with their memories');
+select pg_temp.eq((select count(*)::int from public.sentinel_assets where created_by = :'mia'), 1, 'the estate stays');
+
+-- ── What anon and authenticated can reach ───────────────────────────────────
+
+select pg_temp.eq((select count(*)::int from pg_class t
+                    where t.relnamespace = 'public'::regnamespace and t.relkind = 'r'
+                      and (has_table_privilege('anon', t.oid, 'select')
+                        or has_table_privilege('anon', t.oid, 'insert')
+                        or has_table_privilege('anon', t.oid, 'update')
+                        or has_table_privilege('anon', t.oid, 'delete'))),
+  0, 'anon reaches no table');
+select pg_temp.eq((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                    where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')),
+  0, 'anon executes no function');
+select pg_temp.eq((select count(*)::int from pg_policies where schemaname = 'public' and 'anon' = any (roles)),
+  0, 'no policy names anon');
+select pg_temp.eq((select count(*)::int from pg_class t
+                    where t.relnamespace = 'public'::regnamespace and t.relkind = 'r' and not t.relrowsecurity),
+  0, 'every table has row security');
+select pg_temp.eq((select string_agg(p.proname, ' ' order by p.proname)
+                     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                    where n.nspname = 'public' and p.prosecdef
+                      and has_function_privilege('authenticated', p.oid, 'execute')),
+  null::text,
+  'a member calls no security-definer function in the exposed schema');
+select pg_temp.eq((select string_agg(t.relname || ':' ||
+                     case when has_table_privilege('authenticated', t.oid, 'insert') then 'w' else '-' end ||
+                     case when has_table_privilege('authenticated', t.oid, 'update') then 'u' else '-' end ||
+                     case when has_table_privilege('authenticated', t.oid, 'delete') then 'd' else '-' end,
+                     ' ' order by t.relname)
+                     from pg_class t where t.relnamespace = 'public'::regnamespace and t.relkind = 'r'
+                      and (has_table_privilege('authenticated', t.oid, 'insert')
+                        or has_table_privilege('authenticated', t.oid, 'update')
+                        or has_table_privilege('authenticated', t.oid, 'delete'))),
+  'org_invites:w-d profiles:wu- sentinel_assets:--d sentinel_attestations:--d sentinel_chat_attachments:wud sentinel_chat_messages:wud sentinel_chat_threads:wud sentinel_checks:--d sentinel_memories:wud sentinel_watch:wud',
+  'the tables a member writes whole (column grants aside)');
+select pg_temp.eq((select string_agg(table_name || '.' || privilege_type, ' ' order by table_name, privilege_type)
+                     from (select distinct table_name, privilege_type from information_schema.column_privileges
+                            where grantee = 'authenticated' and table_schema = 'public'
+                              and privilege_type in ('INSERT','UPDATE')
+                              and not has_table_privilege('authenticated', format('%I.%I', table_schema, table_name)::regclass, privilege_type)) x),
+  'organizations.UPDATE sentinel_assets.INSERT sentinel_assets.UPDATE sentinel_attestations.INSERT sentinel_attestations.UPDATE sentinel_checks.INSERT sentinel_checks.UPDATE sentinel_control_states.INSERT sentinel_control_states.UPDATE sentinel_findings.UPDATE sentinel_risk_accepts.INSERT sentinel_risk_accepts.UPDATE sentinel_suggestions.UPDATE',
+  'and the ones it writes column by column');
+select pg_temp.eq((select string_agg(column_name, ' ' order by column_name)
+                     from information_schema.column_privileges
+                    where grantee = 'authenticated' and table_schema = 'public'
+                      and table_name = 'sentinel_findings' and privilege_type = 'UPDATE'),
+  'status triage_note', 'a finding''s member columns: its triage');
+
+-- ── The server's functions (0005) ───────────────────────────────────────────
+
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((public.sentinel_claim_run(:'maple', :'ada') ->> 'allowed'), 'true', 'a run is claimed');
+select pg_temp.eq((public.sentinel_claim_run(:'maple', :'ada') ->> 'scope'), 'member', 'one run in ten minutes per member');
+select pg_temp.eq((public.sentinel_probe_budget(:'maple', :'dom', 1::smallint) ->> 'asset_hour'), '0', 'a refusal spends no probe budget');
+select pg_temp.eq(public.sentinel_acquire_lock('sweep', '00000000-0000-0000-0000-0000000000aa', 300), true, 'the sweep takes its lease');
+select pg_temp.eq(public.sentinel_acquire_lock('sweep', '00000000-0000-0000-0000-0000000000bb', 300), false, 'and holds it');
+update public.organizations set ai_daily_token_cap = 50 where id = :'maple';
+insert into public.ai_usage_claims (org_id, user_id, operation, route_key, status, total_tokens, day)
+values (:'maple', :'ada', 'chat', 'sentinel_ai', 'finalized', 50, (timezone('utc', now()))::date);
+select pg_temp.eq((public.sentinel_claim_ai_usage(:'ada', :'maple', 'capcheck', 'sentinel_ai', 300, 2, 99, 999999, 9999) ->> 'scope'), 'org_daily_tokens', 'an organization at its daily token cap is refused');
+update public.organizations set ai_daily_token_cap = 100000 where id = :'maple';
+-- Vigil's server authority metadata: exact payload identity is unique while
+-- pending, expires by default, and is outside the member's writable columns.
+set role service_role;
+select pg_temp.as_user('');
+insert into public.sentinel_suggestions
+  (organization_id, kind, title_en, title_fr, payload, dedupe_key, filed_by, requested_by,
+   action_kind, payload_digest)
+values (:'maple', 'vigil_action', 'Register host', 'Inscrire l''hôte',
+        '{"type":"register_asset","kind":"host","identifier":"198.51.100.10"}'::jsonb,
+        'authority-fixture', 'vigil', :'ada', 'record', repeat('a', 64));
+select pg_temp.eq((select expires_at > now() from public.sentinel_suggestions where dedupe_key = 'authority-fixture'),
+  true, 'a proposal expires by default');
+select pg_temp.eq(pg_temp.refused(
+  'insert into public.sentinel_suggestions (organization_id, kind, title_en, title_fr, payload, dedupe_key, filed_by, requested_by, action_kind, payload_digest) values (' ||
+  quote_literal(:'maple') || ', ''vigil_action'', ''Again'', ''Encore'', ''{}''::jsonb, ''authority-fixture-2'', ''vigil'', ' ||
+  quote_literal(:'ada') || ', ''record'', repeat(''a'', 64))', '23505'), 'refused',
+  'one pending row per exact payload identity');
+select pg_temp.eq(pg_temp.refused(
+  'insert into public.sentinel_suggestions (organization_id, kind, title_en, title_fr, payload, dedupe_key, filed_by, requested_by, action_kind, payload_digest) values (' ||
+  quote_literal(:'maple') || ', ''vigil_action'', ''Bad'', ''Mauvais'', ''{}''::jsonb, ''bad-digest'', ''vigil'', ' ||
+  quote_literal(:'ada') || ', ''record'', ''not-a-digest'')', '23514'), 'refused',
+  'a malformed payload digest is refused');
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(pg_temp.attempt(
+  'update public.sentinel_suggestions set payload_digest = repeat(''b'', 64) where dedupe_key = ''authority-fixture''', 'u'),
+  '-', 'a member cannot rewrite the payload identity');
+select pg_temp.eq(pg_temp.attempt(
+  'update public.sentinel_suggestions set expires_at = now() + interval ''30 days'' where dedupe_key = ''authority-fixture''', 'u'),
+  '-', 'nor extend its expiry');
+select pg_temp.eq(pg_temp.attempt(
+  'update public.sentinel_suggestions set requested_by = null where dedupe_key = ''authority-fixture''', 'u'),
+  '-', 'nor rewrite its actor');
+select pg_temp.eq(pg_temp.refused(
+  'update public.sentinel_suggestions set status = ''accepted'' where dedupe_key = ''authority-fixture''', 'bad_status'),
+  'refused', 'a member cannot accept it directly');
+update public.organizations set agent_ceiling = '{}'::jsonb where id = :'maple';
+update public.organizations set agent_ceiling = '{"record":"off"}'::jsonb where id = :'maple';
+select pg_temp.eq((select status from public.sentinel_suggestions where dedupe_key = 'authority-fixture'),
+  'dismissed'::text, 'ceiling off withdraws a pending proposal');
+select pg_temp.eq((select resolved_by is null from public.sentinel_suggestions where dedupe_key = 'authority-fixture'),
+  true, 'withdrawal is the organization''s, not a person''s');
+update public.organizations set agent_ceiling = '{}'::jsonb where id = :'maple';
+reset role;
+select pg_temp.as_user('');
+
+update public.organizations set deletion_requested_at = now() - interval '31 days' where id = :'other';
+select pg_temp.eq(public.sentinel_purge_deleted_orgs(), 1, 'an organization goes 30 days after the ask');
+select pg_temp.eq((select count(*)::int from public.organizations where id = :'other'), 0, 'with everything in it');
+select pg_temp.eq((select string_agg(p.proname, ' ' order by p.proname)
+                     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                    where n.nspname = 'public' and p.proname in ('sentinel_claim_run', 'sentinel_probe_budget',
+                      'sentinel_purge_deleted_orgs', 'sentinel_acquire_lock', 'sentinel_claim_ai_usage')
+                      and has_function_privilege('authenticated', p.oid, 'execute')), null::text,
+  'no member executes the server''s functions');
