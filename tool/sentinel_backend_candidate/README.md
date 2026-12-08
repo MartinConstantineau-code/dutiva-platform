@@ -74,3 +74,32 @@ authorization tests, signed dispatch and independent evidence are still
 required. The service role can append withdrawals; a future authenticated
 service must validate the withdrawing actor. Parent cascades can remove
 reservation history. Do not expose this function to client roles.
+
+## 0014 candidate: authenticated grant issuance and revocation
+
+Copy the third candidate migration and `managed_grant_authority_test.sql`
+into their corresponding backend directories. Append
+`-f supabase/tests/managed_grant_authority_test.sql` to the same psql
+invocation. It applies all three candidate migrations in a fresh
+transaction and rolls them back. Run earlier candidate tests before this
+one because 0014 removes their direct service grant insert privilege.
+
+0014 derives the issuer and revoker from `auth.uid()`, checks current
+membership under row locks, binds an individual grant to an exact
+asset/enrollment/grantee/capability/version, and checks server time,
+enrollment expiry/revocation and ambiguous enrollment. Revocation is
+append-only and idempotent. Ordinary service-role direct insertion into
+grant and grant-revocation tables is withdrawn. No client can directly
+read or write the private records. Both RPCs are callable by authenticated
+users but refuse callers outside the scoped owner/admin roles.
+
+The initial 24-hour maximum grant lifetime, owner/admin-only actor
+scope and read-committed isolation are provisional candidate choices.
+Policy version is still supplied rather than resolved from a current
+policy registry. There is no enrolled-device proof, current policy
+authority, pause, execution approval, rate limit, durable audit or
+dispatch here. Existing enrollment rows remain synthetic until the
+authenticated proof-of-possession service is implemented. Review the
+role model, lock order, grant duplication, revocation races and RLS
+against actual PostgreSQL before exposing these RPCs. This is not a
+deployed migration or permission to perform any client security change.

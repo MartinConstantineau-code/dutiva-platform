@@ -495,3 +495,23 @@ Backend main was rechecked and remains at the same revision; its write
 permission is still unavailable. PostgreSQL is absent locally, so the
 SQL and test script were authored but not executed or deployed. See
 the candidate README for exact test invocation and limitations.
+
+## Nineteenth tranche: authenticated grant-authority candidate
+
+Reviewed the backend JWT authentication helper and service/user DB
+separation. Candidate 0014 proposes individual grant issuance and
+revocation RPCs deriving actor identity from auth.uid(), current scoped
+owner/admin membership, asset/enrollment binding, server-side expiry,
+revocation and lock order. It removes the ordinary service role's direct
+grant and grant-revocation insert privilege. Negative SQL tests cover
+client and service privilege boundaries, foreign and ordinary member
+callers, invalid scope, expiry, unsupported capability and revoked
+enrollment. The 24-hour lifetime and owner/admin-only delegation are
+provisional, not final product policy.
+
+Local regression was rerun: 64 Python tests (ResourceWarning promoted
+to errors) and 37 Node tests passed; native lab and Rust not rerun.
+PostgreSQL and Deno are unavailable and the backend repository is still
+read-only. No candidate SQL was executed or deployed; there is no
+authenticated enrollment proof or signed command dispatch. See the
+candidate README for test ordering and limitations.
