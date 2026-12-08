@@ -1,0 +1,70 @@
+/* sentinel-probe — internal only (ARCHITECTURE.md, Edge-function contract):
+   no client reaches it. The sweep and Vigil's accepted `request_probe` run
+   the same gate and the same audit in-process (`_shared/probe.ts`); this
+   entry exists for an operator's smoke test, behind the sweep secret, and
+   answers what the gate would decide for an asset now, writing the refusal
+   or the run to the probe log like any other attempt. */
+
+import { withCors } from '../_shared/cors.ts'
+import { liveDeps } from '../_shared/deps.ts'
+import { checkTier } from '../_shared/engine.ts'
+import { fail, isUuid, json } from '../_shared/http.ts'
+import { gate, type GateAsset, type Proof } from '../_shared/probe.ts'
+import { secretEquals } from '../_shared/secretEqual.ts'
+
+Deno.serve(async (req) => {
+  const deps = liveDeps()
+  if (!deps) return withCors(req, fail('server_misconfigured', 500))
+  const secret = deps.env('SENTINEL_SWEEP_SECRET') ?? ''
+  if (!secret || !secretEquals(req.headers.get('x-sentinel-sweep-secret') ?? '', secret)) {
+    return withCors(req, fail('forbidden', 403))
+  }
+  const body = await req.json().catch(() => ({})) as Record<string, unknown>
+  if (
+    !isUuid(body.asset_id) ||
+    (body.check_kind !== 'http_surface' && body.check_kind !== 'port_surface')
+  ) {
+    return withCors(req, fail('bad_request', 400))
+  }
+  const { data: asset } = await deps.admin.from('sentinel_assets').select('*').eq(
+    'id',
+    body.asset_id,
+  ).maybeSingle()
+  if (!asset) return withCors(req, fail('not_found', 404))
+  const a = asset as Record<string, unknown>
+  const { data: org } = await deps.admin.from('organizations').select('scan_max_tier').eq(
+    'id',
+    a.organization_id,
+  ).single()
+  const { data: proofs } = await deps.admin.from('sentinel_address_proofs').select('*').eq(
+    'asset_id',
+    a.id,
+  )
+  const tier = checkTier(String(body.check_kind))
+  const { data: budget } = await deps.admin.rpc('sentinel_probe_budget', {
+    p_org: a.organization_id,
+    p_asset: a.id,
+    p_tier: tier,
+  })
+  const b = (budget ?? {}) as Record<string, number>
+  const reason = gate({
+    asset: a as unknown as GateAsset,
+    ceiling: Number((org as Record<string, unknown>)?.scan_max_tier ?? 0),
+    tier,
+    proofs: (proofs ?? []) as unknown as Proof[],
+    budget: { assetHour: b.asset_hour ?? 0, orgDay: b.org_day ?? 0 },
+    now: new Date(),
+  })
+  await deps.admin.from('sentinel_probe_runs').insert({
+    organization_id: a.organization_id,
+    asset_id: a.id,
+    tier,
+    target: a.identifier,
+    actor: 'sweep',
+    status: reason ? 'refused' : 'ok',
+    reason,
+    detail: { smoke: true },
+    duration_ms: 0,
+  })
+  return withCors(req, json({ allowed: reason === null, reason }))
+})
