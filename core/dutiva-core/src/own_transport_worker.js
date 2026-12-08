@@ -1,4 +1,10 @@
 const controllers = new Map();
+// Keep the worker's boundary independently bounded; the Rust caller uses
+// these same ceilings, but message fields cannot enlarge them.
+const MAX_HEADER_BYTES = 32 * 1024;
+const MAX_BODY_BYTES = 16 * 1024 * 1024;
+const MAX_REQUEST_BYTES = 16 * 1024 * 1024;
+const boundedInt = (value, max) => Number.isSafeInteger(value) && value > 0 && value <= max;
 const cancelBroadcast = typeof BroadcastChannel === 'function'
   ? new BroadcastChannel('dutiva-own-transport-cancel')
   : null;
@@ -16,8 +22,10 @@ self.onmessage = async ({data}) => {
     return;
   }
 
+  // With no valid shared control block there is nowhere safe to signal a
+  // failure. Ignore that message without damaging other active requests.
+  if (!data || !(data.control instanceof SharedArrayBuffer) || data.control.byteLength !== 48) return;
   const control = new Int32Array(data.control);
-  const out = new Uint8Array(data.out);
   const progress = () => {
     Atomics.add(control, 8, 1);
     Atomics.notify(control, 8);
@@ -35,6 +43,19 @@ self.onmessage = async ({data}) => {
   };
 
   try {
+    if (!(data.out instanceof SharedArrayBuffer) ||
+        data.outSize !== data.out.byteLength ||
+        !boundedInt(data.headerLimit, MAX_HEADER_BYTES) ||
+        !boundedInt(data.limit, MAX_BODY_BYTES) ||
+        data.headerLimit + data.limit > data.outSize ||
+        !boundedInt(data.requestLimit, MAX_REQUEST_BYTES) ||
+        (data.body != null && (!(data.body instanceof Uint8Array) ||
+          data.body.byteLength > data.requestLimit)) ||
+        controllers.has(requestId)) {
+      fail(0, 1);
+      return;
+    }
+    const out = new Uint8Array(data.out);
     const endpoint = new URL(data.url);
     const headerNames = Object.keys(data.headers || {});
     const validEndpoint = ['http:', 'https:'].includes(endpoint.protocol) &&
@@ -46,10 +67,8 @@ self.onmessage = async ({data}) => {
       String(data.headers[name]).length <= 8192);
     if (!validEndpoint || !validMethod || !validHeaders ||
         !Number.isSafeInteger(data.requestId) || data.requestId < 1 ||
-        !Number.isSafeInteger(data.limit) || data.limit < 1 ||
-        data.limit > data.outSize || !Number.isSafeInteger(data.timeout) ||
-        data.timeout < 1 || data.timeout > 180000 ||
-        (data.body && data.body.byteLength > data.requestLimit)) {
+        !Number.isSafeInteger(data.timeout) ||
+        data.timeout < 1 || data.timeout > 180000) {
       fail(0, 1);
       return;
     }

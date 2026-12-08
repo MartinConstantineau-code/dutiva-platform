@@ -107,3 +107,26 @@ Chromium 144 was available but navigation to the loopback fixture was
 blocked by administrator policy; no workaround attempted. Full browser,
 Rust/Flutter and repository gates remain outstanding. No change to
 provider activation, endpoint policy or ADR acceptance classifications.
+
+### Worker message boundary follow-up (2026-12-08)
+
+Starting from d9553c438882e8d86102de3059b290bb5c183048, the Node worker
+regression was expanded to test the internal shared-memory protocol.
+Malformed budgets were not independently bounded, an active duplicate
+request identity could replace cancellation ownership, and a malformed
+control message could terminate the worker adapter. These are defensive
+internal-protocol findings, not evidence of an external attack or a
+reachable production bypass. The Rust caller already supplies fixed
+budgets and sequential identities.
+
+The worker now validates the shared control/output layout, independent
+header/request/body ceilings, typed request bytes and active identity
+uniqueness before dispatch. Invalid control blocks cannot receive a
+failure safely and are ignored. Thirteen malformed budget/body variants
+are refused without fixture network contact; a duplicate cannot replace
+the original controller, and malformed control blocks do not prevent a
+subsequent valid request. All ten subtests passed twice under Node
+22.16.0 (eleven reported tests including the parent); the baseline failed
+the new cases. JS syntax checks passed. Run
+`node --test tool/test_own_transport_lifecycle.mjs`.
+Browser, Rust/Wasm integration and mandatory gates remain outstanding.

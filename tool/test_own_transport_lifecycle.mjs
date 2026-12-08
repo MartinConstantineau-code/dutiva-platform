@@ -67,8 +67,8 @@ test('own transport network lifecycle (Node adapter, not browser)', async t => {
       const headerLimit = extra.headerLimit ?? 32768;
       const limit = extra.limit ?? 4 * 1024 * 1024;
       const control = new Int32Array(new SharedArrayBuffer(48));
-      const out = new Uint8Array(new SharedArrayBuffer(headerLimit + limit));
-      const id = next++;
+      const out = new Uint8Array(new SharedArrayBuffer(extra.bufferSize ?? headerLimit + limit));
+      const id = extra.requestId ?? next++;
       worker.postMessage({control: control.buffer, out: out.buffer, outSize: out.length,
         headerLimit, limit, requestLimit: 4096, timeout: 5000, requestId: id,
         url: base + path, method: 'POST', headers: {authorization: 'Bearer synthetic-only', 'content-type':'text/plain'},
@@ -123,6 +123,38 @@ test('own transport network lifecycle (Node adapter, not browser)', async t => {
       assert.equal(bytes(unaffected), 100*16384);
       await waitFor(() => has('/exact-cancel','aborted') && has('/broadcast-chat','aborted'), 'both network aborts');
       assert.ok(has('/unaffected','completed'));
+    });
+    await t.test('malformed buffer budgets and request limits are refused before network I/O', async () => {
+      const invalid = [
+        {headerLimit: 0}, {headerLimit: -1, bufferSize: 4194304},
+        {headerLimit: 32769}, {headerLimit: 128.5, bufferSize: 4194433},
+        {limit: 16777217, bufferSize: 65536}, {limit: 0},
+        {outSize: 1}, {bufferSize: 4194304}, {out: new ArrayBuffer(4194304)},
+        {requestLimit: 0}, {requestLimit: 16777217}, {requestLimit: NaN},
+        {body: 'not-a-byte-array'},
+      ];
+      for (const [index, extra] of invalid.entries()) {
+        const path = '/invalid-' + index;
+        const r = await result(start(path, extra));
+        assert.equal(r.reason, 1, path);
+        assert.ok(!events.has(path), path + ' reached network');
+      }
+    });
+    await t.test('duplicate active identity cannot replace cancellation ownership', async () => {
+      const first = start('/duplicate-original', {kind:'chat'});
+      await waitFor(() => bytes(first) > 0, 'original stream');
+      const duplicate = start('/duplicate-forbidden', {requestId:first.id, kind:'speech'});
+      assert.equal((await result(duplicate)).reason, 1);
+      assert.ok(!events.has('/duplicate-forbidden'));
+      worker.postMessage({cancel:first.id});
+      assert.equal((await result(first)).failed, 1);
+      await waitFor(() => has('/duplicate-original','aborted'), 'original abort');
+    });
+    await t.test('malformed control message does not crash worker', async () => {
+      worker.postMessage(null);
+      worker.postMessage({control: new SharedArrayBuffer(4)});
+      worker.postMessage({control: new ArrayBuffer(48)});
+      assert.equal((await result(start('/ok'))).body, 'ok');
     });
     await t.test('worker reusable and only synthetic authorization dispatched', async () => {
       assert.equal((await result(start('/ok'))).body, 'ok');
