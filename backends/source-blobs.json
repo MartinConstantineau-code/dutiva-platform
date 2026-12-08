@@ -920,6 +920,151 @@
           "sha256_git_blob": "cb0da0ce44ef2204094dfc06a27bbc41ffbee95d7518d0566acbddfd3d127a8d"
         },
         {
+          "path": "src/data/api.ts",
+          "mode": "100644",
+          "sha256_git_blob": "5bfb242722bd233aecf7f2dfc1c048912bfde8cd84c6d96bc9012e08a811739f"
+        },
+        {
+          "path": "src/data/bookkeeping.ts",
+          "mode": "100644",
+          "sha256_git_blob": "ecfcbb0b518bce84d95fbe489f2593449092ca644602d6ee368b6770c0df9f0f"
+        },
+        {
+          "path": "src/data/calls.ts",
+          "mode": "100644",
+          "sha256_git_blob": "cbb01dad0da87170afc607b2c2f563557f94a9053c771884412762716b11d7eb"
+        },
+        {
+          "path": "src/data/callTax.ts",
+          "mode": "100644",
+          "sha256_git_blob": "e8164f994544113b3f07ed32b3cdf701154764ca4d043e9c74f4ba77f48f5587"
+        },
+        {
+          "path": "src/data/charterDraft.ts",
+          "mode": "100644",
+          "sha256_git_blob": "452ddceb7554bd6c9307810e9c36abe9e33cf3d712214cc4963185bb92bf7d44"
+        },
+        {
+          "path": "src/data/charterEval.ts",
+          "mode": "100644",
+          "sha256_git_blob": "9b42e740189845ec179529b727b5fd25737c32c296258837fb89ce945cfa2023"
+        },
+        {
+          "path": "src/data/charterInterview.ts",
+          "mode": "100644",
+          "sha256_git_blob": "27913b46429380b85e8b7d505c177cf63cf8dad5cc95ad336a47e847b6293b69"
+        },
+        {
+          "path": "src/data/charterLint.ts",
+          "mode": "100644",
+          "sha256_git_blob": "a64817b0ba081d4335693591ada86bb0b6bb00c0aa10f88aa28a8c1d463281ce"
+        },
+        {
+          "path": "src/data/charterLive.ts",
+          "mode": "100644",
+          "sha256_git_blob": "927925549f07e0d38a88aae53363e9af497f78b0c66c7e8d63fdb82758ea617d"
+        },
+        {
+          "path": "src/data/charterLog.ts",
+          "mode": "100644",
+          "sha256_git_blob": "3e8d25b7bd6f017ff51faa54624cf7cdce8782c31ebcb66328851cb292df1990"
+        },
+        {
+          "path": "src/data/charterMath.ts",
+          "mode": "100644",
+          "sha256_git_blob": "5acbf15f1c97cc5daafd6d29f7856844487e2345c6a71727e8e96f2531135ccf"
+        },
+        {
+          "path": "src/data/charterRules.ts",
+          "mode": "100644",
+          "sha256_git_blob": "609c03292d0467783df0e7bd7f33fb3dc61bcd675352cacb5bfeeb1f81010c38"
+        },
+        {
+          "path": "src/data/charterSign.ts",
+          "mode": "100644",
+          "sha256_git_blob": "83b6029398105c44d7601d59dc26a4f35ce780cbcb8748ee42074ea8e96cc1fb"
+        },
+        {
+          "path": "src/data/charterTrade.ts",
+          "mode": "100644",
+          "sha256_git_blob": "5f7f156e2ed230ef46ac4d7c129b0d5eb187274ed84102d802996e22daf3390e"
+        },
+        {
+          "path": "src/data/charterTypes.ts",
+          "mode": "100644",
+          "sha256_git_blob": "66b74610e0ec604ee8a59e54cdd121badcdb6df4532d8ee0f49fdfa163abda1a"
+        },
+        {
+          "path": "src/data/charterWhatIf.ts",
+          "mode": "100644",
+          "sha256_git_blob": "17d14ed9bd6cbcb965176edaf66c6d2803180dc4f42c445efd4d040dd1fa6091"
+        },
+        {
+          "path": "src/data/checks.ts",
+          "mode": "100644",
+          "sha256_git_blob": "477684c618ec8760391515a8330d68f0710ba0e7178e8b47a02da7940d9ae310"
+        },
+        {
+          "path": "src/data/confusables.ts",
+          "mode": "100644",
+          "sha256_git_blob": "7d2aee7fe609102ea67ecf1ea888590dcc39de4a534ccb3ef0f6cdf5dd2015ce"
+        },
+        {
+          "path": "src/data/evaluateGoals.ts",
+          "mode": "100644",
+          "sha256_git_blob": "28af8657c9758e843b769fb9575da92272a85606fe803eb281abeb25100df6b7"
+        },
+        {
+          "path": "src/data/freshness.ts",
+          "mode": "100644",
+          "sha256_git_blob": "d09a9cba33a7e8ee94fd29308dc79af4d934f447280bcf2c87cc8b5596755dc7"
+        },
+        {
+          "path": "src/data/fx.ts",
+          "mode": "100644",
+          "sha256_git_blob": "1ee8b5f6bf7e646390cde6bc3422f8ff2db9d119c3ef00a9b67f50d3f3c364f0"
+        },
+        {
+          "path": "src/data/genai.ts",
+          "mode": "100644",
+          "sha256_git_blob": "9f649912d23862cbaf0380a8136345f8b83c6ab2b5fc75ce859ec299a3d2ad7c"
+        },
+        {
+          "path": "src/data/newsDedupe.ts",
+          "mode": "100644",
+          "sha256_git_blob": "31f321a8000b7798ebc44a10410cd15dd3a88d8367a7845f87c9bde112ff371c"
+        },
+        {
+          "path": "src/data/planRun.ts",
+          "mode": "100644",
+          "sha256_git_blob": "22f654dc5bf649d0c1b667b55a1a7b3559a1c10de89d20603c99473b5fe050ba"
+        },
+        {
+          "path": "src/data/rules.ts",
+          "mode": "100644",
+          "sha256_git_blob": "4be2605c789723d0fe2082d23643722c9b09b8cfc2b150fe35c22893ad736155"
+        },
+        {
+          "path": "src/data/rulesPack.ts",
+          "mode": "100644",
+          "sha256_git_blob": "d644f1d4b26ed2cceea819d465b17d035fa2bd140d8292337ea8dc336fec12a6"
+        },
+        {
+          "path": "src/data/suggest.ts",
+          "mode": "100644",
+          "sha256_git_blob": "e9acfd5b5a2ec29256d05b5ead14e4dd336a9e7181335fd4d5061d4f819a2d25"
+        },
+        {
+          "path": "src/data/thesisSpec.ts",
+          "mode": "100644",
+          "sha256_git_blob": "11ce10c93dcd1b3fed29272da2ef8fd2453508482e5143c632930d10d7276643"
+        },
+        {
+          "path": "src/data/types.ts",
+          "mode": "100644",
+          "sha256_git_blob": "2452d8b5518ebe438456f9496e6837d7921f9ad40a404787402dbe80f4516f00"
+        },
+        {
           "path": "supabase/functions/_shared/aiCost.ts",
           "mode": "100644",
           "sha256_git_blob": "c679ce61b97177e39f5870fa78ab590bd9514bb79a591764537e2d3749f65ef2"

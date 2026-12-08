@@ -14,6 +14,12 @@ def git(*args):
 def digest(data):
     return hashlib.sha256(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
 
+# Exact source-pinned parser and synthetic fixture: reviewed, not real keys.
+PEM_MARKER_EXCEPTIONS = {
+    "backends/hr/supabase/functions/_shared/googleCalendar.test.ts": "5cc9db07a7952565881e4f985975f26c2fec0263d7b18f8e48db8e0e7ada1291",
+    "backends/hr/supabase/functions/_shared/googleCalendar.ts": "b5406d423393d05dcbbf61fce72bc2b1a920801780b52663a68457ec92e48b86"
+}
+
 def main():
     pins = json.loads((ROOT / "backends/sources.json").read_text())
     inventory = json.loads((ROOT / "backends/source-blobs.json").read_text())
@@ -63,7 +69,9 @@ def main():
         if digest(data) != file["sha256_git_blob"]:
             failures.append("content " + path)
             continue
-        if re.search(rb"-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY-----|sb_secret_[A-Za-z0-9_-]{20,}", data):
+        if (re.search(rb"sb_secret_[A-Za-z0-9_-]{20,}", data)
+                or (re.search(rb"-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY-----", data)
+                    and PEM_MARKER_EXCEPTIONS.get(path) != file["sha256_git_blob"])):
             failures.append("possible credential marker " + path)
             continue
         matched += 1
