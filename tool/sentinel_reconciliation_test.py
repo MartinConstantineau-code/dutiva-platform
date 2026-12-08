@@ -1,5 +1,6 @@
 """ADR-0037 test-only durable reconciliation model; no device execution."""
 import sqlite3
+from contextlib import closing
 import tempfile
 import unittest
 from pathlib import Path
@@ -25,7 +26,7 @@ def connect(path):
 
 def start_fixture(path, command, now=100):
     # Represents an already admitted synthetic operation, not an admission API.
-    with connect(path) as db:
+    with closing(connect(path)) as db, db:
         db.execute('BEGIN IMMEDIATE')
         try:
             db.execute("""INSERT INTO runs SELECT tenant,?,asset,enrollment,
@@ -39,7 +40,7 @@ def start_fixture(path, command, now=100):
 
 def record_receipt(path, tenant, command):
     # A receipt is a report, not independently observed protection.
-    with connect(path) as db:
+    with closing(connect(path)) as db, db:
         db.execute('BEGIN IMMEDIATE')
         changed = db.execute("""UPDATE runs SET state='awaiting_evidence'
             WHERE tenant=? AND command=? AND state='applying'""", (tenant, command)).rowcount
@@ -50,7 +51,7 @@ def record_receipt(path, tenant, command):
 
 
 def reconcile_timeout(path, tenant, now, limit=30):
-    with connect(path) as db:
+    with closing(connect(path)) as db, db:
         db.execute('BEGIN IMMEDIATE')
         rows = db.execute("""SELECT command FROM runs WHERE tenant=?
             AND state IN ('applying','awaiting_evidence') AND started<=?""",
@@ -66,7 +67,7 @@ def observe(path, tenant, asset, enrollment, version, sequence, observed, actual
     """Store a synthetic independent observation; refuse stale or misbound facts."""
     if not independent_fixture or not (0 < sequence and now-60 <= observed <= now):
         return 'refused'
-    with connect(path) as db:
+    with closing(connect(path)) as db, db:
         db.execute('BEGIN IMMEDIATE')
         policy = db.execute('SELECT enrollment,version,desired FROM policy WHERE tenant=? AND asset=?',
                             (tenant,asset)).fetchone()
@@ -94,7 +95,7 @@ def observe(path, tenant, asset, enrollment, version, sequence, observed, actual
 
 
 def posture(path, tenant, asset, now):
-    with connect(path) as db:
+    with closing(connect(path)) as db, db:
         row = db.execute('''SELECT p.desired,e.actual,e.observed FROM policy p
             JOIN evidence e ON (p.tenant,p.asset,p.enrollment,p.version)=
             (e.tenant,e.asset,e.enrollment,e.version)
@@ -109,12 +110,12 @@ class ReconciliationTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.path = Path(directory.name)/'fixture.sqlite'
-        with connect(self.path) as db:
+        with closing(connect(self.path)) as db, db:
             db.executescript(SCHEMA)
             db.execute("INSERT INTO policy VALUES('t','a','d',1,'protected')")
 
     def state(self):
-        with connect(self.path) as db:
+        with closing(connect(self.path)) as db, db:
             return db.execute("SELECT state FROM runs WHERE command='c'").fetchone()[0]
 
     def evidence(self, seq=1, at=110, actual='protected', **changes):
@@ -177,7 +178,7 @@ class ReconciliationTests(unittest.TestCase):
     def test_new_policy_does_not_close_old_run(self):
         start_fixture(self.path,'c')
         reconcile_timeout(self.path,'t',130)
-        with connect(self.path) as db:
+        with closing(connect(self.path)) as db, db:
             db.execute('UPDATE policy SET version=2')
         self.assertEqual(self.evidence(at=131),'refused')
         self.assertEqual(self.evidence(at=131,version=2),'observed')
@@ -187,7 +188,7 @@ class ReconciliationTests(unittest.TestCase):
     def test_audit_failure_rolls_back_evidence_and_transition(self):
         start_fixture(self.path,'c')
         record_receipt(self.path,'t','c')
-        with connect(self.path) as db:
+        with closing(connect(self.path)) as db, db:
             db.execute("CREATE TRIGGER fail_audit BEFORE INSERT ON audit BEGIN SELECT RAISE(ABORT,'fixture'); END")
         with self.assertRaises(sqlite3.IntegrityError):
             self.evidence()

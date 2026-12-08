@@ -272,3 +272,28 @@ nftables, cryptsetup and Rust tools were unavailable; Windows/macOS labs
 are also unavailable. No native configuration change or recovery drill
 was attempted. The next milestone is an isolated native firewall lab with
 a testable adapter, not another claim of production readiness.
+
+## Eleventh tranche: disposable native Linux firewall lab
+
+`tool/sentinel_linux_firewall_lab.py` starts a fresh Linux user/network
+namespace, refuses the parent namespace or non-loopback interfaces, and
+uses two ephemeral loopback TCP listeners. The optional nftables test
+checks an empty ruleset, validates a fixed laboratory rule, applies it
+only in the disposable namespace, checks service denial and management
+connectivity, observes the rule, deletes its own table and checks restored
+connectivity. No production configuration is accepted; no real client is
+targeted. This is a lab harness, not a privileged production adapter.
+Run `python tool/sentinel_linux_firewall_lab.py` on an isolated Linux
+runner with Python, unshare, ip and nftables. A skipped mutation test is
+not release evidence.
+
+Local results: parent-namespace refusal and actual isolated loopback
+connectivity passed. Firewall mutation/restoration was skipped because
+nftables is absent; package retrieval also failed at DNS resolution.
+Rust and cryptsetup are unavailable. The 29 earlier Python tests passed
+with ResourceWarning promoted to errors after explicit SQLite connection
+closure in both admission and reconciliation fixtures; 27 Node tests
+passed again. Total: 58 passed, 1 skipped native mutation test, 12
+unexecuted Rust tests. No client or parent namespace firewall was changed.
+GitLab CI and backend access remain blocked; no production deployment
+or merge is claimed.

@@ -1,6 +1,7 @@
 """ADR-0037 synthetic SQLite admission model; never a production executor."""
 import concurrent.futures
 import sqlite3
+from contextlib import closing
 import tempfile
 import threading
 import unittest
@@ -37,7 +38,7 @@ FIXTURE = dict(zip(FIELDS, ('t', 'c', 'p', 'g', 'a', 'host', 'd', 'k',
 
 def admit(path, c, now, *, verified_fixture=False):
     """Serialize synthetic admission and record both match and refusal."""
-    with sqlite3.connect(path, timeout=10) as db:
+    with closing(sqlite3.connect(path, timeout=10)) as db, db:
         db.execute('BEGIN IMMEDIATE')
         args = tuple(c[k] for k in FIELDS)
         matched = verified_fixture and db.execute('''
@@ -71,7 +72,7 @@ class AdmissionTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.path = Path(self.directory.name) / 'fixture.sqlite'
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.executescript(SCHEMA)
             db.execute("INSERT INTO authority VALUES('t','a',1)")
             db.execute("INSERT INTO enrollment VALUES('t','host','d','k',1)")
@@ -84,7 +85,7 @@ class AdmissionTests(unittest.TestCase):
                      verified_fixture=True)
 
     def sql(self, statement):
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             return db.execute(statement).fetchall()
 
     def test_replay_after_reopening(self):
