@@ -18,7 +18,7 @@ Each product keeps its original `supabase/migrations`, `functions`, `tests`, con
 
 ## Source transfer
 
-[sources.json](sources.json) pins the six product repository commits and the exact Supabase inventory. The first transfer stages Sentinel's 45 files. The remaining products and the ancillary allowlist must be materialized and verified before merging. The script reads tracked Git objects only, checks the pins, path boundaries, expected file counts, conflicting destinations and executable bits, and never overwrites a file or deploys. Use existing trusted local clones of the named source repositories under a single directory (wellness, invest, hr, pr, ops, cyber-security).
+[sources.json](sources.json) pins the six product repository commits and the exact Supabase inventory. All six pinned Supabase trees and the selected ancillary allowlist have been transferred: 887 Supabase files and 36 supporting files. GitLab tree comparison found no missing, unexpected or mode-mismatched files in the allowlist. Full byte verification and runtime tests remain required before merging. The script reads tracked Git objects only, checks the pins, path boundaries, expected file counts, conflicting destinations and executable bits, and never overwrites a file or deploys. Use existing trusted local clones of the named source repositories under a single directory (wellness, invest, hr, pr, ops, cyber-security).
 
 ```sh
 python3 tool/import_backends.py --source-root ../backend-checkouts
