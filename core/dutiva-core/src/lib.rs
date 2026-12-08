@@ -229,6 +229,8 @@ pub mod sentinel;
 pub mod sentinel_book;
 #[cfg(feature = "sentinel_workspace")]
 pub mod sentinel_facade;
+#[cfg(feature = "sentinel_workspace")]
+pub mod sentinel_management;
 #[cfg(all(test, feature = "sentinel_workspace"))]
 mod sentinel_tests;
 #[cfg(feature = "sentinel_workspace")]

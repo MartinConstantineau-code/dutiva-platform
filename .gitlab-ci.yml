@@ -26,6 +26,14 @@ adr-links:
   script:
   - dart tool/check_docs.dart --adr-links-only
 
+# ADR-0037's inert policy contract, no backend or native privileges needed.
+sentinel-management-contract:
+  stage: test
+  image: rust:1.99.1
+  script:
+  - rustc --edition=2024 --test core/dutiva-core/src/sentinel_management.rs -o /tmp/sentinel-management-tests
+  - /tmp/sentinel-management-tests
+
 # Nothing of June's engine may reach a release, Wear or Invest build
 # (the H2 guard). Pure `dart:io`, no pub resolution — seconds, on the
 # default path.
