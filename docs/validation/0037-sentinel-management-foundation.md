@@ -382,3 +382,28 @@ asset-level locking through re-enrollment, tenant-wide stop controls,
 integrated durable audit and reconciliation, authorization rechecks at
 dispatch/execution, and a recovery/resume workflow. No native protections
 were changed. GitLab CI quota and backend write access remain blocked.
+
+## Fifteenth tranche: bounded standing-grant remediation planning
+
+The laboratory fixture `tool/sentinel_enforcement_contract.py` models a
+single narrow operation, restoration of a managed firewall rule, as a
+proposal only. It matches synthetic current tenant, stable asset,
+enrollment, policy revision, desired state, unexpired standing grant
+and fresh drift evidence. It refuses superseded observations, paused
+tenants and critical assets; known high-impact actions require individual
+approval, and unsupported operations cannot be proposed. A transaction
+deduplicates evidence and serializes proposals per stable asset, limits
+proposal cadence and escalates failed outcomes without automatic retry.
+
+Nine new tests passed on Python 3.13.5. Local regression: 54 Python,
+37 Node and two namespace tests passed (93 total); one native firewall
+mutation skipped and 12 Rust tests remain unexecuted (106 authored).
+The 60-second evidence freshness, five-minute cooldown and two proposals
+per rolling hour are provisional fixture choices, not production policy.
+Evidence at identical timestamps is not ordered; production needs a
+trusted monotonic observation sequence. This is not an authorization
+service: actor/grant issuance, evidence collection, independent settlement,
+server time, exact rule parameters, native reversibility and safety checks,
+protected audit and a reviewed escalation-resolution workflow remain
+unimplemented. No command was dispatched and no client or host protection
+changed. CI quota and backend access remain blockers; no merge is claimed.
