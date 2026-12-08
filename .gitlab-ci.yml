@@ -118,6 +118,13 @@ sentinel-enforcement-contract:
   script:
   - python -W error::ResourceWarning tool/sentinel_enforcement_contract_test.py
 
+# ADR-0037 lab-only cross-device security dependency planner.
+sentinel-orchestration-contract:
+  stage: test
+  image: python:3.13.5
+  script:
+  - python -W error::ResourceWarning tool/sentinel_orchestration_contract_test.py
+
 # Nothing of June's engine may reach a release, Wear or Invest build
 # (the H2 guard). Pure `dart:io`, no pub resolution — seconds, on the
 # default path.

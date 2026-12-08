@@ -407,3 +407,57 @@ server time, exact rule parameters, native reversibility and safety checks,
 protected audit and a reviewed escalation-resolution workflow remain
 unimplemented. No command was dispatched and no client or host protection
 changed. CI quota and backend access remain blockers; no merge is claimed.
+
+## Sixteenth tranche: security control dependencies and orchestration
+
+The lab module `tool/sentinel_orchestration_contract.py` plans deterministic
+candidate waves over a tenant's exact asset enrollments, policy versions,
+capability support and desired control revisions. It rejects dependency
+cycles, missing prerequisites, duplicate steps, conflicting desired
+revisions for one control and foreign tenant inputs. Independent evidence
+must match the entire step and remain fresh, including its transitive
+prerequisites. Busy assets cannot satisfy prerequisites or receive a new
+candidate; at most one candidate per stable asset is emitted per wave.
+Pausing yields no candidates. These are planning results, not dispatch or
+execution grants.
+
+Ten new tests passed. Local regression on Python 3.13.5 and Node 22.16.0:
+64 Python tests (ResourceWarning treated as error), 37 Node tests and
+two native namespace tests passed (103 total); the native nftables
+mutation case was skipped and 12 Rust tests remain unexecuted (116
+authored). The 60-second freshness bound and lexical candidate ordering
+are provisional lab choices. Inventory and independent verification
+inputs are synthetic. The planner detects conflicts in desired
+revisions, not semantic conflicts between OS policies. It does not
+persist plans, enforce concurrency across invocations, resolve historical
+evidence or establish the minimum dependency set for any capability.
+An emitted candidate may require additional recovery and approval gates.
+No native control was changed.
+
+### Production integration critical path
+
+Stop treating the number of fixture tests as release evidence. The next
+runtime tranche needs a writable Sentinel backend and an isolated lab
+runner with Rust and native firewall tooling. Integrate the following
+in dependency order:
+
+1. Persist authenticated enrollment, scoped grants, immutable policy and
+   exact approvals in the Sentinel backend with tenant RLS and service
+   authorization tests; implement revocation and protected audit.
+2. Persist approved plans and dependency edges. Compute eligibility
+   against authenticated independent evidence and stable asset identity
+   in the same admission transaction; enforce asset locking across
+   enrollment replacements, current rollout budgets and tenant pause.
+3. Add a signed, short-lived, typed firewall command and native agent
+   adapter. Verify current authority at dispatch and execution; record
+   intent durably, preserve management connectivity and reconcile unknown
+   outcomes. Use the existing isolated Linux firewall lab first.
+4. Require an actual firewall apply/verify/restore test, including fault
+   injection and recovery, before broadening to encryption. Encryption
+   additionally requires native recovery-readiness and interruption drills.
+5. Add accessible product UX and independent evidence integration before
+   enabling client enrollment or claiming a shipped protection capability.
+
+GitLab CI quota and backend write access remain blocked. The required
+native tools and Rust are absent locally. No production service or
+merged engineering branch is claimed.
