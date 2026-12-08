@@ -21,6 +21,22 @@ Legacy frontend repositories are still operational source dependencies. `tool/de
 
 Personal AI remains independent. Merged MR !149 is present in the branch through the merge of current `main`; no Personal AI runtime or wholesale source was imported.
 
+## Full composite preview evidence
+
+At clean committed revision `30c1c6337ce28f6238977225047b2d4738923652`, the full assembly was built locally with `tool/deploy_web.sh --build all --allow-incomplete-web --react /home/ubuntu/repos/hr-upstream --sites wellness,invest --wellness-site /home/ubuntu/repos/wellness-upstream --invest-site /home/ubuntu/repos/invest-upstream --test-hosts`. Despite the preview-only allowance, every app's hardened marker recorded `worktree_clean=1` and `complete=1`; the assembled output was 737 MiB (`hr` 59, `careers` 55, `press` 54, `ops` 56, `sentinel` 54, `library` 56, `wellness` 205, `invest` 177). HR's React build prerendered 138 pages and passed SEO validation (138 sitemap URLs, reciprocal hreflang, valid JSON-LD and resolvable internal links), entry-graph budget and service-worker generation; Wellness and Invest React sites built successfully with their product-scoped public Supabase configuration.
+
+The composite preview deployed as `dpl_7o3SmfWDD5kzLTF8GJMjgFX8q9YC` (`https://dutiva-website-894ivzmnw-dutiva-canada.vercel.app`, READY). Smoke evidence is retained in `/home/ubuntu/backend-gate-logs/full-preview-smoke.log`; salient results:
+
+- `/` and `/fr`: 200; old `/app`: 308 to `https://hr.dutiva.ca/app`.
+- `/careers`: 200 from the platform site; React shell routes `/careers/jobs/not-a-real-posting`, `/fr/carrieres/jobs/not-a-real-posting`, `/sign/not-a-real-token`, `/fr/sign/not-a-real-token`, `/demo` and `/workspace/auth/confirm`: 200 with the HR shell.
+- Every product host's `/app` returned 200 and the required `<base href="/app/">`: HR, Careers, Press, Ops, Sentinel, Library, Wellness and Invest.
+- `wellness.dutiva.ca/` and `/privacy` returned the Wellness React site (title `Dutiva Wellness`); `invest.dutiva.ca/` returned the Invest React site (title `Dutiva Invest: know why you own it`); Invest `.well-known/assetlinks.json` returned 200.
+- Unauthenticated `/api/cron/invest-sweep` returned 401. Direct private-prefix probes `/_hr` and `/_wellness/main.dart.wasm` returned 404 (Vercel first canonicalizes `/_hr/index.html` to `/_hr` with a 308; the destination is still 404).
+- Browser runtime probes returned 200 with bytes: HR `main.dart.wasm` 3,933,272; Wellness `main.dart.wasm` 4,842,618; June `june_bg.wasm` 6,367,414; Ear `ort-wasm-simd-threaded.wasm` 14,264,838; Invest `litertlm_wasm_internal.wasm` 23,955,905.
+- Representative app responses carried cross-origin isolation (`require-corp`/`same-origin`), restrictive permissions policy, `x-frame-options: DENY`, and product-scoped CSP connect sources (`khtwpxnvziiyplaflwru` for HR, `oxvlggxlovwcdrzfgmcm` for Wellness). This is routing/header evidence, not proof of authenticated product behavior.
+
+This preview validates the composite deployment integration and rollback unit as one artifact. It was not promoted to production: the consolidation branch is still unpushed/unmerged, live Supabase inventory is unavailable, and the legacy frontend route migration decision remains open.
+
 ## Initial review notes
 
 The six source main heads were independently read and matched the pins in sources.json at review time. All 923 allowlisted files were compared for exact paths and Git modes against the staged import; no missing, extra or mode mismatches. Source repositories use Git SHA-256, while the platform uses SHA-1. source-blobs.json records each original SHA-256 Git blob ID from the pinned source trees. The verifier computes the same Git blob digest from the destination's tracked bytes (not a checkout subject to newline conversion). This gives an exhaustive verification gate without source repository access in CI. A passing job is required; this document does not assert that the job has run.
