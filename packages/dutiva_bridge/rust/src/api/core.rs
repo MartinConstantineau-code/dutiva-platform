@@ -321,6 +321,8 @@ pub struct Memory {
     pub expires_at: Option<String>,
     pub created_at: String,
     pub pending_sync: bool,
+    /// `synced`, `pending`, `rejected` or `held` (explicit reconciliation).
+    pub sync_state: String,
 }
 
 /// A memory the member writes, or carries in from another Dutiva app.
@@ -363,6 +365,7 @@ pub(crate) fn memory(m: dutiva_core::MemoryView) -> Memory {
         expires_at: m.expires_at,
         created_at: m.created_at,
         pending_sync: m.pending_sync,
+        sync_state: m.sync_state,
     }
 }
 

@@ -561,6 +561,7 @@ impl SseDecode for crate::api::core::Memory {
         let mut var_expiresAt = <Option<String>>::sse_decode(deserializer);
         let mut var_createdAt = <String>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
+        let mut var_syncState = <String>::sse_decode(deserializer);
         return crate::api::core::Memory {
             id: var_id,
             kind: var_kind,
@@ -575,6 +576,7 @@ impl SseDecode for crate::api::core::Memory {
             expires_at: var_expiresAt,
             created_at: var_createdAt,
             pending_sync: var_pendingSync,
+            sync_state: var_syncState,
         };
     }
 }
@@ -1264,6 +1266,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::Memory {
             self.expires_at.into_into_dart().into_dart(),
             self.created_at.into_into_dart().into_dart(),
             self.pending_sync.into_into_dart().into_dart(),
+            self.sync_state.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -1642,6 +1645,7 @@ impl SseEncode for crate::api::core::Memory {
         <Option<String>>::sse_encode(self.expires_at, serializer);
         <String>::sse_encode(self.created_at, serializer);
         <bool>::sse_encode(self.pending_sync, serializer);
+        <String>::sse_encode(self.sync_state, serializer);
     }
 }
 

@@ -570,8 +570,16 @@ impl Core {
             };
             let db = self.db();
             match sent {
-                Ok(()) => db.memory_op_done(&op)?,
-                Err(CoreError::Rejected(code)) => db.memory_op_rejected(&op, &code)?,
+                Ok(receipt) => {
+                    let result = receipt.as_ref().map(|r| r.result.as_str());
+                    match result {
+                        None | Some("ok" | "already_confirmed") => {
+                            db.memory_op_done(&op, receipt.as_ref())?;
+                        }
+                        Some(code) => db.memory_op_rejected(&op, code, receipt.as_ref())?,
+                    }
+                }
+                Err(CoreError::Rejected(code)) => db.memory_op_rejected(&op, &code, None)?,
                 Err(CoreError::Server(code)) if code == crate::remote::VAULT_ABSENT => {
                     return Ok(false);
                 }
@@ -585,14 +593,10 @@ impl Core {
     #[cfg(feature = "memory")]
     fn pull_memories(&self, session: &mut Session) -> Result<()> {
         loop {
-            let (at, id) = self.db().memory_cursor()?;
+            let since_seq = self.db().memory_cursor()?;
             let fetch = |token: &str| {
-                self.remote.fetch_memory_changes(
-                    token,
-                    at.as_deref(),
-                    id.as_deref(),
-                    crate::memory::PAGE,
-                )
+                self.remote
+                    .fetch_memory_changes(token, since_seq, crate::memory::PAGE)
             };
             let page = match fetch(&session.access_token) {
                 Err(CoreError::SignedOut) => {
@@ -608,8 +612,10 @@ impl Core {
                 }
                 other => other?,
             };
-            self.db().apply_memory_changes(self.domain(), &page)?;
-            if page.len() < crate::memory::PAGE as usize {
+            let count = page.rows.len();
+            self.db()
+                .apply_memory_changes(self.domain(), &page.rows, page.epoch)?;
+            if count < crate::memory::PAGE as usize {
                 return Ok(());
             }
         }
@@ -740,7 +746,7 @@ pub(crate) fn now_rfc3339() -> String {
 // tests live in its modules and run in a build of that product alone.
 #[cfg(all(test, feature = "memory", feature = "guide"))]
 mod tests {
-    use std::collections::{HashSet, VecDeque};
+    use std::collections::{HashMap, HashSet, VecDeque};
     use std::sync::{Arc, Mutex, mpsc};
 
     use super::*;
@@ -776,6 +782,10 @@ mod tests {
         /// The project has no memory vault yet (its table and functions
         /// answer `PostgREST`'s "not found").
         vault_absent: Mutex<bool>,
+        /// Product-local memory consent epoch, and the durable operation
+        /// receipts the server has written (operation id, request/result).
+        memory_epoch: Mutex<i64>,
+        memory_operations: Mutex<HashMap<String, (String, String)>>,
         /// Wellness's project: no cash ledger.
         wellness: Mutex<bool>,
         /// How many export rows `portal_checkins` holds, and every export
@@ -930,6 +940,8 @@ mod tests {
                 created_at: at.clone(),
                 updated_at: at,
                 deleted_at: None,
+                consent_revision: 0,
+                change_seq: i64::from(*self.clock.lock().unwrap()),
             });
         }
 
@@ -940,6 +952,48 @@ mod tests {
                 .iter()
                 .find(|m| m.id == id)
                 .cloned()
+        }
+
+        fn memory_receipt(
+            &self,
+            rows: &[crate::memory::ServerMemory],
+            operation_id: &str,
+            memory_id: Option<&str>,
+            result: &str,
+        ) -> crate::memory::MemoryReceipt {
+            let epoch = *self.memory_epoch.lock().unwrap();
+            let state = memory_id.and_then(|id| {
+                rows.iter()
+                    .find(|r| r.id == id)
+                    .map(|r| crate::memory::MemoryReceiptState {
+                        epoch,
+                        revision: r.consent_revision,
+                        confirmed: r.confirmed_at.is_some(),
+                        consent: r.assistant_consent_at.is_some(),
+                        deleted: r.deleted_at.is_some(),
+                        change_seq: r.change_seq,
+                    })
+            });
+            crate::memory::MemoryReceipt {
+                operation_id: operation_id.to_owned(),
+                memory_id: memory_id.map(str::to_owned),
+                result: result.to_owned(),
+                epoch,
+                state,
+            }
+        }
+
+        fn next_memory_seq(&self) -> (String, i64) {
+            let at = self.tick();
+            let seq = i64::from(*self.clock.lock().unwrap());
+            (at, seq)
+        }
+
+        fn lose_response(&self) -> bool {
+            let mut flag = self.lose_next_memory_response.lock().unwrap();
+            let was_set = *flag;
+            *flag = false;
+            was_set
         }
     }
 
@@ -2357,7 +2411,12 @@ mod tests {
         }
 
         #[cfg(feature = "memory")]
-        fn push_memory(&self, token: &str, op: &crate::memory::MemoryOp) -> Result<()> {
+        #[allow(clippy::too_many_lines)] // the fake server mirrors each wire operation explicitly
+        fn push_memory(
+            &self,
+            token: &str,
+            op: &crate::memory::MemoryOp,
+        ) -> Result<Option<crate::memory::MemoryReceipt>> {
             use crate::memory::{MemoryOp, ServerMemory};
             if token != *self.0.token.lock().unwrap() {
                 return Err(CoreError::SignedOut);
@@ -2365,111 +2424,255 @@ mod tests {
             if *self.0.vault_absent.lock().unwrap() {
                 return Err(CoreError::Server(crate::remote::VAULT_ABSENT.into()));
             }
-            let at = self.0.tick();
-            let s = |v: &serde_json::Value, k: &str| v[k].as_str().map(str::to_owned);
-            let mut rows = self.0.memories.lock().unwrap();
-            let found = rows.iter().position(|m| m.id == op.id());
-            match (op, found) {
-                (MemoryOp::Create { .. }, Some(_)) | (MemoryOp::Delete { .. }, None) => {}
-                (MemoryOp::Create { id, fields }, None) => rows.push(ServerMemory {
-                    id: id.clone(),
-                    kind: s(fields, "kind"),
-                    subject_kind: s(fields, "subject_kind"),
-                    subject_ref: s(fields, "subject_ref"),
-                    text: s(fields, "text"),
-                    source: s(fields, "source").unwrap(),
-                    provenance: serde_json::json!([]),
-                    assistant_consent_at: s(fields, "assistant_consent_at"),
-                    confirmed_at: s(fields, "confirmed_at"),
-                    review_at: s(fields, "review_at"),
-                    expires_at: s(fields, "expires_at"),
-                    created_at: s(fields, "created_at").unwrap(),
-                    updated_at: at,
-                    deleted_at: None,
-                }),
-                (_, None) => return Err(CoreError::Rejected("memory_not_found".into())),
-                (_, Some(i)) if rows[i].deleted_at.is_some() => {
+
+            // A patch remains a direct row update in the v2 contract: it is
+            // field-for-field idempotent but carries no authorization.
+            if let MemoryOp::Patch { id, fields, .. } = op {
+                let at = self.0.tick();
+                let mut rows = self.0.memories.lock().unwrap();
+                let Some(i) = rows.iter().position(|m| m.id == *id) else {
+                    return Err(CoreError::Rejected("memory_not_found".into()));
+                };
+                if rows[i].deleted_at.is_some() {
                     return Err(CoreError::Rejected("memory_deleted".into()));
                 }
-                (MemoryOp::Patch { fields, .. }, Some(i)) => {
-                    let m = &mut rows[i];
-                    for (k, v) in fields.as_object().unwrap() {
-                        let v = v.as_str().map(str::to_owned);
-                        match k.as_str() {
-                            "text" => m.text = v,
-                            "kind" => m.kind = v,
-                            "review_at" => m.review_at = v,
-                            "expires_at" => m.expires_at = v,
-                            _ => {}
+                let m = &mut rows[i];
+                for (k, v) in fields.as_object().unwrap() {
+                    let v = v.as_str().map(str::to_owned);
+                    match k.as_str() {
+                        "text" => m.text = v,
+                        "kind" => m.kind = v,
+                        "review_at" => m.review_at = v,
+                        "expires_at" => m.expires_at = v,
+                        _ => {}
+                    }
+                }
+                m.updated_at = at;
+                m.change_seq = i64::from(*self.0.clock.lock().unwrap());
+                drop(rows);
+                if self.0.lose_response() {
+                    return Err(CoreError::Offline);
+                }
+                return Ok(None);
+            }
+
+            let fingerprint = format!("{op:?}");
+            let operation_id = op.operation_id().to_owned();
+            let prior = self
+                .0
+                .memory_operations
+                .lock()
+                .unwrap()
+                .get(&operation_id)
+                .cloned();
+            let mut rows = self.0.memories.lock().unwrap();
+            let result = if let Some((request, result)) = prior {
+                if request == fingerprint {
+                    result
+                } else {
+                    "key_conflict".into()
+                }
+            } else {
+                let result = match op {
+                    MemoryOp::Create {
+                        id,
+                        fields,
+                        expected_epoch,
+                        allow,
+                        ..
+                    } => {
+                        if *expected_epoch != *self.0.memory_epoch.lock().unwrap() {
+                            "stale"
+                        } else if rows.iter().any(|m| m.id == *id)
+                            || (*allow && fields["source"].as_str() == Some("imported"))
+                        {
+                            "denied"
+                        } else {
+                            let (at, seq) = self.0.next_memory_seq();
+                            let s =
+                                |v: &serde_json::Value, k: &str| v[k].as_str().map(str::to_owned);
+                            rows.push(ServerMemory {
+                                id: id.clone(),
+                                kind: s(fields, "kind"),
+                                subject_kind: s(fields, "subject_kind"),
+                                subject_ref: s(fields, "subject_ref"),
+                                text: s(fields, "text"),
+                                source: s(fields, "source").unwrap(),
+                                provenance: fields
+                                    .get("provenance")
+                                    .cloned()
+                                    .unwrap_or_else(|| serde_json::json!([])),
+                                assistant_consent_at: allow.then(|| at.clone()),
+                                confirmed_at: Some(at.clone()),
+                                review_at: s(fields, "review_at"),
+                                expires_at: s(fields, "expires_at"),
+                                created_at: at.clone(),
+                                updated_at: at,
+                                deleted_at: None,
+                                consent_revision: 0,
+                                change_seq: seq,
+                            });
+                            "ok"
                         }
                     }
-                    m.updated_at = at;
-                }
-                (MemoryOp::Confirm { .. }, Some(i)) => {
-                    let m = &mut rows[i];
-                    m.confirmed_at.get_or_insert_with(|| at.clone());
-                    m.assistant_consent_at.get_or_insert_with(|| at.clone());
-                    m.updated_at = at;
-                }
-                (MemoryOp::Consent { allow, .. }, Some(i)) => {
-                    let m = &mut rows[i];
-                    if m.confirmed_at.is_none() {
-                        return Err(CoreError::Rejected("memory_not_found".into()));
+                    MemoryOp::RevokeAll { .. } => {
+                        *self.0.memory_epoch.lock().unwrap() += 1;
+                        for row in rows.iter_mut().filter(|r| r.deleted_at.is_none()) {
+                            let (at, seq) = self.0.next_memory_seq();
+                            row.assistant_consent_at = None;
+                            row.consent_revision += 1;
+                            row.updated_at = at;
+                            row.change_seq = seq;
+                        }
+                        "ok"
                     }
-                    m.assistant_consent_at = allow.then(|| at.clone());
-                    m.updated_at = at;
-                }
-                (MemoryOp::Delete { .. }, Some(i)) => {
-                    let m = &mut rows[i];
-                    *m = ServerMemory {
-                        kind: None,
-                        subject_kind: None,
-                        subject_ref: None,
-                        text: None,
-                        provenance: serde_json::json!([]),
-                        assistant_consent_at: None,
-                        confirmed_at: None,
-                        review_at: None,
-                        expires_at: None,
-                        deleted_at: Some(at.clone()),
-                        updated_at: at,
-                        ..m.clone()
-                    };
-                }
-            }
+                    MemoryOp::Confirm {
+                        id,
+                        expected_epoch,
+                        expected_revision,
+                        allow,
+                        ..
+                    } => {
+                        let i = rows.iter().position(|m| m.id == *id).unwrap_or(usize::MAX);
+                        if i == usize::MAX || rows[i].deleted_at.is_some() {
+                            "not_found"
+                        } else if *expected_epoch != *self.0.memory_epoch.lock().unwrap()
+                            || *expected_revision != rows[i].consent_revision
+                        {
+                            "stale"
+                        } else {
+                            let (at, seq) = self.0.next_memory_seq();
+                            let m = &mut rows[i];
+                            m.confirmed_at.get_or_insert_with(|| at.clone());
+                            if *allow {
+                                m.assistant_consent_at.get_or_insert_with(|| at.clone());
+                            } else {
+                                m.assistant_consent_at = None;
+                            }
+                            m.consent_revision += 1;
+                            m.updated_at = at;
+                            m.change_seq = seq;
+                            "ok"
+                        }
+                    }
+                    MemoryOp::Consent {
+                        id,
+                        expected_epoch,
+                        expected_revision: Some(expected_revision),
+                        allow: true,
+                        ..
+                    } => {
+                        let i = rows.iter().position(|m| m.id == *id).unwrap_or(usize::MAX);
+                        if i == usize::MAX || rows[i].deleted_at.is_some() {
+                            "not_found"
+                        } else if *expected_epoch != *self.0.memory_epoch.lock().unwrap()
+                            || *expected_revision != rows[i].consent_revision
+                        {
+                            "stale"
+                        } else if rows[i].confirmed_at.is_none() {
+                            "denied"
+                        } else {
+                            let (at, seq) = self.0.next_memory_seq();
+                            let m = &mut rows[i];
+                            m.assistant_consent_at.get_or_insert_with(|| at.clone());
+                            m.consent_revision += 1;
+                            m.updated_at = at;
+                            m.change_seq = seq;
+                            "ok"
+                        }
+                    }
+                    MemoryOp::Consent {
+                        id, allow: false, ..
+                    } => {
+                        let i = rows.iter().position(|m| m.id == *id).unwrap_or(usize::MAX);
+                        if i == usize::MAX || rows[i].deleted_at.is_some() {
+                            "not_found"
+                        } else {
+                            let (at, seq) = self.0.next_memory_seq();
+                            let m = &mut rows[i];
+                            m.assistant_consent_at = None;
+                            m.consent_revision += 1;
+                            m.updated_at = at;
+                            m.change_seq = seq;
+                            "ok"
+                        }
+                    }
+                    MemoryOp::Delete { id, .. } => {
+                        let i = rows.iter().position(|m| m.id == *id).unwrap_or(usize::MAX);
+                        if i == usize::MAX {
+                            "not_found"
+                        } else if rows[i].deleted_at.is_some() {
+                            "ok"
+                        } else {
+                            let (at, seq) = self.0.next_memory_seq();
+                            let m = &mut rows[i];
+                            *m = ServerMemory {
+                                kind: None,
+                                subject_kind: None,
+                                subject_ref: None,
+                                text: None,
+                                provenance: serde_json::json!([]),
+                                assistant_consent_at: None,
+                                confirmed_at: None,
+                                review_at: None,
+                                expires_at: None,
+                                deleted_at: Some(at.clone()),
+                                updated_at: at,
+                                consent_revision: m.consent_revision + 1,
+                                change_seq: seq,
+                                ..m.clone()
+                            };
+                            "ok"
+                        }
+                    }
+                    MemoryOp::Patch { .. } | MemoryOp::Consent { .. } => unreachable!(),
+                };
+                self.0
+                    .memory_operations
+                    .lock()
+                    .unwrap()
+                    .insert(operation_id.clone(), (fingerprint, result.to_owned()));
+                result.to_owned()
+            };
+            let memory_id = match op {
+                MemoryOp::RevokeAll { .. } => None,
+                _ => Some(op.id()),
+            };
+            let receipt = self
+                .0
+                .memory_receipt(&rows, &operation_id, memory_id, &result);
             drop(rows);
-            let mut lose = self.0.lose_next_memory_response.lock().unwrap();
-            if *lose {
-                *lose = false;
+            if self.0.lose_response() {
                 return Err(CoreError::Offline);
             }
-            Ok(())
+            Ok(Some(receipt))
         }
 
         #[cfg(feature = "memory")]
         fn fetch_memory_changes(
             &self,
             _: &str,
-            since_at: Option<&str>,
-            since_id: Option<&str>,
+            since_seq: i64,
             limit: u32,
-        ) -> Result<Vec<crate::memory::ServerMemory>> {
+        ) -> Result<crate::memory::MemoryPull> {
             if *self.0.vault_absent.lock().unwrap() {
                 return Err(CoreError::Server(crate::remote::VAULT_ABSENT.into()));
             }
-            let after = (since_at.unwrap_or(""), since_id.unwrap_or(""));
             let mut rows: Vec<_> = self
                 .0
                 .memories
                 .lock()
                 .unwrap()
                 .iter()
-                .filter(|m| (m.updated_at.as_str(), m.id.as_str()) > after)
+                .filter(|m| m.change_seq > since_seq)
                 .cloned()
                 .collect();
-            rows.sort_by(|a, b| (&a.updated_at, &a.id).cmp(&(&b.updated_at, &b.id)));
+            rows.sort_by_key(|m| m.change_seq);
             rows.truncate(limit as usize);
-            Ok(rows)
+            Ok(crate::memory::MemoryPull {
+                epoch: *self.0.memory_epoch.lock().unwrap(),
+                rows,
+            })
         }
     }
 
@@ -2867,6 +3070,149 @@ mod tests {
 
     #[cfg(feature = "memory")]
     #[test]
+    fn a_replayed_withdrawal_does_not_mutate_the_server_twice() {
+        let (phone, fake) = signed_in();
+        let id = phone.remember(&typed("Withdraw once")).unwrap();
+        phone.sync().unwrap();
+        phone.set_memory_consent(&id, false).unwrap();
+        *fake.lose_next_memory_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        assert_eq!(fake.memory(&id).unwrap().consent_revision, 1);
+        phone.sync().unwrap();
+        let server = fake.memory(&id).unwrap();
+        assert_eq!(
+            server.consent_revision, 1,
+            "the receipt replays without a second mutation"
+        );
+        assert!(server.assistant_consent_at.is_none());
+        assert!(!phone.memory(&id).unwrap().assistant_may_read);
+        assert!(!phone.memory(&id).unwrap().pending_sync);
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn account_withdrawal_is_one_atomic_operation_and_stale_grants_cannot_reopen_it() {
+        let (phone, fake) = signed_in();
+        let laptop = another_device(&fake);
+        let first = phone.remember(&typed("First")).unwrap();
+        let second = phone.remember(&typed("Second")).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        // Put one row back off, then race the phone's positive grant with
+        // the laptop's account-wide withdrawal.
+        phone.set_memory_consent(&first, false).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        phone.set_memory_consent(&first, true).unwrap();
+        laptop.revoke_all_memory_consent().unwrap();
+        laptop.sync().unwrap();
+        assert_eq!(*fake.memory_epoch.lock().unwrap(), 1);
+        for id in [&first, &second] {
+            let row = fake.memory(id).unwrap();
+            assert!(row.assistant_consent_at.is_none());
+            assert_eq!(row.consent_revision, if *id == first { 2 } else { 1 });
+        }
+
+        phone.sync().unwrap();
+        let row = fake.memory(&first).unwrap();
+        assert!(
+            row.assistant_consent_at.is_none(),
+            "the stale grant must not restore withdrawn access"
+        );
+        assert!(!phone.memory(&first).unwrap().assistant_may_read);
+
+        // After reconciliation the member may make a fresh explicit choice;
+        // it is never the stale operation being silently refreshed.
+        phone.set_memory_consent(&first, true).unwrap();
+        phone.sync().unwrap();
+        assert!(fake.memory(&first).unwrap().assistant_consent_at.is_some());
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn a_stale_create_preserves_local_content_without_creating_server_access() {
+        let (phone, fake) = signed_in();
+        let laptop = another_device(&fake);
+        let id = phone.remember(&typed("Created before withdrawal")).unwrap();
+        laptop.revoke_all_memory_consent().unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        assert!(fake.memory(&id).is_none());
+        let local = phone.memory(&id).unwrap();
+        assert_eq!(local.text, "Created before withdrawal");
+        assert!(!local.assistant_may_read);
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn a_tombstone_never_accepts_a_late_positive_operation() {
+        let (phone, fake) = signed_in();
+        let id = phone.remember(&typed("Delete finally")).unwrap();
+        phone.sync().unwrap();
+        phone.forget_memory(&id).unwrap();
+        phone.sync().unwrap();
+        let before = fake.memory(&id).unwrap();
+        assert!(before.deleted_at.is_some());
+
+        let remote = Shared(fake.clone());
+        let epoch = {
+            let guard = fake.memory_epoch.lock().unwrap();
+            *guard
+        };
+        let receipt = remote
+            .push_memory(
+                "t1",
+                &crate::memory::MemoryOp::Consent {
+                    id: id.clone(),
+                    operation_id: uuid::Uuid::new_v4().to_string(),
+                    expected_epoch: epoch,
+                    expected_revision: Some(before.consent_revision),
+                    allow: true,
+                },
+            )
+            .unwrap()
+            .unwrap();
+        assert_eq!(receipt.result, "not_found");
+        let after = fake.memory(&id).unwrap();
+        assert!(after.deleted_at.is_some());
+        assert!(after.assistant_consent_at.is_none());
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn the_same_operation_identity_cannot_carry_an_altered_payload() {
+        let (phone, fake) = signed_in();
+        let id = phone.remember(&typed("Replay key")).unwrap();
+        phone.sync().unwrap();
+        phone.set_memory_consent(&id, false).unwrap();
+        phone.sync().unwrap();
+        let operation_id = uuid::Uuid::new_v4().to_string();
+        let remote = Shared(fake.clone());
+        let first = crate::memory::MemoryOp::Consent {
+            id: id.clone(),
+            operation_id: operation_id.clone(),
+            expected_epoch: 0,
+            expected_revision: Some(1),
+            allow: true,
+        };
+        assert_eq!(
+            remote.push_memory("t1", &first).unwrap().unwrap().result,
+            "ok"
+        );
+        let altered = crate::memory::MemoryOp::Consent {
+            id,
+            operation_id,
+            expected_epoch: 0,
+            expected_revision: Some(0),
+            allow: true,
+        };
+        let replay = remote.push_memory("t1", &altered).unwrap().unwrap();
+        assert_eq!(replay.result, "key_conflict");
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
     fn a_device_only_memory_never_reaches_the_server() {
         let (phone, fake) = signed_in();
         phone
@@ -3243,7 +3589,7 @@ mod tests {
         {
             let db = phone.db();
             let op = db.pending_memory_ops().unwrap().remove(0);
-            db.memory_op_rejected(&op, "PGRST205").unwrap();
+            db.memory_op_rejected(&op, "PGRST205", None).unwrap();
             assert_eq!(db.pending_memory_ops().unwrap().len(), 0);
         }
         phone.sync().unwrap();

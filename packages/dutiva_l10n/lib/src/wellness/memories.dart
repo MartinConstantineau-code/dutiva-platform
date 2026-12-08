@@ -61,6 +61,22 @@ abstract final class WellnessMemoryText {
   static const sourceMember = Msg('you told her', 'vous le lui avez dit'); // you_mem_source_member
   static const sourceMira = Msg('suggested by Mira', 'proposé par Mira'); // you_mem_source_mira
   static const onThisDevice = Msg('on this device', 'sur cet appareil'); // you_mem_device
+  static const syncPending = Msg(
+    'waiting to sync',
+    'en attente de synchronisation',
+  ); // [FR self-authored]
+  static const syncRejected = Msg(
+    'sync needs review',
+    'synchronisation à vérifier',
+  ); // [FR self-authored]
+  static const syncHeld = Msg(
+    'review needed before sync',
+    'vérification nécessaire avant synchronisation',
+  ); // [FR self-authored]
+  static const syncRetry = Msg(
+    'Review and sync again',
+    'Vérifier et synchroniser à nouveau',
+  ); // [FR self-authored]
 
   // From the field guide (guide.ts): the review question.
   static const stillTrue = Msg('Still true?', 'Toujours vrai?'); // guide_still_true

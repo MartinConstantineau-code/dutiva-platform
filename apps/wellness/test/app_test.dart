@@ -3989,6 +3989,36 @@ void main() {
       );
     });
 
+    testWidgets('a held memory explains review in French and syncs again by choice', (
+      tester,
+    ) async {
+      final core = FakeCore();
+      final first = core.memoryList.first;
+      core.memoryList[0] = Memory(
+        id: first.id,
+        kind: first.kind,
+        text: first.text,
+        source: first.source,
+        deviceOnly: first.deviceOnly,
+        assistantMayRead: false,
+        confirmed: first.confirmed,
+        createdAt: first.createdAt,
+        pendingSync: false,
+        syncState: 'held',
+      );
+      await pumpApp(tester, core: core, language: 'fr');
+      await goTo(tester, S.placeStory, french: true);
+      await tester.tap(find.byKey(const ValueKey('shelf-memories')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(WellnessMemoryText.syncHeld.fr), findsOneWidget);
+      final retry = find.byKey(ValueKey('memory-sync-retry-${first.id}'));
+      await scrollTo(tester, retry);
+      await tester.tap(retry);
+      await tester.pumpAndSettle();
+      expect(core.memoryList.firstWhere((m) => m.id == first.id).syncState, 'pending');
+      expect(find.textContaining(WellnessMemoryText.syncPending.fr), findsOneWidget);
+    });
+
     testWidgets('keeping a proposal, saying no, and "not anymore"', (tester) async {
       final core = FakeCore();
       await pumpApp(tester, core: core);
@@ -4300,6 +4330,7 @@ void main() {
           confirmed: true,
           createdAt: '2026-11-09T12:00:00Z',
           pendingSync: false,
+          syncState: 'synced',
         ),
       );
       await pumpApp(tester, core: core);

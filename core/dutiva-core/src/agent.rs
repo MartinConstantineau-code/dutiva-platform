@@ -449,6 +449,7 @@ impl Core {
 
     // A proposal belongs to the organization selected when it was filed.
     // This is a local anti-confusion check, not fresh server authorization.
+    #[allow(clippy::unnecessary_wraps)] // product branches are feature-dependent
     fn agent_current_organization(&self) -> Result<Option<String>> {
         match self.remote.domain() {
             #[cfg(feature = "hr_workspace")]

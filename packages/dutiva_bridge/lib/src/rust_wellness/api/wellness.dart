@@ -611,6 +611,8 @@ abstract class WellnessCore implements RustOpaqueInterface {
         bytes: bytes,
       );
 
+  Future<void> retryMemorySync({required String id});
+
   /// Decides one item: approve, publish, send back (with a note), retire.
   Future<void> reviewKnowledgeItem({
     required String kind,

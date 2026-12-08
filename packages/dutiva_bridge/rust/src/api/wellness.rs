@@ -1671,6 +1671,10 @@ impl WellnessCore {
         Ok(self.0.set_memory_consent(&id, allow)?)
     }
     #[cfg(any(feature = "invest", feature = "wellness"))]
+    pub fn retry_memory_sync(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.retry_memory_sync(&id)?)
+    }
+    #[cfg(any(feature = "invest", feature = "wellness"))]
     pub fn revoke_all_memory_consent(&self) -> Result<(), Failure> {
         Ok(self.0.revoke_all_memory_consent()?)
     }

@@ -47,7 +47,7 @@ the crate carries no domain rules and no binding-generator dependency.
 | `host.rs` | any assistant feature or `shelf_own` | Which network addresses count as the member's own machine or home network, shared by their own model and Library's own server. Pure. |
 | `preview.rs` | `preview` | `Core::open_preview()`: a seeded, always-offline book; `Core::open_wellness_preview()`: Wellness's seeded vault. |
 | `offline.rs` | `sync` | `Offline`: a `Remote` whose every call is `Offline`, for the preview book and for a product with no project yet (Library's testing build). |
-| `memory.rs` | `memory` (with `sync`) | The memory record: what the member keeps and lets the assistant read, its rules, its outbox and the merge of server changes. See [Memory](#memory). |
+| `memory.rs` | `memory` (with `sync`) | The memory record: what the member keeps and lets the assistant read, its rules, versioned consent outbox, exact receipt reconciliation and the merge of server changes. See [Memory](#memory). |
 | `ai.rs` | `ai` | The neural memory-embedding rung: `blink-multilingual-64m-int8-v1` through `model2vec-rs`, installed from verified shared-store bytes by the host, plus vector serialization and cosine comparison. Inference runs only on the device; vectors stay in the vault and never enter sync payloads. Without the model, retrieval falls back newest-first. See [Memory](#memory). |
 | `guide.rs` | `guide` (with `sync`) | Its exact-shape line/version records are re-exported from `dutiva-types`. Wellness's field guide: the member's lines in nine sections, which sections Mira may read, the rules (kinds per section, day modes, the hard-day card), queued by revision. See [The field guide](#the-field-guide). |
 | `practice.rs` | `practice` | Its exact-shape exercise-answer/path-enrollment records are re-exported from `dutiva-types`. Guided exercises and paths from the server's catalogues: runs started and finished, one active path at a time, a path finished when its last step is checked. Online only. See [Practices](#practices). |
@@ -178,8 +178,9 @@ Every app and both adapters hold one core object per product per device. Library
 | `keep_carried(text, kind, device_only)` | Keeps what the member carried in, after they read it: cleaned (`memory::carried_text`, both bindings: `carried_text`), a new memory, `imported`, confirmed, no provenance, no assistant consent. | `InvalidMemory` (empty, over 4,000 characters, an unknown kind) |
 | `confirm_memory(id)` | Confirms a model draft, with assistant consent. | `MemoryNotFound` |
 | `decline_memory(id)` | Deletes a draft. | `MemoryNotFound`, `InvalidMemory` |
-| `set_memory_consent(id, allow)` | Lets the assistant read a confirmed, synced memory, or stops it. | `MemoryNotFound`, `InvalidMemory` |
-| `revoke_all_memory_consent()` | Withdraws the assistant's access to every memory. | `Store` |
+| `set_memory_consent(id, allow)` | Lets the assistant read a confirmed, synced memory, or stops it. A positive call is also the explicit positive reconciliation act for a held or refused positive/content operation: it mints fresh versioned work instead of replaying the old intent. | `MemoryNotFound`, `InvalidMemory` |
+| `retry_memory_sync(id)` | Retries held or refused synchronization after explicit review. It reconciles content and confirmation with assistant access off and requeues refused privacy operations under fresh durable identities; it never turns an old positive intent into a new grant. | `MemoryNotFound`, `InvalidMemory` |
+| `revoke_all_memory_consent()` | Withdraws the assistant's access to every memory through one durable account-wide operation; local access is suppressed immediately, while remote completion waits for the server's receipt and pull. | `Store` |
 | `set_memory_device_only(id, device_only)` | Moves a memory to this device only (with a new id) or back; returns its id. | `MemoryNotFound`, `InvalidMemory` |
 | `forget_memory(id)` | Deletes a memory everywhere. | `MemoryNotFound` |
 | `memories_due_for_review()` | Confirmed memories whose review date has passed. | `Store` |

@@ -214,6 +214,11 @@ class _Kept extends StatelessWidget {
             : WellnessMemoryText.sourceMember,
       ),
       if (memory.deviceOnly) context.t(WellnessMemoryText.onThisDevice),
+      if (!memory.deviceOnly && memory.syncState == 'pending')
+        context.t(WellnessMemoryText.syncPending),
+      if (!memory.deviceOnly && memory.syncState == 'rejected')
+        context.t(WellnessMemoryText.syncRejected),
+      if (!memory.deviceOnly && memory.syncState == 'held') context.t(WellnessMemoryText.syncHeld),
       if (!memory.assistantMayRead && !memory.deviceOnly) context.t(S.miraCantRead),
     ];
     return Padding(
@@ -245,6 +250,16 @@ class _Kept extends StatelessWidget {
           // core refuses that consent while the part is closed, so the
           // button waits instead of promising it.
           if (!memory.deviceOnly) ...[
+            if (memory.syncState == 'held' || memory.syncState == 'rejected')
+              IconButton(
+                key: ValueKey('memory-sync-retry-${memory.id}'),
+                tooltip: context.t(WellnessMemoryText.syncRetry),
+                icon: Icon(LucideIcons.refreshCw, size: 18, color: t.accentStrong),
+                onPressed: () {
+                  Feel.selection();
+                  MemoriesScreen.act(context, () => vault.retryMemorySync(memory.id));
+                },
+              ),
             IconButton(
               key: ValueKey('memory-read-${memory.id}'),
               tooltip: context.t(memory.assistantMayRead ? S.miraMayRead : S.miraCantRead),

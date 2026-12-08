@@ -18,7 +18,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::error::{CoreError, Result};
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 41;
+const SCHEMA_VERSION: i64 = 42;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -148,6 +148,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0040_row_sync.sql"),
     // 41 — bind organization proposals to the workspace in which they were filed.
     include_str!("migrations/0041_agent_organization.sql"),
+    // 42 — versioned memory consent state and durable operation identities.
+    include_str!("migrations/0042_memory_consent_v2.sql"),
 ];
 
 /// An open, unlocked database.
@@ -350,6 +352,79 @@ mod tests {
             )
             .unwrap();
         assert_eq!(legacy, None);
+    }
+
+    #[test]
+    fn migration_42_preserves_content_and_holds_legacy_positive_operations() {
+        let s = migrated_from(
+            41,
+            r#"INSERT INTO memories
+               (id, domain, kind, text, source, scope, assistant_consent_at,
+                confirmed_at, created_at, updated_at)
+             VALUES
+               ('m-create', 'invest', 'fact', 'legacy create', 'member_entered', 'synced',
+                '2026-11-01T00:00:00Z', '2026-11-01T00:00:00Z',
+                '2026-11-01T00:00:00Z', NULL),
+               ('m-positive', 'invest', 'fact', 'legacy positive', 'member_entered', 'synced',
+                '2026-11-01T00:00:00Z', '2026-11-01T00:00:00Z',
+                '2026-11-01T00:00:00Z', NULL),
+               ('m-negative', 'invest', 'fact', 'legacy negative', 'member_entered', 'synced',
+                NULL, '2026-11-01T00:00:00Z',
+                '2026-11-01T00:00:00Z', NULL),
+               ('m-delete', 'invest', 'fact', 'legacy delete', 'member_entered', 'synced',
+                '2026-11-01T00:00:00Z', '2026-11-01T00:00:00Z',
+                '2026-11-01T00:00:00Z', NULL),
+               ('m-patch', 'invest', 'fact', 'legacy patch', 'member_entered', 'synced',
+                NULL, '2026-11-01T00:00:00Z',
+                '2026-11-01T00:00:00Z', NULL),
+               ('m-rejected', 'invest', 'fact', 'legacy rejected', 'member_entered', 'synced',
+                NULL, '2026-11-01T00:00:00Z',
+                '2026-11-01T00:00:00Z', NULL);
+             INSERT INTO memory_outbox (memory_id, op, payload, created_at, state, error)
+             VALUES
+               ('m-create', 'create', '{"text":"legacy create"}', '2026-11-01T00:00:01Z', 'pending', NULL),
+               ('m-positive', 'consent', '{"allow":true}', '2026-11-01T00:00:02Z', 'pending', NULL),
+               ('m-negative', 'consent', '{"allow":false}', '2026-11-01T00:00:03Z', 'pending', NULL),
+               ('m-delete', 'delete', '{}', '2026-11-01T00:00:04Z', 'pending', NULL),
+               ('m-patch', 'patch', '{"text":"changed"}', '2026-11-01T00:00:05Z', 'pending', NULL),
+               ('m-rejected', 'confirm', '{}', '2026-11-01T00:00:06Z', 'rejected', 'offline');"#,
+        );
+        let rows: Vec<(String, String, String, Option<String>)> = s
+            .conn
+            .prepare("SELECT memory_id, op, state, operation_id FROM memory_outbox ORDER BY seq")
+            .unwrap()
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+            .unwrap()
+            .map(std::result::Result::unwrap)
+            .collect();
+        assert_eq!(
+            rows.iter()
+                .map(|(id, op, state, _)| (id.as_str(), op.as_str(), state.as_str()))
+                .collect::<Vec<_>>(),
+            [
+                ("m-create", "create", "held"),
+                ("m-positive", "consent", "held"),
+                ("m-negative", "consent", "pending"),
+                ("m-delete", "delete", "pending"),
+                ("m-patch", "patch", "held"),
+                ("m-rejected", "confirm", "rejected"),
+            ]
+        );
+        assert!(
+            rows.iter().all(|(_, _, _, operation_id)| operation_id
+                .as_deref()
+                .is_some_and(|id| id.len() == 36)),
+            "every legacy operation receives a durable unique identity"
+        );
+        let versions: (i64, i64) = s
+            .conn
+            .query_row(
+                "SELECT consent_revision, change_seq FROM memories WHERE id = 'm-create'",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(versions, (0, 0));
     }
 
     #[test]

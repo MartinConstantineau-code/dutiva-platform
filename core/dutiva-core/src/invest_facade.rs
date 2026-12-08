@@ -187,6 +187,14 @@ delegate! {
     /// when the member shares it in a turn), or letting the assistant
     /// read a pattern while the patterns journey switch is closed.
     pub fn set_memory_consent(&self, id: &str, allow: bool) -> Result<()>;
+    /// Retries synchronization after the member reviews a held or refused
+    /// operation. Reconciliation never turns an old positive intent into a
+    /// new grant: assistant access remains a separate explicit choice.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`]; [`CoreError::InvalidMemory`] for a
+    /// device-only memory.
+    pub fn retry_memory_sync(&self, id: &str) -> Result<()>;
     /// Withdraws the assistant's access to every memory at once.
     ///
     /// # Errors

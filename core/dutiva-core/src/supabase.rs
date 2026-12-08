@@ -1193,57 +1193,150 @@ impl Remote for Supabase {
     // (or wellness.sql, by the backend's domain).
 
     #[cfg(feature = "memory")]
-    fn push_memory(&self, access_token: &str, op: &crate::memory::MemoryOp) -> Result<()> {
+    #[allow(clippy::too_many_lines)] // one match keeps each operation's wire shape beside its path
+    fn push_memory(
+        &self,
+        access_token: &str,
+        op: &crate::memory::MemoryOp,
+    ) -> Result<Option<crate::memory::MemoryReceipt>> {
         use crate::memory::MemoryOp;
         let prefix = memory_prefix(self.domain());
-        let table = format!("/rest/v1/{prefix}_memory_items");
-        let table = table.as_str();
-        let (status, body) = match op {
-            // The id is the device's: a resend after a lost response is a
-            // duplicate the server ignores.
-            MemoryOp::Create { fields, .. } => self.write(
-                false,
-                table,
-                access_token,
+        let apply = format!("/rest/v1/rpc/{prefix}_memory_v2_apply");
+        let ((status, body), versioned) = match op {
+            MemoryOp::Create {
+                id,
                 fields,
-                Some("resolution=ignore-duplicates,return=minimal"),
-            )?,
-            MemoryOp::Patch { id, fields } => self.write(
+                operation_id,
+                expected_epoch,
+                allow,
+            } => (
+                self.write(
+                    false,
+                    &format!("/rest/v1/rpc/{prefix}_memory_v2_create"),
+                    access_token,
+                    &json!({
+                        "p_operation_id": operation_id,
+                        "p_memory_id": id,
+                        "p_expected_epoch": expected_epoch,
+                        "p_allow": allow,
+                        "p_fields": fields,
+                    }),
+                    None,
+                )?,
                 true,
-                &format!("{table}?id=eq.{id}"),
-                access_token,
+            ),
+            MemoryOp::Patch {
+                id,
                 fields,
-                Some("return=minimal"),
-            )?,
-            MemoryOp::Delete { id } => self.write(
+                operation_id: _,
+            } => (
+                self.write(
+                    true,
+                    &format!("/rest/v1/{prefix}_memory_items?id=eq.{id}"),
+                    access_token,
+                    fields,
+                    Some("return=minimal"),
+                )?,
+                false,
+            ),
+            MemoryOp::Confirm {
+                id,
+                operation_id,
+                expected_epoch,
+                expected_revision,
+                allow,
+            } => (
+                self.write(
+                    false,
+                    &apply,
+                    access_token,
+                    &json!({
+                        "p_operation_id": operation_id,
+                        "p_action": "confirm",
+                        "p_memory_id": id,
+                        "p_expected_epoch": expected_epoch,
+                        "p_expected_revision": expected_revision,
+                        "p_allow": allow,
+                    }),
+                    None,
+                )?,
                 true,
-                &format!("{table}?id=eq.{id}"),
-                access_token,
-                &json!({ "deleted_at": OffsetDateTime::now_utc()
-                    .format(&time::format_description::well_known::Rfc3339)
-                    .unwrap_or_default() }),
-                Some("return=minimal"),
-            )?,
-            MemoryOp::Confirm { id } => self.write(
-                false,
-                &format!("/rest/v1/rpc/{prefix}_memory_confirm"),
-                access_token,
-                &json!({ "memory_id": id }),
-                None,
-            )?,
-            MemoryOp::Consent { id, allow } => self.write(
-                false,
-                &format!("/rest/v1/rpc/{prefix}_memory_set_consent"),
-                access_token,
-                &json!({ "memory_id": id, "allow": allow }),
-                None,
-            )?,
+            ),
+            MemoryOp::Consent {
+                id,
+                operation_id,
+                expected_epoch,
+                expected_revision,
+                allow,
+            } => (
+                self.write(
+                    false,
+                    &apply,
+                    access_token,
+                    &json!({
+                        "p_operation_id": operation_id,
+                        "p_action": if *allow { "grant" } else { "withdraw" },
+                        "p_memory_id": id,
+                        "p_expected_epoch": if *allow { json!(expected_epoch) } else { Value::Null },
+                        "p_expected_revision": if *allow {
+                            expected_revision.map_or(Value::Null, |v| json!(v))
+                        } else {
+                            Value::Null
+                        },
+                        "p_allow": Value::Null,
+                    }),
+                    None,
+                )?,
+                true,
+            ),
+            MemoryOp::Delete { id, operation_id } => (
+                self.write(
+                    false,
+                    &apply,
+                    access_token,
+                    &json!({
+                        "p_operation_id": operation_id,
+                        "p_action": "delete",
+                        "p_memory_id": id,
+                        "p_expected_epoch": Value::Null,
+                        "p_expected_revision": Value::Null,
+                        "p_allow": Value::Null,
+                    }),
+                    None,
+                )?,
+                true,
+            ),
+            MemoryOp::RevokeAll { operation_id, .. } => (
+                self.write(
+                    false,
+                    &apply,
+                    access_token,
+                    &json!({
+                        "p_operation_id": operation_id,
+                        "p_action": "revoke_all",
+                        "p_memory_id": Value::Null,
+                        "p_expected_epoch": Value::Null,
+                        "p_expected_revision": Value::Null,
+                        "p_allow": Value::Null,
+                    }),
+                    None,
+                )?,
+                true,
+            ),
         };
         if vault_absent(status, &body) {
             return Err(CoreError::Server(crate::remote::VAULT_ABSENT.into()));
         }
         match status {
-            200..=299 => Ok(()),
+            200..=299 => {
+                if versioned {
+                    serde_json::from_value(body)
+                        .map(Some)
+                        .map_err(|_| CoreError::Server("bad_response".into()))
+                } else {
+                    Ok(None)
+                }
+            }
             401 => Err(CoreError::SignedOut),
             400..=499 => Err(refusal(error_code(&body))),
             s => Err(CoreError::Server(format!("http_{s}"))),
@@ -1254,30 +1347,44 @@ impl Remote for Supabase {
     fn fetch_memory_changes(
         &self,
         access_token: &str,
-        since_at: Option<&str>,
-        since_id: Option<&str>,
+        since_seq: i64,
         limit: u32,
-    ) -> Result<Vec<crate::memory::ServerMemory>> {
-        let mut args = json!({ "page": limit });
-        if let (Some(at), Some(id)) = (since_at, since_id) {
-            args["since_at"] = json!(at);
-            args["since_id"] = json!(id);
-        }
+    ) -> Result<crate::memory::MemoryPull> {
         let prefix = memory_prefix(self.domain());
+        let (status, state) = self.write(
+            false,
+            &format!("/rest/v1/rpc/{prefix}_memory_v2_state"),
+            access_token,
+            &json!({ "p_memory_id": Value::Null }),
+            None,
+        )?;
+        if vault_absent(status, &state) {
+            return Err(CoreError::Server(crate::remote::VAULT_ABSENT.into()));
+        }
+        let epoch = match status {
+            200..=299 => {
+                wire_i64(&state["epoch"]).ok_or_else(|| CoreError::Server("bad_response".into()))?
+            }
+            401 => return Err(CoreError::SignedOut),
+            403 => return Err(forbidden(&state)),
+            s => return Err(CoreError::Server(format!("http_{s}"))),
+        };
         let (status, body) = self.write(
             false,
-            &format!("/rest/v1/rpc/{prefix}_memory_changes"),
+            &format!("/rest/v1/rpc/{prefix}_memory_v2_changes"),
             access_token,
-            &args,
+            &json!({ "since_seq": since_seq, "page": limit }),
             None,
         )?;
         if vault_absent(status, &body) {
             return Err(CoreError::Server(crate::remote::VAULT_ABSENT.into()));
         }
         match status {
-            200..=299 => {
-                serde_json::from_value(body).map_err(|_| CoreError::Server("bad_response".into()))
-            }
+            200..=299 => Ok(crate::memory::MemoryPull {
+                epoch,
+                rows: serde_json::from_value(body)
+                    .map_err(|_| CoreError::Server("bad_response".into()))?,
+            }),
             401 => Err(CoreError::SignedOut),
             403 => Err(forbidden(&body)),
             s => Err(CoreError::Server(format!("http_{s}"))),
@@ -2506,6 +2613,15 @@ fn function_code(value: &Value) -> Option<String> {
 
 /// A member write's answer: through, signed out, refused with a stable
 /// code, or a server failure worth retrying.
+#[cfg(feature = "memory")]
+fn wire_i64(v: &Value) -> Option<i64> {
+    match v {
+        Value::Number(n) => n.as_i64(),
+        Value::String(s) => s.parse().ok(),
+        _ => None,
+    }
+}
+
 #[cfg(feature = "guide")]
 fn write_status(status: u16, body: &Value) -> Result<()> {
     match status {
@@ -2561,6 +2677,143 @@ fn query_value(v: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(feature = "memory")]
+    fn serve_once(
+        status: u16,
+        response: &Value,
+    ) -> (String, std::sync::mpsc::Receiver<(String, Value)>) {
+        use std::io::{Read as _, Write as _};
+
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let (tx, rx) = std::sync::mpsc::channel();
+        let response = response.to_string();
+        std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut bytes = Vec::new();
+            let mut buf = [0; 4096];
+            let (headers_end, content_length) = loop {
+                let n = stream.read(&mut buf).unwrap();
+                bytes.extend_from_slice(&buf[..n]);
+                if let Some(end) = bytes.windows(4).position(|w| w == b"\r\n\r\n") {
+                    let headers = String::from_utf8_lossy(&bytes[..end]).into_owned();
+                    let len = headers
+                        .lines()
+                        .find_map(|line| {
+                            line.to_ascii_lowercase()
+                                .strip_prefix("content-length:")
+                                .and_then(|v| v.trim().parse::<usize>().ok())
+                        })
+                        .unwrap_or(0);
+                    if bytes.len() >= end + 4 + len {
+                        break (end + 4, len);
+                    }
+                }
+            };
+            let request = String::from_utf8_lossy(&bytes[..headers_end]).into_owned();
+            let body = serde_json::from_slice(&bytes[headers_end..headers_end + content_length])
+                .unwrap_or(Value::Null);
+            let reason = if status == 200 { "OK" } else { "Error" };
+            write!(
+                stream,
+                "HTTP/1.1 {status} {reason}\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{}",
+                response.len(),
+                response
+            )
+            .unwrap();
+            tx.send((request, body)).unwrap();
+        });
+        (url, rx)
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn versioned_create_uses_the_rpc_and_sends_exact_versions_and_intent() {
+        let operation_id = "00000000-0000-0000-0000-000000000010";
+        let memory_id = "00000000-0000-0000-0000-000000000011";
+        let receipt = json!({
+            "operation_id": operation_id,
+            "memory_id": memory_id,
+            "result": "ok",
+            "epoch": "0",
+            "state": {
+                "epoch": "0", "revision": "0", "confirmed": true,
+                "consent": true, "deleted": false, "change_seq": "1"
+            }
+        });
+        let (url, rx) = serve_once(200, &receipt);
+        let remote = Supabase::new(&url, "anon");
+        let op = crate::memory::MemoryOp::Create {
+            id: memory_id.into(),
+            fields: json!({
+                "kind": "fact", "text": "Synthetic fixture", "source": "member_entered",
+                "subject_kind": Value::Null, "subject_ref": Value::Null,
+                "review_at": Value::Null, "expires_at": Value::Null, "provenance": []
+            }),
+            operation_id: operation_id.into(),
+            expected_epoch: 0,
+            allow: true,
+        };
+        let got = remote.push_memory("token", &op).unwrap().unwrap();
+        assert_eq!(got.result, "ok");
+        let (request, body) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert!(request.starts_with("POST /rest/v1/rpc/invest_memory_v2_create HTTP/1.1"));
+        assert_eq!(
+            body,
+            json!({
+                "p_operation_id": operation_id,
+                "p_memory_id": memory_id,
+                "p_expected_epoch": 0,
+                "p_allow": true,
+                "p_fields": {
+                    "kind": "fact", "text": "Synthetic fixture", "source": "member_entered",
+                    "subject_kind": null, "subject_ref": null,
+                    "review_at": null, "expires_at": null, "provenance": []
+                }
+            })
+        );
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn versioned_withdrawal_sends_no_positive_versions() {
+        let operation_id = "00000000-0000-0000-0000-000000000012";
+        let memory_id = "00000000-0000-0000-0000-000000000013";
+        let receipt = json!({
+            "operation_id": operation_id,
+            "memory_id": memory_id,
+            "result": "ok",
+            "epoch": "0",
+            "state": {
+                "epoch": "0", "revision": "2", "confirmed": true,
+                "consent": false, "deleted": false, "change_seq": "4"
+            }
+        });
+        let (url, rx) = serve_once(200, &receipt);
+        let remote = Supabase::new(&url, "anon");
+        let op = crate::memory::MemoryOp::Consent {
+            id: memory_id.into(),
+            operation_id: operation_id.into(),
+            expected_epoch: 0,
+            expected_revision: None,
+            allow: false,
+        };
+        remote.push_memory("token", &op).unwrap();
+        let (request, body) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert!(request.starts_with("POST /rest/v1/rpc/invest_memory_v2_apply HTTP/1.1"));
+        assert_eq!(
+            body,
+            json!({
+                "p_operation_id": operation_id,
+                "p_action": "withdraw",
+                "p_memory_id": memory_id,
+                "p_expected_epoch": null,
+                "p_expected_revision": null,
+                "p_allow": null
+            })
+        );
+    }
 
     #[cfg(all(feature = "portfolio", feature = "checkups"))]
     #[test]

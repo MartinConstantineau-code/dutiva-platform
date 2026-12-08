@@ -622,6 +622,35 @@ void main() {
       expect(find.byTooltip(S.notReadable.en), findsWidgets);
     });
 
+    testWidgets('a held memory shows its review state and syncs again by choice', (tester) async {
+      final core = FakeCore();
+      final first = core.memoryList.first;
+      core.memoryList[0] = Memory(
+        id: first.id,
+        kind: first.kind,
+        subjectKind: first.subjectKind,
+        subjectRef: first.subjectRef,
+        text: first.text,
+        source: first.source,
+        deviceOnly: first.deviceOnly,
+        assistantMayRead: first.assistantMayRead,
+        confirmed: first.confirmed,
+        reviewAt: first.reviewAt,
+        createdAt: first.createdAt,
+        pendingSync: first.pendingSync,
+        syncState: 'held',
+      );
+      await pumpApp(tester, core: core);
+      await openMemories(tester);
+      expect(find.text(S.syncHeld.en), findsOneWidget);
+      await tester.tap(find.text(first.text));
+      await tester.pumpAndSettle();
+      expect(find.text(S.syncRetry.en), findsOneWidget);
+      await tester.tap(find.text(S.syncRetry.en));
+      await tester.pumpAndSettle();
+      expect(memory(core, first.id).pendingSync, isTrue);
+    });
+
     testWidgets('editing the words and withdrawing Tally’s access', (tester) async {
       final core = FakeCore();
       await pumpApp(tester, core: core);

@@ -8,6 +8,9 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 gen="$here/../swift"
+if [[ -n "${DUTIVA_LIB_DIR:-}" ]]; then
+  export DUTIVA_LIB_DIR="$(cd "$DUTIVA_LIB_DIR" && pwd)"
+fi
 mkdir -p "$here/Sources/DutivaCore"
 cp "$gen/DutivaCoreFFI.h" "$here/Sources/DutivaCoreFFI/include/DutivaCoreFFI.h"
 cp "$gen/DutivaCore.swift" "$here/Sources/DutivaCore/DutivaCore.swift"

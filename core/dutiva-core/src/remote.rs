@@ -442,19 +442,23 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
-    /// Sends one queued memory change. Each op is idempotent on its own
-    /// (docs/specs/memory-record.md, section 6), so a resend is safe.
-    /// `Rejected("memory_deleted")` means the memory is a tombstone there;
-    /// `Server(VAULT_ABSENT)` that the project has no memory vault yet.
+    /// Sends one queued memory change. Versioned operations return their
+    /// atomic receipt; replaying the same durable operation identity is
+    /// safe. A patch is field-for-field idempotent and has no receipt.
+    /// `Server(VAULT_ABSENT)` means the project has no memory vault yet.
     ///
     /// # Errors
     /// See the trait's error contract.
     #[cfg(feature = "memory")]
-    fn push_memory(&self, access_token: &str, op: &crate::memory::MemoryOp) -> Result<()>;
+    fn push_memory(
+        &self,
+        access_token: &str,
+        op: &crate::memory::MemoryOp,
+    ) -> Result<Option<crate::memory::MemoryReceipt>>;
 
-    /// The caller's memory changes after the cursor `(since_at, since_id)`,
-    /// tombstones included, ordered by `(updated_at, id)`, at most `limit`.
-    /// `None` starts from the beginning.
+    /// The caller's memory changes after the server change sequence
+    /// `since_seq`, tombstones included, ordered by that sequence, at most
+    /// `limit`, with the account consent epoch the server reports.
     ///
     /// # Errors
     /// See the trait's error contract.
@@ -462,10 +466,9 @@ pub trait Remote: Send + Sync {
     fn fetch_memory_changes(
         &self,
         access_token: &str,
-        since_at: Option<&str>,
-        since_id: Option<&str>,
+        since_seq: i64,
         limit: u32,
-    ) -> Result<Vec<crate::memory::ServerMemory>>;
+    ) -> Result<crate::memory::MemoryPull>;
 
     /// Saves one day's check-in (Wellness), replacing its mood, energy,
     /// sensory load and note and keeping its day mode. One row per member

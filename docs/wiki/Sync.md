@@ -197,36 +197,67 @@ memory changes after refreshing the cash ledger
 ([the memory record spec](../specs/memory-record.md), section 6).
 
 - **Push:** operations go out in the order the member made them:
-  create, patch, confirm, consent and delete. The queue stops at the
-  first one that cannot be delivered. Each is idempotent: a create
-  carries the device's id and the server ignores a duplicate.
+  create, patch, confirm, consent, delete and account-wide withdrawal.
+  Every operation carries a durable UUID before its first attempt. The
+  queue stops at the first one that cannot be delivered.
+- **Positive authorization is versioned.** Creates carry the product-local
+  account consent epoch and the member's explicit consent intent;
+  confirmations and positive grants carry that epoch and the row revision
+  they chain from. Withdrawal, deletion and account-wide revocation need
+  no positive authorization version because they can only reduce access.
+  The server writes an atomic receipt for every versioned operation and
+  an exact replay returns the original receipt without mutating again.
+- **Ordinary patches carry no authorization.** They remain column-limited
+  row PATCHes for the six ordinary editable fields. Their durable local
+  operation identity preserves ordering and retry behavior, but the
+  current contract gives them no server receipt; this is a documented
+  cutover limitation, not a consent path.
+- **Receipt reconciliation is exact.** The operation id and memory id must
+  match the queued operation. Acknowledged epoch, row revision and change
+  sequence land in the same local transaction as the outbox removal. A
+  delayed receipt is a snapshot at that operation's server transaction,
+  so later queued local operations are laid back over it. A successful
+  account withdrawal receipt must be newer than the epoch observed before
+  the member withdrew.
 - **A send counts as tried before it leaves.** So a memory forgotten
   while its first send is in flight still sends a tombstone, in case the
   server stored it.
-- **`memory_deleted`** means another device deleted the memory. The
-  device drops it and everything queued for it.
-- **Pull:** the cursor is the last `(updated_at, id)` applied, kept in
-  `meta`. Pages of 500 are applied in one transaction each, until a short
-  page.
+- **`memory_deleted` or a server tombstone** means another device deleted
+  the memory. The device drops it and everything queued for it. A refused
+  positive operation suppresses local assistant access; a refused
+  withdrawal or deletion stays locally suppressed and visible as needing
+  review rather than being silently reversed.
+- **Pull:** the cursor is the last monotonic `change_seq` applied, kept
+  in `meta`; the pull also carries the account consent epoch. Pages of
+  500 are applied in one transaction each, until a short page.
 - **Merging:** a row the server sends replaces the device's copy. The
   device's own unsent changes are then laid back over it, so a pull
   never undoes an edit or a consent withdrawal still in the queue. A
   tombstone removes the memory and its queue.
+- **Legacy cutover:** store migration 42 holds pending legacy creates,
+  confirmations and positive grants instead of rebasing old positive
+  intent into the versioned protocol. Privacy-reducing withdrawals and
+  deletes remain pending. A held content-only patch resumes once its
+  server row is known and no unreconciled create must establish it first.
+  The apps show `held`, `rejected` and `pending` states in English and
+  French. "Review and sync again" is a fresh explicit member choice that
+  mints new operation identities for content or confirmation with
+  assistant access off; restoring access remains the separate positive
+  consent act. A retry never refreshes the old positive operation.
 - **Over Supabase:** the calls use the product's vault prefix
   (`invest` in Invest, `portal` in Wellness):
-  - a create is an insert that ignores duplicates on
-    `<prefix>_memory_items`;
-  - a patch or delete is a PATCH on the row;
-  - confirm and consent go through `<prefix>_memory_confirm` and
-    `<prefix>_memory_set_consent`;
-  - the pull is `<prefix>_memory_changes`.
+  - creates go through `<prefix>_memory_v2_create`;
+  - confirm, grant, withdrawal, delete and account withdrawal go through
+    `<prefix>_memory_v2_apply`;
+  - ordinary patches PATCH the row;
+  - the pull first reads `<prefix>_memory_v2_state` for the account epoch,
+    then `<prefix>_memory_v2_changes` after the cursor.
 
-  Both backend repositories now implement this shape. Wellness's vault is
-  live; Invest's implementation is in migrations `0030`–`0034` but its
-  live deployment is not verified from this repo. A database rule's
-  `raise exception` arrives as code `P0001`; the core reads the real code
-  from its message. **The native path has not run against a real project
-  yet.**
+  Both backend repositories implement this shape in their memory consent
+  v2 migrations. Live deployment is not verified from this repo. A
+  database rule's `raise exception` arrives as code `P0001`; the core
+  reads the real code from its message. **The native path has not run
+  against a real project yet.**
 - **A project without its vault yet:** PostgREST answers a missing
   table (`PGRST205`) or function (`PGRST202`) with a 404. The core reads
   that as `Server("vault_absent")` (`remote::VAULT_ABSENT`), never as a

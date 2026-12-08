@@ -75,10 +75,16 @@ class DriverInput {
   /// A milestone's date to check it by (`YYYY-MM-DD`).
   final String? checkpointDate;
 
-  const DriverInput({this.id, required this.text, required this.category, this.checkpointDate});
+  const DriverInput({
+    this.id,
+    required this.text,
+    required this.category,
+    this.checkpointDate,
+  });
 
   @override
-  int get hashCode => id.hashCode ^ text.hashCode ^ category.hashCode ^ checkpointDate.hashCode;
+  int get hashCode =>
+      id.hashCode ^ text.hashCode ^ category.hashCode ^ checkpointDate.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -113,7 +119,11 @@ class HeldState {
   });
 
   @override
-  int get hashCode => symbol.hashCode ^ assetClass.hashCode ^ state.hashCode ^ checkupId.hashCode;
+  int get hashCode =>
+      symbol.hashCode ^
+      assetClass.hashCode ^
+      state.hashCode ^
+      checkupId.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -195,11 +205,21 @@ class StressLeg {
   /// After less before, signed.
   final String? change;
 
-  const StressLeg({required this.symbol, required this.name, this.before, this.after, this.change});
+  const StressLeg({
+    required this.symbol,
+    required this.name,
+    this.before,
+    this.after,
+    this.change,
+  });
 
   @override
   int get hashCode =>
-      symbol.hashCode ^ name.hashCode ^ before.hashCode ^ after.hashCode ^ change.hashCode;
+      symbol.hashCode ^
+      name.hashCode ^
+      before.hashCode ^
+      after.hashCode ^
+      change.hashCode;
 
   @override
   bool operator ==(Object other) =>

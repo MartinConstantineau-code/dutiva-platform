@@ -1371,6 +1371,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_request_invest_ideas(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_investcore_retry_memory_sync(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_review_topic(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_revoke_all_memory_consent(
@@ -2649,6 +2651,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_restore_guide_version(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_retry_memory_sync(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_review_knowledge_item(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_wellnesscore_revoke_all_memory_consent(
@@ -3409,6 +3413,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_investcore_request_code(`ptr`: Long,`email`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_investcore_request_invest_ideas(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_retry_memory_sync(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_investcore_review_topic(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
@@ -4760,6 +4766,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_restore_guide_version(`ptr`: Long,`versionId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_retry_memory_sync(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_review_knowledge_item(`ptr`: Long,`kind`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`action`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_wellnesscore_revoke_all_memory_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
@@ -6044,6 +6052,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_request_invest_ideas() and 0xFFFF) != 13351) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_retry_memory_sync() and 0xFFFF) != 16836) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_review_topic() and 0xFFFF) != 29239) {
@@ -7961,6 +7972,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_restore_guide_version() and 0xFFFF) != 936) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_retry_memory_sync() and 0xFFFF) != 19321) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_wellnesscore_review_knowledge_item() and 0xFFFF) != 11623) {
@@ -14640,6 +14654,15 @@ public interface InvestCoreInterface {
     fun `requestInvestIdeas`()
 
     /**
+     * Retries synchronization after explicit review, without restoring
+     * assistant access as a side effect.
+     *
+     * # Errors
+     * `InvalidMemory`, `MemoryNotFound`.
+     */
+    fun `retryMemorySync`(`id`: kotlin.String)
+
+    /**
      * Marks a topic as looked at today.
      *
      * # Errors
@@ -17006,6 +17029,27 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_request_invest_ideas(
         it,
         _status)
+}
+    }
+
+
+
+
+    /**
+     * Retries synchronization after explicit review, without restoring
+     * assistant access as a side effect.
+     *
+     * # Errors
+     * `InvalidMemory`, `MemoryNotFound`.
+     */
+    @Throws(DutivaException::class)override fun `retryMemorySync`(`id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_retry_memory_sync(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
 }
     }
 
@@ -32215,6 +32259,15 @@ public interface WellnessCoreInterface {
     fun `restoreGuideVersion`(`versionId`: kotlin.String)
 
     /**
+     * Retries synchronization after explicit review, without restoring
+     * assistant access as a side effect.
+     *
+     * # Errors
+     * `InvalidMemory`, `MemoryNotFound`.
+     */
+    fun `retryMemorySync`(`id`: kotlin.String)
+
+    /**
      * Decides one item: approve, publish, send back (with a note), retire.
      *
      * # Errors
@@ -35709,6 +35762,27 @@ open class WellnessCore: Disposable, AutoCloseable, WellnessCoreInterface
         it,
 
         FfiConverterString.lower(`versionId`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Retries synchronization after explicit review, without restoring
+     * assistant access as a side effect.
+     *
+     * # Errors
+     * `InvalidMemory`, `MemoryNotFound`.
+     */
+    @Throws(DutivaException::class)override fun `retryMemorySync`(`id`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_wellnesscore_retry_memory_sync(
+        it,
+
+        FfiConverterString.lower(`id`),_status)
 }
     }
 
@@ -52690,6 +52764,11 @@ data class Memory (
     var `createdAt`: kotlin.String
     ,
     var `pendingSync`: kotlin.Boolean
+    ,
+    /**
+     * `synced`, `pending`, `rejected` or `held` (explicit reconciliation).
+     */
+    var `syncState`: kotlin.String
 
 ){
 
@@ -52719,6 +52798,7 @@ public object FfiConverterTypeMemory: FfiConverterRustBuffer<Memory> {
             FfiConverterOptionalString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
         )
     }
 
@@ -52735,7 +52815,8 @@ public object FfiConverterTypeMemory: FfiConverterRustBuffer<Memory> {
             FfiConverterOptionalString.allocationSize(value.`reviewAt`) +
             FfiConverterOptionalString.allocationSize(value.`expiresAt`) +
             FfiConverterString.allocationSize(value.`createdAt`) +
-            FfiConverterBoolean.allocationSize(value.`pendingSync`)
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterString.allocationSize(value.`syncState`)
     )
 
     override fun write(value: Memory, buf: ByteBuffer) {
@@ -52752,6 +52833,7 @@ public object FfiConverterTypeMemory: FfiConverterRustBuffer<Memory> {
             FfiConverterOptionalString.write(value.`expiresAt`, buf)
             FfiConverterString.write(value.`createdAt`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterString.write(value.`syncState`, buf)
     }
 }
 
