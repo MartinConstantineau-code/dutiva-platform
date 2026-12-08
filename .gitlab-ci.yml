@@ -191,6 +191,10 @@ voice-tuning:
 backend-source-integrity:
   stage: test
   image: python:3.13.5
+  # This is an import acceptance gate, not a permanent freeze of the
+  # backends: later intentional source edits must not rewrite the evidence.
+  rules:
+  - if: '$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == "engineering/backend-monorepo-consolidation" || $CI_COMMIT_BRANCH == "engineering/backend-monorepo-consolidation"'
   script:
   - python3 tool/verify_backend_blobs.py
 
@@ -220,12 +224,17 @@ backend-scratch-sql:
   - pg_isready -h postgres -p 5432
   script:
   - |
+    # Override inherited database settings, including PG* credentials.
+    # Only the disposable CI service is eligible.
+    scratch() {
+      env -i PATH="$PATH" HOME="$HOME" PGHOST=postgres PGPORT=5432 PGUSER=postgres PGPASSWORD=postgres PGDATABASE=postgres "$@"
+    }
     case "$PRODUCT" in
-      invest) node backends/invest/scripts/test-rls.mjs ;;
-      wellness) node backends/wellness/scripts/test-db.mjs ;;
+      invest) scratch node backends/invest/scripts/test-rls.mjs ;;
+      wellness) scratch node backends/wellness/scripts/test-db.mjs ;;
       ops|press|sentinel)
-        createdb backend_test
-        psql -X -v ON_ERROR_STOP=1 -d backend_test -f "backends/$PRODUCT/supabase/tests/${PRODUCT}_test.sql"
+        scratch createdb backend_test
+        scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f "backends/$PRODUCT/supabase/tests/${PRODUCT}_test.sql"
         ;;
       *) exit 1 ;;
     esac
@@ -252,3 +261,12 @@ backend-deno-contracts:
       env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno task check
       env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno task test
     fi
+
+# These two HR/Careers Node suites use only Node built-ins and local
+# TypeScript with type-only external imports. They need neither the React
+# build nor a live endpoint. Broader HR Vitest/SQL coverage is still a gate.
+backend-hr-authority:
+  stage: test
+  image: node:22.16.0
+  script:
+  - env -i PATH="$PATH" HOME="$HOME" node --experimental-strip-types --test backends/hr/scripts/test-advisor-validation.mjs backends/hr/scripts/test-candidate-submission-outcome.mjs
