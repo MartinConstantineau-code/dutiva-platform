@@ -220,3 +220,31 @@ integrated Node tests passed again (42 executed, 12 Rust outstanding).
 No live host calls or security changes were made. Native tools and
 Rust were unavailable locally. The 1 MiB snapshot limit is a proposed
 lab bound, not a deployed product setting.
+
+## Ninth tranche: encryption observation and recovery readiness
+
+The test-only `tool/sentinel_encryption_contract_test.py` models normalized
+BitLocker conversion and key-protection status independently, FileVault
+pending/enabled states, and LUKS active mapping plus explicit coverage.
+Mapping state alone does not establish encryption of all required data.
+An exact declared volume inventory is required; missing, duplicate or
+unsupported observations remain unknown. Conversion in progress is not
+verified protection. The synthetic readiness matcher binds client, asset,
+enrollment, volume, technology and policy to fresh customer recovery,
+restore-test, power, platform and ownership prerequisites. It rejects
+extra fields (including recovery secrets); it is not a secret store.
+
+Platform references: Microsoft Get-BitLockerVolume
+(https://learn.microsoft.com/powershell/module/bitlocker/get-bitlockervolume),
+Apple FileVault deployment
+(https://support.apple.com/en-ca/guide/deployment/dep0a2cb7686/web),
+cryptsetup mapping status
+(https://www.man7.org/linux/man-pages/man8/cryptsetup-status.8.html).
+These are normalized synthetic contracts, not native collectors.
+
+Six new tests passed on Python 3.13.5. All previous executable tests
+also passed (29 Python and 19 Node cases overall; 12 Rust tests still
+unexecuted). The 300-second readiness freshness bound is a proposed
+fixture value, not a production requirement. No encryption, key recovery,
+native configuration snapshot or rollback was executed. Trusted inventory,
+authenticated evidence and native lab recovery drills remain necessary.
