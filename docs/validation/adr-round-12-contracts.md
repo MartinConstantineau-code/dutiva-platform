@@ -247,6 +247,49 @@ Treat the decisions as review items; do not convert them into accepted
 ADRs merely because code/test candidates exist. Other proposed ADRs
 remain proposed until their acceptance and release gates are met.
 
+### Implementation closure addendum (2026-12)
+
+This addendum records implementation review, not ADR acceptance:
+
+- D12-01/D12-02 are enforced by the merged versioned consent cutover:
+  positive creation/confirmation/grants carry current epoch and revision,
+  replay is receipt-bound, stale positive authorization cannot restore
+  withdrawn access, and legacy unversioned positive paths are closed.
+- D12-03 is satisfied for explicit per-memory withdrawal: reopening the
+  Wellness patterns gate restores only rows the gate itself withdrew,
+  while an explicit nonshared/withdrawn row remains withdrawn. The
+  regression is `patterns_switch_withdraws_and_restores_only_what_it_withdrew`.
+- D12-04/D12-05 are implemented by the product-gateway inference path and
+  redirect-refusing worker transport; unsafe browser-owned transport
+  remains unavailable when those controls are absent.
+- D12-06 is implemented for Ops, Press, Sentinel and HR server mutations
+  through current server-side organization authority.
+- D12-07 is implemented in Wellness by trusted digest artifacts and
+  one-use generated-speech permits; locally authored generated speech
+  remains unauthorized unless a separate approved policy is written.
+- D12-08 remains the recorded HR/Careers shared-backend exception; no
+  expansion was made.
+- D12-09 is implemented in Wellness migration
+  `20261209000000_external_inference_consent`: Bedrock and cloud providers
+  are external inference alike, Canadian residency no longer satisfies
+  consent, and external providers are barred from the mixed `mira_embed`
+  route until public corpus indexing and private retrieval are separated.
+  Bedrock rows remain disabled; exact processor/consent wording still
+  requires privacy review before activation.
+- D12-10 is implemented as a protective restriction: Press/Sentinel/chat
+  memory-retention proposals are classified `record`, so they cannot use
+  ADR-0034's ordinary autonomous `organize` ceiling and require explicit
+  approval. Library's Alma duplicate cleanup was verified to use only
+  reversible Recently deleted; it cannot permanently delete.
+
+Exact unresolved conflict: ADR-0034's recorded history includes a Press
+memory exception under which Paige could keep review-queue memories
+without asking (`organize`, logged, undoable). The implementation above
+is intentionally stricter and does not amend the ADR text. Founder
+decision required: either ratify explicit confirmation for personal
+memory retention as the superseding rule, or restore the recorded Press
+exception as a bounded exception. Until then the stricter behavior stays.
+
 ## F. Verification and delivery
 
 Node 22.16.0: new receipt adapter 12/12 tests passed. Both committed

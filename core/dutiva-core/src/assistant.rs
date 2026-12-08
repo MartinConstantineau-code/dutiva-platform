@@ -1157,7 +1157,7 @@ pub const CHAT_WATCH: &str = "chat.watch";
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl Core {
     /// Every open proposal the assistant made in a conversation kept on
-    /// this device, as a suggestion in the one queue (`organize`): the
+    /// this device, as a suggestion in the one queue: the
     /// same say as on its card, which settles both.
     pub(crate) fn chat_agent_candidates(&self) -> Result<Vec<crate::agent::Candidate>> {
         if self.persona().is_err() {
@@ -1176,7 +1176,14 @@ impl Core {
                     _ => continue,
                 };
                 out.push(crate::agent::Candidate {
-                    kind: "organize",
+                    // Keeping a memory is persistent retention, not ordinary
+                    // tidying: `record` keeps it below the autonomous-act
+                    // ceiling so the person confirms it explicitly.
+                    kind: if action == CHAT_KEEP_MEMORY {
+                        "record"
+                    } else {
+                        "organize"
+                    },
                     action,
                     dedupe: format!("chat.{}:{}:{}", p.kind, p.message_id, p.index),
                     subject: vec![p.message_id.clone()],

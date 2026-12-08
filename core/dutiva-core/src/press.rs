@@ -3349,18 +3349,38 @@ mod tests {
         );
         core.sync().unwrap();
         core.agent_set_level("prepare").unwrap();
+        core.agent_set_act("organize", true).unwrap();
         assert_eq!(core.agent_run().unwrap().proposed, 1);
         let p = core.agent_proposals().unwrap().remove(0);
         assert_eq!(
             (p.kind.as_str(), p.action.as_str()),
-            ("organize", PRESS_SERVER_SUGGESTION)
+            ("record", PRESS_SERVER_SUGGESTION)
+        );
+        // Even with ordinary organizing allowed to act, a memory waits for
+        // the member's explicit approval.
+        assert_eq!(
+            fake.0
+                .lock()
+                .unwrap()
+                .tables
+                .get("press_memories")
+                .map_or(0, std::collections::BTreeMap::len),
+            0
         );
         let done = core.agent_approve(&p.id).unwrap();
         assert!(done.undoable);
         assert_eq!(fake.0.lock().unwrap().tables["press_memories"].len(), 1);
         let back = core.agent_undo(&done.id).unwrap();
         assert_eq!(back.state, "undone");
-        assert_eq!(fake.0.lock().unwrap().tables["press_memories"].len(), 0);
+        assert_eq!(
+            fake.0
+                .lock()
+                .unwrap()
+                .tables
+                .get("press_memories")
+                .map_or(0, std::collections::BTreeMap::len),
+            0
+        );
         let calls = fake.0.lock().unwrap().calls.clone();
         assert_eq!(calls.last().unwrap().1["kind"], json!("forget-memory"));
     }

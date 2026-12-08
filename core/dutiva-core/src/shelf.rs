@@ -3383,6 +3383,50 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "agent")]
+    #[test]
+    fn alma_duplicate_cleanup_never_deletes_forever() {
+        let core = library();
+        let bytes = b"the same book";
+        let (first, _) = keep(&core, "first.txt", bytes);
+        let (copy, _) = keep(&core, "copy.txt", bytes);
+        let shelf = core.borrow();
+        let candidate = shelf
+            .shelf_candidates()
+            .unwrap()
+            .into_iter()
+            .find(|c| c.action == SHELF_TRASH_DUPLICATE)
+            .unwrap();
+        assert_eq!(candidate.kind, "organize");
+        let undo = shelf
+            .shelf_agent_do(SHELF_TRASH_DUPLICATE, &candidate.payload)
+            .unwrap();
+        let trashed = shelf.shelf_item(&copy.id).unwrap().unwrap();
+        assert!(
+            trashed.deleted_at.is_some(),
+            "the copy is only in Recently deleted"
+        );
+        assert_eq!(undo["restore"].as_str().unwrap(), copy.id);
+        assert!(
+            shelf
+                .shelf_agent_can_undo(SHELF_TRASH_DUPLICATE, &undo)
+                .unwrap()
+        );
+        shelf
+            .shelf_agent_undo(SHELF_TRASH_DUPLICATE, &undo)
+            .unwrap();
+        assert!(
+            shelf
+                .shelf_item(&copy.id)
+                .unwrap()
+                .unwrap()
+                .deleted_at
+                .is_none(),
+            "undo brings the copy back"
+        );
+        assert!(shelf.shelf_item(&first.id).unwrap().is_some());
+    }
+
     #[test]
     fn collections_hold_items_of_any_kind() {
         let core = library();

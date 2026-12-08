@@ -837,7 +837,7 @@ class LocalCore implements CorePort {
     }
     for (final s in suggestionList) {
       yield AgentCandidate(
-        kind: s.kind == 'memory' ? 'organize' : 'record',
+        kind: 'record',
         action: 'press.server_suggestion',
         dedupe: 'press.suggestion:${s.id}',
         subject: [s.id],
