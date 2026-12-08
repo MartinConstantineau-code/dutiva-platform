@@ -519,6 +519,13 @@ abstract final class S {
     'Il ne se synchronise jamais, et Tally ne le lit jamais.',
   );
   static const notReadable = Msg('Tally can’t read this', 'Tally ne peut pas le lire');
+  static const syncPending = Msg('Waiting to sync', 'En attente de synchronisation');
+  static const syncRejected = Msg('Sync needs review', 'Synchronisation à vérifier');
+  static const syncHeld = Msg(
+    'Review needed before sync',
+    'Vérification nécessaire avant synchronisation',
+  );
+  static const syncRetry = Msg('Review and sync again', 'Vérifier et synchroniser à nouveau');
   static const onThisDevice = Msg('On this device only', 'Sur cet appareil seulement');
   static const revokeAll = Msg(
     'Stop Tally reading all memories',

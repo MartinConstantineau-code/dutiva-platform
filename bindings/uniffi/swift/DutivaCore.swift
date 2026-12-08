@@ -5268,6 +5268,15 @@ public protocol InvestCoreProtocol: AnyObject, Sendable {
     func requestInvestIdeas() throws
 
     /**
+     * Retries synchronization after explicit review, without restoring
+     * assistant access as a side effect.
+     *
+     * # Errors
+     * `InvalidMemory`, `MemoryNotFound`.
+     */
+    func retryMemorySync(id: String) throws
+
+    /**
      * Marks a topic as looked at today.
      *
      * # Errors
@@ -7168,6 +7177,22 @@ open func requestInvestIdeas()throws   {try rustCallWithError(FfiConverterTypeDu
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_investcore_request_invest_ideas(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Retries synchronization after explicit review, without restoring
+     * assistant access as a side effect.
+     *
+     * # Errors
+     * `InvalidMemory`, `MemoryNotFound`.
+     */
+open func retryMemorySync(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_retry_memory_sync(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
     )
 }
 }
@@ -18491,6 +18516,15 @@ public protocol WellnessCoreProtocol: AnyObject, Sendable {
     func restoreGuideVersion(versionId: String) throws
 
     /**
+     * Retries synchronization after explicit review, without restoring
+     * assistant access as a side effect.
+     *
+     * # Errors
+     * `InvalidMemory`, `MemoryNotFound`.
+     */
+    func retryMemorySync(id: String) throws
+
+    /**
      * Decides one item: approve, publish, send back (with a note), retire.
      *
      * # Errors
@@ -21268,6 +21302,22 @@ open func restoreGuideVersion(versionId: String)throws   {try rustCallWithError(
     uniffi_dutiva_uniffi_fn_method_wellnesscore_restore_guide_version(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(versionId),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Retries synchronization after explicit review, without restoring
+     * assistant access as a side effect.
+     *
+     * # Errors
+     * `InvalidMemory`, `MemoryNotFound`.
+     */
+open func retryMemorySync(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_retry_memory_sync(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
     )
 }
 }
@@ -42793,6 +42843,10 @@ public struct Memory: Equatable, Hashable {
     public var expiresAt: String?
     public var createdAt: String
     public var pendingSync: Bool
+    /**
+     * `synced`, `pending`, `rejected` or `held` (explicit reconciliation).
+     */
+    public var syncState: String
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -42805,7 +42859,10 @@ public struct Memory: Equatable, Hashable {
          */source: String, deviceOnly: Bool, assistantMayRead: Bool,
         /**
          * False for a draft the model proposed.
-         */confirmed: Bool, reviewAt: String?, expiresAt: String?, createdAt: String, pendingSync: Bool) {
+         */confirmed: Bool, reviewAt: String?, expiresAt: String?, createdAt: String, pendingSync: Bool,
+        /**
+         * `synced`, `pending`, `rejected` or `held` (explicit reconciliation).
+         */syncState: String) {
         self.id = id
         self.kind = kind
         self.subjectKind = subjectKind
@@ -42819,6 +42876,7 @@ public struct Memory: Equatable, Hashable {
         self.expiresAt = expiresAt
         self.createdAt = createdAt
         self.pendingSync = pendingSync
+        self.syncState = syncState
     }
 
 
@@ -42849,7 +42907,8 @@ public struct FfiConverterTypeMemory: FfiConverterRustBuffer {
                 reviewAt: FfiConverterOptionString.read(from: &buf),
                 expiresAt: FfiConverterOptionString.read(from: &buf),
                 createdAt: FfiConverterString.read(from: &buf),
-                pendingSync: FfiConverterBool.read(from: &buf)
+                pendingSync: FfiConverterBool.read(from: &buf),
+                syncState: FfiConverterString.read(from: &buf)
         )
     }
 
@@ -42867,6 +42926,7 @@ public struct FfiConverterTypeMemory: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.expiresAt, into: &buf)
         FfiConverterString.write(value.createdAt, into: &buf)
         FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterString.write(value.syncState, into: &buf)
     }
 }
 
@@ -79012,6 +79072,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_investcore_request_invest_ideas() != 13351) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_retry_memory_sync() != 16836) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_investcore_review_topic() != 29239) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -80927,6 +80990,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_restore_guide_version() != 936) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_retry_memory_sync() != 19321) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_review_knowledge_item() != 11623) {

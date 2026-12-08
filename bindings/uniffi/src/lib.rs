@@ -3596,6 +3596,8 @@ pub struct Memory {
     pub expires_at: Option<String>,
     pub created_at: String,
     pub pending_sync: bool,
+    /// `synced`, `pending`, `rejected` or `held` (explicit reconciliation).
+    pub sync_state: String,
 }
 
 /// A memory the member writes, or carries in from another Dutiva app.
@@ -3638,6 +3640,7 @@ fn memory(m: dutiva_core::MemoryView) -> Memory {
         expires_at: m.expires_at,
         created_at: m.created_at,
         pending_sync: m.pending_sync,
+        sync_state: m.sync_state,
     }
 }
 
@@ -15015,6 +15018,14 @@ impl InvestCore {
     pub fn set_memory_consent(&self, id: String, allow: bool) -> Result<()> {
         Ok(self.0.set_memory_consent(&id, allow)?)
     }
+    /// Retries synchronization after explicit review, without restoring
+    /// assistant access as a side effect.
+    ///
+    /// # Errors
+    /// `InvalidMemory`, `MemoryNotFound`.
+    pub fn retry_memory_sync(&self, id: String) -> Result<()> {
+        Ok(self.0.retry_memory_sync(&id)?)
+    }
     /// Withdraws the assistant's access to every memory.
     ///
     /// # Errors
@@ -16279,6 +16290,14 @@ impl WellnessCore {
     /// `MemoryNotFound`, `InvalidMemory`.
     pub fn set_memory_consent(&self, id: String, allow: bool) -> Result<()> {
         Ok(self.0.set_memory_consent(&id, allow)?)
+    }
+    /// Retries synchronization after explicit review, without restoring
+    /// assistant access as a side effect.
+    ///
+    /// # Errors
+    /// `InvalidMemory`, `MemoryNotFound`.
+    pub fn retry_memory_sync(&self, id: String) -> Result<()> {
+        Ok(self.0.retry_memory_sync(&id)?)
     }
 
     /// Withdraws the assistant's access to every memory.

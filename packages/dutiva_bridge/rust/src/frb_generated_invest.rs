@@ -40,11 +40,38 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 424971439;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1274650036;
 
 // Section: executor
 
-flutter_rust_bridge::frb_generated_default_handler!();
+// frb_pool: the web worker pool starts small (tool/frb_pool.dart writes
+// this after codegen; the pool grows when every worker is busy).
+#[cfg(not(target_family = "wasm"))]
+flutter_rust_bridge::for_generated::lazy_static! {
+    pub static ref FLUTTER_RUST_BRIDGE_HANDLER: flutter_rust_bridge::DefaultHandler<flutter_rust_bridge::for_generated::SimpleThreadPool> = {
+        assert_eq!(
+            FLUTTER_RUST_BRIDGE_CODEGEN_VERSION,
+            flutter_rust_bridge::for_generated::FLUTTER_RUST_BRIDGE_RUNTIME_VERSION,
+            "Please ensure flutter_rust_bridge's codegen ({}) and runtime ({}) versions are the same",
+            FLUTTER_RUST_BRIDGE_CODEGEN_VERSION,
+            flutter_rust_bridge::for_generated::FLUTTER_RUST_BRIDGE_RUNTIME_VERSION,
+        );
+        flutter_rust_bridge::DefaultHandler::new_simple(Default::default())
+    };
+}
+
+#[cfg(target_family = "wasm")]
+thread_local! {
+    pub static THREAD_POOL: flutter_rust_bridge::for_generated::SimpleThreadPool =
+        flutter_rust_bridge::for_generated::SimpleThreadPool::new(Some(2), None, Some(crate::web_transport::own_transport_preamble()), None)
+            .expect("fail to create WorkerPool");
+}
+
+#[cfg(target_family = "wasm")]
+flutter_rust_bridge::for_generated::lazy_static! {
+    pub static ref FLUTTER_RUST_BRIDGE_HANDLER: flutter_rust_bridge::DefaultHandler<&'static std::thread::LocalKey<flutter_rust_bridge::for_generated::SimpleThreadPool>>
+        = flutter_rust_bridge::DefaultHandler::new_simple(&THREAD_POOL);
+}
 
 // Section: wire_funcs
 
@@ -4888,6 +4915,59 @@ fn wire__crate__api__invest__InvestCore_restore_vault_snapshot_impl(
                     let output_ok = crate::api::invest::InvestCore::restore_vault_snapshot(
                         api_db_path,
                         api_bytes,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__invest__InvestCore_retry_memory_sync_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "InvestCore_retry_memory_sync",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<InvestCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::invest::InvestCore::retry_memory_sync(
+                        &*api_that_guard,
+                        api_id,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -10025,6 +10105,7 @@ impl SseDecode for crate::api::core::Memory {
         let mut var_expiresAt = <Option<String>>::sse_decode(deserializer);
         let mut var_createdAt = <String>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
+        let mut var_syncState = <String>::sse_decode(deserializer);
         return crate::api::core::Memory {
             id: var_id,
             kind: var_kind,
@@ -10039,6 +10120,7 @@ impl SseDecode for crate::api::core::Memory {
             expires_at: var_expiresAt,
             created_at: var_createdAt,
             pending_sync: var_pendingSync,
+            sync_state: var_syncState,
         };
     }
 }
@@ -11570,224 +11652,230 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        94 => wire__crate__api__invest__InvestCore_review_topic_impl(
+        94 => wire__crate__api__invest__InvestCore_retry_memory_sync_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        95 => wire__crate__api__invest__InvestCore_revoke_all_memory_consent_impl(
+        95 => wire__crate__api__invest__InvestCore_review_topic_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        96 => wire__crate__api__invest__InvestCore_save_charter_draft_impl(
+        96 => wire__crate__api__invest__InvestCore_revoke_all_memory_consent_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        97 => {
+        97 => wire__crate__api__invest__InvestCore_save_charter_draft_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        98 => {
             wire__crate__api__invest__InvestCore_save_check_impl(port, ptr, rust_vec_len, data_len)
         }
-        98 => wire__crate__api__invest__InvestCore_save_checkup_impl(
+        99 => wire__crate__api__invest__InvestCore_save_checkup_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        99 => {
+        100 => {
             wire__crate__api__invest__InvestCore_save_goal_impl(port, ptr, rust_vec_len, data_len)
         }
-        100 => wire__crate__api__invest__InvestCore_save_invest_idea_themes_impl(
+        101 => wire__crate__api__invest__InvestCore_save_invest_idea_themes_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        101 => wire__crate__api__invest__InvestCore_save_recurring_impl(
+        102 => wire__crate__api__invest__InvestCore_save_recurring_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        102 => {
+        103 => {
             wire__crate__api__invest__InvestCore_save_rule_impl(port, ptr, rust_vec_len, data_len)
         }
-        103 => wire__crate__api__invest__InvestCore_save_scenario_impl(
+        104 => wire__crate__api__invest__InvestCore_save_scenario_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        104 => {
+        105 => {
             wire__crate__api__invest__InvestCore_save_topic_impl(port, ptr, rust_vec_len, data_len)
         }
-        105 => wire__crate__api__invest__InvestCore_set_alert_status_impl(
+        106 => wire__crate__api__invest__InvestCore_set_alert_status_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        106 => wire__crate__api__invest__InvestCore_set_assistant_brain_impl(
+        107 => wire__crate__api__invest__InvestCore_set_assistant_brain_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        107 => wire__crate__api__invest__InvestCore_set_memory_consent_impl(
+        108 => wire__crate__api__invest__InvestCore_set_memory_consent_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        108 => wire__crate__api__invest__InvestCore_set_memory_device_only_impl(
+        109 => wire__crate__api__invest__InvestCore_set_memory_device_only_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        109 => wire__crate__api__invest__InvestCore_set_money_feeling_impl(
+        110 => wire__crate__api__invest__InvestCore_set_money_feeling_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        110 => wire__crate__api__invest__InvestCore_set_own_model_impl(
+        111 => wire__crate__api__invest__InvestCore_set_own_model_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        111 => wire__crate__api__invest__InvestCore_set_rule_enabled_impl(
+        112 => wire__crate__api__invest__InvestCore_set_rule_enabled_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        112 => wire__crate__api__invest__InvestCore_set_show_paywalled_impl(
+        113 => wire__crate__api__invest__InvestCore_set_show_paywalled_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        113 => wire__crate__api__invest__InvestCore_set_steady_settings_impl(
+        114 => wire__crate__api__invest__InvestCore_set_steady_settings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        114 => wire__crate__api__invest__InvestCore_settle_assistant_proposal_impl(
+        115 => wire__crate__api__invest__InvestCore_settle_assistant_proposal_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        115 => wire__crate__api__invest__InvestCore_show_amounts_today_impl(
+        116 => wire__crate__api__invest__InvestCore_show_amounts_today_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        116 => wire__crate__api__invest__InvestCore_sign_charter_impl(
+        117 => wire__crate__api__invest__InvestCore_sign_charter_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        117 => wire__crate__api__invest__InvestCore_sign_charter_review_impl(
+        118 => wire__crate__api__invest__InvestCore_sign_charter_review_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        118 => {
+        119 => {
             wire__crate__api__invest__InvestCore_sign_out_impl(port, ptr, rust_vec_len, data_len)
         }
-        119 => wire__crate__api__invest__InvestCore_signed_in_email_impl(
+        120 => wire__crate__api__invest__InvestCore_signed_in_email_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        120 => wire__crate__api__invest__InvestCore_start_charter_draft_impl(
+        121 => wire__crate__api__invest__InvestCore_start_charter_draft_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        121 => wire__crate__api__invest__InvestCore_steady_impl(port, ptr, rust_vec_len, data_len),
-        122 => wire__crate__api__invest__InvestCore_stress_impl(port, ptr, rust_vec_len, data_len),
-        123 => wire__crate__api__invest__InvestCore_sync_impl(port, ptr, rust_vec_len, data_len),
-        124 => wire__crate__api__invest__InvestCore_tally_impl(port, ptr, rust_vec_len, data_len),
-        125 => wire__crate__api__invest__InvestCore_tally_available_impl(
+        122 => wire__crate__api__invest__InvestCore_steady_impl(port, ptr, rust_vec_len, data_len),
+        123 => wire__crate__api__invest__InvestCore_stress_impl(port, ptr, rust_vec_len, data_len),
+        124 => wire__crate__api__invest__InvestCore_sync_impl(port, ptr, rust_vec_len, data_len),
+        125 => wire__crate__api__invest__InvestCore_tally_impl(port, ptr, rust_vec_len, data_len),
+        126 => wire__crate__api__invest__InvestCore_tally_available_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        126 => wire__crate__api__invest__InvestCore_tally_interview_impl(
+        127 => wire__crate__api__invest__InvestCore_tally_interview_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        127 => wire__crate__api__invest__InvestCore_tally_messages_impl(
+        128 => wire__crate__api__invest__InvestCore_tally_messages_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        128 => {
+        129 => {
             wire__crate__api__invest__InvestCore_tally_react_impl(port, ptr, rust_vec_len, data_len)
         }
-        129 => {
+        130 => {
             wire__crate__api__invest__InvestCore_tally_send_impl(port, ptr, rust_vec_len, data_len)
         }
-        130 => {
+        131 => {
             wire__crate__api__invest__InvestCore_tally_undo_impl(port, ptr, rust_vec_len, data_len)
         }
-        131 => wire__crate__api__invest__InvestCore_thesis_archetypes_impl(
+        132 => wire__crate__api__invest__InvestCore_thesis_archetypes_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        132 => wire__crate__api__invest__InvestCore_trades_impl(port, ptr, rust_vec_len, data_len),
-        133 => wire__crate__api__invest__InvestCore_unmute_news_source_impl(
+        133 => wire__crate__api__invest__InvestCore_trades_impl(port, ptr, rust_vec_len, data_len),
+        134 => wire__crate__api__invest__InvestCore_unmute_news_source_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        134 => wire__crate__api__invest__InvestCore_unwatch_impl(port, ptr, rust_vec_len, data_len),
-        135 => {
+        135 => wire__crate__api__invest__InvestCore_unwatch_impl(port, ptr, rust_vec_len, data_len),
+        136 => {
             wire__crate__api__invest__InvestCore_value_trend_impl(port, ptr, rust_vec_len, data_len)
         }
-        136 => wire__crate__api__invest__InvestCore_vault_changes_impl(
+        137 => wire__crate__api__invest__InvestCore_vault_changes_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        137 => wire__crate__api__invest__InvestCore_vault_snapshot_impl(
+        138 => wire__crate__api__invest__InvestCore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        138 => {
+        139 => {
             wire__crate__api__invest__InvestCore_verify_code_impl(port, ptr, rust_vec_len, data_len)
         }
-        139 => wire__crate__api__invest__InvestCore_watch_impl(port, ptr, rust_vec_len, data_len),
-        140 => wire__crate__api__invest__InvestCore_withdraw_charter_impl(
+        140 => wire__crate__api__invest__InvestCore_watch_impl(port, ptr, rust_vec_len, data_len),
+        141 => wire__crate__api__invest__InvestCore_withdraw_charter_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        143 => wire__crate__api__invest__install_memory_embedding_model_impl(
+        144 => wire__crate__api__invest__install_memory_embedding_model_impl(
             port,
             ptr,
             rust_vec_len,
@@ -11806,14 +11894,14 @@ fn pde_ffi_dispatcher_sync_impl(
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
         81 => wire__crate__api__invest__InvestCore_reason_words_impl(ptr, rust_vec_len, data_len),
-        141 => wire__crate__api__invest__carried_text_impl(ptr, rust_vec_len, data_len),
-        142 => wire__crate__api__invest__core_version_impl(ptr, rust_vec_len, data_len),
-        144 => {
+        142 => wire__crate__api__invest__carried_text_impl(ptr, rust_vec_len, data_len),
+        143 => wire__crate__api__invest__core_version_impl(ptr, rust_vec_len, data_len),
+        145 => {
             wire__crate__api__invest__memory_embedding_model_ready_impl(ptr, rust_vec_len, data_len)
         }
-        145 => wire__crate__api__invest__own_model_address_impl(ptr, rust_vec_len, data_len),
-        146 => wire__crate__api__invest__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
-        147 => wire__crate__api__invest__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
+        146 => wire__crate__api__invest__own_model_address_impl(ptr, rust_vec_len, data_len),
+        147 => wire__crate__api__invest__own_model_is_cloud_impl(ptr, rust_vec_len, data_len),
+        148 => wire__crate__api__invest__own_model_suggestions_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -13286,6 +13374,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::Memory {
             self.expires_at.into_into_dart().into_dart(),
             self.created_at.into_into_dart().into_dart(),
             self.pending_sync.into_into_dart().into_dart(),
+            self.sync_state.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -15802,6 +15891,7 @@ impl SseEncode for crate::api::core::Memory {
         <Option<String>>::sse_encode(self.expires_at, serializer);
         <String>::sse_encode(self.created_at, serializer);
         <bool>::sse_encode(self.pending_sync, serializer);
+        <String>::sse_encode(self.sync_state, serializer);
     }
 }
 

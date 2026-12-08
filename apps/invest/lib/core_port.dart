@@ -33,6 +33,7 @@ abstract interface class CorePort {
   Future<void> confirmMemory(String id);
   Future<void> declineMemory(String id);
   Future<void> setMemoryConsent(String id, bool allow);
+  Future<void> retryMemorySync(String id);
 
   // Carrying one memory between Dutiva apps (ADR-0002).
   Future<String> carryText(String id);
@@ -278,6 +279,8 @@ class RustCore implements CorePort {
   @override
   Future<void> setMemoryConsent(String id, bool allow) =>
       _core.setMemoryConsent(id: id, allow: allow);
+  @override
+  Future<void> retryMemorySync(String id) => _core.retryMemorySync(id: id);
   @override
   Future<void> revokeAllMemoryConsent() => _core.revokeAllMemoryConsent();
   @override

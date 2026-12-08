@@ -226,6 +226,11 @@ impl WellnessCoreRef<'_> {
     }
 
     #[cfg(feature = "memory")]
+    pub(crate) fn retry_memory_sync(&self, id: &str) -> Result<()> {
+        self.core.retry_memory_sync(id)
+    }
+
+    #[cfg(feature = "memory")]
     pub(crate) fn revoke_all_memory_consent(&self) -> Result<()> {
         self.core.revoke_all_memory_consent()
     }

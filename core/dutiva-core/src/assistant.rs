@@ -991,10 +991,10 @@ impl Core {
     }
 
     /// Asks the person's own model, at its address, with `lines`. With
-    /// `on_piece`, off the browser, the reply streams: each piece goes to
-    /// it as the model writes (its thinking held back), and returning
-    /// false stops the reply there; what had arrived is the reply. The
-    /// whole reply, thinking dropped, comes back.
+    /// `on_piece`, the reply streams: each piece goes to it as the model
+    /// writes (its thinking held back), and returning false stops the reply
+    /// there; what had arrived is the reply. The whole reply, thinking
+    /// dropped, comes back.
     ///
     /// # Errors
     /// `Rejected`: `no_own_model`, `own_model_unreachable`, `needs_key`,
@@ -1006,12 +1006,6 @@ impl Core {
         on_piece: Option<&mut dyn FnMut(&str) -> bool>,
     ) -> Result<String> {
         let p = self.persona()?;
-        // The browser's core reads a response only whole.
-        let on_piece = if cfg!(target_arch = "wasm32") {
-            None
-        } else {
-            on_piece
-        };
         let model = self
             .own_model()?
             .ok_or_else(|| CoreError::Rejected("no_own_model".into()))?;
@@ -1063,8 +1057,7 @@ impl Core {
     /// as they come, on every local mind). The events, in order: `Turn`
     /// (the turn as built, the person's words filed; a crisis turn ends
     /// there and reaches no model), then `Piece`s of the reply as the model
-    /// writes them (its thinking held back; in the browser the reply comes
-    /// as one piece), then `Done` with the whole reply as filed (proposals
+    /// writes them (its thinking held back), then `Done` with the whole reply as filed (proposals
     /// lifted out then). `on_event` returning false stops it: what had
     /// arrived is the reply, filed, and no `Done` follows. Returns whether
     /// it ran to the end.

@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `of`, `unsupported_product`
+// These functions are ignored because they are not marked as `pub`: `assistant_event`, `memory`, `of`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 Future<PersonalTypeCodecSeam?> personalTypeCodecSeam() =>
@@ -164,7 +164,11 @@ class AgentRun {
   /// Pending proposals that expired.
   final int expired;
 
-  const AgentRun({required this.proposed, required this.done, required this.expired});
+  const AgentRun({
+    required this.proposed,
+    required this.done,
+    required this.expired,
+  });
 
   @override
   int get hashCode => proposed.hashCode ^ done.hashCode ^ expired.hashCode;
@@ -290,10 +294,16 @@ class AssistantEvent {
   final AssistantTurn? turn;
   final AssistantReply? reply;
 
-  const AssistantEvent({required this.kind, required this.text, this.turn, this.reply});
+  const AssistantEvent({
+    required this.kind,
+    required this.text,
+    this.turn,
+    this.reply,
+  });
 
   @override
-  int get hashCode => kind.hashCode ^ text.hashCode ^ turn.hashCode ^ reply.hashCode;
+  int get hashCode =>
+      kind.hashCode ^ text.hashCode ^ turn.hashCode ^ reply.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -321,7 +331,11 @@ class AssistantReply {
   });
 
   @override
-  int get hashCode => threadId.hashCode ^ messageId.hashCode ^ text.hashCode ^ proposals.hashCode;
+  int get hashCode =>
+      threadId.hashCode ^
+      messageId.hashCode ^
+      text.hashCode ^
+      proposals.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -549,7 +563,11 @@ class LocalProposal {
 
   @override
   int get hashCode =>
-      messageId.hashCode ^ index.hashCode ^ kind.hashCode ^ value.hashCode ^ state.hashCode;
+      messageId.hashCode ^
+      index.hashCode ^
+      kind.hashCode ^
+      value.hashCode ^
+      state.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -585,6 +603,9 @@ class Memory {
   final String createdAt;
   final bool pendingSync;
 
+  /// `synced`, `pending`, `rejected` or `held` (explicit reconciliation).
+  final String syncState;
+
   const Memory({
     required this.id,
     required this.kind,
@@ -599,6 +620,7 @@ class Memory {
     this.expiresAt,
     required this.createdAt,
     required this.pendingSync,
+    required this.syncState,
   });
 
   @override
@@ -615,7 +637,8 @@ class Memory {
       reviewAt.hashCode ^
       expiresAt.hashCode ^
       createdAt.hashCode ^
-      pendingSync.hashCode;
+      pendingSync.hashCode ^
+      syncState.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -634,7 +657,8 @@ class Memory {
           reviewAt == other.reviewAt &&
           expiresAt == other.expiresAt &&
           createdAt == other.createdAt &&
-          pendingSync == other.pendingSync;
+          pendingSync == other.pendingSync &&
+          syncState == other.syncState;
 }
 
 /// A memory the member writes, or carries in from another Dutiva app.
@@ -724,7 +748,8 @@ class OwnModel {
   });
 
   @override
-  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+  int get hashCode =>
+      url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -834,7 +859,8 @@ class SyncResult {
   });
 
   @override
-  int get hashCode => pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
+  int get hashCode =>
+      pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
 
   @override
   bool operator ==(Object other) =>

@@ -17,6 +17,13 @@ import 'dart:io';
 const _paths = [
   'packages/dutiva_bridge/rust/src/frb_generated.rs',
   'packages/dutiva_bridge/rust/src/frb_generated_library.rs',
+  'packages/dutiva_bridge/rust/src/frb_generated_careers.rs',
+  'packages/dutiva_bridge/rust/src/frb_generated_hr.rs',
+  'packages/dutiva_bridge/rust/src/frb_generated_invest.rs',
+  'packages/dutiva_bridge/rust/src/frb_generated_ops.rs',
+  'packages/dutiva_bridge/rust/src/frb_generated_press.rs',
+  'packages/dutiva_bridge/rust/src/frb_generated_sentinel.rs',
+  'packages/dutiva_bridge/rust/src/frb_generated_wellness.rs',
 ];
 const _stock = 'flutter_rust_bridge::frb_generated_default_handler!();\n';
 const _mark = '// frb_pool: the web worker pool starts small';
@@ -44,7 +51,7 @@ flutter_rust_bridge::for_generated::lazy_static! {
 #[cfg(target_family = "wasm")]
 thread_local! {
     pub static THREAD_POOL: flutter_rust_bridge::for_generated::SimpleThreadPool =
-        flutter_rust_bridge::for_generated::SimpleThreadPool::new(Some($_start), None, None, None)
+        flutter_rust_bridge::for_generated::SimpleThreadPool::new(Some($_start), None, Some(crate::web_transport::own_transport_preamble()), None)
             .expect("fail to create WorkerPool");
 }
 
@@ -55,6 +62,78 @@ flutter_rust_bridge::for_generated::lazy_static! {
 }
 ''';
 
+void _patchOwnCancellation(String product, bool check) {
+  final path = 'packages/dutiva_bridge/lib/src/rust_${product}/frb_generated.dart';
+  final file = File(path);
+  if (!file.existsSync()) return;
+  var source = file.readAsStringSync();
+  const importLine = "import '../own_transport_cancel.dart';\n";
+  final productType = product[0].toUpperCase() + product.substring(1);
+  final specs = <(String, String)>[
+    ('AssistantEvent', 'AssistantOwnSend'),
+    if (product == 'wellness') ...[
+      ('MiraEvent', 'MiraRetryUnsent'),
+      ('MiraEvent', 'MiraSend'),
+      ('MiraEvent', 'MiraSendWithPhotos'),
+    ],
+  ];
+  var changed = false;
+  for (final (eventType, method) in specs) {
+    final marker =
+        '  @override\n  Stream<$eventType> crateApi${productType}${productType}Core$method';
+    final start = source.indexOf(marker);
+    if (start < 0) {
+      stderr.writeln('frb_pool: $method stream was not found in $path');
+      exit(1);
+    }
+    final end = source.indexOf('\n  TaskConstMeta get', start);
+    if (end < 0) {
+      stderr.writeln('frb_pool: $method stream end was not found in $path');
+      exit(1);
+    }
+    final body = source.substring(start, end);
+    if (body.contains("return withOwnTransportCancellation(sink.stream, 'chat');")) {
+      continue;
+    }
+    if (check) {
+      stderr.writeln(
+        'frb_pool: $path lacks own-transport stream cancellation; run dart run tool/frb_pool.dart',
+      );
+      exit(1);
+    }
+    final returned = body.indexOf('return sink.stream;');
+    if (returned < 0) {
+      stderr.writeln('frb_pool: $method stream return was not found in $path');
+      exit(1);
+    }
+    source =
+        source.substring(0, start) +
+        body.replaceFirst(
+          'return sink.stream;',
+          "return withOwnTransportCancellation(sink.stream, 'chat');",
+        ) +
+        source.substring(end);
+    changed = true;
+  }
+  if (!source.contains(importLine)) {
+    if (check) {
+      stderr.writeln(
+        'frb_pool: $path lacks the own-transport cancellation import; run dart run tool/frb_pool.dart',
+      );
+      exit(1);
+    }
+    source = source.replaceFirst(
+      "import 'dart:convert';\n",
+      "import 'dart:convert';\n\n$importLine",
+    );
+    changed = true;
+  }
+  if (changed) {
+    file.writeAsStringSync(source);
+    stdout.writeln('frb_pool: own-transport stream cancellation is in place for $product');
+  }
+}
+
 void main(List<String> args) {
   final check = args.contains('--check');
   var missing = false;
@@ -63,7 +142,27 @@ void main(List<String> args) {
     final file = File(path);
     if (!file.existsSync()) continue;
     final source = file.readAsStringSync();
-    if (source.contains(_mark)) continue;
+    const stalePool = 'SimpleThreadPool::new(Some($_start), None, None, None)';
+    const currentPool =
+        'SimpleThreadPool::new(Some($_start), None, Some(crate::web_transport::own_transport_preamble()), None)';
+    if (source.contains(_mark)) {
+      if (source.contains(currentPool)) continue;
+      if (!source.contains(stalePool)) {
+        stderr.writeln('frb_pool: $path has an unrecognized custom handler');
+        missing = true;
+        continue;
+      }
+      if (check) {
+        stderr.writeln(
+          'frb_pool: $path has a stale custom handler; run dart run tool/frb_pool.dart',
+        );
+        missing = true;
+        continue;
+      }
+      file.writeAsStringSync(source.replaceAll(stalePool, currentPool));
+      wrote = true;
+      continue;
+    }
     if (!source.contains(_stock)) {
       stderr.writeln('frb_pool: frb\'s handler line was not found in $path');
       missing = true;
@@ -77,6 +176,8 @@ void main(List<String> args) {
     file.writeAsStringSync(source.replaceFirst(_stock, _handler));
     wrote = true;
   }
+  _patchOwnCancellation('invest', check);
+  _patchOwnCancellation('wellness', check);
   if (missing) exit(1);
   stdout.writeln(
     wrote ? 'frb_pool: the web pool starts with $_start workers' : 'frb_pool: in place',

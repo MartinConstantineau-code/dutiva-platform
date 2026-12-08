@@ -185,6 +185,14 @@ delegate! {
     /// when the member shares it in a turn), or letting the assistant
     /// read a pattern while the patterns journey switch is closed.
     pub fn set_memory_consent(&self, id: &str, allow: bool) -> Result<()>;
+    /// Retries synchronization after the member reviews a held or refused
+    /// operation. Reconciliation never turns an old positive intent into a
+    /// new grant: assistant access remains a separate explicit choice.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`]; [`CoreError::InvalidMemory`] for a
+    /// device-only memory.
+    pub fn retry_memory_sync(&self, id: &str) -> Result<()>;
     /// Withdraws the assistant's access to every memory at once.
     ///
     /// # Errors
@@ -309,8 +317,7 @@ delegate! {
     /// as they come, on every local mind). The events, in order: `Turn`
     /// (the turn as built, the person's words filed; a crisis turn ends
     /// there and reaches no model), then `Piece`s of the reply as the model
-    /// writes them (its thinking held back; in the browser the reply comes
-    /// as one piece), then `Done` with the whole reply as filed (proposals
+    /// writes them (its thinking held back), then `Done` with the whole reply as filed (proposals
     /// lifted out then). `on_event` returning false stops it: what had
     /// arrived is the reply, filed, and no `Done` follows. Returns whether
     /// it ran to the end.

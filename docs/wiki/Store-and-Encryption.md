@@ -62,7 +62,7 @@ value wrapped by a key from the Android Keystore; the on-device check
 of 2026-11-10 confirmed the database has no readable SQLite header and
 the key is never stored raw ([Roadmap](Roadmap.md)).
 
-## Schema (version 4)
+## Schema (version 42)
 
 Two kinds of rows live here and never mix:
 
@@ -76,9 +76,9 @@ Two kinds of rows live here and never mix:
 | `accounts` | `id`, `name`, `kind`, `base_currency`, `cash_balance`, `status` | Server rows. Balances stored as decimal text. |
 | `cash_events` | `id`, `account_id`, `kind`, `amount`, `currency`, `balance_after`, `note`, `created_at` | Server rows; indexed by `(account_id, created_at DESC)`. |
 | `outbox` | `op_id`, `op`, `account_id`, `cash_kind`, `amount`, `note`, `created_at`, `state`, `error`, `attempts` | `state` is `pending` or `rejected` (a `CHECK`). `attempts` counts sends tried. |
-| `meta` | `key`, `value` | The session, the owner's user id, the last sync time, the memory pull cursor. |
-| `memories` | The memory record's fields, plus `embedding` and `embedding_model` | Migration 2 (`src/migrations/0002_memory.sql`). Constraints hold the record's invariants; a tombstone has no text. See [Core](Core.md#memory). |
-| `memory_outbox` | `seq`, `memory_id`, `op`, `payload`, `created_at`, `state`, `error`, `attempts` | Memory changes not yet confirmed by the server, in order. |
+| `meta` | `key`, `value` | The session, the owner's user id, the last sync time, the memory pull cursor (`memory_cursor_seq`) and the acknowledged product-local memory consent epoch. |
+| `memories` | The memory record's fields, plus `consent_revision`, `change_seq`, `embedding` and `embedding_model` | Migration 2 (`src/migrations/0002_memory.sql`); migration 42 adds the acknowledged consent revision and server change sequence. Constraints hold the record's invariants; a tombstone has no text. See [Core](Core.md#memory). |
+| `memory_outbox` | `seq`, `memory_id`, `op`, `payload`, `created_at`, `state`, `error`, `attempts`, `operation_id`, `expected_epoch`, `expected_revision` | Memory changes not yet confirmed by the server, in order. `state` is `pending`, `rejected` or `held` (a legacy positive/content operation awaiting an explicit fresh choice); every row has a durable operation UUID. |
 | `guide_lines` | `id`, `section`, `kind`, `body`, `mode`, `sort_order`, `source`, `affirmed_at`, `created_at`, `updated_at`, `archived_at`, `revision`, `sent`, `error`, `link_type`, `link_ref`, `pair_id`, `provider_include` | Migration 4 (`src/migrations/0004_guide.sql`); the link and the pair in migration 5 (`0005_guide_links.sql`), the provider flag in migration 7 (`0007_guide_provider.sql`). The field guide's lines; `CHECK`s hold the sections, kinds, length, and no Mira line on the hard-day card. See [Core](Core.md#the-field-guide). |
 | `habits` | `id`, `name`, `small_version`, `sort_order`, `created_at`, `archived_at`, `revision`, `sent`, `error` | Migration 6 (`0006_habits.sql`). Wellness's habits; see [Core](Core.md#habits-and-your-days). |
 | `habit_logs` | `habit_id`, `day`, `done`, `revision`, `sent`, `error` | Migration 6. One tick per habit and day; a tick taken back stays as `done = 0` until the server has dropped it. |

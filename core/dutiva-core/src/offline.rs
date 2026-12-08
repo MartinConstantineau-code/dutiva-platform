@@ -39,17 +39,20 @@ impl Remote for Offline {
         Err(CoreError::Offline)
     }
     #[cfg(feature = "memory")]
-    fn push_memory(&self, _: &str, _: &crate::memory::MemoryOp) -> Result<()> {
+    fn push_memory(
+        &self,
+        _: &str,
+        _: &crate::memory::MemoryOp,
+    ) -> Result<Option<crate::memory::MemoryReceipt>> {
         Err(CoreError::Offline)
     }
     #[cfg(feature = "memory")]
     fn fetch_memory_changes(
         &self,
         _: &str,
-        _: Option<&str>,
-        _: Option<&str>,
+        _since_seq: i64,
         _: u32,
-    ) -> Result<Vec<crate::memory::ServerMemory>> {
+    ) -> Result<crate::memory::MemoryPull> {
         Err(CoreError::Offline)
     }
     #[cfg(feature = "checkin")]

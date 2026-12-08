@@ -234,6 +234,7 @@ class Book extends ChangeNotifier implements AssistantHost {
   Future<void> declineMemory(String id) => _change(() => _core.declineMemory(id));
   Future<void> setMemoryConsent(String id, bool allow) =>
       _change(() => _core.setMemoryConsent(id, allow));
+  Future<void> retryMemorySync(String id) => _change(() => _core.retryMemorySync(id));
   Future<void> revokeAllMemoryConsent() => _change(_core.revokeAllMemoryConsent);
 
   /// The words to carry to another app (ADR-0002; the core decides which

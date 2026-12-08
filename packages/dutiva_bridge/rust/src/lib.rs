@@ -3,6 +3,8 @@
 
 pub mod api;
 
+mod web_transport;
+
 #[cfg(any(
     feature = "all-products",
     not(any(

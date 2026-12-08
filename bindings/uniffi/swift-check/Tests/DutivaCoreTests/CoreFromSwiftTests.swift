@@ -62,7 +62,7 @@ import Testing
             func onEvent(event: MiraEvent) -> Bool { events.append(event); return true }
         }
         let wellness = try WellnessCore.preview()
-        #expect(throws: DutivaError.SignedOut) { try wellness.miraThread() }
+        #expect(try wellness.miraThread().hasPrefix("local-"))
         #expect(throws: DutivaError.InvalidMessage) {
             try wellness.miraSend(threadId: "t1", message: "   ", lang: "en", listener: Collect())
         }
@@ -76,7 +76,7 @@ import Testing
         #expect(throws: (any Error).self) { try ownModelAddress(url: "http://api.openai.com") }
         #expect(ownModelIsCloud(url: "https://openrouter.ai/api/v1"))
         #expect(!ownModelIsCloud(url: "http://localhost:11434"))
-        #expect(try InvestCore.preview().assistantBrain() == "dutiva")
+        #expect(try InvestCore.preview().assistantBrain() == "device")
     }
 
     @Test func theCrisisRuleAnswersOnTheDeviceBeforeTheNetwork() {
@@ -181,7 +181,7 @@ import Testing
         #expect(link?.linkType == "exercise")
         let wellness = try WellnessCore.preview()
         #expect(throws: DutivaError.SignedOut) { try wellness.communityPulse() }
-        #expect(throws: DutivaError.SignedOut) { try wellness.miraThreads() }
+        #expect(try wellness.miraThreads().isEmpty)
         #expect(throws: DutivaError.InvalidMessage) { try wellness.miraFeedback(messageId: "m1", signal: "love") }
         #expect(try wellness.hideBots() == false)
         let walk = try wellness.addHabit(name: "Walk")
@@ -453,7 +453,7 @@ import Testing
         let core = try WellnessCore.preview()
         #expect(throws: DutivaError.SignedOut) { try core.exercises() }
         #expect(throws: DutivaError.SignedOut) { try core.spaces() }
-        #expect(throws: DutivaError.InvalidPost) { try core.post(spaceId: "s1", parentId: nil, body: "   ", mediaPath: nil) }
+        #expect(throws: DutivaError.InvalidPost) { try core.post(spaceId: "s1", parentId: nil, body: "   ", mediaPath: nil, audience: "square") }
     }
 
     @Test func refusalsArriveAsTypedSwiftErrors() throws {
@@ -538,9 +538,12 @@ import Testing
         #expect(t.threads.map(\.id) == ["preview-chat"])
         #expect(t.suggestions.first?.title == "Garder XEQT près de 40 % du portefeuille")
         #expect(try core.tallyMessages(threadId: "preview-chat", lang: "en").count == 2)
-        let sent = try core.tallySend(threadId: nil, text: "I want to kill myself", lang: "en")
-        #expect(sent.kind == "crisis")
-        #expect(sent.threadId == nil)
+        #expect(throws: DutivaError.Rejected(code: "device_brain")) {
+            try core.tallySend(threadId: nil, text: "I want to kill myself", lang: "en")
+        }
+        let crisis = try core.assistantTurn(threadId: nil, text: "I want to kill myself", lang: "en")
+        #expect(crisis.kind == "crisis")
+        #expect(crisis.lines.isEmpty)
     }
 
     @Test func thePreviewsCharterReadsAsTheServerLeftIt() throws {

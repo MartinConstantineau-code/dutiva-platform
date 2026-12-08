@@ -546,6 +546,8 @@ abstract class InvestCore implements RustOpaqueInterface {
         bytes: bytes,
       );
 
+  Future<void> retryMemorySync({required String id});
+
   /// Marks a topic as looked at today.
   ///
   /// # Errors

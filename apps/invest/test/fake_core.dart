@@ -355,6 +355,7 @@ class FakeCore implements CorePort {
     reviewAt: review,
     createdAt: '2026-11-01T12:00:00Z',
     pendingSync: false,
+    syncState: 'synced',
   );
 
   int _find(String id) {
@@ -377,6 +378,7 @@ class FakeCore implements CorePort {
         reviewAt: m.reviewAt,
         createdAt: m.createdAt,
         pendingSync: true,
+        syncState: 'pending',
       );
 
   void _check() {
@@ -401,6 +403,7 @@ class FakeCore implements CorePort {
       confirmed: true,
       createdAt: '2026-11-10T12:00:00Z',
       pendingSync: !memory.deviceOnly,
+      syncState: memory.deviceOnly ? 'synced' : 'pending',
     );
     memoryList.insert(0, m);
     return m.id;
@@ -425,6 +428,12 @@ class FakeCore implements CorePort {
   Future<void> setMemoryConsent(String id, bool allow) async {
     final i = _find(id);
     memoryList[i] = _with(memoryList[i], read: allow);
+  }
+
+  @override
+  Future<void> retryMemorySync(String id) async {
+    final i = _find(id);
+    memoryList[i] = _with(memoryList[i], read: memoryList[i].assistantMayRead);
   }
 
   @override
@@ -495,6 +504,7 @@ class FakeCore implements CorePort {
       reviewAt: null,
       createdAt: m.createdAt,
       pendingSync: true,
+      syncState: 'pending',
     );
   }
 

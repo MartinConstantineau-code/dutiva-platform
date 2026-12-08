@@ -231,6 +231,12 @@ List<Widget> _chips(BuildContext context, Memory m) => [
   _Chip(context.t(sourceLabel(m.source))),
   if (m.subjectRef != null) _Chip(m.subjectRef!),
   if (m.deviceOnly) _Chip(context.t(S.onThisDevice), icon: LucideIcons.smartphone),
+  if (!m.deviceOnly && m.syncState == 'pending')
+    _Chip(context.t(S.syncPending), icon: LucideIcons.clock),
+  if (!m.deviceOnly && m.syncState == 'rejected')
+    _Chip(context.t(S.syncRejected), icon: LucideIcons.triangleAlert),
+  if (!m.deviceOnly && m.syncState == 'held')
+    _Chip(context.t(S.syncHeld), icon: LucideIcons.triangleAlert),
 ];
 
 class _MemoryTile extends StatelessWidget {
@@ -274,7 +280,7 @@ class _MemoryTile extends StatelessWidget {
                 ),
               if (m.pendingSync && !preview)
                 Tooltip(
-                  message: context.t(S.pending),
+                  message: context.t(S.syncPending),
                   child: Padding(
                     padding: const EdgeInsets.only(left: Space.sm),
                     child: Icon(LucideIcons.clock, size: 16, color: t.status('pending')),
@@ -420,6 +426,27 @@ class _MemoryFormState extends State<_MemoryForm> {
     super.dispose();
   }
 
+  Future<void> _retrySync() async {
+    final m = widget.memory;
+    if (m == null) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.book.retryMemorySync(m.id);
+      Feel.commit();
+      if (mounted) Navigator.of(context).pop();
+    } on Failure catch (f) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = failureMessage(f);
+        });
+      }
+    }
+  }
+
   Future<void> _save() async {
     setState(() {
       _busy = true;
@@ -515,7 +542,20 @@ class _MemoryFormState extends State<_MemoryForm> {
                         ),
                     ],
                   ),
-                  const SizedBox(height: Space.md),
+                  if (m != null && (m.syncState == 'held' || m.syncState == 'rejected')) ...[
+                    Text(
+                      context.t(m.syncState == 'held' ? S.syncHeld : S.syncRejected),
+                      style: TextStyle(color: t.text2, fontSize: TypeScale.label),
+                    ),
+                    const SizedBox(height: Space.xs),
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : _retrySync,
+                      icon: const Icon(LucideIcons.refreshCw, size: 16),
+                      label: Text(context.t(S.syncRetry)),
+                    ),
+                    const SizedBox(height: Space.md),
+                  ] else
+                    const SizedBox(height: Space.md),
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
                     title: Text(context.t(S.tallyMayRead)),

@@ -2667,19 +2667,25 @@ mod row_sync_tests {
         }
 
         #[cfg(feature = "memory")]
-        fn push_memory(&self, _: &str, _: &crate::memory::MemoryOp) -> Result<()> {
-            Ok(())
+        fn push_memory(
+            &self,
+            _: &str,
+            _: &crate::memory::MemoryOp,
+        ) -> Result<Option<crate::memory::MemoryReceipt>> {
+            Ok(None)
         }
 
         #[cfg(feature = "memory")]
         fn fetch_memory_changes(
             &self,
             _: &str,
-            _: Option<&str>,
-            _: Option<&str>,
+            _since_seq: i64,
             _: u32,
-        ) -> Result<Vec<crate::memory::ServerMemory>> {
-            Ok(Vec::new())
+        ) -> Result<crate::memory::MemoryPull> {
+            Ok(crate::memory::MemoryPull {
+                epoch: 0,
+                rows: Vec::new(),
+            })
         }
 
         #[cfg(feature = "checkin")]

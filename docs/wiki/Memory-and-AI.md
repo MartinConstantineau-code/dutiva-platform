@@ -129,6 +129,32 @@ product prefixes.
 `AGENTS.md` rule 4 already binds code to these: memory records carry
 provenance, scope, consent and expiry.
 
+## Versioned consent and reconciliation
+
+The vault protocol is versioned end to end. Each product has its own
+account consent epoch; every memory has a monotonic consent revision and
+change sequence; every client operation has a durable UUID before its
+first send. Creation carries the observed epoch and explicit consent
+intent; confirmation and positive grants carry the observed epoch and row
+revision; withdrawal, deletion and account-wide revocation reduce access
+without needing positive authorization. The server's receipt is atomic
+and replay-safe, and the device applies it in the same transaction as the
+outbox acknowledgement.
+
+Legacy positive operations are never refreshed silently. Store migration
+42 holds a pending legacy create, confirmation or positive grant; the
+apps show the row as needing review in English and French. A content-only
+patch is held only until its server row is known, then resumes because it
+cannot change authorization. "Review and sync again" is a new explicit
+member choice that mints new versioned content or confirmation operations
+with assistant access off; restoring access remains the separate positive
+consent act. A refused withdrawal or deletion stays locally suppressed
+until the member retries it or the server outcome is reconciled; local
+suppression is never reported as proof that remote withdrawal or deletion
+succeeded. Ordinary content patches still use the
+column-limited row PATCH during cutover and therefore have no server
+receipt; they cannot change confirmation or consent.
+
 ## The encryption boundary
 
 Cloud inference needs readable context. So memories an assistant may use
@@ -191,7 +217,14 @@ new product's assistant does too.
     their own key, for every assistant (Mira included, ADR-0012's
     amendment). The key is typed by the person, kept in the vault's meta
     (`own_model_key`), never synced or shown again, sent only to that
-    address, and forgotten when the address changes.
+    address, and forgotten when the address changes. In a browser the
+    request does not use redirect-following synchronous XHR: the bridge
+    starts a nested Fetch worker before the core worker can block, and the
+    core sends only the exact validated endpoint, explicit method and
+    headers through it with `redirect: error`, `credentials: omit`,
+    `cache: no-store`, `referrerPolicy: no-referrer`, bounded bodies,
+    a request identity and a timeout. A redirect is a transport failure,
+    as it is natively, never a request to the redirect target.
 - **One module in the core** (`assistant.rs`) owns all of it: the
   choice, the own model, building a turn, the conversations kept on the
   device (`assistant_threads`, `assistant_messages`, migration 22, which

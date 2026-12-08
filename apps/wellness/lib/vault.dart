@@ -307,6 +307,7 @@ class Vault extends ChangeNotifier {
   Future<String> remember(NewMemory memory) => _change(() => _core.remember(memory));
   Future<void> setMemoryConsent(String id, bool allow) =>
       _change(() => _core.setMemoryConsent(id, allow));
+  Future<void> retryMemorySync(String id) => _change(() => _core.retryMemorySync(id));
 
   /// The words to carry to another app (ADR-0002; the core decides which
   /// memories may go).

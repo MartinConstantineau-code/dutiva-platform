@@ -148,7 +148,10 @@ impl Core {
                 created_at: "2026-11-09T20:00:00Z".into(),
                 updated_at: "2026-11-09T20:00:00Z".into(),
                 deleted_at: None,
+                consent_revision: 0,
+                change_seq: 1,
             }],
+            0,
         )?;
         Ok(Self::with_store(store, Box::new(Offline("wellness"))))
     }
