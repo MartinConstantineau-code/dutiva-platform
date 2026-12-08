@@ -113,3 +113,29 @@ signature verification, constraints and locking, RLS, protected audit
 storage and fresh revalidation at dispatch/execution. Test admission
 versus concurrent revocation and multi-tenant isolation in PostgreSQL
 before exposing any client operation. No live client systems were touched.
+
+## Fifth tranche: device enrollment and offboarding fixture
+
+The isolated Node test `tool/sentinel_enrollment_contract.test.mjs` uses
+ephemeral Ed25519 keys and an in-memory SQLite database. It models scoped
+administrator invitations with random opaque tokens (only their SHA-256
+digests are persisted), a random challenge, proof of possession bound to
+the invitation, tenant, asset and public key, atomic consumption, competing
+invitation withdrawal, active-key uniqueness, and revocation. Replacement
+enrollment receives a new identity. Offboarding withdraws outstanding
+invitations even when no device has enrolled.
+
+Seven tests passed on Node 22.16.0, and the earlier six command-envelope
+and six admission tests passed again (19 executed tests in total; 12 Rust
+tests still unexecuted). Node's SQLite API emits an experimental-feature
+warning. This fixture is deliberately not a production identity service:
+the role table, asset scope, expiry and clock are synthetic, no durable
+key store, RLS, audit or transport is provided, no physical device is
+authenticated, and active-key uniqueness does not permanently ban a
+previously revoked key. Production must bind verified inventory and the
+authenticated inviter, securely deliver one-use tokens, enforce expiry
+using server time, bound and rate-limit requests, prevent reactivation of
+compromised keys, establish key custody/rotation and revoke linked
+command grants atomically with offboarding. A real client-side agent
+must keep private keys in the supported platform's secure store.
+No real client systems or credentials were used.
