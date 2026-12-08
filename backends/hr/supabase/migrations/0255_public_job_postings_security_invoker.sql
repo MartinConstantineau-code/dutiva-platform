@@ -10,6 +10,8 @@
 revoke select on public.organizations from anon;
 grant select (id, name) on public.organizations to anon;
 
+drop policy if exists "Anon can read organizations with active job postings"
+  on public.organizations;
 create policy "Anon can read organizations with active job postings"
   on public.organizations for select
   to anon
