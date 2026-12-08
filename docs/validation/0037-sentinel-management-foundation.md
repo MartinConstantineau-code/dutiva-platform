@@ -323,3 +323,35 @@ One nftables mutation case remains skipped and 12 Rust tests remain
 unexecuted (78 authored overall). Actual discovery reported Linux
 x86_64, with nftables and cryptsetup missing. GitLab CI and backend
 access remain blocked. No client system or host protection was changed.
+
+## Thirteenth tranche: update ledger and authenticated health fixture
+
+The laboratory update ledger in `tool/sentinel_update_contract.mjs`
+reuses signed package verification, stages the exact manifest and artifact
+digests, persists an increasing revision floor in SQLite, rechecks
+signer trust at simulated application, and keeps installed revision
+separate from staged revision. Interrupted application becomes unknown;
+new staging is blocked until matching synthetic observation. The
+companion health fixture uses short-lived one-use challenges and
+Ed25519 verification against a synthetic current enrollment directory.
+It authenticates a reported status, not security effectiveness.
+
+Ten new tests passed on Node 22.16.0. Regression: 37 Node tests,
+36 Python tests with ResourceWarning promoted to errors, and two
+namespace tests passed. One native nftables mutation test is skipped
+and 12 Rust tests remain unexecuted (88 authored, 75 passed).
+Node SQLite is experimental. No real packages or host services were
+installed, no health reports traveled over a network.
+
+The update database assumes a single fresh lab agent and private
+trusted storage; its initial revision floor is zero. Production needs
+verified installed-version bootstrap, protected storage against rollback
+or deletion, authoritative release trust, scoped client authorization,
+exclusive service ownership, actual package staging and installation,
+and a recovery/cancellation protocol for blocked staged or unknown
+updates. The heartbeat fixture has an in-memory challenge map and a
+proposed 30-second lifetime; authenticated issuance, rate limits,
+expiry cleanup, durable replay protection and secure transport remain
+necessary. Native service supervision is not implemented. Rust,
+nftables, cryptsetup, backend write access and GitLab CI quota are still
+unavailable. No merge or production deployment is claimed.
