@@ -62,6 +62,13 @@ sentinel-integration-contract:
   script:
   - node --test tool/sentinel_integration_contract.test.mjs
 
+# ADR-0037 synthetic persistent reconciliation and drift fixture.
+sentinel-reconciliation-contract:
+  stage: test
+  image: python:3.13.5
+  script:
+  - python tool/sentinel_reconciliation_test.py
+
 # Nothing of June's engine may reach a release, Wear or Invest build
 # (the H2 guard). Pure `dart:io`, no pub resolution — seconds, on the
 # default path.

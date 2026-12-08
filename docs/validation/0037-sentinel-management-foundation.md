@@ -162,3 +162,29 @@ durable integration ledger or production key management is implemented.
 A revoked device receipt leaves an applying run unresolved; production
 must reconcile it without assuming no external change occurred. No
 client system was modified.
+
+## Seventh tranche: durable reconciliation and desired-state evidence
+
+The test-only `tool/sentinel_reconciliation_test.py` uses file-backed
+SQLite and independent connections. A receipt moves an operation to
+awaiting evidence; a timed-out operation becomes unknown, not failed
+or successful. An unresolved operation blocks a second operation on
+the same tenant/asset. Synthetic independent observations are bound to
+tenant, asset, enrollment, policy revision, sequence and observation
+time. A matching post-start observation verifies desired state; a
+mismatch requires recovery. Drift and stale coverage are distinct.
+An audit failure rolls back the evidence and transition. A new policy
+cannot close an unresolved operation from an earlier revision.
+
+Eight tests passed on Python 3.13.5; the six admission and 19 integrated
+Node tests passed again (33 executed, 12 Rust tests outstanding).
+The 30-second timeout and 60-second freshness interval are fixture
+values, not production requirements. No real evidence collector,
+authentication, actual recovery operation, durable dispatch integration
+or historical-policy reconciliation procedure is implemented. The
+independent-source flag is hypothetical, not authentication. The
+fixture's seeded policy and target are fixed, and the simple string
+comparison is not a platform-specific security check. Production
+requires typed evidence, authenticated sources, server-derived time,
+versioned policy history, protected audit and an operator recovery
+workflow for unresolved old versions and replacement enrollments.
