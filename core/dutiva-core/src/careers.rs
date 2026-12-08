@@ -782,15 +782,22 @@ impl CareersCoreRef<'_> {
         Ok(board_facets(&open))
     }
 
-    /// One posting, as last read; `None` once it has left the board.
+    /// One posting, as last read, by its id or public slug; `None` once it
+    /// has left the board.
     ///
     /// # Errors
     /// As [`Core::careers_board`].
     pub(crate) fn careers_posting(&self, id: &str) -> Result<Option<CareersPosting>> {
         self.careers_product()?;
+        if let Some(v) = self.db().careers_get(Kind::Posting, id)? {
+            return Ok(Some(posting_of(&v)));
+        }
         Ok(self
             .db()
-            .careers_get(Kind::Posting, id)?
+            .careers_all(Kind::Posting)?
+            .into_iter()
+            .map(|(v, _)| v)
+            .find(|v| s(v, "slug") == id)
             .map(|v| posting_of(&v)))
     }
 
@@ -1435,7 +1442,7 @@ mod tests {
         let t = s.tables.entry("public_job_postings".into()).or_default();
         t.insert(
             "p1".into(),
-            json!({"id": "p1", "title": "Head baker", "organization_name": "Maple",
+            json!({"id": "p1", "slug": "head-baker-p1", "title": "Head baker", "organization_name": "Maple",
                    "location": "Ottawa, ON", "type": "Full-time", "salary_min": "62000",
                    "salary_max": null, "salary_period": "year", "status": "active",
                    "posted_date": "2026-11-20T00:00:00Z", "closing_date": null,
@@ -1471,6 +1478,13 @@ mod tests {
             ["p1"]
         );
         assert_eq!(board[0].salary_min.as_deref(), Some("62000"));
+        assert_eq!(
+            core.careers()
+                .careers_posting("head-baker-p1")
+                .unwrap()
+                .map(|p| p.id),
+            Some("p1".into())
+        );
 
         let profile = core.careers().careers_save_profile(me()).unwrap();
         // A closed posting and an unknown one refuse; the profile's

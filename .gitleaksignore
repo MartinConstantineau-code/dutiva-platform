@@ -1,0 +1,29 @@
+# Reviewed test fixtures, examples and content hashes — not credentials.
+# Each fingerprint is exact file/rule/line (and commit for history), never a broad rule suppression.
+# Evidence: /home/ubuntu/backend-gate-logs/gitleaks-dir.json and gitleaks-git.json, reviewed 2026-12-08.
+apps/hr/test/app_lock_test.dart:generic-api-key:144
+apps/hr/test/app_test.dart:generic-api-key:169
+backends/hr/services/attachment-scanner/README.md:curl-auth-header:125
+backends/hr/supabase/functions/_shared/googleCalendar.test.ts:private-key:8
+backends/hr/supabase/functions/_shared/stripeSecret.test.ts:stripe-access-token:6
+backends/hr/supabase/functions/_shared/stripeSecret.test.ts:stripe-access-token:10
+backends/hr/supabase/functions/_shared/stripeSecret.test.ts:stripe-access-token:27
+backends/hr/supabase/functions/integration-webhook/verify-signature.test.ts:generic-api-key:29
+backends/hr/supabase/functions/inbound-email/addressKey.test.ts:generic-api-key:4
+core/dutiva-core/src/hr_work.rs:generic-api-key:3547
+core/dutiva-speech/src/approved.rs:generic-api-key:40
+697e5fa0ea1084b19100cd02a4b28d619a92a7ed:backends/hr/services/attachment-scanner/README.md:curl-auth-header:125
+85281d82244d89a0f97354eab68a2067c9f9fa9d:backends/hr/supabase/functions/integration-webhook/verify-signature.test.ts:generic-api-key:29
+1b2298a87f165a64996258e5bd5196ca379ec391:backends/hr/supabase/functions/_shared/stripeSecret.test.ts:stripe-access-token:6
+1b2298a87f165a64996258e5bd5196ca379ec391:backends/hr/supabase/functions/_shared/stripeSecret.test.ts:stripe-access-token:10
+1b2298a87f165a64996258e5bd5196ca379ec391:backends/hr/supabase/functions/_shared/stripeSecret.test.ts:stripe-access-token:27
+b89c61eb400bf2d63917e584576c33658da7d77a:backends/hr/supabase/functions/inbound-email/addressKey.test.ts:generic-api-key:4
+1890629773084abbca96c99dd66bb3993681abd7:backends/hr/supabase/functions/_shared/googleCalendar.test.ts:private-key:8
+b8188b3365ff797541633e73096321d1bc48418e:apps/hr/test/app_lock_test.dart:generic-api-key:144
+b8188b3365ff797541633e73096321d1bc48418e:apps/hr/test/app_test.dart:generic-api-key:169
+b8188b3365ff797541633e73096321d1bc48418e:core/dutiva-core/src/hr_work.rs:generic-api-key:3014
+b8188b3365ff797541633e73096321d1bc48418e:core/dutiva-speech/src/approved.rs:generic-api-key:40
+51bbab7bc3c0d6033c458db4cfbcae3a2d868a5c:apps/hr/test/app_lock_test.dart:generic-api-key:144
+51bbab7bc3c0d6033c458db4cfbcae3a2d868a5c:apps/hr/test/app_test.dart:generic-api-key:169
+51bbab7bc3c0d6033c458db4cfbcae3a2d868a5c:core/dutiva-speech/src/approved.rs:generic-api-key:40
+51bbab7bc3c0d6033c458db4cfbcae3a2d868a5c:core/dutiva-core/src/hr_work.rs:generic-api-key:3014

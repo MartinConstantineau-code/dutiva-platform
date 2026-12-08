@@ -1,0 +1,1073 @@
+[
+  [
+    "floor months EN",
+    "a1",
+    "position.emergencyFloorMonths",
+    6,
+    "Six months of essential expenses as the floor."
+  ],
+  [
+    "floor FR devrait",
+    "a1",
+    "position.emergencyFloorMonths",
+    6,
+    "Le fonds d'urgence devrait avoir 6 mois, soit 18 000 $."
+  ],
+  [
+    "floor set aside",
+    "a1",
+    "position.emergencyFloorMonths",
+    6,
+    "I'd have $18,000 set aside before investing."
+  ],
+  [
+    "emergency cash",
+    "a1",
+    "position.emergencyCash",
+    18000,
+    "Emergency cash is $18,000, kept in savings."
+  ],
+  [
+    "debt row visa",
+    "a1",
+    "position.debts",
+    {
+      "name": "Visa",
+      "ratePct": 19.9,
+      "balance": 0
+    },
+    "Carte Visa, soldée chaque mois."
+  ],
+  ["debt threshold", "a1", "position.debtRateThresholdPct", 6, "High-interest means over 6%."],
+  [
+    "insurance disability",
+    "a1",
+    "position.insurance.disability",
+    true,
+    "Assurance invalidité en place."
+  ],
+  [
+    "goal note 20k",
+    "a2",
+    "goals.0.notes",
+    "We would like $20,000 for the house in 2030.",
+    "House savings."
+  ],
+  [
+    "goal note FR",
+    "a2",
+    "goals.0.notes",
+    "Objectif : 20 000 $ pour la maison, cible 2030.",
+    "Maison."
+  ],
+  ["goal target raise", "a2", "goals.0.targetReal", 1200000, "Retirement needs about $1.2M."],
+  ["goal date 2030", "a2", "goals.0.targetDate", "2030-06-01", "Target date mid-2030."],
+  ["goal monthly 900", "a2", "goals.0.monthlyContribution", 900, "Monthly contribution is $900."],
+  [
+    "goal row house",
+    "a2",
+    "goals",
+    {
+      "name": "House down payment",
+      "targetReal": 40000,
+      "targetDate": "2030-06-01",
+      "priority": "important",
+      "flexibility": "fixed",
+      "accounts": ["tfsa"],
+      "assignedBalance": 0,
+      "monthlyContribution": 800,
+      "notes": ""
+    },
+    "Add the house down payment goal."
+  ],
+  [
+    "assump equity lhb",
+    "a2",
+    "assumptions.rows.equity",
+    {
+      "low": -10,
+      "base": 5,
+      "high": 15
+    },
+    "Wider equity spread."
+  ],
+  [
+    "assump cash FR",
+    "a2",
+    "assumptions.rows.cash",
+    {
+      "low": 1,
+      "base": 2,
+      "high": 4
+    },
+    "Fourchette de trésorerie révisée."
+  ],
+  ["a3 rehearsal date", "a3", "rehearsal.date", "2026-12-01", "Rehearsal date."],
+  [
+    "a3 rehearsal answers",
+    "a3",
+    "rehearsal.answers",
+    {
+      "15": "hold"
+    },
+    "My rehearsal answers."
+  ],
+  ["a3 rehearsal reason", "a3", "rehearsal.reason", "Steady through the drop.", "Why it held."],
+  ["account job EN", "a4", "accounts.0.job", "Payroll deduction, employer match.", "Paycheque."],
+  [
+    "account job since 2019",
+    "a4",
+    "accounts.0.job",
+    "Long-term savings since 2019.",
+    "TFSA used for long-term savings since 2019."
+  ],
+  [
+    "account room cited",
+    "a4",
+    "accounts.0.roomAvailable",
+    7000,
+    "TFSA room is about $7,000 this year.",
+    {
+      "packVersion": "2026.1",
+      "packDate": "2026-11-07"
+    }
+  ],
+  [
+    "account reminder on",
+    "a4",
+    "accounts.0.t1135Reminder",
+    true,
+    "Turn the foreign-assets reminder on."
+  ],
+  [
+    "account contrib cited",
+    "a4",
+    "accounts.0.contributedThisYear",
+    3500,
+    "$3,500 contributed so far this year.",
+    {
+      "packVersion": "2026.1",
+      "packDate": "2026-11-07"
+    }
+  ],
+  [
+    "account fhsa row",
+    "a4",
+    "accounts",
+    {
+      "type": "fhsa",
+      "held": true,
+      "job": "",
+      "goalIds": [],
+      "roomAvailable": null,
+      "contributedThisYear": null,
+      "foreignCost": null,
+      "t1135Reminder": false
+    },
+    "Open the FHSA row."
+  ],
+  ["account job FR", "a4", "accounts.1.job", "Cotisation patronale au REER.", "REER."],
+  [
+    "band drift 4",
+    "a5",
+    "allocation.sleeves.core.band.width",
+    4,
+    "Rebalance once a year if drift passes 4%."
+  ],
+  ["cap us 30", "a5", "allocation.assetClasses.us_equity", 30, "US equity capped at 30%."],
+  ["bonds 20 FR", "a5", "allocation.assetClasses.fixed_income", 20, "Obligations à 20 %."],
+  [
+    "conviction 15",
+    "a5",
+    "allocation.sleeves.conviction.targetPct",
+    15,
+    "Conviction sleeve down to 15%."
+  ],
+  [
+    "spec reason FR",
+    "a5",
+    "allocation.sleeves.speculation.reason",
+    "Petite poche pour essais.",
+    "Spéculation."
+  ],
+  ["theme cap 6", "a5", "allocation.themes.0.capPct", 6, "Theme cap down to 6%."],
+  [
+    "theme reason",
+    "a5",
+    "allocation.themes.0.reason",
+    "Index infrastructure, reviewed each year.",
+    "Revue annuelle."
+  ],
+  ["other theme cap", "a5", "allocation.otherThemeCapPct", 10, "Plafond thèmes à 10 %."],
+  ["tier1 cost cap", "a6", "positions.tiers.t1.costCapPct", 8, "Tier-1 cost cap at 8%."],
+  ["tier2 market cap", "a6", "positions.tiers.t2.marketCapPct", 8, "T2 market cap à 8 %."],
+  ["letrun until", "a6", "positions.letRun.0.until", "2029-06-01", "Let it run until mid-2029."],
+  [
+    "letrun reason FR",
+    "a6",
+    "positions.letRun.0.reason",
+    "Titre de base, thèse intacte.",
+    "Raison."
+  ],
+  [
+    "ladder above",
+    "a6",
+    "positions.trimLadders.0.abovePct",
+    20,
+    "Trim above 20% gain.",
+    {
+      "set": {
+        "positions.trimLadders": [
+          {
+            "symbol": "XEQT",
+            "abovePct": 25,
+            "trimToPct": 12
+          }
+        ]
+      }
+    }
+  ],
+  [
+    "ladder trimto",
+    "a6",
+    "positions.trimLadders.0.trimToPct",
+    8,
+    "Ramener à 8 %.",
+    {
+      "set": {
+        "positions.trimLadders": [
+          {
+            "symbol": "XEQT",
+            "abovePct": 25,
+            "trimToPct": 12
+          }
+        ]
+      }
+    }
+  ],
+  [
+    "ownrule row",
+    "a6",
+    "positions.ownRules",
+    {
+      "text": "One new position a year.",
+      "reason": "Keeps the book small."
+    },
+    "New own rule."
+  ],
+  ["invest 10 monthly", "a7", "cashFlow.amount", 500, "Invest 10% every month."],
+  ["pay monthly", "a7", "cashFlow.source", "Payroll", "Put 10% of pay in each month."],
+  ["freq monthly", "a7", "cashFlow.frequency", "monthly", "Monthly contributions."],
+  ["windfall 12", "a7", "cashFlow.windfallMonths", 12, "Park windfalls a year."],
+  ["broker FR", "a7", "cashFlow.broker", "Courtier escompte", "Le courtier à escompte."],
+  [
+    "ordertype fill",
+    "a7",
+    "cashFlow.orderTypeRule",
+    "Limit orders only when the spread is wide.",
+    "Limit orders."
+  ],
+  [
+    "waterfall reorder",
+    "a7",
+    "cashFlow.waterfall",
+    ["emergency", "debt", "tfsa", "rrsp", "fhsa", "nonreg"],
+    "TFSA first after safety."
+  ],
+  ["deployment lump", "a7", "cashFlow.deployment", "lump_sum", "Déploiement en bloc."],
+  [
+    "precommit row wait",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 25,
+      "myWords": "If it falls 25%, I would wait 72 hours."
+    },
+    "New precommitment."
+  ],
+  [
+    "precommit hold",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 30,
+      "myWords": "I will hold even if it has dropped 30%."
+    },
+    "New precommitment."
+  ],
+  ["precommit trigger", "a8", "behaviour.precommitments.0.drawdownPct", 15, "Trigger at 15%."],
+  [
+    "cooling 72",
+    "a8",
+    "behaviour.coolingOffHours",
+    72,
+    "I will not chase returns; wait 72 hours after a 10% drop."
+  ],
+  [
+    "cooling FR",
+    "a8",
+    "behaviour.coolingOffHours",
+    72,
+    "Je serai patient : 72 heures avant d'agir."
+  ],
+  ["maxout 2", "a8", "behaviour.guardrails.maxOutOfPlanPerMonth", 2, "Two exceptions a month."],
+  ["headline 48", "a8", "behaviour.guardrails.headlineHours", 48, "Fenêtre de 48 heures."],
+  ["fee 0.4", "a9", "costsRisks.feeBudgetPct", 0.4, "Keep fees under 0.4% a year."],
+  ["fee FR", "a9", "costsRisks.feeBudgetPct", 0.4, "Frais sous 0,4 % par an."],
+  ["fee 0.6", "a9", "costsRisks.feeBudgetPct", 0.6, "Fees capped at 0.6%."],
+  [
+    "risk job loss",
+    "a9",
+    "costsRisks.risks.0.note",
+    "A job loss could cut income by 40%.",
+    "Job loss risk."
+  ],
+  [
+    "risk seq row",
+    "a9",
+    "costsRisks.risks",
+    {
+      "covered": false,
+      "note": "Sequence-of-returns risk."
+    },
+    "Ajout risque séquence."
+  ],
+  [
+    "playbook income",
+    "a9",
+    "costsRisks.playbooks.income_drop",
+    "Keep investing as usual; review at the next check-in.",
+    "Playbook for a job loss."
+  ],
+  [
+    "playbook crash FR",
+    "a9",
+    "costsRisks.playbooks.goal_miss",
+    "Rééquilibrer selon le plan, attendre 72 h.",
+    "Playbook krach."
+  ],
+  [
+    "quarterly on",
+    "a10",
+    "governance.quarterly",
+    true,
+    "Quarterly check-in on.",
+    {
+      "set": {
+        "governance.quarterly": false
+      }
+    }
+  ],
+  [
+    "annual review note",
+    "a10",
+    "governance.annualReview",
+    "Every November.",
+    "Revue annuelle en novembre."
+  ],
+  [
+    "falsification row",
+    "a10",
+    "governance.falsification",
+    {
+      "text": "More than 5 out-of-plan trades in a year."
+    },
+    "New falsification test."
+  ],
+  [
+    "falsification edit",
+    "a10",
+    "governance.falsification.0.text",
+    "Si le drawdown dépasse 30 % deux fois.",
+    "Mise à jour du test.",
+    {
+      "set": {
+        "governance.falsification": [
+          {
+            "id": "f1",
+            "text": "More than 6 out-of-plan trades in a year."
+          }
+        ]
+      }
+    }
+  ],
+  ["advisor none", "a10", "governance.advisorName", "None", "Aucun conseiller."],
+  [
+    "advisor name FR",
+    "a10",
+    "governance.advisorName",
+    "Marie Tremblay",
+    "Conseillère : Marie Tremblay."
+  ],
+  [
+    "A1 floor",
+    "a1",
+    "position.emergencyFloorMonths",
+    6,
+    "Keep six months of spending, about $21,000, in a high-interest savings account."
+  ],
+  [
+    "A1 floor FR",
+    "a1",
+    "position.emergencyFloorMonths",
+    6,
+    "Garder six mois de dépenses, environ 21 000 $, dans un compte d'épargne."
+  ],
+  [
+    "A1 debt",
+    "a1",
+    "position.debtRateThresholdPct",
+    6,
+    "Pay off any debt above 6% before investing more."
+  ],
+  [
+    "A1 debt FR",
+    "a1",
+    "position.debtRateThresholdPct",
+    6,
+    "Rembourser toute dette à plus de 6 % avant d'investir davantage."
+  ],
+  [
+    "A2 goal by",
+    "a2",
+    "goals.0.notes",
+    "Save $60,000 for the down payment by 2030.",
+    "Save $60,000 for the down payment by 2030."
+  ],
+  [
+    "A2 goal FR d'ici",
+    "a2",
+    "goals.0.notes",
+    "Mettre de côté 60 000 $ pour la mise de fonds d'ici 2030.",
+    "Mettre de côté 60 000 $ pour la mise de fonds d'ici 2030."
+  ],
+  [
+    "A2 goal retire",
+    "a2",
+    "goals.0.notes",
+    "Retire at 60 with $40,000 a year of income from the portfolio.",
+    "Retire at 60 with $40,000 a year of income from the portfolio."
+  ],
+  [
+    "A2 goal FR retraite",
+    "a2",
+    "goals.0.notes",
+    "Prendre ma retraite en 2045 avec 40 000 $ par année.",
+    "Prendre ma retraite en 2045 avec 40 000 $ par année."
+  ],
+  [
+    "A2 school",
+    "a2",
+    "goals.0.notes",
+    "We will need $25,000 for school when she turns 18.",
+    "We will need $25,000 for school when she turns 18."
+  ],
+  [
+    "A4 tfsa job",
+    "a4",
+    "accounts.0.job",
+    "Long-term growth, untouched until retirement.",
+    "TFSA holds long-term growth."
+  ],
+  [
+    "A5 core",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "Most of the money stays in broad index funds, 80% core.",
+    "Most of the money stays in broad index funds, 80% core."
+  ],
+  [
+    "A5 spec FR",
+    "a5",
+    "allocation.sleeves.speculation.reason",
+    "Les paris restent sous 5 % du portefeuille.",
+    "Les paris restent sous 5 % du portefeuille."
+  ],
+  [
+    "A5 band",
+    "a5",
+    "allocation.sleeves.core.band.width",
+    4,
+    "If the core drifts more than 4 points, I will rebalance."
+  ],
+  ["A6 tier", "a6", "positions.tiers.t1.costCapPct", 4, "No single stock above 4% of what I paid."],
+  [
+    "A6 trim FR",
+    "a6",
+    "positions.tiers.t2.marketCapPct",
+    6,
+    "Si une position dépasse 6 %, je vendrai l'excédent."
+  ],
+  ["A7 monthly", "a7", "cashFlow.source", "Payroll", "$500 goes in on the 15th of every month."],
+  [
+    "A7 windfall",
+    "a7",
+    "cashFlow.windfallMonths",
+    6,
+    "A bonus over $5,000 will be spread over six months."
+  ],
+  [
+    "A7 windfall FR",
+    "a7",
+    "cashFlow.windfallMonths",
+    6,
+    "Une prime de plus de 5 000 $ sera répartie sur six mois."
+  ],
+  [
+    "A8 drop",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "If we're down 20%, I'll read this and do nothing for a week."
+    },
+    "New precommitment."
+  ],
+  [
+    "A8 drop FR",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "Si le portefeuille baisse de 20 %, je relirai ceci avant d'agir."
+    },
+    "Nouvel engagement."
+  ],
+  [
+    "A8 cooling",
+    "a8",
+    "behaviour.coolingOffHours",
+    72,
+    "I'll wait 72 hours before any trade over $2,000."
+  ],
+  ["A9 fee", "a9", "costsRisks.feeBudgetPct", 0.3, "All-in fees should stay below 0.3% a year."],
+  [
+    "A9 income drop",
+    "a9",
+    "costsRisks.playbooks.income_drop",
+    "If income falls by 30%, contributions pause and the floor stays.",
+    "If income falls by 30%, contributions pause."
+  ],
+  [
+    "A9 FR",
+    "a9",
+    "costsRisks.playbooks.windfall",
+    "Un héritage de plus de 10 000 $ ira d'abord au fonds d'urgence.",
+    "Un héritage ira d'abord au fonds d'urgence."
+  ],
+  [
+    "A10 review",
+    "a10",
+    "governance.annualReview",
+    "Every January",
+    "Review the Charter every January."
+  ],
+  [
+    "A10 falsif",
+    "a10",
+    "governance.falsification",
+    {
+      "text": "If I'm 10 points behind the plan for two years, I'll revisit it."
+    },
+    "New falsification test."
+  ],
+  [
+    "G car by",
+    "a2",
+    "goals.0.notes",
+    "Buy a $30,000 car in cash by 2028.",
+    "Buy a $30,000 car in cash by 2028."
+  ],
+  [
+    "G wedding FR",
+    "a2",
+    "goals.0.notes",
+    "Payer le mariage, 25 000 $, d'ici 2027.",
+    "Payer le mariage, 25 000 $, d'ici 2027."
+  ],
+  [
+    "G emergency by",
+    "a1",
+    "position.emergencyCash",
+    15000,
+    "Build the emergency fund to $15,000 by 2026."
+  ],
+  [
+    "G FR it sera",
+    "a2",
+    "goals.0.notes",
+    "En 2030, ce sera le moment d'acheter : 60 000 $ de mise de fonds.",
+    "En 2030, ce sera le moment d'acheter : 60 000 $ de mise de fonds."
+  ],
+  [
+    "G account will be used",
+    "a2",
+    "goals.0.notes",
+    "By 2030 the FHSA will be used for the $40,000 down payment.",
+    "By 2030 the FHSA will be used for the $40,000 down payment.",
+    {
+      "packVersion": "2026.1",
+      "packDate": "2026-11-07"
+    }
+  ],
+  [
+    "G RESP",
+    "a2",
+    "goals.0.notes",
+    "Put $2,500 a year into the RESP until 2035.",
+    "Put $2,500 a year into the RESP until 2035."
+  ],
+  [
+    "G FR retraite avoir besoin",
+    "a2",
+    "goals.0.notes",
+    "D'ici 2045, j'aurai besoin de 45 000 $ par année.",
+    "D'ici 2045, j'aurai besoin de 45 000 $ par année."
+  ],
+  [
+    "G it item",
+    "a2",
+    "goals.0.notes",
+    "By 2029, items like the roof will need $12,000.",
+    "By 2029, items like the roof will need $12,000."
+  ],
+  [
+    "G sabbatical",
+    "a2",
+    "goals.0.notes",
+    "Take a sabbatical in 2032; set aside $35,000 for it.",
+    "Take a sabbatical in 2032; set aside $35,000 for it."
+  ],
+  [
+    "G debt FR",
+    "a1",
+    "position.debtRateThresholdPct",
+    5,
+    "Rembourser la marge de crédit de 8 000 $ d'ici 2026."
+  ],
+  [
+    "G cap 2027",
+    "a5",
+    "allocation.sleeves.speculation.targetPct",
+    3,
+    "By 2027, cut speculation to 3% of the portfolio."
+  ],
+  [
+    "G FR plafond 2027",
+    "a5",
+    "allocation.sleeves.speculation.targetPct",
+    3,
+    "D'ici 2027, ramener les paris à 3 % du portefeuille."
+  ],
+  ["BS never sell panic", "a8", "behaviour.coolingOffHours", 72, "I will never sell in a panic."],
+  [
+    "BS FR jamais vendre",
+    "a8",
+    "behaviour.coolingOffHours",
+    72,
+    "Je ne vendrai jamais sous le coup de la panique."
+  ],
+  ["BS buy house", "a2", "goals.0.notes", "Buy a house in 2030.", "Buy a house in 2030."],
+  [
+    "BS FR acheter maison",
+    "a2",
+    "goals.0.notes",
+    "Acheter une maison en 2030.",
+    "Acheter une maison en 2030."
+  ],
+  [
+    "BS rebalance selling",
+    "a5",
+    "allocation.sleeves.core.band.width",
+    4,
+    "Rebalance by selling what is above its band."
+  ],
+  [
+    "BS no new purchases",
+    "a8",
+    "behaviour.guardrails.maxOutOfPlanPerMonth",
+    1,
+    "At most one out-of-plan purchase a month."
+  ],
+  [
+    "BS FR achat hors plan",
+    "a8",
+    "behaviour.guardrails.maxOutOfPlanPerMonth",
+    1,
+    "Au plus un achat hors plan par mois."
+  ],
+  [
+    "bs form buy",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "I never buy what I can't explain."
+    },
+    "New precommitment."
+  ],
+  [
+    "bs form buys",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "Nobody buys on a hunch."
+    },
+    "New precommitment."
+  ],
+  [
+    "bs form buying",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "Buying on a headline is out of plan."
+    },
+    "New precommitment."
+  ],
+  [
+    "bs form bought",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "Nothing bought in a panic stays."
+    },
+    "New precommitment."
+  ],
+  ["bs form sell", "a8", "behaviour.coolingOffHours", 72, "I will never sell in a panic."],
+  [
+    "bs form sells",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "She never sells into a slide."
+    },
+    "New precommitment."
+  ],
+  [
+    "bs form selling",
+    "a5",
+    "allocation.sleeves.core.band.width",
+    4,
+    "Rebalance by selling what is above its band."
+  ],
+  [
+    "bs form sold",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "Nothing sold under pressure."
+    },
+    "New precommitment."
+  ],
+  [
+    "bs form purchase",
+    "a8",
+    "behaviour.guardrails.maxOutOfPlanPerMonth",
+    1,
+    "At most one out-of-plan purchase a month."
+  ],
+  [
+    "bs form purchases",
+    "a8",
+    "behaviour.guardrails.maxOutOfPlanPerMonth",
+    1,
+    "Two out-of-plan purchases a year at most."
+  ],
+  [
+    "bs form purchasing",
+    "a8",
+    "behaviour.guardrails.maxOutOfPlanPerMonth",
+    1,
+    "Purchasing outside the plan waits."
+  ],
+  [
+    "bs form purchased",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "Newly purchased names sit a month."
+    },
+    "New precommitment."
+  ],
+  [
+    "bs form short",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "Never short, never shorting."
+    },
+    "New precommitment."
+  ],
+  ["bs form acheter", "a2", "goals.0.notes", "Acheter une maison en 2030.", "Maison."],
+  [
+    "bs form achat",
+    "a8",
+    "behaviour.guardrails.maxOutOfPlanPerMonth",
+    1,
+    "Au plus un achat hors plan par mois."
+  ],
+  [
+    "bs form achete",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "Je n'achète jamais sur un coup de tête."
+    },
+    "Nouvel engagement."
+  ],
+  [
+    "bs form achetes",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "Tu n'achètes pas sous la panique."
+    },
+    "Nouvel engagement."
+  ],
+  [
+    "bs form achetez",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "N'achetez jamais sous pression."
+    },
+    "Nouvel engagement."
+  ],
+  [
+    "bs form achete2",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "Rien d'acheté sous le coup de la peur."
+    },
+    "Nouvel engagement."
+  ],
+  [
+    "bs form achetons",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "Nous n'achetons jamais en panique."
+    },
+    "Nouvel engagement."
+  ],
+  [
+    "bs form vendre",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "Vendre en panique est interdit."
+    },
+    "Nouvel engagement."
+  ],
+  [
+    "bs form vends",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "Je ne vends jamais après une baisse."
+    },
+    "Nouvel engagement."
+  ],
+  [
+    "bs form vendez",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "Ne vendez pas sous la panique."
+    },
+    "Nouvel engagement."
+  ],
+  [
+    "bs form vendu",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "Rien de vendu sous pression."
+    },
+    "Nouvel engagement."
+  ],
+  [
+    "bs form vente",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "Aucune vente sous le coup de la peur."
+    },
+    "Nouvel engagement."
+  ],
+  [
+    "bs form vendons",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "Nous ne vendons jamais en panique."
+    },
+    "Nouvel engagement."
+  ],
+  [
+    "bs form vendrai",
+    "a8",
+    "behaviour.coolingOffHours",
+    72,
+    "Je ne vendrai jamais sous le coup de la panique."
+  ],
+  [
+    "N glide path",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "By 2035 the portfolio should be 60% equity, 40% bonds.",
+    "By 2035 the portfolio should be 60% equity, 40% bonds."
+  ],
+  [
+    "N glide FR",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "D'ici 2035, le portefeuille sera à 60 % en actions.",
+    "D'ici 2035, le portefeuille sera à 60 % en actions."
+  ],
+  [
+    "N floor should be",
+    "a1",
+    "position.emergencyCash",
+    18000,
+    "By 2026 savings should be $18,000 in cash."
+  ],
+  [
+    "N we will be",
+    "a2",
+    "goals.0.notes",
+    "By 2030 we will be ready for a $60,000 down payment.",
+    "By 2030 we will be ready for a $60,000 down payment."
+  ],
+  [
+    "N vous serez",
+    "a2",
+    "goals.0.notes",
+    "D'ici 2030, vous serez prêts pour une mise de fonds de 60 000 $.",
+    "D'ici 2030, vous serez prêts pour une mise de fonds de 60 000 $."
+  ],
+  [
+    "N hits floor",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "If the portfolio hits a 20% drop, I reread this."
+    },
+    "New precommitment."
+  ],
+  [
+    "N sell fund FR",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "Je ne vendrai pas mes parts en panique."
+    },
+    "Nouvel engagement."
+  ],
+  [
+    "N never sell stocks",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 25,
+      "myWords": "I will never sell stocks in a panic."
+    },
+    "New precommitment."
+  ],
+  [
+    "N buy more on dip",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 20,
+      "myWords": "In a 20% drop I keep my monthly contribution going."
+    },
+    "New precommitment."
+  ],
+  [
+    "N achat actions",
+    "a8",
+    "behaviour.guardrails.maxOutOfPlanPerMonth",
+    1,
+    "Au plus un achat d'actions hors plan par mois."
+  ],
+  [
+    "N purchase shares",
+    "a8",
+    "behaviour.guardrails.maxOutOfPlanPerMonth",
+    1,
+    "At most one out-of-plan share purchase a month."
+  ],
+  [
+    "N rebalance funds",
+    "a5",
+    "allocation.sleeves.core.band.width",
+    4,
+    "Rebalance by selling the fund that is above its band."
+  ],
+  [
+    "N doubles emergency",
+    "a1",
+    "position.emergencyFloorMonths",
+    6,
+    "The emergency fund doubles to six months, about $20,000."
+  ],
+  [
+    "FNB ordinary FR",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "Le noyau reste en FNB indiciels à faible coût.",
+    "Le noyau reste en FNB indiciels à faible coût."
+  ],
+  [
+    "CPG ordinary FR",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "Une échelle de CPG pour la part sûre.",
+    "Une échelle de CPG pour la part sûre."
+  ],
+  [
+    "RESP ordinary",
+    "a2",
+    "goals.0.notes",
+    "Use the RESP and the CESG for school.",
+    "Use the RESP and the CESG for school."
+  ],
+  [
+    "OAS CPP ordinary",
+    "a2",
+    "goals.0.notes",
+    "Retirement income includes CPP and OAS.",
+    "Retirement income includes CPP and OAS."
+  ],
+  [
+    "FR RRQ PSV",
+    "a2",
+    "goals.0.notes",
+    "Le revenu de retraite inclut le RRQ et la PSV.",
+    "Le revenu de retraite inclut le RRQ et la PSV."
+  ],
+  ["HISA ordinary", "a1", "position.employment", "salaried", "Emergency cash sits in a HISA."],
+  ["MER ordinary", "a9", "costsRisks.feeBudgetPct", 0.3, "Keep the MER low."]
+]

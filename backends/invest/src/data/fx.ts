@@ -1,0 +1,201 @@
+/**
+ * Money is fixed-precision decimal strings; conversion runs through this one
+ * shared module (PRINCIPLES §15, ENGINE §Bookkeeping rules).
+ *
+ * Amounts are decimal strings ("1234.56"). Internally we compute on scaled
+ * integers via BigInt; SCALE is fixed at 18 fractional digits, which covers
+ * crypto quantities and FX rates. Display rounding happens at the edge.
+ */
+
+export const SCALE = 18;
+const UNIT = 10n ** BigInt(SCALE);
+
+/** String(1e-7) is "1e-7" — expand exponent notation into plain decimals. */
+function expandExponential(s: string): string {
+  const m = /^(-?\d+(?:\.\d+)?)[eE]([+-]?\d+)$/.exec(s);
+  if (!m) return s;
+  const neg = m[1].startsWith("-");
+  const mant = neg ? m[1].slice(1) : m[1];
+  const point = mant.indexOf(".");
+  const digits = mant.replace(".", "");
+  const newPoint = (point === -1 ? digits.length : point) + Number.parseInt(m[2], 10);
+  let out: string;
+  if (newPoint <= 0) out = `0.${"0".repeat(-newPoint)}${digits}`;
+  else if (newPoint >= digits.length) out = digits + "0".repeat(newPoint - digits.length);
+  else out = `${digits.slice(0, newPoint)}.${digits.slice(newPoint)}`;
+  return (neg ? "-" : "") + out;
+}
+
+/**
+ * User-typed amount → canonical decimal string, or null when the text isn't
+ * a number. Accepts both locales' conventions: "." or "," decimal marks and
+ * space/comma/dot thousands groupings ("0,5", "1 234,56", "1,234.56").
+ * Writers pass the result to the engine/Postgres — raw field text is never a
+ * valid decimal string (fr-CA types "0,5", a pasted mark reads "1,601.44").
+ *
+ * A lone comma is the one ambiguous mark: "1,500" is 1500 in en-CA and 1.5
+ * in fr-CA, where thousands group with a space. Pass the UI language and fr
+ * reads it as decimal; without one, comma-then-three-digits groups — except
+ * after a leading zero ("0,125"), which is never a thousands grouping.
+ */
+export function parseAmount(raw: string, lang?: "en" | "fr"): string | null {
+  let t = raw.replace(/\s/g, "");
+  if (t === "") return null;
+  const lastComma = t.lastIndexOf(",");
+  const lastDot = t.lastIndexOf(".");
+  if (lastComma !== -1 && lastDot !== -1) {
+    // Both marks — the rightmost is the decimal separator.
+    t = lastComma > lastDot ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+  } else if (lastComma !== -1) {
+    // Commas only — 3-digit groups strip (en, no leading zero); anything
+    // else reads as decimal.
+    const grouped = lang !== "fr" && /^-?[1-9]\d{0,2}(,\d{3})+$/.test(t);
+    t = grouped ? t.replace(/,/g, "") : t.replace(",", ".");
+  }
+  if (t.startsWith(".")) t = `0${t}`;
+  else if (t.startsWith("-.")) t = `-0${t.slice(1)}`;
+  return /^-?\d+(\.\d+)?$/.test(t) ? t : null;
+}
+
+export function toScaled(amount: string | number): bigint {
+  if (typeof amount === "number") {
+    if (!Number.isFinite(amount)) throw new Error(`non-finite amount: ${amount}`);
+    amount = String(amount);
+  }
+  const s = expandExponential(amount.trim());
+  if (!/^-?\d+(\.\d+)?$/.test(s)) throw new Error(`bad decimal: ${amount}`);
+  const neg = s.startsWith("-");
+  const [intPart, fracPart = ""] = s.replace(/^-/, "").split(".");
+  const frac = (fracPart + "0".repeat(SCALE)).slice(0, SCALE);
+  // digits beyond SCALE are truncated toward zero (deterministic, no float)
+  const v = BigInt(intPart) * UNIT + BigInt(frac || "0");
+  return neg ? -v : v;
+}
+
+export function fromScaled(v: bigint): string {
+  const neg = v < 0n;
+  const a = neg ? -v : v;
+  const intPart = a / UNIT;
+  let frac = (a % UNIT).toString().padStart(SCALE, "0").replace(/0+$/, "");
+  const out = frac ? `${intPart}.${frac}` : intPart.toString();
+  return neg && a !== 0n ? `-${out}` : out;
+}
+
+export function decAdd(a: string, b: string): string {
+  return fromScaled(toScaled(a) + toScaled(b));
+}
+
+export function decSub(a: string, b: string): string {
+  return fromScaled(toScaled(a) - toScaled(b));
+}
+
+export function decMul(a: string, b: string): string {
+  return fromScaled((toScaled(a) * toScaled(b)) / UNIT);
+}
+
+export function decDiv(a: string, b: string): string {
+  const denom = toScaled(b);
+  if (denom === 0n) throw new Error("division by zero");
+  return fromScaled((toScaled(a) * UNIT) / denom);
+}
+
+export function decCmp(a: string, b: string): number {
+  const d = toScaled(a) - toScaled(b);
+  return d < 0n ? -1 : d > 0n ? 1 : 0;
+}
+
+export function decIsZero(a: string): boolean {
+  return toScaled(a) === 0n;
+}
+
+export function decIsPositive(a: string): boolean {
+  return toScaled(a) > 0n;
+}
+
+export function decIsNegative(a: string): boolean {
+  return toScaled(a) < 0n;
+}
+
+export function decAbs(a: string): string {
+  const v = toScaled(a);
+  return fromScaled(v < 0n ? -v : v);
+}
+
+/** Round half away from zero to `places` decimals (-1.005 → -1.01); returns a decimal string. */
+export function decRound(a: string, places: number): string {
+  const v = toScaled(a);
+  const factor = 10n ** BigInt(SCALE - places);
+  const half = factor / 2n;
+  const rounded = v >= 0n ? (v + half) / factor : (v - half) / factor;
+  return fromScaled(rounded * factor);
+}
+
+/**
+ * FX rates as a map "FROM:TO" -> rate (decimal string). One FX path: every
+ * conversion in engine, theses, goals, and surfaces goes through convert().
+ * `asOf` ("FROM:TO" -> ISO stamp) rides along when the rates came from
+ * stored rows, so readers can say a rate is old instead of using it quietly.
+ */
+export type FxRates = Map<string, string> & { asOf?: Map<string, string> };
+
+/** fx_rates rows → FxRates; prefers the exact `rate_text` cast over the JSON number. */
+export function fxRatesFromRows(rows: Record<string, unknown>[]): FxRates {
+  const rates: FxRates = new Map();
+  const asOf = new Map<string, string>();
+  for (const r of rows) {
+    const from = r.from_ccy;
+    const to = r.to_ccy;
+    const raw = typeof r.rate_text === "string" ? r.rate_text : r.rate;
+    if (typeof from !== "string" || typeof to !== "string" || raw === null || raw === undefined) {
+      continue;
+    }
+    let rate: string;
+    try {
+      rate = fromScaled(toScaled(typeof raw === "number" ? raw : String(raw)));
+    } catch {
+      continue;
+    }
+    rates.set(`${from}:${to}`, rate);
+    if (typeof r.as_of === "string") asOf.set(`${from}:${to}`, r.as_of);
+  }
+  rates.asOf = asOf;
+  return rates;
+}
+
+/** A stored rate that is zero, negative, or malformed is no rate at all. */
+function usable(rate: string | undefined): rate is string {
+  if (rate === undefined) return false;
+  try {
+    return toScaled(rate) > 0n;
+  } catch {
+    return false;
+  }
+}
+
+export function fxRate(from: string, to: string, rates: FxRates): string | null {
+  if (from === to) return "1";
+  const direct = rates.get(`${from}:${to}`);
+  if (usable(direct)) return direct;
+  const inverse = rates.get(`${to}:${from}`);
+  if (usable(inverse)) return decDiv("1", inverse);
+  return null;
+}
+
+/** Stamp of the row fxRate would use for from→to; null when unknown or identity. */
+export function fxRateAsOf(from: string, to: string, rates: FxRates): string | null {
+  if (from === to || !rates.asOf) return null;
+  if (usable(rates.get(`${from}:${to}`))) return rates.asOf.get(`${from}:${to}`) ?? null;
+  if (usable(rates.get(`${to}:${from}`))) return rates.asOf.get(`${to}:${from}`) ?? null;
+  return null;
+}
+
+/** Returns converted amount in `to`, or null when no usable rate exists. */
+export function convert(amount: string, from: string, to: string, rates: FxRates): string | null {
+  try {
+    const rate = fxRate(from, to, rates);
+    return rate === null ? null : decMul(amount, rate);
+  } catch {
+    // A malformed or zero rate row degrades to "unobservable", never a crash.
+    return null;
+  }
+}

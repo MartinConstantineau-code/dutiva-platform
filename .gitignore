@@ -54,3 +54,6 @@ Thumbs.db
 
 # libjxl source for the shelf_jxl feature (tool/fetch_libjxl.sh)
 /third_party/libjxl/
+
+# JavaScript test harness dependencies
+node_modules/

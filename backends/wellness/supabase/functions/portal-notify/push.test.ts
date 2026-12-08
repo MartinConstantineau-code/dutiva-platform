@@ -1,0 +1,62 @@
+import { describe, it } from 'jsr:@std/testing/bdd'
+import { expect } from 'jsr:@std/expect'
+import { apnsDead, apnsPayload, fcmDead, fcmMessage, localeLang, WAKE_TAG, WAKE_TITLE } from './push.ts'
+
+describe('the fixed wake', () => {
+  it('is the service worker’s own pair — same words, same collapse tag', () => {
+    const en = apnsPayload('en') as {
+      aps: { alert: { title: string; body: string } } & Record<string, unknown>
+    }
+    const fr = apnsPayload('fr-CA') as {
+      aps: { alert: { title: string; body: string } } & Record<string, unknown>
+    }
+    expect(en.aps.alert.title).toBe(WAKE_TITLE)
+    expect(en.aps.alert.body).toBe('Today’s page is ready when you are.')
+    expect(fr.aps.alert.body).toBe('La page du jour est prête quand vous l’êtes.')
+    expect(en.aps['thread-id']).toBe(WAKE_TAG)
+  })
+
+  it('carries nothing member-shaped — text, tag, sound, no data', () => {
+    const aps = apnsPayload('en').aps as Record<string, unknown>
+    expect(Object.keys(aps).sort()).toEqual(['alert', 'sound', 'thread-id'])
+    const msg = fcmMessage('tok', 'en') as { message: Record<string, unknown> }
+    expect(msg.message.token).toBe('tok')
+    expect(msg.message.data).toEqual({ kind: 'daily_reminder' })
+    expect(msg.message.notification).toEqual({
+      title: WAKE_TITLE,
+      body: 'Today’s page is ready when you are.',
+    })
+  })
+
+  it('reads the member’s own locale, French only from fr', () => {
+    expect(localeLang('fr')).toBe('fr')
+    expect(localeLang('fr-CA')).toBe('fr')
+    expect(localeLang('en')).toBe('en')
+    expect(localeLang('en-CA')).toBe('en')
+    expect(localeLang(null)).toBe('en')
+    expect(localeLang('de')).toBe('en')
+  })
+})
+
+describe('dead tokens', () => {
+  it('prunes APNs device-token failures, keeps transient ones', () => {
+    expect(apnsDead(410, 'Unregistered')).toBe(true)
+    expect(apnsDead(404, null)).toBe(true)
+    expect(apnsDead(400, 'BadDeviceToken')).toBe(true)
+    expect(apnsDead(400, 'DeviceTokenNotForTopic')).toBe(true)
+    expect(apnsDead(400, 'BadCollapseId')).toBe(false)
+    expect(apnsDead(429, 'TooManyRequests')).toBe(false)
+    expect(apnsDead(500, 'InternalServerError')).toBe(false)
+    expect(apnsDead(0, null)).toBe(false)
+  })
+
+  it('prunes FCM unregistered/invalid tokens, keeps transient ones', () => {
+    expect(fcmDead(404, null)).toBe(true)
+    expect(fcmDead(400, 'UNREGISTERED')).toBe(true)
+    expect(fcmDead(400, 'INVALID_ARGUMENT')).toBe(true)
+    expect(fcmDead(401, null)).toBe(false)
+    expect(fcmDead(429, 'QUOTA_EXCEEDED')).toBe(false)
+    expect(fcmDead(500, 'INTERNAL')).toBe(false)
+    expect(fcmDead(0, null)).toBe(false)
+  })
+})

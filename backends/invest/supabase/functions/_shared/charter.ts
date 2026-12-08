@@ -1,0 +1,269 @@
+/**
+ * The Charter on the server (docs/CHARTER.md, D33): the daily check's
+ * Charter pass, and the human-invoked sign / confirm / withdraw actions.
+ * Every decision runs the shared modules in src/data — the same lint the
+ * builder shows, the same evaluation the dev seed runs — so the server
+ * never disagrees with what the holder saw.
+ */
+import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import type { MarkedPosition } from "../../../src/data/bookkeeping.ts";
+import { activeCharter, drawdownFromHigh, evaluateCharter } from "../../../src/data/charterEval.ts";
+import { charterLive, heldBets, mapCharter } from "../../../src/data/charterLive.ts";
+import { planConfirm, planSign } from "../../../src/data/charterSign.ts";
+import {
+  lastLoggedReview,
+  loggedOverrides,
+  mapDecision,
+  planAnswer,
+  planReview,
+} from "../../../src/data/charterLog.ts";
+import { RULES_PACK } from "../../../src/data/rulesPack.ts";
+import type { CharterDecision, InvestCharter } from "../../../src/data/charterTypes.ts";
+import type { InvestThesis } from "../../../src/data/types.ts";
+import { json } from "./db.ts";
+
+/** Enough daily marks for a high a year back. */
+const HISTORY_DAYS = 400;
+
+export async function loadCharters(sb: SupabaseClient, userId: string): Promise<InvestCharter[]> {
+  const { data, error } = await sb
+    .from("invest_charters")
+    .select("*")
+    .eq("user_id", userId)
+    .order("version", { ascending: false });
+  if (error) throw new Error(`invest_charters:${error.message}`);
+  return (data ?? []).map((r) => mapCharter(r as Record<string, unknown>));
+}
+
+/** The holder's decision log, newest first (A10.2). */
+export async function loadDecisions(
+  sb: SupabaseClient,
+  userId: string,
+): Promise<CharterDecision[]> {
+  const { data, error } = await sb
+    .from("invest_decisions")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`invest_decisions:${error.message}`);
+  return (data ?? []).map((r) => mapDecision(r as Record<string, unknown>));
+}
+
+/** The book-level daily marks, oldest first. */
+export async function bookHistory(sb: SupabaseClient, userId: string): Promise<number[]> {
+  const { data, error } = await sb
+    .from("invest_book_snapshots")
+    .select("value, mark_date")
+    .eq("user_id", userId)
+    .is("account_id", null)
+    .order("mark_date", { ascending: false })
+    .limit(HISTORY_DAYS);
+  if (error) throw new Error(`invest_book_snapshots:${error.message}`);
+  return (data ?? []).map((r) => Number(r.value)).reverse();
+}
+
+/** The daily check's Charter pass — writes the plan state on the version in force. */
+export async function charterPass(
+  sb: SupabaseClient,
+  userId: string,
+  marked: MarkedPosition[],
+  theses: InvestThesis[],
+  totalValue: string | null,
+  now: Date,
+): Promise<boolean> {
+  const rows = await loadCharters(sb, userId);
+  const active = activeCharter(rows);
+  if (!active) return false;
+  const live = charterLive(marked, theses, totalValue);
+  const [history, log] = await Promise.all([bookHistory(sb, userId), loadDecisions(sb, userId)]);
+  const e = evaluateCharter({
+    body: active.body,
+    positions: live.positions,
+    bets: live.bets,
+    history,
+    signedAt: active.signedAt,
+    portfolioValue: live.portfolioValue,
+    overrides: loggedOverrides(log),
+    reviewedAt: lastLoggedReview(log),
+    now,
+  });
+  const { error } = await sb
+    .from("invest_charters")
+    .update({ eval_state: e.state, eval_detail: e, last_evaluated_at: now.toISOString() })
+    .eq("id", active.id);
+  return !error;
+}
+
+/** sign-charter — the holder signs; the server re-lints and versions. */
+export async function signCharter(
+  sb: SupabaseClient,
+  userId: string,
+  body: Record<string, unknown>,
+  live: { marked: MarkedPosition[]; theses: InvestThesis[]; totalValue: string | null },
+): Promise<Response> {
+  const rows = await loadCharters(sb, userId);
+  const draft = rows.find((r) => r.id === String(body.draftId ?? "") && r.status === "draft");
+  if (!draft) return json({ error: "draft_not_found" }, 404);
+  const now = new Date();
+  /* The guided annual review signs through here: every falsification
+     test answered, then the review date is stamped server-side. */
+  let review: ReturnType<typeof planReview> | null = null;
+  if (body.review !== undefined) {
+    review = planReview(draft.body, body.review, now);
+    if (!review.ok) return json({ error: `charter_${review.error}` }, 409);
+    draft.body = review.body;
+  }
+  const l = charterLive(live.marked, live.theses, live.totalValue);
+  const history = await bookHistory(sb, userId);
+  const overrides = loggedOverrides(await loadDecisions(sb, userId));
+  const plan = planSign({
+    rows: rows.filter((r) => r.status !== "draft"),
+    body: draft.body,
+    overrides,
+    name: String(body.name ?? ""),
+    reason: String(body.reason ?? ""),
+    now,
+    investable: l.investable,
+    portfolioValue: l.portfolioValue,
+    bets: heldBets(l),
+    drawdownPct: drawdownFromHigh(history),
+  });
+  if (!plan.ok) {
+    return json(
+      { error: `charter_${plan.error}`, findings: plan.findings?.map((f) => f.id) ?? [] },
+      409,
+    );
+  }
+  if (plan.supersedes) {
+    const { error } = await sb
+      .from("invest_charters")
+      .update({ status: "superseded" })
+      .eq("id", plan.supersedes)
+      .eq("user_id", userId);
+    if (error) return json({ error: "write_failed" }, 500);
+  }
+  const e = evaluateCharter({
+    body: draft.body,
+    positions: l.positions,
+    bets: l.bets,
+    history,
+    signedAt: now.toISOString(),
+    portfolioValue: l.portfolioValue,
+    overrides,
+    now,
+  });
+  const { error } = await sb
+    .from("invest_charters")
+    .update({
+      ...(review ? { body: draft.body } : {}),
+      status: "signed",
+      version: plan.version,
+      rules_pack: RULES_PACK.version,
+      change_reason: String(body.reason ?? "").trim() || null,
+      signed_at: now.toISOString(),
+      signed_name: String(body.name ?? "").trim(),
+      stress_edit: plan.stressEdit,
+      effective_at: plan.effectiveAt,
+      eval_state: plan.stressEdit ? null : e.state,
+      eval_detail: plan.stressEdit ? null : e,
+      last_evaluated_at: plan.stressEdit ? null : now.toISOString(),
+    })
+    .eq("id", draft.id)
+    .eq("user_id", userId);
+  if (error) return json({ error: "write_failed" }, 500);
+  if (review?.ok) {
+    const { error: logErr } = await sb.from("invest_decisions").insert({
+      user_id: userId,
+      kind: "review",
+      charter_id: draft.id,
+      what: `Annual review — version ${plan.version}`,
+      why: String(body.reason ?? "").trim(),
+      payload: { results: review.results },
+    });
+    if (logErr) return json({ ok: true, version: plan.version, warning: "review_not_logged" });
+  }
+  return json({
+    ok: true,
+    version: plan.version,
+    stressEdit: plan.stressEdit,
+    effectiveAt: plan.effectiveAt,
+  });
+}
+
+/** confirm-charter — a stress edit's wait is over and the holder confirms again. */
+export async function confirmCharter(
+  sb: SupabaseClient,
+  userId: string,
+  body: Record<string, unknown>,
+): Promise<Response> {
+  const rows = await loadCharters(sb, userId);
+  const plan = planConfirm(rows, String(body.id ?? ""), new Date());
+  if (!plan.ok) return json({ error: `charter_${plan.error}` }, 409);
+  const { error } = await sb
+    .from("invest_charters")
+    .update({ confirmed_at: new Date().toISOString() })
+    .eq("id", plan.id)
+    .eq("user_id", userId);
+  if (error) return json({ error: "write_failed" }, 500);
+  if (plan.supersedes) {
+    await sb
+      .from("invest_charters")
+      .update({ status: "superseded" })
+      .eq("id", plan.supersedes)
+      .eq("user_id", userId);
+  }
+  return json({ ok: true });
+}
+
+/** withdraw-charter — drops a stress edit still waiting; the version in force stays. */
+export async function withdrawCharter(
+  sb: SupabaseClient,
+  userId: string,
+  body: Record<string, unknown>,
+): Promise<Response> {
+  const { data, error } = await sb
+    .from("invest_charters")
+    .update({ status: "superseded" })
+    .eq("id", String(body.id ?? ""))
+    .eq("user_id", userId)
+    .eq("status", "signed")
+    .eq("stress_edit", true)
+    .is("confirmed_at", null)
+    .select("id");
+  if (error) return json({ error: "write_failed" }, 500);
+  if (!data?.length) return json({ error: "charter_nothing_waiting" }, 409);
+  return json({ ok: true });
+}
+
+/** answer-decision — the holder's check-back on a logged decision (A10.2). */
+export async function answerDecision(
+  sb: SupabaseClient,
+  userId: string,
+  body: Record<string, unknown>,
+): Promise<Response> {
+  const { data } = await sb
+    .from("invest_decisions")
+    .select("*")
+    .eq("id", String(body.id ?? ""))
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (!data) return json({ error: "decision_not_found" }, 404);
+  const now = new Date();
+  const plan = planAnswer(
+    mapDecision(data as Record<string, unknown>),
+    body.outcome,
+    body.note,
+    now,
+  );
+  if (!plan.ok) return json({ error: plan.error }, 409);
+  const { data: saved, error } = await sb
+    .from("invest_decisions")
+    .update({ outcome: plan.outcome, outcome_note: plan.note, checked_at: now.toISOString() })
+    .eq("id", String(data.id))
+    .eq("user_id", userId)
+    .is("outcome", null)
+    .select("id");
+  if (error) return json({ error: "write_failed" }, 500);
+  if (!saved?.length) return json({ error: "decision_answered" }, 409);
+  return json({ ok: true });
+}
