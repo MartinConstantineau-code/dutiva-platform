@@ -125,6 +125,13 @@ sentinel-orchestration-contract:
   script:
   - python -W error::ResourceWarning tool/sentinel_orchestration_contract_test.py
 
+# ADR-0037 backend candidate proof verifier; no database or network.
+sentinel-managed-enrollment-proof:
+  stage: test
+  image: node:22.16.0
+  script:
+  - node --test tool/sentinel_backend_candidate/managed_enrollment_proof.test.mjs
+
 # Nothing of June's engine may reach a release, Wear or Invest build
 # (the H2 guard). Pure `dart:io`, no pub resolution — seconds, on the
 # default path.

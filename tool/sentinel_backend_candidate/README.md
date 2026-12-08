@@ -103,3 +103,30 @@ authenticated proof-of-possession service is implemented. Review the
 role model, lock order, grant duplication, revocation races and RLS
 against actual PostgreSQL before exposing these RPCs. This is not a
 deployed migration or permission to perform any client security change.
+
+## 0015 candidate: enrollment invitation and proof of possession
+
+Copy migration 0015 and its SQL test into the backend's corresponding
+directories, then append the test to the same disposable psql invocation.
+Earlier tests must run first because 0015 removes direct service-role
+enrollment and revocation inserts. The SQL is unexecuted.
+
+The WebCrypto module `managed_enrollment_proof.mjs` verifies Ed25519
+proof over a domain-separated canonical invitation, organization, asset
+and public-key fingerprint. It returns the digest of the separate random
+bearer token and public-key material, not an enrollment verdict. Five
+Node tests passed. A trusted future endpoint must bind the verified
+inputs to the same RPC call; it is not implemented. The SQL trusts that
+endpoint to verify proof; ordinary service role can invoke consumption
+without proof, so it is not a standalone secure production boundary.
+
+The candidate uses ten-minute invitations and 30-day enrollments as
+provisional values, hashed tokens, parent locks, one-time consumption,
+current issuer membership, key fingerprint uniqueness, enrollment
+revocation and withdrawal of outstanding invitations. No private keys
+are provisioned. Production needs a dedicated scoped database principal,
+authenticated and rate-limited endpoint, explicit invitation cancellation,
+key custody/rotation and recovery, actual ownership verification,
+current policy registry, protected audit, concurrent PostgreSQL tests,
+client UX and agent offboarding/uninstall verification. Never log the
+returned invitation token. No SQL or native security changes were made.

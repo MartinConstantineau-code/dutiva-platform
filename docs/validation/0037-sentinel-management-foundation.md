@@ -515,3 +515,20 @@ PostgreSQL and Deno are unavailable and the backend repository is still
 read-only. No candidate SQL was executed or deployed; there is no
 authenticated enrollment proof or signed command dispatch. See the
 candidate README for test ordering and limitations.
+
+## Twentieth tranche: device invitation and proof candidate
+
+Candidate 0015 and its negative SQL test implement proposed invitation
+issuance, one-time consumption and enrollment withdrawal. A portable
+WebCrypto proof verifier binds the exact invitation, organization, asset
+and Ed25519 public key; five new Node tests passed. The SQL trusts a
+future service to verify the proof and is not a production authorization
+boundary by itself. Ten-minute invitation and 30-day enrollment
+lifetimes are provisional. No endpoint, native credential provisioning,
+or uninstall was implemented.
+
+Local regression: 64 Python tests, 42 distinct Node tests and two
+native namespace tests passed (108 total). One firewall mutation skipped
+and 12 Rust tests remain unexecuted. PostgreSQL and Deno unavailable;
+candidate SQL tests are authored, not executed. Backend permissions and
+CI quota remain blocked; no production deployment or merge.
