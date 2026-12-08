@@ -104,6 +104,13 @@ sentinel-update-health-contract:
   script:
   - node --test tool/sentinel_update_contract.test.mjs tool/sentinel_health_contract.test.mjs
 
+# ADR-0037 lab-only transactional rollout admission fixture.
+sentinel-rollout-contract:
+  stage: test
+  image: python:3.13.5
+  script:
+  - python -W error::ResourceWarning tool/sentinel_rollout_contract_test.py
+
 # Nothing of June's engine may reach a release, Wear or Invest build
 # (the H2 guard). Pure `dart:io`, no pub resolution — seconds, on the
 # default path.

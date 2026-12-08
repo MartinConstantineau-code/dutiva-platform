@@ -355,3 +355,30 @@ expiry cleanup, durable replay protection and secure transport remain
 necessary. Native service supervision is not implemented. Rust,
 nftables, cryptsetup, backend write access and GitLab CI quota are still
 unavailable. No merge or production deployment is claimed.
+
+## Fourteenth tranche: transactional rollout controls
+
+The lab module `tool/sentinel_rollout_contract.py` persists an immutable
+tenant/version rollout, exact enrollment set, half-open maintenance window,
+parallel admission limit and failure threshold. SQLite transactions enforce
+the parallel budget under contention. Unknown operations retain capacity
+and block another admission for the same enrollment across versions.
+Failure thresholds and manual pause stop new admissions without falsely
+claiming cancellation of an in-flight operation. Nine tests passed on
+Python 3.13.5, including concurrent requests and reopening a paused rollout.
+Regression: 45 Python, 37 Node and two namespace tests passed (84 total).
+One native firewall mutation is skipped; 12 Rust tests remain unexecuted
+(97 authored overall).
+
+These are synthetic rollout admission and outcome transitions, not
+production dispatch, authorization, supervision or a client service.
+The maintenance window uses a caller-supplied synthetic integer clock;
+fresh grant and independent verification facts are hypothetical. Budgets
+and pauses are scoped to a rollout version, not global tenant limits;
+exclusion across versions uses enrollment rather than stable asset identity.
+Unknown outcomes intentionally lack an automatic resume path. Production
+requires authenticated actor and client approvals, authoritative clock,
+asset-level locking through re-enrollment, tenant-wide stop controls,
+integrated durable audit and reconciliation, authorization rechecks at
+dispatch/execution, and a recovery/resume workflow. No native protections
+were changed. GitLab CI quota and backend write access remain blocked.
