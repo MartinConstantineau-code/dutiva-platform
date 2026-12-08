@@ -1257,7 +1257,8 @@ impl Core {
         not(any(
             feature = "sentinel_workspace",
             feature = "careers_core",
-            feature = "press_workspace"
+            feature = "press_workspace",
+            feature = "hr_workspace"
         )),
         allow(clippy::unused_self, clippy::unnecessary_wraps)
     )]
@@ -1269,6 +1270,8 @@ impl Core {
             a if a.starts_with("careers.") => self.careers().careers_agent_declined(a, payload),
             #[cfg(feature = "press_workspace")]
             a if a.starts_with("press.") => self.press().press_agent_declined(a, payload),
+            #[cfg(feature = "hr_workspace")]
+            a if a.starts_with("hr.advisor") => self.hr().hr_agent_declined(a, payload),
             #[cfg(any(feature = "mira", feature = "tally"))]
             a if a.starts_with("chat.") => self.chat_agent_declined(a, payload),
             _ => {

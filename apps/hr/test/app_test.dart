@@ -1089,7 +1089,7 @@ void main() {
     const create = HrProposedAction(
       tool: 'tasks.create',
       summary: 'Add a task: renew the first-aid kit',
-      params: '{"title":"Renew the first-aid kit","dueDate":"2026-12-01"}',
+      params: '{"title":"Renew the first-aid kit","dueDate":"2026-12-01","__serverProposalId":"p-1","__serverOrganizationId":"o-1"}',
       writes: true,
       allowed: true,
     );
@@ -1174,6 +1174,8 @@ void main() {
       expect(find.text(HrActions.label('tasks.create').en), findsOneWidget);
       expect(find.text('Add a task: renew the first-aid kit'), findsOneWidget);
       expect(find.text('dueDate: 2026-12-01'), findsOneWidget);
+      expect(find.textContaining('__server'), findsNothing);
+      expect(find.textContaining('p-1'), findsNothing);
       expect(core.asked.where((a) => a.startsWith('action')), isEmpty);
       await press(tester, 'action-confirm');
       expect(core.asked.last, startsWith('action tasks.create'));

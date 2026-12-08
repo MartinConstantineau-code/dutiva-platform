@@ -1,8 +1,8 @@
 //! The Advisor's proposed actions (ADR-0020, decision 7): the server's
 //! `advisor-chat` may propose a change to the workspace ("add a task to
 //! renew the first-aid kit"); the member confirms it on a card, and only
-//! then does the core run it, through the same rules and the same queued
-//! or online writes the screens use.
+//! then does the core call the server's one-use proposal execution endpoint;
+//! the server writes through the member's own RLS.
 //!
 //! The model proposes; this code disposes, as the web's agent layer does
 //! (`src/features/app/agent`). A proposal is shown only when the server's
@@ -10,11 +10,12 @@
 //! and its tool is one the core runs: HR's own modules (tasks, the
 //! message log, documents). Running it checks again, in order: the tool
 //! exists, its params are the declared ones and well formed, this member's
-//! role may write that kind of record (the core's own rule, the screens'
-//! rule), then the record it names exists and is in a state that allows
-//! it. Nothing runs on a proposal alone, a proposal is never kept, and
-//! what must not be done by an agent (signing for someone, deleting,
-//! sending a message) has no tool at all.
+//! server proposal identity exists, then the server freshly checks role,
+//! membership, module scope, consultant expiry, ceiling, expiry and exact
+//! payload before it writes. Nothing runs on a proposal alone, a proposal is
+//! never kept, offline execution has no local fallback, and what must not be
+//! done by an agent (signing for someone, deleting, sending a message) has
+//! no tool at all.
 
 use serde_json::{Map, Value};
 
@@ -251,6 +252,39 @@ fn email_ok(s: &str) -> bool {
             .is_some_and(|(a, b)| !a.is_empty() && !b.is_empty() && !b.ends_with('.'))
 }
 
+const SERVER_PROPOSAL: &str = "__serverProposalId";
+const SERVER_ORGANIZATION: &str = "__serverOrganizationId";
+const SERVER_TARGET: &str = "__serverTargetId";
+
+/// The server-issued proposal identity travelling inside the wire params,
+/// and the action params without those routing keys. They are not authority:
+/// the edge function reloads the immutable row by id and uses its stored
+/// payload. Keeping them inside `params` leaves the established confirm call
+/// unchanged while making workspace switching unable to rebind the proposal.
+fn server_identity(params: &str) -> (Option<(String, String)>, String) {
+    let Ok(Value::Object(mut raw)) = serde_json::from_str::<Value>(params) else {
+        return (None, params.to_owned());
+    };
+    let proposal = raw
+        .remove(SERVER_PROPOSAL)
+        .and_then(|v| v.as_str().map(str::to_owned));
+    let organization = raw
+        .remove(SERVER_ORGANIZATION)
+        .and_then(|v| v.as_str().map(str::to_owned));
+    raw.remove(SERVER_TARGET);
+    let clean = Value::Object(raw).to_string();
+    (proposal.zip(organization), clean)
+}
+
+fn server_target(params: &str) -> Option<String> {
+    let Ok(Value::Object(raw)) = serde_json::from_str::<Value>(params) else {
+        return None;
+    };
+    raw.get(SERVER_TARGET)
+        .and_then(Value::as_str)
+        .map(str::to_owned)
+}
+
 fn done(id: Option<String>, items: Vec<HrActionItem>) -> HrActionOutcome {
     HrActionOutcome {
         status: "done".into(),
@@ -372,16 +406,20 @@ impl HrCoreRef<'_> {
                 summary: said(&a["summary"], lang).unwrap_or_default(),
                 params: params.to_string(),
                 writes: t.writes,
-                allowed: self.action_allowed(t)?,
+                allowed: if t.writes && server_identity(&params.to_string()).0.is_some() {
+                    true
+                } else {
+                    self.action_allowed(t)?
+                },
             });
         }
         Ok(out)
     }
 
-    /// Runs an action the member confirmed, checked again whole: the
-    /// tool, its params, this member's role, then the record it names.
-    /// A write goes through the same path as the screens' (queued, or
-    /// online for sending a document). `today` is the member's day
+    /// Runs an action the member confirmed. Read tools still execute
+    /// locally; write tools require the server-issued proposal identity in
+    /// their wire params and execute through `advisor-agent-action`, never
+    /// through a local/offline fallback. `today` is the member's day
     /// (`YYYY-MM-DD`), stamped on a message marked sent.
     ///
     /// # Errors
@@ -402,11 +440,19 @@ impl HrCoreRef<'_> {
         }
         let raw = params;
         let tool = tool(tool_id).ok_or_else(|| invalid("unknown_tool"))?;
-        let params = checked(tool, params)?;
-        if !self.action_allowed(tool)? {
-            return Err(invalid("not_allowed"));
-        }
-        let out = self.hr_run_checked(tool, &params, lang, today)?;
+        let (server, client_params) = server_identity(params);
+        let params = checked(tool, &client_params)?;
+        let out = if tool.writes {
+            let Some((proposal_id, organization_id)) = server else {
+                return Err(invalid("server_proposal_required"));
+            };
+            self.hr_run_server_action(&proposal_id, &organization_id, lang, today)?
+        } else {
+            if !self.action_allowed(tool)? {
+                return Err(invalid("not_allowed"));
+            }
+            self.hr_run_checked(tool, &params, lang, today)?
+        };
         #[cfg(feature = "agent")]
         if tool.writes {
             self.hr_advisor_ran(tool_id, raw)?;
@@ -414,6 +460,57 @@ impl HrCoreRef<'_> {
         #[cfg(not(feature = "agent"))]
         let _ = raw;
         Ok(out)
+    }
+
+    /// Executes a write through the server-filed proposal. The endpoint
+    /// rereads authority and owns the mutation; there is deliberately no
+    /// offline/client fallback, because that fallback would be the bypass
+    /// this boundary exists to close.
+    fn hr_run_server_action(
+        &self,
+        proposal_id: &str,
+        organization_id: &str,
+        lang: &str,
+        today: &str,
+    ) -> Result<HrActionOutcome> {
+        let mut session = self.fresh_session()?;
+        let body = serde_json::json!({
+            "organization_id": organization_id,
+            "proposal_id": proposal_id,
+            "lang": lang,
+            "today": today,
+        });
+        let answer =
+            match self
+                .remote
+                .call_function(&session.access_token, "advisor-agent-action", &body)
+            {
+                Err(crate::error::CoreError::SignedOut) => {
+                    session = self.renew(&session)?;
+                    self.remote
+                        .call_function(&session.access_token, "advisor-agent-action", &body)
+                }
+                other => other,
+            }?;
+        // Reflect the server-written record in the local cache when the
+        // network allows it. The mutation is already authoritative; a sync
+        // failure must not turn its receipt into a failure.
+        let _ = self.sync();
+        let items = answer["items"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|row| HrActionItem {
+                title: row["title"].as_str().unwrap_or_default().to_owned(),
+                detail: row["detail"].as_str().map(str::to_owned),
+            })
+            .collect();
+        Ok(HrActionOutcome {
+            status: answer["status"].as_str().unwrap_or("done").to_owned(),
+            entity_id: answer["entity_id"].as_str().map(str::to_owned),
+            count: u32::try_from(answer["count"].as_u64().unwrap_or(0)).unwrap_or(0),
+            items,
+        })
     }
 
     fn hr_run_checked(
@@ -804,6 +901,9 @@ impl HrCoreRef<'_> {
         let Ok(Value::Object(params)) = serde_json::from_str::<Value>(params) else {
             return Ok(None);
         };
+        if let Some(target) = server_target(&serde_json::to_string(&params).unwrap_or_default()) {
+            return Ok(self.hr_task_by_id(&target)?.map(|task| task.status.clone()));
+        }
         let needle = params["title"].as_str().unwrap_or_default();
         let tasks = self.hr_tasks()?;
         Ok(find_by(&tasks, needle, |t| &t.title).map(|t| t.status.clone()))
@@ -947,6 +1047,56 @@ impl HrCoreRef<'_> {
         let now = self.hr_agent_ceiling()?;
         self.agent_withdraw_capped(&now)?;
         Ok(now)
+    }
+
+    /// Best-effort withdrawal of the server-filed row behind wire params.
+    /// The local decline is already the user's decision; when offline the
+    /// server row simply reaches its expiry or a fresh-authority refusal.
+    /// Nothing here claims a remote withdrawal that did not happen.
+    fn hr_withdraw_server_params(&self, params: &str) {
+        let (server, _) = server_identity(params);
+        let Some((proposal_id, organization_id)) = server else {
+            return;
+        };
+        let Ok(mut session) = self.fresh_session() else {
+            return;
+        };
+        let body = serde_json::json!({
+            "organization_id": organization_id,
+            "proposal_id": proposal_id,
+            "withdraw": true,
+        });
+        let answer =
+            self.remote
+                .call_function(&session.access_token, "advisor-agent-action", &body);
+        if matches!(answer, Err(crate::error::CoreError::SignedOut))
+            && let Ok(renewed) = self.renew(&session)
+        {
+            session = renewed;
+            let _ = self
+                .remote
+                .call_function(&session.access_token, "advisor-agent-action", &body);
+        }
+    }
+
+    /// A declined Advisor suggestion withdraws its server-filed proposal
+    /// when the network allows it. A plan withdraws each step independently;
+    /// one unreachable or already-settled row never keeps the person's local
+    /// refusal from standing.
+    #[allow(clippy::unnecessary_wraps)] // the agent decline hook is fallible across products
+    pub(crate) fn hr_agent_declined(&self, action: &str, payload: &Value) -> Result<()> {
+        if action == HR_ADVISOR_ACTION {
+            if let Some(params) = payload["params"].as_str() {
+                self.hr_withdraw_server_params(params);
+            }
+        } else if action == HR_ADVISOR_PLAN {
+            for step in payload["steps"].as_array().into_iter().flatten() {
+                if let Some(params) = step["params"].as_str() {
+                    self.hr_withdraw_server_params(params);
+                }
+            }
+        }
+        Ok(())
     }
 
     /// The action ran from its card: its suggestion is done too.

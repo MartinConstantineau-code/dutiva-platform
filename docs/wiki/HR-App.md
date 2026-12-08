@@ -73,9 +73,12 @@ statutory estimates.
   under each reply, and the standing disclaimer. **Proposed actions**:
   when Dutiva proposes a change (a task, the message log, a document's
   approval or signing), a card under the reply says what it would do;
-  nothing runs until the member confirms, the core checks it again and
-  writes it as the screens do, and a role that may not run it is told
-  so. Cards are not kept with the conversation. **Files**: up to four
+  nothing runs until the member confirms. A write carries the server's
+  one-use proposal identity; `advisor-agent-action` rereads membership,
+  role, module scope, consultant expiry, organization ceiling, exact
+  target, payload and expiry before writing through the member's own RLS,
+  with no offline or local fallback. A role the server will not allow is
+  told so. Cards are not kept with the conversation. **Files**: up to four
   images or documents (PDF, Word, Excel, text) picked with the system's
   picker go with a message, read on the device by the core; a
   conversation keeps only their names. Images go to Dutiva only; a
@@ -221,11 +224,13 @@ chooses, only when asked, or off), saved with the organization's settings;
 each member's section then says what the organization lowers, and the
 lower of the two holds. A change Ellis proposes in a conversation
 also waits here (`hr.advisor_action`), done from either its card or the
-suggestions. When one answer proposes two or more writes the member may
-run, they wait as one `hr.advisor_plan`: its steps are listed together,
-one approval runs them in order, the run stops at the first refusal, and
-Undo takes back the steps that still can be (a created task not yet
-touched, a completed task returned to its earlier status). A person
+suggestions; declining asks the server to withdraw the one-use proposal
+when the network allows it. When one answer proposes two or more writes
+the member may run, they wait as one `hr.advisor_plan`: its steps are
+listed together, one approval runs them in order through the server, the
+run stops at the first refusal, and Undo takes back the steps that still
+can be (a created task not yet touched, a completed task returned to its
+earlier status). A person
 starting soon gets their first weeks as one
 suggestion: each task listed under it, all written by one "Do it". Every
 suggestion has "Why this?" (how it came, from what, why it waits, when it
@@ -252,7 +257,7 @@ gold edge. Money goes through `formatMoney` and `dataStyle`.
 | `lib/workspace.dart` | `Workspace`, the app's state over the core: the stage, the active membership, people and cases from the device's copy, a sync that turns offline or a lost session into a quiet notice, and `ruleMessage` (the core's `InvalidHr` codes in words). |
 | `lib/sign_in.dart` | `SignInScreen` (email, then the code) and `OrganizationDoor` (name, legal name, the waitlist). |
 | `lib/advisor.dart` | `AdvisorScreen` (the tab), `ConversationScreen`, `CrisisCard`, `EstimatesScreen`, the files attached to a message (`pickAdvisorFiles` through `file_selector`, swapped in tests by `advisorFilePicker`; chips to remove; `attachFailure`), and `askAdvisor` (where Ellis thinks: the core's send, or the core's turn, a device engine, the core's answer). |
-| `lib/actions.dart` | `ActionCard`: one action Ellis proposed under its reply (what it is, reads or writes, the summary, its details), confirmed or declined; a role that may not run it is told so with no confirm. Then what it did, or why the core refused (`actionFailure`, `actionOutcome`). Never kept. |
+| `lib/actions.dart` | `ActionCard`: one action Ellis proposed under its reply (what it is, reads or writes, the summary, its details), confirmed or declined; a role that may not run it is told so with no confirm. A write runs through the server's one-use proposal endpoint, never a local or offline fallback. Then what it did, or why the core/server refused (`actionFailure`, `actionOutcome`). Never kept. |
 | `lib/models.dart` | `ModelsScreen`, where Ellis runs on Dutiva (Dutiva staff only, the link in Settings shown once the server says so): the routes (each pointed at a provider and model, with what it accepts), the providers (tested from this device, turned on or off), and registering one. Each change's words show under its own button. |
 | `lib/close.dart` | `CloseOrganizationScreen`, an organization's own deletion (its owner only, the link in Settings): what happens (closed at once, purged after 30 days, payment records kept by the processor, each person's sign-in theirs), the export first, the name typed to confirm, the server's refusals (a live paid plan, with Plan and billing a tap away; a legal hold). `LeaveLink`, in Settings for every member: leaving, asked first in an adaptive dialog; the only owner is told to name another owner or delete the organization. `ClosingOrganizations`, on the door and in Settings: each organization this owner closed, the day it goes, and Keep. |
 | `lib/calendar.dart` | `CalendarScreen` (All areas, Workspace): the core's deadlines a month at a time, previous and next and back to this month; a Sunday-first grid on a wide window (each day's first two items and a count, the kind as a dot, today ringed), the month's list everywhere (one past its day said overdue, as the Tasks list says it), each opening its case or task. |

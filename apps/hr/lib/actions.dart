@@ -1,9 +1,9 @@
 // The Advisor's proposed actions (ADR-0020, decision 7): one card per
 // action the server proposed with a reply. The member reads what it would
 // do and its details, then confirms or declines; nothing runs before that.
-// The core checks the action again whole when it runs (the tool, its
-// details, the member's role, the record it names) and writes it the way
-// the screens do. A card is never kept: a reopened conversation has none.
+// A write runs only through its server-issued proposal: the server rereads
+// authority, consumes the proposal once and writes under the member's RLS.
+// A card is never kept: a reopened conversation has none.
 
 import 'dart:convert';
 
@@ -28,14 +28,23 @@ String todayIso([DateTime? now]) {
 /// The words for a refused action, by the core's code and the tool.
 Msg actionFailure(String tool, Failure f) => switch (f) {
   Failure(kind: FailureKind.offline) => HrActions.offline,
-  Failure(kind: FailureKind.invalidHr, code: 'not_allowed') => HrActions.forbidden,
-  Failure(kind: FailureKind.invalidHr, code: 'unknown_tool') => HrActions.unknownTool,
-  Failure(kind: FailureKind.invalidHr, code: 'bad_param' || 'bad_date') => HrActions.badParam,
-  Failure(kind: FailureKind.invalidHr, code: 'bad_email') => HrActions.badEmail,
-  Failure(kind: FailureKind.invalidHr, code: 'already_sent') => HrActions.alreadySent,
-  Failure(kind: FailureKind.invalidHr, code: 'bad_status') =>
+  Failure(code: 'not_allowed' || 'org_ceiling' || 'not_yours') => HrActions.forbidden,
+  Failure(code: 'unknown_tool') => HrActions.unknownTool,
+  Failure(code: 'bad_param' || 'bad_date') => HrActions.badParam,
+  Failure(code: 'bad_email') => HrActions.badEmail,
+  Failure(code: 'already_sent') => HrActions.alreadySent,
+  Failure(
+    code: 'server_proposal_required' ||
+        'replayed' ||
+        'not_pending' ||
+        'stale_authority' ||
+        'payload_mismatch' ||
+        'authority_unavailable',
+  ) =>
+    HrActions.staleProposal,
+  Failure(code: 'bad_status') =>
     tool == 'documents.approve' ? HrActions.approveNotAllowed : HrActions.needsApproved,
-  Failure(kind: FailureKind.invalidHr, code: 'not_found') => switch (tool.split('.').first) {
+  Failure(code: 'not_found') => switch (tool.split('.').first) {
     'tasks' => HrActions.taskNotFound,
     'communications' => HrActions.messageNotFound,
     _ => HrActions.docNotFound,
@@ -156,7 +165,7 @@ class _ActionCardState extends State<ActionCard> {
       if (m is! Map<String, dynamic>) return const [];
       return [
         for (final e in m.entries)
-          if (e.value != null) (e.key, '${e.value}'),
+          if (e.value != null && !e.key.startsWith('__server')) (e.key, '${e.value}'),
       ];
     } on FormatException {
       return const [];
