@@ -297,3 +297,29 @@ passed again. Total: 58 passed, 1 skipped native mutation test, 12
 unexecuted Rust tests. No client or parent namespace firewall was changed.
 GitLab CI and backend access remain blocked; no production deployment
 or merge is claimed.
+
+## Twelfth tranche: local agent discovery and restart journal
+
+The laboratory module `tool/sentinel_agent_lab.py` discovers actual OS,
+architecture and tool presence without invoking those tools. Presence
+does not prove executable trust, platform compatibility or privilege.
+Execution is never enabled. Its POSIX local SQLite journal checks a
+private owned directory and private regular file, rejects a database
+symlink at initialization, records a synthetic operation before apply,
+rejects replay and a second unresolved operation, and maps interrupted
+runs to unknown after reopening. Only a matching synthetic observation
+can release that state. This is not a production service, key store,
+authorization layer or executor. The path must have trusted ancestors
+and exclusive agent ownership; the fixture does not protect against a
+same-UID attacker or path substitution after initialization. The
+journal is unencrypted and contains only synthetic IDs and digests.
+Windows storage, authenticated receipts, service supervision, verified
+executable paths, durable health reporting and actual update execution
+remain pending.
+
+Seven new tests passed on Python 3.13.5. The combined regression run
+passed 36 Python, 27 Node and two native namespace tests (65 total).
+One nftables mutation case remains skipped and 12 Rust tests remain
+unexecuted (78 authored overall). Actual discovery reported Linux
+x86_64, with nftables and cryptsetup missing. GitLab CI and backend
+access remain blocked. No client system or host protection was changed.
