@@ -1798,6 +1798,11 @@ impl InvestCoreRef<'_> {
             .map(str::to_owned)
             .or(stored_next)
             .ok_or_else(|| CoreError::Rejected("recurring_not_found".into()))?;
+        if row.get("next_run_on").is_none() {
+            let d = day(&next_on).ok_or_else(|| CoreError::Rejected("invalid_date".into()))?;
+            row["next_run_on"] = json!(next_on.clone());
+            row["anchor_day"] = json!(d.day());
+        }
         let local = ServerRecurring {
             id: id.clone(),
             account_id: r.account_id.clone(),
@@ -2661,10 +2666,12 @@ mod row_sync_tests {
             Ok(Vec::new())
         }
 
+        #[cfg(feature = "memory")]
         fn push_memory(&self, _: &str, _: &crate::memory::MemoryOp) -> Result<()> {
             Ok(())
         }
 
+        #[cfg(feature = "memory")]
         fn fetch_memory_changes(
             &self,
             _: &str,
@@ -2672,6 +2679,16 @@ mod row_sync_tests {
             _: Option<&str>,
             _: u32,
         ) -> Result<Vec<crate::memory::ServerMemory>> {
+            Ok(Vec::new())
+        }
+
+        #[cfg(feature = "checkin")]
+        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()> {
+            Ok(())
+        }
+
+        #[cfg(feature = "checkin")]
+        fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
             Ok(Vec::new())
         }
 
@@ -3041,10 +3058,26 @@ mod row_sync_tests {
             .rows
             .lock()
             .unwrap()
-            .get(&("invest_recurring_contributions".into(), op.row_id))
+            .get(&("invest_recurring_contributions".into(), op.row_id.clone()))
             .cloned()
             .unwrap();
         assert_eq!(row["amount"], "100.00");
         assert_eq!(row["cadence"], "monthly");
+
+        core.invest()
+            .save_recurring(&RecurringInput {
+                id: Some(op.row_id.clone()),
+                account_id: "acc".into(),
+                amount: "125.00".into(),
+                cadence: "monthly".into(),
+                next_run_on: None,
+                enabled: false,
+            })
+            .unwrap();
+        let op = only_row_op(&core);
+        let body: Value = serde_json::from_str(&op.body).unwrap();
+        assert_eq!(body["next_run_on"], "2026-12-15");
+        assert_eq!(body["anchor_day"], 15);
+        assert_eq!(body["enabled"], false);
     }
 }

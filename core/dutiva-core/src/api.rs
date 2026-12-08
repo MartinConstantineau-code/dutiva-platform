@@ -4610,7 +4610,13 @@ mod tests {
             (saved.amount.as_str(), saved.currency.as_str()),
             ("250.00", "CAD")
         );
-        let row = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
+        let ops = core.db().pending_row_ops().unwrap();
+        let op = ops
+            .iter()
+            .filter(|op| op.table == "invest_recurring_contributions" && op.row_id == saved.id)
+            .max_by_key(|op| op.seq)
+            .unwrap();
+        let row: serde_json::Value = serde_json::from_str(&op.body).unwrap();
         assert_eq!(row["anchor_day"], 15);
         // Pausing it leaves its day alone.
         core.invest()
@@ -4623,8 +4629,15 @@ mod tests {
                 enabled: false,
             })
             .unwrap();
-        let row = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
-        assert!(row.get("next_run_on").is_none());
+        let ops = core.db().pending_row_ops().unwrap();
+        let op = ops
+            .iter()
+            .filter(|op| op.table == "invest_recurring_contributions" && op.row_id == saved.id)
+            .max_by_key(|op| op.seq)
+            .unwrap();
+        let row: serde_json::Value = serde_json::from_str(&op.body).unwrap();
+        assert_eq!(row["next_run_on"], "2026-12-15");
+        assert_eq!(row["anchor_day"], 15);
         let saved = core.invest().trades("").unwrap().recurring[0].clone();
         assert!(!saved.enabled);
         assert_eq!(saved.next_run_on, "2026-12-15");

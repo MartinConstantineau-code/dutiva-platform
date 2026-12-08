@@ -278,7 +278,18 @@ mod own_redirect_tests {
 
     #[test]
     fn own_requests_return_redirect_without_contacting_target() {
-        for (method, status) in [(Method::Get, 302), (Method::Post, 307)] {
+        for (method, status) in [
+            (Method::Get, 301),
+            (Method::Get, 302),
+            (Method::Get, 303),
+            (Method::Get, 307),
+            (Method::Get, 308),
+            (Method::Post, 301),
+            (Method::Post, 302),
+            (Method::Post, 303),
+            (Method::Post, 307),
+            (Method::Post, 308),
+        ] {
             let source = TcpListener::bind("127.0.0.1:0").unwrap();
             let target = TcpListener::bind("127.0.0.1:0").unwrap();
             let source_addr = source.local_addr().unwrap();
@@ -286,7 +297,9 @@ mod own_redirect_tests {
             target.set_nonblocking(true).unwrap();
             let server = std::thread::spawn(move || {
                 let (mut stream, _) = source.accept().unwrap();
-                stream.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+                stream
+                    .set_read_timeout(Some(Duration::from_secs(2)))
+                    .unwrap();
                 let mut bytes = Vec::new();
                 let mut buf = [0u8; 1024];
                 let end = loop {
@@ -299,9 +312,11 @@ mod own_redirect_tests {
                 };
                 let headers = String::from_utf8_lossy(&bytes[..end]).to_ascii_lowercase();
                 assert!(headers.contains("authorization: bearer fixture-only"));
-                let length = headers.lines()
+                let length = headers
+                    .lines()
                     .find_map(|l| l.strip_prefix("content-length:"))
-                    .and_then(|l| l.trim().parse::<usize>().ok()).unwrap_or(0);
+                    .and_then(|l| l.trim().parse::<usize>().ok())
+                    .unwrap_or(0);
                 while bytes.len() < end + length {
                     let n = stream.read(&mut buf).unwrap();
                     assert!(n > 0);
@@ -316,11 +331,38 @@ mod own_redirect_tests {
                 .header("Authorization", "Bearer fixture-only");
             let req = if method == Method::Post {
                 req.json(&serde_json::json!({"input": "synthetic"}))
-            } else { req };
+            } else {
+                req
+            };
             let response = Client::new_own(Duration::from_secs(3)).send(req);
             server.join().unwrap();
             assert_eq!(response.unwrap().status, status);
-            assert!(matches!(target.accept(), Err(e) if e.kind() == std::io::ErrorKind::WouldBlock));
+            assert!(
+                matches!(target.accept(), Err(e) if e.kind() == std::io::ErrorKind::WouldBlock)
+            );
+        }
+    }
+}
+
+#[cfg(all(test, target_arch = "wasm32"))]
+mod own_transport_wasm_tests {
+    use super::{Client, Method, Request};
+    use std::time::Duration;
+    use wasm_bindgen_test::{wasm_bindgen_test, wasm_bindgen_test_configure};
+
+    wasm_bindgen_test_configure!(run_in_browser);
+
+    #[wasm_bindgen_test]
+    fn browser_own_endpoint_requests_are_refused_before_xhr() {
+        for method in [Method::Get, Method::Post] {
+            let req = Request::new(method, "http://127.0.0.1:9/redirect")
+                .header("Authorization", "Bearer fixture-only");
+            let req = if method == Method::Post {
+                req.json(&serde_json::json!({"input": "synthetic"}))
+            } else {
+                req
+            };
+            assert!(Client::new_own(Duration::from_secs(1)).send(req).is_err());
         }
     }
 }

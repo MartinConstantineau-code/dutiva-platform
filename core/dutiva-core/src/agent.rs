@@ -177,16 +177,18 @@ pub(crate) fn caps_from(v: &Value) -> Vec<AgentCap> {
 pub(crate) fn caps_from_synced(v: &Value) -> Vec<AgentCap> {
     if let Some(map) = v.as_object()
         && map.iter().all(|(kind, level)| {
-            KINDS.contains(&kind.as_str())
-                && level.as_str().and_then(Level::parse_cap).is_some()
+            KINDS.contains(&kind.as_str()) && level.as_str().and_then(Level::parse_cap).is_some()
         })
     {
         return caps_from(v);
     }
-    KINDS.iter().map(|kind| AgentCap {
-        kind: (*kind).to_owned(),
-        level: "off".to_owned(),
-    }).collect()
+    KINDS
+        .iter()
+        .map(|kind| AgentCap {
+            kind: (*kind).to_owned(),
+            level: "off".to_owned(),
+        })
+        .collect()
 }
 
 /// The stored form of a ceiling: every kind it lowers, by name.
@@ -448,32 +450,46 @@ impl Core {
     // A proposal belongs to the organization selected when it was filed.
     // This is a local anti-confusion check, not fresh server authorization.
     fn agent_current_organization(&self) -> Result<Option<String>> {
-        match self.domain() {
+        match self.remote.domain() {
             #[cfg(feature = "hr_workspace")]
             "hr" => Ok(self.hr().hr_active_membership()?.map(|m| m.organization_id)),
             #[cfg(feature = "press_workspace")]
-            "press" => Ok(self.press().press_active_membership()?.map(|m| m.organization_id)),
+            "press" => Ok(self
+                .press()
+                .press_active_membership()?
+                .map(|m| m.organization_id)),
             #[cfg(feature = "ops_workspace")]
-            "ops" => Ok(self.ops().ops_active_membership()?.map(|m| m.organization_id)),
+            "ops" => Ok(self
+                .ops()
+                .ops_active_membership()?
+                .map(|m| m.organization_id)),
             #[cfg(feature = "sentinel_workspace")]
-            "sentinel" => Ok(self.sentinel().sentinel_active_membership()?.map(|m| m.organization_id)),
+            "sentinel" => Ok(self
+                .sentinel()
+                .sentinel_active_membership()?
+                .map(|m| m.organization_id)),
             _ => Ok(None),
         }
     }
 
     fn agent_organization_product(&self) -> bool {
-        matches!(self.domain(), "hr" | "press" | "ops" | "sentinel")
+        matches!(self.remote.domain(), "hr" | "press" | "ops" | "sentinel")
     }
 
     fn agent_require_proposal_scope(&self, id: &str) -> Result<()> {
         if !self.agent_organization_product() {
             return Ok(());
         }
-        let recorded: Option<String> = self.db().conn.query_row(
-            "SELECT organization_id FROM agent_proposals WHERE id = ?1",
-            [id],
-            |r| r.get(0),
-        ).optional()?.ok_or_else(|| rejected("not_found"))?;
+        let recorded: Option<String> = self
+            .db()
+            .conn
+            .query_row(
+                "SELECT organization_id FROM agent_proposals WHERE id = ?1",
+                [id],
+                |r| r.get(0),
+            )
+            .optional()?
+            .ok_or_else(|| rejected("not_found"))?;
         let current = self.agent_current_organization()?;
         if recorded.is_none() || current.is_none() || recorded != current {
             return Err(rejected("org_scope"));
@@ -1608,19 +1624,27 @@ mod tests {
     }
 }
 
-#[cfg(all(test, any(
-    feature = "hr_workspace",
-    feature = "ops_workspace",
-    feature = "press_workspace",
-    feature = "sentinel_workspace"
-)))]
+#[cfg(all(
+    test,
+    any(
+        feature = "hr_workspace",
+        feature = "ops_workspace",
+        feature = "press_workspace",
+        feature = "sentinel_workspace"
+    )
+))]
 mod cached_org_ceiling_tests {
-    use super::{caps_from_synced, cap_of, Level, KINDS};
-    use serde_json::{json, Value};
+    use super::{KINDS, Level, cap_of, caps_from_synced};
+    use serde_json::{Value, json};
 
     #[test]
     fn missing_or_invalid_policy_is_not_unrestricted() {
-        for invalid in [Value::Null, json!([]), json!({"record":"unknown"}), json!({"new_kind":"act"})] {
+        for invalid in [
+            Value::Null,
+            json!([]),
+            json!({"record":"unknown"}),
+            json!({"new_kind":"act"}),
+        ] {
             let caps = caps_from_synced(&invalid);
             for kind in KINDS {
                 assert_eq!(cap_of(&caps, kind), Level::Off);
@@ -1630,7 +1654,7 @@ mod cached_org_ceiling_tests {
 
     #[test]
     fn valid_empty_policy_and_explicit_restrictions_are_distinct() {
-        assert!(caps_from_synced(&json!({})).is_empty());
+        assert_eq!(caps_from_synced(&json!({})), Vec::new());
         let caps = caps_from_synced(&json!({"record":"off","organize":"prepare"}));
         assert_eq!(cap_of(&caps, "record"), Level::Off);
         assert_eq!(cap_of(&caps, "organize"), Level::Prepare);
