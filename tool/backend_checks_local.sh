@@ -21,6 +21,33 @@ case "$mode" in
     require npm
     (cd tool/hr-vitest && npm ci --ignore-scripts >/dev/null && npm test)
     ;;
+  hr-deno)
+    require deno
+    (
+      cd backends/hr/supabase/functions
+      mapfile -t entrypoints < <(find . -mindepth 2 -maxdepth 2 -name index.ts | sort)
+      deno check "${entrypoints[@]}"
+      deno test --allow-env --allow-read=. _shared/cloudOff_test.ts
+    )
+    ;;
+  invest-deno)
+    require deno
+    (
+      cd backends/invest
+      mapfile -t entrypoints < <(find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts | sort)
+      deno test --allow-all --import-map=../../tool/backend-deno-imports.json supabase/functions/
+      deno check --import-map=../../tool/backend-deno-imports.json "${entrypoints[@]}"
+    )
+    ;;
+  wellness-deno)
+    require deno
+    (
+      cd backends/wellness
+      mapfile -t entrypoints < <(find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts | sort)
+      deno test --allow-all --import-map=../../tool/backend-deno-imports.json supabase/functions/
+      deno check --import-map=../../tool/backend-deno-imports.json "${entrypoints[@]}"
+    )
+    ;;
   invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql)
     # A fresh cluster is initialized under a private temporary directory.
     # Force Unix-domain sockets only; no TCP listener or external connection.
@@ -60,7 +87,7 @@ case "$mode" in
     fi
     ;;
   *)
-    echo "Usage: bash tool/backend_checks_local.sh {integrity|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|hr-vitest|ops-deno|press-deno|sentinel-deno}" >&2
+    echo "Usage: bash tool/backend_checks_local.sh {integrity|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|hr-vitest|hr-deno|invest-deno|wellness-deno|ops-deno|press-deno|sentinel-deno}" >&2
     exit 2
     ;;
 esac

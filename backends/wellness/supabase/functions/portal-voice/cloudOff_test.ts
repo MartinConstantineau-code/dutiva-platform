@@ -28,6 +28,8 @@ Deno.test(
               sampleRate: 16000,
             }),
           }),
+          consumePermit: async () => 'ok',
+          checkPermit: async () => 'ok',
         },
       )
       assertEquals(res.status, 503)

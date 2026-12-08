@@ -310,7 +310,12 @@
         {
           "path": "supabase/functions/portal-voice/cloudOff_test.ts",
           "mode": "100644",
-          "sha256_git_blob": "48bb48529728734926cb4a41abbdb78ec12a4243590b2fb037edf912b29713c2"
+          "sha256_git_blob": "48bb48529728734926cb4a41abbdb78ec12a4243590b2fb037edf912b29713c2",
+          "local_patch": {
+            "sha256_git_blob": "ffa9b9e7aa75241e3cac06261771bcfd19a4d3bed4b804a2623dd1e4f63f68de",
+            "reason": "Post-import Deno dependency reconciliation: the VoiceDeps contract requires one-use permit callbacks, and the pinned cloud-off dependency-injection test omitted them.",
+            "evidence": "bash tool/backend_checks_local.sh wellness-deno on Deno 2.9.8; 20 tests, 35 steps, plus all eight entrypoint typechecks pass"
+          }
         },
         {
           "path": "supabase/functions/portal-voice/handler.test.ts",
