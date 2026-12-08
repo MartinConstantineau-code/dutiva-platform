@@ -1,5 +1,42 @@
 # No-CI backend verification — 2026-12-08
 
+## Current local evidence at `7a28b4689387aed5855f5ae1fbadc987f2232344`
+
+This supersedes the older “not proven” notes below for the gates listed here. All commands were run locally on the consolidation branch with Node v22.23.5, npm 10.9.9, Deno 2.9.8, PostgreSQL 17.12, Rust 1.100.0, gitleaks 8.30.1 and OSV Scanner 2.7.1; no GitLab CI runner was used. Raw redacted logs are in the session's `/home/ubuntu/backend-gate-logs/` evidence directory.
+
+| Gate | Command | Verified result |
+| --- | --- | --- |
+| Pinned import integrity | `bash tool/backend_checks_local.sh integrity` | 952/952 pinned blobs verified; 0 failures |
+| HR/Careers Node contracts | `bash tool/backend_checks_local.sh hr-node` | 123/123 tests passed |
+| HR Vitest edge contracts | `bash tool/backend_checks_local.sh hr-vitest` | 48/48 files, 586/586 tests passed |
+| HR Deno entrypoints | `bash tool/backend_checks_local.sh hr-deno` | 39/39 edge entrypoints typechecked; `_shared/cloudOff_test.ts` 4/4 passed |
+| HR full SQL replay | `bash tool/backend_checks_local.sh hr-candidate-sql` | all migrations replayed on a disposable socket-only cluster; candidate reservation test passed |
+| HR advisor SQL | `bash tool/backend_checks_local.sh hr-proposal-sql` | passed |
+| HR attachment scanner | `bash tool/backend_checks_local.sh hr-scanner` | harness ALL PASS |
+| Invest SQL/RLS | `bash tool/backend_checks_local.sh invest-sql` | passed; 215 RLS enumeration checks, 0 failed |
+| Invest Deno | `bash tool/backend_checks_local.sh invest-deno` | 231/231 tests passed; 3/3 entrypoints typechecked with the upstream lockfile |
+| Wellness SQL | `bash tool/backend_checks_local.sh wellness-sql` | passed, including memory-consent and voice-permit concurrency tests |
+| Wellness Deno | `bash tool/backend_checks_local.sh wellness-deno` | 20/20 tests (35/35 steps) passed; 8/8 entrypoints typechecked with the upstream lockfile |
+| Ops SQL | `bash tool/backend_checks_local.sh ops-sql` | passed |
+| Ops Deno | `bash tool/backend_checks_local.sh ops-deno` | 42/42 tests (65/65 steps) passed; source-defined checks completed |
+| Press SQL | `bash tool/backend_checks_local.sh press-sql` | passed |
+| Press Deno/newsroom | `bash tool/backend_checks_local.sh press-deno` | 20/20 tests passed, including newsroom/API checks |
+| Sentinel SQL | `bash tool/backend_checks_local.sh sentinel-sql` | passed |
+| Sentinel Deno | `bash tool/backend_checks_local.sh sentinel-deno` | 40/40 tests (4/4 steps) passed; source-defined checks completed |
+| Rust compile | `cargo check --workspace --exclude dutiva-jxl` | passed; `dutiva-jxl` remains excluded only because the documented external `third_party/libjxl` fetch has not been run |
+| Pocket voice compile | `(cd tool/pocket_voice && cargo check)` | passed |
+| Careers native compatibility | `cargo test -p dutiva-core --features careers,store a_candidate_applies_offline_and_the_sync_sends_it_once` | passed; native posting lookup accepts both ids and public slugs |
+
+The two intentional pinned-source patches are documented in `backends/source-blobs.json`: the HR migration ledger repair and the Wellness voice-test dependency correction. They are test/schema correctness fixes, not runtime boundary changes. Invest and Wellness Deno dependency versions now use the upstream lockfiles copied to `tool/backend-deno-invest.lock` and `tool/backend-deno-wellness.lock`; the shared import map resolves `@supabase/supabase-js` to the pinned JSR package.
+
+Security/dependency verification at the same revision:
+
+- `gitleaks dir` reports no leaks after exact fingerprint allowlisting of 26 reviewed fixtures/examples/content hashes in `.gitleaksignore`; no real credential was found.
+- OSV dependency scanning no longer reports the remediated `cookie`, `url`, `serde_json` or `sqlcipher-src` versions. Remaining Rust advisories are unmaintained transitive-package notices only (`basic-toml`, `paste`, `chrono`, `humantime`), not known exploitable vulnerabilities in the pinned versions.
+- License scanning found no copyleft-only runtime dependency requiring action. Scanner `UNKNOWN` results are Dart/SDK or first-party packages without machine-readable license metadata; manually reviewed nonstandard Rust license files are permissive (`allo-isolate` Apache-2.0, `model2vec-rs` MIT, `ptts` MIT/Apache-2.0).
+
+## Historical first-round evidence (before the later local gates)
+
 This round used direct GitLab APIs and local Node execution, not a CI runner.
 
 ## Original staged import (e841559296cfc5c6e0b7c8e05d2ced6e03adfc21)
