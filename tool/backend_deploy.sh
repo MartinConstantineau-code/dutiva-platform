@@ -72,7 +72,11 @@ deploy_one() {
   shift
   ref="$(product_ref "$product")"
   echo "== deploying $product functions to $ref =="
-  npx -y supabase functions deploy "$@" --remote="$ref" --workdir "$root/backends/$product" --use-api --yes
+  local import_map=()
+  if [[ -f "$root/backends/$product/supabase/functions/deno.json" ]]; then
+    import_map=(--import-map "$root/backends/$product/supabase/functions/deno.json")
+  fi
+  npx -y supabase functions deploy "$@" --remote="$ref" --workdir "$root/backends/$product" --use-api --yes "${import_map[@]}"
 }
 
 case "$mode" in
