@@ -4,6 +4,8 @@
 
 This supersedes the older “not proven” notes below for the gates listed here. All commands were run locally on the consolidation branch with Node v22.23.5, npm 10.9.9, Deno 2.9.8, PostgreSQL 17.12, Rust 1.100.0, gitleaks 8.30.1 and OSV Scanner 2.7.1; no GitLab CI runner was used. Raw redacted logs are in the session's `/home/ubuntu/backend-gate-logs/` evidence directory.
 
+Commits after `7a28b46` merged target `main` (only merged MR !149 documentation) and added verification/deployment documentation; they did not change the backend test inputs. As a final post-documentation check at `9374cab5263917857af683e1122b9f9c7a6ee495`, `integrity` again reported 952/952 pinned blobs verified with zero failures and `hr-node` again reported 123/123 passed. The full suite table remains the controlling evidence for the unchanged inputs.
+
 | Gate | Command | Verified result |
 | --- | --- | --- |
 | Pinned import integrity | `bash tool/backend_checks_local.sh integrity` | 952/952 pinned blobs verified; 0 failures |
