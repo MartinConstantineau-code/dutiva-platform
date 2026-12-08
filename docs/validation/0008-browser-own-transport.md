@@ -81,3 +81,52 @@ refusals.
   endpoints remains a release/policy decision and is not verified here.
 - These are loopback synthetic integration tests, not production deployment
   or real-provider evidence.
+
+## Follow-up network lifecycle regression (2026-12-08)
+
+The exact merged worker at platform main 81c5a5a11162830d11f125cbfdacd73a713e768c
+(SHA-256 f47b9e01a491d74f2ee93e922aadce881ca84f7251fec58df55b70348b789126)
+was exercised via Node 22.16.0 worker_threads and native Fetch against a
+disposable loopback HTTP server. The header-cap branch signaled refusal
+but did not cancel the unconsumed body; the fixture completed the entire
+1,638,400-byte response after refusal. The test uses a reduced header
+budget to exercise the same branch (not a measurement at the shipping
+header cap). The correction aborts the controller on all incomplete exits,
+while leaving normally consumed bodies alone. Request, response, and
+authorization inputs are synthetic.
+
+Reproduce: `node --test tool/test_own_transport_lifecycle.mjs`.
+Original worker: six of seven subtests passed, one failed (header network
+termination); corrected worker: seven of seven passed twice, including
+actual server-side abort, stream progress, exact and kind cancellation,
+unrelated request completion, zero redirect-target contacts and reuse.
+Node reports eight tests including the parent. Both JS syntax checks
+passed. This is network/worker-protocol evidence, not actual browser
+Fetch/CORS/cookie evidence, Wasm bridge execution, or a production claim.
+Chromium 144 was available but navigation to the loopback fixture was
+blocked by administrator policy; no workaround attempted. Full browser,
+Rust/Flutter and repository gates remain outstanding. No change to
+provider activation, endpoint policy or ADR acceptance classifications.
+
+### Worker message boundary follow-up (2026-12-08)
+
+Starting from d9553c438882e8d86102de3059b290bb5c183048, the Node worker
+regression was expanded to test the internal shared-memory protocol.
+Malformed budgets were not independently bounded, an active duplicate
+request identity could replace cancellation ownership, and a malformed
+control message could terminate the worker adapter. These are defensive
+internal-protocol findings, not evidence of an external attack or a
+reachable production bypass. The Rust caller already supplies fixed
+budgets and sequential identities.
+
+The worker now validates the shared control/output layout, independent
+header/request/body ceilings, typed request bytes and active identity
+uniqueness before dispatch. Invalid control blocks cannot receive a
+failure safely and are ignored. Thirteen malformed budget/body variants
+are refused without fixture network contact; a duplicate cannot replace
+the original controller, and malformed control blocks do not prevent a
+subsequent valid request. All ten subtests passed twice under Node
+22.16.0 (eleven reported tests including the parent); the baseline failed
+the new cases. JS syntax checks passed. Run
+`node --test tool/test_own_transport_lifecycle.mjs`.
+Browser, Rust/Wasm integration and mandatory gates remain outstanding.
