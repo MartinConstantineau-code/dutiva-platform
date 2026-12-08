@@ -1,5 +1,28 @@
 # Backend import verification and cutover gates (2026-12-08)
 
+## Current deployment inventory and cutover position
+
+Target `main` has been merged into the consolidation branch locally; the only target-side delta was merged MR !149 (`docs/review/personal-ai-capability-reuse.md`), with no conflict. The branch remains unpushed only because no available credential has write access to `martin.constantineau/dutiva-platform`.
+
+Operational inventory completed without GitLab CI runners:
+
+- All six pinned upstream heads still exactly match `backends/sources.json`; all six legacy repositories have zero GitLab tags and zero releases.
+- GitLab hooks inventory: no project webhooks in any of the six legacy repositories.
+- GitLab pipeline schedules: only Invest had one active non-runtime quality schedule, `weekly eval:tally` (`4528632`). It was deactivated reversibly on 2026-12-08 because the consolidation must not depend on GitLab runners; no production schedule was present.
+- Vercel `dutiva-website` is disconnected from Git (`link: null`). Its current production target is deployment `dpl_4nNLNMFAh2zHNJ7hJ4z3RGz6Ja1m`, built from platform `main` commit `223066eeba18b18138c06131aab44e9c93768d55`, READY/PROMOTED, aliased to `dutiva.ca`, every product subdomain and `models.dutiva.ca`.
+- The composite project has exactly one cron definition, `/api/cron/invest-sweep` at `45 7 * * *`; legacy Invest's duplicate `/api/cron/sweep` cron is disabled (`disabledAt` 1796767126748). The legacy Invest and Wellness Vercel projects carry only their `*.vercel.app` convenience domains, not `invest.dutiva.ca` or `wellness.dutiva.ca`.
+- Production rollback is real and already exercised: after the legacy GitHub overwrite incident, the composite deployment above was reassigned to all product aliases. This proves Vercel-level rollback independence from the legacy GitHub project, but not yet a rollback of a new consolidation-branch deployment.
+- React build validation succeeded from the current operational frontend repos: HR prerendered 138 pages with SEO validation and service-worker generation, Invest built successfully, and Wellness built successfully. These were build checks; they do not make the legacy source repos retired.
+- A preview deployment (`dpl_5UG9Lmxu2zQ6m5vrfqaLe1waS23H`) validated the monorepo assembly path for the HR Flutter web build: the site returned 200, `hr.dutiva.ca/app` returned the stamped HR web app, `main.dart.wasm` and the Rust bridge were served, and old `/app` and `/careers/portal` addresses redirected correctly. Legacy React shell routes were intentionally absent in that partial preview and therefore returned 404; they require the HR React build in a complete deploy.
+
+`tool/backend_deploy.sh` now defines the narrow no-runner Supabase operating surface: product-scoped edge-function inventory/deployment with server-side bundling, no schema push, no `--prune`, and no credentials written to the repo. It cannot yet be executed against production because the available legacy Invest `SUPABASE_ACCESS_TOKEN` GitLab variable is expired/invalid and no replacement Supabase token is available. Consequently live function-version inventory, remote migration-ledger comparison, edge-function cutover and post-deploy smoke remain unproven.
+
+Legacy frontend repositories are still operational source dependencies. `tool/deploy_web.sh` builds HR's React shell for signing, demo compatibility, job-posting pages and workspace confirmation, plus the Wellness and Invest React sites. HR job postings must remain crawlable/prerendered, so simply redirecting them to Flutter is not feature parity. Until those operational frontend surfaces are either migrated into the platform repo or consciously retired with approved behavior changes, the HR, Wellness and Invest legacy repositories must remain intact and cannot be deletion candidates. Press, Ops and Sentinel have no discovered hook/schedule/deploy dependency beyond source history, but retirement still requires explicit confirmation and preservation of history.
+
+Personal AI remains independent. Merged MR !149 is present in the branch through the merge of current `main`; no Personal AI runtime or wholesale source was imported.
+
+## Initial review notes
+
 The six source main heads were independently read and matched the pins in sources.json at review time. All 923 allowlisted files were compared for exact paths and Git modes against the staged import; no missing, extra or mode mismatches. Source repositories use Git SHA-256, while the platform uses SHA-1. source-blobs.json records each original SHA-256 Git blob ID from the pinned source trees. The verifier computes the same Git blob digest from the destination's tracked bytes (not a checkout subject to newline conversion). This gives an exhaustive verification gate without source repository access in CI. A passing job is required; this document does not assert that the job has run.
 
 ## Integration and operational gaps
