@@ -57,6 +57,7 @@ self.onmessage = async ({data}) => {
     const controller = new AbortController();
     controllers.set(requestId, {controller, kind: data.kind});
     const timer = setTimeout(() => controller.abort(), data.timeout);
+    let completed = false;
     try {
       const response = await fetch(data.url, {
         method: data.method,
@@ -106,9 +107,13 @@ self.onmessage = async ({data}) => {
           progress();
         }
       }
+      completed = true;
       Atomics.store(control, 0, 3);
       progress();
     } finally {
+      // A rejected response may still be downloading (for example when its
+      // headers exceed the cap). Release the network body on every early exit.
+      if (!completed) controller.abort();
       clearTimeout(timer);
       controllers.delete(requestId);
     }

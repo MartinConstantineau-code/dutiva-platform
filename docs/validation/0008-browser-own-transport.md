@@ -81,3 +81,29 @@ refusals.
   endpoints remains a release/policy decision and is not verified here.
 - These are loopback synthetic integration tests, not production deployment
   or real-provider evidence.
+
+## Follow-up network lifecycle regression (2026-12-08)
+
+The exact merged worker at platform main 81c5a5a11162830d11f125cbfdacd73a713e768c
+(SHA-256 f47b9e01a491d74f2ee93e922aadce881ca84f7251fec58df55b70348b789126)
+was exercised via Node 22.16.0 worker_threads and native Fetch against a
+disposable loopback HTTP server. The header-cap branch signaled refusal
+but did not cancel the unconsumed body; the fixture completed the entire
+1,638,400-byte response after refusal. The test uses a reduced header
+budget to exercise the same branch (not a measurement at the shipping
+header cap). The correction aborts the controller on all incomplete exits,
+while leaving normally consumed bodies alone. Request, response, and
+authorization inputs are synthetic.
+
+Reproduce: `node --test tool/test_own_transport_lifecycle.mjs`.
+Original worker: six of seven subtests passed, one failed (header network
+termination); corrected worker: seven of seven passed twice, including
+actual server-side abort, stream progress, exact and kind cancellation,
+unrelated request completion, zero redirect-target contacts and reuse.
+Node reports eight tests including the parent. Both JS syntax checks
+passed. This is network/worker-protocol evidence, not actual browser
+Fetch/CORS/cookie evidence, Wasm bridge execution, or a production claim.
+Chromium 144 was available but navigation to the loopback fixture was
+blocked by administrator policy; no workaround attempted. Full browser,
+Rust/Flutter and repository gates remain outstanding. No change to
+provider activation, endpoint policy or ADR acceptance classifications.
