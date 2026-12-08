@@ -1,7 +1,9 @@
 # Devin: Library's backend (Supabase and Backblaze B2), built locally
 
-Paste after `shared-rules.md` and `supabase-conventions.md`. Run only
-after `app-library.md`'s playback spike has passed.
+Paste after `shared-rules.md` and `supabase-conventions.md`. Read the current Library validation record before starting. The founder
+approved web-first work, with Android playback measurement deferred;
+that is not a completed native playback gate. Local backend work must
+respect the remaining build-order and founder authorization gates.
 
 ---
 
@@ -19,7 +21,7 @@ S3-compatible store. Do not create a Supabase project or a B2 bucket.
   for its name if it is not attached), with the same layout as the
   other product repos.
 - `martin.constantineau/dutiva-platform` (read-only): ADR-0028 in full,
-  ADR-0029 (proposed; do not build), `core/dutiva-core/src/shelf_crypt.rs`
+  ADR-0029 (accepted; use the current `shelf@2` contract, not a new format), `core/dutiva-core/src/shelf_crypt.rs`
   and the `shelf` domain, `docs/wiki/Store-and-Encryption.md`.
 
 ## Rules that decide the design
@@ -31,10 +33,14 @@ S3-compatible store. Do not create a Supabase project or a B2 bucket.
 - **The app never holds a B2 key.** An edge function verifies the
   member's JWT and their quota, then returns short-lived presigned URLs
   per chunk; chunks go device to B2 directly.
-- Supabase Storage is not used for chunks (it is the fallback the ADR
-  names if B2's downloads do not hold).
+- Supabase Storage is not used for chunks. ADR-0028 decision 11 names
+  R2 as a possible fallback if B2's download terms do not hold up; it
+  also records the Canadian-residency constraint. Do not change the
+  provider or region without an explicit reconciliation and approval.
 - No sharing and no public links in v1. 5 GB synced free; the quota
-  counts what is stored.
+  counts what is stored. Local storage has no plan allowance; device and
+  browser capacity/accepted import limits still apply. Over-quota uploads
+  stop; existing content remains readable/downloadable and is never deleted.
 
 ## Work, one merge request each
 
