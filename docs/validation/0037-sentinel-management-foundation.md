@@ -552,3 +552,6 @@ Strict native mode returned nonzero as intended because nftables is
 absent. Rust, PostgreSQL and Deno remain unavailable. No production
 capability was enabled or merged. See the integration handoff for
 remaining dependency-ordered work and release acceptance gates.
+
+See the [integration handoff](0037-sentinel-integration-handoff.md) for
+consolidated evidence, exact commands and remaining release gates.
