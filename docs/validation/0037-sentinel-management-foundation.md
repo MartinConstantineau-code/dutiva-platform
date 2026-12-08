@@ -248,3 +248,27 @@ unexecuted). The 300-second readiness freshness bound is a proposed
 fixture value, not a production requirement. No encryption, key recovery,
 native configuration snapshot or rollback was executed. Trusted inventory,
 authenticated evidence and native lab recovery drills remain necessary.
+
+## Tenth tranche: signed package verification and compatibility
+
+The lab-only `tool/sentinel_package_contract.mjs` verifies Ed25519-signed
+canonical package manifests, SHA-256 artifact integrity, signer package
+scope and revocation, declared OS/architecture, capability and package
+identity, and strictly increasing integer revisions. Its result is a
+fixture verification, never permission to install. Eight new Node tests
+passed. A combined rerun passed 27 Node and 29 Python tests (56 executed;
+12 Rust tests remain unexecuted). The Python suite reports unclosed
+SQLite connection ResourceWarnings in the earlier admission fixture.
+
+The 4 KiB manifest and 16 MiB artifact bounds, revision scheme, platform
+list and two capability kinds are provisional laboratory choices. Native
+capability discovery, persisted trusted release metadata and rollback
+floor, key rotation and compromise recovery, vendor package signature
+checks, safe staging and revalidation before installation remain
+production requirements. No package is downloaded, unpacked or installed.
+
+An isolated Linux network namespace could be created locally, but native
+nftables, cryptsetup and Rust tools were unavailable; Windows/macOS labs
+are also unavailable. No native configuration change or recovery drill
+was attempted. The next milestone is an isolated native firewall lab with
+a testable adapter, not another claim of production readiness.
