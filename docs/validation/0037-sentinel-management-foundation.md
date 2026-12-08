@@ -478,3 +478,20 @@ Node tests passed; native lab and Rust were not rerun in this tranche.
 See the candidate README for exact integration steps and unresolved
 security controls. The candidate is storage-only, not a production
 authorization or dispatch implementation.
+
+## Eighteenth tranche: backend review reservation candidate
+
+Added candidate migration 0013 and negative SQL tests in
+`tool/sentinel_backend_candidate/` for service-only exact-plan review
+reservation and approval withdrawal. The candidate checks server time,
+current owner/admin membership, asset/organization status, revocation
+and ambiguous enrollment, using parent-to-child locks and a unique
+reservation. It does not confer execution permission and has no
+dispatch path. The owner/admin-only and read-committed-only conditions
+are provisional conservative implementation choices; delegated role
+semantics and concurrent revocation/admission tests are still needed.
+
+Backend main was rechecked and remains at the same revision; its write
+permission is still unavailable. PostgreSQL is absent locally, so the
+SQL and test script were authored but not executed or deployed. See
+the candidate README for exact test invocation and limitations.

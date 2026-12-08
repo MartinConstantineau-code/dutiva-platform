@@ -47,3 +47,30 @@ server time; test revocation/admission races and tenant isolation in
 PostgreSQL before adding dispatch. Align backend AGENTS and product
 docs with ADR-0037 in the same backend MR. Native execution is a
 separate release gate.
+
+## 0013 candidate: review reservation, not command admission
+
+Copy `0013_managed_review_reservation.sql` into the backend migration
+directory and `managed_review_reservation_test.sql` into its tests
+directory. Append `-f supabase/tests/managed_review_reservation_test.sql`
+to the same disposable psql test invocation above. The new test reapplies
+both candidate migrations in its own transaction and rolls them back.
+
+0013 proposes a service-only function for one immutable plan review
+reservation and append-only approval withdrawal. It checks exact actor and
+digest, current owner/admin roles, active asset/organization, expiries,
+revocations and ambiguous enrollment. It uses parent-to-child locks and
+a unique reservation row. It intentionally refuses non-read-committed
+transactions. PostgreSQL syntax and concurrent lock behavior are untested.
+The initial owner/admin-only restriction is a conservative candidate,
+not a decision to exclude delegated client management in the product.
+
+The function does not authenticate the actor, validate device proof,
+verify command signatures, establish a current policy revision, check
+rollout or emergency pause, consume an actual execution approval, issue
+commands, or create tamper-resistant audit. It cannot authorize execution.
+Revocation and issuance RPCs, enrollment proof, concurrency and
+authorization tests, signed dispatch and independent evidence are still
+required. The service role can append withdrawals; a future authenticated
+service must validate the withdrawing actor. Parent cascades can remove
+reservation history. Do not expose this function to client roles.
