@@ -7,6 +7,14 @@ import re
 import subprocess
 from pathlib import Path, PurePosixPath
 
+import hashlib
+
+# Reviewed parser delimiter and synthetic ABCD fixture; exact source hashes only.
+HR_PEM_MARKER_EXCEPTIONS = {
+    "supabase/functions/_shared/googleCalendar.test.ts": "5cc9db07a7952565881e4f985975f26c2fec0263d7b18f8e48db8e0e7ada1291",
+    "supabase/functions/_shared/googleCalendar.ts": "b5406d423393d05dcbbf61fce72bc2b1a920801780b52663a68457ec92e48b86"
+}
+
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "backends" / "sources.json"
 
@@ -65,7 +73,10 @@ def collect(source, base):
         raise ValueError(f"{repo}: expected {source['supabase_files']} Supabase files, got {count}")
     for name, (mode, oid) in sorted(tracked.items()):
         data = git(repo, "cat-file", "blob", oid)
-        if re.search(rb"-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY-----|sb_secret_[A-Za-z0-9_-]{20,}", data):
+        digest = hashlib.sha256(b"blob " + str(len(data)).encode("ascii") + b"\0" + data).hexdigest()
+        pem_fixture = source["product"] == "hr" and HR_PEM_MARKER_EXCEPTIONS.get(name) == digest
+        if (re.search(rb"sb_secret_[A-Za-z0-9_-]{20,}", data)
+                or (re.search(rb"-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY-----", data) and not pem_fixture)):
             raise ValueError(f"potential credential material in {name}; review before importing")
         yield destination(source["product"], safe_path(name)), data, mode
 
