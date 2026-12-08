@@ -188,3 +188,35 @@ comparison is not a platform-specific security check. Production
 requires typed evidence, authenticated sources, server-derived time,
 versioned policy history, protected audit and an operator recovery
 workflow for unresolved old versions and replacement enrollments.
+
+## Eighth tranche: platform-specific firewall observation contracts
+
+The lab-only `tool/sentinel_adapter_contract.py` distinguishes three
+non-equivalent observations: Linux nftables IPv4/IPv6 input base-chain
+default policies, Windows enabled/blocked inbound defaults for all
+three ActiveStore profiles, and macOS application firewall enablement.
+Windows and macOS inputs are collector-normalized projections, not
+native command output. Strict parsing rejects malformed, duplicate,
+oversized and incomplete data as unknown where it affects the observed
+predicate. No network reachability, full ruleset effectiveness or
+compliance verdict follows from a match.
+
+The native source contracts are based on the libnftables JSON schema
+(https://man.archlinux.org/man/libnftables-json.5.en), Microsoft
+Get-NetFirewallProfile documentation
+(https://learn.microsoft.com/en-us/powershell/module/netsecurity/get-netfirewallprofile),
+and Apple's application firewall description
+(https://support.apple.com/en-us/guide/security/seca0e83763f/web).
+The proposed adapter matrix is Linux nftables and LUKS, Windows native
+firewall and BitLocker, macOS application firewall and FileVault.
+Actual platform support, policy ownership conflicts, privileges,
+management connectivity, recovery material availability, and rollback
+or irreversible-action disclosures require isolated native lab tests.
+Do not claim that FileVault, BitLocker and LUKS share recovery semantics.
+No encryption collector or deployment adapter is implemented here.
+
+Nine new tests passed on Python 3.13.5; the 14 earlier Python and 19
+integrated Node tests passed again (42 executed, 12 Rust outstanding).
+No live host calls or security changes were made. Native tools and
+Rust were unavailable locally. The 1 MiB snapshot limit is a proposed
+lab bound, not a deployed product setting.
