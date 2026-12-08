@@ -19,9 +19,9 @@ decision 10 asks each product to adopt it),
 
 ## Current reading
 
-The Sentinel backend is live per ADR-0031. Asset verification, server-enforced probe authorization, auditability, tenant isolation and no autonomous remediation remain product-specific requirements. ADR-0034's action ceilings govern Vigil; no generic assistant permission may bypass the domain gate or write verdicts. Own-cloud routing is an open platform-policy reconciliation. Deferred provider connections and other features remain deferred.
+The Sentinel backend is live per ADR-0031. Asset verification, server-enforced probe authorization, auditability and tenant isolation remain product-specific requirements. [ADR-0037](0037-sentinel-managed-protection.md) supersedes the blanket no-remediation rule for a future separately authorized managed protection path, including bounded automated enforcement; current probing and existing Vigil tools remain read-only outside Sentinel. ADR-0034's action ceilings govern Vigil; no generic assistant permission may bypass the domain gate or write verdicts. Own-cloud routing is an open platform-policy reconciliation. Deferred provider connections and other features remain deferred.
 
-The dated text below retains original rationale and decision history; explicitly superseded deployment and implementation descriptions are historical.
+The dated text below retains original rationale and decision history; explicitly superseded deployment and implementation descriptions are historical. Its no-remediation wording describes the original implementation, not a permanent product limit under ADR-0037.
 
 ## Context
 

@@ -12,7 +12,10 @@ AGENTS.md architecture rules 1, 3 and 4.
 ## Current reading
 
 Autonomy is an explicitly granted, product-local capability, not an
-assistant's general permission. The accepted rules and narrow exceptions
+assistant's general permission. [ADR-0037](0037-sentinel-managed-protection.md)
+authorizes Sentinel's separate client-granted deterministic security
+execution and policy enforcement path; it does not raise generic assistant
+ceilings or permit model-written verdicts. The accepted rules and narrow exceptions
 are consolidated below. [The historical record](../validation/0034-autonomy-history.md)
 preserves original decisions, amendments, technical details and evidence.
 

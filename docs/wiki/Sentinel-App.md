@@ -17,9 +17,13 @@ settings, the app is built and tested over the in-memory fake
 (`apps/sentinel/test/fake_core.dart`); a build with no server set says
 so.
 
-Sentinel is informational tooling: it detects and reports. A clean board
-says "nothing detected" within the checks that ran, never that anything
-is safe, and nothing in the app changes anything outside Sentinel.
+Sentinel currently detects and reports. A clean board says "nothing detected"
+within the checks that ran, never that anything is safe. The existing app
+and probe path do not change client systems. [ADR-0037](../adr/0037-sentinel-managed-protection.md)
+records the approved expansion into authorized firewall and encryption
+installation, security configuration, maintenance and bounded automated
+enforcement. Those capabilities require implementation, verification and
+client grants before use; they are not shipped today.
 
 ## What it shows
 
