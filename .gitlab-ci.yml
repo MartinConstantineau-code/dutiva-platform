@@ -26,6 +26,25 @@ adr-links:
   script:
   - dart tool/check_docs.dart --adr-links-only
 
+# ADR-0037 fixture suites: one job per toolchain, no duplicate Node imports.
+sentinel-management-contract:
+  stage: test
+  image: rust:1.99.1
+  script:
+  - bash tool/sentinel_validate.sh rust
+
+sentinel-python-contracts:
+  stage: test
+  image: python:3.13.5
+  script:
+  - bash tool/sentinel_validate.sh python
+
+sentinel-node-contracts:
+  stage: test
+  image: node:22.16.0
+  script:
+  - bash tool/sentinel_validate.sh node
+
 # Nothing of June's engine may reach a release, Wear or Invest build
 # (the H2 guard). Pure `dart:io`, no pub resolution — seconds, on the
 # default path.
@@ -122,6 +141,16 @@ gates-dart:
   extends: .local-gates
   script:
   - tool/gates.sh --dart
+
+# Strict native firewall evidence on a dedicated disposable lab runner.
+# Only enable after provisioning that runner; never substitute production hosts.
+sentinel-native-firewall:
+  stage: gates
+  tags: [sentinel-disposable-lab]
+  rules:
+  - if: $SENTINEL_NATIVE_LAB_RUNNER == "1"
+  script:
+  - bash tool/sentinel_validate.sh native
 
 # The local-voice matrix: the pinned ptts/xn tree compiles for minutes,
 # so these run manual — before a release decision, not on every push.
