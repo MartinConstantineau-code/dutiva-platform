@@ -1,0 +1,162 @@
+{
+  "v": 1,
+  "generated": "by tool/gen_pronunciation.dart from core/dutiva-core/src/data/pronunciation.json; do not edit",
+  "french": "a language tag of fr, or fr- or fr_ and a region, in any case; any other tag is en",
+  "kinds": {
+    "say_as": "written form, said form: every voice says the said form; captions keep the written one. Matches are found in the caption from the start; one overlapping an earlier match stays written.",
+    "respell": "word, respelling: given to a generated voice in place of the word; never shown.",
+    "lexicon": "word, IPA: the word's sounds, for a track builder that times phones."
+  },
+  "respell_cases": "[in, out]: respell_text(text, lang) — whole words only, ASCII case ignored, punctuation preserved, longest match first, earlier match wins on overlap.",
+  "en": {
+    "say_as": [
+      [
+        "9-8-8",
+        "nine eight eight"
+      ],
+      [
+        "24/7",
+        "twenty-four seven"
+      ]
+    ],
+    "respell": [
+      [
+        "Mira",
+        "Meera"
+      ]
+    ],
+    "lexicon": [
+      [
+        "Mira",
+        "ˈmiːɹə"
+      ]
+    ],
+    "respell_cases": [
+      [
+        "Ask Mira.",
+        "Ask Meera."
+      ],
+      [
+        "Mirage is not Mira.",
+        "Mirage is not Meera."
+      ],
+      [
+        "Mira's voice",
+        "Meera's voice"
+      ],
+      [
+        "ask mira or MIRA",
+        "ask Meera or Meera"
+      ],
+      [
+        "(Mira), then…",
+        "(Meera), then…"
+      ],
+      [
+        "plain text",
+        "plain text"
+      ],
+      [
+        "éMira",
+        "éMira"
+      ],
+      [
+        "ΩMira",
+        "ΩMira"
+      ],
+      [
+        "Mira2",
+        "Mira2"
+      ],
+      [
+        "Mira's",
+        "Meera's"
+      ],
+      [
+        "Mira-chan",
+        "Meera-chan"
+      ],
+      [
+        "MIRA",
+        "Meera"
+      ],
+      [
+        "Miraְ",
+        "Miraְ"
+      ]
+    ]
+  },
+  "fr": {
+    "say_as": [
+      [
+        "9-8-8",
+        "neuf, huit, huit"
+      ],
+      [
+        "24/7",
+        "24 heures sur 24, 7 jours sur 7"
+      ]
+    ],
+    "respell": [],
+    "lexicon": [
+      [
+        "Mira",
+        "miʁa"
+      ]
+    ],
+    "respell_cases": [
+      [
+        "Ask Mira.",
+        "Ask Mira."
+      ],
+      [
+        "Mirage is not Mira.",
+        "Mirage is not Mira."
+      ],
+      [
+        "Mira's voice",
+        "Mira's voice"
+      ],
+      [
+        "ask mira or MIRA",
+        "ask mira or MIRA"
+      ],
+      [
+        "(Mira), then…",
+        "(Mira), then…"
+      ],
+      [
+        "plain text",
+        "plain text"
+      ],
+      [
+        "éMira",
+        "éMira"
+      ],
+      [
+        "ΩMira",
+        "ΩMira"
+      ],
+      [
+        "Mira2",
+        "Mira2"
+      ],
+      [
+        "Mira's",
+        "Mira's"
+      ],
+      [
+        "Mira-chan",
+        "Mira-chan"
+      ],
+      [
+        "MIRA",
+        "MIRA"
+      ],
+      [
+        "Miraְ",
+        "Miraְ"
+      ]
+    ]
+  }
+}

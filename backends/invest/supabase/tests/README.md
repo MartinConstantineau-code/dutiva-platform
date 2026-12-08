@@ -1,0 +1,29 @@
+# RLS enumeration test
+
+`rls_enumeration.sql` applies the real policies to four callers and
+asserts exactly what each can reach:
+
+- **anon** — the public key alone
+- **stranger** — a signed-in account with no `invest_access` grant
+- **member** — a granted account, reaching only its own rows
+- **lapsed** — the same claims after the grant row is deleted
+
+It also asserts the write guards the core relies on: order transitions
+only from `draft`/`queued`, charter writes forced to `draft`, verdict
+columns a client can never set, the memory vault's invariants, and the
+usage RPCs staying service-only.
+
+Run it with `npm run test:rls`:
+
+- **CI** — the `test:rls` job runs it against a `postgres:18` service.
+- **Local** — with `PGHOST`/`PGPORT`/`PGUSER`/`PGPASSWORD` set it uses
+  that server; otherwise it needs `initdb`/`pg_ctl` on `PATH` (or set
+  `PG_BIN` to the Postgres `bin` directory) and spins up a throwaway
+  cluster itself.
+
+`local_shims.sql` makes the migrations apply on plain Postgres: the
+`auth` schema and `request.jwt.claims`-backed `auth.uid()`, the
+`storage` schema, the `anon`/`authenticated`/`service_role` roles and
+Supabase's default privileges. On a real Supabase Postgres (or
+`supabase start`) the shims are skipped — the auth schema is already
+real.

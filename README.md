@@ -50,10 +50,10 @@ tool/                        Repo scripts: gates.sh (every check below, the same
                              gen_pronunciation.dart (the core's pronunciation data, exported for the server)
 ```
 
-Backends stay in the product repos (`dutiva-canada/invest`,
-`dutiva-canada/wellness`, and HR's for HR and Careers): Supabase
-migrations, RLS and edge functions. `docs/devin/` holds the briefs for
-each app's and backend's work.
+Backend source is being consolidated into [`backends/`](backends/README.md)
+by product, preserving isolated Supabase projects and the existing HR/Careers
+exception. The product repositories remain deployed sources until cutover
+is verified. `docs/devin/` holds the briefs for each app's and backend's work.
 
 ## Toolchain
 

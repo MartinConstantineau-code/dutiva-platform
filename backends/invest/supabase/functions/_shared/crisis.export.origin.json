@@ -1,0 +1,6 @@
+{
+  "generated": "by scripts/sync-crisis.mjs; do not edit",
+  "source": "dutiva-platform core/dutiva-core/export/crisis.json",
+  "commit": "cccd4a76faf7e19eeb047aabea1490bfd9677021",
+  "sha256": "d3b27264ff2e14b5e20dd87b1d36c429b5ef3c73b542e9b01b31dcd305a1ee93"
+}

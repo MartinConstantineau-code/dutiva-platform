@@ -1,0 +1,925 @@
+-- rls_enumeration.sql — what each caller can and cannot reach, asserted
+-- against the real policies (A4). Run after local_shims.sql (local) or on
+-- supabase/postgres (CI): the claims GoTrue puts in request.jwt.claims
+-- are set directly, and the PostgREST roles are taken with `set role`.
+--
+-- Personas:
+--   anon      — the public key alone (no sub claim)
+--   stranger  — signed in, no invest_access grant
+--   member    — signed in with a grant, reaching only their own rows
+--   lapsed    — a grant deleted: the same claims stop reaching at once
+--
+-- psql -v ON_ERROR_STOP=1 -f supabase/tests/rls_enumeration.sql
+
+create schema if not exists rlstest;
+
+create table if not exists rlstest.results (
+  label text primary key,
+  pass boolean not null,
+  detail text
+);
+
+-- Recording is definer-owned so any caller may report a result.
+create or replace function rlstest.expect(p_label text, p_cond boolean, p_detail text default null)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  insert into rlstest.results values (p_label, coalesce(p_cond, false), p_detail)
+  on conflict (label) do update set pass = excluded.pass, detail = excluded.detail;
+end $$;
+
+-- Runs `sql` as the CALLER (invoker — the point of the test). Passes when
+-- it raises and `errcode` is null or matches the SQLSTATE.
+grant usage on schema rlstest to public;
+grant execute on all functions in schema rlstest to public;
+
+create or replace function rlstest.expect_err(p_label text, p_sql text, p_errcode text default null)
+returns void language plpgsql security invoker set search_path = public as $$
+declare
+  state text; msg text;
+begin
+  begin
+    execute p_sql;
+    perform rlstest.expect(p_label, p_errcode is null, 'no error raised');
+  exception when others then
+    get stacked diagnostics state = returned_sqlstate, msg = message_text;
+    perform rlstest.expect(p_label, p_errcode is null or state = p_errcode,
+      format('%s: %s', state, msg));
+  end;
+end $$;
+
+-- ---------- fixtures ---------------------------------------------------------
+-- u1 and u2 hold grants; u3 is a signed-in stranger.
+insert into auth.users (id, email, email_confirmed_at) values
+  ('11111111-1111-4111-8111-111111111111', 'u1@test.dev', now()),
+  ('22222222-2222-4222-8222-222222222222', 'u2@test.dev', now()),
+  ('33333333-3333-4333-8333-333333333333', 'u3@test.dev', now()),
+  ('44444444-4444-4444-8444-444444444444', 'staff@dutiva.ca', now())
+on conflict (id) do nothing;
+
+insert into public.invest_access (user_id, role, granted_by)
+values ('11111111-1111-4111-8111-111111111111', 'client', 'test'),
+       ('22222222-2222-4222-8222-222222222222', 'client', 'test'),
+       ('44444444-4444-4444-8444-444444444444', 'client', 'test')
+on conflict (user_id) do nothing;
+
+-- u1's rows, one in every member table, as the owner (RLS does not apply
+-- to the owner; the guards read current_user, so they pass too).
+insert into public.invest_accounts (id, user_id, name, kind, base_currency, cash_balance)
+values ('aaaaaaaa-1111-4111-8111-111111111111',
+        '11111111-1111-4111-8111-111111111111', 'TFSA', 'paper', 'CAD', 1000)
+on conflict (id) do nothing;
+
+insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+values ('11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-1111-4111-8111-111111111111', 'etf', 'XEQT.TO', 10, 25.5, 'CAD')
+on conflict do nothing;
+
+insert into public.invest_watchlist (user_id, asset_class, symbol)
+values ('11111111-1111-4111-8111-111111111111', 'etf', 'VFV.TO')
+on conflict do nothing;
+
+insert into public.invest_news_source_mutes (user_id, source)
+values ('11111111-1111-4111-8111-111111111111', 'example.com')
+on conflict do nothing;
+
+insert into public.invest_strategies (id, user_id, name, enabled, cadence)
+values ('bbbbbbbb-1111-4111-8111-111111111111',
+        '11111111-1111-4111-8111-111111111111', 'rule', true, 'daily')
+on conflict (id) do nothing;
+
+insert into public.invest_signals (user_id, kind, symbol, title, body, status, dedupe_key)
+values ('11111111-1111-4111-8111-111111111111', 'alert', 'XEQT.TO', 't', 'b', 'new', 'seed-signal-1')
+on conflict do nothing;
+
+insert into public.invest_orders (id, user_id, account_id, asset_class, symbol, side, quantity, mode, status)
+values ('cccccccc-1111-4111-8111-111111111111',
+        '11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-1111-4111-8111-111111111111', 'etf', 'XEQT.TO', 'buy', 5, 'paper', 'draft'),
+       ('cccccccc-2222-4222-8222-222222222222',
+        '11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-1111-4111-8111-111111111111', 'etf', 'XEQT.TO', 'buy', 5, 'paper', 'executed')
+on conflict (id) do nothing;
+
+insert into public.invest_order_fills (user_id, order_id, account_id, asset_class, symbol, side, quantity, price)
+values ('11111111-1111-4111-8111-111111111111',
+        'cccccccc-2222-4222-8222-222222222222',
+        'aaaaaaaa-1111-4111-8111-111111111111', 'etf', 'XEQT.TO', 'buy', 5, 26.0)
+on conflict do nothing;
+
+insert into public.invest_bot_runs (user_id, strategy_id, status)
+values ('11111111-1111-4111-8111-111111111111',
+        'bbbbbbbb-1111-4111-8111-111111111111', 'ok')
+on conflict do nothing;
+
+insert into public.invest_theses (id, user_id, asset_class, symbol, thesis, intent, checks, status)
+values ('dddddddd-1111-4111-8111-111111111111',
+        '11111111-1111-4111-8111-111111111111', 'etf', 'XEQT.TO', 'thesis', 'core', '[]', 'healthy')
+on conflict (id) do nothing;
+
+insert into public.invest_check_answers (user_id, thesis_id, check_id, answer)
+values ('11111111-1111-4111-8111-111111111111',
+        'dddddddd-1111-4111-8111-111111111111', 'c1', 'yes')
+on conflict do nothing;
+
+insert into public.invest_thesis_events (user_id, thesis_id, asset_class, symbol, kind, detail)
+values ('11111111-1111-4111-8111-111111111111',
+        'dddddddd-1111-4111-8111-111111111111', 'etf', 'XEQT.TO', 'evaluated', '{}')
+on conflict do nothing;
+
+insert into public.invest_goals (id, user_id, title, metric, op, target, status)
+values ('eeeeeeee-1111-4111-8111-111111111111',
+        '11111111-1111-4111-8111-111111111111', 'goal', 'book_value', 'gte', 1000, 'on_track')
+on conflict (id) do nothing;
+
+insert into public.invest_decisions (user_id, kind, what, why)
+values ('11111111-1111-4111-8111-111111111111', 'review', 'what', 'why')
+on conflict do nothing;
+
+insert into public.invest_charters (id, user_id, version, status, body)
+values ('ffffffff-1111-4111-8111-111111111111',
+        '11111111-1111-4111-8111-111111111111', 1, 'signed', '{"a":1}'::jsonb)
+on conflict (id) do nothing;
+
+insert into public.invest_scan_items (user_id, theme, direction, symbols)
+values ('11111111-1111-4111-8111-111111111111', 'economy', 'monitor', '[]')
+on conflict do nothing;
+
+insert into public.invest_memories (id, user_id, kind, source, text)
+values ('99999999-1111-4111-8111-111111111111',
+        '11111111-1111-4111-8111-111111111111', 'fact', 'manual', 'risk averse')
+on conflict (id) do nothing;
+
+insert into public.invest_user_profile (user_id, risk)
+values ('11111111-1111-4111-8111-111111111111', 'low')
+on conflict (user_id) do nothing;
+
+insert into public.invest_book_snapshots (user_id, mark_date, value, currency)
+values ('11111111-1111-4111-8111-111111111111', '2026-11-01', 1000, 'CAD')
+on conflict do nothing;
+
+insert into public.invest_cash_events (user_id, account_id, kind, amount, currency, balance_after)
+values ('11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-1111-4111-8111-111111111111', 'deposit', 1000, 'CAD', 1000)
+on conflict do nothing;
+
+insert into public.invest_recurring_contributions (id, user_id, account_id, amount, cadence, next_run_on)
+values ('12121212-1111-4111-8111-111111111111',
+        '11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-1111-4111-8111-111111111111', 100, 'monthly', '2026-12-01')
+on conflict (id) do nothing;
+
+insert into public.invest_stress_scenarios (user_id, name, shocks)
+values ('11111111-1111-4111-8111-111111111111', 'crash', '{}')
+on conflict do nothing;
+
+insert into public.agent_suggestions (id, user_id, kind, title, payload, dedupe_key, status)
+values ('13131313-1111-4111-8111-111111111111',
+        '11111111-1111-4111-8111-111111111111', 'thesis', 's', '{}', 'seed-sugg-1', 'pending')
+on conflict (id) do nothing;
+
+
+-- ADR-0036 rows: one owned by an external holder and one by internal staff.
+insert into public.invest_calls (id, user_id, symbol, asset_class, stance, size, placement, defaults_used, fingerprint)
+values
+  ('21212121-1111-4111-8111-111111111111', '11111111-1111-4111-8111-111111111111',
+   'XEQT.TO', 'etf', 'hold', '{}', '{}', true, 'external-call'),
+  ('21212121-4444-4444-8444-444444444444', '44444444-4444-4444-8444-444444444444',
+   'VRT', 'equity', 'buy', '{}', '{}', true, 'internal-call')
+on conflict (id) do nothing;
+
+insert into public.invest_call_scores (call_id, user_id, horizon_months, symbol, asset_class, stance)
+values
+  ('21212121-1111-4111-8111-111111111111', '11111111-1111-4111-8111-111111111111', 1, 'XEQT.TO', 'etf', 'hold'),
+  ('21212121-4444-4444-8444-444444444444', '44444444-4444-4444-8444-444444444444', 1, 'VRT', 'equity', 'buy')
+on conflict (call_id, horizon_months) do nothing;
+
+insert into public.invest_idea_themes (user_id, theme)
+values
+  ('11111111-1111-4111-8111-111111111111', 'external theme'),
+  ('44444444-4444-4444-8444-444444444444', 'AI compute')
+on conflict (user_id, theme) do nothing;
+
+insert into public.agent_suggestions (id, user_id, kind, title, payload, dedupe_key, status)
+values
+  ('23232323-1111-4111-8111-111111111111', '11111111-1111-4111-8111-111111111111',
+   'idea', 'external idea', '{}', 'seed-idea-external', 'pending'),
+  ('23232323-4444-4444-8444-444444444444', '44444444-4444-4444-8444-444444444444',
+   'idea', 'internal idea', '{}', 'seed-idea-internal', 'pending')
+on conflict (id) do nothing;
+
+insert into public.invest_chat_threads (id, user_id, title)
+values ('14141414-1111-4111-8111-111111111111',
+        '11111111-1111-4111-8111-111111111111', 'thread')
+on conflict (id) do nothing;
+
+insert into public.invest_chat_messages (id, user_id, thread_id, role, content)
+values ('15151515-1111-4111-8111-111111111111',
+        '11111111-1111-4111-8111-111111111111',
+        '14141414-1111-4111-8111-111111111111', 'user', 'hi')
+on conflict (id) do nothing;
+
+insert into public.invest_chat_attachments (id, user_id, message_id, storage_key, mime, size_bytes)
+values ('16161616-1111-4111-8111-111111111111',
+        '11111111-1111-4111-8111-111111111111',
+        '15151515-1111-4111-8111-111111111111', 'chat/11111111-1111-4111-8111-111111111111/f.png',
+        'image/png', 10)
+on conflict (id) do nothing;
+
+insert into public.invest_market_snapshots (user_id, asset_class, symbol, source, price, as_of)
+values ('11111111-1111-4111-8111-111111111111', 'etf', 'XEQT.TO', 'manual', 26.0, now()),
+       (null, 'etf', 'XEQT.TO', 'feed', 26.1, now())
+on conflict do nothing;
+
+insert into public.invest_market_news (symbol, title, url, source, published_at, kind)
+values ('XEQT.TO', 'news', 'https://example.com/n1', 'example.com', now(), 'news')
+on conflict do nothing;
+
+insert into public.fx_rates (from_ccy, to_ccy, rate, as_of)
+values ('USD', 'CAD', 1.4, now())
+on conflict do nothing;
+
+insert into public.invest_benchmark_marks (symbol, mark_date, close)
+values ('XEQT.TO', '2026-11-01', 26.0)
+on conflict do nothing;
+
+insert into public.profiles (user_id)
+values ('11111111-1111-4111-8111-111111111111')
+on conflict (user_id) do nothing;
+
+insert into public.invest_memory_items (id, user_id, domain, kind, text, source, confirmed_at, assistant_consent_at)
+values
+  ('17171717-1111-4111-8111-111111111111', '11111111-1111-4111-8111-111111111111',
+   'invest', 'fact', 'prefers ETFs', 'member_entered', now(), now()),
+  ('17171717-2222-4222-8222-222222222222', '11111111-1111-4111-8111-111111111111',
+   'invest', 'fact', 'model draft', 'model_proposed', null, null),
+  ('17171717-3333-4333-8333-333333333333', '22222222-2222-4222-8222-222222222222',
+   'invest', 'fact', 'u2 memory', 'member_entered', now(), now())
+on conflict (id) do nothing;
+
+insert into public.ai_usage_claims (user_id, route)
+values ('11111111-1111-4111-8111-111111111111', 'chat')
+on conflict do nothing;
+
+insert into public.ai_telemetry_events (user_id, route)
+values ('11111111-1111-4111-8111-111111111111', 'chat')
+on conflict do nothing;
+
+insert into public.invest_invite_requests (email, lang, status)
+values ('someone@example.com', 'en', 'new')
+on conflict do nothing;
+
+insert into storage.buckets (id, name, public) values ('invest-chat', 'invest-chat', false)
+on conflict (id) do nothing;
+insert into storage.objects (bucket_id, name, owner)
+values ('invest-chat', 'chat/11111111-1111-4111-8111-111111111111/f.png',
+        '11111111-1111-4111-8111-111111111111')
+on conflict do nothing;
+
+-- ---------- 1. member reads their own rows -------------------------------------
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"11111111-1111-4111-8111-111111111111"}', false);
+do $$
+declare
+  t text;
+  n int;
+  member_tables text[] := array[
+    'invest_accounts','invest_positions','invest_watchlist',
+    'invest_news_source_mutes','invest_strategies','invest_signals',
+    'invest_orders','invest_order_fills','invest_bot_runs','invest_theses',
+    'invest_check_answers','invest_thesis_events','invest_goals',
+    'invest_decisions','invest_charters','invest_scan_items','invest_memories',
+    'invest_memory_items','invest_user_profile','invest_book_snapshots',
+    'invest_cash_events','invest_recurring_contributions',
+    'invest_stress_scenarios','agent_suggestions','invest_chat_threads',
+    'invest_chat_messages','invest_chat_attachments','profiles','invest_access'
+  ];
+begin
+  foreach t in array member_tables loop
+    execute format('select count(*) from public.%I where user_id = ''11111111-1111-4111-8111-111111111111''', t) into n;
+    perform rlstest.expect(format('member reads own %s', t), n >= 1, format('%s rows', n));
+  end loop;
+end $$;
+reset role;
+
+-- ---------- 2. a member reads none of another member's rows --------------------
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"22222222-2222-4222-8222-222222222222"}', false);
+do $$
+declare
+  t text;
+  n int;
+  member_tables text[] := array[
+    'invest_accounts','invest_positions','invest_watchlist',
+    'invest_news_source_mutes','invest_strategies','invest_signals',
+    'invest_orders','invest_order_fills','invest_bot_runs','invest_theses',
+    'invest_check_answers','invest_thesis_events','invest_goals',
+    'invest_decisions','invest_charters','invest_scan_items','invest_memories',
+    'invest_memory_items','invest_user_profile','invest_book_snapshots',
+    'invest_cash_events','invest_recurring_contributions',
+    'invest_stress_scenarios','agent_suggestions','invest_chat_threads',
+    'invest_chat_messages','invest_chat_attachments','profiles','invest_access'
+  ];
+begin
+  foreach t in array member_tables loop
+    execute format('select count(*) from public.%I where user_id = ''11111111-1111-4111-8111-111111111111''', t) into n;
+    perform rlstest.expect(format('member reads none of another''s %s', t), n = 0, format('%s rows', n));
+  end loop;
+  -- Their own vault rows, and no one else's.
+  select count(*) into n from public.invest_memory_items;
+  perform rlstest.expect('member''s vault holds only their rows', n = 1, format('%s rows', n));
+end $$;
+reset role;
+
+-- ---------- 3. a stranger reaches nothing --------------------------------------
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"33333333-3333-4333-8333-333333333333"}', false);
+do $$
+declare
+  t text;
+  n int;
+  member_tables text[] := array[
+    'invest_accounts','invest_positions','invest_watchlist',
+    'invest_news_source_mutes','invest_strategies','invest_signals',
+    'invest_orders','invest_order_fills','invest_bot_runs','invest_theses',
+    'invest_check_answers','invest_thesis_events','invest_goals',
+    'invest_decisions','invest_charters','invest_scan_items','invest_memories',
+    'invest_memory_items','invest_user_profile','invest_book_snapshots',
+    'invest_cash_events','invest_recurring_contributions',
+    'invest_stress_scenarios','agent_suggestions','invest_chat_threads',
+    'invest_chat_messages','invest_chat_attachments','profiles','invest_access'
+  ];
+begin
+  foreach t in array member_tables loop
+    execute format('select count(*) from public.%I', t) into n;
+    perform rlstest.expect(format('stranger reads no %s', t), n = 0, format('%s rows', n));
+  end loop;
+  select count(*) into n from public.invest_market_news;
+  perform rlstest.expect('stranger reads no shared news', n = 0, format('%s rows', n));
+  select count(*) into n from public.fx_rates;
+  perform rlstest.expect('stranger reads no fx rates', n = 0, format('%s rows', n));
+  select count(*) into n from public.invest_benchmark_marks;
+  perform rlstest.expect('stranger reads no benchmark marks', n = 0, format('%s rows', n));
+  select count(*) into n from public.invest_invite_requests;
+  perform rlstest.expect('stranger reads no invite requests', n = 0, format('%s rows', n));
+  select count(*) into n from storage.objects;
+  perform rlstest.expect('stranger reads no chat objects', n = 0, format('%s rows', n));
+  perform rlstest.expect_err('stranger cannot insert a watchlist row',
+    $t$insert into public.invest_watchlist (user_id, asset_class, symbol)
+      values ('33333333-3333-4333-8333-333333333333', 'etf', 'X.TO')$t$,
+    '42501');
+end $$;
+reset role;
+
+-- ---------- 4. the public key alone reaches nothing ----------------------------
+set role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', false);
+do $$
+declare
+  t text;
+  n int;
+  member_tables text[] := array[
+    'invest_accounts','invest_positions','invest_watchlist',
+    'invest_news_source_mutes','invest_strategies','invest_signals',
+    'invest_orders','invest_order_fills','invest_bot_runs','invest_theses',
+    'invest_check_answers','invest_thesis_events','invest_goals',
+    'invest_decisions','invest_charters','invest_scan_items','invest_memories',
+    'invest_memory_items','invest_user_profile','invest_book_snapshots',
+    'invest_cash_events','invest_recurring_contributions',
+    'invest_stress_scenarios','agent_suggestions','invest_chat_threads',
+    'invest_chat_messages','invest_chat_attachments','profiles','invest_access'
+  ];
+begin
+  foreach t in array member_tables loop
+    -- The vault revokes ALL from anon: permission denied, not empty rows.
+    continue when t = 'invest_memory_items';
+    execute format('select count(*) from public.%I', t) into n;
+    perform rlstest.expect(format('anon reads no %s', t), n = 0, format('%s rows', n));
+  end loop;
+  perform rlstest.expect_err('anon is denied the memory vault outright',
+    'select * from public.invest_memory_items limit 1', '42501');
+  select count(*) into n from public.invest_market_news;
+  perform rlstest.expect('anon reads no shared news', n = 0, format('%s rows', n));
+  perform rlstest.expect_err('anon is denied invite requests outright',
+    'select count(*) from public.invest_invite_requests', '42501');
+  perform rlstest.expect_err('anon cannot call the memory RPCs',
+    'select public.invest_memory_revoke_all()', '42501');
+  perform rlstest.expect_err('anon cannot confirm a memory',
+    $t$select public.invest_memory_confirm('17171717-2222-4222-8222-222222222222')$t$, '42501');
+  select count(*) into n from storage.objects;
+  perform rlstest.expect('anon reads no chat objects', n = 0, format('%s rows', n));
+end $$;
+reset role;
+
+-- ---------- 5. a member writes only as themselves -------------------------------
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"22222222-2222-4222-8222-222222222222"}', false);
+do $$
+declare n int;
+begin
+  perform rlstest.expect_err('member cannot insert as another user',
+    $t$insert into public.invest_watchlist (user_id, asset_class, symbol)
+      values ('11111111-1111-4111-8111-111111111111', 'etf', 'X.TO')$t$,
+    '42501');
+  update public.invest_watchlist set created_at = now() where true;
+  get diagnostics n = row_count;
+  perform rlstest.expect('member update touches only own rows', n = 0, format('%s rows', n));
+  delete from public.invest_watchlist where true;
+  get diagnostics n = row_count;
+  perform rlstest.expect('member delete touches only own rows', n = 0, format('%s rows', n));
+end $$;
+reset role;
+
+-- ---------- 6. ledger tables are read-only to clients --------------------------
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"11111111-1111-4111-8111-111111111111"}', false);
+do $$
+begin
+  perform rlstest.expect_err('client cannot insert a cash event',
+    $t$insert into public.invest_cash_events (user_id, account_id, kind, amount, currency)
+      values ('11111111-1111-4111-8111-111111111111',
+              'aaaaaaaa-1111-4111-8111-111111111111', 'deposit', 1, 'CAD')$t$);
+  perform rlstest.expect_err('client cannot update a cash event',
+    $t$update public.invest_cash_events set amount = 2
+      where user_id = '11111111-1111-4111-8111-111111111111'$t$);
+  perform rlstest.expect_err('client cannot delete a cash event',
+    $t$delete from public.invest_cash_events
+      where user_id = '11111111-1111-4111-8111-111111111111'$t$);
+  perform rlstest.expect_err('client cannot insert a fill',
+    $t$insert into public.invest_order_fills (user_id, order_id, account_id, asset_class, symbol, side, quantity, price)
+      values ('11111111-1111-4111-8111-111111111111',
+              'cccccccc-2222-4222-8222-222222222222',
+              'aaaaaaaa-1111-4111-8111-111111111111', 'etf', 'XEQT.TO', 'buy', 1, 1)$t$);
+  perform rlstest.expect_err('client cannot insert a bot run',
+    $t$insert into public.invest_bot_runs (user_id, strategy_id, status)
+      values ('11111111-1111-4111-8111-111111111111',
+              'bbbbbbbb-1111-4111-8111-111111111111', 'done')$t$);
+end $$;
+reset role;
+
+-- ---------- 7. verdicts and transitions ----------------------------------------
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"11111111-1111-4111-8111-111111111111"}', false);
+do $$
+declare
+  st text; ep numeric; n int; v int;
+begin
+  -- Orders: a client files drafts only; approve/cancel from draft/queued.
+  insert into public.invest_orders (user_id, account_id, asset_class, symbol, side, quantity, mode, status, executed_price)
+  values ('11111111-1111-4111-8111-111111111111',
+          'aaaaaaaa-1111-4111-8111-111111111111', 'etf', 'VFV.TO', 'buy', 1, 'paper', 'executed', 42)
+  returning status, coalesce(executed_price, -1) into st, ep;
+  perform rlstest.expect('client order insert is forced to draft, no fill price',
+    st = 'draft' and ep = -1, format('status=%s executed_price=%s', st, ep));
+
+  update public.invest_orders set status = 'queued'
+   where id = 'cccccccc-1111-4111-8111-111111111111';
+  get diagnostics n = row_count;
+  perform rlstest.expect('member can queue a draft order', n = 1, format('%s rows', n));
+
+  update public.invest_orders set status = 'cancelled'
+   where id = 'cccccccc-1111-4111-8111-111111111111';
+  get diagnostics n = row_count;
+  perform rlstest.expect('member can cancel an open order', n = 1, format('%s rows', n));
+
+  perform rlstest.expect_err('a closed order stays closed (order_not_open)',
+    $t$update public.invest_orders set status = 'queued'
+      where id = 'cccccccc-1111-4111-8111-111111111111'$t$,
+    '23514');
+  perform rlstest.expect_err('an executed order cannot be reopened',
+    $t$update public.invest_orders set status = 'cancelled'
+      where id = 'cccccccc-2222-4222-8222-222222222222'$t$,
+    '23514');
+
+  -- Theses: a client cannot write a verdict.
+  insert into public.invest_theses (user_id, asset_class, symbol, thesis, intent, checks, status)
+  values ('11111111-1111-4111-8111-111111111111', 'etf', 'Z.TO', 'x', 'core', '[]', 'broken')
+  returning status into st;
+  perform rlstest.expect('client thesis insert starts unscanned', st = 'unscanned', st);
+
+  update public.invest_theses set status = 'broken'
+   where id = 'dddddddd-1111-4111-8111-111111111111' returning status into st;
+  perform rlstest.expect('client cannot write a thesis verdict', st = 'healthy', st);
+
+  -- Signals: triage columns only.
+  update public.invest_signals set status = 'acknowledged', title = 'forged'
+   where user_id = '11111111-1111-4111-8111-111111111111'
+     and title = 't' returning title into st;
+  perform rlstest.expect('signal triage keeps server fields', st = 't', st);
+  perform rlstest.expect_err('client cannot insert a signal',
+    $t$insert into public.invest_signals (user_id, kind, title, body, status)
+      values ('11111111-1111-4111-8111-111111111111', 'alert', 'x', 'y', 'new')$t$);
+
+  -- Suggestions: pending <-> dismissed only.
+  update public.agent_suggestions set status = 'dismissed'
+   where id = '13131313-1111-4111-8111-111111111111';
+  get diagnostics n = row_count;
+  perform rlstest.expect('member can dismiss a suggestion', n = 1, format('%s rows', n));
+  perform rlstest.expect_err('a suggestion cannot take another transition',
+    $t$update public.agent_suggestions set status = 'accepted'
+      where id = '13131313-1111-4111-8111-111111111111'$t$,
+    '23514');
+
+  -- Accounts: cash_balance is server-written only.
+  update public.invest_accounts set cash_balance = 999999
+   where id = 'aaaaaaaa-1111-4111-8111-111111111111' returning cash_balance into ep;
+  perform rlstest.expect('client cannot write cash_balance', ep = 1000, ep::text);
+
+  -- Charters: client files and edits drafts; a signed version is a record.
+  insert into public.invest_charters (user_id, version, status, body)
+  values ('11111111-1111-4111-8111-111111111111', 9, 'signed', '{"forged":true}'::jsonb)
+  returning status, version into st, v;
+  perform rlstest.expect('client charter insert is forced to draft v0',
+    st = 'draft' and v = 0, format('status=%s version=%s', st, v));
+  perform rlstest.expect_err('a second draft charter is refused',
+    $t$insert into public.invest_charters (user_id, version, status, body)
+     values ('11111111-1111-4111-8111-111111111111', 9, 'signed', '{"forged":true}'::jsonb)$t$,
+    '23505');
+  update public.invest_charters set body = '{"forged":true}'::jsonb
+   where id = 'ffffffff-1111-4111-8111-111111111111';
+  get diagnostics n = row_count;
+  perform rlstest.expect('a signed charter is not a client draft', n = 0, format('%s rows', n));
+end $$;
+reset role;
+
+-- ---------- 8. shared reads gate on the grant -----------------------------------
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"11111111-1111-4111-8111-111111111111"}', false);
+do $$
+declare n int;
+begin
+  select count(*) into n from public.invest_market_news;
+  perform rlstest.expect('member reads the shared news', n >= 1, format('%s rows', n));
+  select count(*) into n from public.invest_market_snapshots where source = 'feed';
+  perform rlstest.expect('member reads shared snapshots', n >= 1, format('%s rows', n));
+  select count(*) into n from public.invest_market_snapshots where source = 'manual';
+  perform rlstest.expect('member reads own manual snapshots', n >= 1, format('%s rows', n));
+  perform rlstest.expect_err('member cannot write a feed snapshot',
+    $t$insert into public.invest_market_snapshots (asset_class, symbol, source, price)
+      values ('etf', 'XEQT.TO', 'feed', 1)$t$,
+    '42501');
+end $$;
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"22222222-2222-4222-8222-222222222222"}', false);
+do $$
+declare n int;
+begin
+  select count(*) into n from public.invest_market_snapshots where source = 'manual';
+  perform rlstest.expect('member reads no other member''s manual snapshots', n = 0, format('%s rows', n));
+end $$;
+reset role;
+
+-- ---------- 9. AI tables are server-only ----------------------------------------
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"11111111-1111-4111-8111-111111111111"}', false);
+do $$
+declare n int;
+begin
+  select count(*) into n from public.ai_usage_claims;
+  perform rlstest.expect('member reads no usage claims', n = 0, format('%s rows', n));
+  select count(*) into n from public.ai_telemetry_events;
+  perform rlstest.expect('member reads no telemetry', n = 0, format('%s rows', n));
+  perform rlstest.expect_err('member cannot insert a usage claim',
+    $t$insert into public.ai_usage_claims (user_id, route)
+      values ('11111111-1111-4111-8111-111111111111', 'chat')$t$,
+    '42501');
+  perform rlstest.expect_err('member cannot call ai_claim_usage',
+    $t$select public.ai_claim_usage('11111111-1111-4111-8111-111111111111', 'chat', 1, 10, 400)$t$,
+    '42501');
+  select count(*) into n from public.ai_model_providers;
+  perform rlstest.expect('member reads no provider rows', n = 0, format('%s rows', n));
+  select count(*) into n from public.ai_staff_notices;
+  perform rlstest.expect('member reads no staff notices', n = 0, format('%s rows', n));
+end $$;
+reset role;
+
+-- ---------- 10. the grant is checked live ----------------------------------------
+-- Delete u2's grant: the same claims stop reaching even their own rows.
+delete from public.invest_access where user_id = '22222222-2222-4222-8222-222222222222';
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"22222222-2222-4222-8222-222222222222"}', false);
+do $$
+declare n int;
+begin
+  select count(*) into n from public.invest_watchlist;
+  perform rlstest.expect('a lapsed grant reads nothing', n = 0, format('%s rows', n));
+  select count(*) into n from public.invest_memory_items;
+  perform rlstest.expect('a lapsed grant''s vault reads nothing', n = 0, format('%s rows', n));
+  perform rlstest.expect_err('a lapsed grant writes nothing',
+    $t$insert into public.invest_watchlist (user_id, asset_class, symbol)
+      values ('22222222-2222-4222-8222-222222222222', 'etf', 'X.TO')$t$,
+    '42501');
+end $$;
+reset role;
+insert into public.invest_access (user_id, role, granted_by)
+values ('22222222-2222-4222-8222-222222222222', 'client', 'test')
+on conflict (user_id) do nothing;
+
+-- ---------- 11. the memory vault -------------------------------------------------
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"11111111-1111-4111-8111-111111111111"}', false);
+do $$
+declare
+  r jsonb; s jsonb; e bigint; rev bigint; before_rev bigint; before_epoch bigint;
+  n int; ok boolean; seq_after_grant bigint; seq_after_replay bigint;
+begin
+  -- Client INSERT privilege is retired: creation is the versioned RPC.
+  perform rlstest.expect_err('direct memory table insert is retired',
+    $t$insert into public.invest_memory_items (id, user_id, domain, kind, text, source)
+      values ('17171717-4444-4444-8444-444444444444',
+              '11111111-1111-4111-8111-111111111111', 'invest', 'fact', 'typed', 'member_entered')$t$,
+    '42501');
+
+  -- Column grants: consent and confirmation never move by a plain update.
+  perform rlstest.expect_err('consent is RPC-only (memory column grant)',
+    $t$update public.invest_memory_items set assistant_consent_at = now()
+      where id = '17171717-1111-4111-8111-111111111111'$t$,
+    '42501');
+  perform rlstest.expect_err('confirmation is RPC-only',
+    $t$update public.invest_memory_items set confirmed_at = now()
+      where id = '17171717-2222-4222-8222-222222222222'$t$,
+    '42501');
+
+  -- Legacy positive RPCs fail closed. Legacy withdrawal still works because
+  -- it can only reduce access and it advances the same row revision.
+  perform rlstest.expect_err('legacy confirmation requires the versioned RPC',
+    $t$select public.invest_memory_confirm('17171717-1111-4111-8111-111111111111')$t$,
+    'P0001');
+  perform rlstest.expect_err('legacy positive consent requires the versioned RPC',
+    $t$select public.invest_memory_set_consent('17171717-1111-4111-8111-111111111111', true)$t$,
+    'P0001');
+  perform public.invest_memory_set_consent('17171717-1111-4111-8111-111111111111', false);
+  select assistant_consent_at is null and confirmed_at is not null and consent_revision = 1 into ok
+    from public.invest_memory_items where id = '17171717-1111-4111-8111-111111111111';
+  perform rlstest.expect('legacy withdrawal clears consent and advances revision', ok);
+
+  -- A versioned grant carries the account epoch and the row revision the
+  -- caller actually observed.
+  s := public.invest_memory_v2_state('17171717-1111-4111-8111-111111111111');
+  e := (s->>'epoch')::bigint;
+  rev := (s#>>'{state,revision}')::bigint;
+  r := public.invest_memory_v2_apply('aaaaaaaa-0000-4000-8000-000000000001',
+    'grant', '17171717-1111-4111-8111-111111111111', e, rev, null);
+  perform rlstest.expect('versioned grant is accepted', r->>'result' = 'ok', r::text);
+  select consent_revision, change_seq into before_rev, seq_after_grant
+    from public.invest_memory_items where id = '17171717-1111-4111-8111-111111111111';
+  perform rlstest.expect('versioned grant advances the row revision', before_rev = rev + 1,
+    format('before %s after %s', rev, before_rev));
+
+  -- Exact replay returns the recorded receipt but performs no second write.
+  r := public.invest_memory_v2_apply('aaaaaaaa-0000-4000-8000-000000000001',
+    'grant', '17171717-1111-4111-8111-111111111111', e, rev, null);
+  select change_seq into seq_after_replay from public.invest_memory_items
+    where id = '17171717-1111-4111-8111-111111111111';
+  perform rlstest.expect('exact grant replay does not mutate again',
+    r->>'result' = 'ok' and seq_after_replay = seq_after_grant, r::text);
+
+  -- Withdrawal is unconditional. Replaying the earlier exact grant after it
+  -- returns the historical receipt, but cannot resurrect authorization.
+  r := public.invest_memory_v2_apply('aaaaaaaa-0000-4000-8000-000000000002',
+    'withdraw', '17171717-1111-4111-8111-111111111111', null, null, null);
+  perform rlstest.expect('versioned withdrawal is accepted', r->>'result' = 'ok', r::text);
+  r := public.invest_memory_v2_apply('aaaaaaaa-0000-4000-8000-000000000001',
+    'grant', '17171717-1111-4111-8111-111111111111', e, rev, null);
+  select assistant_consent_at is null and consent_revision = before_rev + 1 into ok
+    from public.invest_memory_items where id = '17171717-1111-4111-8111-111111111111';
+  perform rlstest.expect('grant replay after withdrawal cannot restore access', ok, r::text);
+
+  -- Reusing the operation identity with altered versions is a key conflict.
+  r := public.invest_memory_v2_apply('aaaaaaaa-0000-4000-8000-000000000001',
+    'grant', '17171717-1111-4111-8111-111111111111', e, rev + 1, null);
+  perform rlstest.expect('altered operation identity is a key conflict',
+    r->>'result' = 'key_conflict', r::text);
+
+  -- A different positive operation based on the pre-withdrawal row version
+  -- is stale and cannot restore access either.
+  r := public.invest_memory_v2_apply('aaaaaaaa-0000-4000-8000-000000000003',
+    'grant', '17171717-1111-4111-8111-111111111111', e, rev, null);
+  perform rlstest.expect('stale positive grant is rejected', r->>'result' = 'stale', r::text);
+  select assistant_consent_at is null into ok from public.invest_memory_items
+    where id = '17171717-1111-4111-8111-111111111111';
+  perform rlstest.expect('stale positive grant leaves access withdrawn', ok);
+
+  -- Account-wide withdrawal increments the product-local epoch. A positive
+  -- operation carrying the old epoch is then stale even if its row revision
+  -- happens to match.
+  s := public.invest_memory_v2_state(null);
+  before_epoch := (s->>'epoch')::bigint;
+  perform public.invest_memory_revoke_all();
+  s := public.invest_memory_v2_state(null);
+  e := (s->>'epoch')::bigint;
+  perform rlstest.expect('legacy revoke all advances the account epoch',
+    e = before_epoch + 1, format('before %s after %s', before_epoch, e));
+  r := public.invest_memory_v2_apply('aaaaaaaa-0000-4000-8000-000000000004',
+    'grant', '17171717-1111-4111-8111-111111111111', before_epoch, before_rev + 1, null);
+  perform rlstest.expect('positive grant with a pre-revocation epoch is stale',
+    r->>'result' = 'stale', r::text);
+
+  -- Versioned creation derives ownership, product, scope and authorization
+  -- timestamps server-side. The receipt records a digest, never the text.
+  s := public.invest_memory_v2_state(null);
+  e := (s->>'epoch')::bigint;
+  r := public.invest_memory_v2_create('aaaaaaaa-0000-4000-8000-000000000010',
+    '17171717-4444-4444-8444-444444444444', e, true,
+    '{"kind":"fact","text":"versioned create","source":"member_entered","provenance":[]}'::jsonb);
+  perform rlstest.expect('versioned positive creation is accepted', r->>'result' = 'ok', r::text);
+  select confirmed_at is not null and assistant_consent_at is not null and consent_revision = 0
+    into ok from public.invest_memory_items
+   where id = '17171717-4444-4444-8444-444444444444';
+  perform rlstest.expect('versioned creation writes explicit consent state', ok);
+
+  r := public.invest_memory_v2_create('aaaaaaaa-0000-4000-8000-000000000010',
+    '17171717-4444-4444-8444-444444444444', e, true,
+    '{"kind":"fact","text":"versioned create","source":"member_entered","provenance":[]}'::jsonb);
+  perform rlstest.expect('exact creation replay returns the receipt', r->>'result' = 'ok', r::text);
+  r := public.invest_memory_v2_create('aaaaaaaa-0000-4000-8000-000000000010',
+    '17171717-4444-4444-8444-444444444444', e, false,
+    '{"kind":"fact","text":"versioned create","source":"member_entered","provenance":[]}'::jsonb);
+  perform rlstest.expect('altered creation operation identity is a key conflict',
+    r->>'result' = 'key_conflict', r::text);
+
+  r := public.invest_memory_v2_create('aaaaaaaa-0000-4000-8000-000000000011',
+    '17171717-5555-4555-8555-555555555555', e + 99, true,
+    '{"kind":"fact","text":"stale create","source":"member_entered"}'::jsonb);
+  perform rlstest.expect('stale positive creation is rejected', r->>'result' = 'stale', r::text);
+  select count(*) into n from public.invest_memory_items
+   where id = '17171717-5555-4555-8555-555555555555';
+  perform rlstest.expect('stale creation stores no server row', n = 0, format('%s rows', n));
+
+  r := public.invest_memory_v2_create('aaaaaaaa-0000-4000-8000-000000000012',
+    '17171717-6666-4666-8666-666666666666', e, true,
+    '{"kind":"fact","text":"imported","source":"imported"}'::jsonb);
+  perform rlstest.expect('imported positive creation is denied', r->>'result' = 'denied', r::text);
+  select count(*) into n from public.invest_memory_items
+   where id = '17171717-6666-4666-8666-666666666666';
+  perform rlstest.expect('denied imported creation stores no server row', n = 0, format('%s rows', n));
+
+  -- Confirmation of the model-proposed fixture is versioned too; it carries
+  -- the row revision advanced by the account-wide withdrawal.
+  s := public.invest_memory_v2_state('17171717-2222-4222-8222-222222222222');
+  e := (s->>'epoch')::bigint;
+  rev := (s#>>'{state,revision}')::bigint;
+  r := public.invest_memory_v2_apply('aaaaaaaa-0000-4000-8000-000000000020',
+    'confirm', '17171717-2222-4222-8222-222222222222', e, rev, true);
+  perform rlstest.expect('versioned confirmation with consent is accepted', r->>'result' = 'ok', r::text);
+  select confirmed_at is not null and assistant_consent_at is not null into ok
+    from public.invest_memory_items where id = '17171717-2222-4222-8222-222222222222';
+  perform rlstest.expect('versioned confirmation writes confirmation and consent', ok);
+
+  -- Context remains exactly confirmed + consented + live.
+  select count(*) into n from public.invest_memory_context;
+  perform rlstest.expect('context view holds consented confirmed rows', n >= 2, format('%s rows', n));
+  r := public.invest_memory_v2_apply('aaaaaaaa-0000-4000-8000-000000000021',
+    'withdraw', '17171717-2222-4222-8222-222222222222', null, null, null);
+  select count(*) into n from public.invest_memory_context
+   where id = '17171717-2222-4222-8222-222222222222';
+  perform rlstest.expect('withdrawn versioned confirmation leaves context', n = 0, format('%s rows', n));
+
+  -- Another member's row is not visible to the versioned writer.
+  s := public.invest_memory_v2_state(null);
+  r := public.invest_memory_v2_apply('aaaaaaaa-0000-4000-8000-000000000030',
+    'grant', '17171717-3333-4333-8333-333333333333', (s->>'epoch')::bigint, 0, null);
+  perform rlstest.expect('cross-owner versioned operation is not found', r->>'result' = 'not_found', r::text);
+
+  -- Deletion is a versioned, receipted tombstone. Repeating it is safe; the
+  -- tombstone itself remains final.
+  r := public.invest_memory_v2_apply('aaaaaaaa-0000-4000-8000-000000000040',
+    'delete', '17171717-4444-4444-8444-444444444444', null, null, null);
+  perform rlstest.expect('versioned deletion is accepted', r->>'result' = 'ok', r::text);
+  r := public.invest_memory_v2_apply('aaaaaaaa-0000-4000-8000-000000000040',
+    'delete', '17171717-4444-4444-8444-444444444444', null, null, null);
+  perform rlstest.expect('exact deletion replay is safe', r->>'result' = 'ok', r::text);
+  perform rlstest.expect_err('a tombstone is final (memory_deleted)',
+    $t$update public.invest_memory_items set text = 'back'
+      where id = '17171717-4444-4444-8444-444444444444'$t$,
+    'P0001');
+  perform rlstest.expect_err('direct memory delete privilege is retired',
+    $t$delete from public.invest_memory_items
+      where id = '17171717-1111-4111-8111-111111111111'$t$,
+    '42501');
+
+  -- Neither consent epoch nor receipt internals are client-readable tables.
+  perform rlstest.expect_err('consent epoch table is not client-readable',
+    $t$select count(*) from public.invest_memory_consent_epoch$t$,
+    '42501');
+  perform rlstest.expect_err('consent receipts are not client-readable',
+    $t$select count(*) from public.invest_memory_consent_receipts$t$,
+    '42501');
+
+  -- Both pull feeds carry only the caller's rows; the v2 feed is ordered by
+  -- a mutation sequence rather than wall-clock update time.
+  select count(*) into n
+    from public.invest_memory_changes()
+   where user_id = '22222222-2222-4222-8222-222222222222';
+  perform rlstest.expect('legacy changes feed carries only the caller''s rows', n = 0, format('%s rows', n));
+  select count(*) into n
+    from public.invest_memory_v2_changes(0, 500)
+   where user_id = '22222222-2222-4222-8222-222222222222';
+  perform rlstest.expect('versioned changes feed carries only the caller''s rows', n = 0, format('%s rows', n));
+  select count(*) into n from (
+    select change_seq, lag(change_seq) over (order by change_seq) as prior
+      from public.invest_memory_v2_changes(0, 500)
+  ) ordered where prior is not null and change_seq <= prior;
+  perform rlstest.expect('versioned changes feed is sequence ordered', n = 0, format('%s rows', n));
+end $$;
+reset role;
+
+-- ---------- 12. chat storage -----------------------------------------------------
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"11111111-1111-4111-8111-111111111111"}', false);
+do $$
+declare n int;
+begin
+  select count(*) into n from storage.objects;
+  perform rlstest.expect('member reads objects under their folder', n >= 1, format('%s rows', n));
+end $$;
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"22222222-2222-4222-8222-222222222222"}', false);
+do $$
+declare n int;
+begin
+  select count(*) into n from storage.objects;
+  perform rlstest.expect('member reads no other member''s objects', n = 0, format('%s rows', n));
+end $$;
+reset role;
+
+
+-- ---------- 13. ADR-0036 internal tier ---------------------------------------
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"11111111-1111-4111-8111-111111111111","email":"u1@test.dev"}', false);
+do $$
+declare n int;
+begin
+  select count(*) into n from public.invest_calls;
+  perform rlstest.expect('external holder reads no calls, even their own row', n = 0, format('%s rows', n));
+  select count(*) into n from public.invest_call_scores;
+  perform rlstest.expect('external holder reads no call scores', n = 0, format('%s rows', n));
+  select count(*) into n from public.invest_idea_themes;
+  perform rlstest.expect('external holder reads no idea themes', n = 0, format('%s rows', n));
+  select count(*) into n from public.agent_suggestions where kind = 'idea';
+  perform rlstest.expect('external holder reads no idea cards', n = 0, format('%s rows', n));
+end $$;
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"44444444-4444-4444-8444-444444444444","email":"staff@dutiva.ca"}', false);
+do $$
+declare n int;
+begin
+  select count(*) into n from public.invest_calls;
+  perform rlstest.expect('internal holder reads only their own call', n = 1, format('%s rows', n));
+  select count(*) into n from public.invest_call_scores;
+  perform rlstest.expect('internal holder reads only their own call score', n = 1, format('%s rows', n));
+  select count(*) into n from public.invest_idea_themes;
+  perform rlstest.expect('internal holder reads only their own themes', n = 1, format('%s rows', n));
+  select count(*) into n from public.agent_suggestions where kind = 'idea';
+  perform rlstest.expect('internal holder reads only their own idea card', n = 1, format('%s rows', n));
+end $$;
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"33333333-3333-4333-8333-333333333333","email":"u3@test.dev"}', false);
+do $$
+declare n int;
+begin
+  select count(*) into n from public.invest_calls;
+  perform rlstest.expect('stranger reads no calls', n = 0, format('%s rows', n));
+  select count(*) into n from public.invest_idea_themes;
+  perform rlstest.expect('stranger reads no idea themes', n = 0, format('%s rows', n));
+end $$;
+reset role;
+
+-- ---------- report ---------------------------------------------------------------
+do $$
+declare
+  failed int; total int; line text;
+begin
+  select count(*), count(*) filter (where not pass) into total, failed from rlstest.results;
+  for line in select format('FAIL %s — %s', label, coalesce(detail, ''))
+                from rlstest.results where not pass order by label loop
+    raise warning '%', line;
+  end loop;
+  raise notice 'rls_enumeration: % checks, % failed', total, failed;
+  if failed > 0 then
+    raise exception 'rls_enumeration failed: % of % checks', failed, total;
+  end if;
+end $$;

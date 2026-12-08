@@ -1,0 +1,108 @@
+import { assert, assertEquals } from "jsr:@std/assert";
+import {
+  annualizedVol,
+  dailyStats,
+  markFresh,
+  priceString,
+  quoteFromChart,
+  quoteTime,
+  rsi,
+} from "./market.ts";
+
+const rising = Array.from({ length: 260 }, (_, i) => i + 1); // 1..260, every day up
+const falling = [...rising].reverse();
+
+Deno.test("rsi is 100 on a monotonic rally, ~0 on a monotonic slide", () => {
+  assertEquals(rsi(rising), 100);
+  const down = rsi(falling);
+  assert(down !== null && down < 5);
+  // Flat tape has no directional edge — 50, not 100.
+  assertEquals(rsi(new Array(30).fill(100)), 50);
+  assertEquals(rsi([1, 2, 3]), null); // too short for the period
+});
+
+Deno.test("annualizedVol is null on a short series, positive on real tape", () => {
+  assertEquals(annualizedVol([1, 2, 3]), null);
+  const v = annualizedVol(rising);
+  assert(v !== null && v > 0);
+  // A flat tape has zero volatility.
+  assertEquals(annualizedVol(new Array(40).fill(100)), 0);
+});
+
+Deno.test("dailyStats derives every snapshot column from the close series", () => {
+  const s = dailyStats(rising);
+  assertEquals(s.prevClose, "259");
+  assertEquals(s.ma50, "235.5"); // mean of 211..260
+  assertEquals(s.ma200, "160.5"); // mean of 61..260
+  assertEquals(s.rsi14, 100);
+  assertEquals(s.return7d, 2.77); // 260 vs 253
+  assertEquals(s.return30d, 13.04); // 260 vs 230
+  assertEquals(s.week52High, "260");
+  assertEquals(s.week52Low, "1");
+  assertEquals(s.closes30d.length, 30);
+  assertEquals(s.closes30d[29], 260);
+});
+
+Deno.test("dailyStats degrades on a short series rather than fabricating", () => {
+  const s = dailyStats([10, 11, 12]);
+  assertEquals(s.prevClose, "11");
+  assertEquals(s.ma50, null);
+  assertEquals(s.ma200, null);
+  assertEquals(s.rsi14, null);
+  assertEquals(s.return30d, null);
+  assertEquals(s.closes30d, [10, 11, 12]);
+});
+
+Deno.test("markFresh honours the ttl gate", () => {
+  const now = new Date("2026-01-01T12:00:00Z");
+  assert(markFresh("2026-01-01T07:00:00Z", now, 6 * 3_600_000));
+  assert(!markFresh("2026-01-01T05:59:00Z", now, 6 * 3_600_000));
+  assert(!markFresh(null, now, 6 * 3_600_000));
+});
+
+Deno.test("quoteTime keeps the market's own timestamp, falls back to now", () => {
+  const now = new Date("2026-11-01T19:00:00Z");
+  // Friday 2026-10-30 20:00 UTC close, read on Sunday — stays Friday.
+  assertEquals(quoteTime(1793390400, now), "2026-10-30T20:00:00.000Z");
+  assertEquals(quoteTime(undefined, now), now.toISOString());
+  assertEquals(quoteTime("x", now), now.toISOString());
+  // A timestamp from the future is not trusted.
+  assertEquals(quoteTime(now.getTime() / 1000 + 3600, now), now.toISOString());
+});
+
+Deno.test("dailyStats keeps significant figures on sub-cent assets", () => {
+  const closes = Array.from({ length: 60 }, (_, i) => 0.00001234 + i * 1e-9);
+  const s = dailyStats(closes);
+  assert(s.prevClose !== "0" && Number(s.prevClose) > 0);
+  assertEquals(s.prevClose, "0.000012398");
+  assertEquals(s.week52Low, "0.00001234");
+  assert(s.ma50 !== null && Number(s.ma50) > 0);
+  assert(s.closes30d.every((c) => c > 0));
+  // ordinary prices keep at least 4dp, 8 significant figures
+  assertEquals(priceString(123.456789), "123.45679");
+  assertEquals(priceString(259), "259");
+});
+
+Deno.test("quoteFromChart prefers the quote's own previous close", () => {
+  const chart = (meta: Record<string, unknown>, close: (number | null)[]) => ({
+    chart: { result: [{ meta, indicators: { quote: [{ close }] } }] },
+  });
+  // Pre-open: no partial bar yet, so closes[n-2] is two sessions back.
+  const q = quoteFromChart(
+    "SHOP.TO",
+    chart({ regularMarketPrice: 105, currency: "CAD", previousClose: 104 }, [100, 102, 104]),
+  );
+  assertEquals(q?.prevClose, "104");
+  assertEquals(q?.stats?.prevClose, "104");
+  // chartPreviousClose on range=1y is a year old — never used.
+  const noMeta = quoteFromChart(
+    "X",
+    chart({ regularMarketPrice: 105, chartPreviousClose: 50 }, [100, 102, 104]),
+  );
+  assertEquals(noMeta?.prevClose, "102");
+  // No series still carries the quote-level close.
+  const bare = quoteFromChart("X", chart({ regularMarketPrice: 10, previousClose: 9.5 }, []));
+  assertEquals(bare?.stats, undefined);
+  assertEquals(bare?.prevClose, "9.5");
+  assertEquals(quoteFromChart("X", { chart: { result: [] } }), null);
+});

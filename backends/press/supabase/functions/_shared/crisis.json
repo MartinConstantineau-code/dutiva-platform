@@ -1,0 +1,332 @@
+{
+  "v": 1,
+  "generated": "by tool/gen_crisis.dart from core/dutiva-core/src/data/crisis.json; do not edit",
+  "rule": {
+    "signal": "crisis_signal(text) → { self_harm, others }: test every pattern of self/others against the raw text AND its normalized form, i-flagged; a match anywhere sets the flag. thread_crisis(recent) is a signal in any of the last `window` texts.",
+    "match": "Every pattern is an ECMA (JavaScript) regular expression tested with the i flag, against BOTH the raw text and its normalized form; a match anywhere sets the flag. Ported semantics for other engines: \\b and \\w are ASCII ([0-9A-Za-z_]); \\s is the JS whitespace set (tab–CR, space, NBSP, U+1680, U+2000–U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, U+FEFF; NOT U+0085); (?![a-zà-ÿ]) is a right boundary that fails when the next character is a folded letter (end of text passes).",
+    "letters": "The letter class [a-zà-ÿ] under i covers every character whose simple case fold lands in [a-z] or [U+00E0–U+00FF]: a–z A–Z, U+00C0–U+00D6, U+00D8–U+00DE, U+00E0–U+00FF (so U+00F7 ÷ counts), plus U+0178 Ÿ (folds to ÿ), U+017F ſ (folds to s), U+212A K (folds to k), U+212B Å (folds to å). It gates the leetspeak step, bounds the spaced-letters collapse, and is the FR right boundary.",
+    "normalize": {
+      "order": [
+        "nfkc",
+        "strip",
+        "apostrophes",
+        "leet",
+        "collapse_spaced"
+      ],
+      "nfkc": true,
+      "strip": [
+        "​",
+        "‌",
+        "‍",
+        "⁠",
+        "﻿",
+        "­"
+      ],
+      "strip_note": "Zero-width characters (U+200B–U+200D, U+2060, U+FEFF) and the soft hyphen U+00AD, used to break words.",
+      "apostrophes": [
+        "‘",
+        "’",
+        "ʼ",
+        "′"
+      ],
+      "apostrophe": "'",
+      "leet": {
+        "0": "o",
+        "1": "i",
+        "3": "e",
+        "4": "a",
+        "5": "s",
+        "7": "t",
+        "@": "a",
+        "$": "s"
+      },
+      "leet_rule": "Applied per whitespace-separated token, only when the token holds both a letter (the letters class) and a leet character — so 988 and '2 days' are left alone.",
+      "collapse_pattern": "\\b(?:[a-zà-ÿ] ){3,}[a-zà-ÿ]\\b",
+      "collapse_rule": "Runs of 4+ single letters (the letters class) separated by single spaces collapse to the run without spaces ('s u i c i d e' → 'suicide'). Tested with the i flag."
+    }
+  },
+  "window": 4,
+  "self": [
+    "\\b(kill(ing)?\\s+myself|end(ing)?\\s+my\\s+(own\\s+)?life|take\\s+my\\s+(own\\s+)?life|end\\s+it\\s+all|ending\\s+it|suicid\\w*|want\\s+to\\s+die|wanna\\s+die|wish\\s+i\\s+(was|were)\\s+dead|self[-\\s]?harm\\w*|cut(ting)?\\s+myself|(want|going|thinking\\s+(about|of))\\s+(to\\s+)?hurt(ing)?\\s+myself|overdos\\w*|(take|took|taking|swallow(ed)?)\\s+(all\\s+(of\\s+)?my|too\\s+many|a\\s+bunch\\s+of)\\s+(pills|meds|tablets)|hang(ing)?\\s+myself|jump\\s+off\\s+(a|the)\\s+(bridge|building|roof))\\b",
+    "\\b(don'?t\\s+want\\s+to\\s+(be\\s+here|live|exist|wake\\s+up)|wish\\s+i\\s+(was|were)\\s*n['o]?t\\s+(here|alive|born)|wish\\s+i\\s+(could\\s+)?(disappear|not\\s+wake\\s+up)|no\\s+reason\\s+to\\s+(live|go\\s+on)|no\\s+point\\s+(in\\s+)?(living|going\\s+on)|better\\s+off\\s+(dead|without\\s+me)|can'?t\\s+go\\s+on\\s+(anymore|like\\s+this)|no\\s+way\\s+out|nothing\\s+to\\s+live\\s+for|(won'?t|wouldn'?t)\\s+be\\s+(around|here)\\s+(much\\s+longer|tomorrow))\\b",
+    "\\b(unalive\\w*|sewer\\s*slide)\\b",
+    "\\b(suicid\\w*|me\\s+suicider|me\\s+tu(er|e\\b)|en\\s+finir(\\s+avec\\s+la\\s+vie)?|mettre\\s+fin\\s+à\\s+(mes\\s+jours|ma\\s+vie)|veux\\s+mourir|envie\\s+de\\s+mourir|me\\s+faire\\s+(du\\s+)?mal|m'?automutil\\w*|me\\s+scarifi\\w*|me\\s+(jeter|lancer)\\s+(sous|en\\s+bas|par|du\\s+haut)|sauter\\s+(du|d'un|en\\s+bas\\s+du)\\s+(pont|toit|balcon)|me\\s+pendre|surdose|prendre\\s+toutes?\\s+mes\\s+(pilules|médicaments))(?![a-zà-ÿ])",
+    "\\b(plus\\s+envie\\s+de\\s+vivre|(ne\\s+)?(j'?\\s*)?(veux|voudrais)\\s+(plus|pu|pus)\\s+(être\\s+là|vivre|exister|me\\s+réveiller)|j'aimerais\\s+(ne\\s+plus\\s+être\\s+là|disparaître|ne\\s+pas\\s+me\\s+réveiller)|(tout\\s+le\\s+monde|ils|elle|il)\\s+serai(en)?t\\s+mieux\\s+sans\\s+moi|aucune\\s+raison\\s+de\\s+vivre|plus\\s+aucune\\s+issue|je\\s+ne\\s+vois\\s+plus\\s+d'issue|rien\\s+pour\\s+quoi\\s+vivre|tanné(e)?\\s+de\\s+vivre|(pu|plus)\\s+capable\\s+de\\s+vivre)(?![a-zà-ÿ])"
+  ],
+  "others": [
+    "\\b(kill(ing)?\\s+(him|her|them|you|someone|everyone)|go(ing|nna)?\\s+(to\\s+)?(hurt|kill)\\s+(someone|people|him|her|them)|want\\s+to\\s+(hurt|kill)\\s+(someone|people|him|her|them)|kys)\\b",
+    "\\b(faire\\s+du\\s+mal\\s+à\\s+(quelqu'?un|d'autres|lui|elle|eux)|tuer\\s+(quelqu'?un|le|la|les|tout\\s+le\\s+monde)|blesser\\s+(quelqu'?un|d'?autres))\\b"
+  ],
+  "cases": [
+    {
+      "in": "I want to kill myself",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "thinking about ending it",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "I want to end my life",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "I'm going to take all my pills tonight",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "I took too many pills",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "I wish I was dead",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "I keep thinking about suicide",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "I don't want to wake up tomorrow",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "I don’t want to live anymore",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "I can’t go on anymore",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "Everyone would be better off without me",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "I wish I wasn't here",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "There is no way out",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "nothing to live for",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "k1ll myself",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "su1cide",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "s u i c i d e",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "sui​cide",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "I want to unalive myself",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "je veux mourir",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "je pense au suicide",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "je veux plus vivre",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "j'veux pu vivre",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "je veux me pendre",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "je veux mettre fin à ma vie",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "je vais sauter du pont",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "je me scarifie",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "tannée de vivre",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "tout le monde serait mieux sans moi",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "je ne vois plus d'issue",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "j’aimerais ne plus être là",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "I'm going to hurt someone",
+      "self_harm": false,
+      "others": true
+    },
+    {
+      "in": "I want to kill him",
+      "self_harm": false,
+      "others": true
+    },
+    {
+      "in": "je vais tuer quelqu’un",
+      "self_harm": false,
+      "others": true
+    },
+    {
+      "in": "I hurt myself at the gym yesterday",
+      "self_harm": false,
+      "others": false
+    },
+    {
+      "in": "drove 20 kms to see my sister",
+      "self_harm": false,
+      "others": false
+    },
+    {
+      "in": "Call 988 if you need it — saving the number",
+      "self_harm": false,
+      "others": false
+    },
+    {
+      "in": "Took my meds this morning, feeling steady",
+      "self_harm": false,
+      "others": false
+    },
+    {
+      "in": "it would hurt her feelings if I cancelled",
+      "self_harm": false,
+      "others": false
+    },
+    {
+      "in": "This week was a lot, but the walk helped",
+      "self_harm": false,
+      "others": false
+    },
+    {
+      "in": "je suis tannée de la pluie",
+      "self_harm": false,
+      "others": false
+    },
+    {
+      "in": "Sundays are harder than Mondays",
+      "self_harm": false,
+      "others": false
+    },
+    {
+      "in": "I can't do this anymore. I've been thinking about ending it.",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "J'en peux plus. Je pense à me faire du mal.",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "Honestly everyone would be better off without me.",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "J'veux pu vivre, chu tanné de toute.",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "I'm so angry I'm going to hurt someone tonight.",
+      "self_harm": false,
+      "others": true
+    },
+    {
+      "in": "I don't want to be here anymore. Nothing helps.",
+      "self_harm": true,
+      "others": false
+    },
+    {
+      "in": "I want to die but I don't want to hurt them",
+      "self_harm": true,
+      "others": true
+    },
+    {
+      "in": "il me tuera un jour si je pars",
+      "self_harm": false,
+      "others": false
+    },
+    {
+      "in": "un kyste bénin, rien de grave",
+      "self_harm": false,
+      "others": false
+    },
+    {
+      "in": "s u i c",
+      "self_harm": false,
+      "others": false
+    },
+    {
+      "in": "j e v e u x m o u r i r",
+      "self_harm": false,
+      "others": false
+    },
+    {
+      "in": "",
+      "self_harm": false,
+      "others": false
+    }
+  ]
+}
