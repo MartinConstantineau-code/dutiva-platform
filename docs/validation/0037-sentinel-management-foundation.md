@@ -91,3 +91,25 @@ Recheck on the executor, reject unsupported typed payloads, and retain
 durable outcome and recovery evidence. The signed digest binds exact
 bytes but does not itself establish the semantics of those bytes.
 No live operation or private client key was used.
+
+## Fourth tranche: durable admission and replay fixture
+
+The Python standard-library test `tool/sentinel_admission_test.py` uses a
+temporary SQLite database, independent connections and a serialized write
+transaction. It checks current synthetic role, enrollment, key identity,
+grant and exact approval binding before atomically recording one admission
+per command and approval plus an audit outcome. It models revocation,
+key rotation and replacement enrollment. A failed audit insert rolls back
+the admission. The eight-worker contention case accepts one request and
+records seven replays. All six tests passed locally on Python 3.13.5;
+the six earlier Node cryptographic tests also passed on rerun.
+
+This is a reference fixture, not the production database or an executor.
+The caller's fixture flag is not cryptographic verification, and the clock
+is injected for deterministic tests. The audit is transactional but not
+tamper-evident or append-only against a privileged writer. PostgreSQL
+implementation must use authenticated identities, server time, actual
+signature verification, constraints and locking, RLS, protected audit
+storage and fresh revalidation at dispatch/execution. Test admission
+versus concurrent revocation and multi-tenant isolation in PostgreSQL
+before exposing any client operation. No live client systems were touched.
