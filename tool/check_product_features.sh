@@ -23,17 +23,14 @@ bridge_features() {
 }
 
 python3 tool/check_product_surface.py
+python3 tool/check_native_product_flags.py
+python3 tool/test_native_product_flags.py
 
 # Android, iOS and desktop read the same per-app native properties. Keep
 # those properties present and pointed at the right product before compiling.
 for product in invest wellness hr careers press ops sentinel library; do
   grep -q -- "--rust-features ${product}" "tool/gen_${product}_bridge.sh" \
     || { echo "tool/gen_${product}_bridge.sh no longer builds the $product feature" >&2; exit 1; }
-  props="apps/$product/cargokit.properties"
-  for build_type in debug profile release; do
-    grep -q "^dutivaBridgeCargoFlags.${build_type}=--no-default-features --features .*\b${product}\b" "$props" \
-      || { echo "missing $product $build_type cargo flags in $props" >&2; exit 1; }
-  done
 done
 
 for product in invest wellness hr careers press ops sentinel library; do
