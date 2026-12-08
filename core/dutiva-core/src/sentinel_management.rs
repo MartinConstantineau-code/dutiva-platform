@@ -385,3 +385,9 @@ mod tests {
         assert_eq!(simulate(&f.input()), Outcome::InvalidPlan);
     }
 }
+
+// The lab lifecycle is compiled only in tests, not in production builds.
+// It deliberately has no device, filesystem, network or provider interface.
+#[cfg(test)]
+#[path = "sentinel_management_lab.rs"]
+mod lab;

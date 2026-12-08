@@ -43,3 +43,25 @@ security execution is introduced by this development boundary.
 No production release or client deployment is claimed. Backend write access,
 test infrastructure and platform choices must be established before live
 execution work.
+
+## Second tranche: test-only execution lifecycle
+
+The `sentinel_management_lab.rs` test module models firewall and encryption
+preflight, a second authorization check at simulated application, single
+application per plan, one unresolved run per tenant/asset, exact-plan
+evidence, reported success distinct from verified success, unknown/partial
+outcomes and recovery observations. It is compiled only with tests. No
+real command, signed envelope, storage, recovery-key handling or adapter
+exists yet. Its boolean inputs model evidence; they are not evidence.
+The in-memory ledger does not prove durable or concurrent replay safety.
+Six additional test cases are authored. Test execution and compilation
+remain pending CI or a compatible local Rust toolchain.
+
+The production enrollment protocol remains a separate backend change:
+administrator-authorized one-use enrollment invitation; proof of possession
+of a device-generated key; immutable tenant/asset/enrollment binding;
+fresh role and revocation reads; durable one-use command admission and
+an independent executor check. Offboarding revokes the enrollment and
+cancels pending work; replacement identity cannot inherit old approvals.
+Actual cryptographic formats, transactions, RLS and adversarial tests must
+be implemented in the Sentinel backend before connecting any executor.
