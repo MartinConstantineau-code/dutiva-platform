@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "platform_base": "abf0875b796c7d50b2aba9176b659cfc2adaf5cd",
+  "sources": [
+    {
+      "product": "wellness",
+      "repo": "dutiva-canada/wellness",
+      "ref": "77526462b4f0e2366e24376102ae537b066fcb3e9b475fe9bc47406bd2b0f65d",
+      "supabase_files": 172,
+      "paths": [
+        "supabase",
+        "scripts/test-db.mjs",
+        "scripts/sync-crisis.mjs",
+        "corpus/README.md"
+      ]
+    },
+    {
+      "product": "invest",
+      "repo": "dutiva-canada/invest",
+      "ref": "6334f9efba10aee8dc624a2140e370fb9acbd1938db46a3196d20907aea9b7ad",
+      "supabase_files": 113,
+      "paths": [
+        "supabase",
+        "api/cron",
+        "scripts/check-migrations.mjs",
+        "scripts/test-rls.mjs",
+        "scripts/sync-crisis.mjs",
+        "scripts/gen-confusables.mjs"
+      ]
+    },
+    {
+      "product": "hr",
+      "repo": "dutiva-canada/hr",
+      "ref": "adfdd4c2638905552928efc61803865b1e7c5ca21b39f4ea33a20b91243235ea",
+      "supabase_files": 442,
+      "paths": [
+        "supabase",
+        "services/attachment-scanner",
+        "scripts/lib",
+        "scripts/check-migrations.mjs",
+        "scripts/check-rls.mjs",
+        "scripts/check-edge-types.mjs",
+        "scripts/migration-ledger.mjs",
+        "scripts/test-advisor-validation.mjs",
+        "scripts/test-candidate-submission-outcome.mjs",
+        "scripts/sync-crisis.mjs",
+        "docs/MIGRATION_LEDGER.md"
+      ]
+    },
+    {
+      "product": "press",
+      "repo": "dutiva-canada/pr",
+      "ref": "69690a8064fbf46ed54800d2b3c5e689fc9a014f426f47b42df5de8a537c0a39",
+      "supabase_files": 61,
+      "paths": [
+        "supabase",
+        "api/newsroom.ts",
+        "newsroom",
+        "deno.json",
+        "deno.lock"
+      ]
+    },
+    {
+      "product": "ops",
+      "repo": "dutiva-canada/ops",
+      "ref": "3577032bae29dd727b7bec12228a0e0158459f3a40bb3f3ffa96afe2323ca7b4",
+      "supabase_files": 54,
+      "paths": [
+        "supabase"
+      ]
+    },
+    {
+      "product": "sentinel",
+      "repo": "dutiva-canada/cyber-security",
+      "ref": "9600b2c4782e225de75c1690ec13abe2861c8165060d129401782eb17b6c50f5",
+      "supabase_files": 45,
+      "paths": [
+        "supabase"
+      ]
+    }
+  ]
+}
