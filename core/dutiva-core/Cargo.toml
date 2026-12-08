@@ -248,7 +248,7 @@ sqlite-wasm-rs = { version = "0.6.3", features = ["sqlcipher", "wasm-bindgen"], 
 # HTTP through the page's XMLHttpRequest (src/http.rs), in a worker.
 wasm-bindgen = { version = "0.2.128", optional = true }
 js-sys = { version = "0.3.105", optional = true }
-web-sys = { version = "0.3.105", features = ["XmlHttpRequest", "XmlHttpRequestResponseType"], optional = true }
+web-sys = { version = "0.3.105", features = ["Blob", "BlobPropertyBag", "MessageEvent", "Url", "Worker", "XmlHttpRequest", "XmlHttpRequestResponseType"], optional = true }
 # lopdf's randomness from the page, as uuid's.
 lopdf = { version = "0.47.0", default-features = false, features = ["wasm_js"], optional = true }
 getrandom = { version = "0.4.3", features = ["wasm_js"], optional = true }

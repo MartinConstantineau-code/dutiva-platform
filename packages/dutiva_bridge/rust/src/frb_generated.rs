@@ -62,7 +62,7 @@ flutter_rust_bridge::for_generated::lazy_static! {
 #[cfg(target_family = "wasm")]
 thread_local! {
     pub static THREAD_POOL: flutter_rust_bridge::for_generated::SimpleThreadPool =
-        flutter_rust_bridge::for_generated::SimpleThreadPool::new(Some(2), None, None, None)
+        flutter_rust_bridge::for_generated::SimpleThreadPool::new(Some(2), None, Some(crate::web_transport::own_transport_preamble()), None)
             .expect("fail to create WorkerPool");
 }
 

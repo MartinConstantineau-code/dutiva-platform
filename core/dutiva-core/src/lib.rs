@@ -39,6 +39,11 @@ pub mod money;
 /// the core's own tests run with it on so server paths stay covered.
 pub(crate) const CLOUD_AI: bool = cfg!(test);
 
+/// Exact source of the browser own-endpoint transport worker. Hidden because
+/// it is transport startup infrastructure for binding workers, not product API.
+#[doc(hidden)]
+pub const OWN_TRANSPORT_WORKER_JS: &str = include_str!("own_transport_worker.js");
+
 #[cfg(all(feature = "checkin", feature = "sync"))]
 pub mod checkin;
 #[cfg(all(feature = "habits", feature = "sync"))]

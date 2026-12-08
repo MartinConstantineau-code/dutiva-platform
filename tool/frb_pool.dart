@@ -17,6 +17,13 @@ import 'dart:io';
 const _paths = [
   'packages/dutiva_bridge/rust/src/frb_generated.rs',
   'packages/dutiva_bridge/rust/src/frb_generated_library.rs',
+  'packages/dutiva_bridge/rust/src/frb_generated_careers.rs',
+  'packages/dutiva_bridge/rust/src/frb_generated_hr.rs',
+  'packages/dutiva_bridge/rust/src/frb_generated_invest.rs',
+  'packages/dutiva_bridge/rust/src/frb_generated_ops.rs',
+  'packages/dutiva_bridge/rust/src/frb_generated_press.rs',
+  'packages/dutiva_bridge/rust/src/frb_generated_sentinel.rs',
+  'packages/dutiva_bridge/rust/src/frb_generated_wellness.rs',
 ];
 const _stock = 'flutter_rust_bridge::frb_generated_default_handler!();\n';
 const _mark = '// frb_pool: the web worker pool starts small';
@@ -44,7 +51,7 @@ flutter_rust_bridge::for_generated::lazy_static! {
 #[cfg(target_family = "wasm")]
 thread_local! {
     pub static THREAD_POOL: flutter_rust_bridge::for_generated::SimpleThreadPool =
-        flutter_rust_bridge::for_generated::SimpleThreadPool::new(Some($_start), None, None, None)
+        flutter_rust_bridge::for_generated::SimpleThreadPool::new(Some($_start), None, Some(crate::web_transport::own_transport_preamble()), None)
             .expect("fail to create WorkerPool");
 }
 
@@ -63,7 +70,25 @@ void main(List<String> args) {
     final file = File(path);
     if (!file.existsSync()) continue;
     final source = file.readAsStringSync();
-    if (source.contains(_mark)) continue;
+    const stalePool = 'SimpleThreadPool::new(Some($_start), None, None, None)';
+    const currentPool =
+        'SimpleThreadPool::new(Some($_start), None, Some(crate::web_transport::own_transport_preamble()), None)';
+    if (source.contains(_mark)) {
+      if (source.contains(currentPool)) continue;
+      if (!source.contains(stalePool)) {
+        stderr.writeln('frb_pool: $path has an unrecognized custom handler');
+        missing = true;
+        continue;
+      }
+      if (check) {
+        stderr.writeln('frb_pool: $path has a stale custom handler; run dart run tool/frb_pool.dart');
+        missing = true;
+        continue;
+      }
+      file.writeAsStringSync(source.replaceAll(stalePool, currentPool));
+      wrote = true;
+      continue;
+    }
     if (!source.contains(_stock)) {
       stderr.writeln('frb_pool: frb\'s handler line was not found in $path');
       missing = true;

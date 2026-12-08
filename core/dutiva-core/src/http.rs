@@ -1,8 +1,9 @@
 //! The core's one HTTP client, so [`crate::supabase`] speaks to the server
 //! the same way on every platform (ADR-0008). On a device it is `ureq`; in
-//! the browser (`wasm32`) it is the page's own HTTP stack, through a
-//! synchronous `XMLHttpRequest` — allowed only off the main thread, which
-//! is where the web app runs the core (a worker).
+//! the browser (`wasm32`) ordinary product calls use the page's synchronous
+//! `XMLHttpRequest` off the main thread, while member-selected inference
+//! and speech endpoints use an isolated asynchronous Fetch worker that
+//! refuses redirects before they can be followed.
 //!
 //! A transport failure is `Err(())`: the caller maps it to
 //! [`crate::CoreError::Offline`], since the request may or may not have
@@ -130,12 +131,130 @@ impl Response {
     }
 }
 
+const MAX_OWN_REQUEST_BYTES: u32 = 16 * 1024 * 1024;
+#[cfg(target_arch = "wasm32")]
+const MAX_OWN_RESPONSE_BYTES: u32 = 16 * 1024 * 1024;
+#[cfg(target_arch = "wasm32")]
+const MAX_OWN_HEADER_BYTES: u32 = 32 * 1024;
+
+/// The redirect-safe browser transport for member-selected endpoints. It
+/// runs Fetch in its own worker, never follows a redirect, never sends the
+/// browser's cookies, and answers through shared memory so the synchronous
+/// core seam can wait off the page's main thread.
+#[cfg(target_arch = "wasm32")]
+use crate::OWN_TRANSPORT_WORKER_JS as OWN_TRANSPORT_WORKER;
+
+#[cfg(target_arch = "wasm32")]
+struct OwnTransportWorker {
+    worker: web_sys::Worker,
+    script: String,
+    ready: std::rc::Rc<std::cell::Cell<bool>>,
+    // Kept so the browser callback stays alive for the worker's lifetime.
+    #[allow(dead_code)]
+    ready_callback: Option<wasm_bindgen::closure::Closure<dyn FnMut(web_sys::MessageEvent)>>,
+    pool_started: bool,
+}
+
+#[cfg(target_arch = "wasm32")]
+impl Drop for OwnTransportWorker {
+    fn drop(&mut self) {
+        self.worker.terminate();
+        let _ = web_sys::Url::revoke_object_url(&self.script);
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+thread_local! {
+    static OWN_TRANSPORT: std::cell::RefCell<Option<OwnTransportWorker>> = const { std::cell::RefCell::new(None) };
+    static NEXT_OWN_REQUEST_ID: std::cell::Cell<u32> = const { std::cell::Cell::new(1) };
+}
+
+#[cfg(target_arch = "wasm32")]
+fn global_property(key: &str) -> Option<wasm_bindgen::JsValue> {
+    js_sys::Reflect::get(&js_sys::global(), &wasm_bindgen::JsValue::from_str(key)).ok()
+}
+
+#[cfg(target_arch = "wasm32")]
+fn prestarted_ready() -> bool {
+    global_property("__dutivaOwnTransportReady")
+        .and_then(|value| value.as_bool())
+        .unwrap_or(false)
+}
+
+#[cfg(target_arch = "wasm32")]
+fn transport_ready(transport: &OwnTransportWorker) -> bool {
+    transport.ready.get() || (transport.pool_started && prestarted_ready())
+}
+
+/// Starts this core worker's Fetch transport worker. A browser cannot
+/// start a nested worker after the core worker blocks on shared memory, so
+/// the worker is started while the core is still free to run event-loop
+/// tasks and is then kept for later requests.
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn warm_own_transport() -> bool {
+    use wasm_bindgen::{JsCast, JsValue};
+
+    OWN_TRANSPORT.with(|slot| {
+        if slot.borrow().is_some() {
+            return true;
+        }
+        if let (Some(worker), Some(script)) = (
+            global_property("__dutivaOwnTransportWorker")
+                .and_then(|value| value.dyn_into::<web_sys::Worker>().ok()),
+            global_property("__dutivaOwnTransportScript").and_then(|value| value.as_string()),
+        ) {
+            *slot.borrow_mut() = Some(OwnTransportWorker {
+                worker,
+                script,
+                ready: std::rc::Rc::new(std::cell::Cell::new(prestarted_ready())),
+                ready_callback: None,
+                pool_started: true,
+            });
+            return true;
+        }
+        let parts = js_sys::Array::new();
+        parts.push(&JsValue::from_str(OWN_TRANSPORT_WORKER));
+        let blob_options = web_sys::BlobPropertyBag::new();
+        blob_options.set_type("text/javascript");
+        let Some(blob) =
+            web_sys::Blob::new_with_str_sequence_and_options(&parts, &blob_options).ok()
+        else {
+            return false;
+        };
+        let Some(script) = web_sys::Url::create_object_url_with_blob(&blob).ok() else {
+            return false;
+        };
+        let Some(worker) = web_sys::Worker::new(&script).ok() else {
+            let _ = web_sys::Url::revoke_object_url(&script);
+            return false;
+        };
+        let ready = std::rc::Rc::new(std::cell::Cell::new(false));
+        let ready_in_worker = ready.clone();
+        let ready_callback =
+            wasm_bindgen::closure::Closure::<dyn FnMut(web_sys::MessageEvent)>::new(
+                move |event: web_sys::MessageEvent| {
+                    if event.data().as_string().as_deref() == Some("ready") {
+                        ready_in_worker.set(true);
+                    }
+                },
+            );
+        worker.set_onmessage(Some(ready_callback.as_ref().unchecked_ref()));
+        *slot.borrow_mut() = Some(OwnTransportWorker {
+            worker,
+            script,
+            ready,
+            ready_callback: Some(ready_callback),
+            pool_started: false,
+        });
+        true
+    })
+}
+
 /// The client: one for ordinary calls, and one with the long timeout a
 /// streamed Mira turn needs.
 pub(crate) struct Client {
     #[cfg(not(target_arch = "wasm32"))]
     agent: ureq::Agent,
-    #[cfg(target_arch = "wasm32")]
     own_endpoint: bool,
     timeout: Duration,
 }
@@ -150,7 +269,6 @@ impl Client {
                 .user_agent(concat!("dutiva-core/", env!("CARGO_PKG_VERSION")))
                 .build()
                 .into(),
-            #[cfg(target_arch = "wasm32")]
             own_endpoint: false,
             timeout,
         }
@@ -159,9 +277,8 @@ impl Client {
     /// Member-selected inference and speech endpoints must not redirect
     /// credentials or private request content to another address. Native
     /// ureq returns the original 3xx rather than following it. The browser
-    /// uses synchronous XHR, which cannot disable redirects. Refuse own
-    /// endpoint requests before constructing XHR until the redirect-safe
-    /// asynchronous worker transport is integrated and verified.
+    /// ordinary XHR follows redirects automatically, so these requests use
+    /// the isolated asynchronous Fetch worker instead.
     #[allow(dead_code)] // selected product builds can omit own providers
     pub(crate) fn new_own(timeout: Duration) -> Self {
         Self {
@@ -173,7 +290,6 @@ impl Client {
                 .user_agent(concat!("dutiva-core/", env!("CARGO_PKG_VERSION")))
                 .build()
                 .into(),
-            #[cfg(target_arch = "wasm32")]
             own_endpoint: true,
             timeout,
         }
@@ -183,6 +299,11 @@ impl Client {
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn send(&self, req: Request) -> Result<Response, ()> {
         let _ = self.timeout;
+        if self.own_endpoint
+            && req.body.as_ref().map_or(0, Vec::len) > MAX_OWN_REQUEST_BYTES as usize
+        {
+            return Err(());
+        }
         let mut builder = ureq::http::Request::builder()
             .method(req.method.as_str())
             .uri(&req.url);
@@ -200,15 +321,188 @@ impl Client {
                 .map_err(|_| ())?,
         };
         let status = resp.status().as_u16();
+        if self.own_endpoint && (300..400).contains(&status) {
+            return Err(());
+        }
         let headers = resp
             .headers()
             .iter()
             .filter_map(|(n, v)| Some((n.as_str().to_owned(), v.to_str().ok()?.to_owned())))
-            .collect();
+            .collect::<Vec<_>>();
+        if self.own_endpoint
+            && headers
+                .iter()
+                .map(|(name, value)| name.len() + value.len())
+                .sum::<usize>()
+                > 32 * 1024
+        {
+            return Err(());
+        }
         Ok(Response {
             status,
             headers,
             body: Box::new(resp.into_body().into_reader()),
+        })
+    }
+
+    /// Sends a member-selected endpoint request through the isolated
+    /// Fetch worker. Redirects are refused by the worker before any
+    /// redirected request can be made; cookies and browser credentials are
+    /// never included. The response is copied out of bounded shared memory;
+    /// the already-running worker stays available for later requests.
+    #[cfg(target_arch = "wasm32")]
+    #[allow(clippy::needless_pass_by_value, clippy::too_many_lines)] // one signature on every target
+    fn send_own_worker(&self, req: Request) -> Result<Response, ()> {
+        use wasm_bindgen::JsValue;
+
+        if req.body.as_ref().map_or(0, Vec::len) > MAX_OWN_REQUEST_BYTES as usize {
+            return Err(());
+        }
+        let worker = OWN_TRANSPORT.with(|slot| {
+            if slot.borrow().is_none() && !warm_own_transport() {
+                return None;
+            }
+            let borrow = slot.borrow();
+            let transport = borrow.as_ref()?;
+            transport_ready(transport).then(|| transport.worker.clone())
+        });
+        let Some(worker) = worker else {
+            return Err(());
+        };
+        let reset_worker = || {
+            let pool_started = OWN_TRANSPORT.with(|slot| {
+                let transport = slot.borrow_mut().take();
+                let pool_started = transport.as_ref().is_some_and(|worker| worker.pool_started);
+                drop(transport);
+                pool_started
+            });
+            if pool_started {
+                for key in [
+                    "__dutivaOwnTransportWorker",
+                    "__dutivaOwnTransportScript",
+                    "__dutivaOwnTransportReady",
+                ] {
+                    let _ = js_sys::Reflect::delete_property(
+                        &js_sys::global(),
+                        &JsValue::from_str(key),
+                    );
+                }
+            }
+        };
+
+        let control_buffer = js_sys::SharedArrayBuffer::new(8 * 4);
+        let out_size = MAX_OWN_HEADER_BYTES + MAX_OWN_RESPONSE_BYTES;
+        let out_buffer = js_sys::SharedArrayBuffer::new(out_size);
+        let control = js_sys::Int32Array::new(&control_buffer);
+        js_sys::Atomics::store(&control, 0, 0).map_err(|_| ())?;
+
+        let headers = js_sys::Object::new();
+        for (name, value) in &req.headers {
+            js_sys::Reflect::set(
+                &headers,
+                &JsValue::from_str(&name.to_ascii_lowercase()),
+                &JsValue::from_str(value),
+            )
+            .map_err(|_| ())?;
+        }
+        let message = js_sys::Object::new();
+        let set = |key: &str, value: &JsValue| {
+            js_sys::Reflect::set(&message, &JsValue::from_str(key), value).map_err(|_| ())
+        };
+        set("control", control_buffer.as_ref())?;
+        set("out", out_buffer.as_ref())?;
+        set("outSize", &JsValue::from_f64(f64::from(out_size)))?;
+        set(
+            "headerLimit",
+            &JsValue::from_f64(f64::from(MAX_OWN_HEADER_BYTES)),
+        )?;
+        set(
+            "requestLimit",
+            &JsValue::from_f64(f64::from(MAX_OWN_REQUEST_BYTES)),
+        )?;
+        set(
+            "limit",
+            &JsValue::from_f64(f64::from(MAX_OWN_RESPONSE_BYTES)),
+        )?;
+        set(
+            "timeout",
+            &JsValue::from_f64(f64::from(
+                u32::try_from(self.timeout.as_millis().min(180_000)).map_err(|_| ())?,
+            )),
+        )?;
+        let request_id = NEXT_OWN_REQUEST_ID.with(|next| {
+            let id = next.get();
+            next.set(id + 1);
+            id
+        });
+        set("requestId", &JsValue::from_f64(f64::from(request_id)))?;
+        set("url", &JsValue::from_str(&req.url))?;
+        set("method", &JsValue::from_str(req.method.as_str()))?;
+        set("headers", headers.as_ref())?;
+        if let Some(body) = &req.body {
+            set("body", js_sys::Uint8Array::from(body.as_slice()).as_ref())?;
+        }
+        if worker.post_message(&message).is_err() {
+            reset_worker();
+            return Err(());
+        }
+
+        let wait_ms =
+            f64::from(u32::try_from(self.timeout.as_millis().min(180_000)).map_err(|_| ())?)
+                + 1_000.0;
+        let waited = js_sys::Atomics::wait_with_timeout(&control, 0, 0, wait_ms)
+            .map_err(|_| ())?
+            .as_string()
+            .unwrap_or_default();
+        if waited == "timed-out" {
+            reset_worker();
+            return Err(());
+        }
+        if js_sys::Atomics::load(&control, 0).map_err(|_| ())? != 1 {
+            reset_worker();
+            return Err(());
+        }
+        let status = js_sys::Atomics::load(&control, 1).map_err(|_| ())?;
+        let body_len = js_sys::Atomics::load(&control, 2).map_err(|_| ())?;
+        let headers_len = js_sys::Atomics::load(&control, 3).map_err(|_| ())?;
+        let failed = js_sys::Atomics::load(&control, 4).map_err(|_| ())?;
+        let receipt_low = js_sys::Atomics::load(&control, 6).map_err(|_| ())?;
+        let receipt_high = js_sys::Atomics::load(&control, 7).map_err(|_| ())?;
+        let expected_low = i32::try_from(request_id).map_err(|_| ())?;
+        if receipt_low != expected_low || receipt_high != 0 {
+            reset_worker();
+            return Err(());
+        }
+        if failed != 0
+            || !(0..=999).contains(&status)
+            || (300..400).contains(&status)
+            || body_len < 0
+            || headers_len < 0
+            || body_len > MAX_OWN_RESPONSE_BYTES.cast_signed()
+            || headers_len > MAX_OWN_HEADER_BYTES.cast_signed()
+        {
+            reset_worker();
+            return Err(());
+        }
+        let body_len = usize::try_from(body_len).map_err(|_| ())?;
+        let headers_len = usize::try_from(headers_len).map_err(|_| ())?;
+        let out = js_sys::Uint8Array::new(&out_buffer);
+        let mut header_bytes = vec![0; headers_len];
+        out.subarray(0, u32::try_from(headers_len).map_err(|_| ())?)
+            .copy_to(&mut header_bytes);
+        let mut body = vec![0; body_len];
+        out.subarray(
+            MAX_OWN_HEADER_BYTES,
+            MAX_OWN_HEADER_BYTES + u32::try_from(body_len).map_err(|_| ())?,
+        )
+        .copy_to(&mut body);
+
+        let header_text = String::from_utf8(header_bytes).map_err(|_| ())?;
+        let pairs: Vec<(String, String)> = serde_json::from_str(&header_text).map_err(|_| ())?;
+        Ok(Response {
+            status: u16::try_from(status).map_err(|_| ())?,
+            headers: pairs,
+            body: Box::new(std::io::Cursor::new(body)),
         })
     }
 
@@ -219,10 +513,12 @@ impl Client {
     #[allow(clippy::needless_pass_by_value)] // one signature on every target
     pub(crate) fn send(&self, req: Request) -> Result<Response, ()> {
         use wasm_bindgen::JsCast;
+        // Every network use of a core worker warms its transport worker long
+        // before member-selected endpoints need it; starting one in the same
+        // task that blocks on shared memory can never complete in a browser.
+        let _ = warm_own_transport();
         if self.own_endpoint {
-            // Never hand member credentials or private content to an
-            // HTTP transport that cannot refuse redirects.
-            return Err(());
+            return self.send_own_worker(req);
         }
         let xhr = web_sys::XmlHttpRequest::new().map_err(|_| ())?;
         let method = req.method.as_str();
@@ -271,7 +567,7 @@ impl Client {
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod own_redirect_tests {
-    use super::{Client, Method, Request};
+    use super::{Client, MAX_OWN_REQUEST_BYTES, Method, Request};
     use std::io::{Read, Write};
     use std::net::TcpListener;
     use std::time::Duration;
@@ -336,11 +632,54 @@ mod own_redirect_tests {
             };
             let response = Client::new_own(Duration::from_secs(3)).send(req);
             server.join().unwrap();
-            assert_eq!(response.unwrap().status, status);
+            assert!(response.is_err(), "{method:?} {status} was not refused");
             assert!(
                 matches!(target.accept(), Err(e) if e.kind() == std::io::ErrorKind::WouldBlock)
             );
         }
+    }
+
+    #[test]
+    fn own_oversized_request_is_refused_before_connecting() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let body = vec![0; MAX_OWN_REQUEST_BYTES as usize + 1];
+        let req = Request::new(
+            Method::Post,
+            format!("http://{}/", listener.local_addr().unwrap()),
+        )
+        .bytes(&body);
+        assert!(
+            Client::new_own(Duration::from_millis(100))
+                .send(req)
+                .is_err()
+        );
+        assert!(matches!(listener.accept(), Err(e) if e.kind() == std::io::ErrorKind::WouldBlock));
+    }
+
+    #[test]
+    fn own_oversized_response_headers_are_refused() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut buf = [0; 1024];
+            let _ = stream.read(&mut buf);
+            let filler = "x".repeat(33 * 1024);
+            write!(
+                stream,
+                "HTTP/1.1 200 OK
+X-Filler: {filler}
+Content-Length: 0
+Connection: close
+
+"
+            )
+            .unwrap();
+        });
+        let req = Request::new(Method::Get, format!("http://{address}/"));
+        assert!(Client::new_own(Duration::from_secs(2)).send(req).is_err());
+        server.join().unwrap();
     }
 }
 
@@ -353,7 +692,7 @@ mod own_transport_wasm_tests {
     wasm_bindgen_test_configure!(run_in_browser);
 
     #[wasm_bindgen_test]
-    fn browser_own_endpoint_requests_are_refused_before_xhr() {
+    fn browser_own_endpoint_network_failure_is_an_error() {
         for method in [Method::Get, Method::Post] {
             let req = Request::new(method, "http://127.0.0.1:9/redirect")
                 .header("Authorization", "Bearer fixture-only");

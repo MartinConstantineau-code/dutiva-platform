@@ -81,6 +81,10 @@ impl Core {
     }
 
     pub(crate) fn with_store(store: Store, remote: Box<dyn Remote>) -> Self {
+        #[cfg(target_arch = "wasm32")]
+        {
+            let _ = crate::http::warm_own_transport();
+        }
         Self {
             store: Mutex::new(store),
             remote,

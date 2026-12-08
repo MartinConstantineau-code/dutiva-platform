@@ -217,7 +217,14 @@ new product's assistant does too.
     their own key, for every assistant (Mira included, ADR-0012's
     amendment). The key is typed by the person, kept in the vault's meta
     (`own_model_key`), never synced or shown again, sent only to that
-    address, and forgotten when the address changes.
+    address, and forgotten when the address changes. In a browser the
+    request does not use redirect-following synchronous XHR: the bridge
+    starts a nested Fetch worker before the core worker can block, and the
+    core sends only the exact validated endpoint, explicit method and
+    headers through it with `redirect: error`, `credentials: omit`,
+    `cache: no-store`, `referrerPolicy: no-referrer`, bounded bodies,
+    a request identity and a timeout. A redirect is a transport failure,
+    as it is natively, never a request to the redirect target.
 - **One module in the core** (`assistant.rs`) owns all of it: the
   choice, the own model, building a turn, the conversations kept on the
   device (`assistant_threads`, `assistant_messages`, migration 22, which

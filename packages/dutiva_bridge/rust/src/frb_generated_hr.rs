@@ -44,7 +44,34 @@ pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1370241687;
 
 // Section: executor
 
-flutter_rust_bridge::frb_generated_default_handler!();
+// frb_pool: the web worker pool starts small (tool/frb_pool.dart writes
+// this after codegen; the pool grows when every worker is busy).
+#[cfg(not(target_family = "wasm"))]
+flutter_rust_bridge::for_generated::lazy_static! {
+    pub static ref FLUTTER_RUST_BRIDGE_HANDLER: flutter_rust_bridge::DefaultHandler<flutter_rust_bridge::for_generated::SimpleThreadPool> = {
+        assert_eq!(
+            FLUTTER_RUST_BRIDGE_CODEGEN_VERSION,
+            flutter_rust_bridge::for_generated::FLUTTER_RUST_BRIDGE_RUNTIME_VERSION,
+            "Please ensure flutter_rust_bridge's codegen ({}) and runtime ({}) versions are the same",
+            FLUTTER_RUST_BRIDGE_CODEGEN_VERSION,
+            flutter_rust_bridge::for_generated::FLUTTER_RUST_BRIDGE_RUNTIME_VERSION,
+        );
+        flutter_rust_bridge::DefaultHandler::new_simple(Default::default())
+    };
+}
+
+#[cfg(target_family = "wasm")]
+thread_local! {
+    pub static THREAD_POOL: flutter_rust_bridge::for_generated::SimpleThreadPool =
+        flutter_rust_bridge::for_generated::SimpleThreadPool::new(Some(2), None, Some(crate::web_transport::own_transport_preamble()), None)
+            .expect("fail to create WorkerPool");
+}
+
+#[cfg(target_family = "wasm")]
+flutter_rust_bridge::for_generated::lazy_static! {
+    pub static ref FLUTTER_RUST_BRIDGE_HANDLER: flutter_rust_bridge::DefaultHandler<&'static std::thread::LocalKey<flutter_rust_bridge::for_generated::SimpleThreadPool>>
+        = flutter_rust_bridge::DefaultHandler::new_simple(&THREAD_POOL);
+}
 
 // Section: wire_funcs
 
