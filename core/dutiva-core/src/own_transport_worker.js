@@ -1,18 +1,39 @@
+const controllers = new Map();
+const cancelBroadcast = typeof BroadcastChannel === 'function'
+  ? new BroadcastChannel('dutiva-own-transport-cancel')
+  : null;
+if (cancelBroadcast) {
+  cancelBroadcast.onmessage = ({data}) => {
+    for (const active of controllers.values()) {
+      if (active.kind === data) active.controller.abort();
+    }
+  };
+}
+
 self.onmessage = async ({data}) => {
+  if (data && data.cancel) {
+    controllers.get(Number(data.cancel))?.controller.abort();
+    return;
+  }
+
   const control = new Int32Array(data.control);
   const out = new Uint8Array(data.out);
-  const finish = (status, failed, headerBytes, bodyBytes, reason = 0) => {
-    const requestId = Number(data.requestId) || 0;
-    Atomics.store(control, 6, requestId >>> 0);
-    Atomics.store(control, 7, Math.floor(requestId / 4294967296));
-    Atomics.store(control, 1, status);
-    Atomics.store(control, 2, bodyBytes);
-    Atomics.store(control, 3, headerBytes);
-    Atomics.store(control, 4, failed);
-    Atomics.store(control, 5, reason);
-    Atomics.store(control, 0, 1);
-    Atomics.notify(control, 0);
+  const progress = () => {
+    Atomics.add(control, 8, 1);
+    Atomics.notify(control, 8);
   };
+  const requestId = Number(data.requestId) || 0;
+  Atomics.store(control, 6, requestId >>> 0);
+  Atomics.store(control, 7, Math.floor(requestId / 4294967296));
+
+  const fail = (status, reason) => {
+    Atomics.store(control, 1, status);
+    Atomics.store(control, 4, 1);
+    Atomics.store(control, 5, reason);
+    Atomics.store(control, 0, 3);
+    progress();
+  };
+
   try {
     const endpoint = new URL(data.url);
     const headerNames = Object.keys(data.headers || {});
@@ -29,10 +50,12 @@ self.onmessage = async ({data}) => {
         data.limit > data.outSize || !Number.isSafeInteger(data.timeout) ||
         data.timeout < 1 || data.timeout > 180000 ||
         (data.body && data.body.byteLength > data.requestLimit)) {
-      finish(0, 1, 0, 0, 1);
+      fail(0, 1);
       return;
     }
+
     const controller = new AbortController();
+    controllers.set(requestId, {controller, kind: data.kind});
     const timer = setTimeout(() => controller.abort(), data.timeout);
     try {
       const response = await fetch(data.url, {
@@ -46,14 +69,26 @@ self.onmessage = async ({data}) => {
         signal: controller.signal,
       });
       if (response.type === 'opaqueredirect') {
-        finish(302, 1, 0, 0, 2);
+        fail(302, 2);
         return;
       }
       if (response.status >= 300 && response.status < 400) {
-        finish(response.status, 1, 0, 0, 2);
+        fail(response.status, 2);
         return;
       }
-      const chunks = [];
+
+      const headerText = JSON.stringify(Array.from(response.headers.entries()));
+      const headerBytes = new TextEncoder().encode(headerText);
+      if (headerBytes.byteLength > data.headerLimit) {
+        fail(0, 4);
+        return;
+      }
+      out.set(headerBytes, 0);
+      Atomics.store(control, 1, response.status);
+      Atomics.store(control, 3, headerBytes.byteLength);
+      Atomics.store(control, 0, 2);
+      progress();
+
       let size = 0;
       const reader = response.body && response.body.getReader();
       if (reader) {
@@ -63,30 +98,22 @@ self.onmessage = async ({data}) => {
           size += piece.value.byteLength;
           if (size > data.limit) {
             controller.abort();
-            finish(0, 1, 0, 0, 3);
+            fail(0, 3);
             return;
           }
-          chunks.push(piece.value);
+          out.set(piece.value, data.headerLimit + size - piece.value.byteLength);
+          Atomics.store(control, 2, size);
+          progress();
         }
       }
-      const headerText = JSON.stringify(Array.from(response.headers.entries()));
-      const headerBytes = new TextEncoder().encode(headerText);
-      if (headerBytes.byteLength > data.headerLimit) {
-        finish(0, 1, 0, 0, 4);
-        return;
-      }
-      out.set(headerBytes, 0);
-      let offset = data.headerLimit;
-      for (const chunk of chunks) {
-        out.set(chunk, offset);
-        offset += chunk.byteLength;
-      }
-      finish(response.status, 0, headerBytes.byteLength, size);
+      Atomics.store(control, 0, 3);
+      progress();
     } finally {
       clearTimeout(timer);
+      controllers.delete(requestId);
     }
   } catch (_) {
-    finish(0, 1, 0, 0, 2);
+    fail(0, 2);
   }
 };
 

@@ -117,7 +117,7 @@ pub(crate) fn model_names(v: &Value) -> Vec<String> {
 // it out.
 #[allow(dead_code)]
 pub(crate) fn read_stream(
-    body: Box<dyn std::io::Read + Send>,
+    body: Box<dyn std::io::Read>,
     on_piece: &mut dyn FnMut(&str) -> bool,
 ) -> String {
     use std::io::BufRead;

@@ -90,6 +90,24 @@ class Handler(BaseHTTPRequestHandler):
             self.send(200, b'no cors', Cross_Origin_Resource_Policy='cross-origin')
         elif self.path == '/large':
             self.send(200, b'x' * 2048)
+        elif self.path == '/cancel':
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/octet-stream')
+            self.send_header('Cross-Origin-Resource-Policy', 'cross-origin')
+            self.end_headers()
+            aborted = False
+            for n in range(900):
+                try:
+                    self.wfile.write(bytes([n % 256]) * 16384)
+                    self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError):
+                    aborted = True
+                    break
+                time.sleep(0.005)
+            if aborted:
+                self.server.cancel_aborted = True
+            else:
+                self.server.cancel_completed = True
         elif self.path == '/slow':
             time.sleep(0.3)
             self.send(200, b'late')
@@ -134,7 +152,7 @@ def evaluate(page, source_port):
     return new Worker(URL.createObjectURL(blob));
   };
   const call = (url, extras={}) => new Promise((resolve) => {
-    const controlBuffer = new SharedArrayBuffer(8 * 4);
+    const controlBuffer = new SharedArrayBuffer(12 * 4);
     const outBuffer = new SharedArrayBuffer((32 + 16 * 1024) * 1024);
     const control = new Int32Array(controlBuffer);
     const body = new TextEncoder().encode('synthetic-only');
@@ -159,7 +177,7 @@ def evaluate(page, source_port):
       body,
     });
     const poll = () => {
-      if (Atomics.load(control, 0) !== 1) {
+      if (Atomics.load(control, 0) !== 3) {
         setTimeout(poll, 5);
         return;
       }
@@ -189,6 +207,41 @@ def evaluate(page, source_port):
   results.push(['fragment-refused', (await call(`${sourceUrl}/direct#x`)).failed === 1]);
   results.push(['userinfo-refused', (await call(`http://user@127.0.0.1:${sourceUrl.split(':').pop()}/direct`)).failed === 1]);
   results.push(['cors-refusal', (await call(`${otherUrl}/direct`)).failed === 1]);
+
+  const cancelControlBuffer = new SharedArrayBuffer(12 * 4);
+  const cancelOutBuffer = new SharedArrayBuffer((32 + 16 * 1024) * 1024);
+  const cancelControl = new Int32Array(cancelControlBuffer);
+  const cancelWorker = make();
+  const cancelId = requestId++;
+  cancelWorker.postMessage({
+    control: cancelControlBuffer,
+    out: cancelOutBuffer,
+    outSize: cancelOutBuffer.byteLength,
+    headerLimit: 32 * 1024,
+    requestLimit: 16 * 1024 * 1024,
+    limit: 16 * 1024 * 1024,
+    timeout: 10000,
+    requestId: cancelId,
+    url: `${sourceUrl}/cancel`,
+    method: 'POST',
+    headers: {authorization: 'Bearer fixture-only', 'content-type': 'text/plain'},
+    body: new TextEncoder().encode('synthetic-only'),
+  });
+  const started = performance.now();
+  for (;;) {
+    if (Atomics.load(cancelControl, 0) === 2 || Atomics.load(cancelControl, 2) > 0) break;
+    if (performance.now() - started > 3000) break;
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+  cancelWorker.postMessage({cancel: cancelId});
+  for (;;) {
+    if (Atomics.load(cancelControl, 0) === 3) break;
+    if (performance.now() - started > 4000) break;
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+  const cancelElapsed = performance.now() - started;
+  cancelWorker.terminate();
+  results.push(['cancel-transport', Atomics.load(cancelControl, 0) === 3 && Atomics.load(cancelControl, 4) === 1 && cancelElapsed < 2000, {elapsed: cancelElapsed, state: Atomics.load(cancelControl, 0), failed: Atomics.load(cancelControl, 4)}]);
   return results;
 }''',
         {'workerUrl': f'http://127.0.0.1:{source_port}/worker.js', 'sourceUrl': f'http://127.0.0.1:{source_port}', 'otherUrl': f'http://127.0.0.1:{other.server_port}'},
@@ -200,6 +253,8 @@ def run(browser_name, executable=None):
     raw_sock, raw_contacts = raw_tls_probe_listener()
     servers = [ThreadingHTTPServer(('127.0.0.1', 0), Handler) for _ in range(2)]
     source, other = servers
+    source.cancel_aborted = False
+    source.cancel_completed = False
     for server in servers:
         threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
@@ -229,6 +284,8 @@ def run(browser_name, executable=None):
             failures.append('credential-isolation')
         if contacts or raw_contacts['count']:
             failures.append('redirect-target-contact')
+        if any(name == 'cancel-transport' for name, ok, *raw in results if ok) and not source.cancel_aborted:
+            failures.append('cancel-server-still-writeable')
         print(json.dumps({'browser': browser_name, 'cases': len(results) + 1, 'failures': failures, 'raw': results[:1], 'targetContacts': len(contacts) + raw_contacts['count']}))
         return not failures
     finally:

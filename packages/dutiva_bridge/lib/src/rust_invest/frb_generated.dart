@@ -9,6 +9,8 @@ import 'api/invest.dart';
 import 'dart:async';
 import 'dart:convert';
 
+import '../own_transport_cancel.dart';
+
 import 'frb_generated.dart';
 import 'frb_generated.io.dart' if (dart.library.js_interop) 'frb_generated.web.dart';
 
@@ -1658,7 +1660,7 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
         ),
       ),
     );
-    return sink.stream;
+    return withOwnTransportCancellation(sink.stream, 'chat');
   }
 
   TaskConstMeta get kCrateApiInvestInvestCoreAssistantOwnSendConstMeta => const TaskConstMeta(

@@ -68,10 +68,27 @@ Future<void> main() async {
       await core.setOwnModel(url: '$base/v1', model: 'synthetic-model', key: 'fixture-chat-key');
       await core.setAssistantBrain(brain: 'own');
       var events = 0;
-      await for (final _ in core.assistantOwnSend(text: 'synthetic hello', lang: 'en')) {
+      var pieces = 0;
+      await for (final event in core.assistantOwnSend(text: 'stream me', lang: 'en')) {
         events += 1;
+        if (event.kind == 'piece') pieces += 1;
       }
-      results['chat'] = 'ok:$events';
+      results['chat'] = 'ok:$events:$pieces';
+      await core.setOwnModel(url: '$base/alt/v1', model: 'synthetic-model', key: 'fixture-chat-key-two');
+      var secondPieces = 0;
+      await for (final event in core.assistantOwnSend(text: 'stream again', lang: 'en')) {
+        if (event.kind == 'piece') secondPieces += 1;
+      }
+      results['chat2'] = 'ok:$secondPieces';
+      var cancelledPieces = 0;
+      await for (final event in core.assistantOwnSend(text: 'cancel me', lang: 'en')) {
+        if (event.kind == 'piece') {
+          cancelledPieces += 1;
+          break;
+        }
+      }
+      results['cancel'] = 'ok:$cancelledPieces';
+      await Future<void>.delayed(const Duration(milliseconds: 900));
     } catch (e) {
       results['chat'] = 'err:${e.runtimeType}';
     }
@@ -144,9 +161,45 @@ class Fixture(BaseHTTPRequestHandler):
             'referer': self.headers.get('Referer'),
             'body': body.decode(errors='replace'),
         }
-        if self.path == '/v1/chat/completions':
-            self.server.chat = record
-            self.write(200, b'{"choices":[{"message":{"content":"synthetic reply"}}]}')
+        if self.path in ('/v1/chat/completions', '/alt/v1/chat/completions'):
+            if self.path.startswith('/alt/'):
+                self.server.chat_second = record
+            else:
+                self.server.chat = record
+            cancel = 'cancel me' in record['body']
+            pieces = ['streaming ', 'reply ', 'complete']
+            delay = 0.04
+            if cancel:
+                pieces = [('cancel-piece-%03d-' % n) + ('x' * 16384) for n in range(900)]
+                delay = 0.005
+            self.send_response(200)
+            self.cors()
+            self.send_header('Content-Type', 'text/event-stream')
+            self.send_header('Cache-Control', 'no-cache')
+            self.end_headers()
+            aborted = False
+            for piece in pieces:
+                event = json.dumps({'choices': [{'delta': {'content': piece}}]}, separators=(',', ':'))
+                try:
+                    self.wfile.write(('data: ' + event + '\n\n').encode())
+                    self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError):
+                    aborted = True
+                    break
+                time.sleep(delay)
+            if cancel:
+                if aborted:
+                    self.server.cancel_aborted = True
+                else:
+                    self.server.cancel_completed = True
+            if not aborted:
+                try:
+                    self.wfile.write(b'data: [DONE]\n\n')
+                    self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError):
+                    if cancel:
+                        self.server.cancel_aborted = True
+                        self.server.cancel_completed = False
         elif self.path == '/v1/audio/speech':
             self.server.speech = record
             self.write(200, bytes([0, 1, 2, 3]) * 64, 'application/octet-stream')
@@ -199,7 +252,10 @@ class App(SimpleHTTPRequestHandler):
 
 
 def run_checked(command, cwd=None):
-    subprocess.run(command, cwd=cwd, check=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    done = subprocess.run(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    if done.returncode:
+        print(done.stdout[-8000:])
+        raise subprocess.CalledProcessError(done.returncode, command)
 
 
 def make_harness(base):
@@ -232,6 +288,9 @@ def evaluate_harness(app_dir, browser_name):
     fixture.chat = None
     fixture.speech = None
     fixture.transcription = None
+    fixture.chat_second = None
+    fixture.cancel_aborted = False
+    fixture.cancel_completed = False
     app = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(App, directory=str(app_dir)))
     for server in (fixture, app):
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -247,14 +306,26 @@ def evaluate_harness(app_dir, browser_name):
                 if CHROME.exists():
                     kwargs['executable_path'] = str(CHROME)
             browser = getattr(p, browser_name).launch(**kwargs)
+            messages = []
             page = browser.new_page()
+            page.on('console', lambda message: messages.append(f'console:{message.type}:{message.text}'))
+            page.on('pageerror', lambda error: messages.append(f'pageerror:{error}'))
+            page.add_init_script("window.cancelHeard=[]; new BroadcastChannel('dutiva-own-transport-cancel').onmessage=(event)=>window.cancelHeard.push(String(event.data));")
             page.goto(url)
-            page.wait_for_function(
-                "document.body && document.body.hasAttribute('data-transport-result')",
-                timeout=65000,
-            )
+            try:
+                page.wait_for_function(
+                    "document.body && document.body.hasAttribute('data-transport-result')",
+                    timeout=65000,
+                )
+            except Exception:
+                print(json.dumps({'browserMessages': messages[-30:]}))
+                raise
             encoded = page.eval_on_selector('body', "b => b.getAttribute('data-transport-result')")
             isolated = page.evaluate('window.crossOriginIsolated')
+            fixture.cancel_heard = page.evaluate('window.cancelHeard || []')
+            deadline = time.time() + 5
+            while time.time() < deadline and not fixture.cancel_aborted and not fixture.cancel_completed:
+                time.sleep(0.05)
             browser.close()
         return json.loads(encoded), isolated, fixture
     finally:
@@ -276,8 +347,15 @@ def check(result, isolated, fixture):
     for code in (301, 302, 303, 307, 308):
         if result.get(f'r{code}/v1') != 'err:Failure':
             failures.append(f'{code}-redirect-not-refused')
-    if not str(result.get('chat', '')).startswith('ok:'):
-        failures.append('own-chat')
+    chat_parts = str(result.get('chat', '')).split(':')
+    if len(chat_parts) != 3 or chat_parts[0] != 'ok' or int(chat_parts[2]) < 3:
+        failures.append('own-chat-streaming')
+    if result.get('chat2') != 'ok:3':
+        failures.append('own-chat-key-address-change')
+    if result.get('cancel') != 'ok:1' or not fixture.cancel_aborted:
+        failures.append('own-chat-cancellation')
+    if not fixture.chat_second or fixture.chat_second.get('authorization') != 'Bearer fixture-chat-key-two':
+        failures.append('changed-chat-credential')
     parts = result.get('speech', '').split(':')
     if len(parts) != 3 or parts[0] != 'ok' or parts[1] != '1' or int(parts[2]) < 100:
         failures.append('own-speech')
@@ -320,6 +398,10 @@ def main():
             'crossOriginIsolated': isolated,
             'targetContacts': fixture.target_contacts,
             'chatAuthorized': bool(fixture.chat and fixture.chat.get('authorization') == 'Bearer fixture-chat-key'),
+            'changedChatAuthorized': bool(fixture.chat_second and fixture.chat_second.get('authorization') == 'Bearer fixture-chat-key-two'),
+            'cancelAborted': fixture.cancel_aborted,
+            'cancelCompleted': fixture.cancel_completed,
+            'cancelHeard': getattr(fixture, 'cancel_heard', []),
             'speechAuthorized': bool(fixture.speech and fixture.speech.get('authorization') == 'Bearer fixture-voice-key'),
             'transcriptionAuthorized': bool(fixture.transcription and fixture.transcription.get('authorization') == 'Bearer fixture-voice-key'),
             'failures': failures,

@@ -10,6 +10,8 @@ import 'api/wellness_voice.dart';
 import 'dart:async';
 import 'dart:convert';
 
+import '../own_transport_cancel.dart';
+
 import 'frb_generated.dart';
 import 'frb_generated.io.dart' if (dart.library.js_interop) 'frb_generated.web.dart';
 
@@ -3542,7 +3544,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
         ),
       ),
     );
-    return sink.stream;
+    return withOwnTransportCancellation(sink.stream, 'chat');
   }
 
   TaskConstMeta get kCrateApiWellnessWellnessCoreAssistantOwnSendConstMeta => const TaskConstMeta(
@@ -5648,7 +5650,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
         ),
       ),
     );
-    return sink.stream;
+    return withOwnTransportCancellation(sink.stream, 'chat');
   }
 
   TaskConstMeta get kCrateApiWellnessWellnessCoreMiraRetryUnsentConstMeta => const TaskConstMeta(
@@ -5686,7 +5688,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
         ),
       ),
     );
-    return sink.stream;
+    return withOwnTransportCancellation(sink.stream, 'chat');
   }
 
   TaskConstMeta get kCrateApiWellnessWellnessCoreMiraSendConstMeta => const TaskConstMeta(
@@ -5726,7 +5728,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
         ),
       ),
     );
-    return sink.stream;
+    return withOwnTransportCancellation(sink.stream, 'chat');
   }
 
   TaskConstMeta get kCrateApiWellnessWellnessCoreMiraSendWithPhotosConstMeta => const TaskConstMeta(

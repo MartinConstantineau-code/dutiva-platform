@@ -84,7 +84,7 @@ pub(crate) struct Response {
     // workspace product leaves them out.
     #[allow(dead_code)]
     headers: Vec<(String, String)>,
-    body: Box<dyn Read + Send>,
+    body: Box<dyn Read>,
 }
 
 // Used by the media, voice and streaming features; a build of one workspace
@@ -113,10 +113,14 @@ impl Response {
     /// The whole body, up to `limit` bytes.
     pub(crate) fn bytes(mut self, limit: u64) -> Result<Vec<u8>, ()> {
         let mut out = Vec::new();
+        let probe = limit.checked_add(1).ok_or(())?;
         (&mut self.body)
-            .take(limit)
+            .take(probe)
             .read_to_end(&mut out)
             .map_err(|_| ())?;
+        if out.len() as u64 > limit {
+            return Err(());
+        }
         Ok(out)
     }
 
@@ -126,7 +130,7 @@ impl Response {
     }
 
     /// The body as a reader, for a stream read as it arrives.
-    pub(crate) fn into_reader(self) -> Box<dyn Read + Send> {
+    pub(crate) fn into_reader(self) -> Box<dyn Read> {
         self.body
     }
 }
@@ -250,6 +254,142 @@ pub(crate) fn warm_own_transport() -> bool {
     })
 }
 
+#[cfg(target_arch = "wasm32")]
+fn reset_own_transport() {
+    use wasm_bindgen::JsValue;
+
+    let pool_started = OWN_TRANSPORT.with(|slot| {
+        let transport = slot.borrow_mut().take();
+        let pool_started = transport.as_ref().is_some_and(|worker| worker.pool_started);
+        drop(transport);
+        pool_started
+    });
+    if pool_started {
+        for key in [
+            "__dutivaOwnTransportWorker",
+            "__dutivaOwnTransportScript",
+            "__dutivaOwnTransportReady",
+        ] {
+            let _ = js_sys::Reflect::delete_property(&js_sys::global(), &JsValue::from_str(key));
+        }
+    }
+}
+
+/// The browser body stream for one member-selected endpoint response. It
+/// receives pieces through bounded shared memory while the Fetch worker is
+/// still downloading; dropping it before the end asks that worker to abort
+/// the request without replacing the prestarted transport worker.
+#[cfg(target_arch = "wasm32")]
+struct OwnBodyReader {
+    control: js_sys::Int32Array,
+    out: js_sys::Uint8Array,
+    worker: web_sys::Worker,
+    request_id: u32,
+    position: u32,
+    progress: i32,
+    deadline: f64,
+    finished: bool,
+}
+
+#[cfg(target_arch = "wasm32")]
+impl OwnBodyReader {
+    fn timeout_error(&mut self) -> std::io::Error {
+        self.finished = true;
+        reset_own_transport();
+        std::io::Error::new(std::io::ErrorKind::TimedOut, "own endpoint timed out")
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+impl Read for OwnBodyReader {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        use std::io::{Error, ErrorKind};
+
+        if buf.is_empty() {
+            return Ok(0);
+        }
+        loop {
+            let written = js_sys::Atomics::load(&self.control, 2)
+                .map_err(|_| Error::new(ErrorKind::InvalidData, "bad transport length"))?;
+            if written < 0 {
+                return Err(Error::new(ErrorKind::InvalidData, "bad transport length"));
+            }
+            let written = u32::try_from(written)
+                .map_err(|_| Error::new(ErrorKind::InvalidData, "bad transport length"))?;
+            if written > self.position {
+                let n = (written - self.position).min(u32::try_from(buf.len()).unwrap_or(u32::MAX));
+                let start = MAX_OWN_HEADER_BYTES + self.position;
+                self.out.subarray(start, start + n).copy_to(
+                    &mut buf[..usize::try_from(n)
+                        .map_err(|_| Error::new(ErrorKind::InvalidData, "bad transport length"))?],
+                );
+                self.position += n;
+                let state = js_sys::Atomics::load(&self.control, 0).unwrap_or(-1);
+                if state == 3 && self.position == written {
+                    self.finished = true;
+                }
+                return usize::try_from(n)
+                    .map_err(|_| Error::new(ErrorKind::InvalidData, "bad transport length"));
+            }
+
+            let state = js_sys::Atomics::load(&self.control, 0)
+                .map_err(|_| Error::new(ErrorKind::InvalidData, "bad transport state"))?;
+            let failed = js_sys::Atomics::load(&self.control, 4)
+                .map_err(|_| Error::new(ErrorKind::InvalidData, "bad transport state"))?;
+            if state == 3 {
+                self.finished = true;
+                if failed == 0 {
+                    return Ok(0);
+                }
+                return Err(Error::new(ErrorKind::Interrupted, "own endpoint failed"));
+            }
+
+            let now = js_sys::Date::now();
+            if now >= self.deadline {
+                return Err(self.timeout_error());
+            }
+            let current = js_sys::Atomics::load(&self.control, 8)
+                .map_err(|_| Error::new(ErrorKind::InvalidData, "bad transport progress"))?;
+            if current != self.progress {
+                self.progress = current;
+                continue;
+            }
+            let waited = js_sys::Atomics::wait_with_timeout(
+                &self.control,
+                8,
+                self.progress,
+                self.deadline - now,
+            )
+            .map_err(|_| Error::new(ErrorKind::InvalidData, "transport wait failed"))?
+            .as_string()
+            .unwrap_or_default();
+            if waited == "timed-out" {
+                return Err(self.timeout_error());
+            }
+            self.progress = js_sys::Atomics::load(&self.control, 8).unwrap_or(self.progress);
+        }
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+impl Drop for OwnBodyReader {
+    fn drop(&mut self) {
+        if self.finished {
+            return;
+        }
+        let message = js_sys::Object::new();
+        if js_sys::Reflect::set(
+            &message,
+            &wasm_bindgen::JsValue::from_str("cancel"),
+            &wasm_bindgen::JsValue::from_f64(f64::from(self.request_id)),
+        )
+        .is_ok()
+        {
+            let _ = self.worker.post_message(&message);
+        }
+    }
+}
+
 /// The client: one for ordinary calls, and one with the long timeout a
 /// streamed Mira turn needs.
 pub(crate) struct Client {
@@ -348,8 +488,9 @@ impl Client {
     /// Sends a member-selected endpoint request through the isolated
     /// Fetch worker. Redirects are refused by the worker before any
     /// redirected request can be made; cookies and browser credentials are
-    /// never included. The response is copied out of bounded shared memory;
-    /// the already-running worker stays available for later requests.
+    /// never included. Headers answer the client first, while the body keeps
+    /// arriving through bounded shared memory, so a streamed reply is read
+    /// and can be cancelled as it arrives.
     #[cfg(target_arch = "wasm32")]
     #[allow(clippy::needless_pass_by_value, clippy::too_many_lines)] // one signature on every target
     fn send_own_worker(&self, req: Request) -> Result<Response, ()> {
@@ -369,28 +510,8 @@ impl Client {
         let Some(worker) = worker else {
             return Err(());
         };
-        let reset_worker = || {
-            let pool_started = OWN_TRANSPORT.with(|slot| {
-                let transport = slot.borrow_mut().take();
-                let pool_started = transport.as_ref().is_some_and(|worker| worker.pool_started);
-                drop(transport);
-                pool_started
-            });
-            if pool_started {
-                for key in [
-                    "__dutivaOwnTransportWorker",
-                    "__dutivaOwnTransportScript",
-                    "__dutivaOwnTransportReady",
-                ] {
-                    let _ = js_sys::Reflect::delete_property(
-                        &js_sys::global(),
-                        &JsValue::from_str(key),
-                    );
-                }
-            }
-        };
 
-        let control_buffer = js_sys::SharedArrayBuffer::new(8 * 4);
+        let control_buffer = js_sys::SharedArrayBuffer::new(12 * 4);
         let out_size = MAX_OWN_HEADER_BYTES + MAX_OWN_RESPONSE_BYTES;
         let out_buffer = js_sys::SharedArrayBuffer::new(out_size);
         let control = js_sys::Int32Array::new(&control_buffer);
@@ -424,18 +545,27 @@ impl Client {
             "limit",
             &JsValue::from_f64(f64::from(MAX_OWN_RESPONSE_BYTES)),
         )?;
-        set(
-            "timeout",
-            &JsValue::from_f64(f64::from(
-                u32::try_from(self.timeout.as_millis().min(180_000)).map_err(|_| ())?,
-            )),
-        )?;
+        let timeout_ms = u32::try_from(self.timeout.as_millis().min(180_000)).map_err(|_| ())?;
+        set("timeout", &JsValue::from_f64(f64::from(timeout_ms)))?;
         let request_id = NEXT_OWN_REQUEST_ID.with(|next| {
             let id = next.get();
-            next.set(id + 1);
+            next.set(id.wrapping_add(1));
             id
         });
+        if request_id == 0 {
+            return Err(());
+        }
         set("requestId", &JsValue::from_f64(f64::from(request_id)))?;
+        let kind = if req.url.ends_with("/chat/completions") {
+            "chat"
+        } else if req.url.ends_with("/audio/speech") {
+            "speech"
+        } else if req.url.ends_with("/audio/transcriptions") {
+            "transcription"
+        } else {
+            "request"
+        };
+        set("kind", &JsValue::from_str(kind))?;
         set("url", &JsValue::from_str(&req.url))?;
         set("method", &JsValue::from_str(req.method.as_str()))?;
         set("headers", headers.as_ref())?;
@@ -443,66 +573,78 @@ impl Client {
             set("body", js_sys::Uint8Array::from(body.as_slice()).as_ref())?;
         }
         if worker.post_message(&message).is_err() {
-            reset_worker();
+            reset_own_transport();
             return Err(());
         }
 
-        let wait_ms =
-            f64::from(u32::try_from(self.timeout.as_millis().min(180_000)).map_err(|_| ())?)
-                + 1_000.0;
-        let waited = js_sys::Atomics::wait_with_timeout(&control, 0, 0, wait_ms)
-            .map_err(|_| ())?
-            .as_string()
-            .unwrap_or_default();
-        if waited == "timed-out" {
-            reset_worker();
-            return Err(());
-        }
-        if js_sys::Atomics::load(&control, 0).map_err(|_| ())? != 1 {
-            reset_worker();
-            return Err(());
-        }
+        let deadline = js_sys::Date::now() + f64::from(timeout_ms) + 1_000.0;
+        let progress = loop {
+            let current = js_sys::Atomics::load(&control, 8).map_err(|_| ())?;
+            if current != 0 {
+                break current;
+            }
+            let now = js_sys::Date::now();
+            if now >= deadline {
+                reset_own_transport();
+                return Err(());
+            }
+            let waited = js_sys::Atomics::wait_with_timeout(&control, 8, 0, deadline - now)
+                .map_err(|_| ())?
+                .as_string()
+                .unwrap_or_default();
+            if waited == "timed-out" {
+                reset_own_transport();
+                return Err(());
+            }
+        };
+
+        let state = js_sys::Atomics::load(&control, 0).map_err(|_| ())?;
         let status = js_sys::Atomics::load(&control, 1).map_err(|_| ())?;
-        let body_len = js_sys::Atomics::load(&control, 2).map_err(|_| ())?;
+        let body_written = js_sys::Atomics::load(&control, 2).map_err(|_| ())?;
         let headers_len = js_sys::Atomics::load(&control, 3).map_err(|_| ())?;
         let failed = js_sys::Atomics::load(&control, 4).map_err(|_| ())?;
         let receipt_low = js_sys::Atomics::load(&control, 6).map_err(|_| ())?;
         let receipt_high = js_sys::Atomics::load(&control, 7).map_err(|_| ())?;
-        let expected_low = i32::try_from(request_id).map_err(|_| ())?;
+        let expected_low = request_id.cast_signed();
         if receipt_low != expected_low || receipt_high != 0 {
-            reset_worker();
+            reset_own_transport();
             return Err(());
         }
-        if failed != 0
-            || !(0..=999).contains(&status)
+        if failed != 0 {
+            return Err(());
+        }
+        if !(0..=999).contains(&status)
             || (300..400).contains(&status)
-            || body_len < 0
-            || headers_len < 0
-            || body_len > MAX_OWN_RESPONSE_BYTES.cast_signed()
+            || body_written < 0
+            || headers_len <= 0
+            || body_written > MAX_OWN_RESPONSE_BYTES.cast_signed()
             || headers_len > MAX_OWN_HEADER_BYTES.cast_signed()
+            || !matches!(state, 2 | 3)
         {
-            reset_worker();
+            reset_own_transport();
             return Err(());
         }
-        let body_len = usize::try_from(body_len).map_err(|_| ())?;
         let headers_len = usize::try_from(headers_len).map_err(|_| ())?;
         let out = js_sys::Uint8Array::new(&out_buffer);
         let mut header_bytes = vec![0; headers_len];
         out.subarray(0, u32::try_from(headers_len).map_err(|_| ())?)
             .copy_to(&mut header_bytes);
-        let mut body = vec![0; body_len];
-        out.subarray(
-            MAX_OWN_HEADER_BYTES,
-            MAX_OWN_HEADER_BYTES + u32::try_from(body_len).map_err(|_| ())?,
-        )
-        .copy_to(&mut body);
-
         let header_text = String::from_utf8(header_bytes).map_err(|_| ())?;
         let pairs: Vec<(String, String)> = serde_json::from_str(&header_text).map_err(|_| ())?;
+        let body_written = u32::try_from(body_written).map_err(|_| ())?;
         Ok(Response {
             status: u16::try_from(status).map_err(|_| ())?,
             headers: pairs,
-            body: Box::new(std::io::Cursor::new(body)),
+            body: Box::new(OwnBodyReader {
+                control,
+                out,
+                worker,
+                request_id,
+                position: 0,
+                progress,
+                deadline,
+                finished: state == 3 && body_written == 0,
+            }),
         })
     }
 

@@ -62,6 +62,78 @@ flutter_rust_bridge::for_generated::lazy_static! {
 }
 ''';
 
+void _patchOwnCancellation(String product, bool check) {
+  final path = 'packages/dutiva_bridge/lib/src/rust_${product}/frb_generated.dart';
+  final file = File(path);
+  if (!file.existsSync()) return;
+  var source = file.readAsStringSync();
+  const importLine = "import '../own_transport_cancel.dart';\n";
+  final productType = product[0].toUpperCase() + product.substring(1);
+  final specs = <(String, String)>[
+    ('AssistantEvent', 'AssistantOwnSend'),
+    if (product == 'wellness') ...[
+      ('MiraEvent', 'MiraRetryUnsent'),
+      ('MiraEvent', 'MiraSend'),
+      ('MiraEvent', 'MiraSendWithPhotos'),
+    ],
+  ];
+  var changed = false;
+  for (final (eventType, method) in specs) {
+    final marker =
+        '  @override\n  Stream<$eventType> crateApi${productType}${productType}Core$method';
+    final start = source.indexOf(marker);
+    if (start < 0) {
+      stderr.writeln('frb_pool: $method stream was not found in $path');
+      exit(1);
+    }
+    final end = source.indexOf('\n  TaskConstMeta get', start);
+    if (end < 0) {
+      stderr.writeln('frb_pool: $method stream end was not found in $path');
+      exit(1);
+    }
+    final body = source.substring(start, end);
+    if (body.contains("return withOwnTransportCancellation(sink.stream, 'chat');")) {
+      continue;
+    }
+    if (check) {
+      stderr.writeln(
+        'frb_pool: $path lacks own-transport stream cancellation; run dart run tool/frb_pool.dart',
+      );
+      exit(1);
+    }
+    final returned = body.indexOf('return sink.stream;');
+    if (returned < 0) {
+      stderr.writeln('frb_pool: $method stream return was not found in $path');
+      exit(1);
+    }
+    source =
+        source.substring(0, start) +
+        body.replaceFirst(
+          'return sink.stream;',
+          "return withOwnTransportCancellation(sink.stream, 'chat');",
+        ) +
+        source.substring(end);
+    changed = true;
+  }
+  if (!source.contains(importLine)) {
+    if (check) {
+      stderr.writeln(
+        'frb_pool: $path lacks the own-transport cancellation import; run dart run tool/frb_pool.dart',
+      );
+      exit(1);
+    }
+    source = source.replaceFirst(
+      "import 'dart:convert';\n",
+      "import 'dart:convert';\n\n$importLine",
+    );
+    changed = true;
+  }
+  if (changed) {
+    file.writeAsStringSync(source);
+    stdout.writeln('frb_pool: own-transport stream cancellation is in place for $product');
+  }
+}
+
 void main(List<String> args) {
   final check = args.contains('--check');
   var missing = false;
@@ -81,7 +153,9 @@ void main(List<String> args) {
         continue;
       }
       if (check) {
-        stderr.writeln('frb_pool: $path has a stale custom handler; run dart run tool/frb_pool.dart');
+        stderr.writeln(
+          'frb_pool: $path has a stale custom handler; run dart run tool/frb_pool.dart',
+        );
         missing = true;
         continue;
       }
@@ -102,6 +176,8 @@ void main(List<String> args) {
     file.writeAsStringSync(source.replaceFirst(_stock, _handler));
     wrote = true;
   }
+  _patchOwnCancellation('invest', check);
+  _patchOwnCancellation('wellness', check);
   if (missing) exit(1);
   stdout.writeln(
     wrote ? 'frb_pool: the web pool starts with $_start workers' : 'frb_pool: in place',
