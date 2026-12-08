@@ -1,0 +1,113 @@
+"""Regression cases for index identity coverage; no product compliance claim."""
+import contextlib
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from check_acceptance_index import RANGES, compare_index
+
+
+class TestCoverage(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.matrix = self.root / 'matrix.md'
+        self.rows = []
+        for lo, hi in RANGES:
+            adrs = []
+            for i in range(lo, hi + 1):
+                adr = f'{i:04d}'
+                source = f'docs/adr/{adr}-test.md'
+                key = f'ADR-{adr}-L5'
+                adrs.append({'id': adr, 'path': source, 'anchors': [{'id': key, 'line': 5}]})
+                self.rows.append(f'| {key} — [{source}#L5](../adr/{adr}-test.md): test | binding |')
+            self.save(lo, hi, {'schema_version': 1, 'adr_count': len(adrs), 'anchor_count': len(adrs), 'adrs': adrs})
+        self.write_matrix()
+
+    def path(self, lo, hi):
+        return self.root / f'adr-decision-anchors-{lo:04d}-{hi:04d}.json'
+
+    def save(self, lo, hi, data):
+        self.path(lo, hi).write_text(json.dumps(data), encoding='utf-8')
+
+    def load(self):
+        return json.loads(self.path(1, 12).read_text(encoding='utf-8'))
+
+    def write_matrix(self):
+        self.matrix.write_text('\n'.join(self.rows) + '\n', encoding='utf-8')
+
+    def errors(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            return compare_index(self.matrix, self.root)
+
+    def assert_error(self, fragment):
+        self.assertTrue(any(fragment in e for e in self.errors()), fragment)
+
+    def test_complete(self):
+        self.assertEqual([], self.errors())
+
+    def test_omitted_row(self):
+        self.rows.pop(0)
+        self.write_matrix()
+        self.assert_error('Missing indexed anchor: ADR-0001-L5')
+
+    def test_replacement_same_count(self):
+        self.rows[0] = self.rows[0].replace('L5', 'L6')
+        self.write_matrix()
+        self.assert_error('Missing indexed anchor: ADR-0001-L5')
+        self.assert_error('Unexpected matrix anchor: ADR-0001-L6')
+
+    def test_same_id_wrong_path(self):
+        self.rows[0] = self.rows[0].replace('0001-test.md', '0001-other.md')
+        self.write_matrix()
+        self.assert_error('Indexed source mismatch: ADR-0001-L5')
+
+    def test_duplicate_matrix(self):
+        self.rows.append(self.rows[0])
+        self.write_matrix()
+        self.assert_error('Duplicate matrix anchor')
+
+    def test_duplicate_index(self):
+        data = self.load()
+        data['adrs'][0]['anchors'].append(data['adrs'][0]['anchors'][0])
+        data['anchor_count'] += 1
+        self.save(1, 12, data)
+        self.assert_error('Duplicate indexed anchor')
+
+    def test_wrong_index_count(self):
+        data = self.load()
+        data['anchor_count'] += 1
+        self.save(1, 12, data)
+        self.assert_error('declared anchor count mismatch')
+
+    def test_missing_index(self):
+        self.path(1, 12).unlink()
+        self.assert_error('invalid index')
+
+    def test_missing_adr_despite_correct_count(self):
+        data = self.load()
+        data['adrs'].pop(0)
+        data['adr_count'] -= 1
+        data['anchor_count'] -= 1
+        self.save(1, 12, data)
+        self.rows.pop(0)
+        self.write_matrix()
+        self.assert_error('ADR range mismatch')
+
+    def test_invalid_anchor_identity(self):
+        data = self.load()
+        data['adrs'][0]['anchors'][0]['line'] = 6
+        self.save(1, 12, data)
+        self.assert_error('invalid anchor identity')
+
+    def test_bad_schema(self):
+        data = self.load()
+        data['schema_version'] = 2
+        self.save(1, 12, data)
+        self.assert_error('invalid index')
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

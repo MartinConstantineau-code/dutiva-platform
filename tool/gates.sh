@@ -72,6 +72,10 @@ fi
 
 if $dart; then
   run dart run tool/check_docs.dart
+  # The acceptance snapshot is historical; check its independent index identities
+  # without requiring current ADR lines to remain frozen.
+  run python3 tool/check_acceptance_index.py --matrix-only
+  run python3 tool/test_acceptance_index.py
   run dart run tool/check_assistant.dart
   run dart run tool/check_wording.dart
   run dart run tool/gen_tokens.dart --check
