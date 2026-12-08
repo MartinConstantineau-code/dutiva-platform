@@ -1,0 +1,180 @@
+#!/usr/bin/env node
+/**
+ * test:rls — apply every migration to a scratch Postgres and run the
+ * RLS enumeration suite (supabase/tests/rls_enumeration.sql).
+ *
+ * Two ways to run:
+ *   PGHOST/PGPORT/... set — use that server (CI: the supabase/postgres
+ *     service; the auth schema is real there, so local_shims.sql is
+ *     skipped when `auth.users` already exists).
+ *   initdb/pg_ctl on PATH (PG_BIN) — spin up a throwaway local cluster.
+ *
+ * Nothing here touches a real project.
+ */
+import { execFile, execFileSync } from "node:child_process";
+import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+
+const execFileAsync = promisify(execFile);
+
+const repo = fileURLToPath(new URL("..", import.meta.url));
+const migrationsDir = join(repo, "supabase", "migrations");
+const testsDir = join(repo, "supabase", "tests");
+
+const PGBIN = process.env.PG_BIN ?? "";
+const bin = (name) => (PGBIN ? join(PGBIN, name) : name);
+
+const env = { ...process.env };
+let dataDir = null;
+let port = env.PGPORT ?? "55433";
+let ownServer = false;
+
+function run(cmd, args, opts = {}) {
+  return execFileSync(cmd, args, { stdio: ["ignore", "pipe", "inherit"], env, ...opts });
+}
+
+function psql(file) {
+  run(bin("psql"), [
+    "-h",
+    env.PGHOST ?? "127.0.0.1",
+    "-p",
+    String(port),
+    "-U",
+    env.PGUSER ?? "postgres",
+    "-v",
+    "ON_ERROR_STOP=1",
+    "-f",
+    file,
+  ]);
+}
+
+function psqlQuiet(sql) {
+  return execFileSync(
+    bin("psql"),
+    [
+      "-h",
+      env.PGHOST ?? "127.0.0.1",
+      "-p",
+      String(port),
+      "-U",
+      env.PGUSER ?? "postgres",
+      "-tAX",
+      "-c",
+      sql,
+    ],
+    { env, encoding: "utf8" },
+  ).trim();
+}
+
+function psqlFileAsync(file) {
+  return execFileAsync(
+    bin("psql"),
+    [
+      "-h",
+      env.PGHOST ?? "127.0.0.1",
+      "-p",
+      String(port),
+      "-U",
+      env.PGUSER ?? "postgres",
+      "-tAX",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-f",
+      file,
+    ],
+    { env, encoding: "utf8", maxBuffer: 1024 * 1024 },
+  );
+}
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// 1. A database to work against.
+if (!env.PGHOST) {
+  dataDir = mkdtempSync(join(tmpdir(), "rlstest-"));
+  run(bin("initdb"), ["-D", dataDir, "-U", "postgres", "-E", "UTF8", "--locale=C"], {
+    stdio: "ignore",
+  });
+  run(bin("pg_ctl"), ["-D", dataDir, "-o", `-p ${port}`, "-w", "start"], { stdio: "ignore" });
+  ownServer = true;
+}
+
+try {
+  // 2. A CI service can still be starting when the job shell begins.
+  for (let attempt = 0; attempt < 30; attempt++) {
+    try {
+      psqlQuiet("select 1");
+      break;
+    } catch (e) {
+      if (attempt === 29) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000);
+    }
+  }
+
+  // 3. Shims only where the auth schema is not real (local stock Postgres).
+  const hasAuth = psqlQuiet(
+    "select count(*) from information_schema.tables where table_schema='auth' and table_name='users'",
+  );
+  if (hasAuth === "0") {
+    psql(join(testsDir, "local_shims.sql"));
+  }
+
+  // 4. Every migration, in order.
+  for (const f of readdirSync(migrationsDir)
+    .filter((f) => f.endsWith(".sql"))
+    .sort()) {
+    process.stdout.write(`applying ${f}\n`);
+    psql(join(migrationsDir, f));
+  }
+
+  // 5. The enumeration suite.
+  psql(join(testsDir, "rls_enumeration.sql"));
+
+  // 6. Two independent database sessions race the same positive grant.
+  // The account/row locks serialize them; the second observes the advanced
+  // revision and is recorded stale rather than restoring authorization.
+  psql(join(testsDir, "memory_consent_v2_concurrency_setup.sql"));
+  const raceA = psqlFileAsync(join(testsDir, "memory_consent_v2_race_a.sql"));
+  await wait(150);
+  const raceB = psqlFileAsync(join(testsDir, "memory_consent_v2_race_b.sql"));
+  const [aOut, bOut] = await Promise.all([raceA, raceB]);
+  const aResult = aOut.stdout
+    .split(/\s+/)
+    .find((x) => ["ok", "stale", "denied", "not_found"].includes(x));
+  const bResult = bOut.stdout
+    .split(/\s+/)
+    .find((x) => ["ok", "stale", "denied", "not_found"].includes(x));
+  const finalState = psqlQuiet(
+    "select assistant_consent_at is not null || '|' || consent_revision " +
+      "from public.invest_memory_items where id = '19191919-1919-4919-8919-191919191919'",
+  );
+  const receiptResults = psqlQuiet(
+    "select string_agg(result, ',' order by operation_id) from public.invest_memory_consent_receipts " +
+      "where user_id = '99999999-9999-4999-8999-999999999999'",
+  );
+  if (
+    aResult !== "ok" ||
+    bResult !== "stale" ||
+    finalState !== "true|1" ||
+    receiptResults !== "ok,stale"
+  ) {
+    throw new Error(
+      `memory consent race failed: a=${aResult} b=${bResult} state=${finalState} receipts=${receiptResults}`,
+    );
+  }
+  process.stdout.write("memory consent v2 concurrency passed\n");
+  process.stdout.write("test:rls passed\n");
+} finally {
+  if (ownServer) {
+    try {
+      run(bin("pg_ctl"), ["-D", dataDir, "-m", "immediate", "stop"], { stdio: "ignore" });
+    } catch {}
+    try {
+      rmSync(dataDir, { recursive: true, force: true });
+    } catch {}
+  }
+}
