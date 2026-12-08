@@ -185,3 +185,70 @@ voice-tuning:
   - cargo test -p dutiva-uniffi --features local-voice,voice-tuning
   - cargo clippy -p dutiva_bridge --features local-voice,voice-tuning --all-targets -- -D warnings
   - cargo test -p dutiva_bridge --features local-voice,voice-tuning
+
+# Backend import verification: source object hashes were read independently
+# from the six pinned upstream trees. No cross-project token needed in CI.
+backend-source-integrity:
+  stage: test
+  image: python:3.13.5
+  script:
+  - python3 tool/verify_backend_blobs.py
+
+# Each matrix job gets its own disposable Postgres service. No production
+# endpoint, Supabase token or migration ledger is used.
+backend-scratch-sql:
+  stage: test
+  image: node:22.16.0
+  services:
+  - name: postgres:18
+    alias: postgres
+  variables:
+    POSTGRES_DB: postgres
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    PGHOST: postgres
+    PGPORT: "5432"
+    PGUSER: postgres
+    PGPASSWORD: postgres
+    PGDATABASE: postgres
+  parallel:
+    matrix:
+    - PRODUCT: [invest, wellness, ops, press, sentinel]
+  before_script:
+  - apt-get update -qq && apt-get install -y -qq postgresql-client
+  - for i in $(seq 1 60); do pg_isready -h postgres -p 5432 && break; sleep 1; done
+  - pg_isready -h postgres -p 5432
+  script:
+  - |
+    case "$PRODUCT" in
+      invest) node backends/invest/scripts/test-rls.mjs ;;
+      wellness) node backends/wellness/scripts/test-db.mjs ;;
+      ops|press|sentinel)
+        createdb backend_test
+        psql -X -v ON_ERROR_STOP=1 -d backend_test -f "backends/$PRODUCT/supabase/tests/${PRODUCT}_test.sql"
+        ;;
+      *) exit 1 ;;
+    esac
+
+# These three products and the Press newsroom have source-owned Deno tasks
+# and lockfiles. Tests run without real service credentials or network
+# permissions. Other products need their distinct test dependency review.
+backend-deno-contracts:
+  stage: test
+  image:
+    name: denoland/deno:2.6.0
+    entrypoint: [""]
+  parallel:
+    matrix:
+    - PRODUCT: [ops, press, sentinel]
+  script:
+  - cd "backends/$PRODUCT/supabase/functions"
+  - deno --version
+  - env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno task check
+  - env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno task test
+  - |
+    if [ "$PRODUCT" = press ]; then
+      cd ../..
+      env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno task check
+      env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno task test
+    fi

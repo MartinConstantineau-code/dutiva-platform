@@ -1,0 +1,12 @@
+# Backend import verification and cutover gates (2026-12-08)
+
+The six source main heads were independently read and matched the pins in sources.json at review time. All 923 allowlisted files were compared for exact paths and Git modes against the staged import; no missing, extra or mode mismatches. Source repositories use Git SHA-256, while the platform uses SHA-1. source-blobs.json records each original SHA-256 Git blob ID from the pinned source trees. The verifier computes the same Git blob digest from the destination's tracked bytes (not a checkout subject to newline conversion). This gives an exhaustive verification gate without source repository access in CI. A passing job is required; this document does not assert that the job has run.
+
+## Integration and operational gaps
+
+- The existing MR !147 pipeline reported success with warnings, but its visible jobs were only optional failed voice-local and voice-tuning; no backend tests were evidenced.
+- The new CI jobs run source integrity, isolated SQL suites for Invest, Wellness, Ops, Press and Sentinel, and source-defined Deno checks/tests for Ops, Press, Sentinel and the Press newsroom. They do not deploy. HR's SQL suites require a separate baseline and harness; HR Vitest/edge and Invest/Wellness Deno dependencies still need reconciliation. Invest's old edge test command also includes training/ outside the imported allowlist. No tests are silently deemed passing.
+- HR historical migration prefixes 0024 and 0194 have duplicates in the imported ledger. Preserve historical identifiers, review the source ledger and deployed versions, and do not renumber already applied migrations.
+- tool/deploy_web.sh still assembles legacy HR React routes, Wellness and Invest React sites and the Invest sweep. The backend import alone does not replace those builds. Legacy public site paths must be moved or consciously retired with routing parity before cutover.
+- Invest upstream CI has production Vercel and Supabase deployment jobs. Do not turn those on in the platform until per-product masked/protected credentials, routing, deploy permissions and rollback procedures are verified. Platform and all six source projects are currently public; no private-only source or secret should be imported.
+- A complete secret scan, migration ledger parity, product deployment/environment/schedule inventory, isolated HR DB baseline, remaining edge suites, staged host and rollback smoke tests, and retirement proof are still pending. Do not delete or archive upstream repositories. Personal AI remains independent.
