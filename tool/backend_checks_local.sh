@@ -16,7 +16,7 @@ case "$mode" in
     require node
     clean node --experimental-strip-types --test backends/hr/scripts/test-advisor-validation.mjs backends/hr/scripts/test-candidate-submission-outcome.mjs
     ;;
-  invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql)
+  invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|hr-proposal-sql)
     # A fresh cluster is initialized under a private temporary directory.
     # Force Unix-domain sockets only; no TCP listener or external connection.
     for command in initdb pg_ctl psql createdb; do require "$command"; done
@@ -36,6 +36,7 @@ case "$mode" in
     case "$product" in
       invest) require node; scratch node backends/invest/scripts/test-rls.mjs ;;
       wellness) require node; scratch node backends/wellness/scripts/test-db.mjs ;;
+      hr-proposal) scratch createdb backend_test; scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f backends/hr/supabase/tests/advisor_agent_proposals.test.sql ;;
       *) scratch createdb backend_test; scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f "backends/$product/supabase/tests/${product}_test.sql" ;;
     esac
     ;;
@@ -52,7 +53,7 @@ case "$mode" in
     fi
     ;;
   *)
-    echo "Usage: bash tool/backend_checks_local.sh {integrity|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|ops-deno|press-deno|sentinel-deno}" >&2
+    echo "Usage: bash tool/backend_checks_local.sh {integrity|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|hr-proposal-sql|ops-deno|press-deno|sentinel-deno}" >&2
     exit 2
     ;;
 esac
