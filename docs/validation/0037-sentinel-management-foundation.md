@@ -461,3 +461,20 @@ in dependency order:
 GitLab CI quota and backend write access remain blocked. The required
 native tools and Rust are absent locally. No production service or
 merged engineering branch is claimed.
+
+## Seventeenth tranche: backend integration candidate
+
+Reviewed actual Sentinel backend main at
+`9600b2c4782e225de75c1690ec13abe2861c8165060d129401782eb17b6c50f5`,
+including existing organization/asset composite keys, RLS and grants,
+role helpers, migration 0011 and the PostgreSQL test harness.
+A proposed next migration and negative SQL test are in
+`tool/sentinel_backend_candidate/` on the platform branch for review and
+transfer to the backend repository. They are not active migrations.
+Backend permissions are still absent and PostgreSQL is unavailable
+locally; no SQL tests were run, no schema was deployed and no backend
+change was committed. Rerun of existing fixtures: 64 Python and 37
+Node tests passed; native lab and Rust were not rerun in this tranche.
+See the candidate README for exact integration steps and unresolved
+security controls. The candidate is storage-only, not a production
+authorization or dispatch implementation.
