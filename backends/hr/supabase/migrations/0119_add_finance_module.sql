@@ -703,6 +703,7 @@ BEGIN
     'finance_invoices', 'finance_bills', 'finance_credits',
     'finance_spend_requests', 'finance_purchase_orders', 'finance_expenses',
     'finance_subscriptions',
+    'finance_pay_periods', 'finance_pay_runs', 'finance_payroll_liabilities',
     'finance_journals', 'finance_bank_items', 'finance_reconciliations',
     'finance_close_periods',
     'finance_budgets', 'finance_scenarios', 'finance_forecasts',
@@ -789,4 +790,4 @@ CREATE POLICY "Org admins delete finance evidence"
 -- Grants
 -- ============================================================================
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN THE PUBLIC SCHEMA TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;

@@ -3189,7 +3189,12 @@
         {
           "path": "supabase/migrations/0119_add_finance_module.sql",
           "mode": "100644",
-          "sha256_git_blob": "c2574bb799977b3bfba2073248e784a4c113b9c445fe2a04d82927cad11a077b"
+          "sha256_git_blob": "c2574bb799977b3bfba2073248e784a4c113b9c445fe2a04d82927cad11a077b",
+          "local_patch": {
+            "sha256_git_blob": "bfcc6281f4390785d1db95ddb51ebb14c288b3f7ac5fde875b6401dd97c3cdb7",
+            "reason": "Post-import migration correctness fix proven by local full PostgreSQL replay; original pinned digest retained as sha256_git_blob.",
+            "evidence": "tool/backend_hr_apply_sql.py candidate-reservations replay on PostgreSQL 17"
+          }
         },
         {
           "path": "supabase/migrations/0120_add_finance_imports.sql",
@@ -3914,7 +3919,12 @@
         {
           "path": "supabase/migrations/0264_candidate_submission_reservations.sql",
           "mode": "100644",
-          "sha256_git_blob": "94b8c250864f0a30720f73184941d6b062060dbd7872081c874145a55cd45f74"
+          "sha256_git_blob": "94b8c250864f0a30720f73184941d6b062060dbd7872081c874145a55cd45f74",
+          "local_patch": {
+            "sha256_git_blob": "15747961ccd56a91eddd4044724547cf4cc82fc8d3a3c58a29eb22f5e6a70c71",
+            "reason": "Post-import migration correctness fix proven by local full PostgreSQL replay; original pinned digest retained as sha256_git_blob.",
+            "evidence": "tool/backend_hr_apply_sql.py candidate-reservations replay on PostgreSQL 17"
+          }
         },
         {
           "path": "supabase/migrations/0265_advisor_agent_proposal_authorization.sql",

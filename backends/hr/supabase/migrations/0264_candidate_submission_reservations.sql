@@ -22,7 +22,7 @@ create trigger candidate_job_provenance_guard before update on public.candidate_
 
 -- A client may skip a package before dispatch, not forge delivery status
 -- or change a prepared application's destination. Queued is in-flight.
-create function public.guard_candidate_application_update() returns trigger
+create function public.guard_candidate_external_application_update() returns trigger
 language plpgsql set search_path = pg_catalog, public as $$
 begin
   if current_user in ('authenticated', 'anon') and (
@@ -33,7 +33,7 @@ begin
   return new;
 end $$;
 create trigger candidate_application_update_guard before update on public.candidate_external_applications
-  for each row execute function public.guard_candidate_application_update();
+  for each row execute function public.guard_candidate_external_application_update();
 
 create table public.candidate_submission_reservations (
   application_id uuid primary key references public.candidate_external_applications(id) on delete cascade,

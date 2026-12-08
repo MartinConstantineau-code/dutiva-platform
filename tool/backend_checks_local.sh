@@ -16,7 +16,7 @@ case "$mode" in
     require node
     clean node --experimental-strip-types --test backends/hr/scripts/test-advisor-validation.mjs backends/hr/scripts/test-candidate-submission-outcome.mjs
     ;;
-  invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|hr-proposal-sql)
+  invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql)
     # A fresh cluster is initialized under a private temporary directory.
     # Force Unix-domain sockets only; no TCP listener or external connection.
     for command in initdb pg_ctl psql createdb; do require "$command"; done
@@ -29,7 +29,7 @@ case "$mode" in
       rm -rf -- "$cluster"
     }
     trap cleanup EXIT
-    clean initdb -D "$cluster/data" -U postgres -A trust > /dev/null
+    clean initdb -D "$cluster/data" -U postgres -A trust --encoding=UTF8 --locale=en_US.utf8 > /dev/null
     clean pg_ctl -D "$cluster/data" -l "$cluster/postgres.log" -o "-c listen_addresses='' -c unix_socket_directories=$cluster/socket" -w start > /dev/null
     scratch() { env -i PATH="$PATH" HOME="${HOME:-/tmp}" PGHOST="$cluster/socket" PGPORT=5432 PGUSER=postgres PGDATABASE=postgres "$@"; }
     product="${mode%-sql}"
@@ -37,6 +37,8 @@ case "$mode" in
       invest) require node; scratch node backends/invest/scripts/test-rls.mjs ;;
       wellness) require node; scratch node backends/wellness/scripts/test-db.mjs ;;
       hr-proposal) scratch createdb backend_test; scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f backends/hr/supabase/tests/advisor_agent_proposals.test.sql ;;
+      hr-full) scratch createdb backend_test; scratch env PGDATABASE=backend_test python3 tool/backend_hr_apply_sql.py verify ;;
+      hr-candidate) scratch createdb backend_test; scratch env PGDATABASE=backend_test python3 tool/backend_hr_apply_sql.py candidate-reservations ;;
       *) scratch createdb backend_test; scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f "backends/$product/supabase/tests/${product}_test.sql" ;;
     esac
     ;;
@@ -53,7 +55,7 @@ case "$mode" in
     fi
     ;;
   *)
-    echo "Usage: bash tool/backend_checks_local.sh {integrity|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|hr-proposal-sql|ops-deno|press-deno|sentinel-deno}" >&2
+    echo "Usage: bash tool/backend_checks_local.sh {integrity|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|ops-deno|press-deno|sentinel-deno}" >&2
     exit 2
     ;;
 esac

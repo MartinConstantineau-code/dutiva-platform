@@ -66,7 +66,14 @@ def main():
             failures.append("mode/type " + path)
             continue
         data = git("cat-file", "blob", oid)
-        if digest(data) != file["sha256_git_blob"]:
+        patch = file.get("local_patch")
+        expected_digest = file["sha256_git_blob"]
+        if patch:
+            if not patch.get("reason") or not patch.get("evidence"):
+                failures.append("undocumented local patch " + path)
+                continue
+            expected_digest = patch["sha256_git_blob"]
+        if digest(data) != expected_digest:
             failures.append("content " + path)
             continue
         if (re.search(rb"sb_secret_[A-Za-z0-9_-]{20,}", data)
