@@ -2,7 +2,7 @@
 
 ## Current deployment inventory and cutover position
 
-Target `main` has been merged into the consolidation branch locally; the only target-side delta was merged MR !149 (`docs/review/personal-ai-capability-reuse.md`), with no conflict. The branch remains unpushed only because no available credential has write access to `martin.constantineau/dutiva-platform`.
+Target `main` has been merged into the consolidation branch locally; the only target-side delta was merged MR !149 (`docs/review/personal-ai-capability-reuse.md`), with no conflict. No available credential can write the canonical source branch of MR !147. The verified branch is instead pushed to `dutiva-canada/dutiva-platform-contributions` and exposed as draft canonical-target MR !150, explicitly as a continuation of !147 rather than a competing migration; merging still requires canonical write/merge authorization.
 
 Operational inventory completed without GitLab CI runners:
 
