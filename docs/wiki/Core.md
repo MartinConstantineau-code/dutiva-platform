@@ -1845,7 +1845,7 @@ admin's; undone by revoking it); an attestation lapsing within 14 days
 with no later one, attested again (`record`; undone by removing it); a
 finding `new` or `reopened`, never triaged, for 7 days, acknowledged
 (`verdict`); and each pending item of the server's review queue, by what
-accepting it changes (a risk-accept `verdict`, a memory `organize`, the
+accepting it changes (a risk-accept `verdict`, a memory `record`, the
 rest `record`), accepted online or dismissed.
 
 Invest's (Tally's, `trades.rs`): a check-up's questions due, a decision
@@ -1880,17 +1880,16 @@ above, an approval someone else asked for that has waited seven days
 (Paige's, `press_desk.rs`): a pitch `sent` whose follow-up day has come
 (`remind`; two or more of one campaign are one grouped reminder,
 `press.follow_ups`), a campaign `active` or `paused` past its end, marked done
-(`record`), and each pending item of the review queue (a memory
-`organize`, the rest `record`; accepted online or dismissed, as on its
-own screen). Nothing is sent or published. A memory from the review queue
-is `organize`, so the person may let Paige keep those without asking;
+(`record`), and each pending item of the review queue (`record`; accepted
+online or dismissed, as on its own screen). Nothing is sent or published.
+A memory from the review queue waits for the person's explicit approval;
 accepted on the server, its id stays in the proposal's undo record, and
 undoing asks `press-ai` to forget that memory (online, RLS-checked as the
 member's own).
 
 **The assistant's own proposals in a conversation** wait in the same
 queue: what Tally or Mira offered in a conversation kept on this device
-(`chat.keep_memory`, `chat.watch`, both `organize`), and each change the
+(`chat.keep_memory`, `record`; `chat.watch`, `organize`), and each change the
 Ellis proposed in a conversation that the member may make
 (`hr.advisor_action`, `record`; not at `off`). Settled from either side:
 kept or confirmed on its card, it is done here too; approved here, it is

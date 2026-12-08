@@ -5221,7 +5221,7 @@ mod tests {
         let ps = core.agent_proposals().unwrap();
         let memory = ps.iter().find(|p| p.action == CHAT_KEEP_MEMORY).unwrap();
         let watch = ps.iter().find(|p| p.action == CHAT_WATCH).unwrap();
-        assert_eq!(memory.kind, "organize");
+        assert_eq!(memory.kind, "record");
         assert_eq!(memory.args[0], "Saves for a house by 2030");
         // Kept from the queue: the same memory the card keeps.
         let before = core.memories().unwrap().len();
@@ -5246,6 +5246,29 @@ mod tests {
             .map(|p| p.state)
             .collect();
         assert_eq!(states, ["kept", "dismissed"]);
+    }
+
+    #[cfg(all(feature = "tally", feature = "memory", feature = "agent"))]
+    #[test]
+    fn a_memory_proposal_never_acts_with_organize_autonomy() {
+        let (core, _) = signed_in();
+        core.set_assistant_brain("device").unwrap();
+        let turn = core.assistant_turn(None, "Keep this", "en").unwrap();
+        let thread = turn.thread_id.clone().unwrap();
+        core.assistant_answer(
+            &thread,
+            turn.message_id.as_deref().unwrap(),
+            "Noted.\nREMEMBER: Saves for a house by 2030",
+        )
+        .unwrap();
+        core.agent_set_level("prepare").unwrap();
+        core.agent_set_act("organize", true).unwrap();
+        let before = core.memories().unwrap().len();
+        let run = core.agent_run().unwrap();
+        assert_eq!((run.proposed, run.done), (1, 0));
+        assert_eq!(core.memories().unwrap().len(), before);
+        let p = core.agent_proposals().unwrap().remove(0);
+        assert_eq!((p.kind.as_str(), p.state.as_str()), ("record", "pending"));
     }
 
     #[cfg(all(feature = "tally", feature = "memory"))]

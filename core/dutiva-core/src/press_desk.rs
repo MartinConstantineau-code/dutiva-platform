@@ -941,7 +941,7 @@ impl PressCoreRef<'_> {
     /// sent with no outcome yet whose follow-up day has come (`remind`;
     /// nothing is written or sent for the person); each campaign active or
     /// paused past its end, marked done (`record`); and each item of the
-    /// review queue, by what accepting it changes (a memory `organize`, the
+    /// review queue, by what accepting it changes (a memory `record`, the
     /// rest `record`), accepted online or dismissed.
     pub(crate) fn press_agent_candidates(
         &self,
@@ -1031,11 +1031,11 @@ impl PressCoreRef<'_> {
         }
         for sg in self.press_suggestions()? {
             out.push(Candidate {
-                kind: if sg.kind == "memory" {
-                    "organize"
-                } else {
-                    "record"
-                },
+                // A memory still needs the member's explicit approval:
+                // classifying its persistent retention as `record` keeps it
+                // below ADR-0034's autonomous-act ceiling even when ordinary
+                // organizing may act.
+                kind: "record",
                 action: PRESS_SERVER_SUGGESTION,
                 dedupe: format!("press.suggestion:{}", sg.id),
                 subject: vec![sg.id.clone()],

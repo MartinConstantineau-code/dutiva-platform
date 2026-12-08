@@ -1829,9 +1829,9 @@ fn suggestion_kind(kind: &str) -> &'static str {
     match kind {
         // Accepting a risk is a verdict on a finding.
         "risk_accept" => "verdict",
-        "memory" => "organize",
         // A check, a watch item, a control, an attestation, Vigil's own
-        // action: records the organization sees.
+        // action and memory retention: records the organization sees, never
+        // ordinary autonomous tidying.
         _ => "record",
     }
 }
