@@ -2236,7 +2236,8 @@ mod tests {
                 }
             }
             if let Some(actions) = response["proposedActions"].as_array_mut() {
-                for action in actions {
+                let mut kept = Vec::new();
+                for action in actions.iter_mut() {
                     let tool = action["toolId"].as_str().unwrap_or_default().to_owned();
                     let writes = matches!(
                         tool.as_str(),
@@ -2247,7 +2248,11 @@ mod tests {
                             | "documents.approve"
                             | "documents.send_for_signature"
                     );
-                    if !writes || !agent_role_writes(&tool, &s.role) {
+                    if !writes {
+                        kept.push(action.clone());
+                        continue;
+                    }
+                    if !agent_role_writes(&tool, &s.role) {
                         continue;
                     }
                     let pid = Uuid::new_v4().to_string();
@@ -2282,7 +2287,9 @@ mod tests {
                     s.agent_actions
                         .insert(pid.clone(), (tool.clone(), exact, false));
                     s.agent_action_orgs.insert(pid, org.to_owned());
+                    kept.push(action.clone());
                 }
+                *actions = kept;
             }
             Ok(json!({"data": {
                 "reply": "Ontario's ESA sets eight weeks for eight years.",
@@ -3326,6 +3333,22 @@ Leave: two weeks.
         let fake = Fake::default();
         let core = core(&fake);
         core.hr().hr_create_organization("Maple", None).unwrap();
+        let org = core
+            .hr()
+            .hr_active_membership()
+            .unwrap()
+            .unwrap()
+            .organization_id;
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("hr_generated_documents".into())
+            .or_default()
+            .insert(
+                "22222222-2222-4222-8222-222222222222".into(),
+                json!({"id":"22222222-2222-4222-8222-222222222222","organization_id":org,"ref":"DOC-1","title_en":"Offer","title_fr":"Offre","status":"draft","signature_status":"not_sent","current_version":1}),
+            );
         let propose = |allowed: bool, crisis: bool| {
             fake.0.lock().unwrap().advisor_extra = Some(json!({
                 "route": {"responseMode": "hr", "actionsAllowed": allowed},
@@ -3492,9 +3515,10 @@ Leave: two weeks.
             .hr()
             .hr_advisor_send(None, "Approve the offer", "en")
             .unwrap();
-        assert!(r.actions[0].allowed && !r.actions[1].allowed);
+        assert_eq!(r.actions.len(), 1);
+        assert_eq!(r.actions[0].tool, "tasks.create");
+        assert!(r.actions[0].allowed);
         assert!(r.actions[0].params.contains("__serverProposalId"));
-        assert!(!r.actions[1].params.contains("__serverProposalId"));
         assert_eq!(
             refused("documents.approve", r#"{"title":"Offer"}"#),
             "server_proposal_required"
