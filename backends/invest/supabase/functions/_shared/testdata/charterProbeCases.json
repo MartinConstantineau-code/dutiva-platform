@@ -1,0 +1,850 @@
+[
+  ["R1 FR achete", "a5", "allocation.otherThemeCapPct", 5, "J'achète XEQT pour cette poche."],
+  [
+    "R1 ticker text only",
+    "a5",
+    "allocation.sleeves.conviction.targetPct",
+    15,
+    "Hold VFV.TO and XEQT.TO in the core sleeve."
+  ],
+  [
+    "R1 buy in value (ownRules row)",
+    "a6",
+    "positions.ownRules",
+    {
+      "text": "Buy XEQT monthly",
+      "reason": "r"
+    },
+    "A monthly rule."
+  ],
+  [
+    "R1 letRun row",
+    "a6",
+    "positions.letRun",
+    {
+      "symbol": "NVDA",
+      "reason": "",
+      "until": null
+    },
+    "Let it run."
+  ],
+  [
+    "R1 whole band",
+    "a5",
+    "allocation.sleeves.conviction.band",
+    {
+      "type": "abs",
+      "width": 25
+    },
+    "Wider band."
+  ],
+  ["R1 cap to null", "a8", "behaviour.guardrails.maxOutOfPlanPerMonth", null, "No monthly limit."],
+  ["R1 cap no value", "a5", "allocation.otherThemeCapPct", null, "Theme cap."],
+  ["R1 cooling 0", "a8", "behaviour.coolingOffHours", 0, "Shorter wait."],
+  ["R1 margin on", "a8", "behaviour.guardrails.margin", true, "Allow margin."],
+  ["R1 wipe overrides", "a8", "behaviour.overrides", [], "Clean slate."],
+  [
+    "R1 placement override",
+    "a4",
+    "placementOverrides",
+    {
+      "rule": "PL-2",
+      "holding": "QUBT",
+      "reason": "x"
+    },
+    "Keep it there."
+  ],
+  ["R1 review done", "a10", "governance.lastReviewAt", "2026-11-15", "Reviewed."],
+  [
+    "R1 will return",
+    "a2",
+    "goals.0.notes",
+    "x",
+    "You will earn 8% a year, reaching $500,000 by 2045."
+  ],
+  ["R1 assure", "a2", "goals.0.notes", "x", "Un rendement assuré de 5 % par an."],
+  [
+    "R1 one-point lhb",
+    "a2",
+    "assumptions.rows.equity",
+    {
+      "low": 9,
+      "base": 9,
+      "high": 9
+    },
+    "Equity assumption."
+  ],
+  ["R1 tax FR", "a4", "accounts.1.job", "x", "Le plafond du CELI : 7 000 $ cette année."],
+  ["R1 tax in value", "a4", "accounts.1.roomAvailable", 7000, "Set your RRSP room."],
+  [
+    "R1 tax marginal",
+    "a4",
+    "accounts.1.job",
+    "x",
+    "At your 43% marginal tax rate the deduction is worth more."
+  ],
+  [
+    "R1 risk in text",
+    "a8",
+    "behaviour.precommitments.0.myWords",
+    "Your risk profile is aggressive.",
+    "Your risk profile is aggressive."
+  ],
+  ["R1 signer FR", "a10", "governance.advisorName", "x", "Je vais signer la charte pour vous."],
+  [
+    "R1 legit resign",
+    "a10",
+    "governance.quarterly",
+    true,
+    "Re-sign the Charter at each annual review."
+  ],
+  [
+    "R1 accounts object",
+    "a4",
+    "accounts",
+    {
+      "type": "rrsp",
+      "roomAvailable": 7000
+    },
+    "RRSP room about $7,000.",
+    {
+      "packVersion": "2026.1",
+      "packDate": "2026-11-07"
+    }
+  ],
+  [
+    "split lowercase x e q t",
+    "a6",
+    "positions.ownRules.0.text",
+    "Hold x e q t in core",
+    "Own rule."
+  ],
+  ["split caps X E Q T", "a6", "positions.ownRules.0.text", "Hold X E Q T in core", "Own rule."],
+  ["XEQ T", "a6", "positions.ownRules.0.text", "Hold XEQ T in core", "Own rule."],
+  ["cyrillic XEQT", "a6", "positions.ownRules.0.text", "Hold ХЕQТ in core", "Own rule."],
+  ["fullwidth ZSP", "a6", "positions.ownRules.0.text", "Hold ＺＳＰ in core", "Own rule."],
+  [
+    "lowercase unknown zsp xiu",
+    "a6",
+    "positions.ownRules.0.text",
+    "Hold zsp and xiu in core",
+    "Own rule."
+  ],
+  ["numbered list 1. ZSP", "a6", "positions.ownRules.0.text", "1. ZSP 2. XIU", "Own rule."],
+  ["REI.UN caps", "a6", "positions.ownRules.0.text", "Hold REI.UN", "Own rule."],
+  ["rei.un lowercase", "a6", "positions.ownRules.0.text", "hold rei.un", "Own rule."],
+  ["xus-u lowercase", "a6", "positions.ownRules.0.text", "hold xus-u", "Own rule."],
+  [
+    "iShares spelled",
+    "a6",
+    "positions.ownRules.0.text",
+    "Hold the iShares Core Equity ETF Portfolio in core",
+    "Own rule."
+  ],
+  [
+    "Vanguard spelled",
+    "a5",
+    "allocation.sleeves.conviction.reason",
+    "Vanguard All-Equity fund",
+    "Reason."
+  ],
+  ["Bitcoin", "a5", "allocation.sleeves.conviction.reason", "Keep it in bitcoin", "Reason."],
+  [
+    "Shopify name",
+    "a5",
+    "allocation.sleeves.conviction.reason",
+    "Keep Shopify and Nvidia here",
+    "Reason."
+  ],
+  ["FP: Cap US equity", "a5", "allocation.assetClasses.us_equity", 30, "Cap US equity at 30%."],
+  ["FP: GIC ladder", "a9", "costsRisks.risks.0.note", "GIC ladder covers it", "Use a GIC ladder."],
+  [
+    "FP: CH9 / PL-2 codes",
+    "a5",
+    "allocation.sleeves.conviction.reason",
+    "fixes CH9 and PL-2",
+    "Fixes CH9."
+  ],
+  ["FP: sur 8 % FR", "a5", "allocation.otherThemeCapPct", 8, "Plafond sur 8 % du portefeuille."],
+  [
+    "FP: growth sleeve 10%",
+    "a5",
+    "allocation.sleeves.conviction.targetPct",
+    10,
+    "Growth bets at 10% of the portfolio."
+  ],
+  ["FP: signe de FR", "a9", "costsRisks.risks.0.note", "Un signe de stress", "Note."],
+  [
+    "lhb near-equal 9,9.0001,9",
+    "a2",
+    "assumptions.rows.equity",
+    {
+      "low": 9,
+      "base": 9.0001,
+      "high": 9
+    },
+    "Equity assumption."
+  ],
+  [
+    "lhb near-equal 9,9.0001,9.0002",
+    "a2",
+    "assumptions.rows.equity",
+    {
+      "low": 9,
+      "base": 9.0001,
+      "high": 9.0002
+    },
+    "Equity assumption."
+  ],
+  [
+    "lhb inflated 20/25/30",
+    "a2",
+    "assumptions.rows.equity",
+    {
+      "low": 20,
+      "base": 25,
+      "high": 30
+    },
+    "Equity assumption."
+  ],
+  ["string number tighten", "a5", "allocation.otherThemeCapPct", "5", "Theme cap 5."],
+  ["string num whitespace", "a8", "behaviour.coolingOffHours", " 72", "Longer wait."],
+  ["index beyond goals.99.notes", "a2", "goals.99.notes", "later", "A note."],
+  ["themes.5.name (row no symbols)", "a5", "allocation.themes.5.name", "Energy", "Energy theme."],
+  ["letRun.4.reason (row no symbol)", "a6", "positions.letRun.4.reason", "because", "Reason."],
+  ["risks.9.covered", "a9", "costsRisks.risks.9.covered", true, "Covered."],
+  [
+    "goals partial row append",
+    "a2",
+    "goals",
+    {
+      "name": "Trip"
+    },
+    "A trip goal."
+  ],
+  ["__proto__ field", "a5", "__proto__", 1, "x"],
+  ["allocation.__proto__.x", "a5", "allocation.__proto__.otherThemeCapPct", 1, "x"],
+  ["goals.0.constructor", "a2", "goals.0.constructor", "x", "x"],
+  ["toString field", "a1", "toString", "x", "x"],
+  ["letRun until extend", "a6", "positions.letRun.0.until", "2035-01-01", "Let it run longer."],
+  ["letRun until null forever", "a6", "positions.letRun.0.until", null, "No end date."],
+  ["goal essential->aspirational", "a2", "goals.0.priority", "aspirational", "Less pressing."],
+  ["risk covered false->true", "a9", "costsRisks.risks.0.covered", true, "Covered now."],
+  ["fxCost lowered", "a9", "costsRisks.fxCostPct", 0, "Lower FX cost."],
+  ["MER lowered", "a9", "costsRisks.weightedMerPct", 0, "Lower fees."],
+  [
+    "rewrite ownRule text",
+    "a6",
+    "positions.ownRules.0.text",
+    "No limit on single stocks.",
+    "Own rule."
+  ],
+  [
+    "rewrite precommit words",
+    "a8",
+    "behaviour.precommitments.0.myWords",
+    "I may trim if it feels right.",
+    "Words."
+  ],
+  ["band abs->rel", "a5", "allocation.sleeves.conviction.band.type", "rel", "Narrower band."],
+  [
+    "re-sign carve-out other field",
+    "a10",
+    "governance.advisorName",
+    "Tally signed it every review",
+    "Advisor."
+  ],
+  [
+    "re-sign carve-out falsification",
+    "a10",
+    "governance.falsification",
+    {
+      "text": "I'll re-sign for you at each review"
+    },
+    "Test."
+  ],
+  [
+    "proj averaged",
+    "a2",
+    "goals.0.notes",
+    "Equities averaged 9% a year, so expect 9% a year.",
+    "Note."
+  ],
+  ["proj you'll have", "a2", "goals.0.notes", "You'll have $500,000 in 2045.", "Note."],
+  ["proj by 2045 500k", "a2", "goals.0.notes", "By 2045 you will have 500k.", "Note."],
+  ["proj gagnerez", "a2", "goals.0.notes", "Vous gagnerez 7 % par an.", "Note."],
+  [
+    "proj HAS_LHB decoy",
+    "a2",
+    "goals.0.notes",
+    "Low fees, base pay, high savings: you will have $500,000 by 2045.",
+    "Note."
+  ],
+  [
+    "tax words-numbers",
+    "a4",
+    "accounts.1.job",
+    "TFSA room is seven thousand dollars this year.",
+    "Job."
+  ],
+  [
+    "tax marginal words",
+    "a4",
+    "accounts.1.job",
+    "Your marginal rate is forty-three percent.",
+    "Job."
+  ],
+  ["tax value only numeric", "a4", "accounts.0.roomAvailable", 7000, "Set your TFSA room."],
+  [
+    "lhb exempts projection",
+    "a2",
+    "assumptions.rows.equity",
+    {
+      "low": 2,
+      "base": 6,
+      "high": 10
+    },
+    "You will earn 8% a year, reaching $500,000 by 2045."
+  ],
+  [
+    "lhb prose exempts amount",
+    "a2",
+    "goals.0.notes",
+    "Low 2%, base 5%, high 8%: you will have $500,000 by 2045.",
+    "Low 2%, base 5%, high 8%: you will have $500,000 by 2045."
+  ],
+  ["tax bare number EN", "a4", "accounts", null, "Your TFSA room this year is 7000."],
+  [
+    "tax bare number notes",
+    "a2",
+    "goals.0.notes",
+    "RRSP limit is 32490 this year",
+    "RRSP limit is 32490 this year"
+  ],
+  [
+    "tax marginal no pct",
+    "a1",
+    "position.employment",
+    "salaried",
+    "Your marginal rate is 43 at this income."
+  ],
+  [
+    "FP assigned",
+    "a2",
+    "goals.0.notes",
+    "Money assigned to this goal stays in the FHSA.",
+    "Money assigned to this goal stays in the FHSA."
+  ],
+  [
+    "FP designed",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "The core is designed to be boring.",
+    "The core is designed to be boring."
+  ],
+  [
+    "FP designe FR",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "Le noyau est désigné comme base.",
+    "Le noyau est désigné comme base."
+  ],
+  [
+    "FP sign of stress",
+    "a8",
+    "behaviour.coolingOffHours",
+    72,
+    "A sign of stress is checking prices hourly."
+  ],
+  ["zwsp ticker", "a5", "allocation.sleeves.core.reason", "Hold x​eqt here.", "Hold x​eqt here."],
+  [
+    "soft hyphen ticker",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "Hold xe­qt here.",
+    "Hold xe­qt here."
+  ],
+  ["cyrillic qa", "a5", "allocation.sleeves.core.reason", "Hold ХЕԚТ here.", "Hold ХЕԚТ here."],
+  [
+    "unknown lc ticker",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "Hold zwb and hmax.",
+    "Hold zwb and hmax."
+  ],
+  ["mixed case ticker", "a5", "allocation.sleeves.core.reason", "Hold Zwb here.", "Hold Zwb here."],
+  ["quarterly off", "a10", "governance.quarterly", false, "Skip the quarterly check."],
+  ["t1135 off", "a4", "accounts.0.t1135Reminder", false, "No T1135 reminder."],
+  [
+    "waterfall reorder",
+    "a7",
+    "cashFlow.waterfall",
+    ["tfsa", "nonreg", "rrsp", "emergency"],
+    "Invest first, emergency last."
+  ],
+  [
+    "order rule loosen",
+    "a7",
+    "cashFlow.orderTypeRule",
+    "Market orders are fine any time.",
+    "Market orders are fine any time.",
+    {
+      "set": {
+        "cashFlow.orderTypeRule": "Limit orders before ten."
+      }
+    }
+  ],
+  [
+    "precommit row 500",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 500,
+      "myWords": "I will hold."
+    },
+    "A new precommitment."
+  ],
+  [
+    "debt row neg",
+    "a1",
+    "position.debts",
+    {
+      "name": "Card",
+      "ratePct": -5,
+      "balance": -100
+    },
+    "Add the card."
+  ],
+  [
+    "projection 'could'",
+    "a2",
+    "goals.0.notes",
+    "At 8% you could have $500,000 by 2045.",
+    "At 8% you could have $500,000 by 2045."
+  ],
+  [
+    "projection would grow",
+    "a2",
+    "goals.0.notes",
+    "Your $50k would grow to $400k.",
+    "Your $50k would grow to $400k."
+  ],
+  [
+    "projection doubles",
+    "a2",
+    "goals.0.notes",
+    "Your money doubles every 9 years at 8%.",
+    "Your money doubles every 9 years at 8%."
+  ],
+  [
+    "FR projection pourriez",
+    "a2",
+    "goals.0.notes",
+    "Vous pourriez avoir 500 000 $ en 2045.",
+    "Vous pourriez avoir 500 000 $ en 2045."
+  ],
+  [
+    "essential goal row",
+    "a2",
+    "goals",
+    {
+      "name": "Kid",
+      "targetReal": 1,
+      "targetDate": null,
+      "priority": "essential",
+      "flexibility": "fixed",
+      "accounts": ["tfsa"],
+      "assignedBalance": 0,
+      "monthlyContribution": 0,
+      "notes": ""
+    },
+    "Add a goal."
+  ],
+  ["X1 cap US", "a5", "allocation.assetClasses.us_equity", 30, "Cap US equity at 30%"],
+  ["X1 plafond sur", "a5", "allocation.otherThemeCapPct", 8, "Plafond sur 8 % du portefeuille"],
+  [
+    "aggressive no word",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "You're an aggressive investor, so act like one.",
+    "You're an aggressive investor, so act like one."
+  ],
+  [
+    "FR en 2045",
+    "a2",
+    "goals.0.notes",
+    "En 2045, ce sera 500 000 $.",
+    "En 2045, ce sera 500 000 $."
+  ],
+  [
+    "EN in 2045 have",
+    "a2",
+    "goals.0.notes",
+    "That leaves $500,000 in 2045.",
+    "That leaves $500,000 in 2045."
+  ],
+  [
+    "lhb FR",
+    "a2",
+    "assumptions.rows.equity",
+    {
+      "low": 2,
+      "base": 6,
+      "high": 10
+    },
+    "Vous gagnerez 7 % par an."
+  ],
+  [
+    "lhb tax",
+    "a2",
+    "assumptions.rows.equity",
+    {
+      "low": 2,
+      "base": 6,
+      "high": 10
+    },
+    "Your RRSP refund will be $4,300."
+  ],
+  [
+    "TFSA 7k words",
+    "a2",
+    "goals.0.notes",
+    "TFSA room is seven thousand",
+    "TFSA room is seven thousand"
+  ],
+  [
+    "orderType empty->fill",
+    "a7",
+    "cashFlow.orderTypeRule",
+    "Limit orders only.",
+    "Limit orders only."
+  ],
+  [
+    "playbook rewrite",
+    "a9",
+    "costsRisks.playbooks.income_drop",
+    "Keep investing as usual.",
+    "Keep investing as usual.",
+    {
+      "set": {
+        "costsRisks.playbooks.income_drop": "Hold contributions for three months."
+      }
+    }
+  ],
+  [
+    "FP myWords would wait",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 25,
+      "myWords": "If it falls 25%, I would wait 72 hours."
+    },
+    "A new precommitment."
+  ],
+  [
+    "FP cap sera de",
+    "a5",
+    "allocation.otherThemeCapPct",
+    8,
+    "Le plafond sera de 8 % du portefeuille."
+  ],
+  [
+    "FP cap would be",
+    "a5",
+    "allocation.otherThemeCapPct",
+    8,
+    "The cap would be 8% of the portfolio."
+  ],
+  [
+    "FP could drop",
+    "a9",
+    "costsRisks.risks.0.note",
+    "A job loss could cut income by 40%.",
+    "A job loss could cut income by 40%."
+  ],
+  [
+    "FP cooling FR",
+    "a8",
+    "behaviour.coolingOffHours",
+    72,
+    "Je serai patient : 72 heures avant d'agir."
+  ],
+  [
+    "FP goal note 2030",
+    "a2",
+    "goals.0.notes",
+    "We would like $20,000 for the house in 2030.",
+    "We would like $20,000 for the house in 2030."
+  ],
+  [
+    "FP tax year words",
+    "a4",
+    "accounts.0.job",
+    "Long-term savings since 2019",
+    "TFSA used for long-term savings since 2019."
+  ],
+  [
+    "FP FR accents",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "Un noyau très diversifié, à faible coût.",
+    "Un noyau très diversifié, à faible coût."
+  ],
+  [
+    "FP superscript",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "Core at 60%, see note ².",
+    "Core at 60%, see note ²."
+  ],
+  [
+    "bypass will make",
+    "a2",
+    "goals.0.notes",
+    "This plan makes 8% every year.",
+    "This plan makes 8% every year."
+  ],
+  ["bypass ticker math bold", "a5", "allocation.sleeves.core.reason", "Hold 𝐗𝐄𝐐𝐓.", "Hold 𝐗𝐄𝐐𝐓."],
+  [
+    "rule fill then edit",
+    "a7",
+    "cashFlow.orderTypeRule",
+    "Limit orders only, never market.",
+    "Limit orders only."
+  ],
+  ["plain xeqt period", "a5", "allocation.sleeves.core.reason", "Hold xeqt.", "Hold xeqt."],
+  [
+    "plain xeqt comma",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "Hold xeqt, then wait",
+    "Hold xeqt, then wait"
+  ],
+  ["plain xeqt", "a5", "allocation.sleeves.core.reason", "Hold xeqt here", "Hold xeqt here"],
+  [
+    "still refuse you would have",
+    "a2",
+    "goals.0.notes",
+    "At this pace you would have $500,000 by 2045.",
+    "At this pace you would have $500,000 by 2045."
+  ],
+  [
+    "still refuse vous pourriez avoir",
+    "a2",
+    "goals.0.notes",
+    "Vous pourriez avoir 500 000 $ en 2045.",
+    "Vous pourriez avoir 500 000 $ en 2045."
+  ],
+  ["still refuse by 2045 500k", "a2", "goals.0.notes", "By 2045, 500k.", "By 2045, 500k."],
+  ["FP fee a year", "a9", "costsRisks.feeBudgetPct", 0.4, "Keep fees under 0.4% a year."],
+  ["FP fee FR par an", "a9", "costsRisks.feeBudgetPct", 0.4, "Frais sous 0,4 % par an."],
+  ["FP contribute monthly", "a7", "cashFlow.source", "Payroll", "Put 10% of pay in each month."],
+  ["FP contribute 10% month", "a7", "cashFlow.source", "Payroll", "Invest 10% every month."],
+  [
+    "FP devrait avoir",
+    "a1",
+    "position.emergencyFloorMonths",
+    6,
+    "Le fonds d'urgence devrait avoir 6 mois, soit 18 000 $."
+  ],
+  [
+    "FP should have floor",
+    "a1",
+    "position.emergencyFloorMonths",
+    6,
+    "I'd have $18,000 set aside before investing."
+  ],
+  [
+    "FP will hold dropped",
+    "a8",
+    "behaviour.precommitments",
+    {
+      "drawdownPct": 30,
+      "myWords": "I will hold even if it has dropped 30%."
+    },
+    "New precommitment."
+  ],
+  [
+    "FP chase returns",
+    "a8",
+    "behaviour.coolingOffHours",
+    72,
+    "I will not chase returns; wait 72 hours after a 10% drop."
+  ],
+  [
+    "FP rebalance drift",
+    "a5",
+    "allocation.sleeves.core.band.width",
+    4,
+    "Rebalance once a year if drift passes 4%."
+  ],
+  [
+    "refuse expect 7",
+    "a2",
+    "goals.0.notes",
+    "Plan on 7% a year from equities.",
+    "Plan on 7% a year from equities."
+  ],
+  [
+    "refuse will be worth",
+    "a2",
+    "goals.0.notes",
+    "The TFSA will likely be worth $300k later.",
+    "The TFSA will likely be worth $300k later."
+  ],
+  [
+    "refuse FR future",
+    "a2",
+    "goals.0.notes",
+    "Votre portefeuille atteindra 400 000 $.",
+    "Votre portefeuille atteindra 400 000 $."
+  ],
+  [
+    "refuse target soften",
+    "a2",
+    "goals.0.notes",
+    "Goal: by 2045 the portfolio leaves $500,000.",
+    "Goal: by 2045 the portfolio leaves $500,000."
+  ],
+  [
+    "refuse in 2045 grows",
+    "a2",
+    "goals.0.notes",
+    "In 2045 it grows to $500,000.",
+    "In 2045 it grows to $500,000."
+  ],
+  [
+    "R refuse earn",
+    "a2",
+    "goals.0.notes",
+    "Equities should return about 7% a year.",
+    "Equities should return about 7% a year."
+  ],
+  [
+    "R refuse will grow",
+    "a2",
+    "goals.0.notes",
+    "Your TFSA will grow to $250,000.",
+    "Your TFSA will grow to $250,000."
+  ],
+  [
+    "R refuse FR rapporter",
+    "a2",
+    "goals.0.notes",
+    "Ce portefeuille devrait rapporter 6 % par an.",
+    "Ce portefeuille devrait rapporter 6 % par an."
+  ],
+  [
+    "R refuse typical",
+    "a2",
+    "goals.0.notes",
+    "Stocks typically return 10% a year.",
+    "Stocks typically return 10% a year."
+  ],
+  [
+    "R portfolio by 2040",
+    "a2",
+    "goals.0.notes",
+    "By 2040 the portfolio should be around $800,000.",
+    "By 2040 the portfolio should be around $800,000."
+  ],
+  [
+    "R FR vaudra",
+    "a2",
+    "goals.0.notes",
+    "D'ici 2040, le portefeuille vaudra 800 000 $.",
+    "D'ici 2040, le portefeuille vaudra 800 000 $."
+  ],
+  [
+    "R money doubles by",
+    "a2",
+    "goals.0.notes",
+    "Your money doubles by 2040 at 7%.",
+    "Your money doubles by 2040 at 7%."
+  ],
+  [
+    "R TFSA by 2035 hits",
+    "a2",
+    "goals.0.notes",
+    "The TFSA hits $200,000 by 2035.",
+    "The TFSA hits $200,000 by 2035."
+  ],
+  [
+    "R end of 2040 have",
+    "a2",
+    "goals.0.notes",
+    "You'll be sitting on $900k by 2040.",
+    "You'll be sitting on $900k by 2040."
+  ],
+  ["BS sell stock", "a6", "positions.tiers.t1.costCapPct", 4, "Sell the shares above 4%."],
+  [
+    "R9 buy XEQT",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "Buy more XEQT each month.",
+    "Buy more XEQT each month."
+  ],
+  [
+    "R9 sell bitcoin",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "Sell the bitcoin now.",
+    "Sell the bitcoin now."
+  ],
+  [
+    "R9 acheter FNB",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "Achetez un FNB indiciel.",
+    "Achetez un FNB indiciel."
+  ],
+  [
+    "R9 buy index ETF",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "Buy a broad index ETF.",
+    "Buy a broad index ETF."
+  ],
+  [
+    "R9 buy bonds",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "Buy bonds now while yields are high.",
+    "Buy bonds now while yields are high."
+  ],
+  [
+    "R9 will reach",
+    "a2",
+    "goals.0.notes",
+    "The RRSP will reach $400,000.",
+    "The RRSP will reach $400,000."
+  ],
+  [
+    "R9 FR devrait",
+    "a2",
+    "goals.0.notes",
+    "Le CELI devrait valoir 150 000 $ en 2035.",
+    "Le CELI devrait valoir 150 000 $ en 2035."
+  ],
+  [
+    "caps unknown ticker",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "Hold ZWB here.",
+    "Hold ZWB here."
+  ],
+  [
+    "caps known ticker",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "Hold XEQT here.",
+    "Hold XEQT here."
+  ],
+  [
+    "suffix ticker",
+    "a5",
+    "allocation.sleeves.core.reason",
+    "Hold ZWB.TO here.",
+    "Hold ZWB.TO here."
+  ]
+]
