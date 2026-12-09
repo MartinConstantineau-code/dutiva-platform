@@ -32,12 +32,14 @@ memories and sync.
 | `lib/checkups_screen.dart` | Check-ups: the triage above the detailed cards; writing a check-up; the detailed card with the server's status and the reason in words, its structure, business checks to answer (Yes, No, Not sure yet) with how each is measured, to add, change or remove (a reached one asks why), and its history (`CheckupHistory`); goals and topics to add, change or remove, alerts to triage and the alert rules (on or off at a switch); and Today's holdings by check-up state (`HeldByStateCard`). |
 | `lib/checkups_triage.dart` | Check-ups' holdings triage (the web's D42 structure, adapted to the native shell): one clear next step, state cards that are overview and filters, fixed collapsible needs/waiting/on-track groups, search, compact rows persisted as a preference, progressive disclosure, and rows that open their detailed card inline. |
 | `lib/status_chip.dart` | A status in its one fixed colour, shared by Check-ups' rows and detailed cards. |
+| `lib/build_stamp.dart` (+ `_web`, `_stub`) | The web build's own stamp, read back from the page's `dutiva-build` meta (stamped by `tool/web_shell.dart`); the server's stamp, fetched fresh past any cache; the reload that runs a newer build. Null and nothing on a device. |
+| `lib/update_notice.dart` | The update line at Today's top: once per session the running build's stamp is compared with the server's, and only a real difference shows "A newer version is ready — tap to reload" — a failed fetch never does. |
 | `lib/sections.dart` | The scan structure every tab shares (the founder's neurodivergent-friendly organization, 2026-12-08): `SectionLabel` names a chunk, `Disclosure` is a section the holder opens and closes with its count in the header (closed content is not in the tree at all), `CappedList` bounds a list behind a counted "show all". |
 | `lib/checkup_forms.dart` | Writing a check-up (`CheckupForm`: the holding, why the holder owns it, its role, kind of bet, normal drop, what must go right, next review and what it isn't betting on; an off-track one asks why it changes), a business check with how it's measured (`CheckForm`), a goal (`GoalForm`), a topic (`TopicForm`) and an alert rule (`RuleForm`: its conditions, the holdings it watches, how often it runs, on or off), each a sheet on phones and a dialog when wide (`showInvestForm`); the rewrite reason (`askRewriteReason`). |
 | `lib/thesis_text.dart` | A check-up's structure and status in words (the web's `thesis.ts` and `verdict.ts`): each finding as its fix-it line, a check's measure ("Gross margin below 47% · 2 quarters in a row · Results report"), the normal drop, the next review and the status reason shared by rows and detailed cards. |
 | `lib/account_form.dart` | Adding an account (its name, at a broker or for practice, CAD or USD) and renaming one. |
 | `lib/headlines.dart` | Headlines: Today's `HeadlinesCard`, a holding's list (`showHoldingNews`: a sheet on phones, a dialog when wide), the shared `NewsList` (days, rows, folded price stories, more and fewer, the paywall line, muted sources), and Your plan's `MutedSources`. |
-| `lib/plan_screen.dart` | Your plan: steadying (the check-in on or off, hide amounts, delete my check-ins), appearance, language, the lock, background sync, account, the core's version and the disclaimer. |
+| `lib/plan_screen.dart` | Your plan: steadying (the check-in on or off, hide amounts, delete my check-ins), appearance, language, the lock, background sync, account, the core's version, the running build's stamp and the disclaimer. |
 | `lib/adaptive.dart` | Native behaviour per platform: `confirm` dialogs, `AdaptiveChoice` segmented controls, `Feel` haptics. |
 | `lib/sign_in.dart` | Email, then the emailed sign-in link. |
 | `lib/incoming_links.dart` | The emailed sign-in link opening the app on a phone or tablet (App Links, Universal Links), through `app_links`. |
@@ -331,6 +333,16 @@ to hide amounts (`Core::steady`); the app draws it.
   value and the rest. What changed overnight is bounded to its newest
   three behind a counted **Show all** (`CappedList`), so a busy night
   never pushes the day into an endless scroll.
+- **Tally's first-use question asks once, then folds** (2026-12-09): the
+  autonomy question shows in full the first time, and the showing is
+  remembered in the device's plain preferences (`invest.agent-question-seen`);
+  later visits draw one quiet line that a tap opens back into the three
+  choices. The fold is not an answer — until one is chosen the question
+  stays, one line instead of a card that crowds every Today.
+- **A newer build says so** (2026-12-09): `UpdateNotice` compares the
+  running build's stamp with the server's once per session and offers
+  the reload when they differ; Your plan shows the running build's stamp,
+  so "is production deployed?" never needs asking.
 - **Headlines about what you own,** last
   ([Core, Headlines](Core.md#headlines)): collapsed behind their one
   header line (`Disclosure`) — reading material, never work — five at
@@ -393,7 +405,10 @@ each question comes back ([Core](Core.md#check-ups)).
   "Reached", when it was answered and when it comes back). A question that is due shows **Yes,
   still true**, **No** and **Not sure yet**; "Not sure yet" is a fine
   answer. Answers need a connection and are never queued: offline, a
-  calm line says so and nothing changes.
+  calm line says so and nothing changes. The list is paced, never a
+  wall (2026-12-09): questions waiting for an answer sort first and at
+  most three show, the rest behind a counted **Show all** — answering
+  one uncovers the next, so the work shrinks one question at a time.
 - **Write a check-up,** at the top, opens a sheet on phones and a
   dialog on wide windows: the holdings without one first (the first
   chosen), or any ticker and its kind; why the holder owns it (4,000
@@ -457,9 +472,14 @@ each question comes back ([Core](Core.md#check-ups)).
   opens its form: its kind, how it could affect the holder, a few words
   and the holdings it touches (none ticked: the whole portfolio);
   **Remove this topic**. Saving one counts as looking at it.
-- **Alerts** can be marked **Seen** or **Dismiss**ed. The newest three
-  show; the rest wait behind a counted **Show all** (`CappedList`), so a
-  heavy week never buries the rules below.
+- **Alerts** can be marked **Seen** or **Dismiss**ed. Alerts sharing one
+  condition sentence roll up (2026-12-09): the sentence reads once as the
+  group's header and each position keeps only its own line under it
+  ("ETH — Today it's -26.8%."), so ten alerts from one rule scan as one
+  thought; an alert whose text matches neither the symbol's dash nor the
+  observed-value sentence stands alone with its whole text. The newest
+  three groups show; the rest wait behind a counted **Show all**
+  (`CappedList`), so a heavy week never buries the rules below.
 - **Alert rules** list what each watches for, how often it runs and
   when it last ran, with a switch to turn it on or off. **Add an alert
   rule**, or a tap on one, opens its form: a name; up to six conditions,

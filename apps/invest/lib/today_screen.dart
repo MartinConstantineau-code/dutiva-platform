@@ -17,7 +17,9 @@ import 'calls_screen.dart';
 import 'checkups_screen.dart' show HeldByStateCard;
 import 'headlines.dart';
 import 'portfolio_view.dart';
+import 'settings.dart';
 import 'strings.dart';
+import 'update_notice.dart';
 import 'trades_screen.dart' show openTrades, tradesSummary;
 
 class TodayScreen extends StatefulWidget {
@@ -47,6 +49,13 @@ class _TodayScreenState extends State<TodayScreen> {
   /// The holder asked to change today's answer: the question shows again.
   bool _changing = false;
 
+  /// Tally's folded first-use question was tapped open.
+  bool _agentOpen = false;
+
+  /// Whether the question had already been shown when Today opened — the
+  /// snapshot keeps this session's first full showing from folding itself.
+  bool? _agentSeenAtOpen;
+
   Book get book => widget.book;
 
   Future<void> _feel(String feeling) async {
@@ -68,6 +77,7 @@ class _TodayScreenState extends State<TodayScreen> {
           title: context.t(S.todayTab),
           padding: const EdgeInsets.all(Space.lg),
           children: [
+            const UpdateNotice(),
             if (book.preview)
               Padding(
                 padding: const EdgeInsets.only(bottom: Space.md),
@@ -90,7 +100,13 @@ class _TodayScreenState extends State<TodayScreen> {
                 book.accounts.isNotEmpty &&
                 book.charter?.state != 'stress' &&
                 book.agent?.chosen == false) ...[
-              AgentQuestion(host: book, look: investLook(book)),
+              if (_agentOpen || !(_agentSeenAtOpen ??= PrefsScope.of(context).agentQuestionSeen))
+                _AgentQuestionOnce(host: book, look: investLook(book))
+              else
+                _AgentQuestionFolded(
+                  look: investLook(book),
+                  onOpen: () => setState(() => _agentOpen = true),
+                ),
               const SizedBox(height: Space.md),
             ],
             // Attention before information: the one next step and what
@@ -303,6 +319,73 @@ class _NextStep extends StatelessWidget {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The first-use question in full — and the showing remembered, so later
+/// visits fold it instead of letting it crowd every Today.
+class _AgentQuestionOnce extends StatefulWidget {
+  const _AgentQuestionOnce({required this.host, required this.look});
+  final AssistantHost host;
+  final AssistantLook look;
+
+  @override
+  State<_AgentQuestionOnce> createState() => _AgentQuestionOnceState();
+}
+
+class _AgentQuestionOnceState extends State<_AgentQuestionOnce> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) PrefsScope.of(context).setAgentQuestionSeen();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => AgentQuestion(host: widget.host, look: widget.look);
+}
+
+/// The folded first-use question: one quiet line, a tap opens the choices.
+class _AgentQuestionFolded extends StatelessWidget {
+  const _AgentQuestionFolded({required this.look, required this.onOpen});
+  final AssistantLook look;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    return Card(
+      key: const ValueKey('agent-question-folded'),
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: t.panel,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.panel)),
+      child: InkWell(
+        key: const ValueKey('agent-question-open'),
+        borderRadius: BorderRadius.circular(Radii.panel),
+        onTap: () {
+          Feel.selection();
+          onOpen();
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(Space.md),
+          child: Row(
+            children: [
+              Icon(LucideIcons.sparkles, size: 16, color: t.text2),
+              const SizedBox(width: Space.sm),
+              Expanded(
+                child: Text(
+                  look.fill(context, AgentText.question),
+                  style: TextStyle(color: t.text2, fontSize: TypeScale.bodySmall),
+                ),
+              ),
+              Text(context.t(S.agentChoose), style: TextStyle(color: t.signal)),
+            ],
+          ),
         ),
       ),
     );

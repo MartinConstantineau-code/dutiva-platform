@@ -1049,6 +1049,22 @@ class FakeCore implements CorePort {
       goals: List.of(goals),
       topics: List.of(topics),
       alerts: [
+        if (twinAlerts) ...[
+          InvestAlert(
+            id: 'al2',
+            symbol: 'ETH',
+            text: "ETH — My gain or loss since I bought is below -20.0%. Today it's -26.8%.",
+            status: 'new',
+            createdAt: '2026-11-21T07:45:00Z',
+          ),
+          InvestAlert(
+            id: 'al3',
+            symbol: 'SOL',
+            text: "SOL — My gain or loss since I bought is below -20.0%. Today it's -30.2%.",
+            status: 'new',
+            createdAt: '2026-11-21T07:45:00Z',
+          ),
+        ],
         if (!triaged.any((t) => t.$1 == 'al1' && t.$2 == 'dismissed'))
           InvestAlert(
             id: 'al1',
@@ -2380,6 +2396,10 @@ class FakeCore implements CorePort {
 
   String get agentLevel => _agent.level;
   set agentLevel(String value) => _agent.level = value;
+
+  /// Two more alerts sharing one condition sentence (the roll-up's).
+  bool twinAlerts = false;
+
   bool get agentChosen => _agent.chosen;
   set agentChosen(bool value) => _agent.chosen = value;
   bool get agentPaused => _agent.paused;

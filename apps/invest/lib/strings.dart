@@ -341,6 +341,17 @@ abstract final class S {
     'Rien n’a besoin de vous — tout est calme.',
   );
 
+  // The running build told against the server's [FR self-authored].
+  static const buildStamp = Msg('Build {stamp}', 'Compilation {stamp}');
+  static const updateReady = Msg(
+    'A newer version is ready — tap to reload',
+    'Une nouvelle version est prête — touchez pour recharger',
+  );
+
+  // Tally's first-use question, folded after its first showing
+  // [FR self-authored].
+  static const agentChoose = Msg('Choose', 'Choisir');
+
   /// Invest docs/FACTS.md: informational and educational, not investment
   /// advice, not a registered dealer or adviser.
   static const disclaimer = InvestCommon.disclaimer;

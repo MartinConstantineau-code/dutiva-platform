@@ -18,7 +18,7 @@ import 'failures.dart';
 import 'trades_screen.dart' show openTrades, showWatchForm;
 
 export 'package:dutiva_assistant/dutiva_assistant.dart'
-    show AgentQuestion, AgentSettingsSection, AgentSuggestions;
+    show AgentQuestion, AgentSettingsSection, AgentSuggestions, AssistantHost, AssistantLook;
 
 /// A suggestion in Invest's words: what Tally would do, or what it did.
 String investProposalWords(BuildContext context, AgentProposal p, {bool done = false}) {

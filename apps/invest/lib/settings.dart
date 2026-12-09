@@ -20,6 +20,7 @@ const themeKey = 'invest.theme';
 const languageKey = 'invest.language';
 const lockKey = 'invest.lock';
 const checkupsCompactKey = 'invest.checkups-compact';
+const agentQuestionSeenKey = 'invest.agent-question-seen';
 
 typedef PrefWriter = Future<void> Function(String key, String? value);
 
@@ -29,6 +30,7 @@ class Prefs extends ChangeNotifier {
     this.language,
     this.lock = false,
     this.checkupsCompact = false,
+    this.agentQuestionSeen = false,
     required this.write,
   });
 
@@ -38,10 +40,12 @@ class Prefs extends ChangeNotifier {
     String? language,
     bool lock = false,
     bool checkupsCompact = false,
+    bool agentQuestionSeen = false,
     required PrefWriter write,
   }) => Prefs(
     lock: lock,
     checkupsCompact: checkupsCompact,
+    agentQuestionSeen: agentQuestionSeen,
     themeMode: ThemeMode.values.where((m) => m.name == theme).firstOrNull ?? ThemeMode.system,
     language: language == 'en' || language == 'fr' ? language : null,
     write: write,
@@ -83,6 +87,19 @@ class Prefs extends ChangeNotifier {
     checkupsCompact = on;
     notifyListeners();
     await write(checkupsCompactKey, on ? 'on' : null);
+  }
+
+  /// Tally's first-use question has been shown once in full: later
+  /// visits fold it to one line so it never crowds Today (the fold is
+  /// not an answer — the question stays until one is chosen).
+  bool agentQuestionSeen;
+
+  Future<void> setAgentQuestionSeen() async {
+    if (agentQuestionSeen) return;
+    agentQuestionSeen = true;
+    // No notifyListeners: the showing this remembers must not fold the
+    // question the moment it first appears.
+    await write(agentQuestionSeenKey, 'on');
   }
 
   Future<void> setLanguage(String? code) async {
