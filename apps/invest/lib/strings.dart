@@ -348,6 +348,19 @@ abstract final class S {
     'Une nouvelle version est prête — touchez pour recharger',
   );
 
+  // The emailed code, for when the link cannot reach the app — a scanner
+  // can burn a single-use link by looking at it, never a code typed by hand
+  // [FR self-authored].
+  static const signInCode = Msg(
+    'The 6-digit code in the email',
+    'Le code à 6 chiffres dans le courriel',
+  );
+  static const signInWithCode = Msg('Sign in with the code', 'Connexion avec le code');
+  static const wrongCode = Msg(
+    "That code didn't work — check it, or send a new email.",
+    'Ce code n’a pas fonctionné — vérifiez-le ou envoyez un nouveau courriel.',
+  );
+
   // Tally's first-use question, folded after its first showing
   // [FR self-authored].
   static const agentChoose = Msg('Choose', 'Choisir');

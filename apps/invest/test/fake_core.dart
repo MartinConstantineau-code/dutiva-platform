@@ -280,7 +280,15 @@ class FakeCore implements CorePort {
   final linksSent = <String>[];
   Failure? requestFailure;
   @override
-  Future<void> verifyCode(String email, String code) async {}
+  Future<void> verifyCode(String email, String code) async {
+    codesTried.add((email, code));
+    if (codeFailure != null) throw codeFailure!;
+    this.email = 'm@example.ca';
+  }
+
+  /// Codes tried, and a refusal to throw instead of signing in.
+  final codesTried = <(String, String)>[];
+  Failure? codeFailure;
   @override
   Future<void> acceptLink(String url) async {
     linksAccepted.add(url);

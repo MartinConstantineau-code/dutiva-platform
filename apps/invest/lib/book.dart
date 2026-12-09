@@ -153,6 +153,15 @@ class Book extends ChangeNotifier implements AssistantHost {
   /// Emails a sign-in link (the core asks for it to land on the web app).
   Future<void> requestLink(String email) => _core.requestCode(email);
 
+  /// Signs in with the emailed code instead of the link — the code cannot
+  /// be burnt by an email app's prefetch, which a single-use link can.
+  Future<void> signInWithCode(String email, String code) async {
+    await _core.verifyCode(email, code);
+    this.email = await _core.signedInEmail();
+    await _reload();
+    await sync();
+  }
+
   /// Whether Dutiva's cloud AI answers on this build at all.
   Future<bool> cloudAiOn() => _core.cloudAiOn();
 

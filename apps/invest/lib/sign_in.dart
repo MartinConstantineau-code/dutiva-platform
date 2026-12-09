@@ -23,6 +23,7 @@ class SignInScreen extends StatefulWidget {
 
 class _SignInScreenState extends State<SignInScreen> {
   final _email = TextEditingController();
+  final _code = TextEditingController();
   bool _sent = false;
   bool _busy = false;
   Msg? _note;
@@ -40,6 +41,7 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   void dispose() {
     _email.dispose();
+    _code.dispose();
     super.dispose();
   }
 
@@ -67,6 +69,30 @@ class _SignInScreenState extends State<SignInScreen> {
       });
     } on Failure catch (f) {
       setState(() => _error = _messageFor(f));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _verify() async {
+    final code = _code.text.trim();
+    if (code.length != 6 || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _note = null;
+    });
+    try {
+      await widget.book.signInWithCode(_email.text.trim(), code);
+      Feel.commit();
+    } on Failure catch (f) {
+      setState(
+        () => _error = switch ((f.kind, f.code)) {
+          (FailureKind.rejected, 'rate_limited') => S.linkRateLimited,
+          (FailureKind.rejected, _) || (FailureKind.signedOut, _) => S.wrongCode,
+          _ => failureMessage(f),
+        },
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -125,6 +151,29 @@ class _SignInScreenState extends State<SignInScreen> {
                       Text(
                         context.t(S.linkSentHint),
                         style: TextStyle(color: t.text3, height: 1.4),
+                      ),
+                      const SizedBox(height: Space.lg),
+                      // The code cannot be burnt by an email app's prefetch,
+                      // which a single-use link can.
+                      TextField(
+                        key: const ValueKey('sign-in-code'),
+                        controller: _code,
+                        enabled: !_busy,
+                        keyboardType: TextInputType.number,
+                        autofillHints: const [AutofillHints.oneTimeCode],
+                        maxLength: 6,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => _verify(),
+                        decoration: InputDecoration(
+                          labelText: context.t(S.signInCode),
+                          counterText: '',
+                        ),
+                      ),
+                      const SizedBox(height: Space.md),
+                      FilledButton(
+                        key: const ValueKey('sign-in-verify'),
+                        onPressed: _busy ? null : _verify,
+                        child: Text(context.t(S.signInWithCode)),
                       ),
                       const SizedBox(height: Space.lg),
                       OutlinedButton(
