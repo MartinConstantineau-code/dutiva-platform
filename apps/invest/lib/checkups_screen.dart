@@ -351,7 +351,23 @@ class _CheckupCard extends StatelessWidget {
                       }),
                 style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
               ),
-              for (final k in c.checks) _CheckRow(book: book, checkup: c, check: k),
+              // Paced, never a wall: what waits comes first, three at a
+              // time — answering one uncovers the next, and the rest of
+              // the list is one tap away instead of a scroll of questions.
+              Builder(
+                builder: (context) {
+                  final ordered = [...c.checks]
+                    ..sort((a, b) => (b.due ? 1 : 0).compareTo(a.due ? 1 : 0));
+                  return CappedList(
+                    key: ValueKey('checks-cap-${c.id}'),
+                    count: ordered.length,
+                    cap: 3,
+                    showAllLabel: () => context.tf(S.showAllItems, {'n': '${ordered.length}'}),
+                    showFewerLabel: context.t(InvestCommon.showFewer),
+                    row: (i) => _CheckRow(book: book, checkup: c, check: ordered[i]),
+                  );
+                },
+              ),
               if (c.checks.any((k) => k.due))
                 Padding(
                   padding: const EdgeInsets.only(top: Space.sm),
@@ -1010,6 +1026,59 @@ class _TopicsCardState extends State<_TopicsCard> {
   }
 }
 
+/// One shared alert condition and the positions that fired it. A heavy
+/// week files the same sentence once per position ("my gain or loss since
+/// I bought is below…" eight times over); the roll-up reads the condition
+/// once and lists the positions under it, so ten alerts scan as two.
+class _AlertGroup {
+  const _AlertGroup({required this.condition, required this.members});
+  final String condition;
+  final List<InvestAlert> members;
+}
+
+/// Groups [alerts] by their condition sentence: the text after the
+/// symbol's dash, up to the observed-value sentence ("Today it's…",
+/// « Aujourd'hui… »). An alert that matches neither part keeps its whole
+/// text as the key and stands alone — grouping never invents structure.
+List<_AlertGroup> _groupAlerts(List<InvestAlert> alerts) {
+  String key(InvestAlert a) {
+    var body = a.text;
+    final symbol = a.symbol;
+    if (symbol != null && body.startsWith('$symbol — ')) {
+      body = body.substring(symbol.length + 3);
+    }
+    for (final marker in const [' Today it', ' Aujourd']) {
+      final at = body.indexOf(marker);
+      if (at > 0) return body.substring(0, at + 1).trim();
+    }
+    return body.trim();
+  }
+
+  final groups = <String, List<InvestAlert>>{};
+  for (final a in alerts) {
+    groups.putIfAbsent(key(a), () => []).add(a);
+  }
+  return [for (final e in groups.entries) _AlertGroup(condition: e.key, members: e.value)];
+}
+
+/// The position's own line inside a roll-up: the symbol and what was
+/// observed, without repeating the condition.
+String _alertMemberLine(InvestAlert a) {
+  var body = a.text;
+  final symbol = a.symbol;
+  if (symbol != null && body.startsWith('$symbol — ')) {
+    body = body.substring(symbol.length + 3);
+  }
+  for (final marker in const [' Today it', ' Aujourd']) {
+    final at = body.indexOf(marker);
+    if (at > 0) {
+      final observed = body.substring(at).trim();
+      return symbol != null ? '$symbol — $observed' : observed;
+    }
+  }
+  return a.text;
+}
+
 class _AlertsCard extends StatelessWidget {
   const _AlertsCard({required this.book, required this.alerts, required this.rules});
   final Book book;
@@ -1047,49 +1116,77 @@ class _AlertsCard extends StatelessWidget {
               ),
             // Bounded: the newest few, the rest behind a count — a heavy
             // week of alerts never buries the rules below.
-            CappedList(
-              key: const ValueKey('alerts-cap'),
-              count: alerts.length,
-              cap: 3,
-              showAllLabel: () => context.tf(S.showAllItems, {'n': '${alerts.length}'}),
-              showFewerLabel: context.t(InvestCommon.showFewer),
-              row: (i) {
-                final a = alerts[i];
-                return Padding(
-                  padding: const EdgeInsets.only(top: Space.md),
-                  child: Row(
-                    key: ValueKey('alert-${a.id}'),
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              a.text,
-                              style: TextStyle(
-                                fontWeight: a.status == 'new' ? FontWeight.w600 : FontWeight.w400,
+            Builder(
+              builder: (context) {
+                final groups = _groupAlerts(alerts);
+                return CappedList(
+                  key: const ValueKey('alerts-cap'),
+                  count: groups.length,
+                  cap: 3,
+                  showAllLabel: () => context.tf(S.showAllItems, {'n': '${groups.length}'}),
+                  showFewerLabel: context.t(InvestCommon.showFewer),
+                  row: (i) {
+                    final group = groups[i];
+                    return Padding(
+                      padding: const EdgeInsets.only(top: Space.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (group.members.length > 1)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: Space.xs),
+                              child: Text(
+                                group.condition,
+                                style: const TextStyle(fontWeight: FontWeight.w600),
                               ),
                             ),
-                            Text(
-                              _day(context, a.createdAt),
-                              style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+                          for (final a in group.members)
+                            Padding(
+                              padding: const EdgeInsets.only(top: Space.xs),
+                              child: Row(
+                                key: ValueKey('alert-${a.id}'),
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          group.members.length > 1 ? _alertMemberLine(a) : a.text,
+                                          style: TextStyle(
+                                            fontWeight: a.status == 'new'
+                                                ? FontWeight.w600
+                                                : FontWeight.w400,
+                                          ),
+                                        ),
+                                        Text(
+                                          _day(context, a.createdAt),
+                                          style: TextStyle(
+                                            color: t.text3,
+                                            fontSize: TypeScale.bodySmall,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  if (a.status == 'new')
+                                    TextButton(
+                                      key: ValueKey('alert-seen-${a.id}'),
+                                      onPressed: () => _triage(context, a.id, 'acknowledged'),
+                                      child: Text(context.t(InvestCheckups.seen)),
+                                    ),
+                                  TextButton(
+                                    key: ValueKey('alert-dismiss-${a.id}'),
+                                    onPressed: () => _triage(context, a.id, 'dismissed'),
+                                    child: Text(context.t(InvestCheckups.dismiss)),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ],
-                        ),
+                        ],
                       ),
-                      if (a.status == 'new')
-                        TextButton(
-                          key: ValueKey('alert-seen-${a.id}'),
-                          onPressed: () => _triage(context, a.id, 'acknowledged'),
-                          child: Text(context.t(InvestCheckups.seen)),
-                        ),
-                      TextButton(
-                        key: ValueKey('alert-dismiss-${a.id}'),
-                        onPressed: () => _triage(context, a.id, 'dismissed'),
-                        child: Text(context.t(InvestCheckups.dismiss)),
-                      ),
-                    ],
-                  ),
+                    );
+                  },
                 );
               },
             ),

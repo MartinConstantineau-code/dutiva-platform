@@ -40,6 +40,28 @@ void main() {
     expect(find.text(InvestTrades.waiting.en), findsWidgets);
   });
 
+  testWidgets('the question folds after its first showing, and opens again on a tap', (
+    tester,
+  ) async {
+    final core = seeded()..agentChosen = false;
+    await pumpApp(tester, core: core, agentQuestionSeen: true);
+    // Folded: one quiet line, none of the three choices crowding Today.
+    expect(find.text('How much should Tally do for you?'), findsOneWidget);
+    expect(find.byKey(const ValueKey('agent-choose-prepare')), findsNothing);
+    await tapKey(tester, 'agent-question-open');
+    expect(find.byKey(const ValueKey('agent-choose-prepare')), findsOneWidget);
+    // Choosing still works from the opened fold, and the question is done.
+    await tapKey(tester, 'agent-choose-prepare');
+    expect(find.text('How much should Tally do for you?'), findsNothing);
+  });
+
+  testWidgets('the first showing is full, and remembers itself', (tester) async {
+    final core = seeded()..agentChosen = false;
+    final (_, _, written) = await pumpApp(tester, core: core);
+    expect(find.byKey(const ValueKey('agent-choose-prepare')), findsOneWidget);
+    expect(written['invest.agent-question-seen'], 'on');
+  });
+
   testWidgets('a reminder opens Check-ups, in French', (tester) async {
     final core = seeded()..agentLevel = 'prepare';
     await pumpApp(tester, core: core, language: 'fr');

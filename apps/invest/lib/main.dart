@@ -79,11 +79,13 @@ Future<void> main() async {
   String? language;
   String? lock;
   String? checkupsCompact;
+  String? agentQuestionSeen;
   try {
     theme = await store.getString(themeKey);
     language = await store.getString(languageKey);
     lock = await store.getString(lockKey);
     checkupsCompact = await store.getString(checkupsCompactKey);
+    agentQuestionSeen = await store.getString(agentQuestionSeenKey);
   } on Object catch (e) {
     debugPrint('invest: preferences unavailable: ${e.runtimeType}');
   }
@@ -94,6 +96,7 @@ Future<void> main() async {
     language: language,
     lock: lock == 'on' || sealed,
     checkupsCompact: checkupsCompact == 'on',
+    agentQuestionSeen: agentQuestionSeen == 'on',
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
   // The look while the app is closed, scheduled where the member turned it on.

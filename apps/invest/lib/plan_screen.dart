@@ -20,6 +20,7 @@ import 'book.dart';
 import 'sections.dart';
 import 'charter_screen.dart' show CharterCard;
 import 'headlines.dart';
+import 'build_stamp.dart';
 import 'settings.dart';
 import 'your_data.dart';
 import 'strings.dart';
@@ -131,6 +132,17 @@ class PlanScreen extends StatelessWidget {
               Text(
                 context.tf(S.coreVersion, {'version': version}),
                 style: TextStyle(color: t.text3, fontSize: TypeScale.label),
+              ),
+            // The running build's own stamp: "is production deployed?"
+            // never needs asking — the stamp is right here, and Today's
+            // update line says when the server's moved on.
+            if (ownBuildStamp() case final stamp?)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.xs),
+                child: Text(
+                  context.tf(S.buildStamp, {'stamp': stamp}),
+                  style: TextStyle(color: t.text3, fontSize: TypeScale.label),
+                ),
               ),
             const SizedBox(height: Space.sm),
             Text(

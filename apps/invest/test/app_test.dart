@@ -32,12 +32,18 @@ Future<(Book, Prefs, Map<String, String?>)> pumpApp(
   ThemeMode theme = ThemeMode.light,
   String? language = 'en',
   bool preview = false,
+  bool agentQuestionSeen = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final written = <String, String?>{};
-  final prefs = Prefs(themeMode: theme, language: language, write: (k, v) async => written[k] = v);
+  final prefs = Prefs(
+    themeMode: theme,
+    language: language,
+    agentQuestionSeen: agentQuestionSeen,
+    write: (k, v) async => written[k] = v,
+  );
   final book = Book(core ?? FakeCore(), preview: preview);
   await book.load();
   await tester.pumpWidget(InvestApp(boot: Future.value(book), prefs: prefs));

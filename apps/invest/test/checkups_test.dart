@@ -274,6 +274,31 @@ void main() {
     expect(find.text(InvestCheckups.alertsNone.en), findsOneWidget);
   });
 
+  testWidgets('alerts sharing one condition roll up: the sentence once, positions under it', (
+    tester,
+  ) async {
+    final core = FakeCore()..twinAlerts = true;
+    await pumpApp(tester, core: core);
+    await openCheckups(tester);
+    final list = find.descendant(
+      of: find.byKey(const ValueKey('checkups-list')),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('alerts')),
+      300,
+      scrollable: list.first,
+    );
+    await tester.pumpAndSettle();
+    // The repeated condition reads once, as the group's header.
+    expect(find.text('My gain or loss since I bought is below -20.0%.'), findsOneWidget);
+    // Each position keeps its own observed line, without the repetition.
+    expect(find.text("ETH — Today it's -26.8%."), findsOneWidget);
+    expect(find.text("SOL — Today it's -30.2%."), findsOneWidget);
+    // A lone alert keeps its whole text.
+    expect(find.text('VTI is above your weight limit'), findsOneWidget);
+  });
+
   testWidgets('Today lists holdings by check-up state and leads to the question', (tester) async {
     await pumpApp(tester, language: 'fr', theme: ThemeMode.dark);
     final card = find.byKey(const ValueKey('held-by-state'));
