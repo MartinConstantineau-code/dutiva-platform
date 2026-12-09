@@ -1,61 +1,97 @@
 # Backend import verification and cutover gates (2026-12-08)
 
-## Current deployment inventory and cutover position
+## Final position
 
-Target `main` has been merged into the consolidation branch locally; the only target-side delta was merged MR !149 (`docs/review/personal-ai-capability-reuse.md`), with no conflict. No available credential can write the canonical source branch of MR !147. The verified branch is instead pushed to `dutiva-canada/dutiva-platform-contributions` and exposed as draft canonical-target MR !150, explicitly as a continuation of !147 rather than a competing migration; merging still requires canonical write/merge authorization.
+The backend consolidation is merged and the production web/backend cutover has been executed without GitLab CI runners. Canonical MR !147 merged into `main` as `ecb52c8825f43454e6d8908d134cae8377d8379e`; follow-up production-cutover fixes include `7468949` (`0255` replayability) and `05fcfa0` (function import maps). Fork-only continuation MR !150 was closed as superseded.
 
-Operational inventory completed without GitLab CI runners:
+Product runtime boundaries remain separate: HR `khtwpxnvziiyplaflwru`, Invest `agzqfnalvgzlyhclwllm`, Wellness `oxvlggxlovwcdrzfgmcm`, Press `eaiznmniqpqajmxjipnm`, Ops `gihgqwxcrpvnlabnhfdx`, and Sentinel `jtvclevrecfdfsszodyl`. No cross-project data migration, replication, shared service key or shared identity change was performed. Personal AI remains independent; only merged MR !149's documented capability review is present.
 
-- All six pinned upstream heads still exactly match `backends/sources.json`; all six legacy repositories have zero GitLab tags and zero releases.
-- GitLab history/work-in-progress inventory: HR has four branches (`main` plus `audit/hr-authority-payload-hardening`, `audit/r5-careers-submission-guard`, `devin/1765102200-proprietary-license`) and 11 merged MRs; Invest has three branches (`main` plus `audit/r5-memory-confirm-replay`, `devin/1765102200-proprietary-license`) and 17 merged MRs; Wellness has two branches, one open license MR !26 and 28 merged MRs; Press has two branches, one open license MR !6 and six merged MRs; Ops has two branches, one open license MR !5 and five merged MRs; Sentinel has two branches, one open license MR !6 and six merged MRs. None has open issues. Every HR and Invest side branch is already an ancestor of its pinned `main` head, so they carry no unpreserved content. The four open license MRs each add the same `LICENSE.md` content (SHA-256 `78a6360c8fadf32d41aec47d425c65951065fcf8e993f2b4689ea169cd9e7a3a`) already present at the platform repository root; their substance is therefore preserved, although the MRs themselves still need explicit close/land decisions before repository deletion.
-- GitLab hooks inventory: no project webhooks in any of the six legacy repositories.
-- GitLab pipeline schedules: only Invest had one active non-runtime quality schedule, `weekly eval:tally` (`4528632`). It was deactivated reversibly on 2026-12-08 because the consolidation must not depend on GitLab runners; no production schedule was present.
-- Vercel `dutiva-website` is disconnected from Git (`link: null`). Its current production target is deployment `dpl_4nNLNMFAh2zHNJ7hJ4z3RGz6Ja1m`, built from platform `main` commit `223066eeba18b18138c06131aab44e9c93768d55`, READY/PROMOTED, aliased to `dutiva.ca`, every product subdomain and `models.dutiva.ca`.
-- The composite project has exactly one cron definition, `/api/cron/invest-sweep` at `45 7 * * *`; legacy Invest's duplicate `/api/cron/sweep` cron is disabled (`disabledAt` 1796767126748). The legacy Invest and Wellness Vercel projects carry only their `*.vercel.app` convenience domains, not `invest.dutiva.ca` or `wellness.dutiva.ca`.
-- Production rollback is real and already exercised: after the legacy GitHub overwrite incident, the composite deployment above was reassigned to all product aliases. This proves Vercel-level rollback independence from the legacy GitHub project, but not yet a rollback of a new consolidation-branch deployment.
-- React build validation succeeded from the current operational frontend repos: HR prerendered 138 pages with SEO validation and service-worker generation, Invest built successfully, and Wellness built successfully. These were build checks; they do not make the legacy source repos retired.
-- A preview deployment (`dpl_5UG9Lmxu2zQ6m5vrfqaLe1waS23H`) validated the monorepo assembly path for the HR Flutter web build: the site returned 200, `hr.dutiva.ca/app` returned the stamped HR web app, `main.dart.wasm` and the Rust bridge were served, and old `/app` and `/careers/portal` addresses redirected correctly. Legacy React shell routes were intentionally absent in that partial preview and therefore returned 404; they require the HR React build in a complete deploy.
+## Local acceptance evidence
 
-`tool/backend_deploy.sh` now defines the narrow no-runner Supabase operating surface: product-scoped edge-function inventory/deployment with server-side bundling, no schema push, no `--prune`, and no credentials written to the repo. It cannot yet be executed against production because the available legacy Invest `SUPABASE_ACCESS_TOKEN` GitLab variable is expired/invalid and no replacement Supabase token is available. Consequently live function-version inventory, remote migration-ledger comparison, edge-function cutover and post-deploy smoke remain unproven.
+`docs/drafts/backend-no-ci-verification.md` is the gate log. In summary, the local runner-independent evidence is:
 
-Legacy frontend repositories are still operational source dependencies. `tool/deploy_web.sh` builds HR's React shell for signing, demo compatibility, job-posting pages and workspace confirmation, plus the Wellness and Invest React sites. HR job postings must remain crawlable/prerendered, so simply redirecting them to Flutter is not feature parity. Until those operational frontend surfaces are either migrated into the platform repo or consciously retired with approved behavior changes, the HR, Wellness and Invest legacy repositories must remain intact and cannot be deletion candidates. Press, Ops and Sentinel have no discovered hook/schedule/deploy dependency beyond source history, but retirement still requires explicit confirmation and preservation of history.
+- pinned backend import integrity: 952/952 files, zero failures;
+- HR/Careers Node authorization/submission tests: 123/123;
+- HR Vitest operational contracts: 48 files, 586/586 tests;
+- HR full migration replay and candidate reservation replay on PostgreSQL 17: passed;
+- HR attachment scanner harness: passed;
+- HR Deno: 39/39 edge entrypoints typecheck, shared cloud-off tests passed;
+- Invest SQL/RLS: passed, including 215 enumerated checks; Invest Deno 231/231 tests and 3/3 entrypoints;
+- Wellness SQL, memory-consent and voice-permit concurrency tests: passed; Wellness Deno 20/20 tests (35 steps) and 8/8 entrypoints;
+- Ops SQL and Deno passed (42/42 tests, 65 steps);
+- Press SQL, newsroom and Deno passed (20/20 tests);
+- Sentinel SQL and Deno passed (40/40 tests, 4 steps);
+- focused Rust/Careers compatibility checks passed; no unreviewed credential finding remains in the pinned import.
 
-Personal AI remains independent. Merged MR !149 is present in the branch through the merge of current `main`; no Personal AI runtime or wholesale source was imported.
+A production-equivalent HR replay was also run before the live migration: the fetched production-only 2026 migration variants were applied first, then canonical `0252`–`0265` were replayed over that state. This exposed and fixed the one non-idempotent policy creation in `0255_public_job_postings_security_invoker.sql`; the rerun passed. The ordinary full HR replay still passed after that fix.
 
-## Full composite preview evidence
+## Composite preview evidence
 
-At clean committed revision `30c1c6337ce28f6238977225047b2d4738923652`, the full assembly was built locally with `tool/deploy_web.sh --build all --allow-incomplete-web --react /home/ubuntu/repos/hr-upstream --sites wellness,invest --wellness-site /home/ubuntu/repos/wellness-upstream --invest-site /home/ubuntu/repos/invest-upstream --test-hosts`. Despite the preview-only allowance, every app's hardened marker recorded `worktree_clean=1` and `complete=1`; the assembled output was 737 MiB (`hr` 59, `careers` 55, `press` 54, `ops` 56, `sentinel` 54, `library` 56, `wellness` 205, `invest` 177). HR's React build prerendered 138 pages and passed SEO validation (138 sitemap URLs, reciprocal hreflang, valid JSON-LD and resolvable internal links), entry-graph budget and service-worker generation; Wellness and Invest React sites built successfully with their product-scoped public Supabase configuration.
+At clean committed revision `30c1c6337ce28f6238977225047b2d4738923652`, the full composite assembly produced 737 MiB (`hr` 59, `careers` 55, `press` 54, `ops` 56, `sentinel` 54, `library` 56, `wellness` 205, `invest` 177). Every app's hardening marker recorded `worktree_clean=1` and `complete=1`. HR's React build prerendered 138 pages with SEO validation; Wellness and Invest React sites built successfully.
 
-The composite preview deployed as `dpl_7o3SmfWDD5kzLTF8GJMjgFX8q9YC` (`https://dutiva-website-894ivzmnw-dutiva-canada.vercel.app`, READY). Smoke evidence is retained in `/home/ubuntu/backend-gate-logs/full-preview-smoke.log`; salient results:
+Preview deployment `dpl_7o3SmfWDD5kzLTF8GJMjgFX8q9YC` (`https://dutiva-website-894ivzmnw-dutiva-canada.vercel.app`) reached READY. Smoke results included:
 
-- `/` and `/fr`: 200; old `/app`: 308 to `https://hr.dutiva.ca/app`.
-- `/careers`: 200 from the platform site; React shell routes `/careers/jobs/not-a-real-posting`, `/fr/carrieres/jobs/not-a-real-posting`, `/sign/not-a-real-token`, `/fr/sign/not-a-real-token`, `/demo` and `/workspace/auth/confirm`: 200 with the HR shell.
-- Every product host's `/app` returned 200 and the required `<base href="/app/">`: HR, Careers, Press, Ops, Sentinel, Library, Wellness and Invest.
-- `wellness.dutiva.ca/` and `/privacy` returned the Wellness React site (title `Dutiva Wellness`); `invest.dutiva.ca/` returned the Invest React site (title `Dutiva Invest: know why you own it`); Invest `.well-known/assetlinks.json` returned 200.
-- Unauthenticated `/api/cron/invest-sweep` returned 401. Direct private-prefix probes `/_hr` and `/_wellness/main.dart.wasm` returned 404 (Vercel first canonicalizes `/_hr/index.html` to `/_hr` with a 308; the destination is still 404).
-- Browser runtime probes returned 200 with bytes: HR `main.dart.wasm` 3,933,272; Wellness `main.dart.wasm` 4,842,618; June `june_bg.wasm` 6,367,414; Ear `ort-wasm-simd-threaded.wasm` 14,264,838; Invest `litertlm_wasm_internal.wasm` 23,955,905.
-- Representative app responses carried cross-origin isolation (`require-corp`/`same-origin`), restrictive permissions policy, `x-frame-options: DENY`, and product-scoped CSP connect sources (`khtwpxnvziiyplaflwru` for HR, `oxvlggxlovwcdrzfgmcm` for Wellness). This is routing/header evidence, not proof of authenticated product behavior.
+- `/` and `/fr` 200; old `/app` 308 to `https://hr.dutiva.ca/app`;
+- `/careers` 200 and the operational React shell routes for job postings, signing, demo and workspace confirmation all 200;
+- every product host's `/app` 200 with `<base href="/app/">`;
+- Wellness and Invest public sites and Invest `.well-known/assetlinks.json` 200;
+- unauthenticated `/api/cron/invest-sweep` 401;
+- direct private prefixes 404;
+- browser runtime probes 200 for HR/Wellness Flutter WASM, June, Ear and Invest LiteRT-LM artifacts;
+- restrictive security headers and product-scoped CSP connect sources on representative apps.
 
-This preview validates the composite deployment integration and rollback unit as one artifact. It was not promoted to production: the consolidation branch is still unpushed/unmerged, live Supabase inventory is unavailable, and the legacy frontend route migration decision remains open.
+This validated routing, assembly, cron protection and rollback-unit shape. It was not proof of authenticated product behavior.
 
-## Initial review notes
+## Production web cutover and rollback
 
-The six source main heads were independently read and matched the pins in sources.json at review time. All 923 allowlisted files were compared for exact paths and Git modes against the staged import; no missing, extra or mode mismatches. Source repositories use Git SHA-256, while the platform uses SHA-1. source-blobs.json records each original SHA-256 Git blob ID from the pinned source trees. The verifier computes the same Git blob digest from the destination's tracked bytes (not a checkout subject to newline conversion). This gives an exhaustive verification gate without source repository access in CI. A passing job is required; this document does not assert that the job has run.
+The consolidated production build from merge commit `ecb52c8825f43454e6d8908d134cae8377d8379e` deployed as `dpl_CkXiu9gNxPfSDSJsdedshbNq9ire`. Vercel initially staged it because the project uses staged production deployments; `vercel promote` then promoted it successfully.
 
-## Integration and operational gaps
+Post-promotion smoke returned 200 for `/`, `/fr`, all eight product `/app` routes, the Wellness and Invest public sites, the legacy React job/signing/auth-confirm shell routes, and Invest asset links. `/app` still redirected to `https://hr.dutiva.ca/app`; unauthenticated `/api/cron/invest-sweep` returned 401. Runtime artifact sizes matched the preview evidence, including HR `main.dart.wasm` 3,933,272 bytes, Wellness `main.dart.wasm` 4,842,618 bytes, June `june_bg.wasm` 6,367,414 bytes, Ear `ort-wasm-simd-threaded.wasm` 14,264,838 bytes and Invest `litertlm_wasm_internal.wasm` 23,955,905 bytes.
 
-- The existing MR !147 pipeline reported success with warnings, but its visible jobs were only optional failed voice-local and voice-tuning; no backend tests were evidenced.
-- The new CI jobs run source integrity, isolated SQL suites for Invest, Wellness, Ops, Press and Sentinel, and source-defined Deno checks/tests for Ops, Press, Sentinel and the Press newsroom. They do not deploy. HR's SQL suites require a separate baseline and harness; HR Vitest/edge and Invest/Wellness Deno dependencies still need reconciliation. Invest's old edge test command also includes training/ outside the imported allowlist. No tests are silently deemed passing.
-- HR historical migration prefixes 0024 and 0194 have duplicates in the imported ledger. Preserve historical identifiers, review the source ledger and deployed versions, and do not renumber already applied migrations.
-- tool/deploy_web.sh still assembles legacy HR React routes and Wellness and Invest React sites. The existing consolidated deploy/api/cron/invest-sweep.js is the authoritative platform cron adapter: it uses product-scoped public gateway credentials and the sweep secret, unlike the imported legacy api/cron/sweep.ts that needs a service key. Do not replace it or schedule both routes. The backend import alone does not replace the legacy site builds; move or consciously retire them with routing parity before cutover.
-- Invest upstream CI has production Vercel and Supabase deployment jobs. Do not turn those on in the platform until per-product masked/protected credentials, routing, deploy permissions and rollback procedures are verified. Platform and all six source projects are currently public; no private-only source or secret should be imported.
-- A complete secret scan, migration ledger parity, product deployment/environment/schedule inventory, isolated HR DB baseline, remaining edge suites, staged host and rollback smoke tests, and retirement proof are still pending. Do not delete or archive upstream repositories. Personal AI remains independent.
+Web rollback was exercised, not merely asserted: previous deployment `dpl_4nNLNMFAh2zHNJ7hJ4z3RGz6Ja1m` was promoted, smoke returned `/` 200 with the old 9,001-byte response, then the consolidated deployment was re-promoted and `/` returned the new 9,003-byte response. HR `/app` stayed 200 and the cron stayed 401 throughout. This verifies the Vercel rollback path. It does not rollback any database migration.
 
-## Follow-up evidence
+The composite Vercel project remains disconnected from Git. It has exactly one cron definition, `/api/cron/invest-sweep` at `45 7 * * *`; legacy Invest's duplicate cron is disabled. Legacy Invest and Wellness Vercel projects carry only convenience `*.vercel.app` domains.
 
-- Pipeline 3171683684 on 7e21e00beb0cb4070a7a34eb244b8b8181fada2c: failed with ci_quota_exceeded on browser-vault and the two optional voice jobs. None of the new backend gates was evidenced as executed. A later pipeline needs a functioning runner and explicit success on each required job, not just pipeline status.
-- Independently read source and staged destination base64 content plus content SHA-256 for six additional samples: Wellness scripts/test-db.mjs (7823 bytes), Invest scripts/test-rls.mjs (5276), HR supabase/config.toml (3779), Press api/newsroom.ts (698), Ops supabase/tests/ops_test.sql (99280) and Sentinel supabase/tests/sentinel_test.sql (49605). All matched. A bulk connector read exceeded the per-invocation tool-call limit; no exhaustive byte verification is claimed.
-- A local synthetic Git fixture exercised the verifier logic: matching content passed, modified content, unexpected file and missing file each failed as expected. This is a verifier test, not a backend import test. Local environment cannot resolve GitLab and has no Postgres or Deno executable.
-- The source-integrity CI gate is limited to the migration branch, so the evidence can remain immutable after merge while future intentional backend changes proceed normally. The scratch SQL jobs clear inherited database connection variables. A Node-only HR/Careers authorization and submission outcome test job was added; it has not run.
-- The three sync-crisis.mjs scripts take an explicit platform path. From the monorepo root, pass the root as the argument (e.g. node backends/hr/scripts/sync-crisis.mjs "$PWD"); they require a clean checkout. Preserve their generated origin metadata. Invest's gen-confusables.mjs still targets the omitted legacy src/data/confusables.ts; do not execute it from the monorepo until ownership of that generator and consumers is reconciled.
-- GitLab project visibility is public for the platform and all six sources. Keep any private legacy web material outside that target; no credentials, production changes or repository retirement in this round.
+## Production Supabase synchronization
+
+Before mutation, schema-only dumps were captured for all six products (`public` and `storage` schemas), live edge-function source backups were captured, HR migration history was fetched, and unauthenticated function smoke baselines were recorded. Schema dumps are rollback artifacts for shape, not data backups and not a rehearsed restore.
+
+Migrations applied and functions redeployed product-by-product:
+
+| Product | Migrations applied | Functions after deploy | Unauthenticated smoke |
+| --- | ---: | ---: | --- |
+| Press | 2 (`0009`–`0010`) | 2 | zero status changes, no 5xx |
+| Ops | 2 (`0009`–`0010`) | 2 | zero status changes, no 5xx |
+| Sentinel | 3 (`0009`–`0011`) | 3 | zero status changes, no 5xx |
+| Invest | 2 (`0040`–`0041`) | 3 | zero status changes, no 5xx |
+| Wellness | 3 (`20261207000000`–`20261209000000`) | 8 | zero status changes, no 5xx |
+| HR | 14 (`0252`–`0265`) | 39 | zero status changes across the 38 pre-existing functions, no 5xx |
+
+The new HR `advisor-agent-action` function is live; an anonymous empty POST returns controlled `400 {"error":"bad_request"}`. The public job-postings view returns 200; production currently contains zero job-posting rows, so an empty result is expected.
+
+Post-cutover dry runs report `upToDate: true` with no pending migrations for Invest, Wellness, Press, Ops and Sentinel. HR is also up to date when using the deliberate migration-push workdir described below.
+
+### HR ledger reconciliation
+
+HR production had manually applied equivalents of canonical migrations `0252`–`0263` under timestamped 2026 ledger versions, plus two invalid duplicate ledger rows (`0024_reconcile_billing_schema` and `0194b`) with null stored statements. The timestamped duplicate rows were marked reverted with Supabase's repair command; the two invalid rows were first exported to `hr-invalid-ledger-rows.json` in the local evidence directory and then removed through Supabase's management SQL API. No table data was altered by those ledger operations.
+
+The repository still preserves the complete historical duplicate-prefix migration files for archaeological replay. Supabase's remote ledger cannot represent two files with the same numeric version, so `tool/backend_hr_migration_workdir.sh` prepares a non-mutating push workdir that excludes only the already-applied non-ledger duplicates `0024_reconcile_billing_schema.sql` and `0194_dutiva_pr_growth.sql`. That workdir's pre-push dry run listed exactly `0252`–`0265`; all 14 applied successfully, and a post-push dry run reported the remote database up to date.
+
+`tool/backend_deploy.sh` deploys product-scoped functions with server-side bundling, never uses `--prune`, and now passes each product's `supabase/functions/deno.json` import map when present. It still deliberately does not push schema migrations.
+
+## Verification limits and remaining operational risk
+
+- Edge-function smoke was unauthenticated. It proves deploy reachability and controlled auth/bad-request behavior, not authenticated end-to-end product behavior.
+- Database schema rollback was not exercised in production. Some migrations include reverse notes, and schema/function artifacts were captured, but data rollback depends on Supabase backup/restore procedures rather than these schema-only dumps.
+- Live function deployment is now synchronized to the consolidated source, but no secret values were inspected or copied. Product-scoped secrets remain in Supabase/Vercel environments.
+- GitLab pipelines still cannot provide evidence because the available runners fail immediately with `ci_quota_exceeded`; the local gates above are the acceptance evidence.
+
+## Legacy repository retirement position
+
+The six pinned upstream heads still match `backends/sources.json`; the source repositories have zero GitLab tags/releases, no project webhooks and no open issues. HR and Invest side branches are ancestors of pinned `main`. The open license-only MRs in Wellness, Press, Ops and Sentinel add the same license text already present at the platform root; their substance is preserved but the MRs still need explicit close/land decisions.
+
+Invest's non-runtime GitLab schedule `weekly eval:tally` (`4528632`) was reversibly deactivated because this consolidation does not use GitLab runners. No production GitLab schedule was found.
+
+Legacy repositories are **not yet deletion candidates**. HR, Wellness and Invest remain operational frontend source dependencies: `tool/deploy_web.sh` still builds the HR React shell for crawlable/prerendered job postings, signing, demo compatibility and workspace confirmation, plus the Wellness and Invest public React sites. HR job-posting SEO/prerendering is a real product requirement; redirecting those pages to Flutter without a prerendered implementation would not be parity. Press, Ops and Sentinel have no discovered runtime deploy dependency beyond source history, but they also require explicit preservation/retirement confirmation.
+
+No legacy repository was archived or deleted.

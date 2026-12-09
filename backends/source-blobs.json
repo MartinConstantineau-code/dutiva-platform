@@ -3879,7 +3879,12 @@
         {
           "path": "supabase/migrations/0255_public_job_postings_security_invoker.sql",
           "mode": "100644",
-          "sha256_git_blob": "0eee35fee8471bdc0c48c5c30affaf823635e9443baf8e603722428a0feb31c9"
+          "sha256_git_blob": "0eee35fee8471bdc0c48c5c30affaf823635e9443baf8e603722428a0feb31c9",
+          "local_patch": {
+            "sha256_git_blob": "25f6589a5e65574aef5e016833c81ab0dd50843b61bd7008dfd0ea4dc4f32a54",
+            "reason": "Post-import migration correctness fix: production had already applied the manual equivalent of 0255, so the canonical migration must be replayable over that state without failing on the existing policy.",
+            "evidence": "PostgreSQL 17 production-equivalent reapplication replay passed after applying the fetched 2026 production duplicates then canonical 0252-0265; full HR migration replay also passed at commit 7468949."
+          }
         },
         {
           "path": "supabase/migrations/0256_revoke_unneeded_function_execute.sql",
