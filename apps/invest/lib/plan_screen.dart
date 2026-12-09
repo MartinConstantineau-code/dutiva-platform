@@ -6,7 +6,7 @@
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
-import 'package:dutiva_l10n/invest.dart' show InvestAgent;
+import 'package:dutiva_l10n/invest.dart' show InvestAgent, InvestCommon, InvestNews;
 import 'package:dutiva_web/install_card.dart';
 import 'package:dutiva_web/install_offer.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +17,7 @@ import 'background_sync.dart' show backgroundTask;
 import 'adaptive.dart';
 import 'assistant.dart';
 import 'book.dart';
+import 'sections.dart';
 import 'charter_screen.dart' show CharterCard;
 import 'headlines.dart';
 import 'settings.dart';
@@ -65,7 +66,7 @@ class PlanScreen extends StatelessWidget {
             CharterCard(book: book),
             const SizedBox(height: Space.md),
             _Steadying(book: book),
-            const SizedBox(height: Space.md),
+            SectionLabel(context.t(S.sectionApp)),
             InstallCard(
               offer: install ?? appInstallOffer,
               appName: S.appName,
@@ -77,7 +78,7 @@ class PlanScreen extends StatelessWidget {
             if (!book.preview) LockSwitch(prefs: prefs),
             // How much Tally may do (ADR-0034).
             if (!book.preview) ...[
-              const SizedBox(height: Space.md),
+              SectionLabel(context.t(InvestCommon.tally)),
               Card(
                 margin: EdgeInsets.zero,
                 child: Padding(
@@ -100,7 +101,7 @@ class PlanScreen extends StatelessWidget {
               ),
             ],
             // Headlines: muted sources and the paywall choice.
-            const SizedBox(height: Space.md),
+            SectionLabel(context.t(InvestNews.headlines)),
             Card(
               margin: EdgeInsets.zero,
               child: Padding(

@@ -326,6 +326,21 @@ abstract final class S {
   static const eraseConfirm = Msg('Erase everything', 'Tout effacer'); // [FR self-authored]
   static const account = Msg('Account', 'Compte'); // [FR self-authored]
 
+  // The scan structure every tab shares: a page is organized chunks,
+  // never one endless scroll [FR self-authored].
+  static const showAllItems = Msg('Show all {n}', 'Tout afficher ({n})');
+  static const sectionApp = Msg('The app', 'L’application');
+  static const sumNeedsLookOne = Msg('{n} needs a look', '{n} à regarder');
+  static const sumNeedsLook = Msg('{n} need a look', '{n} à regarder');
+  static const sumAlertsOne = Msg('{n} alert waiting', '{n} alerte en attente');
+  static const sumAlerts = Msg('{n} alerts waiting', '{n} alertes en attente');
+  static const sumRulesOne = Msg('{n} rule on', '{n} règle active');
+  static const sumRules = Msg('{n} rules on', '{n} règles actives');
+  static const summaryCalm = Msg(
+    'Nothing needs you — everything is quiet.',
+    'Rien n’a besoin de vous — tout est calme.',
+  );
+
   /// Invest docs/FACTS.md: informational and educational, not investment
   /// advice, not a registered dealer or adviser.
   static const disclaimer = InvestCommon.disclaimer;

@@ -32,6 +32,7 @@ memories and sync.
 | `lib/checkups_screen.dart` | Check-ups: the triage above the detailed cards; writing a check-up; the detailed card with the server's status and the reason in words, its structure, business checks to answer (Yes, No, Not sure yet) with how each is measured, to add, change or remove (a reached one asks why), and its history (`CheckupHistory`); goals and topics to add, change or remove, alerts to triage and the alert rules (on or off at a switch); and Today's holdings by check-up state (`HeldByStateCard`). |
 | `lib/checkups_triage.dart` | Check-ups' holdings triage (the web's D42 structure, adapted to the native shell): one clear next step, state cards that are overview and filters, fixed collapsible needs/waiting/on-track groups, search, compact rows persisted as a preference, progressive disclosure, and rows that open their detailed card inline. |
 | `lib/status_chip.dart` | A status in its one fixed colour, shared by Check-ups' rows and detailed cards. |
+| `lib/sections.dart` | The scan structure every tab shares (the founder's neurodivergent-friendly organization, 2026-12-08): `SectionLabel` names a chunk, `Disclosure` is a section the holder opens and closes with its count in the header (closed content is not in the tree at all), `CappedList` bounds a list behind a counted "show all". |
 | `lib/checkup_forms.dart` | Writing a check-up (`CheckupForm`: the holding, why the holder owns it, its role, kind of bet, normal drop, what must go right, next review and what it isn't betting on; an off-track one asks why it changes), a business check with how it's measured (`CheckForm`), a goal (`GoalForm`), a topic (`TopicForm`) and an alert rule (`RuleForm`: its conditions, the holdings it watches, how often it runs, on or off), each a sheet on phones and a dialog when wide (`showInvestForm`); the rewrite reason (`askRewriteReason`). |
 | `lib/thesis_text.dart` | A check-up's structure and status in words (the web's `thesis.ts` and `verdict.ts`): each finding as its fix-it line, a check's measure ("Gross margin below 47% · 2 quarters in a row · Results report"), the normal drop, the next review and the status reason shared by rows and detailed cards. |
 | `lib/account_form.dart` | Adding an account (its name, at a broker or for practice, CAD or USD) and renaming one. |
@@ -323,10 +324,17 @@ to hide amounts (`Core::steady`); the app draws it.
 - **Your plan, Steadying:** the daily check-in on or off, **Hide dollar
   amounts** every day, a line on where the answers stay (this device
   only), and **Delete my check-ins** after a confirm.
-- **The one next step:** Tally's waiting items with **Open Tally**, or
-  "Nothing needs you today" and "This list ends here".
+- **Attention before information** (the founder's neurodivergent-friendly
+  organization, 2026-12-08): the one next step — Tally's waiting items
+  with **Open Tally**, or "Nothing needs you today" and "This list ends
+  here" — and what Tally prepared lead the page, before the portfolio's
+  value and the rest. What changed overnight is bounded to its newest
+  three behind a counted **Show all** (`CappedList`), so a busy night
+  never pushes the day into an endless scroll.
 - **Headlines about what you own,** last
-  ([Core, Headlines](Core.md#headlines)): five at most, never a feed,
+  ([Core, Headlines](Core.md#headlines)): collapsed behind their one
+  header line (`Disclosure`) — reading material, never work — five at
+  most when opened, never a feed,
   or **Market news** when no story is about what the holder owns. Each
   row has the title word for word (two lines; a tap opens it in the
   browser), its kind as a plain grey label (never a status colour), the
@@ -435,13 +443,23 @@ each question comes back ([Core](Core.md#check-ups)).
   target, and by when (facultatif: without a date it's never late);
   **Remove this goal**. New criteria read "Not checked yet" until the
   daily check.
+- **The tab in one line first** (2026-12-08): what needs a look, how
+  many alerts wait, how many rules run — the counts, not the scroll,
+  say how the portfolio stands.
+- **Goals, topics and the alert rules are collapsible sections**
+  (`Disclosure`), closed by default with their count in the header,
+  opening on their own when something inside needs the holder: a goal
+  missed or behind, a topic not looked at in over 45 days, a rule whose
+  last run failed.
 - **Topics** say their theme, effect, the holdings they touch and when
   they were last looked at; one not looked at in over 45 days says so
   and offers **Mark as looked at**. **Add a topic**, or a tap on one,
   opens its form: its kind, how it could affect the holder, a few words
   and the holdings it touches (none ticked: the whole portfolio);
   **Remove this topic**. Saving one counts as looking at it.
-- **Alerts** can be marked **Seen** or **Dismiss**ed.
+- **Alerts** can be marked **Seen** or **Dismiss**ed. The newest three
+  show; the rest wait behind a counted **Show all** (`CappedList`), so a
+  heavy week never buries the rules below.
 - **Alert rules** list what each watches for, how often it runs and
   when it last ran, with a switch to turn it on or off. **Add an alert
   rule**, or a tap on one, opens its form: a name; up to six conditions,

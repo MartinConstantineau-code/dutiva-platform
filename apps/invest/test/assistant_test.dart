@@ -43,6 +43,10 @@ void main() {
   testWidgets('a reminder opens Check-ups, in French', (tester) async {
     final core = seeded()..agentLevel = 'prepare';
     await pumpApp(tester, core: core, language: 'fr');
+    await tester.scrollUntilVisible(
+      find.text('2 questions du suivi de XEQT.TO attendent vos réponses. Y répondre maintenant?'),
+      200,
+    );
     expect(
       find.text('2 questions du suivi de XEQT.TO attendent vos réponses. Y répondre maintenant?'),
       findsOneWidget,

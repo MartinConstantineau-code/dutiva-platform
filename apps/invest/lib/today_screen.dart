@@ -93,14 +93,17 @@ class _TodayScreenState extends State<TodayScreen> {
               AgentQuestion(host: book, look: investLook(book)),
               const SizedBox(height: Space.md),
             ],
+            // Attention before information: the one next step and what
+            // Tally prepared lead, the numbers follow.
+            _NextStep(book: book, waiting: book.waiting, openTally: widget.openTally),
             if (book.proposals.isNotEmpty) ...[
+              const SizedBox(height: Space.md),
               AgentSuggestions(host: book, look: investLook(book)),
               const SizedBox(height: Space.md),
             ],
             TodayWorth(book: book),
             CallsTodayCard(book: book),
             HeldByStateCard(book: book, openCheckups: widget.openCheckups),
-            _NextStep(book: book, waiting: book.waiting, openTally: widget.openTally),
             OvernightCard(book: book),
             // Hidden on an anxious day and in drop mode (the core's).
             HeadlinesCard(book: book, openPlan: widget.openPlan),
@@ -250,7 +253,7 @@ class _NextStep extends StatelessWidget {
     final trades = book.trades;
     final tradesWaiting = book.tradesWaiting;
     return Card(
-      margin: EdgeInsets.zero,
+      margin: const EdgeInsets.only(bottom: Space.lg),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Radii.panel),
         side: BorderSide(color: waiting > 0 || tradesWaiting > 0 ? t.warn : t.line),

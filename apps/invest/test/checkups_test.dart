@@ -46,6 +46,15 @@ Future<void> tapKey(WidgetTester tester, String key) async {
   await tester.pumpAndSettle();
 }
 
+/// Opens a collapsed section (goals, topics, the alert rules) when closed:
+/// a closed section's content is not in the tree, so an absent content key
+/// says the toggle needs one tap.
+Future<void> openSection(WidgetTester tester, String contentKey, String toggleKey) async {
+  if (find.byKey(ValueKey(contentKey)).evaluate().isEmpty) {
+    await tapKey(tester, toggleKey);
+  }
+}
+
 /// Opens one check-up's detailed card from its triage row, opening its
 /// fixed group first when the row is collapsed away.
 Future<void> openCheckupDetail(WidgetTester tester, String id) async {
@@ -235,6 +244,7 @@ void main() {
       of: find.byKey(const ValueKey('checkups-list')),
       matching: find.byType(Scrollable),
     );
+    await openSection(tester, 'goals', 'goals-toggle');
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('goals')),
       300,
@@ -242,6 +252,7 @@ void main() {
     );
     expect(find.text('“Keep cash at 10%”'), findsOneWidget);
     expect(find.text('Now 11.8%. Target: at least 10%.'), findsOneWidget);
+    await openSection(tester, 'topics', 'topics-toggle');
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('topics')),
       300,
@@ -253,6 +264,8 @@ void main() {
       300,
       scrollable: list.first,
     );
+    await openSection(tester, 'rule-add', 'rules-toggle');
+    await tester.scrollUntilVisible(find.text('Weight limit'), 300, scrollable: list.first);
     expect(find.text('Weight limit'), findsOneWidget);
     await tapKey(tester, 'alert-seen-al1');
     expect(find.byKey(const ValueKey('alert-seen-al1')), findsNothing);
@@ -363,6 +376,7 @@ void main() {
     final core = FakeCore();
     await pumpApp(tester, core: core);
     await openCheckups(tester);
+    await openSection(tester, 'rule-add', 'rules-toggle');
     await tapKey(tester, 'rule-add');
     expect(find.byType(RuleForm), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('rule-name')), 'Big drop');
@@ -410,6 +424,7 @@ void main() {
     final core = FakeCore();
     await pumpApp(tester, core: core, language: 'fr');
     await openCheckups(tester, french: true);
+    await openSection(tester, 'rule-add', 'rules-toggle');
     await tapKey(tester, 'rule-add');
     await tester.enterText(find.byKey(const ValueKey('rule-name')), 'Forte baisse');
     await tester.enterText(find.byKey(const ValueKey('rule-value-0')), '-5');
