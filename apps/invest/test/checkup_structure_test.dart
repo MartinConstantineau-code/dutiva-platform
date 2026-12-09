@@ -16,7 +16,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_test.dart' show laptop, pumpApp;
-import 'checkups_test.dart' show openCheckupDetail, openCheckups, seeKey, tapIn, tapKey;
+import 'checkups_test.dart'
+    show openCheckupDetail, openCheckups, seeKey, tapIn, tapKey, openSection;
 import 'fake_core.dart';
 
 /// Picks [option] in the dropdown under [key], in an open form.
@@ -221,6 +222,7 @@ void main() {
     final core = FakeCore();
     await pumpApp(tester, core: core);
     await openCheckups(tester);
+    await openSection(tester, 'goal-add', 'goals-toggle');
     await tapKey(tester, 'goal-add');
     expect(find.byType(GoalForm), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('goal-title')), 'At most 20% in one holding');

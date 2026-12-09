@@ -1,0 +1,161 @@
+// Scan structure shared by every tab (the founder's neurodivergent-friendly
+// organization, 2026-12-08): a page reads as a few organized chunks, never
+// one endless scroll. What needs the holder sits open near the top; reference
+// material starts closed with its count in the header, one tap away. One
+// pattern everywhere, so the app is learned once.
+
+import 'package:dutiva_design/dutiva_design.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// A quiet label naming a section of a tab — the chunk's title, never
+/// interactive, so the eye can scan the page's organization.
+class SectionLabel extends StatelessWidget {
+  const SectionLabel(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.md, bottom: Space.sm),
+      child: Semantics(
+        header: true,
+        child: Text(
+          text,
+          style: TextStyle(
+            color: t.text2,
+            fontSize: TypeScale.label,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.8,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A section the holder opens and closes. The header names it and counts
+/// what it holds, so nothing inside is a surprise and a closed section
+/// costs one line, not a scroll. [open] decides where it starts; the
+/// holder's choice then stands while the tab lives.
+class Disclosure extends StatefulWidget {
+  const Disclosure({
+    super.key,
+    required this.title,
+    required this.child,
+    required this.toggleKey,
+    this.count,
+    this.open = false,
+  });
+  final String title;
+
+  /// The toggle's own key, unique on the page, so tests and the
+  /// holder's assistive technology can name one section's control.
+  final String toggleKey;
+
+  /// What the section holds, shown in its header when not null.
+  final int? count;
+
+  /// Whether it starts open — true when something inside needs the holder.
+  final bool open;
+  final Widget child;
+
+  @override
+  State<Disclosure> createState() => _DisclosureState();
+}
+
+class _DisclosureState extends State<Disclosure> {
+  late bool _open = widget.open;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InkWell(
+          key: ValueKey(widget.toggleKey),
+          borderRadius: BorderRadius.circular(Radii.pill),
+          onTap: () => setState(() => _open = !_open),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.sm),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      widget.count == null ? widget.title : '${widget.title} (${widget.count})',
+                      style: TextStyle(
+                        color: _open ? t.text1 : t.text2,
+                        fontSize: TypeScale.label,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ),
+                ),
+                Icon(
+                  _open ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+                  size: 16,
+                  color: t.text3,
+                ),
+              ],
+            ),
+          ),
+        ),
+        // A closed section's content is not in the tree at all: nothing
+        // hidden holds focus, reads to a screen reader, or fakes presence.
+        if (_open) widget.child,
+      ],
+    );
+  }
+}
+
+/// A bounded list: at most [cap] rows, the rest behind a quiet "show all"
+/// line — a long list never pushes the page into an endless scroll, and
+/// the count says how much waits before the holder commits to it.
+class CappedList extends StatefulWidget {
+  const CappedList({
+    super.key,
+    required this.count,
+    required this.cap,
+    required this.row,
+    required this.showAllLabel,
+    required this.showFewerLabel,
+  });
+  final int count;
+  final int cap;
+  final Widget Function(int index) row;
+  final String Function() showAllLabel;
+  final String showFewerLabel;
+
+  @override
+  State<CappedList> createState() => _CappedListState();
+}
+
+class _CappedListState extends State<CappedList> {
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    final shown = _all ? widget.count : widget.count.clamp(0, widget.cap);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < shown; i++) widget.row(i),
+        if (widget.count > widget.cap)
+          TextButton(
+            key: const ValueKey('cap-toggle'),
+            onPressed: () => setState(() => _all = !_all),
+            child: Text(
+              _all ? widget.showFewerLabel : widget.showAllLabel(),
+              style: TextStyle(color: t.signal, fontSize: TypeScale.bodySmall),
+            ),
+          ),
+      ],
+    );
+  }
+}

@@ -270,6 +270,7 @@ void main() {
       final core = FakeCore()..email = null;
       await pumpApp(tester, core: core, preview: true, language: 'fr');
       expect(find.text(S.previewBanner.fr), findsOneWidget);
+      await tester.scrollUntilVisible(find.text(InvestPortfolio.value.fr), 200);
       expect(find.text(InvestPortfolio.value.fr), findsOneWidget);
       expect(find.byTooltip(S.syncNow.fr), findsNothing);
       expect(core.syncs, 0);

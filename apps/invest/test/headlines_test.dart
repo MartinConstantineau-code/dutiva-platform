@@ -5,6 +5,7 @@
 // French, light and dark. The list's rules are the core's (news.rs).
 
 import 'package:dutiva_bridge/invest.dart';
+import 'package:dutiva_invest/headlines.dart' show NewsList;
 import 'package:dutiva_invest/plan_screen.dart';
 import 'package:dutiva_invest/strings.dart';
 import 'package:dutiva_l10n/invest.dart';
@@ -25,6 +26,18 @@ Future<void> showOnToday(WidgetTester tester, Finder f) async {
 
 final card = find.byKey(const ValueKey('headlines'));
 
+/// Opens the headlines section: collapsed by default, the stories wait
+/// behind the one header line until the holder asks.
+Future<void> openHeadlines(WidgetTester tester) async {
+  if (find.descendant(of: card, matching: find.byType(NewsList)).evaluate().isNotEmpty) {
+    return;
+  }
+  final toggle = find.byKey(const ValueKey('headlines-toggle'));
+  await showOnToday(tester, toggle);
+  await tester.tap(toggle);
+  await tester.pumpAndSettle();
+}
+
 /// The last write the list made (each one is followed by a read again).
 (String, Object?) lastWrite(FakeCore core) => core.newsCalls.lastWhere((c) => c.$1 != 'news');
 
@@ -32,6 +45,7 @@ void main() {
   testWidgets('Today ends with the headlines about what the holder owns', (tester) async {
     await pumpApp(tester);
     await showOnToday(tester, card);
+    await openHeadlines(tester);
     expect(find.descendant(of: card, matching: find.text(InvestNews.headlines.en)), findsOne);
     expect(find.text('Shopify launches a new checkout for small merchants'), findsOneWidget);
     // The kind reads as a plain label; the third-party note sits on top.
@@ -65,7 +79,10 @@ void main() {
     final core = FakeCore();
     await pumpApp(tester, core: core, language: 'fr', theme: ThemeMode.dark);
     await showOnToday(tester, card);
+    await openHeadlines(tester);
     expect(find.descendant(of: card, matching: find.text(InvestNews.headlines.fr)), findsOne);
+    await tester.ensureVisible(find.byKey(const ValueKey('headline-menu-n1')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('headline-menu-n1')));
     await tester.pumpAndSettle();
     await tester.tap(find.text(InvestCommon.newsMute.fr.replaceAll('{source}', 'CBC')));
@@ -84,7 +101,10 @@ void main() {
     final core = FakeCore();
     await pumpApp(tester, core: core);
     await showOnToday(tester, card);
+    await openHeadlines(tester);
     core.onlineFailure = const Failure(kind: FailureKind.offline, code: 'offline');
+    await tester.ensureVisible(find.byKey(const ValueKey('headline-menu-n1')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('headline-menu-n1')));
     await tester.pumpAndSettle();
     await tester.tap(find.text(InvestCommon.newsMute.en.replaceAll('{source}', 'CBC')));
@@ -169,6 +189,7 @@ void main() {
     final core = FakeCore()..mutedSources.add('Globe');
     await pumpApp(tester, core: core);
     final manage = find.byKey(const ValueKey('news-manage'));
+    await openHeadlines(tester);
     await showOnToday(tester, manage);
     await tester.tap(manage);
     await tester.pumpAndSettle();
@@ -179,6 +200,7 @@ void main() {
     final core = FakeCore()..headlineRows = [];
     await pumpApp(tester, core: core, theme: ThemeMode.dark);
     await showOnToday(tester, card);
+    await openHeadlines(tester);
     expect(find.text(InvestNews.noneTitle.en), findsOneWidget);
     expect(find.text(InvestNews.noneBody.en), findsOneWidget);
   });

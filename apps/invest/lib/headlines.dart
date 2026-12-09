@@ -13,6 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'adaptive.dart';
 import 'book.dart';
+import 'sections.dart';
 import 'failures.dart';
 import 'strings.dart';
 
@@ -41,17 +42,23 @@ class HeadlinesCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Semantics(
-              header: true,
-              child: Text(context.t(title), style: const TextStyle(fontWeight: FontWeight.w600)),
-            ),
-            const SizedBox(height: Space.sm),
-            NewsList(
-              book: book,
-              news: news,
-              emptyTitle: InvestNews.noneTitle,
-              emptyBody: InvestNews.noneBody,
-              openPlan: openPlan,
+            // Collapsed by default: headlines are reading material, never
+            // work — they wait behind one line instead of pushing the day
+            // down the scroll.
+            Disclosure(
+              key: const ValueKey('headlines-disclosure'),
+              toggleKey: 'headlines-toggle',
+              title: context.t(title),
+              child: Padding(
+                padding: const EdgeInsets.only(top: Space.sm),
+                child: NewsList(
+                  book: book,
+                  news: news,
+                  emptyTitle: InvestNews.noneTitle,
+                  emptyBody: InvestNews.noneBody,
+                  openPlan: openPlan,
+                ),
+              ),
             ),
           ],
         ),

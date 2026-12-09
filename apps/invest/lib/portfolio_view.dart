@@ -15,6 +15,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'amounts.dart';
+import 'sections.dart';
 import 'book.dart';
 import 'calls_screen.dart';
 import 'strings.dart';
@@ -414,14 +415,22 @@ class OvernightCard extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: Space.sm),
-            for (final item in items)
-              Padding(
+            // Bounded: the newest few, the rest behind a count — a busy
+            // night never pushes Today into an endless scroll.
+            CappedList(
+              key: const ValueKey('overnight-cap'),
+              count: items.length,
+              cap: 3,
+              showAllLabel: () => context.tf(S.showAllItems, {'n': '${items.length}'}),
+              showFewerLabel: context.t(InvestCommon.showFewer),
+              row: (i) => Padding(
                 padding: const EdgeInsets.only(bottom: Space.sm),
                 child: Text(
-                  item.text,
+                  items[i].text,
                   style: TextStyle(color: t.text2, fontSize: TypeScale.bodySmall, height: 1.4),
                 ),
               ),
+            ),
             Text(
               context.t(S.caughtUp),
               style: TextStyle(color: t.text3, fontSize: TypeScale.label),

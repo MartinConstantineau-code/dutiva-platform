@@ -18,6 +18,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'book.dart';
+import 'sections.dart';
 import 'checkup_forms.dart';
 import 'checkups_triage.dart';
 import 'failures.dart';
@@ -68,6 +69,18 @@ class CheckupsScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: Space.lg),
+            // The whole tab in one line first: what needs a look, what
+            // waits, what runs — the counts, not the scroll, say how the
+            // portfolio stands.
+            if (v != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.md),
+                child: Text(
+                  _summary(context, v),
+                  key: const ValueKey('checkups-summary'),
+                  style: TextStyle(color: t.text2, fontWeight: FontWeight.w600),
+                ),
+              ),
             if (v == null || v.checkups.isEmpty)
               Card(
                 margin: const EdgeInsets.only(bottom: Space.lg),
@@ -123,11 +136,27 @@ class CheckupsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-              _GoalsCard(book: book, goals: v.goals),
-              _TopicsCard(
-                book: book,
-                topics: v.topics,
-                holdings: [for (final h in v.held) h.symbol],
+              // Reference material starts closed, its count in the header;
+              // it opens on its own when something inside needs the holder.
+              Disclosure(
+                key: const ValueKey('goals-section'),
+                toggleKey: 'goals-toggle',
+                title: context.t(InvestCheckups.goals),
+                count: v.goals.length,
+                open: v.goals.any((g) => g.shown == 'missed' || g.shown == 'behind'),
+                child: _GoalsCard(book: book, goals: v.goals),
+              ),
+              Disclosure(
+                key: const ValueKey('topics-section'),
+                toggleKey: 'topics-toggle',
+                title: context.t(InvestCheckups.topics),
+                count: v.topics.length,
+                open: v.topics.any((t) => _staleTopic(t)),
+                child: _TopicsCard(
+                  book: book,
+                  topics: v.topics,
+                  holdings: [for (final h in v.held) h.symbol],
+                ),
               ),
               _AlertsCard(book: book, alerts: v.alerts, rules: v.rules),
             ],
@@ -136,6 +165,29 @@ class CheckupsScreen extends StatelessWidget {
       },
     );
   }
+}
+
+/// The tab's one-line summary: what needs a look, what waits, what runs.
+String _summary(BuildContext context, Checkups v) {
+  final needsLook = v.held.where((h) => h.state == 'broken' || h.state == 'drifting').length;
+  final rulesOn = v.rules.where((r) => r.enabled).length;
+  final parts = <String>[
+    if (needsLook > 0)
+      context.tf(plural(needsLook, S.sumNeedsLookOne, S.sumNeedsLook), {'n': '$needsLook'}),
+    if (v.alerts.isNotEmpty)
+      context.tf(plural(v.alerts.length, S.sumAlertsOne, S.sumAlerts), {'n': '${v.alerts.length}'}),
+    if (rulesOn > 0) context.tf(plural(rulesOn, S.sumRulesOne, S.sumRules), {'n': '$rulesOn'}),
+  ];
+  return parts.isEmpty ? context.t(S.summaryCalm) : parts.join(' · ');
+}
+
+/// A topic never reviewed, or not looked at in 45 days, needs the holder.
+bool _staleTopic(ScanTopic t) {
+  final at = t.lastReviewedAt;
+  if (at == null) return true;
+  final then = DateTime.tryParse(at);
+  if (then == null) return false;
+  return DateTime.now().difference(then).inDays > _staleDays;
 }
 
 /// Says why an online write failed: offline gets its own calm line.
@@ -993,66 +1045,92 @@ class _AlertsCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: Space.sm),
                 child: Text(context.t(InvestCheckups.alertsNone), style: TextStyle(color: t.text2)),
               ),
-            for (final a in alerts) ...[
-              const SizedBox(height: Space.md),
-              Row(
-                key: ValueKey('alert-${a.id}'),
+            // Bounded: the newest few, the rest behind a count — a heavy
+            // week of alerts never buries the rules below.
+            CappedList(
+              key: const ValueKey('alerts-cap'),
+              count: alerts.length,
+              cap: 3,
+              showAllLabel: () => context.tf(S.showAllItems, {'n': '${alerts.length}'}),
+              showFewerLabel: context.t(InvestCommon.showFewer),
+              row: (i) {
+                final a = alerts[i];
+                return Padding(
+                  padding: const EdgeInsets.only(top: Space.md),
+                  child: Row(
+                    key: ValueKey('alert-${a.id}'),
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              a.text,
+                              style: TextStyle(
+                                fontWeight: a.status == 'new' ? FontWeight.w600 : FontWeight.w400,
+                              ),
+                            ),
+                            Text(
+                              _day(context, a.createdAt),
+                              style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (a.status == 'new')
+                        TextButton(
+                          key: ValueKey('alert-seen-${a.id}'),
+                          onPressed: () => _triage(context, a.id, 'acknowledged'),
+                          child: Text(context.t(InvestCheckups.seen)),
+                        ),
+                      TextButton(
+                        key: ValueKey('alert-dismiss-${a.id}'),
+                        onPressed: () => _triage(context, a.id, 'dismissed'),
+                        child: Text(context.t(InvestCheckups.dismiss)),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: Space.lg),
+            // The rules are the machine room: there when the holder wants
+            // them, closed when nothing needs them — a run that failed
+            // opens the section on its own.
+            Disclosure(
+              key: const ValueKey('rules-section'),
+              toggleKey: 'rules-toggle',
+              title: context.t(InvestCheckups.rules),
+              count: rules.length,
+              open: rules.any((r) => r.lastRunStatus != null && r.lastRunStatus != 'ok'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          a.text,
-                          style: TextStyle(
-                            fontWeight: a.status == 'new' ? FontWeight.w600 : FontWeight.w400,
-                          ),
-                        ),
-                        Text(
-                          _day(context, a.createdAt),
-                          style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
-                        ),
-                      ],
+                  if (rules.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: Space.sm),
+                      child: Text(
+                        context.t(InvestCheckups.rulesNone),
+                        style: TextStyle(color: t.text2),
+                      ),
+                    ),
+                  for (final r in rules) _RuleRow(book: book, rule: r),
+                  const SizedBox(height: Space.sm),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      key: const ValueKey('rule-add'),
+                      onPressed: () => showInvestForm<void>(context, RuleForm(book: book)),
+                      icon: const Icon(LucideIcons.plus, size: 16),
+                      label: Text(context.t(InvestCheckups.ruleAdd)),
                     ),
                   ),
-                  if (a.status == 'new')
-                    TextButton(
-                      key: ValueKey('alert-seen-${a.id}'),
-                      onPressed: () => _triage(context, a.id, 'acknowledged'),
-                      child: Text(context.t(InvestCheckups.seen)),
-                    ),
-                  TextButton(
-                    key: ValueKey('alert-dismiss-${a.id}'),
-                    onPressed: () => _triage(context, a.id, 'dismissed'),
-                    child: Text(context.t(InvestCheckups.dismiss)),
+                  Text(
+                    context.t(InvestCheckups.rulesNote),
+                    style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
                   ),
                 ],
               ),
-            ],
-            const SizedBox(height: Space.lg),
-            Text(
-              context.t(InvestCheckups.rules),
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-            if (rules.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.sm),
-                child: Text(context.t(InvestCheckups.rulesNone), style: TextStyle(color: t.text2)),
-              ),
-            for (final r in rules) _RuleRow(book: book, rule: r),
-            const SizedBox(height: Space.sm),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                key: const ValueKey('rule-add'),
-                onPressed: () => showInvestForm<void>(context, RuleForm(book: book)),
-                icon: const Icon(LucideIcons.plus, size: 16),
-                label: Text(context.t(InvestCheckups.ruleAdd)),
-              ),
-            ),
-            Text(
-              context.t(InvestCheckups.rulesNote),
-              style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
             ),
           ],
         ),
