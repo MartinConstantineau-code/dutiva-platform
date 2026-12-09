@@ -5,10 +5,10 @@ ClamAV plus a ~200-line dependency-free Node service, in one container.
 
 Self-hosted on purpose. The scanner fetches the **actual file bytes** of customer
 support attachments — HR documents, in a product that makes PIPEDA claims and has
-an open data-residency question ([OA9](../../docs/TODO.md)). Handing those to a
+an open data-residency question (OA9 in the HR product repository's `docs/TODO.md`). Handing those to a
 US SaaS scanner is a decision with a compliance story attached; running it in a
-Canadian region is not. See [SUPPORT_RUNBOOK.md § Attachment malware
-scanning](../../docs/SUPPORT_RUNBOOK.md).
+Canadian region is not. See the attachment-malware-scanning section of
+`docs/SUPPORT_RUNBOOK.md` in the HR product repository.
 
 ## The contract
 
@@ -25,8 +25,8 @@ scanning](../../docs/SUPPORT_RUNBOOK.md).
 }
 ```
 
-We answer in the shape [`attachmentScan.ts`](../../src/features/support/attachmentScan.ts)
-holds us to — that module is the tested source of truth, not this README:
+We answer in the shape `src/features/support/attachmentScan.ts` in the HR product
+repository holds us to — that module is the tested source of truth, not this README:
 
 | Response                                    | Worker records                                   |
 | ------------------------------------------- | ------------------------------------------------ |

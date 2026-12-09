@@ -9,7 +9,7 @@ tables that exist in production**.
 ## Why they were kept
 
 `supabase/migrations/` in this repo is a curated subset of a history that starts
-after these ran — see **OA10** in [../../docs/TODO.md](../../docs/TODO.md). A
+after these ran — see **OA10** in `docs/TODO.md` in the HR product repository. A
 check against the live database on 2026-08-06 found:
 
 | Table           | `create table` in `supabase/migrations/`? | Live? |
