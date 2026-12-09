@@ -41,7 +41,7 @@ memories and sync.
 | `lib/headlines.dart` | Headlines: Today's `HeadlinesCard`, a holding's list (`showHoldingNews`: a sheet on phones, a dialog when wide), the shared `NewsList` (days, rows, folded price stories, more and fewer, the paywall line, muted sources), and Your plan's `MutedSources`. |
 | `lib/plan_screen.dart` | Your plan: steadying (the check-in on or off, hide amounts, delete my check-ins), appearance, language, the lock, background sync, account, the core's version, the running build's stamp and the disclaimer. |
 | `lib/adaptive.dart` | Native behaviour per platform: `confirm` dialogs, `AdaptiveChoice` segmented controls, `Feel` haptics. |
-| `lib/sign_in.dart` | Email, then the emailed sign-in link. |
+| `lib/sign_in.dart` | Email, then the emailed sign-in link or the email's code typed by hand. |
 | `lib/incoming_links.dart` | The emailed sign-in link opening the app on a phone or tablet (App Links, Universal Links), through `app_links`. |
 | `lib/ledger_screen.dart` | Portfolio: sync status, the portfolio's top and holdings, then the cash ledger (accounts, totals, each account's ledger, entry actions, adding and renaming an account). |
 | `lib/record_sheet.dart` | The record form: a bottom sheet on phones, a dialog on wide windows. |
@@ -167,10 +167,16 @@ Here is how the shell navigates:
 
 ### Sign-in
 
-Email, then an emailed link: there is no code to type. The project
-sends Supabase's default magic-link email, whose template can't carry
-the code on the free tier with the built-in mail service, so the link is
-the one way in. Sign-in is invite-only: the server sends links only to
+Email, then the emailed link — or the email's code, typed by hand
+(2026-12-09). The code is the robust path: an email app's link scanner
+can burn a single-use link merely by looking at it, never a code typed
+by hand. The screen offers the code field once the email is sent; a
+wrong one says so kindly, never a dead end. **Pending:** the project
+still sends Supabase's default magic-link email, whose template can't
+carry the code on the free tier with the built-in mail service — until
+a custom SMTP provider (or a paid plan) lets the template carry
+`{{ .Token }}`, the field waits for a code no email holds yet. Sign-in
+is invite-only: the server sends links only to
 invited emails (`create_user: false`), and an email with no invitation
 gets the web's "This email has no invitation" message. Once sent, the
 screen says to check the email, with "Send a new link" and "Use a
