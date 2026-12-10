@@ -2,10 +2,11 @@
 // and trend, the one next step, what changed overnight and the headlines
 // about what the holder owns. Finite: the list ends.
 
+import 'package:dutiva_bridge/invest.dart' show BusinessCheck, Checkup, Checkups, Failure;
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
-import 'package:dutiva_l10n/invest.dart' show InvestTrades;
+import 'package:dutiva_l10n/invest.dart' show InvestCheckups, InvestTrades;
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -15,6 +16,7 @@ import 'book.dart';
 import 'charter_screen.dart' show DropCard;
 import 'calls_screen.dart';
 import 'checkups_screen.dart' show HeldByStateCard;
+import 'failures.dart';
 import 'headlines.dart';
 import 'portfolio_view.dart';
 import 'settings.dart';
@@ -112,6 +114,8 @@ class _TodayScreenState extends State<TodayScreen> {
             // Attention before information: the one next step and what
             // Tally prepared lead, the numbers follow.
             _NextStep(book: book, waiting: book.waiting, openTally: widget.openTally),
+            if (!book.preview && book.accounts.isNotEmpty && book.charter?.state != 'stress')
+              TodayQuestions(book: book),
             if (book.proposals.isNotEmpty) ...[
               const SizedBox(height: Space.md),
               AgentSuggestions(host: book, look: investLook(book)),
@@ -347,6 +351,134 @@ class _AgentQuestionOnceState extends State<_AgentQuestionOnce> {
 
   @override
   Widget build(BuildContext context) => AgentQuestion(host: widget.host, look: widget.look);
+}
+
+/// Today's questions: at most three due business checks across the whole
+/// portfolio, oldest first, answered in place — a small finite daily
+/// budget instead of the mountain. Answering one surfaces the next,
+/// because the list rebuilds from the book.
+class TodayQuestions extends StatefulWidget {
+  const TodayQuestions({super.key, required this.book});
+  final Book book;
+
+  @override
+  State<TodayQuestions> createState() => _TodayQuestionsState();
+}
+
+class _TodayQuestionsState extends State<TodayQuestions> {
+  bool _busy = false;
+
+  /// Every due check across the portfolio, oldest first; ISO day strings
+  /// sort lexically, and the undated (they never leave the queue) go last.
+  List<(Checkup, BusinessCheck)> _dueChecks(Checkups view) {
+    final entries = [
+      for (final c in view.checkups)
+        for (final k in c.checks.where((k) => k.due)) (c, k),
+    ];
+    entries.sort((a, b) {
+      final byDay = a.$2.dueAt.compareTo(b.$2.dueAt);
+      if (byDay != 0) return byDay;
+      return a.$1.symbol.compareTo(b.$1.symbol);
+    });
+    return entries;
+  }
+
+  Future<void> _answer(Checkup c, BusinessCheck k, String answer) async {
+    Feel.selection();
+    setState(() => _busy = true);
+    try {
+      await widget.book.answerCheck(c.id, k.id, answer);
+    } on Failure catch (f) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.t(failureMessage(f)))));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    final view = widget.book.checkupsIn(french: context.isFrench);
+    if (view == null) return const SizedBox.shrink();
+    final due = _dueChecks(view);
+    if (due.isEmpty) return const SizedBox.shrink();
+    final shown = due.take(3).toList();
+    return Card(
+      key: const ValueKey('today-questions'),
+      margin: const EdgeInsets.only(bottom: Space.lg),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.panel),
+        side: BorderSide(color: t.line),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(Space.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              context.t(S.questionsKicker).toUpperCase(),
+              style: TextStyle(
+                color: t.signal,
+                fontSize: TypeScale.label,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.8,
+              ),
+            ),
+            if (due.length > shown.length) ...[
+              const SizedBox(height: Space.xs),
+              Text(
+                context.tf(S.questionsWaiting, {'n': '${due.length}'}),
+                key: const ValueKey('today-questions-count'),
+                style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+              ),
+            ],
+            for (var i = 0; i < shown.length; i++) ...[
+              if (i > 0) Divider(height: Space.lg * 2, color: t.line),
+              const SizedBox(height: Space.md),
+              _questionRow(context, shown[i]),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _questionRow(BuildContext context, (Checkup, BusinessCheck) entry) {
+    final t = DutivaTokens.of(context);
+    final (c, k) = entry;
+    return Column(
+      key: ValueKey('today-question-${k.id}'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          c.symbol,
+          style: TextStyle(color: t.text3, fontSize: TypeScale.label, letterSpacing: 0.4),
+        ),
+        const SizedBox(height: Space.xs),
+        Text(k.question, key: ValueKey('today-question-text-${k.id}')),
+        const SizedBox(height: Space.sm),
+        Wrap(
+          spacing: Space.sm,
+          runSpacing: Space.sm,
+          children: [
+            for (final (answer, label) in [
+              ('yes', InvestCheckups.ansYes),
+              ('no', InvestCheckups.ansNo),
+              ('unsure', InvestCheckups.ansUnsure),
+            ])
+              OutlinedButton(
+                key: ValueKey('today-answer-${k.id}-$answer'),
+                onPressed: _busy ? null : () => _answer(c, k, answer),
+                child: Text(context.t(label)),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 /// The folded first-use question: one quiet line, a tap opens the choices.

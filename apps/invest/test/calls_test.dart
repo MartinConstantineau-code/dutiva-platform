@@ -53,6 +53,8 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(find.text(InvestCallCopy.thisWeek.fr));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(InvestCallCopy.thisWeek.fr));
     await tester.pumpAndSettle();
     expect(find.text(InvestCallCopy.title.fr), findsOneWidget);

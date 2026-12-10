@@ -82,6 +82,13 @@ abstract final class S {
     'You’re all caught up. This list ends here.',
     'Vous êtes à jour. Cette liste s’arrête ici.',
   );
+  // Today's questions: the small daily budget of business checks, oldest
+  // first, answered in place [FR self-authored].
+  static const questionsKicker = Msg('Questions for you', 'Questions pour vous');
+  static const questionsWaiting = Msg(
+    'Three a day, oldest first — {n} waiting in all.',
+    'Trois par jour, les plus anciennes d’abord — {n} en attente.',
+  );
   // Headlines (phase 7). The web's words where it has them; the rest is
   // native only [FR self-authored].
   static const newsManage = Msg('Manage in Your plan', 'Gérer dans Votre plan');

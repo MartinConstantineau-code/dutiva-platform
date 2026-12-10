@@ -82,6 +82,7 @@ void main() {
       await pumpApp(tester);
       expect(find.byType(TodayScreen), findsOneWidget);
       expect(find.text(S.checkinQuestion.en), findsOneWidget);
+      await tester.scrollUntilVisible(find.text(r'CA$11,628.00'), 200);
       expect(find.text(r'CA$11,628.00'), findsOneWidget);
     });
 
@@ -96,6 +97,7 @@ void main() {
       expect(find.text(S.checkinQuestion.en), findsNothing);
       expect(find.text(S.replyAnxious.en), findsOneWidget);
       expect(find.text(r'CA$11,628.00'), findsNothing);
+      await tester.scrollUntilVisible(find.text(S.amountHidden.en), 200);
       expect(find.text(S.amountHidden.en), findsOneWidget);
 
       await openPortfolio(tester);
@@ -103,6 +105,9 @@ void main() {
       expect(find.text(S.amountHidden.en), findsWidgets);
 
       await openTab(tester, S.todayTab);
+      // Back at the top: the pull down the list above leaves it scrolled.
+      await tester.fling(find.byType(ListView).first, const Offset(0, 600), 4000);
+      await tester.pumpAndSettle();
       await tester.tap(find.text(S.showAmountsAnyway.en));
       await tester.pumpAndSettle();
       expect(find.text(r'CA$11,628.00'), findsOneWidget);
@@ -174,6 +179,45 @@ void main() {
       expect(core.feelings, isEmpty);
       expect(find.text(S.forgetFeelingsDone.fr), findsOneWidget);
     });
+
+    testWidgets('today’s questions: three a day, oldest first, answered in place', (tester) async {
+      final core = FakeCore();
+      for (final q in ['Still profitable?', 'Still growing?', 'Still the leader?']) {
+        core.savedChecks.add(('t1', CheckInput(id: null, bucket: 'drift', question: q), null));
+      }
+      await pumpApp(tester, core: core);
+      final card = find.byKey(const ValueKey('today-questions'));
+      await tester.scrollUntilVisible(card, 200);
+      expect(card, findsOneWidget);
+      // Four are due; three show, and the count line says so.
+      expect(find.byKey(const ValueKey('today-question-text-c1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('today-answer-c1-yes')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.byType(OutlinedButton)), findsNWidgets(9));
+      expect(find.text(S.questionsWaiting.en.replaceAll('{n}', '4')), findsOneWidget);
+      // Answering the oldest retires it; the queue shortens visibly.
+      await tester.ensureVisible(find.byKey(const ValueKey('today-answer-c1-yes')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('today-answer-c1-yes')));
+      await tester.pumpAndSettle();
+      expect(core.answers, [('t1', 'c1', 'yes')]);
+      expect(find.byKey(const ValueKey('today-question-text-c1')), findsNothing);
+      expect(find.text(S.questionsWaiting.en.replaceAll('{n}', '4')), findsNothing);
+      expect(card, findsOneWidget);
+    });
+
+    testWidgets('today’s questions in French, dark, on a laptop', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core, size: laptop, theme: ThemeMode.dark, language: 'fr');
+      final card = find.byKey(const ValueKey('today-questions'));
+      await tester.scrollUntilVisible(card, 200);
+      expect(card, findsOneWidget);
+      expect(find.text(S.questionsKicker.fr.toUpperCase()), findsOneWidget);
+      expect(find.text('Ses dirigeants prévoient-ils encore de la croissance?'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('today-answer-c1-no')));
+      await tester.pumpAndSettle();
+      expect(core.answers, [('t1', 'c1', 'no')]);
+      expect(card, findsNothing);
+    });
   });
 
   group('portfolio', () {
@@ -181,6 +225,7 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester);
+      await tester.scrollUntilVisible(find.text(InvestPortfolio.value.en), 200);
       expect(find.text(InvestPortfolio.value.en), findsOneWidget);
       expect(find.text(r'CA$11,628.00'), findsOneWidget);
       expect(find.text('Up 0.2% since the last check'), findsOneWidget);
@@ -199,6 +244,7 @@ void main() {
       await pumpApp(tester, core: core);
       await tester.tap(find.byKey(const ValueKey('feel-anxious')));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Up 0.2% since the last check'), 200);
       expect(find.text('Up 0.2% since the last check'), findsOneWidget);
       expect(find.textContaining(r'CA$'), findsNothing);
 
@@ -254,6 +300,7 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester, core: FakeCore()..noDailyValues = true);
+      await tester.scrollUntilVisible(find.text(InvestPortfolio.noValue.en), 200);
       expect(find.text(InvestPortfolio.noValue.en), findsOneWidget);
       expect(find.text(r'CA$11,628.00'), findsNothing);
       await openPortfolio(tester);
