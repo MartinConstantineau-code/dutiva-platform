@@ -349,6 +349,14 @@ to hide amounts (`Core::steady`); the app draws it.
   running build's stamp with the server's once per session and offers
   the reload when they differ; Your plan shows the running build's stamp,
   so "is production deployed?" never needs asking.
+- **Questions come in a small daily budget** (2026-12-09): `TodayQuestions`
+  collects every due business check across the portfolio and shows at
+  most three, oldest first, each answerable in place (yes / no /
+  unsure); answering one retires it and the next surfaces, so the queue
+  shrinks visibly instead of growing. When more wait than the three
+  shown, one line says how many in all ("Three a day, oldest first").
+  The card hides when nothing is due, in preview, before the first
+  account, and in drop mode.
 - **Headlines about what you own,** last
   ([Core, Headlines](Core.md#headlines)): collapsed behind their one
   header line (`Disclosure`) — reading material, never work — five at
