@@ -60,6 +60,8 @@ Future<(Prefs, List<String>)> pumpHr(
 void main() {
   testWidgets('turned on in Settings and kept; Home says it in words', (tester) async {
     final (prefs, written) = await pumpHr(tester);
+    await tester.tap(find.byKey(const ValueKey('home-reference')));
+    await tester.pumpAndSettle();
     expect(find.text('1 person'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
     await tester.tap(find.text(HrCommon.allAreas.en).last);

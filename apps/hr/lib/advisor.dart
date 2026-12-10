@@ -34,6 +34,7 @@ import 'device_model.dart';
 import 'estimates.dart';
 import 'compliance.dart' show today;
 import 'screens.dart';
+import 'sections.dart';
 import 'workspace.dart';
 import 'sign_in.dart' show FormError;
 
@@ -476,42 +477,52 @@ class _AdvisorPaneState extends State<AdvisorPane> {
             ),
           if (_threads.isEmpty) Quiet(context.t(HrAdvisor.noConversations)),
           if (_threads.isNotEmpty && shown.isEmpty) Quiet(context.t(HrAdvisor.noneFound)),
-          for (final th in shown)
-            ListTile(
-              key: ValueKey('thread-${th.id}'),
-              // Beside a detail, the chosen row stands out on its own wash.
-              contentPadding: EdgeInsetsDirectional.only(start: widget.scrolls ? Space.sm : 0),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.control)),
-              selected: th.id == widget.selected,
-              selectedColor: t.text1,
-              selectedTileColor: t.signalSoft,
-              title: Text(th.title, maxLines: 2, overflow: TextOverflow.ellipsis),
-              subtitle: Text(
-                [
-                  _when(context, th.updatedAt),
-                  if (th.local) context.t(HrAdvisor.onDevice),
-                ].where((w) => w.isNotEmpty).join(' · '),
-                style: TextStyle(color: t.text3, fontSize: TypeScale.label),
-              ),
-              trailing: PopupMenuButton<String>(
-                key: ValueKey('thread-more-${th.id}'),
-                tooltip: context.tf(HrAdvisor.more, {'title': th.title}),
-                icon: Icon(LucideIcons.ellipsisVertical, color: t.text3, size: 18),
-                onSelected: (w) => _menu(w, th),
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    key: const ValueKey('thread-rename'),
-                    value: 'rename',
-                    child: Text(context.t(HrAdvisor.rename)),
+          if (shown.isNotEmpty)
+            CappedList(
+              count: shown.length,
+              cap: 3,
+              toggleKey: 'conversation-cap',
+              row: (i) {
+                final th = shown[i];
+                return ListTile(
+                  key: ValueKey('thread-${th.id}'),
+                  // Beside a detail, the chosen row stands out on its own wash.
+                  contentPadding: EdgeInsetsDirectional.only(start: widget.scrolls ? Space.sm : 0),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.control)),
+                  selected: th.id == widget.selected,
+                  selectedColor: t.text1,
+                  selectedTileColor: t.signalSoft,
+                  title: Text(th.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  subtitle: Text(
+                    [
+                      _when(context, th.updatedAt),
+                      if (th.local) context.t(HrAdvisor.onDevice),
+                    ].where((w) => w.isNotEmpty).join(' · '),
+                    style: TextStyle(color: t.text3, fontSize: TypeScale.label),
                   ),
-                  PopupMenuItem(
-                    key: const ValueKey('thread-delete'),
-                    value: 'delete',
-                    child: Text(context.t(HrAdvisor.delete)),
+                  trailing: PopupMenuButton<String>(
+                    key: ValueKey('thread-more-${th.id}'),
+                    tooltip: context.tf(HrAdvisor.more, {'title': th.title}),
+                    icon: Icon(LucideIcons.ellipsisVertical, color: t.text3, size: 18),
+                    onSelected: (w) => _menu(w, th),
+                    itemBuilder: (context) => [
+                      PopupMenuItem(
+                        key: const ValueKey('thread-rename'),
+                        value: 'rename',
+                        child: Text(context.t(HrAdvisor.rename)),
+                      ),
+                      PopupMenuItem(
+                        key: const ValueKey('thread-delete'),
+                        value: 'delete',
+                        child: Text(context.t(HrAdvisor.delete)),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              onTap: () => _open(th),
+                  onTap: () => _open(th),
+                );
+              },
+              showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${shown.length}'}),
+              showFewerLabel: context.t(HrCommon.showFewer),
             ),
         ],
       ),

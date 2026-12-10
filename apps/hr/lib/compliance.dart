@@ -14,6 +14,7 @@ import 'adaptive.dart';
 import 'core_port.dart';
 import 'records.dart' show ChoiceField, DateField, SyncLine;
 import 'screens.dart';
+import 'sections.dart';
 import 'sign_in.dart' show FormError;
 import 'workspace.dart';
 
@@ -185,47 +186,92 @@ class TasksScreen extends StatelessWidget {
           else
             HrCard(
               children: [
-                for (final task in workspace.tasks)
-                  CheckboxListTile.adaptive(
-                    key: ValueKey('task-${task.id}'),
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    value: task.status == 'completed',
-                    onChanged: task.status == 'cancelled'
-                        ? null
-                        : (done) async {
-                            Feel.commit();
-                            await workspace.saveTask(_with(task, done! ? 'completed' : 'open'));
-                          },
-                    title: Text(
-                      task.title,
-                      style: task.status == 'completed'
-                          ? TextStyle(color: t.text3, decoration: TextDecoration.lineThrough)
-                          : null,
-                    ),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                Builder(
+                  builder: (context) {
+                    Widget row(HrTask task) => CheckboxListTile.adaptive(
+                      key: ValueKey('task-${task.id}'),
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: task.status == 'completed',
+                      onChanged: task.status == 'cancelled'
+                          ? null
+                          : (done) async {
+                              Feel.commit();
+                              await workspace.saveTask(_with(task, done! ? 'completed' : 'open'));
+                            },
+                      title: Text(
+                        task.title,
+                        style: task.status == 'completed'
+                            ? TextStyle(color: t.text3, decoration: TextDecoration.lineThrough)
+                            : null,
+                      ),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            [
+                              context.t(categoryName(task.category)),
+                              context.t(levelName(task.priority)),
+                              if (task.dueDate != null)
+                                _openTask(task) && task.dueDate!.compareTo(day) < 0
+                                    ? '${context.t(HrCompliance.overdue)} ${task.dueDate}'
+                                    : '${context.t(HrCompliance.due)} ${task.dueDate}',
+                            ].join(' · '),
+                            style: TextStyle(color: t.text2),
+                          ),
+                          SyncLine(pending: task.pendingSync, error: task.syncError),
+                        ],
+                      ),
+                      secondary: IconButton(
+                        tooltip: context.t(HrRecords.editPerson),
+                        icon: const Icon(LucideIcons.pencil),
+                        onPressed: () => _push(context, TaskForm(workspace: workspace, task: task)),
+                      ),
+                    );
+                    final overdue = [
+                      for (final task in workspace.tasks)
+                        if (_openTask(task) &&
+                            task.dueDate != null &&
+                            task.dueDate!.compareTo(day) < 0)
+                          task,
+                    ];
+                    final open = [
+                      for (final task in workspace.tasks)
+                        if (_openTask(task) && !overdue.contains(task)) task,
+                    ];
+                    final finished = [
+                      for (final task in workspace.tasks)
+                        if (!_openTask(task)) task,
+                    ];
+                    Widget capped(List<HrTask> tasks, String key) => CappedList(
+                      count: tasks.length,
+                      cap: 3,
+                      toggleKey: key,
+                      row: (i) => row(tasks[i]),
+                      showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${tasks.length}'}),
+                      showFewerLabel: context.t(HrCommon.showFewer),
+                    );
+                    Widget group(Msg title, List<HrTask> tasks, String key, {bool open = false}) =>
+                        Disclosure(
+                          title: context.t(title),
+                          count: tasks.length,
+                          toggleKey: key,
+                          open: open,
+                          child: capped(tasks, '$key-cap'),
+                        );
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          [
-                            context.t(categoryName(task.category)),
-                            context.t(levelName(task.priority)),
-                            if (task.dueDate != null)
-                              _openTask(task) && task.dueDate!.compareTo(day) < 0
-                                  ? '${context.t(HrCompliance.overdue)} ${task.dueDate}'
-                                  : '${context.t(HrCompliance.due)} ${task.dueDate}',
-                          ].join(' · '),
-                          style: TextStyle(color: t.text2),
-                        ),
-                        SyncLine(pending: task.pendingSync, error: task.syncError),
+                        if (overdue.isNotEmpty)
+                          group(HrCompliance.overdue, overdue, 'tasks-overdue', open: true),
+                        if (open.isNotEmpty)
+                          group(HrCommon.openNow, open, 'tasks-open', open: true),
+                        if (finished.isNotEmpty)
+                          group(HrCommon.finished, finished, 'tasks-finished'),
                       ],
-                    ),
-                    secondary: IconButton(
-                      tooltip: context.t(HrRecords.editPerson),
-                      icon: const Icon(LucideIcons.pencil),
-                      onPressed: () => _push(context, TaskForm(workspace: workspace, task: task)),
-                    ),
-                  ),
+                    );
+                  },
+                ),
               ],
             ),
         ],
@@ -383,27 +429,66 @@ class PoliciesScreen extends StatelessWidget {
           else
             HrCard(
               children: [
-                for (final p in workspace.policies)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(p.name),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                Builder(
+                  builder: (context) {
+                    Widget row(HrPolicy p) => ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(p.name),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            [
+                              context.t(policyStatusName(p.status)),
+                              if (p.lastReviewed != null)
+                                '${context.t(HrCompliance.lastReviewed)} ${p.lastReviewed}',
+                            ].join(' · '),
+                            style: TextStyle(color: p.status == 'up_to_date' ? t.text2 : t.warn),
+                          ),
+                          SyncLine(pending: p.pendingSync, error: p.syncError),
+                        ],
+                      ),
+                      trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                      onTap: () => _push(context, PolicyForm(workspace: workspace, policy: p)),
+                    );
+                    final attention = [
+                      for (final p in workspace.policies)
+                        if (p.status != 'up_to_date') p,
+                    ];
+                    final current = [
+                      for (final p in workspace.policies)
+                        if (p.status == 'up_to_date') p,
+                    ];
+                    Widget capped(List<HrPolicy> policies, String key) => CappedList(
+                      count: policies.length,
+                      cap: 3,
+                      toggleKey: key,
+                      row: (i) => row(policies[i]),
+                      showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${policies.length}'}),
+                      showFewerLabel: context.t(HrCommon.showFewer),
+                    );
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          [
-                            context.t(policyStatusName(p.status)),
-                            if (p.lastReviewed != null)
-                              '${context.t(HrCompliance.lastReviewed)} ${p.lastReviewed}',
-                          ].join(' · '),
-                          style: TextStyle(color: p.status == 'up_to_date' ? t.text2 : t.warn),
-                        ),
-                        SyncLine(pending: p.pendingSync, error: p.syncError),
+                        if (attention.isNotEmpty)
+                          Disclosure(
+                            title: context.t(HrCommon.needsYou),
+                            count: attention.length,
+                            toggleKey: 'policies-attention',
+                            open: true,
+                            child: capped(attention, 'policies-attention-cap'),
+                          ),
+                        if (current.isNotEmpty)
+                          Disclosure(
+                            title: context.t(HrCompliance.upToDate),
+                            count: current.length,
+                            toggleKey: 'policies-current',
+                            child: capped(current, 'policies-current-cap'),
+                          ),
                       ],
-                    ),
-                    trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                    onTap: () => _push(context, PolicyForm(workspace: workspace, policy: p)),
-                  ),
+                    );
+                  },
+                ),
               ],
             ),
         ],
@@ -578,39 +663,97 @@ class ComplianceScreen extends StatelessWidget {
           _gap(),
           ScoreCard(score: w.score),
           if (w.scoreHistory.isNotEmpty)
-            HrCard(
+            Disclosure(
               title: context.t(HrCompliance.history),
-              children: [
-                for (final m in w.scoreHistory.take(12))
-                  Row(
-                    children: [
-                      Expanded(child: Text(m.month.substring(0, 7))),
-                      Text('${m.score}', style: dataStyle()),
-                    ],
+              count: w.scoreHistory.length,
+              toggleKey: 'score-history',
+              child: HrCard(
+                children: [
+                  CappedList(
+                    count: w.scoreHistory.length,
+                    cap: 3,
+                    toggleKey: 'score-history-cap',
+                    row: (i) {
+                      final m = w.scoreHistory[i];
+                      return Row(
+                        children: [
+                          Expanded(child: Text(m.month.substring(0, 7))),
+                          Text('${m.score}', style: dataStyle()),
+                        ],
+                      );
+                    },
+                    showAllLabel: () =>
+                        context.tf(HrCommon.showAll, {'n': '${w.scoreHistory.length}'}),
+                    showFewerLabel: context.t(HrCommon.showFewer),
                   ),
-              ],
+                ],
+              ),
             ),
           HrCard(
             title: context.t(HrCompliance.findings),
             children: [
               if (w.findings.isEmpty) Quiet(context.t(HrCompliance.findingsEmpty)),
-              for (final f in w.findings)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(f.title),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${context.t(levelName(f.severity))} · ${context.t(findingStatusName(f.status))}',
-                        style: TextStyle(
-                          color: f.severity == 'critical' && f.resolvedAt == null ? t.neg : t.text2,
-                        ),
+              if (w.findings.isNotEmpty)
+                Builder(
+                  builder: (context) {
+                    Widget row(HrFinding f) => ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(f.title),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${context.t(levelName(f.severity))} · ${context.t(findingStatusName(f.status))}',
+                            style: TextStyle(
+                              color: f.severity == 'critical' && f.resolvedAt == null
+                                  ? t.neg
+                                  : t.text2,
+                            ),
+                          ),
+                          SyncLine(pending: f.pendingSync, error: f.syncError),
+                        ],
                       ),
-                      SyncLine(pending: f.pendingSync, error: f.syncError),
-                    ],
-                  ),
-                  onTap: () => _push(context, FindingForm(workspace: w, finding: f)),
+                      onTap: () => _push(context, FindingForm(workspace: w, finding: f)),
+                    );
+                    bool closed(HrFinding f) =>
+                        f.status == 'resolved' || f.status == 'dismissed' || f.resolvedAt != null;
+                    final attention = [
+                      for (final f in w.findings)
+                        if (!closed(f)) f,
+                    ];
+                    final finished = [
+                      for (final f in w.findings)
+                        if (closed(f)) f,
+                    ];
+                    Widget capped(List<HrFinding> findings, String key) => CappedList(
+                      count: findings.length,
+                      cap: 3,
+                      toggleKey: key,
+                      row: (i) => row(findings[i]),
+                      showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${findings.length}'}),
+                      showFewerLabel: context.t(HrCommon.showFewer),
+                    );
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (attention.isNotEmpty)
+                          Disclosure(
+                            title: context.t(HrCommon.needsYou),
+                            count: attention.length,
+                            toggleKey: 'findings-attention',
+                            open: true,
+                            child: capped(attention, 'findings-attention-cap'),
+                          ),
+                        if (finished.isNotEmpty)
+                          Disclosure(
+                            title: context.t(HrCommon.finished),
+                            count: finished.length,
+                            toggleKey: 'findings-finished',
+                            child: capped(finished, 'findings-finished-cap'),
+                          ),
+                      ],
+                    );
+                  },
                 ),
               TextButton.icon(
                 key: const ValueKey('add-finding'),
@@ -624,25 +767,66 @@ class ComplianceScreen extends StatelessWidget {
             title: context.t(HrCompliance.obligations),
             children: [
               if (w.obligations.isEmpty) Quiet(context.t(HrCompliance.obligationsEmpty)),
-              for (final o in w.obligations)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(o.title),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        [
-                          context.t(obligationStatusName(o.status)),
-                          if (o.dueOn != null) '${context.t(HrCompliance.due)} ${o.dueOn}',
-                          if (o.ownerName != null) o.ownerName!,
-                        ].join(' · '),
-                        style: TextStyle(color: t.text2),
+              if (w.obligations.isNotEmpty)
+                Builder(
+                  builder: (context) {
+                    Widget row(HrObligation o) => ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(o.title),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            [
+                              context.t(obligationStatusName(o.status)),
+                              if (o.dueOn != null) '${context.t(HrCompliance.due)} ${o.dueOn}',
+                              if (o.ownerName != null) o.ownerName!,
+                            ].join(' · '),
+                            style: TextStyle(color: t.text2),
+                          ),
+                          SyncLine(pending: o.pendingSync, error: o.syncError),
+                        ],
                       ),
-                      SyncLine(pending: o.pendingSync, error: o.syncError),
-                    ],
-                  ),
-                  onTap: () => _push(context, ObligationForm(workspace: w, obligation: o)),
+                      onTap: () => _push(context, ObligationForm(workspace: w, obligation: o)),
+                    );
+                    final attention = [
+                      for (final o in w.obligations)
+                        if (o.status != 'ok') o,
+                    ];
+                    final finished = [
+                      for (final o in w.obligations)
+                        if (o.status == 'ok') o,
+                    ];
+                    Widget capped(List<HrObligation> obligations, String key) => CappedList(
+                      count: obligations.length,
+                      cap: 3,
+                      toggleKey: key,
+                      row: (i) => row(obligations[i]),
+                      showAllLabel: () =>
+                          context.tf(HrCommon.showAll, {'n': '${obligations.length}'}),
+                      showFewerLabel: context.t(HrCommon.showFewer),
+                    );
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (attention.isNotEmpty)
+                          Disclosure(
+                            title: context.t(HrCommon.needsYou),
+                            count: attention.length,
+                            toggleKey: 'obligations-attention',
+                            open: true,
+                            child: capped(attention, 'obligations-attention-cap'),
+                          ),
+                        if (finished.isNotEmpty)
+                          Disclosure(
+                            title: context.t(HrCommon.finished),
+                            count: finished.length,
+                            toggleKey: 'obligations-finished',
+                            child: capped(finished, 'obligations-finished-cap'),
+                          ),
+                      ],
+                    );
+                  },
                 ),
               if (w.writes)
                 TextButton.icon(
@@ -886,19 +1070,58 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           else
             HrCard(
               children: [
-                for (final n in all)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(
-                      n.readAt == null ? LucideIcons.dot : LucideIcons.check,
-                      color: n.readAt == null ? t.signal : t.text3,
-                    ),
-                    title: Text(context.isFrench ? n.titleFr : n.titleEn),
-                    subtitle: (context.isFrench ? n.bodyFr : n.bodyEn) == null
-                        ? null
-                        : Text(context.isFrench ? n.bodyFr! : n.bodyEn!),
-                    onTap: n.readAt == null ? () => _mark(n.id) : null,
-                  ),
+                Builder(
+                  builder: (context) {
+                    Widget row(HrNotification n) => ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        n.readAt == null ? LucideIcons.dot : LucideIcons.check,
+                        color: n.readAt == null ? t.signal : t.text3,
+                      ),
+                      title: Text(context.isFrench ? n.titleFr : n.titleEn),
+                      subtitle: (context.isFrench ? n.bodyFr : n.bodyEn) == null
+                          ? null
+                          : Text(context.isFrench ? n.bodyFr! : n.bodyEn!),
+                      onTap: n.readAt == null ? () => _mark(n.id) : null,
+                    );
+                    final unread = [
+                      for (final n in all)
+                        if (n.readAt == null) n,
+                    ];
+                    final read = [
+                      for (final n in all)
+                        if (n.readAt != null) n,
+                    ];
+                    Widget capped(List<HrNotification> notes, String key) => CappedList(
+                      count: notes.length,
+                      cap: 3,
+                      toggleKey: key,
+                      row: (i) => row(notes[i]),
+                      showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${notes.length}'}),
+                      showFewerLabel: context.t(HrCommon.showFewer),
+                    );
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (unread.isNotEmpty)
+                          Disclosure(
+                            title: context.t(HrCommon.unread),
+                            count: unread.length,
+                            toggleKey: 'notifications-unread',
+                            open: true,
+                            child: capped(unread, 'notifications-unread-cap'),
+                          ),
+                        if (read.isNotEmpty)
+                          Disclosure(
+                            title: context.t(HrCommon.read),
+                            count: read.length,
+                            toggleKey: 'notifications-read',
+                            child: capped(read, 'notifications-read-cap'),
+                          ),
+                      ],
+                    );
+                  },
+                ),
               ],
             ),
         ],

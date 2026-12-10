@@ -20,6 +20,7 @@ import 'adaptive.dart';
 import 'core_port.dart';
 import 'records.dart' show ChoiceField, SyncLine;
 import 'screens.dart';
+import 'sections.dart';
 import 'sign_in.dart' show FormError;
 import 'workspace.dart';
 
@@ -256,48 +257,87 @@ class _MemoryScreenState extends State<MemoryScreen> {
       if (_facts.isEmpty)
         HrCard(children: [Quiet(context.t(HrCare.memoryEmpty))])
       else
-        for (final f in _facts)
-          HrCard(
-            care: !f.confirmed,
-            children: [
-              Text(f.statement, key: ValueKey('fact-${f.id}')),
-              const SizedBox(height: Space.xs),
-              Text(
-                [
-                  context.t(f.confirmed ? HrCare.confirmed : HrCare.inferred),
-                  if (f.sensitive) context.t(HrCare.sensitive),
-                  if (f.learnedAt != null) f.learnedAt!.substring(0, 10),
-                ].join(' · '),
-                style: TextStyle(color: f.confirmed ? t.text2 : t.warn),
-              ),
-              if (f.legalHoldSince != null) Quiet(context.t(HrCare.held)),
-              SyncLine(pending: f.pendingSync, error: f.syncError),
-              if (writes)
-                Wrap(
-                  spacing: Space.sm,
-                  children: [
-                    if (!f.confirmed)
-                      FilledButton(
-                        key: ValueKey('confirm-${f.id}'),
-                        onPressed: () => _do(() => widget.workspace.core.confirmMemory(f.id)),
-                        child: Text(context.t(HrCare.confirm)),
-                      ),
-                    TextButton(
-                      key: ValueKey('correct-${f.id}'),
-                      onPressed: () => _correct(f),
-                      child: Text(context.t(HrCare.correct)),
-                    ),
-                    if (f.legalHoldSince == null)
-                      TextButton.icon(
-                        key: ValueKey('forget-${f.id}'),
-                        onPressed: () => _do(() => widget.workspace.core.forgetMemory(f.id)),
-                        icon: const Icon(LucideIcons.eraser),
-                        label: Text(context.t(HrCare.forget)),
-                      ),
-                  ],
+        Builder(
+          builder: (context) {
+            Widget card(f) => HrCard(
+              care: !f.confirmed,
+              children: [
+                Text(f.statement, key: ValueKey('fact-${f.id}')),
+                const SizedBox(height: Space.xs),
+                Text(
+                  [
+                    context.t(f.confirmed ? HrCare.confirmed : HrCare.inferred),
+                    if (f.sensitive) context.t(HrCare.sensitive),
+                    if (f.learnedAt != null) f.learnedAt!.substring(0, 10),
+                  ].join(' · '),
+                  style: TextStyle(color: f.confirmed ? t.text2 : t.warn),
                 ),
-            ],
-          ),
+                if (f.legalHoldSince != null) Quiet(context.t(HrCare.held)),
+                SyncLine(pending: f.pendingSync, error: f.syncError),
+                if (writes)
+                  Wrap(
+                    spacing: Space.sm,
+                    children: [
+                      if (!f.confirmed)
+                        FilledButton(
+                          key: ValueKey('confirm-${f.id}'),
+                          onPressed: () => _do(() => widget.workspace.core.confirmMemory(f.id)),
+                          child: Text(context.t(HrCare.confirm)),
+                        ),
+                      TextButton(
+                        key: ValueKey('correct-${f.id}'),
+                        onPressed: () => _correct(f),
+                        child: Text(context.t(HrCare.correct)),
+                      ),
+                      if (f.legalHoldSince == null)
+                        TextButton.icon(
+                          key: ValueKey('forget-${f.id}'),
+                          onPressed: () => _do(() => widget.workspace.core.forgetMemory(f.id)),
+                          icon: const Icon(LucideIcons.eraser),
+                          label: Text(context.t(HrCare.forget)),
+                        ),
+                    ],
+                  ),
+              ],
+            );
+            final inferred = [
+              for (final f in _facts)
+                if (!f.confirmed) f,
+            ];
+            final confirmed = [
+              for (final f in _facts)
+                if (f.confirmed) f,
+            ];
+            Widget capped(List facts, String key) => CappedList(
+              count: facts.length,
+              cap: 3,
+              toggleKey: key,
+              row: (i) => card(facts[i]),
+              showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${facts.length}'}),
+              showFewerLabel: context.t(HrCommon.showFewer),
+            );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (inferred.isNotEmpty)
+                  Disclosure(
+                    title: context.t(HrCommon.needsYou),
+                    count: inferred.length,
+                    toggleKey: 'memory-inferred',
+                    open: true,
+                    child: capped(inferred, 'memory-inferred-cap'),
+                  ),
+                if (confirmed.isNotEmpty)
+                  Disclosure(
+                    title: context.t(HrCare.confirmed),
+                    count: confirmed.length,
+                    toggleKey: 'memory-confirmed',
+                    child: capped(confirmed, 'memory-confirmed-cap'),
+                  ),
+              ],
+            );
+          },
+        ),
     ]);
   }
 }

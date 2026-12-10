@@ -639,6 +639,7 @@ void main() {
       await type(tester, 'policy-name', 'Politique de congés');
       await press(tester, 'save-policy');
       expect(core.asked, contains('save policy Politique de congés up_to_date'));
+      await press(tester, 'policies-current');
       expect(find.text('Politique de congés'), findsOneWidget);
     });
 
@@ -1438,6 +1439,7 @@ void main() {
       await press(tester, 'export-pdf');
       expect(shared.single, 'dutiva-offer-letter-20261122.pdf application/pdf 8');
       expect(find.textContaining(HrDocuments.statusExported.en), findsOneWidget);
+      await press(tester, 'document-stored');
       final copy = find.byKey(const ValueKey('stored-x0'));
       await reach(tester, copy);
       await tester.tap(copy);
@@ -1792,6 +1794,7 @@ void main() {
       await tester.tap(link);
       await tester.pumpAndSettle();
       expect(find.text(HrCare.inferred.en), findsOneWidget);
+      await press(tester, 'memory-confirmed');
       expect(find.text(HrCare.held.en), findsOneWidget);
       expect(find.byKey(const ValueKey('forget-f2')), findsNothing);
       await press(tester, 'confirm-f1');
@@ -2130,6 +2133,7 @@ void main() {
           ],
         );
         expect(find.text('Ada'), findsOneWidget);
+        await press(tester, 'applications-finished');
         expect(find.text(tx(HrHiring.applicationStatusName('withdrawn'))), findsOneWidget);
         expect(find.text(tx(HrHiring.applicationStatusName('submitted'))), findsOneWidget);
         await press(tester, 'application-a1');
@@ -2238,6 +2242,114 @@ void main() {
       expect(find.text('6 overtime hours at CA\$33.00'), findsOneWidget);
       expect(find.text('CA\$198.00 overtime pay for the week'), findsOneWidget);
     });
+  });
+
+  group('the bounded scan structure', () {
+    for (final (french, size, theme) in [
+      (false, phone, ThemeMode.light),
+      (true, laptop, ThemeMode.dark),
+    ]) {
+      testWidgets('home keeps a healthy reference closed until asked '
+          '(${french ? 'fr' : 'en'})', (tester) async {
+        final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
+        await core.savePerson(
+          const HrPerson(
+            id: '',
+            name: 'Ada Lovelace',
+            jurisdiction: 'Ontario',
+            status: 'active',
+            pendingSync: false,
+          ),
+        );
+        await pumpApp(tester, core: core, french: french, size: size, theme: theme);
+        expect(find.byKey(const ValueKey('home-reference')), findsOneWidget);
+        expect(find.byKey(const ValueKey('home-people')), findsNothing);
+        await press(tester, 'home-reference');
+        expect(find.byKey(const ValueKey('home-people')), findsOneWidget);
+      });
+
+      testWidgets('long lists stop at three behind a counted choice '
+          '(${french ? 'fr' : 'en'})', (tester) async {
+        final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
+        for (final name in ['Ada', 'Grace', 'Alan', 'Edsger', 'Barbara']) {
+          await core.savePerson(
+            HrPerson(
+              id: '',
+              name: name,
+              jurisdiction: 'Ontario',
+              status: 'active',
+              pendingSync: false,
+            ),
+          );
+        }
+        await core.savePerson(
+          const HrPerson(
+            id: '',
+            name: 'Former employee',
+            jurisdiction: 'Ontario',
+            status: 'terminated',
+            pendingSync: false,
+          ),
+        );
+        for (final title in ['One task', 'Two task', 'Three task', 'Four task']) {
+          await core.saveTask(
+            HrTask(
+              id: '',
+              title: title,
+              category: 'general',
+              priority: 'medium',
+              status: 'open',
+              pendingSync: false,
+            ),
+          );
+        }
+        await core.saveTask(
+          const HrTask(
+            id: '',
+            title: 'Finished task',
+            category: 'general',
+            priority: 'medium',
+            status: 'completed',
+            pendingSync: false,
+          ),
+        );
+        for (final question in [
+          'Question one',
+          'Question two',
+          'Question three',
+          'Question four',
+        ]) {
+          await core.advisorSend(null, question, french ? 'fr' : 'en');
+        }
+        await pumpApp(tester, core: core, french: french, size: size, theme: theme);
+
+        await openTab(tester, HrCommon.people, french: french);
+        expect(find.text('Ada'), findsOneWidget);
+        expect(find.text('Edsger'), findsNothing);
+        await press(tester, 'people-active-cap');
+        expect(find.text('Edsger'), findsOneWidget);
+        expect(find.text('Former employee'), findsNothing);
+        await press(tester, 'people-former');
+        expect(find.text('Former employee'), findsOneWidget);
+
+        await openTab(tester, HrCommon.allAreasTab, french: french);
+        await tester.tap(find.text(french ? HrCompliance.tasks.fr : HrCompliance.tasks.en));
+        await tester.pumpAndSettle();
+        expect(find.text('One task'), findsOneWidget);
+        expect(find.text('Four task'), findsNothing);
+        await press(tester, 'tasks-open-cap');
+        expect(find.text('Four task'), findsOneWidget);
+        expect(find.text('Finished task'), findsNothing);
+        await press(tester, 'tasks-finished');
+        expect(find.text('Finished task'), findsOneWidget);
+
+        await openTab(tester, HrCommon.advisor, french: french);
+        expect(find.text('Question one'), findsOneWidget);
+        expect(find.text('Question four'), findsNothing);
+        await press(tester, 'conversation-cap');
+        expect(find.text('Question four'), findsOneWidget);
+      });
+    }
   });
 
   group('all areas', () {

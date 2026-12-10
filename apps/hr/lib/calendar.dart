@@ -16,6 +16,7 @@ import 'compliance.dart' show TaskForm, today;
 import 'core_port.dart';
 import 'records.dart' show CaseScreen;
 import 'screens.dart';
+import 'sections.dart';
 import 'hr_places.dart';
 import 'workspace.dart';
 
@@ -99,27 +100,68 @@ class _CalendarScreenState extends State<CalendarScreen> {
       title: context.t(HrCalendar.deadlines),
       children: [
         if (month.isEmpty) Quiet(context.t(HrCalendar.none)),
-        for (final d in month)
-          // Every item here is open: one due before today is
-          // overdue, as the Tasks list says it.
-          ListTile(
-            key: ValueKey('deadline-${d.kind}-${d.id}'),
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(
-              d.kind == 'case' ? LucideIcons.briefcase : LucideIcons.squareCheck,
-              color: t.text2,
-            ),
-            title: Text(d.title),
-            subtitle: Text(
-              [
-                if (d.date.compareTo(today(_today)) < 0) context.t(HrCompliance.overdue),
-                formatDay(d.date, french: fr),
-                context.t(d.kind == 'case' ? HrCalendar.caseKind : HrCalendar.taskKind),
-              ].join(' · '),
-              style: d.date.compareTo(today(_today)) < 0 ? TextStyle(color: t.neg) : null,
-            ),
-            trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-            onTap: () => _open(d),
+        if (month.isNotEmpty)
+          Builder(
+            builder: (context) {
+              // Every item here is open: one due before today is overdue,
+              // as the Tasks list says it.
+              Widget row(HrDeadline d) => ListTile(
+                key: ValueKey('deadline-${d.kind}-${d.id}'),
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  d.kind == 'case' ? LucideIcons.briefcase : LucideIcons.squareCheck,
+                  color: t.text2,
+                ),
+                title: Text(d.title),
+                subtitle: Text(
+                  [
+                    if (d.date.compareTo(today(_today)) < 0) context.t(HrCompliance.overdue),
+                    formatDay(d.date, french: fr),
+                    context.t(d.kind == 'case' ? HrCalendar.caseKind : HrCalendar.taskKind),
+                  ].join(' · '),
+                  style: d.date.compareTo(today(_today)) < 0 ? TextStyle(color: t.neg) : null,
+                ),
+                trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                onTap: () => _open(d),
+              );
+              final overdue = [
+                for (final d in month)
+                  if (d.date.compareTo(today(_today)) < 0) d,
+              ];
+              final upcoming = [
+                for (final d in month)
+                  if (d.date.compareTo(today(_today)) >= 0) d,
+              ];
+              Widget capped(List<HrDeadline> items, String key) => CappedList(
+                count: items.length,
+                cap: 3,
+                toggleKey: key,
+                row: (i) => row(items[i]),
+                showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${items.length}'}),
+                showFewerLabel: context.t(HrCommon.showFewer),
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (overdue.isNotEmpty)
+                    Disclosure(
+                      title: context.t(HrCompliance.overdue),
+                      count: overdue.length,
+                      toggleKey: 'calendar-overdue',
+                      open: true,
+                      child: capped(overdue, 'calendar-overdue-cap'),
+                    ),
+                  if (upcoming.isNotEmpty)
+                    Disclosure(
+                      title: context.t(HrCommon.openNow),
+                      count: upcoming.length,
+                      toggleKey: 'calendar-upcoming',
+                      open: true,
+                      child: capped(upcoming, 'calendar-upcoming-cap'),
+                    ),
+                ],
+              );
+            },
           ),
       ],
     );

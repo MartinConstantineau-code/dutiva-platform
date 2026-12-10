@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
 import 'screens.dart';
+import 'sections.dart';
 import 'workspace.dart';
 
 class AssessmentScreen extends StatefulWidget {
@@ -125,21 +126,30 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
   Widget _lines(Msg title, List<HrDataLine> lines) => HrCard(
     title: context.t(title),
     children: [
-      for (final l in lines)
-        Padding(
-          padding: const EdgeInsets.only(bottom: Space.xs),
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: '${l.key}: ',
-                  style: TextStyle(color: DutivaTokens.of(context).text2),
-                ),
-                TextSpan(text: l.value),
-              ],
+      CappedList(
+        count: lines.length,
+        cap: 3,
+        toggleKey: 'assessment-lines-${title.en}-cap',
+        row: (i) {
+          final l = lines[i];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: Space.xs),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${l.key}: ',
+                    style: TextStyle(color: DutivaTokens.of(context).text2),
+                  ),
+                  TextSpan(text: l.value),
+                ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
+        showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${lines.length}'}),
+        showFewerLabel: context.t(HrCommon.showFewer),
+      ),
     ],
   );
 
@@ -188,14 +198,30 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
           if (s.missingInfo.isNotEmpty) ...[
             const SizedBox(height: Space.sm),
             Text(context.t(HrHiring.missing), style: Theme.of(context).textTheme.titleSmall),
-            for (final m in s.missingInfo) Text('· $m', style: TextStyle(color: t.warn)),
+            CappedList(
+              count: s.missingInfo.length,
+              cap: 3,
+              toggleKey: 'assessment-missing-cap',
+              row: (i) => Text('· ${s.missingInfo[i]}', style: TextStyle(color: t.warn)),
+              showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${s.missingInfo.length}'}),
+              showFewerLabel: context.t(HrCommon.showFewer),
+            ),
           ],
         ],
       ),
       if (s.experience.isNotEmpty)
         HrCard(
           title: context.t(HrHiring.experience),
-          children: [for (final c in s.experience) claim(c)],
+          children: [
+            CappedList(
+              count: s.experience.length,
+              cap: 3,
+              toggleKey: 'assessment-experience-cap',
+              row: (i) => claim(s.experience[i]),
+              showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${s.experience.length}'}),
+              showFewerLabel: context.t(HrCommon.showFewer),
+            ),
+          ],
         ),
       HrCard(
         title: context.t(HrHiring.scope),
@@ -208,24 +234,42 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
       if (s.outcomes.isNotEmpty)
         HrCard(
           title: context.t(HrHiring.outcomes),
-          children: [for (final c in s.outcomes) claim(c)],
+          children: [
+            CappedList(
+              count: s.outcomes.length,
+              cap: 3,
+              toggleKey: 'assessment-outcomes-cap',
+              row: (i) => claim(s.outcomes[i]),
+              showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${s.outcomes.length}'}),
+              showFewerLabel: context.t(HrCommon.showFewer),
+            ),
+          ],
         ),
       if (s.skills.isNotEmpty)
         HrCard(
           title: context.t(HrHiring.skills),
           children: [
-            for (final k in s.skills)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(k.skill),
-                subtitle: Text(k.evidence),
-                trailing: Text(
-                  [
-                    _l(k.proficiency),
-                    context.t(k.demonstrated ? HrHiring.yes : HrHiring.no),
-                  ].join(' · '),
-                ),
-              ),
+            CappedList(
+              count: s.skills.length,
+              cap: 3,
+              toggleKey: 'assessment-skills-cap',
+              row: (i) {
+                final k = s.skills[i];
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(k.skill),
+                  subtitle: Text(k.evidence),
+                  trailing: Text(
+                    [
+                      _l(k.proficiency),
+                      context.t(k.demonstrated ? HrHiring.yes : HrHiring.no),
+                    ].join(' · '),
+                  ),
+                );
+              },
+              showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${s.skills.length}'}),
+              showFewerLabel: context.t(HrCommon.showFewer),
+            ),
           ],
         ),
       HrCard(
