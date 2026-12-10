@@ -1,6 +1,4 @@
-# Product backends — consolidation staging
-
-Founder direction, 2026-12-08: consolidate backend source and the native clients in dutiva-platform. The target is one canonical source repository, not one database or runtime security boundary.
+# Product backends
 
 ## Layout
 
