@@ -1,0 +1,49 @@
+# Dutiva platform toolchain: Flutter web + Rust/wasm bridge builds, warmed so deploys are fast.
+initialize:
+  - name: system packages
+    run: sudo apt-get update -qq && sudo apt-get install -y -qq clang curl git unzip xz-utils zip libglu1-mesa
+  - name: rustup stable + nightly + wasm32
+    run: |
+      curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable
+      . "$HOME/.cargo/env"
+      rustup toolchain install nightly
+      rustup target add wasm32-unknown-unknown
+      rustup target add wasm32-unknown-unknown --toolchain nightly
+      rustup component add rust-src --toolchain nightly
+  - name: wasm-bindgen-cli at the Cargo.lock pin
+    run: |
+      . "$HOME/.cargo/env"
+      pinned="$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')"
+      cargo install wasm-bindgen-cli --version "$pinned" --locked
+  - name: flutter sdk
+    run: |
+      git clone https://github.com/flutter/flutter.git -b stable --depth 1 "$HOME/flutter-sdk/flutter"
+      echo "PATH=$HOME/flutter-sdk/flutter/bin:$HOME/.deno/bin:$PATH" >> $ENVRC
+      export PATH="$HOME/flutter-sdk/flutter/bin:$PATH"
+      flutter config --no-analytics
+      flutter precache --web
+  - name: node via nvm
+    run: |
+      curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+      export NVM_DIR="$HOME/.nvm"
+      . "$NVM_DIR/nvm.sh"
+      nvm install --lts
+  - name: deno
+    run: curl -fsSL https://deno.land/install.sh | sh -s -- -y
+  - name: warm cargo + dart caches with an invest web-core build
+    run: |
+      . "$HOME/.cargo/env"
+      export PATH="$HOME/flutter-sdk/flutter/bin:$PATH"
+      tool/build_web_core.sh invest
+      (cd apps/invest && flutter pub get)
+maintenance: |
+  . "$HOME/.cargo/env" 2>/dev/null || true
+  export PATH="$HOME/flutter-sdk/flutter/bin:$PATH"
+  (cd apps/invest && flutter pub get) || true
+knowledge:
+  - name: test
+    contents: flutter test (per app); cargo test (core)
+  - name: build
+    contents: tool/build_web_core.sh <app> then flutter build web --release --wasm from apps/<app>
+  - name: notes
+    contents: Flutter at ~/flutter-sdk/flutter/bin; rustup stable+nightly+wasm32 ready; cargo/dart caches warm.
