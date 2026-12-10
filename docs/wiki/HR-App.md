@@ -16,6 +16,22 @@ and signing over `hr_documents`; workflows and knowledge over
 pay, hiring, wellbeing and the message log over `hr_more`; and the
 statutory estimates.
 
+## Scan structure
+
+Every tab answers "what needs me right now?" in its first screenful (the
+founder's neurodivergent-friendly organization, 2026-12-10). `lib/sections.dart`
+holds the one pattern everywhere: `SectionLabel` names a chunk,
+`Disclosure` opens and closes a section with its count in the header
+(closed content is not in the widget tree at all), and `CappedList` shows
+at most three rows behind a counted "Show all N". Attention groups start
+open; finished, healthy, earlier and reference groups start closed. This
+applies to Home's reference counts, Ellis's conversations, People and
+Cases, case notes, Tasks, Policies, findings, obligations, notifications,
+Calendar deadlines, Documents and template categories, stored exports and
+document history, Applications, Analytics rows, workflow runs and
+catalogues, Knowledge, schema-driven records, memory facts, team lists,
+and the model choices found for a member-owned endpoint.
+
 ## What it shows
 
 - **Sign-in with an emailed code**, as every Dutiva app, then **the
@@ -26,25 +42,35 @@ statutory estimates.
   tab, the browser says so and offers Use it here, which takes the copy
   over (`takeOverVault`), as Invest does.
 - **People and Cases from the core's copy.** The lists read the
-  device's encrypted copy, so the app opens offline. Owners and admins
+  device's encrypted copy, so the app opens offline. Active people and
+  open cases come first in bounded groups; former people and resolved
+  cases start closed with counts. Owners and admins
   add and edit people (a manager picked from the team, never someone
   who reports to them; the core's list), open cases and write notes; every other role
-  reads, and is told why. Each record says when it is waiting to sync,
+  reads, and is told why. A case's note composer sits before its newest
+  three notes, the rest behind the counted choice. Each record says when it is waiting to sync,
   or the server's refusal. A case's page carries the gold care edge and
   a reminder to write what the person would be comfortable reading.
-- **Home** counts open cases and people once there are some, says how
-  many tasks are overdue or due this week (the gold edge when any is
-  overdue), shows the score once there is one, carries the
-  notifications bell with its unread count, and a quiet banner when the
+- **Home** puts what needs the member first under **Needs you**: overdue
+  or due tasks (the gold edge when any is overdue), Ellis's question and
+  proposals, and the notifications bell with its unread count. When none
+  waits it says so. The score shows once there is one; open-case and
+  people counts are reference, closed in one counted disclosure while the
+  workspace is healthy. Getting set up stays beside it only while its
+  record-keeping milestones are incomplete. A quiet banner says when the
   last sync could not finish (offline, session ended), with Try again.
 - **Tasks** (All areas, Your workspace): add, edit, tick done; any
-  member writes them. **Policies**: owners and admins add and mark them
-  for review. **Compliance**: HR's score from the core with its four
-  parts, "a working signal, not a certification", held at 69 while a
-  critical finding is open; the months the server recorded; findings
-  (any member) and obligations (owners and admins). **Notifications**:
-  in the member's language, read by tapping, all at once from the bar
-  (online).
+  member writes them. Open work is grouped overdue first, then current;
+  finished work starts closed, each bounded at three. **Policies**:
+  owners and admins add and mark them for review; ones needing review
+  start open ahead of current ones. **Compliance**: HR's score from the
+  core with its four parts, "a working signal, not a certification", held
+  at 69 while a critical finding is open; the months the server recorded
+  sit closed as reference; findings (any member) and obligations (owners
+  and admins) put what needs attention first and finished work behind a
+  closed counted section. **Notifications**: unread first, read behind a
+  closed counted section, in the member's language, read by tapping, all
+  at once from the bar (online).
 
 - **Five destinations**, from the prototype's bottom bar: Home, Ellis,
   People, Cases and All areas. A Material navigation bar on phones, the
@@ -103,15 +129,18 @@ statutory estimates.
   gives each conversation's day and a menu to **rename** (on this
   device, 80 characters at most; empty gives back its first question)
   or **delete** it (asked first; a server conversation is deleted there
-  first, online); past ten, a box finds one. An empty conversation
+  first, online). The newest three show first; the rest wait behind the
+  counted choice, and past ten a box finds one. An empty conversation
   offers what to ask from the workspace (an overdue task, the policies
   an employer this size needs, notice in its province); a starter fills
   the box, the person sends it. On a computer the conversation sits
   beside the list with its own title, menu and close, Enter sends and
   Shift+Enter adds a line (a phone's return key adds a line), and an
   answer is as wide as the pane allows, up to a comfortable line.
-- **Documents** (All areas): the organization's documents, and the
-  library of 46 bilingual templates by category, each saying whether it
+- **Documents** (All areas): the organization's documents, grouped with
+  unfinished work first and signed or archived copies closed behind a
+  count, and the library of 46 bilingual templates by category, each
+  category capped at three until asked. Every template says whether it
   is required, applies or sits below a threshold for this organization.
   A template's questions under their sections, with the document drawn
   beside them on a wide window (folded under them on a phone) as they
@@ -120,7 +149,8 @@ statutory estimates.
   approve it, send it for signature (signers in order, each emailed a
   private link, no account needed; online), take it back, or archive it.
   A document's page draws its frozen content, its signers and its
-  history. Once signed, owners and admins download it as a PDF (the
+  history; stored exports and the history are closed reference sections,
+  each capped. Once signed, owners and admins download it as a PDF (the
   core's, every page marked with who exported it and an export ID; a
   copy kept for the organization, opened again from Stored exports), and
   anyone may download the completion record. Anyone who may read
@@ -129,9 +159,11 @@ statutory estimates.
   stored), as the web's document studio does. Too many exports in a short
   time are refused, as on the web.
 - **Calendar** (All areas): the due dates of open cases and tasks, a
-  month at a time; a grid on a wide window, the month's list everywhere.
+  month at a time; a grid on a wide window, the month's list everywhere,
+  overdue first and then current, each capped at three.
 - **Workflows** (All areas): the calculators and the guided decisions,
-  and the runs on this device. A run asks one thing at a time (a choice,
+  and the runs on this device. Runs, calculators and guides are capped
+  at three until asked. A run asks one thing at a time (a choice,
   a task, a number), shows what to watch, can go back, and ends with
   what to do: a calculator's figures (an amount as money), a scored
   run's band, and the templates that make it official, opened in
@@ -139,17 +171,20 @@ statutory estimates.
 - **Knowledge** (All areas): the reference guides (lists, "instead of
   this, say that", notes by jurisdiction, related workflows), the short
   articles, and the law changes Dutiva noticed, a machine's summary
-  marked as one, with the source a tap away.
+  marked as one, with the source a tap away. Each shelf is capped at
+  three until asked.
 - **The rest of the records**, one list and one form drawn from the
   core's schema for each kind: on a person's page, their notes (kept as
   written), leaves, onboarding steps, reviews, certifications and pay;
   in All areas, Hiring (postings and candidates), Wellbeing, the Message
   log and Compensation (everyone's pay, as money, with each person's
-  name). The core checks every save; a required field it misses is
+  name). Every schema-driven list is capped at three until asked. The
+  core checks every save; a required field it misses is
   asked for. Readers see, and are told why they cannot change.
 - **Applications** (Hiring): what candidates sent through the careers
   portal to the organization's postings (ADR-0026, step 0), newest
-  first, each with its status in its one colour. One opens to the
+  first; open applications come first capped at three, hired, rejected
+  and withdrawn ones closed behind their count. One opens to the
   applicant, the posting, the server's match score (a working signal; a
   person decides), the cover letter, the résumé as sent and the server's
   suggestions. An owner or admin moves its status among the employer's
@@ -161,7 +196,8 @@ statutory estimates.
   stay), and its review and reminder days. Owners and admins also see
   **Team and access** (online: invite by email with a role, withdraw an
   invitation, change a role, a consultant's areas and end date, remove
-  someone; your own access is not yours to change here, and only an
+  someone; members and invitations are capped at three until asked;
+  your own access is not yours to change here, and only an
   owner touches an owner) and **Plan and billing** (the current plan;
   choosing one or managing billing opens Stripe in the browser).
 - **Leave the organization** (Settings, every member): asked first; the
@@ -196,7 +232,8 @@ statutory estimates.
   by jurisdiction, open cases by age, certifications and document expiries
   in their buckets, probations ending, who is on leave, headcount and
   turnover. One column on a phone, two on a wide window; a bar's figure is
-  also written out. Each row opens its record.
+  also written out. Every row list is capped at three until asked. Each
+  row opens its record.
   Below them, the organization (switching between the member's
   organizations, Sync now, Sign out, which erases the device's copy),
   the language and theme, and the crisis line: 988, in fixed words, with
@@ -270,16 +307,17 @@ gold edge. Money goes through `formatMoney` and `dataStyle`.
 | `lib/analytics.dart` | `AnalyticsScreen`: the cards over `hr_analytics`, for the device's local day. |
 | `lib/applications.dart` | `ApplicationsScreen` (the inbox) and `ApplicationScreen` (one application, its status moved through the core), from Hiring. |
 | `lib/assessment.dart` | `AssessmentScreen`: a candidate's evidence screening, work sample, interview and authenticity scores in four tabs, read only, from a candidate's record for owners and admins. |
-| `lib/care.dart` | `ExportScreen` (the core's one JSON file through the share sheet, a download in the browser), `HelpScreen` (a request to Dutiva, its reference back; online only) and `MemoryScreen` (what Ellis keeps, for the organization or one person: confirm an inferred fact, correct, forget; a fact under legal hold stays). |
+| `lib/care.dart` | `ExportScreen` (the core's one JSON file through the share sheet, a download in the browser), `HelpScreen` (a request to Dutiva, its reference back; online only) and `MemoryScreen` (what Ellis keeps, for the organization or one person: inferred facts first and open, confirmed facts closed behind their count; confirm an inferred fact, correct, forget; a fact under legal hold stays). |
 | `lib/compliance.dart` | Tasks (`TasksScreen`, `TaskForm`), policies (`PoliciesScreen`, `PolicyForm`), compliance (`ComplianceScreen`, `ScoreCard`, `FindingForm`, `ObligationForm`) and `NotificationsScreen`; `overdueTasks` and `tasksDueThisWeek` for Home. |
 | `lib/records.dart` | People (`PeopleScreen`, `PersonForm`) and cases (`CasesScreen`, `CaseForm`, `CaseScreen` with its notes); `SyncLine`, `DateField`, `ChoiceField`. |
 | `lib/shell.dart` | The five destinations, a bar or a rail, each tab with its own stack. |
 | `lib/screens.dart` | `HrPage`, `HrCard`, `Quiet`, `SyncNotice`, Home, Ellis's page and All areas. |
+| `lib/sections.dart` | The scan structure every tab shares (the founder's neurodivergent-friendly organization, 2026-12-10): `SectionLabel`, `Disclosure` with counted headers, and `CappedList` bounded at three. |
 | `lib/assistant.dart` | Ellis's suggestions in HR's words (`hrProposalWords`, `hrLook`) for the shared screens of `dutiva_assistant`. |
 | `lib/estimates.dart` | The two estimate cards: the jurisdiction, the fields, the answer or the hedge. |
 | `lib/adaptive.dart` | `isCupertino` and `Feel` (haptics), as Invest's. |
 | `web/` | The installable web app: manifest, page, offline shell (`sw.js`), the vault's page side (`vault_store.js`, shared), HR's own mark as its icons. No share target: HR never receives a carried memory (ADR-0002); `tool/check_pwa.dart` checks that it has none. The app lock's passkey (`passkey_lock.js`, the same as Invest's and Wellness's). |
-| `test/fake_core.dart`, `test/app_test.dart` | The fake core (records pending until a sync, the core's refusal codes, roles) and 88 tests, five for Ellis's suggestions (asked once and answered off; at prepare an overdue task moved only once approved; declined in French; settings with no act switch and Undo in the log, laptop and dark; Look now at suggest while paused), four for sensory and access (`test/access_test.dart`: hide counts turned on and kept, Home in words; focus in French and dark; larger text, reduce motion and reading type at the root; low stimulation), and six for the lock (`test/app_lock_test.dart`: turned on asking once and covering on return, locked at launch with signing out asked first, French and dark, no switch where the device cannot verify, never over the signing page, language and theme kept and read back): sign-in, the door and the waitlist, people, cases and notes, the calendar (a month on a laptop, the next and back, a task opened; a past deadline said overdue; a phone's list alone in French and dark), leaving (asked first, cancelled, then gone to the door; the only owner told how, in French), a copy of any document as Word and PDF by a reader (French, the guard's refusal), an organization deleted by its owner (refused for a wrong name and a live paid plan, then closed to the door and kept; never offered to an admin; offline in French, laptop, dark), where Ellis runs (never shown to an owner who is not staff; staff register a provider, refused over plain http, and point the route at it; French, laptop, dark), a manager picked (French, dark) with one who reports never offered, a reading role, offline, sign-out, tasks, policies by role, the score, notifications, Ellis on Dutiva and on the device, files sent alone with one removed and the rest dropped on leaving, a file too large and a model that cannot see images (laptop, French, dark), a proposed action confirmed, declined (laptop, French, dark), a read and a refusal, one the role may not run, a crisis message, where it thinks, a document from the library to signature, a reader in the library, a calculator run to its template, knowledge and the law feed, a leave from a person's page, a note kept as written, pay for a reader, the organization's areas, the team, billing offline, a reader's settings, the export, help offline then sent, memory confirmed and a held fact kept, analytics with nothing yet, every card in both languages at both sizes, an overdue task opened from it, a role without it, a candidate's assessment read tab by tab with nothing to change in both languages, a reader with none to open, an application read and its status moved (never to withdrawn) with a withdrawn one fixed in both languages, the inbox empty in French and dark, a reader who cannot move one, a signed document exported as a PDF with its copy opened again and the guard's refusal, a reader with the record and no PDF, the public signing page (a typed signature with no account, a later signer who waits their turn then draws in French and dark, a bad link, the server's limit and a decline, a signing link read from its path, the real PNG renderer), the estimates; phone and laptop, English and French, light and dark, iOS. |
+| `test/fake_core.dart`, `test/app_test.dart` | The fake core (records pending until a sync, the core's refusal codes, roles) and 132 tests, five for Ellis's suggestions (asked once and answered off; at prepare an overdue task moved only once approved; declined in French; settings with no act switch and Undo in the log, laptop and dark; Look now at suggest while paused), four for sensory and access (`test/access_test.dart`: hide counts turned on and kept, Home in words; focus in French and dark; larger text, reduce motion and reading type at the root; low stimulation), and six for the lock (`test/app_lock_test.dart`: turned on asking once and covering on return, locked at launch with signing out asked first, French and dark, no switch where the device cannot verify, never over the signing page, language and theme kept and read back): sign-in, the door and the waitlist, people, cases and notes, the calendar (a month on a laptop, the next and back, a task opened; a past deadline said overdue; a phone's list alone in French and dark), leaving (asked first, cancelled, then gone to the door; the only owner told how, in French), a copy of any document as Word and PDF by a reader (French, the guard's refusal), an organization deleted by its owner (refused for a wrong name and a live paid plan, then closed to the door and kept; never offered to an admin; offline in French, laptop, dark), where Ellis runs (never shown to an owner who is not staff; staff register a provider, refused over plain http, and point the route at it; French, laptop, dark), a manager picked (French, dark) with one who reports never offered, a reading role, offline, sign-out, tasks, policies by role, the score, notifications, Ellis on Dutiva and on the device, files sent alone with one removed and the rest dropped on leaving, a file too large and a model that cannot see images (laptop, French, dark), a proposed action confirmed, declined (laptop, French, dark), a read and a refusal, one the role may not run, a crisis message, where it thinks, a document from the library to signature, a reader in the library, a calculator run to its template, knowledge and the law feed, a leave from a person's page, a note kept as written, pay for a reader, the organization's areas, the team, billing offline, a reader's settings, the export, help offline then sent, memory confirmed and a held fact kept, analytics with nothing yet, every card in both languages at both sizes, an overdue task opened from it, a role without it, a candidate's assessment read tab by tab with nothing to change in both languages, a reader with none to open, an application read and its status moved (never to withdrawn) with a withdrawn one fixed in both languages, the inbox empty in French and dark, a reader who cannot move one, a signed document exported as a PDF with its copy opened again and the guard's refusal, a reader with the record and no PDF, the public signing page (a typed signature with no account, a later signer who waits their turn then draws in French and dark, a bad link, the server's limit and a decline, a signing link read from its path, the real PNG renderer), the estimates; phone and laptop, English and French, light and dark, iOS. |
 
 ## Strings
 

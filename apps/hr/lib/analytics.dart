@@ -13,6 +13,7 @@ import 'compliance.dart' show today;
 import 'core_port.dart';
 import 'records.dart' show CaseScreen;
 import 'screens.dart';
+import 'sections.dart';
 import 'hr_places.dart';
 import 'workspace.dart';
 
@@ -275,30 +276,40 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       children: [
         Quiet(context.t(HrStats.attentionSub)),
         if (a.attention.isEmpty) Quiet(context.t(HrStats.attentionEmpty)),
-        for (final x in a.attention)
-          ListTile(
-            key: ValueKey('attention-${x.id}'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(x.personName == null ? x.title : '${x.title} — ${x.personName}'),
-            subtitle: Text(
-              [if (x.kind == 'task') context.t(HrStats.taskKind), ?x.jurisdiction].join(' · '),
-            ),
-            trailing: Text(
-              _due(x),
-              style: TextStyle(
-                color: switch (x.status) {
-                  'overdue' => t.neg,
-                  'due_soon' => t.warn,
-                  _ => t.text2,
+        if (a.attention.isNotEmpty)
+          CappedList(
+            count: a.attention.length,
+            cap: 3,
+            toggleKey: 'analytics-attention-cap',
+            row: (i) {
+              final x = a.attention[i];
+              return ListTile(
+                key: ValueKey('attention-${x.id}'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(x.personName == null ? x.title : '${x.title} — ${x.personName}'),
+                subtitle: Text(
+                  [if (x.kind == 'task') context.t(HrStats.taskKind), ?x.jurisdiction].join(' · '),
+                ),
+                trailing: Text(
+                  _due(x),
+                  style: TextStyle(
+                    color: switch (x.status) {
+                      'overdue' => t.neg,
+                      'due_soon' => t.warn,
+                      _ => t.text2,
+                    },
+                  ),
+                ),
+                onTap: () => switch (x.kind) {
+                  'case' => _case(x.id),
+                  'task' => _open(hrAreaRoute(HrCompliance.tasks, widget.workspace)),
+                  'obligation' => _open(hrAreaRoute(HrCommon.compliance, widget.workspace)),
+                  _ => _person(x.personId),
                 },
-              ),
-            ),
-            onTap: () => switch (x.kind) {
-              'case' => _case(x.id),
-              'task' => _open(hrAreaRoute(HrCompliance.tasks, widget.workspace)),
-              'obligation' => _open(hrAreaRoute(HrCommon.compliance, widget.workspace)),
-              _ => _person(x.personId),
+              );
             },
+            showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${a.attention.length}'}),
+            showFewerLabel: context.t(HrCommon.showFewer),
           ),
         if (more > 0) Quiet(context.tf(HrStats.moreAttention, {'n': '$more'})),
       ],
@@ -349,17 +360,26 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             ],
           ),
           const SizedBox(height: Space.sm),
-          for (final x in c.take(5))
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(x.title),
-              trailing: Text(
-                x.days == 1
-                    ? context.t(HrStats.dayOne)
-                    : context.tf(HrStats.days, {'n': '${x.days}'}),
-              ),
-              onTap: () => _case(x.id),
-            ),
+          CappedList(
+            count: c.length,
+            cap: 3,
+            toggleKey: 'analytics-cases-cap',
+            row: (i) {
+              final x = c[i];
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(x.title),
+                trailing: Text(
+                  x.days == 1
+                      ? context.t(HrStats.dayOne)
+                      : context.tf(HrStats.days, {'n': '${x.days}'}),
+                ),
+                onTap: () => _case(x.id),
+              );
+            },
+            showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${c.length}'}),
+            showFewerLabel: context.t(HrCommon.showFewer),
+          ),
         ],
       ],
     );
@@ -391,13 +411,26 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             ],
           ),
           if (e.rows.isEmpty) Quiet(context.t(none)),
-          for (final x in e.rows)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(x.name),
-              subtitle: Text([?x.personName, ?x.jurisdiction].join(' · ')),
-              trailing: Text(_day(x.expiry), style: TextStyle(color: x.expired ? t.neg : t.text2)),
-              onTap: () => _person(x.personId),
+          if (e.rows.isNotEmpty)
+            CappedList(
+              count: e.rows.length,
+              cap: 3,
+              toggleKey: 'analytics-$key-rows-cap',
+              row: (i) {
+                final x = e.rows[i];
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(x.name),
+                  subtitle: Text([?x.personName, ?x.jurisdiction].join(' · ')),
+                  trailing: Text(
+                    _day(x.expiry),
+                    style: TextStyle(color: x.expired ? t.neg : t.text2),
+                  ),
+                  onTap: () => _person(x.personId),
+                );
+              },
+              showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${e.rows.length}'}),
+              showFewerLabel: context.t(HrCommon.showFewer),
             ),
         ],
       ],
@@ -414,23 +447,33 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           Quiet(context.t(HrStats.noProbationDates))
         else if (a.milestones.isEmpty)
           Quiet(context.t(HrStats.milestonesEmpty)),
-        for (final m in a.milestones)
-          ListTile(
-            key: ValueKey('milestone-${m.personId}'),
-            contentPadding: EdgeInsets.zero,
-            title: Text(m.name),
-            subtitle: Text(
-              [
-                [?m.title, m.jurisdiction].join(' · '),
-                if (!m.reviewTask) context.t(HrStats.noReviewTask),
-              ].join('\n'),
-            ),
-            trailing: Text(switch (m.daysLeft) {
-              0 => context.t(HrStats.endsToday),
-              1 => context.t(HrStats.dayLeft),
-              final n => context.tf(HrStats.daysLeft, {'n': '$n'}),
-            }, style: TextStyle(color: m.reviewTask ? t.text2 : t.warn)),
-            onTap: () => _person(m.personId),
+        if (a.milestones.isNotEmpty)
+          CappedList(
+            count: a.milestones.length,
+            cap: 3,
+            toggleKey: 'analytics-milestones-cap',
+            row: (i) {
+              final m = a.milestones[i];
+              return ListTile(
+                key: ValueKey('milestone-${m.personId}'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(m.name),
+                subtitle: Text(
+                  [
+                    [?m.title, m.jurisdiction].join(' · '),
+                    if (!m.reviewTask) context.t(HrStats.noReviewTask),
+                  ].join('\n'),
+                ),
+                trailing: Text(switch (m.daysLeft) {
+                  0 => context.t(HrStats.endsToday),
+                  1 => context.t(HrStats.dayLeft),
+                  final n => context.tf(HrStats.daysLeft, {'n': '$n'}),
+                }, style: TextStyle(color: m.reviewTask ? t.text2 : t.warn)),
+                onTap: () => _person(m.personId),
+              );
+            },
+            showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${a.milestones.length}'}),
+            showFewerLabel: context.t(HrCommon.showFewer),
           ),
       ],
     );
@@ -451,20 +494,30 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             '${context.t(HrStats.returning)}: $back',
             key: const ValueKey('stat-leave'),
           ),
-        for (final l in a.onLeave)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l.name),
-            subtitle: Text(
-              [?l.leaveType, if (l.protected) context.t(HrStats.protectedLeave)].join(' · '),
-            ),
-            trailing: Text(
-              l.returns == null
-                  ? context.t(HrStats.onLeaveNow)
-                  : context.tf(HrStats.returns, {'date': _day(l.returns!)}),
-              style: TextStyle(color: l.imminent ? t.signal : t.text2),
-            ),
-            onTap: () => _person(l.personId),
+        if (a.onLeave.isNotEmpty)
+          CappedList(
+            count: a.onLeave.length,
+            cap: 3,
+            toggleKey: 'analytics-leave-cap',
+            row: (i) {
+              final l = a.onLeave[i];
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.name),
+                subtitle: Text(
+                  [?l.leaveType, if (l.protected) context.t(HrStats.protectedLeave)].join(' · '),
+                ),
+                trailing: Text(
+                  l.returns == null
+                      ? context.t(HrStats.onLeaveNow)
+                      : context.tf(HrStats.returns, {'date': _day(l.returns!)}),
+                  style: TextStyle(color: l.imminent ? t.signal : t.text2),
+                ),
+                onTap: () => _person(l.personId),
+              );
+            },
+            showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${a.onLeave.length}'}),
+            showFewerLabel: context.t(HrCommon.showFewer),
           ),
       ],
     );

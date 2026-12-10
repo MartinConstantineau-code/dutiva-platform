@@ -16,6 +16,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'adaptive.dart';
 import 'core_port.dart';
 import 'screens.dart';
+import 'sections.dart';
 import 'sign_in.dart' show FormError;
 import 'hr_places.dart';
 import 'workspace.dart';
@@ -86,22 +87,50 @@ class _WorkflowsScreenState extends State<WorkflowsScreen> {
         HrCard(
           title: context.t(HrFlows.inProgress),
           children: [
-            for (final r in _runs.take(5))
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(r.title),
-                subtitle: Text(r.complete ? context.t(HrFlows.complete) : '${r.progress} %'),
-                onTap: () => _open(widget.workspace.core.flowRun(r.id, lang)),
-              ),
+            CappedList(
+              count: _runs.length,
+              cap: 3,
+              toggleKey: 'flow-runs-cap',
+              row: (i) {
+                final r = _runs[i];
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(r.title),
+                  subtitle: Text(r.complete ? context.t(HrFlows.complete) : '${r.progress} %'),
+                  onTap: () => _open(widget.workspace.core.flowRun(r.id, lang)),
+                );
+              },
+              showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${_runs.length}'}),
+              showFewerLabel: context.t(HrCommon.showFewer),
+            ),
           ],
         ),
-      HrCard(
-        title: context.t(HrFlows.calculators),
-        children: [for (final f in all.where((f) => f.calculator)) tile(f)],
-      ),
-      HrCard(
-        title: context.t(HrFlows.guided),
-        children: [for (final f in all.where((f) => !f.calculator)) tile(f)],
+      Builder(
+        builder: (context) {
+          final calculators = [for (final f in all.where((f) => f.calculator)) f];
+          final guided = [for (final f in all.where((f) => !f.calculator)) f];
+          Widget capped(List<HrFlowSummary> flows, String key) => CappedList(
+            count: flows.length,
+            cap: 3,
+            toggleKey: key,
+            row: (i) => tile(flows[i]),
+            showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${flows.length}'}),
+            showFewerLabel: context.t(HrCommon.showFewer),
+          );
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              HrCard(
+                title: context.t(HrFlows.calculators),
+                children: [capped(calculators, 'flow-calculators-cap')],
+              ),
+              HrCard(
+                title: context.t(HrFlows.guided),
+                children: [capped(guided, 'flow-guided-cap')],
+              ),
+            ],
+          );
+        },
       ),
       Quiet(context.t(HrCommon.disclaimer)),
     ]);
@@ -335,60 +364,100 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
       HrCard(
         title: context.t(HrFlows.guides),
         children: [
-          for (final g in all.where((g) => g.guide))
-            ListTile(
-              key: ValueKey('guide-${g.slug}'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(g.title),
-              subtitle: Text(
-                '${g.tag} · ${context.tf(HrFlows.readingMinutes, {'n': '${g.readingMinutes ?? 1}'})}',
-                style: TextStyle(color: t.text2),
-              ),
-              trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => GuideScreen(workspace: widget.workspace, slug: g.slug),
-                ),
-              ),
-            ),
+          Builder(
+            builder: (context) {
+              final guides = [for (final g in all.where((g) => g.guide)) g];
+              return CappedList(
+                count: guides.length,
+                cap: 3,
+                toggleKey: 'knowledge-guides-cap',
+                row: (i) {
+                  final g = guides[i];
+                  return ListTile(
+                    key: ValueKey('guide-${g.slug}'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(g.title),
+                    subtitle: Text(
+                      '${g.tag} · '
+                      '${context.tf(HrFlows.readingMinutes, {'n': '${g.readingMinutes ?? 1}'})}',
+                      style: TextStyle(color: t.text2),
+                    ),
+                    trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => GuideScreen(workspace: widget.workspace, slug: g.slug),
+                      ),
+                    ),
+                  );
+                },
+                showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${guides.length}'}),
+                showFewerLabel: context.t(HrCommon.showFewer),
+              );
+            },
+          ),
         ],
       ),
       HrCard(
         title: context.t(HrFlows.articles),
         children: [
-          for (final a in all.where((g) => !g.guide))
-            ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              title: Text(a.title),
-              subtitle: Text(a.tag, style: TextStyle(color: t.text2)),
-              children: [Align(alignment: Alignment.centerLeft, child: Text(a.summary))],
-            ),
+          Builder(
+            builder: (context) {
+              final articles = [for (final a in all.where((g) => !g.guide)) a];
+              return CappedList(
+                count: articles.length,
+                cap: 3,
+                toggleKey: 'knowledge-articles-cap',
+                row: (i) {
+                  final a = articles[i];
+                  return ExpansionTile(
+                    tilePadding: EdgeInsets.zero,
+                    title: Text(a.title),
+                    subtitle: Text(a.tag, style: TextStyle(color: t.text2)),
+                    children: [Align(alignment: Alignment.centerLeft, child: Text(a.summary))],
+                  );
+                },
+                showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${articles.length}'}),
+                showFewerLabel: context.t(HrCommon.showFewer),
+              );
+            },
+          ),
         ],
       ),
       HrCard(
         title: context.t(HrFlows.lawChanges),
         children: [
           if (_laws.isEmpty) Quiet(context.t(HrFlows.lawEmpty)),
-          for (final l in _laws)
-            Padding(
-              padding: const EdgeInsets.only(bottom: Space.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '${l.lawName} · ${l.jurisdiction}',
-                    style: Theme.of(context).textTheme.titleSmall,
+          if (_laws.isNotEmpty)
+            CappedList(
+              count: _laws.length,
+              cap: 3,
+              toggleKey: 'knowledge-laws-cap',
+              row: (i) {
+                final l = _laws[i];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: Space.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${l.lawName} · ${l.jurisdiction}',
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      if (l.detectedAt != null) Quiet(l.detectedAt!.substring(0, 10)),
+                      if (l.summary != null) Text(l.summary!),
+                      if (l.machine)
+                        Text(context.t(HrFlows.machine), style: TextStyle(color: t.warn)),
+                      TextButton.icon(
+                        onPressed: () => launchUrl(Uri.parse(l.url)),
+                        icon: const Icon(LucideIcons.externalLink),
+                        label: Text(context.t(HrFlows.readSource)),
+                      ),
+                    ],
                   ),
-                  if (l.detectedAt != null) Quiet(l.detectedAt!.substring(0, 10)),
-                  if (l.summary != null) Text(l.summary!),
-                  if (l.machine) Text(context.t(HrFlows.machine), style: TextStyle(color: t.warn)),
-                  TextButton.icon(
-                    onPressed: () => launchUrl(Uri.parse(l.url)),
-                    icon: const Icon(LucideIcons.externalLink),
-                    label: Text(context.t(HrFlows.readSource)),
-                  ),
-                ],
-              ),
+                );
+              },
+              showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${_laws.length}'}),
+              showFewerLabel: context.t(HrCommon.showFewer),
             ),
         ],
       ),

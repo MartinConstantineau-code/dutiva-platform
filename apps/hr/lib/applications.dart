@@ -17,6 +17,7 @@ import 'adaptive.dart';
 import 'core_port.dart';
 import 'records.dart' show ChoiceField, SyncLine;
 import 'screens.dart';
+import 'sections.dart';
 import 'sign_in.dart' show FormError;
 import 'workspace.dart';
 
@@ -97,38 +98,84 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
               else
                 HrCard(
                   children: [
-                    for (final a in apps)
-                      ListTile(
-                        key: ValueKey('application-${a.id}'),
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          a.candidateName ?? '—',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              [
-                                a.postingTitle ?? '—',
-                                ?a.candidateLocation,
-                                _applied(context, a.appliedAt),
-                              ].join(' · '),
-                              style: TextStyle(color: t.text2),
-                            ),
-                            ApplicationStatusText(a.status),
-                            SyncLine(pending: a.pendingSync, error: a.syncError),
-                          ],
-                        ),
-                        trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) =>
-                                ApplicationScreen(workspace: widget.workspace, applicationId: a.id),
+                    Builder(
+                      builder: (context) {
+                        Widget row(HrApplication a) => ListTile(
+                          key: ValueKey('application-${a.id}'),
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            a.candidateName ?? '—',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                      ),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                [
+                                  a.postingTitle ?? '—',
+                                  ?a.candidateLocation,
+                                  _applied(context, a.appliedAt),
+                                ].join(' · '),
+                                style: TextStyle(color: t.text2),
+                              ),
+                              ApplicationStatusText(a.status),
+                              SyncLine(pending: a.pendingSync, error: a.syncError),
+                            ],
+                          ),
+                          trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => ApplicationScreen(
+                                workspace: widget.workspace,
+                                applicationId: a.id,
+                              ),
+                            ),
+                          ),
+                        );
+                        bool done(HrApplication a) =>
+                            a.status == 'hired' ||
+                            a.status == 'rejected' ||
+                            a.status == 'withdrawn';
+                        final open = [
+                          for (final a in apps)
+                            if (!done(a)) a,
+                        ];
+                        final finished = [
+                          for (final a in apps)
+                            if (done(a)) a,
+                        ];
+                        Widget capped(List<HrApplication> applications, String key) => CappedList(
+                          count: applications.length,
+                          cap: 3,
+                          toggleKey: key,
+                          row: (i) => row(applications[i]),
+                          showAllLabel: () =>
+                              context.tf(HrCommon.showAll, {'n': '${applications.length}'}),
+                          showFewerLabel: context.t(HrCommon.showFewer),
+                        );
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (open.isNotEmpty)
+                              Disclosure(
+                                title: context.t(HrCommon.openNow),
+                                count: open.length,
+                                toggleKey: 'applications-open',
+                                open: true,
+                                child: capped(open, 'applications-open-cap'),
+                              ),
+                            if (finished.isNotEmpty)
+                              Disclosure(
+                                title: context.t(HrCommon.finished),
+                                count: finished.length,
+                                toggleKey: 'applications-finished',
+                                child: capped(finished, 'applications-finished-cap'),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
                   ],
                 ),
             ],
@@ -262,11 +309,18 @@ class _ApplicationScreenState extends State<ApplicationScreen> {
                 HrCard(
                   title: context.t(HrHiring.suggestions),
                   children: [
-                    for (final s in a.suggestions)
-                      Padding(
+                    CappedList(
+                      count: a.suggestions.length,
+                      cap: 3,
+                      toggleKey: 'application-suggestions-cap',
+                      row: (i) => Padding(
                         padding: const EdgeInsets.only(bottom: Space.xs),
-                        child: Text('·  $s'),
+                        child: Text('·  ${a.suggestions[i]}'),
                       ),
+                      showAllLabel: () =>
+                          context.tf(HrCommon.showAll, {'n': '${a.suggestions.length}'}),
+                      showFewerLabel: context.t(HrCommon.showFewer),
+                    ),
                   ],
                 ),
             ],

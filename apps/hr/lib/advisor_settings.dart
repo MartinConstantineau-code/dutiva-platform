@@ -16,6 +16,7 @@ import 'adaptive.dart';
 import 'core_port.dart';
 import 'device_model.dart';
 import 'screens.dart';
+import 'sections.dart';
 import 'sign_in.dart' show FormError;
 
 String _size(int bytes, bool french) {
@@ -283,16 +284,23 @@ class _AdvisorSettingsState extends State<AdvisorSettings> {
                   ),
                 ),
                 if (_found.isNotEmpty)
-                  Wrap(
-                    spacing: Space.sm,
-                    children: [
-                      for (final m in _found)
-                        ChoiceChip(
+                  CappedList(
+                    count: _found.length,
+                    cap: 3,
+                    toggleKey: 'own-models-cap',
+                    row: (i) {
+                      final m = _found[i];
+                      return Align(
+                        alignment: Alignment.centerLeft,
+                        child: ChoiceChip(
                           label: Text(m),
                           selected: _model.text == m,
                           onSelected: (_) => setState(() => _model.text = m),
                         ),
-                    ],
+                      );
+                    },
+                    showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${_found.length}'}),
+                    showFewerLabel: context.t(HrCommon.showFewer),
                   ),
                 TextField(
                   key: const ValueKey('own-model'),

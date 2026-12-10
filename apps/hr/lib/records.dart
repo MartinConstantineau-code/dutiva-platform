@@ -16,6 +16,7 @@ import 'adaptive.dart';
 import 'core_port.dart';
 import 'hr_places.dart';
 import 'screens.dart';
+import 'sections.dart';
 import 'more_records.dart' show PersonRecords;
 import 'sign_in.dart' show FormError;
 import 'workspace.dart';
@@ -285,31 +286,68 @@ class _PeoplePaneState extends State<PeoplePane> {
           const SizedBox(height: Space.sm),
           HrCard(
             children: [
-              for (final p in shown)
-                ListTile(
-                  // Beside a detail, the chosen row stands out on its own wash.
-                  contentPadding: EdgeInsets.symmetric(horizontal: widget.scrolls ? Space.sm : 0),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.control)),
-                  selected: p.id == widget.selected,
-                  selectedColor: t.text1,
-                  selectedTileColor: t.signalSoft,
-                  title: Text(p.name),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              Builder(
+                builder: (context) {
+                  Widget row(HrPerson p) => ListTile(
+                    // Beside a detail, the chosen row stands out on its own wash.
+                    contentPadding: EdgeInsets.symmetric(horizontal: widget.scrolls ? Space.sm : 0),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Radii.control),
+                    ),
+                    selected: p.id == widget.selected,
+                    selectedColor: t.text1,
+                    selectedTileColor: t.signalSoft,
+                    title: Text(p.name),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          [
+                            if (p.title != null) p.title!,
+                            context.t(_personStatus(p.status)),
+                          ].join(' · '),
+                          style: TextStyle(color: t.text2),
+                        ),
+                        SyncLine(pending: p.pendingSync, error: p.syncError),
+                      ],
+                    ),
+                    trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                    onTap: () => widget.onOpen(p),
+                  );
+                  final active = [
+                    for (final p in shown)
+                      if (p.status != 'terminated') p,
+                  ];
+                  final former = [
+                    for (final p in shown)
+                      if (p.status == 'terminated') p,
+                  ];
+                  Widget capped(List<HrPerson> people, String key) => CappedList(
+                    count: people.length,
+                    cap: 3,
+                    toggleKey: key,
+                    row: (i) => row(people[i]),
+                    showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${people.length}'}),
+                    showFewerLabel: context.t(HrCommon.showFewer),
+                  );
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        [
-                          if (p.title != null) p.title!,
-                          context.t(_personStatus(p.status)),
-                        ].join(' · '),
-                        style: TextStyle(color: t.text2),
-                      ),
-                      SyncLine(pending: p.pendingSync, error: p.syncError),
+                      if (active.isNotEmpty) ...[
+                        SectionLabel(context.t(HrCommon.active)),
+                        capped(active, 'people-active-cap'),
+                      ],
+                      if (former.isNotEmpty)
+                        Disclosure(
+                          title: context.t(HrCommon.former),
+                          count: former.length,
+                          toggleKey: 'people-former',
+                          child: capped(former, 'people-former-cap'),
+                        ),
                     ],
-                  ),
-                  trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                  onTap: () => widget.onOpen(p),
-                ),
+                  );
+                },
+              ),
             ],
           ),
         ],
@@ -734,34 +772,71 @@ class CasesPane extends StatelessWidget {
           const SizedBox(height: Space.sm),
           HrCard(
             children: [
-              for (final c in workspace.cases)
-                ListTile(
-                  // Beside a detail, the chosen row stands out on its own wash.
-                  contentPadding: EdgeInsets.symmetric(horizontal: scrolls ? Space.sm : 0),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.control)),
-                  selected: c.id == selected,
-                  selectedColor: t.text1,
-                  selectedTileColor: t.signalSoft,
-                  title: Text(c.title),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              Builder(
+                builder: (context) {
+                  Widget row(HrCase c) => ListTile(
+                    // Beside a detail, the chosen row stands out on its own wash.
+                    contentPadding: EdgeInsets.symmetric(horizontal: scrolls ? Space.sm : 0),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Radii.control),
+                    ),
+                    selected: c.id == selected,
+                    selectedColor: t.text1,
+                    selectedTileColor: t.signalSoft,
+                    title: Text(c.title),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          [
+                            context.t(_caseType(c.caseType)),
+                            context.t(_caseStatus(c.status)),
+                            if (workspace.person(c.employeeId) case final p?) p.name,
+                            if (c.dueDate != null)
+                              '${context.t(HrRecords.dueDate)} ${formatDay(c.dueDate!, french: fr)}',
+                          ].join(' · '),
+                          style: TextStyle(color: t.text2),
+                        ),
+                        SyncLine(pending: c.pendingSync, error: c.syncError),
+                      ],
+                    ),
+                    trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                    onTap: () => onOpen(c),
+                  );
+                  final active = [
+                    for (final c in workspace.cases)
+                      if (c.status != 'resolved') c,
+                  ];
+                  final resolved = [
+                    for (final c in workspace.cases)
+                      if (c.status == 'resolved') c,
+                  ];
+                  Widget capped(List<HrCase> cases, String key) => CappedList(
+                    count: cases.length,
+                    cap: 3,
+                    toggleKey: key,
+                    row: (i) => row(cases[i]),
+                    showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${cases.length}'}),
+                    showFewerLabel: context.t(HrCommon.showFewer),
+                  );
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        [
-                          context.t(_caseType(c.caseType)),
-                          context.t(_caseStatus(c.status)),
-                          if (workspace.person(c.employeeId) case final p?) p.name,
-                          if (c.dueDate != null)
-                            '${context.t(HrRecords.dueDate)} ${formatDay(c.dueDate!, french: fr)}',
-                        ].join(' · '),
-                        style: TextStyle(color: t.text2),
-                      ),
-                      SyncLine(pending: c.pendingSync, error: c.syncError),
+                      if (active.isNotEmpty) ...[
+                        SectionLabel(context.t(HrCommon.openNow)),
+                        capped(active, 'cases-open-cap'),
+                      ],
+                      if (resolved.isNotEmpty)
+                        Disclosure(
+                          title: context.t(HrRecords.caseResolved),
+                          count: resolved.length,
+                          toggleKey: 'cases-resolved',
+                          child: capped(resolved, 'cases-resolved-cap'),
+                        ),
                     ],
-                  ),
-                  trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                  onTap: () => onOpen(c),
-                ),
+                  );
+                },
+              ),
             ],
           ),
         ],
@@ -1047,23 +1122,6 @@ class _CaseScreenState extends State<CaseScreen> {
         HrCard(
           title: context.t(HrRecords.notes),
           children: [
-            if (_notes.isEmpty) Quiet(context.t(HrRecords.noNotes)),
-            for (final n in _notes)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Space.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(n.body),
-                    if (n.createdAt != null)
-                      Text(
-                        formatDay(n.createdAt!.substring(0, 10), french: context.isFrench),
-                        style: TextStyle(color: t.text3, fontSize: 13),
-                      ),
-                    SyncLine(pending: n.pendingSync, error: n.syncError),
-                  ],
-                ),
-              ),
             if (w.writes) ...[
               Quiet(context.t(HrRecords.careNote)),
               const SizedBox(height: Space.sm),
@@ -1086,6 +1144,37 @@ class _CaseScreenState extends State<CaseScreen> {
                   onPressed: _add,
                   child: Text(context.t(HrRecords.addNote)),
                 ),
+              ),
+              const SizedBox(height: Space.md),
+            ],
+            if (_notes.isEmpty)
+              Quiet(context.t(HrRecords.noNotes))
+            else ...[
+              SectionLabel(context.t(HrCommon.newest)),
+              CappedList(
+                count: _notes.length,
+                cap: 3,
+                toggleKey: 'case-notes-cap',
+                row: (i) {
+                  final n = _notes[i];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: Space.md),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(n.body),
+                        if (n.createdAt != null)
+                          Text(
+                            formatDay(n.createdAt!.substring(0, 10), french: context.isFrench),
+                            style: TextStyle(color: t.text3, fontSize: 13),
+                          ),
+                        SyncLine(pending: n.pendingSync, error: n.syncError),
+                      ],
+                    ),
+                  );
+                },
+                showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${_notes.length}'}),
+                showFewerLabel: context.t(HrCommon.showFewer),
               ),
             ],
           ],

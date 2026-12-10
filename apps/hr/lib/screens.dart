@@ -23,6 +23,7 @@ import 'compliance.dart';
 import 'documents.dart';
 import 'settings.dart';
 import 'hr_places.dart';
+import 'sections.dart';
 import 'workspace.dart';
 
 /// A destination's first page: a Lora title, then its cards, in the reading
@@ -182,6 +183,7 @@ class HomeScreen extends StatelessWidget {
       ),
       const SizedBox(height: Space.sm),
       SyncNotice(workspace: workspace),
+      if (!empty) SectionLabel(context.t(HrCommon.needsYou)),
       // The Advisor's help (ADR-0034): asked once the workspace has
       // something in it (not in focus, which keeps Home to what is due),
       // then what it prepared, waiting for the member.
@@ -222,41 +224,62 @@ class HomeScreen extends StatelessWidget {
         ),
       if (focus && overdue == 0 && dueSoon == 0)
         HrCard(children: [Quiet(context.t(HrCommon.focusNothing))]),
+      if (!focus &&
+          !empty &&
+          overdue == 0 &&
+          dueSoon == 0 &&
+          open == 0 &&
+          unread == 0 &&
+          workspace.proposals.isEmpty &&
+          (workspace.agent?.chosen ?? true))
+        HrCard(children: [Quiet(context.t(HrCommon.nothingNeedsYou))]),
       if (!focus) ...[
         if (workspace.score?.score != null) ScoreCard(score: workspace.score),
         if (empty)
           HrCard(children: [Quiet(context.t(HrCommon.homeEmpty))])
         else
-          HrCard(
-            children: [
-              ListTile(
-                key: const ValueKey('home-cases'),
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(LucideIcons.heartHandshake),
-                title: Text(
-                  words
-                      ? context.t(HrCommon.openCasesWords)
-                      : context.tf(plural(open, HrRecords.openCount, HrRecords.openCountOther), {
-                          'n': '$open',
-                        }),
+          Disclosure(
+            title: context.t(HrCommon.reference),
+            count: words ? null : people + open,
+            toggleKey: 'home-reference',
+            open: words || open > 0 || (workspace.score?.openCritical ?? 0) > 0,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                HrCard(
+                  children: [
+                    ListTile(
+                      key: const ValueKey('home-cases'),
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(LucideIcons.heartHandshake),
+                      title: Text(
+                        words
+                            ? context.t(HrCommon.openCasesWords)
+                            : context.tf(
+                                plural(open, HrRecords.openCount, HrRecords.openCountOther),
+                                {'n': '$open'},
+                              ),
+                      ),
+                      onTap: openCases,
+                    ),
+                    ListTile(
+                      key: const ValueKey('home-people'),
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(LucideIcons.users),
+                      title: Text(
+                        words
+                            ? context.t(HrCommon.people)
+                            : context.tf(
+                                plural(people, HrRecords.peopleCount, HrRecords.peopleCountOther),
+                                {'n': '$people'},
+                              ),
+                      ),
+                      onTap: openPeople,
+                    ),
+                  ],
                 ),
-                onTap: openCases,
-              ),
-              ListTile(
-                key: const ValueKey('home-people'),
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(LucideIcons.users),
-                title: Text(
-                  words
-                      ? context.t(HrCommon.people)
-                      : context.tf(
-                          plural(people, HrRecords.peopleCount, HrRecords.peopleCountOther),
-                          {'n': '$people'},
-                        ),
-                ),
-                onTap: openPeople,
-              ),
-            ],
+              ],
+            ),
           ),
       ],
     ];
@@ -314,10 +337,15 @@ class _SetUp extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
     final w = workspace;
+    // Setup leaves Home once its record-keeping milestones are complete;
+    // the reference sections above then carry the healthy workspace.
+    if (w.people.isNotEmpty && w.documents.isNotEmpty && w.policies.isNotEmpty) {
+      return const SizedBox.shrink();
+    }
     final steps = <(Msg, bool, VoidCallback)>[
       (
         HrCommon.setupProfile,
-        false,
+        true,
         () => Navigator.of(context).push(settingsPageRoute(HrSettingsPaths.organization, w)!),
       ),
       (

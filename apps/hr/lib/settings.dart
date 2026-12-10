@@ -19,6 +19,7 @@ import 'core_port.dart';
 import 'models.dart';
 import 'records.dart' show ChoiceField, DateField, SyncLine;
 import 'screens.dart';
+import 'sections.dart';
 import 'sign_in.dart' show FormError;
 import 'hr_places.dart';
 import 'workspace.dart';
@@ -450,39 +451,57 @@ class _TeamScreenState extends State<TeamScreen> {
       HrCard(
         title: context.t(HrSettings.members),
         children: [
-          for (final m in _team)
-            ListTile(
-              key: ValueKey('member-${m.email}'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(m.displayName.isEmpty ? m.email : m.displayName),
-              subtitle: Text(
-                [
-                  context.t(roleName(m.role)),
-                  if (m.me) context.t(HrSettings.you),
-                  if (m.displayName.isNotEmpty) m.email,
-                ].join(' · '),
-                style: TextStyle(color: t.text2),
-              ),
-              trailing: m.me ? null : Icon(LucideIcons.chevronRight, color: t.text3),
-              onTap: m.me ? null : () => _member(m),
-            ),
+          CappedList(
+            count: _team.length,
+            cap: 3,
+            toggleKey: 'settings-team-cap',
+            row: (i) {
+              final m = _team[i];
+              return ListTile(
+                key: ValueKey('member-${m.email}'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(m.displayName.isEmpty ? m.email : m.displayName),
+                subtitle: Text(
+                  [
+                    context.t(roleName(m.role)),
+                    if (m.me) context.t(HrSettings.you),
+                    if (m.displayName.isNotEmpty) m.email,
+                  ].join(' · '),
+                  style: TextStyle(color: t.text2),
+                ),
+                trailing: m.me ? null : Icon(LucideIcons.chevronRight, color: t.text3),
+                onTap: m.me ? null : () => _member(m),
+              );
+            },
+            showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${_team.length}'}),
+            showFewerLabel: context.t(HrCommon.showFewer),
+          ),
         ],
       ),
       if (_invited.isNotEmpty)
         HrCard(
           title: context.t(HrSettings.invited),
           children: [
-            for (final i in _invited)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(i.email),
-                subtitle: Text(context.t(roleName(i.role))),
-                trailing: TextButton(
-                  key: ValueKey('revoke-${i.email}'),
-                  onPressed: () => _do(() => widget.workspace.core.revokeInvitation(i.id)),
-                  child: Text(context.t(HrSettings.revoke)),
-                ),
-              ),
+            CappedList(
+              count: _invited.length,
+              cap: 3,
+              toggleKey: 'settings-invited-cap',
+              row: (index) {
+                final i = _invited[index];
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(i.email),
+                  subtitle: Text(context.t(roleName(i.role))),
+                  trailing: TextButton(
+                    key: ValueKey('revoke-${i.email}'),
+                    onPressed: () => _do(() => widget.workspace.core.revokeInvitation(i.id)),
+                    child: Text(context.t(HrSettings.revoke)),
+                  ),
+                );
+              },
+              showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${_invited.length}'}),
+              showFewerLabel: context.t(HrCommon.showFewer),
+            ),
           ],
         ),
     ]);

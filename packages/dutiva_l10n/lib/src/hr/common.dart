@@ -191,6 +191,25 @@ abstract final class HrCommon {
     'Pick a case in the list to read it here.',
     'Choisissez un dossier dans la liste pour le lire ici.',
   );
+  // The bounded scan structure every tab shares (the neurodivergent-friendly
+  // reorganization, 2026-12-10) [FR self-authored].
+  static const needsYou = Msg('Needs you', 'À traiter');
+  static const nothingNeedsYou = Msg(
+    'Nothing needs you right now.',
+    'Rien ne vous attend pour l’instant.',
+  );
+  static const showAll = Msg('Show all {n}', 'Tout afficher ({n})');
+  static const showFewer = Msg('Show fewer', 'Réduire');
+  static const reference = Msg('Reference', 'Référence');
+  static const earlier = Msg('Earlier', 'Plus ancien');
+  static const openNow = Msg('Open now', 'En cours');
+  static const finished = Msg('Finished', 'Terminé');
+  static const unread = Msg('Unread', 'Non lus');
+  static const read = Msg('Read', 'Lus');
+  static const active = Msg('Active', 'Actives');
+  static const former = Msg('Former', 'Anciennes');
+  static const newest = Msg('Newest', 'Plus récents');
+  static const moreRecords = Msg('More records', 'Plus de dossiers');
   static const discard = Msg('Discard changes', 'Annuler les changements'); // [FR self-authored]
   static const saved = Msg('Saved.', 'Enregistré.'); // [FR self-authored]
 }

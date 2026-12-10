@@ -20,6 +20,7 @@ import 'core_port.dart';
 import 'hr_places.dart';
 import 'records.dart' show ChoiceField, DateField, SyncLine;
 import 'screens.dart';
+import 'sections.dart';
 import 'sign_in.dart' show FormError;
 import 'workspace.dart';
 
@@ -237,28 +238,68 @@ class _Yours extends StatelessWidget {
             else
               HrCard(
                 children: [
-                  for (final d in workspace.documents)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(d.title),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                  Builder(
+                    builder: (context) {
+                      Widget row(HrDocument d) => ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(d.title),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              [
+                                d.reference,
+                                context.t(docStatusName(d.status)),
+                                if (workspace.person(d.employeeId) case final p?) p.name,
+                              ].join(' · '),
+                              style: TextStyle(color: t.text2),
+                            ),
+                            SyncLine(pending: d.pendingSync, error: d.syncError),
+                          ],
+                        ),
+                        trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                        onTap: () =>
+                            Navigator.of(context).push(documentRoute(workspace, d.id, d.title)),
+                      );
+                      bool finished(HrDocument d) => d.status == 'signed' || d.status == 'archived';
+                      final attention = [
+                        for (final d in workspace.documents)
+                          if (!finished(d)) d,
+                      ];
+                      final finishedDocs = [
+                        for (final d in workspace.documents)
+                          if (finished(d)) d,
+                      ];
+                      Widget capped(List<HrDocument> docs, String key) => CappedList(
+                        count: docs.length,
+                        cap: 3,
+                        toggleKey: key,
+                        row: (i) => row(docs[i]),
+                        showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${docs.length}'}),
+                        showFewerLabel: context.t(HrCommon.showFewer),
+                      );
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            [
-                              d.reference,
-                              context.t(docStatusName(d.status)),
-                              if (workspace.person(d.employeeId) case final p?) p.name,
-                            ].join(' · '),
-                            style: TextStyle(color: t.text2),
-                          ),
-                          SyncLine(pending: d.pendingSync, error: d.syncError),
+                          if (attention.isNotEmpty)
+                            Disclosure(
+                              title: context.t(HrCommon.needsYou),
+                              count: attention.length,
+                              toggleKey: 'documents-attention',
+                              open: true,
+                              child: capped(attention, 'documents-attention-cap'),
+                            ),
+                          if (finishedDocs.isNotEmpty)
+                            Disclosure(
+                              title: context.t(HrCommon.finished),
+                              count: finishedDocs.length,
+                              toggleKey: 'documents-finished',
+                              child: capped(finishedDocs, 'documents-finished-cap'),
+                            ),
                         ],
-                      ),
-                      trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                      onTap: () =>
-                          Navigator.of(context).push(documentRoute(workspace, d.id, d.title)),
-                    ),
+                      );
+                    },
+                  ),
                 ],
               ),
           ],
@@ -304,22 +345,31 @@ class _LibraryState extends State<_Library> {
             title: c.name,
             children: [
               Quiet(c.description),
-              for (final x in items)
-                ListTile(
-                  key: ValueKey('template-${x.tid}'),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(x.name),
-                  subtitle: Text(
-                    [
-                      x.tid,
-                      context.t(_applies(x.applicability)),
-                      x.jurisdictions.join(' / '),
-                    ].join(' · '),
-                    style: TextStyle(color: x.applicability == 'required' ? t.warn : t.text2),
-                  ),
-                  trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                  onTap: () => Navigator.of(context).push(templateRoute(workspace, x)),
-                ),
+              CappedList(
+                count: items.length,
+                cap: 3,
+                toggleKey: 'templates-${c.id}-cap',
+                row: (i) {
+                  final x = items[i];
+                  return ListTile(
+                    key: ValueKey('template-${x.tid}'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(x.name),
+                    subtitle: Text(
+                      [
+                        x.tid,
+                        context.t(_applies(x.applicability)),
+                        x.jurisdictions.join(' / '),
+                      ].join(' · '),
+                      style: TextStyle(color: x.applicability == 'required' ? t.warn : t.text2),
+                    ),
+                    trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                    onTap: () => Navigator.of(context).push(templateRoute(workspace, x)),
+                  );
+                },
+                showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${items.length}'}),
+                showFewerLabel: context.t(HrCommon.showFewer),
+              ),
             ],
           ),
     ];
@@ -797,17 +847,26 @@ class _DocumentScreenState extends State<DocumentScreen> {
           HrCard(
             title: context.t(HrDocuments.signers),
             children: [
-              for (final s in d.signers)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Text('${s.order}'),
-                  title: Text(s.name),
-                  subtitle: Text(
-                    s.signedAt != null
-                        ? context.tf(HrDocuments.signed, {'date': s.signedAt!.substring(0, 10)})
-                        : '${s.email} · ${s.status}',
-                  ),
-                ),
+              CappedList(
+                count: d.signers.length,
+                cap: 3,
+                toggleKey: 'document-signers-cap',
+                row: (i) {
+                  final s = d.signers[i];
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Text('${s.order}'),
+                    title: Text(s.name),
+                    subtitle: Text(
+                      s.signedAt != null
+                          ? context.tf(HrDocuments.signed, {'date': s.signedAt!.substring(0, 10)})
+                          : '${s.email} · ${s.status}',
+                    ),
+                  );
+                },
+                showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${d.signers.length}'}),
+                showFewerLabel: context.t(HrCommon.showFewer),
+              ),
             ],
           ),
         if (doc.signatureStatus == 'signed')
@@ -824,38 +883,68 @@ class _DocumentScreenState extends State<DocumentScreen> {
             ],
           ),
         if (_stored.isNotEmpty)
-          HrCard(
+          Disclosure(
             title: context.t(HrDocuments.storedExports),
-            children: [
-              for (final e in _stored)
-                ListTile(
-                  key: ValueKey('stored-${e.id}'),
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(LucideIcons.fileDown),
-                  title: Text(
-                    context.tf(HrDocuments.exportVersion, {
-                      'n': '${e.version}',
-                      'date': e.createdAt == null
-                          ? ''
-                          : formatDay(e.createdAt!.substring(0, 10), french: context.isFrench),
-                    }),
-                  ),
-                  onTap: () {
-                    final lang = _lang(context);
-                    _do(() async => widget.open(await w.core.storedExportLink(e.id, lang)));
+            count: _stored.length,
+            toggleKey: 'document-stored',
+            child: HrCard(
+              children: [
+                CappedList(
+                  count: _stored.length,
+                  cap: 3,
+                  toggleKey: 'document-stored-cap',
+                  row: (i) {
+                    final e = _stored[i];
+                    return ListTile(
+                      key: ValueKey('stored-${e.id}'),
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(LucideIcons.fileDown),
+                      title: Text(
+                        context.tf(HrDocuments.exportVersion, {
+                          'n': '${e.version}',
+                          'date': e.createdAt == null
+                              ? ''
+                              : formatDay(e.createdAt!.substring(0, 10), french: context.isFrench),
+                        }),
+                      ),
+                      onTap: () {
+                        final lang = _lang(context);
+                        _do(() async => widget.open(await w.core.storedExportLink(e.id, lang)));
+                      },
+                    );
                   },
+                  showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${_stored.length}'}),
+                  showFewerLabel: context.t(HrCommon.showFewer),
                 ),
+              ],
+            ),
+          ),
+        Disclosure(
+          title: context.t(HrDocuments.trail),
+          count: d.events.length,
+          toggleKey: 'document-trail',
+          child: HrCard(
+            children: [
+              CappedList(
+                count: d.events.length,
+                cap: 3,
+                toggleKey: 'document-trail-cap',
+                row: (i) {
+                  final e = d.events[i];
+                  return Text(
+                    [
+                      e.at?.substring(0, 10) ?? '',
+                      e.event.replaceAll('_', ' '),
+                      e.actor,
+                    ].join(' · '),
+                    style: TextStyle(color: t.text2),
+                  );
+                },
+                showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${d.events.length}'}),
+                showFewerLabel: context.t(HrCommon.showFewer),
+              ),
             ],
           ),
-        HrCard(
-          title: context.t(HrDocuments.trail),
-          children: [
-            for (final e in d.events)
-              Text(
-                [e.at?.substring(0, 10) ?? '', e.event.replaceAll('_', ' '), e.actor].join(' · '),
-                style: TextStyle(color: t.text2),
-              ),
-          ],
         ),
         Quiet(context.t(HrCommon.disclaimer)),
       ],

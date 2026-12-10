@@ -19,6 +19,7 @@ import 'care.dart' show MemoryScreen;
 import 'core_port.dart';
 import 'records.dart' show ChoiceField, DateField, SaveBar, SyncLine;
 import 'screens.dart';
+import 'sections.dart';
 import 'sign_in.dart' show FormError;
 import 'workspace.dart';
 
@@ -119,39 +120,48 @@ class _RecordsScreenState extends State<RecordsScreen> {
         else
           HrCard(
             children: [
-              for (final r in _records)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    shownValue(
-                      context,
-                      w,
-                      spec,
-                      spec.fields.firstWhere((f) => f.key == spec.title),
-                      _value(r, spec.title),
-                    ),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        [
-                          if (widget.personId == null)
-                            if (w.person(r.personId) case final p?) p.name,
-                          for (final f in second.take(2))
-                            if (_value(r, f.key).isNotEmpty)
-                              shownValue(context, w, spec, f, _value(r, f.key)),
-                        ].join(' · '),
-                        style: TextStyle(color: t.text2),
+              CappedList(
+                count: _records.length,
+                cap: 3,
+                toggleKey: 'records-${spec.kind}-cap',
+                row: (i) {
+                  final r = _records[i];
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      shownValue(
+                        context,
+                        w,
+                        spec,
+                        spec.fields.firstWhere((f) => f.key == spec.title),
+                        _value(r, spec.title),
                       ),
-                      SyncLine(pending: r.pendingSync, error: r.syncError),
-                    ],
-                  ),
-                  trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                  onTap: () => _open(spec, r),
-                ),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          [
+                            if (widget.personId == null)
+                              if (w.person(r.personId) case final p?) p.name,
+                            for (final f in second.take(2))
+                              if (_value(r, f.key).isNotEmpty)
+                                shownValue(context, w, spec, f, _value(r, f.key)),
+                          ].join(' · '),
+                          style: TextStyle(color: t.text2),
+                        ),
+                        SyncLine(pending: r.pendingSync, error: r.syncError),
+                      ],
+                    ),
+                    trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                    onTap: () => _open(spec, r),
+                  );
+                },
+                showAllLabel: () => context.tf(HrCommon.showAll, {'n': '${_records.length}'}),
+                showFewerLabel: context.t(HrCommon.showFewer),
+              ),
             ],
           ),
       ],
