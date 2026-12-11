@@ -14,7 +14,9 @@
 //!   inverse of the opposite one. With no rate there is no converted
 //!   amount and no total: the book never adds a guess;
 //! - cash and holdings in archived accounts are left out;
-//! - "what was paid" is said only when every holding's cost converts.
+//! - "what was paid" is said only when every holding's cost converts;
+//! - holdings keep fixed ticker order: market moves never rearrange them
+//!   (ADR-0038).
 //!
 //! The device never writes a verdict: the daily value of the book
 //! (`invest_book_snapshots`) and the overnight insights (`invest_signals`)
@@ -225,7 +227,7 @@ pub struct PortfolioView {
     pub paid: Option<String>,
     /// The holdings against what was paid.
     pub vs_paid: Option<Change>,
-    /// Biggest share first; holdings with no value last.
+    /// Alphabetical by ticker, so market moves never rearrange the list.
     pub holdings: Vec<HoldingView>,
     /// Symbols with no price at all, valued at what was paid.
     pub unpriced: Vec<String>,
@@ -565,8 +567,17 @@ fn mark_book(
                 .map(pct);
         }
     }
-    // Biggest share first; a holding with no value goes last.
-    rows.sort_by(|(a, va), (b, vb)| vb.cmp(va).then_with(|| a.name.cmp(&b.name)));
+    unpriced.sort();
+    unconverted.sort();
+
+    // Alphabetical by ticker: consistent sorting whose order never moves
+    // with market fluctuations. Repeated tickers stay grouped by account.
+    rows.sort_by(|(a, _), (b, _)| {
+        a.symbol
+            .cmp(&b.symbol)
+            .then_with(|| a.account_name.cmp(&b.account_name))
+            .then_with(|| a.id.cmp(&b.id))
+    });
 
     let paid = paid.filter(|_| !rows.is_empty());
     let vs_paid = paid
@@ -1018,13 +1029,56 @@ mod tests {
         assert_eq!(v.paid.as_deref(), Some("390.00"));
         let vs = v.vs_paid.unwrap();
         assert_eq!((vs.direction.as_str(), vs.pct.as_str()), ("up", "14.9"));
-        // Biggest share first: 250 of 548 is 45.6 %.
+        // Alphabetical even though values differ: 250 of 548 is 45.6 %.
         assert_eq!(v.holdings[0].symbol, "A");
         assert_eq!(v.holdings[0].share_pct.as_deref(), Some("45.6"));
         assert_eq!(v.holdings[0].gain.as_deref(), Some("50.00"));
         let g = v.holdings[0].gain_change.clone().unwrap();
         assert_eq!((g.direction.as_str(), g.pct.as_str()), ("up", "25.0"));
         assert!(v.read_at.is_some() && s.meta_get(READ_AT).unwrap().is_some());
+    }
+
+    #[test]
+    fn market_moves_do_not_rearrange_the_holdings() {
+        let positions = vec![
+            position("p2", "a1", "B", "5", "30", "CAD"),
+            position("p1", "a1", "A", "10", "20", "CAD"),
+        ];
+        let first = ServerPortfolio {
+            positions: positions.clone(),
+            prices: vec![price("A", "yahoo", "25", Some("CAD"))],
+            ..ServerPortfolio::default()
+        };
+        let mut s = store(&[account("a1", "TFSA", "CAD", "0", "active")], &first);
+        assert_eq!(
+            s.portfolio()
+                .unwrap()
+                .holdings
+                .iter()
+                .map(|h| h.symbol.as_str())
+                .collect::<Vec<_>>(),
+            vec!["A", "B"]
+        );
+
+        // B is now worth far more than A. The order still does not move.
+        let later = ServerPortfolio {
+            positions,
+            prices: vec![
+                price("A", "yahoo", "5", Some("CAD")),
+                price("B", "yahoo", "100", Some("CAD")),
+            ],
+            ..ServerPortfolio::default()
+        };
+        s.replace_portfolio(&later).unwrap();
+        assert_eq!(
+            s.portfolio()
+                .unwrap()
+                .holdings
+                .iter()
+                .map(|h| h.symbol.as_str())
+                .collect::<Vec<_>>(),
+            vec!["A", "B"]
+        );
     }
 
     #[test]

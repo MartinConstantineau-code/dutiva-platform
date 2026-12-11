@@ -296,7 +296,7 @@ Every app and both adapters hold one core object per product per device. Library
 | `show_amounts_today(day)` | "Show amounts anyway", for the rest of the day. | `InvalidCheckin` |
 | `set_steady_settings(checkin_on, hide_amounts)` | The daily check-in on or off, and "Hide dollar amounts". | `InvalidCheckin` |
 | `forget_money_feelings()` | Deletes every answer on this device; the settings stay. | `Store` |
-| `portfolio()` | The book marked at the last prices the device read (Invest): the total, holdings and cash, what the holdings cost, every holding biggest share first, and what has no price or no rate. | `Store` |
+| `portfolio()` | The book marked at the last prices the device read (Invest): the total, holdings and cash, what the holdings cost, every holding in fixed ticker order, and what has no price or no rate. | `Store` |
 | `invest_calls()` | Invest's live calls and measured track record, with the research themes; empty where the server refuses the internal tier. | `Store` |
 | `request_invest_ideas()` | Asks Tally to research ideas now; its answer lands in the review inbox after the next sync. | `Rejected` (`forbidden`, `cloud_off`, the server's own), online errors |
 | `save_invest_idea_themes(themes)` | Replaces the themes Tally researches (one to eight, server-validated). | `Rejected` (`invalid_theme`, `forbidden`), online errors |

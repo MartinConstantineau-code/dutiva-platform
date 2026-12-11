@@ -286,7 +286,6 @@ class _TimedBreathState extends State<_TimedBreath> {
     final t = WellnessTokens.of(context);
     final spec = widget.spec;
     final (round, phase, done) = patternAt(spec.phases, spec.rounds, _elapsed);
-    final still = MediaQuery.disableAnimationsOf(context);
     final quiet = PrefsScope.maybeOf(context)?.lowStimulation ?? false;
     if (done) {
       return _Centered(
@@ -304,7 +303,7 @@ class _TimedBreathState extends State<_TimedBreath> {
     return _Centered(
       children: [
         AnimatedContainer(
-          duration: still ? Duration.zero : spec.phases[phase],
+          duration: motionDuration(context, spec.phases[phase]),
           curve: Curves.easeInOut,
           width: spec.sizes[phase],
           height: spec.sizes[phase],

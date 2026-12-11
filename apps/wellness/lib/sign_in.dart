@@ -485,7 +485,7 @@ class _RoundControlState extends State<_RoundControl> {
               padding: const EdgeInsets.symmetric(horizontal: WellnessSpace.xs),
               child: Center(
                 child: AnimatedContainer(
-                  duration: WellnessMotion.fast,
+                  duration: motionDuration(context, WellnessMotion.fast),
                   height: 36,
                   width: widget.wide ? null : 36,
                   padding: widget.wide
@@ -581,7 +581,7 @@ class _FieldState extends State<_Field> {
           )
         : TextStyle(color: t.text, fontSize: WellnessTypeScale.body);
     return AnimatedContainer(
-      duration: WellnessMotion.fast,
+      duration: motionDuration(context, WellnessMotion.fast),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(WellnessRadii.control),
         boxShadow: [
@@ -673,10 +673,10 @@ class _PrimaryButtonState extends State<_PrimaryButton> {
           height: wellnessMinTarget,
           child: Center(
             child: AnimatedOpacity(
-              duration: WellnessMotion.fast,
+              duration: motionDuration(context, WellnessMotion.fast),
               opacity: (enabled && !widget.dimmed) || widget.busy ? 1 : 0.6,
               child: AnimatedContainer(
-                duration: WellnessMotion.fast,
+                duration: motionDuration(context, WellnessMotion.fast),
                 height: 40,
                 decoration: BoxDecoration(
                   color: _hover && enabled && !widget.dimmed ? t.accentStrong : t.accent,

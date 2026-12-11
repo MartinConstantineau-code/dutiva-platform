@@ -330,7 +330,7 @@ void main() {
       expect(find.text('32.2%'), findsOneWidget);
     });
 
-    testWidgets('Portfolio: the value against what was paid, cash apart, biggest share first', (
+    testWidgets('Portfolio: the value against what was paid, cash apart, in a fixed order', (
       tester,
     ) async {
       await pumpApp(tester, holdingsDensity: HoldingDensity.detailed);
@@ -341,8 +341,8 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(r'Plus CA$1,250.00 in cash'), findsOneWidget);
-      final first = tester.getTopLeft(find.text('iShares Core Equity ETF Portfolio'));
-      final second = tester.getTopLeft(find.text('VTI').first);
+      final first = tester.getTopLeft(find.text('VTI').first);
+      final second = tester.getTopLeft(find.text('iShares Core Equity ETF Portfolio'));
       expect(first.dy, lessThan(second.dy));
       expect(find.text(r'+9.5% · CA$324.00'), findsOneWidget);
       expect(find.text(InvestPortfolio.costBasis.en), findsNWidgets(2));

@@ -5,6 +5,7 @@
 // Documents. Knowledge: the guides, the short articles, and the law
 // changes Dutiva noticed, a machine's summary marked as one.
 
+import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -16,7 +17,6 @@ import 'package:url_launcher/url_launcher.dart';
 import 'adaptive.dart';
 import 'core_port.dart';
 import 'screens.dart';
-import 'sections.dart';
 import 'sign_in.dart' show FormError;
 import 'hr_places.dart';
 import 'workspace.dart';
@@ -228,7 +228,11 @@ class _FlowRunScreenState extends State<FlowRunScreen> {
     final ending = _run.complete;
     final risky = s.tone == 'caution' || s.tone == 'risk';
     return _page(context, _run.title, [
-      LinearProgressIndicator(value: _run.progress / 100),
+      MeasureBar(
+        label: context.t(HrFlows.inProgress),
+        value: formatPct('${_run.progress}', french: context.isFrench),
+        fraction: _run.progress / 100,
+      ),
       const SizedBox(height: Space.md),
       HrCard(
         care: ending && risky,

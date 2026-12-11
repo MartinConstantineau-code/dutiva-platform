@@ -399,8 +399,9 @@ each question comes back ([Core](Core.md#check-ups)).
   holder, the reason. Compact rows are a persisted preference
   (`invest.checkups-compact`).
 - **Fixed collapsible groups:** **Needs you** stays open first, ordered
-  broken, drifting, not ready, then waiting for an answer, largest
-  positions first; **Waiting on the app** and **On track** start closed
+  broken, drifting, not ready, then waiting for an answer, with fixed
+  ticker order inside each state so market moves never rearrange rows;
+  **Waiting on the app** and **On track** start closed
   with a short preview of names. Needs you shows three rows before
   **Show more**; filtering or searching opens the groups that match. On
   wide windows the rows keep the web's columns (position, share since
@@ -712,9 +713,10 @@ screens only say it.
   up to 400 daily checks, and when the prices were checked. With a
   missing exchange rate there is no total: "Some prices are missing, so
   the total isn't known yet.", and the holdings name the currency.
-- **Holdings**, biggest share first and bounded to three behind a
-  counted **Show all** (`CappedList`), so the inventory never becomes an
-  endless scroll. Each holding is one self-contained card with four
+- **Holdings**, in fixed ticker order so market moves never rearrange
+  them, bounded to three behind a counted **Show all** (`CappedList`) so
+  the inventory never becomes an endless scroll. Each holding is one
+  self-contained card with four
   stable groups: identity (ticker, then company), financial performance
   (value, then percent and money), portfolio allocation (share, target
   and progress) and investment guidance (the call and **View

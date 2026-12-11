@@ -82,8 +82,6 @@ class _CheckupsTriageState extends State<CheckupsTriage> {
       .where((h) => h.symbol == c.symbol && h.assetClass == c.assetClass)
       .firstOrNull;
 
-  double _weight(Checkup c) => double.tryParse(_holdingFor(c)?.sharePct ?? '') ?? -1;
-
   String _name(Checkup c) => _holdingFor(c)?.name ?? c.symbol;
 
   bool _attention(String status) => status == 'broken' || status == 'drifting';
@@ -126,7 +124,7 @@ class _CheckupsTriageState extends State<CheckupsTriage> {
     rows.sort((a, b) {
       final rank = a.rank.compareTo(b.rank);
       if (rank != 0) return rank;
-      return _weight(b.checkup).compareTo(_weight(a.checkup));
+      return a.checkup.symbol.compareTo(b.checkup.symbol);
     });
     return rows;
   }

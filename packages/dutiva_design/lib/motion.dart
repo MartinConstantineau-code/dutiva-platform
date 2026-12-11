@@ -13,6 +13,11 @@ import 'package:material_ui/material_ui.dart';
 AnimationStyle? motionStyle(BuildContext context) =>
     MediaQuery.disableAnimationsOf(context) ? AnimationStyle.noAnimation : null;
 
+/// [duration], or none when reduced motion is on, for an implicit animation
+/// that has no `AnimationStyle` parameter.
+Duration motionDuration(BuildContext context, Duration duration) =>
+    MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
+
 /// Flutter's date picker, joined to the reduced-motion setting. The public
 /// picker does not expose `showDialog`'s animation style, so the same public
 /// dialog is shown here with [motionStyle].

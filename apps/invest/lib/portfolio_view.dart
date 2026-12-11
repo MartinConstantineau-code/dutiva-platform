@@ -234,7 +234,7 @@ class PortfolioHero extends StatelessWidget {
 
 bool _isZero(String amount) => !amount.contains(RegExp('[1-9]'));
 
-/// Every holding, biggest share first (D21), as a bounded set of
+/// Every holding in one fixed alphabetical order, as a bounded set of
 /// self-contained cards.
 class HoldingsCard extends StatelessWidget {
   const HoldingsCard({super.key, required this.book});

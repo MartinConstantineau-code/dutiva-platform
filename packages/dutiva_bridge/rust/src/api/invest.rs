@@ -635,7 +635,7 @@ pub(crate) fn holding(h: dutiva_core::HoldingView) -> Holding {
 }
 
 /// The book marked at the last prices (Invest): the total, holdings and
-/// cash, what the holdings cost, and every holding, biggest share first.
+/// cash, what the holdings cost, and every holding in one fixed order.
 #[derive(Debug, Clone)]
 pub struct Portfolio {
     pub base_currency: String,
