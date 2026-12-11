@@ -24,17 +24,32 @@ memories.
 | Screen | What it shows |
 |---|---|
 | Sign-in | Open sign-up (ADR-0011): any email, then the emailed code; the same code signs in or makes the account (the core asks with `create_user` on, for Wellness only, and the database gives a new account its member row). The cloud AI stays invite-only, decided by the server (`mira_ai_access`): without it Mira's chat answers with her fixed invite-only words, the greeting keeps the app's own line, there is no weekly letter, and voice stays on the device. Drawn as the web portal drew it (the founder's direction, 2026-11-18): a bar with the leaf mark (on the web, back to the home page; the brand's name beside it from 640 wide), the theme switch and the language switch, then one soft card on the page colour with the mark, the title, the field (its label for screen readers, `you@example.com` as its placeholder) and the pill button. Verify stays dimmed until the code is whole. Problems read in clay, as on the web. The standing disclaimer isn't on this card (it is the site footer's and the hard-day card's), as on the web. |
-| Home | Today, then people ([ADR-0010](../adr/0010-wellness-home-grove.md), proposed, draws it). The welcome (`hero_banner.dart`, the founder's hero spec): the hills painting filling the card, and on a dark fade at its foot the date, a gold rule and "Welcome back, {name}. Go gently today." (the line under it on wide windows only); Mira's line on the warm panel under it, the day's check-in and small kindnesses, and what waits on the member as a quiet line ("2 waiting for you"). Then the social feed's For you and Following tabs (see [Home's social feed](#homes-social-feed)), ending at "You're caught up" with a quiet way on. A failed sync shows as a chip. |
-| Talk | Every conversation in one inbox: Mira pinned first, then note requests, the member's sent requests, conversations and blocks. Before the member has a community name, Mira alone, with a line saying where notes come from. From 1200 wide (`wellnessTwoPanes`, a desktop window or browser) the inbox and the open conversation sit side by side: Mira until a note thread is opened, and Mira again whenever she's asked for from anywhere. |
-| Story | "Only you see this. Mira reads what you let her." (its eye opens Your data). Add (a filled button, not in the preview) asks what: a page (Your days' composer, brought into view), something for the record, or a line for the field guide. Then the "Who can see your journey" card (one switch per part: the mood chart, the milestones, the journal, Mira's patterns), the shelves (What Mira knows, the field guide, Your record, the hard-day card once it has a line, the library), the path in progress, the week at a glance, and Your days. |
-| What Mira knows | "Still true?" for memories past their review date (Yes, Not anymore); Mira's proposals (Remember this, No thanks); everything kept, with who said it ("you told her", "suggested by Mira"), where it lives ("on this device") and whether Mira may read it (an eye to change it); send to another app; Forget; and Teach Mira. |
-| Mira | Her conversation, in Talk's stack (opened from anywhere; asking again while open keeps one): earlier messages on request, three starters when empty, the reply streaming in, thinking or still working or what she is looking up, Stop, failures in her words with the member's text back in the composer, the 9-8-8 notice always under it (its 9-8-8 a link: call or text the line, or, on a device that can't place a call, how else to reach it), and her proposals (a memory to keep, a line for the guide). Only her latest reply asks for a thumb (an earlier one keeps a rating it was given, and Read aloud); Edit and resend is a quiet aside under the newest message. On a phone her header keeps her name and presence line, with the calls beside them and her earlier conversations and the practices under More; a wide window gives each its own button. The header takes a wash of the page colour once the conversation scrolls under it. Once listening cannot start on the device (the mic stream or recognizer refuses), the mic, the voice call and the video call stop being offered until the app opens again. See [Mira](#mira). |
-| All rooms | From Home's stream: a handle first (with the community rules), then the rooms to join, a room's posts with the composer, a thread's replies, and the bot switch. The server decides every post; the author sees a held or refused post's status and reason; a crisis hold shows the support card (9-8-8, Mira). Reporting, deleting one's own. See [The community](#the-community). |
+| Home | Today, then people ([ADR-0010](../adr/0010-wellness-home-grove.md), proposed, draws it). The shared brand header opens You; what waits on the member is a quiet line ("2 waiting for you"), then "Needs you": the private moments asking for a yes or a tick, ahead of the check-in row and reading. The social feed's For you and Following tabs follow (see [Home's social feed](#homes-social-feed)), each capped at the first three posts behind "Show all" and ending at "You're caught up" with a quiet way on. A failed sync shows as a chip. |
+| Talk | Every conversation in one inbox: Mira pinned first, then note requests open because they wait on the member. Sent requests, conversations and blocks are counted collapsible groups; each growing group shows three rows behind "Show all". Before the member has a community name, Mira alone, with a line saying where notes come from. From 1200 wide (`wellnessTwoPanes`, a desktop window or browser) the inbox and the open conversation sit side by side: Mira until a note thread is opened, and Mira again whenever she's asked for from anywhere. |
+| Story | "Only you see this. Mira reads what you let her." (its eye opens Your data). Add (a filled button, not in the preview) asks what: a page (Your days' composer, brought into view), something for the record, or a line for the field guide. "Needs you" answers first, then the shelves (What Mira knows, the field guide, Your record, the hard-day card once it has a line, the library). Your days follow the shelves, three day groups behind "Show all"; reference — the privacy card, the week at a glance, the mood chart, Mira's patterns, the milestones and paths — sit after them in one counted disclosure, closed until asked for. |
+| What Mira knows | "Still true?" for memories past their review date (Yes, Not anymore); Mira's proposals (Remember this, No thanks); everything kept, with who said it ("you told her", "suggested by Mira"), where it lives ("on this device") and whether Mira may read it (an eye to change it); send to another app; Forget; and Teach Mira. Each of the due, draft and kept groups shows three rows behind "Show all". |
+| Mira | Her conversation, in Talk's stack (opened from anywhere; asking again while open keeps one): earlier messages on request, three starters when empty, the reply streaming in, thinking or still working or what she is looking up, Stop, failures in her words with the member's text back in the composer, the 9-8-8 notice always under it (its 9-8-8 a link: call or text the line, or, on a device that can't place a call, how else to reach it), and her proposals (a memory to keep, a line for the guide). Only her latest reply asks for a thumb (an earlier one keeps a rating it was given, and Read aloud); Edit and resend is a quiet aside under the newest message. On a phone her header keeps her name and presence line, with the calls beside them and her earlier conversations (three at first behind "Show all") and the practices under More; a wide window gives each its own button. The header takes a wash of the page colour once the conversation scrolls under it. Once listening cannot start on the device (the mic stream or recognizer refuses), the mic, the voice call and the video call stop being offered until the app opens again. See [Mira](#mira). |
+| All rooms | From Home's stream: a handle first when one is missing (with the community rules), then the grove, capped at three posts behind "Show all"; the rooms directory is capped the same way, with the ways onward and the bot switch in counted disclosures. A room's posts keep the composer first and cap threads and search results at three. A thread's replies stay a conversation. The server decides every post; the author sees a held or refused post's status and reason; a crisis hold shows the support card (9-8-8, Mira). Reporting, deleting one's own. See [The community](#the-community). |
 | Pause | From Home ("Take a pause", and the tiles after "You're caught up"), and "Take a slow minute" after a heavy check-in: breathe (one slow minute, six breaths following a circle), ground, soften; the member's first two hard-day "what helps" lines; the 9‑8‑8 line always at the bottom. Never stored. |
-| Practices | From Mira's "Practices", or her suggestion: the guided exercises, one step at a time, with room to write where it helps and one optional closing line. |
+| Practices | From Mira's "Practices", or her suggestion: the guided exercises, three at first behind "Show all", one step at a time, with room to write where it helps and one optional closing line. |
 | Field guide | From Story: nine sections with the member's lines, adding (kinds, day modes, starters), editing, "Still true?", removing (asks first), the Mira switch per section (never the hard-day card), and "Build my guide with Mira". See [The field guide](#the-field-guide). |
-| Hard-day card | From Story and You, once the card has a line: letters (newest first, the rest on request), what helps, worth remembering, people and places, and fixed at the bottom the 9-8-8 line and the disclaimer. |
-| You | The member's two faces side by side (the private one, "Only you see this side", and the handle, "The only name others see"), the hard-day card, theme and language, the Sunday letter, Your data, the account (sign out asks first), the core's version, the disclaimer. |
+| Hard-day card | From Story and You, once the card has a line: letters (the newest first, the rest behind "Show all"), what helps, worth remembering, people and places — the other groups capped at three behind "Show all" — and fixed at the bottom the 9-8-8 line and the disclaimer. |
+| You | The member's two faces side by side (the private one, "Only you see this side", and the handle, "The only name others see") and the hard-day card stay visible. Theme and language, sensory access, social feed settings, the Sunday letter, reminders and Mira's controls sit under "Wellbeing controls"; Mira & your data, Your data and the account (sign out asks first) sit under "Privacy and account". Both are counted disclosures, open because they are the work of this place and closable once set; the core's version and the disclaimer remain at the foot. |
+
+
+## The scan structure
+
+Since 2026-12-10 the native app follows the same attention-first scan as
+Invest (`sections.dart`): each place answers what needs the member before
+reference or reading; a growing inventory shows three rows in its existing
+order behind a counted "Show all", with "Show fewer" to put it back; and
+reference material sits behind a counted `Disclosure`. A closed disclosure
+is not in the widget tree, so nothing hidden holds focus or reads to a
+screen reader. Where the member has chosen "Hide numbers like these", the
+counts become words or disappear (`scanCount` and `cappedShowAll`).
+The turns inside conversations (Mira, note threads and community replies)
+are not capped: they are exchanges, not inventories. Inventories of those
+conversations still are.
 
 ## Structure (`lib/`)
 
@@ -46,9 +61,9 @@ memories.
 | `home_shell.dart` | Five places since [ADR-0010](../adr/0010-wellness-home-grove.md) (Home, Journey, Mira, Messages (named Listeners until 2026-12-01), Circles; You opens from Home's header; Mira opens in her own place, Ctrl+1 to Ctrl+5), where the rest of this row says four: a bottom bar on phones (the Cupertino tab bar on iOS), a rail from 840, labels always shown and no badges. Each place has its own stack; Back pops within a place first, then goes Home. Mira opens on Talk's stack, or in Talk's second pane from 1200 wide (the shell holds which conversation is open there). Switching fades over `WellnessMotion.fast` (instant with reduced motion, as are pages, sheets and dialogs: see the Design system page), and Ctrl+1 to Ctrl+5 switch places inside a focus scope that keeps them working (in the browser, which keeps Ctrl+1 to Ctrl+8 for its own tabs, Alt+1 to Alt+5 too). The ambient light sits behind all five. Each place and You have an address (`/app/journey`, `/app/you`, Mira's conversation `/app/mira/talk`) and a tab title; Escape goes back and Ctrl+K finds a place ([On a computer](Design-System.md#on-a-computer)). |
 | `atmosphere.dart` | `dayPhase` and the greeting; `Atmosphere`, the web's three pools of warm light (`glow1`-`glow3`) on the page. Still: motion is for content. |
 | `home_screen.dart`, `talk_screen.dart`, `story_screen.dart`, `you_screen.dart` | The four places; `SyncChip` and `QuietLine` (one quiet line, the whole line the target) in `home_screen.dart`. |
-| `feed_screen.dart` | Home's social feed (`WellnessFeed`): tabs, private moments, the check-in row, profiles, milestones and paging. |
+| `feed_screen.dart` | Home's social feed (`WellnessFeed`): the attention row, tabs, private moments, the check-in row, capped post lists, profiles, milestones and paging. |
 | `community_stream.dart` | Circles' grove stream (`CommunityStream`) and its end (`CaughtUp`). |
-| `mira_corner.dart` | `MiraCorner`, the first screen of Mira's place: who she is and is not, the way into her conversation, and the ways on. |
+| `mira_corner.dart` | `MiraCorner`, the first screen of Mira's place: the way into her conversation first, with who she is and is not and the ways onward in counted disclosures. |
 | `brand_header.dart` | `BrandHeader`, the header Home and Journey share: the mark, the name, "Grow at your pace", light or dark, and the way to You. |
 | `learn_links.dart` | `LearnLinks`, the one card that opens the library and the Knowledge Centre (after Home's end, under the rooms in Circles), and the two marks every door to them uses. |
 | `memories_screen.dart`, `sign_in.dart` | What Mira knows, and sign-in. |
@@ -60,7 +75,7 @@ memories.
 | `reach_988.dart` | `Text988`, a line of text with each "9-8-8" in it a link, and `reach988`, the sheet it opens: call or text the line, or how else to reach it where the device can't place a call. Under Mira's conversation, on the hard-day card, under a pause and at the foot of the library and the Knowledge Centre. |
 | `guide_screen.dart`, `hard_day_screen.dart` | The field guide and the hard-day card. |
 | `settings.dart` | `Prefs` (theme and language, the letter, voice replies, plain preferences under `wellness.*`), `PreferenceControls`, the theme and language the sign-in bar switches. |
-| `days_cards.dart`, `habits_card.dart` | The glance and Your days (pages, the letter, "Discuss with Mira") on Story, and the habits on Home. |
+| `days_cards.dart`, `habits_card.dart` | The glance and Your days (pages, the letter, "Discuss with Mira", capped at three day groups) on Story, and the habits on Home (capped at three). `sections.dart` holds the shared scan parts: `SectionLabel`, `Disclosure`, `CappedList` and `CappedWrap`. |
 | `voice.dart` | `Speech` (where to listen, and the core's speaking plan from the facts it reports, per language), `MicButton` (in the check-in note, the journal and Mira's composer), `CallController`, `CallControls` and `CallStrip` ([Mira's voice](Voice.md)). |
 | `mira_speaker.dart` | `MiraSpeaker`: each sentence where the core says (her recording or June through the player, the platform voice, or captions), each a core `LipsyncLine` that moves her lips and the caption; a sentence of a safety reply (the server's mark, carried by the call) asked of the core as one; an exact line that fails finishes in captions and ends unfinished, so the call shows its note. |
 | `voice_pack.dart` | `VoicePack`: the recorded pack's index (`assets/voice/index.json`: its voice, its recipe, its lines, their tracks and WAV files); its voice is reported only through the core's recipe check, and a caption finds its line by the core's `line_key` ([Mira's voice](Voice.md#the-recorded-pack)). |
@@ -71,7 +86,7 @@ memories.
 | `own_server.dart`, `restart.dart`, `page_address.dart` | A server of the member's own: the connect link's reading (`https` only), which server and which vault the core opens (`serverFor`, `vaultFileName`, `webVaultName`); `RestartHost` and `AppRestart`, which open the app again from a new boot (the page reloads on the web); and the web's address bar (`clearPageQuery`, `reloadPage`). |
 | `adaptive.dart` | Platform dialogs (`confirm`, and `adaptiveAction` for any `AlertDialog.adaptive` action: Cupertino on iOS and macOS), segmented choices and haptics, as in the Invest app; and `ReadingColumn`, the one reading column (720) every page keeps on a wide window, so a desktop's width goes to margins, never to longer lines. `ReadingColumn` lets the wheel over its margins scroll it (`MarginWheel`). |
 | `failures.dart` | A `Failure` as a sentence; sign-in refusals read through `wellnessSignInError`. |
-| `strings.dart` | The 56 native-only strings, all `[FR self-authored]` (listed for review in [docs/review/french.md](../review/french.md)); everything else comes from `package:dutiva_l10n/wellness.dart`. |
+| `strings.dart` | The 187 native-only strings, all `[FR self-authored]` (listed for review in [docs/review/french.md](../review/french.md)); everything else comes from `package:dutiva_l10n/wellness.dart`. |
 
 The theme is `wellnessTheme` from `package:dutiva_design/wellness.dart`
 ([Design system](Design-System.md#wellness)): sage owns interaction,
@@ -107,7 +122,8 @@ Wellness commit `c04af9f`):
   reaching Wellness's server were not seen on a device.
 
 Also on the card: the day's mode once the field guide has one ("What
-kind of day is it?"), "Tell Mira instead", the slow minute offered after
+kind of day is it?"), with its notes capped at three behind "Show all";
+"Tell Mira instead", the slow minute offered after
 a heavy day (a breathing pause), the support card on a crisis hold, and
 sharing the note to the public square, off every time.
 
@@ -240,8 +256,8 @@ commit `c04af9f`), over the core's `mira_*` calls:
   else the web's daily pick) and the others on request. Only an active
   path is the member's: once one is finished the offers return
   (leaving out finished paths unless every path is finished), and each
-  finished path is listed under them, "yours to revisit", opening to
-  its steps as they were kept. A start, a step or a leave reloads
+  finished paths are listed under them three at a time behind "Show all",
+  "yours to revisit", each opening to its steps as they were kept. A start, a step or a leave reloads
   Story's milestones.
 - **Mira's suggestions** of an exercise or a path start it only on the
   member's yes.
@@ -289,6 +305,9 @@ The older grove stream is on Circles (`community_stream.dart`).
   square or followers before Send. `share_milestone` posts the member's
   words with the date they chose (`kind = milestone`, `milestone_on`)
   and marks the vault copy shared only after the server accepts it.
+- **Attention and caps:** For you lifts the private moments that need a
+  yes or a tick into "Needs you" before the check-in row; when nothing
+  waits it says so. Both tabs show three posts behind "Show all".
 - **Ends and arrivals:** For you ends after its cap with one quiet way
   on and Switch to Following. Following shows "You're caught up" and
   loads one older page only when Show older posts is tapped
@@ -311,7 +330,8 @@ The web's `/community`, in its words (`WellnessCommunity`):
 - Rooms with their descriptions; the public square is open to every
   member, other rooms are joined first.
 - A room: its prompt, the composer, then its threads (older ones on
-  request). A thread: the first post, its replies, and the composer.
+  request), three at first behind "Show all"; search results are capped
+  the same way. A thread: the first post, its replies, and the composer.
 - What the server decided: published (in the list), held or refused
   (the author sees the status and reason), rate limited, muted or
   suspended (said plainly). A crisis hold shows the support card with
@@ -330,10 +350,11 @@ The web's `/community`, in its words (`WellnessCommunity`):
   edited now). A refused, removed, hidden or expired post, note or note
   request has "Appeal — a person looks", once. Someone else's note can be
   reported, from the conversation.
-- **Private notes** from the Notes button: requests to answer, the
-  member's own refused or expired ones, conversations, blocks; asking to
-  write from a post (established members only); a note held for crisis
-  meets the support card.
+- **Private notes** from the Notes button: requests to answer stay open,
+  while the member's own refused or expired ones, conversations and
+  blocks are counted disclosures; every growing group shows three rows
+  behind "Show all". Asking to write from a post is established members
+  only; a note held for crisis meets the support card.
 - **Photos** on posts and notes: picked from the gallery, re-encoded by
   the core, reviewed by a person before anyone else sees them.
 - **The support card** dials 9-8-8 (it opens the dialer; the member
@@ -357,8 +378,9 @@ The web's `/community`, in its words (`WellnessCommunity`):
 
 - **Small kindnesses** (habits), a quiet card below the check-in: tick
   what you did ("What you didn't do doesn't count against you"), add one,
-  remove one in two taps. With day modes, each can carry a low-battery
-  version; on a low-battery day it leads, "counts as kept".
+  remove one in two taps. More than three stay behind "Show all". With
+  day modes, each can carry a low-battery version; on a low-battery day it
+  leads, "counts as kept".
 - **Your week, gently:** seven soft pools of light (deeper on brighter
   days), one line about showing up ("2 check-ins, 3 habits kept"), and
   the averages behind Details; this month's low-battery days when the
@@ -367,7 +389,8 @@ The web's `/community`, in its words (`WellnessCommunity`):
   — nothing is shared unless you choose."); then the Sunday letter when
   there is one; then the days, newest first: today for its pages, and
   each earlier day with mood, energy, the note, the habits kept and the
-  pages written that day. "Earlier days" adds fourteen.
+  pages written that day. The inventory opens with three day groups and
+  "Show all"; "Earlier days" adds fourteen.
 - **A page** shows "Let Mira read this" (then "Shared with Mira"), Edit
   and Delete; delete asks once, in the platform's dialog (the web asks
   "Sure?" in place). A page's day is the member's own.
@@ -535,7 +558,8 @@ server that isn't `https` is refused.
 
 From You: the pause row, search, "What would help right now?" with one
 card per theme that has something (the web's order), then that theme's
-exercises and reads. A read opens in place as plain text with its source,
+exercises and reads. Each growing group shows three behind "Show all". A
+read opens in place as plain text with its source,
 "Talk this over with Mira" and its paired exercise. The footnote says
 what the shelf is not, with 9-8-8.
 
@@ -558,7 +582,7 @@ withdrawing something live) needs a note; a topic says which sources
 must be approved first. After the desk loads and after each decision,
 the app makes what review let through findable by Mira; when the
 embedding model is down, a notice says how many items wait, with "Try
-again".
+again". Each review group shows three rows behind "Show all".
 
 ## The app lock
 
@@ -601,17 +625,20 @@ from You:
   wording to take, a diagnosis or medicine is pointed to the record.
   Each has "Keep as is"; none blocks adding the line.
 - **Links:** any line can point at a pause, an exercise, a path or a
-  read ("Link"), and opens it in one tap. While a move is written, FG5
+  read ("Link"), and opens it in one tap; each picker group shows three
+  choices behind "Show all". While a move is written, FG5
   offers the exercise or pause it names; the link goes with the line
   when it is added.
 - **Sign pairs (s5):** a move can answer a sign ("When …"); the section
-  shows each sign with the moves under it, then the rest.
+  shows each sign with the moves under it, then the rest; a section's
+  inventory shows three logical groups behind "Show all".
 - **Habits in links:** a line can link to a habit; opening it ticks the
   habit for today or sets its low-battery version. FG3 offers that
   version when a big move is linked to a habit.
 - **Earlier versions:** a version is kept when the member leaves the
-  guide after changing it (and before the list opens); "Bring back"
-  restores one and keeps the result as a new version.
+  guide after changing it (and before the list opens); the list shows
+  three behind "Show all", and "Bring back" restores one and keeps the
+  result as a new version.
 - **Notes for my provider** (app bar, and Your record's): the name on the
   account when there is one, the last 30 days in the member's own words
   and counts, the lines they ticked "In my provider notes" (s9, s5, s8),

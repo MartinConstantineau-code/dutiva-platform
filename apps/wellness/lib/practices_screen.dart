@@ -7,11 +7,12 @@
 import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
-import 'package:dutiva_l10n/wellness.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
 import 'failures.dart';
+import 'sections.dart';
+import 'strings.dart';
 import 'vault.dart';
 
 /// True while an exercise is starting or open: a second tap (or a second
@@ -80,16 +81,25 @@ class _PracticesScreenState extends State<PracticesScreen> {
               children: [
                 Text(context.t(WellnessExercise.hint), style: TextStyle(color: t.text2)),
                 const SizedBox(height: WellnessSpace.md),
-                for (final e in snap.data!)
-                  Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      key: ValueKey('exercise-${e.slug}'),
-                      title: Text(fr ? e.titleFr : e.titleEn),
-                      subtitle: Text(fr ? e.summaryFr : e.summaryEn),
-                      onTap: () => startExerciseFlow(context, widget.vault, e),
-                    ),
-                  ),
+                CappedList(
+                  count: snap.data!.length,
+                  cap: 3,
+                  toggleKey: 'practices-cap',
+                  row: (i) {
+                    final e = snap.data![i];
+                    return Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        key: ValueKey('exercise-${e.slug}'),
+                        title: Text(fr ? e.titleFr : e.titleEn),
+                        subtitle: Text(fr ? e.summaryFr : e.summaryEn),
+                        onTap: () => startExerciseFlow(context, widget.vault, e),
+                      ),
+                    );
+                  },
+                  showAllLabel: () => cappedShowAll(context, snap.data!.length),
+                  showFewerLabel: context.t(S.showFewer),
+                ),
               ],
             );
           },

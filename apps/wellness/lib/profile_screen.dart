@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'adaptive.dart';
 import 'community_screen.dart';
 import 'core_port.dart';
+import 'sections.dart';
 import 'failures.dart';
 import 'notes_screen.dart';
 import 'strings.dart';
@@ -280,13 +281,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       style: TextStyle(color: t.text, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: WellnessSpace.sm),
-                    for (final post in p.milestones)
-                      PostCard(
-                        key: ValueKey('profile-milestone-${post.id}'),
+                    CappedList(
+                      count: p.milestones.length,
+                      cap: 3,
+                      toggleKey: 'profile-milestones-cap',
+                      row: (i) => PostCard(
+                        key: ValueKey('profile-milestone-${p.milestones[i].id}'),
                         core: widget.core,
-                        post: post,
+                        post: p.milestones[i],
                         onChange: _load,
                       ),
+                      showAllLabel: () => cappedShowAll(context, p.milestones.length),
+                      showFewerLabel: context.t(S.showFewer),
+                    ),
                     const SizedBox(height: WellnessSpace.lg),
                   ],
                   Text(
@@ -297,13 +304,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   if (p.posts.isEmpty && p.milestones.isEmpty)
                     Text(context.t(S.profileEmpty), style: TextStyle(color: t.text2))
                   else
-                    for (final post in p.posts)
-                      PostCard(
-                        key: ValueKey('profile-post-${post.id}'),
+                    CappedList(
+                      count: p.posts.length,
+                      cap: 3,
+                      toggleKey: 'profile-posts-cap',
+                      row: (i) => PostCard(
+                        key: ValueKey('profile-post-${p.posts[i].id}'),
                         core: widget.core,
-                        post: post,
+                        post: p.posts[i],
                         onChange: _load,
                       ),
+                      showAllLabel: () => cappedShowAll(context, p.posts.length),
+                      showFewerLabel: context.t(S.showFewer),
+                    ),
                 ],
               ],
             ),

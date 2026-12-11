@@ -18,6 +18,8 @@ import 'adaptive.dart';
 import 'library_screen.dart';
 import 'reach_988.dart';
 import 'review_desk.dart';
+import 'sections.dart';
+import 'strings.dart';
 import 'vault.dart';
 
 /// The web's area order; areas it does not know follow, as they come.
@@ -158,27 +160,41 @@ class _KnowledgeCentreScreenState extends State<KnowledgeCentreScreen> {
                   const SizedBox(height: WellnessSpace.md),
                   Text(context.t(_area(area)), style: text.titleMedium),
                   const SizedBox(height: WellnessSpace.sm),
-                  for (final x in topics.where((x) => x.area == area))
-                    Card(
-                      key: ValueKey('topic-${x.slug}'),
-                      clipBehavior: Clip.antiAlias,
-                      child: ListTile(
-                        title: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (x.draft)
-                              const Padding(
-                                padding: EdgeInsets.only(bottom: WellnessSpace.xs),
-                                child: _Draft(),
+                  Builder(
+                    builder: (context) {
+                      final areaTopics = topics.where((x) => x.area == area).toList();
+                      return CappedList(
+                        count: areaTopics.length,
+                        cap: 3,
+                        toggleKey: 'knowledge-$area-cap',
+                        row: (i) {
+                          final x = areaTopics[i];
+                          return Card(
+                            key: ValueKey('topic-${x.slug}'),
+                            clipBehavior: Clip.antiAlias,
+                            child: ListTile(
+                              title: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (x.draft)
+                                    const Padding(
+                                      padding: EdgeInsets.only(bottom: WellnessSpace.xs),
+                                      child: _Draft(),
+                                    ),
+                                  Text(fr ? x.titleFr : x.titleEn),
+                                ],
                               ),
-                            Text(fr ? x.titleFr : x.titleEn),
-                          ],
-                        ),
-                        subtitle: Text(fr ? x.summaryFr : x.summaryEn),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () => openTopic(context, widget.vault, x),
-                      ),
-                    ),
+                              subtitle: Text(fr ? x.summaryFr : x.summaryEn),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () => openTopic(context, widget.vault, x),
+                            ),
+                          );
+                        },
+                        showAllLabel: () => cappedShowAll(context, areaTopics.length),
+                        showFewerLabel: context.t(S.showFewer),
+                      );
+                    },
+                  ),
                 ],
               const _Footnote(),
             ],

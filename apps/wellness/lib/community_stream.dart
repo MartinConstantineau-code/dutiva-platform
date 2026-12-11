@@ -15,6 +15,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'adaptive.dart';
 import 'community_screen.dart';
 import 'live.dart';
+import 'sections.dart';
 import 'strings.dart';
 import 'vault.dart';
 
@@ -454,31 +455,40 @@ class _CommunityStreamState extends State<CommunityStream> {
                 style: quiet,
               ),
             ),
-          for (final p in posts)
-            _Arrive(
-              key: ValueKey('arrive-${p.id}'),
-              fresh: _fresh.contains(p.id),
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
-                child: PostCard(
-                  core: widget.vault.core,
-                  post: p,
-                  me: me,
-                  room: rooms[p.spaceId],
-                  onMira: () => widget.vault.mira.open(),
-                  onChange: _load,
-                  onOpen: () => _push(
-                    ThreadScreen(
-                      core: widget.vault.core,
-                      postId: p.id,
-                      roomName: rooms[p.spaceId] ?? '',
-                      me: me,
-                      onMira: () => widget.vault.mira.open(),
+          CappedList(
+            count: posts.length,
+            cap: 3,
+            toggleKey: 'stream-posts-cap',
+            row: (i) {
+              final p = posts[i];
+              return _Arrive(
+                key: ValueKey('arrive-${p.id}'),
+                fresh: _fresh.contains(p.id),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
+                  child: PostCard(
+                    core: widget.vault.core,
+                    post: p,
+                    me: me,
+                    room: rooms[p.spaceId],
+                    onMira: () => widget.vault.mira.open(),
+                    onChange: _load,
+                    onOpen: () => _push(
+                      ThreadScreen(
+                        core: widget.vault.core,
+                        postId: p.id,
+                        roomName: rooms[p.spaceId] ?? '',
+                        me: me,
+                        onMira: () => widget.vault.mira.open(),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
+              );
+            },
+            showAllLabel: () => cappedShowAll(context, posts.length),
+            showFewerLabel: context.t(S.showFewer),
+          ),
         ],
       ),
     );

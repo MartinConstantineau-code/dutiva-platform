@@ -34,6 +34,7 @@ import 'live.dart';
 import 'failures.dart';
 import 'notes_screen.dart';
 import 'photo.dart';
+import 'sections.dart';
 import 'strings.dart' show S;
 import 'vault.dart';
 
@@ -153,8 +154,14 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 context.t(WellnessCommunity.anonNote),
                 style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.bodySmall),
               ),
-              // The grove, to its end; the rooms (or the name) below it.
+              // What needs setting up leads; reading waits below it.
               const SizedBox(height: WellnessSpace.xl),
+              if (!named)
+                KeyedSubtree(
+                  key: _roomsKey,
+                  child: _HandleSetup(core: core, existing: me, onDone: _load),
+                ),
+              if (!named) const SizedBox(height: WellnessSpace.xl),
               CommunityStream(
                 key: ValueKey('circles-stream-$_streamGen'),
                 vault: widget.vault,
@@ -163,39 +170,49 @@ class _CommunityScreenState extends State<CommunityScreen> {
               ),
               const CaughtUp(),
               const SizedBox(height: WellnessSpace.xxl),
-              if (!named)
-                KeyedSubtree(
-                  key: _roomsKey,
-                  child: _HandleSetup(core: core, existing: me, onDone: _load),
-                )
-              else ...[
-                Text(
-                  context.t(WellnessCommunity.waysTitle),
-                  style: TextStyle(color: t.text3, fontWeight: FontWeight.w600),
-                ),
-                for (final (title, hint) in WellnessCommunity.ways)
-                  ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(context.t(title)),
-                    subtitle: Text(context.t(hint)),
-                  ),
-                const SizedBox(height: WellnessSpace.md),
+              if (named) ...[
                 Text(
                   context.t(WellnessCommunity.rooms),
                   key: _roomsKey,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                for (final s in _spaces)
-                  _RoomCard(
-                    space: s,
+                CappedList(
+                  count: _spaces.length,
+                  cap: 3,
+                  toggleKey: 'rooms-cap',
+                  row: (i) => _RoomCard(
+                    space: _spaces[i],
                     me: me,
                     core: core,
                     onChange: _load,
                     onMira: () => widget.vault.mira.open(),
                   ),
-                const SizedBox(height: WellnessSpace.xl),
-                _BotsSwitch(core: core),
+                  showAllLabel: () => cappedShowAll(context, _spaces.length),
+                  showFewerLabel: context.t(S.showFewer),
+                ),
+                const SizedBox(height: WellnessSpace.lg),
+                Disclosure(
+                  title: context.t(WellnessCommunity.waysTitle),
+                  count: scanCount(context, WellnessCommunity.ways.length),
+                  toggleKey: 'circles-ways-toggle',
+                  child: Column(
+                    children: [
+                      for (final (title, hint) in WellnessCommunity.ways)
+                        ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(context.t(title)),
+                          subtitle: Text(context.t(hint)),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: WellnessSpace.sm),
+                Disclosure(
+                  title: context.t(WellnessCommunity.botsToggle),
+                  toggleKey: 'circles-settings-toggle',
+                  child: _BotsSwitch(core: core),
+                ),
               ],
               const SizedBox(height: WellnessSpace.lg),
               LearnLinks(vault: widget.vault, id: 'circles-learn'),
@@ -609,28 +626,37 @@ class _RoomScreenState extends State<RoomScreen> {
                                 style: TextStyle(color: t.text2),
                               ),
                             ),
-                          for (final f in found)
-                            ListTile(
-                              key: ValueKey('found-${f.id}'),
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(f.body, maxLines: 2, overflow: TextOverflow.ellipsis),
-                              subtitle: Text(
-                                f.parentId == null
-                                    ? f.handleText
-                                    : '${f.handleText} · ${context.t(WellnessCommunity.searchReply)}',
-                              ),
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => ThreadScreen(
-                                    core: widget.core,
-                                    postId: f.parentId ?? f.id,
-                                    roomName: _name(context, s),
-                                    me: widget.me,
-                                    onMira: widget.onMira,
+                          CappedList(
+                            count: found.length,
+                            cap: 3,
+                            toggleKey: 'room-found-cap',
+                            row: (i) {
+                              final f = found[i];
+                              return ListTile(
+                                key: ValueKey('found-${f.id}'),
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(f.body, maxLines: 2, overflow: TextOverflow.ellipsis),
+                                subtitle: Text(
+                                  f.parentId == null
+                                      ? f.handleText
+                                      : '${f.handleText} · ${context.t(WellnessCommunity.searchReply)}',
+                                ),
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => ThreadScreen(
+                                      core: widget.core,
+                                      postId: f.parentId ?? f.id,
+                                      roomName: _name(context, s),
+                                      me: widget.me,
+                                      onMira: widget.onMira,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
+                              );
+                            },
+                            showAllLabel: () => cappedShowAll(context, found.length),
+                            showFewerLabel: context.t(S.showFewer),
+                          ),
                         ],
                       ],
                       const SizedBox(height: WellnessSpace.md),
@@ -639,25 +665,34 @@ class _RoomScreenState extends State<RoomScreen> {
                           context.t(WellnessCommunity.roomEmpty),
                           style: TextStyle(color: t.text2),
                         ),
-                      for (final p in threads)
-                        PostCard(
-                          core: widget.core,
-                          post: p,
-                          me: widget.me,
-                          onMira: widget.onMira,
-                          onOpen: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => ThreadScreen(
-                                core: widget.core,
-                                postId: p.id,
-                                roomName: _name(context, s),
-                                me: widget.me,
-                                onMira: widget.onMira,
+                      CappedList(
+                        count: threads.length,
+                        cap: 3,
+                        toggleKey: 'room-threads-cap',
+                        row: (i) {
+                          final p = threads[i];
+                          return PostCard(
+                            core: widget.core,
+                            post: p,
+                            me: widget.me,
+                            onMira: widget.onMira,
+                            onOpen: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => ThreadScreen(
+                                  core: widget.core,
+                                  postId: p.id,
+                                  roomName: _name(context, s),
+                                  me: widget.me,
+                                  onMira: widget.onMira,
+                                ),
                               ),
                             ),
-                          ),
-                          onChange: _load,
-                        ),
+                            onChange: _load,
+                          );
+                        },
+                        showAllLabel: () => cappedShowAll(context, threads.length),
+                        showFewerLabel: context.t(S.showFewer),
+                      ),
                       if (_hasOlder)
                         TextButton(
                           onPressed: _older,

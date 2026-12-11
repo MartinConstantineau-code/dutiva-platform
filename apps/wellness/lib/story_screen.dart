@@ -29,6 +29,7 @@ import 'milestones.dart';
 import 'mood_chart.dart';
 import 'paths_card.dart';
 import 'record_screen.dart';
+import 'sections.dart';
 import 'settings.dart';
 import 'social_shelves.dart';
 import 'strings.dart';
@@ -120,7 +121,7 @@ class _StoryScreenState extends State<StoryScreen> {
         var tries = 0;
         void bringIn() {
           if (_daysKey.currentContext case final c?) {
-            Scrollable.ensureVisible(c, duration: Duration.zero, alignment: 1);
+            Scrollable.ensureVisible(c, duration: Duration.zero);
             _write.value++;
             return;
           }
@@ -282,6 +283,33 @@ class _StoryScreenState extends State<StoryScreen> {
                     ),
                   ),
                   const SizedBox(height: WellnessSpace.md),
+                  if (!focus) ...[
+                    SectionLabel(context.t(S.needsYou)),
+                    if (vault.waiting > 0)
+                      Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: ListTile(
+                          key: const ValueKey('story-waiting'),
+                          leading: Icon(LucideIcons.leaf, color: t.accentStrong),
+                          title: Text(
+                            hideCounts
+                                ? context.t(S.waitingWords)
+                                : context.tf(S.waiting, {'n': '${vault.waiting}'}),
+                          ),
+                          trailing: Icon(LucideIcons.chevronRight, size: 16, color: t.text3),
+                          onTap: () => open(MemoriesScreen(vault: vault)),
+                        ),
+                      )
+                    else
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
+                        child: Text(
+                          context.t(S.nothingNeedsYou),
+                          style: TextStyle(color: t.text2, height: 1.5),
+                        ),
+                      ),
+                    const SizedBox(height: WellnessSpace.md),
+                  ],
                   if (!focus)
                     LayoutBuilder(
                       builder: (context, box) {
@@ -313,46 +341,55 @@ class _StoryScreenState extends State<StoryScreen> {
                         );
                       },
                     ),
-                  if (!focus) ...[
-                    const SizedBox(height: WellnessSpace.lg),
-                    const ArtBanner('assets/art/journey_seedbed.webp', aspect: 2),
-                  ],
-                  // The concept's order (ADR-0010): who can see it first,
-                  // then the weeks, the patterns, the path and the days.
-                  if (!vault.preview && !focus) ...[
-                    const SizedBox(height: WellnessSpace.lg),
-                    JourneyPrivacyCard(vault: vault),
-                  ],
-                  if (!focus) const SizedBox(height: WellnessSpace.lg),
-                  if (!focus) GlanceCard(vault: vault),
-                  if (!focus) const SizedBox(height: WellnessSpace.lg),
-                  if (!focus) MoodChartCard(vault: vault),
-                  if (!vault.preview && !focus) ...[
-                    const SizedBox(height: WellnessSpace.lg),
-                    _Patterns(vault: vault),
-                    const SizedBox(height: WellnessSpace.lg),
-                    MilestonesCard(vault: vault, pathsChanged: _pathsChanged),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton.icon(
-                        key: const ValueKey('milestone-mark'),
-                        onPressed: () => openRecord(context, vault),
-                        icon: Icon(LucideIcons.leaf, size: 14, color: t.gold),
-                        label: Text(context.t(S.milestoneMark)),
-                      ),
-                    ),
-                    const SizedBox(height: WellnessSpace.lg),
-                    PathsCard(
-                      vault: vault,
-                      now: now ?? DateTime.now,
-                      onChanged: () => _pathsChanged.value++,
-                    ),
-                  ],
                   const SizedBox(height: WellnessSpace.xl),
                   SizedBox(
                     key: _daysKey,
                     child: YourDays(vault: vault, write: _write),
                   ),
+                  if (!focus) ...[
+                    const SizedBox(height: WellnessSpace.xl),
+                    Disclosure(
+                      title: context.t(S.referenceSection),
+                      count: scanCount(context, vault.preview ? 2 : 6),
+                      toggleKey: 'story-reference-toggle',
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: WellnessSpace.sm),
+                          const ArtBanner('assets/art/journey_seedbed.webp', aspect: 2),
+                          if (!vault.preview) ...[
+                            const SizedBox(height: WellnessSpace.lg),
+                            JourneyPrivacyCard(vault: vault),
+                          ],
+                          const SizedBox(height: WellnessSpace.lg),
+                          GlanceCard(vault: vault),
+                          const SizedBox(height: WellnessSpace.lg),
+                          MoodChartCard(vault: vault),
+                          if (!vault.preview) ...[
+                            const SizedBox(height: WellnessSpace.lg),
+                            _Patterns(vault: vault),
+                            const SizedBox(height: WellnessSpace.lg),
+                            MilestonesCard(vault: vault, pathsChanged: _pathsChanged),
+                            Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: TextButton.icon(
+                                key: const ValueKey('milestone-mark'),
+                                onPressed: () => openRecord(context, vault),
+                                icon: Icon(LucideIcons.leaf, size: 14, color: t.gold),
+                                label: Text(context.t(S.milestoneMark)),
+                              ),
+                            ),
+                            const SizedBox(height: WellnessSpace.lg),
+                            PathsCard(
+                              vault: vault,
+                              now: now ?? DateTime.now,
+                              onChanged: () => _pathsChanged.value++,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

@@ -16,6 +16,8 @@ import 'library_screen.dart';
 import 'pause_screen.dart';
 import 'practices_screen.dart';
 import 'record_screen.dart';
+import 'sections.dart';
+import 'strings.dart';
 import 'vault.dart';
 
 const _practices = ['breathe', 'box', 'ground', 'soften'];
@@ -278,6 +280,9 @@ Future<(String, String)?> pickLink(
         title: Text(label),
         onTap: () => Navigator.of(c).pop((type, ref)),
       );
+      final exercises = cat?.exercises ?? const <Exercise>[];
+      final paths = cat?.paths ?? const <GrowthPath>[];
+      final reads = cat?.reads ?? const <LibraryRead>[];
       return ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.8),
         child: ListView(
@@ -299,26 +304,74 @@ Future<(String, String)?> pickLink(
               ),
             if (habits.isNotEmpty) ...[
               heading(WellnessGuide.linkHabit),
-              for (final h in habits) option('habit', h.id, h.name),
+              CappedList(
+                count: habits.length,
+                cap: 3,
+                toggleKey: 'link-habits-cap',
+                row: (i) => option('habit', habits[i].id, habits[i].name),
+                showAllLabel: () => cappedShowAll(c, habits.length),
+                showFewerLabel: c.t(S.showFewer),
+              ),
             ],
             if (record.isNotEmpty) ...[
               heading(WellnessGuide.linkRecord),
-              for (final r in record) option('record', r.id, r.title),
+              CappedList(
+                count: record.length,
+                cap: 3,
+                toggleKey: 'link-record-cap',
+                row: (i) => option('record', record[i].id, record[i].title),
+                showAllLabel: () => cappedShowAll(c, record.length),
+                showFewerLabel: c.t(S.showFewer),
+              ),
             ],
             heading(WellnessGuide.linkKinds['practice']!),
-            for (final id in _practices) option('practice', id, c.t(WellnessPause.titles[id]!)),
-            if (cat?.exercises.isNotEmpty ?? false) ...[
+            CappedList(
+              count: _practices.length,
+              cap: 3,
+              toggleKey: 'link-practices-cap',
+              row: (i) =>
+                  option('practice', _practices[i], c.t(WellnessPause.titles[_practices[i]]!)),
+              showAllLabel: () => cappedShowAll(c, _practices.length),
+              showFewerLabel: c.t(S.showFewer),
+            ),
+            if (exercises.isNotEmpty) ...[
               heading(WellnessGuide.linkKinds['exercise']!),
-              for (final e in cat!.exercises)
-                option('exercise', e.slug, fr ? e.titleFr : e.titleEn),
+              CappedList(
+                count: exercises.length,
+                cap: 3,
+                toggleKey: 'link-exercises-cap',
+                row: (i) {
+                  final e = exercises[i];
+                  return option('exercise', e.slug, fr ? e.titleFr : e.titleEn);
+                },
+                showAllLabel: () => cappedShowAll(c, exercises.length),
+                showFewerLabel: c.t(S.showFewer),
+              ),
             ],
-            if (cat?.paths.isNotEmpty ?? false) ...[
+            if (paths.isNotEmpty) ...[
               heading(WellnessGuide.linkKinds['path']!),
-              for (final p in cat!.paths) option('path', p.slug, fr ? p.titleFr : p.titleEn),
+              CappedList(
+                count: paths.length,
+                cap: 3,
+                toggleKey: 'link-paths-cap',
+                row: (i) {
+                  final p = paths[i];
+                  return option('path', p.slug, fr ? p.titleFr : p.titleEn);
+                },
+                showAllLabel: () => cappedShowAll(c, paths.length),
+                showFewerLabel: c.t(S.showFewer),
+              ),
             ],
-            if (cat?.reads.isNotEmpty ?? false) ...[
+            if (reads.isNotEmpty) ...[
               heading(WellnessGuide.linkKinds['read']!),
-              for (final r in cat!.reads) option('read', r.slug, r.title),
+              CappedList(
+                count: reads.length,
+                cap: 3,
+                toggleKey: 'link-reads-cap',
+                row: (i) => option('read', reads[i].slug, reads[i].title),
+                showAllLabel: () => cappedShowAll(c, reads.length),
+                showFewerLabel: c.t(S.showFewer),
+              ),
             ],
           ],
         ),

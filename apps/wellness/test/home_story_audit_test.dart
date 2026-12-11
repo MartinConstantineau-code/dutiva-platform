@@ -38,6 +38,16 @@ Future<Vault> pumpApp(WidgetTester tester, FakeCore core, {String language = 'en
 Future<void> goTo(WidgetTester tester, Msg place) async {
   await tester.tap(find.text(place.en).last);
   await tester.pumpAndSettle();
+  if (identical(place, S.placeStory)) {
+    final reference = find.byKey(const ValueKey('story-reference-toggle'));
+    await tester.scrollUntilVisible(
+      reference,
+      200,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+    await tester.tap(reference);
+    await tester.pumpAndSettle();
+  }
 }
 
 /// Scrolls a list until [finder] is built and laid out on screen.

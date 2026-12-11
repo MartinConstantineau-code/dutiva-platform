@@ -54,6 +54,7 @@ import 'strings.dart' show S;
 import 'community_screen.dart';
 import 'mira.dart';
 import 'pause_screen.dart';
+import 'sections.dart';
 import 'settings.dart';
 import 'vault.dart';
 import 'visibility.dart';
@@ -714,11 +715,17 @@ class _DayMode extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  for (final l in notes)
-                    Padding(
+                  CappedList(
+                    count: notes.length,
+                    cap: 3,
+                    toggleKey: 'checkin-mode-notes-$mode-cap',
+                    row: (i) => Padding(
                       padding: const EdgeInsets.only(top: WellnessSpace.xs),
-                      child: Text(l.body, style: TextStyle(color: t.text, height: 1.5)),
+                      child: Text(notes[i].body, style: TextStyle(color: t.text, height: 1.5)),
                     ),
+                    showAllLabel: () => cappedShowAll(context, notes.length),
+                    showFewerLabel: context.t(S.showFewer),
+                  ),
                 ],
               ),
             ),

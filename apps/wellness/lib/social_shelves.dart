@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'adaptive.dart';
 import 'community_screen.dart';
 import 'core_port.dart';
+import 'sections.dart';
 import 'strings.dart';
 
 /// The topics the member follows, and the server's fixed list to add from.
@@ -91,19 +92,22 @@ class _TopicsShelfScreenState extends State<TopicsShelfScreen> {
               if (all == null || mine == null)
                 const Center(child: CircularProgressIndicator.adaptive())
               else
-                Wrap(
-                  spacing: WellnessSpace.sm,
-                  runSpacing: WellnessSpace.sm,
-                  children: [
-                    for (final topic in all)
-                      FilterChip(
-                        key: ValueKey('topic-${topic.key}'),
-                        label: Text(context.isFrench ? topic.nameFr : topic.nameEn),
-                        selected: chosen.contains(topic.key),
-                        showCheckmark: false,
-                        onSelected: (on) => _set(topic.key, on),
-                      ),
-                  ],
+                CappedWrap(
+                  count: all.length,
+                  cap: 3,
+                  toggleKey: 'topics-cap',
+                  item: (i) {
+                    final topic = all[i];
+                    return FilterChip(
+                      key: ValueKey('topic-${topic.key}'),
+                      label: Text(context.isFrench ? topic.nameFr : topic.nameEn),
+                      selected: chosen.contains(topic.key),
+                      showCheckmark: false,
+                      onSelected: (on) => _set(topic.key, on),
+                    );
+                  },
+                  showAllLabel: () => cappedShowAll(context, all.length),
+                  showFewerLabel: context.t(S.showFewer),
                 ),
               if (blocked.isNotEmpty) ...[
                 const SizedBox(height: WellnessSpace.xl),
@@ -111,23 +115,32 @@ class _TopicsShelfScreenState extends State<TopicsShelfScreen> {
                   context.t(S.topicsBlocked),
                   style: TextStyle(color: t.text2, fontWeight: FontWeight.w600),
                 ),
-                for (final key in blocked)
-                  ListTile(
-                    key: ValueKey('blocked-topic-$key'),
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      names[key] == null
-                          ? key
-                          : context.isFrench
-                          ? names[key]!.nameFr
-                          : names[key]!.nameEn,
-                    ),
-                    trailing: TextButton(
-                      key: ValueKey('undo-topic-$key'),
-                      onPressed: () => _unblock(key),
-                      child: Text(context.t(S.undo)),
-                    ),
-                  ),
+                CappedList(
+                  count: blocked.length,
+                  cap: 3,
+                  toggleKey: 'blocked-topics-cap',
+                  row: (i) {
+                    final key = blocked[i];
+                    return ListTile(
+                      key: ValueKey('blocked-topic-$key'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        names[key] == null
+                            ? key
+                            : context.isFrench
+                            ? names[key]!.nameFr
+                            : names[key]!.nameEn,
+                      ),
+                      trailing: TextButton(
+                        key: ValueKey('undo-topic-$key'),
+                        onPressed: () => _unblock(key),
+                        child: Text(context.t(S.undo)),
+                      ),
+                    );
+                  },
+                  showAllLabel: () => cappedShowAll(context, blocked.length),
+                  showFewerLabel: context.t(S.showFewer),
+                ),
               ],
             ],
           ),
@@ -182,11 +195,17 @@ class _SavedShelfScreenState extends State<SavedShelfScreen> {
                 else if (posts.isEmpty)
                   Text(context.t(S.profileEmpty), style: TextStyle(color: t.text2))
                 else
-                  for (final post in posts)
-                    Padding(
+                  CappedList(
+                    count: posts.length,
+                    cap: 3,
+                    toggleKey: 'saved-posts-cap',
+                    row: (i) => Padding(
                       padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
-                      child: PostCard(core: widget.core, post: post, onChange: _load),
+                      child: PostCard(core: widget.core, post: posts[i], onChange: _load),
                     ),
+                    showAllLabel: () => cappedShowAll(context, posts.length),
+                    showFewerLabel: context.t(S.showFewer),
+                  ),
               ],
             ),
           ),

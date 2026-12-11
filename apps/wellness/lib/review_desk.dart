@@ -20,6 +20,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'adaptive.dart';
 import 'core_port.dart';
 import 'failures.dart';
+import 'sections.dart';
+import 'strings.dart';
 
 class ReviewDeskScreen extends StatefulWidget {
   const ReviewDeskScreen({super.key, required this.core});
@@ -169,16 +171,44 @@ class _ReviewDeskScreenState extends State<ReviewDeskScreen> {
                 ),
               if (draftsA.isNotEmpty) ...[
                 heading(WellnessReview.sourcesTitle, WellnessReview.sourcesHint),
-                for (final a in draftsA) _AppraisalCard(core: widget.core, a: a, onDone: _load),
+                CappedList(
+                  count: draftsA.length,
+                  cap: 3,
+                  toggleKey: 'review-draft-sources-cap',
+                  row: (i) => _AppraisalCard(core: widget.core, a: draftsA[i], onDone: _load),
+                  showAllLabel: () => cappedShowAll(context, draftsA.length),
+                  showFewerLabel: context.t(S.showFewer),
+                ),
               ],
               if (draftsT.isNotEmpty) ...[
                 heading(WellnessReview.topicsTitle, WellnessReview.topicsHint),
-                for (final x in draftsT) _TopicCard(core: widget.core, topic: x, onDone: _load),
+                CappedList(
+                  count: draftsT.length,
+                  cap: 3,
+                  toggleKey: 'review-draft-topics-cap',
+                  row: (i) => _TopicCard(core: widget.core, topic: draftsT[i], onDone: _load),
+                  showAllLabel: () => cappedShowAll(context, draftsT.length),
+                  showFewerLabel: context.t(S.showFewer),
+                ),
               ],
               if (liveA.isNotEmpty || liveT.isNotEmpty) ...[
                 heading(WellnessReview.liveTitle, WellnessReview.liveHint),
-                for (final a in liveA) _AppraisalCard(core: widget.core, a: a, onDone: _load),
-                for (final x in liveT) _TopicCard(core: widget.core, topic: x, onDone: _load),
+                CappedList(
+                  count: liveA.length,
+                  cap: 3,
+                  toggleKey: 'review-live-sources-cap',
+                  row: (i) => _AppraisalCard(core: widget.core, a: liveA[i], onDone: _load),
+                  showAllLabel: () => cappedShowAll(context, liveA.length),
+                  showFewerLabel: context.t(S.showFewer),
+                ),
+                CappedList(
+                  count: liveT.length,
+                  cap: 3,
+                  toggleKey: 'review-live-topics-cap',
+                  row: (i) => _TopicCard(core: widget.core, topic: liveT[i], onDone: _load),
+                  showAllLabel: () => cappedShowAll(context, liveT.length),
+                  showFewerLabel: context.t(S.showFewer),
+                ),
               ],
             ],
           ],

@@ -171,6 +171,14 @@ void main() {
   testWidgets('the card in Story sits with the chart and the milestones', (tester) async {
     await pumpApp(tester, core: await sharedCore());
     await goTo(tester, S.placeStory);
+    final reference = find.byKey(const ValueKey('story-reference-toggle'));
+    await tester.scrollUntilVisible(
+      reference,
+      200,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+    await tester.tap(reference);
+    await tester.pumpAndSettle();
     await scrollTo(tester, find.byKey(const ValueKey('journey-privacy')));
     expect(find.text(WellnessData.journeyTitle.en), findsOneWidget);
     expect(find.byKey(const ValueKey('journey-privacy-mood_chart')), findsOneWidget);

@@ -23,6 +23,8 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'sections.dart';
+import 'strings.dart';
 import 'vault.dart';
 
 /// What a milestone is a moment of.
@@ -185,33 +187,43 @@ class _MilestonesCardState extends State<MilestonesCard> with AutomaticKeepAlive
                 style: TextStyle(color: t.text2, height: 1.6),
               )
             else
-              for (final (i, m) in milestones.indexed) ...[
-                if (i > 0) const SizedBox(height: WellnessSpace.md),
-                Column(
-                  key: ValueKey('milestone-$i'),
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      loc.formatMediumDate(m.day),
-                      style: TextStyle(
-                        color: t.text2,
-                        fontSize: WellnessTypeScale.label,
-                        fontWeight: FontWeight.w600,
-                      ),
+              CappedList(
+                count: milestones.length,
+                cap: 3,
+                toggleKey: 'milestones-cap',
+                row: (i) {
+                  final m = milestones[i];
+                  return Padding(
+                    padding: EdgeInsets.only(top: i > 0 ? WellnessSpace.md : 0),
+                    child: Column(
+                      key: ValueKey('milestone-$i'),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          loc.formatMediumDate(m.day),
+                          style: TextStyle(
+                            color: t.text2,
+                            fontSize: WellnessTypeScale.label,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          m.kind == MilestoneKind.path
+                              ? context.tf(WellnessStory.milestonePathFinished, {
+                                  'path': fr ? m.titleFr : m.titleEn,
+                                })
+                              : fr
+                              ? m.titleFr
+                              : m.titleEn,
+                          style: TextStyle(color: t.text, height: 1.5),
+                        ),
+                      ],
                     ),
-                    Text(
-                      m.kind == MilestoneKind.path
-                          ? context.tf(WellnessStory.milestonePathFinished, {
-                              'path': fr ? m.titleFr : m.titleEn,
-                            })
-                          : fr
-                          ? m.titleFr
-                          : m.titleEn,
-                      style: TextStyle(color: t.text, height: 1.5),
-                    ),
-                  ],
-                ),
-              ],
+                  );
+                },
+                showAllLabel: () => cappedShowAll(context, milestones.length),
+                showFewerLabel: context.t(S.showFewer),
+              ),
           ],
         ),
       ),

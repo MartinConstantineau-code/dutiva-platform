@@ -26,6 +26,8 @@ import 'knowledge_screen.dart';
 import 'pause_screen.dart';
 import 'practices_screen.dart';
 import 'reach_988.dart';
+import 'sections.dart';
+import 'strings.dart';
 import 'vault.dart';
 
 /// The web's theme order; unknown themes sort before "other".
@@ -184,6 +186,68 @@ class _LibraryScreenState extends State<LibraryScreen> {
         WellnessLibrary.themes[key] ??
         Msg(key.replaceAll(RegExp('[-_]'), ' '), key.replaceAll(RegExp('[-_]'), ' '));
 
+    List<Widget> themeSection(String th) {
+      final themeExercises = shownEx
+          .where((e) => _exerciseTheme(e, reads ?? const <LibraryRead>[]) == th)
+          .toList();
+      final themeReads = shownReads.where((r) => themeOf(r) == th).toList();
+      return [
+        const SizedBox(height: WellnessSpace.md),
+        Text(context.t(themeLabel(th)), style: text.titleMedium),
+        if (themeExercises.isNotEmpty)
+          CappedList(
+            count: themeExercises.length,
+            cap: 3,
+            toggleKey: 'library-exercises-$th-cap',
+            row: (i) {
+              final e = themeExercises[i];
+              return Card(
+                key: ValueKey('lib-exercise-${e.slug}'),
+                child: ListTile(
+                  title: Text(fr ? e.titleFr : e.titleEn),
+                  subtitle: Text(
+                    '${fr ? e.summaryFr : e.summaryEn}\n'
+                    '${context.tf(WellnessLibrary.aboutMinutes, {'n': '${e.stepsEn.length < 2 ? 2 : e.stepsEn.length}'})}',
+                  ),
+                  isThreeLine: true,
+                  trailing: FilledButton(
+                    onPressed: () => _start(e),
+                    child: Text(context.t(WellnessPaths.start)),
+                  ),
+                ),
+              );
+            },
+            showAllLabel: () => cappedShowAll(context, themeExercises.length),
+            showFewerLabel: context.t(S.showFewer),
+          ),
+        if (themeReads.isNotEmpty)
+          CappedList(
+            count: themeReads.length,
+            cap: 3,
+            toggleKey: 'library-reads-$th-cap',
+            row: (i) {
+              final r = themeReads[i];
+              return _ReadCard(
+                read: r,
+                open: _open == r.slug,
+                exercise: (exercises ?? const <Exercise>[])
+                    .where((e) => e.slug == r.exerciseSlug)
+                    .firstOrNull,
+                onToggle: () => setState(() => _open = _open == r.slug ? null : r.slug),
+                onMira: widget.vault.preview
+                    ? null
+                    : () => widget.vault.mira.open(
+                        context.tf(WellnessLibrary.talkSeed, {'title': r.title}),
+                      ),
+                onExercise: _start,
+              );
+            },
+            showAllLabel: () => cappedShowAll(context, themeReads.length),
+            showFewerLabel: context.t(S.showFewer),
+          ),
+      ];
+    }
+
     return Scaffold(
       appBar: AppBar(title: Text(context.t(WellnessLibrary.title))),
       body: ReadingColumn(
@@ -303,49 +367,26 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 if (foundTopics.isNotEmpty) ...[
                   const SizedBox(height: WellnessSpace.md),
                   Text(context.t(WellnessKnowledge.searchTitle), style: text.titleMedium),
-                  for (final x in foundTopics)
-                    Card(
-                      key: ValueKey('found-topic-${x.slug}'),
-                      clipBehavior: Clip.antiAlias,
-                      child: ListTile(
-                        title: Text(fr ? x.titleFr : x.titleEn),
-                        onTap: () => openTopic(context, widget.vault, x),
-                      ),
-                    ),
-                ],
-                for (final th in open) ...[
-                  const SizedBox(height: WellnessSpace.md),
-                  Text(context.t(themeLabel(th)), style: text.titleMedium),
-                  for (final e in shownEx.where((e) => _exerciseTheme(e, reads) == th))
-                    Card(
-                      key: ValueKey('lib-exercise-${e.slug}'),
-                      child: ListTile(
-                        title: Text(fr ? e.titleFr : e.titleEn),
-                        subtitle: Text(
-                          '${fr ? e.summaryFr : e.summaryEn}\n'
-                          '${context.tf(WellnessLibrary.aboutMinutes, {'n': '${e.stepsEn.length < 2 ? 2 : e.stepsEn.length}'})}',
+                  CappedList(
+                    count: foundTopics.length,
+                    cap: 3,
+                    toggleKey: 'library-found-topics-cap',
+                    row: (i) {
+                      final x = foundTopics[i];
+                      return Card(
+                        key: ValueKey('found-topic-${x.slug}'),
+                        clipBehavior: Clip.antiAlias,
+                        child: ListTile(
+                          title: Text(fr ? x.titleFr : x.titleEn),
+                          onTap: () => openTopic(context, widget.vault, x),
                         ),
-                        isThreeLine: true,
-                        trailing: FilledButton(
-                          onPressed: () => _start(e),
-                          child: Text(context.t(WellnessPaths.start)),
-                        ),
-                      ),
-                    ),
-                  for (final r in shownReads.where((r) => themeOf(r) == th))
-                    _ReadCard(
-                      read: r,
-                      open: _open == r.slug,
-                      exercise: exercises.where((e) => e.slug == r.exerciseSlug).firstOrNull,
-                      onToggle: () => setState(() => _open = _open == r.slug ? null : r.slug),
-                      onMira: widget.vault.preview
-                          ? null
-                          : () => widget.vault.mira.open(
-                              context.tf(WellnessLibrary.talkSeed, {'title': r.title}),
-                            ),
-                      onExercise: _start,
-                    ),
+                      );
+                    },
+                    showAllLabel: () => cappedShowAll(context, foundTopics.length),
+                    showFewerLabel: context.t(S.showFewer),
+                  ),
                 ],
+                for (final th in open) ...themeSection(th),
               ],
               const SizedBox(height: WellnessSpace.xl),
               Text988(

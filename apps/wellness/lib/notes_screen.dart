@@ -17,6 +17,8 @@ import 'core_port.dart';
 import 'failures.dart';
 import 'live.dart';
 import 'photo.dart';
+import 'sections.dart';
+import 'strings.dart';
 
 class NotesScreen extends StatefulWidget {
   const NotesScreen({
@@ -187,147 +189,208 @@ class _NotesScreenState extends State<NotesScreen> {
                         context.t(WellnessCommunity.notesSubtitle),
                         style: TextStyle(color: t.text2, height: 1.5),
                       ),
-                      if (inbox.incoming.isNotEmpty) ...[
-                        heading(WellnessCommunity.noteRequests),
-                        for (final r in inbox.incoming)
-                          Card(
-                            key: ValueKey('request-${r.id}'),
-                            child: Padding(
-                              padding: const EdgeInsets.all(WellnessSpace.lg),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    context.tf(WellnessCommunity.noteRequestLine, {
-                                      'handle': r.senderHandle,
-                                    }),
-                                    style: const TextStyle(fontWeight: FontWeight.w600),
-                                  ),
-                                  const SizedBox(height: WellnessSpace.xs),
-                                  Text(r.body),
-                                  if (r.mediaPath case final p?)
-                                    CommunityPhoto(core: widget.core, path: p),
-                                  Wrap(
-                                    spacing: WellnessSpace.sm,
+                      if (inbox.incoming.isNotEmpty)
+                        Disclosure(
+                          title: context.t(WellnessCommunity.noteRequests),
+                          count: scanCount(context, inbox.incoming.length),
+                          toggleKey: 'note-requests-toggle',
+                          open: true,
+                          child: CappedList(
+                            count: inbox.incoming.length,
+                            cap: 3,
+                            toggleKey: 'note-requests-cap',
+                            row: (i) {
+                              final r = inbox.incoming[i];
+                              return Card(
+                                key: ValueKey('request-${r.id}'),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(WellnessSpace.lg),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      FilledButton(
-                                        key: ValueKey('accept-${r.id}'),
-                                        onPressed: _acting
-                                            ? null
-                                            : () => _act(() async {
-                                                final thread = await widget.core.respondNote(
-                                                  r.id,
-                                                  true,
-                                                );
-                                                Feel.commit();
-                                                await _load();
-                                                if (thread != null && mounted) await _open(thread);
-                                              }),
-                                        child: Text(context.t(WellnessCommunity.noteAccept)),
+                                      Text(
+                                        context.tf(WellnessCommunity.noteRequestLine, {
+                                          'handle': r.senderHandle,
+                                        }),
+                                        style: const TextStyle(fontWeight: FontWeight.w600),
                                       ),
-                                      TextButton(
-                                        key: ValueKey('ignore-${r.id}'),
-                                        onPressed: _acting
-                                            ? null
-                                            : () => _act(() async {
-                                                await widget.core.respondNote(r.id, false);
-                                                await _load();
-                                              }),
-                                        child: Text(context.t(WellnessCommunity.noteIgnore)),
+                                      const SizedBox(height: WellnessSpace.xs),
+                                      Text(r.body),
+                                      if (r.mediaPath case final p?)
+                                        CommunityPhoto(core: widget.core, path: p),
+                                      Wrap(
+                                        spacing: WellnessSpace.sm,
+                                        children: [
+                                          FilledButton(
+                                            key: ValueKey('accept-${r.id}'),
+                                            onPressed: _acting
+                                                ? null
+                                                : () => _act(() async {
+                                                    final thread = await widget.core.respondNote(
+                                                      r.id,
+                                                      true,
+                                                    );
+                                                    Feel.commit();
+                                                    await _load();
+                                                    if (thread != null && mounted) {
+                                                      await _open(thread);
+                                                    }
+                                                  }),
+                                            child: Text(context.t(WellnessCommunity.noteAccept)),
+                                          ),
+                                          TextButton(
+                                            key: ValueKey('ignore-${r.id}'),
+                                            onPressed: _acting
+                                                ? null
+                                                : () => _act(() async {
+                                                    await widget.core.respondNote(r.id, false);
+                                                    await _load();
+                                                  }),
+                                            child: Text(context.t(WellnessCommunity.noteIgnore)),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
-                                ],
-                              ),
-                            ),
-                          ),
-                      ],
-                      if (inbox.sent.isNotEmpty) ...[
-                        heading(WellnessCommunity.noteSentTitle),
-                        for (final r in inbox.sent)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(context.t(WellnessCommunity.noteSentRow)),
-                                Text(
-                                  context.t(
-                                    WellnessCommunity.status[r.status] ??
-                                        WellnessCommunity.status['rejected']!,
-                                  ),
-                                  style: TextStyle(color: t.text2),
                                 ),
-                                if (WellnessCommunity.appealable.contains(r.status))
-                                  _appealed.contains(r.id)
-                                      ? Text(
-                                          context.t(WellnessCommunity.appealSent),
-                                          style: TextStyle(color: t.text3),
-                                        )
-                                      : Align(
-                                          alignment: AlignmentDirectional.centerStart,
-                                          child: TextButton(
-                                            key: ValueKey('appeal-request-${r.id}'),
-                                            style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                                            onPressed: () async {
-                                              try {
-                                                await widget.core.appeal('request', r.id);
-                                                Feel.commit();
-                                                if (mounted) setState(() => _appealed.add(r.id));
-                                              } on Failure catch (f) {
-                                                if (context.mounted) showFailure(context, f);
-                                              }
-                                            },
-                                            child: Text(context.t(WellnessCommunity.appealCta)),
-                                          ),
-                                        ),
-                              ],
-                            ),
+                              );
+                            },
+                            showAllLabel: () => cappedShowAll(context, inbox.incoming.length),
+                            showFewerLabel: context.t(S.showFewer),
                           ),
-                      ],
-                      heading(WellnessCommunity.noteThreads),
-                      if (inbox.threads.isEmpty)
+                        ),
+                      if (inbox.sent.isNotEmpty)
+                        Disclosure(
+                          title: context.t(WellnessCommunity.noteSentTitle),
+                          count: scanCount(context, inbox.sent.length),
+                          toggleKey: 'note-sent-toggle',
+                          child: CappedList(
+                            count: inbox.sent.length,
+                            cap: 3,
+                            toggleKey: 'note-sent-cap',
+                            row: (i) {
+                              final r = inbox.sent[i];
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(context.t(WellnessCommunity.noteSentRow)),
+                                    Text(
+                                      context.t(
+                                        WellnessCommunity.status[r.status] ??
+                                            WellnessCommunity.status['rejected']!,
+                                      ),
+                                      style: TextStyle(color: t.text2),
+                                    ),
+                                    if (WellnessCommunity.appealable.contains(r.status))
+                                      _appealed.contains(r.id)
+                                          ? Text(
+                                              context.t(WellnessCommunity.appealSent),
+                                              style: TextStyle(color: t.text3),
+                                            )
+                                          : Align(
+                                              alignment: AlignmentDirectional.centerStart,
+                                              child: TextButton(
+                                                key: ValueKey('appeal-request-${r.id}'),
+                                                style: TextButton.styleFrom(
+                                                  padding: EdgeInsets.zero,
+                                                ),
+                                                onPressed: () async {
+                                                  try {
+                                                    await widget.core.appeal('request', r.id);
+                                                    Feel.commit();
+                                                    if (mounted) {
+                                                      setState(() => _appealed.add(r.id));
+                                                    }
+                                                  } on Failure catch (f) {
+                                                    if (context.mounted) showFailure(context, f);
+                                                  }
+                                                },
+                                                child: Text(context.t(WellnessCommunity.appealCta)),
+                                              ),
+                                            ),
+                                  ],
+                                ),
+                              );
+                            },
+                            showAllLabel: () => cappedShowAll(context, inbox.sent.length),
+                            showFewerLabel: context.t(S.showFewer),
+                          ),
+                        ),
+                      if (inbox.threads.isEmpty) ...[
+                        heading(WellnessCommunity.noteThreads),
                         Text(
                           context.t(WellnessCommunity.noteThreadsEmpty),
                           style: TextStyle(color: t.text2, height: 1.5),
                         ),
-                      for (final th in inbox.threads)
-                        Card(
-                          clipBehavior: Clip.antiAlias,
-                          child: ListTile(
-                            key: ValueKey('thread-${th.id}'),
-                            selected: th.id == widget.selected,
-                            selectedTileColor: t.accentSoft,
-                            title: Text(th.otherHandle),
-                            trailing: th.lastFromThem
-                                ? Text(
-                                    context.t(WellnessCommunity.noteNew),
-                                    style: TextStyle(color: t.accentStrong),
-                                  )
-                                : null,
-                            onTap: () async {
-                              await _open(th.id);
-                              await _load();
+                      ] else
+                        Disclosure(
+                          title: context.t(WellnessCommunity.noteThreads),
+                          count: scanCount(context, inbox.threads.length),
+                          toggleKey: 'note-threads-toggle',
+                          open: inbox.threads.any((th) => th.lastFromThem),
+                          child: CappedList(
+                            count: inbox.threads.length,
+                            cap: 3,
+                            toggleKey: 'note-threads-cap',
+                            row: (i) {
+                              final th = inbox.threads[i];
+                              return Card(
+                                clipBehavior: Clip.antiAlias,
+                                child: ListTile(
+                                  key: ValueKey('thread-${th.id}'),
+                                  selected: th.id == widget.selected,
+                                  selectedTileColor: t.accentSoft,
+                                  title: Text(th.otherHandle),
+                                  trailing: th.lastFromThem
+                                      ? Text(
+                                          context.t(WellnessCommunity.noteNew),
+                                          style: TextStyle(color: t.accentStrong),
+                                        )
+                                      : null,
+                                  onTap: () async {
+                                    await _open(th.id);
+                                    await _load();
+                                  },
+                                ),
+                              );
                             },
+                            showAllLabel: () => cappedShowAll(context, inbox.threads.length),
+                            showFewerLabel: context.t(S.showFewer),
                           ),
                         ),
-                      if (inbox.blocked.isNotEmpty) ...[
-                        heading(WellnessCommunity.noteBlockedTitle),
-                        for (final b in inbox.blocked)
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(b.handle ?? context.t(WellnessCommunity.noteBlockedAnon)),
-                            trailing: TextButton(
-                              onPressed: _acting
-                                  ? null
-                                  : () => _act(() async {
-                                      await widget.core.unblock(b.key);
-                                      await _load();
-                                    }),
-                              child: Text(context.t(WellnessCommunity.noteUnblock)),
-                            ),
+                      if (inbox.blocked.isNotEmpty)
+                        Disclosure(
+                          title: context.t(WellnessCommunity.noteBlockedTitle),
+                          count: scanCount(context, inbox.blocked.length),
+                          toggleKey: 'note-blocked-toggle',
+                          child: CappedList(
+                            count: inbox.blocked.length,
+                            cap: 3,
+                            toggleKey: 'note-blocked-cap',
+                            row: (i) {
+                              final b = inbox.blocked[i];
+                              return ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(
+                                  b.handle ?? context.t(WellnessCommunity.noteBlockedAnon),
+                                ),
+                                trailing: TextButton(
+                                  onPressed: _acting
+                                      ? null
+                                      : () => _act(() async {
+                                          await widget.core.unblock(b.key);
+                                          await _load();
+                                        }),
+                                  child: Text(context.t(WellnessCommunity.noteUnblock)),
+                                ),
+                              );
+                            },
+                            showAllLabel: () => cappedShowAll(context, inbox.blocked.length),
+                            showFewerLabel: context.t(S.showFewer),
                           ),
-                      ],
+                        ),
                     ],
                   ),
                 ),
