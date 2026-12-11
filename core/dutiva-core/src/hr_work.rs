@@ -4617,7 +4617,7 @@ Leave: two weeks.
                 })
                 .unwrap();
             core.agent_run_at(now).unwrap();
-            core.agent_ask().unwrap();
+            core.agent_ask_at(now).unwrap();
             assert!(
                 core.agent_proposals_at(now)
                     .unwrap()
@@ -4672,8 +4672,8 @@ Leave: two weeks.
             let fake = Fake::default();
             let core = seeded(&fake);
             core.agent_set_level("suggest").unwrap();
-            core.agent_ask().unwrap();
             let now = at("2026-12-01");
+            core.agent_ask_at(now).unwrap();
             let ps = core.agent_proposals_at(now).unwrap();
             assert!(ps.iter().all(|p| p.origin == "asked"));
             let p = ps[0].clone();
@@ -4691,7 +4691,7 @@ Leave: two weeks.
                     .all(|x| x.id != p.id)
             );
             // Not made again meanwhile, and not in the log.
-            core.agent_ask().unwrap();
+            core.agent_ask_at(now).unwrap();
             assert_eq!(core.agent_proposals_at(now).unwrap().len(), ps.len() - 1);
             assert_eq!(core.agent_log(10).unwrap().len(), 0);
             // Back on its day.

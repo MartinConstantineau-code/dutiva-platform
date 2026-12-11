@@ -622,7 +622,11 @@ impl Core {
     /// # Errors
     /// As [`Core::agent_run`].
     pub(crate) fn agent_ask(&self) -> Result<AgentRun> {
-        self.agent_look(OffsetDateTime::now_utc(), true)
+        self.agent_ask_at(OffsetDateTime::now_utc())
+    }
+
+    pub(crate) fn agent_ask_at(&self, now: OffsetDateTime) -> Result<AgentRun> {
+        self.agent_look(now, true)
     }
 
     pub(crate) fn agent_run_at(&self, now: OffsetDateTime) -> Result<AgentRun> {
