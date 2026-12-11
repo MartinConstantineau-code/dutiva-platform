@@ -415,9 +415,10 @@ backend-hr-sql:
     scratch() {
       env -i PATH="$PATH" HOME="$HOME" PGHOST=postgres PGPORT=5432 PGUSER=postgres PGPASSWORD=postgres PGDATABASE=postgres "$@"
     }
-    scratch createdb backend_test
-    scratch env PGDATABASE=backend_test python3 tool/backend_hr_apply_sql.py verify
-    scratch env PGDATABASE=backend_test python3 tool/backend_hr_apply_sql.py candidate-reservations
+    scratch createdb backend_verify
+    scratch createdb backend_candidates
+    scratch env PGDATABASE=backend_verify python3 tool/backend_hr_apply_sql.py verify
+    scratch env PGDATABASE=backend_candidates python3 tool/backend_hr_apply_sql.py candidate-reservations
 
 # HR's Vitest contracts and attachment-scanner harness run without the React
 # app, production credentials or network services beyond package installation.
