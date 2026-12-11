@@ -16,11 +16,7 @@ export 'package:dutiva_assistant/dutiva_assistant.dart'
     show AgentQuestion, AgentSettingsSection, AgentSuggestions;
 
 /// A proposal in Library's words: what it would do, or what it did.
-String proposalWords(
-  BuildContext context,
-  AgentProposal p, {
-  bool done = false,
-}) {
+String proposalWords(BuildContext context, AgentProposal p, {bool done = false}) {
   String arg(int i) => i < p.args.length ? p.args[i] : '';
   return switch (p.action) {
     'shelf.trash_duplicate' => context.tf(
@@ -54,8 +50,6 @@ class ShelfAssistant extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
-    child: child,
-  );
+  Widget build(BuildContext context) =>
+      Padding(padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md), child: child);
 }

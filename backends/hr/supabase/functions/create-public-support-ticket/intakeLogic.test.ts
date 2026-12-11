@@ -149,11 +149,11 @@ describe('field validators', () => {
 })
 
 describe('clientIp', () => {
-  it('prefers the first x-forwarded-for entry, then CF, then x-real-ip', () => {
+  it('trusts cf-connecting-ip and never the caller-influenced forwarding chain', () => {
     const req = (headers: Record<string, string>) => new Request('https://x', { headers })
-    expect(clientIp(req({ 'x-forwarded-for': '1.2.3.4, 5.6.7.8' }))).toBe('1.2.3.4')
+    expect(clientIp(req({ 'x-forwarded-for': '1.2.3.4, 5.6.7.8' }))).toBe('unknown')
     expect(clientIp(req({ 'cf-connecting-ip': '9.9.9.9' }))).toBe('9.9.9.9')
-    expect(clientIp(req({ 'x-real-ip': '8.8.8.8' }))).toBe('8.8.8.8')
+    expect(clientIp(req({ 'x-real-ip': '8.8.8.8' }))).toBe('unknown')
     expect(clientIp(req({}))).toBe('unknown')
   })
 })

@@ -16,13 +16,15 @@
 //   ([VaultOpenElsewhere]) and opens once that window closes, or takes
 //   the vault over at once: with `takeOver` (a window opened from an
 //   emailed sign-in link) or when the member asks ([takeOverVault]). The
-//   window that lost it saves nothing more and reloads to wait.
+//   window that lost it makes one best-effort final save, then saves
+//   nothing more and reloads to wait.
 //
 // Shared by every app's web build: each passes its own name and how its
 // core opens (Wellness's `openWellness`, Invest's `open`).
 
 import 'dart:async';
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:flutter/foundation.dart';
@@ -130,9 +132,13 @@ class _Keeper<T> {
   final VaultSnapshot<T> snapshot;
   final VaultChanges<T> changes;
   Object? _saved;
-  bool _busy = false;
+  Future<void> _pending = Future<void>.value();
 
   void start() {
+    // vault_store.js calls this before a newer window's takeover reloads
+    // this one. Returning the save's promise lets it close the sub-second
+    // gap between the periodic keeper and the handover.
+    globalContext.setProperty('dutivaVaultFlush'.toJS, (() => keep().toJS).toJS);
     Timer.periodic(const Duration(seconds: 1), (_) => keep());
     _document.addEventListener(
       'visibilitychange',
@@ -143,9 +149,13 @@ class _Keeper<T> {
     keep();
   }
 
-  Future<void> keep() async {
-    if (_busy) return;
-    _busy = true;
+  Future<void> keep() {
+    final run = _pending.then((_) => _keepOnce());
+    _pending = run.catchError((_) {});
+    return run;
+  }
+
+  Future<void> _keepOnce() async {
     try {
       final changes = await this.changes(core);
       if (changes == _saved) return;
@@ -156,8 +166,6 @@ class _Keeper<T> {
     } on Object catch (e) {
       // Kept again on the next tick; the vault in memory is whole.
       debugPrint('dutiva_web: vault not kept yet: ${e.runtimeType}');
-    } finally {
-      _busy = false;
     }
   }
 }

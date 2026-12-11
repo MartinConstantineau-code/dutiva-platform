@@ -59,7 +59,9 @@ its band, never in the footer.
    `dutiva-canada/hr` `docs/CANONICAL_FACTS.md`; Invest:
    `dutiva-canada/invest` `docs/FACTS.md`; Wellness:
    `dutiva-canada/wellness` `docs/CANONICAL_FACTS.md`; Press, Ops,
-   Sentinel: `docs/FACTS.md` in `pr`, `ops`, `cyber-security`. Where an
+   Sentinel: `docs/FACTS.md` in `pr`, `ops`, `cyber-security`. These
+   repositories remain frontend/content inputs even though their backend
+   source has moved to this repository's `backends/` tree. Where an
    accepted platform ADR is newer than a fact sheet, the ADR wins (Wellness
    access, ADR-0011; Press, Ops and Sentinel self-serve, ADR-0022 to 0024).
    Claim only what is built; a product in development speaks in the future

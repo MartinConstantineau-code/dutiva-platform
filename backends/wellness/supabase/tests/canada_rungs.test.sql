@@ -39,9 +39,18 @@ begin;
 set constraints all immediate;
 
 -- ── fixtures ─────────────────────────────────────────────────────────
-insert into auth.users (id) values
-  ('00000000-0000-4000-8000-0000000000a1'),
-  ('00000000-0000-4000-8000-0000000000a2');
+insert into auth.users (id, raw_user_meta_data) values
+  ('00000000-0000-4000-8000-0000000000a1', '{"adult_declared":true}'::jsonb),
+  ('00000000-0000-4000-8000-0000000000a2', '{"adult_declared":true}'::jsonb);
+
+select pg_temp.raises(
+  $$insert into auth.users (id) values ('00000000-0000-4000-8000-0000000000aa')$$,
+  'adult_required', 'signup: a new auth user without the adult declaration is refused');
+select pg_temp.ok(true, 'signup: fixture users carry the adult declaration');
+select pg_temp.raises(
+  $$insert into public.community_handles (user_id, handle, accepted_adult_declaration)
+    values ('00000000-0000-4000-8000-0000000000a1', 'undated-adult', true)$$,
+  'community_handles_adult_declaration_record', 'community: an accepted adult declaration needs its version and date');
 
 insert into public.portal_members (user_id, is_staff) values
   ('00000000-0000-4000-8000-0000000000a1', true),

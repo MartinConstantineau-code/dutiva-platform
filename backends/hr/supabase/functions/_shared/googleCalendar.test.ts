@@ -5,9 +5,9 @@ describe('parseServiceAccountKey', () => {
   it('unescapes literal \\n sequences env vars carry instead of real newlines', () => {
     const key = parseServiceAccountKey(
       'svc@project.iam.gserviceaccount.com',
-      '-----BEGIN PRIVATE KEY-----\\nABCD\\n-----END PRIVATE KEY-----',
+      '-----BEGIN PRIVATE KEY-----\\nABCD\\n-----END PRIVATE KEY-----', // gitleaks:allow — invalid test fixture
     )
-    expect(key?.privateKey).toBe('-----BEGIN PRIVATE KEY-----\nABCD\n-----END PRIVATE KEY-----')
+    expect(key?.privateKey).toBe('-----BEGIN PRIVATE KEY-----\nABCD\n-----END PRIVATE KEY-----') // gitleaks:allow — invalid test fixture
   })
 
   it('returns null when either secret is missing, so the caller can no-op honestly', () => {

@@ -40,11 +40,11 @@ end $$;
 begin;
 
 -- ── fixtures (as the trusted session, before any role switch) ────────
-insert into auth.users (id) values
-  ('00000000-0000-4000-8000-0000000000a1'),
-  ('00000000-0000-4000-8000-0000000000a2'),
-  ('00000000-0000-4000-8000-0000000000a3'),
-  ('00000000-0000-4000-8000-0000000000a4');
+insert into auth.users (id, raw_user_meta_data) values
+  ('00000000-0000-4000-8000-0000000000a1', '{"adult_declared":true}'::jsonb),
+  ('00000000-0000-4000-8000-0000000000a2', '{"adult_declared":true}'::jsonb),
+  ('00000000-0000-4000-8000-0000000000a3', '{"adult_declared":true}'::jsonb),
+  ('00000000-0000-4000-8000-0000000000a4', '{"adult_declared":true}'::jsonb);
 
 -- the provisioning trigger already made member rows; only a3 is staff.
 update public.portal_members set is_staff = true

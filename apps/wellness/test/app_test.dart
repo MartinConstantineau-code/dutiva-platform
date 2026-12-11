@@ -221,6 +221,8 @@ void main() {
       final core = FakeCore()..email = null;
       await pumpApp(tester, core: core);
       await tester.enterText(find.byType(TextField), 'm@example.ca');
+      await tester.tap(find.byKey(const ValueKey('sign-in-adult-check')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(WellnessCommon.sendCode.en));
       await tester.pumpAndSettle();
       tester.view.viewInsets = FakeViewPadding(bottom: tester.view.physicalSize.height - 40);
@@ -244,6 +246,8 @@ void main() {
         prefs: Prefs(language: 'en', write: write),
       );
       await tester.enterText(find.byType(TextField), 'm@example.ca');
+      await tester.tap(find.byKey(const ValueKey('sign-in-adult-check')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(WellnessCommon.sendCode.en));
       await tester.pumpAndSettle();
       expect(kept[pendingCodeKey], endsWith('|m@example.ca'));
@@ -281,6 +285,8 @@ void main() {
       expect(find.byKey(const ValueKey('sign-in-email')), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'm@example.ca');
+      await tester.tap(find.byKey(const ValueKey('sign-in-adult-check')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(WellnessCommon.sendCode.en));
       await tester.pumpAndSettle();
       await tester.tap(find.text(WellnessCommon.differentEmail.en));
@@ -300,6 +306,8 @@ void main() {
       expect(find.text(WellnessCommon.langSwitch.en), findsOneWidget);
       expect(find.text(WellnessCommon.disclaimer.en), findsNothing);
 
+      await tester.tap(find.byKey(const ValueKey('sign-in-adult-check')));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'not an email');
       await tester.tap(find.text(WellnessCommon.sendCode.en));
       await tester.pumpAndSettle();
@@ -3270,6 +3278,9 @@ void main() {
       expect(tester.widget<FilledButton>(join).onPressed, isNull); // rules not read yet
       await tester.tap(find.byKey(const ValueKey('rules-check')));
       await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(join).onPressed, isNull); // adult declaration not made yet
+      await tester.tap(find.byKey(const ValueKey('adult-check')));
+      await tester.pumpAndSettle();
       await tester.tap(join);
       await tester.pumpAndSettle();
       expect(find.text(WellnessCommunity.handleTaken.en), findsOneWidget);
@@ -3278,6 +3289,31 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(WellnessCommunity.rooms.en), findsOneWidget);
       expect(find.byKey(const ValueKey('room-open-floor')), findsOneWidget);
+    });
+
+    testWidgets('a beta handle made before the adult declaration is affirmed, not duplicated', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..me = const CommunityMe(
+          handle: 'quiet river',
+          handleStatus: 'adult_required',
+          tier: 'new',
+          suspended: false,
+          joined: [],
+        );
+      await pumpApp(tester, core: core);
+      await openCommunity(tester);
+      expect(find.textContaining(WellnessCommunity.status['adult_required']!.en), findsOneWidget);
+      final field = tester.widget<TextField>(find.byKey(const ValueKey('handle-field')));
+      expect(field.controller!.text, 'quiet river');
+      await tester.tap(find.byKey(const ValueKey('rules-check')));
+      await tester.tap(find.byKey(const ValueKey('adult-check')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, WellnessCommunity.joinCta.en));
+      await tester.pumpAndSettle();
+      expect(core.me.handleStatus, 'active');
+      expect(find.text(WellnessCommunity.rooms.en), findsOneWidget);
     });
 
     testWidgets('a post: published, not posted with its reason, or met with support', (

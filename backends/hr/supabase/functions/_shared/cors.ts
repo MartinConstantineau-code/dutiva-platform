@@ -1,8 +1,9 @@
 /** Browser-facing CORS for edge functions — the shared replacement for the
  *  per-function `'Access-Control-Allow-Origin': '*'` constants.
  *
- *  The allowlist is the production origin, its www twin, Vercel preview
- *  deployments of the marketing site, and localhost for local development
+ *  The allowlist is the production marketing origin, its www twin, the
+ *  canonical HR and Careers app origins, Vercel preview deployments of the
+ *  marketing site, and localhost for local development
  *  against the deployed project. A request with no `Origin` header — crons,
  *  webhooks, server-to-server — isn't a CORS request; it gets the fallback
  *  origin in the header and works exactly as before, since nothing browser-
@@ -22,7 +23,12 @@ export const CORS_DEFAULT_ALLOW_HEADERS =
 
 export const CORS_FALLBACK_ORIGIN = 'https://dutiva.ca'
 
-const EXACT_ORIGINS = new Set([CORS_FALLBACK_ORIGIN, 'https://www.dutiva.ca'])
+const EXACT_ORIGINS = new Set([
+  CORS_FALLBACK_ORIGIN,
+  'https://www.dutiva.ca',
+  'https://hr.dutiva.ca',
+  'https://careers.dutiva.ca',
+])
 
 const ORIGIN_PATTERNS = [
   /^https:\/\/dutiva-website(?:-[a-z0-9-]+)?\.vercel\.app$/,

@@ -321,6 +321,12 @@ abstract class HrCore implements RustOpaqueInterface {
   /// Declines to sign.
   Future<void> hrDeclineByToken({required String token});
 
+  /// Deletes the member's own HR/Careers account (online), then wipes
+  /// this device. Organization-owned records stay with their organizations.
+  /// `InvalidHr("last_owner")` while they are an open organization's last
+  /// active owner.
+  Future<void> hrDeleteAccount();
+
   /// One document, its current version drawn, its trail and signers.
   Future<HrDocumentDetail> hrDocument({required String id, required String lang});
 

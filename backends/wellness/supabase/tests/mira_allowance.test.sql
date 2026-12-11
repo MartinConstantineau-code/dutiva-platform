@@ -34,10 +34,10 @@ end $$;
 begin;
 
 -- ── fixtures ─────────────────────────────────────────────────────────
-insert into auth.users (id) values
-  ('00000000-0000-4000-8000-0000000000a1'),  -- staff
-  ('00000000-0000-4000-8000-0000000000a2'),  -- member
-  ('00000000-0000-4000-8000-0000000000a3');  -- member
+insert into auth.users (id, raw_user_meta_data) values
+  ('00000000-0000-4000-8000-0000000000a1', '{"adult_declared":true}'::jsonb),  -- staff
+  ('00000000-0000-4000-8000-0000000000a2', '{"adult_declared":true}'::jsonb),  -- member
+  ('00000000-0000-4000-8000-0000000000a3', '{"adult_declared":true}'::jsonb);  -- member
 
 insert into public.portal_members (user_id, is_staff) values
   ('00000000-0000-4000-8000-0000000000a1', true),

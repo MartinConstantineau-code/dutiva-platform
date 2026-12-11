@@ -16,9 +16,10 @@
 //   closes. A phone never closes the old tab, so the newer window can
 //   take the vault over: when it opens from an emailed sign-in link, or
 //   when the member asks ("Use it here", `takeOver`). The window that
-//   lost it saves nothing more (the vault is saved within a second of
-//   any change, so nothing kept is lost) and reloads into the waiting
-//   screen.
+//   lost it makes one best-effort final save, then saves nothing more and
+//   reloads into the waiting screen. The newer window waits briefly for
+//   that handoff before loading, so a just-made change cannot be skipped
+//   and then overwritten by the stale copy it opened.
 //
 // Each product gets its own names (`dutivaVault('wellness')`): nothing is
 // shared between products (ADR-0002).
@@ -91,14 +92,70 @@
     var file = name + '.vault';
     var lock = 'dutiva-vault-' + name;
     var takeFlag = 'dutiva-vault-take-' + name;
+    var handoffRequest = lock + '-handoff-request';
+    var handoffDone = lock + '-handoff-done';
     // Set once another window took the vault: this one writes no more.
     var handedOver = false;
 
-    /** The vault went to a newer window: stop, and wait for it again. */
+    function storageGet(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    function storageSet(key, value) {
+      try { localStorage.setItem(key, value); } catch (e) { /* no handoff without storage */ }
+    }
+
+    function storageRemove(key) {
+      try { localStorage.removeItem(key); } catch (e) { /* no handoff without storage */ }
+    }
+
+    /** Waits for the losing window's final save when this window took the lock. */
+    function waitForHandoff(token, done) {
+      var deadline = Date.now() + 1600;
+      var check = function () {
+        var complete = storageGet(handoffDone) === token;
+        if (complete || Date.now() >= deadline) {
+          if (storageGet(handoffRequest) === token) storageRemove(handoffRequest);
+          if (complete) storageRemove(handoffDone);
+          done();
+          return;
+        }
+        setTimeout(check, 25);
+      };
+      check();
+    }
+
+    /** The vault went to a newer window: try one last save, then wait for it again. */
     function lost() {
       if (handedOver) return;
-      handedOver = true;
-      location.reload();
+      var token = storageGet(handoffRequest);
+      var finish = function () {
+        if (handedOver) return;
+        // Even a failed or absent best-effort flush completes the handoff:
+        // the newer window must not wait forever behind a browser that
+        // cannot write or an app that has not started its keeper yet.
+        if (token) storageSet(handoffDone, token);
+        handedOver = true;
+        location.reload();
+      };
+      var flush = self.dutivaVaultFlush;
+      if (typeof flush !== 'function') {
+        finish();
+        return;
+      }
+      var done = false;
+      var finishOnce = function () {
+        if (done) return;
+        done = true;
+        finish();
+      };
+      try {
+        Promise.resolve(flush()).then(finishOnce, finishOnce);
+        // A hung final save must not strand the member with two live windows.
+        setTimeout(finishOnce, 750);
+      } catch (e) {
+        finishOnce();
+      }
     }
 
     /** The database key: made once, kept wrapped. */
@@ -191,9 +248,19 @@
         sessionStorage.removeItem(takeFlag);
       } catch (e) { /* storage blocked: wait as before */ }
       if (take === true || asked) {
+        var token = null;
+        try {
+          token = String(Date.now()) + '-' + Math.random().toString(36).slice(2);
+          localStorage.removeItem(handoffDone);
+          localStorage.setItem(handoffRequest, token);
+        } catch (e) {
+          token = null;
+        }
         return new Promise(function (resolve) {
           navigator.locks.request(lock, { steal: true }, function () {
-            resolve(true);
+            var open = function () { resolve(true); };
+            if (token) waitForHandoff(token, open);
+            else open();
             return new Promise(function () {});
           }).catch(function () {
             // Taken again by a newer window still.

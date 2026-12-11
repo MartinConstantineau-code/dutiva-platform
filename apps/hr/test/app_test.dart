@@ -1674,6 +1674,27 @@ void main() {
       );
     });
 
+    testWidgets('the account is deleted only after the warning, then the device signs out', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester, size: laptop);
+      await openSettings(tester);
+      final link = find.byKey(const ValueKey('open-delete-account'));
+      await reach(tester, link);
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      expect(find.text(HrCare.deleteAccountBody.en), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('delete-account-cancel')));
+      await tester.pumpAndSettle();
+      expect(core.asked, isNot(contains('delete account')));
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('delete-account-confirm')));
+      await tester.pumpAndSettle();
+      expect(core.asked, contains('delete account'));
+      expect(find.text(HrAccess.signInTitle.en), findsOneWidget);
+    });
+
     testWidgets('the team: invite, withdraw, change a role; offline says so', (tester) async {
       final core = await pumpApp(tester, size: laptop);
       await openSetting(tester, 'open-team');

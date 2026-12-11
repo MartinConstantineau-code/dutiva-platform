@@ -36,8 +36,10 @@ import {
  *
  * Anti-abuse:
  *   • a honeypot field that real users never see;
- *   • a CAPTCHA (Turnstile/hCaptcha) once CAPTCHA_SECRET_KEY is set — inert
- *     until then, so merging this did not change the live endpoint;
+ *   • a CAPTCHA (Turnstile/hCaptcha) once CAPTCHA_SECRET_KEY is set. Before
+ *     public intake opens commercially, PUBLIC_INTAKE_REQUIRE_CAPTCHA=true is
+ *     the launch gate: with it set, a missing secret fails closed instead of
+ *     silently running without the challenge;
  *   • per-IP and per-email rate limits backed by support_public_intake, which
  *     stores ONLY salted hashes (never the raw IP or email);
  *   • strict field validation and length caps.
@@ -67,6 +69,7 @@ const EMAIL_LIMIT = 3
 /* CAPTCHA env reads stay here — intakeLogic holds only the pure parts
    (endpoint table, verdict interpretation) so it runs in plain vitest. */
 const CAPTCHA_SECRET = Deno.env.get('CAPTCHA_SECRET_KEY') ?? ''
+const CAPTCHA_REQUIRED = Deno.env.get('PUBLIC_INTAKE_REQUIRE_CAPTCHA') === 'true'
 const CAPTCHA_PROVIDER = (() => {
   const raw = (Deno.env.get('CAPTCHA_PROVIDER') ?? '').trim().toLowerCase()
   return raw === 'hcaptcha' ? 'hcaptcha' : 'turnstile'
@@ -140,8 +143,9 @@ const handler = async (req: Request) => {
   const admin = createClient(supabaseUrl, serviceRoleKey)
 
   // Rate limiting on salted hashes (never the raw IP/email).
-  const salt =
-    Deno.env.get('PUBLIC_INTAKE_SALT') ?? Deno.env.get('SUPPORT_NOTIFY_SECRET') ?? 'dutiva-intake'
+  const salt = Deno.env.get('PUBLIC_INTAKE_SALT') ?? Deno.env.get('SUPPORT_NOTIFY_SECRET')
+  if (!salt) return json({ error: 'Server configuration missing' }, 500)
+  if (CAPTCHA_REQUIRED && !CAPTCHA_SECRET) return json({ error: 'Server configuration missing' }, 500)
   const ip = clientIp(req)
   const ipHash = await sha256hex(`${salt}:ip:${ip}`)
   const emailHash = await sha256hex(`${salt}:email:${email}`)

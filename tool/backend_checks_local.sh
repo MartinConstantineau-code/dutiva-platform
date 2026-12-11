@@ -12,6 +12,10 @@ case "$mode" in
     require python3
     python3 tool/verify_backend_blobs.py
     ;;
+  hr-legacy-boundary)
+    require python3
+    python3 backends/hr/scripts/check_legacy_boundary.py
+    ;;
   hr-node)
     require node
     clean node --experimental-strip-types --test backends/hr/scripts/test-advisor-validation.mjs backends/hr/scripts/test-candidate-submission-outcome.mjs
@@ -91,7 +95,7 @@ case "$mode" in
     fi
     ;;
   *)
-    echo "Usage: bash tool/backend_checks_local.sh {integrity|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|hr-vitest|hr-scanner|hr-deno|invest-deno|wellness-deno|ops-deno|press-deno|sentinel-deno}" >&2
+    echo "Usage: bash tool/backend_checks_local.sh {integrity|hr-legacy-boundary|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|hr-vitest|hr-scanner|hr-deno|invest-deno|wellness-deno|ops-deno|press-deno|sentinel-deno}" >&2
     exit 2
     ;;
 esac

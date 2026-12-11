@@ -27,6 +27,9 @@ mod frb_generated;
 mod frb_generated_library;
 #[cfg(all(feature = "library", not(feature = "all-products")))]
 mod frb_generated {
+    // The product facade reaches this glue through the monolithic module
+    // path; whether items are also named locally depends on the feature.
+    #[allow(unused_imports)]
     pub use crate::frb_generated_library::*;
 }
 
@@ -35,6 +38,9 @@ mod frb_generated {
 mod frb_generated_careers;
 #[cfg(all(feature = "careers", not(feature = "all-products")))]
 mod frb_generated {
+    // The product facade reaches this glue through the monolithic module
+    // path; whether items are also named locally depends on the feature.
+    #[allow(unused_imports)]
     pub use crate::frb_generated_careers::*;
 }
 
@@ -43,6 +49,9 @@ mod frb_generated {
 mod frb_generated_press;
 #[cfg(all(feature = "press", not(feature = "all-products")))]
 mod frb_generated {
+    // The product facade reaches this glue through the monolithic module
+    // path; whether items are also named locally depends on the feature.
+    #[allow(unused_imports)]
     pub use crate::frb_generated_press::*;
 }
 
@@ -51,6 +60,9 @@ mod frb_generated {
 mod frb_generated_sentinel;
 #[cfg(all(feature = "sentinel", not(feature = "all-products")))]
 mod frb_generated {
+    // The product facade reaches this glue through the monolithic module
+    // path; whether items are also named locally depends on the feature.
+    #[allow(unused_imports)]
     pub use crate::frb_generated_sentinel::*;
 }
 
@@ -59,6 +71,9 @@ mod frb_generated {
 mod frb_generated_wellness;
 #[cfg(all(feature = "wellness", not(feature = "all-products")))]
 mod frb_generated {
+    // The product facade reaches this glue through the monolithic module
+    // path; whether items are also named locally depends on the feature.
+    #[allow(unused_imports)]
     pub use crate::frb_generated_wellness::*;
 }
 
@@ -67,6 +82,9 @@ mod frb_generated {
 mod frb_generated_invest;
 #[cfg(all(feature = "invest", not(feature = "all-products")))]
 mod frb_generated {
+    // The product facade reaches this glue through the monolithic module
+    // path; whether items are also named locally depends on the feature.
+    #[allow(unused_imports)]
     pub use crate::frb_generated_invest::*;
 }
 
@@ -75,6 +93,9 @@ mod frb_generated {
 mod frb_generated_hr;
 #[cfg(all(feature = "hr", not(feature = "all-products")))]
 mod frb_generated {
+    // The product facade reaches this glue through the monolithic module
+    // path; whether items are also named locally depends on the feature.
+    #[allow(unused_imports)]
     pub use crate::frb_generated_hr::*;
 }
 
@@ -83,5 +104,8 @@ mod frb_generated {
 mod frb_generated_ops;
 #[cfg(all(feature = "ops", not(feature = "all-products")))]
 mod frb_generated {
+    // The product facade reaches this glue through the monolithic module
+    // path; whether items are also named locally depends on the feature.
+    #[allow(unused_imports)]
     pub use crate::frb_generated_ops::*;
 }

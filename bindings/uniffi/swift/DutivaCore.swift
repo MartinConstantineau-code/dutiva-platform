@@ -1072,6 +1072,14 @@ public protocol CareersCoreProtocol: AnyObject, Sendable {
     func careersConsentAutoSubmit(version: String, dailyCap: UInt32) throws
 
     /**
+     * Deletes the candidate's own HR/Careers account online, then erases
+     * this device's copy. Organization-owned records stay with their
+     * organizations. `InvalidCareers("last_owner")` while they are an open
+     * HR organization's last active owner.
+     */
+    func careersDeleteAccount() throws
+
+    /**
      * Deletes the candidate's profile and its applications (online).
      */
     func careersDeleteProfile() throws
@@ -1743,6 +1751,20 @@ open func careersConsentAutoSubmit(version: String, dailyCap: UInt32)throws   {t
 }
 
     /**
+     * Deletes the candidate's own HR/Careers account online, then erases
+     * this device's copy. Organization-owned records stay with their
+     * organizations. `InvalidCareers("last_owner")` while they are an open
+     * HR organization's last active owner.
+     */
+open func careersDeleteAccount()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_delete_account(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+
+    /**
      * Deletes the candidate's profile and its applications (online).
      */
 open func careersDeleteProfile()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
@@ -2359,6 +2381,14 @@ public protocol HrCoreProtocol: AnyObject, Sendable {
      * Declines to sign.
      */
     func hrDeclineByToken(token: String) throws
+
+    /**
+     * Deletes the member's own HR/Careers account online, then erases this
+     * device's copy. Organization-owned records stay with their organizations.
+     * `InvalidHr("last_owner")` while they are an open organization's last
+     * active owner.
+     */
+    func hrDeleteAccount() throws
 
     /**
      * One document, its current version drawn, its trail and signers.
@@ -3562,6 +3592,20 @@ open func hrDeclineByToken(token: String)throws   {try rustCallWithError(FfiConv
     uniffi_dutiva_uniffi_fn_method_hrcore_hr_decline_by_token(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(token),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Deletes the member's own HR/Careers account online, then erases this
+     * device's copy. Organization-owned records stay with their organizations.
+     * `InvalidHr("last_owner")` while they are an open organization's last
+     * active owner.
+     */
+open func hrDeleteAccount()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_hrcore_hr_delete_account(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 }
 }
@@ -78377,6 +78421,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_consent_auto_submit() != 52002) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_delete_account() != 28939) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_delete_profile() != 28465) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -78603,6 +78650,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_hrcore_hr_decline_by_token() != 54550) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_hrcore_hr_delete_account() != 18995) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_hrcore_hr_document() != 34535) {

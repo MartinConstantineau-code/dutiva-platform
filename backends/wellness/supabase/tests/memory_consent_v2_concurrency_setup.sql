@@ -1,6 +1,6 @@
 -- Fixture for the two-independent-session consent concurrency check.
-insert into auth.users (id) values
-  ('99999999-9999-4999-8999-999999999999')
+insert into auth.users (id, raw_user_meta_data) values
+  ('99999999-9999-4999-8999-999999999999', '{"adult_declared":true}'::jsonb)
 on conflict (id) do nothing;
 
 insert into public.portal_memory_items

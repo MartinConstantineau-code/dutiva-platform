@@ -154,6 +154,10 @@ abstract class CareersCore implements RustOpaqueInterface {
   /// applications sent on their behalf, up to `daily_cap` a day.
   Future<void> careersConsentAutoSubmit({required String version, required int dailyCap});
 
+  /// Deletes the candidate's own HR/Careers account (online), then wipes
+  /// this device. Organization-owned records stay with their organizations.
+  Future<void> careersDeleteAccount();
+
   /// Deletes the candidate's profile and its applications (online).
   Future<void> careersDeleteProfile();
 

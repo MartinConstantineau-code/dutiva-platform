@@ -11,9 +11,10 @@ import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
  * other unauthenticated write path on the site, and having the two behave the
  * same way is what makes either of them reviewable:
  *   • a honeypot field real users never see;
- *   • a CAPTCHA (Turnstile/hCaptcha) once CAPTCHA_SECRET_KEY is set — inert
- *     until then, so this ships without it and turns on by config (the same
- *     two-halves rule as the support intake). Added 2026-08-08: without it
+ *   • a CAPTCHA (Turnstile/hCaptcha) once CAPTCHA_SECRET_KEY is set. Before
+ *     public intake opens commercially, PUBLIC_INTAKE_REQUIRE_CAPTCHA=true is
+ *     the launch gate: with it set, a missing secret fails closed instead of
+ *     silently running without the challenge. Added 2026-08-08: without it
  *     the endpoint was an outbound-email amplification primitive (every new
  *     address enqueues a confirmation email).
  *   • per-IP and per-email rate limits backed by beta_signup_intake, which
@@ -82,6 +83,7 @@ const CAPTCHA_VERIFY_ENDPOINTS: Record<string, string> = {
 }
 
 const CAPTCHA_SECRET = Deno.env.get('CAPTCHA_SECRET_KEY') ?? ''
+const CAPTCHA_REQUIRED = Deno.env.get('PUBLIC_INTAKE_REQUIRE_CAPTCHA') === 'true'
 const CAPTCHA_PROVIDER = (() => {
   const raw = (Deno.env.get('CAPTCHA_PROVIDER') ?? '').trim().toLowerCase()
   return raw === 'hcaptcha' ? 'hcaptcha' : 'turnstile'
@@ -129,11 +131,12 @@ async function verifyCaptcha(token: string, remoteIp: string): Promise<CaptchaRe
   }
 }
 
-/** Best-effort client IP from the usual proxy headers. */
+/** The platform-reported client IP. X-Forwarded-For is caller-influenced
+ * and is not evidence for abuse controls; hosted Supabase sets
+ * cf-connecting-ip on every request. Local development, where it is absent,
+ * shares the deliberately rate-limited "unknown" bucket. */
 function clientIp(req: Request): string {
-  const fwd = req.headers.get('x-forwarded-for')
-  if (fwd) return fwd.split(',')[0]!.trim()
-  return req.headers.get('cf-connecting-ip') ?? req.headers.get('x-real-ip') ?? 'unknown'
+  return req.headers.get('cf-connecting-ip')?.trim() || 'unknown'
 }
 
 /* Looser than the support intake: signing up is a lighter action than opening a
@@ -223,8 +226,9 @@ const handler = async (req: Request) => {
 
   const admin = createClient(supabaseUrl, serviceRoleKey)
 
-  const salt =
-    Deno.env.get('PUBLIC_INTAKE_SALT') ?? Deno.env.get('SUPPORT_NOTIFY_SECRET') ?? 'dutiva-intake'
+  const salt = Deno.env.get('PUBLIC_INTAKE_SALT') ?? Deno.env.get('SUPPORT_NOTIFY_SECRET')
+  if (!salt) return json({ error: 'Server configuration missing' }, 500)
+  if (CAPTCHA_REQUIRED && !CAPTCHA_SECRET) return json({ error: 'Server configuration missing' }, 500)
   const ipHash = await sha256hex(`${salt}:ip:${ip}`)
   const emailHash = await sha256hex(`${salt}:email:${email}`)
 

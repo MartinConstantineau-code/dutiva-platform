@@ -1,6 +1,6 @@
 -- Fixture for the two-independent-session voice permit consumption race.
-insert into auth.users (id,email) values
-  ('88888888-8888-4888-8888-888888888888','voice-race@example.test')
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('88888888-8888-4888-8888-888888888888','voice-race@example.test', '{"adult_declared":true}'::jsonb)
 on conflict (id) do nothing;
 insert into public.portal_members (user_id,is_staff) values
   ('88888888-8888-4888-8888-888888888888',true)

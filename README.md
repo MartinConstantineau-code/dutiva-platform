@@ -22,10 +22,10 @@ apps/invest-wear/            Dutiva Invest for Wear OS — Kotlin + Compose over
 apps/wellness/               Dutiva Wellness — Flutter (iOS, Android, Googlebook OS, Linux): its own account and vault
 apps/hr/                     Dutiva HR (ADR-0019, ADR-0020) — Flutter, phone first; served in the browser today
 apps/careers/                Dutiva Careers (ADR-0026): the candidate's app, on HR's project — Flutter, in the browser today
-apps/library/                Dutiva Library (ADR-0028): a private, encrypted vault for a person's own files — Flutter, in the browser today
-apps/ops/                    Dutiva Ops (ADR-0023) — Flutter; a testing build with no backend yet
-apps/press/                  Dutiva Press (ADR-0022) — Flutter; a testing build with no backend yet
-apps/sentinel/               Dutiva Sentinel (ADR-0024) — Flutter; a testing build with no backend yet
+apps/library/                Dutiva Library (ADR-0028): a private, encrypted vault for a person's own files — a local/testing build with no hosted project yet
+apps/ops/                    Dutiva Ops (ADR-0023) — Flutter; a testing build, backend source staged in backends/ops
+apps/press/                  Dutiva Press (ADR-0022) — Flutter; a testing build, backend source staged in backends/press
+apps/sentinel/               Dutiva Sentinel (ADR-0024) — Flutter; a testing build, backend source staged in backends/sentinel
 packages/dutiva_access/      Sensory and access settings, the same in every app (ADR-0017)
 packages/dutiva_device_ai/   A model on this device for an app's assistant (ADR-0018), and the shared model store (ADR-0030)
 packages/dutiva_mira/        Mira, Wellness's illustrated guide: her figure, office and rig, drawn in code
@@ -50,10 +50,11 @@ tool/                        Repo scripts: gates.sh (every check below, the same
                              gen_pronunciation.dart (the core's pronunciation data, exported for the server)
 ```
 
-Backend source is being consolidated into [`backends/`](backends/README.md)
-by product, preserving isolated Supabase projects and the existing HR/Careers
-exception. The product repositories remain deployed sources until cutover
-is verified. `docs/devin/` holds the briefs for each app's and backend's work.
+Backend source lives in [`backends/`](backends/README.md) by product,
+preserving isolated Supabase projects and the existing HR/Careers exception.
+The verified production cutover is complete; the product repositories remain
+historical backend evidence and frontend/content inputs. `docs/devin/` holds
+the briefs for each app's and backend's work.
 
 ## Toolchain
 
@@ -62,7 +63,7 @@ Always the latest stable release of each tool. Verified 2026-11-27:
 | Tool | Version |
 |---|---|
 | Rust | 1.100.1 (edition 2024) |
-| Flutter / Dart | 3.50.1 / 3.14.0 |
+| Flutter / Dart | 3.50.3 / 3.14.3 |
 | flutter_rust_bridge (crate, Dart, codegen) | 2.13.0, pinned together |
 | Android SDK (`C:\Users\Marti\src\android-sdk`) | platform 37.2, build-tools 37.0.0, platform-tools 37.0.1, command-line tools 23.0 |
 | Android NDK / CMake | 30.0.16248370 / 4.1.2 |
@@ -105,7 +106,7 @@ flutter run --dart-define=SUPABASE_URL=https://<project>.supabase.co --dart-defi
 
 ## Release signing (Android)
 
-Release builds of Invest and Wellness (and the Wear app) are signed with
+Release builds of every phone app and the Wear app are signed with
 the upload key, never committed. Make it once with the JDK's `keytool`:
 
 ```bash
@@ -126,8 +127,10 @@ keyPassword=...
 
 Keep the keystore and its passwords backed up outside the repo; with
 Play App Signing, Google keeps the app's signing key and this one only
-uploads. Without a key a release build is signed with the debug key and
-says so: Play refuses it. Nothing of an app is backed up or carried to a
+uploads. Without a key a release build fails. For a deliberate local
+release-mode smoke build only, set `DUTIVA_ALLOW_DEBUG_RELEASE=true`; the
+build then signs with the debug key and says so, and Play refuses it.
+Nothing of an app is backed up or carried to a
 new phone by Android (`data_extraction_rules.xml`): the vault's key never
 leaves the Keystore, so a new phone signs in and syncs.
 

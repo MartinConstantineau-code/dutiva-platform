@@ -8,9 +8,10 @@ The native Dutiva platform ([ADR-0001](docs/adr/0001-native-platform.md)):
 the shared Rust core, its bindings, the shared Flutter packages, and the
 independently distributed product apps. The founder directed backend source
 consolidation on 2026-12-08: stage product-owned backends under `backends/`.
-Until the verified cutover, product repos remain the deployed backend source.
-See [backend consolidation](backends/README.md). Never merge product databases,
-credentials, or authorization boundaries.
+The verified production cutover is complete: `backends/` is the deployed backend
+source. See [backend consolidation](backends/README.md) and the
+[cutover verification record](docs/drafts/backend-cutover-verification.md).
+Never merge product databases, credentials, or authorization boundaries.
 
 ## Docs
 
@@ -161,7 +162,7 @@ cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 tool/check_product_features.sh   # each product's umbrella core feature composes alone (ADR-0031)
 cargo clippy -p dutiva-core --target wasm32-unknown-unknown --features preview -- -D warnings   # the core in the browser (ADR-0008)
 cargo clippy -p dutiva-jxl -p dutiva-core --features dutiva-core/shelf_jxl --all-targets -- -D warnings && cargo test -p dutiva-jxl -p dutiva-core --features dutiva-core/shelf_jxl   # Library's JPEG XL (ADR-0029), on Linux after tool/fetch_libjxl.sh; never skip when shelf or dutiva-jxl moved
-cargo clippy -p dutiva-speech --features local-voice --all-targets -- -D warnings && cargo test -p dutiva-speech --features local-voice   # the on-device engine — never skip when local-voice code moved
+cargo clippy -p dutiva-speech --features local-voice,dutiva-core/wellness --all-targets -- -D warnings && cargo test -p dutiva-speech --features local-voice,dutiva-core/wellness   # the on-device engine in its Wellness composition — never skip when local-voice code moved
 dart format --set-exit-if-changed lib test   # per app/package; width 100, set in analysis_options.yaml
 flutter analyze && flutter test   # per app/package
 dart run tool/check_docs.dart     # from the repo root

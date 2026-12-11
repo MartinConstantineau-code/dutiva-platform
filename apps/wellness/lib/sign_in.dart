@@ -16,11 +16,11 @@ import 'restart.dart';
 import 'settings.dart';
 import 'vault.dart';
 
-/// Invited email, then the emailed code. Drawn as the web portal drew
+/// Email, then the emailed code. Drawn as the web portal drew
 /// its sign-in (the Wellness repo's AuthPanel in its GateFrame): a bar
 /// with the leaf mark, the theme switch and the language switch, then
-/// one soft card on the page colour. Invite-only: the server sends codes
-/// only to invited emails.
+/// one soft card on the page colour. Open sign-up: the same emailed code
+/// signs in or makes the account, after the adult declaration below.
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key, required this.vault, this.prefs});
   final Vault vault;
@@ -36,6 +36,7 @@ class _SignInScreenState extends State<SignInScreen> {
   final _email = TextEditingController();
   final _code = TextEditingController();
   bool _codeSent = false;
+  bool _adult = false;
   bool _busy = false;
   Msg? _error;
 
@@ -84,6 +85,7 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _send() => _run(() async {
+    if (!_adult) return;
     final email = _email.text.trim();
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
       setState(() => _error = WellnessCommon.invalidEmail);
@@ -208,9 +210,20 @@ class _SignInScreenState extends State<SignInScreen> {
                     textInputAction: TextInputAction.send,
                     onSubmitted: _send,
                   ),
-                  const SizedBox(height: WellnessSpace.md - 2),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: CheckboxListTile.adaptive(
+                      key: const ValueKey('sign-in-adult-check'),
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: _adult,
+                      title: Text(context.t(WellnessCommunity.adultCheck)),
+                      onChanged: _busy ? null : (v) => setState(() => _adult = v ?? false),
+                    ),
+                  ),
+                  const SizedBox(height: WellnessSpace.xs),
                   _PrimaryButton(
-                    onPressed: _busy ? null : _send,
+                    onPressed: _busy || !_adult ? null : _send,
                     busy: _busy,
                     label: context.t(_busy ? WellnessCommon.sending : WellnessCommon.sendCode),
                     trailing: LucideIcons.arrowRight,

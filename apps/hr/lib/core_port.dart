@@ -136,6 +136,9 @@ abstract interface class CorePort {
   /// Erases this device's copy of the workspace.
   Future<void> signOut();
 
+  /// Deletes the member's own HR/Careers account online, then wipes this device.
+  Future<void> deleteAccount();
+
   /// Claims waiting invitations and reads the member's organizations.
   Future<HrDoor> door();
   Future<HrDoor> createOrganization(String name, String? legalName);
@@ -418,6 +421,8 @@ class BridgeCore implements CorePort {
       _core.hrKeepOrganization(organizationId: organizationId);
   @override
   Future<HrDoor> leaveOrganization() => _core.hrLeaveOrganization();
+  @override
+  Future<void> deleteAccount() => _core.hrDeleteAccount();
   @override
   Future<List<HrDeadline>> deadlines() => _core.hrDeadlines();
   @override

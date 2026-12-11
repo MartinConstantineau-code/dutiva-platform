@@ -70,6 +70,11 @@ abstract final class CareersRules {
       'Use a number in the range shown.',
       'Utilisez un nombre dans la plage indiquée.',
     ),
+    'last_owner': Msg(
+      // [FR self-authored]
+      'You are the last active owner of an open organization. Name another owner or close it first.',
+      'Vous êtes le dernier propriétaire actif d’une organisation ouverte. Nommez un autre propriétaire ou fermez-la d’abord.',
+    ),
     'unknown_tool': Msg(
       'Something went wrong. Please try again.',
       'Une erreur s’est produite. Veuillez réessayer.',

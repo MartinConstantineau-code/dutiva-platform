@@ -2035,6 +2035,15 @@ impl HrCore {
         Ok(hr_door(self.0.hr_keep_organization(&organization_id)?))
     }
 
+    /// Deletes the member's own HR/Careers account (online), then wipes
+    /// this device. Organization-owned records stay with their organizations.
+    /// `InvalidHr("last_owner")` while they are an open organization's last
+    /// active owner.
+    #[cfg(feature = "hr")]
+    pub fn hr_delete_account(&self) -> Result<(), Failure> {
+        Ok(self.0.hr_delete_account()?)
+    }
+
     /// Leaves the active organization (online); the door as it now stands.
     /// `InvalidHr("last_owner")` for its only owner.
     #[cfg(feature = "hr")]

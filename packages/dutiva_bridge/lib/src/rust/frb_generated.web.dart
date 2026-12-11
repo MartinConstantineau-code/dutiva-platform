@@ -99,9 +99,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnModel dco_decode_box_autoadd_own_model(dynamic raw);
 
   @protected
-  PersonalTypeCodecSeam dco_decode_box_autoadd_personal_type_codec_seam(
-    dynamic raw,
-  );
+  PersonalTypeCodecSeam dco_decode_box_autoadd_personal_type_codec_seam(dynamic raw);
 
   @protected
   SyncResult dco_decode_box_autoadd_sync_result(dynamic raw);
@@ -197,9 +195,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnModel? dco_decode_opt_box_autoadd_own_model(dynamic raw);
 
   @protected
-  PersonalTypeCodecSeam? dco_decode_opt_box_autoadd_personal_type_codec_seam(
-    dynamic raw,
-  );
+  PersonalTypeCodecSeam? dco_decode_opt_box_autoadd_personal_type_codec_seam(dynamic raw);
 
   @protected
   SyncResult? dco_decode_opt_box_autoadd_sync_result(dynamic raw);
@@ -259,35 +255,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AgentCap sse_decode_box_autoadd_agent_cap(SseDeserializer deserializer);
 
   @protected
-  AgentProposal sse_decode_box_autoadd_agent_proposal(
-    SseDeserializer deserializer,
-  );
+  AgentProposal sse_decode_box_autoadd_agent_proposal(SseDeserializer deserializer);
 
   @protected
   AgentRun sse_decode_box_autoadd_agent_run(SseDeserializer deserializer);
 
   @protected
-  AgentSettings sse_decode_box_autoadd_agent_settings(
-    SseDeserializer deserializer,
-  );
+  AgentSettings sse_decode_box_autoadd_agent_settings(SseDeserializer deserializer);
 
   @protected
   AgentStep sse_decode_box_autoadd_agent_step(SseDeserializer deserializer);
 
   @protected
-  AssistantEvent sse_decode_box_autoadd_assistant_event(
-    SseDeserializer deserializer,
-  );
+  AssistantEvent sse_decode_box_autoadd_assistant_event(SseDeserializer deserializer);
 
   @protected
-  AssistantReply sse_decode_box_autoadd_assistant_reply(
-    SseDeserializer deserializer,
-  );
+  AssistantReply sse_decode_box_autoadd_assistant_reply(SseDeserializer deserializer);
 
   @protected
-  AssistantTurn sse_decode_box_autoadd_assistant_turn(
-    SseDeserializer deserializer,
-  );
+  AssistantTurn sse_decode_box_autoadd_assistant_turn(SseDeserializer deserializer);
 
   @protected
   ChatLine sse_decode_box_autoadd_chat_line(SseDeserializer deserializer);
@@ -299,9 +285,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FailureKind sse_decode_box_autoadd_failure_kind(SseDeserializer deserializer);
 
   @protected
-  LocalProposal sse_decode_box_autoadd_local_proposal(
-    SseDeserializer deserializer,
-  );
+  LocalProposal sse_decode_box_autoadd_local_proposal(SseDeserializer deserializer);
 
   @protected
   Memory sse_decode_box_autoadd_memory(SseDeserializer deserializer);
@@ -348,9 +332,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ChatLine> sse_decode_list_chat_line(SseDeserializer deserializer);
 
   @protected
-  List<LocalProposal> sse_decode_list_local_proposal(
-    SseDeserializer deserializer,
-  );
+  List<LocalProposal> sse_decode_list_local_proposal(SseDeserializer deserializer);
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
@@ -371,37 +353,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AgentCap? sse_decode_opt_box_autoadd_agent_cap(SseDeserializer deserializer);
 
   @protected
-  AgentProposal? sse_decode_opt_box_autoadd_agent_proposal(
-    SseDeserializer deserializer,
-  );
+  AgentProposal? sse_decode_opt_box_autoadd_agent_proposal(SseDeserializer deserializer);
 
   @protected
   AgentRun? sse_decode_opt_box_autoadd_agent_run(SseDeserializer deserializer);
 
   @protected
-  AgentSettings? sse_decode_opt_box_autoadd_agent_settings(
-    SseDeserializer deserializer,
-  );
+  AgentSettings? sse_decode_opt_box_autoadd_agent_settings(SseDeserializer deserializer);
 
   @protected
-  AgentStep? sse_decode_opt_box_autoadd_agent_step(
-    SseDeserializer deserializer,
-  );
+  AgentStep? sse_decode_opt_box_autoadd_agent_step(SseDeserializer deserializer);
 
   @protected
-  AssistantEvent? sse_decode_opt_box_autoadd_assistant_event(
-    SseDeserializer deserializer,
-  );
+  AssistantEvent? sse_decode_opt_box_autoadd_assistant_event(SseDeserializer deserializer);
 
   @protected
-  AssistantReply? sse_decode_opt_box_autoadd_assistant_reply(
-    SseDeserializer deserializer,
-  );
+  AssistantReply? sse_decode_opt_box_autoadd_assistant_reply(SseDeserializer deserializer);
 
   @protected
-  AssistantTurn? sse_decode_opt_box_autoadd_assistant_turn(
-    SseDeserializer deserializer,
-  );
+  AssistantTurn? sse_decode_opt_box_autoadd_assistant_turn(SseDeserializer deserializer);
 
   @protected
   ChatLine? sse_decode_opt_box_autoadd_chat_line(SseDeserializer deserializer);
@@ -410,22 +380,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Failure? sse_decode_opt_box_autoadd_failure(SseDeserializer deserializer);
 
   @protected
-  FailureKind? sse_decode_opt_box_autoadd_failure_kind(
-    SseDeserializer deserializer,
-  );
+  FailureKind? sse_decode_opt_box_autoadd_failure_kind(SseDeserializer deserializer);
 
   @protected
-  LocalProposal? sse_decode_opt_box_autoadd_local_proposal(
-    SseDeserializer deserializer,
-  );
+  LocalProposal? sse_decode_opt_box_autoadd_local_proposal(SseDeserializer deserializer);
 
   @protected
   Memory? sse_decode_opt_box_autoadd_memory(SseDeserializer deserializer);
 
   @protected
-  NewMemory? sse_decode_opt_box_autoadd_new_memory(
-    SseDeserializer deserializer,
-  );
+  NewMemory? sse_decode_opt_box_autoadd_new_memory(SseDeserializer deserializer);
 
   @protected
   OwnModel? sse_decode_opt_box_autoadd_own_model(SseDeserializer deserializer);
@@ -436,9 +400,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  SyncResult? sse_decode_opt_box_autoadd_sync_result(
-    SseDeserializer deserializer,
-  );
+  SyncResult? sse_decode_opt_box_autoadd_sync_result(SseDeserializer deserializer);
 
   @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
@@ -447,9 +409,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OwnModel sse_decode_own_model(SseDeserializer deserializer);
 
   @protected
-  PersonalTypeCodecSeam sse_decode_personal_type_codec_seam(
-    SseDeserializer deserializer,
-  );
+  PersonalTypeCodecSeam sse_decode_personal_type_codec_seam(SseDeserializer deserializer);
 
   @protected
   SyncResult sse_decode_sync_result(SseDeserializer deserializer);
@@ -482,16 +442,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_agent_step(AgentStep self, SseSerializer serializer);
 
   @protected
-  void sse_encode_assistant_event(
-    AssistantEvent self,
-    SseSerializer serializer,
-  );
+  void sse_encode_assistant_event(AssistantEvent self, SseSerializer serializer);
 
   @protected
-  void sse_encode_assistant_reply(
-    AssistantReply self,
-    SseSerializer serializer,
-  );
+  void sse_encode_assistant_reply(AssistantReply self, SseSerializer serializer);
 
   @protected
   void sse_encode_assistant_turn(AssistantTurn self, SseSerializer serializer);
@@ -500,88 +454,49 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_agent_cap(
-    AgentCap self,
-    SseSerializer serializer,
-  );
+  void sse_encode_box_autoadd_agent_cap(AgentCap self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_agent_proposal(
-    AgentProposal self,
-    SseSerializer serializer,
-  );
+  void sse_encode_box_autoadd_agent_proposal(AgentProposal self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_agent_run(
-    AgentRun self,
-    SseSerializer serializer,
-  );
+  void sse_encode_box_autoadd_agent_run(AgentRun self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_agent_settings(
-    AgentSettings self,
-    SseSerializer serializer,
-  );
+  void sse_encode_box_autoadd_agent_settings(AgentSettings self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_agent_step(
-    AgentStep self,
-    SseSerializer serializer,
-  );
+  void sse_encode_box_autoadd_agent_step(AgentStep self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_assistant_event(
-    AssistantEvent self,
-    SseSerializer serializer,
-  );
+  void sse_encode_box_autoadd_assistant_event(AssistantEvent self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_assistant_reply(
-    AssistantReply self,
-    SseSerializer serializer,
-  );
+  void sse_encode_box_autoadd_assistant_reply(AssistantReply self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_assistant_turn(
-    AssistantTurn self,
-    SseSerializer serializer,
-  );
+  void sse_encode_box_autoadd_assistant_turn(AssistantTurn self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_chat_line(
-    ChatLine self,
-    SseSerializer serializer,
-  );
+  void sse_encode_box_autoadd_chat_line(ChatLine self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_failure(Failure self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_failure_kind(
-    FailureKind self,
-    SseSerializer serializer,
-  );
+  void sse_encode_box_autoadd_failure_kind(FailureKind self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_local_proposal(
-    LocalProposal self,
-    SseSerializer serializer,
-  );
+  void sse_encode_box_autoadd_local_proposal(LocalProposal self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_memory(Memory self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_new_memory(
-    NewMemory self,
-    SseSerializer serializer,
-  );
+  void sse_encode_box_autoadd_new_memory(NewMemory self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_own_model(
-    OwnModel self,
-    SseSerializer serializer,
-  );
+  void sse_encode_box_autoadd_own_model(OwnModel self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_personal_type_codec_seam(
@@ -590,10 +505,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_sync_result(
-    SyncResult self,
-    SseSerializer serializer,
-  );
+  void sse_encode_box_autoadd_sync_result(SyncResult self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
@@ -617,25 +529,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_agent_cap(List<AgentCap> self, SseSerializer serializer);
 
   @protected
-  void sse_encode_list_agent_step(
-    List<AgentStep> self,
-    SseSerializer serializer,
-  );
+  void sse_encode_list_agent_step(List<AgentStep> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_chat_line(List<ChatLine> self, SseSerializer serializer);
 
   @protected
-  void sse_encode_list_local_proposal(
-    List<LocalProposal> self,
-    SseSerializer serializer,
-  );
+  void sse_encode_list_local_proposal(List<LocalProposal> self, SseSerializer serializer);
 
   @protected
-  void sse_encode_list_prim_u_8_strict(
-    Uint8List self,
-    SseSerializer serializer,
-  );
+  void sse_encode_list_prim_u_8_strict(Uint8List self, SseSerializer serializer);
 
   @protected
   void sse_encode_local_proposal(LocalProposal self, SseSerializer serializer);
@@ -650,94 +553,49 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_agent_cap(
-    AgentCap? self,
-    SseSerializer serializer,
-  );
+  void sse_encode_opt_box_autoadd_agent_cap(AgentCap? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_agent_proposal(
-    AgentProposal? self,
-    SseSerializer serializer,
-  );
+  void sse_encode_opt_box_autoadd_agent_proposal(AgentProposal? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_agent_run(
-    AgentRun? self,
-    SseSerializer serializer,
-  );
+  void sse_encode_opt_box_autoadd_agent_run(AgentRun? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_agent_settings(
-    AgentSettings? self,
-    SseSerializer serializer,
-  );
+  void sse_encode_opt_box_autoadd_agent_settings(AgentSettings? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_agent_step(
-    AgentStep? self,
-    SseSerializer serializer,
-  );
+  void sse_encode_opt_box_autoadd_agent_step(AgentStep? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_assistant_event(
-    AssistantEvent? self,
-    SseSerializer serializer,
-  );
+  void sse_encode_opt_box_autoadd_assistant_event(AssistantEvent? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_assistant_reply(
-    AssistantReply? self,
-    SseSerializer serializer,
-  );
+  void sse_encode_opt_box_autoadd_assistant_reply(AssistantReply? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_assistant_turn(
-    AssistantTurn? self,
-    SseSerializer serializer,
-  );
+  void sse_encode_opt_box_autoadd_assistant_turn(AssistantTurn? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_chat_line(
-    ChatLine? self,
-    SseSerializer serializer,
-  );
+  void sse_encode_opt_box_autoadd_chat_line(ChatLine? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_failure(
-    Failure? self,
-    SseSerializer serializer,
-  );
+  void sse_encode_opt_box_autoadd_failure(Failure? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_failure_kind(
-    FailureKind? self,
-    SseSerializer serializer,
-  );
+  void sse_encode_opt_box_autoadd_failure_kind(FailureKind? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_local_proposal(
-    LocalProposal? self,
-    SseSerializer serializer,
-  );
+  void sse_encode_opt_box_autoadd_local_proposal(LocalProposal? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_memory(
-    Memory? self,
-    SseSerializer serializer,
-  );
+  void sse_encode_opt_box_autoadd_memory(Memory? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_new_memory(
-    NewMemory? self,
-    SseSerializer serializer,
-  );
+  void sse_encode_opt_box_autoadd_new_memory(NewMemory? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_own_model(
-    OwnModel? self,
-    SseSerializer serializer,
-  );
+  void sse_encode_opt_box_autoadd_own_model(OwnModel? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_personal_type_codec_seam(
@@ -746,10 +604,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_sync_result(
-    SyncResult? self,
-    SseSerializer serializer,
-  );
+  void sse_encode_opt_box_autoadd_sync_result(SyncResult? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
@@ -758,10 +613,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_own_model(OwnModel self, SseSerializer serializer);
 
   @protected
-  void sse_encode_personal_type_codec_seam(
-    PersonalTypeCodecSeam self,
-    SseSerializer serializer,
-  );
+  void sse_encode_personal_type_codec_seam(PersonalTypeCodecSeam self, SseSerializer serializer);
 
   @protected
   void sse_encode_sync_result(SyncResult self, SseSerializer serializer);

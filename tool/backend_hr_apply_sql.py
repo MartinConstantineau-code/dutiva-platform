@@ -186,9 +186,9 @@ def predecessor_baseline_sql(directory: Path) -> Path:
     return out
 
 
-def psql_file(path: Path, database: str = "postgres") -> None:
+def psql_file(path: Path, database: str | None = None) -> None:
     env = os.environ.copy()
-    env["PGDATABASE"] = database
+    env["PGDATABASE"] = database if database is not None else env.get("PGDATABASE", "postgres")
     print(f"applying {path.name}", flush=True)
     subprocess.run(
         ["psql", "-X", "-v", "ON_ERROR_STOP=1", "-f", str(path)],
@@ -266,7 +266,9 @@ def main() -> int:
 
     if mode == "candidate-reservations":
         psql_file(HR / "tests/candidate_submission_reservations.test.sql")
-    elif mode != "verify":
+    elif mode == "verify":
+        psql_file(HR / "tests/personal_account_erasure.test.sql")
+    else:
         print(f"unknown mode {mode!r}", file=sys.stderr)
         return 2
     print("hr full migration replay passed", flush=True)

@@ -96,6 +96,10 @@ abstract final class WellnessCommunity {
     'removed': Msg('Removed', 'Retiré'),
     'hidden': Msg('Hidden after reports — under review', 'Masqué après signalements — en révision'),
     'expired': Msg('Expired — edit and resubmit', 'Expiré — modifiez et republiez'),
+    'adult_required': Msg(
+      'Confirm you are 18 or older to keep this name',
+      'Confirmez que vous avez 18 ans ou plus pour garder ce nom',
+    ), // [FR self-authored]
   }; // status_*
   static const why = Msg('Why:', 'Pourquoi :'); // status_reason_label
   static const you = Msg('You', 'Vous'); // you_chip
@@ -382,6 +386,10 @@ abstract final class WellnessCommunity {
     'I’ve read the community rules',
     'J’ai lu les règles de la communauté',
   ); // handle_rules_check
+  static const adultCheck = Msg(
+    'I am 18 or older',
+    'J’ai 18 ans ou plus',
+  ); // handle_adult_check [FR self-authored]
   static const rulesTitle = Msg('Community rules', 'Règles de la communauté'); // rules_title
   static const joinCta = Msg('Join the community', 'Rejoindre la communauté'); // join_cta
   static const handleTaken = Msg(

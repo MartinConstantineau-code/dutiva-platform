@@ -322,6 +322,28 @@ impl CareersCoreRef<'_> {
         Ok(serde_json::to_string_pretty(&out)?)
     }
 
+    /// Deletes the candidate's own HR/Careers account (online,
+    /// `delete-personal-account`): the candidate profile and applications,
+    /// HR memberships and personal rows, the support identity and the auth
+    /// user go; organization-owned records stay with their organizations.
+    /// Then this device forgets everything, as signing out does. Refused
+    /// while the person is the last active owner of an open HR organization.
+    ///
+    /// # Errors
+    /// `InvalidCareers` (`last_owner`); `InvalidCareers("not_careers")`;
+    /// `Offline`, `SignedOut`, `Rejected`, and then nothing here is
+    /// forgotten.
+    pub(crate) fn careers_delete_account(&self) -> Result<()> {
+        self.careers_product()?;
+        if let Err(e) = self.careers_call("delete-personal-account", &json!({})) {
+            return match e {
+                CoreError::Rejected(c) if c == "last_owner" => Err(invalid("last_owner")),
+                other => Err(other),
+            };
+        }
+        self.sign_out()
+    }
+
     /// Deletes the candidate's profile on the server (its applications go
     /// with it), then this device's copy of their Careers records. Their
     /// account stays, signed in; they can make a new profile. Online.

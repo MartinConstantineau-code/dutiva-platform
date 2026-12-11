@@ -114,6 +114,7 @@ class SettingsLinks extends StatelessWidget {
           link('open-billing', HrSettings.billing, LucideIcons.creditCard, HrSettingsPaths.billing),
         ],
         if (workspace.active != null) LeaveLink(workspace: workspace),
+        DeleteAccountLink(workspace: workspace),
         // Its owner only: the server says the same.
         if (workspace.active?.role == 'owner')
           link('open-close-organization', HrClose.link, LucideIcons.trash2, HrSettingsPaths.close),

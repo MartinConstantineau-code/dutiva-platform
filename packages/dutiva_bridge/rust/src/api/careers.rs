@@ -677,6 +677,11 @@ impl CareersCore {
     pub fn careers_delete_profile(&self) -> Result<(), Failure> {
         Ok(self.0.careers_delete_profile()?)
     }
+    /// Deletes the candidate's own HR/Careers account (online), then wipes
+    /// this device. Organization-owned records stay with their organizations.
+    pub fn careers_delete_account(&self) -> Result<(), Failure> {
+        Ok(self.0.careers_delete_account()?)
+    }
     /// The job-search agent's settings, as last read.
     pub fn careers_agent_settings(&self) -> Result<CareersAgentSettings, Failure> {
         Ok(careers_agent_out(self.0.careers_agent_settings()?))

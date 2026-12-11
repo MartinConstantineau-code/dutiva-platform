@@ -14,25 +14,24 @@
 
 Each product keeps its original `supabase/migrations`, `functions`, `tests`, configuration and relative imports. Migration numbers and order are preserved per project. Do not combine migration ledgers, service roles, databases, secrets, authorization policies or model budgets. HR/Careers retains its recorded exception.
 
-## Source transfer
+## Source transfer and current truth
 
-[sources.json](sources.json) pins the six product repository commits and the exact Supabase inventory. All six pinned Supabase trees and the selected ancillary allowlist have been transferred: 887 Supabase files and 65 supporting files (including 29 required Invest shared domain modules). GitLab tree comparison found no missing, unexpected or mode-mismatched files in the allowlist. Full pinned byte/mode parity has been independently verified for 952 files via GitLab's raw diff and upstream SHA-256 blob IDs; runtime tests and cutover gates remain open. See the [no-CI verification record](../docs/drafts/backend-no-ci-verification.md). The script reads tracked Git objects only, checks the pins, path boundaries, expected file counts, conflicting destinations and executable bits, and never overwrites a file or deploys. Use existing trusted local clones of the named source repositories under a single directory (wellness, invest, hr, pr, ops, cyber-security).
+[sources.json](sources.json) pins the six product repository commits and the exact Supabase inventory used for the import. All six pinned Supabase trees and the selected ancillary allowlist were transferred: 887 Supabase files and 65 supporting files (including 29 required Invest shared domain modules). Full pinned byte/mode parity is recorded for 952 files; the live production web/backend cutover, edge-function synchronization, migration-ledger reconciliation and rollback evidence are recorded in [backend-cutover-verification.md](../docs/drafts/backend-cutover-verification.md).
+
+`backends/` is now the deployed backend source of truth. Legacy repositories remain historical backend evidence and, for HR/Wellness/Invest, still supply their public React site or fact-sheet inputs to `tool/deploy_web.sh`; they are not where backend fixes are made. Do not archive or delete source repositories until those remaining frontend/content dependencies and preservation decisions are explicitly resolved.
+
+The importer remains useful for audit/re-verification of the original transfer, not for ordinary backend development. It reads tracked Git objects only, checks the pins, path boundaries, expected file counts, conflicting destinations and executable bits, and never overwrites a file or deploys:
 
 ```sh
-python3 tool/import_backends.py --source-root ../backend-checkouts
-python3 tool/import_backends.py --source-root ../backend-checkouts --apply
 python3 tool/import_backends.py --source-root ../backend-checkouts --verify
 ```
 
-The first command is a dry-run. Inspect the staged tree, perform secret scanning and all dependency/test checks, then commit the verified changes. Keep upstream repos frozen for the cutover, compare current heads with these pins, and reconcile any later commits. Do not archive or delete source repositories until runtime deployment and rollback have been proven.
-
 ## Scope and gates
 
-- The public platform target must not receive private-only legacy Dutiva Web contents, credentials or member data. Its current visibility and proprietary license are separate issues for the founder.
-- Migrate only the selected backend code, source-owned migrations, configuration, tests, and needed deployment/runtime/tooling dependencies. Do not copy the legacy React frontends, generated builds, node_modules, database exports, training artifacts or redundant branches. The allowlist is a starting inventory; verify relative imports, required scripts, CI and public content separately.
-- Check each product's database tests on an isolated disposable environment and Deno typecheck/lint/test. Preserve historical migration ordering and already-applied migration identities. Do not run production migrations, change cron schedules or deploy functions merely because files moved.
-- Reconcile the product's environment templates, deployment manifests, test dependencies, knowledge/eval tooling and any legacy public routes still needed by `tool/deploy_web.sh`. Never copy live secrets. Transfer the Invest sweep and Press newsroom routing only after host routing and authentication are tested.
-- Rewire CI and deployment from these directories, validate source parity and rollback per product, and obtain review before switching the production source of truth. Library has no new server and the contributions fork remains a development workflow.
-- No changes to database content, credentials, inference activation, legal/privacy gates, or product boundaries are authorized by the source consolidation.
+- Never copy live secrets, generated builds, node_modules, database exports, training artifacts or member data into this repository.
+- Check each changed product's database tests on an isolated disposable environment and run its Deno typecheck/lint/tests. Preserve historical migration ordering and already-applied migration identities. Do not run production migrations, change cron schedules or deploy functions merely because source moved or merged.
+- Keep the product's environment templates, deployment manifests, test dependencies, knowledge/eval tooling and legacy public routes required by `tool/deploy_web.sh` accurate. The Invest sweep and Press newsroom routing are already cut over; changes still require host routing and authentication smoke.
+- Library has no new server and the contributions fork remains a development workflow.
+- No change to database content, credentials, inference activation, legal/privacy gates, or product boundaries is authorized merely by editing backend source.
 
-This is a staged migration, not a release or evidence that the imported backend suites pass.
+This is the post-cutover operating tree. Migration or function changes still require their own validation, deployment and post-deploy smoke; import parity alone is never proof of production behavior.

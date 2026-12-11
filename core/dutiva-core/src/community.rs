@@ -1032,8 +1032,10 @@ impl WellnessCoreRef<'_> {
             return Err(CoreError::Rejected(format!("handle_invalid:{why}")));
         }
         self.online_call(|t| {
-            self.remote
-                .community_submit(t, &json!({ "action": "create_handle", "handle": h }))
+            self.remote.community_submit(
+                t,
+                &json!({ "action": "create_handle", "handle": h, "adult": true }),
+            )
         })
         .map(|_| ())
     }

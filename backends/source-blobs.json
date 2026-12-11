@@ -1734,7 +1734,12 @@
         {
           "path": "services/attachment-scanner/README.md",
           "mode": "100644",
-          "sha256_git_blob": "8ee98ecaeb2f1fc4d898cbd120b792bc4f7f65c90ffee4742a05b6a3454e6980"
+          "sha256_git_blob": "8ee98ecaeb2f1fc4d898cbd120b792bc4f7f65c90ffee4742a05b6a3454e6980",
+          "local_patch": {
+            "reason": "Documentation-only path/reference adjustment after backend monorepo consolidation; no scanner or migration runtime content changed.",
+            "evidence": "Reviewed in the 2026-12-10 platform audit (finding P2-21): both differences are intentional references to the HR product repository outside the consolidated backend tree.",
+            "sha256_git_blob": "d5e68ff9913108f74ea9b5338f748d9e8440393a5687efd5639f07177089afcf"
+          }
         },
         {
           "path": "services/attachment-scanner/server.js",
@@ -2599,7 +2604,12 @@
         {
           "path": "supabase/legacy-migrations/README.md",
           "mode": "100644",
-          "sha256_git_blob": "67feecf58478795e6d411142b85b4d8f7d267a843fee964f1d64243672d81661"
+          "sha256_git_blob": "67feecf58478795e6d411142b85b4d8f7d267a843fee964f1d64243672d81661",
+          "local_patch": {
+            "reason": "Documentation-only path/reference adjustment after backend monorepo consolidation; no scanner or migration runtime content changed.",
+            "evidence": "Reviewed in the 2026-12-10 platform audit (finding P2-21): both differences are intentional references to the HR product repository outside the consolidated backend tree.",
+            "sha256_git_blob": "24180bcfd9237dfcb239af8860ed2cf4a83bb1b842ecc5b9d19b25379ab8df62"
+          }
         },
         {
           "path": "supabase/migrations/0001_doclib_schema.sql",

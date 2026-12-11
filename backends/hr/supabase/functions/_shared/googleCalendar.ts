@@ -65,7 +65,7 @@ async function importPrivateKey(pem: string): Promise<CryptoKey> {
   const der = Uint8Array.from(
     atob(
       pem
-        .replace(/-----BEGIN PRIVATE KEY-----/, '')
+        .replace(/-----BEGIN PRIVATE KEY-----/, '') // gitleaks:allow — PEM framing constant, not a key
         .replace(/-----END PRIVATE KEY-----/, '')
         .replace(/\s+/g, ''),
     ),

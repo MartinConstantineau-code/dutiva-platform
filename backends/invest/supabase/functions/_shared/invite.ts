@@ -34,10 +34,10 @@ export function parseInvite(raw: unknown): InviteInput {
   return { kind: "ok", email, lang: o.lang === "fr" ? "fr" : "en", note: note || null };
 }
 
-/** The source as the proxy reports it: the first address, or nothing. */
+/** The platform-reported source, or nothing locally. X-Forwarded-For is
+ * caller-influenced and is not evidence for an abuse limit. */
 export function clientIp(headers: Headers): string | null {
-  const first = (headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
-  return first || headers.get("cf-connecting-ip")?.trim() || null;
+  return headers.get("cf-connecting-ip")?.trim() || null;
 }
 
 /**

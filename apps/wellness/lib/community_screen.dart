@@ -342,12 +342,16 @@ class _HandleSetup extends StatefulWidget {
 class _HandleSetupState extends State<_HandleSetup> {
   final _handle = TextEditingController();
   bool _read = false;
+  bool _adult = false;
   bool _busy = false;
   Msg? _error;
 
   @override
   void initState() {
     super.initState();
+    if (widget.existing.handleStatus == 'adult_required') {
+      _handle.text = widget.existing.handle ?? '';
+    }
     _handle.addListener(() => setState(() {}));
   }
 
@@ -427,13 +431,21 @@ class _HandleSetupState extends State<_HandleSetup> {
           title: Text(context.t(WellnessCommunity.rulesCheck)),
           onChanged: (v) => setState(() => _read = v ?? false),
         ),
+        CheckboxListTile.adaptive(
+          key: const ValueKey('adult-check'),
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          value: _adult,
+          title: Text(context.t(WellnessCommunity.adultCheck)),
+          onChanged: (v) => setState(() => _adult = v ?? false),
+        ),
         if (_error case final e?)
           Padding(
             padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
             child: Text(context.t(e), style: TextStyle(color: t.clay)),
           ),
         FilledButton(
-          onPressed: _read && _handle.text.trim().length >= 3 && !_busy ? _join : null,
+          onPressed: _read && _adult && _handle.text.trim().length >= 3 && !_busy ? _join : null,
           child: Text(context.t(WellnessCommunity.joinCta)),
         ),
       ],

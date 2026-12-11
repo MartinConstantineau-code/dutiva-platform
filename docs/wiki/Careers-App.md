@@ -101,8 +101,10 @@ the banner's colours (`WellnessTokens.hero*`).
   candidate's behalf (said in those words when chosen). Run a search now;
   what it prepared, with approve and send, skip, or open the posting.
 - **Settings**: language, theme, sensory and access, download all their
-  data as one JSON file, delete the profile and its applications, help
-  offered by email and never required, and sign out.
+  data as one JSON file, delete the profile and its applications, delete
+  the whole HR/Careers account (confirmed first, online; organization-
+  owned HR records stay behind and the device is wiped), help offered by
+  email and never required, and sign out.
 
 ## Claire's suggestions
 
@@ -135,7 +137,7 @@ Look now and "What Claire did". The `CorePort` calls are named
 | `lib/tools.dart` | `ToolsScreen`: the four tools. |
 | `lib/agent.dart` | `AgentScreen`: the agent's settings and log; applying in the candidate's name only after their consent, in its words, with their daily limit (ADR-0034), and stopped in one tap. |
 | `lib/assistant.dart` | Claire's suggestions in Careers' words (`careersLook`) for the shared screens of `dutiva_assistant`: the question and the packages waiting on the board, the settings in Settings. |
-| `lib/settings.dart` | `SettingsScreen`: preferences, the export, deleting the profile, help, signing out. |
+| `lib/settings.dart` | `SettingsScreen`: preferences, the export, deleting the profile, deleting the account, help, signing out. |
 | `lib/ui.dart` | The shared widgets, `failureWords`, `confirm`, haptics. |
 | `test/fake_core.dart`, `test/app_test.dart` | The in-memory fake (a profile before applying, once per posting, a withdrawn one closed, the crisis rule before any model) and 24 tests: the board's family opening (brand, welcome, Claire's corner, the end, the theme switch); the sign-in bar's language and theme switches; Ctrl+2 and back; a web board link read (`portalLink`); opened at Apply through signing in (French); sign-in by code; the board filtered, a posting, applying needing a profile and the résumé read from a file; applying once then withdrawing; Claire coaching and a crisis reaching no model (each at phone and laptop, English and French, light and dark); Claire on this device; the tools and the score's hedge; the tools asking for a résumé; the agent (a bad board refused, a search run) on a laptop in dark; Claire's suggestions (asked once then a package sent by the tap, skipped in French and dark) and auto-apply on consent (asked in its words, refused then agreed, a higher limit asking again, stopped in one tap); settings (export, delete, sign out); offline in French and dark. |
 

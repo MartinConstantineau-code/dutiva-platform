@@ -10,6 +10,25 @@ abstract final class HrCare {
   static const exportNow = Msg('Export', 'Exporter');
   static const exportSubject = Msg('Dutiva HR export', 'Exportation Dutiva RH');
 
+  static const deleteAccount = Msg(
+    'Delete my account',
+    'Supprimer mon compte',
+  ); // [FR self-authored]
+  static const deleteAccountAsk = Msg(
+    'Delete your account?',
+    'Supprimer votre compte?',
+  ); // [FR self-authored]
+  static const deleteAccountBody = Msg(
+    // [FR self-authored]
+    'Your sign-in, profile, memberships, candidate profile and uploaded support files are deleted, and this device is signed out. Support conversations are anonymized, but their text can remain as operational records. Records owned by an organization stay with that organization. This can’t be undone.',
+    'Votre connexion, votre profil, vos adhésions, votre profil de candidat et les fichiers de soutien téléversés sont supprimés, et cet appareil est déconnecté. Les conversations de soutien sont anonymisées, mais leur texte peut rester comme dossier opérationnel. Les dossiers appartenant à une organisation restent à cette organisation. C’est irréversible.',
+  );
+  static const deleteAccountLastOwner = Msg(
+    // [FR self-authored]
+    'You are the last active owner of an open organization. Name another owner or close it first.',
+    'Vous êtes le dernier propriétaire actif d’une organisation ouverte. Nommez un autre propriétaire ou fermez-la d’abord.',
+  );
+
   static const help = Msg('Get help', 'Obtenir de l’aide');
   static const helpNote = Msg(
     'Write to Dutiva. You get a reference, and an answer by email.',
