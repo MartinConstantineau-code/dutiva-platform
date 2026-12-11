@@ -173,7 +173,12 @@ try {
   // is admitted and exactly one is limited.
   psql(join(testsDir, "invite_claim_race_setup.sql"));
   const inviteHold = psqlFileAsync(join(testsDir, "invite_claim_race_hold.sql"));
-  await wait(150);
+  let lockReady = "0";
+  for (let attempt = 0; attempt < 50 && lockReady !== "1"; attempt++) {
+    lockReady = psqlQuiet("select count(*) from public.invite_claim_race_sync where id = 1");
+    if (lockReady !== "1") await wait(50);
+  }
+  if (lockReady !== "1") throw new Error("invite claim race lock holder did not start");
   const inviteA = psqlFileAsync(join(testsDir, "invite_claim_race_a.sql"));
   const inviteB = psqlFileAsync(join(testsDir, "invite_claim_race_b.sql"));
   const [, inviteAOut, inviteBOut] = await Promise.all([inviteHold, inviteA, inviteB]);

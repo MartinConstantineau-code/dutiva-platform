@@ -376,21 +376,32 @@ async function socketGet(
   headersOnly: boolean,
 ): Promise<{ status: number; headers: Record<string, string>; body: string } | null> {
   let conn: Socket | null = null
+  const started = Date.now()
+  const remaining = () => {
+    const left = timeoutMs - (Date.now() - started)
+    if (left <= 0) throw new Error('timeout')
+    return left
+  }
   try {
     conn = await Deno.connect({
       hostname: address,
       port,
       transport: 'tcp',
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: AbortSignal.timeout(remaining()),
     })
-    if (secure) conn = await Deno.startTls(conn as Deno.TcpConn, { hostname: host })
-    await writeAll(
-      conn,
-      new TextEncoder().encode(
-        `GET ${path} HTTP/1.1\r\nHost: ${hostHeader}\r\nUser-Agent: DutivaSentinel-probe\r\nAccept: */*\r\nConnection: close\r\n\r\n`,
+    if (secure) {
+      conn = await raceTimeout(Deno.startTls(conn as Deno.TcpConn, { hostname: host }), remaining())
+    }
+    await raceTimeout(
+      writeAll(
+        conn,
+        new TextEncoder().encode(
+          `GET ${path} HTTP/1.1\r\nHost: ${hostHeader}\r\nUser-Agent: DutivaSentinel-probe\r\nAccept: */*\r\nConnection: close\r\n\r\n`,
+        ),
       ),
+      remaining(),
     )
-    const text = await readResponseText(conn, timeoutMs, maxBytes, headersOnly)
+    const text = await readResponseText(conn, remaining(), maxBytes, headersOnly)
     return parseResponse(text)
   } catch {
     return null
