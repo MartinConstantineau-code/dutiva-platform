@@ -303,6 +303,10 @@ void main() {
     await pumpApp(tester, language: 'fr', theme: ThemeMode.dark);
     final card = find.byKey(const ValueKey('held-by-state'));
     await tester.scrollUntilVisible(card, 200, scrollable: find.byType(Scrollable).first);
+    // Reference starts closed; one tap opens it.
+    expect(find.text(InvestCommon.groupAwaiting.fr), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('held-by-state-toggle')));
+    await tester.pumpAndSettle();
     expect(find.text(InvestCommon.groupAwaiting.fr), findsOneWidget);
     expect(find.text(InvestCommon.groupNotChecked.fr), findsOneWidget);
     expect(find.text('VTI (${InvestCheckups.noCheckup.fr})'), findsOneWidget);

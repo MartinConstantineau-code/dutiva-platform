@@ -579,6 +579,9 @@ class FakeCore implements CorePort {
     OvernightItem(id: 'i1', text: 'XEQT.TO did most of the lifting this week.'),
   ];
 
+  /// Extra holdings a scan-structure test adds; the usual fake stays small.
+  List<Holding> extraHoldings = const [];
+
   static const _up = ValueChange(direction: 'up', pct: '0.2');
 
   @override
@@ -619,6 +622,7 @@ class FakeCore implements CorePort {
         sharePct: noRate ? null : '31.9',
         priceSource: 'avg_cost',
       ),
+      ...extraHoldings,
     ],
     unpriced: const ['VTI'],
     unconverted: noRate ? const ['USD'] : const [],
@@ -843,7 +847,7 @@ class FakeCore implements CorePort {
           ? 'Ses dirigeants prévoient-ils encore de la croissance?'
           : 'Do its managers still expect growth?',
       answer: answered ? answers.last.$3 : null,
-      answeredAt: answered ? '2026-11-20T12:00:00Z' : null,
+      answeredAt: answered ? DateTime.now().toUtc().toIso8601String() : null,
       dueAt: answered ? '2027-02-19T12:00:00Z' : '2026-11-01T00:00:00Z',
       due: !answered,
       driverId: 'd1',
@@ -873,6 +877,33 @@ class FakeCore implements CorePort {
       source: i.source,
       ownLabel: i.label,
     );
+    BusinessCheck withAnswer(BusinessCheck k) {
+      String? answer;
+      for (final a in answers) {
+        if (a.$2 == k.id) answer = a.$3;
+      }
+      if (answer == null) return k;
+      return BusinessCheck(
+        id: k.id,
+        bucket: k.bucket,
+        question: k.question,
+        label: k.label,
+        answer: answer,
+        answeredAt: DateTime.now().toUtc().toIso8601String(),
+        firedAs: k.firedAs,
+        dueAt: '2027-02-19T12:00:00Z',
+        due: false,
+        driverId: k.driverId,
+        metric: k.metric,
+        operator_: k.operator_,
+        threshold: k.threshold,
+        unit: k.unit,
+        persistence: k.persistence,
+        source: k.source,
+        ownLabel: k.ownLabel,
+      );
+    }
+
     List<BusinessCheck> checksOf(String thesisId, List<BusinessCheck> base) {
       final out = List.of(base);
       var n = 0;
@@ -896,7 +927,7 @@ class FakeCore implements CorePort {
           );
         }
       }
-      return out.where((k) => !removed.any((r) => r.$2 == k.id)).toList();
+      return out.where((k) => !removed.any((r) => r.$2 == k.id)).map(withAnswer).toList();
     }
 
     final shop = Checkup(

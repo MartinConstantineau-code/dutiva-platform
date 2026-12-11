@@ -15,6 +15,7 @@ import 'book.dart';
 import 'charter_screen.dart' show openCharter;
 import 'checkups_screen.dart' show CheckupsScreen;
 import 'failures.dart';
+import 'strings.dart';
 import 'trades_screen.dart' show openTrades, showWatchForm;
 
 export 'package:dutiva_assistant/dutiva_assistant.dart'
@@ -69,6 +70,7 @@ AssistantLook investLook(Book book) => AssistantLook(
   name: InvestCommon.tally,
   words: investProposalWords,
   failure: (e) => e is Failure ? failureMessage(e) : investGenericError,
+  questionBody: S.agentQuestionBodyInvest,
   onDone: (context, p) => switch (p.action) {
     'invest.answer_checks' => Navigator.of(
       context,

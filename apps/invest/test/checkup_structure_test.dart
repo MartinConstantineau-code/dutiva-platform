@@ -205,7 +205,7 @@ void main() {
     expect(find.text('Nov 2, 2026'), findsOneWidget);
     expect(find.text('Answered “Yes”'), findsOneWidget);
     expect(find.text('Do its managers still expect growth?'), findsWidgets);
-    expect(find.text('Edited business checks · 2 saves'), findsOneWidget);
+    expect(find.text('Edited check-up questions · 2 saves'), findsOneWidget);
     expect(find.text('Added “Revenue growth below 15%”'), findsOneWidget);
     expect(find.text('Not checked yet → On track'), findsOneWidget);
     expect(find.text('Added as Growth'), findsOneWidget);

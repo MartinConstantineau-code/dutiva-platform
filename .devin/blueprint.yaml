@@ -30,6 +30,10 @@ initialize:
       nvm install --lts
   - name: deno
     run: curl -fsSL https://deno.land/install.sh | sh -s -- -y
+  - name: python playwright for browser-vault regressions
+    run: |
+      python3 -m pip install --quiet --user --no-warn-script-location playwright==1.65.3
+      python3 -m playwright install chromium
   - name: warm cargo + dart caches with an invest web-core build
     run: |
       . "$HOME/.cargo/env"

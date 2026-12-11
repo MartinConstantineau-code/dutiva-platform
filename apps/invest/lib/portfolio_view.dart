@@ -261,10 +261,22 @@ class HoldingsCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: Space.sm),
-            for (final (i, h) in p.holdings.indexed) ...[
-              if (i > 0) Divider(height: 1, color: t.line, indent: Space.lg, endIndent: Space.lg),
-              _HoldingRow(book: book, holding: h, base: p.baseCurrency),
-            ],
+            // Bounded: the first few positions scan, the rest sit behind
+            // a counted line — the inventory never becomes the page.
+            CappedList(
+              key: const ValueKey('holdings-cap'),
+              count: p.holdings.length,
+              cap: 3,
+              showAllLabel: () => cappedShowAll(context, p.holdings.length),
+              showFewerLabel: context.t(InvestCommon.showFewer),
+              row: (i) => Column(
+                children: [
+                  if (i > 0)
+                    Divider(height: 1, color: t.line, indent: Space.lg, endIndent: Space.lg),
+                  _HoldingRow(book: book, holding: p.holdings[i], base: p.baseCurrency),
+                ],
+              ),
+            ),
             if (p.unconverted.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
@@ -421,7 +433,7 @@ class OvernightCard extends StatelessWidget {
               key: const ValueKey('overnight-cap'),
               count: items.length,
               cap: 3,
-              showAllLabel: () => context.tf(S.showAllItems, {'n': '${items.length}'}),
+              showAllLabel: () => cappedShowAll(context, items.length),
               showFewerLabel: context.t(InvestCommon.showFewer),
               row: (i) => Padding(
                 padding: const EdgeInsets.only(bottom: Space.sm),

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/dutiva_design.dart';
@@ -32,7 +33,7 @@ Future<(Book, Prefs, Map<String, String?>)> pumpApp(
   ThemeMode theme = ThemeMode.light,
   String? language = 'en',
   bool preview = false,
-  bool agentQuestionSeen = false,
+  AccessSettings access = const AccessSettings(),
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -41,7 +42,7 @@ Future<(Book, Prefs, Map<String, String?>)> pumpApp(
   final prefs = Prefs(
     themeMode: theme,
     language: language,
-    agentQuestionSeen: agentQuestionSeen,
+    access: access,
     write: (k, v) async => written[k] = v,
   );
   final book = Book(core ?? FakeCore(), preview: preview);
@@ -180,8 +181,12 @@ void main() {
       expect(find.text(S.forgetFeelingsDone.fr), findsOneWidget);
     });
 
-    testWidgets('today’s questions: three a day, oldest first, answered in place', (tester) async {
-      final core = FakeCore();
+    testWidgets('today’s questions: one at a time inside a hard three-a-day budget', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..memoryList.clear()
+        ..orders.clear();
       for (final q in ['Still profitable?', 'Still growing?', 'Still the leader?']) {
         core.savedChecks.add(('t1', CheckInput(id: null, bucket: 'drift', question: q), null));
       }
@@ -189,19 +194,45 @@ void main() {
       final card = find.byKey(const ValueKey('today-questions'));
       await tester.scrollUntilVisible(card, 200);
       expect(card, findsOneWidget);
-      // Four are due; three show, and the count line says so.
+      // Four are due; Today's budget is three, and only the oldest shows.
       expect(find.byKey(const ValueKey('today-question-text-c1')), findsOneWidget);
-      expect(find.byKey(const ValueKey('today-answer-c1-yes')), findsOneWidget);
-      expect(find.descendant(of: card, matching: find.byType(OutlinedButton)), findsNWidgets(9));
-      expect(find.text(S.questionsWaiting.en.replaceAll('{n}', '4')), findsOneWidget);
-      // Answering the oldest retires it; the queue shortens visibly.
-      await tester.ensureVisible(find.byKey(const ValueKey('today-answer-c1-yes')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('today-answer-c1-yes')));
-      await tester.pumpAndSettle();
-      expect(core.answers, [('t1', 'c1', 'yes')]);
+      expect(find.byKey(const ValueKey('today-question-text-new-k0')), findsNothing);
+      expect(find.descendant(of: card, matching: find.byType(OutlinedButton)), findsNWidgets(3));
+      expect(find.text('Question 1 of 3 today'), findsOneWidget);
+      expect(find.text('1 more can wait until tomorrow.'), findsOneWidget);
+      expect(
+        find.text('3 check-up questions are ready today. Start with the first one below.'),
+        findsOneWidget,
+      );
+
+      Future<void> answer(String key) async {
+        final button = find.byKey(ValueKey('today-answer-$key-yes'));
+        await tester.ensureVisible(card);
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+      }
+
+      await answer('c1');
       expect(find.byKey(const ValueKey('today-question-text-c1')), findsNothing);
-      expect(find.text(S.questionsWaiting.en.replaceAll('{n}', '4')), findsNothing);
+      expect(find.byKey(const ValueKey('today-question-text-new-k0')), findsOneWidget);
+      expect(find.text('Question 2 of 3 today'), findsOneWidget);
+
+      await answer('new-k0');
+      expect(find.byKey(const ValueKey('today-question-text-new-k1')), findsOneWidget);
+      expect(find.text('Question 3 of 3 today'), findsOneWidget);
+
+      await answer('new-k1');
+      expect(core.answers, [('t1', 'c1', 'yes'), ('t1', 'new-k0', 'yes'), ('t1', 'new-k1', 'yes')]);
+      expect(find.byKey(const ValueKey('today-question-text-new-k2')), findsNothing);
+      for (var i = 0; i < 3; i++) {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, 300));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text(S.questionsDoneToday.en), findsOneWidget);
+      expect(find.text(S.nextStepDoneToday.en), findsOneWidget);
+      expect(find.text(S.nextStepNone.en), findsNothing);
       expect(card, findsOneWidget);
     });
 
@@ -217,6 +248,42 @@ void main() {
       await tester.pumpAndSettle();
       expect(core.answers, [('t1', 'c1', 'no')]);
       expect(card, findsNothing);
+    });
+
+    testWidgets('Tally’s first-use question points to Your plan, not Settings', (tester) async {
+      final core = FakeCore()..agentChosen = false;
+      await pumpApp(tester, core: core);
+      await tester.tap(find.byKey(const ValueKey('agent-question-open')));
+      await tester.pumpAndSettle();
+      expect(find.text(S.agentQuestionBodyInvest.en), findsOneWidget);
+      expect(find.text('You can change this at any time in Settings.'), findsNothing);
+    });
+
+    testWidgets('hide-counts mode turns Today’s question counts into words', (tester) async {
+      final core = FakeCore()
+        ..memoryList.clear()
+        ..orders.clear();
+      for (final q in ['Still profitable?', 'Still growing?', 'Still the leader?']) {
+        core.savedChecks.add(('t1', CheckInput(id: null, bucket: 'drift', question: q), null));
+      }
+      await pumpApp(tester, core: core, access: const AccessSettings({AccessSetting.hideCounts}));
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('today-questions')), 200);
+      expect(find.text(S.nextStepChecksSome.en), findsOneWidget);
+      expect(find.text(S.questionsProgressWords.en), findsOneWidget);
+      expect(find.text(S.questionsLaterWords.en), findsOneWidget);
+      expect(find.textContaining('Question 1 of'), findsNothing);
+    });
+
+    testWidgets('focus mode keeps Today to what needs an answer', (tester) async {
+      await pumpApp(tester, access: const AccessSettings({AccessSetting.focusMode}));
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('today-questions')), 200);
+      expect(find.byKey(const ValueKey('today-questions')), findsOneWidget);
+      expect(find.text(InvestPortfolio.value.en), findsNothing);
+      expect(find.text(InvestPortfolio.changed.en), findsNothing);
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('today-reference-toggle')), 200);
+      await tester.tap(find.byKey(const ValueKey('today-reference-toggle')));
+      await tester.pumpAndSettle();
+      expect(find.text(InvestPortfolio.value.en), findsOneWidget);
     });
   });
 
@@ -273,6 +340,40 @@ void main() {
       expect(find.text('Target 40%'), findsOneWidget);
       // Priced at what was paid: said, with why on hover or long-press.
       expect(find.text(InvestPortfolio.fromPaid.en), findsOneWidget);
+    });
+
+    testWidgets('holdings stay bounded behind a counted show-all line', (tester) async {
+      Holding extra(String id, String symbol, String name) => Holding(
+        id: id,
+        accountId: 'a2',
+        accountName: 'TFSA',
+        symbol: symbol,
+        name: name,
+        assetClass: 'etf',
+        quantity: '1',
+        value: '100.00',
+        gain: '1.00',
+        gainChange: const ValueChange(direction: 'up', pct: '1.0'),
+        sharePct: '0.8',
+        priceSource: 'snapshot',
+      );
+      final core = FakeCore()
+        ..extraHoldings = [
+          extra('h3', 'XTA', 'Extra Holding A'),
+          extra('h4', 'XTB', 'Extra Holding B'),
+        ];
+      await pumpApp(tester, core: core);
+      await openPortfolio(tester);
+      expect(find.text('Extra Holding A'), findsOneWidget);
+      expect(find.text('Extra Holding B'), findsNothing);
+      await tester.scrollUntilVisible(find.text('Show all 4'), 200);
+      await tester.ensureVisible(find.text('Show all 4'));
+      await tester.pumpAndSettle();
+      expect(find.text('Show all 4'), findsOneWidget);
+      await tester.tap(find.text('Show all 4'));
+      await tester.pumpAndSettle();
+      expect(find.text('Extra Holding B'), findsOneWidget);
+      expect(find.text(InvestCommon.showFewer.en), findsOneWidget);
     });
 
     testWidgets('in French and dark, on a laptop', (tester) async {
@@ -823,6 +924,18 @@ void main() {
   });
 
   group('You', () {
+    testWidgets('Your plan holds the access choices and remembers them', (tester) async {
+      final (_, prefs, written) = await pumpApp(tester);
+      await openYou(tester);
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('access-hide_counts')), 200);
+      await tester.ensureVisible(find.byKey(const ValueKey('access-hide_counts')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('access-hide_counts')));
+      await tester.pumpAndSettle();
+      expect(prefs.access.hideCounts, isTrue);
+      expect(written['invest.hide_counts'], 'on');
+    });
+
     testWidgets('switch the language and theme, and remember them', (tester) async {
       final (_, prefs, written) = await pumpApp(tester, theme: ThemeMode.system, language: null);
       await openYou(tester);
@@ -867,13 +980,21 @@ void main() {
       expect(find.text(S.sendLink.en), findsOneWidget);
     });
 
-    testWidgets('before sign-in, the settings sheet still offers language', (tester) async {
+    testWidgets('before sign-in, the settings sheet still offers language and access choices', (
+      tester,
+    ) async {
       final core = FakeCore()..email = null;
-      await pumpApp(tester, core: core);
+      final (_, _, written) = await pumpApp(tester, core: core);
       await tester.tap(find.byTooltip(S.settings.en));
       await tester.pumpAndSettle();
       expect(find.text(S.appearance.en), findsOneWidget);
       expect(find.text(S.french.en), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const ValueKey('access-focus_mode')));
+      await tester.pumpAndSettle();
+      expect(find.text(AccessText.focusMode.en), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('access-focus_mode')));
+      await tester.pumpAndSettle();
+      expect(written['invest.focus_mode'], 'on');
     });
 
     test('stored values that are not understood fall back to the system', () {
@@ -881,6 +1002,12 @@ void main() {
       expect((p.themeMode, p.language, p.locale), (ThemeMode.system, null, null));
       final q = Prefs.fromStored(theme: 'dark', language: 'fr', write: (_, _) async {});
       expect((q.themeMode, q.locale?.languageCode), (ThemeMode.dark, 'fr'));
+      final access = AccessSettings.fromStored(
+        (key) => key == 'invest.hide_counts' ? 'on' : null,
+        'invest',
+      );
+      expect(access.hideCounts, isTrue);
+      expect(access.focusMode, isFalse);
     });
   });
 
