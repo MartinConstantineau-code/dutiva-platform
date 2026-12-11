@@ -13,7 +13,7 @@ function net(over: Partial<Net> = {}): Net {
     connect: () => Promise.resolve({ open: false }),
     rawGet: (address) =>
       Promise.resolve(address === '8.8.8.8' ? { status: 200, body: 'ab'.repeat(20) + '\n' } : null),
-    fetch: () => Promise.reject(new Error('no network in tests')),
+    pinnedGet: () => Promise.resolve(null),
     ...over,
   }
 }

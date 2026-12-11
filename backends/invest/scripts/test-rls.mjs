@@ -167,6 +167,33 @@ try {
     );
   }
   process.stdout.write("memory consent v2 concurrency passed\n");
+
+  // Two independent sessions race the same source under a cap with exactly
+  // one slot left. The advisory lock serializes count+insert, so exactly one
+  // is admitted and exactly one is limited.
+  psql(join(testsDir, "invite_claim_race_setup.sql"));
+  const inviteHold = psqlFileAsync(join(testsDir, "invite_claim_race_hold.sql"));
+  let lockReady = "0";
+  for (let attempt = 0; attempt < 50 && lockReady !== "1"; attempt++) {
+    lockReady = psqlQuiet("select count(*) from public.invite_claim_race_sync where id = 1");
+    if (lockReady !== "1") await wait(50);
+  }
+  if (lockReady !== "1") throw new Error("invite claim race lock holder did not start");
+  const inviteA = psqlFileAsync(join(testsDir, "invite_claim_race_a.sql"));
+  const inviteB = psqlFileAsync(join(testsDir, "invite_claim_race_b.sql"));
+  const [, inviteAOut, inviteBOut] = await Promise.all([inviteHold, inviteA, inviteB]);
+  const inviteAResult = inviteAOut.stdout.split(/\s+/).find((x) => ["ok", "limited"].includes(x));
+  const inviteBResult = inviteBOut.stdout.split(/\s+/).find((x) => ["ok", "limited"].includes(x));
+  const inviteRows = psqlQuiet(
+    "select count(*) from public.invest_invite_requests where ip_hash = 'race-source'",
+  );
+  const inviteOutcomes = [inviteAResult, inviteBResult].sort().join(",");
+  if (inviteOutcomes !== "limited,ok" || inviteRows !== "2") {
+    throw new Error(
+      `invite claim race failed: a=${inviteAResult} b=${inviteBResult} rows=${inviteRows}`,
+    );
+  }
+  process.stdout.write("invite claim concurrency passed\n");
   process.stdout.write("test:rls passed\n");
 } finally {
   if (ownServer) {

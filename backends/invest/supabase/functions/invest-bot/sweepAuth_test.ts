@@ -38,6 +38,25 @@ Deno.test("invest-bot cron: the right x-invest-sweep runs run-all", async () => 
   assertEquals(sweeps, 1);
 });
 
+Deno.test("invest-bot cron: edge waitUntil acknowledges dispatch before the sweep finishes", async () => {
+  let sweeps = 0;
+  let queued: Promise<unknown> | null = null;
+  const res = await investBotHandler(request("run-all", SECRET), {
+    client: unauthorizedClient() as never,
+    sweepAll: (() => {
+      sweeps += 1;
+      return new Promise(() => {});
+    }) as never,
+    waitUntil: (promise) => {
+      queued = promise;
+    },
+  });
+  assertEquals(res.status, 202);
+  assertEquals(await res.json(), { ok: true, queued: true });
+  assertEquals(sweeps, 1);
+  assertEquals(queued !== null, true);
+});
+
 Deno.test("invest-bot cron: a wrong or missing sweep secret falls through to 401", async () => {
   for (const header of ["wrong", undefined]) {
     let sweeps = 0;

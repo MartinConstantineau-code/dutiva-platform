@@ -14,9 +14,6 @@ import {
   parseInvite,
 } from "../_shared/invite.ts";
 
-const HOUR_MS = 3_600_000;
-const DAY_MS = 24 * HOUR_MS;
-
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return corsPreflight();
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
@@ -35,33 +32,22 @@ Deno.serve(async (req: Request) => {
 
   const sb = serviceClient();
   const now = new Date();
-  const ago = (ms: number) => new Date(now.getTime() - ms).toISOString();
-  const table = () => sb.from("invest_invite_requests");
 
   try {
     const ip = clientIp(req.headers);
     const ipHash = ip
       ? await hashSource(ip, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", now)
       : null;
-    if (ipHash) {
-      const { count } = await table()
-        .select("id", { count: "exact", head: true })
-        .eq("ip_hash", ipHash)
-        .gte("created_at", ago(HOUR_MS));
-      if ((count ?? 0) >= INVITE_PER_SOURCE_PER_HOUR) {
-        return json({ error: "invite_limited" }, 429);
-      }
-    }
-    const { count: today } = await table()
-      .select("id", { count: "exact", head: true })
-      .gte("created_at", ago(DAY_MS));
-    if ((today ?? 0) >= INVITE_PER_DAY) return json({ error: "invite_limited" }, 429);
-
-    const { error } = await table().upsert(
-      { email: input.email, lang: input.lang, note: input.note, ip_hash: ipHash },
-      { onConflict: "email", ignoreDuplicates: true },
-    );
+    const { data: claim, error } = await sb.rpc("invest_claim_invite", {
+      p_email: input.email,
+      p_lang: input.lang,
+      p_note: input.note,
+      p_ip_hash: ipHash,
+      p_per_source: INVITE_PER_SOURCE_PER_HOUR,
+      p_per_day: INVITE_PER_DAY,
+    });
     if (error) throw error;
+    if (claim === "limited") return json({ error: "invite_limited" }, 429);
 
     return json({ ok: true });
   } catch (e) {

@@ -7,9 +7,9 @@
  * is refused. It asks Invest's `invest-bot` edge function for `run-all`
  * with the sweep secret (`x-invest-sweep`), the only credential that call
  * takes: the function reads every book with its own service key. The
- * public key passes Supabase's gateway; no service key lives here. It
- * answers 202 without waiting for the sweep, which can outlast a
- * function's time.
+ * public key passes Supabase's gateway; no service key lives here. The edge
+ * function queues the sweep behind its own 202, so this adapter waits only
+ * for that dispatch acknowledgement — never for the sweep itself.
  *
  * Its settings, this project's (Invest's names, beside HR's own):
  * CRON_SECRET, INVEST_SWEEP_SECRET (the same as invest-bot's),
@@ -40,7 +40,7 @@ function answer(body, status) {
   })
 }
 
-export default async function handler(req, ctx) {
+export default async function handler(req) {
   if (req.method !== 'GET' && req.method !== 'POST') return answer({ error: 'method' }, 405)
   const cronSecret = process.env.CRON_SECRET
   const auth = req.headers.get('authorization') ?? ''
@@ -51,9 +51,10 @@ export default async function handler(req, ctx) {
   const key = process.env.INVEST_SUPABASE_ANON_KEY
   const sweepSecret = process.env.INVEST_SWEEP_SECRET
   if (!url || !key || !sweepSecret) return answer({ error: 'misconfigured' }, 500)
-  /* Dispatched, not awaited to the end: a bare fetch can freeze before it
-     is even sent, so it rides waitUntil where the runtime offers it, and is
-     otherwise awaited far enough to see it accepted. */
+  /* Wait for the edge function's dispatch acknowledgement, not for the
+     sweep: invest-bot queues the minutes-long work behind its own 202. A
+     non-2xx or network failure therefore means the cron visibly failed
+     instead of reporting a dispatch that never happened. */
   const dispatch = fetch(`${url}/functions/v1/invest-bot`, {
     method: 'POST',
     headers: {
@@ -66,11 +67,10 @@ export default async function handler(req, ctx) {
   })
     .then((r) => r.status)
     .catch(() => null)
-  if (ctx?.waitUntil) {
-    ctx.waitUntil(dispatch)
-    return answer({ dispatched: true }, 202)
-  }
+
   const status = await dispatch
-  if (status === null || status >= 500) return answer({ dispatched: false }, 502)
+  if (status === null || status < 200 || status >= 300) {
+    return answer({ dispatched: false, downstreamStatus: status }, 502)
+  }
   return answer({ dispatched: true }, 202)
 }
