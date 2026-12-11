@@ -31335,6 +31335,10 @@ public struct Holding: Equatable, Hashable {
      */
     public var value: String?
     /**
+     * What was paid for the holding; none without an exchange rate.
+     */
+    public var cost: String?
+    /**
      * Value less what was paid, signed.
      */
     public var gain: String?
@@ -31362,6 +31366,9 @@ public struct Holding: Equatable, Hashable {
          * None without an exchange rate.
          */value: String?,
         /**
+         * What was paid for the holding; none without an exchange rate.
+         */cost: String?,
+        /**
          * Value less what was paid, signed.
          */gain: String?, gainChange: ValueChange?,
         /**
@@ -31381,6 +31388,7 @@ public struct Holding: Equatable, Hashable {
         self.assetClass = assetClass
         self.quantity = quantity
         self.value = value
+        self.cost = cost
         self.gain = gain
         self.gainChange = gainChange
         self.sharePct = sharePct
@@ -31412,6 +31420,7 @@ public struct FfiConverterTypeHolding: FfiConverterRustBuffer {
                 assetClass: FfiConverterString.read(from: &buf),
                 quantity: FfiConverterString.read(from: &buf),
                 value: FfiConverterOptionString.read(from: &buf),
+                cost: FfiConverterOptionString.read(from: &buf),
                 gain: FfiConverterOptionString.read(from: &buf),
                 gainChange: FfiConverterOptionTypeValueChange.read(from: &buf),
                 sharePct: FfiConverterOptionString.read(from: &buf),
@@ -31429,6 +31438,7 @@ public struct FfiConverterTypeHolding: FfiConverterRustBuffer {
         FfiConverterString.write(value.assetClass, into: &buf)
         FfiConverterString.write(value.quantity, into: &buf)
         FfiConverterOptionString.write(value.value, into: &buf)
+        FfiConverterOptionString.write(value.cost, into: &buf)
         FfiConverterOptionString.write(value.gain, into: &buf)
         FfiConverterOptionTypeValueChange.write(value.gainChange, into: &buf)
         FfiConverterOptionString.write(value.sharePct, into: &buf)

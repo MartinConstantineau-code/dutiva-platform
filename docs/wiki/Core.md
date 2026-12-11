@@ -613,6 +613,8 @@ The book is marked by the web app's rules (`markBook`, Invest repo
 - **The base currency** is the first active account's (CAD with none);
   archived accounts and their holdings are left out.
 - **What was paid** is said only when every holding's cost converts.
+  Each marked holding also carries its converted cost as `cost`, so a
+  client can show cost basis without recomputing it.
 - **Shares** are of the whole book, cash included; biggest first, and a
   holding with no value goes last.
 

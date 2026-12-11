@@ -1737,6 +1737,8 @@ pub struct Holding {
     pub quantity: String,
     /// None without an exchange rate.
     pub value: Option<String>,
+    /// What was paid for the holding; none without an exchange rate.
+    pub cost: Option<String>,
     /// Value less what was paid, signed.
     pub gain: Option<String>,
     pub gain_change: Option<ValueChange>,
@@ -1759,6 +1761,7 @@ fn holding(h: dutiva_core::HoldingView) -> Holding {
         asset_class: h.asset_class,
         quantity: h.quantity,
         value: h.value,
+        cost: h.cost,
         gain: h.gain,
         gain_change: h.gain_change.map(value_change),
         share_pct: h.share_pct,

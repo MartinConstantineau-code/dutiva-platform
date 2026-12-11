@@ -9153,6 +9153,7 @@ impl SseDecode for crate::api::invest::Holding {
         let mut var_assetClass = <String>::sse_decode(deserializer);
         let mut var_quantity = <String>::sse_decode(deserializer);
         let mut var_value = <Option<String>>::sse_decode(deserializer);
+        let mut var_cost = <Option<String>>::sse_decode(deserializer);
         let mut var_gain = <Option<String>>::sse_decode(deserializer);
         let mut var_gainChange =
             <Option<crate::api::invest::ValueChange>>::sse_decode(deserializer);
@@ -9168,6 +9169,7 @@ impl SseDecode for crate::api::invest::Holding {
             asset_class: var_assetClass,
             quantity: var_quantity,
             value: var_value,
+            cost: var_cost,
             gain: var_gain,
             gain_change: var_gainChange,
             share_pct: var_sharePct,
@@ -13171,6 +13173,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::invest::Holding {
             self.asset_class.into_into_dart().into_dart(),
             self.quantity.into_into_dart().into_dart(),
             self.value.into_into_dart().into_dart(),
+            self.cost.into_into_dart().into_dart(),
             self.gain.into_into_dart().into_dart(),
             self.gain_change.into_into_dart().into_dart(),
             self.share_pct.into_into_dart().into_dart(),
@@ -15174,6 +15177,7 @@ impl SseEncode for crate::api::invest::Holding {
         <String>::sse_encode(self.asset_class, serializer);
         <String>::sse_encode(self.quantity, serializer);
         <Option<String>>::sse_encode(self.value, serializer);
+        <Option<String>>::sse_encode(self.cost, serializer);
         <Option<String>>::sse_encode(self.gain, serializer);
         <Option<crate::api::invest::ValueChange>>::sse_encode(self.gain_change, serializer);
         <Option<String>>::sse_encode(self.share_pct, serializer);

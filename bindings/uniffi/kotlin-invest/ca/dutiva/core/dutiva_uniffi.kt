@@ -937,6 +937,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_request_invest_ideas(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_investcore_retry_memory_sync(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_review_topic(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_revoke_all_memory_consent(
@@ -1196,7 +1198,7 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_investcore_dismiss_rejected(`ptr`: Long,`opId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_dismiss_rejected_row_write(`ptr`: Long,`seq`: Long,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_dismiss_rejected_row_write(`ptr`: Long,`seq`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_investcore_dismiss_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1254,7 +1256,7 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_investcore_record_trade(`ptr`: Long,`id`: RustBuffer.ByValue,`record`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_investcore_rejected_row_writes(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_rejected_row_writes(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_investcore_remember(`ptr`: Long,`new`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1265,6 +1267,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_investcore_request_code(`ptr`: Long,`email`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_investcore_request_invest_ideas(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_retry_memory_sync(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_investcore_review_topic(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1392,9 +1396,9 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_core_version(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_func_install_memory_embedding_model(`tokenizerBytes`: RustBuffer.ByValue,`modelBytes`: RustBuffer.ByValue,`configBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_func_install_memory_embedding_model(`tokenizerBytes`: RustBuffer.ByValue,`modelBytes`: RustBuffer.ByValue,`configBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_func_memory_embedding_model_ready(uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_func_memory_embedding_model_ready(uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
     external fun uniffi_dutiva_uniffi_fn_func_own_model_address(`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1813,6 +1817,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_request_invest_ideas() and 0xFFFF) != 13351) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_retry_memory_sync() and 0xFFFF) != 16836) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_review_topic() and 0xFFFF) != 29239) {
@@ -3271,7 +3278,7 @@ public interface InvestCoreInterface {
      * a store failure.
      */
     fun `dismissRejectedRowWrite`(`seq`: kotlin.Long)
-
+    
     /**
      * Dismisses a proposal.
      *
@@ -3512,7 +3519,7 @@ public interface InvestCoreInterface {
      * A store failure.
      */
     fun `rejectedRowWrites`(): List<RejectedRowWrite>
-
+    
     /**
      * Writes a memory the member typed or carried in; returns its id.
      *
@@ -3553,6 +3560,15 @@ public interface InvestCoreInterface {
      * A network, refusal or store failure.
      */
     fun `requestInvestIdeas`()
+    
+    /**
+     * Retries synchronization after explicit review, without restoring
+     * assistant access as a side effect.
+     *
+     * # Errors
+     * `InvalidMemory`, `MemoryNotFound`.
+     */
+    fun `retryMemorySync`(`id`: kotlin.String)
     
     /**
      * Marks a topic as looked at today.
@@ -5193,19 +5209,19 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
      * a store failure.
      */
     @Throws(DutivaException::class)override fun `dismissRejectedRowWrite`(`seq`: kotlin.Long)
-        =
+        = 
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_dismiss_rejected_row_write(
         it,
-
+        
         FfiConverterLong.lower(`seq`),_status)
 }
     }
+    
+    
 
-
-
-
+    
     /**
      * Dismisses a proposal.
      *
@@ -5820,9 +5836,9 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     }
     )
     }
+    
 
-
-
+    
     /**
      * Writes a memory the member typed or carried in; returns its id.
      *
@@ -5921,6 +5937,27 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_request_invest_ideas(
         it,
         _status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Retries synchronization after explicit review, without restoring
+     * assistant access as a side effect.
+     *
+     * # Errors
+     * `InvalidMemory`, `MemoryNotFound`.
+     */
+    @Throws(DutivaException::class)override fun `retryMemorySync`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_retry_memory_sync(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
 }
     }
     
@@ -15033,6 +15070,11 @@ data class Holding (
     var `value`: kotlin.String?
     , 
     /**
+     * What was paid for the holding; none without an exchange rate.
+     */
+    var `cost`: kotlin.String?
+    , 
+    /**
      * Value less what was paid, signed.
      */
     var `gain`: kotlin.String?
@@ -15078,6 +15120,7 @@ public object FfiConverterTypeHolding: FfiConverterRustBuffer<Holding> {
             FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
             FfiConverterOptionalTypeValueChange.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
@@ -15094,6 +15137,7 @@ public object FfiConverterTypeHolding: FfiConverterRustBuffer<Holding> {
             FfiConverterString.allocationSize(value.`assetClass`) +
             FfiConverterString.allocationSize(value.`quantity`) +
             FfiConverterOptionalString.allocationSize(value.`value`) +
+            FfiConverterOptionalString.allocationSize(value.`cost`) +
             FfiConverterOptionalString.allocationSize(value.`gain`) +
             FfiConverterOptionalTypeValueChange.allocationSize(value.`gainChange`) +
             FfiConverterOptionalString.allocationSize(value.`sharePct`) +
@@ -15110,6 +15154,7 @@ public object FfiConverterTypeHolding: FfiConverterRustBuffer<Holding> {
             FfiConverterString.write(value.`assetClass`, buf)
             FfiConverterString.write(value.`quantity`, buf)
             FfiConverterOptionalString.write(value.`value`, buf)
+            FfiConverterOptionalString.write(value.`cost`, buf)
             FfiConverterOptionalString.write(value.`gain`, buf)
             FfiConverterOptionalTypeValueChange.write(value.`gainChange`, buf)
             FfiConverterOptionalString.write(value.`sharePct`, buf)
@@ -23561,6 +23606,11 @@ data class Memory (
     var `createdAt`: kotlin.String
     , 
     var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * `synced`, `pending`, `rejected` or `held` (explicit reconciliation).
+     */
+    var `syncState`: kotlin.String
     
 ){
     
@@ -23590,6 +23640,7 @@ public object FfiConverterTypeMemory: FfiConverterRustBuffer<Memory> {
             FfiConverterOptionalString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
         )
     }
 
@@ -23606,7 +23657,8 @@ public object FfiConverterTypeMemory: FfiConverterRustBuffer<Memory> {
             FfiConverterOptionalString.allocationSize(value.`reviewAt`) +
             FfiConverterOptionalString.allocationSize(value.`expiresAt`) +
             FfiConverterString.allocationSize(value.`createdAt`) +
-            FfiConverterBoolean.allocationSize(value.`pendingSync`)
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterString.allocationSize(value.`syncState`)
     )
 
     override fun write(value: Memory, buf: ByteBuffer) {
@@ -23623,6 +23675,7 @@ public object FfiConverterTypeMemory: FfiConverterRustBuffer<Memory> {
             FfiConverterOptionalString.write(value.`expiresAt`, buf)
             FfiConverterString.write(value.`createdAt`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterString.write(value.`syncState`, buf)
     }
 }
 
@@ -34986,28 +35039,28 @@ data class RejectedRowWrite (
      * Outbox order; also the dismissal key.
      */
     var `seq`: kotlin.Long
-    ,
+    , 
     /**
      * Server table.
      */
     var `table`: kotlin.String
-    ,
+    , 
     /**
      * Stable row id.
      */
     var `rowId`: kotlin.String
-    ,
+    , 
     /**
      * Stable server refusal code.
      */
     var `error`: kotlin.String
-
+    
 ){
+    
 
+    
 
-
-
-
+    
     companion object
 }
 
@@ -46756,17 +46809,17 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
          * for memory retrieval in this process. The model never leaves the device.
          */
     @Throws(DutivaException::class) fun `installMemoryEmbeddingModel`(`tokenizerBytes`: kotlin.ByteArray, `modelBytes`: kotlin.ByteArray, `configBytes`: kotlin.ByteArray)
-        =
+        = 
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_func_install_memory_embedding_model(
-
-
+    
+        
         FfiConverterByteArray.lower(`tokenizerBytes`),
         FfiConverterByteArray.lower(`modelBytes`),
         FfiConverterByteArray.lower(`configBytes`),_status)
 }
-
-
+    
+    
 
         /**
          * Whether memory retrieval's neural embedding model is installed here.
@@ -46774,12 +46827,12 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
             return FfiConverterBoolean.lift(
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_func_memory_embedding_model_ready(
-
+    
         _status)
 }
     )
     }
-
+    
 
         /**
          * A model's address as the core would keep it, or why not

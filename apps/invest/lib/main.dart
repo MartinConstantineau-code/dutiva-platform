@@ -80,12 +80,20 @@ Future<void> main() async {
   String? language;
   String? lock;
   String? checkupsCompact;
+  String? holdingsDensity;
+  String? holdingPerformance;
+  String? holdingAllocation;
+  String? holdingGuidance;
   final kept = <String, String?>{};
   try {
     theme = await store.getString(themeKey);
     language = await store.getString(languageKey);
     lock = await store.getString(lockKey);
     checkupsCompact = await store.getString(checkupsCompactKey);
+    holdingsDensity = await store.getString(holdingsDensityKey);
+    holdingPerformance = await store.getString(holdingPerformanceKey);
+    holdingAllocation = await store.getString(holdingAllocationKey);
+    holdingGuidance = await store.getString(holdingGuidanceKey);
     for (final setting in AccessSetting.values) {
       final key = setting.key('invest');
       kept[key] = await store.getString(key);
@@ -100,6 +108,10 @@ Future<void> main() async {
     language: language,
     lock: lock == 'on' || sealed,
     checkupsCompact: checkupsCompact == 'on',
+    holdingsDensity: holdingsDensity,
+    holdingPerformance: holdingPerformance != 'off',
+    holdingAllocation: holdingAllocation != 'off',
+    holdingGuidance: holdingGuidance != 'off',
     access: AccessSettings.fromStored((key) => kept[key], 'invest'),
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );

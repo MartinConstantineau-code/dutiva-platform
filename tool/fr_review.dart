@@ -7,7 +7,8 @@
 // What needs review (AGENTS.md: "mark new French [FR self-authored]"):
 // - all of Wellness's catalogue: its French is self-authored on the web
 //   too (each file's header says so), and the native strings follow it;
-// - Invest's native words: `InvestLedger` and the app's own `strings.dart`;
+// - Invest's native words: `InvestLedger`, the mixed portfolio catalogue
+//   and the app's own `strings.dart`;
 // - the words every app shares for carrying a memory (`CarryText`), for
 //   how much an assistant may do (`AgentText`, ADR-0034), for a window
 //   of any size (`FrameText`, `LockText`) and for installing an app from
@@ -58,6 +59,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/frame.dart',
   'packages/dutiva_l10n/lib/src/install.dart',
   'packages/dutiva_l10n/lib/src/invest/ledger.dart',
+  'packages/dutiva_l10n/lib/src/invest/portfolio.dart',
   'packages/dutiva_l10n/lib/src/invest/checkups.dart',
   'packages/dutiva_l10n/lib/src/invest/thesis.dart',
   'packages/dutiva_l10n/lib/src/invest/trades.dart',

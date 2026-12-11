@@ -21,7 +21,7 @@ memories and sync.
 | `lib/home_shell.dart` | The signed-in app: Today, Portfolio, Check-ups, Tally and Your plan, as a bottom bar (Cupertino on iOS) or a rail on wide windows, each tab with its own stack. Tally's tab carries the count waiting for the holder unless counts are hidden. |
 | `lib/assistant.dart` | Tally's suggestions in Invest's words (`investLook`) for the shared screens of `dutiva_assistant` (ADR-0034): an approved reminder opens Check-ups or the Charter, an approved draft sale opens Trades. |
 | `lib/today_screen.dart` | Today: the money check-in ("How do you feel about money today?") and its answer, the one next step and one check-up question at a time inside the day's budget, then the portfolio's value, what changed overnight and the reference cards; focus mode keeps the tab to what needs an answer. |
-| `lib/portfolio_view.dart` | The portfolio as both tabs draw it: Today's value card, Portfolio's top (value, against what was paid, cash apart, the trend with the index in words), the holdings, what changed overnight, and the trend chart. |
+| `lib/portfolio_view.dart` | The portfolio as both tabs draw it: Today's value card, Portfolio's top (value, against what was paid, cash apart, the trend with the index in words), the self-contained holding cards and their density-controlled detail, what changed overnight, and the trend chart. |
 | `lib/amounts.dart` | `shownMoney`: an amount, or "Amount hidden" when the core says to hide amounts today. Every amount on Today and in Portfolio goes through it. |
 | `lib/your_data.dart` | Your data on Your plan: a copy of everything handed to the share sheet as a dated JSON file, and erasing the account after the platform's question. |
 | `lib/charter_builder.dart` | Writing the Charter: the ten articles (a list on phones, beside the article on wide windows), each article's fields bound to the core's draft by path, the figures under them, what each part becomes, what is left (`lintLine`), and Tally's interview on an article. |
@@ -39,7 +39,7 @@ memories and sync.
 | `lib/thesis_text.dart` | A check-up's structure and status in words (the web's `thesis.ts` and `verdict.ts`): each finding as its fix-it line, a check's measure ("Gross margin below 47% · 2 quarters in a row · Results report"), the normal drop, the next review and the status reason shared by rows and detailed cards. |
 | `lib/account_form.dart` | Adding an account (its name, at a broker or for practice, CAD or USD) and renaming one. |
 | `lib/headlines.dart` | Headlines: Today's `HeadlinesCard`, a holding's list (`showHoldingNews`: a sheet on phones, a dialog when wide), the shared `NewsList` (days, rows, folded price stories, more and fewer, the paywall line, muted sources), and Your plan's `MutedSources`. |
-| `lib/plan_screen.dart` | Your plan: steadying (the check-in on or off, hide amounts, delete my check-ins), appearance, language, the lock, background sync, account, the core's version, the running build's stamp and the disclaimer. |
+| `lib/plan_screen.dart` | Your plan: steadying (the check-in on or off, hide amounts, delete my check-ins), appearance, language, display preferences, the lock, background sync, account, the core's version, the running build's stamp and the disclaimer. |
 | `lib/adaptive.dart` | Native behaviour per platform: `confirm` dialogs, `AdaptiveChoice` segmented controls, `Feel` haptics. |
 | `lib/sign_in.dart` | Email, then the emailed sign-in link or the email's code typed by hand. |
 | `lib/incoming_links.dart` | The emailed sign-in link opening the app on a phone or tablet (App Links, Universal Links), through `app_links`. |
@@ -47,7 +47,7 @@ memories and sync.
 | `lib/record_sheet.dart` | The record form: a bottom sheet on phones, a dialog on wide windows. |
 | `lib/memories_screen.dart` | Memories: reviews, Tally's drafts, kept memories, and the add and edit form. |
 | `lib/carry_screens.dart` | Sending a memory to another Dutiva app, and the screen for one that arrived ([Carrying memories](Carrying-Memories.md)). |
-| `lib/settings.dart` | Appearance, language and the six shared sensory/attention settings, their shared controls, and the sign-in screen's settings sheet. |
+| `lib/settings.dart` | Appearance, language, holding display density and group visibility, the six shared sensory/attention settings, their shared controls, and the sign-in screen's settings sheet. |
 | `lib/failures.dart` | Every failure as one sentence. |
 | `lib/strings.dart` | Every string the app shows, through `S`: ported catalogue entries where the web says the same thing, native-only pairs otherwise. |
 | `lib/web_core.dart` | The book in the browser: opens the core through `dutiva_web`'s `openWebVault`, its vault named `invest` ([On the web](#on-the-web)). |
@@ -691,9 +691,10 @@ Charter's own pages.
 ### The portfolio
 
 Phase 1 of the plan, in the web app's words (`InvestPortfolio`, ported
-with its French; D20 and D21 in the Invest repo's
-`docs/EXPERIENCE.md`). The core marks the book and words every change
-([Core](Core.md#the-portfolio)); the screens only say it.
+with its French, with native-only additions marked self-authored; D20
+and D21 in the Invest repo's `docs/EXPERIENCE.md`). The core marks the
+book and words every change ([Core](Core.md#the-portfolio)); the
+screens only say it.
 
 - **Today's value** is the server's latest daily value of the whole
   book, with "Up 0.2% since the last check" beside an arrow, never a
@@ -713,10 +714,21 @@ with its French; D20 and D21 in the Invest repo's
   the total isn't known yet.", and the holdings name the currency.
 - **Holdings**, biggest share first and bounded to three behind a
   counted **Show all** (`CappedList`), so the inventory never becomes an
-  endless scroll: the name, then ticker and account; the value under the
-  name so a phone fits; gain or loss in percent and money; the share and
-  the holder's target. A holding priced at its last trade or at what was
-  paid says so, with why on hover or a long press.
+  endless scroll. Each holding is one self-contained card with four
+  stable groups: identity (ticker, then company), financial performance
+  (value, then percent and money), portfolio allocation (share, target
+  and progress) and investment guidance (the call and **View
+  reasoning**). The default Comfortable card keeps identity, value,
+  performance, share and guidance together; Focus removes the company,
+  money gain and allocation from the overview; Detailed adds cost basis,
+  quantity, account, the currency amounts are shown in, target and price source.
+  Tapping the card opens the holding's details as a sheet on phones and
+  a dialog when wide, where hidden overview facts remain available. The
+  sliders button beside **Holdings** opens the same display preferences
+  with a live preview of the first holding. Cost basis is the core's
+  converted per-holding cost, never recomputed
+  in Flutter. A holding priced at its last trade or at what was paid says
+  so in those details, and in the card itself in Detailed density.
 - **What changed overnight:** the daily check's newest three insights
   in the holder's language behind a counted **Show all**, then "This
   list ends here". Nothing new is one quiet line, not a card.
@@ -789,6 +801,11 @@ Your plan, top to bottom:
 
 - **Appearance:** follow the system, light or dark.
 - **Language:** follow the system, English or French.
+- **Display preferences:** Focus, Comfortable or Detailed holding
+  cards, with separate controls for investment performance, portfolio
+  allocation and investment guidance. Comfortable is the default and is
+  stored by removing the preference; switching a group back on removes
+  its `off` marker.
 - **Display and accessibility** (`dutiva_access`): low stimulation,
   reduce motion, larger text, reading-friendly type, hide counts and
   focus mode. Low stimulation removes tap ripples and shadows; reduce
@@ -811,8 +828,8 @@ pending it says how many will be lost, with a separate sentence for
 exactly one.
 
 Before sign-in there is no tab bar. The sign-in screen keeps a settings
-sheet with appearance, language and the same six display and
-accessibility choices.
+sheet with appearance, language, the display preferences and the same
+six display and accessibility choices.
 
 Preferences are stored in plain platform preferences
 (`shared_preferences`, keys `invest.theme`, `invest.language` and

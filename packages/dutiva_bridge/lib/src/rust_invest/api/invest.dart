@@ -2678,6 +2678,9 @@ class Holding {
   /// None without an exchange rate.
   final String? value;
 
+  /// What was paid for the holding; none without an exchange rate.
+  final String? cost;
+
   /// Value less what was paid, signed.
   final String? gain;
   final ValueChange? gainChange;
@@ -2700,6 +2703,7 @@ class Holding {
     required this.assetClass,
     required this.quantity,
     this.value,
+    this.cost,
     this.gain,
     this.gainChange,
     this.sharePct,
@@ -2717,6 +2721,7 @@ class Holding {
       assetClass.hashCode ^
       quantity.hashCode ^
       value.hashCode ^
+      cost.hashCode ^
       gain.hashCode ^
       gainChange.hashCode ^
       sharePct.hashCode ^
@@ -2736,6 +2741,7 @@ class Holding {
           assetClass == other.assetClass &&
           quantity == other.quantity &&
           value == other.value &&
+          cost == other.cost &&
           gain == other.gain &&
           gainChange == other.gainChange &&
           sharePct == other.sharePct &&
