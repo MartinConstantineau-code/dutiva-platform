@@ -198,9 +198,7 @@ pub fn simulate(input: &Simulation<'_>) -> Outcome {
     let Some(enrollment) = input.enrollment else {
         return Outcome::EnrollmentRefused;
     };
-    if enrollment.revoked
-        || input.now >= enrollment.expires_at
-        || enrollment.target != plan.target
+    if enrollment.revoked || input.now >= enrollment.expires_at || enrollment.target != plan.target
     {
         return Outcome::EnrollmentRefused;
     }
@@ -298,7 +296,10 @@ mod tests {
             assert_eq!(capability.availability(), Availability::Planned);
             assert!(capability.requires_individual_approval());
         }
-        assert_eq!(simulate(&Fixture::new().input()), Outcome::MatchesPlanningContract);
+        assert_eq!(
+            simulate(&Fixture::new().input()),
+            Outcome::MatchesPlanningContract
+        );
     }
 
     #[test]

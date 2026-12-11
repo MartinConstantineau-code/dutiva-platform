@@ -364,7 +364,7 @@ abstract final class S {
   );
   static const signInWithCode = Msg('Sign in with the code', 'Connexion avec le code');
   static const wrongCode = Msg(
-    "That code didn't work — check it, or send a new email.",
+    "That code didn’t work — check it, or send a new email.",
     'Ce code n’a pas fonctionné — vérifiez-le ou envoyez un nouveau courriel.',
   );
 

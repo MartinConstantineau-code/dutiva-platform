@@ -44,10 +44,13 @@ enum Preflight {
 impl Preflight {
     fn check(self, capability: Capability) -> Result<(), Refusal> {
         match (capability, self) {
-            (Capability::HostFirewall, Self::Firewall {
-                management_path_preserved,
-                recovery_tested,
-            }) => {
+            (
+                Capability::HostFirewall,
+                Self::Firewall {
+                    management_path_preserved,
+                    recovery_tested,
+                },
+            ) => {
                 if !management_path_preserved {
                     return Err(Refusal::ManagementPathAtRisk);
                 }
@@ -56,11 +59,14 @@ impl Preflight {
                 }
                 Ok(())
             }
-            (Capability::DiskEncryption, Self::Encryption {
-                recovery_verified,
-                backup_verified,
-                power_ready,
-            }) => {
+            (
+                Capability::DiskEncryption,
+                Self::Encryption {
+                    recovery_verified,
+                    backup_verified,
+                    power_ready,
+                },
+            ) => {
                 if !(recovery_verified && backup_verified && power_ready) {
                     return Err(Refusal::MissingRecovery);
                 }
@@ -115,10 +121,13 @@ impl Lab {
             return Err(Refusal::TargetBusy);
         }
         preflight.check(input.plan.capability)?;
-        self.runs.insert(input.plan.id.clone(), Run {
-            plan: input.plan.clone(),
-            phase: Phase::Prepared,
-        });
+        self.runs.insert(
+            input.plan.id.clone(),
+            Run {
+                plan: input.plan.clone(),
+                phase: Phase::Prepared,
+            },
+        );
         Ok(())
     }
 
@@ -130,7 +139,10 @@ impl Lab {
             return Err(Refusal::Contract(decision));
         }
         preflight.check(input.plan.capability)?;
-        let run = self.runs.get_mut(&input.plan.id).ok_or(Refusal::UnknownPlan)?;
+        let run = self
+            .runs
+            .get_mut(&input.plan.id)
+            .ok_or(Refusal::UnknownPlan)?;
         if run.plan != *input.plan {
             return Err(Refusal::PlanMismatch);
         }
@@ -213,14 +225,23 @@ impl Fixture {
         };
         Self {
             enrollment: super::Enrollment {
-                target: target.clone(), revoked: false, expires_at: 200,
+                target: target.clone(),
+                revoked: false,
+                expires_at: 200,
             },
             grant: super::Grant {
-                actor: "actor".into(), target, capability, policy_version: 1,
-                expires_at: 200, revoked: false,
+                actor: "actor".into(),
+                target,
+                capability,
+                policy_version: 1,
+                expires_at: 200,
+                revoked: false,
             },
             approval: super::Approval {
-                plan: plan.clone(), actor: "actor".into(), expires_at: 200, inactive: false,
+                plan: plan.clone(),
+                actor: "actor".into(),
+                expires_at: 200,
+                inactive: false,
             },
             plan,
         }
@@ -228,9 +249,13 @@ impl Fixture {
 
     fn input(&self) -> Simulation<'_> {
         Simulation {
-            now: 100, actor: "actor", plan: &self.plan,
-            enrollment: Some(&self.enrollment), grant: Some(&self.grant),
-            approval: Some(&self.approval), paused: false,
+            now: 100,
+            actor: "actor",
+            plan: &self.plan,
+            enrollment: Some(&self.enrollment),
+            grant: Some(&self.grant),
+            approval: Some(&self.approval),
+            paused: false,
         }
     }
 }
@@ -249,12 +274,26 @@ const ENCRYPTION_READY: Preflight = Preflight::Encryption {
 fn firewall_preflight_refuses_lockout_and_unverified_recovery() {
     let f = Fixture::new(Capability::HostFirewall);
     let mut lab = Lab::default();
-    assert_eq!(lab.prepare(&f.input(), Preflight::Firewall {
-        management_path_preserved: false, recovery_tested: true,
-    }), Err(Refusal::ManagementPathAtRisk));
-    assert_eq!(lab.prepare(&f.input(), Preflight::Firewall {
-        management_path_preserved: true, recovery_tested: false,
-    }), Err(Refusal::MissingRecovery));
+    assert_eq!(
+        lab.prepare(
+            &f.input(),
+            Preflight::Firewall {
+                management_path_preserved: false,
+                recovery_tested: true,
+            }
+        ),
+        Err(Refusal::ManagementPathAtRisk)
+    );
+    assert_eq!(
+        lab.prepare(
+            &f.input(),
+            Preflight::Firewall {
+                management_path_preserved: true,
+                recovery_tested: false,
+            }
+        ),
+        Err(Refusal::MissingRecovery)
+    );
     assert!(lab.prepare(&f.input(), FIREWALL_READY).is_ok());
 }
 
@@ -263,13 +302,26 @@ fn encryption_requires_all_readiness_facts() {
     let f = Fixture::new(Capability::DiskEncryption);
     let mut lab = Lab::default();
     for (recovery_verified, backup_verified, power_ready) in [
-        (false, true, true), (true, false, true), (true, true, false),
+        (false, true, true),
+        (true, false, true),
+        (true, true, false),
     ] {
-        assert_eq!(lab.prepare(&f.input(), Preflight::Encryption {
-            recovery_verified, backup_verified, power_ready,
-        }), Err(Refusal::MissingRecovery));
+        assert_eq!(
+            lab.prepare(
+                &f.input(),
+                Preflight::Encryption {
+                    recovery_verified,
+                    backup_verified,
+                    power_ready,
+                }
+            ),
+            Err(Refusal::MissingRecovery)
+        );
     }
-    assert_eq!(lab.prepare(&f.input(), FIREWALL_READY), Err(Refusal::Unsupported));
+    assert_eq!(
+        lab.prepare(&f.input(), FIREWALL_READY),
+        Err(Refusal::Unsupported)
+    );
     assert!(lab.prepare(&f.input(), ENCRYPTION_READY).is_ok());
 }
 
@@ -279,14 +331,27 @@ fn apply_rechecks_revocation_pause_and_preflight() {
     let mut lab = Lab::default();
     lab.prepare(&f.input(), FIREWALL_READY).unwrap();
     f.grant.revoked = true;
-    assert_eq!(lab.begin(&f.input(), FIREWALL_READY), Err(Refusal::Contract(Outcome::GrantRefused)));
+    assert_eq!(
+        lab.begin(&f.input(), FIREWALL_READY),
+        Err(Refusal::Contract(Outcome::GrantRefused))
+    );
     f.grant.revoked = false;
     let mut input = f.input();
     input.paused = true;
-    assert_eq!(lab.begin(&input, FIREWALL_READY), Err(Refusal::Contract(Outcome::Paused)));
-    assert_eq!(lab.begin(&f.input(), Preflight::Firewall {
-        management_path_preserved: false, recovery_tested: true,
-    }), Err(Refusal::ManagementPathAtRisk));
+    assert_eq!(
+        lab.begin(&input, FIREWALL_READY),
+        Err(Refusal::Contract(Outcome::Paused))
+    );
+    assert_eq!(
+        lab.begin(
+            &f.input(),
+            Preflight::Firewall {
+                management_path_preserved: false,
+                recovery_tested: true,
+            }
+        ),
+        Err(Refusal::ManagementPathAtRisk)
+    );
     assert!(lab.begin(&f.input(), FIREWALL_READY).is_ok());
 }
 
@@ -295,12 +360,27 @@ fn reported_success_is_not_verified_and_replays_are_refused() {
     let f = Fixture::new(Capability::HostFirewall);
     let mut lab = Lab::default();
     lab.prepare(&f.input(), FIREWALL_READY).unwrap();
-    assert_eq!(lab.prepare(&f.input(), FIREWALL_READY), Err(Refusal::PlanReused));
+    assert_eq!(
+        lab.prepare(&f.input(), FIREWALL_READY),
+        Err(Refusal::PlanReused)
+    );
     lab.begin(&f.input(), FIREWALL_READY).unwrap();
-    assert_eq!(lab.begin(&f.input(), FIREWALL_READY), Err(Refusal::WrongPhase));
-    assert_eq!(lab.reported(&f.plan, ApplyResult::ReportedSuccess), Ok(Phase::AwaitingVerification));
-    assert_eq!(lab.observed(&f.plan, Evidence::DesiredStateObserved), Ok(Phase::Verified));
-    assert_eq!(lab.begin(&f.input(), FIREWALL_READY), Err(Refusal::WrongPhase));
+    assert_eq!(
+        lab.begin(&f.input(), FIREWALL_READY),
+        Err(Refusal::WrongPhase)
+    );
+    assert_eq!(
+        lab.reported(&f.plan, ApplyResult::ReportedSuccess),
+        Ok(Phase::AwaitingVerification)
+    );
+    assert_eq!(
+        lab.observed(&f.plan, Evidence::DesiredStateObserved),
+        Ok(Phase::Verified)
+    );
+    assert_eq!(
+        lab.begin(&f.input(), FIREWALL_READY),
+        Err(Refusal::WrongPhase)
+    );
 }
 
 #[test]
@@ -309,18 +389,36 @@ fn lost_contact_and_partial_failure_require_reconciliation() {
     let mut lab = Lab::default();
     lab.prepare(&f.input(), ENCRYPTION_READY).unwrap();
     lab.begin(&f.input(), ENCRYPTION_READY).unwrap();
-    assert_eq!(lab.reported(&f.plan, ApplyResult::LostContact), Ok(Phase::Unknown));
-    assert_eq!(lab.observed(&f.plan, Evidence::Unavailable), Ok(Phase::Unknown));
+    assert_eq!(
+        lab.reported(&f.plan, ApplyResult::LostContact),
+        Ok(Phase::Unknown)
+    );
+    assert_eq!(
+        lab.observed(&f.plan, Evidence::Unavailable),
+        Ok(Phase::Unknown)
+    );
     let prior = f.plan.clone();
     f.plan.id = "second".into();
     f.approval.plan = f.plan.clone();
-    assert_eq!(lab.prepare(&f.input(), ENCRYPTION_READY), Err(Refusal::TargetBusy));
-    assert_eq!(lab.observed(&prior, Evidence::Mismatch), Ok(Phase::RecoveryRequired));
-    assert_eq!(lab.recovery_observed(&prior, false), Ok(Phase::RecoveryRequired));
+    assert_eq!(
+        lab.prepare(&f.input(), ENCRYPTION_READY),
+        Err(Refusal::TargetBusy)
+    );
+    assert_eq!(
+        lab.observed(&prior, Evidence::Mismatch),
+        Ok(Phase::RecoveryRequired)
+    );
+    assert_eq!(
+        lab.recovery_observed(&prior, false),
+        Ok(Phase::RecoveryRequired)
+    );
     assert_eq!(lab.recovery_observed(&prior, true), Ok(Phase::Recovered));
     lab.prepare(&f.input(), ENCRYPTION_READY).unwrap();
     lab.begin(&f.input(), ENCRYPTION_READY).unwrap();
-    assert_eq!(lab.reported(&f.plan, ApplyResult::Partial), Ok(Phase::RecoveryRequired));
+    assert_eq!(
+        lab.reported(&f.plan, ApplyResult::Partial),
+        Ok(Phase::RecoveryRequired)
+    );
 }
 
 #[test]
@@ -331,10 +429,16 @@ fn plan_mutation_cannot_rebind_prepared_run_or_evidence() {
     let prior = f.plan.clone();
     f.plan.parameters_revision = "changed".into();
     f.approval.plan = f.plan.clone();
-    assert_eq!(lab.begin(&f.input(), FIREWALL_READY), Err(Refusal::PlanMismatch));
+    assert_eq!(
+        lab.begin(&f.input(), FIREWALL_READY),
+        Err(Refusal::PlanMismatch)
+    );
     f.plan = prior;
     f.approval.plan = f.plan.clone();
     lab.begin(&f.input(), FIREWALL_READY).unwrap();
     f.plan.target.tenant = "other".into();
-    assert_eq!(lab.reported(&f.plan, ApplyResult::ReportedSuccess), Err(Refusal::PlanMismatch));
+    assert_eq!(
+        lab.reported(&f.plan, ApplyResult::ReportedSuccess),
+        Err(Refusal::PlanMismatch)
+    );
 }

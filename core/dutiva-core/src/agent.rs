@@ -777,7 +777,11 @@ impl Core {
     /// `Rejected`: `not_found`, `not_pending` (decided or expired);
     /// `org_ceiling` for a kind the organization turned off.
     pub(crate) fn agent_approve(&self, id: &str) -> Result<AgentProposal> {
-        self.agent_expire(OffsetDateTime::now_utc())?;
+        self.agent_approve_at(id, OffsetDateTime::now_utc())
+    }
+
+    pub(crate) fn agent_approve_at(&self, id: &str, now: OffsetDateTime) -> Result<AgentProposal> {
+        self.agent_expire(now)?;
         let kind: Option<String> = self
             .db()
             .conn
@@ -792,7 +796,7 @@ impl Core {
         {
             return Err(rejected("org_ceiling"));
         }
-        self.agent_apply(id, "person", OffsetDateTime::now_utc())
+        self.agent_apply(id, "person", now)
     }
 
     /// Declines a pending proposal: nothing changes, and it isn't made again.
