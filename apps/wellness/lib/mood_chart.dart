@@ -120,7 +120,7 @@ class MoodChartCard extends StatelessWidget {
             children: [
               Text(
                 context.t(WellnessStory.chartTitle),
-                style: wellnessDisplay(size: 20, color: t.text),
+                style: wellnessDisplay(size: 20, color: t.text1),
               ),
               const SizedBox(height: WellnessSpace.sm),
               Text(
@@ -160,7 +160,7 @@ class MoodChartCard extends StatelessWidget {
           children: [
             Text(
               context.t(WellnessStory.chartTitle),
-              style: wellnessDisplay(size: 20, color: t.text),
+              style: wellnessDisplay(size: 20, color: t.text1),
             ),
             const SizedBox(height: WellnessSpace.xs),
             Text(
@@ -213,7 +213,7 @@ class MoodChartCard extends StatelessWidget {
                               context.t(s),
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: t.text,
+                                color: t.text1,
                                 fontSize: WellnessTypeScale.label,
                                 fontWeight: FontWeight.w600,
                                 height: 1.4,
@@ -284,8 +284,11 @@ class _MoodRiverPainter extends CustomPainter {
   static const gap = 12.0;
 
   /// The mood words' style, measured and painted alike.
-  static TextStyle wordStyle(WellnessTokens tokens) =>
-      TextStyle(fontSize: WellnessTypeScale.label, fontWeight: FontWeight.w600, color: tokens.text);
+  static TextStyle wordStyle(WellnessTokens tokens) => TextStyle(
+    fontSize: WellnessTypeScale.label,
+    fontWeight: FontWeight.w600,
+    color: tokens.text1,
+  );
 
   final WellnessTokens tokens;
   final List<int?> moods;
@@ -307,9 +310,9 @@ class _MoodRiverPainter extends CustomPainter {
 
     // Season bands: the even seasons carry a soft tint, so the four
     // seasons read as bands, with a hairline where one ends.
-    final band = Paint()..color = tokens.accentSoft.withValues(alpha: 0.45);
+    final band = Paint()..color = tokens.signalSoft.withValues(alpha: 0.45);
     final divider = Paint()
-      ..color = tokens.border
+      ..color = tokens.line
       ..strokeWidth = 1;
     for (var s = 0; s < moodChartSeasonCount; s++) {
       final x0 = dataLeft + s * moodChartSeasonDays * dayWidth;
@@ -320,7 +323,7 @@ class _MoodRiverPainter extends CustomPainter {
 
     // A hairline through each mood row, so a dot reads against its word.
     final rowLine = Paint()
-      ..color = tokens.border.withValues(alpha: 0.6)
+      ..color = tokens.line.withValues(alpha: 0.6)
       ..strokeWidth = 1;
     for (var m = 1; m <= 5; m++) {
       final y = _y(m);
@@ -368,7 +371,7 @@ class _MoodRiverPainter extends CustomPainter {
     canvas.drawPath(path, river);
 
     // One accent dot for each day with a mood.
-    final dot = Paint()..color = tokens.accent;
+    final dot = Paint()..color = tokens.signal;
     for (var i = 0; i < moodChartDays; i++) {
       final m = moods[i];
       if (m == null) continue;

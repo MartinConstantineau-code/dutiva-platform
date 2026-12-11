@@ -913,7 +913,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
           borderRadius: BorderRadius.circular(Radii.panel),
           border: Border.all(color: t.line),
         ),
-        child: mine ? Text(text) : MarkdownText(text, onLink: (url) => launchUrl(Uri.parse(url))),
+        child: mine ? Text(text) : MarkdownText(text, onLink: launchUrl),
       ),
     );
   }

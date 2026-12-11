@@ -80,27 +80,27 @@ class _DisclosureState extends State<Disclosure> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        InkWell(
-          key: ValueKey(widget.toggleKey),
-          borderRadius: BorderRadius.circular(Radii.pill),
-          onTap: () => setState(() => _open = !_open),
-          child: ConstrainedBox(
+        Semantics(
+          button: true,
+          expanded: _open,
+          child: InkWell(
+            key: ValueKey(widget.toggleKey),
+            borderRadius: BorderRadius.circular(Radii.pill),
+            onTap: () => setState(() => _open = !_open),
+            child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
             child: Padding(
               padding: widget.padding,
               child: Row(
                 children: [
                   Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        widget.count == null ? widget.title : '${widget.title} (${widget.count})',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: _open ? scheme.onSurface : scheme.onSurfaceVariant,
-                          fontSize: TypeScale.label,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.8,
-                        ),
+                    child: Text(
+                      widget.count == null ? widget.title : '${widget.title} (${widget.count})',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: _open ? scheme.onSurface : scheme.onSurfaceVariant,
+                        fontSize: TypeScale.label,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
                       ),
                     ),
                   ),
@@ -111,6 +111,7 @@ class _DisclosureState extends State<Disclosure> {
                     color: scheme.onSurfaceVariant,
                   ),
                 ],
+                ),
               ),
             ),
           ),

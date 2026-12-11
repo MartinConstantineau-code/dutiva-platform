@@ -77,7 +77,7 @@ class _JourneyPrivacyCardState extends State<JourneyPrivacyCard> {
               children: [
                 Text(
                   context.t(WellnessData.journeyTitle),
-                  style: wellnessDisplay(size: 20, color: t.text),
+                  style: wellnessDisplay(size: 20, color: t.text1),
                 ),
                 const SizedBox(height: WellnessSpace.sm),
                 Text(

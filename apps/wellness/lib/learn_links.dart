@@ -40,8 +40,8 @@ class LearnLinks extends StatelessWidget {
           contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
           leading: CircleAvatar(
             radius: 18,
-            backgroundColor: t.accentSoft,
-            child: Icon(icon, size: 16, color: t.accentStrong),
+            backgroundColor: t.signalSoft,
+            child: Icon(icon, size: 16, color: t.signal),
           ),
           title: Text(context.t(title)),
           subtitle: Text(context.t(hint), style: TextStyle(color: t.text2)),
@@ -74,7 +74,7 @@ class LearnLinks extends StatelessWidget {
             height: 1,
             indent: WellnessSpace.lg,
             endIndent: WellnessSpace.lg,
-            color: t.border,
+            color: t.line,
           ),
           door(
             'knowledge',

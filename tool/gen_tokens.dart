@@ -333,7 +333,7 @@ String num2(num n) => n is int || n == n.roundToDouble() ? '${n.toInt()}.0' : '$
     'wideBreakpoint',
     'Width at which layouts go two-pane (tablet, laptop window, desktop).',
   ),
-  'target' => ('minTarget', 'Smallest touch target on narrative surfaces.'),
+  'target' => ('minTarget', 'Smallest interactive touch target.'),
   'readingColumn' => ('readingColumn', 'The one reading column: the widest a page of prose grows.'),
   'twoPanes' => (
     'twoPanes',
@@ -382,9 +382,13 @@ String dartSource(Product p, Tokens t) {
     b.writeln();
   }
   b
-    ..writeln('  /// The tokens of the current theme; the dark set when none is installed.')
-    ..writeln('  static $cls of(BuildContext context) =>')
-    ..writeln('      Theme.of(context).extension<$cls>() ?? dark;')
+    ..writeln('  /// The tokens of the current theme. Outside a product theme, the')
+    ..writeln('  /// set follows the nearest theme brightness rather than always dark.')
+    ..writeln('  static $cls of(BuildContext context) {')
+    ..writeln('    final theme = Theme.of(context);')
+    ..writeln('    return theme.extension<$cls>() ??')
+    ..writeln('        (theme.brightness == Brightness.dark ? dark : light);')
+    ..writeln('  }')
     ..writeln();
   if (t.status.isNotEmpty) {
     b
@@ -434,16 +438,19 @@ String dartSource(Product p, Tokens t) {
     'data': 'every data value',
     'display': 'page and card titles',
   };
-  final faces = t.font.keys.map((k) => '[$k] for ${roles[k] ?? k}').join(', ');
-  b
-    ..writeln('/// Type faces: $faces.')
-    ..writeln('abstract final class ${p.cls('Fonts')} {');
-  for (final MapEntry(:key, :value) in t.font.entries) {
-    b.writeln("  static const $key = '$value';");
+  if (t.font.isNotEmpty) {
+    final faces = t.font.keys.map((k) => '[$k] for ${roles[k] ?? k}').join(', ');
+    b
+      ..writeln('/// Type faces: $faces.')
+      ..writeln('abstract final class ${p.cls('Fonts')} {');
+    for (final MapEntry(:key, :value) in t.font.entries) {
+      b.writeln("  static const $key = '$value';");
+    }
+    b
+      ..writeln('}')
+      ..writeln();
   }
   b
-    ..writeln('}')
-    ..writeln()
     ..writeln('/// Motion is functional: short fades and slides only.')
     ..writeln('abstract final class ${p.cls('Motion')} {');
   for (final MapEntry(:key, :value) in t.motionMs.entries) {
@@ -637,7 +644,7 @@ String swiftSource(Product p, Tokens t) {
     b.writeln('    public static let $theme = $colors(');
     for (final (i, n) in names.indexed) {
       final comma = i == names.length - 1 ? '' : ',';
-      b.writeln('        $n: $color(argb: ${hex(values[n]!)})$comma');
+      b.writeln('        ${swiftName(n)}: $color(argb: ${hex(values[n]!)})$comma');
     }
     b
       ..writeln('    )')
@@ -669,15 +676,19 @@ String swiftSource(Product p, Tokens t) {
   }
   b
     ..writeln('    }')
-    ..writeln()
-    ..writeln('    /// Type faces, by family name.')
-    ..writeln('    public enum Font {');
-  for (final MapEntry(:key, :value) in t.font.entries) {
-    b.writeln('        public static let ${swiftName(key)} = "$value"');
+    ..writeln();
+  if (t.font.isNotEmpty) {
+    b
+      ..writeln('    /// Type faces, by family name.')
+      ..writeln('    public enum Font {');
+    for (final MapEntry(:key, :value) in t.font.entries) {
+      b.writeln('        public static let ${swiftName(key)} = "$value"');
+    }
+    b
+      ..writeln('    }')
+      ..writeln();
   }
   b
-    ..writeln('    }')
-    ..writeln()
     ..writeln('    /// Motion is functional: short fades and slides only.')
     ..writeln('    public enum Motion {');
   for (final MapEntry(:key, :value) in t.motionMs.entries) {
@@ -799,9 +810,13 @@ String miraDartSource(MiraTokens t) {
       ..writeln();
   }
   b
-    ..writeln('  /// The palette of the current theme; the day room when none is installed.')
-    ..writeln('  static MiraPalette of(BuildContext context) =>')
-    ..writeln('      Theme.of(context).extension<MiraPalette>() ?? day;')
+    ..writeln('  /// The palette of the current theme. Outside a Wellness theme, the')
+    ..writeln('  /// room follows the nearest theme brightness rather than always day.')
+    ..writeln('  static MiraPalette of(BuildContext context) {')
+    ..writeln('    final theme = Theme.of(context);')
+    ..writeln('    return theme.extension<MiraPalette>() ??')
+    ..writeln('        (theme.brightness == Brightness.dark ? evening : day);')
+    ..writeln('  }')
     ..writeln()
     ..writeln('  @override')
     ..writeln('  MiraPalette copyWith() => this;')

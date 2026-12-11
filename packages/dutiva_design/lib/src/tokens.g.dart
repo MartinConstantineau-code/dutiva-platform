@@ -113,9 +113,12 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
     ambient: Color(0x14D4AF37),
   );
 
-  /// The tokens of the current theme; the dark set when none is installed.
-  static DutivaTokens of(BuildContext context) =>
-      Theme.of(context).extension<DutivaTokens>() ?? dark;
+  /// The tokens of the current theme. Outside a product theme, the
+  /// set follows the nearest theme brightness rather than always dark.
+  static DutivaTokens of(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.extension<DutivaTokens>() ?? (theme.brightness == Brightness.dark ? dark : light);
+  }
 
   /// The one fixed colour for a status (a check, an order, an entry).
   /// Unknown statuses read quietly, as [text2].
@@ -256,12 +259,6 @@ abstract final class Space {
   static const xxl = 32.0;
 }
 
-/// Type faces: [text] for chrome and prose, [data] for every data value.
-abstract final class Fonts {
-  static const text = 'Inter';
-  static const data = 'JetBrains Mono';
-}
-
 /// Motion is functional: short fades and slides only.
 abstract final class Motion {
   static const fast = Duration(milliseconds: 150);
@@ -270,8 +267,8 @@ abstract final class Motion {
 /// Width at which layouts go two-pane (tablet, laptop window, desktop).
 const wideBreakpoint = 840.0;
 
-/// Smallest touch target on narrative surfaces.
-const minTarget = 44.0;
+/// Smallest interactive touch target.
+const minTarget = 48.0;
 
 /// The one reading column: the widest a page of prose grows.
 const readingColumn = 720.0;

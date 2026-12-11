@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:dutiva_access/dutiva_access.dart';
+import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_bridge/hr.dart';
 import 'package:dutiva_design/frame.dart' show keepSemanticsOn;
 import 'package:dutiva_design/hr.dart' show registerHrFontLicenses;
@@ -32,7 +33,7 @@ const _anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 const _keyName = 'dutiva.hr.db_key.v1';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  GlideBinding.ensureInitialized();
   // Each page its own address under /app, and the page's text readable by
   // the browser from the first frame (the desktop audit, 2026-11-30).
   useAppPathUrls();
@@ -73,6 +74,7 @@ Future<void> main() async {
   );
   // The look while the app is closed, scheduled where the member turned it on.
   await initBackgroundLook(backgroundLookDispatcher);
+  GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
   runApp(HrApp(boot: _boot(), prefs: prefs, signToken: link?.token));
 }
 

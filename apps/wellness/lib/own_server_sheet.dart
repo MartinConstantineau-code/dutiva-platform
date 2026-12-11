@@ -108,7 +108,7 @@ class _OwnServerFormState extends State<OwnServerForm> {
           children: [
             Row(
               children: [
-                Icon(LucideIcons.server, color: t.accentStrong),
+                Icon(LucideIcons.server, color: t.signal),
                 const SizedBox(width: WellnessSpace.sm),
                 Expanded(
                   child: Text(

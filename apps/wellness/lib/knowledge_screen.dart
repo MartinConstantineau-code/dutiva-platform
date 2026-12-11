@@ -60,7 +60,7 @@ class _Draft extends StatelessWidget {
       ),
       child: Text(
         context.t(WellnessKnowledge.draft),
-        style: TextStyle(color: t.text, fontSize: WellnessTypeScale.label),
+        style: TextStyle(color: t.text1, fontSize: WellnessTypeScale.label),
       ),
     );
   }
@@ -259,7 +259,7 @@ class KnowledgeTopicScreen extends StatelessWidget {
               const SizedBox(height: WellnessSpace.sm),
               Text(
                 title,
-                style: wellnessDisplay(size: WellnessTypeScale.page, color: t.text),
+                style: wellnessDisplay(size: WellnessTypeScale.page, color: t.text1),
               ),
               const SizedBox(height: WellnessSpace.sm),
               Text(fr ? x.summaryFr : x.summaryEn, style: TextStyle(color: t.text2, height: 1.6)),
@@ -269,7 +269,7 @@ class KnowledgeTopicScreen extends StatelessWidget {
                     padding: const EdgeInsets.only(top: WellnessSpace.md),
                     child: SelectableText(
                       para.trim(),
-                      style: TextStyle(color: t.text, height: 1.75),
+                      style: TextStyle(color: t.text1, height: 1.75),
                     ),
                   ),
               const SizedBox(height: WellnessSpace.md),
@@ -344,7 +344,7 @@ class _SourceRow extends StatelessWidget {
               child: Text(
                 s.title,
                 style: TextStyle(
-                  color: t.accentStrong,
+                  color: t.signal,
                   fontWeight: FontWeight.w600,
                   decoration: TextDecoration.underline,
                 ),

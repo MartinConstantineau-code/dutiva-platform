@@ -160,25 +160,50 @@ TextTheme readingTextTheme(TextTheme base) {
 /// Stronger contrast inside the product's own palette: secondary text and
 /// control edges move one rung stronger, never to a different colour scheme.
 ThemeData highContrastTheme(ThemeData base) {
-  final scheme = base.colorScheme;
+  DutivaTokens contrastDutiva(DutivaTokens t) =>
+      t.copyWith(text2: t.text1, text3: t.text2, line: t.lineStrong, lineStrong: t.text2);
+  WellnessTokens contrastWellness(WellnessTokens t) => t.copyWith(
+    text2: t.text1,
+    text3: t.text2,
+    line: t.lineStrong,
+    lineStrong: t.text2,
+    heroText2: t.heroText,
+  );
+
+  // Rebuild the component themes, not only their colours: navigation,
+  // cards, buttons, chips and fields captured the uncontrasted tokens when
+  // the product theme was first built. Product text themes (including a
+  // title face and reading-friendly spacing) and low-stimulation ink carry
+  // over unchanged.
+  final extensions = Map<Object, ThemeExtension<dynamic>>.of(base.extensions);
+  if (base.extension<DutivaTokens>() case final t?) extensions[DutivaTokens] = contrastDutiva(t);
+  if (base.extension<WellnessTokens>() case final t?) {
+    extensions[WellnessTokens] = contrastWellness(t);
+  }
+  var themed = base;
+  if (base.extension<DutivaTokens>() case final t?) {
+    themed = dutivaTheme(contrastDutiva(t), base.brightness).copyWith(
+      extensions: extensions.values,
+      textTheme: base.textTheme,
+      primaryTextTheme: base.primaryTextTheme,
+      splashFactory: base.splashFactory,
+      highlightColor: base.highlightColor,
+      shadowColor: base.shadowColor,
+    );
+  } else if (base.extension<WellnessTokens>() case final t?) {
+    themed = wellnessTheme(contrastWellness(t), base.brightness).copyWith(
+      extensions: extensions.values,
+      textTheme: base.textTheme,
+      primaryTextTheme: base.primaryTextTheme,
+      splashFactory: base.splashFactory,
+      highlightColor: base.highlightColor,
+      shadowColor: base.shadowColor,
+    );
+  }
+
+  final scheme = themed.colorScheme;
   final text = scheme.onSurface;
   final secondary = scheme.onSurfaceVariant;
-  ThemeExtension<dynamic> contrasted(ThemeExtension<dynamic> extension) => switch (extension) {
-    final DutivaTokens t => t.copyWith(
-      text2: t.text1,
-      text3: t.text2,
-      line: t.lineStrong,
-      lineStrong: t.text2,
-    ),
-    final WellnessTokens t => t.copyWith(
-      text2: t.text,
-      text3: t.text2,
-      border: t.borderStrong,
-      borderStrong: t.text2,
-      heroText2: t.heroText,
-    ),
-    _ => extension,
-  };
   InputBorder? strongerBorder(InputBorder? border) => switch (border) {
     final OutlineInputBorder outline => outline.copyWith(
       borderSide: outline.borderSide.copyWith(color: secondary),
@@ -186,23 +211,22 @@ ThemeData highContrastTheme(ThemeData base) {
     _ => border,
   };
   TextStyle? coloured(TextStyle? style) => style?.copyWith(color: text);
-  return base.copyWith(
-    extensions: [for (final extension in base.extensions.values) contrasted(extension)],
+  return themed.copyWith(
     colorScheme: scheme.copyWith(
       onSurfaceVariant: text,
       outline: secondary,
       outlineVariant: scheme.outline,
     ),
     dividerColor: scheme.outline,
-    textTheme: base.textTheme.apply(bodyColor: text, displayColor: text),
-    primaryTextTheme: base.primaryTextTheme.apply(bodyColor: text, displayColor: text),
-    iconTheme: base.iconTheme.copyWith(color: text),
-    inputDecorationTheme: base.inputDecorationTheme.copyWith(
-      labelStyle: coloured(base.inputDecorationTheme.labelStyle),
-      helperStyle: coloured(base.inputDecorationTheme.helperStyle),
-      hintStyle: coloured(base.inputDecorationTheme.hintStyle),
-      border: strongerBorder(base.inputDecorationTheme.border),
-      enabledBorder: strongerBorder(base.inputDecorationTheme.enabledBorder),
+    textTheme: themed.textTheme.apply(bodyColor: text, displayColor: text),
+    primaryTextTheme: themed.primaryTextTheme.apply(bodyColor: text, displayColor: text),
+    iconTheme: themed.iconTheme.copyWith(color: text),
+    inputDecorationTheme: themed.inputDecorationTheme.copyWith(
+      labelStyle: coloured(themed.inputDecorationTheme.labelStyle),
+      helperStyle: coloured(themed.inputDecorationTheme.helperStyle),
+      hintStyle: coloured(themed.inputDecorationTheme.hintStyle),
+      border: strongerBorder(themed.inputDecorationTheme.border),
+      enabledBorder: strongerBorder(themed.inputDecorationTheme.enabledBorder),
     ),
   );
 }

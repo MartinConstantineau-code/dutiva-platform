@@ -187,19 +187,19 @@ class HeroBanner extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       foregroundDecoration: BoxDecoration(
         borderRadius: BorderRadius.circular(WellnessRadii.hero),
-        border: Border.all(color: t.border),
+        border: Border.all(color: t.line),
       ),
       decoration: BoxDecoration(
         color: t.heroTop,
         borderRadius: BorderRadius.circular(WellnessRadii.hero),
         boxShadow: [
           BoxShadow(
-            color: t.shadow.withValues(alpha: 0.05),
+            color: t.scrim.withValues(alpha: 0.05),
             offset: const Offset(0, 2),
             blurRadius: 4,
           ),
           BoxShadow(
-            color: t.shadow.withValues(alpha: 0.3),
+            color: t.scrim.withValues(alpha: 0.3),
             offset: const Offset(0, 26),
             blurRadius: 52,
             spreadRadius: -26,

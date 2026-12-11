@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:dutiva_access/dutiva_access.dart';
+import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_bridge/careers.dart';
 import 'package:dutiva_design/wellness.dart' show registerWellnessFontLicenses;
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -34,7 +35,7 @@ const _anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 const _keyName = 'dutiva.careers.db_key.v1';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  GlideBinding.ensureInitialized();
   // Each page its own address under /app, and the page's text readable by
   // the browser from the first frame (the desktop audit, 2026-11-30).
   useAppPathUrls();
@@ -67,6 +68,7 @@ Future<void> main() async {
   );
   // The look while the app is closed, scheduled where the member turned it on.
   await initBackgroundLook(backgroundLookDispatcher);
+  GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
   runApp(CareersApp(boot: _boot(), prefs: prefs));
 }
 
@@ -75,7 +77,7 @@ Future<void> main() async {
 /// losing it means a fresh sync, never lost data.
 Future<Workspace> _boot() async {
   await RustLibCareers.init();
-  registerWellnessFontLicenses(); // Lora and DM Sans
+  registerWellnessFontLicenses(); // Lora
   if (_supabaseUrl.isEmpty || _anonKey.isEmpty) throw const NotConfigured();
   final CareersCore core;
   if (kIsWeb) {

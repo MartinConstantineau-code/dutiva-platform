@@ -7,7 +7,7 @@ import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/places.dart';
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/hr.dart';
-import 'package:dutiva_design/wellness.dart' show WellnessRadii, WellnessTokens, wellnessTextFamily;
+import 'package:dutiva_design/wellness.dart' show WellnessTokens;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/careers.dart';
 import 'package:flutter/services.dart';
@@ -120,36 +120,13 @@ class Prefs extends ChangeNotifier {
   }
 }
 
-/// Careers' theme: the shared palette and HR's Lora titles (ADR-0017), set
-/// the way Wellness sets its words: DM Sans for every line that is not a
-/// title, fields rounded as Wellness's, and Wellness's tokens alongside for
-/// the board's dusk banner (the founder's direction, 2026-11-24: one family
-/// of apps, Careers still a job board).
+/// Careers' theme: the shared palette and HR's Lora titles (ADR-0017),
+/// with Wellness's feature tokens alongside for the board's dusk banner
+/// (the founder's direction, 2026-11-24: one family of apps, Careers still
+/// a job board).
 ThemeData careersTheme(Brightness b) {
   final base = hrTheme(b);
-  final t = b == Brightness.dark ? DutivaTokens.dark : DutivaTokens.light;
-  final titles = base.textTheme;
-  final words = titles.apply(fontFamily: wellnessTextFamily);
-  OutlineInputBorder edge(Color c, [double width = 1]) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(WellnessRadii.control),
-    borderSide: BorderSide(color: c, width: width),
-  );
   return base.copyWith(
-    textTheme: words.copyWith(
-      displayLarge: titles.displayLarge,
-      displayMedium: titles.displayMedium,
-      displaySmall: titles.displaySmall,
-      headlineLarge: titles.headlineLarge,
-      headlineMedium: titles.headlineMedium,
-      headlineSmall: titles.headlineSmall,
-      titleLarge: titles.titleLarge,
-    ),
-    primaryTextTheme: base.primaryTextTheme.apply(fontFamily: wellnessTextFamily),
-    inputDecorationTheme: base.inputDecorationTheme.copyWith(
-      border: edge(t.lineStrong),
-      enabledBorder: edge(t.lineStrong),
-      focusedBorder: edge(t.signal, 2),
-    ),
     extensions: [
       ...base.extensions.values,
       b == Brightness.dark ? WellnessTokens.dark : WellnessTokens.light,

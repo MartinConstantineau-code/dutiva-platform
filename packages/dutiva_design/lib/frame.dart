@@ -22,7 +22,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/gestures.dart' show GestureBinding, PointerScrollEvent, PointerSignalEvent;
-import 'package:flutter/semantics.dart' show SemanticsBinding, SemanticsHandle;
+import 'package:flutter/semantics.dart' show SemanticsBinding, SemanticsHandle, SemanticsService;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -297,6 +297,10 @@ class RailItem {
   final Widget? iconWidget;
 }
 
+/// Width of the extended rail; component-internal geometry, named rather
+/// than a page-layout token.
+const railExtendedWidth = 232.0;
+
 /// The navigation rail every app draws on a wide window: the product's
 /// mark at the top, the destinations, and [trailing] (settings, the
 /// account) pinned to the bottom. From [railExtended] the labels sit beside
@@ -329,7 +333,7 @@ class DutivaRail extends StatelessWidget {
     final extended = extendedIn(context);
     return NavigationRail(
       extended: extended,
-      minExtendedWidth: 232,
+      minExtendedWidth: railExtendedWidth,
       labelType: extended ? NavigationRailLabelType.none : NavigationRailLabelType.all,
       leading: leading?.call(extended),
       trailing: trailing?.call(extended),
@@ -598,7 +602,7 @@ class _EdgeAction extends Action<_EdgeIntent> {
     final p = _scrolled();
     if (p == null) return null;
     final to = intent.end ? p.maxScrollExtent : p.minScrollExtent;
-    p.animateTo(to, duration: Motion.fast, curve: Curves.easeOut);
+    p.animateTo(to, duration: _keyScrollDuration(), curve: Curves.easeOut);
     return null;
   }
 }
@@ -618,9 +622,17 @@ class _PageAction extends Action<_PageIntent> {
     if (p == null) return null;
     final step = p.viewportDimension * 0.85 * (intent.down ? 1 : -1);
     final to = (p.pixels + step).clamp(p.minScrollExtent, p.maxScrollExtent);
-    p.animateTo(to, duration: Motion.fast, curve: Curves.easeOut);
+    p.animateTo(to, duration: _keyScrollDuration(), curve: Curves.easeOut);
     return null;
   }
+}
+
+/// The focused app's motion setting, where one is running; the platform
+/// duration where a test drives the action without a mounted app.
+Duration _keyScrollDuration() {
+  final context = primaryFocus?.context;
+  if (context == null || !context.mounted) return Motion.fast;
+  return motionDuration(context, Motion.fast);
 }
 
 class _FindIntent extends Intent {
@@ -646,6 +658,7 @@ class FocusRingLayer extends StatefulWidget {
 class _FocusRingLayerState extends State<FocusRingLayer> {
   final _box = GlobalKey();
   Rect? _ring;
+  bool _measureQueued = false;
 
   @override
   void initState() {
@@ -663,9 +676,13 @@ class _FocusRingLayerState extends State<FocusRingLayer> {
 
   void _mode(FocusHighlightMode _) => _later();
 
-  /// After the frame, when the focused widget has its place.
+  /// After the frame, when the focused widget has its place. Resize and
+  /// layout changes are remeasured the same way, not only focus changes.
   void _later() {
+    if (_measureQueued) return;
+    _measureQueued = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _measureQueued = false;
       if (mounted) _measure();
     });
   }
@@ -698,6 +715,9 @@ class _FocusRingLayerState extends State<FocusRingLayer> {
   Widget build(BuildContext context) {
     final t = _Ink.of(context);
     final ring = _ring;
+    // A relayout without a focus change (a resized window, a sheet opening)
+    // still moves the control the ring surrounds.
+    _later();
     return NotificationListener<ScrollNotification>(
       onNotification: (_) {
         if (_ring != null) _measure();
@@ -778,10 +798,18 @@ Future<void> showQuickFind(
 
 /// Lower case, without French accents, for matching.
 String foldForFind(String s) {
-  const from = 'àâäáãåçéèêëíìîïñóòôöõúùûüýÿœæ';
-  const to = 'aaaaaaceeeeiiiinooooouuuuyyoa';
+  const from = 'àâäáãåçéèêëíìîïñóòôöõúùûüýÿ';
+  const to = 'aaaaaaceeeeiiiinooooouuuuyy';
   final b = StringBuffer();
   for (final c in s.toLowerCase().split('')) {
+    if (c == 'œ') {
+      b.write('oe');
+      continue;
+    }
+    if (c == 'æ') {
+      b.write('ae');
+      continue;
+    }
     final i = from.indexOf(c);
     b.write(i < 0 ? c : to[i]);
   }
@@ -805,6 +833,11 @@ List<QuickFindEntry> matchQuickFind(List<QuickFindEntry> entries, String query) 
   });
   return hits;
 }
+
+/// Quick Find's component-internal maximum size: a command palette, not a
+/// page or a page-layout column.
+const quickFindMaxWidth = 560.0;
+const quickFindMaxHeight = 480.0;
 
 class _QuickFind extends StatefulWidget {
   const _QuickFind({required this.entries, required this.text});
@@ -831,6 +864,13 @@ class _QuickFindState extends State<_QuickFind> {
     final n = _hits.length;
     if (n == 0) return;
     setState(() => _at = (_at + by) % n);
+    // Focus stays in the search field, so speak the row the arrows select.
+    final e = _hits[_at];
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      e.detail == null ? e.label : '${e.label}, ${e.detail}',
+      Directionality.of(context),
+    );
   }
 
   void _open(QuickFindEntry e) => Navigator.of(context).pop(e);
@@ -844,7 +884,10 @@ class _QuickFindState extends State<_QuickFind> {
       alignment: const Alignment(0, -0.6),
       insetPadding: const EdgeInsets.all(Space.lg),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560, maxHeight: 480),
+        constraints: const BoxConstraints(
+          maxWidth: quickFindMaxWidth,
+          maxHeight: quickFindMaxHeight,
+        ),
         child: Semantics(
           label: widget.text.label,
           scopesRoute: true,
@@ -888,13 +931,27 @@ class _QuickFindState extends State<_QuickFind> {
                           itemCount: hits.length,
                           itemBuilder: (context, i) {
                             final e = hits[i];
+                            final active = i == at;
                             return ListTile(
                               key: ValueKey('quick-find-$i'),
-                              selected: i == at,
+                              selected: active,
                               selectedTileColor: t.signalSoft,
-                              selectedColor: t.text1,
-                              leading: e.icon == null ? null : Icon(e.icon, color: t.text2),
-                              title: Text(e.label),
+                              selectedColor: t.signal,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(Radii.control),
+                                side: active
+                                    ? BorderSide(color: t.signal, width: 1.5)
+                                    : BorderSide.none,
+                              ),
+                              leading: e.icon == null
+                                  ? null
+                                  : Icon(e.icon, color: active ? t.signal : t.text2),
+                              title: Text(
+                                e.label,
+                                style: TextStyle(
+                                  fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                                ),
+                              ),
                               subtitle: e.detail == null ? null : Text(e.detail!),
                               onTap: () => _open(e),
                             );
@@ -925,13 +982,11 @@ void keepSemanticsOn() {
 
 /// A computer: a browser, or a desktop window. It unlocks with its own
 /// sign-in (Windows Hello, Touch ID, a passkey), not a phone's Face ID.
-bool get onComputer =>
-    kIsWeb ||
-    const {
-      TargetPlatform.windows,
-      TargetPlatform.macOS,
-      TargetPlatform.linux,
-    }.contains(defaultTargetPlatform);
+bool get onComputer => const {
+  TargetPlatform.windows,
+  TargetPlatform.macOS,
+  TargetPlatform.linux,
+}.contains(defaultTargetPlatform);
 
 /// Before a computer's browser asks to save a passkey for the app lock:
 /// what it is about to ask, so its window is no surprise (the desktop

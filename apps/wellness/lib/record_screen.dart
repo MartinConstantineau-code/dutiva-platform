@@ -332,7 +332,7 @@ class _RecordScreenState extends State<RecordScreen> {
         shape: highlighted
             ? RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(WellnessRadii.panel),
-                side: BorderSide(color: t.accentStrong, width: 1.5),
+                side: BorderSide(color: t.signal, width: 1.5),
               )
             : null,
         child: Padding(
@@ -354,19 +354,19 @@ class _RecordScreenState extends State<RecordScreen> {
                       children: [
                         Text(
                           r.title,
-                          style: TextStyle(color: t.text, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: t.text1, fontWeight: FontWeight.w600),
                         ),
                         if (kind != null)
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
-                              color: t.accentSoft,
+                              color: t.signalSoft,
                               borderRadius: BorderRadius.circular(WellnessRadii.pill),
                             ),
                             child: Text(
                               context.t(kind),
                               style: TextStyle(
-                                color: t.accentStrong,
+                                color: t.signal,
                                 fontSize: WellnessTypeScale.label,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -387,7 +387,7 @@ class _RecordScreenState extends State<RecordScreen> {
                 tooltip: shareLabel,
                 isSelected: r.miraShared,
                 icon: Icon(LucideIcons.eyeOff, color: t.text3),
-                selectedIcon: Icon(LucideIcons.eye, color: t.accentStrong),
+                selectedIcon: Icon(LucideIcons.eye, color: t.signal),
                 onPressed: () async {
                   Feel.selection();
                   try {

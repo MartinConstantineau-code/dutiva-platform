@@ -153,7 +153,7 @@ void main() {
       expect(find.text('Too much'), findsNWidgets(2));
       expect(
         tester.widget<Text>(find.text('Too much').first).style!.color,
-        WellnessTokens.light.accentStrong,
+        WellnessTokens.light.signal,
       );
 
       await tap(tester, find.text('Quiet'));
@@ -492,7 +492,7 @@ void main() {
       expect(sliderValue(tester), 5.0);
       expect(
         tester.widget<Text>(find.text(fr ? 'Trop' : 'Too much').first).style!.color,
-        tokens.accentStrong,
+        tokens.signal,
       );
 
       await tester.enterText(find.byKey(const ValueKey('checkin-note')), 'Une journée grise.');

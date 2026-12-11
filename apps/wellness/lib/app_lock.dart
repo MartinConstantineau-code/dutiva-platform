@@ -249,7 +249,7 @@ class _AppLockState extends State<AppLock> {
       canPop: false,
       child: Scaffold(
         key: const ValueKey('app-locked'),
-        backgroundColor: t.bg,
+        backgroundColor: t.floor,
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -257,12 +257,12 @@ class _AppLockState extends State<AppLock> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(LucideIcons.lock, size: WellnessSpace.xxl, color: t.accent),
+                  Icon(LucideIcons.lock, size: WellnessSpace.xxl, color: t.signal),
                   const SizedBox(height: WellnessSpace.lg),
                   Text(
                     widget.title,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(color: t.text),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(color: t.text1),
                   ),
                   const SizedBox(height: WellnessSpace.xl),
                   FilledButton(

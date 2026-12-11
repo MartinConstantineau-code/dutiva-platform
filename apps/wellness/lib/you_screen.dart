@@ -89,7 +89,7 @@ class YouScreen extends StatelessWidget {
                         key: const ValueKey('you-hard-day'),
                         minTileHeight: 64,
                         contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
-                        leading: Icon(LucideIcons.heartHandshake, color: t.accentStrong),
+                        leading: Icon(LucideIcons.heartHandshake, color: t.signal),
                         title: Text(context.t(WellnessGuide.hardDayLink)),
                         trailing: Icon(LucideIcons.chevronRight, color: t.text3),
                         onTap: () => Navigator.of(context).push(
@@ -170,7 +170,7 @@ class YouScreen extends StatelessWidget {
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: WellnessSpace.lg,
                               ),
-                              leading: Icon(LucideIcons.sparkles, color: t.accentStrong),
+                              leading: Icon(LucideIcons.sparkles, color: t.signal),
                               title: Text(context.t(WellnessMind.title)),
                               subtitle: Text(
                                 context.t(WellnessMind.youLine),
@@ -192,7 +192,7 @@ class YouScreen extends StatelessWidget {
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: WellnessSpace.lg,
                             ),
-                            leading: Icon(LucideIcons.shieldCheck, color: t.accentStrong),
+                            leading: Icon(LucideIcons.shieldCheck, color: t.signal),
                             title: Text(context.t(WellnessData.title)),
                             subtitle: Text(
                               context.t(WellnessData.intro),
@@ -287,7 +287,7 @@ class _SocialFeedSettingsState extends State<SocialFeedSettings> {
           if (_handle case final handle?)
             ListTile(
               key: const ValueKey('you-profile'),
-              leading: Icon(LucideIcons.circleUserRound, color: t.accentStrong),
+              leading: Icon(LucideIcons.circleUserRound, color: t.signal),
               title: Text(context.t(S.yourProfile)),
               subtitle: Text(handle, style: TextStyle(color: t.text2)),
               trailing: Icon(LucideIcons.chevronRight, color: t.text3),
@@ -358,7 +358,7 @@ class _FacesState extends State<_Faces> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 20, color: t.accentStrong),
+            Icon(icon, size: 20, color: t.signal),
             const SizedBox(height: WellnessSpace.sm),
             Text(title, style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: WellnessSpace.xs),

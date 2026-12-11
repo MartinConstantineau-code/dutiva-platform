@@ -204,7 +204,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Text(
                               p.handle,
                               style: TextStyle(
-                                color: t.text,
+                                color: t.text1,
                                 fontWeight: FontWeight.w700,
                                 fontSize: WellnessTypeScale.title,
                               ),
@@ -279,7 +279,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   if (p.milestones.isNotEmpty) ...[
                     Text(
                       context.t(S.milestonesTitle),
-                      style: TextStyle(color: t.text, fontWeight: FontWeight.w700),
+                      style: TextStyle(color: t.text1, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: WellnessSpace.sm),
                     CappedList(
@@ -299,7 +299,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                   Text(
                     context.t(S.postsTitle),
-                    style: TextStyle(color: t.text, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: t.text1, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: WellnessSpace.sm),
                   if (p.posts.isEmpty && p.milestones.isEmpty)

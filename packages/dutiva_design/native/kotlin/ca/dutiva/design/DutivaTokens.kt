@@ -134,7 +134,5 @@ object DutivaTokens {
         val xxl = 32.dp
     }
 
-    const val FONT_TEXT = "Inter"
-    const val FONT_DATA = "JetBrains Mono"
     const val MOTION_FAST_MS = 150
 }

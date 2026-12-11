@@ -252,7 +252,7 @@ emulator, 2026-11-10).
 | `workingColumn` | 1200: a list, a grid or a dashboard |
 | `twoPanes` | 1200: from here a list and the item opened from it sit side by side |
 | `railExtended` | 1280: from here the rail names its places beside their icons |
-| `minTarget` | 44: the smallest touch target on narrative surfaces |
+| `minTarget` | 48: the smallest interactive touch target |
 | `Motion.fast` | 150 ms |
 
 ## On a computer

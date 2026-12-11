@@ -69,7 +69,7 @@ class MeasureBar extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(Radii.pill),
               child: LinearProgressIndicator(
-                value: fraction.clamp(0.0, 1.0).toDouble(),
+                value: fraction.isFinite ? fraction.clamp(0.0, 1.0).toDouble() : 0.0,
                 minHeight: minHeight,
                 color: scheme.primary,
                 backgroundColor: scheme.primary.withValues(alpha: 0.18),

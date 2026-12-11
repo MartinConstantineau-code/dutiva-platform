@@ -92,6 +92,40 @@ void main() {
     );
     expect(matchQuickFind(all, 'chantal personne').single.label, 'Chantal Constantineau');
     expect(matchQuickFind(all, ''), hasLength(4));
+    expect(foldForFind('Cœur Æsop'), 'coeur aesop');
+    expect(matchQuickFind([e('Cœur')], 'coeur').single.label, 'Cœur');
+    expect(matchQuickFind([e('Æsop')], 'aesop').single.label, 'Æsop');
+  });
+
+  testWidgets('the find box shows the row the arrow keys choose', (tester) async {
+    await tester.pumpWidget(
+      app(
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showQuickFind(
+                context,
+                entries: [
+                  QuickFindEntry(label: 'One', open: () {}),
+                  QuickFindEntry(label: 'Two', detail: 'Second', open: () {}),
+                ],
+                text: const QuickFindText(hint: 'Find', empty: 'None', label: 'Quick find'),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    bool selected(int i) => tester.widget<ListTile>(find.byKey(ValueKey('quick-find-$i'))).selected;
+    expect(selected(0), isTrue);
+    expect(selected(1), isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect(selected(0), isFalse);
+    expect(selected(1), isTrue);
   });
 
   test('a typed date is a real one', () {
@@ -134,6 +168,76 @@ void main() {
     expect(kept, isNull);
   });
 
+  testWidgets('editing away from a valid date clears the parent without erasing the field', (
+    tester,
+  ) async {
+    String? kept = '2026-03-02';
+    final validity = <bool>[];
+    await tester.pumpWidget(
+      StatefulBuilder(
+        builder: (context, setState) => app(
+          Scaffold(
+            body: DateInput(
+              label: 'Start',
+              value: kept,
+              onChanged: (v) => setState(() => kept = v),
+              onValidityChanged: validity.add,
+              readable: (iso) => iso,
+              text: const DateInputText(
+                hint: 'YYYY-MM-DD',
+                pick: 'Pick',
+                clear: 'Clear',
+                invalid: 'Not a date',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), '2026-03-0');
+    await tester.pump();
+    expect(kept, isNull, reason: 'a half-edited date is no longer the old valid one');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '2026-03-0');
+    await tester.enterText(find.byType(TextField), '2026-02-30');
+    await tester.pump();
+    expect(validity, [true]);
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '2026-02-30');
+    await tester.enterText(find.byType(TextField), '2026-03-04');
+    await tester.pump();
+    expect(kept, '2026-03-04');
+    expect(validity, [true, false]);
+  });
+
+  testWidgets('resetKey clears invalid text even when the ISO value is already null', (
+    tester,
+  ) async {
+    Widget input(Object resetKey) => app(
+      Scaffold(
+        body: DateInput(
+          label: 'Start',
+          value: null,
+          resetKey: resetKey,
+          onChanged: (_) {},
+          readable: (iso) => iso,
+          text: const DateInputText(
+            hint: 'YYYY-MM-DD',
+            pick: 'Pick',
+            clear: 'Clear',
+            invalid: 'Not a date',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(input(1));
+    await tester.enterText(find.byType(TextField), '2026-02-30');
+    await tester.pump();
+    expect(find.text('Not a date'), findsOneWidget);
+    await tester.pumpWidget(input(2));
+    await tester.pump();
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
+    expect(find.text('Not a date'), findsNothing);
+  });
+
   test('Markdown: blocks and runs', () {
     final blocks = parseMarkdownBlocks(
       '## Notice\n\n**Important:** give *written* notice.\n\n- one\n- two\n\n1. first\n2. second',
@@ -152,6 +256,26 @@ void main() {
     expect(parseMarkdownInline('5 * 3').single.text, '5 * 3');
   });
 
+  test('Markdown links open only safe destinations, parentheses included', () {
+    Uri? link(String source) =>
+        parseMarkdownInline(source)
+            .firstWhere((r) => r.link != null, orElse: () => const MdRun('none'))
+            .link;
+    expect(link('[guide](https://dutiva.ca/a_(en))').toString(), 'https://dutiva.ca/a_(en)');
+    expect(link('[mail](mailto:help@dutiva.ca)').toString(), 'mailto:help@dutiva.ca');
+    expect(link('[phone](tel:+15145550100)').toString(), 'tel:+15145550100');
+    for (final unsafe in [
+      '[x](javascript:alert(1))',
+      '[x](data:text/html,evil)',
+      '[x](file:///etc/passwd)',
+      '[x](https://)',
+      '[x](not-a-url)',
+    ]) {
+      final runs = parseMarkdownInline(unsafe);
+      expect(runs.every((r) => r.link == null), isTrue, reason: unsafe);
+    }
+  });
+
   testWidgets('a reply reads without its asterisks', (tester) async {
     await tester.pumpWidget(
       app(const Scaffold(body: MarkdownText('**Important:** give notice.\n\n- in writing'))),
@@ -159,6 +283,47 @@ void main() {
     expect(find.textContaining('**'), findsNothing);
     expect(find.textContaining('Important:'), findsOneWidget);
     expect(find.text('•'), findsOneWidget);
+  });
+
+  testWidgets('a safe Markdown link opens as a Uri; an unsafe one never does', (tester) async {
+    final opened = <Uri>[];
+    await tester.pumpWidget(
+      app(
+        Scaffold(
+          body: MarkdownText(
+            '[safe](https://dutiva.ca/help) and [unsafe](javascript:alert(1))',
+            onLink: opened.add,
+          ),
+        ),
+      ),
+    );
+    final words = tester.getRect(find.textContaining('safe'));
+    await tester.tapAt(words.centerLeft + const Offset(2, 0));
+    await tester.pump();
+    expect(opened, [Uri.parse('https://dutiva.ca/help')]);
+    final unsafeRuns = parseMarkdownInline('[unsafe](javascript:alert(1))');
+    expect(unsafeRuns.every((r) => r.link == null), isTrue);
+  });
+
+  testWidgets('Markdown headings are headers and edited links retire safely', (tester) async {
+    await tester.pumpWidget(
+      app(const Scaffold(body: MarkdownText('## Plan\n\n[old](https://dutiva.ca/old)'))),
+    );
+    expect(
+      find.byWidgetPredicate((w) => w is Semantics && w.properties.header == true),
+      findsOneWidget,
+    );
+    // Rebuild with a different destination, then back again: no recognizer is
+    // disposed while a frame still composes its span.
+    await tester.pumpWidget(
+      app(const Scaffold(body: MarkdownText('## Plan\n\n[new](https://dutiva.ca/new)'))),
+    );
+    await tester.pump();
+    await tester.pumpWidget(
+      app(const Scaffold(body: MarkdownText('## Plan\n\n[old](https://dutiva.ca/old)'))),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
   });
 
   test('a reply still being written keeps the space after its last word', () {

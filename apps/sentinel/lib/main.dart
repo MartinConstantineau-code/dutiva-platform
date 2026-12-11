@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:dutiva_access/dutiva_access.dart';
+import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_bridge/sentinel.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
@@ -31,7 +32,7 @@ const _anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 const _keyName = 'dutiva.sentinel.db_key.v1';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  GlideBinding.ensureInitialized();
   // Each page its own address under /app, and the page's text readable by
   // the browser from the first frame (the desktop audit, 2026-11-30).
   useAppPathUrls();
@@ -66,6 +67,7 @@ Future<void> main() async {
     app: 'sentinel',
     task: 'sentinel.look',
   );
+  GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
   runApp(SentinelApp(boot: _boot(), prefs: prefs));
 }
 

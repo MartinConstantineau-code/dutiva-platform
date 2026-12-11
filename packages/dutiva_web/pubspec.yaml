@@ -14,6 +14,8 @@ dependencies:
     sdk: flutter
   dutiva_bridge:
     path: ../dutiva_bridge
+  dutiva_design:
+    path: ../dutiva_design
   dutiva_l10n:
     path: ../dutiva_l10n
   lucide_icons_flutter: ^4.0.2

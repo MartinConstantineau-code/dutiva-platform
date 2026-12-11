@@ -83,7 +83,7 @@ class _StoryScreenState extends State<StoryScreen> {
         Widget choice(String key, IconData icon, Msg label) => ListTile(
           key: ValueKey('story-add-$key'),
           minTileHeight: 56,
-          leading: Icon(icon, color: t.accentStrong),
+          leading: Icon(icon, color: t.signal),
           title: Text(c.t(label)),
           onTap: () => Navigator.of(c).pop(key),
         );
@@ -254,7 +254,7 @@ class _StoryScreenState extends State<StoryScreen> {
                             context.t(S.journeyTitle),
                             style: wellnessDisplay(
                               size: WellnessTypeScale.titleLarge,
-                              color: t.text,
+                              color: t.text1,
                             ),
                           ),
                         ),
@@ -290,7 +290,7 @@ class _StoryScreenState extends State<StoryScreen> {
                         clipBehavior: Clip.antiAlias,
                         child: ListTile(
                           key: const ValueKey('story-waiting'),
-                          leading: Icon(LucideIcons.leaf, color: t.accentStrong),
+                          leading: Icon(LucideIcons.leaf, color: t.signal),
                           title: Text(
                             hideCounts
                                 ? context.t(S.waitingWords)
@@ -459,11 +459,11 @@ class _Patterns extends StatelessWidget {
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(top: 3),
-                        child: Icon(LucideIcons.leaf, size: 14, color: t.accentStrong),
+                        child: Icon(LucideIcons.leaf, size: 14, color: t.signal),
                       ),
                       const SizedBox(width: WellnessSpace.sm),
                       Expanded(
-                        child: Text(m.text, style: TextStyle(color: t.text, height: 1.5)),
+                        child: Text(m.text, style: TextStyle(color: t.text1, height: 1.5)),
                       ),
                     ],
                   ),
@@ -519,7 +519,7 @@ class _Shelf extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, size: 20, color: t.accentStrong),
+              Icon(icon, size: 20, color: t.signal),
               const SizedBox(height: WellnessSpace.sm),
               Text(title, style: Theme.of(context).textTheme.titleSmall),
               if (line case final l?) ...[

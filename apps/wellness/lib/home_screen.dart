@@ -156,12 +156,12 @@ class QuietLine extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: wellnessMinTarget),
         child: Row(
           children: [
-            Icon(icon, size: 16, color: t.accentStrong),
+            Icon(icon, size: 16, color: t.signal),
             const SizedBox(width: WellnessSpace.sm),
             Expanded(
               child: Text(
                 text,
-                style: TextStyle(color: t.accentStrong, fontWeight: FontWeight.w600),
+                style: TextStyle(color: t.signal, fontWeight: FontWeight.w600),
               ),
             ),
             Icon(LucideIcons.chevronRight, size: 16, color: t.text3),
@@ -194,7 +194,7 @@ class SyncChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: offline ? null : t.claySoft,
           borderRadius: BorderRadius.circular(WellnessRadii.pill),
-          border: Border.all(color: offline ? t.borderStrong : tone),
+          border: Border.all(color: offline ? t.lineStrong : tone),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

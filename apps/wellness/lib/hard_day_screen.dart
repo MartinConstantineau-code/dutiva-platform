@@ -119,7 +119,7 @@ class _HardDayScreenState extends State<HardDayScreen> {
               Text988(
                 context.t(WellnessGuide.footerCare),
                 key: const ValueKey('hard-day-care'),
-                style: TextStyle(color: t.text, height: 1.6),
+                style: TextStyle(color: t.text1, height: 1.6),
               ),
               const SizedBox(height: WellnessSpace.md),
               Text(

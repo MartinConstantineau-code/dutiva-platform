@@ -376,7 +376,7 @@ class _Bubble extends StatelessWidget {
         ),
         child: mine
             ? SelectableText(message.content)
-            : MarkdownText(message.content, onLink: (url) => launchUrl(Uri.parse(url))),
+            : MarkdownText(message.content, onLink: launchUrl),
       ),
     );
   }

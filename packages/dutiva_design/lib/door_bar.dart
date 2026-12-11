@@ -1,6 +1,7 @@
-/// The bar on every app's doors (signing in, naming the organization): the
-/// product's mark and name, then the light-or-dark switch and the language
-/// switch, as Careers and Wellness draw theirs. On the web the mark leads
+/// The bar on the HR suite's doors (signing in, naming the organization):
+/// the product's mark and name, then the light-or-dark switch and the language
+/// switch. It currently covers HR, Press, Ops and Sentinel; Careers,
+/// Wellness, Invest and Library keep their own door surfaces. On the web the mark leads
 /// back to the product's page on dutiva.ca. Each app provides it once, in
 /// its `MaterialApp` builder, through [DoorBarScope]; its door pages show
 /// it above their form.
@@ -11,8 +12,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'dutiva_design.dart';
 
-/// The products whose doors carry the bar, each with its mark in
-/// `marks/` (drawn by `tool/brand_icons.py`, HR's the maple leaf).
+/// The suite products whose doors carry the bar, each with its raster mark
+/// in `marks/` (drawn by `tool/brand_icons.py`, HR's the maple leaf).
 enum DoorMark {
   hr,
   press,
@@ -21,6 +22,12 @@ enum DoorMark {
 
   String get asset => 'packages/dutiva_design/marks/$name.png';
 }
+
+/// The door bar's component-internal geometry. These are not page-layout
+/// tokens: they size this one control and stay named here.
+const doorBarHeight = 64.0;
+const doorBarMaxWidth = 1120.0;
+const doorBarWideBreakpoint = 640.0;
 
 /// What the bar shows, its words already in the person's language.
 class DoorBar extends StatelessWidget {
@@ -58,7 +65,7 @@ class DoorBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
-    final wide = MediaQuery.sizeOf(context).width >= 640;
+    final wide = MediaQuery.sizeOf(context).width >= doorBarWideBreakpoint;
     final brand = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -83,9 +90,9 @@ class DoorBar extends StatelessWidget {
     final onSite = this.onSite;
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1120),
+        constraints: const BoxConstraints(maxWidth: doorBarMaxWidth),
         child: SizedBox(
-          height: 64,
+          height: doorBarHeight,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: wide ? Space.xl : Space.lg),
             child: Row(
@@ -122,7 +129,7 @@ class DoorBar extends StatelessWidget {
                   child: OutlinedButton(
                     key: const ValueKey('door-language'),
                     style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 36),
+                      minimumSize: const Size(0, minTarget),
                       padding: const EdgeInsets.symmetric(horizontal: Space.md),
                     ),
                     onPressed: () {

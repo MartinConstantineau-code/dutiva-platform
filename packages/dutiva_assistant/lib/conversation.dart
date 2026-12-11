@@ -104,9 +104,15 @@ class ConversationFollow {
   void dispose() => scroll.dispose();
 }
 
+/// Conversation measure is component-internal geometry: a comfortable text
+/// line, narrower than either generated reading or working columns.
+const answerLineWidth = 680.0;
+const answerMinimumWidth = 280.0;
+
 /// The widest an answer reads in a pane [paneWidth] wide: most of the pane
 /// on a phone, never more than a comfortable line on a computer.
-double answerMaxWidth(double paneWidth) => math.min(680, math.max(280, paneWidth * 0.85));
+double answerMaxWidth(double paneWidth) =>
+    math.min(answerLineWidth, math.max(answerMinimumWidth, paneWidth * 0.85));
 
 /// A message, as wide as [answerMaxWidth] allows, on its side: the
 /// person's at the end, the assistant's at the start.
@@ -144,7 +150,6 @@ class CopyReply extends StatelessWidget {
   Widget build(BuildContext context) => IconButton(
     key: const ValueKey('reply-copy'),
     tooltip: context.t(ConversationText.copy),
-    visualDensity: VisualDensity.compact,
     iconSize: 16,
     color: _quiet(context),
     icon: const Icon(LucideIcons.copy),

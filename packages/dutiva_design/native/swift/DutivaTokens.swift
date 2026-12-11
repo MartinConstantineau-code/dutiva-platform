@@ -171,8 +171,8 @@ public enum DutivaTokens {
     public enum Layout {
         /// Width at which layouts go two-pane (tablet, laptop window, desktop).
         public static let wideBreakpoint: Double = 840.0
-        /// Smallest touch target on narrative surfaces.
-        public static let minTarget: Double = 44.0
+        /// Smallest interactive touch target.
+        public static let minTarget: Double = 48.0
         /// The one reading column: the widest a page of prose grows.
         public static let readingColumn: Double = 720.0
         /// The paper column: the widest a document drawn as its page grows.
@@ -183,12 +183,6 @@ public enum DutivaTokens {
         public static let twoPanes: Double = 1200.0
         /// Width at which the navigation rail shows its labels beside the icons.
         public static let railExtended: Double = 1280.0
-    }
-
-    /// Type faces, by family name.
-    public enum Font {
-        public static let text = "Inter"
-        public static let data = "JetBrains Mono"
     }
 
     /// Motion is functional: short fades and slides only.

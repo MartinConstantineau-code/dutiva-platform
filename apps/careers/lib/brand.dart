@@ -244,7 +244,7 @@ class Welcome extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       foregroundDecoration: BoxDecoration(
         borderRadius: BorderRadius.circular(WellnessRadii.hero),
-        border: Border.all(color: w.border),
+        border: Border.all(color: w.line),
       ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(WellnessRadii.hero),
@@ -255,13 +255,13 @@ class Welcome extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: w.shadow.withValues(alpha: 0.05),
+            color: w.scrim.withValues(alpha: 0.05),
             offset: const Offset(0, 2),
             blurRadius: 4,
           ),
           if (!quiet)
             BoxShadow(
-              color: w.shadow.withValues(alpha: 0.3),
+              color: w.scrim.withValues(alpha: 0.3),
               offset: const Offset(0, 26),
               blurRadius: 52,
               spreadRadius: -26,

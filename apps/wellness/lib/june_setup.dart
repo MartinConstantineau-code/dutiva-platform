@@ -161,7 +161,7 @@ class _JuneScreenState extends State<JuneScreen> {
           line(
             _w(WellnessJune.on, WellnessJune.onWeb),
             key: const ValueKey('june-on'),
-            color: t.text,
+            color: t.text1,
           )
         else if (!_speech.juneLoaded)
           line(

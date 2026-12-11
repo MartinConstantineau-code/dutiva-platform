@@ -54,18 +54,18 @@ void main() {
     );
     final strong = highContrastTheme(base);
     expect(strong.colorScheme.onSurfaceVariant, strong.colorScheme.onSurface);
-    expect(strong.dividerColor, base.colorScheme.outline);
+    expect(strong.dividerColor, DutivaTokens.light.text2);
     expect(strong.textTheme.bodyMedium!.color, strong.colorScheme.onSurface);
     final dutiva = strong.extension<DutivaTokens>()!;
     expect(dutiva.text2, DutivaTokens.light.text1);
     expect(dutiva.line, DutivaTokens.light.lineStrong);
     expect(dutiva.lineStrong, DutivaTokens.light.text2);
     final wellness = strong.extension<WellnessTokens>()!;
-    expect(wellness.text2, WellnessTokens.light.text);
-    expect(wellness.border, WellnessTokens.light.borderStrong);
-    expect(wellness.borderStrong, WellnessTokens.light.text2);
+    expect(wellness.text2, WellnessTokens.light.text1);
+    expect(wellness.line, WellnessTokens.light.lineStrong);
+    expect(wellness.lineStrong, WellnessTokens.light.text2);
     final border = strong.inputDecorationTheme.border! as OutlineInputBorder;
-    expect(border.borderSide.color, base.colorScheme.onSurfaceVariant);
+    expect(border.borderSide.color, DutivaTokens.light.text1);
   });
 
   testWidgets('high contrast follows the setting or the device once, at the root', (tester) async {
@@ -124,6 +124,18 @@ void main() {
     await tester.pump();
     expect(find.bySemanticsLabel('Portfolio weight, 24 %'), findsOneWidget);
     handle.dispose();
+  });
+
+  testWidgets('a non-finite measure draws as empty rather than throwing', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: MeasureBar(label: 'Progress', value: 'unknown', fraction: double.nan),
+        ),
+      ),
+    );
+    expect(tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).value, 0);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('scan pieces reveal more only by choice', (tester) async {

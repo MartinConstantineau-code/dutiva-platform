@@ -11,11 +11,6 @@
       "ambient": "#D4AF37@8"
     }
   },
-  "font": {
-    "$comment": "The web's faces: Inter for chrome and prose, JetBrains Mono for data values. Native clients use the platform's own font instead, with tabular figures for money (decided 2026-11-11); these names are for the web. Retired by ADR-0017 (decision 4) when Invest's web moves to the shared base (build order step 3).",
-    "text": "Inter",
-    "data": "JetBrains Mono"
-  },
   "status": {
     "$comment": "Invest's own words, added to the base's roles.",
     "pos": ["executed", "tailwind"],

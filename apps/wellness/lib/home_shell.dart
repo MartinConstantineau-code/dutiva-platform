@@ -369,7 +369,7 @@ class _HomeShellState extends State<HomeShell>
                                 RailItem(icon: glyphs[i], label: labels[i]),
                             ],
                           ),
-                          VerticalDivider(width: 1, color: t.border),
+                          VerticalDivider(width: 1, color: t.line),
                           Expanded(child: keyed),
                         ],
                       ),
@@ -383,15 +383,15 @@ class _HomeShellState extends State<HomeShell>
                       ? CupertinoTabBar(
                           currentIndex: _tab,
                           onTap: _select,
-                          activeColor: t.accentStrong,
-                          backgroundColor: bottomBarColor(page: t.bg, native: t.surface),
+                          activeColor: t.signal,
+                          backgroundColor: bottomBarColor(page: t.floor, native: t.panel),
                           items: [
                             for (var i = 0; i < _places; i++)
                               BottomNavigationBarItem(icon: icons[i], label: labels[i]),
                           ],
                         )
                       : BottomBarEdge(
-                          line: t.border,
+                          line: t.line,
                           child: NavigationBar(
                             selectedIndex: _tab,
                             onDestinationSelected: _select,
@@ -465,7 +465,7 @@ class _Listeners extends StatelessWidget {
             decoration: BoxDecoration(
               color: t.goldSoft.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(WellnessRadii.control),
-              border: Border.all(color: t.border),
+              border: Border.all(color: t.line),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,

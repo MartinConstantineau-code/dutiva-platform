@@ -52,10 +52,10 @@ class _Text988State extends State<Text988> {
             recognizer: _tap,
             mouseCursor: SystemMouseCursors.click,
             style: TextStyle(
-              color: t.accentStrong,
+              color: t.signal,
               fontWeight: FontWeight.w600,
               decoration: TextDecoration.underline,
-              decorationColor: t.accentStrong,
+              decorationColor: t.signal,
             ),
           ),
         );
@@ -76,7 +76,7 @@ class _Text988State extends State<Text988> {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(WellnessRadii.control),
-          border: Border.all(color: _focused ? t.accentStrong : const Color(0x00000000), width: 2),
+          border: Border.all(color: _focused ? t.signal : const Color(0x00000000), width: 2),
         ),
         child: text,
       ),

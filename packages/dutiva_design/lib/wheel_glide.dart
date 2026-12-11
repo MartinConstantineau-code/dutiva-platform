@@ -21,6 +21,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'motion.dart' show MotionPreference;
+
 /// How quickly a notch arrives: the time constant of its ease-out. Most of
 /// a notch has moved within three of these (about 150 ms, as in Chrome).
 const wheelGlideTau = Duration(milliseconds: 50);
@@ -105,6 +107,11 @@ class WheelGlide {
 class GlideBinding extends WidgetsFlutterBinding {
   static bool _made = false;
 
+  /// The app's own Reduce Motion setting. Apps assign this after reading
+  /// their preferences; the platform's setting applies whether or not they do.
+  static bool Function()? get appReducedMotion => MotionPreference.reducedMotion;
+  static set appReducedMotion(bool Function()? value) => MotionPreference.reducedMotion = value;
+
   /// The binding, made the first time.
   static WidgetsBinding ensureInitialized() {
     if (!_made) {
@@ -114,7 +121,10 @@ class GlideBinding extends WidgetsFlutterBinding {
     return WidgetsBinding.instance;
   }
 
-  late final WheelGlide _glide = WheelGlide(emit: _pass);
+  late final WheelGlide _glide = WheelGlide(
+    emit: _pass,
+    reducedMotion: () => MotionPreference.isReduced,
+  );
 
   void _pass(PointerEvent event) => super.handlePointerEvent(event);
 

@@ -154,7 +154,7 @@ class _HabitSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(habit.name, style: wellnessDisplay(color: t.text)),
+            Text(habit.name, style: wellnessDisplay(color: t.text1)),
             if (habit.smallVersion case final s?)
               Text(
                 '${context.t(WellnessGuide.smallVersion)}: $s',
@@ -200,7 +200,7 @@ class _PathSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(fr ? path.titleFr : path.titleEn, style: wellnessDisplay(color: t.text)),
+            Text(fr ? path.titleFr : path.titleEn, style: wellnessDisplay(color: t.text1)),
             const SizedBox(height: WellnessSpace.sm),
             Text(fr ? path.summaryFr : path.summaryEn, style: TextStyle(color: t.text2)),
             const SizedBox(height: WellnessSpace.md),

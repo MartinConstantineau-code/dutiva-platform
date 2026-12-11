@@ -646,9 +646,7 @@ class _Bubble extends StatelessWidget {
         color: mine ? t.signalSoft : t.raised,
         borderRadius: BorderRadius.circular(Radii.panel),
       ),
-      child: mine
-          ? SelectableText(words)
-          : MarkdownText(words, onLink: (url) => launchUrl(Uri.parse(url))),
+      child: mine ? SelectableText(words) : MarkdownText(words, onLink: launchUrl),
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.md),
