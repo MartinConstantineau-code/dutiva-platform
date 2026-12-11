@@ -4523,7 +4523,12 @@ Leave: two weeks.
             assert_eq!(g.steps[3].args, ["Probation review: Bea", "2027-03-07"]);
             // Approved: four tasks at once; undone: the untouched cancelled.
             let before = core.hr().hr_tasks().unwrap().len();
-            assert_eq!(core.agent_approve(&g.id).unwrap().state, "done");
+            assert_eq!(
+                core.agent_approve_at(&g.id, at("2026-12-01"))
+                    .unwrap()
+                    .state,
+                "done"
+            );
             let tasks = core.hr().hr_tasks().unwrap();
             assert_eq!(tasks.len(), before + 4);
             let mut started = tasks
@@ -4670,7 +4675,7 @@ Leave: two weeks.
             let run = core.agent_run_at(at("2026-12-01")).unwrap();
             assert_eq!((run.proposed, run.done), (4, 0));
             let mut actions: Vec<&str> = Vec::new();
-            let ps = core.agent_proposals().unwrap();
+            let ps = core.agent_proposals_at(at("2026-12-01")).unwrap();
             for p in &ps {
                 assert_eq!(p.kind, "record");
                 actions.push(match p.action.as_str() {
@@ -4701,13 +4706,13 @@ Leave: two weeks.
             core.agent_set_level("prepare").unwrap();
             core.agent_run_at(at("2026-12-01")).unwrap();
             let renew = core
-                .agent_proposals()
+                .agent_proposals_at(at("2026-12-01"))
                 .unwrap()
                 .into_iter()
                 .find(|p| p.action == HR_RENEWAL_TASK)
                 .unwrap();
             assert_eq!(renew.args, ["First aid", "Ada", "2026-12-20"]);
-            let done = core.agent_approve(&renew.id).unwrap();
+            let done = core.agent_approve_at(&renew.id, at("2026-12-01")).unwrap();
             assert_eq!(done.state, "done");
             assert!(done.undoable);
             let t = core
@@ -4751,13 +4756,13 @@ Leave: two weeks.
                 .unwrap();
             core.agent_set_level("prepare").unwrap();
             core.agent_run_at(at("2026-12-01")).unwrap();
-            let ps = core.agent_proposals().unwrap();
+            let ps = core.agent_proposals_at(at("2026-12-01")).unwrap();
             assert!(ps.iter().all(|p| p.action != HR_REVIEW_TASK));
             // The overdue poster: moved, then marked done by hand, so the
             // move can't be taken back.
             let mv = ps.iter().find(|p| p.action == HR_MOVE_DUE).unwrap();
             assert_eq!(mv.args[1..], ["2026-11-20", "2026-12-08"]);
-            core.agent_approve(&mv.id).unwrap();
+            core.agent_approve_at(&mv.id, at("2026-12-01")).unwrap();
             let mut poster = core
                 .hr()
                 .hr_tasks()
@@ -4789,12 +4794,12 @@ Leave: two weeks.
             core.agent_set_level("prepare").unwrap();
             core.agent_run_at(at("2026-12-01")).unwrap();
             let review = core
-                .agent_proposals()
+                .agent_proposals_at(at("2026-12-01"))
                 .unwrap()
                 .into_iter()
                 .find(|p| p.action == HR_REVIEW_TASK)
                 .unwrap();
-            core.agent_approve(&review.id).unwrap();
+            core.agent_approve_at(&review.id, at("2026-12-01")).unwrap();
             assert!(
                 core.hr()
                     .hr_tasks()
