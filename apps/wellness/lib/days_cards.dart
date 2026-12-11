@@ -21,7 +21,9 @@ import 'adaptive.dart';
 import 'calendar.dart';
 import 'failures.dart';
 import 'mira.dart';
+import 'sections.dart';
 import 'settings.dart';
+import 'strings.dart';
 import 'vault.dart';
 import 'visibility.dart';
 import 'voice.dart';
@@ -514,23 +516,116 @@ class _YourDaysState extends State<YourDays> with AutomaticKeepAliveClientMixin 
     });
   }
 
+  /// One day as one capped-list row: the day's heading and its cards stay
+  /// together, so three rows means three days, not three fragments.
+  Widget _dayRow(BuildContext context, DayRow row) {
+    final vault = widget.vault;
+    final t = WellnessTokens.of(context);
+    final loc = MaterialLocalizations.of(context);
+    final now = vault.now;
+    final yesterday = addCalendarDays(now, -1);
+    bool same(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
+    final d = _day(row.day);
+    final text = same(d, now)
+        ? context.t(WellnessCommon.today)
+        : same(d, yesterday)
+        ? context.t(WellnessToday.daysYesterday)
+        : loc.formatFullDate(d);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: WellnessSpace.md, bottom: WellnessSpace.xs),
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    text,
+                    key: ValueKey('day-label-${row.day}'),
+                    style: TextStyle(
+                      color: t.text3,
+                      fontSize: WellnessTypeScale.label,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              // A day with anything of its own can be talked over:
+              // its check-in, a page, a record item, a memory. A
+              // day with only habits kept offers nothing to quote.
+              if (_discussable(row))
+                TextButton.icon(
+                  key: ValueKey('discuss-${row.day}'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: t.text2,
+                    visualDensity: VisualDensity.compact,
+                    textStyle: const TextStyle(
+                      fontSize: WellnessTypeScale.label,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  onPressed: () => vault.mira.open(_daySeed(context, row)),
+                  icon: const Icon(LucideIcons.messagesSquare, size: 14),
+                  label: Text(context.t(WellnessMira.discuss)),
+                ),
+            ],
+          ),
+        ),
+        if (row.card case final c?
+            when c.mood != null || c.energy != null || c.note != null || c.kept.isNotEmpty)
+          Card(
+            key: ValueKey('day-${row.day}'),
+            child: Padding(
+              padding: const EdgeInsets.all(WellnessSpace.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (c.mood != null || c.energy != null)
+                    Text(
+                      _checkinWords(context, c),
+                      style: TextStyle(color: t.text, fontWeight: FontWeight.w500),
+                    ),
+                  if (c.note case final n?)
+                    Padding(
+                      padding: const EdgeInsets.only(top: WellnessSpace.xs),
+                      child: Text(n, style: TextStyle(color: t.text2, height: 1.55)),
+                    ),
+                  if (c.kept.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: WellnessSpace.xs),
+                      child: Text(
+                        c.kept.join(' · '),
+                        style: TextStyle(color: t.accentStrong, fontSize: WellnessTypeScale.label),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        for (final e in row.card?.entries ?? const [])
+          _EntryCard(key: ValueKey('entry-${e.id}'), vault: vault, entry: e),
+        if (row.record.isNotEmpty) ...[
+          _GroupLabel(WellnessStory.daysRecordLabel),
+          for (final r in row.record)
+            _RecordDayEntry(key: ValueKey('day-record-${r.id}'), vault: vault, item: r),
+        ],
+        if (row.memories.isNotEmpty) ...[
+          _GroupLabel(WellnessMemoryText.whatMiraRemembers),
+          for (final m in row.memories)
+            _MemoryDayEntry(key: ValueKey('day-memory-${m.id}'), memory: m),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
     final vault = widget.vault;
     final t = WellnessTokens.of(context);
-    final loc = MaterialLocalizations.of(context);
     final rows = dayRows(days: vault.days, record: vault.record, memories: vault.memories);
-    final now = vault.now;
-    final yesterday = addCalendarDays(now, -1);
-    bool same(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
-    String label(String key) {
-      final d = _day(key);
-      if (same(d, now)) return context.t(WellnessCommon.today);
-      if (same(d, yesterday)) return context.t(WellnessToday.daysYesterday);
-      return loc.formatFullDate(d);
-    }
-
     return Column(
       key: const ValueKey('your-days'),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -546,93 +641,14 @@ class _YourDaysState extends State<YourDays> with AutomaticKeepAliveClientMixin 
         if (rows.isEmpty)
           Text(context.t(WellnessToday.daysEmpty), style: TextStyle(color: t.text2))
         else
-          for (final row in rows) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: WellnessSpace.md, bottom: WellnessSpace.xs),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        label(row.day),
-                        key: ValueKey('day-label-${row.day}'),
-                        style: TextStyle(
-                          color: t.text3,
-                          fontSize: WellnessTypeScale.label,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                  // A day with anything of its own can be talked over:
-                  // its check-in, a page, a record item, a memory. A
-                  // day with only habits kept offers nothing to quote.
-                  if (_discussable(row))
-                    TextButton.icon(
-                      key: ValueKey('discuss-${row.day}'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: t.text2,
-                        visualDensity: VisualDensity.compact,
-                        textStyle: const TextStyle(
-                          fontSize: WellnessTypeScale.label,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      onPressed: () => vault.mira.open(_daySeed(context, row)),
-                      icon: const Icon(LucideIcons.messagesSquare, size: 14),
-                      label: Text(context.t(WellnessMira.discuss)),
-                    ),
-                ],
-              ),
-            ),
-            if (row.card case final c?
-                when c.mood != null || c.energy != null || c.note != null || c.kept.isNotEmpty)
-              Card(
-                key: ValueKey('day-${row.day}'),
-                child: Padding(
-                  padding: const EdgeInsets.all(WellnessSpace.lg),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (c.mood != null || c.energy != null)
-                        Text(
-                          _checkinWords(context, c),
-                          style: TextStyle(color: t.text, fontWeight: FontWeight.w500),
-                        ),
-                      if (c.note case final n?)
-                        Padding(
-                          padding: const EdgeInsets.only(top: WellnessSpace.xs),
-                          child: Text(n, style: TextStyle(color: t.text2, height: 1.55)),
-                        ),
-                      if (c.kept.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: WellnessSpace.xs),
-                          child: Text(
-                            c.kept.join(' · '),
-                            style: TextStyle(
-                              color: t.accentStrong,
-                              fontSize: WellnessTypeScale.label,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            for (final e in row.card?.entries ?? const [])
-              _EntryCard(key: ValueKey('entry-${e.id}'), vault: vault, entry: e),
-            if (row.record.isNotEmpty) ...[
-              _GroupLabel(WellnessStory.daysRecordLabel),
-              for (final r in row.record)
-                _RecordDayEntry(key: ValueKey('day-record-${r.id}'), vault: vault, item: r),
-            ],
-            if (row.memories.isNotEmpty) ...[
-              _GroupLabel(WellnessMemoryText.whatMiraRemembers),
-              for (final m in row.memories)
-                _MemoryDayEntry(key: ValueKey('day-memory-${m.id}'), memory: m),
-            ],
-          ],
+          CappedList(
+            count: rows.length,
+            cap: 3,
+            toggleKey: 'your-days-cap',
+            row: (i) => _dayRow(context, rows[i]),
+            showAllLabel: () => cappedShowAll(context, rows.length),
+            showFewerLabel: context.t(S.showFewer),
+          ),
         if (vault.days.length >= vault.dayCount)
           TextButton(
             key: const ValueKey('earlier-days'),

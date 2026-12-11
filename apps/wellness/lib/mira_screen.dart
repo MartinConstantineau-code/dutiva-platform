@@ -58,7 +58,9 @@ import 'mira.dart';
 import 'mira_bubble.dart';
 import 'mira_figure.dart';
 import 'reach_988.dart';
+import 'sections.dart';
 import 'settings.dart';
+import 'strings.dart';
 import 'vault.dart';
 import 'video_call_screen.dart';
 import 'voice.dart';
@@ -1350,69 +1352,78 @@ class _ThreadsState extends State<_Threads> {
             else if (list.isEmpty)
               Text(context.t(WellnessMira.noThreads), style: TextStyle(color: t.text3))
             else
-              for (final th in list)
-                ListTile(
-                  key: ValueKey('mira-thread-${th.id}'),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    [
-                      th.title ?? context.t(WellnessMira.threadGeneric),
-                      if (th.id == widget.mira.threadId) context.t(WellnessMira.threadCurrent),
-                    ].join(' · '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: Text(
-                    [
-                      _when(context, th.lastAt),
-                      th.preview ??
-                          context.t(
-                            th.hasPhoto ? WellnessMira.threadPhoto : WellnessMira.threadEmpty,
+              CappedList(
+                count: list.length,
+                cap: 3,
+                toggleKey: 'mira-threads-cap',
+                row: (i) {
+                  final th = list[i];
+                  return ListTile(
+                    key: ValueKey('mira-thread-${th.id}'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      [
+                        th.title ?? context.t(WellnessMira.threadGeneric),
+                        if (th.id == widget.mira.threadId) context.t(WellnessMira.threadCurrent),
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(
+                      [
+                        _when(context, th.lastAt),
+                        th.preview ??
+                            context.t(
+                              th.hasPhoto ? WellnessMira.threadPhoto : WellnessMira.threadEmpty,
+                            ),
+                      ].where((s) => s.isNotEmpty).join(' — '),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    onTap: () async {
+                      Navigator.of(context).pop();
+                      await widget.mira.switchTo(th.id);
+                    },
+                    trailing: _armed == th.id
+                        ? TextButton(
+                            key: ValueKey('mira-delete-confirm-${th.id}'),
+                            style: TextButton.styleFrom(foregroundColor: t.clay),
+                            onPressed: () async {
+                              Feel.commit();
+                              try {
+                                await widget.mira.deleteThread(th.id);
+                              } on Failure catch (f) {
+                                if (context.mounted) showFailure(context, f);
+                                return;
+                              }
+                              if (!mounted) return;
+                              setState(() => _armed = null);
+                              await _load();
+                            },
+                            child: Text(context.t(WellnessMira.deleteConfirm)),
+                          )
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                key: ValueKey('mira-rename-${th.id}'),
+                                tooltip: context.t(WellnessMira.rename),
+                                icon: Icon(LucideIcons.pencil, size: 18, color: t.text3),
+                                onPressed: () => _rename(th),
+                              ),
+                              IconButton(
+                                key: ValueKey('mira-delete-${th.id}'),
+                                tooltip: context.t(WellnessMira.delete),
+                                icon: Icon(LucideIcons.trash2, size: 18, color: t.text3),
+                                onPressed: () => setState(() => _armed = th.id),
+                              ),
+                            ],
                           ),
-                    ].where((s) => s.isNotEmpty).join(' — '),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  onTap: () async {
-                    Navigator.of(context).pop();
-                    await widget.mira.switchTo(th.id);
-                  },
-                  trailing: _armed == th.id
-                      ? TextButton(
-                          key: ValueKey('mira-delete-confirm-${th.id}'),
-                          style: TextButton.styleFrom(foregroundColor: t.clay),
-                          onPressed: () async {
-                            Feel.commit();
-                            try {
-                              await widget.mira.deleteThread(th.id);
-                            } on Failure catch (f) {
-                              if (context.mounted) showFailure(context, f);
-                              return;
-                            }
-                            if (!mounted) return;
-                            setState(() => _armed = null);
-                            await _load();
-                          },
-                          child: Text(context.t(WellnessMira.deleteConfirm)),
-                        )
-                      : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              key: ValueKey('mira-rename-${th.id}'),
-                              tooltip: context.t(WellnessMira.rename),
-                              icon: Icon(LucideIcons.pencil, size: 18, color: t.text3),
-                              onPressed: () => _rename(th),
-                            ),
-                            IconButton(
-                              key: ValueKey('mira-delete-${th.id}'),
-                              tooltip: context.t(WellnessMira.delete),
-                              icon: Icon(LucideIcons.trash2, size: 18, color: t.text3),
-                              onPressed: () => setState(() => _armed = th.id),
-                            ),
-                          ],
-                        ),
-                ),
+                  );
+                },
+                showAllLabel: () => cappedShowAll(context, list.length),
+                showFewerLabel: context.t(S.showFewer),
+              ),
           ],
         ),
       ),

@@ -22,6 +22,7 @@ import 'failures.dart';
 import 'guide_links.dart';
 import 'record_screen.dart';
 import 'habits_card.dart';
+import 'sections.dart';
 import 'settings.dart';
 import 'strings.dart';
 import 'vault.dart';
@@ -393,7 +394,7 @@ class _SectionCardState extends State<_SectionCard> {
                       },
               ),
             const SizedBox(height: WellnessSpace.sm),
-            ..._lines(context, lines),
+            _lines(context, lines),
             const SizedBox(height: WellnessSpace.sm),
             if (_kinds.length > 1)
               Semantics(
@@ -539,14 +540,16 @@ class _SectionCardState extends State<_SectionCard> {
 
   /// Day modes are grouped by mode (full, steady, low); everything else in
   /// the member's order.
-  List<Widget> _lines(BuildContext context, List<GuideLine> lines) {
+  Widget _lines(BuildContext context, List<GuideLine> lines) {
     final t = WellnessTokens.of(context);
     Widget item(GuideLine l) => _LineItem(vault: widget.vault, line: l, kinds: _kinds, cat: _cat);
+    final units = <List<Widget>>[];
     if (section == 's5') {
-      // Each sign with the moves that answer it, then the rest.
+      // Each sign with the moves that answer it is one unit, so a cap
+      // never separates a move from the sign it answers.
       final paired = {for (final l in lines) l.pairId};
-      return [
-        for (final sign in lines.where((l) => l.kind == 'sign' && paired.contains(l.id))) ...[
+      for (final sign in lines.where((l) => l.kind == 'sign' && paired.contains(l.id))) {
+        units.add([
           item(sign),
           for (final m in lines.where((l) => l.pairId == sign.id))
             Padding(
@@ -554,30 +557,44 @@ class _SectionCardState extends State<_SectionCard> {
               padding: const EdgeInsetsDirectional.only(start: WellnessSpace.lg),
               child: item(m),
             ),
-        ],
-        for (final l in lines.where((l) => l.pairId == null && !paired.contains(l.id))) item(l),
-      ];
-    }
-    if (section != 's4') {
-      return [for (final l in lines) item(l)];
-    }
-    return [
-      for (final m in ['full', 'steady', 'low'])
-        if (lines.any((l) => (l.mode ?? 'steady') == m)) ...[
-          Padding(
-            padding: const EdgeInsets.only(top: WellnessSpace.xs),
-            child: Text(
-              context.t(WellnessGuide.modes[m]!),
-              style: TextStyle(
-                color: t.text3,
-                fontSize: WellnessTypeScale.label,
-                fontWeight: FontWeight.w600,
+        ]);
+      }
+      for (final l in lines.where((l) => l.pairId == null && !paired.contains(l.id))) {
+        units.add([item(l)]);
+      }
+    } else if (section == 's4') {
+      for (final m in ['full', 'steady', 'low']) {
+        final modeLines = lines.where((l) => (l.mode ?? 'steady') == m).toList();
+        if (modeLines.isNotEmpty) {
+          units.add([
+            Padding(
+              padding: const EdgeInsets.only(top: WellnessSpace.xs),
+              child: Text(
+                context.t(WellnessGuide.modes[m]!),
+                style: TextStyle(
+                  color: t.text3,
+                  fontSize: WellnessTypeScale.label,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
-          ),
-          for (final l in lines.where((l) => (l.mode ?? 'steady') == m)) item(l),
-        ],
-    ];
+            for (final l in modeLines) item(l),
+          ]);
+        }
+      }
+    } else {
+      for (final l in lines) {
+        units.add([item(l)]);
+      }
+    }
+    return CappedList(
+      count: units.length,
+      cap: 3,
+      toggleKey: 'guide-$section-cap',
+      row: (i) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: units[i]),
+      showAllLabel: () => cappedShowAll(context, units.length),
+      showFewerLabel: context.t(S.showFewer),
+    );
   }
 }
 
@@ -818,29 +835,38 @@ class _VersionsState extends State<_Versions> {
             else if (list.isEmpty)
               Text(context.t(WellnessGuide.versionsEmpty), style: TextStyle(color: t.text3))
             else
-              for (final v in list)
-                ListTile(
-                  key: ValueKey('version-${v.id}'),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(_when(loc, v.createdAt)),
-                  subtitle: (PrefsScope.maybeOf(context)?.hideCounts ?? false)
-                      ? null
-                      : Text(context.tf(WellnessGuide.versionLines, {'n': '${v.lineCount}'})),
-                  trailing: _brought == v.id
-                      ? Text(
-                          context.t(WellnessGuide.versionRestored),
-                          style: TextStyle(color: t.accentStrong),
-                        )
-                      : TextButton(
-                          key: ValueKey('restore-${v.id}'),
-                          onPressed: () async {
-                            Feel.commit();
-                            await widget.vault.restoreGuideVersion(v.id);
-                            if (mounted) setState(() => _brought = v.id);
-                          },
-                          child: Text(context.t(WellnessGuide.versionRestore)),
-                        ),
-                ),
+              CappedList(
+                count: list.length,
+                cap: 3,
+                toggleKey: 'guide-versions-cap',
+                row: (i) {
+                  final v = list[i];
+                  return ListTile(
+                    key: ValueKey('version-${v.id}'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(_when(loc, v.createdAt)),
+                    subtitle: (PrefsScope.maybeOf(context)?.hideCounts ?? false)
+                        ? null
+                        : Text(context.tf(WellnessGuide.versionLines, {'n': '${v.lineCount}'})),
+                    trailing: _brought == v.id
+                        ? Text(
+                            context.t(WellnessGuide.versionRestored),
+                            style: TextStyle(color: t.accentStrong),
+                          )
+                        : TextButton(
+                            key: ValueKey('restore-${v.id}'),
+                            onPressed: () async {
+                              Feel.commit();
+                              await widget.vault.restoreGuideVersion(v.id);
+                              if (mounted) setState(() => _brought = v.id);
+                            },
+                            child: Text(context.t(WellnessGuide.versionRestore)),
+                          ),
+                  );
+                },
+                showAllLabel: () => cappedShowAll(context, list.length),
+                showFewerLabel: context.t(S.showFewer),
+              ),
           ],
         ),
       ),

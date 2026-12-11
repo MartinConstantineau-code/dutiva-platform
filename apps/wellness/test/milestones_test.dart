@@ -51,6 +51,16 @@ Future<void> scrollTo(WidgetTester tester, Finder finder) async {
 Future<void> goToStory(WidgetTester tester, {bool french = false}) async {
   await tester.tap(find.text(french ? S.placeStory.fr : S.placeStory.en).last);
   await tester.pumpAndSettle();
+  final reference = find.byKey(const ValueKey('story-reference-toggle'));
+  await tester.scrollUntilVisible(
+    reference,
+    200,
+    scrollable: find.byType(Scrollable).hitTestable().first,
+  );
+  await tester.ensureVisible(reference);
+  await tester.pumpAndSettle();
+  await tester.tap(reference);
+  await tester.pumpAndSettle();
 }
 
 PathEnrollment enrollment({

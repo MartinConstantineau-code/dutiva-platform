@@ -469,4 +469,20 @@ abstract final class S {
     'Partager les bilans dans la rangée du jour',
   );
   static const yourProfile = Msg('Your profile', 'Votre profil');
+
+  // The scan structure shared by every place (2026-12-10)
+  // [FR self-authored].
+  static const needsYou = Msg('Needs you', 'Ce qui vous attend');
+  static const nothingNeedsYou = Msg(
+    'Nothing needs you right now.',
+    'Rien ne vous attend pour l’instant.',
+  );
+  static const showAll = Msg('Show all', 'Tout afficher');
+  static const showAllItems = Msg('Show all {n}', 'Tout afficher ({n})');
+  static const showFewer = Msg('Show fewer', 'Afficher moins');
+  static const identitySection = Msg('Identity', 'Identité');
+  static const wellbeingSection = Msg('Wellbeing controls', 'Réglages de bien-être');
+  static const privacySection = Msg('Privacy and account', 'Confidentialité et compte');
+  static const waysOnward = Msg('Ways onward', 'Pour continuer');
+  static const referenceSection = Msg('Reference', 'Repères');
 }

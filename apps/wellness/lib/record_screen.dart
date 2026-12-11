@@ -16,6 +16,8 @@ import 'adaptive.dart';
 import 'failures.dart';
 import 'guide_screen.dart';
 import 'mira.dart';
+import 'sections.dart';
+import 'strings.dart';
 import 'vault.dart';
 
 /// Opens Your record; [highlight] marks the item a guide line links to.
@@ -158,29 +160,41 @@ class _RecordScreenState extends State<RecordScreen> {
       body: SafeArea(
         child: ListenableBuilder(
           listenable: vault,
-          builder: (context, _) => ReadingColumn(
-            ListView(
-              padding: const EdgeInsets.all(WellnessSpace.lg),
-              children: [
-                Text(
-                  context.t(WellnessRecord.intro),
-                  style: TextStyle(color: WellnessTokens.of(context).text2, height: 1.6),
-                ),
-                const SizedBox(height: WellnessSpace.lg),
-                _form(context),
-                const SizedBox(height: WellnessSpace.lg),
-                if (vault.record.every((r) => _gone.contains(r.id)))
+          builder: (context, _) {
+            final shown = [
+              for (final r in vault.record)
+                if (!_gone.contains(r.id)) r,
+            ];
+            return ReadingColumn(
+              ListView(
+                padding: const EdgeInsets.all(WellnessSpace.lg),
+                children: [
                   Text(
-                    context.t(WellnessRecord.none),
-                    key: const ValueKey('record-none'),
-                    style: TextStyle(color: WellnessTokens.of(context).text2),
-                  )
-                else
-                  for (final r in vault.record)
-                    if (!_gone.contains(r.id)) _item(context, r),
-              ],
-            ),
-          ),
+                    context.t(WellnessRecord.intro),
+                    style: TextStyle(color: WellnessTokens.of(context).text2, height: 1.6),
+                  ),
+                  const SizedBox(height: WellnessSpace.lg),
+                  _form(context),
+                  const SizedBox(height: WellnessSpace.lg),
+                  if (shown.isEmpty)
+                    Text(
+                      context.t(WellnessRecord.none),
+                      key: const ValueKey('record-none'),
+                      style: TextStyle(color: WellnessTokens.of(context).text2),
+                    )
+                  else
+                    CappedList(
+                      count: shown.length,
+                      cap: 3,
+                      toggleKey: 'record-cap',
+                      row: (i) => _item(context, shown[i]),
+                      showAllLabel: () => cappedShowAll(context, shown.length),
+                      showFewerLabel: context.t(S.showFewer),
+                    ),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );

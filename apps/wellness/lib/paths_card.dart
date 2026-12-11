@@ -16,7 +16,9 @@ import 'package:material_ui/material_ui.dart';
 import 'adaptive.dart';
 import 'atmosphere.dart';
 import 'failures.dart';
+import 'sections.dart';
 import 'settings.dart';
+import 'strings.dart';
 import 'vault.dart';
 
 class PathsCard extends StatefulWidget {
@@ -190,26 +192,39 @@ class _PathsCardState extends State<PathsCard> with AutomaticKeepAliveClientMixi
 
     // Finished paths, under the offers or the path in progress: each
     // opens to its steps as they were kept.
-    final revisit = [
-      for (final (e, p) in finished) ...[
-        ListTile(
-          key: ValueKey('path-finished-${e.id}'),
-          contentPadding: EdgeInsets.zero,
-          minTileHeight: wellnessMinTarget,
-          title: Text(fr ? p.titleFr : p.titleEn),
-          subtitle: Text(
-            context.t(WellnessPaths.finished),
-            style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.bodySmall),
-          ),
-          trailing: Icon(
-            _open.contains(e.id) ? Icons.expand_less : Icons.expand_more,
-            color: t.text2,
-          ),
-          onTap: () => setState(() => _open.contains(e.id) ? _open.remove(e.id) : _open.add(e.id)),
-        ),
-        if (_open.contains(e.id)) ...steps(e, p, active: false, key: '${e.id}-'),
-      ],
-    ];
+    final revisit = finished.isEmpty
+        ? null
+        : CappedList(
+            count: finished.length,
+            cap: 3,
+            toggleKey: 'paths-finished-cap',
+            row: (i) {
+              final (e, p) = finished[i];
+              return Column(
+                children: [
+                  ListTile(
+                    key: ValueKey('path-finished-${e.id}'),
+                    contentPadding: EdgeInsets.zero,
+                    minTileHeight: wellnessMinTarget,
+                    title: Text(fr ? p.titleFr : p.titleEn),
+                    subtitle: Text(
+                      context.t(WellnessPaths.finished),
+                      style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.bodySmall),
+                    ),
+                    trailing: Icon(
+                      _open.contains(e.id) ? Icons.expand_less : Icons.expand_more,
+                      color: t.text2,
+                    ),
+                    onTap: () =>
+                        setState(() => _open.contains(e.id) ? _open.remove(e.id) : _open.add(e.id)),
+                  ),
+                  if (_open.contains(e.id)) ...steps(e, p, active: false, key: '${e.id}-'),
+                ],
+              );
+            },
+            showAllLabel: () => cappedShowAll(context, finished.length),
+            showFewerLabel: context.t(S.showFewer),
+          );
 
     return Card(
       key: const ValueKey('paths'),
@@ -221,10 +236,10 @@ class _PathsCardState extends State<PathsCard> with AutomaticKeepAliveClientMixi
             Text(context.t(WellnessPaths.forYou), style: text.titleLarge),
             const SizedBox(height: WellnessSpace.sm),
             ...body,
-            if (revisit.isNotEmpty) ...[
+            if (revisit case final revisit?) ...[
               const SizedBox(height: WellnessSpace.sm),
               Divider(color: t.border, height: 1),
-              ...revisit,
+              revisit,
             ],
           ],
         ),

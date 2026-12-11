@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'adaptive.dart';
 import 'carry_screens.dart';
 import 'failures.dart';
+import 'sections.dart';
 import 'strings.dart';
 import 'vault.dart';
 
@@ -68,25 +69,43 @@ class MemoriesScreen extends StatelessWidget {
                   ),
                   if (vault.due.isNotEmpty) ...[
                     _Label(WellnessMemoryText.stillTrue),
-                    for (final m in vault.due)
-                      _Asking(
-                        memory: m,
-                        yes: WellnessMemoryText.yes,
-                        no: S.notAnymore,
-                        onYes: () => act(context, () => vault.answerReview(m.id, true)),
-                        onNo: () => act(context, () => vault.answerReview(m.id, false)),
-                      ),
+                    CappedList(
+                      count: vault.due.length,
+                      cap: 3,
+                      toggleKey: 'memory-due-cap',
+                      row: (i) {
+                        final m = vault.due[i];
+                        return _Asking(
+                          memory: m,
+                          yes: WellnessMemoryText.yes,
+                          no: S.notAnymore,
+                          onYes: () => act(context, () => vault.answerReview(m.id, true)),
+                          onNo: () => act(context, () => vault.answerReview(m.id, false)),
+                        );
+                      },
+                      showAllLabel: () => cappedShowAll(context, vault.due.length),
+                      showFewerLabel: context.t(S.showFewer),
+                    ),
                   ],
                   if (vault.drafts.isNotEmpty) ...[
                     _Label(S.miraSuggested),
-                    for (final m in vault.drafts)
-                      _Asking(
-                        memory: m,
-                        yes: WellnessMemoryText.proposeRemember,
-                        no: WellnessMemoryText.noThanks,
-                        onYes: () => act(context, () => vault.confirm(m.id)),
-                        onNo: () => act(context, () => vault.decline(m.id)),
-                      ),
+                    CappedList(
+                      count: vault.drafts.length,
+                      cap: 3,
+                      toggleKey: 'memory-drafts-cap',
+                      row: (i) {
+                        final m = vault.drafts[i];
+                        return _Asking(
+                          memory: m,
+                          yes: WellnessMemoryText.proposeRemember,
+                          no: WellnessMemoryText.noThanks,
+                          onYes: () => act(context, () => vault.confirm(m.id)),
+                          onNo: () => act(context, () => vault.decline(m.id)),
+                        );
+                      },
+                      showAllLabel: () => cappedShowAll(context, vault.drafts.length),
+                      showFewerLabel: context.t(S.showFewer),
+                    ),
                   ],
                   _Label(WellnessMemoryText.whatMiraRemembers),
                   if (kept.isEmpty)
@@ -102,10 +121,19 @@ class MemoriesScreen extends StatelessWidget {
                       clipBehavior: Clip.antiAlias,
                       child: Column(
                         children: [
-                          for (final (i, m) in kept.indexed) ...[
-                            if (i > 0) Divider(height: 1, color: t.border),
-                            _Kept(memory: m, vault: vault),
-                          ],
+                          CappedList(
+                            count: kept.length,
+                            cap: 3,
+                            toggleKey: 'memory-kept-cap',
+                            row: (i) => Column(
+                              children: [
+                                if (i > 0) Divider(height: 1, color: t.border),
+                                _Kept(memory: kept[i], vault: vault),
+                              ],
+                            ),
+                            showAllLabel: () => cappedShowAll(context, kept.length),
+                            showFewerLabel: context.t(S.showFewer),
+                          ),
                         ],
                       ),
                     ),

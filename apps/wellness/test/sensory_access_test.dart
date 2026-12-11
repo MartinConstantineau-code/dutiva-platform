@@ -98,8 +98,20 @@ Future<void> goTo(WidgetTester tester, Msg place, {bool french = false}) async {
 Future<void> goToYou(WidgetTester tester, {bool french = false}) async =>
     goTo(tester, WellnessCommon.you, french: french);
 
-Future<void> goToStory(WidgetTester tester, {bool french = false}) async =>
-    goTo(tester, S.placeStory, french: french);
+Future<void> goToStory(WidgetTester tester, {bool french = false, bool reference = true}) async {
+  await goTo(tester, S.placeStory, french: french);
+  if (!reference) return;
+  final toggle = find.byKey(const ValueKey('story-reference-toggle'));
+  await tester.scrollUntilVisible(
+    toggle,
+    200,
+    scrollable: find.byType(Scrollable).hitTestable().first,
+  );
+  await tester.ensureVisible(toggle);
+  await tester.pumpAndSettle();
+  await tester.tap(toggle);
+  await tester.pumpAndSettle();
+}
 
 /// Mira's conversation: Talk, then her row, pinned first.
 Future<void> openMira(WidgetTester tester, {bool french = false}) async {
@@ -547,7 +559,7 @@ void main() {
       // A tall window, so the whole of Story builds at once and the
       // absences below mean something.
       await pumpApp(tester, prefs: prefs, size: const Size(400, 4000));
-      await goToStory(tester);
+      await goToStory(tester, reference: false);
       expect(find.text(WellnessMemoryText.whatMiraKnows.en), findsNothing);
       expect(find.text(WellnessToday.glanceTitle.en), findsNothing);
       expect(find.text(S.storyPrivate.en), findsOneWidget);

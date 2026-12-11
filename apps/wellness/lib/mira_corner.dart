@@ -14,6 +14,7 @@ import 'adaptive.dart';
 import 'brand_header.dart';
 import 'learn_links.dart';
 import 'reach_988.dart';
+import 'sections.dart';
 import 'strings.dart';
 import 'vault.dart';
 
@@ -135,28 +136,50 @@ class MiraCorner extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: WellnessSpace.lg),
-              Card(
-                margin: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.all(WellnessSpace.xl),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Semantics(
-                        header: true,
-                        child: Text(context.t(S.cornerAbout), style: text.titleLarge),
-                      ),
-                      fact(S.cornerIs, S.cornerIsBody),
-                      fact(S.cornerIsNot, S.cornerIsNotBody),
-                      fact(S.cornerPrivacy, S.cornerPrivacyBody, gold: true),
-                    ],
+              Disclosure(
+                title: context.t(S.cornerAbout),
+                count: scanCount(context, 3),
+                toggleKey: 'corner-about-toggle',
+                child: Card(
+                  margin: EdgeInsets.zero,
+                  child: Padding(
+                    padding: const EdgeInsets.all(WellnessSpace.xl),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        fact(S.cornerIs, S.cornerIsBody),
+                        fact(S.cornerIsNot, S.cornerIsNotBody),
+                        fact(S.cornerPrivacy, S.cornerPrivacyBody, gold: true),
+                      ],
+                    ),
                   ),
                 ),
               ),
               const SizedBox(height: WellnessSpace.md),
-              way('checkin', LucideIcons.house, S.cornerCheckin, S.cornerCheckinHint, onHome),
-              way('journey', LucideIcons.sprout, S.cornerJourney, S.cornerJourneyHint, onJourney),
-              way('people', LucideIcons.headphones, S.cornerPeople, S.cornerPeopleHint, onPeople),
+              Disclosure(
+                title: context.t(S.waysOnward),
+                count: scanCount(context, 3),
+                toggleKey: 'corner-ways-toggle',
+                child: Column(
+                  children: [
+                    way('checkin', LucideIcons.house, S.cornerCheckin, S.cornerCheckinHint, onHome),
+                    way(
+                      'journey',
+                      LucideIcons.sprout,
+                      S.cornerJourney,
+                      S.cornerJourneyHint,
+                      onJourney,
+                    ),
+                    way(
+                      'people',
+                      LucideIcons.headphones,
+                      S.cornerPeople,
+                      S.cornerPeopleHint,
+                      onPeople,
+                    ),
+                  ],
+                ),
+              ),
               LearnLinks(vault: vault, id: 'mira-learn'),
               const SizedBox(height: WellnessSpace.lg),
               Text988(

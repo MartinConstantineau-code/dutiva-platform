@@ -14,6 +14,9 @@ import 'adaptive.dart';
 
 import 'guide_screen.dart';
 import 'reach_988.dart';
+import 'sections.dart';
+import 'settings.dart';
+import 'strings.dart';
 import 'vault.dart';
 
 class HardDayScreen extends StatefulWidget {
@@ -25,8 +28,6 @@ class HardDayScreen extends StatefulWidget {
 }
 
 class _HardDayScreenState extends State<HardDayScreen> {
-  bool _allLetters = false;
-
   // The card follows the vault: a line edited in the guide (opened from
   // here) or synced from another device shows on return.
   @override
@@ -44,7 +45,13 @@ class _HardDayScreenState extends State<HardDayScreen> {
     final notes = card.where((l) => l.kind == 'note').toList();
     final people = vault.linesIn('s7');
 
-    Widget group(Msg title, List<String> bodies) => Padding(
+    Widget group(
+      Msg title,
+      List<String> bodies,
+      String key, {
+      int cap = 3,
+      String Function()? showAllLabel,
+    }) => Padding(
       padding: const EdgeInsets.only(bottom: WellnessSpace.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,11 +65,17 @@ class _HardDayScreenState extends State<HardDayScreen> {
             ),
           ),
           const SizedBox(height: WellnessSpace.sm),
-          for (final b in bodies)
-            Padding(
+          CappedList(
+            count: bodies.length,
+            cap: cap,
+            toggleKey: 'hard-day-$key-cap',
+            row: (i) => Padding(
               padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
-              child: Text(b, style: text.bodyLarge?.copyWith(height: 1.6)),
+              child: Text(bodies[i], style: text.bodyLarge?.copyWith(height: 1.6)),
             ),
+            showAllLabel: showAllLabel ?? () => cappedShowAll(context, bodies.length),
+            showFewerLabel: context.t(S.showFewer),
+          ),
         ],
       ),
     );
@@ -74,29 +87,24 @@ class _HardDayScreenState extends State<HardDayScreen> {
           ListView(
             padding: const EdgeInsets.all(WellnessSpace.xl),
             children: [
-              if (letters.isNotEmpty) ...[
-                group(WellnessGuide.hardDayFromYou, [
-                  for (final l in _allLetters ? letters : letters.take(1)) l.body,
-                ]),
-                if (!_allLetters && letters.length > 1)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton(
-                      onPressed: () => setState(() => _allLetters = true),
-                      child: Text(
-                        context.tf(WellnessGuide.hardDayMoreLetters, {
+              if (letters.isNotEmpty)
+                group(
+                  WellnessGuide.hardDayFromYou,
+                  [for (final l in letters) l.body],
+                  'letters',
+                  cap: 1,
+                  showAllLabel: () => (PrefsScope.maybeOf(context)?.hideCounts ?? false)
+                      ? context.t(S.showAll)
+                      : context.tf(WellnessGuide.hardDayMoreLetters, {
                           'n': '${letters.length - 1}',
                         }),
-                      ),
-                    ),
-                  ),
-              ],
+                ),
               if (helps.isNotEmpty)
-                group(WellnessGuide.hardDayHelps, [for (final l in helps) l.body]),
+                group(WellnessGuide.hardDayHelps, [for (final l in helps) l.body], 'helps'),
               if (notes.isNotEmpty)
-                group(WellnessGuide.hardDayNotes, [for (final l in notes) l.body]),
+                group(WellnessGuide.hardDayNotes, [for (final l in notes) l.body], 'notes'),
               if (people.isNotEmpty)
-                group(WellnessGuide.hardDayPeople, [for (final l in people) l.body]),
+                group(WellnessGuide.hardDayPeople, [for (final l in people) l.body], 'people'),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton(

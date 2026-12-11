@@ -22,6 +22,7 @@ import 'live.dart';
 import 'habits_card.dart';
 import 'pause_screen.dart';
 import 'profile_screen.dart';
+import 'sections.dart';
 import 'settings.dart';
 import 'strings.dart';
 import 'vault.dart';
@@ -137,6 +138,25 @@ class WellnessFeedState extends State<WellnessFeed> {
   bool get _readingBelow =>
       _followingScroll.hasClients && _followingScroll.position.pixels > WellnessSpace.lg;
 
+  /// What the core put first because it asks for the member today:
+  /// check-in, today's kindnesses, and a milestone waiting to be shared.
+  /// Those lead before either social list, so a busy feed never buries them.
+  bool _attentionItem(FeedItemView item) {
+    if (item.kind == 'checkin_link') return true;
+    if (item.kind != 'moment') return false;
+    return const {'checkin_today', 'habits', 'milestone_share'}.contains(item.moment?.kind);
+  }
+
+  bool _hiddenItem(FeedItemView item, int index) =>
+      (item.kind == 'moment' || item.kind == 'checkin_link') && _hiddenMoments.contains(index);
+
+  List<(int, FeedItemView)> _entries(List<FeedItemView> items, {required bool attention}) => [
+    for (final (i, item) in items.indexed)
+      if (!_hiddenItem(item, i) && _attentionItem(item) == attention) (i, item),
+  ];
+
+  List<(int, FeedItemView)> get _attention => _entries(_forYou ?? const [], attention: true);
+
   List<FeedItemView> _mergedFollowing(List<FeedItemView> latest) {
     final current = _following ?? const <FeedItemView>[];
     final incoming = {for (final item in latest) item.post?.id}.nonNulls.toSet();
@@ -196,12 +216,14 @@ class WellnessFeedState extends State<WellnessFeed> {
     });
     _syncNewLine();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_followingScroll.hasClients) return;
-      if (MediaQuery.disableAnimationsOf(context)) {
-        _followingScroll.jumpTo(0);
-      } else {
-        _followingScroll.animateTo(0, duration: WellnessMotion.settle, curve: Curves.easeOutCubic);
-      }
+      final c = _top.currentContext;
+      if (!mounted || c == null) return;
+      final still = MediaQuery.disableAnimationsOf(context);
+      Scrollable.ensureVisible(
+        c,
+        duration: still ? Duration.zero : WellnessMotion.settle,
+        curve: Curves.easeOutCubic,
+      );
     });
   }
 
@@ -365,6 +387,9 @@ class WellnessFeedState extends State<WellnessFeed> {
             feed: this,
             emptyHint: context.t(S.topicsEmptyHint),
             end: _ForYouEnd(onSwitch: () => setState(() => _tab = 1), vault: widget.vault),
+            skipAttention: true,
+            primaryAttention: true,
+            capKey: 'feed-for-you-cap',
           ),
           _FollowingList(
             key: const ValueKey('feed-following'),
@@ -439,18 +464,24 @@ class WellnessFeedState extends State<WellnessFeed> {
         );
 
   void _showCheckin() {
-    final c = _checkinKey.currentContext;
-    if (c == null) return;
-    Scrollable.ensureVisible(
-      c,
-      duration: MediaQuery.disableAnimationsOf(c) ? Duration.zero : WellnessMotion.settle,
-      alignment: 0.05,
-    );
+    // The check-in card leads For you; from Following first come back
+    // there, then bring the card into view once that tab is in place.
+    if (_tab != 0) setState(() => _tab = 0);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final c = _checkinKey.currentContext;
+      if (c == null) return;
+      Scrollable.ensureVisible(
+        c,
+        duration: MediaQuery.disableAnimationsOf(c) ? Duration.zero : WellnessMotion.settle,
+        alignment: 0.05,
+      );
+    });
   }
 
-  /// The strip every tab opens with: the segmented control, the
-  /// composer card, and the offline note when there is one.
-  List<Widget> _header() {
+  /// What every tab opens with: what needs the member, the check-in row,
+  /// the segmented control, the composer card, and the offline note.
+  List<Widget> _header({required bool attentionItems, required bool primaryAttention}) {
     final t = WellnessTokens.of(context);
     final me = _me;
     final active = me != null && me.handle != null && me.handleStatus == 'active';
@@ -461,11 +492,22 @@ class WellnessFeedState extends State<WellnessFeed> {
         : mutedDay == null
         ? mutedUntil
         : MaterialLocalizations.of(context).formatMediumDate(mutedDay);
+    final attention = _attention;
     return [
       if (widget.leading case final leading?) ...[
         leading,
         const SizedBox(height: WellnessSpace.md),
       ],
+      SectionLabel(context.t(S.needsYou)),
+      if (_forYou != null && attention.isEmpty && widget.vault.waiting == 0)
+        Padding(
+          padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
+          child: Text(context.t(S.nothingNeedsYou), style: TextStyle(color: t.text2, height: 1.5)),
+        ),
+      if (attentionItems)
+        for (final (index, item) in attention)
+          _item(item, const {}, index, useCheckinKey: primaryAttention),
+      if (attention.isNotEmpty) const SizedBox(height: WellnessSpace.xs),
       CheckinRow(
         core: widget.vault.core,
         onCheckin: _showCheckin,
@@ -525,12 +567,17 @@ class WellnessFeedState extends State<WellnessFeed> {
 
   /// One item of either tab: a post card as spec section 3 grows it, or
   /// a private moment, never mistaken for a post.
-  Widget _item(FeedItemView item, Map<String, String> rooms, int index) {
+  Widget _item(
+    FeedItemView item,
+    Map<String, String> rooms,
+    int index, {
+    bool useCheckinKey = false,
+  }) {
     if (item.kind == 'moment') {
       final moment = item.moment;
       if (moment == null || _hiddenMoments.contains(index)) return const SizedBox.shrink();
       return Padding(
-        key: moment.kind == 'checkin_today' ? _checkinKey : null,
+        key: useCheckinKey && moment.kind == 'checkin_today' ? _checkinKey : null,
         padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
         child: _MomentCard(
           moment: moment,
@@ -626,6 +673,9 @@ class _FeedList extends StatelessWidget {
     required this.end,
     this.topKey,
     this.controller,
+    this.skipAttention = false,
+    this.primaryAttention = false,
+    this.capKey,
   });
   final List<FeedItemView>? items;
   final Map<String, String> rooms;
@@ -634,10 +684,20 @@ class _FeedList extends StatelessWidget {
   final Widget end;
   final Key? topKey;
   final ScrollController? controller;
+  final bool skipAttention;
+  final bool primaryAttention;
+  final String? capKey;
 
   @override
   Widget build(BuildContext context) {
     final quiet = TextStyle(color: WellnessTokens.of(context).text2, height: 1.5);
+    final entries = items == null
+        ? const <(int, FeedItemView)>[]
+        : [
+            for (final (i, item) in items!.indexed)
+              if ((!skipAttention || !feed._attentionItem(item)) && !feed._hiddenItem(item, i))
+                (i, item),
+          ];
     return RefreshIndicator(
       onRefresh: feed._load,
       child: ListView(
@@ -649,18 +709,25 @@ class _FeedList extends StatelessWidget {
           WellnessSpace.xl,
         ),
         children: [
-          if (topKey != null) SizedBox(key: topKey, height: 0),
-          ...feed._header(),
+          ...feed._header(attentionItems: skipAttention, primaryAttention: primaryAttention),
           if (items == null) ...[
             for (var i = 0; i < 3; i++)
               Card(child: SizedBox(height: 96, key: ValueKey('feed-placeholder-$i'))),
           ] else ...[
-            if (items!.isEmpty)
+            if (entries.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: WellnessSpace.md),
                 child: Text(emptyHint, style: quiet),
               ),
-            for (var i = 0; i < items!.length; i++) feed._item(items![i], rooms, i),
+            if (topKey != null) SizedBox(key: topKey, height: 0),
+            CappedList(
+              count: entries.length,
+              cap: 3,
+              toggleKey: capKey,
+              row: (i) => feed._item(entries[i].$2, rooms, entries[i].$1),
+              showAllLabel: () => cappedShowAll(context, entries.length),
+              showFewerLabel: context.t(S.showFewer),
+            ),
             end,
           ],
           const SizedBox(height: WellnessSpace.xl),
@@ -745,6 +812,8 @@ class _FollowingList extends StatelessWidget {
             end: feed._followingEnd(),
             topKey: feed._top,
             controller: feed._followingScroll,
+            skipAttention: true,
+            capKey: 'feed-following-cap',
           ),
         ),
       ],

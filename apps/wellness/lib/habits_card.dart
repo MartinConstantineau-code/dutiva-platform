@@ -8,12 +8,13 @@
 import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
-import 'package:dutiva_l10n/wellness.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'failures.dart';
+import 'sections.dart';
+import 'strings.dart';
 import 'vault.dart';
 
 class HabitsCard extends StatefulWidget {
@@ -100,7 +101,14 @@ class _HabitsCardState extends State<HabitsCard> with AutomaticKeepAliveClientMi
             if (habits.isEmpty)
               Text(context.t(WellnessToday.habitsEmpty), style: TextStyle(color: t.text2))
             else
-              for (final h in habits) _row(context, h, low),
+              CappedList(
+                count: habits.length,
+                cap: 3,
+                toggleKey: 'habits-cap',
+                row: (i) => _row(context, habits[i], low),
+                showAllLabel: () => cappedShowAll(context, habits.length),
+                showFewerLabel: context.t(S.showFewer),
+              ),
             const SizedBox(height: WellnessSpace.sm),
             Row(
               children: [
