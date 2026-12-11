@@ -254,6 +254,7 @@ class _AdvisorSettingsState extends State<AdvisorSettings> {
               TextButton(onPressed: _forgetOwn, child: Text(context.t(HrAdvisor.forgetModel))),
             ],
             ExpansionTile(
+              expansionAnimationStyle: motionStyle(context),
               key: const ValueKey('own-advanced'),
               tilePadding: EdgeInsets.zero,
               title: Text(context.t(HrAdvisor.advanced)),

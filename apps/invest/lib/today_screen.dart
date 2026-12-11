@@ -20,7 +20,6 @@ import 'checkups_screen.dart' show HeldByStateCard;
 import 'failures.dart';
 import 'headlines.dart';
 import 'portfolio_view.dart';
-import 'sections.dart';
 import 'strings.dart';
 import 'update_notice.dart';
 import 'trades_screen.dart' show openTrades, tradesSummary;

@@ -246,6 +246,7 @@ class _VigilSettingsState extends State<VigilSettings> {
               TextButton(onPressed: _forgetOwn, child: Text(context.t(SentinelVigil.forgetModel))),
             ],
             ExpansionTile(
+              expansionAnimationStyle: motionStyle(context),
               key: const ValueKey('own-advanced'),
               tilePadding: EdgeInsets.zero,
               title: Text(context.t(SentinelVigil.advanced)),

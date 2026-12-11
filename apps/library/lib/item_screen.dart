@@ -2,6 +2,7 @@
 // its own fields to edit, its collections, and deleting it to Recently
 // deleted with a way back.
 
+import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
@@ -217,9 +218,16 @@ class _ItemScreenState extends State<ItemScreen> {
           context.t(item.place == 'own' ? LibraryShelf.keptOwn : LibraryShelf.keptDevice),
         ),
         if (item.leftOff case final l? when l.fraction > 0)
-          fact(
-            LibraryShelf.leftOff,
-            context.tf(LibraryShelf.percentThrough, {'n': '${(l.fraction * 100).round()}'}),
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.sm),
+            child: MeasureBar(
+              label: context.t(LibraryShelf.leftOff),
+              value: context.tf(LibraryShelf.percentThrough, {
+                'n': '${(l.fraction * 100).round()}',
+              }),
+              fraction: l.fraction,
+              minHeight: 4,
+            ),
           ),
         if (item.tags.isNotEmpty) fact(LibraryShelf.tags, item.tags.join(', ')),
         if (item.notes.isNotEmpty) fact(LibraryShelf.notes, item.notes),

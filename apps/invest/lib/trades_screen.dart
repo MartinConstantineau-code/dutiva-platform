@@ -123,6 +123,7 @@ Future<T?> _showForm<T>(BuildContext context, Widget child) {
   if (MediaQuery.sizeOf(context).width >= wideBreakpoint) {
     return showDialog<T>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (_) => Dialog(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
@@ -133,6 +134,7 @@ Future<T?> _showForm<T>(BuildContext context, Widget child) {
   }
   return showModalBottomSheet<T>(
     context: context,
+    sheetAnimationStyle: motionStyle(context),
     useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
@@ -1734,6 +1736,7 @@ class _WhatIfState extends State<_WhatIf> {
     if (shocks == null) return;
     final name = await showAdaptiveDialog<String>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (_) => const _NameDialog(),
     );
     if (name == null || name.trim().isEmpty || !mounted) return;

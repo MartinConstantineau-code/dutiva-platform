@@ -338,7 +338,7 @@ class DateField extends StatelessWidget {
 /// The platform's calendar; the day chosen as `YYYY-MM-DD`, or null.
 Future<String?> pickDay(BuildContext context, {String? initial, String? help}) async {
   final now = DateTime.now();
-  final picked = await showDatePicker(
+  final picked = await showAccessibleDatePicker(
     context: context,
     helpText: help,
     initialDate: DateTime.tryParse(initial ?? '') ?? now,
@@ -526,6 +526,7 @@ Future<bool> confirm(
 }) async =>
     await showAdaptiveDialog<bool>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (c) => AlertDialog.adaptive(
         title: Text(title),
         content: Text(body),
@@ -561,6 +562,7 @@ class DeleteAction extends StatelessWidget {
     final words = context.t;
     final yes = await showAdaptiveDialog<bool>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (c) => AlertDialog.adaptive(
         title: Text(c.t(OpsDelete.ask)),
         content: Text(c.t(OpsDelete.body)),
@@ -768,6 +770,7 @@ class ApprovalButton extends StatelessWidget {
   Future<void> _ask(BuildContext context) async {
     final text = await showAdaptiveDialog<String>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (_) => const _AskDialog(),
     );
     if (text == null || !context.mounted) return;

@@ -84,7 +84,7 @@ class _RecordScreenState extends State<RecordScreen> {
       var chosen = initial;
       // Closing the wheel without turning it picks nothing.
       var changed = false;
-      await showCupertinoModalPopup<void>(
+      await showAccessibleCupertinoModalPopup<void>(
         context: context,
         builder: (c) => Container(
           height: 280,
@@ -105,7 +105,7 @@ class _RecordScreenState extends State<RecordScreen> {
       );
       picked = changed ? chosen : null;
     } else {
-      picked = await showDatePicker(
+      picked = await showAccessibleDatePicker(
         context: context,
         initialDate: initial,
         firstDate: DateTime(1900),

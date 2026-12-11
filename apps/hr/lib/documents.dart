@@ -25,7 +25,6 @@ import 'sign_in.dart' show FormError;
 import 'workspace.dart';
 
 String _lang(BuildContext context) => context.isFrench ? 'fr' : 'en';
-
 const _jurisdictionCodes = {'ON': 'Ontario', 'QC': 'Québec', 'FED': 'Fédéral'};
 
 Msg _jurisdictionName(String code) => switch (code) {
@@ -649,6 +648,7 @@ class _GenerateScreenState extends State<GenerateScreen> {
                 ...form,
                 const SizedBox(height: Space.lg),
                 ExpansionTile(
+                  expansionAnimationStyle: motionStyle(context),
                   tilePadding: EdgeInsets.zero,
                   title: Text(context.t(HrDocuments.preview)),
                   children: [paper],
@@ -739,6 +739,7 @@ class _DocumentScreenState extends State<DocumentScreen> {
   Future<void> _send() async {
     final signers = await showModalBottomSheet<List<HrSigner>>(
       context: context,
+      sheetAnimationStyle: motionStyle(context),
       isScrollControlled: true,
       useSafeArea: true,
       builder: (_) =>

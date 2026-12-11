@@ -422,6 +422,7 @@ class _TeamScreenState extends State<TeamScreen> {
 
   Future<void> _member(HrTeamMember m) => showModalBottomSheet<void>(
     context: context,
+    sheetAnimationStyle: motionStyle(context),
     isScrollControlled: true,
     useSafeArea: true,
     builder: (_) => _MemberSheet(

@@ -139,14 +139,13 @@ void main() {
     );
     final dialog = theme.dialogTheme.shape! as RoundedRectangleBorder;
     expect(dialog.borderRadius, BorderRadius.circular(Radii.sheet));
-    expect(
-      theme.pageTransitionsTheme.builders[TargetPlatform.android],
-      isA<PredictiveBackPageTransitionsBuilder>(),
-    );
-    expect(
-      theme.pageTransitionsTheme.builders[TargetPlatform.iOS],
-      isA<CupertinoPageTransitionsBuilder>(),
-    );
+    final android =
+        theme.pageTransitionsTheme.builders[TargetPlatform.android]!
+            as StilledPageTransitionsBuilder;
+    final ios =
+        theme.pageTransitionsTheme.builders[TargetPlatform.iOS]! as StilledPageTransitionsBuilder;
+    expect(android.base, isA<PredictiveBackPageTransitionsBuilder>());
+    expect(ios.base, isA<CupertinoPageTransitionsBuilder>());
     // Selections take the accent wash, not the information colour.
     expect(theme.colorScheme.secondaryContainer, DutivaTokens.light.signalSoft);
     expect(theme.chipTheme.selectedColor, DutivaTokens.light.signalSoft);

@@ -182,7 +182,7 @@ class _LibraryAppState extends State<LibraryApp> {
               settings: prefs.access,
               child: AnnotatedRegion<SystemUiOverlayStyle>(
                 value: systemBarsFor(Theme.of(context).brightness),
-                child: TestingNotice(child: child!),
+                child: HighContrastTheme(child: TestingNotice(child: child!)),
               ),
             ),
           ),

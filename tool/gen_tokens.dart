@@ -401,7 +401,12 @@ String dartSource(Product p, Tokens t) {
   }
   b
     ..writeln('  @override')
-    ..writeln('  $cls copyWith() => this;')
+    ..writeln('  $cls copyWith({')
+    ..writeAll(names.map((n) => '    Color? ${dartName(n)},\n'))
+    ..writeln('  }) =>')
+    ..writeln('    $cls(')
+    ..writeAll(names.map((n) => '      ${dartName(n)}: ${dartName(n)} ?? this.${dartName(n)},\n'))
+    ..writeln('    );')
     ..writeln()
     ..writeln('  /// Themes switch without blending two palettes into a third.')
     ..writeln('  @override')

@@ -323,6 +323,7 @@ class _ReleaseFormState extends State<ReleaseForm> {
   Future<void> _publish() async {
     final yes = await showAdaptiveDialog<bool>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (c) => AlertDialog.adaptive(
         title: Text(c.t(PressStudio.publishAsk)),
         content: Text(c.t(PressStudio.publishBody)),

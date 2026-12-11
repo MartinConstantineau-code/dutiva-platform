@@ -82,6 +82,7 @@ Future<void> main() async {
   String? readingType;
   String? hideCounts;
   String? focusMode;
+  String? highContrast;
   String? shareCheckinsRow;
   String? serverUrl;
   String? serverKey;
@@ -98,6 +99,7 @@ Future<void> main() async {
     readingType = await store.getString(readingTypeKey);
     hideCounts = await store.getString(hideCountsKey);
     focusMode = await store.getString(focusModeKey);
+    highContrast = await store.getString(highContrastKey);
     shareCheckinsRow = await store.getString(shareCheckinsRowKey);
     serverUrl = await store.getString(serverUrlKey);
     serverKey = await store.getString(serverKeyKey);
@@ -117,6 +119,7 @@ Future<void> main() async {
     readingType: readingType == 'on',
     hideCounts: hideCounts == 'on',
     focusMode: focusMode == 'on',
+    highContrast: highContrast == 'on',
     shareCheckinsRow: shareCheckinsRow == 'on',
     serverUrl: serverUrl,
     serverKey: serverKey,
@@ -351,11 +354,13 @@ class _WellnessAppState extends State<WellnessApp> {
             // The lock wraps the root navigator: whatever is pushed over
             // the app (a sheet, a dialog, Pause, a call) is covered too.
             // On a computer the key in focus shows a ring.
-            child: _LockGate(
-              boot: widget.boot,
-              prefs: prefs,
-              unlock: widget.unlock,
-              child: FocusRingLayer(child: child!),
+            child: HighContrastTheme(
+              child: _LockGate(
+                boot: widget.boot,
+                prefs: prefs,
+                unlock: widget.unlock,
+                child: FocusRingLayer(child: child!),
+              ),
             ),
           ),
         );

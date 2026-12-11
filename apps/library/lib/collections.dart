@@ -71,6 +71,7 @@ class CollectionsScreen extends StatelessWidget {
 Future<void> nameCollection(BuildContext context, Workspace w, ShelfCollection? current) =>
     showAdaptiveDialog<void>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (_) => _NameDialog(workspace: w, current: current),
     );
 

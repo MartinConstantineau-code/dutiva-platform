@@ -3,8 +3,11 @@
 // macOS get Cupertino; everything else gets Material 3.
 
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:dutiva_design/motion.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+
+export 'package:dutiva_design/motion.dart' show motionStyle;
 
 /// True on Apple platforms, where Cupertino controls are the native ones.
 bool isCupertino(BuildContext context) =>
@@ -22,6 +25,7 @@ Future<bool> confirm(
 }) async {
   final ok = await showAdaptiveDialog<bool>(
     context: context,
+    animationStyle: motionStyle(context),
     builder: (c) => AlertDialog.adaptive(
       title: Text(title),
       content: Text(body),

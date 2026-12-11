@@ -33,6 +33,7 @@ const largerTextKey = 'wellness.larger_text';
 const readingTypeKey = 'wellness.reading_type';
 const hideCountsKey = 'wellness.hide_counts';
 const focusModeKey = 'wellness.focus_mode';
+const highContrastKey = 'wellness.high_contrast';
 const shareCheckinsRowKey = 'wellness.share_checkins_row';
 
 /// A sign-in code sent and not yet entered: `<ms since epoch>|<email>`.
@@ -66,6 +67,7 @@ class Prefs extends ChangeNotifier {
     this.readingType = false,
     this.hideCounts = false,
     this.focusMode = false,
+    this.highContrast = false,
     this.shareCheckinsRow = false,
     this.ownServer,
     this.pendingCode,
@@ -85,6 +87,7 @@ class Prefs extends ChangeNotifier {
     bool readingType = false,
     bool hideCounts = false,
     bool focusMode = false,
+    bool highContrast = false,
     bool shareCheckinsRow = false,
     String? serverUrl,
     String? serverKey,
@@ -101,6 +104,7 @@ class Prefs extends ChangeNotifier {
     readingType: readingType,
     hideCounts: hideCounts,
     focusMode: focusMode,
+    highContrast: highContrast,
     shareCheckinsRow: shareCheckinsRow,
     ownServer: serverFor(
       savedUrl: serverUrl,
@@ -161,10 +165,13 @@ class Prefs extends ChangeNotifier {
   /// One thing at a time: today only, then the rest waits.
   bool focusMode;
 
+  /// Stronger text, borders and controls inside the app's own palette.
+  bool highContrast;
+
   /// Saving a check-in also offers it to today's row (this device).
   bool shareCheckinsRow;
 
-  /// The six sensory and access settings, as every app reads them
+  /// The seven sensory and access settings, as every app reads them
   /// (dutiva_access).
   AccessSettings get access => AccessSettings({
     if (lowStimulation) AccessSetting.lowStimulation,
@@ -173,6 +180,7 @@ class Prefs extends ChangeNotifier {
     if (readingType) AccessSetting.readingType,
     if (hideCounts) AccessSetting.hideCounts,
     if (focusMode) AccessSetting.focusMode,
+    if (highContrast) AccessSetting.highContrast,
   });
 
   /// The member's own server, when they chose one (ADR-0012); null for
@@ -243,6 +251,12 @@ class Prefs extends ChangeNotifier {
     focusMode = on;
     notifyListeners();
     await write(focusModeKey, on ? 'on' : null);
+  }
+
+  Future<void> setHighContrast(bool on) async {
+    highContrast = on;
+    notifyListeners();
+    await write(highContrastKey, on ? 'on' : null);
   }
 
   Future<void> setShareCheckinsRow(bool on) async {
@@ -582,6 +596,13 @@ class SensoryAccessSection extends StatelessWidget {
               WellnessAccess.focusModeHint,
               prefs.focusMode,
               prefs.setFocusMode,
+            ),
+            (
+              'high-contrast',
+              WellnessAccess.highContrast,
+              WellnessAccess.highContrastHint,
+              prefs.highContrast,
+              prefs.setHighContrast,
             ),
           ])
             SwitchListTile.adaptive(

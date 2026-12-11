@@ -339,6 +339,7 @@ Future<bool> confirm(
   final no = context.t(LibraryCommon.cancel);
   final ok = await showAdaptiveDialog<bool>(
     context: context,
+    animationStyle: motionStyle(context),
     builder: (c) => AlertDialog.adaptive(
       title: Text(title),
       content: Text(body),

@@ -114,8 +114,8 @@ abstract final class InvestCheckups {
   static const useCompactRows = Msg('Use compact rows', 'Utiliser des lignes compactes');
   static const useComfortableRows = Msg('Use comfortable rows', 'Utiliser des lignes confortables');
   static const groupNeedsYouDesc = Msg(
-    'Review, finish, or answer — most urgent first.',
-    'Réviser, terminer ou répondre — le plus urgent d’abord.',
+    'Review, finish, or answer — the next step first.',
+    'Réviser, terminer ou répondre — la prochaine étape d’abord.',
   );
   static const groupWaitingApp = Msg('Waiting on the app', 'En attente de l’application');
   static const groupWaitingAppDesc = Msg('Not checked yet.', 'Pas encore vérifié.');

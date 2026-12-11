@@ -413,6 +413,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     if (t == null) return;
     final title = await showAdaptiveDialog<String>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (_) => const _RenameDialog(),
     );
     if (title == null || title.trim().isEmpty) return;

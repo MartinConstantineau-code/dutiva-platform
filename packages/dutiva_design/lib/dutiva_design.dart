@@ -13,10 +13,50 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+export 'motion.dart';
+
 part 'src/tokens.g.dart';
 
 /// Tabular figures, so columns of money line up.
 const moneyFigures = [FontFeature.tabularFigures()];
+
+/// [base], unless motion is reduced: then the page is just there (the back
+/// gesture still works where [base] gives one). Shared so every product's
+/// page changes follow the member's or the device's reduced-motion choice.
+class StilledPageTransitionsBuilder extends PageTransitionsBuilder {
+  const StilledPageTransitionsBuilder(this.base);
+  final PageTransitionsBuilder base;
+
+  @override
+  Duration get transitionDuration => base.transitionDuration;
+
+  /// The page beneath moves as [base] moves it, and stays put with reduced
+  /// motion.
+  @override
+  DelegatedTransitionBuilder? get delegatedTransition {
+    final inner = base.delegatedTransition;
+    if (inner == null) return null;
+    return (context, animation, secondaryAnimation, allowSnapshotting, child) =>
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+        ? child
+        : inner(context, animation, secondaryAnimation, allowSnapshotting, child);
+  }
+
+  @override
+  Duration get reverseTransitionDuration => base.reverseTransitionDuration;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return child;
+    return base.buildTransitions(route, context, animation, secondaryAnimation, child);
+  }
+}
 
 /// The style for a data value (an amount, a balance): tabular figures, so
 /// columns of money line up. It uses the platform's own font, as native
@@ -97,10 +137,14 @@ ThemeData dutivaTheme(DutivaTokens t, Brightness brightness) {
     dividerColor: t.line,
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
-        TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
-        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.android: StilledPageTransitionsBuilder(
+          PredictiveBackPageTransitionsBuilder(),
+        ),
+        TargetPlatform.iOS: StilledPageTransitionsBuilder(CupertinoPageTransitionsBuilder()),
+        TargetPlatform.macOS: StilledPageTransitionsBuilder(CupertinoPageTransitionsBuilder()),
+        TargetPlatform.windows: StilledPageTransitionsBuilder(FadeForwardsPageTransitionsBuilder()),
+        TargetPlatform.linux: StilledPageTransitionsBuilder(FadeForwardsPageTransitionsBuilder()),
+        TargetPlatform.fuchsia: StilledPageTransitionsBuilder(FadeForwardsPageTransitionsBuilder()),
       },
     ),
     textSelectionTheme: TextSelectionThemeData(

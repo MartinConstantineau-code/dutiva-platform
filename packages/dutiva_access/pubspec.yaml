@@ -1,5 +1,5 @@
 name: dutiva_access
-description: "Sensory and access settings, the same in every Dutiva app (ADR-0017, decision 4): the six settings, how they are kept, larger text, reduce motion, reading-friendly type, and the switches."
+description: "Sensory and access settings, the same in every Dutiva app (ADR-0017, decision 4; ADR-0038): the seven settings, how they are kept, larger text, reduced motion, reading-friendly type, high contrast, scanning pieces, numeric measures, and the switches."
 version: 0.0.1
 publish_to: none
 
@@ -12,8 +12,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  dutiva_design:
+    path: ../dutiva_design
   dutiva_l10n:
     path: ../dutiva_l10n
+  lucide_icons_flutter: ^4.0.2
   material_ui: ^1.11.1
 
 dev_dependencies:

@@ -32,6 +32,7 @@ Future<T?> showInvestForm<T>(BuildContext context, Widget form) {
   if (MediaQuery.sizeOf(context).width >= wideBreakpoint) {
     return showDialog<T>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (_) => Dialog(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
@@ -42,6 +43,7 @@ Future<T?> showInvestForm<T>(BuildContext context, Widget form) {
   }
   return showModalBottomSheet<T>(
     context: context,
+    sheetAnimationStyle: motionStyle(context),
     useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
@@ -57,6 +59,7 @@ Future<T?> showInvestForm<T>(BuildContext context, Widget form) {
 Future<String?> askRewriteReason(BuildContext context, {required Msg confirm}) =>
     showAdaptiveDialog<String>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (_) => _ReasonDialog(confirm: confirm),
     );
 

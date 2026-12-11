@@ -178,6 +178,7 @@ Future<void> _editThemes(BuildContext context, Book book) async {
   final controller = TextEditingController(text: (book.calls?.ideaThemes ?? const []).join('\n'));
   final themes = await showDialog<List<String>>(
     context: context,
+    animationStyle: motionStyle(context),
     builder: (dialogContext) => AlertDialog(
       title: Text(dialogContext.t(InvestCallCopy.themes)),
       content: Column(

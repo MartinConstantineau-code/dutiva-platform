@@ -93,6 +93,33 @@ From Invest's `BRAND.md`, and enforced where a test can:
   window are all first-class; keyboard, mouse and trackpad work
   everywhere; nothing assumes touch.
 
+## Cognitive accessibility
+
+[ADR-0038](../adr/0038-cognitive-accessibility.md) makes
+neurodivergent-accessibility behavior part of the shared platform rather
+than a per-app treatment:
+
+- `dutiva_access` owns the seven device-local access settings. High
+  contrast (`<app>.high_contrast`) strengthens text, secondary text,
+  borders and controls inside the product palette, and joins the
+  device's own high-contrast request; it is not a separate theme.
+- `dutiva_design/motion.dart` owns `motionStyle(context)` plus the
+  picker and Cupertino-popup wrappers for surfaces Flutter does not
+  expose to it. Reduced motion stills page transitions, sheets, dialogs
+  and small fold-out motion while preserving native navigation and back
+  gestures.
+- `dutiva_access` also owns the scan primitives: `SectionLabel`,
+  `Disclosure`, `CappedList` and `CappedWrap`. Apps keep only their own
+  count wording. Expansion is explicit, order is stable, and long
+  collections never become unlimited streams.
+- `MeasureBar` is the shared bounded-measure pattern: a written label,
+  exact digits, a restrained visual bar and optional plain-language
+  detail. Use it for percentages, scores and bounded progress, never for
+  indeterminate loading.
+- Product copy stays calm: no artificial urgency, streak pressure,
+  comparison loops or reward theatrics. Domain terms such as an
+  emergency fund or a real operational severity are still allowed.
+
 ## Native feel
 
 Every screen should feel native on the device it runs on
@@ -107,7 +134,7 @@ first. The tokens set the look; the platform sets the behaviour.
 | Back and transitions | Predictive back on Android, swipe back on iOS | Done: `PredictiveBackPageTransitionsBuilder`, `enableOnBackInvokedCallback` in the manifest; back pops within a tab first; tapping the current tab returns to its root |
 | Scrolling | In the browser a mouse wheel glides, as on the pages around the app; a trackpad and touch keep Flutter's own physics; reduced motion moves a notch at once | Done in both apps (`package:dutiva_design/wheel_glide.dart`, `GlideBinding` first in `main`): Flutter alone moves a 100 px notch in one frame. Measured in Chrome (2026-11-18), Home, Story and You hold about 56 frames a second, with no long frames, under wheel and touch |
 | The paintings in the dark theme | The Journey, Listeners and other paintings are on cream paper: in the dark theme they never sit on the page as a bright slab | Done (2026-11-20): `artTint` (a colour token: white in the light theme, a dusk sage, #9AA08C, in the dark) multiplies `ArtBanner`'s painting, so the paper becomes dusk and the painting keeps its colours, muted. White applies no filter. Reviewed in a dark-mode pass of every place at phone and laptop sizes |
-| Reduced motion everywhere | The system's setting or the app's own stills every page, sheet, dialog and fold-out, not only the app's own animations | Done in Wellness (2026-11-19): Flutter's page transitions, sheets and dialogs don't check `disableAnimations`, so pages, sheets and dialogs still moved. `wellnessPageTransitions` wraps each platform's builder (and its delegated transition) to show the page at once; `motionStyle(context)` (`adaptive.dart`) gives every sheet, dialog and `ExpansionTile` `AnimationStyle.noAnimation`. Windows and Fuchsia now get the fade forwards explicitly, as Linux does, not Flutter's zoom. Tested on all six platforms (`page_motion_test.dart`, `motion_test.dart`) |
+| Reduced motion everywhere | The system's setting or the app's own stills every page, sheet, dialog and fold-out, not only the app's own animations | Done in every app (ADR-0038): Flutter's page transitions, sheets and dialogs don't check `disableAnimations` on their own. `StilledPageTransitionsBuilder` wraps each platform's builder (and its delegated transition) to show the page at once; `motionStyle(context)` (`dutiva_design/motion.dart`) gives every sheet and dialog `AnimationStyle.noAnimation`; the date/time picker and Cupertino-popup wrappers cover Flutter's exceptions. Windows and Fuchsia get the fade forwards explicitly, as Linux does. Page-motion coverage is `packages/dutiva_design/test/page_motion_test.dart`; sheet and dialog coverage is Wellness's `motion_test.dart` |
 | Motion cost in the browser | Anything moving redraws the whole screen in the browser (no layer cache), so what is costly to draw is paid on every frame of every scroll, tab switch and transition | Measured on a phone-size page with the CPU slowed 4x (2026-11-19, three runs each): Mira's still avatar (her full vector drawing, on Home and Listeners) cost eight or nine dropped frames after each tab switch. A still figure is now drawn once into an image (`SnapshotWidget`, redrawn when she changes): switching to Listeners went from 8 to 2 dropped frames, Home 9 to 3, closing a page 150 to 83 ms, Mira's conversation opening 250 to 183 ms. Tried and not kept (no gain measured): the slide instead of the fade forwards in the browser, no fade on tab switches, removing the hero's and the cards' shadows. Still open: the first time each screen or scroll shows (the browser compiling its shaders) and building You or Mira's conversation take one long frame (about 270 and 180 ms at 4x slower, a quarter of that on a recent phone) |
 | Lists | Swipe actions where a list invites them | Done for memories (swipe away, then Undo) |
 | Feedback | Haptics on commits and toggles | Done (`Feel`: a tick for a choice, a firm tap on save, send or remove) |

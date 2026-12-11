@@ -168,6 +168,7 @@ class _LeaveLinkState extends State<LeaveLink> {
     final name = widget.workspace.active?.organizationName ?? '';
     final yes = await showAdaptiveDialog<bool>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (context) => AlertDialog.adaptive(
         title: Text(context.tf(HrLeave.confirmTitle, {'name': name})),
         content: Text(context.t(HrLeave.confirmBody)),
@@ -237,6 +238,7 @@ class _DeleteAccountLinkState extends State<DeleteAccountLink> {
   Future<void> _delete() async {
     final yes = await showAdaptiveDialog<bool>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (context) => AlertDialog.adaptive(
         title: Text(context.t(HrCare.deleteAccountAsk)),
         content: Text(context.t(HrCare.deleteAccountBody)),

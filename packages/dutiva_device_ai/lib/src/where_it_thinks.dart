@@ -24,6 +24,8 @@ import 'device_ai.dart';
 import 'device_ai_types.dart';
 import 'embedding_models.dart';
 
+import 'package:dutiva_design/motion.dart';
+
 /// The person's own model as the screen shows it (never its key).
 class ThinksOwn {
   const ThinksOwn({required this.url, required this.model, required this.hasKey});
@@ -394,6 +396,7 @@ class _WhereItThinksState extends State<WhereItThinks> {
   Future<void> _removeGemma() async {
     final ok = await showAdaptiveDialog<bool>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (c) => AlertDialog.adaptive(
         content: Text(c.tf(w.gemmaRemoveAsk, {'name': GemmaModel.gemma4E2B.name})),
         actions: [
@@ -823,6 +826,7 @@ class _WhereItThinksState extends State<WhereItThinks> {
             ),
           ),
           ExpansionTile(
+            expansionAnimationStyle: motionStyle(context),
             key: const ValueKey('device-gemma-advanced'),
             tilePadding: EdgeInsets.zero,
             title: Text(context.t(w.advanced)),
@@ -893,6 +897,7 @@ class _WhereItThinksState extends State<WhereItThinks> {
         ),
       ],
       ExpansionTile(
+        expansionAnimationStyle: motionStyle(context),
         key: const ValueKey('own-advanced'),
         tilePadding: EdgeInsets.zero,
         initiallyExpanded: own != null && !_found.contains(own.model),

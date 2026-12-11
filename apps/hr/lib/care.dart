@@ -218,6 +218,7 @@ class _MemoryScreenState extends State<MemoryScreen> {
     final c = TextEditingController(text: f.statement);
     final words = await showDialog<String>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (context) => AlertDialog.adaptive(
         title: Text(context.t(HrCare.correctTitle)),
         content: Material(

@@ -418,6 +418,7 @@ Future<bool> attempt(BuildContext context, Workspace w, Future<void> Function() 
 Future<bool> confirm(BuildContext context, Msg title, Msg body, Msg yes) async =>
     await showAdaptiveDialog<bool>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (c) => AlertDialog.adaptive(
         title: Text(c.t(title)),
         content: Text(c.t(body)),

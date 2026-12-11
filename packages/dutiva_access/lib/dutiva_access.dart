@@ -1,6 +1,7 @@
 // Sensory and access settings, the same in every Dutiva app (ADR-0017,
-// decision 4): low stimulation, reduce motion, larger text,
-// reading-friendly type, hide counts and focus. Kept on the device in the
+// decision 4, extended by ADR-0038): low stimulation, reduce motion, larger
+// text, reading-friendly type, hide counts, focus and high contrast. Kept on
+// the device in the
 // platform's plain preferences, never synced, under the same names in
 // every app (`<app>.low_stimulation`…).
 //
@@ -10,17 +11,25 @@
 // the switches. What each app quiets, which numbers it turns into words
 // and what its focus keeps is its own: it reads [AccessScope.of].
 
+import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The six settings.
+export 'package:dutiva_design/motion.dart' show motionStyle;
+
+export 'measure.dart';
+export 'scan.dart';
+
+/// The seven settings.
 enum AccessSetting {
   lowStimulation('low_stimulation'),
   reduceMotion('reduce_motion'),
   largerText('larger_text'),
   readingType('reading_type'),
   hideCounts('hide_counts'),
-  focusMode('focus_mode');
+  focusMode('focus_mode'),
+  highContrast('high_contrast');
 
   const AccessSetting(this.stored);
 
@@ -38,6 +47,7 @@ enum AccessSetting {
     readingType => AccessText.readingType,
     hideCounts => AccessText.hideCounts,
     focusMode => AccessText.focusMode,
+    highContrast => AccessText.highContrast,
   };
 }
 
@@ -62,6 +72,7 @@ class AccessSettings {
   bool get readingType => this[AccessSetting.readingType];
   bool get hideCounts => this[AccessSetting.hideCounts];
   bool get focusMode => this[AccessSetting.focusMode];
+  bool get highContrast => this[AccessSetting.highContrast];
 
   AccessSettings with_(AccessSetting s, bool value) =>
       AccessSettings(value ? {...on, s} : ({...on}..remove(s)));
@@ -110,11 +121,13 @@ class LargerTextScaler extends TextScaler {
 }
 
 /// The device's media with the settings applied: larger text, and reduce
-/// motion joined to the device's own (either one stills the app).
+/// motion or high contrast joined to the device's own (either source turns
+/// them on).
 MediaQueryData applyAccess(MediaQueryData data, AccessSettings s) {
   var out = data;
   if (s.largerText) out = out.copyWith(textScaler: LargerTextScaler(data.textScaler));
   if (s.reduceMotion || data.disableAnimations) out = out.copyWith(disableAnimations: true);
+  if (s.highContrast || data.highContrast) out = out.copyWith(highContrast: true);
   return out;
 }
 
@@ -144,9 +157,82 @@ TextTheme readingTextTheme(TextTheme base) {
   );
 }
 
-/// A theme with reading-friendly type when it is on.
+/// Stronger contrast inside the product's own palette: secondary text and
+/// control edges move one rung stronger, never to a different colour scheme.
+ThemeData highContrastTheme(ThemeData base) {
+  final scheme = base.colorScheme;
+  final text = scheme.onSurface;
+  final secondary = scheme.onSurfaceVariant;
+  ThemeExtension<dynamic> contrasted(ThemeExtension<dynamic> extension) => switch (extension) {
+    final DutivaTokens t => t.copyWith(
+      text2: t.text1,
+      text3: t.text2,
+      line: t.lineStrong,
+      lineStrong: t.text2,
+    ),
+    final WellnessTokens t => t.copyWith(
+      text2: t.text,
+      text3: t.text2,
+      border: t.borderStrong,
+      borderStrong: t.text2,
+      heroText2: t.heroText,
+    ),
+    _ => extension,
+  };
+  InputBorder? strongerBorder(InputBorder? border) => switch (border) {
+    final OutlineInputBorder outline => outline.copyWith(
+      borderSide: outline.borderSide.copyWith(color: secondary),
+    ),
+    _ => border,
+  };
+  TextStyle? coloured(TextStyle? style) => style?.copyWith(color: text);
+  return base.copyWith(
+    extensions: [for (final extension in base.extensions.values) contrasted(extension)],
+    colorScheme: scheme.copyWith(
+      onSurfaceVariant: text,
+      outline: secondary,
+      outlineVariant: scheme.outline,
+    ),
+    dividerColor: scheme.outline,
+    textTheme: base.textTheme.apply(bodyColor: text, displayColor: text),
+    primaryTextTheme: base.primaryTextTheme.apply(bodyColor: text, displayColor: text),
+    iconTheme: base.iconTheme.copyWith(color: text),
+    inputDecorationTheme: base.inputDecorationTheme.copyWith(
+      labelStyle: coloured(base.inputDecorationTheme.labelStyle),
+      helperStyle: coloured(base.inputDecorationTheme.helperStyle),
+      hintStyle: coloured(base.inputDecorationTheme.hintStyle),
+      border: strongerBorder(base.inputDecorationTheme.border),
+      enabledBorder: strongerBorder(base.inputDecorationTheme.enabledBorder),
+    ),
+  );
+}
+
+/// A theme with reading-friendly type when it is on. High contrast is
+/// applied by [HighContrastTheme] instead: that one also sees the device's own
+/// request after [applyAccess] joins the two, and never applies twice.
 ThemeData accessTheme(ThemeData base, AccessSettings s) =>
     s.readingType ? base.copyWith(textTheme: readingTextTheme(base.textTheme)) : base;
+
+/// Applies [highContrastTheme] below the app's theme when the media says high
+/// contrast. Put it inside the [MediaQuery] written by [applyAccess]; because
+/// that media joins the member's choice and the device's, either source works.
+class HighContrastTheme extends StatelessWidget {
+  const HighContrastTheme({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!(MediaQuery.maybeHighContrastOf(context) ?? false)) return child;
+    return Theme(data: highContrastTheme(Theme.of(context)), child: child);
+  }
+}
+
+Msg? _sharedHint(AccessSetting s) => switch (s) {
+  AccessSetting.largerText => AccessText.largerTextHint,
+  AccessSetting.readingType => AccessText.readingTypeHint,
+  AccessSetting.highContrast => AccessText.highContrastHint,
+  _ => null,
+};
 
 /// The switches, one per setting, each with what it does in this app.
 class AccessPanel extends StatelessWidget {
@@ -164,18 +250,25 @@ class AccessPanel extends StatelessWidget {
   final void Function(AccessSetting setting, bool on) onChanged;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final s in AccessSetting.values)
-        SwitchListTile.adaptive(
-          key: ValueKey('access-${s.stored}'),
-          contentPadding: EdgeInsets.zero,
-          title: Text(context.t(s.label)),
-          subtitle: hints[s] == null ? null : Text(context.t(hints[s]!)),
-          value: settings[s],
-          onChanged: (on) => onChanged(s, on),
-        ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    Widget? subtitle(AccessSetting s) {
+      final hint = hints[s] ?? _sharedHint(s);
+      return hint == null ? null : Text(context.t(hint));
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final s in AccessSetting.values)
+          SwitchListTile.adaptive(
+            key: ValueKey('access-${s.stored}'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.t(s.label)),
+            subtitle: subtitle(s),
+            value: settings[s],
+            onChanged: (on) => onChanged(s, on),
+          ),
+      ],
+    );
+  }
 }

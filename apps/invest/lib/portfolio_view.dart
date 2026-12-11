@@ -317,6 +317,7 @@ Future<void> _openHoldingDisplayPreferences(
   if (MediaQuery.sizeOf(context).width >= wideBreakpoint) {
     return showDialog(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (_) => Dialog(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 440),
@@ -327,6 +328,7 @@ Future<void> _openHoldingDisplayPreferences(
   }
   return showModalBottomSheet(
     context: context,
+    sheetAnimationStyle: motionStyle(context),
     useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
@@ -494,31 +496,13 @@ class _HoldingRow extends StatelessWidget {
               ],
               if (showAllocation) ...[
                 const SizedBox(height: Space.md),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        context.t(InvestPortfolio.portfolioWeight),
-                        style: TextStyle(color: t.text2, fontSize: TypeScale.bodySmall),
-                      ),
-                    ),
-                    Text(
-                      h.sharePct == null ? '—' : formatPct(h.sharePct!, french: context.isFrench),
-                      style: dataStyle(size: TypeScale.bodySmall, color: t.text1),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: Space.xs),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(Radii.pill),
-                  child: ExcludeSemantics(
-                    child: LinearProgressIndicator(
-                      value: _shareProgress(h.sharePct),
-                      minHeight: 4,
-                      backgroundColor: t.signalSoft,
-                      valueColor: AlwaysStoppedAnimation(t.signal),
-                    ),
-                  ),
+                MeasureBar(
+                  label: context.t(InvestPortfolio.portfolioWeight),
+                  value: h.sharePct == null
+                      ? '—'
+                      : formatPct(h.sharePct!, french: context.isFrench),
+                  fraction: _shareProgress(h.sharePct),
+                  minHeight: 4,
                 ),
                 if (detailed && h.targetPct != null)
                   Padding(
@@ -633,6 +617,7 @@ Future<void> _openHoldingDetails(
   if (MediaQuery.sizeOf(context).width >= wideBreakpoint) {
     return showDialog(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (_) => Dialog(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 440),
@@ -643,6 +628,7 @@ Future<void> _openHoldingDetails(
   }
   return showModalBottomSheet(
     context: context,
+    sheetAnimationStyle: motionStyle(context),
     useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,

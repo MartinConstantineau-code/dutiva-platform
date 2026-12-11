@@ -12,8 +12,6 @@ import 'package:dutiva_l10n/wellness.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import 'adaptive.dart';
-
 import 'own_server.dart';
 
 /// Asks for a server of the member's own; null when they leave it.

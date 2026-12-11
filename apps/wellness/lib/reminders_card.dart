@@ -206,7 +206,7 @@ class _RemindersCardState extends State<RemindersCard> {
                 ? null
                 : () async {
                     final parts = p.timeLocal.split(':');
-                    final picked = await showTimePicker(
+                    final picked = await showAccessibleTimePicker(
                       context: context,
                       initialTime: TimeOfDay(
                         hour: int.parse(parts[0]),

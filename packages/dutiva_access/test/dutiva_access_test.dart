@@ -1,4 +1,6 @@
 import 'package:dutiva_access/dutiva_access.dart';
+import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,7 +11,10 @@ void main() {
     expect(AccessSetting.focusMode.key('hr'), 'hr.focus_mode');
     final kept = {'hr.larger_text': 'on', 'hr.hide_counts': 'on', 'hr.reduce_motion': 'off'};
     final s = AccessSettings.fromStored((k) => kept[k], 'hr');
-    expect((s.largerText, s.hideCounts, s.reduceMotion, s.focusMode), (true, true, false, false));
+    expect(
+      (s.largerText, s.hideCounts, s.reduceMotion, s.focusMode, s.highContrast),
+      (true, true, false, false, false),
+    );
     expect(
       s.with_(AccessSetting.largerText, false),
       const AccessSettings({AccessSetting.hideCounts}),
@@ -26,6 +31,10 @@ void main() {
     // The device's own setting stills the app whatever the member chose.
     const deviceStill = MediaQueryData(disableAnimations: true);
     expect(applyAccess(deviceStill, const AccessSettings()).disableAnimations, isTrue);
+    final contrast = applyAccess(device, const AccessSettings({AccessSetting.highContrast}));
+    expect(contrast.highContrast, isTrue);
+    const deviceContrast = MediaQueryData(highContrast: true);
+    expect(applyAccess(deviceContrast, const AccessSettings()).highContrast, isTrue);
   });
 
   test('reading-friendly type loosens every style and keeps the face', () {
@@ -36,6 +45,120 @@ void main() {
     expect(body.height, greaterThan(base.textTheme.bodyMedium!.height ?? 1.0));
     expect(body.fontFamily, base.textTheme.bodyMedium!.fontFamily);
     expect(identical(accessTheme(base, const AccessSettings()), base), isTrue);
+  });
+
+  test('high contrast strengthens secondary text and borders in one palette', () {
+    final base = ThemeData(
+      extensions: const [DutivaTokens.light, WellnessTokens.light],
+      inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
+    );
+    final strong = highContrastTheme(base);
+    expect(strong.colorScheme.onSurfaceVariant, strong.colorScheme.onSurface);
+    expect(strong.dividerColor, base.colorScheme.outline);
+    expect(strong.textTheme.bodyMedium!.color, strong.colorScheme.onSurface);
+    final dutiva = strong.extension<DutivaTokens>()!;
+    expect(dutiva.text2, DutivaTokens.light.text1);
+    expect(dutiva.line, DutivaTokens.light.lineStrong);
+    expect(dutiva.lineStrong, DutivaTokens.light.text2);
+    final wellness = strong.extension<WellnessTokens>()!;
+    expect(wellness.text2, WellnessTokens.light.text);
+    expect(wellness.border, WellnessTokens.light.borderStrong);
+    expect(wellness.borderStrong, WellnessTokens.light.text2);
+    final border = strong.inputDecorationTheme.border! as OutlineInputBorder;
+    expect(border.borderSide.color, base.colorScheme.onSurfaceVariant);
+  });
+
+  testWidgets('high contrast follows the setting or the device once, at the root', (tester) async {
+    Future<ColorScheme> scheme(MediaQueryData media, AccessSettings settings) async {
+      late ColorScheme found;
+      await tester.pumpWidget(
+        MediaQuery(
+          data: applyAccess(media, settings),
+          child: MaterialApp(
+            theme: ThemeData(),
+            home: HighContrastTheme(
+              child: Builder(
+                builder: (context) {
+                  found = Theme.of(context).colorScheme;
+                  return const SizedBox();
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      return found;
+    }
+
+    expect(
+      (await scheme(const MediaQueryData(), const AccessSettings())).onSurfaceVariant,
+      isNot(ThemeData().colorScheme.onSurface),
+    );
+    expect(
+      (await scheme(
+        const MediaQueryData(),
+        const AccessSettings({AccessSetting.highContrast}),
+      )).onSurfaceVariant,
+      ThemeData().colorScheme.onSurface,
+    );
+    expect(
+      (await scheme(
+        const MediaQueryData(highContrast: true),
+        const AccessSettings(),
+      )).onSurfaceVariant,
+      ThemeData().colorScheme.onSurface,
+    );
+  });
+
+  testWidgets('a measure writes its digits beside the visual amount', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: MeasureBar(label: 'Portfolio weight', value: '24 %', fraction: 0.24),
+        ),
+      ),
+    );
+    expect(find.text('Portfolio weight'), findsOneWidget);
+    expect(find.text('24 %'), findsOneWidget);
+    final handle = tester.ensureSemantics();
+    await tester.pump();
+    expect(find.bySemanticsLabel('Portfolio weight, 24 %'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('scan pieces reveal more only by choice', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              Disclosure(title: 'More', toggleKey: 'more', child: Text('Inside')),
+              CappedList(
+                count: 4,
+                cap: 2,
+                toggleKey: 'things',
+                row: (i) => Text('row $i'),
+                showAllLabel: () => 'All',
+                showFewerLabel: 'Fewer',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Inside'), findsNothing);
+    expect(find.byKey(const ValueKey('disclosure-more')), findsOneWidget);
+    expect(find.byKey(const ValueKey('more-closed')), findsOneWidget);
+    expect(find.byKey(const ValueKey('capped-list-things')), findsOneWidget);
+    expect(find.text('row 0'), findsOneWidget);
+    expect(find.text('row 2'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('more')));
+    await tester.pump();
+    expect(find.byKey(const ValueKey('more-open')), findsOneWidget);
+    expect(find.text('Inside'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('things')));
+    await tester.pump();
+    expect(find.text('row 2'), findsOneWidget);
   });
 
   testWidgets('the panel names each setting and says what it does here', (tester) async {

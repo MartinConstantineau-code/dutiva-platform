@@ -647,7 +647,7 @@ class _Fields {
             ),
             onPressed: () async {
               final now = DateTime.now();
-              final picked = await showDatePicker(
+              final picked = await showAccessibleDatePicker(
                 context: context,
                 initialDate: DateTime.tryParse(value ?? '') ?? now,
                 firstDate: DateTime(now.year - 5),
@@ -682,7 +682,7 @@ class _Fields {
       label: Text('${context.t(label)} $value'),
       onPressed: () async {
         final parts = value.split(':');
-        final picked = await showTimePicker(
+        final picked = await showAccessibleTimePicker(
           context: context,
           initialTime: TimeOfDay(
             hour: int.tryParse(parts.first) ?? 0,

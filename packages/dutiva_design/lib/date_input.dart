@@ -7,6 +7,8 @@ library;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'motion.dart';
+
 /// The words a [DateInput] needs, in the person's language.
 class DateInputText {
   const DateInputText({
@@ -123,7 +125,7 @@ class _DateInputState extends State<DateInput> {
     var initial = parseIsoDay(_field.text) ?? now;
     if (initial.isBefore(first)) initial = first;
     if (initial.isAfter(last)) initial = last;
-    final picked = await showDatePicker(
+    final picked = await showAccessibleDatePicker(
       context: context,
       initialDate: initial,
       firstDate: first,

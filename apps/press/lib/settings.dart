@@ -34,6 +34,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final name = w.active?.name ?? '';
     final yes = await showAdaptiveDialog<bool>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (c) => AlertDialog.adaptive(
         title: Text(c.tf(PressCommon.leaveAsk, {'name': name})),
         content: Text(c.t(PressCommon.leaveBody)),

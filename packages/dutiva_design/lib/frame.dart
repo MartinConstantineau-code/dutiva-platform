@@ -770,6 +770,7 @@ Future<void> showQuickFind(
 }) async {
   final picked = await showDialog<QuickFindEntry>(
     context: context,
+    animationStyle: motionStyle(context),
     builder: (context) => _QuickFind(entries: entries, text: text),
   );
   picked?.open();
@@ -945,6 +946,7 @@ Future<bool> confirmComputerLock(
   if (!onComputer) return true;
   final yes = await showAdaptiveDialog<bool>(
     context: context,
+    animationStyle: motionStyle(context),
     builder: (context) => AlertDialog.adaptive(
       title: Text(title),
       content: Text(body),

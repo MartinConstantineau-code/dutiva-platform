@@ -15,6 +15,7 @@ Future<void> showRecordSheet(BuildContext context, Book book, Account account) {
   if (MediaQuery.sizeOf(context).width >= wideBreakpoint) {
     return showDialog(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (_) => Dialog(
         child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440), child: form),
       ),
@@ -22,6 +23,7 @@ Future<void> showRecordSheet(BuildContext context, Book book, Account account) {
   }
   return showModalBottomSheet(
     context: context,
+    sheetAnimationStyle: motionStyle(context),
     // Above the tab bar, as a sheet covers the screen on the platform.
     useRootNavigator: true,
     isScrollControlled: true,

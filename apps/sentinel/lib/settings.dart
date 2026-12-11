@@ -95,6 +95,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final w = widget.workspace;
     final yes = await showAdaptiveDialog<bool>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (c) => AlertDialog.adaptive(
         title: Text(c.tf(SentinelSettings.leaveAsk, {'name': w.active?.name ?? ''})),
         content: Text(c.t(SentinelSettings.leaveBody)),
@@ -145,6 +146,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _deleteAccount() async {
     final yes = await showAdaptiveDialog<bool>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (c) => AlertDialog.adaptive(
         title: Text(c.t(SentinelSettings.deleteAccountAsk)),
         content: Text(c.t(SentinelSettings.deleteAccountBody)),

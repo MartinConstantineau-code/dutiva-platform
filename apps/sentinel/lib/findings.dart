@@ -293,7 +293,7 @@ class _AcceptRiskState extends State<_AcceptRisk> {
 
   Future<void> _pick() async {
     final now = widget.workspace.clock;
-    final picked = await showDatePicker(
+    final picked = await showAccessibleDatePicker(
       context: context,
       initialDate: _until,
       firstDate: now.add(const Duration(days: 1)),

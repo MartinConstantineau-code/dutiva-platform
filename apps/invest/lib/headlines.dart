@@ -73,6 +73,7 @@ Future<void> showHoldingNews(BuildContext context, Book book, String symbol) {
   if (MediaQuery.sizeOf(context).width >= wideBreakpoint) {
     return showDialog(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (_) => Dialog(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560, maxHeight: 720),
@@ -83,6 +84,7 @@ Future<void> showHoldingNews(BuildContext context, Book book, String symbol) {
   }
   return showModalBottomSheet(
     context: context,
+    sheetAnimationStyle: motionStyle(context),
     useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,

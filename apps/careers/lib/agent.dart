@@ -16,6 +16,8 @@ import 'core_port.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
+import 'package:dutiva_design/motion.dart';
+
 class AgentScreen extends StatefulWidget {
   const AgentScreen({super.key, required this.workspace});
   final Workspace workspace;
@@ -92,6 +94,7 @@ class _AgentScreenState extends State<AgentScreen> {
     final agreed =
         await showAdaptiveDialog<bool>(
           context: context,
+          animationStyle: motionStyle(context),
           builder: (c) => AlertDialog.adaptive(
             title: Text(c.t(CareersAgent.consentTitle)),
             content: Text(c.tf(CareersAgent.consentBody, {'cap': '$cap'})),
@@ -276,6 +279,7 @@ class _AgentScreenState extends State<AgentScreen> {
             if (_log.isEmpty) Quiet(context.t(CareersAgent.logEmpty)),
             for (final a in _log)
               ExpansionTile(
+                expansionAnimationStyle: motionStyle(context),
                 key: ValueKey('package-${a.id}'),
                 tilePadding: EdgeInsets.zero,
                 leading: StatusChip(a.status, CareersAgent.status(a.status)),

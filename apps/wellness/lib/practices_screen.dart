@@ -167,7 +167,6 @@ class _ExerciseFlowScreenState extends State<ExerciseFlowScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = WellnessTokens.of(context);
     final fr = context.isFrench;
     final e = widget.exercise;
     final steps = fr ? e.stepsFr : e.stepsEn;
@@ -218,14 +217,13 @@ class _ExerciseFlowScreenState extends State<ExerciseFlowScreen> {
                     ),
                   ]
                 : [
-                    LinearProgressIndicator(value: (_at + 1) / steps.length),
-                    const SizedBox(height: WellnessSpace.sm),
-                    Text(
-                      context.tf(WellnessExercise.step, {
+                    MeasureBar(
+                      label: context.tf(WellnessExercise.step, {
                         'n': '${_at + 1}',
                         'total': '${steps.length}',
                       }),
-                      style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+                      value: '${_at + 1} / ${steps.length}',
+                      fraction: (_at + 1) / steps.length,
                     ),
                     const SizedBox(height: WellnessSpace.lg),
                     Text(

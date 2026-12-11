@@ -42,6 +42,7 @@ Future<void> showCarrySheet(BuildContext context, Book book, Memory memory) asyn
   if (!context.mounted) return;
   await showModalBottomSheet<void>(
     context: context,
+    sheetAnimationStyle: motionStyle(context),
     useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,

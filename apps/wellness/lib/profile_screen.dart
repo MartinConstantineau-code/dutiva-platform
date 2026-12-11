@@ -157,6 +157,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (p == null || !p.mine) return;
     final saved = await showModalBottomSheet<bool>(
       context: context,
+      sheetAnimationStyle: motionStyle(context),
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => Padding(

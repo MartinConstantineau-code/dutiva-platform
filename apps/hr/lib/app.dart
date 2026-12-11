@@ -279,7 +279,11 @@ class _HrAppState extends State<HrApp> {
             // The lock covers the whole navigator, sheets and dialogs
             // included; never the public signing page, which no one signs
             // in to.
-            child: signToken != null ? child! : _LockGate(boot: boot, prefs: prefs, child: child!),
+            child: HighContrastTheme(
+              child: signToken != null
+                  ? child!
+                  : _LockGate(boot: boot, prefs: prefs, child: child!),
+            ),
           ),
         ),
       ),

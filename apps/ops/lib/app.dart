@@ -195,7 +195,7 @@ class _OpsAppState extends State<OpsApp> {
                 settings: prefs.access,
                 child: AnnotatedRegion<SystemUiOverlayStyle>(
                   value: systemBarsFor(Theme.of(context).brightness),
-                  child: child!,
+                  child: HighContrastTheme(child: child!),
                 ),
               ),
             ),

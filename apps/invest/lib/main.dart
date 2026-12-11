@@ -335,7 +335,7 @@ class _InvestAppState extends State<InvestApp> {
           child: AnnotatedRegion<SystemUiOverlayStyle>(
             value: systemBarsFor(Theme.of(context).brightness),
             // On a computer the key in focus shows a ring.
-            child: FocusRingLayer(child: child!),
+            child: HighContrastTheme(child: FocusRingLayer(child: child!)),
           ),
         ),
       ),

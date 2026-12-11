@@ -17,7 +17,7 @@ source, every client), [ADR-0002](0002-identity-and-cross-domain-memory.md)
 
 ## Current reading
 
-The last accepted amendment governs shared palette, access settings and semantic roles; product-specific drawings and title faces are the permitted visual distinctions. ADR-0027 supersedes the copied-token website arrangement. Token values and implementation details are maintained in their generated-source specifications, with accessibility requirements retained.
+The last accepted amendment governs shared palette, access settings and semantic roles; product-specific drawings and title faces are the permitted visual distinctions. ADR-0027 supersedes the copied-token website arrangement. [ADR-0038](0038-cognitive-accessibility.md) extends the shared access settings and motion rules for cognitive accessibility. Token values and implementation details are maintained in their generated-source specifications, with accessibility requirements retained.
 
 The dated text below retains original rationale and decision history; later accepted amendments govern where they explicitly supersede earlier text.
 
@@ -140,11 +140,12 @@ choices for every app:
    settings (low stimulation, reduced motion, larger text,
    reading-friendly type, hide counts, focus) become one shared
    package, with the same names and behaviour in every app, kept on the
-   device and never synced. Built (2026-11-23): `packages/dutiva_access`
-   holds the six settings, their kept names (`<app>.low_stimulation`…),
-   larger text, reduce motion, reading-friendly type and the switches;
-   each app decides what its quiet, its words for counts and its focus
-   are. Wellness and HR use it; Invest has not joined yet.
+   device and never synced. Built (2026-11-23) and extended by
+   [ADR-0038](0038-cognitive-accessibility.md): `packages/dutiva_access`
+   holds the seven settings, their kept names (`<app>.low_stimulation`…),
+   larger text, reduce motion, reading-friendly type, high contrast and
+   the switches; each app decides what its quiet, its words for counts
+   and its focus are. The native apps use the same package.
 5. **One palette for every app, Wellness and Invest included.** No
    product has colours of its own. HR's navy and gold and Wellness's
    clay join the base as shared roles: `navy` and `navySoft` (an ink

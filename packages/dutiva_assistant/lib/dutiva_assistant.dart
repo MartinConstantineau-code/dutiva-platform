@@ -208,6 +208,7 @@ Future<void> _why(BuildContext context, AssistantHost host, AssistantLook look, 
   ];
   return showModalBottomSheet<void>(
     context: context,
+    sheetAnimationStyle: motionStyle(context),
     showDragHandle: true,
     // Larger type, a small screen: it scrolls rather than cuts off.
     isScrollControlled: true,

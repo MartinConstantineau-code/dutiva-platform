@@ -239,6 +239,7 @@ Future<bool> renameConversation(
 ) async =>
     await showAdaptiveDialog<bool>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (_) => _RenameDialog(core: core, thread: thread),
     ) ??
     false;
@@ -314,6 +315,7 @@ class _RenameDialogState extends State<_RenameDialog> {
 Future<bool> deleteConversation(BuildContext context, CorePort core, HrAdvisorThread thread) async {
   final yes = await showAdaptiveDialog<bool>(
     context: context,
+    animationStyle: motionStyle(context),
     builder: (context) => AlertDialog.adaptive(
       title: Text(context.tf(HrAdvisor.deleteAsk, {'title': thread.title})),
       content: Text(context.t(thread.local ? HrAdvisor.deleteLocalBody : HrAdvisor.deleteBody)),

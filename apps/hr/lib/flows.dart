@@ -410,6 +410,7 @@ class _KnowledgeScreenState extends State<KnowledgeScreen> {
                 row: (i) {
                   final a = articles[i];
                   return ExpansionTile(
+                    expansionAnimationStyle: motionStyle(context),
                     tilePadding: EdgeInsets.zero,
                     title: Text(a.title),
                     subtitle: Text(a.tag, style: TextStyle(color: t.text2)),

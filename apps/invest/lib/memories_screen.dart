@@ -381,6 +381,7 @@ Future<Memory?> showMemorySheet(BuildContext context, Book book, Memory? memory)
   if (MediaQuery.sizeOf(context).width >= wideBreakpoint) {
     return showDialog<Memory>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (_) => Dialog(
         child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: form),
       ),
@@ -388,6 +389,7 @@ Future<Memory?> showMemorySheet(BuildContext context, Book book, Memory? memory)
   }
   return showModalBottomSheet<Memory>(
     context: context,
+    sheetAnimationStyle: motionStyle(context),
     // Above the tab bar, as a sheet covers the screen on the platform.
     useRootNavigator: true,
     isScrollControlled: true,

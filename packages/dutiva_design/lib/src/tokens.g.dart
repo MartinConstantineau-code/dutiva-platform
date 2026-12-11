@@ -165,7 +165,57 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
   };
 
   @override
-  DutivaTokens copyWith() => this;
+  DutivaTokens copyWith({
+    Color? void_,
+    Color? floor,
+    Color? panel,
+    Color? raised,
+    Color? line,
+    Color? lineStrong,
+    Color? text1,
+    Color? text2,
+    Color? text3,
+    Color? signal,
+    Color? signalSoft,
+    Color? pos,
+    Color? neg,
+    Color? warn,
+    Color? info,
+    Color? onFill,
+    Color? scrim,
+    Color? navy,
+    Color? navySoft,
+    Color? gold,
+    Color? goldSoft,
+    Color? clay,
+    Color? claySoft,
+    Color? ambient,
+  }) => DutivaTokens(
+    void_: void_ ?? this.void_,
+    floor: floor ?? this.floor,
+    panel: panel ?? this.panel,
+    raised: raised ?? this.raised,
+    line: line ?? this.line,
+    lineStrong: lineStrong ?? this.lineStrong,
+    text1: text1 ?? this.text1,
+    text2: text2 ?? this.text2,
+    text3: text3 ?? this.text3,
+    signal: signal ?? this.signal,
+    signalSoft: signalSoft ?? this.signalSoft,
+    pos: pos ?? this.pos,
+    neg: neg ?? this.neg,
+    warn: warn ?? this.warn,
+    info: info ?? this.info,
+    onFill: onFill ?? this.onFill,
+    scrim: scrim ?? this.scrim,
+    navy: navy ?? this.navy,
+    navySoft: navySoft ?? this.navySoft,
+    gold: gold ?? this.gold,
+    goldSoft: goldSoft ?? this.goldSoft,
+    clay: clay ?? this.clay,
+    claySoft: claySoft ?? this.claySoft,
+    ambient: ambient ?? this.ambient,
+  );
 
   /// Themes switch without blending two palettes into a third.
   @override

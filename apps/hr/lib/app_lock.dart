@@ -186,6 +186,7 @@ class _AppLockState extends State<AppLock> {
     if (_leaving) return;
     final ok = await showAdaptiveDialog<bool>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (c) => AlertDialog.adaptive(
         title: Text(out.label),
         content: Text(out.body),

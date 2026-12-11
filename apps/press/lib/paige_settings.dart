@@ -235,6 +235,7 @@ class _PaigeSettingsState extends State<PaigeSettings> {
               TextButton(onPressed: _forgetOwn, child: Text(context.t(PressPaige.forgetModel))),
             ],
             ExpansionTile(
+              expansionAnimationStyle: motionStyle(context),
               key: const ValueKey('own-advanced'),
               tilePadding: EdgeInsets.zero,
               title: Text(context.t(PressPaige.advanced)),

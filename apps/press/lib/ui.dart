@@ -213,7 +213,7 @@ class DateField extends StatelessWidget {
 
   Future<void> _pick(BuildContext context) async {
     final now = DateTime.now();
-    final picked = await showDatePicker(
+    final picked = await showAccessibleDatePicker(
       context: context,
       initialDate: DateTime.tryParse(controller.text) ?? now,
       firstDate: DateTime(now.year - 10),
@@ -358,6 +358,7 @@ class DeleteAction extends StatelessWidget {
     final words = context.t;
     final yes = await showAdaptiveDialog<bool>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (c) => AlertDialog.adaptive(
         title: Text(c.t(PressDelete.ask)),
         content: Text(c.t(PressDelete.body)),

@@ -153,6 +153,7 @@ class _AssetFormState extends State<AssetForm> {
   Future<void> _show() async {
     final yes = await showAdaptiveDialog<bool>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (c) => AlertDialog.adaptive(
         title: Text(c.t(PressKit.showAsk)),
         content: Text(c.t(PressKit.showBody)),

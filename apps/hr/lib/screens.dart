@@ -23,7 +23,6 @@ import 'compliance.dart';
 import 'documents.dart';
 import 'settings.dart';
 import 'hr_places.dart';
-import 'sections.dart';
 import 'workspace.dart';
 
 /// A destination's first page: a Lora title, then its cards, in the reading

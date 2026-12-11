@@ -12,9 +12,10 @@ import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, Licens
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
-import 'dutiva_design.dart' show DutivaTokens, systemBarsFor;
+import 'dutiva_design.dart' show DutivaTokens, StilledPageTransitionsBuilder, systemBarsFor;
 
 export 'dutiva_design.dart' show systemBarsFor;
+export 'motion.dart';
 
 part 'src/wellness_tokens.g.dart';
 part 'src/mira_tokens.g.dart';
@@ -343,48 +344,11 @@ class GoldButton extends StatelessWidget {
 /// it, not the transition.
 const PageTransitionsTheme wellnessPageTransitions = PageTransitionsTheme(
   builders: {
-    TargetPlatform.android: _StillWhenReduced(PredictiveBackPageTransitionsBuilder()),
-    TargetPlatform.iOS: _StillWhenReduced(CupertinoPageTransitionsBuilder()),
-    TargetPlatform.macOS: _StillWhenReduced(CupertinoPageTransitionsBuilder()),
-    TargetPlatform.windows: _StillWhenReduced(FadeForwardsPageTransitionsBuilder()),
-    TargetPlatform.linux: _StillWhenReduced(FadeForwardsPageTransitionsBuilder()),
-    TargetPlatform.fuchsia: _StillWhenReduced(FadeForwardsPageTransitionsBuilder()),
+    TargetPlatform.android: StilledPageTransitionsBuilder(PredictiveBackPageTransitionsBuilder()),
+    TargetPlatform.iOS: StilledPageTransitionsBuilder(CupertinoPageTransitionsBuilder()),
+    TargetPlatform.macOS: StilledPageTransitionsBuilder(CupertinoPageTransitionsBuilder()),
+    TargetPlatform.windows: StilledPageTransitionsBuilder(FadeForwardsPageTransitionsBuilder()),
+    TargetPlatform.linux: StilledPageTransitionsBuilder(FadeForwardsPageTransitionsBuilder()),
+    TargetPlatform.fuchsia: StilledPageTransitionsBuilder(FadeForwardsPageTransitionsBuilder()),
   },
 );
-
-/// [base], unless motion is reduced: then the page is just there (the
-/// back gesture still works where [base] gives one).
-class _StillWhenReduced extends PageTransitionsBuilder {
-  const _StillWhenReduced(this.base);
-  final PageTransitionsBuilder base;
-
-  @override
-  Duration get transitionDuration => base.transitionDuration;
-
-  /// The page beneath moves as [base] moves it (the fade forwards slides
-  /// it out), and stays put with reduced motion.
-  @override
-  DelegatedTransitionBuilder? get delegatedTransition {
-    final inner = base.delegatedTransition;
-    if (inner == null) return null;
-    return (context, animation, secondaryAnimation, allowSnapshotting, child) =>
-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
-        ? child
-        : inner(context, animation, secondaryAnimation, allowSnapshotting, child);
-  }
-
-  @override
-  Duration get reverseTransitionDuration => base.reverseTransitionDuration;
-
-  @override
-  Widget buildTransitions<T>(
-    PageRoute<T> route,
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) {
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return child;
-    return base.buildTransitions(route, context, animation, secondaryAnimation, child);
-  }
-}

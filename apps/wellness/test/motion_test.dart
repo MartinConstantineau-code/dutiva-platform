@@ -2,7 +2,6 @@
 // Flutter's own don't check the setting.
 
 import 'package:dutiva_design/wellness.dart';
-import 'package:dutiva_wellness/adaptive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,6 +30,24 @@ Widget _app({required bool reduced}) => MaterialApp(
               builder: (_) => const AlertDialog(content: Text('dialog')),
             ),
             child: const Text('dialog'),
+          ),
+          TextButton(
+            key: const ValueKey('date'),
+            onPressed: () => showAccessibleDatePicker(
+              context: context,
+              initialDate: DateTime(2026),
+              firstDate: DateTime(2025),
+              lastDate: DateTime(2027),
+            ),
+            child: const Text('date'),
+          ),
+          TextButton(
+            key: const ValueKey('popup'),
+            onPressed: () => showAccessibleCupertinoModalPopup<void>(
+              context: context,
+              builder: (_) => const SizedBox(height: 120, child: Text('popup')),
+            ),
+            child: const Text('popup'),
           ),
         ],
       ),
@@ -66,4 +83,27 @@ void main() {
       expect(still, settled, reason: 'already where it settles');
     });
   }
+
+  testWidgets('platform pickers and popups finish arriving at once when motion is reduced', (
+    tester,
+  ) async {
+    double opacityOf(Finder what) => tester
+        .widgetList<FadeTransition>(find.ancestor(of: what, matching: find.byType(FadeTransition)))
+        .fold(1.0, (v, f) => v * f.opacity.value);
+
+    await tester.pumpWidget(_app(reduced: true));
+    await tester.tap(find.byKey(const ValueKey('date')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(opacityOf(find.byType(DatePickerDialog)), 1);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(_app(reduced: true));
+    await tester.tap(find.byKey(const ValueKey('popup')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    final arrived = tester.getTopLeft(find.text('popup').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.getTopLeft(find.text('popup').last), arrived);
+  });
 }

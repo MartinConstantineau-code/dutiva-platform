@@ -9,6 +9,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+export 'package:dutiva_design/motion.dart' show motionStyle;
+
 /// True on Apple platforms, where Cupertino controls are the native ones.
 bool isCupertino(BuildContext context) =>
     const {TargetPlatform.iOS, TargetPlatform.macOS}.contains(Theme.of(context).platform);
@@ -147,9 +149,3 @@ abstract final class Feel {
   static void commit() => HapticFeedback.mediumImpact();
   static void warning() => HapticFeedback.heavyImpact();
 }
-
-/// The animation a sheet, a dialog or a fold-out runs: the platform's,
-/// or none when motion is reduced (the system's setting or the app's own):
-/// Flutter's sheets and dialogs don't ask on their own.
-AnimationStyle? motionStyle(BuildContext context) =>
-    MediaQuery.disableAnimationsOf(context) ? AnimationStyle.noAnimation : null;

@@ -51,4 +51,8 @@ abstract final class WellnessAccess {
     'One thing at a time: today only, then the rest waits.',
     'Une chose à la fois : aujourd’hui seulement, le reste attend.',
   ); // [FR self-authored]
+
+  static const highContrast = AccessText.highContrast;
+
+  static const highContrastHint = AccessText.highContrastHint;
 }

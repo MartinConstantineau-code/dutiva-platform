@@ -382,6 +382,7 @@ Future<bool> attempt(BuildContext context, Workspace w, Future<void> Function() 
 Future<bool> confirmDelete(BuildContext context) async =>
     await showAdaptiveDialog<bool>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (c) => AlertDialog.adaptive(
         title: Text(c.t(SentinelCommon.deleteAsk)),
         content: Text(c.t(SentinelCommon.deleteBody)),

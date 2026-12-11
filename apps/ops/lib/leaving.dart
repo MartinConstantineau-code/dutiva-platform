@@ -113,6 +113,7 @@ class _DeleteAccountCardState extends State<DeleteAccountCard> {
     final navigator = Navigator.of(context);
     final yes = await showAdaptiveDialog<bool>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (c) => AlertDialog.adaptive(
         title: Text(c.t(OpsLeaving.deleteAsk)),
         content: Text(c.t(OpsLeaving.deleteBody)),

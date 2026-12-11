@@ -133,6 +133,7 @@ class _BoardScreenState extends State<BoardScreen> {
       for (final v in values) v: Msg(v, v),
     };
     return ExpansionTile(
+      expansionAnimationStyle: motionStyle(context),
       key: const ValueKey('filters'),
       tilePadding: EdgeInsets.zero,
       title: Text(context.t(CareersBoard.filters)),

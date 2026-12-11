@@ -5,7 +5,7 @@
 
 import 'msg.dart';
 
-/// The panel's title and the six settings' names.
+/// The panel's title and the seven settings' names.
 abstract final class AccessText {
   static const title = Msg(
     'Display and accessibility',
@@ -23,6 +23,7 @@ abstract final class AccessText {
     'Masquer les chiffres et les pastilles',
   ); // [FR self-authored]
   static const focusMode = Msg('Focus mode', 'Mode concentration'); // [FR self-authored]
+  static const highContrast = Msg('High contrast', 'Contraste élevé'); // [FR self-authored]
 
   // What the shared behaviour does, the same in every app.
   static const largerTextHint = Msg(
@@ -32,5 +33,9 @@ abstract final class AccessText {
   static const readingTypeHint = Msg(
     'Roomier lines and wider letter spacing for long passages.',
     'Des lignes plus aérées et des lettres plus espacées pour les longs textes.',
+  ); // [FR self-authored]
+  static const highContrastHint = Msg(
+    'Stronger text, borders and controls while keeping the app’s colours.',
+    'Texte, bordures et contrôles plus marqués tout en gardant les couleurs de l’app.',
   ); // [FR self-authored]
 }

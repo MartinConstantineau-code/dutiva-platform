@@ -4,6 +4,7 @@
 // and the organization's attestations. The ledger records evidence; it
 // certifies nothing.
 
+import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/sentinel.dart';
@@ -214,41 +215,15 @@ class _Bar extends StatelessWidget {
   final int value;
 
   @override
-  Widget build(BuildContext context) {
-    final t = DutivaTokens.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: Space.sm),
-      child: Semantics(
-        label: '$label: $value / 100',
-        excludeSemantics: true,
-        child: Row(
-          children: [
-            Expanded(flex: 2, child: Text(label)),
-            Expanded(
-              flex: 3,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(Radii.pill),
-                child: LinearProgressIndicator(
-                  value: value.clamp(0, 100) / 100,
-                  minHeight: 8,
-                  color: t.signal,
-                  backgroundColor: t.line,
-                ),
-              ),
-            ),
-            SizedBox(
-              width: 40,
-              child: Text(
-                '$value',
-                textAlign: TextAlign.end,
-                style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: Space.sm),
+    child: MeasureBar(
+      label: label,
+      value: '$value / 100',
+      fraction: value.clamp(0, 100) / 100,
+      minHeight: 8,
+    ),
+  );
 }
 
 class _Control extends StatefulWidget {

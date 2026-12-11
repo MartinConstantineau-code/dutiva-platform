@@ -255,6 +255,7 @@ class _ClaireSettingsState extends State<ClaireSettings> {
               TextButton(onPressed: _forgetOwn, child: Text(context.t(CareersClaire.forgetModel))),
             ],
             ExpansionTile(
+              expansionAnimationStyle: motionStyle(context),
               key: const ValueKey('own-advanced'),
               tilePadding: EdgeInsets.zero,
               title: Text(context.t(CareersClaire.advanced)),

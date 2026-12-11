@@ -265,6 +265,7 @@ class _BookState extends State<_Book> {
   Future<void> _contents(List<ShelfChapter> chapters) async {
     final at = await showModalBottomSheet<int>(
       context: context,
+      sheetAnimationStyle: motionStyle(context),
       showDragHandle: true,
       builder: (c) => SafeArea(
         child: ListView(
