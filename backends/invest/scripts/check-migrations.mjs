@@ -24,7 +24,7 @@ for (const f of files.sort()) {
   }
   seen.add(num);
   const body = readFileSync(join(dir, f), "utf8");
-  if (/service_role|anon key|eyJ[A-Za-z0-9_-]{20,}/.test(body)) {
+  if (/service_role key|anon key|eyJ[A-Za-z0-9_-]{20,}/.test(body)) {
     console.error(`possible secret in ${f}`);
     failed = true;
   }

@@ -2550,6 +2550,7 @@ async function secretMatches(given: string | null, expected: string | undefined)
 export interface InvestBotHandlerDeps {
   client?: ReturnType<typeof serviceClient>;
   sweepAll?: typeof sweepAll;
+  waitUntil?: (promise: Promise<unknown>) => void;
 }
 
 export async function investBotHandler(
@@ -2567,9 +2568,28 @@ export async function investBotHandler(
     action === "run-all" &&
     (await secretMatches(req.headers.get("x-invest-sweep"), Deno.env.get("INVEST_SWEEP_SECRET")))
   ) {
+    const work = (deps.sweepAll ?? sweepAll)(sb);
+    const edge = (
+      globalThis as {
+        EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void };
+      }
+    ).EdgeRuntime;
+    const waitUntil = deps.waitUntil ?? edge?.waitUntil?.bind(edge);
+    if (waitUntil) {
+      /* A cron dispatch is authorized or rejected synchronously, then the
+         minutes-long sweep runs behind the response. Without this the cron
+         cannot tell "accepted" apart from a connection that is merely hanging
+         on the full sweep. Per-user outcomes still land in invest_bot_runs. */
+      waitUntil(
+        work.catch((e) => {
+          console.error("invest sweep failed", e instanceof Error ? e.message : String(e));
+        }),
+      );
+      return json({ ok: true, queued: true }, 202);
+    }
     return json({
       ok: true,
-      ...((await (deps.sweepAll ?? sweepAll)(sb)) as object),
+      ...((await work) as object),
     });
   }
 

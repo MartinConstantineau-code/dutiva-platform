@@ -48,6 +48,15 @@ stages:
 - voice
 - deploy
 
+# Vercel cron edge handlers: dispatch/authentication contracts without a
+# deployed project or credentials.
+deploy-cron-contracts:
+  rules: *branch-or-merge-request
+  stage: test
+  image: node:22.16.0
+  script:
+  - node --test deploy/test/invest-sweep.test.mjs
+
 # ADR and validation links, including heading anchors, and agent guidance.
 # Pure dart:io, no Flutter SDK or local runner required.
 adr-links:
@@ -392,6 +401,20 @@ backend-product-deno:
   - env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno test --allow-all --import-map=../../tool/backend-deno-imports.json --lock="../../tool/backend-deno-$PRODUCT.lock" supabase/functions/
   - env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno check --import-map=../../tool/backend-deno-imports.json --lock="../../tool/backend-deno-$PRODUCT.lock" $entrypoints
 
+# Sentinel's edge-function contracts use the function tree's own pinned Deno
+# lockfile; tier-1 probe transport regressions live there, not in the native
+# management fixtures.
+backend-sentinel-deno:
+  rules: *branch-or-merge-request
+  stage: test
+  image:
+    name: denoland/deno:2.9.9
+    entrypoint: [""]
+  script:
+  - cd backends/sentinel/supabase/functions
+  - deno task test
+  - deno task check
+
 # HR's migration archaeology and erasure invariants replay on the disposable
 # service only. The Python helper strips unavailable hosted extensions locally;
 # it never connects to production or writes Supabase's migration ledger.
@@ -417,8 +440,10 @@ backend-hr-sql:
     }
     scratch createdb backend_verify
     scratch createdb backend_candidates
+    scratch createdb backend_hiring
     scratch env PGDATABASE=backend_verify python3 tool/backend_hr_apply_sql.py verify
     scratch env PGDATABASE=backend_candidates python3 tool/backend_hr_apply_sql.py candidate-reservations
+    scratch env PGDATABASE=backend_hiring psql -X -v ON_ERROR_STOP=1 -f backends/hr/supabase/tests/hiring_rls_and_membership_expiry.test.sql
 
 # HR's Vitest contracts and attachment-scanner harness run without the React
 # app, production credentials or network services beyond package installation.

@@ -78,15 +78,37 @@ export function localParts(nowUtc: Date, tz: string): LocalNow {
 /** The 15-minute cron granularity — the slot is [t, t+15min). */
 export const SLOT_MINUTES = 15
 
+function previousDay(day: string): { day: string; weekdayBit: number } {
+  const d = new Date(`${day}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() - 1)
+  const bits = [1, 2, 4, 8, 16, 32, 64]
+  return {
+    day: d.toISOString().slice(0, 10),
+    weekdayBit: bits[(d.getUTCDay() + 6) % 7],
+  }
+}
+
 export function isDue(pref: NotifyPref, nowUtc: Date, tz: string): { due: boolean; day: string } {
   const local = localParts(nowUtc, tz)
-  if (!pref.checkin_enabled && !pref.habits_enabled) return { due: false, day: local.day }
-  if (pref.quiet_until && pref.quiet_until >= local.day) return { due: false, day: local.day }
-  if (pref.last_sent_on === local.day) return { due: false, day: local.day }
-  if (!(pref.days & local.weekdayBit)) return { due: false, day: local.day }
-
   const [h, m] = pref.time_local.split(':').map(Number)
   const slotStart = h * 60 + m
-  const inSlot = local.minutes >= slotStart && local.minutes < slotStart + SLOT_MINUTES
-  return { due: inSlot, day: local.day }
+  // Modular arithmetic keeps the end-of-day slot intact: a 23:50 reminder's
+  // fifteen-minute window continues past midnight. When the cron tick is in
+  // that spillover, the reminder still belongs to the day it started on — its
+  // weekday mask, once-a-day marker and completion checks all use that day.
+  // A quiet week is different: it pauses notifications through the member's
+  // actual calendar date, so it is evaluated against the tick's own day.
+  const elapsed = (local.minutes - slotStart + 1440) % 1440
+  const inSlot = elapsed < SLOT_MINUTES
+  const spillover = inSlot && local.minutes < slotStart
+  const previous = spillover ? previousDay(local.day) : null
+  const day = previous?.day ?? local.day
+  const weekdayBit = previous?.weekdayBit ?? local.weekdayBit
+
+  if (!pref.checkin_enabled && !pref.habits_enabled) return { due: false, day }
+  if (pref.quiet_until && pref.quiet_until >= local.day) return { due: false, day }
+  if (pref.last_sent_on === day) return { due: false, day }
+  if (!(pref.days & weekdayBit)) return { due: false, day }
+
+  return { due: inSlot, day }
 }

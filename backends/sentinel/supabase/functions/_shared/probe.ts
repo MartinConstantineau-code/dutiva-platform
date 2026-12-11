@@ -14,17 +14,16 @@
      active probes per organization a day).
    - `fetchSurface` (tier 1): what a browser does, a GET of the asset's own
      address and of declared paths, after every address the name resolves
-     to is checked public. The name is resolved again before and after each
-     request, so a name that turns private between the check and the fetch
-     (DNS rebinding) is refused and its answer dropped (`AddressRefused`).
+     to is checked public. The request is then pinned to one of those exact
+     addresses: the socket never resolves the name again, while TLS and the
+     Host header still use the asset's name. A later DNS rebinding cannot
+     move an in-flight probe onto a private address.
    - `connectScan` (tier 2): a TCP connect to each declared port on each
      proven address the name still resolves to; nothing is sent, a banner
      the service volunteers is read (256 bytes at most).
    - `fetchChallenge`: the file challenge read straight from one address
      (a plain HTTP GET over a socket to that IP), so a proof names the
      address that answered. */
-
-import type { FetchImpl } from './deps.ts'
 
 // ── Addresses ───────────────────────────────────────────────────────────────
 
@@ -165,7 +164,16 @@ export interface Net {
     path: string,
     timeoutMs: number,
   ): Promise<{ status: number; body: string } | null>
-  fetch: FetchImpl
+  /** One GET of `url` connected directly to the already validated `address`.
+      TLS certificate verification/SNI and the Host header keep the asset's
+      hostname; DNS is never consulted for the connection. Headers only — the
+      probe does not need response bodies. */
+  pinnedGet(
+    address: string,
+    url: string,
+    host: string,
+    timeoutMs: number,
+  ): Promise<{ status: number; headers: Record<string, string> } | null>
 }
 
 /** The host part of an asset's identifier (an origin's host, or the name). */
@@ -183,8 +191,8 @@ export async function resolvePublic(net: Net, asset: { kind: string; identifier:
 }
 
 /** A tier-1 request refused because the asset's name resolved to an
-    address that isn't public unicast, before the request or right after it.
-    The callers log it as a refused probe ('private_address'). */
+    address that isn't public unicast. The callers log it as a refused probe
+    ('private_address'). */
 export class AddressRefused extends Error {
   readonly reason = 'private_address' as const
   constructor() {
@@ -192,45 +200,32 @@ export class AddressRefused extends Error {
   }
 }
 
-async function assertPublic(net: Net, asset: { kind: string; identifier: string }) {
-  const { allPublic } = await resolvePublic(net, asset)
-  if (!allPublic) throw new AddressRefused()
-}
-
 /** Tier 1: the asset's own page and declared paths, never following a
-    redirect off it. Every request is bracketed by a fresh resolution: a
-    private answer before it means it isn't sent, and after it means what
-    came back is dropped. */
+    redirect off it. The name is resolved once, every answer is validated,
+    and every request is pinned to one of those exact addresses. */
 export async function fetchSurface(net: Net, asset: GateAsset, forbiddenPaths: string[]) {
   const origin = asset.kind === 'service' || asset.kind === 'deploy'
     ? asset.identifier
     : `https://${asset.identifier}`
+  const { addresses, allPublic } = await resolvePublic(net, asset)
+  if (!allPublic) throw new AddressRefused()
+  const host = hostOf(asset)
+
   const get = async (url: string) => {
-    await assertPublic(net, asset)
-    const res = await net.fetch(url, {
-      method: 'GET',
-      redirect: 'manual',
-      signal: AbortSignal.timeout(8000),
-    })
-    try {
-      await assertPublic(net, asset)
-    } catch (e) {
-      await res.body?.cancel()
-      throw e
+    for (const address of addresses) {
+      const res = await net.pinnedGet(address, url, host, 8000)
+      if (res) return res
     }
-    return res
+    throw new Error('unreachable')
   }
+
   const res = await get(origin)
-  const headers: Record<string, string> = {}
-  res.headers.forEach((v, k) => (headers[k.toLowerCase()] = v))
-  await res.body?.cancel()
   let redirectsToHttps: boolean | null = null
   if (origin.startsWith('https://')) {
     try {
       const plain = await get(origin.replace(/^https:/, 'http:'))
-      const loc = plain.headers.get('location') ?? ''
+      const loc = plain.headers['location'] ?? ''
       redirectsToHttps = plain.status >= 300 && plain.status < 400 && loc.startsWith('https://')
-      await plain.body?.cancel()
     } catch (e) {
       if (e instanceof AddressRefused) throw e
       redirectsToHttps = null
@@ -241,13 +236,12 @@ export async function fetchSurface(net: Net, asset: GateAsset, forbiddenPaths: s
     try {
       const r = await get(new URL(path, origin).toString())
       paths.push({ path, status: r.status })
-      await r.body?.cancel()
     } catch (e) {
       if (e instanceof AddressRefused) throw e
       paths.push({ path, status: 0 })
     }
   }
-  return { status: res.status, headers, redirectsToHttps, paths }
+  return { status: res.status, headers: res.headers, redirectsToHttps, paths }
 }
 
 /** Tier 2: proven addresses the name still resolves to, declared ports only. */
@@ -286,6 +280,129 @@ export async function fetchChallenge(
   return r.body.trim() === token ? 'ok' : 'mismatch'
 }
 
+type Socket = {
+  read(p: Uint8Array): Promise<number | null>
+  write(p: Uint8Array): Promise<number>
+  close(): void
+}
+
+async function raceTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('timeout')), timeoutMs)
+      }),
+    ])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+async function writeAll(conn: Socket, bytes: Uint8Array) {
+  for (let at = 0; at < bytes.length;) {
+    at += await conn.write(bytes.subarray(at))
+  }
+}
+
+function concatChunks(chunks: Uint8Array[]): Uint8Array {
+  const size = chunks.reduce((n, c) => n + c.length, 0)
+  const out = new Uint8Array(size)
+  let at = 0
+  for (const chunk of chunks) {
+    out.set(chunk, at)
+    at += chunk.length
+  }
+  return out
+}
+
+async function readResponseText(
+  conn: Socket,
+  timeoutMs: number,
+  maxBytes: number,
+  headersOnly: boolean,
+) {
+  const deadline = Date.now() + timeoutMs
+  const chunks: Uint8Array[] = []
+  let size = 0
+  const buf = new Uint8Array(4096)
+  while (size < maxBytes) {
+    const left = deadline - Date.now()
+    if (left <= 0) throw new Error('timeout')
+    const n = await raceTimeout(conn.read(buf), left)
+    if (n === null) break
+    if (n > 0) {
+      chunks.push(buf.slice(0, n))
+      size += n
+      const text = new TextDecoder().decode(concatChunks(chunks))
+      if (headersOnly && text.includes('\r\n\r\n')) return text
+    }
+  }
+  return new TextDecoder().decode(concatChunks(chunks))
+}
+
+function parseResponse(
+  text: string,
+): { status: number; headers: Record<string, string>; body: string } | null {
+  const at = text.indexOf('\r\n\r\n')
+  if (at < 0) return null
+  const lines = text.slice(0, at).split('\r\n')
+  const status = Number(lines[0]?.split(' ')[1] ?? 0)
+  if (!Number.isFinite(status) || status <= 0) return null
+  const headers: Record<string, string> = {}
+  for (const line of lines.slice(1)) {
+    const colon = line.indexOf(':')
+    if (colon <= 0) continue
+    const name = line.slice(0, colon).trim().toLowerCase()
+    const value = line.slice(colon + 1).trim()
+    headers[name] = headers[name] ? `${headers[name]}, ${value}` : value
+  }
+  return { status, headers, body: text.slice(at + 4) }
+}
+
+/** One HTTP(S) GET bound to a literal address. `host` remains the authority
+    for TLS verification/SNI and Host while `address` alone decides where the
+    socket goes; this is the anti-rebinding primitive tier 1 needs. */
+async function socketGet(
+  address: string,
+  port: number,
+  host: string,
+  hostHeader: string,
+  path: string,
+  secure: boolean,
+  timeoutMs: number,
+  maxBytes: number,
+  headersOnly: boolean,
+): Promise<{ status: number; headers: Record<string, string>; body: string } | null> {
+  let conn: Socket | null = null
+  try {
+    conn = await Deno.connect({
+      hostname: address,
+      port,
+      transport: 'tcp',
+      signal: AbortSignal.timeout(timeoutMs),
+    })
+    if (secure) conn = await Deno.startTls(conn as Deno.TcpConn, { hostname: host })
+    await writeAll(
+      conn,
+      new TextEncoder().encode(
+        `GET ${path} HTTP/1.1\r\nHost: ${hostHeader}\r\nUser-Agent: DutivaSentinel-probe\r\nAccept: */*\r\nConnection: close\r\n\r\n`,
+      ),
+    )
+    const text = await readResponseText(conn, timeoutMs, maxBytes, headersOnly)
+    return parseResponse(text)
+  } catch {
+    return null
+  } finally {
+    try {
+      conn?.close()
+    } catch {
+      // Closed already.
+    }
+  }
+}
+
 /** The live network, in Deno. */
 export const liveNet: Net = {
   async resolve(name) {
@@ -303,10 +420,12 @@ export const liveNet: Net = {
   async connect(address, port, timeoutMs) {
     let conn: Deno.TcpConn | null = null
     try {
-      conn = await Promise.race([
-        Deno.connect({ hostname: address, port, transport: 'tcp' }),
-        new Promise<never>((_, no) => setTimeout(() => no(new Error('timeout')), timeoutMs)),
-      ])
+      conn = await Deno.connect({
+        hostname: address,
+        port,
+        transport: 'tcp',
+        signal: AbortSignal.timeout(timeoutMs),
+      })
       const buf = new Uint8Array(256)
       const n = await Promise.race([
         conn.read(buf),
@@ -327,39 +446,20 @@ export const liveNet: Net = {
     }
   },
   async rawGet(address, port, host, path, timeoutMs) {
-    let conn: Deno.TcpConn | null = null
+    const r = await socketGet(address, port, host, host, path, false, timeoutMs, 8192, false)
+    return r ? { status: r.status, body: r.body } : null
+  },
+  async pinnedGet(address, url, host, timeoutMs) {
     try {
-      conn = await Promise.race([
-        Deno.connect({ hostname: address, port, transport: 'tcp' }),
-        new Promise<never>((_, no) => setTimeout(() => no(new Error('timeout')), timeoutMs)),
-      ])
-      await conn.write(
-        new TextEncoder().encode(
-          `GET ${path} HTTP/1.1\r\nHost: ${host}\r\nUser-Agent: DutivaSentinel-verify\r\nConnection: close\r\n\r\n`,
-        ),
-      )
-      const chunks: Uint8Array[] = []
-      let size = 0
-      const buf = new Uint8Array(4096)
-      while (size < 8192) {
-        const n = await conn.read(buf)
-        if (n === null) break
-        chunks.push(buf.slice(0, n))
-        size += n
-      }
-      const text = new TextDecoder().decode(new Uint8Array(chunks.flatMap((c) => [...c])))
-      const [head, ...rest] = text.split('\r\n\r\n')
-      const status = Number(head.split(' ')[1] ?? 0)
-      return { status, body: rest.join('\r\n\r\n') }
+      const u = new URL(url)
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') return null
+      const secure = u.protocol === 'https:'
+      const port = u.port ? Number(u.port) : secure ? 443 : 80
+      const path = `${u.pathname || '/'}${u.search}`
+      const r = await socketGet(address, port, host, u.host, path, secure, timeoutMs, 16384, true)
+      return r ? { status: r.status, headers: r.headers } : null
     } catch {
       return null
-    } finally {
-      try {
-        conn?.close()
-      } catch {
-        // Closed already.
-      }
     }
   },
-  fetch: (input, init) => fetch(input, init),
 }

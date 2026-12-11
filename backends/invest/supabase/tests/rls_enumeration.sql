@@ -908,6 +908,62 @@ begin
 end $$;
 reset role;
 
+
+-- ---------- invite claim rails -------------------------------------------------
+-- The RPC is service-only, and its count+insert decision is one serialized
+-- database claim. These assertions use small caps so the test stays fast;
+-- the endpoint passes its documented 5/hour and 200/day values.
+set role anon;
+select rlstest.expect_err(
+  'anon cannot call invite claim RPC',
+  'select public.invest_claim_invite(''anon@test.dev'', ''en'', null, null, 5, 200)',
+  '42501'
+);
+reset role;
+
+set role authenticated;
+select set_config('request.jwt.claims',
+  '{"role":"authenticated","sub":"33333333-3333-4333-8333-333333333333","email":"u3@test.dev"}', false);
+select rlstest.expect_err(
+  'member cannot call invite claim RPC',
+  'select public.invest_claim_invite(''member@test.dev'', ''en'', null, null, 5, 200)',
+  '42501'
+);
+reset role;
+
+do $$
+declare
+  r text;
+  n int;
+  all_ok boolean;
+begin
+  delete from public.invest_invite_requests;
+
+  all_ok := true;
+  for i in 1..5 loop
+    select public.invest_claim_invite('invite-source-' || i || '@test.dev', 'en', null, 'source-a', 5, 200)
+      into r;
+    all_ok := all_ok and r = 'ok';
+  end loop;
+  perform rlstest.expect('invite source rail admits first five', all_ok);
+
+  select public.invest_claim_invite('invite-source-6@test.dev', 'en', null, 'source-a', 5, 200)
+    into r;
+  perform rlstest.expect('invite source rail refuses sixth concurrent-capable claim', r = 'limited', r);
+  select count(*) into n from public.invest_invite_requests where ip_hash = 'source-a';
+  perform rlstest.expect('refused invite claim writes no row', n = 5, format('%s rows', n));
+
+  delete from public.invest_invite_requests;
+  select public.invest_claim_invite('invite-day-1@test.dev', 'en', null, null, 5, 2) into r;
+  perform rlstest.expect('invite day rail admits first', r = 'ok', r);
+  select public.invest_claim_invite('invite-day-2@test.dev', 'en', null, null, 5, 2) into r;
+  perform rlstest.expect('invite day rail admits second at cap', r = 'ok', r);
+  select public.invest_claim_invite('invite-day-3@test.dev', 'en', null, null, 5, 2) into r;
+  perform rlstest.expect('invite day rail refuses beyond cap', r = 'limited', r);
+
+  delete from public.invest_invite_requests;
+end $$;
+
 -- ---------- report ---------------------------------------------------------------
 do $$
 declare

@@ -40,7 +40,7 @@ const quietNet: Net = {
   resolve: () => Promise.resolve(['8.8.8.8']),
   connect: () => Promise.resolve({ open: false }),
   rawGet: () => Promise.resolve(null),
-  fetch: () => Promise.reject(new Error('no network in tests')),
+  pinnedGet: () => Promise.resolve(null),
 }
 
 Deno.test('grammar: one action from the whitelist; never resolved, never a free target', () => {
