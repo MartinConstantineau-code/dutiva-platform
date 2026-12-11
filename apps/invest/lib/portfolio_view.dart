@@ -327,6 +327,7 @@ Future<void> _openHoldingDisplayPreferences(
   }
   return showModalBottomSheet(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => SingleChildScrollView(child: panel),
@@ -358,11 +359,7 @@ class _HoldingDisplayPanel extends StatelessWidget {
             Divider(height: Space.xl, color: t.line),
             Text(context.t(S.livePreview), style: TextStyle(color: t.text2)),
             const SizedBox(height: Space.sm),
-            ExcludeSemantics(
-              child: IgnorePointer(
-                child: _HoldingRow(book: book, holding: holding, base: base),
-              ),
-            ),
+            _HoldingRow(book: book, holding: holding, base: base, interactive: false),
           ],
         ),
       ),
@@ -405,10 +402,16 @@ Msg _priceSource(Holding h) => switch (h.priceSource) {
 /// performance, allocation, then the server's stance. The overview can be
 /// reduced; the details sheet keeps the hidden facts available.
 class _HoldingRow extends StatelessWidget {
-  const _HoldingRow({required this.book, required this.holding, required this.base});
+  const _HoldingRow({
+    required this.book,
+    required this.holding,
+    required this.base,
+    this.interactive = true,
+  });
   final Book book;
   final Holding holding;
   final String base;
+  final bool interactive;
 
   @override
   Widget build(BuildContext context) {
@@ -435,8 +438,10 @@ class _HoldingRow extends StatelessWidget {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        key: ValueKey('holding-${h.symbol}'),
-        onTap: () => _openHoldingDetails(context, book: book, holding: h, base: base),
+        key: interactive ? ValueKey('holding-${h.symbol}') : null,
+        onTap: interactive
+            ? () => _openHoldingDetails(context, book: book, holding: h, base: base)
+            : null,
         child: Padding(
           padding: const EdgeInsets.all(Space.lg),
           child: Column(
@@ -570,13 +575,15 @@ class _HoldingRow extends StatelessWidget {
                       Flexible(
                         flex: 2,
                         child: InkWell(
-                          key: ValueKey('holding-reasoning-${h.symbol}'),
+                          key: interactive ? ValueKey('holding-reasoning-${h.symbol}') : null,
                           borderRadius: BorderRadius.circular(Radii.control),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => CallsScreen(book: book, focusSymbol: h.symbol),
-                            ),
-                          ),
+                          onTap: interactive
+                              ? () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => CallsScreen(book: book, focusSymbol: h.symbol),
+                                  ),
+                                )
+                              : null,
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: Space.xs,
@@ -616,7 +623,13 @@ Future<void> _openHoldingDetails(
   required Holding holding,
   required String base,
 }) {
-  final panel = _HoldingDetails(book: book, holding: holding, base: base);
+  final parentNavigator = Navigator.of(context);
+  final panel = _HoldingDetails(
+    book: book,
+    holding: holding,
+    base: base,
+    parentNavigator: parentNavigator,
+  );
   if (MediaQuery.sizeOf(context).width >= wideBreakpoint) {
     return showDialog(
       context: context,
@@ -630,6 +643,7 @@ Future<void> _openHoldingDetails(
   }
   return showModalBottomSheet(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => SingleChildScrollView(child: panel),
@@ -637,11 +651,17 @@ Future<void> _openHoldingDetails(
 }
 
 class _HoldingDetails extends StatelessWidget {
-  const _HoldingDetails({required this.book, required this.holding, required this.base});
+  const _HoldingDetails({
+    required this.book,
+    required this.holding,
+    required this.base,
+    required this.parentNavigator,
+  });
 
   final Book book;
   final Holding holding;
   final String base;
+  final NavigatorState parentNavigator;
 
   @override
   Widget build(BuildContext context) {
@@ -695,9 +715,8 @@ class _HoldingDetails extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () {
-                    final navigator = Navigator.of(context);
-                    navigator.pop();
-                    navigator.push(
+                    Navigator.of(context).pop();
+                    parentNavigator.push(
                       MaterialPageRoute<void>(
                         builder: (_) => CallsScreen(book: book, focusSymbol: h.symbol),
                       ),
