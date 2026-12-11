@@ -2,8 +2,9 @@
 // Today's words (src/surfaces/brief/messages.ts) and Portfolio's
 // (src/surfaces/portfolio/messages.ts) for the portfolio's value, its
 // trend, the holdings and what changed overnight (D20, D21 in its
-// docs/EXPERIENCE.md). Authored French from the web app, not
-// self-authored here. Keep in step with the web catalogue.
+// docs/EXPERIENCE.md), with the native holding cards' detail words beside
+// them. Web strings carry the web's authored French; native additions are
+// marked self-authored. Keep the ported strings in step with the web catalogue.
 
 part of '../../invest.dart';
 
@@ -64,6 +65,22 @@ abstract final class InvestPortfolio {
   static const gainShort = Msg('Gain or loss', 'Gain ou perte');
   static const shareShort = Msg('Share', 'Part');
   static const target = Msg('Target', 'Cible');
+  static const portfolioWeight = Msg(
+    'Portfolio weight',
+    'Poids dans le portefeuille',
+  ); // [FR self-authored]
+  static const performance = Msg('Performance', 'Performance'); // [FR self-authored]
+  static const costBasis = Msg('Cost basis', 'Coût de revient'); // [FR self-authored]
+  static const quantity = Msg('Quantity', 'Quantité'); // [FR self-authored]
+  static const amountsIn = Msg('Amounts shown in', 'Montants affichés en'); // [FR self-authored]
+  static const priceSource = Msg('Price source', 'Source du cours'); // [FR self-authored]
+  static const livePrice = Msg('Latest price', 'Dernier cours'); // [FR self-authored]
+  static const holdingDetails = Msg(
+    'Holding details',
+    'Détails du placement',
+  ); // [FR self-authored]
+  static const noLiveCall = Msg('No live call', 'Aucun appel en cours'); // [FR self-authored]
+  static const viewReasoning = Msg('View reasoning', 'Voir le raisonnement'); // [FR self-authored]
   static const fromLastTrade = Msg('Your last trade', 'Votre dernière opération');
   static const fromPaid = Msg('What you paid', 'Prix payé');
   static const noLivePrice = Msg(

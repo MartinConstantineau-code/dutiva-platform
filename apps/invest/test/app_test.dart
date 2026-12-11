@@ -34,6 +34,10 @@ Future<(Book, Prefs, Map<String, String?>)> pumpApp(
   String? language = 'en',
   bool preview = false,
   AccessSettings access = const AccessSettings(),
+  HoldingDensity holdingsDensity = HoldingDensity.comfortable,
+  bool holdingPerformance = true,
+  bool holdingAllocation = true,
+  bool holdingGuidance = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -42,6 +46,10 @@ Future<(Book, Prefs, Map<String, String?>)> pumpApp(
   final prefs = Prefs(
     themeMode: theme,
     language: language,
+    holdingsDensity: holdingsDensity,
+    holdingPerformance: holdingPerformance,
+    holdingAllocation: holdingAllocation,
+    holdingGuidance: holdingGuidance,
     access: access,
     write: (k, v) async => written[k] = v,
   );
@@ -325,7 +333,7 @@ void main() {
     testWidgets('Portfolio: the value against what was paid, cash apart, biggest share first', (
       tester,
     ) async {
-      await pumpApp(tester);
+      await pumpApp(tester, holdingsDensity: HoldingDensity.detailed);
       await openPortfolio(tester);
       expect(find.text(r'CA$11,628.00'), findsOneWidget);
       expect(
@@ -337,9 +345,121 @@ void main() {
       final second = tester.getTopLeft(find.text('VTI').first);
       expect(first.dy, lessThan(second.dy));
       expect(find.text(r'+9.5% · CA$324.00'), findsOneWidget);
+      expect(find.text(InvestPortfolio.costBasis.en), findsNWidgets(2));
+      expect(find.text(r'CA$3,420.00'), findsOneWidget);
       expect(find.text('Target 40%'), findsOneWidget);
       // Priced at what was paid: said, with why on hover or long-press.
       expect(find.text(InvestPortfolio.fromPaid.en), findsOneWidget);
+    });
+
+    testWidgets('a holding card keeps identity, performance, weight and guidance together', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openPortfolio(tester);
+      final card = find.byKey(const ValueKey('holding-XEQT.TO'));
+      await tester.scrollUntilVisible(card, 200);
+      expect(card, findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('XEQT.TO')), findsOneWidget);
+      expect(
+        find.descendant(of: card, matching: find.text('iShares Core Equity ETF Portfolio')),
+        findsOneWidget,
+      );
+      expect(find.descendant(of: card, matching: find.text(r'CA$3,744.00')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text(r'+9.5% · CA$324.00')), findsOneWidget);
+      expect(
+        find.descendant(of: card, matching: find.text(InvestPortfolio.portfolioWeight.en)),
+        findsOneWidget,
+      );
+      expect(find.descendant(of: card, matching: find.text('32.2%')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('Hold')), findsOneWidget);
+      expect(
+        find.descendant(of: card, matching: find.text(InvestPortfolio.viewReasoning.en)),
+        findsOneWidget,
+      );
+      // Comfortable is the default: detail fields wait inside the holding's details.
+      expect(find.descendant(of: card, matching: find.text('Target 40%')), findsNothing);
+
+      await tester.ensureVisible(card);
+      await tester.pumpAndSettle();
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+      expect(find.text(InvestPortfolio.costBasis.en), findsOneWidget);
+      expect(find.text(r'CA$3,420.00'), findsOneWidget);
+      expect(find.text(InvestPortfolio.quantity.en), findsOneWidget);
+      expect(find.text(InvestPortfolio.target.en), findsOneWidget);
+      expect(find.text('40%'), findsOneWidget);
+      expect(find.text(InvestPortfolio.livePrice.en), findsOneWidget);
+    });
+
+    testWidgets('focus density reduces a holding card without losing guidance', (tester) async {
+      await pumpApp(tester, holdingsDensity: HoldingDensity.focus);
+      await openPortfolio(tester);
+      final card = find.byKey(const ValueKey('holding-XEQT.TO'));
+      await tester.scrollUntilVisible(card, 200);
+      expect(find.descendant(of: card, matching: find.text('XEQT.TO')), findsOneWidget);
+      expect(
+        find.descendant(of: card, matching: find.text('iShares Core Equity ETF Portfolio')),
+        findsNothing,
+      );
+      expect(find.descendant(of: card, matching: find.text('+9.5%')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text(r'+9.5% · CA$324.00')), findsNothing);
+      expect(
+        find.descendant(of: card, matching: find.text(InvestPortfolio.portfolioWeight.en)),
+        findsNothing,
+      );
+      expect(find.descendant(of: card, matching: find.text('Hold')), findsOneWidget);
+      expect(
+        find.descendant(of: card, matching: find.text(InvestPortfolio.viewReasoning.en)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('hidden holding groups stay available in the holding details', (tester) async {
+      await pumpApp(
+        tester,
+        holdingPerformance: false,
+        holdingAllocation: false,
+        holdingGuidance: false,
+      );
+      await openPortfolio(tester);
+      final card = find.byKey(const ValueKey('holding-XEQT.TO'));
+      await tester.scrollUntilVisible(card, 200);
+      expect(find.descendant(of: card, matching: find.textContaining('+9.5%')), findsNothing);
+      expect(
+        find.descendant(of: card, matching: find.text(InvestPortfolio.portfolioWeight.en)),
+        findsNothing,
+      );
+      expect(find.descendant(of: card, matching: find.text('Hold')), findsNothing);
+
+      await tester.ensureVisible(card);
+      await tester.pumpAndSettle();
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+      expect(find.text(InvestPortfolio.performance.en), findsOneWidget);
+      expect(find.textContaining(r'+9.5% · CA$324.00'), findsOneWidget);
+      expect(find.text(InvestPortfolio.portfolioWeight.en), findsOneWidget);
+      expect(find.text('Hold'), findsOneWidget);
+    });
+
+    testWidgets('holding display preferences open from holdings with a live preview', (
+      tester,
+    ) async {
+      await pumpApp(tester, language: 'fr');
+      await openPortfolio(tester, french: true);
+      final button = find.byKey(const ValueKey('holding-display-button'));
+      await tester.scrollUntilVisible(button, 200);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+
+      expect(find.text(S.displayPreferences.fr), findsOneWidget);
+      expect(find.text(S.livePreview.fr), findsOneWidget);
+      expect(find.byKey(const ValueKey('holding-performance-toggle')), findsOneWidget);
+      expect(find.text('iShares Core Equity ETF Portfolio'), findsWidgets);
+
+      await tester.tap(find.text(S.densityFocus.fr));
+      await tester.pumpAndSettle();
+      expect(find.text('iShares Core Equity ETF Portfolio'), findsNothing);
     });
 
     testWidgets('holdings stay bounded behind a counted show-all line', (tester) async {
@@ -352,6 +472,7 @@ void main() {
         assetClass: 'etf',
         quantity: '1',
         value: '100.00',
+        cost: '99.00',
         gain: '1.00',
         gainChange: const ValueChange(direction: 'up', pct: '1.0'),
         sharePct: '0.8',
@@ -961,6 +1082,33 @@ void main() {
       expect(written[themeKey], isNull);
     });
 
+    testWidgets('display density and holding groups are chosen in Your plan', (tester) async {
+      final (_, prefs, written) = await pumpApp(tester);
+      await openYou(tester);
+      await tester.scrollUntilVisible(find.text(S.displayPreferences.en), 200);
+      expect(prefs.holdingsDensity, HoldingDensity.comfortable);
+      await tester.scrollUntilVisible(find.text(S.densityDetailed.en), 200);
+      await tester.ensureVisible(find.text(S.densityDetailed.en));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(S.densityDetailed.en));
+      await tester.pumpAndSettle();
+      expect(prefs.holdingsDensity, HoldingDensity.detailed);
+      expect(written[holdingsDensityKey], 'detailed');
+
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('holding-performance-toggle')),
+        200,
+      );
+      await tester.tap(find.byKey(const ValueKey('holding-performance-toggle')));
+      await tester.pumpAndSettle();
+      expect(prefs.holdingPerformance, isFalse);
+      expect(written[holdingPerformanceKey], 'off');
+      await tester.tap(find.byKey(const ValueKey('holding-performance-toggle')));
+      await tester.pumpAndSettle();
+      expect(prefs.holdingPerformance, isTrue);
+      expect(written[holdingPerformanceKey], isNull);
+    });
+
     testWidgets('sign-out lives on You and confirms first', (tester) async {
       final core = FakeCore();
       await pumpApp(tester, core: core);
@@ -1002,6 +1150,15 @@ void main() {
       expect((p.themeMode, p.language, p.locale), (ThemeMode.system, null, null));
       final q = Prefs.fromStored(theme: 'dark', language: 'fr', write: (_, _) async {});
       expect((q.themeMode, q.locale?.languageCode), (ThemeMode.dark, 'fr'));
+      final density = Prefs.fromStored(
+        holdingsDensity: 'detailed',
+        holdingPerformance: false,
+        write: (_, _) async {},
+      );
+      expect(density.holdingsDensity, HoldingDensity.detailed);
+      expect(density.holdingPerformance, isFalse);
+      final unknownDensity = Prefs.fromStored(holdingsDensity: 'sparse', write: (_, _) async {});
+      expect(unknownDensity.holdingsDensity, HoldingDensity.comfortable);
       final access = AccessSettings.fromStored(
         (key) => key == 'invest.hide_counts' ? 'on' : null,
         'invest',

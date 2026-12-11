@@ -18,6 +18,7 @@ import 'amounts.dart';
 import 'sections.dart';
 import 'book.dart';
 import 'calls_screen.dart';
+import 'settings.dart';
 import 'strings.dart';
 
 /// An arrow for a direction, never a colour (D20).
@@ -233,9 +234,8 @@ class PortfolioHero extends StatelessWidget {
 
 bool _isZero(String amount) => !amount.contains(RegExp('[1-9]'));
 
-/// Every holding, biggest share first (D21): name first, ticker second,
-/// its value, gain or loss, and share. On a phone the value rides under
-/// the name so everything fits 360 px.
+/// Every holding, biggest share first (D21), as a bounded set of
+/// self-contained cards.
 class HoldingsCard extends StatelessWidget {
   const HoldingsCard({super.key, required this.book});
   final Book book;
@@ -255,9 +255,27 @@ class HoldingsCard extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-              child: Text(
-                context.t(InvestPortfolio.holdings),
-                style: const TextStyle(fontWeight: FontWeight.w600),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      context.t(InvestPortfolio.holdings),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey('holding-display-button'),
+                    tooltip: context.t(S.displayPreferences),
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(LucideIcons.slidersHorizontal, size: 18, color: t.text2),
+                    onPressed: () => _openHoldingDisplayPreferences(
+                      context,
+                      book: book,
+                      holding: p.holdings.first,
+                      base: p.baseCurrency,
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: Space.sm),
@@ -269,12 +287,9 @@ class HoldingsCard extends StatelessWidget {
               cap: 3,
               showAllLabel: () => cappedShowAll(context, p.holdings.length),
               showFewerLabel: context.t(InvestCommon.showFewer),
-              row: (i) => Column(
-                children: [
-                  if (i > 0)
-                    Divider(height: 1, color: t.line, indent: Space.lg, endIndent: Space.lg),
-                  _HoldingRow(book: book, holding: p.holdings[i], base: p.baseCurrency),
-                ],
+              row: (i) => Padding(
+                padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.sm),
+                child: _HoldingRow(book: book, holding: p.holdings[i], base: p.baseCurrency),
               ),
             ),
             if (p.unconverted.isNotEmpty)
@@ -292,8 +307,38 @@ class HoldingsCard extends StatelessWidget {
   }
 }
 
-class _HoldingRow extends StatelessWidget {
-  const _HoldingRow({required this.book, required this.holding, required this.base});
+Future<void> _openHoldingDisplayPreferences(
+  BuildContext context, {
+  required Book book,
+  required Holding holding,
+  required String base,
+}) {
+  final panel = _HoldingDisplayPanel(book: book, holding: holding, base: base);
+  if (MediaQuery.sizeOf(context).width >= wideBreakpoint) {
+    return showDialog(
+      context: context,
+      builder: (_) => Dialog(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: SingleChildScrollView(child: panel),
+        ),
+      ),
+    );
+  }
+  return showModalBottomSheet(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => SingleChildScrollView(child: panel),
+  );
+}
+
+/// Display controls beside the card they reshape, so a change is seen
+/// before the sheet closes rather than discovered somewhere else.
+class _HoldingDisplayPanel extends StatelessWidget {
+  const _HoldingDisplayPanel({required this.book, required this.holding, required this.base});
+
   final Book book;
   final Holding holding;
   final String base;
@@ -301,90 +346,416 @@ class _HoldingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(context.t(S.displayPreferences), style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: Space.lg),
+            HoldingDisplayControls(prefs: PrefsScope.of(context), showTitle: false),
+            Divider(height: Space.xl, color: t.line),
+            Text(context.t(S.livePreview), style: TextStyle(color: t.text2)),
+            const SizedBox(height: Space.sm),
+            _HoldingRow(book: book, holding: holding, base: base, interactive: false),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _signedPct(BuildContext context, ValueChange change) => change.direction == 'flat'
+    ? formatPct('0.0', french: context.isFrench)
+    : '${change.direction == 'up' ? '+' : '−'}${formatPct(change.pct, french: context.isFrench)}';
+
+String? _performanceLine(
+  BuildContext context,
+  Book book,
+  Holding h,
+  String base, {
+  required bool amount,
+}) {
+  final parts = [
+    if (h.gainChange != null) _signedPct(context, h.gainChange!),
+    if (amount && h.gain != null && !book.amountsHidden)
+      formatMoney(h.gain!, base, french: context.isFrench),
+  ];
+  return parts.isEmpty ? null : parts.join(' · ');
+}
+
+double _shareProgress(String? pct) {
+  final value = double.tryParse(pct ?? '');
+  if (value == null) return 0;
+  return (value / 100).clamp(0.0, 1.0).toDouble();
+}
+
+Msg _priceSource(Holding h) => switch (h.priceSource) {
+  'last_price' => InvestPortfolio.fromLastTrade,
+  'avg_cost' => InvestPortfolio.fromPaid,
+  _ => InvestPortfolio.livePrice,
+};
+
+/// One holding as one predictable component: identity, value and
+/// performance, allocation, then the server's stance. The overview can be
+/// reduced; the details sheet keeps the hidden facts available.
+class _HoldingRow extends StatelessWidget {
+  const _HoldingRow({
+    required this.book,
+    required this.holding,
+    required this.base,
+    this.interactive = true,
+  });
+  final Book book;
+  final Holding holding;
+  final String base;
+  final bool interactive;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    final prefs = PrefsScope.of(context);
     final h = holding;
+    final density = prefs.holdingsDensity;
+    final detailed = density == HoldingDensity.detailed;
+    final comfortable = density != HoldingDensity.focus;
     final value = h.value;
-    final gain = h.gain;
     final gc = h.gainChange;
-    final source = switch (h.priceSource) {
-      'last_price' => InvestPortfolio.fromLastTrade,
-      'avg_cost' => InvestPortfolio.fromPaid,
-      _ => null,
+    final changeColor = switch (gc?.direction) {
+      'up' => t.pos,
+      'down' => t.neg,
+      _ => t.text2,
     };
-    final label = TextStyle(color: t.text3, fontSize: TypeScale.label);
+    final performance = _performanceLine(context, book, h, base, amount: comfortable);
+    final showAllocation = prefs.holdingAllocation && comfortable;
     final call = callFor(book, h.assetClass, h.symbol);
+    final label = TextStyle(color: t.text3, fontSize: TypeScale.label);
+
+    return Card(
+      color: t.raised,
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: interactive ? ValueKey('holding-${h.symbol}') : null,
+        onTap: interactive
+            ? () => _openHoldingDetails(context, book: book, holding: h, base: base)
+            : null,
+        child: Padding(
+          padding: const EdgeInsets.all(Space.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          h.symbol,
+                          style: const TextStyle(
+                            fontSize: TypeScale.title,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (comfortable && h.name != h.symbol)
+                          Text(
+                            h.name,
+                            style: TextStyle(color: t.text2, fontSize: TypeScale.bodySmall),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Icon(LucideIcons.chevronRight, size: 18, color: t.text3),
+                ],
+              ),
+              const SizedBox(height: Space.sm),
+              Text(
+                value == null ? '—' : shownMoney(context, book, value, base),
+                style: dataStyle(size: TypeScale.input, weight: FontWeight.w600, color: t.text1),
+              ),
+              if (prefs.holdingPerformance && performance != null) ...[
+                const SizedBox(height: Space.xs),
+                Row(
+                  children: [
+                    if (gc != null) ?_arrow(gc.direction, changeColor),
+                    if (gc != null && gc.direction != 'flat') const SizedBox(width: Space.xs),
+                    Flexible(
+                      child: Text(
+                        performance,
+                        style: dataStyle(size: TypeScale.bodySmall, color: changeColor),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              if (showAllocation) ...[
+                const SizedBox(height: Space.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        context.t(InvestPortfolio.portfolioWeight),
+                        style: TextStyle(color: t.text2, fontSize: TypeScale.bodySmall),
+                      ),
+                    ),
+                    Text(
+                      h.sharePct == null ? '—' : formatPct(h.sharePct!, french: context.isFrench),
+                      style: dataStyle(size: TypeScale.bodySmall, color: t.text1),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Space.xs),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(Radii.pill),
+                  child: ExcludeSemantics(
+                    child: LinearProgressIndicator(
+                      value: _shareProgress(h.sharePct),
+                      minHeight: 4,
+                      backgroundColor: t.signalSoft,
+                      valueColor: AlwaysStoppedAnimation(t.signal),
+                    ),
+                  ),
+                ),
+                if (detailed && h.targetPct != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.xs),
+                    child: Text(
+                      '${context.t(InvestPortfolio.target)} ${formatPct(h.targetPct!, french: context.isFrench)}',
+                      style: label,
+                    ),
+                  ),
+              ],
+              if (detailed) ...[
+                const SizedBox(height: Space.md),
+                _DetailLine(
+                  label: context.t(InvestPortfolio.costBasis),
+                  value: h.cost == null ? '—' : shownMoney(context, book, h.cost!, base),
+                ),
+                _DetailLine(label: context.t(InvestPortfolio.quantity), value: h.quantity),
+                _DetailLine(label: context.t(InvestCallCopy.account), value: h.accountName),
+                _DetailLine(label: context.t(InvestPortfolio.amountsIn), value: base),
+                _DetailLine(
+                  label: context.t(InvestPortfolio.priceSource),
+                  value: context.t(_priceSource(h)),
+                ),
+              ],
+              if (prefs.holdingGuidance) ...[
+                Divider(height: Space.xl, color: t.line),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Icon(
+                            LucideIcons.circleDashed,
+                            size: 15,
+                            color: call == null ? t.text3 : t.signal,
+                          ),
+                          const SizedBox(width: Space.xs),
+                          Flexible(
+                            child: Text(
+                              call == null
+                                  ? context.t(InvestPortfolio.noLiveCall)
+                                  : context.t(investCallStance(call.stance)),
+                              style: TextStyle(
+                                color: call == null ? t.text3 : t.text1,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (call != null) ...[
+                      const SizedBox(width: Space.sm),
+                      Flexible(
+                        flex: 2,
+                        child: InkWell(
+                          key: interactive ? ValueKey('holding-reasoning-${h.symbol}') : null,
+                          borderRadius: BorderRadius.circular(Radii.control),
+                          onTap: interactive
+                              ? () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => CallsScreen(book: book, focusSymbol: h.symbol),
+                                  ),
+                                )
+                              : null,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: Space.xs,
+                              vertical: Space.xs,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    context.t(InvestPortfolio.viewReasoning),
+                                    textAlign: TextAlign.end,
+                                    style: TextStyle(color: t.signal, fontWeight: FontWeight.w600),
+                                  ),
+                                ),
+                                Icon(LucideIcons.chevronRight, size: 16, color: t.signal),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> _openHoldingDetails(
+  BuildContext context, {
+  required Book book,
+  required Holding holding,
+  required String base,
+}) {
+  final parentNavigator = Navigator.of(context);
+  final panel = _HoldingDetails(
+    book: book,
+    holding: holding,
+    base: base,
+    parentNavigator: parentNavigator,
+  );
+  if (MediaQuery.sizeOf(context).width >= wideBreakpoint) {
+    return showDialog(
+      context: context,
+      builder: (_) => Dialog(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: SingleChildScrollView(child: panel),
+        ),
+      ),
+    );
+  }
+  return showModalBottomSheet(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => SingleChildScrollView(child: panel),
+  );
+}
+
+class _HoldingDetails extends StatelessWidget {
+  const _HoldingDetails({
+    required this.book,
+    required this.holding,
+    required this.base,
+    required this.parentNavigator,
+  });
+
+  final Book book;
+  final Holding holding;
+  final String base;
+  final NavigatorState parentNavigator;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    final h = holding;
+    final call = callFor(book, h.assetClass, h.symbol);
+    final performance = _performanceLine(context, book, h, base, amount: true) ?? '—';
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(h.symbol, style: Theme.of(context).textTheme.titleLarge),
+            if (h.name != h.symbol) Text(h.name, style: TextStyle(color: t.text2)),
+            const SizedBox(height: Space.lg),
+            _DetailLine(
+              label: context.t(InvestPortfolio.value),
+              value: h.value == null ? '—' : shownMoney(context, book, h.value!, base),
+            ),
+            _DetailLine(label: context.t(InvestPortfolio.performance), value: performance),
+            _DetailLine(
+              label: context.t(InvestPortfolio.costBasis),
+              value: h.cost == null ? '—' : shownMoney(context, book, h.cost!, base),
+            ),
+            _DetailLine(
+              label: context.t(InvestPortfolio.portfolioWeight),
+              value: h.sharePct == null ? '—' : formatPct(h.sharePct!, french: context.isFrench),
+            ),
+            if (h.targetPct != null)
+              _DetailLine(
+                label: context.t(InvestPortfolio.target),
+                value: formatPct(h.targetPct!, french: context.isFrench),
+              ),
+            _DetailLine(label: context.t(InvestPortfolio.quantity), value: h.quantity),
+            _DetailLine(label: context.t(InvestCallCopy.account), value: h.accountName),
+            _DetailLine(label: context.t(InvestPortfolio.amountsIn), value: base),
+            _DetailLine(
+              label: context.t(InvestPortfolio.priceSource),
+              value: context.t(_priceSource(h)),
+            ),
+            _DetailLine(
+              label: context.t(InvestCallCopy.title),
+              value: call == null
+                  ? context.t(InvestPortfolio.noLiveCall)
+                  : context.t(investCallStance(call.stance)),
+            ),
+            if (call != null)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    parentNavigator.push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => CallsScreen(book: book, focusSymbol: h.symbol),
+                      ),
+                    );
+                  },
+                  child: Text(context.t(InvestPortfolio.viewReasoning)),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DetailLine extends StatelessWidget {
+  const _DetailLine({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
+      padding: const EdgeInsets.only(bottom: Space.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(h.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                Text(
-                  h.name == h.symbol ? h.accountName : '${h.symbol} · ${h.accountName}',
-                  style: TextStyle(color: t.text2, fontSize: TypeScale.bodySmall),
-                ),
-                if (call != null) ...[
-                  const SizedBox(height: Space.xs),
-                  InkWell(
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => CallsScreen(book: book, focusSymbol: h.symbol),
-                      ),
-                    ),
-                    child: Text(
-                      context.t(investCallStance(call.stance)),
-                      style: TextStyle(
-                        color: t.signal,
-                        fontSize: TypeScale.bodySmall,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: Space.xs),
-                Text(
-                  value == null ? '—' : shownMoney(context, book, value, base),
-                  style: dataStyle(color: t.text1),
-                ),
-                if (source != null)
-                  Tooltip(
-                    message: context.t(InvestPortfolio.noLivePrice),
-                    child: Text(context.t(source), style: label),
-                  ),
-              ],
-            ),
+            child: Text(label, style: TextStyle(color: t.text2)),
           ),
           const SizedBox(width: Space.md),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(context.t(InvestPortfolio.gainShort), style: label),
-              Text(
-                [
-                  if (gc != null)
-                    gc.direction == 'flat'
-                        ? formatPct('0.0', french: context.isFrench)
-                        : '${gc.direction == 'up' ? '+' : '−'}${formatPct(gc.pct, french: context.isFrench)}',
-                  if (gain != null && !book.amountsHidden)
-                    formatMoney(gain, base, french: context.isFrench),
-                ].join(' · '),
-                style: dataStyle(size: TypeScale.bodySmall, color: t.text2),
-              ),
-              const SizedBox(height: Space.xs),
-              Text(context.t(InvestPortfolio.shareShort), style: label),
-              Text(
-                h.sharePct == null ? '—' : formatPct(h.sharePct!, french: context.isFrench),
-                style: dataStyle(size: TypeScale.bodySmall, color: t.text2),
-              ),
-              if (h.targetPct != null)
-                Text(
-                  '${context.t(InvestPortfolio.target)} ${formatPct(h.targetPct!, french: context.isFrench)}',
-                  style: label,
-                ),
-            ],
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: dataStyle(size: TypeScale.bodySmall, color: t.text1),
+            ),
           ),
         ],
       ),

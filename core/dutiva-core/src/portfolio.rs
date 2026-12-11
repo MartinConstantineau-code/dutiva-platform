@@ -195,6 +195,9 @@ pub struct HoldingView {
     /// What it is worth in the base currency, two decimals; none without
     /// a rate.
     pub value: Option<String>,
+    /// What was paid for it in the base currency, two decimals; none without
+    /// a rate.
+    pub cost: Option<String>,
     /// Value less what was paid, signed, in the base currency.
     pub gain: Option<String>,
     /// The gain against what was paid.
@@ -406,6 +409,7 @@ fn holding_view(
         asset_class: p.asset_class.clone(),
         quantity: p.quantity.trim().to_string(),
         value: value.map(money),
+        cost: cost.map(money),
         gain: gain.map(money),
         gain_change,
         share_pct: None,
@@ -996,9 +1000,11 @@ mod tests {
         let v = s.portfolio().unwrap();
         let by = |sym: &str| v.holdings.iter().find(|h| h.symbol == sym).unwrap();
         assert_eq!(by("A").value.as_deref(), Some("250.00"));
+        assert_eq!(by("A").cost.as_deref(), Some("200.00"));
         assert_eq!(by("A").price_source, "snapshot");
         assert_eq!(by("A").name, "A fund");
         assert_eq!(by("C").value.as_deref(), Some("48.00"));
+        assert_eq!(by("C").cost.as_deref(), Some("40.00"));
         assert_eq!(by("C").price_source, "last_price");
         assert_eq!(by("B").value.as_deref(), Some("150.00"));
         assert_eq!(by("B").price_source, "avg_cost");

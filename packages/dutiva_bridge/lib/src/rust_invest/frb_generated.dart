@@ -5888,7 +5888,7 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
   Holding dco_decode_holding(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 13) throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
+    if (arr.length != 14) throw Exception('unexpected arr length: expect 14 but see ${arr.length}');
     return Holding(
       id: dco_decode_String(arr[0]),
       accountId: dco_decode_String(arr[1]),
@@ -5898,11 +5898,12 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
       assetClass: dco_decode_String(arr[5]),
       quantity: dco_decode_String(arr[6]),
       value: dco_decode_opt_String(arr[7]),
-      gain: dco_decode_opt_String(arr[8]),
-      gainChange: dco_decode_opt_box_autoadd_value_change(arr[9]),
-      sharePct: dco_decode_opt_String(arr[10]),
-      targetPct: dco_decode_opt_String(arr[11]),
-      priceSource: dco_decode_String(arr[12]),
+      cost: dco_decode_opt_String(arr[8]),
+      gain: dco_decode_opt_String(arr[9]),
+      gainChange: dco_decode_opt_box_autoadd_value_change(arr[10]),
+      sharePct: dco_decode_opt_String(arr[11]),
+      targetPct: dco_decode_opt_String(arr[12]),
+      priceSource: dco_decode_String(arr[13]),
     );
   }
 
@@ -8353,6 +8354,7 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
     var var_assetClass = sse_decode_String(deserializer);
     var var_quantity = sse_decode_String(deserializer);
     var var_value = sse_decode_opt_String(deserializer);
+    var var_cost = sse_decode_opt_String(deserializer);
     var var_gain = sse_decode_opt_String(deserializer);
     var var_gainChange = sse_decode_opt_box_autoadd_value_change(deserializer);
     var var_sharePct = sse_decode_opt_String(deserializer);
@@ -8367,6 +8369,7 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
       assetClass: var_assetClass,
       quantity: var_quantity,
       value: var_value,
+      cost: var_cost,
       gain: var_gain,
       gainChange: var_gainChange,
       sharePct: var_sharePct,
@@ -11040,6 +11043,7 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
     sse_encode_String(self.assetClass, serializer);
     sse_encode_String(self.quantity, serializer);
     sse_encode_opt_String(self.value, serializer);
+    sse_encode_opt_String(self.cost, serializer);
     sse_encode_opt_String(self.gain, serializer);
     sse_encode_opt_box_autoadd_value_change(self.gainChange, serializer);
     sse_encode_opt_String(self.sharePct, serializer);

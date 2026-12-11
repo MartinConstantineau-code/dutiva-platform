@@ -44236,6 +44236,11 @@ data class Holding (
     var `value`: kotlin.String?
     ,
     /**
+     * What was paid for the holding; none without an exchange rate.
+     */
+    var `cost`: kotlin.String?
+    ,
+    /**
      * Value less what was paid, signed.
      */
     var `gain`: kotlin.String?
@@ -44281,6 +44286,7 @@ public object FfiConverterTypeHolding: FfiConverterRustBuffer<Holding> {
             FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
             FfiConverterOptionalTypeValueChange.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
@@ -44297,6 +44303,7 @@ public object FfiConverterTypeHolding: FfiConverterRustBuffer<Holding> {
             FfiConverterString.allocationSize(value.`assetClass`) +
             FfiConverterString.allocationSize(value.`quantity`) +
             FfiConverterOptionalString.allocationSize(value.`value`) +
+            FfiConverterOptionalString.allocationSize(value.`cost`) +
             FfiConverterOptionalString.allocationSize(value.`gain`) +
             FfiConverterOptionalTypeValueChange.allocationSize(value.`gainChange`) +
             FfiConverterOptionalString.allocationSize(value.`sharePct`) +
@@ -44313,6 +44320,7 @@ public object FfiConverterTypeHolding: FfiConverterRustBuffer<Holding> {
             FfiConverterString.write(value.`assetClass`, buf)
             FfiConverterString.write(value.`quantity`, buf)
             FfiConverterOptionalString.write(value.`value`, buf)
+            FfiConverterOptionalString.write(value.`cost`, buf)
             FfiConverterOptionalString.write(value.`gain`, buf)
             FfiConverterOptionalTypeValueChange.write(value.`gainChange`, buf)
             FfiConverterOptionalString.write(value.`sharePct`, buf)

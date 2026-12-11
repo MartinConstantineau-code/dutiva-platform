@@ -561,6 +561,26 @@ abstract final class S {
   // Language names stay in their own language.
   static const english = Msg('English', 'English');
   static const french = Msg('Français', 'Français');
+  static const displayPreferences = Msg(
+    'Display preferences',
+    'Préférences d’affichage',
+  ); // [FR self-authored]
+  static const densityFocus = Msg('Focus', 'Concentration'); // [FR self-authored]
+  static const densityComfortable = Msg('Comfortable', 'Confortable'); // [FR self-authored]
+  static const densityDetailed = Msg('Detailed', 'Détaillé'); // [FR self-authored]
+  static const showHoldingPerformance = Msg(
+    'Show investment performance',
+    'Afficher la performance des placements',
+  ); // [FR self-authored]
+  static const showHoldingAllocation = Msg(
+    'Show portfolio allocation',
+    'Afficher la répartition du portefeuille',
+  ); // [FR self-authored]
+  static const showHoldingGuidance = Msg(
+    'Show investment guidance',
+    'Afficher l’orientation des placements',
+  ); // [FR self-authored]
+  static const livePreview = Msg('Live preview', 'Aperçu en direct'); // [FR self-authored]
   static const coreVersion = InvestLedger.coreVersion;
 
   // Recording [FR self-authored, except the kinds and Cancel]

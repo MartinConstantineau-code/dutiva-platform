@@ -21,6 +21,21 @@ const themeKey = 'invest.theme';
 const languageKey = 'invest.language';
 const lockKey = 'invest.lock';
 const checkupsCompactKey = 'invest.checkups-compact';
+const holdingsDensityKey = 'invest.holdings-density';
+const holdingPerformanceKey = 'invest.holding-performance';
+const holdingAllocationKey = 'invest.holding-allocation';
+const holdingGuidanceKey = 'invest.holding-guidance';
+
+/// How much a holding's overview card says before its details are opened.
+enum HoldingDensity {
+  focus,
+  comfortable,
+  detailed;
+
+  static HoldingDensity parse(String? stored) =>
+      HoldingDensity.values.where((density) => density.name == stored).firstOrNull ??
+      HoldingDensity.comfortable;
+}
 
 typedef PrefWriter = Future<void> Function(String key, String? value);
 
@@ -30,6 +45,10 @@ class Prefs extends ChangeNotifier {
     this.language,
     this.lock = false,
     this.checkupsCompact = false,
+    this.holdingsDensity = HoldingDensity.comfortable,
+    this.holdingPerformance = true,
+    this.holdingAllocation = true,
+    this.holdingGuidance = true,
     this.access = const AccessSettings(),
     required this.write,
   });
@@ -40,11 +59,19 @@ class Prefs extends ChangeNotifier {
     String? language,
     bool lock = false,
     bool checkupsCompact = false,
+    String? holdingsDensity,
+    bool holdingPerformance = true,
+    bool holdingAllocation = true,
+    bool holdingGuidance = true,
     AccessSettings access = const AccessSettings(),
     required PrefWriter write,
   }) => Prefs(
     lock: lock,
     checkupsCompact: checkupsCompact,
+    holdingsDensity: HoldingDensity.parse(holdingsDensity),
+    holdingPerformance: holdingPerformance,
+    holdingAllocation: holdingAllocation,
+    holdingGuidance: holdingGuidance,
     access: access,
     themeMode: ThemeMode.values.where((m) => m.name == theme).firstOrNull ?? ThemeMode.system,
     language: language == 'en' || language == 'fr' ? language : null,
@@ -87,6 +114,42 @@ class Prefs extends ChangeNotifier {
     checkupsCompact = on;
     notifyListeners();
     await write(checkupsCompactKey, on ? 'on' : null);
+  }
+
+  /// How much each holding's overview card says.
+  HoldingDensity holdingsDensity;
+
+  Future<void> setHoldingsDensity(HoldingDensity density) async {
+    holdingsDensity = density;
+    notifyListeners();
+    await write(holdingsDensityKey, density == HoldingDensity.comfortable ? null : density.name);
+  }
+
+  /// Overview cards include the gain or loss group.
+  bool holdingPerformance;
+
+  Future<void> setHoldingPerformance(bool on) async {
+    holdingPerformance = on;
+    notifyListeners();
+    await write(holdingPerformanceKey, on ? null : 'off');
+  }
+
+  /// Overview cards include the portfolio weight group.
+  bool holdingAllocation;
+
+  Future<void> setHoldingAllocation(bool on) async {
+    holdingAllocation = on;
+    notifyListeners();
+    await write(holdingAllocationKey, on ? null : 'off');
+  }
+
+  /// Overview cards include the server's stance and reasoning link.
+  bool holdingGuidance;
+
+  Future<void> setHoldingGuidance(bool on) async {
+    holdingGuidance = on;
+    notifyListeners();
+    await write(holdingGuidanceKey, on ? null : 'off');
   }
 
   /// The six sensory and attention settings shared by every Dutiva app.
@@ -243,11 +306,88 @@ class PreferenceControls extends StatelessWidget {
               selected: prefs.language ?? '',
               onChanged: (v) => prefs.setLanguage(v.isEmpty ? null : v),
             ),
+            const SizedBox(height: Space.xl),
+            HoldingDisplayControls(prefs: prefs),
           ],
         );
       },
     );
   }
+}
+
+/// The density and visible groups for holding overview cards.
+class HoldingDisplayControls extends StatelessWidget {
+  const HoldingDisplayControls({super.key, required this.prefs, this.showTitle = true});
+  final Prefs prefs;
+  final bool showTitle;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: prefs,
+    builder: (context, _) {
+      final t = DutivaTokens.of(context);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (showTitle) ...[
+            Text(context.t(S.displayPreferences), style: TextStyle(color: t.text2)),
+            const SizedBox(height: Space.sm),
+          ],
+          AdaptiveChoice<HoldingDensity>(
+            options: {
+              HoldingDensity.focus: context.t(S.densityFocus),
+              HoldingDensity.comfortable: context.t(S.densityComfortable),
+              HoldingDensity.detailed: context.t(S.densityDetailed),
+            },
+            selected: prefs.holdingsDensity,
+            onChanged: prefs.setHoldingsDensity,
+          ),
+          const SizedBox(height: Space.xs),
+          _HoldingGroupToggle(
+            key: const ValueKey('holding-performance-toggle'),
+            label: context.t(S.showHoldingPerformance),
+            value: prefs.holdingPerformance,
+            onChanged: prefs.setHoldingPerformance,
+          ),
+          _HoldingGroupToggle(
+            key: const ValueKey('holding-allocation-toggle'),
+            label: context.t(S.showHoldingAllocation),
+            value: prefs.holdingAllocation,
+            onChanged: prefs.setHoldingAllocation,
+          ),
+          _HoldingGroupToggle(
+            key: const ValueKey('holding-guidance-toggle'),
+            label: context.t(S.showHoldingGuidance),
+            value: prefs.holdingGuidance,
+            onChanged: prefs.setHoldingGuidance,
+          ),
+        ],
+      );
+    },
+  );
+}
+
+class _HoldingGroupToggle extends StatelessWidget {
+  const _HoldingGroupToggle({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => CheckboxListTile.adaptive(
+    contentPadding: EdgeInsets.zero,
+    controlAffinity: ListTileControlAffinity.leading,
+    dense: true,
+    title: Text(label),
+    value: value,
+    onChanged: (on) => onChanged(on ?? value),
+  );
 }
 
 /// The core's version, or '' where no native library is loaded (tests).
