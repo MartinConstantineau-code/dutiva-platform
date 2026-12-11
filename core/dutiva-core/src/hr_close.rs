@@ -143,6 +143,34 @@ impl HrCoreRef<'_> {
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
+    /// Deletes the member's own HR/Careers account (online,
+    /// `delete-personal-account`): their personal rows, files, memberships,
+    /// candidate profile, support identity and auth user go; each
+    /// organization's records stay with that organization and their actor
+    /// references become historical nulls. Then this device forgets
+    /// everything, as signing out does. Refused while they are the last
+    /// active owner of an open organization.
+    ///
+    /// # Errors
+    /// `InvalidHr` (`last_owner`); `InvalidHr("not_hr")` outside HR;
+    /// `Offline`, `SignedOut`, `Rejected`, and then nothing here is
+    /// forgotten.
+    pub(crate) fn hr_delete_account(&self) -> Result<()> {
+        self.hr_product()?;
+        let mut session = self.fresh_session()?;
+        if let Some(code) = self.with_renewal(&mut session, |t| {
+            self.remote
+                .call_function(t, "delete-personal-account", &json!({}))
+                .map(|_| ())
+        })? {
+            if code == "last_owner" {
+                return Err(invalid("last_owner"));
+            }
+            return Err(CoreError::Rejected(code));
+        }
+        self.sign_out()
+    }
+
     /// Leaves the active organization (online): the member's own
     /// membership goes, and its copy leaves this device; the door as it now
     /// stands.

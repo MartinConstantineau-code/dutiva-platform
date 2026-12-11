@@ -36,6 +36,7 @@ class _SignInScreenState extends State<SignInScreen> {
   final _email = TextEditingController();
   final _code = TextEditingController();
   bool _codeSent = false;
+  bool _adult = false;
   bool _busy = false;
   Msg? _error;
 
@@ -84,6 +85,7 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _send() => _run(() async {
+    if (!_adult) return;
     final email = _email.text.trim();
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
       setState(() => _error = WellnessCommon.invalidEmail);
@@ -208,9 +210,20 @@ class _SignInScreenState extends State<SignInScreen> {
                     textInputAction: TextInputAction.send,
                     onSubmitted: _send,
                   ),
-                  const SizedBox(height: WellnessSpace.md - 2),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: CheckboxListTile.adaptive(
+                      key: const ValueKey('sign-in-adult-check'),
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: _adult,
+                      title: Text(context.t(WellnessCommunity.adultCheck)),
+                      onChanged: _busy ? null : (v) => setState(() => _adult = v ?? false),
+                    ),
+                  ),
+                  const SizedBox(height: WellnessSpace.xs),
                   _PrimaryButton(
-                    onPressed: _busy ? null : _send,
+                    onPressed: _busy || !_adult ? null : _send,
                     busy: _busy,
                     label: context.t(_busy ? WellnessCommon.sending : WellnessCommon.sendCode),
                     trailing: LucideIcons.arrowRight,

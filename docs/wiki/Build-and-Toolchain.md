@@ -126,6 +126,11 @@ table, not this page, when a version moves.
   it builds Invest with ADR-0032's passkey-wrapped vault flag, requires
   Invest to be rebuilt in the same run, records that in the marker, and
   assembly refuses to reuse the build without the same flag.
+  When Invest's site ships, assembly also reads its two
+  `.well-known` verification files: production refuses a missing file,
+  a `REPLACE_WITH_…` placeholder, a malformed Android SHA-256 signing
+  fingerprint or a missing Apple Team ID. HTTP 200 is not evidence that
+  sign-in handoff verification is ready.
   `deploy/vercel.dart` writes the
   routing and headers: the site's strict policy, the React CSP read from
   the HR repo's `vercel.json`, and for each app cross-origin isolation, a
@@ -139,6 +144,57 @@ table, not this page, when a version moves.
   www to the apex and hides the private prefixes; `deploy/sw.js`
   retires the old service workers at `/sw.js`, `/app/sw.js` and
   `/careers/portal/sw.js`.
+
+  The GitLab `deploy-web-production` job runs the same script on the
+  `dutiva-local` runner and is manual on `main`: merging prepares the
+  cutover, while the operator chooses when production moves. It is
+  inert until protected CI/CD variables set `DUTIVA_WEB_DEPLOY=1`,
+  `DUTIVA_DEPLOY_GIT_TOKEN` (read access to the HR, Wellness and Invest
+  React repositories), `VERCEL_TOKEN`, and every product's public
+  `SUPABASE_URL` / `SUPABASE_ANON_KEY` pair (`HR_`, `PRESS_`, `OPS_`,
+  `SENTINEL_`, `WELLNESS_` and `INVEST_`; `INVEST_SITE_ANON_KEY` may
+  override Invest's site form). The job clones those three sibling
+  repositories shallowly, builds all eight browser apps and both React
+  sites, assembles one revision-marked deployment and passes the token
+  to the Vercel CLI. Do not connect the monorepo directly to Vercel:
+  its default build would bypass this assembly, routing and provenance
+  validation. A production deploy finishes with `tool/live_smoke.py`, the
+  anonymous canonical-host smoke: exact HR/Careers CORS origins, every
+  app's security/HSTS headers, the public legal page's tracker-free CSP,
+  and real Invest app-link metadata. The same script is the manual GitLab
+  `live-production-smoke` job on `main`. It proves only anonymous browser
+  behavior; authenticated journeys, push delivery, physical voice/model
+  behavior and rollback rehearsal remain separate runtime evidence.
+  Dependency and secret review are ordinary merge checks: `osv-scan`
+  scans the committed Cargo, Pub, npm and Deno locks through OSV (known
+  vulnerabilities fail; unmaintained-package advisories print as
+  supply-chain warnings), and GitLab's secret-detection template scans
+  the patch.
+  Web rollback uses Vercel's immutable deployment file sets:
+  `VERCEL_TOKEN=... python3 tool/vercel_redeploy.py <known-good-dpl>
+  --production` creates a production deployment with `deploymentId`
+  redeploy semantics, so it restores those exact files without a rebuild
+  or framework inference. Keep the current and previous production
+  `dpl_` ids in the release note; database/schema rollback still needs
+  its own rehearsed migration path and is not covered by the Vercel
+  artifact.
+  Backend production deployment is product-scoped and deliberately
+  separate. `SUPABASE_ACCESS_TOKEN=... tool/backend_deploy.sh inventory
+  all` reads remote functions and migration ledgers;
+  `tool/backend_deploy.sh deploy-functions <product> [function ...]`
+  redeploys only that product's functions through Supabase's server-side
+  bundler, never with `--prune`. Schema pushes stay an explicit reviewed
+  operation: inspect `npx supabase db push --remote <project-ref>
+  --workdir backends/<product> --dry-run` first, then repeat without
+  `--dry-run` only when the listed migrations are exactly the reviewed
+  set. HR uses the non-mutating workdir from
+  `tool/backend_hr_migration_workdir.sh` because production's ledger
+  cannot represent the preserved duplicate-prefix archaeological files.
+  Record the project, migration versions, function list, deployment time,
+  rollback artifact and anonymous/authenticated smoke result in the
+  release note. Database rollback is not the inverse of `db push`; capture
+  a schema/data backup appropriate to the change and rehearse restoration
+  before calling the rollback proven.
   The runtime scripts can also be run on their own when preparing a
   build by hand: `tool/fetch_web_ear.sh wellness` (the ear),
   `tool/fetch_web_gemma.sh wellness` or `invest` (Mira's or Tally's

@@ -2,23 +2,32 @@
 
 Back to [Home](Home.md). Each product keeps its own Supabase project:
 Postgres with row-level security, GoTrue for sign-in, and Deno edge
-functions. There is no backend rebuild, and none of it lives in this
-repository.
+functions. There is no backend rebuild or merged database. Since the
+verified production cutover recorded in
+[`backend-cutover-verification.md`](../drafts/backend-cutover-verification.md),
+product-owned backend source lives in this repository under `backends/`:
+a schema, policy or function change is made here, validated locally or in
+CI, then deployed to only that product's project. The legacy product
+repositories still hold their public React sites/fact sheets and source
+history; they are no longer the backend source of truth.
 
 ## Where the backend lives
 
-| Product | Repository | Owns |
-|---|---|---|
-| Invest | `dutiva-canada/invest` | Migrations, RLS, the `invest-bot` and `invest-ai` edge functions, `docs/FACTS.md` |
-| Wellness | `dutiva-canada/wellness` | Migrations, RLS, `mira-chat` and the portal functions, `docs/CANONICAL_FACTS.md` |
+| Product | Backend source | Supabase project | Owns |
+|---|---|---|---|
+| HR and Careers | `backends/hr` | `khtwpxnvziiyplaflwru` | the recorded shared HR/Careers project, migrations, RLS and edge functions |
+| Invest | `backends/invest` | `agzqfnalvgzlyhclwllm` | migrations, RLS, `invest-bot` and `invest-ai` |
+| Wellness | `backends/wellness` | `oxvlggxlovwcdrzfgmcm` | migrations, RLS, `mira-chat` and portal functions |
+| Press | `backends/press` | `eaiznmniqpqajmxjipnm` | migrations, RLS and edge functions |
+| Ops | `backends/ops` | `gihgqwxcrpvnlabnhfdx` | migrations, RLS and edge functions |
+| Sentinel | `backends/sentinel` | `jtvclevrecfdfsszodyl` | migrations, RLS and edge functions |
+| Library | none | none | a local/testing encrypted vault only (ADR-0028) |
 
-A schema or policy change happens there, in a migration. This repo
-changes only the client side of the contract. (Careers rides on HR's
-project, `khtwpxnvziiyplaflwru`. Two migrations of 2026-11-27 were
-applied there directly and are kept in the HR repository's migrations:
-`0252_candidate_auto_submit_consent` and
-`0253_organization_agent_ceiling`, the organization's ceiling for its
-members' assistants, ADR-0034.)
+`tool/backend_deploy.sh` inventories and deploys product-scoped edge
+functions through Supabase's server-side bundler. It deliberately never
+prunes functions or pushes schema migrations; production migration pushes
+are a separate reviewed operation, with HR's duplicate-prefix archaeology
+handled by `tool/backend_hr_migration_workdir.sh`.
 
 Each product's people live only in its own project. There is no shared
 account, and nothing queries, replicates or keys across projects
@@ -82,6 +91,32 @@ Every request sends the anon key as `apikey`. Reads and writes carry the
 member's access token as the bearer, so RLS scopes every row to them.
 Sign-in calls use the anon key as the bearer.
 
+
+## HR/Careers personal erasure
+
+HR and Careers share one account in the HR project (ADR-0026). Personal
+erasure is the authenticated `POST /functions/v1/delete-personal-account`
+edge function. It reads the caller from their bearer token, refuses 409
+`last_owner` while they are the only active owner of an organization that
+is not already closing, removes their uid-prefixed personal storage
+objects, deletes candidate/profile/membership rows, nulls the requester
+identity on support tickets, then deletes the auth user. Most personal
+rows cascade with `auth.users`; migration
+`0266_personal_account_erasure.sql` makes organization-owned actor
+references nullable historical attribution (`ON DELETE SET NULL`) so those
+records remain with their organizations; `0267` makes the public-schema
+row removals one database transaction before the external auth delete. The
+native core calls it through
+`hr_delete_account` or `careers_delete_account`, then signs out and wipes
+the device only after server success.
+
+The 44 legacy Invest/Wellness/PR tables retired by migration 0263 remain
+residue, not product storage. `backends/hr/scripts/legacy_inventory.sql`
+is the read-only production inventory (row counts and best-effort first /
+last write times) that must precede any archive/export/delete migration.
+`backends/hr/scripts/check_legacy_boundary.py` is the static regression
+check: no new `invest_*`, `health_*` or `pr_*` table may be added to HR.
+
 ## Wellness's social-feed contract
 
 The Wellness project owns the community schema and `community-submit`; this
@@ -102,6 +137,10 @@ repo owns only the client contract. The feed-specific rules are:
   `milestone_on` date. `community-submit` accepts it only as a top-level
   post with a valid date; the client marks the vault milestone shared only
   after acceptance.
+- `create_handle` requires `adult: true` and writes the declaration with
+  its time. Handles made before the gate are treated as `adult_required`;
+  submitting the same handle again records the declaration, while every
+  other community write fails closed until it is recorded.
 - `note_request` accepts either `recipientId` (the post-anchored flow)
   or `recipientHandle` (profiles and shared check-ins). Handle resolution
   happens in the edge function, then the same tier, block, rate-limit and
@@ -137,6 +176,17 @@ flutter run --dart-define=SUPABASE_URL=https://<project>.supabase.co --dart-defi
 The anon key is public (the web app ships it too); RLS is what protects
 the data. No service-role key, provider key or secret ever goes into a
 client.
+
+Public HR intake (beta and support) hashes rate-limit identities with
+`PUBLIC_INTAKE_SALT` (or `SUPPORT_NOTIFY_SECRET` during the transition);
+without either secret the endpoint fails closed rather than using a known
+salt. Its IP identity is the platform-controlled `cf-connecting-ip`, never
+the caller-influenced first `x-forwarded-for` entry; where the platform
+header is absent locally, requests share the limited `unknown` bucket. Before
+commercial public intake opens, operations must set `CAPTCHA_SECRET_KEY`,
+`CAPTCHA_PROVIDER` and `PUBLIC_INTAKE_REQUIRE_CAPTCHA=true`: the last flag
+makes a missing CAPTCHA secret fail closed, so the control cannot be lost by
+configuration drift.
 
 ## Status
 

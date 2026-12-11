@@ -214,5 +214,299 @@
   "replace": "Rédigé par Dutiva",
   "why": "The founder, 2026-11-29: the company's voice, with no personal presence (the 2026-11-30 audit)",
   "hits": 6
+ },
+ {
+  "find": "Website analytics — Google Tag Manager and Google Analytics load only when configured and the visitor has accepted analytics through the consent banner.",
+  "replace": "Website analytics — no third-party analytics currently run on the static marketing site.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "First-party support analytics — Help Centre searches, article views, helpfulness votes, and support ticket events are optional, off by default, sent to a Dutiva-operated edge function in Canada, and do not use third-party cookies.",
+  "replace": "Support analytics — no Help Centre or support analytics events are currently collected by the canonical product experience.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Trust signals — TrustedSite (Halo Security) loads on the public marketing site only so visitors can see security-scan status. It is not loaded in the signed-in workspace and is not used for advertising.",
+  "replace": "Trust signals — no third-party trustmark or security-scan script currently loads on the static marketing site.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Analytique de site Web — Google Tag Manager et Google Analytics ne se chargent que lorsqu’ils sont configurés et que la personne a accepté l’analytique au moyen de la bannière de consentement.",
+  "replace": "Analytique de site Web — aucune analytique tierce n’est utilisée actuellement sur le site marketing statique.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Analytique de support interne — recherches dans le Centre d’aide, consultations d’articles, votes d’utilité et événements liés aux billets de support sont facultatifs, désactivés par défaut, envoyés à une fonction edge exploitée par Dutiva au Canada et n’utilisent pas de témoins tiers.",
+  "replace": "Analytique de support — aucun événement d’analytique du Centre d’aide ou du support n’est actuellement recueilli par l’expérience produit canonique.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Signaux de confiance — TrustedSite (Halo Security) se charge uniquement sur le site marketing public pour que les visiteurs puissent voir l’état du balayage de sécurité. Il n’est pas chargé dans l’espace de travail authentifié et n’est pas utilisé à des fins publicitaires.",
+  "replace": "Signaux de confiance — aucun sceau tiers ni script de balayage de sécurité ne se charge actuellement sur le site marketing statique.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Optional processing — beta feedback communications, optional marketing communications, third-party website analytics (Google Tag Manager and Google Analytics), and first-party support analytics are optional. These load or run only when you have granted consent through the consent banner or an explicit preference control, except where a communication is transactional and necessary to the service you requested.",
+  "replace": "Optional processing — beta feedback communications and optional marketing communications are optional. Transactional communications necessary to a requested service are not optional.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Retrait — vous pouvez retirer un consentement facultatif en utilisant les mécanismes de désabonnement ou de préférences lorsqu’ils sont disponibles, en ajustant le consentement au moyen de la bannière de consentement le cas échéant, ou en communiquant avec nous à l’adresse privacy@dutiva.ca. Le retrait d’un consentement facultatif n’affecte pas le traitement requis pour fournir le service, maintenir la sécurité, compléter la facturation ou respecter les obligations légales.",
+  "replace": "Retrait — vous pouvez retirer un consentement facultatif en utilisant les mécanismes de désabonnement ou de préférences lorsqu’ils sont disponibles, ou en communiquant avec nous à l’adresse privacy@dutiva.ca. Le retrait d’un consentement facultatif n’affecte pas le traitement requis pour fournir le service, maintenir la sécurité, compléter la facturation ou respecter les obligations légales.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Public-site security trustmark: the marketing site loads TrustedSite (Halo Security) so visitors can see website security-scan status. That script may set cookies or similar storage on TrustedSite’s domain. It is not loaded in the signed-in workspace and is not used for advertising.",
+  "replace": "Public marketing site — the current static marketing site does not load third-party trustmark or security-scan scripts.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Dutiva uses two kinds of analytics: first-party support analytics and optional third-party website analytics (Google Tag Manager / Google Analytics 4). Both are optional and off by default — nothing is collected until you accept analytics through the consent banner, and you can change your choice at any time from the “Cookie preferences” link in the footer. First-party support analytics (Help Centre searches, article views, helpfulness votes, and support ticket events) are sent to a Dutiva-operated edge function in Canada and do not use third-party cookies. These events carry a daily-rotated anonymous visitor identifier for Help Centre activity or the workspace (organization) identifier for authenticated ticket events, never an individual user identifier. Raw event data is retained for 90 days; daily aggregates are retained indefinitely.",
+  "replace": "Dutiva does not currently use first-party support analytics or third-party website analytics on the canonical static marketing site or in the canonical native product experience. No analytics consent banner or “Cookie preferences” control is present because no optional analytics are running. If analytics are introduced, this Policy and the required notice or consent controls must be updated before activation.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Google Tag Manager, if enabled, loads only when a container ID is configured and the user has granted consent through the consent banner. Google Analytics 4 may then fire from that container, or load on its own when a measurement ID is configured and Tag Manager is not. Where analytics or similar optional technologies require consent, notice, or preference controls under applicable law, Dutiva will provide appropriate controls before using those technologies for that purpose.",
+  "replace": "Google Tag Manager and Google Analytics are not currently configured or loaded. If analytics or similar optional technologies are introduced and require consent, notice, or preference controls under applicable law, Dutiva must provide those controls before activation.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Our service providers may use cookies, browser storage, or similar technologies for operational purposes, including authentication, payment checkout, fraud prevention, hosting, performance, AI inference support, network security, and the public-site TrustedSite trustmark. These providers may include Supabase, Vercel, Stripe, Cloudflare, DigitalOcean Gradient AI, TrustedSite, and Google Tag Manager or Google Analytics if analytics are enabled.",
+  "replace": "Our service providers may use cookies, browser storage, or similar technologies for operational purposes, including authentication, payment checkout, fraud prevention, hosting, performance, AI inference support, and network security. These providers may include Supabase, Vercel, Stripe, Cloudflare, and DigitalOcean Gradient AI.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Session storage usually expires when your session expires, you log out, or your browser clears it. Preference storage remains until you change the preference, clear site data, or the application overwrites it. Infrastructure logs and analytics events are retained according to the applicable provider and Dutiva retention practices.",
+  "replace": "Session storage usually expires when your session expires, you log out, or your browser clears it. Preference storage remains until you change the preference, clear site data, or the application overwrites it. Infrastructure logs are retained according to the applicable provider and Dutiva retention practices.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Sceau de sécurité du site public : le site marketing charge TrustedSite (Halo Security) pour que les visiteurs puissent voir l’état du balayage de sécurité du site. Ce script peut déposer des témoins ou un stockage similaire sur le domaine de TrustedSite. Il n’est pas chargé dans l’espace de travail authentifié et n’est pas utilisé à des fins publicitaires.",
+  "replace": "Site marketing public — le site marketing statique actuel ne charge aucun sceau tiers ni script de balayage de sécurité.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Dutiva utilise deux types d’analyse : l’analytique de support interne et l’analytique facultative de site Web tierce (Google Tag Manager / Google Analytics 4). Les deux sont facultatives et désactivées par défaut — rien n’est collecté tant que vous n’avez pas accepté l’analytique au moyen de la bannière de consentement, et vous pouvez modifier votre choix à tout moment à partir du lien « Préférences de témoins » dans le pied de page. L’analytique de support interne (recherches dans le Centre d’aide, consultations d’articles, votes d’utilité et événements liés aux billets de support) est envoyée à une fonction edge exploitée par Dutiva au Canada et n’utilise pas de témoins tiers. Ces événements portent un identifiant de visiteur anonyme quotidien rotatif pour l’activité du Centre d’aide ou l’identifiant de l’espace de travail (organisation) pour les événements authentifiés liés aux billets, jamais un identifiant individuel d’utilisateur. Les données d’événements brutes sont conservées pendant 90 jours ; les agrégats quotidiens sont conservés indéfiniment.",
+  "replace": "Dutiva n’utilise actuellement ni analytique de support interne ni analytique tierce de site Web sur le site marketing statique canonique ou dans l’expérience produit native canonique. Aucune bannière de consentement à l’analytique ni lien « Préférences de témoins » n’est présent parce qu’aucune analytique facultative n’est en cours d’exécution. Si de l’analytique est introduite, la présente politique et les avis ou contrôles de consentement requis doivent être mis à jour avant l’activation.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Google Tag Manager, s’il est activé, ne se charge que lorsqu’un identifiant de conteneur est configuré et que l’utilisateur a accordé son consentement par l’intermédiaire de la bannière de consentement. Google Analytics 4 peut alors se déclencher depuis ce conteneur, ou se charger seul lorsqu’un identifiant de mesure est configuré et que Tag Manager ne l’est pas. Lorsque des outils d’analyse ou des technologies facultatives similaires exigent un consentement, un avis ou des contrôles de préférence en vertu des lois applicables, Dutiva fournira les contrôles appropriés avant d’utiliser ces technologies à cette fin.",
+  "replace": "Google Tag Manager et Google Analytics ne sont actuellement ni configurés ni chargés. Si de l’analytique ou des technologies facultatives similaires sont introduites et exigent un consentement, un avis ou des contrôles de préférence en vertu des lois applicables, Dutiva doit fournir ces contrôles avant l’activation.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Nos fournisseurs de services peuvent utiliser des témoins, du stockage dans le navigateur ou des technologies similaires à des fins opérationnelles, notamment pour l’authentification, le paiement, la prévention de la fraude, l’hébergement, la performance, le soutien à l’inférence par IA, la sécurité du réseau et le sceau TrustedSite du site public. Ces fournisseurs peuvent comprendre Supabase, Vercel, Stripe, Cloudflare, DigitalOcean Gradient AI, TrustedSite et Google Tag Manager ou Google Analytics si les outils d’analyse sont activés.",
+  "replace": "Nos fournisseurs de services peuvent utiliser des témoins, du stockage dans le navigateur ou des technologies similaires à des fins opérationnelles, notamment pour l’authentification, le paiement, la prévention de la fraude, l’hébergement, la performance, le soutien à l’inférence par IA et la sécurité du réseau. Ces fournisseurs peuvent comprendre Supabase, Vercel, Stripe, Cloudflare et DigitalOcean Gradient AI.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "First-party analytics are processed in-house. Help Centre and support-funnel events (searches, article views, helpfulness votes, and support ticket events) are sent to a Dutiva-operated edge function pinned to the Canada (ca-central-1) region and stored in Dutiva’s own database (Supabase, Section 1). They carry a daily-rotated anonymous identifier or a workspace (organization) identifier, never an individual user identifier, and are not shared with any third-party analytics provider. These events are collected only after the visitor consents through the consent banner.",
+  "replace": "Analytics — no first-party support analytics currently run in the canonical static marketing site or native product experience. If support analytics are introduced, collection must be accurately disclosed here before activation.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Optional third-party website analytics: Google Tag Manager and Google Analytics 4 (Google LLC — United States). Where used, they load only after the visitor has granted consent through the consent banner. Tag Manager is the loader; GA4 may fire from that container, or from a measurement ID with IP anonymization enabled when Tag Manager is not configured.",
+  "replace": "Third-party website analytics — Google Tag Manager and Google Analytics are not currently used.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "TrustedSite (Halo Security) — Purpose: public-website security-scan trustmark. Data processed: visitor IP address and browser or device signals when the trustmark script loads on marketing pages. The signed-in workspace does not load this script. Processing location: United States.",
+  "replace": "TrustedSite (Halo Security) — not currently used; the static marketing site does not load this script.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "L’analytique de première partie est traitée en interne. Les événements du Centre d’aide et du parcours d’assistance (recherches, consultations d’articles, votes d’utilité et événements de tickets d’assistance) sont envoyés à une fonction périphérique exploitée par Dutiva, épinglée à la région Canada (ca-central-1), et stockés dans la propre base de données de Dutiva (Supabase, section 1). Ils portent un identifiant anonyme renouvelé quotidiennement ou un identifiant d’espace de travail (organisation), jamais un identifiant d’utilisateur individuel, et ne sont partagés avec aucun fournisseur d’analytique tiers. Ces événements ne sont collectés qu’après que la personne a consenti au moyen de la bannière de consentement.",
+  "replace": "Analytique — aucune analytique de support interne ne s’exécute actuellement dans le site marketing statique canonique ou l’expérience produit native canonique. Si de l’analytique de support est introduite, sa collecte doit être divulguée exactement ici avant l’activation.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Analytique web tierce facultative : Google Tag Manager et Google Analytics 4 (Google LLC — États-Unis). Le cas échéant, ils ne se chargent qu’après que la personne a donné son consentement au moyen de la bannière de consentement. Tag Manager est le chargeur ; GA4 peut se déclencher depuis ce conteneur, ou depuis un identifiant de mesure avec l’anonymisation de l’adresse IP activée lorsque Tag Manager n’est pas configuré.",
+  "replace": "Analytique web tierce — Google Tag Manager et Google Analytics ne sont actuellement pas utilisés.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "TrustedSite (Halo Security) — Rôle : sceau de balayage de sécurité du site public. Données traitées : adresse IP du visiteur et signaux du navigateur ou de l’appareil lorsque le script du sceau se charge sur les pages marketing. L’espace de travail authentifié ne charge pas ce script. Lieu de traitement : États-Unis.",
+  "replace": "TrustedSite (Halo Security) — actuellement non utilisé ; le site marketing statique ne charge pas ce script.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Public-website security-scan signals (visitor IP address and browser or device signals on marketing pages): processed by TrustedSite / Halo Security (United States) when the trustmark script loads. The signed-in workspace does not load this script.",
+  "replace": "Public marketing site — no third-party security-scan or trustmark script currently loads, so no visitor IP address or browser signal is sent to such a provider.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Dutiva has conducted PIAs for its primary cross-border data flows to Supabase, Vercel, and Stripe and maintains documentation of these assessments. The results are used to implement appropriate safeguards and to inform this disclosure.",
+  "replace": "For a transfer covered by Law 25, Dutiva reviews the transfer through a privacy impact assessment process before approval where required and documents the safeguards identified by that review.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "TrustedSite (Halo Security) : signaux de balayage de sécurité du site public (adresse IP du visiteur et signaux du navigateur ou de l’appareil sur les pages marketing), localisé aux États-Unis. L’espace de travail authentifié ne charge pas ce script.",
+  "replace": "Site marketing public — aucun script tiers de balayage de sécurité ou sceau de confiance ne se charge actuellement, de sorte qu’aucune adresse IP ni aucun signal de navigateur n’est transmis à un tel fournisseur.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Évaluations de l’impact sur la vie privée (EIPV/PIA) effectuées conformément à la Loi 25 du Québec",
+  "replace": "Évaluations de l’impact sur la vie privée (EIPV/PIA) lorsque la Loi 25 du Québec l’exige",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Conformément à la Loi 25 sur la protection des renseignements personnels au Québec, Dutiva a effectué des évaluations d’impact sur la vie privée (EIPV) pour les transferts transfrontaliers.",
+  "replace": "Pour un transfert visé par la Loi 25, Dutiva examine le transfert au moyen d’un processus d’évaluation de l’impact sur la vie privée avant son approbation lorsque la loi l’exige et documente les mesures de protection dégagées par cet examen.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "EIPV/PIA complétés pour tous les transferts vers les fournisseurs américains",
+  "replace": "Examen des transferts couverts avant approbation, lorsque la loi l’exige",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Révision annuelle des évaluations d’impact",
+  "replace": "Révision périodique des évaluations lorsque les fournisseurs ou les flux changent",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Disponibilité sur demande d’un résumé des EIPV pour les utilisateurs",
+  "replace": "Renseignements sur les mesures de protection disponibles sur demande, dans la mesure permise par les engagements de confidentialité",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Withdrawal — you may withdraw optional consent by using unsubscribe or preference controls where available, adjusting consent through the consent banner where applicable, or contacting us at privacy@dutiva.ca. Withdrawing optional consent does not affect processing that is required to provide the service, maintain security, complete billing, or meet legal obligations.",
+  "replace": "Withdrawal — you may withdraw optional consent by using unsubscribe or preference controls where available, or by contacting us at privacy@dutiva.ca. Withdrawing optional consent does not affect processing that is required to provide the service, maintain security, complete billing, or meet legal obligations.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Traitement facultatif — les communications liées aux commentaires sur la bêta, les communications de marketing facultatives, l’analytique de site Web de tiers (Google Tag Manager et Google Analytics) et l’analytique de support interne sont facultatives. Elles ne se chargent ou ne s’exécutent que lorsque vous avez accordé votre consentement au moyen de la bannière de consentement ou d’un contrôle de préférences explicite, sauf lorsqu’une communication est transactionnelle et nécessaire au service demandé.",
+  "replace": "Traitement facultatif — les communications liées aux commentaires sur la bêta et les communications de marketing facultatives sont facultatives. Les communications transactionnelles nécessaires au service demandé ne sont pas facultatives.",
+  "why": "The 2026-12-10 audit: align imported React legal copy with the tracker-free static site and unverified assessment claims",
+  "hits": 1
+ },
+ {
+  "find": "Utilisations interdites de Dutiva et de Dutiva Advisor",
+  "replace": "Utilisations interdites de Dutiva et d’Ellis",
+  "why": "French elision around Ellis (the 2026-12-10 audit)",
+  "hits": 2
+ },
+ {
+  "find": "de Conseiller et d’espace de travail",
+  "replace": "d’Ellis et d’espace de travail",
+  "why": "French elision around Ellis (the 2026-12-10 audit)",
+  "hits": 1
+ },
+ {
+  "find": "Analytics are configured to minimize personal information, including IP anonymization, IP masking, or other privacy-preserving settings where supported.",
+  "replace": "If analytics are introduced, they must be configured to minimize personal information before activation, including IP anonymization, IP masking, or other privacy-preserving settings where supported.",
+  "why": "The 2026-12-10 audit: no analytics are currently configured, so retention and minimization duties must be conditional",
+  "hits": 1
+ },
+ {
+  "find": "Les outils d’analyse sont configurés de manière à réduire au minimum les renseignements personnels, y compris l’anonymisation de l’adresse IP, le masquage de l’adresse IP ou d’autres paramètres de protection de la vie privée lorsque ces options sont prises en charge.",
+  "replace": "Si de l’analytique est introduite, elle doit être configurée avant l’activation de manière à réduire au minimum les renseignements personnels, notamment par l’anonymisation ou le masquage de l’adresse IP ou par d’autres paramètres de protection de la vie privée lorsque ces options sont prises en charge.",
+  "why": "The 2026-12-10 audit: no analytics are currently configured, so retention and minimization duties must be conditional",
+  "hits": 1
+ },
+ {
+  "find": "First-party support analytics raw event data — retained for 90 days, then deleted. Daily aggregates, which no longer identify an individual in a reasonably foreseeable way, are retained indefinitely.",
+  "replace": "Support analytics — none are currently collected, so no support-analytics retention period is active.",
+  "why": "The 2026-12-10 audit: canonical product surfaces do not currently collect support analytics",
+  "hits": 1
+ },
+ {
+  "find": "Données brutes d’événements d’analytique de support interne — conservées pendant 90 jours, puis supprimées. Les agrégats quotidiens, qui ne permettent plus d’identifier une personne de façon raisonnablement prévisible, sont conservés indéfiniment.",
+  "replace": "Analytique de support — aucune n’est actuellement collectée, donc aucune période de conservation de l’analytique de support n’est active.",
+  "why": "The 2026-12-10 audit: canonical product surfaces do not currently collect support analytics",
+  "hits": 1
+ },
+ {
+  "find": "Usage, analytics, and device information: retained as needed for service operations, aggregate usage measurement, troubleshooting, abuse prevention, rate limiting, security monitoring, and product improvement. First-party support analytics raw event data is retained for 90 days, after which it is automatically deleted; daily aggregates (which no longer identify an individual in a reasonably foreseeable way) are retained indefinitely. Optional third-party analytics are handled as described in the Privacy Policy and Cookie Policy.",
+  "replace": "Usage, analytics, and device information: retained as needed for service operations, security monitoring, abuse prevention, rate limiting, and troubleshooting. No first-party support analytics or optional third-party analytics are currently collected, so no analytics event retention period is active.",
+  "why": "The 2026-12-10 audit: canonical product surfaces do not currently collect support analytics",
+  "hits": 1
+ },
+ {
+  "find": "Données d’utilisation, d’analytique et d’appareil : conservées au besoin pour l’exploitation du service, la mesure globale de l’utilisation, le dépannage, la prévention des abus, la limitation du débit, la surveillance de la sécurité et l’amélioration du produit. Les données d’événements brutes de l’analytique de support interne sont conservées pendant 90 jours, après quoi elles sont automatiquement supprimées ; les agrégats quotidiens (qui ne permettent plus d’identifier une personne de façon raisonnablement prévisible) sont conservés indéfiniment. L’analytique facultative tierce est traitée comme il est décrit dans la Politique de confidentialité et la Politique relative aux témoins.",
+  "replace": "Données d’utilisation, d’analytique et d’appareil : conservées au besoin pour l’exploitation du service, la surveillance de la sécurité, la prévention des abus, la limitation du débit et le dépannage. Aucune analytique de support interne ni analytique tierce facultative n’est actuellement collectée, donc aucune période de conservation des événements d’analytique n’est active.",
+  "why": "The 2026-12-10 audit: canonical product surfaces do not currently collect support analytics",
+  "hits": 1
+ },
+ {
+  "find": "Account deletion — self-initiated account deletion removes owned account rows and generated documents, then records an anonymized deletion audit entry.",
+  "replace": "Account deletion — self-initiated HR/Careers account deletion removes the personal sign-in account, profile, memberships, candidate profile and personal files. Organization-owned records stay with that organization with direct user references removed. Operational, billing, security, support, audit, dispute-resolution and backup records may be retained only as needed for those purposes.",
+  "why": "The 2026-12-10 audit: disclose the implemented HR/Careers erasure scope exactly",
+  "hits": 1
+ },
+ {
+  "find": "Suppression de compte — la suppression de compte initiée par l’utilisateur supprime les lignes de compte détenues et les documents générés, puis enregistre une entrée d’audit anonymisée liée à la suppression.",
+  "replace": "Suppression de compte — la suppression autonome d’un compte Dutiva RH/Carrières supprime le compte de connexion personnel, le profil, les adhésions, le profil de candidat et les fichiers personnels. Les dossiers appartenant à une organisation restent à cette organisation, les références directes à l’utilisateur étant retirées. Les dossiers opérationnels, de facturation, de sécurité, de soutien, d’audit, de règlement de différends et de sauvegarde peuvent être conservés seulement dans la mesure nécessaire à ces fins.",
+  "why": "The 2026-12-10 audit: disclose the implemented HR/Careers erasure scope exactly",
+  "hits": 1
+ },
+ {
+  "find": "Self-initiated account deletion is handled through a server-side deletion workflow where available. The workflow verifies the requesting user, deletes or disconnects account-owned records within the current service scope, deletes generated documents owned by the account where supported, relies on configured cascades for related account-owned tables, and records an anonymized deletion audit entry.",
+  "replace": "Self-initiated HR/Careers account deletion verifies the signed-in user, blocks deletion while the user is the last active owner of an open organization, deletes the personal profile, memberships, candidate profile and personal rows in one database transaction, removes files stored under the account’s personal storage prefix, and then deletes the Supabase Auth user. Organization-owned records stay with their organizations.",
+  "why": "The 2026-12-10 audit: disclose the implemented HR/Careers erasure scope exactly",
+  "hits": 1
+ },
+ {
+  "find": "La suppression de compte initiée par l’utilisateur est traitée au moyen d’un processus de suppression côté serveur lorsqu’il est disponible. Le processus vérifie l’utilisateur demandeur, supprime ou déconnecte les enregistrements appartenant au compte dans la portée actuelle du service, supprime les documents générés appartenant au compte lorsque cela est pris en charge, s’appuie sur les cascades configurées pour les tables connexes appartenant au compte et enregistre une entrée d’audit anonymisée liée à la suppression.",
+  "replace": "La suppression autonome d’un compte Dutiva RH/Carrières vérifie l’utilisateur connecté, bloque la suppression tant qu’il est le dernier propriétaire actif d’une organisation ouverte, supprime le profil personnel, les adhésions, le profil de candidat et les données personnelles dans une seule transaction de base de données, retire les fichiers rangés sous le préfixe de stockage personnel du compte, puis supprime l’utilisateur Supabase Auth. Les dossiers appartenant à une organisation restent à cette organisation.",
+  "why": "The 2026-12-10 audit: disclose the implemented HR/Careers erasure scope exactly",
+  "hits": 1
+ },
+ {
+  "find": "The deletion audit entry stores HMAC-hashed identifiers, deletion status, timestamps, and limited operational information so Dutiva can demonstrate that a deletion request was handled without retaining recoverable account identifiers in the audit row.",
+  "replace": "The Postgres public-row deletion is transactional. Object-storage bytes and the Supabase Auth user are separate provider operations; a provider failure can leave those external steps for retry or operational cleanup. Backups expire through the normal backup lifecycle.",
+  "why": "The 2026-12-10 audit: no HMAC deletion-audit table is implemented, so the copy must describe the real residual process",
+  "hits": 1
+ },
+ {
+  "find": "L’entrée d’audit de suppression conserve des identifiants hachés au moyen d’un HMAC, l’état de la suppression, les horodatages et des renseignements opérationnels limités afin que Dutiva puisse démontrer qu’une demande de suppression a été traitée sans conserver d’identifiants de compte récupérables dans l’entrée d’audit.",
+  "replace": "La suppression des données publiques Postgres est transactionnelle. Les octets de stockage d’objets et l’utilisateur Supabase Auth sont des opérations distinctes chez le fournisseur; une défaillance du fournisseur peut laisser ces étapes externes à reprendre ou à nettoyer opérationnellement. Les sauvegardes expirent dans le cycle normal de sauvegarde.",
+  "why": "The 2026-12-10 audit: no HMAC deletion-audit table is implemented, so the copy must describe the real residual process",
+  "hits": 1
+ },
+ {
+  "find": "Optional analytics are only loaded when configured in the application environment.",
+  "replace": "No optional analytics currently run.",
+  "why": "The 2026-12-10 audit: no optional analytics are currently configured",
+  "hits": 1
+ },
+ {
+  "find": "Les outils d’analytique facultatifs ne sont chargés que lorsqu’ils sont configurés dans l’environnement de l’application.",
+  "replace": "Aucun outil d’analytique facultatif ne s’exécute actuellement.",
+  "why": "The 2026-12-10 audit: no optional analytics are currently configured",
+  "hits": 1
  }
 ]

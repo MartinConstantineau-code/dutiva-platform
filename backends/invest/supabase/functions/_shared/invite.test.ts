@@ -38,8 +38,8 @@ Deno.test("parseInvite caps the note", () => {
   assertEquals(r.kind === "ok" ? r.note?.length : 0, INVITE_MAX_NOTE_CHARS);
 });
 
-Deno.test("clientIp reads the first forwarded address", () => {
-  assertEquals(clientIp(new Headers({ "x-forwarded-for": "1.2.3.4, 5.6.7.8" })), "1.2.3.4");
+Deno.test("clientIp trusts only the platform-reported address", () => {
+  assertEquals(clientIp(new Headers({ "x-forwarded-for": "1.2.3.4, 5.6.7.8" })), null);
   assertEquals(clientIp(new Headers({ "cf-connecting-ip": "9.9.9.9" })), "9.9.9.9");
   assertEquals(clientIp(new Headers()), null);
 });

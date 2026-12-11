@@ -228,6 +228,30 @@ web_assets_complete() {
   done < <(web_asset_files "$app")
 }
 
+validate_invest_app_links() {
+  local base="$1" problem=
+  local assetlinks="$base/.well-known/assetlinks.json"
+  local aasa="$base/.well-known/apple-app-site-association"
+  [[ -s "$assetlinks" ]] || problem+="assetlinks.json missing; "
+  [[ -s "$aasa" ]] || problem+="apple-app-site-association missing; "
+  if [[ -s "$assetlinks" ]]; then
+    grep -Eq '"sha256_cert_fingerprints"[^]]*"([0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}"' "$assetlinks" ||
+      problem+="assetlinks.json has no SHA-256 release signing fingerprint; "
+    grep -q REPLACE_WITH "$assetlinks" && problem+="assetlinks.json still has a placeholder; "
+  fi
+  if [[ -s "$aasa" ]]; then
+    grep -Eq '"appIDs"[^]]*"[A-Z0-9]{10}\.ca\.dutiva\.dutivaInvest"' "$aasa" ||
+      problem+="apple-app-site-association has no Apple Team ID; "
+    grep -q REPLACE_WITH "$aasa" && problem+="apple-app-site-association still has a placeholder; "
+  fi
+  [[ -z "$problem" ]] && return 0
+  if [[ -n "$prod" ]]; then
+    echo "deploy_web: Invest app-link verification is not production-ready: $problem" >&2
+    exit 1
+  fi
+  echo "deploy_web: warning: Invest app-link verification is not production-ready: $problem" >&2
+}
+
 web_assets_sha256() {
   local app="$1" base="$2" f
   (
@@ -428,6 +452,7 @@ for app in "${all_apps[@]}"; do
       echo "deploy_web: no React site for $app in $d; build it (--sites $app)" >&2; exit 1; }
     cp -r "$d" "$pub/_${app}_site"
     rm -rf "$pub/_${app}_site/app" # the app's old copy; /app is the build above
+    [[ "$app" != invest ]] || validate_invest_app_links "$pub/_${app}_site"
   fi
   apps+=("$app")
 done
@@ -452,8 +477,12 @@ echo "deploy_web: $(du -sh "$pub" | cut -f1) in $stage (apps: ${apps[*]:-none})"
 for app in "${apps[@]}"; do echo "  _$app: $(du -sh "$pub/_$app" | cut -f1)"; done
 
 [[ -n "$deploy" ]] || exit 0
-if [[ -n "$prod" ]]; then
-  (cd "$stage" && vercel deploy --prod --yes)
-else
-  (cd "$stage" && vercel deploy --yes)
-fi
+vercel_args=(deploy --yes)
+[[ -z "$prod" ]] || vercel_args+=(--prod)
+# CI uses VERCEL_TOKEN; an interactive shell may already be signed in.
+[[ -z "${VERCEL_TOKEN:-}" ]] || vercel_args+=(--token "$VERCEL_TOKEN")
+(cd "$stage" && vercel "${vercel_args[@]}")
+# Production smoke is part of the deployment, not a separate memory: the
+# anonymous checks prove routing, headers, CORS and app-link metadata on the
+# canonical hosts. Authenticated product journeys still need their own run.
+[[ -z "$prod" ]] || python3 "$root/tool/live_smoke.py"

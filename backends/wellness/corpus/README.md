@@ -48,10 +48,24 @@ curl -X POST $SUPABASE_URL/functions/v1/portal-embed \
   -d '{"action":"corpus","batch":50}'   # repeat until remaining: 0
 ```
 
+## Commercial-use license gate
+
+Deep knowledge is presented as part of a paid plan, so a source may enter retrieval only
+when its exact license permits that commercial use and the required
+attribution, adaptation and share-alike obligations can be met. CC BY-NC and
+CC BY-NC-SA works do not pass that gate by default. Government and public
+legal-education copies with non-commercial, Crown-copyright or unclear
+reproduction terms stay out until counsel or the rights holder clears them.
+The 2026-12-10 license hold lives in
+`supabase/migrations/20261211000000_corpus_license_retraction.sql`; reactivate
+a source only by a new source-specific migration naming the evidence, never by
+blanket SQL or by editing history.
+
 ## Adding a new source
 
 1. Register it in `portal_knowledge_sources` (`status='pending'` first —
-   the ledger is honest about what isn't fed yet).
+   the ledger is honest about what isn't fed yet), with its exact license and
+   commercial-use evidence.
 2. Preserve the original: upload to `corpus-sources` bucket; extract
    the text to `corpus/sources/<key>.txt` (pdftotext for PDFs, raw
    fetch for web).

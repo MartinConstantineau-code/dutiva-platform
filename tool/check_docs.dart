@@ -21,7 +21,7 @@ String read(String path) => File(path).readAsStringSync();
 /// Every Markdown file the repo owns: docs/ and the READMEs and AGENTS.md
 /// outside generated or vendored folders.
 List<File> markdownFiles() {
-  final skip = RegExp(r'(^|/)(\.git|build|\.dart_tool|cargokit|ios|target|\.gradle|\.build|third_party)(/|$)');
+  final skip = RegExp(r'(^|/)(\.git|build|\.dart_tool|cargokit|ios|target|\.gradle|\.build|third_party|node_modules)(/|$)');
   final found = <File>[];
   // Skipped folders are never entered: a build tree's paths can be too long
   // to list on Windows.

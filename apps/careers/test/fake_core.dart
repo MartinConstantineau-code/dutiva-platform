@@ -258,6 +258,14 @@ class FakeCore implements CorePort {
   @override
   Future<String> exportJson() async => '{"product": "Dutiva Careers"}';
   @override
+  Future<void> deleteAccount() async {
+    asked.add('delete account');
+    signedIn = null;
+    me = null;
+    apps.clear();
+  }
+
+  @override
   Future<void> deleteProfile() async {
     _online();
     if (me == null) throw refuse('no_profile');

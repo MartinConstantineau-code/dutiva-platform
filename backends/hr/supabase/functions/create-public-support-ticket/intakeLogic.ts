@@ -121,11 +121,12 @@ export async function sha256hex(input: string): Promise<string> {
     .join('')
 }
 
-/** Best-effort client IP from the usual proxy headers. */
+/** The platform-reported client IP. X-Forwarded-For is caller-influenced
+ * and is not evidence for abuse controls; hosted Supabase sets
+ * cf-connecting-ip on every request. Local development, where it is absent,
+ * shares the deliberately rate-limited "unknown" bucket. */
 export function clientIp(req: Request): string {
-  const fwd = req.headers.get('x-forwarded-for')
-  if (fwd) return fwd.split(',')[0]!.trim()
-  return req.headers.get('cf-connecting-ip') ?? req.headers.get('x-real-ip') ?? 'unknown'
+  return req.headers.get('cf-connecting-ip')?.trim() || 'unknown'
 }
 
 // ── CAPTCHA (mirror of src/features/support/captcha.ts) ──────────────────

@@ -63,6 +63,9 @@ abstract interface class CorePort {
   Future<String> exportJson();
   Future<void> deleteProfile();
 
+  /// Deletes the candidate's own HR/Careers account online, then wipes this device.
+  Future<void> deleteAccount();
+
   // The job-search agent (it runs on the server).
   Future<CareersAgentSettings> agentSettings();
   Future<void> saveAgentSettings(CareersAgentSettings settings);
@@ -163,6 +166,8 @@ class BridgeCore implements CorePort {
   Future<String> exportJson() => _core.careersExport();
   @override
   Future<void> deleteProfile() => _core.careersDeleteProfile();
+  @override
+  Future<void> deleteAccount() => _core.careersDeleteAccount();
 
   @override
   Future<CareersAgentSettings> agentSettings() => _core.careersAgentSettings();

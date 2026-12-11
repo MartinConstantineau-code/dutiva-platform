@@ -19,6 +19,8 @@ on-device engine never ships in a web build),
 
 Applies to all product web apps, subject to their domain requirements. [ADR-0027](0027-one-project-app-subdomains.md) supersedes the old HR shared-origin exception: each app has its own subdomain and canonical `/app`. The shared public model origin in [ADR-0030](0030-shared-model-store.md) is a narrow exception to first-party asset isolation; [ADR-0016](0016-wellness-mind-on-the-phone.md) and ADR-0004 record model download/voice amendments. [ADR-0032](0032-web-vault-key-on-the-passkey.md) proposes PRF wrapping, not a general shipped guarantee. Explicitly distinguish display lock, at-rest encryption and protection of a live unlocked core. Browser storage and capability limits must be disclosed.
 
+**Residual risk recorded, 2026-12-10:** the browser policy is intentionally not a complete XSS barrier. Flutter web still needs inline styles; the core/vault glue and the vendored model runtime need code evaluation; and member-owned model endpoints mean Wellness's and Invest's hosted policies cannot yet enumerate every lawful egress host. If script injection ever exists, script running in the origin can drive the live unlocked core even though the vault wrapping key is non-extractable. That risk is documented explicitly, not treated as solved: no new evaluative runtime or broadened source may be added, `unsafe-eval` stays out of products whose glue does not need it, and any future member-endpoint proxy or explicit endpoint-registration model should narrow the hosted `connect-src` rather than preserve broad egress by habit.
+
 The dated text below preserves the original rationale and decision history; explicitly superseded statements are not independent requirements.
 
 ## Context
@@ -96,8 +98,14 @@ The dated text below preserves the original rationale and decision history; expl
      core's change count moves (checked every second) and when the tab
      is hidden, and given back to the core before it opens
      (`vault_snapshot`, `vault_changes`, `restore_vault_snapshot`).
-     A change in the last second before the tab closes can be lost on
-     that browser; a synced change is still on the server.
+     A change in the last second before an abrupt tab close can still be
+     lost on that browser; a synced change is still on the server. When
+     another window takes the vault over, the losing window first gets one
+     best-effort final save (up to 750 ms) before it reloads, and the
+     newer window waits up to 1.6 s for that handoff before loading. This
+     closes the ordinary handover gap; it is still best effort when the
+     losing window is hung or destroyed, storage is unavailable, or the
+     write exceeds those bounds.
    - **The key:** 32 random bytes from `crypto.getRandomValues`, stored
      only encrypted (AES-GCM) under a non-extractable WebCrypto key kept
      in IndexedDB (`web/vault_store.js`). A saved vault the key no

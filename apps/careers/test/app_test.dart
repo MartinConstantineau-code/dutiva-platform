@@ -449,6 +449,24 @@ void main() {
     expect(find.text(CareersCommon.signInTitle.en), findsOneWidget);
   });
 
+  testWidgets('the account is deleted only after the warning, then the device signs out', (
+    tester,
+  ) async {
+    final c = FakeCore(signedIn: 'jane@example.com');
+    withProfile(c);
+    await pumpApp(tester, core: c);
+    await goTo(tester, CareersCommon.profile);
+    await tap(tester, 'open-settings');
+    await tap(tester, 'delete-account');
+    expect(find.text(CareersCommon.deleteAccountBody.en), findsOneWidget);
+    await tap(tester, 'confirm-cancel');
+    expect(c.asked, isNot(contains('delete account')));
+    await tap(tester, 'delete-account');
+    await tap(tester, 'confirm-yes');
+    expect(c.asked, contains('delete account'));
+    expect(find.text(CareersCommon.signInTitle.en), findsOneWidget);
+  });
+
   testWidgets('offline, the board still opens from the device, quietly said (fr, dark)', (
     tester,
   ) async {

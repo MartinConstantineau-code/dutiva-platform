@@ -141,6 +141,8 @@ delegate_product! {
     pub fn careers_export(&self) -> Result<String>;
     /// Deletes the candidate's profile and this device's copy.
     pub fn careers_delete_profile(&self) -> Result<()>;
+    /// Deletes the candidate's own HR/Careers account and wipes this device.
+    pub fn careers_delete_account(&self) -> Result<()>;
 
     /// The job-search agent's settings.
     pub fn careers_agent_settings(&self) -> Result<CareersAgentSettings>;

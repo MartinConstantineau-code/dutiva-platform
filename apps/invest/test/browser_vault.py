@@ -501,5 +501,34 @@ class BrowserVaultTests(unittest.TestCase):
         self.assert_fixture_opens()
 
 
+    def test_takeover_waits_for_the_losing_window_final_flush(self):
+        self.page.evaluate(SAVE_FIXTURE)
+        self.page.evaluate(
+            """async () => {
+              const store = dutivaVault('invest');
+              if (!await store.claim(false)) throw new Error('claim failed');
+              window.dutivaVaultFlush = async () => {
+                await new Promise(resolve => setTimeout(resolve, 350));
+                await store.save(new Uint8Array([9, 8, 7]));
+                localStorage.setItem('finalFlushComplete', '1');
+              };
+            }"""
+        )
+
+        other = self.context.new_page()
+        try:
+            other.goto(self.url)
+            self.assertTrue(other.evaluate("dutivaVault('invest').claim(true)"))
+            other.wait_for_function(
+                "localStorage.getItem('finalFlushComplete') === '1'", timeout=3000
+            )
+            self.assertEqual(
+                other.evaluate("async () => [...await dutivaVault('invest').load()]"),
+                [9, 8, 7],
+            )
+        finally:
+            other.close()
+
+
 if __name__ == "__main__":
     unittest.main()

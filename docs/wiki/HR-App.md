@@ -202,6 +202,12 @@ and the model choices found for a member-owned endpoint.
   choosing one or managing billing opens Stripe in the browser).
 - **Leave the organization** (Settings, every member): asked first; the
   only owner names another owner or deletes the organization instead.
+- **Delete my account** (Settings, every member): warned first; online,
+  the server deletes the personal HR/Careers account, candidate profile,
+  memberships, personal rows and uid-prefixed files, then this device is
+  signed out and wiped. Organization-owned records stay with their
+  organizations. It is refused while the member is the last active owner
+  of an open organization.
 - **This device's choices** (All areas, Settings): language and theme,
   kept between visits, and **the app lock** (Face ID, a fingerprint or
   the passcode; a passkey in the browser), asked for on launch and on
@@ -296,7 +302,7 @@ gold edge. Money goes through `formatMoney` and `dataStyle`.
 | `lib/advisor.dart` | `AdvisorScreen` (the tab), `ConversationScreen`, `CrisisCard`, `EstimatesScreen`, the files attached to a message (`pickAdvisorFiles` through `file_selector`, swapped in tests by `advisorFilePicker`; chips to remove; `attachFailure`), and `askAdvisor` (where Ellis thinks: the core's send, or the core's turn, a device engine, the core's answer). |
 | `lib/actions.dart` | `ActionCard`: one action Ellis proposed under its reply (what it is, reads or writes, the summary, its details), confirmed or declined; a role that may not run it is told so with no confirm. A write runs through the server's one-use proposal endpoint, never a local or offline fallback. Then what it did, or why the core/server refused (`actionFailure`, `actionOutcome`). Never kept. |
 | `lib/models.dart` | `ModelsScreen`, where Ellis runs on Dutiva (Dutiva staff only, the link in Settings shown once the server says so): the routes (each pointed at a provider and model, with what it accepts), the providers (tested from this device, turned on or off), and registering one. Each change's words show under its own button. |
-| `lib/close.dart` | `CloseOrganizationScreen`, an organization's own deletion (its owner only, the link in Settings): what happens (closed at once, purged after 30 days, payment records kept by the processor, each person's sign-in theirs), the export first, the name typed to confirm, the server's refusals (a live paid plan, with Plan and billing a tap away; a legal hold). `LeaveLink`, in Settings for every member: leaving, asked first in an adaptive dialog; the only owner is told to name another owner or delete the organization. `ClosingOrganizations`, on the door and in Settings: each organization this owner closed, the day it goes, and Keep. |
+| `lib/close.dart` | `CloseOrganizationScreen`, an organization's own deletion (its owner only, the link in Settings): what happens (closed at once, purged after 30 days, payment records kept by the processor, each person's sign-in theirs), the export first, the name typed to confirm, the server's refusals (a live paid plan, with Plan and billing a tap away; a legal hold). `LeaveLink`, in Settings for every member: leaving, asked first in an adaptive dialog; the only owner is told to name another owner or delete the organization. `ClosingOrganizations`, on the door and in Settings: each organization this owner closed, the day it goes, and Keep. `DeleteAccountLink`: the member's own account deletion, confirmed first; the last active owner of an open organization is told to transfer ownership or close it first. |
 | `lib/calendar.dart` | `CalendarScreen` (All areas, Workspace): the core's deadlines a month at a time, previous and next and back to this month; a Sunday-first grid on a wide window (each day's first two items and a count, the kind as a dot, today ringed), the month's list everywhere (one past its day said overdue, as the Tasks list says it), each opening its case or task. |
 | `lib/advisor_settings.dart` | `AdvisorSettings`: "Where Ellis thinks". |
 | `lib/device_model.dart` | `DeviceEngine` (the platform's model, Gemma) and `DeviceModels` (status, download, remove) over `dutiva_device_ai`, as Invest's. |

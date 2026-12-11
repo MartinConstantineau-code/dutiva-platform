@@ -3,7 +3,7 @@
  * pipeline. Auth: member bearer.
  *
  * Actions:
- *   create_handle { handle }            — screened; active or rejected
+ *   create_handle { handle, adult }       — screened; active or rejected
  *   post { spaceId, parentId?, body, lang? } — the stage-1 screen +
  *     tier gate + inline judge; returns final status + member reason
  *   edit_post { postId, body }          — own post; re-screened through
@@ -24,6 +24,8 @@ import {
 import { mergeThresholds, POLICY_VERSION, verdictAction } from '../_shared/policy.ts'
 import { judgeText } from '../_shared/judge.ts'
 import { enqueue, judgeCheckin, judgeNote, judgePost, logEvent, reasonText, crisisHeld } from '../_shared/moderate.ts'
+
+const ADULT_DECLARATION_VERSION = '2026-12-10'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!
@@ -114,15 +116,48 @@ Deno.serve(async (req) => {
 
   /* ── create_handle ─────────────────────────────────────────────── */
   if (action === 'create_handle') {
+    if (body.adult !== true) return json({ error: 'adult_required' }, 403)
     const handle = String(body.handle ?? '').trim()
     const verdict = screenHandle(handle)
     if (!verdict.ok) return json({ error: 'handle_invalid', reason: verdict.reason }, 422)
+
+    const { data: existing } = await db
+      .from('community_handles')
+      .select('id, handle, status, accepted_adult_declaration')
+      .eq('user_id', user.id)
+      .maybeSingle()
+    if (existing) {
+      // The first adult gate predates some beta handles. Such a handle is
+      // read back as adult_required; entering the same name again here is
+      // the member's declaration, not a new identity. A different name is
+      // not a rename path.
+      if (
+        existing.status !== 'active' ||
+        String(existing.handle).toLowerCase() !== handle.toLowerCase()
+      ) {
+        return json({ error: 'handle_taken' }, 409)
+      }
+      const { error: updateError } = await db
+        .from('community_handles')
+        .update({
+          accepted_policy: policyVersion,
+          accepted_adult_declaration: true,
+          adult_declaration_at: new Date().toISOString(),
+          adult_declaration_version: ADULT_DECLARATION_VERSION,
+        })
+        .eq('id', existing.id)
+      if (updateError) return json({ error: 'handle_failed', message: updateError.message }, 500)
+      return json({ ok: true, handle: existing.handle })
+    }
 
     const { error } = await db.from('community_handles').insert({
       user_id: user.id,
       handle,
       status: 'active',
       accepted_policy: policyVersion,
+      accepted_adult_declaration: true,
+      adult_declaration_at: new Date().toISOString(),
+      adult_declaration_version: ADULT_DECLARATION_VERSION,
     })
     if (error) {
       if (error.code === '23505') return json({ error: 'handle_taken' }, 409)
@@ -137,11 +172,14 @@ Deno.serve(async (req) => {
 
   const { data: handleRow } = await db
     .from('community_handles')
-    .select('id, handle, status')
+    .select('id, handle, status, accepted_adult_declaration')
     .eq('user_id', user.id)
     .maybeSingle()
   if (!handleRow || handleRow.status !== 'active') {
     return json({ error: 'no_handle' }, 403)
+  }
+  if (handleRow.accepted_adult_declaration !== true) {
+    return json({ error: 'adult_required' }, 403)
   }
 
   /* ── set_about — the profile's one line, moderated like a post. ── */

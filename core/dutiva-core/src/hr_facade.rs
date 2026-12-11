@@ -130,6 +130,18 @@ impl HrCore {
         self.core.hr().hr_keep_organization(organization_id)
     }
 
+    /// Deletes the member's own HR/Careers account (online), then wipes
+    /// this device. Organization-owned records stay with their organizations.
+    /// Refused while the member is the last active owner of an open
+    /// organization.
+    ///
+    /// # Errors
+    /// `InvalidHr` (`last_owner`); `Offline`, `SignedOut`, `Rejected`, and
+    /// then nothing here is forgotten.
+    pub fn hr_delete_account(&self) -> Result<()> {
+        self.core.hr().hr_delete_account()
+    }
+
     /// Leaves the active organization (online): the member's own
     /// membership goes, and its copy leaves this device; the door as it now
     /// stands.

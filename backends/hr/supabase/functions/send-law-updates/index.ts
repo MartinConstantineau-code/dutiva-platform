@@ -93,12 +93,15 @@ const handler = async (req: Request) => {
   if (!supabaseUrl || !serviceRoleKey) return json({ error: 'Server configuration missing' }, 500)
 
   const requiredSecret = Deno.env.get('SUPPORT_NOTIFY_SECRET')
+  const apiKey = Deno.env.get('RESEND_API_KEY') ?? Deno.env.get('SUPPORT_EMAIL_PROVIDER_API_KEY')
+  if (apiKey && !requiredSecret) {
+    return json({ error: 'SUPPORT_NOTIFY_SECRET must be set when a provider is configured' }, 403)
+  }
   if (requiredSecret && !secretEquals(req.headers.get('x-notify-secret') ?? '', requiredSecret)) {
     return json({ error: 'Unauthorized' }, 401)
   }
 
   const admin = createClient(supabaseUrl, serviceRoleKey)
-  const apiKey = Deno.env.get('RESEND_API_KEY') ?? Deno.env.get('SUPPORT_EMAIL_PROVIDER_API_KEY')
   const from = Deno.env.get('SUPPORT_EMAIL_FROM') ?? 'Dutiva Support <support@dutiva.ca>'
   const recipient = Deno.env.get('SUPPORT_OPERATOR_EMAIL') ?? 'support@dutiva.ca'
 

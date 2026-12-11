@@ -631,6 +631,10 @@ impl<'a> CareersCoreRef<'a> {
         self.core.renew(session)
     }
 
+    pub(crate) fn sign_out(&self) -> Result<()> {
+        self.core.sign_out()
+    }
+
     pub(crate) fn brain_of(&self, slot: &crate::brain::BrainSlot) -> Result<String> {
         self.core.brain_of(slot)
     }
@@ -1233,6 +1237,8 @@ mod tests {
         refuse_insert: Option<String>,
         /// Every function call, by name, with its body.
         calls: Vec<(String, Value)>,
+        /// The account-erasure endpoint's next refusal (`last_owner`…).
+        delete_account_refusal: Option<String>,
     }
 
     #[derive(Clone, Default)]
@@ -1381,6 +1387,13 @@ mod tests {
         fn call_function(&self, _: &str, name: &str, body: &Value) -> Result<Value> {
             let mut s = self.0.lock().unwrap();
             s.calls.push((name.to_owned(), body.clone()));
+            if name == "delete-personal-account" {
+                assert_eq!(*body, json!({}));
+                if let Some(code) = s.delete_account_refusal.take() {
+                    return Err(CoreError::Rejected(code));
+                }
+                return Ok(json!({"deleted": true}));
+            }
             Ok(
                 match (name, body["kind"].as_str(), body["action"].as_str()) {
                     ("candidate-ai", Some("chat_thread_new"), _) => {
@@ -1549,6 +1562,27 @@ mod tests {
 
         // Signing out wipes the candidate's copy.
         core.sign_out().unwrap();
+        assert_eq!(core.db().careers_all(Kind::Profile).unwrap().len(), 0);
+    }
+
+    #[test]
+    fn deleting_the_candidate_account_is_refused_for_the_last_owner_then_wipes_the_device() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.careers().careers_save_profile(me()).unwrap();
+        fake.0.lock().unwrap().delete_account_refusal = Some("last_owner".into());
+        assert!(matches!(
+            core.careers().careers_delete_account(),
+            Err(CoreError::InvalidCareers(c)) if c == "last_owner"
+        ));
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("ada@example.ca")
+        );
+        assert_eq!(core.db().careers_all(Kind::Profile).unwrap().len(), 1);
+
+        core.careers().careers_delete_account().unwrap();
+        assert_eq!(core.signed_in_email().unwrap(), None);
         assert_eq!(core.db().careers_all(Kind::Profile).unwrap().len(), 0);
     }
 

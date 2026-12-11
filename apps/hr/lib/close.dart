@@ -221,6 +221,75 @@ class _LeaveLinkState extends State<LeaveLink> {
   );
 }
 
+/// Deleting the person's own HR/Careers account: confirmed, then the
+/// device is signed out. Organization-owned records stay behind.
+class DeleteAccountLink extends StatefulWidget {
+  const DeleteAccountLink({super.key, required this.workspace});
+  final Workspace workspace;
+
+  @override
+  State<DeleteAccountLink> createState() => _DeleteAccountLinkState();
+}
+
+class _DeleteAccountLinkState extends State<DeleteAccountLink> {
+  Msg? _error;
+
+  Future<void> _delete() async {
+    final yes = await showAdaptiveDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog.adaptive(
+        title: Text(context.t(HrCare.deleteAccountAsk)),
+        content: Text(context.t(HrCare.deleteAccountBody)),
+        actions: [
+          TextButton(
+            key: const ValueKey('delete-account-cancel'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(context.t(HrAccess.cancel)),
+          ),
+          TextButton(
+            key: const ValueKey('delete-account-confirm'),
+            style: TextButton.styleFrom(foregroundColor: DutivaTokens.of(context).neg),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(context.t(HrCare.deleteAccount)),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    setState(() => _error = null);
+    final navigator = Navigator.of(context);
+    try {
+      await widget.workspace.deleteAccount();
+      Feel.commit();
+      navigator.popUntil((r) => r.isFirst);
+    } on Failure catch (f) {
+      if (!mounted) return;
+      setState(
+        () => _error = switch (f) {
+          Failure(kind: FailureKind.offline) => HrClose.offline,
+          Failure(code: 'last_owner') => HrCare.deleteAccountLastOwner,
+          _ => HrClose.failed,
+        },
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ListTile(
+        key: const ValueKey('open-delete-account'),
+        contentPadding: EdgeInsets.zero,
+        leading: const Icon(LucideIcons.userX),
+        title: Text(context.t(HrCare.deleteAccount)),
+        onTap: _delete,
+      ),
+      if (_error != null) FormError(context.t(_error!)),
+    ],
+  );
+}
+
 /// The organizations the signed-in owner asked to delete, each with the
 /// day it goes and a way to keep it. Nothing when there are none.
 class ClosingOrganizations extends StatefulWidget {

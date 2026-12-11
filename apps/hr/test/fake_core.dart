@@ -1022,6 +1022,16 @@ class FakeCore implements CorePort {
   }
 
   @override
+  Future<void> deleteAccount() async {
+    asked.add('delete account');
+    signedIn = null;
+    organization = null;
+    _people.clear();
+    _cases.clear();
+    _notes.clear();
+  }
+
+  @override
   Future<HrDoor> leaveOrganization() async {
     asked.add('leave');
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');

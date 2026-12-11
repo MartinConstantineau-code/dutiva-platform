@@ -8,9 +8,10 @@ The native Dutiva platform ([ADR-0001](docs/adr/0001-native-platform.md)):
 the shared Rust core, its bindings, the shared Flutter packages, and the
 independently distributed product apps. The founder directed backend source
 consolidation on 2026-12-08: stage product-owned backends under `backends/`.
-Until the verified cutover, product repos remain the deployed backend source.
-See [backend consolidation](backends/README.md). Never merge product databases,
-credentials, or authorization boundaries.
+The verified production cutover is complete: `backends/` is the deployed backend
+source. See [backend consolidation](backends/README.md) and the
+[cutover verification record](docs/drafts/backend-cutover-verification.md).
+Never merge product databases, credentials, or authorization boundaries.
 
 ## Docs
 

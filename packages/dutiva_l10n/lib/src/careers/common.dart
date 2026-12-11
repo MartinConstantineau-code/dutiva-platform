@@ -204,6 +204,19 @@ abstract final class CareersCommon {
     'Supprimer votre profil et vos candidatures?',
   );
   static const deleted = Msg('Deleted.', 'Supprimé.'); // [FR self-authored]
+  static const deleteAccount = Msg(
+    'Delete my account',
+    'Supprimer mon compte',
+  ); // [FR self-authored]
+  static const deleteAccountAsk = Msg(
+    'Delete your account?',
+    'Supprimer votre compte?',
+  ); // [FR self-authored]
+  static const deleteAccountBody = Msg(
+    // [FR self-authored]
+    'Your sign-in, profile, memberships, candidate profile and uploaded support files are deleted, and this device is signed out. Support conversations are anonymized, but their text can remain as operational records. Records owned by an organization stay with that organization. This can’t be undone.',
+    'Votre connexion, votre profil, vos adhésions, votre profil de candidat et les fichiers de soutien téléversés sont supprimés, et cet appareil est déconnecté. Les conversations de soutien sont anonymisées, mais leur texte peut rester comme dossier opérationnel. Les dossiers appartenant à une organisation restent à cette organisation. C’est irréversible.',
+  );
   static const help = Msg('Help', 'Aide'); // [FR self-authored]
   static const helpBody = Msg(
     // [FR self-authored]

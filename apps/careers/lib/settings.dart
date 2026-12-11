@@ -50,6 +50,26 @@ class SettingsScreen extends StatelessWidget {
       ..showSnackBar(SnackBar(content: Text(words(CareersCommon.exported))));
   }
 
+  Future<void> _deleteAccount(BuildContext context) async {
+    final ok = await confirm(
+      context,
+      CareersCommon.deleteAccountAsk,
+      CareersCommon.deleteAccountBody,
+      CareersCommon.deleteAccount,
+    );
+    if (!ok || !context.mounted) return;
+    final words = context.t;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    try {
+      await workspace.deleteAccount();
+      Feel.commit();
+      navigator.popUntil((r) => r.isFirst);
+    } on Failure catch (f) {
+      messenger.showSnackBar(SnackBar(content: Text(words(failureWords(f)))));
+    }
+  }
+
   Future<void> _delete(BuildContext context) async {
     final ok = await confirm(
       context,
@@ -208,6 +228,15 @@ class SettingsScreen extends StatelessWidget {
                   await workspace.signOut();
                 },
                 child: Text(context.t(CareersCommon.signOut)),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton(
+                key: const ValueKey('delete-account'),
+                onPressed: () => _deleteAccount(context),
+                child: Text(context.t(CareersCommon.deleteAccount)),
               ),
             ),
           ],

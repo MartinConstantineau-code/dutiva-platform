@@ -29,10 +29,10 @@ end $$;
 
 begin;
 
-insert into auth.users (id) values
-  ('00000000-0000-4000-8000-0000000000b1'),
-  ('00000000-0000-4000-8000-0000000000b2'),
-  ('00000000-0000-4000-8000-0000000000b3');
+insert into auth.users (id, raw_user_meta_data) values
+  ('00000000-0000-4000-8000-0000000000b1', '{"adult_declared":true}'::jsonb),
+  ('00000000-0000-4000-8000-0000000000b2', '{"adult_declared":true}'::jsonb),
+  ('00000000-0000-4000-8000-0000000000b3', '{"adult_declared":true}'::jsonb);
 
 delete from public.portal_members
  where user_id = '00000000-0000-4000-8000-0000000000b3';

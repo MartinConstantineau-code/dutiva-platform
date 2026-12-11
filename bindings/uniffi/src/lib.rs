@@ -10,7 +10,9 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use dutiva_core::{CashKind, CoreError};
+#[cfg(feature = "invest")]
+use dutiva_core::CashKind;
+use dutiva_core::CoreError;
 
 uniffi::setup_scaffolding!();
 
@@ -12242,6 +12244,14 @@ impl CareersCore {
         Ok(self.0.sign_out()?)
     }
 
+    /// Deletes the candidate's own HR/Careers account online, then erases
+    /// this device's copy. Organization-owned records stay with their
+    /// organizations. `InvalidCareers("last_owner")` while they are an open
+    /// HR organization's last active owner.
+    pub fn careers_delete_account(&self) -> Result<()> {
+        Ok(self.0.careers_delete_account()?)
+    }
+
     /// Sends queued entries in order, then refreshes the device's copy.
     ///
     /// # Errors
@@ -18188,6 +18198,14 @@ impl HrCore {
     /// `InvalidHr("last_owner")` for its only owner.
     pub fn hr_leave_organization(&self) -> Result<HrDoor> {
         Ok(hr_door(self.0.hr_leave_organization()?))
+    }
+
+    /// Deletes the member's own HR/Careers account online, then erases this
+    /// device's copy. Organization-owned records stay with their organizations.
+    /// `InvalidHr("last_owner")` while they are an open organization's last
+    /// active owner.
+    pub fn hr_delete_account(&self) -> Result<()> {
+        Ok(self.0.hr_delete_account()?)
     }
 
     /// The open cases' and tasks' due dates, soonest first (offline).

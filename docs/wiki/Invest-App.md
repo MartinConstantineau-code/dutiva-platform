@@ -249,10 +249,10 @@ app only after the person allows the domain by hand, as above.
   that the App Store bundle ID is `ca.dutiva.dutivaInvest`, as in
   `project.pbxproj`; if it isn't, change both. The app must be signed by
   that team with the Associated Domains capability on.
-- **Android, when Invest goes to Google Play:** the release build still
-  signs with the debug key (`signingConfig` in
-  `android/app/build.gradle.kts`), so there is no release certificate
-  yet. Once Play App Signing is set up, replace
+- **Android, when Invest goes to Google Play:** a release build without
+  the upload key now fails rather than silently signing with the debug
+  key (`signingConfig` in `android/app/build.gradle.kts`), so there is
+  no release certificate yet. Once Play App Signing is set up, replace
   `REPLACE_WITH_RELEASE_SIGNING_SHA256` in
   `public/.well-known/assetlinks.json` with the app-signing
   certificate's SHA-256 from Play Console (App integrity). Add the
@@ -929,8 +929,8 @@ Until then it is built and checked, not served.
   tab" with "Use it here", which takes the vault over; a window opened
   from an emailed sign-in link takes it over at once, since the tab that
   asked for the link stays open on a phone. The window that lost the
-  vault saves nothing more (it is saved within a second of any change)
-  and reloads to wait. If the vault itself cannot open, the startup
+  vault makes one best-effort final save (up to 750 ms), then saves
+  nothing more and reloads to wait. If the vault itself cannot open, the startup
   error offers the confirmed "Start fresh on this device" recovery above.
 - **Passkey vault preview** ([ADR-0032](../adr/0032-web-vault-key-on-the-passkey.md)).
   On a test origin, Invest can use two successful passkey unlocks to

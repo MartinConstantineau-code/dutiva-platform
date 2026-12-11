@@ -462,7 +462,20 @@ impl Remote for Supabase {
         } else {
             "/auth/v1/otp"
         };
-        let body = json!({ "email": email, "create_user": self.open_signup() });
+        let mut body = json!({ "email": email, "create_user": self.open_signup() });
+        if self.domain == "wellness" {
+            /* Wellness is for adults. The sign-in screen will not send a code
+            until the member declares this; GoTrue keeps it in user_metadata
+            when the address creates its account. Self-declaration is not age
+            assurance, and no birth date is collected. */
+            body["data"] = json!({
+                "adult_declared": true,
+                "adult_declaration_version": "2026-12-10",
+                "adult_declaration_at": time::OffsetDateTime::now_utc()
+                    .format(&time::format_description::well_known::Rfc3339)
+                    .unwrap_or_default(),
+            });
+        }
         let (status, body) = self.post(path, None, &body)?;
         match status {
             200..=299 => Ok(()),
@@ -1895,7 +1908,9 @@ impl Remote for Supabase {
     ) -> Result<crate::community::CommunityMe> {
         let id = query_value(member_id);
         let handles: Vec<Value> = self.get(
-            &format!("/rest/v1/community_handles?select=handle,status&user_id=eq.{id}"),
+            &format!(
+                "/rest/v1/community_handles?select=handle,status,accepted_adult_declaration&user_id=eq.{id}"
+            ),
             access_token,
         )?;
         let standing: Vec<Value> = self.get(
@@ -1909,9 +1924,20 @@ impl Remote for Supabase {
         let h = handles.first();
         let s = standing.first();
         let text = |v: Option<&Value>, k: &str| v.and_then(|v| v[k].as_str()).map(str::to_owned);
+        let handle_status = text(h, "status").map(|status| {
+            if status == "active"
+                && h.and_then(|v| v["accepted_adult_declaration"].as_bool()) != Some(true)
+            {
+                // Beta handles made before the declaration must be affirmed
+                // again; the joining screen shows the existing name for that.
+                "adult_required".to_owned()
+            } else {
+                status
+            }
+        });
         Ok(crate::community::CommunityMe {
             handle: text(h, "handle"),
-            handle_status: text(h, "status"),
+            handle_status,
             tier: text(s, "tier").unwrap_or_else(|| "new".into()),
             muted_until: text(s, "muted_until"),
             suspended: s.and_then(|s| s["suspended"].as_bool()).unwrap_or(false),

@@ -1,45 +1,70 @@
+include:
+- template: Jobs/Secret-Detection.gitlab-ci.yml
+
 # AGENTS.md's gates. Two kinds of job:
 #
 # - The light checks below run on GitLab's shared runners: seconds to a few
-#   minutes. Most run on every pipeline; browser-vault runs only when its
-#   vault/passkey inputs change.
+#   minutes. They run in branch and merge-request pipelines; browser-vault
+#   runs only when its vault/passkey inputs change. Jobs need the explicit
+#   rules below: without them GitLab silently excludes no-rule jobs from
+#   merge-request pipelines, leaving a green but empty pipeline.
 # - The full gates (`gates-rust`, `gates-dart`) run `tool/gates.sh`, the
 #   same script a developer runs before pushing. They run on the project's
 #   own runner (a GitLab Runner on the WSL machine, tag `dutiva-local`), so
 #   they spend no CI minutes. They start once the project's CI/CD variable
 #   DUTIVA_LOCAL_RUNNER is "1"; until then a pipeline never waits on a
-#   runner that does not exist. With them on, turn on "Pipelines must
-#   succeed" for merge requests, and main only takes green merges.
+#   runner that does not exist. "Pipelines must succeed" stays on for merge
+#   requests, and main only takes green merges.
 #
 # Images are pinned to the README's toolchain table: a pipeline answers
 # the same for the same commit, and a version moves when the table does.
+workflow:
+  rules:
+  # Prefer the merge-request pipeline when one exists; suppress the duplicate
+  # branch pipeline for the same push.
+  - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+    when: never
+  - if: '$CI_COMMIT_BRANCH'
+  - if: '$CI_COMMIT_TAG'
+
+.branch-or-merge-request: &branch-or-merge-request
+- if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+- if: '$CI_COMMIT_BRANCH'
+- if: '$CI_COMMIT_TAG'
+
 stages:
 - test
 - gates
 - voice
+- deploy
 
 # ADR and validation links, including heading anchors, and agent guidance.
 # Pure dart:io, no Flutter SDK or local runner required.
 adr-links:
+  rules: *branch-or-merge-request
   stage: test
-  image: dart:3.14.0
+  image: dart:3.14.3
   script:
   - dart tool/check_docs.dart --adr-links-only
 
 # ADR-0037 fixture suites: one job per toolchain, no duplicate Node imports.
 sentinel-management-contract:
+  rules: *branch-or-merge-request
   stage: test
-  image: rust:1.99.1
+  image: rust:1.100.1
   script:
   - bash tool/sentinel_validate.sh rust
 
 sentinel-python-contracts:
+  rules: *branch-or-merge-request
   stage: test
   image: python:3.13.5
   script:
   - bash tool/sentinel_validate.sh python
 
 sentinel-node-contracts:
+  rules: *branch-or-merge-request
   stage: test
   image: node:22.16.0
   script:
@@ -49,24 +74,27 @@ sentinel-node-contracts:
 # (the H2 guard). Pure `dart:io`, no pub resolution — seconds, on the
 # default path.
 voice-builds:
+  rules: *branch-or-merge-request
   stage: test
-  image: dart:3.14.0
+  image: dart:3.14.3
   script:
   - dart tool/check_voice_builds.dart
 
 # One assistant across the apps (ADR-0034): every app draws the shared
 # pieces and words every action the core can propose. Pure dart:io.
 assistant-parity:
+  rules: *branch-or-merge-request
   stage: test
-  image: dart:3.14.0
+  image: dart:3.14.3
   script:
   - dart tool/check_assistant.dart
 
 # The wording rules every app's strings keep (9-8-8, curly apostrophes,
 # French spacing, plural empty lists…). Pure dart:io.
 wording:
+  rules: *branch-or-merge-request
   stage: test
-  image: dart:3.14.0
+  image: dart:3.14.3
   script:
   - dart tool/check_wording.dart
 
@@ -84,7 +112,8 @@ browser-vault:
     - apps/invest/web/index.html
     - apps/invest/web/passkey_lock.js
     - apps/invest/web/vault_passkey.js
-    - apps/invest/web/vault_store.js
+    - apps/*/web/vault_store.js
+    - packages/dutiva_web/lib/src/web_vault_web.dart
   script:
   - python3 -m pip install --quiet --user --no-warn-script-location --root-user-action=ignore playwright==1.65.3
   - python3 apps/invest/test/browser_vault.py
@@ -95,11 +124,12 @@ browser-vault:
 # case answers, so the job needs cargo as well as Dart; both are pure
 # dart:io apart from that one `cargo run`.
 core-exports:
+  rules: *branch-or-merge-request
   stage: test
-  image: rust:1.99.1
+  image: rust:1.100.1
   script:
   - apt-get update -qq && apt-get install -y -qq unzip > /dev/null
-  - curl -fsSL https://storage.googleapis.com/dart-archive/channels/stable/release/3.14.0/sdk/dartsdk-linux-x64-release.zip -o /tmp/dart.zip
+  - curl -fsSL https://storage.googleapis.com/dart-archive/channels/stable/release/3.14.3/sdk/dartsdk-linux-x64-release.zip -o /tmp/dart.zip
   - unzip -q /tmp/dart.zip -d /opt && ln -sf /opt/dart-sdk/bin/dart /usr/local/bin/dart
   - dart tool/gen_pronunciation.dart --check
   - dart tool/gen_crisis.dart --check
@@ -111,8 +141,9 @@ core-exports:
 # test needs, not a real toolchain. `buildEnvironment` looks for the
 # archiver by path, so the stub carries that one empty file.
 build-tool:
+  rules: *branch-or-merge-request
   stage: test
-  image: dart:3.14.0
+  image: dart:3.14.3
   variables:
     ANDROID_SDK_ROOT: /tmp/android-sdk-stub
   script:
@@ -122,6 +153,29 @@ build-tool:
   - dart pub get
   - dart analyze
   - dart test
+
+# Exact committed lockfiles against OSV. Unmaintained-package advisories are
+# printed as supply-chain warnings; vulnerability advisories fail the job.
+osv-scan:
+  rules: *branch-or-merge-request
+  stage: test
+  image: python:3.13.5
+  script:
+  - python3 tool/osv_scan.py
+
+# Anonymous production smoke: routing, headers, CORS, public legal-page
+# posture and app-link metadata. Manual because it reads live production,
+# not the commit; allow_failure keeps a known production incident visible
+# without blocking unrelated merge validation.
+live-production-smoke:
+  stage: test
+  image: python:3.13.5
+  rules:
+  - if: '$CI_COMMIT_BRANCH == "main"'
+    when: manual
+    allow_failure: true
+  script:
+  - python3 tool/live_smoke.py
 
 # The full gates, on the project's own runner (no CI minutes). The runner
 # is a shell executor on the WSL machine with the README's toolchain, so
@@ -160,7 +214,7 @@ sentinel-native-firewall:
 # see the engine, each with local-voice and voice-tuning.
 voice-local:
   stage: voice
-  image: rust:1.99.1
+  image: rust:1.100.1
   rules:
   - when: manual
     allow_failure: true
@@ -174,7 +228,7 @@ voice-local:
 
 voice-tuning:
   stage: voice
-  image: rust:1.99.1
+  image: rust:1.100.1
   rules:
   - when: manual
     allow_failure: true
@@ -201,6 +255,7 @@ backend-source-integrity:
 # Each matrix job gets its own disposable Postgres service. No production
 # endpoint, Supabase token or migration ledger is used.
 backend-scratch-sql:
+  rules: *branch-or-merge-request
   stage: test
   image: node:22.16.0
   services:
@@ -243,9 +298,10 @@ backend-scratch-sql:
 # and lockfiles. Tests run without real service credentials or network
 # permissions. Other products need their distinct test dependency review.
 backend-deno-contracts:
+  rules: *branch-or-merge-request
   stage: test
   image:
-    name: denoland/deno:2.6.0
+    name: denoland/deno:2.9.9
     entrypoint: [""]
   parallel:
     matrix:
@@ -262,11 +318,46 @@ backend-deno-contracts:
       env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno task test
     fi
 
+# HR's 44 legacy Invest/Wellness/PR tables are residue to inventory and
+# remove, never a pattern to extend. Static; no database or secret needed.
+backend-hr-legacy-boundary:
+  rules: *branch-or-merge-request
+  stage: test
+  image: python:3.13.5
+  script:
+  - python3 backends/hr/scripts/check_legacy_boundary.py
+
 # These two HR/Careers Node suites use only Node built-ins and local
 # TypeScript with type-only external imports. They need neither the React
 # build nor a live endpoint. Broader HR Vitest/SQL coverage is still a gate.
 backend-hr-authority:
+  rules: *branch-or-merge-request
   stage: test
   image: node:22.16.0
   script:
   - env -i PATH="$PATH" HOME="$HOME" node --experimental-strip-types --test backends/hr/scripts/test-advisor-validation.mjs backends/hr/scripts/test-candidate-submission-outcome.mjs
+
+# Production web deployment from committed source. It stays inert until the
+# project's protected CI/CD variables are set (docs/wiki/Build-and-Toolchain.md):
+# DUTIVA_WEB_DEPLOY=1 enables it on main, DUTIVA_DEPLOY_GIT_TOKEN reads the
+# three sibling React repositories, VERCEL_TOKEN deploys the one Vercel
+# project, and every product's public SUPABASE_URL/ANON_KEY pair builds its
+# browser app. The local runner has Flutter, Rust, Node and the model-fetch
+# prerequisites. Manual is deliberate: merging main prepares the pipeline,
+# while the operator chooses the production cutover moment and can inspect
+# the assembled output first.
+deploy-web-production:
+  stage: deploy
+  tags: [dutiva-local]
+  rules:
+  - if: '$CI_COMMIT_BRANCH == "main" && $DUTIVA_WEB_DEPLOY == "1"'
+    when: manual
+  # A shell runner can reuse its build directory; the sibling-source clones
+  # are generated inputs, so start them fresh.
+  script:
+  - rm -rf .deploy-src
+  - mkdir -p .deploy-src
+  - git clone --depth 1 "https://oauth2:${DUTIVA_DEPLOY_GIT_TOKEN}@gitlab.com/dutiva-canada/hr.git" .deploy-src/hr
+  - git clone --depth 1 "https://oauth2:${DUTIVA_DEPLOY_GIT_TOKEN}@gitlab.com/dutiva-canada/wellness.git" .deploy-src/wellness
+  - git clone --depth 1 "https://oauth2:${DUTIVA_DEPLOY_GIT_TOKEN}@gitlab.com/dutiva-canada/invest.git" .deploy-src/invest
+  - tool/deploy_web.sh --build all --sites all --react .deploy-src/hr --wellness-site .deploy-src/wellness --invest-site .deploy-src/invest --prod

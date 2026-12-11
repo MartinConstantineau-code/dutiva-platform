@@ -1025,6 +1025,10 @@ impl<'a> HrCoreRef<'a> {
         self.core.signed_in_email()
     }
 
+    pub(crate) fn sign_out(&self) -> Result<()> {
+        self.core.sign_out()
+    }
+
     pub(crate) fn with_renewal(
         &self,
         session: &mut Session,
@@ -1631,6 +1635,8 @@ mod tests {
         closing: Vec<(String, String)>,
         /// The server's next refusal of a deletion (`billing_active`…).
         refuse_close: Option<String>,
+        /// The account-erasure endpoint's next refusal (`last_owner`…).
+        delete_account_refusal: Option<String>,
         /// Server-filed advisor proposals: id -> (tool, exact payload, settled).
         agent_actions: BTreeMap<String, (String, Value, bool)>,
         /// Proposal ids a declined card asked the server to withdraw.
@@ -2055,6 +2061,16 @@ mod tests {
         }
         #[allow(clippy::too_many_lines)] // one fixture server models the small backend surface
         fn call_function(&self, _: &str, name: &str, body: &Value) -> Result<Value> {
+            if name == "delete-personal-account" {
+                assert_eq!(*body, json!({}));
+                let mut s = self.0.lock().unwrap();
+                if let Some(code) = s.delete_account_refusal.take() {
+                    return Err(CoreError::Rejected(code));
+                }
+                s.orgs.clear();
+                s.tables.clear();
+                return Ok(json!({"deleted": true}));
+            }
             if name == "create-support-ticket" {
                 assert_eq!(body["category"], json!("privacy"));
                 return Ok(
@@ -4313,6 +4329,28 @@ Leave: two weeks.
             core.hr().hr_support_request("gossip", "x", "y", "en"),
             Err(CoreError::InvalidHr(c)) if c == "bad_category"
         ));
+    }
+
+    #[test]
+    fn deleting_the_personal_account_is_refused_for_the_last_owner_then_wipes_the_device() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_save_person(person("Ada")).unwrap();
+        fake.0.lock().unwrap().delete_account_refusal = Some("last_owner".into());
+        assert!(matches!(
+            core.hr().hr_delete_account(),
+            Err(CoreError::InvalidHr(c)) if c == "last_owner"
+        ));
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("owner@example.ca")
+        );
+        assert_eq!(core.hr().hr_people().unwrap().len(), 1);
+
+        core.hr().hr_delete_account().unwrap();
+        assert_eq!(core.signed_in_email().unwrap(), None);
+        assert_eq!(core.hr().hr_people().unwrap().len(), 0);
     }
 
     #[test]

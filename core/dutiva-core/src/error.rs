@@ -88,8 +88,8 @@ pub enum CoreError {
     /// ADR-0026): `blank_name`, `bad_email`, `bad_url`, `bad_work_authorization`,
     /// `too_long`, `no_profile`, `no_posting`, `posting_closed`,
     /// `already_applied`, `blank_resume`, `not_found`, `application_closed`,
-    /// `unsupported_file`, `file_too_large`, `unreadable_file`, or
-    /// `not_careers` (another product).
+    /// `unsupported_file`, `file_too_large`, `unreadable_file`, `last_owner`,
+    /// or `not_careers` (another product).
     #[error("invalid_careers: {0}")]
     InvalidCareers(String),
     /// A Library change its rules refuse (`shelf.rs`, ADR-0028):

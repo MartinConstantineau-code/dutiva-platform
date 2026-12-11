@@ -901,6 +901,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_consent_auto_submit(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_delete_account(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_delete_profile(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_export(
@@ -1052,6 +1054,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_hrcore_hr_deadlines(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_hrcore_hr_decline_by_token(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_hrcore_hr_delete_account(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_hrcore_hr_document(
     ): Int
@@ -2930,6 +2934,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_consent_auto_submit(`ptr`: Long,`version`: RustBuffer.ByValue,`dailyCap`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_delete_account(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_delete_profile(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_export(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
@@ -3087,6 +3093,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_hrcore_hr_deadlines(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_hrcore_hr_decline_by_token(`ptr`: Long,`token`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_hrcore_hr_delete_account(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_hrcore_hr_document(`ptr`: Long,`id`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -5349,6 +5357,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_consent_auto_submit() and 0xFFFF) != 52002) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_delete_account() and 0xFFFF) != 28939) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_delete_profile() and 0xFFFF) != 28465) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5575,6 +5586,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_hrcore_hr_decline_by_token() and 0xFFFF) != 54550) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_hrcore_hr_delete_account() and 0xFFFF) != 18995) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_hrcore_hr_document() and 0xFFFF) != 34535) {
@@ -9284,6 +9298,14 @@ public interface CareersCoreInterface {
     fun `careersConsentAutoSubmit`(`version`: kotlin.String, `dailyCap`: kotlin.UInt)
 
     /**
+     * Deletes the candidate's own HR/Careers account online, then erases
+     * this device's copy. Organization-owned records stay with their
+     * organizations. `InvalidCareers("last_owner")` while they are an open
+     * HR organization's last active owner.
+     */
+    fun `careersDeleteAccount`()
+
+    /**
      * Deletes the candidate's profile and its applications (online).
      */
     fun `careersDeleteProfile`()
@@ -10167,6 +10189,25 @@ open class CareersCore: Disposable, AutoCloseable, CareersCoreInterface
 
 
     /**
+     * Deletes the candidate's own HR/Careers account online, then erases
+     * this device's copy. Organization-owned records stay with their
+     * organizations. `InvalidCareers("last_owner")` while they are an open
+     * HR organization's last active owner.
+     */
+    @Throws(DutivaException::class)override fun `careersDeleteAccount`()
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_delete_account(
+        it,
+        _status)
+}
+    }
+
+
+
+
+    /**
      * Deletes the candidate's profile and its applications (online).
      */
     @Throws(DutivaException::class)override fun `careersDeleteProfile`()
@@ -10982,6 +11023,14 @@ public interface HrCoreInterface {
      * Declines to sign.
      */
     fun `hrDeclineByToken`(`token`: kotlin.String)
+
+    /**
+     * Deletes the member's own HR/Careers account online, then erases this
+     * device's copy. Organization-owned records stay with their organizations.
+     * `InvalidHr("last_owner")` while they are an open organization's last
+     * active owner.
+     */
+    fun `hrDeleteAccount`()
 
     /**
      * One document, its current version drawn, its trail and signers.
@@ -12498,6 +12547,25 @@ open class HrCore: Disposable, AutoCloseable, HrCoreInterface
         it,
 
         FfiConverterString.lower(`token`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Deletes the member's own HR/Careers account online, then erases this
+     * device's copy. Organization-owned records stay with their organizations.
+     * `InvalidHr("last_owner")` while they are an open organization's last
+     * active owner.
+     */
+    @Throws(DutivaException::class)override fun `hrDeleteAccount`()
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_hrcore_hr_delete_account(
+        it,
+        _status)
 }
     }
 

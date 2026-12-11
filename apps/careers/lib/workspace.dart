@@ -237,6 +237,19 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     await changed();
   }
 
+  /// Deletes the account online, then wipes this device. Throws the core's
+  /// [Failure] (`last_owner` while one open HR organization has no other
+  /// active owner).
+  Future<void> deleteAccount() async {
+    await core.deleteAccount();
+    email = null;
+    profile = null;
+    applications = const [];
+    notice = null;
+    stage = Stage.signedOut;
+    notifyListeners();
+  }
+
   /// A change went through the core: the lists redraw, and it goes to the
   /// server on a sync.
   Future<void> changed() async {
