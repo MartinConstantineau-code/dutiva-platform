@@ -82,7 +82,11 @@ table, not this page, when a version moves.
   renderer served from the app, never Google's CDN) and `dart run
   tool/web_shell.dart <app>`, which stamps the offline shell's version
   and precache list into `build/web/sw.js`, and the version into
-  `build/web/index.html` (so each build changes the page).
+  `build/web/index.html` (so each build changes the page). The shared
+  `web/boot.js` also nudges Flutter's web engine to measure the restored
+  viewport when a mobile browser brings the page back from another app:
+  Android can otherwise keep the keyboard-height viewport it measured
+  while the keyboard was closing, collapsing a form under its fixed bar.
   Every app is a per-product bridge build ([ADR-0031](../adr/0031-per-product-cores.md)):
   `tool/build_web_core.sh <app>` passes `--no-default-features --features
   <product>`. Each app imports only its generated product surface

@@ -15,7 +15,9 @@
 //   boot scripts, and nothing loaded from another origin; the scripts every app shares
 //   (the vault's store, the lock, the install offer, `boot.js`) the same
 //   bytes as HR's;
-// - the offline shell: `boot.js` registers `sw.js`, which is still the
+// - the offline shell: `boot.js` registers `sw.js` and nudges the web
+//   engine to measure the restored viewport when a mobile browser brings
+//   the page back; `sw.js` is still the
 //   unstamped source (`tool/web_shell.dart` stamps a build, never this),
 //   keeps the app's own files, takes a share in a POST, and never touches
 //   another origin;
@@ -307,6 +309,11 @@ Future<void> main() async {
 
     // The offline shell.
     _must(_read('$web/boot.js').contains("register('sw.js')"), app, 'boot.js registers no sw.js');
+    _must(
+      _read('$web/boot.js').contains("visualViewport.dispatchEvent(new Event('resize'))"),
+      app,
+      'boot.js does not make the web engine measure the restored mobile viewport',
+    );
     // The page is `/app`, outside the worker's folder: the worker must take
     // the page as its scope, or nothing opens offline (2026-11-28).
     _must(

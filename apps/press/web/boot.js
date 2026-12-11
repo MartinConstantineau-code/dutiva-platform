@@ -9,6 +9,38 @@
     self.dutivaFirstFrameMs = performance.now();
   });
 
+  // Android browsers can hand a page back from another app while the web
+  // engine still has the keyboard-height viewport it measured as the
+  // keyboard closed; the form under a fixed bar can then collapse to
+  // nothing. The engine measures again on visualViewport's resize event,
+  // but the browser does not always fire that event for the restoration
+  // that happened while the page was hidden. Nudge it when the page
+  // returns: the event changes nothing itself, it only makes the engine
+  // measure the viewport already there. Repeat while the browser finishes
+  // bringing the keyboard and its own bars back.
+  function measureViewportAgain() {
+    try {
+      if (self.visualViewport) {
+        visualViewport.dispatchEvent(new Event('resize'));
+      } else {
+        dispatchEvent(new Event('resize'));
+      }
+    } catch (e) {
+      // A browser that refuses the synthetic event simply keeps its own.
+    }
+  }
+  function watchViewportReturn() {
+    if (document.hidden) return;
+    measureViewportAgain();
+    [100, 400, 1000].forEach(function (ms) {
+      setTimeout(function () {
+        if (!document.hidden) measureViewportAgain();
+      }, ms);
+    });
+  }
+  document.addEventListener('visibilitychange', watchViewportReturn);
+  addEventListener('pageshow', watchViewportReturn);
+
   // The offline shell (web/sw.js, stamped by tool/web_shell.dart). The
   // page is its base href without the last slash (`/app`: the site drops
   // trailing slashes), so the worker's scope is that, not the worker's
