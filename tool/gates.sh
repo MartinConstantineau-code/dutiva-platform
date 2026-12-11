@@ -65,8 +65,8 @@ if $rust; then
     step "skipped: shelf_jxl (run tool/fetch_libjxl.sh when shelf or dutiva-jxl moved)"
   fi
   if ! $quick; then
-    run cargo clippy -p dutiva-speech --features local-voice --all-targets -- -D warnings
-    run cargo test -p dutiva-speech --features local-voice
+    run cargo clippy -p dutiva-speech --features local-voice,dutiva-core/wellness --all-targets -- -D warnings
+    run cargo test -p dutiva-speech --features local-voice,dutiva-core/wellness
   fi
 fi
 

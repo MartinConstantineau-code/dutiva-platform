@@ -1,6 +1,20 @@
 include:
 - template: Jobs/Secret-Detection.gitlab-ci.yml
 
+variables:
+  # Security templates otherwise run only in branch pipelines; merge-request
+  # validation must see the same secret scan. The scan is release-blocking here.
+  AST_ENABLE_MR_PIPELINES: "true"
+
+.branch-or-merge-request: &branch-or-merge-request
+- if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+- if: '$CI_COMMIT_BRANCH'
+- if: '$CI_COMMIT_TAG'
+
+secret_detection:
+  allow_failure: false
+  rules: *branch-or-merge-request
+
 # AGENTS.md's gates. Two kinds of job:
 #
 # - The light checks below run on GitLab's shared runners: seconds to a few
@@ -27,11 +41,6 @@ workflow:
     when: never
   - if: '$CI_COMMIT_BRANCH'
   - if: '$CI_COMMIT_TAG'
-
-.branch-or-merge-request: &branch-or-merge-request
-- if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-- if: '$CI_COMMIT_BRANCH'
-- if: '$CI_COMMIT_TAG'
 
 stages:
 - test
@@ -177,6 +186,38 @@ live-production-smoke:
   script:
   - python3 tool/live_smoke.py
 
+# The analyzer deliberately exits zero after writing findings to its report
+# artifact. This second gate is what makes a leaked committed secret fail the
+# pipeline rather than only appearing on a security dashboard this free
+# project does not enforce.
+secret-detection-enforce:
+  rules: *branch-or-merge-request
+  stage: gates
+  image: python:3.13.5
+  dependencies: [secret_detection]
+  script:
+  - |
+    python3 - <<'PY'
+    import json
+    import sys
+    from pathlib import Path
+
+    path = Path('gl-secret-detection-report.json')
+    if not path.exists():
+        sys.exit('secret detection report missing')
+    findings = json.loads(path.read_text()).get('vulnerabilities', [])
+    if findings:
+        print(f'secret detection: {len(findings)} finding(s)')
+        for finding in findings[:20]:
+            location = finding.get('location') or {}
+            print(
+                f"  {finding.get('name', 'finding')}: "
+                f"{location.get('file', '?')}:{location.get('start_line', '?')}"
+            )
+        sys.exit(1)
+    print('secret detection: no findings')
+    PY
+
 # The full gates, on the project's own runner (no CI minutes). The runner
 # is a shell executor on the WSL machine with the README's toolchain, so
 # these jobs use what is installed there rather than an image.
@@ -219,12 +260,12 @@ voice-local:
   - when: manual
     allow_failure: true
   script:
-  - cargo clippy -p dutiva-speech --features local-voice --all-targets -- -D warnings
-  - cargo test -p dutiva-speech --features local-voice
-  - cargo clippy -p dutiva-uniffi --features local-voice --all-targets -- -D warnings
-  - cargo test -p dutiva-uniffi --features local-voice
-  - cargo clippy -p dutiva_bridge --features local-voice --all-targets -- -D warnings
-  - cargo test -p dutiva_bridge --features local-voice
+  - cargo clippy -p dutiva-speech --features local-voice,dutiva-core/wellness --all-targets -- -D warnings
+  - cargo test -p dutiva-speech --features local-voice,dutiva-core/wellness
+  - cargo clippy -p dutiva-uniffi --no-default-features --features wellness,preview,local-voice --all-targets -- -D warnings
+  - cargo test -p dutiva-uniffi --no-default-features --features wellness,preview,local-voice
+  - cargo clippy -p dutiva_bridge --no-default-features --features wellness,preview,local-voice --all-targets -- -D warnings
+  - cargo test -p dutiva_bridge --no-default-features --features wellness,preview,local-voice
 
 voice-tuning:
   stage: voice
@@ -233,12 +274,12 @@ voice-tuning:
   - when: manual
     allow_failure: true
   script:
-  - cargo clippy -p dutiva-speech --features local-voice,voice-tuning --all-targets -- -D warnings
-  - cargo test -p dutiva-speech --features local-voice,voice-tuning
-  - cargo clippy -p dutiva-uniffi --features local-voice,voice-tuning --all-targets -- -D warnings
-  - cargo test -p dutiva-uniffi --features local-voice,voice-tuning
-  - cargo clippy -p dutiva_bridge --features local-voice,voice-tuning --all-targets -- -D warnings
-  - cargo test -p dutiva_bridge --features local-voice,voice-tuning
+  - cargo clippy -p dutiva-speech --features local-voice,voice-tuning,dutiva-core/wellness --all-targets -- -D warnings
+  - cargo test -p dutiva-speech --features local-voice,voice-tuning,dutiva-core/wellness
+  - cargo clippy -p dutiva-uniffi --no-default-features --features wellness,preview,local-voice,voice-tuning --all-targets -- -D warnings
+  - cargo test -p dutiva-uniffi --no-default-features --features wellness,preview,local-voice,voice-tuning
+  - cargo clippy -p dutiva_bridge --no-default-features --features wellness,preview,local-voice,voice-tuning --all-targets -- -D warnings
+  - cargo test -p dutiva_bridge --no-default-features --features wellness,preview,local-voice,voice-tuning
 
 # Backend import verification: source object hashes were read independently
 # from the six pinned upstream trees. No cross-project token needed in CI.
@@ -296,7 +337,8 @@ backend-scratch-sql:
 
 # These three products and the Press newsroom have source-owned Deno tasks
 # and lockfiles. Tests run without real service credentials or network
-# permissions. Other products need their distinct test dependency review.
+# permissions. HR, Invest and Wellness use their explicit lock/import surfaces
+# below rather than the products' task files.
 backend-deno-contracts:
   rules: *branch-or-merge-request
   stage: test
@@ -318,6 +360,83 @@ backend-deno-contracts:
       env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno task test
     fi
 
+# HR's Deno entrypoints and cloud-off behavior. The shell wrapper is not used
+# here because CI already provides the exact Deno image.
+backend-hr-deno:
+  rules: *branch-or-merge-request
+  stage: test
+  image:
+    name: denoland/deno:2.9.9
+    entrypoint: [""]
+  script:
+  - cd backends/hr/supabase/functions
+  - entrypoints=$(find . -mindepth 2 -maxdepth 2 -name index.ts | sort | tr '\n' ' ')
+  - env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno check $entrypoints
+  - env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno test --allow-env --allow-read=. _shared/cloudOff_test.ts
+
+# Invest and Wellness keep their canonical Deno lockfiles at the repository
+# root because their functions' test suites are broader than the app-shell
+# contracts. These jobs use those exact locks rather than floating imports.
+backend-product-deno:
+  rules: *branch-or-merge-request
+  stage: test
+  image:
+    name: denoland/deno:2.9.9
+    entrypoint: [""]
+  parallel:
+    matrix:
+    - PRODUCT: [invest, wellness]
+  script:
+  - cd "backends/$PRODUCT"
+  - entrypoints=$(find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts | sort | tr '\n' ' ')
+  - env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno test --allow-all --import-map=../../tool/backend-deno-imports.json --lock="../../tool/backend-deno-$PRODUCT.lock" supabase/functions/
+  - env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno check --import-map=../../tool/backend-deno-imports.json --lock="../../tool/backend-deno-$PRODUCT.lock" $entrypoints
+
+# HR's migration archaeology and erasure invariants replay on the disposable
+# service only. The Python helper strips unavailable hosted extensions locally;
+# it never connects to production or writes Supabase's migration ledger.
+backend-hr-sql:
+  rules: *branch-or-merge-request
+  stage: test
+  image: python:3.13.5
+  services:
+  - name: postgres:18
+    alias: postgres
+  variables:
+    POSTGRES_DB: postgres
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+  before_script:
+  - apt-get update -qq && apt-get install -y -qq postgresql-client
+  - for i in $(seq 1 60); do pg_isready -h postgres -p 5432 -U postgres && break; sleep 1; done
+  - pg_isready -h postgres -p 5432 -U postgres
+  script:
+  - |
+    scratch() {
+      env -i PATH="$PATH" HOME="$HOME" PGHOST=postgres PGPORT=5432 PGUSER=postgres PGPASSWORD=postgres PGDATABASE=postgres "$@"
+    }
+    scratch createdb backend_test
+    scratch env PGDATABASE=backend_test python3 tool/backend_hr_apply_sql.py verify
+    scratch env PGDATABASE=backend_test python3 tool/backend_hr_apply_sql.py candidate-reservations
+
+# HR's Vitest contracts and attachment-scanner harness run without the React
+# app, production credentials or network services beyond package installation.
+backend-hr-vitest:
+  rules: *branch-or-merge-request
+  stage: test
+  image: node:22.16.0
+  script:
+  - cd tool/hr-vitest
+  - npm ci --ignore-scripts
+  - npm test
+
+backend-hr-scanner:
+  rules: *branch-or-merge-request
+  stage: test
+  image: node:22.16.0
+  script:
+  - env -i PATH="$PATH" HOME="$HOME" node backends/hr/services/attachment-scanner/harness.cjs
+
 # HR's 44 legacy Invest/Wellness/PR tables are residue to inventory and
 # remove, never a pattern to extend. Static; no database or secret needed.
 backend-hr-legacy-boundary:
@@ -329,7 +448,7 @@ backend-hr-legacy-boundary:
 
 # These two HR/Careers Node suites use only Node built-ins and local
 # TypeScript with type-only external imports. They need neither the React
-# build nor a live endpoint. Broader HR Vitest/SQL coverage is still a gate.
+# build nor a live endpoint.
 backend-hr-authority:
   rules: *branch-or-merge-request
   stage: test

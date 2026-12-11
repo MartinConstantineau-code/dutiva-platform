@@ -16,11 +16,11 @@ import 'restart.dart';
 import 'settings.dart';
 import 'vault.dart';
 
-/// Invited email, then the emailed code. Drawn as the web portal drew
+/// Email, then the emailed code. Drawn as the web portal drew
 /// its sign-in (the Wellness repo's AuthPanel in its GateFrame): a bar
 /// with the leaf mark, the theme switch and the language switch, then
-/// one soft card on the page colour. Invite-only: the server sends codes
-/// only to invited emails.
+/// one soft card on the page colour. Open sign-up: the same emailed code
+/// signs in or makes the account, after the adult declaration below.
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key, required this.vault, this.prefs});
   final Vault vault;

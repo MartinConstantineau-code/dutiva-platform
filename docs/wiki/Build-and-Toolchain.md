@@ -218,9 +218,10 @@ table, not this page, when a version moves.
   `tool/pocket_voice` and checked by SHA-256 at load; iOS builds may
   use `accelerate` (unverified — report what works).
 - **`local-voice` in a debug Wellness build** is already wired:
-  `apps/wellness/android/gradle.properties` sets
-  `dutivaBridgeCargoFlags.debug=--features local-voice` (release and
-  the Wear app stay without it). Measured 2026-11-21 on an arm64 release
+  `apps/wellness/cargokit.properties` sets
+  `dutivaBridgeCargoFlags.debug=--no-default-features --features wellness,preview,local-voice,voice-tuning`;
+  profile and release use `--no-default-features --features wellness`,
+  and the Wear app stays without it. Measured 2026-11-21 on an arm64 release
   build with symbols kept (`CARGO_PROFILE_RELEASE_STRIP=none` and
   cargokit's own `-C strip=symbols` off): the pins put dot-product and
   FP16 instructions in `serde_json` and the core too, not only the
@@ -314,9 +315,9 @@ The binding and Wear commands are in [Bindings](Bindings.md) and
 gets an `ndk/` stub since `envFor` only reads the version dir's name)
 on the default `test` stage, and keeps the heavy local-voice matrix —
 clippy and tests for `dutiva-speech`, `dutiva-uniffi` and
-`dutiva_bridge` with `local-voice` and with `voice-tuning` — manual in
-the `voice` stage, with `allow_failure` on both: a manual job that
-nobody starts must not hold the pipeline open.
+`dutiva_bridge` in their Wellness composition with `local-voice` and with
+`voice-tuning` — manual in the `voice` stage, with `allow_failure` on both:
+a manual job that nobody starts must not hold the pipeline open.
 
 `dutiva_voice`'s Kotlin side has a JVM unit suite (`JUnit 5` in the
 plugin's `android/src/test`, run through the app as
