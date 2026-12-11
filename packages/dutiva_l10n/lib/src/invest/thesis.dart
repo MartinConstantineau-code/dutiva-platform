@@ -285,7 +285,7 @@ abstract final class InvestThesis {
     // The old price rules: "price" keeps them apart from the checks.
     'breakRules': Msg('price deal-breakers', 'conditions de rupture de prix'),
     'driftRules': Msg('price warnings', 'signaux de prix'),
-    'checks': Msg('business checks', 'questions de suivi'),
+    'checks': Msg('check-up questions', 'questions de suivi'),
     'archetype': Msg('kind of bet', 'type de pari'),
     'drivers': Msg('what must go right', 'ce qui doit bien aller'),
     'expectedDrawdown': Msg('normal drop', 'baisse normale'),

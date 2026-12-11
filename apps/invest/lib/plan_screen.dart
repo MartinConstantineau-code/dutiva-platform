@@ -76,6 +76,8 @@ class PlanScreen extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: Space.xl),
             ),
             PreferenceControls(prefs: prefs),
+            const SizedBox(height: Space.xl),
+            AccessControls(prefs: prefs),
             if (!book.preview) LockSwitch(prefs: prefs),
             // How much Tally may do (ADR-0034).
             if (!book.preview) ...[

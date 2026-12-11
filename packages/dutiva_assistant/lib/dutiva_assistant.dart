@@ -59,6 +59,7 @@ class AssistantLook {
     required this.name,
     required this.words,
     required this.failure,
+    this.questionBody,
     this.actKind,
     this.actWhat,
     this.onDone,
@@ -73,6 +74,10 @@ class AssistantLook {
 
   /// A failure in the app's words.
   final Msg Function(Object error) failure;
+
+  /// Where this app keeps the choice, when its settings live under another
+  /// name; null uses the shared words.
+  final Msg? questionBody;
 
   /// The one kind the settings switch lets run without asking; null where
   /// nothing this assistant does may (every proposal waits for a person).
@@ -287,7 +292,12 @@ class AgentQuestion extends StatelessWidget {
             child: Text(look.fill(context, AgentText.question), style: text.titleMedium),
           ),
           const SizedBox(height: Space.xs),
-          _quiet(context, context.t(AgentText.questionBody)),
+          _quiet(
+            context,
+            look.questionBody == null
+                ? context.t(AgentText.questionBody)
+                : look.fill(context, look.questionBody!),
+          ),
           choice('off', AgentText.off, AgentText.offBody),
           choice('suggest', AgentText.suggest, AgentText.suggestBody),
           choice('prepare', AgentText.prepare, AgentText.prepareBody),

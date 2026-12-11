@@ -4,6 +4,7 @@
 // keeps its own stack, so the bar stays while the holder drills in, and
 // back pops within the tab first.
 
+import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_design/frame.dart';
@@ -152,8 +153,13 @@ class _HomeShellState extends State<HomeShell> with PlacesShell<HomeShell> {
             _stack(4, PlanScreen(book: book)),
           ],
         );
+        final hideCounts = AccessScope.of(context).hideCounts;
         Widget badged(int i, Widget icon) => i == _tallyTab
-            ? Badge(isLabelVisible: waiting > 0, label: Text('$waiting'), child: icon)
+            ? Badge(
+                isLabelVisible: waiting > 0 && !hideCounts,
+                label: Text('$waiting'),
+                child: icon,
+              )
             : icon;
         const icons = [
           LucideIcons.sun,

@@ -5,6 +5,7 @@
 
 import 'app_lock.dart';
 
+import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_design/frame.dart' show confirmComputerLock, onComputer;
@@ -20,7 +21,6 @@ const themeKey = 'invest.theme';
 const languageKey = 'invest.language';
 const lockKey = 'invest.lock';
 const checkupsCompactKey = 'invest.checkups-compact';
-const agentQuestionSeenKey = 'invest.agent-question-seen';
 
 typedef PrefWriter = Future<void> Function(String key, String? value);
 
@@ -30,7 +30,7 @@ class Prefs extends ChangeNotifier {
     this.language,
     this.lock = false,
     this.checkupsCompact = false,
-    this.agentQuestionSeen = false,
+    this.access = const AccessSettings(),
     required this.write,
   });
 
@@ -40,12 +40,12 @@ class Prefs extends ChangeNotifier {
     String? language,
     bool lock = false,
     bool checkupsCompact = false,
-    bool agentQuestionSeen = false,
+    AccessSettings access = const AccessSettings(),
     required PrefWriter write,
   }) => Prefs(
     lock: lock,
     checkupsCompact: checkupsCompact,
-    agentQuestionSeen: agentQuestionSeen,
+    access: access,
     themeMode: ThemeMode.values.where((m) => m.name == theme).firstOrNull ?? ThemeMode.system,
     language: language == 'en' || language == 'fr' ? language : null,
     write: write,
@@ -89,17 +89,13 @@ class Prefs extends ChangeNotifier {
     await write(checkupsCompactKey, on ? 'on' : null);
   }
 
-  /// Tally's first-use question has been shown once in full: later
-  /// visits fold it to one line so it never crowds Today (the fold is
-  /// not an answer — the question stays until one is chosen).
-  bool agentQuestionSeen;
+  /// The six sensory and attention settings shared by every Dutiva app.
+  AccessSettings access;
 
-  Future<void> setAgentQuestionSeen() async {
-    if (agentQuestionSeen) return;
-    agentQuestionSeen = true;
-    // No notifyListeners: the showing this remembers must not fold the
-    // question the moment it first appears.
-    await write(agentQuestionSeenKey, 'on');
+  Future<void> setAccess(AccessSetting setting, bool on) async {
+    access = access.with_(setting, on);
+    notifyListeners();
+    await write(setting.key('invest'), on ? 'on' : null);
   }
 
   Future<void> setLanguage(String? code) async {
@@ -140,7 +136,10 @@ Future<void> showSettings(BuildContext context) {
     return showDialog(
       context: context,
       builder: (_) => Dialog(
-        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440), child: panel),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: SingleChildScrollView(child: panel),
+        ),
       ),
     );
   }
@@ -170,11 +169,41 @@ class _SettingsPanel extends StatelessWidget {
             Text(context.t(S.settings), style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: Space.lg),
             PreferenceControls(prefs: prefs),
+            const SizedBox(height: Space.xl),
+            AccessControls(prefs: prefs),
           ],
         ),
       ),
     );
   }
+}
+
+/// The six sensory and attention choices, in the app and before sign-in.
+class AccessControls extends StatelessWidget {
+  const AccessControls({super.key, required this.prefs});
+  final Prefs prefs;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: prefs,
+    builder: (context, _) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(context.t(AccessText.title), style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: Space.sm),
+        AccessPanel(
+          settings: prefs.access,
+          onChanged: prefs.setAccess,
+          hints: {
+            AccessSetting.lowStimulation: S.accessLowStimulationHint,
+            AccessSetting.reduceMotion: S.accessReduceMotionHint,
+            AccessSetting.hideCounts: S.accessHideCountsHint,
+            AccessSetting.focusMode: S.accessFocusModeHint,
+          },
+        ),
+      ],
+    ),
+  );
 }
 
 /// Appearance and language, as native segmented controls.

@@ -13,6 +13,9 @@ dependencies:
   # How much Tally may do, the screens every app shares (ADR-0034).
   dutiva_assistant:
     path: ../../packages/dutiva_assistant
+  # The six sensory and attention settings every Dutiva app shares.
+  dutiva_access:
+    path: ../../packages/dutiva_access
   # A quiet word when Tally's background look leaves a suggestion (ADR-0034).
   dutiva_notice:
     path: ../../packages/dutiva_notice

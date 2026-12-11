@@ -2,6 +2,7 @@
 // and trend, the one next step, what changed overnight and the headlines
 // about what the holder owns. Finite: the list ends.
 
+import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/invest.dart' show BusinessCheck, Checkup, Checkups, Failure;
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
@@ -19,7 +20,7 @@ import 'checkups_screen.dart' show HeldByStateCard;
 import 'failures.dart';
 import 'headlines.dart';
 import 'portfolio_view.dart';
-import 'settings.dart';
+import 'sections.dart';
 import 'strings.dart';
 import 'update_notice.dart';
 import 'trades_screen.dart' show openTrades, tradesSummary;
@@ -54,10 +55,6 @@ class _TodayScreenState extends State<TodayScreen> {
   /// Tally's folded first-use question was tapped open.
   bool _agentOpen = false;
 
-  /// Whether the question had already been shown when Today opened — the
-  /// snapshot keeps this session's first full showing from folding itself.
-  bool? _agentSeenAtOpen;
-
   Book get book => widget.book;
 
   Future<void> _feel(String feeling) async {
@@ -75,6 +72,21 @@ class _TodayScreenState extends State<TodayScreen> {
         final steady = book.steady;
         final ask = _changing || (steady?.ask ?? false);
         final feeling = steady?.feeling;
+        final access = AccessScope.of(context);
+        final focus = access.focusMode;
+        final showQuestions =
+            !book.preview && book.accounts.isNotEmpty && book.charter?.state != 'stress';
+        final questionView = showQuestions ? book.checkupsIn(french: context.isFrench) : null;
+        final checksBacklog = questionView == null ? 0 : dueBusinessChecks(questionView).length;
+        final checksWaiting = questionView == null ? 0 : todayBusinessChecks(questionView).length;
+        final referenceCards = <Widget>[
+          TodayWorth(book: book),
+          CallsTodayCard(book: book),
+          HeldByStateCard(book: book, openCheckups: widget.openCheckups),
+          OvernightCard(book: book),
+          // Hidden on an anxious day and in drop mode (the core's).
+          HeadlinesCard(book: book, openPlan: widget.openPlan),
+        ];
         return DutivaPage(
           title: context.t(S.todayTab),
           padding: const EdgeInsets.all(Space.lg),
@@ -96,14 +108,15 @@ class _TodayScreenState extends State<TodayScreen> {
                 onShow: book.showAmountsToday,
                 onChange: () => setState(() => _changing = true),
               ),
-            // Tally's help (ADR-0034): asked once there is a
-            // portfolio, never in drop mode; then what it prepared.
-            if (!book.preview &&
+            // Tally's help (ADR-0034): the once-only choice stays folded
+            // until the holder opens it, never in drop mode; then what it prepared.
+            if (!focus &&
+                !book.preview &&
                 book.accounts.isNotEmpty &&
                 book.charter?.state != 'stress' &&
                 book.agent?.chosen == false) ...[
-              if (_agentOpen || !(_agentSeenAtOpen ??= PrefsScope.of(context).agentQuestionSeen))
-                _AgentQuestionOnce(host: book, look: investLook(book))
+              if (_agentOpen)
+                AgentQuestion(host: book, look: investLook(book))
               else
                 _AgentQuestionFolded(
                   look: investLook(book),
@@ -113,20 +126,28 @@ class _TodayScreenState extends State<TodayScreen> {
             ],
             // Attention before information: the one next step and what
             // Tally prepared lead, the numbers follow.
-            _NextStep(book: book, waiting: book.waiting, openTally: widget.openTally),
-            if (!book.preview && book.accounts.isNotEmpty && book.charter?.state != 'stress')
-              TodayQuestions(book: book),
+            _NextStep(
+              book: book,
+              waiting: book.waiting,
+              checksWaiting: checksWaiting,
+              checksBacklog: checksBacklog,
+              openTally: widget.openTally,
+            ),
+            if (showQuestions) TodayQuestions(book: book),
             if (book.proposals.isNotEmpty) ...[
               const SizedBox(height: Space.md),
               AgentSuggestions(host: book, look: investLook(book)),
               const SizedBox(height: Space.md),
             ],
-            TodayWorth(book: book),
-            CallsTodayCard(book: book),
-            HeldByStateCard(book: book, openCheckups: widget.openCheckups),
-            OvernightCard(book: book),
-            // Hidden on an anxious day and in drop mode (the core's).
-            HeadlinesCard(book: book, openPlan: widget.openPlan),
+            if (!focus)
+              ...referenceCards
+            else
+              Disclosure(
+                key: const ValueKey('today-reference'),
+                toggleKey: 'today-reference-toggle',
+                title: context.t(S.referenceTitle),
+                child: Column(children: referenceCards),
+              ),
             const SizedBox(height: Space.lg),
             Text(
               context.t(S.disclaimer),
@@ -262,21 +283,32 @@ class _Answered extends StatelessWidget {
 }
 
 class _NextStep extends StatelessWidget {
-  const _NextStep({required this.book, required this.waiting, required this.openTally});
+  const _NextStep({
+    required this.book,
+    required this.waiting,
+    required this.checksWaiting,
+    required this.checksBacklog,
+    required this.openTally,
+  });
   final Book book;
   final int waiting;
+  final int checksWaiting;
+  final int checksBacklog;
   final VoidCallback openTally;
 
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
+    final hideCounts = AccessScope.of(context).hideCounts;
     final trades = book.trades;
     final tradesWaiting = book.tradesWaiting;
     return Card(
       margin: const EdgeInsets.only(bottom: Space.lg),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Radii.panel),
-        side: BorderSide(color: waiting > 0 || tradesWaiting > 0 ? t.warn : t.line),
+        side: BorderSide(
+          color: waiting > 0 || tradesWaiting > 0 || checksWaiting > 0 ? t.warn : t.line,
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(Space.lg),
@@ -304,7 +336,9 @@ class _NextStep extends StatelessWidget {
               ),
             ] else if (waiting > 0) ...[
               Text(
-                waiting == 1
+                hideCounts
+                    ? context.t(S.nextStepWaitingSome)
+                    : waiting == 1
                     ? context.t(S.nextStepWaitingOne)
                     : context.tf(S.nextStepWaiting, {'n': '$waiting'}),
               ),
@@ -313,6 +347,22 @@ class _NextStep extends StatelessWidget {
                 onPressed: openTally,
                 icon: const Icon(LucideIcons.messageCircle, size: 18),
                 label: Text(context.t(S.openTally)),
+              ),
+            ] else if (checksWaiting > 0) ...[
+              Text(
+                hideCounts
+                    ? context.t(S.nextStepChecksSome)
+                    : checksWaiting == 1
+                    ? context.t(S.nextStepChecksOne)
+                    : context.tf(S.nextStepChecksMany, {'n': '$checksWaiting'}),
+                key: const ValueKey('today-next-step-checks'),
+              ),
+            ] else if (checksBacklog > 0) ...[
+              Text(context.t(S.nextStepDoneToday), key: const ValueKey('today-next-step-done')),
+              const SizedBox(height: Space.xs),
+              Text(
+                context.t(S.nextStepRestTomorrow),
+                style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
               ),
             ] else ...[
               Text(context.t(S.nextStepNone)),
@@ -329,34 +379,55 @@ class _NextStep extends StatelessWidget {
   }
 }
 
-/// The first-use question in full — and the showing remembered, so later
-/// visits fold it instead of letting it crowd every Today.
-class _AgentQuestionOnce extends StatefulWidget {
-  const _AgentQuestionOnce({required this.host, required this.look});
-  final AssistantHost host;
-  final AssistantLook look;
+/// Today's budget for business checks. More stay in Check-ups; Today
+/// stays finite.
+const questionsPerDay = 3;
 
-  @override
-  State<_AgentQuestionOnce> createState() => _AgentQuestionOnceState();
+/// Every due check across the portfolio, oldest first; ISO day strings
+/// sort lexically, and the undated (they never leave the queue) go last.
+List<(Checkup, BusinessCheck)> dueBusinessChecks(Checkups view) {
+  final entries = [
+    for (final c in view.checkups)
+      for (final k in c.checks.where((k) => k.due)) (c, k),
+  ];
+  entries.sort((a, b) {
+    final byDay = a.$2.dueAt.compareTo(b.$2.dueAt);
+    if (byDay != 0) return byDay;
+    return a.$1.symbol.compareTo(b.$1.symbol);
+  });
+  return entries;
 }
 
-class _AgentQuestionOnceState extends State<_AgentQuestionOnce> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) PrefsScope.of(context).setAgentQuestionSeen();
-    });
+bool _sameLocalDay(String iso, DateTime now) {
+  final at = DateTime.tryParse(iso)?.toLocal();
+  return at != null && at.year == now.year && at.month == now.month && at.day == now.day;
+}
+
+/// Distinct checks already answered on [now]'s local day.
+int answeredChecksToday(Checkups view, DateTime now) {
+  final ids = <String>{};
+  for (final c in view.checkups) {
+    for (final k in c.checks) {
+      final at = k.answeredAt;
+      if (at != null && _sameLocalDay(at, now)) ids.add(k.id);
+    }
   }
-
-  @override
-  Widget build(BuildContext context) => AgentQuestion(host: widget.host, look: widget.look);
+  return ids.length;
 }
 
-/// Today's questions: at most three due business checks across the whole
-/// portfolio, oldest first, answered in place — a small finite daily
-/// budget instead of the mountain. Answering one surfaces the next,
-/// because the list rebuilds from the book.
+/// The due checks still inside today's budget, oldest first. The full
+/// queue stays in Check-ups; Today never asks the whole mountain.
+List<(Checkup, BusinessCheck)> todayBusinessChecks(Checkups view, {DateTime? now, int? budget}) {
+  final at = now ?? DateTime.now();
+  final left = (budget ?? questionsPerDay) - answeredChecksToday(view, at);
+  if (left <= 0) return const [];
+  return dueBusinessChecks(view).take(left).toList();
+}
+
+/// Today's questions: one due business check at a time, oldest first,
+/// inside a small finite daily budget. Answering one surfaces the next;
+/// after the budget, the card says the day is done instead of moving the
+/// mountain.
 class TodayQuestions extends StatefulWidget {
   const TodayQuestions({super.key, required this.book});
   final Book book;
@@ -367,21 +438,6 @@ class TodayQuestions extends StatefulWidget {
 
 class _TodayQuestionsState extends State<TodayQuestions> {
   bool _busy = false;
-
-  /// Every due check across the portfolio, oldest first; ISO day strings
-  /// sort lexically, and the undated (they never leave the queue) go last.
-  List<(Checkup, BusinessCheck)> _dueChecks(Checkups view) {
-    final entries = [
-      for (final c in view.checkups)
-        for (final k in c.checks.where((k) => k.due)) (c, k),
-    ];
-    entries.sort((a, b) {
-      final byDay = a.$2.dueAt.compareTo(b.$2.dueAt);
-      if (byDay != 0) return byDay;
-      return a.$1.symbol.compareTo(b.$1.symbol);
-    });
-    return entries;
-  }
 
   Future<void> _answer(Checkup c, BusinessCheck k, String answer) async {
     Feel.selection();
@@ -401,11 +457,17 @@ class _TodayQuestionsState extends State<TodayQuestions> {
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
+    final hideCounts = AccessScope.of(context).hideCounts;
     final view = widget.book.checkupsIn(french: context.isFrench);
     if (view == null) return const SizedBox.shrink();
-    final due = _dueChecks(view);
+    final due = dueBusinessChecks(view);
     if (due.isEmpty) return const SizedBox.shrink();
-    final shown = due.take(3).toList();
+    final now = DateTime.now();
+    final answered = answeredChecksToday(view, now);
+    final paced = todayBusinessChecks(view, now: now);
+    var totalToday = answered + due.length;
+    if (totalToday > questionsPerDay) totalToday = questionsPerDay;
+    final later = due.length - paced.length;
     return Card(
       key: const ValueKey('today-questions'),
       margin: const EdgeInsets.only(bottom: Space.lg),
@@ -427,18 +489,35 @@ class _TodayQuestionsState extends State<TodayQuestions> {
                 letterSpacing: 0.8,
               ),
             ),
-            if (due.length > shown.length) ...[
-              const SizedBox(height: Space.xs),
-              Text(
-                context.tf(S.questionsWaiting, {'n': '${due.length}'}),
-                key: const ValueKey('today-questions-count'),
-                style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
-              ),
-            ],
-            for (var i = 0; i < shown.length; i++) ...[
-              if (i > 0) Divider(height: Space.lg * 2, color: t.line),
+            if (paced.isEmpty) ...[
+              const SizedBox(height: Space.sm),
+              Text(context.t(S.questionsDoneToday), key: const ValueKey('today-questions-done')),
+            ] else ...[
+              if (totalToday > 1) ...[
+                const SizedBox(height: Space.xs),
+                Text(
+                  hideCounts
+                      ? context.t(S.questionsProgressWords)
+                      : context.tf(S.questionsProgress, {
+                          'n': '${answered + 1}',
+                          'total': '$totalToday',
+                        }),
+                  key: const ValueKey('today-questions-progress'),
+                  style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+                ),
+              ],
+              if (later > 0) ...[
+                const SizedBox(height: Space.xs),
+                Text(
+                  hideCounts
+                      ? context.t(S.questionsLaterWords)
+                      : context.tf(S.questionsLater, {'n': '$later'}),
+                  key: const ValueKey('today-questions-later'),
+                  style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+                ),
+              ],
               const SizedBox(height: Space.md),
-              _questionRow(context, shown[i]),
+              _questionRow(context, paced.first),
             ],
           ],
         ),

@@ -8,6 +8,7 @@
 // as fine (D15), and "Not sure yet" is a fine answer. Answers need a
 // connection: they are never queued.
 
+import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
@@ -142,7 +143,7 @@ class CheckupsScreen extends StatelessWidget {
                 key: const ValueKey('goals-section'),
                 toggleKey: 'goals-toggle',
                 title: context.t(InvestCheckups.goals),
-                count: v.goals.length,
+                count: scanCount(context, v.goals.length),
                 open: v.goals.any((g) => g.shown == 'missed' || g.shown == 'behind'),
                 child: _GoalsCard(book: book, goals: v.goals),
               ),
@@ -150,7 +151,7 @@ class CheckupsScreen extends StatelessWidget {
                 key: const ValueKey('topics-section'),
                 toggleKey: 'topics-toggle',
                 title: context.t(InvestCheckups.topics),
-                count: v.topics.length,
+                count: scanCount(context, v.topics.length),
                 open: v.topics.any((t) => _staleTopic(t)),
                 child: _TopicsCard(
                   book: book,
@@ -362,7 +363,7 @@ class _CheckupCard extends StatelessWidget {
                     key: ValueKey('checks-cap-${c.id}'),
                     count: ordered.length,
                     cap: 3,
-                    showAllLabel: () => context.tf(S.showAllItems, {'n': '${ordered.length}'}),
+                    showAllLabel: () => cappedShowAll(context, ordered.length),
                     showFewerLabel: context.t(InvestCommon.showFewer),
                     row: (i) => _CheckRow(book: book, checkup: c, check: ordered[i]),
                   );
@@ -1123,7 +1124,7 @@ class _AlertsCard extends StatelessWidget {
                   key: const ValueKey('alerts-cap'),
                   count: groups.length,
                   cap: 3,
-                  showAllLabel: () => context.tf(S.showAllItems, {'n': '${groups.length}'}),
+                  showAllLabel: () => cappedShowAll(context, groups.length),
                   showFewerLabel: context.t(InvestCommon.showFewer),
                   row: (i) {
                     final group = groups[i];
@@ -1198,7 +1199,7 @@ class _AlertsCard extends StatelessWidget {
               key: const ValueKey('rules-section'),
               toggleKey: 'rules-toggle',
               title: context.t(InvestCheckups.rules),
-              count: rules.length,
+              count: scanCount(context, rules.length),
               open: rules.any((r) => r.lastRunStatus != null && r.lastRunStatus != 'ok'),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1330,59 +1331,74 @@ class HeldByStateCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
+    final hideCounts = AccessScope.of(context).hideCounts;
     final v = book.checkupsIn(french: context.isFrench);
     if (v == null || v.held.isEmpty) return const SizedBox.shrink();
+    final needsLook = v.held.any(
+      (h) => h.state == 'broken' || h.state == 'drifting' || h.state == 'not_ready',
+    );
     return Card(
       key: const ValueKey('held-by-state'),
       margin: const EdgeInsets.only(bottom: Space.lg),
       child: Padding(
         padding: const EdgeInsets.all(Space.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              context.t(InvestCheckups.heldTitle),
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-            for (final (key, states, label) in _groups)
-              if (v.held.where((h) => states.contains(h.state)).toList() case final hs
-                  when hs.isNotEmpty) ...[
-                const SizedBox(height: Space.md),
-                Text(
-                  context.t(label),
-                  key: ValueKey('held-$key'),
-                  style: TextStyle(color: t.status(states.first), fontWeight: FontWeight.w600),
-                ),
-                Text(
-                  hs
-                      .map(
-                        (h) => h.checkupId == null
-                            ? '${h.symbol} (${context.t(InvestCheckups.noCheckup)})'
-                            : h.symbol,
-                      )
-                      .join(', '),
-                  style: TextStyle(color: t.text2),
+        // Reference starts closed behind one counted line; it opens on its
+        // own only when a holding needs a look or finishing. The detailed
+        // scan itself stays in Check-ups.
+        child: Disclosure(
+          key: const ValueKey('held-by-state-disclosure'),
+          toggleKey: 'held-by-state-toggle',
+          title: context.t(InvestCheckups.heldTitle),
+          count: scanCount(context, v.held.length),
+          open: needsLook,
+          child: Padding(
+            padding: const EdgeInsets.only(top: Space.sm),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (key, states, label) in _groups)
+                  if (v.held.where((h) => states.contains(h.state)).toList() case final hs
+                      when hs.isNotEmpty) ...[
+                    const SizedBox(height: Space.md),
+                    Text(
+                      context.t(label),
+                      key: ValueKey('held-$key'),
+                      style: TextStyle(color: t.status(states.first), fontWeight: FontWeight.w600),
+                    ),
+                    Text(
+                      hs
+                          .map(
+                            (h) => h.checkupId == null
+                                ? '${h.symbol} (${context.t(InvestCheckups.noCheckup)})'
+                                : h.symbol,
+                          )
+                          .join(', '),
+                      style: TextStyle(color: t.text2),
+                    ),
+                  ],
+                if (v.waiting > 0) ...[
+                  const SizedBox(height: Space.md),
+                  Text(
+                    hideCounts
+                        ? context.t(S.checksWaitingSome)
+                        : v.waiting == 1
+                        ? context.t(InvestCheckups.attnOne)
+                        : context.tf(InvestCheckups.attnMany, {'n': '${v.waiting}'}),
+                    key: const ValueKey('checks-waiting'),
+                  ),
+                ],
+                const SizedBox(height: Space.sm),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    key: const ValueKey('open-checkups'),
+                    onPressed: openCheckups,
+                    child: Text(context.t(InvestCheckups.openCheckups)),
+                  ),
                 ),
               ],
-            if (v.waiting > 0) ...[
-              const SizedBox(height: Space.md),
-              Text(
-                v.waiting == 1
-                    ? context.t(InvestCheckups.attnOne)
-                    : context.tf(InvestCheckups.attnMany, {'n': '${v.waiting}'}),
-                key: const ValueKey('checks-waiting'),
-              ),
-            ],
-            const SizedBox(height: Space.sm),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                key: const ValueKey('open-checkups'),
-                onPressed: openCheckups,
-                child: Text(context.t(InvestCheckups.openCheckups)),
-              ),
             ),
-          ],
+          ),
         ),
       ),
     );

@@ -296,7 +296,7 @@ abstract final class InvestCheckups {
   };
 
   // ── business checks ────────────────────────────────────────────────
-  static const checks = Msg('Business checks', 'Questions de suivi');
+  static const checks = Msg('Check-up questions', 'Questions de suivi');
   static const tagBreak = Msg('Deal-breaker', 'Condition de rupture');
   static const tagDrift = Msg('Early warning', 'Signal précoce');
   static const ansYes = Msg('Yes, still true', 'Oui, toujours vrai');
@@ -327,11 +327,11 @@ abstract final class InvestCheckups {
   );
   static const allAnswered = Msg('All answered for now', 'Toutes répondues pour l’instant');
   static const attnOne = Msg(
-    '1 business check is waiting for your answer.',
+    '1 check-up question is waiting for your answer.',
     '1 question de suivi attend votre réponse.',
   );
   static const attnMany = Msg(
-    '{n} business checks are waiting for your answer.',
+    '{n} check-up questions are waiting for your answer.',
     '{n} questions de suivi attendent votre réponse.',
   );
   static const answerSaved = Msg('Answer saved.', 'Réponse enregistrée.');
@@ -349,7 +349,7 @@ abstract final class InvestCheckups {
   static const kindDrift = Msg('Warn me early (early warning)', 'M’avertir tôt (signal précoce)');
   static const save = Msg('Add it', 'L’ajouter');
   static const max = Msg(
-    'A check-up holds up to {n} business checks.',
+    'A check-up holds up to {n} check-up questions.',
     'Un suivi contient jusqu’à {n} questions de suivi.',
   );
   static const questionInvalid = Msg(
@@ -370,19 +370,19 @@ abstract final class InvestCheckups {
 
   // ── reasons (verdict.ts) ───────────────────────────────────────────
   static const gapsOne = Msg(
-    '1 business check is waiting for your answer.',
+    '1 check-up question is waiting for your answer.',
     '1 question de suivi attend votre réponse.',
   );
   static const gapsMany = Msg(
-    '{n} business checks are waiting for your answer.',
+    '{n} check-up questions are waiting for your answer.',
     '{n} questions de suivi attendent votre réponse.',
   );
   static const okButOne = Msg(
-    'Nothing you set has been reached, but 1 business check is waiting for your answer.',
+    'Nothing you set has been reached, but 1 check-up question is waiting for your answer.',
     'Rien de ce que vous avez fixé n’est atteint, mais 1 question de suivi attend votre réponse.',
   );
   static const okButMany = Msg(
-    'Nothing you set has been reached, but {n} business checks are waiting for your answer.',
+    'Nothing you set has been reached, but {n} check-up questions are waiting for your answer.',
     'Rien de ce que vous avez fixé n’est atteint, mais {n} questions de suivi attendent votre réponse.',
   );
   static const reachedBreakNo = Msg(

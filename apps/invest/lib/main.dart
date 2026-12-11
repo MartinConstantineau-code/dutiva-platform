@@ -9,6 +9,7 @@ import 'background_sync.dart';
 
 import 'dart:math';
 
+import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_device_ai/dutiva_device_ai.dart'
     show PlatformDeviceAi, embeddingModels, setGemmaMirror;
@@ -79,13 +80,16 @@ Future<void> main() async {
   String? language;
   String? lock;
   String? checkupsCompact;
-  String? agentQuestionSeen;
+  final kept = <String, String?>{};
   try {
     theme = await store.getString(themeKey);
     language = await store.getString(languageKey);
     lock = await store.getString(lockKey);
     checkupsCompact = await store.getString(checkupsCompactKey);
-    agentQuestionSeen = await store.getString(agentQuestionSeenKey);
+    for (final setting in AccessSetting.values) {
+      final key = setting.key('invest');
+      kept[key] = await store.getString(key);
+    }
   } on Object catch (e) {
     debugPrint('invest: preferences unavailable: ${e.runtimeType}');
   }
@@ -96,7 +100,7 @@ Future<void> main() async {
     language: language,
     lock: lock == 'on' || sealed,
     checkupsCompact: checkupsCompact == 'on',
-    agentQuestionSeen: agentQuestionSeen == 'on',
+    access: AccessSettings.fromStored((key) => kept[key], 'invest'),
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
   // The look while the app is closed, scheduled where the member turned it on.
@@ -305,17 +309,23 @@ class _InvestAppState extends State<InvestApp> {
         return _places.title;
       },
       debugShowCheckedModeBanner: false,
-      theme: dutivaTheme(DutivaTokens.light, Brightness.light),
-      darkTheme: dutivaTheme(DutivaTokens.dark, Brightness.dark),
+      theme: _theme(DutivaTokens.light, Brightness.light),
+      darkTheme: _theme(DutivaTokens.dark, Brightness.dark),
       themeMode: prefs.themeMode,
       locale: prefs.locale,
       supportedLocales: supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       // The system bars' icons follow the theme, light on dark, dark on light.
-      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: systemBarsFor(Theme.of(context).brightness),
-        // On a computer the key in focus shows a ring.
-        child: FocusRingLayer(child: child!),
+      builder: (context, child) => MediaQuery(
+        data: applyAccess(MediaQuery.of(context), prefs.access),
+        child: AccessScope(
+          settings: prefs.access,
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: systemBarsFor(Theme.of(context).brightness),
+            // On a computer the key in focus shows a ring.
+            child: FocusRingLayer(child: child!),
+          ),
+        ),
       ),
       localeResolutionCallback: (locale, supported) =>
           locale?.languageCode == 'fr' ? supported.last : supported.first,
@@ -356,6 +366,20 @@ class _InvestAppState extends State<InvestApp> {
           places: _places,
         );
       },
+    );
+  }
+}
+
+extension on _InvestAppState {
+  /// Invest's look, with reading-friendly type when it is on, and quieter
+  /// under low stimulation: no ripple on a tap, no shadow under anything.
+  ThemeData _theme(DutivaTokens tokens, Brightness brightness) {
+    final base = accessTheme(dutivaTheme(tokens, brightness), prefs.access);
+    if (!prefs.access.lowStimulation) return base;
+    return base.copyWith(
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
+      shadowColor: Colors.transparent,
     );
   }
 }

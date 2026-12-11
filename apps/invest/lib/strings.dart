@@ -67,27 +67,79 @@ abstract final class S {
   static const showAmountsAnyway = Msg('Show amounts anyway', 'Afficher les montants quand même');
   static const changeAnswer = Msg('Change my answer', 'Changer ma réponse');
   static const amountHidden = Msg('Amount hidden', 'Montant masqué');
+  static const agentQuestionBodyInvest = Msg(
+    'You can change this at any time in Your plan.',
+    'Vous pouvez changer ce choix en tout temps dans Votre plan.',
+  );
   static const nextStepKicker = Msg('Your one next step', 'Votre prochaine étape');
   static const nextStepWaitingOne = Msg(
-    'One item is waiting for your yes in Tally.',
-    'Un élément attend votre accord dans Tally.',
+    'One item is waiting for your approval in Tally.',
+    'Un élément attend votre approbation dans Tally.',
+  );
+  static const nextStepWaitingSome = Msg(
+    'Some items are waiting for your approval in Tally.',
+    'Des éléments attendent votre approbation dans Tally.',
   );
   static const nextStepWaiting = Msg(
-    '{n} items are waiting for your yes in Tally.',
-    '{n} éléments attendent votre accord dans Tally.',
+    '{n} items are waiting for your approval in Tally.',
+    '{n} éléments attendent votre approbation dans Tally.',
   );
   static const openTally = Msg('Open Tally', 'Ouvrir Tally');
-  static const nextStepNone = Msg('Nothing needs you today.', 'Rien ne vous attend aujourd’hui.');
-  static const caughtUp = Msg(
-    'You’re all caught up. This list ends here.',
-    'Vous êtes à jour. Cette liste s’arrête ici.',
+  static const nextStepChecksOne = Msg(
+    '1 check-up question is ready today. Answer it below.',
+    '1 question de suivi est prête aujourd’hui. Répondez-y ci-dessous.',
   );
+  static const nextStepChecksMany = Msg(
+    '{n} check-up questions are ready today. Start with the first one below.',
+    '{n} questions de suivi sont prêtes aujourd’hui. Commencez par la première ci-dessous.',
+  );
+  static const nextStepChecksSome = Msg(
+    'Some check-up questions are ready today. Start with the first one below.',
+    'Des questions de suivi sont prêtes aujourd’hui. Commencez par la première ci-dessous.',
+  );
+  static const nextStepNone = Msg(
+    'Nothing needs your attention today.',
+    'Rien n’a besoin de votre attention aujourd’hui.',
+  );
+  static const nextStepDoneToday = Msg(
+    'Nothing else needs your attention today.',
+    'Rien d’autre n’a besoin de votre attention aujourd’hui.',
+  );
+  static const nextStepRestTomorrow = Msg(
+    'The remaining questions can wait until tomorrow.',
+    'Les autres questions peuvent attendre demain.',
+  );
+  static const caughtUp = Msg(
+    'Everything here is done. This list ends here.',
+    'Tout est terminé ici. Cette liste s’arrête ici.',
+  );
+  static const referenceTitle = Msg('Portfolio reference', 'Référence du portefeuille');
   // Today's questions: the small daily budget of business checks, oldest
   // first, answered in place [FR self-authored].
   static const questionsKicker = Msg('Questions for you', 'Questions pour vous');
-  static const questionsWaiting = Msg(
-    'Three a day, oldest first — {n} waiting in all.',
-    'Trois par jour, les plus anciennes d’abord — {n} en attente.',
+  static const questionsProgress = Msg(
+    'Question {n} of {total} today',
+    'Question {n} sur {total} aujourd’hui',
+  );
+  static const questionsProgressWords = Msg(
+    'One question at a time today',
+    'Une question à la fois aujourd’hui',
+  );
+  static const questionsLater = Msg(
+    '{n} more can wait until tomorrow.',
+    '{n} autres peuvent attendre demain.',
+  );
+  static const questionsLaterWords = Msg(
+    'More can wait until tomorrow.',
+    'D’autres peuvent attendre demain.',
+  );
+  static const checksWaitingSome = Msg(
+    'Some check-up questions are waiting for your answer.',
+    'Des questions de suivi attendent votre réponse.',
+  );
+  static const questionsDoneToday = Msg(
+    'That’s enough for today. The rest can wait until tomorrow.',
+    'C’est assez pour aujourd’hui. Les autres peuvent attendre demain.',
   );
   // Headlines (phase 7). The web's words where it has them; the rest is
   // native only [FR self-authored].
@@ -333,8 +385,41 @@ abstract final class S {
   static const eraseConfirm = Msg('Erase everything', 'Tout effacer'); // [FR self-authored]
   static const account = Msg('Account', 'Compte'); // [FR self-authored]
 
+  // Trade summaries when counts are hidden [FR self-authored].
+  static const tradesWaitingSome = Msg(
+    'Some trades are waiting for your review.',
+    'Certaines opérations attendent votre examen.',
+  );
+  static const tradesWaitingSomeEnding = Msg(
+    'Some trades are waiting for your review; some end soon.',
+    'Certaines opérations attendent votre examen; certaines se terminent bientôt.',
+  );
+  static const tradesQueuedSome = Msg(
+    'Some approved trades are queued.',
+    'Certaines opérations approuvées sont en file.',
+  );
+
+  // Display and accessibility hints specific to Invest [FR self-authored].
+  static const accessLowStimulationHint = Msg(
+    'Quiets tap effects and shadows.',
+    'Apaise les effets de toucher et les ombres.',
+  );
+  static const accessReduceMotionHint = Msg(
+    'Stills movement across Invest.',
+    'Immobilise les animations dans Placements.',
+  );
+  static const accessHideCountsHint = Msg(
+    'Uses words instead of counts where Invest can.',
+    'Utilise des mots au lieu des chiffres lorsque Placements le peut.',
+  );
+  static const accessFocusModeHint = Msg(
+    'Keeps Today to what needs your answer; reference waits until you open it.',
+    'Garde Aujourd’hui à ce qui attend votre réponse; la référence attend que vous l’ouvriez.',
+  );
+
   // The scan structure every tab shares: a page is organized chunks,
   // never one endless scroll [FR self-authored].
+  static const showAll = Msg('Show all', 'Tout afficher');
   static const showAllItems = Msg('Show all {n}', 'Tout afficher ({n})');
   static const sectionApp = Msg('The app', 'L’application');
   static const sumNeedsLookOne = Msg('{n} needs a look', '{n} à regarder');
@@ -344,8 +429,8 @@ abstract final class S {
   static const sumRulesOne = Msg('{n} rule on', '{n} règle active');
   static const sumRules = Msg('{n} rules on', '{n} règles actives');
   static const summaryCalm = Msg(
-    'Nothing needs you — everything is quiet.',
-    'Rien n’a besoin de vous — tout est calme.',
+    'Nothing needs your attention — everything is quiet.',
+    'Rien n’a besoin de votre attention — tout est calme.',
   );
 
   // The running build told against the server's [FR self-authored].

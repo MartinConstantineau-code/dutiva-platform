@@ -4,9 +4,23 @@
 // material starts closed with its count in the header, one tap away. One
 // pattern everywhere, so the app is learned once.
 
+import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'strings.dart';
+
+/// The count a scan section may show. In hide-counts mode the number is
+/// absent, as that preference promises, while the section still scans.
+int? scanCount(BuildContext context, int count) =>
+    AccessScope.of(context).hideCounts ? null : count;
+
+/// A capped list's opening words, counted unless numbers are hidden.
+String cappedShowAll(BuildContext context, int count) => AccessScope.of(context).hideCounts
+    ? context.t(S.showAll)
+    : context.tf(S.showAllItems, {'n': '$count'});
 
 /// A quiet label naming a section of a tab — the chunk's title, never
 /// interactive, so the eye can scan the page's organization.

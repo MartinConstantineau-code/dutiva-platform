@@ -18,9 +18,9 @@ memories and sync.
 | `lib/main.dart` | Boot: preferences, the key, opening the core, `InvestApp`, the signed-in or signed-out root. |
 | `lib/core_port.dart` | `CorePort`, the app's whole view of the core, and `RustCore`, the real one. |
 | `lib/book.dart` | `Book`, the one `ChangeNotifier` every screen reads. |
-| `lib/home_shell.dart` | The signed-in app: Today, Portfolio, Check-ups, Tally and Your plan, as a bottom bar (Cupertino on iOS) or a rail on wide windows, each tab with its own stack. Tally's tab carries the count waiting for the holder. |
+| `lib/home_shell.dart` | The signed-in app: Today, Portfolio, Check-ups, Tally and Your plan, as a bottom bar (Cupertino on iOS) or a rail on wide windows, each tab with its own stack. Tally's tab carries the count waiting for the holder unless counts are hidden. |
 | `lib/assistant.dart` | Tally's suggestions in Invest's words (`investLook`) for the shared screens of `dutiva_assistant` (ADR-0034): an approved reminder opens Check-ups or the Charter, an approved draft sale opens Trades. |
-| `lib/today_screen.dart` | Today: the money check-in ("How do you feel about money today?") and its answer, the portfolio's value with its change since the last check and its trend, the one next step (Tally's waiting items, or "Nothing needs you today"), what changed overnight, what comes next, the disclaimer. |
+| `lib/today_screen.dart` | Today: the money check-in ("How do you feel about money today?") and its answer, the one next step and one check-up question at a time inside the day's budget, then the portfolio's value, what changed overnight and the reference cards; focus mode keeps the tab to what needs an answer. |
 | `lib/portfolio_view.dart` | The portfolio as both tabs draw it: Today's value card, Portfolio's top (value, against what was paid, cash apart, the trend with the index in words), the holdings, what changed overnight, and the trend chart. |
 | `lib/amounts.dart` | `shownMoney`: an amount, or "Amount hidden" when the core says to hide amounts today. Every amount on Today and in Portfolio goes through it. |
 | `lib/your_data.dart` | Your data on Your plan: a copy of everything handed to the share sheet as a dated JSON file, and erasing the account after the platform's question. |
@@ -29,13 +29,13 @@ memories and sync.
 | `lib/tally_thinks.dart` | Where Tally thinks: the shared screen (`dutiva_device_ai`'s `WhereItThinks`) in Invest's words, over the book (ADR-0015, ADR-0018). |
 | `lib/tally_screen.dart` | Tally: the review inbox and memories, conversations, a conversation with the composer (reactions, undo, proposals), the crisis card (`CrisisCard`), and the inbox to accept or dismiss proposals. |
 | `lib/trades_screen.dart` | Trades: every trade from draft to done in its group, a trade's sheet (record it, approve it, sleep on it, cancel it; the Charter's pause), drafting one, recording a past trade, a dividend or a split, the watchlist, recurring contributions, "what if prices moved?" and this year's gains as a CSV; Portfolio's `TradesCard`. |
-| `lib/checkups_screen.dart` | Check-ups: the triage above the detailed cards; writing a check-up; the detailed card with the server's status and the reason in words, its structure, business checks to answer (Yes, No, Not sure yet) with how each is measured, to add, change or remove (a reached one asks why), and its history (`CheckupHistory`); goals and topics to add, change or remove, alerts to triage and the alert rules (on or off at a switch); and Today's holdings by check-up state (`HeldByStateCard`). |
+| `lib/checkups_screen.dart` | Check-ups: the triage above the detailed cards; writing a check-up; the detailed card with the server's status and the reason in words, its structure, check-up questions to answer (Yes, No, Not sure yet) with how each is measured, to add, change or remove (a reached one asks why), and its history (`CheckupHistory`); goals and topics to add, change or remove, alerts to triage and the alert rules (on or off at a switch); and Today's holdings by check-up state (`HeldByStateCard`). |
 | `lib/checkups_triage.dart` | Check-ups' holdings triage (the web's D42 structure, adapted to the native shell): one clear next step, state cards that are overview and filters, fixed collapsible needs/waiting/on-track groups, search, compact rows persisted as a preference, progressive disclosure, and rows that open their detailed card inline. |
 | `lib/status_chip.dart` | A status in its one fixed colour, shared by Check-ups' rows and detailed cards. |
 | `lib/build_stamp.dart` (+ `_web`, `_stub`) | The web build's own stamp, read back from the page's `dutiva-build` meta (stamped by `tool/web_shell.dart`); the server's stamp, fetched fresh past any cache; the reload that runs a newer build. Null and nothing on a device. |
 | `lib/update_notice.dart` | The update line at Today's top: once per session the running build's stamp is compared with the server's, and only a real difference shows "A newer version is ready — tap to reload" — a failed fetch never does. |
 | `lib/sections.dart` | The scan structure every tab shares (the founder's neurodivergent-friendly organization, 2026-12-08): `SectionLabel` names a chunk, `Disclosure` is a section the holder opens and closes with its count in the header (closed content is not in the tree at all), `CappedList` bounds a list behind a counted "show all". |
-| `lib/checkup_forms.dart` | Writing a check-up (`CheckupForm`: the holding, why the holder owns it, its role, kind of bet, normal drop, what must go right, next review and what it isn't betting on; an off-track one asks why it changes), a business check with how it's measured (`CheckForm`), a goal (`GoalForm`), a topic (`TopicForm`) and an alert rule (`RuleForm`: its conditions, the holdings it watches, how often it runs, on or off), each a sheet on phones and a dialog when wide (`showInvestForm`); the rewrite reason (`askRewriteReason`). |
+| `lib/checkup_forms.dart` | Writing a check-up (`CheckupForm`: the holding, why the holder owns it, its role, kind of bet, normal drop, what must go right, next review and what it isn't betting on; an off-track one asks why it changes), a check-up question with how it's measured (`CheckForm`), a goal (`GoalForm`), a topic (`TopicForm`) and an alert rule (`RuleForm`: its conditions, the holdings it watches, how often it runs, on or off), each a sheet on phones and a dialog when wide (`showInvestForm`); the rewrite reason (`askRewriteReason`). |
 | `lib/thesis_text.dart` | A check-up's structure and status in words (the web's `thesis.ts` and `verdict.ts`): each finding as its fix-it line, a check's measure ("Gross margin below 47% · 2 quarters in a row · Results report"), the normal drop, the next review and the status reason shared by rows and detailed cards. |
 | `lib/account_form.dart` | Adding an account (its name, at a broker or for practice, CAD or USD) and renaming one. |
 | `lib/headlines.dart` | Headlines: Today's `HeadlinesCard`, a holding's list (`showHoldingNews`: a sheet on phones, a dialog when wide), the shared `NewsList` (days, rows, folded price stories, more and fewer, the paywall line, muted sources), and Your plan's `MutedSources`. |
@@ -47,7 +47,7 @@ memories and sync.
 | `lib/record_sheet.dart` | The record form: a bottom sheet on phones, a dialog on wide windows. |
 | `lib/memories_screen.dart` | Memories: reviews, Tally's drafts, kept memories, and the add and edit form. |
 | `lib/carry_screens.dart` | Sending a memory to another Dutiva app, and the screen for one that arrived ([Carrying memories](Carrying-Memories.md)). |
-| `lib/settings.dart` | Appearance and language preferences, their shared controls, and the sign-in screen's settings sheet. |
+| `lib/settings.dart` | Appearance, language and the six shared sensory/attention settings, their shared controls, and the sign-in screen's settings sheet. |
 | `lib/failures.dart` | Every failure as one sentence. |
 | `lib/strings.dart` | Every string the app shows, through `S`: ported catalogue entries where the web says the same thing, native-only pairs otherwise. |
 | `lib/web_core.dart` | The book in the browser: opens the core through `dutiva_web`'s `openWebVault`, its vault named `invest` ([On the web](#on-the-web)). |
@@ -333,30 +333,41 @@ to hide amounts (`Core::steady`); the app draws it.
   amounts** every day, a line on where the answers stay (this device
   only), and **Delete my check-ins** after a confirm.
 - **Attention before information** (the founder's neurodivergent-friendly
-  organization, 2026-12-08): the one next step — Tally's waiting items
-  with **Open Tally**, or "Nothing needs you today" and "This list ends
-  here" — and what Tally prepared lead the page, before the portfolio's
-  value and the rest. What changed overnight is bounded to its newest
-  three behind a counted **Show all** (`CappedList`), so a busy night
-  never pushes the day into an endless scroll.
-- **Tally's first-use question asks once, then folds** (2026-12-09): the
-  autonomy question shows in full the first time, and the showing is
-  remembered in the device's plain preferences (`invest.agent-question-seen`);
-  later visits draw one quiet line that a tap opens back into the three
-  choices. The fold is not an answer — until one is chosen the question
-  stays, one line instead of a card that crowds every Today.
+  organization, 2026-12-08): the one next step — a waiting trade first,
+  then Tally's waiting items with **Open Tally**, then due check-up
+  questions pointing at the question below, or "Nothing needs your
+  attention today" and "This list ends here" only when none of those
+  waits. Once the day's question budget is spent with more still due,
+  it instead says nothing else needs the holder today and the rest can
+  wait until tomorrow — never "done" while a backlog remains — and what
+  Tally prepared leads the page, before the portfolio's value and the
+  rest. What changed overnight is bounded to its newest three behind a
+  counted **Show all** (`CappedList`), so a busy night never pushes the
+  day into an endless scroll. Holdings by check-up state are reference,
+  not work: they start closed behind one counted line and open on their
+  own only when a holding needs a look or finishing.
+- **Tally's first-use question starts folded** (folded first-use drawing
+  2026-12-10): the autonomy choice is one quiet line that a tap opens
+  into the three choices. The fold is not an answer — until one is
+  chosen the question stays, one line instead of a card that crowds
+  Today beside the check-in and the day's questions.
 - **A newer build says so** (2026-12-09): `UpdateNotice` compares the
   running build's stamp with the server's once per session and offers
   the reload when they differ; Your plan shows the running build's stamp,
   so "is production deployed?" never needs asking.
-- **Questions come in a small daily budget** (2026-12-09): `TodayQuestions`
-  collects every due business check across the portfolio and shows at
-  most three, oldest first, each answerable in place (yes / no /
-  unsure); answering one retires it and the next surfaces, so the queue
-  shrinks visibly instead of growing. When more wait than the three
-  shown, one line says how many in all ("Three a day, oldest first").
-  The card hides when nothing is due, in preview, before the first
-  account, and in drop mode.
+- **Questions come in a small daily budget** (2026-12-09; enforced as
+  one-at-a-time on 2026-12-10): `TodayQuestions` collects every due
+  check-up question across the portfolio, counts the distinct checks
+  already answered on the device's day, and shows only the oldest due
+  question inside a budget of three answers a day. One quiet line orients
+  the holder ("Question 1 of 3 today"); another says how many more can
+  wait until tomorrow, without repeating the mountain. English calls
+  them check-up questions, matching the plainer French wording, rather
+  than the internal "business check" jargon.
+  Answering retires the question and surfaces the next; after three, the
+  card says the day is done and the rest can wait until tomorrow. The
+  full queue stays in Check-ups. The card hides when nothing is due, in
+  preview, before the first account, and in drop mode.
 - **Headlines about what you own,** last
   ([Core, Headlines](Core.md#headlines)): collapsed behind their one
   header line (`Disclosure`) — reading material, never work — five at
@@ -399,7 +410,7 @@ each question comes back ([Core](Core.md#check-ups)).
 - **The detailed card:** the status chip in its one colour, the ticker
   and role, the holder's reason in their words, and the reason for the
   status in a sentence. An on-track check-up with a question waiting
-  says "Nothing you set has been reached, but 1 business check is
+  says "Nothing you set has been reached, but 1 check-up question is
   waiting for your answer."; a reached deal-breaker adds the day to
   decide by.
 - **Its structure,** under the reason: the kind of bet, the normal drop
@@ -700,14 +711,15 @@ with its French; D20 and D21 in the Invest repo's
   up to 400 daily checks, and when the prices were checked. With a
   missing exchange rate there is no total: "Some prices are missing, so
   the total isn't known yet.", and the holdings name the currency.
-- **Holdings**, biggest share first: the name, then ticker and account;
-  the value under the name so a phone fits; gain or loss in percent and
-  money; the share and the holder's target. A holding priced at its
-  last trade or at what was paid says so, with why on hover or a long
-  press.
-- **What changed overnight:** the daily check's new insights in the
-  holder's language, at most five, then "This list ends here". Nothing
-  new is one quiet line, not a card.
+- **Holdings**, biggest share first and bounded to three behind a
+  counted **Show all** (`CappedList`), so the inventory never becomes an
+  endless scroll: the name, then ticker and account; the value under the
+  name so a phone fits; gain or loss in percent and money; the share and
+  the holder's target. A holding priced at its last trade or at what was
+  paid says so, with why on hover or a long press.
+- **What changed overnight:** the daily check's newest three insights
+  in the holder's language behind a counted **Show all**, then "This
+  list ends here". Nothing new is one quiet line, not a card.
 - **On an anxious day** every amount reads "Amount hidden"; the
   percentages, the arrows and the trend's shape stay, and the low and
   high labels go.
@@ -773,11 +785,18 @@ Phase 6 (`S.yourData`). Under the account on Your plan:
 
 ### You
 
-The second tab, top to bottom:
+Your plan, top to bottom:
 
-- **Memories**, with what is waiting.
 - **Appearance:** follow the system, light or dark.
 - **Language:** follow the system, English or French.
+- **Display and accessibility** (`dutiva_access`): low stimulation,
+  reduce motion, larger text, reading-friendly type, hide counts and
+  focus mode. Low stimulation removes tap ripples and shadows; reduce
+  motion joins the device's own setting through `MediaQuery`; larger
+  text scales the platform's text setting; reading-friendly type loosens
+  line and letter spacing; hide counts turns the scan structure's
+  counted labels into words where Invest can; focus mode keeps Today to
+  what needs an answer and leaves reference cards out.
 - **Muted news sources** (Your plan, after the preferences): each with
   its remove button ("Showing again: …"), **Mute a source** by name,
   and **Show subscription-only sources**, on this device only.
@@ -792,10 +811,12 @@ pending it says how many will be lost, with a separate sentence for
 exactly one.
 
 Before sign-in there is no tab bar. The sign-in screen keeps a settings
-sheet with appearance and language.
+sheet with appearance, language and the same six display and
+accessibility choices.
 
 Preferences are stored in plain platform preferences
-(`shared_preferences`, keys `invest.theme` and `invest.language`), not
+(`shared_preferences`, keys `invest.theme`, `invest.language` and
+`invest.<setting>`), not
 in the encrypted book. They hold nothing personal, and they must apply
 before the book opens and after sign-out. Values the app does not
 understand fall back to the system's.

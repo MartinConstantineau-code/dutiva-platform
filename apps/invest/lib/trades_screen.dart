@@ -8,6 +8,7 @@
 // Watchlist, recurring and kept “what if” writes land on the device first
 // and sync; order writes still need a connection because the server settles them.
 
+import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/frame.dart';
@@ -21,6 +22,7 @@ import 'adaptive.dart';
 import 'amounts.dart';
 import 'book.dart';
 import 'failures.dart';
+import 'strings.dart';
 
 /// Opens Trades over the current tab.
 Future<void> openTrades(BuildContext context, Book book) =>
@@ -143,6 +145,13 @@ Future<T?> _showForm<T>(BuildContext context, Widget child) {
 
 /// The sentence at the top: what waits, what ends soon, what is approved.
 String tradesSummary(BuildContext context, Trades v) {
+  if (AccessScope.of(context).hideCounts) {
+    if (v.waiting.isNotEmpty) {
+      return context.t(v.endingSoon > 0 ? S.tradesWaitingSomeEnding : S.tradesWaitingSome);
+    }
+    if (v.approved.isNotEmpty) return context.t(S.tradesQueuedSome);
+    return context.t(InvestTrades.sumNothing);
+  }
   String count(int n, Msg one, Msg many) =>
       n == 1 ? context.tf(one, {'n': '$n'}) : context.tf(many, {'n': '$n'});
   if (v.waiting.isNotEmpty) {
