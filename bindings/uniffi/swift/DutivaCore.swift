@@ -53801,7 +53801,7 @@ public func FfiConverterTypePaths_lower(_ value: Paths) -> RustBuffer {
 
 /**
  * The book marked at the last prices (Invest): the total, holdings and
- * cash, what the holdings cost, and every holding in one fixed order.
+ * cash, what the holdings cost, and every holding in fixed ticker order.
  */
 public struct Portfolio: Equatable, Hashable {
     public var baseCurrency: String

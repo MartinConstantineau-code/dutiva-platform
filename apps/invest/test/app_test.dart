@@ -352,45 +352,53 @@ void main() {
       expect(find.text(InvestPortfolio.fromPaid.en), findsOneWidget);
     });
 
-    testWidgets('a holding card keeps identity, performance, weight and guidance together', (
-      tester,
-    ) async {
-      await pumpApp(tester);
-      await openPortfolio(tester);
-      final card = find.byKey(const ValueKey('holding-XEQT.TO'));
-      await tester.scrollUntilVisible(card, 200);
-      expect(card, findsOneWidget);
-      expect(find.descendant(of: card, matching: find.text('XEQT.TO')), findsOneWidget);
-      expect(
-        find.descendant(of: card, matching: find.text('iShares Core Equity ETF Portfolio')),
-        findsOneWidget,
-      );
-      expect(find.descendant(of: card, matching: find.text(r'CA$3,744.00')), findsOneWidget);
-      expect(find.descendant(of: card, matching: find.text(r'+9.5% · CA$324.00')), findsOneWidget);
-      expect(
-        find.descendant(of: card, matching: find.text(InvestPortfolio.portfolioWeight.en)),
-        findsOneWidget,
-      );
-      expect(find.descendant(of: card, matching: find.text('32.2%')), findsOneWidget);
-      expect(find.descendant(of: card, matching: find.text('Hold')), findsOneWidget);
-      expect(
-        find.descendant(of: card, matching: find.text(InvestPortfolio.viewReasoning.en)),
-        findsOneWidget,
-      );
-      // Comfortable is the default: detail fields wait inside the holding's details.
-      expect(find.descendant(of: card, matching: find.text('Target 40%')), findsNothing);
+    testWidgets(
+      'a holding card keeps identity, calm performance, allocation and guidance together',
+      (tester) async {
+        await pumpApp(tester);
+        await openPortfolio(tester);
+        final card = find.byKey(const ValueKey('holding-XEQT.TO'));
+        await tester.scrollUntilVisible(card, 200);
+        expect(card, findsOneWidget);
+        expect(find.descendant(of: card, matching: find.text('XEQT.TO')), findsOneWidget);
+        expect(
+          find.descendant(of: card, matching: find.text('iShares Core Equity ETF Portfolio')),
+          findsOneWidget,
+        );
+        expect(find.descendant(of: card, matching: find.text(r'CA$3,744.00')), findsOneWidget);
+        expect(
+          find.descendant(of: card, matching: find.text(r'+9.5% · CA$324.00')),
+          findsOneWidget,
+        );
+        final performance = tester.widget<Text>(
+          find.descendant(of: card, matching: find.text(r'+9.5% · CA$324.00')),
+        );
+        expect(performance.style?.color, DutivaTokens.light.text2);
+        expect(
+          find.descendant(of: card, matching: find.text(InvestPortfolio.portfolioShare.en)),
+          findsOneWidget,
+        );
+        expect(find.descendant(of: card, matching: find.text('32.2%')), findsOneWidget);
+        expect(find.descendant(of: card, matching: find.text('Hold')), findsOneWidget);
+        expect(
+          find.descendant(of: card, matching: find.text(InvestPortfolio.viewReasoning.en)),
+          findsOneWidget,
+        );
+        // Comfortable is the default: detail fields wait inside the holding's details.
+        expect(find.descendant(of: card, matching: find.text('Target 40%')), findsNothing);
 
-      await tester.ensureVisible(card);
-      await tester.pumpAndSettle();
-      await tester.tap(card);
-      await tester.pumpAndSettle();
-      expect(find.text(InvestPortfolio.costBasis.en), findsOneWidget);
-      expect(find.text(r'CA$3,420.00'), findsOneWidget);
-      expect(find.text(InvestPortfolio.quantity.en), findsOneWidget);
-      expect(find.text(InvestPortfolio.target.en), findsOneWidget);
-      expect(find.text('40%'), findsOneWidget);
-      expect(find.text(InvestPortfolio.livePrice.en), findsOneWidget);
-    });
+        await tester.ensureVisible(card);
+        await tester.pumpAndSettle();
+        await tester.tap(card);
+        await tester.pumpAndSettle();
+        expect(find.text(InvestPortfolio.costBasis.en), findsOneWidget);
+        expect(find.text(r'CA$3,420.00'), findsOneWidget);
+        expect(find.text(InvestPortfolio.quantity.en), findsOneWidget);
+        expect(find.text(InvestPortfolio.target.en), findsOneWidget);
+        expect(find.text('40%'), findsOneWidget);
+        expect(find.text(InvestPortfolio.livePrice.en), findsOneWidget);
+      },
+    );
 
     testWidgets('focus density reduces a holding card without losing guidance', (tester) async {
       await pumpApp(tester, holdingsDensity: HoldingDensity.focus);
@@ -405,7 +413,7 @@ void main() {
       expect(find.descendant(of: card, matching: find.text('+9.5%')), findsOneWidget);
       expect(find.descendant(of: card, matching: find.text(r'+9.5% · CA$324.00')), findsNothing);
       expect(
-        find.descendant(of: card, matching: find.text(InvestPortfolio.portfolioWeight.en)),
+        find.descendant(of: card, matching: find.text(InvestPortfolio.portfolioShare.en)),
         findsNothing,
       );
       expect(find.descendant(of: card, matching: find.text('Hold')), findsOneWidget);
@@ -427,7 +435,7 @@ void main() {
       await tester.scrollUntilVisible(card, 200);
       expect(find.descendant(of: card, matching: find.textContaining('+9.5%')), findsNothing);
       expect(
-        find.descendant(of: card, matching: find.text(InvestPortfolio.portfolioWeight.en)),
+        find.descendant(of: card, matching: find.text(InvestPortfolio.portfolioShare.en)),
         findsNothing,
       );
       expect(find.descendant(of: card, matching: find.text('Hold')), findsNothing);
@@ -438,7 +446,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(InvestPortfolio.performance.en), findsOneWidget);
       expect(find.textContaining(r'+9.5% · CA$324.00'), findsOneWidget);
-      expect(find.text(InvestPortfolio.portfolioWeight.en), findsOneWidget);
+      expect(find.text(InvestPortfolio.portfolioShare.en), findsOneWidget);
       expect(find.text('Hold'), findsOneWidget);
     });
 

@@ -576,7 +576,7 @@ class _EntryTile extends StatelessWidget {
             Icon(
               out ? LucideIcons.arrowUpRight : LucideIcons.arrowDownLeft,
               size: 20,
-              color: out ? t.text2 : t.pos,
+              color: t.text2,
             ),
             const SizedBox(width: Space.md),
             Expanded(
@@ -591,7 +591,7 @@ class _EntryTile extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                // A move always carries its sign: hue never shows direction alone.
+                // A move always carries its sign and arrow.
                 Text(
                   out ? '−$amount' : '+$amount',
                   style: dataStyle().copyWith(

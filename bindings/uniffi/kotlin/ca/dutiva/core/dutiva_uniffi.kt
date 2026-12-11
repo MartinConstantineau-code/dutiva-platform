@@ -60870,7 +60870,7 @@ public object FfiConverterTypePaths: FfiConverterRustBuffer<Paths> {
 
 /**
  * The book marked at the last prices (Invest): the total, holdings and
- * cash, what the holdings cost, and every holding in one fixed order.
+ * cash, what the holdings cost, and every holding in fixed ticker order.
  */
 data class Portfolio (
     var `baseCurrency`: kotlin.String

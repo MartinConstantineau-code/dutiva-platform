@@ -425,11 +425,9 @@ class _HoldingRow extends StatelessWidget {
     final comfortable = density != HoldingDensity.focus;
     final value = h.value;
     final gc = h.gainChange;
-    final changeColor = switch (gc?.direction) {
-      'up' => t.pos,
-      'down' => t.neg,
-      _ => t.text2,
-    };
+    // Direction is the arrow and sign; loss and gain stay in the same calm
+    // ink rather than alarm or reward colours (ADR-0038).
+    final changeColor = t.text2;
     final performance = _performanceLine(context, book, h, base, amount: comfortable);
     final showAllocation = prefs.holdingAllocation && comfortable;
     final call = callFor(book, h.assetClass, h.symbol);
@@ -497,7 +495,7 @@ class _HoldingRow extends StatelessWidget {
               if (showAllocation) ...[
                 const SizedBox(height: Space.md),
                 MeasureBar(
-                  label: context.t(InvestPortfolio.portfolioWeight),
+                  label: context.t(InvestPortfolio.portfolioShare),
                   value: h.sharePct == null
                       ? '—'
                       : formatPct(h.sharePct!, french: context.isFrench),
@@ -675,7 +673,7 @@ class _HoldingDetails extends StatelessWidget {
               value: h.cost == null ? '—' : shownMoney(context, book, h.cost!, base),
             ),
             _DetailLine(
-              label: context.t(InvestPortfolio.portfolioWeight),
+              label: context.t(InvestPortfolio.portfolioShare),
               value: h.sharePct == null ? '—' : formatPct(h.sharePct!, french: context.isFrench),
             ),
             if (h.targetPct != null)

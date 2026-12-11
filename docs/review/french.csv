@@ -1486,7 +1486,7 @@ Les publications qui enfreignent les règles peuvent être retenues, retirées o
 "Dutiva Invest","InvestPortfolio.gainShort","Gain or loss","Gain ou perte","",,
 "Dutiva Invest","InvestPortfolio.shareShort","Share","Part","",,
 "Dutiva Invest","InvestPortfolio.target","Target","Cible","Invest: portfolio_view",,
-"Dutiva Invest","InvestPortfolio.portfolioWeight","Portfolio weight","Poids dans le portefeuille","Invest: portfolio_view",,
+"Dutiva Invest","InvestPortfolio.portfolioShare","Share of the portfolio","Part du portefeuille","Invest: portfolio_view",,
 "Dutiva Invest","InvestPortfolio.performance","Performance","Performance","Invest: portfolio_view",,
 "Dutiva Invest","InvestPortfolio.costBasis","Cost basis","Coût de revient","Invest: portfolio_view",,
 "Dutiva Invest","InvestPortfolio.quantity","Quantity","Quantité","Invest: portfolio_view",,

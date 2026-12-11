@@ -3294,7 +3294,7 @@ class OwnRule {
 }
 
 /// The book marked at the last prices (Invest): the total, holdings and
-/// cash, what the holdings cost, and every holding in one fixed order.
+/// cash, what the holdings cost, and every holding in fixed ticker order.
 class Portfolio {
   final String baseCurrency;
 

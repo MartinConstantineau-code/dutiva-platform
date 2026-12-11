@@ -1520,7 +1520,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `InvestPortfolio.gainShort` | Gain or loss | Gain ou perte | _not shown yet_ |
 | `InvestPortfolio.shareShort` | Share | Part | _not shown yet_ |
 | `InvestPortfolio.target` | Target | Cible | Invest: portfolio_view |
-| `InvestPortfolio.portfolioWeight` | Portfolio weight | Poids dans le portefeuille | Invest: portfolio_view |
+| `InvestPortfolio.portfolioShare` | Share of the portfolio | Part du portefeuille | Invest: portfolio_view |
 | `InvestPortfolio.performance` | Performance | Performance | Invest: portfolio_view |
 | `InvestPortfolio.costBasis` | Cost basis | Coût de revient | Invest: portfolio_view |
 | `InvestPortfolio.quantity` | Quantity | Quantité | Invest: portfolio_view |

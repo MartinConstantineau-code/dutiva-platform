@@ -65,9 +65,9 @@ abstract final class InvestPortfolio {
   static const gainShort = Msg('Gain or loss', 'Gain ou perte');
   static const shareShort = Msg('Share', 'Part');
   static const target = Msg('Target', 'Cible');
-  static const portfolioWeight = Msg(
-    'Portfolio weight',
-    'Poids dans le portefeuille',
+  static const portfolioShare = Msg(
+    'Share of the portfolio',
+    'Part du portefeuille',
   ); // [FR self-authored]
   static const performance = Msg('Performance', 'Performance'); // [FR self-authored]
   static const costBasis = Msg('Cost basis', 'Coût de revient'); // [FR self-authored]

@@ -105,19 +105,21 @@ than a per-app treatment:
   device's own high-contrast request; it is not a separate theme.
 - `dutiva_design/motion.dart` owns `motionStyle(context)` plus the
   picker and Cupertino-popup wrappers for surfaces Flutter does not
-  expose to it. Reduced motion stills page transitions, sheets, dialogs
-  and small fold-out motion while preserving native navigation and back
-  gestures.
+  expose to it, and `motionDuration` for implicit control animations.
+  Reduced motion stills page transitions, sheets, dialogs and small
+  fold-out motion while preserving native navigation and back gestures.
 - `dutiva_access` also owns the scan primitives: `SectionLabel`,
   `Disclosure`, `CappedList` and `CappedWrap`. Apps keep only their own
   count wording. Expansion is explicit, order is stable, and long
-  collections never become unlimited streams.
+  collections never become unlimited streams. Invest’s holdings stay in
+  fixed ticker order, so market moves never rearrange them.
 - `MeasureBar` is the shared bounded-measure pattern: a written label,
   exact digits, a restrained visual bar and optional plain-language
   detail. Use it for percentages, scores and bounded progress, never for
   indeterminate loading.
 - Product copy stays calm: no artificial urgency, streak pressure,
-  comparison loops or reward theatrics. Domain terms such as an
+  comparison loops or reward theatrics. Direction uses words, signs and
+  arrows rather than alarm or reward colours. Domain terms such as an
   emergency fund or a real operational severity are still allowed.
 
 ## Native feel
@@ -158,8 +160,8 @@ first. The tokens set the look; the platform sets the behaviour.
 | `text3` | Labels, muted text, disabled controls | `#A9B3A6` | `#5C667B` |
 | `signal` | Interaction accent | `#7FBF9A` | `#27573A` (forest) |
 | `signalSoft` | Accent wash, selections, the check-in card | `#7FBF9A` at 14% | `#27573A` at 10% |
-| `pos` | Positive deltas, outcome-positive statuses | `#7FBF9A` | `#27573A` |
-| `neg` | Negative deltas, failures, destructive | `#F0A898` | `#9A3B2E` |
+| `pos` | Outcome-positive statuses | `#7FBF9A` | `#27573A` |
+| `neg` | Failures, destructive actions, outcome-negative statuses | `#F0A898` | `#9A3B2E` |
 | `warn` | Stale, degraded, caution, "needs a look" | `#D9B95A` (gold) | `#7A5B0A` |
 | `info` | In flight, informational | `#A9C2E8` | `#13294E` |
 | `onFill` | Label on a filled control | `#0F1B14` | `#FFFFFF` |

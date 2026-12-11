@@ -1773,7 +1773,7 @@ fn holding(h: dutiva_core::HoldingView) -> Holding {
 }
 
 /// The book marked at the last prices (Invest): the total, holdings and
-/// cash, what the holdings cost, and every holding in one fixed order.
+/// cash, what the holdings cost, and every holding in fixed ticker order.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct Portfolio {
     pub base_currency: String,
