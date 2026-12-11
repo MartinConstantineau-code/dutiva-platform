@@ -103,16 +103,9 @@ class _SignInScreenState extends State<SignInScreen> {
   Msg? _error;
   bool _busy = false;
 
-  /// Leaving for the mail app: the keyboard goes down first, so the browser
-  /// has no keyboard height to hand back stale on return.
-  late final AppLifecycleListener _life = AppLifecycleListener(
-    onHide: () => FocusManager.instance.primaryFocus?.unfocus(),
-  );
-
   @override
   void initState() {
     super.initState();
-    _life;
     // A code sent before the browser reloaded the tab: back to entering it.
     final pending = widget.prefs?.pendingCodeEmail;
     if (pending != null) {
@@ -123,7 +116,6 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   void dispose() {
-    _life.dispose();
     _email.dispose();
     _code.dispose();
     super.dispose();
