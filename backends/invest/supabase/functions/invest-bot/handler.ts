@@ -18,7 +18,8 @@
  *
  * The bot never executes orders: execute-order is human-invoked only.
  */
-import { planRun, type RunInput } from "../../../src/data/planRun.ts";
+import { planRun, type PlannedSignal, type RunInput } from "../../../src/data/planRun.ts";
+import { ruleNum, ruleSentence } from "../../../src/i18n/verdict.ts";
 import {
   advanceRecurring,
   applyFill,
@@ -337,6 +338,39 @@ async function syncFx(
 
 // ---------- passes 1-7 ----------
 
+/* The alert's words, written once when it fires so every client — web or
+   native — renders the same sentence instead of the bare observed number.
+   Vacuous bounds fold away the way the web's alertText does. */
+const RULE_BIG = 9999;
+
+function alertCondition(d: PlannedSignal["evalDetail"]) {
+  const metric = d.metric as RuleMetric;
+  const op = d.op as RuleOp;
+  if ((op === "lt" && d.value >= RULE_BIG) || (op === "gt" && d.value <= -RULE_BIG)) return null;
+  if (op === "between") {
+    const lo = Math.min(d.value, d.value2 ?? d.value);
+    const hi = Math.max(d.value, d.value2 ?? d.value);
+    const pctFloor = metric.endsWith("_pct") && lo <= -100;
+    if (lo <= -RULE_BIG || pctFloor) return { metric, op: "lt" as RuleOp, value: hi };
+    if (hi >= RULE_BIG) return { metric, op: "gt" as RuleOp, value: lo };
+    return { metric, op, value: lo, value2: hi };
+  }
+  return { metric, op, value: d.value, value2: d.value2 };
+}
+
+export function alertText(sig: PlannedSignal): { en: string; fr: string } {
+  const cond = alertCondition(sig.evalDetail);
+  const one = (lang: "en" | "fr"): string => {
+    const seen = ruleNum(sig.evalDetail.metric, sig.observed, lang);
+    const today = lang === "fr" ? `Aujourd'hui : ${seen}.` : `Today it's ${seen}.`;
+    const body = cond ? `${cap(ruleSentence(cond, lang))}. ${today}` : today;
+    return sig.symbol ? `${sig.symbol} — ${body}` : body;
+  };
+  return { en: one("en"), fr: one("fr") };
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 async function sweepUser(
   sb: SupabaseClient,
   userId: string,
@@ -372,6 +406,7 @@ async function sweepUser(
     const plan = planRun(input);
     allWarnings(...plan.warnings);
     for (const sig of plan.signals) {
+      const text = alertText(sig);
       const { error } = await sb.from("invest_signals").upsert(
         {
           user_id: userId,
@@ -381,10 +416,10 @@ async function sweepUser(
           asset_class: sig.assetClass,
           strategy_id: strategy.id,
           rule_id: sig.ruleIdent,
-          title: sig.ruleTitle,
-          title_fr: sig.ruleTitle,
-          body: String(sig.observed),
-          body_fr: String(sig.observed),
+          title: text.en,
+          title_fr: text.fr,
+          body: text.en,
+          body_fr: text.fr,
           score: sig.score,
           eval_detail: sig.evalDetail,
           in_feed: sig.inFeed,
@@ -418,6 +453,17 @@ async function sweepUser(
       .from("invest_strategies")
       .update({ last_evaluated_at: now.toISOString() })
       .eq("id", strategy.id);
+    /* A run row per rule — the native client's "last ran" line keys on
+       strategy_id, and a single sweep-wide row leaves every rule reading
+       "hasn't run yet" even though it ran. */
+    await auditRun(sb, userId, {
+      strategyId: strategy.id,
+      status: plan.warnings.length > 0 ? "partial" : "ok",
+      summary: `${strategy.name}: ${plan.signals.length} signals, ${plan.drafts.length} drafts`,
+      symbolsScanned: plan.symbolsScanned,
+      ruleHits: plan.ruleHits,
+      warningDetails: plan.warnings,
+    });
   }
 
   // Mark the book once — thesis, goal and insight passes share it.
