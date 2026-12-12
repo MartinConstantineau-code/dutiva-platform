@@ -66,6 +66,7 @@ Future<FakeCore> pumpApp(
   FakeCore? core,
   FakeDeviceModels? models,
   String? signToken,
+  bool signingFrench = false,
   // Ellis's first-use question (ADR-0034) answered already, so the
   // home screen is the one every other test reads.
   bool agentAsked = true,
@@ -82,6 +83,7 @@ Future<FakeCore> pumpApp(
       boot: Future.value(workspace),
       prefs: prefs ?? Prefs(locale: french ? supportedLocales.last : null, themeMode: theme),
       signToken: signToken,
+      signingFrench: signingFrench,
     ),
   );
   await tester.pumpAndSettle();
@@ -181,6 +183,8 @@ void main() {
         french: true,
       ));
       expect(signingLink(Uri.parse('https://hr.dutiva.ca/documents')), isNull);
+      expect(signingPlace(token), Uri(path: '/sign/$token'));
+      expect(signingPlace(token, french: true), Uri(path: '/fr/sign/$token'));
     });
 
     testWidgets('a drawn or typed signature becomes a PNG', (tester) async {
@@ -211,9 +215,36 @@ void main() {
     }) async {
       // No one is signed in on this device: the link is the only key.
       final core = FakeCore()..signing = pkg;
-      await pumpApp(tester, core: core, size: size, french: french, theme: theme, signToken: token);
+      await pumpApp(
+        tester,
+        core: core,
+        size: size,
+        french: french,
+        theme: theme,
+        signToken: token,
+        signingFrench: french,
+      );
       return core;
     }
+
+    testWidgets('a signing link keeps its reloadable address', (tester) async {
+      tester.platformDispatcher.defaultRouteNameTestValue = '/fr/sign/$token';
+      addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+      await openLink(tester, pkg: FakeCore.signingPackage_(), french: true);
+      final router = tester.widget<Router<dynamic>>(
+        find.byWidgetPredicate((w) => w is Router<dynamic>),
+      );
+      expect(router.routerDelegate.currentConfiguration, Uri(path: '/fr/sign/$token'));
+    });
+
+    testWidgets('a waiting signer without an email has no empty parentheses', (tester) async {
+      await openLink(
+        tester,
+        pkg: FakeCore.signingPackage_(canSign: false, waiting: 'Ada Lovelace', waitingEmail: null),
+      );
+      expect(find.text('${HrSigning.waitingTurn.en} Ada Lovelace'), findsOneWidget);
+      expect(find.text('${HrSigning.waitingTurn.en} Ada Lovelace ()'), findsNothing);
+    });
 
     testWidgets('a signer types their signature and signs, with no account', (tester) async {
       final core = await openLink(tester, pkg: FakeCore.signingPackage_());

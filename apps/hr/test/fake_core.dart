@@ -1089,6 +1089,7 @@ class FakeCore implements CorePort {
     bool canSign = true,
     String status = 'pending',
     String? waiting,
+    String? waitingEmail = 'ada@maple.ca',
     bool french = false,
   }) => HrSigningPackage(
     reference: 'DOC-2026-1122-090000',
@@ -1109,7 +1110,7 @@ class FakeCore implements CorePort {
     status: status,
     canSign: canSign,
     waitingName: waiting,
-    waitingEmail: waiting == null ? null : 'ada@maple.ca',
+    waitingEmail: waiting == null ? null : waitingEmail,
     documentSigned: false,
   );
 

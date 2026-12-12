@@ -152,7 +152,14 @@ class NotConfigured implements Exception {
 }
 
 class HrApp extends StatefulWidget {
-  const HrApp({super.key, required this.boot, required this.prefs, this.signToken, this.places});
+  const HrApp({
+    super.key,
+    required this.boot,
+    required this.prefs,
+    this.signToken,
+    this.signingFrench = false,
+    this.places,
+  });
 
   /// The workspace, once the core is open.
   final Future<Workspace> boot;
@@ -161,6 +168,10 @@ class HrApp extends StatefulWidget {
   /// A signing link's token: the page opens the public signing page
   /// instead, whoever is signed in on this device, or no one.
   final String? signToken;
+
+  /// Whether the signing link asked for French; part of its reloadable
+  /// address, independent of the language kept on this device.
+  final bool signingFrench;
 
   /// Where the person is, in the browser's address bar and tab title; a
   /// test may hand in its own.
@@ -171,7 +182,13 @@ class HrApp extends StatefulWidget {
 }
 
 class _HrAppState extends State<HrApp> {
-  late final Places _places = widget.places ?? Places();
+  late final Places _places =
+      widget.places ??
+      Places(
+        start: widget.signToken == null
+            ? null
+            : signingPlace(widget.signToken!, french: widget.signingFrench),
+      );
   late final _delegate = PlacesDelegate(places: _places, builder: _home);
 
   Future<Workspace> get boot => widget.boot;
@@ -226,23 +243,8 @@ class _HrAppState extends State<HrApp> {
         return _places.title;
       }
 
-      // The public signing page has no addresses of its own; the app does
-      // (places.dart).
-      if (signToken != null) {
-        return MaterialApp(
-          onGenerateTitle: (c) => c.t(HrCommon.appName),
-          debugShowCheckedModeBanner: false,
-          theme: light,
-          darkTheme: _theme(Brightness.dark),
-          themeMode: prefs.themeMode,
-          locale: prefs.locale,
-          supportedLocales: supportedLocales,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          localeResolutionCallback: _resolve,
-          builder: _frame,
-          home: Builder(builder: _home),
-        );
-      }
+      // The public signing page keeps its link address too: a reload or
+      // share of `/sign/<token>` must return to the same page (places.dart).
       return MaterialApp.router(
         onGenerateTitle: title,
         debugShowCheckedModeBanner: false,
