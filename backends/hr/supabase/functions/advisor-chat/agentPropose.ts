@@ -28,6 +28,15 @@ export interface ProposedActionDraft {
   expiresAt?: string
 }
 
+export interface ActionExtraction {
+  actions: ProposedActionDraft[]
+  usage?: {
+    prompt_tokens?: number
+    completion_tokens?: number
+    total_tokens?: number
+  }
+}
+
 /* Local structural types — index.ts's ModelProvider/ModelRoute/ChatMessage
    are assignable, and this module stays importable without a cycle. */
 interface ExtractionProvider {
@@ -246,18 +255,20 @@ export function parseExtraction(raw: string): ProposedActionDraft[] {
 
 /**
  * One isolated completion for extraction. Every failure mode — missing
- * key, upstream error, non-JSON reply — resolves to `[]`: no proposals is
- * always a safe answer. Tokens for this call are deliberately not claimed;
- * it adds ~400 max_tokens only on action-ish turns.
+ * key, upstream error, non-JSON reply — resolves to no actions: no proposals
+ * is always a safe answer. The caller folds the returned token counts into
+ * the turn's already-claimed telemetry row; an unreported upstream call
+ * would be invisible spend.
  */
 export async function extractActions(
   provider: ExtractionProvider,
   route: ExtractionRoute,
   userMessage: string,
   history: ExtractionMessage[],
-): Promise<ProposedActionDraft[]> {
+): Promise<ActionExtraction> {
+  const none = { actions: [] }
   const keyResult = resolveApiKey(provider.secret_ref, (name) => Deno.env.get(name))
-  if ('missingSecret' in keyResult) return []
+  if ('missingSecret' in keyResult) return none
   try {
     const upstream = await postChatCompletion(provider, keyResult.apiKey, {
       model: route.model_name,
@@ -265,14 +276,15 @@ export async function extractActions(
       max_tokens: EXTRACTION_MAX_TOKENS,
       temperature: 0,
     })
-    if (!upstream.ok) return []
+    if (!upstream.ok) return none
     const completion = (await upstream.json()) as {
       choices?: { message?: { content?: unknown } }[]
+      usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number }
     }
     const text = completion.choices?.[0]?.message?.content
-    if (typeof text !== 'string') return []
-    return parseExtraction(text)
+    if (typeof text !== 'string') return { actions: [], usage: completion.usage }
+    return { actions: parseExtraction(text), usage: completion.usage }
   } catch {
-    return []
+    return none
   }
 }

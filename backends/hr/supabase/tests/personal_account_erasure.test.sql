@@ -102,6 +102,22 @@ begin
 end $$;
 
 
+-- Migration 0271: the auth delete itself performs the same erasure when the
+-- edge has not pre-run the RPC. beta_signups has no auth foreign key, so it
+-- proves the trigger fired rather than ordinary cascading.
+do $$
+declare
+  v_user uuid := '22222222-3333-4444-8555-666666666666';
+begin
+  insert into auth.users (id, email) values (v_user, 'erase-by-trigger@example.test');
+  insert into public.beta_signups (email) values ('erase-by-trigger@example.test');
+  delete from auth.users where id = v_user;
+  assert not exists (
+    select 1 from public.beta_signups where email = 'erase-by-trigger@example.test'
+  ), 'auth deletion trigger erases rows outside the auth cascade';
+end $$;
+
+
 -- Catalog invariant: no public-schema foreign key may restrict or simply
 -- block auth-user erasure. Personal rows cascade; organization-owned actor
 -- attribution is SET NULL. If a future table needs different treatment, its

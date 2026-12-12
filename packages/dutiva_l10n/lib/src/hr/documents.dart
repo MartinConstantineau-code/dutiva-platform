@@ -80,8 +80,8 @@ abstract final class HrDocuments {
     'Ce document n’est pas encore sur le serveur. Synchronisez, puis envoyez-le.',
   );
   static const inviteFailed = Msg(
-    'The document is out for signature, but the invitation email didn’t go out. Try sending it again.',
-    'Le document est en signature, mais le courriel d’invitation n’est pas parti. Essayez de le renvoyer.',
+    'The document is out for signature, but the invitation email didn’t go out. We’ll send a reminder automatically.',
+    'Le document est en signature, mais le courriel d’invitation n’est pas parti. Une relance sera envoyée automatiquement.',
   );
   // Exports; ported from the web's doclib.ts and exportProtection.ts
   // unless marked [FR self-authored].

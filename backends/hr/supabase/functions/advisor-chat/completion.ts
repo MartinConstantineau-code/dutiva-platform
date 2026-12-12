@@ -121,11 +121,17 @@ export async function loadConversation(
   if (conversationId) {
     const { data, error } = await adminClient
       .from('conversations')
-      .select('id, messages')
+      .select('id, messages, organization_id')
       .eq('id', conversationId)
       .eq('user_id', userId)
       .single()
     if (error || !data) return json({ error: 'Conversation not found' }, 404)
+    /* A conversation is tenant-scoped even though one person may belong to
+       several organizations. The caller chooses the organization; accepting
+       another organization's transcript here would mix that workspace's
+       history with this organization's memory and meter the wrong tenant. */
+    const conversationOrg = (data as { organization_id?: string | null }).organization_id ?? null
+    if (conversationOrg !== organizationId) return json({ error: 'Conversation not found' }, 404)
     return data as unknown as Conversation
   }
 
@@ -233,6 +239,29 @@ export async function saveConversation(
 /* Same telemetry this function has always written — now an update of the row
    the claim already reserved, so the token counts land on the row the daily
    token ceiling reads. */
+export function completionWithAddedUsage(original: Completion, replacement: Completion): Completion {
+  const first = original.usage ?? {}
+  const second = replacement.usage ?? {}
+  const sum = (a?: number, b?: number) =>
+    typeof a === 'number' || typeof b === 'number' ? (a ?? 0) + (b ?? 0) : undefined
+  const usage = {
+    prompt_tokens: sum(first.prompt_tokens, second.prompt_tokens),
+    completion_tokens: sum(first.completion_tokens, second.completion_tokens),
+    total_tokens: sum(first.total_tokens, second.total_tokens),
+  }
+  if (
+    usage.prompt_tokens === undefined &&
+    usage.completion_tokens === undefined &&
+    usage.total_tokens === undefined
+  ) {
+    return replacement
+  }
+  /* A repair is a second upstream completion, not a replacement of the first
+     call's spend: the reply text comes from the repair while the token counts
+     are the sum of both. */
+  return { ...replacement, usage }
+}
+
 export async function recordCompletion(
   adminClient: SupabaseClient,
   claimId: string,
@@ -241,20 +270,28 @@ export async function recordCompletion(
   retrieval: RetrievalResult,
   commercialSource?: string,
   ungroundedCitations?: string[],
+  extractionUsage?: Completion['usage'],
 ) {
   const usage = completion.usage ?? {}
+  const extraction = extractionUsage ?? {}
+  const sum = (a?: number, b?: number) =>
+    typeof a === 'number' || typeof b === 'number' ? (a ?? 0) + (b ?? 0) : null
   await finalizeAiUsage(adminClient as unknown as UsageDbClient, claimId, {
     status: 'completed',
     latencyMs,
-    promptTokens: usage.prompt_tokens ?? null,
-    completionTokens: usage.completion_tokens ?? null,
-    totalTokens: usage.total_tokens ?? null,
+    /* The action extractor is a second upstream completion inside the same
+       user turn. Its spend is folded into this turn's claim rather than left
+       invisible or billed as another Advisor reply. */
+    promptTokens: sum(usage.prompt_tokens, extraction.prompt_tokens),
+    completionTokens: sum(usage.completion_tokens, extraction.completion_tokens),
+    totalTokens: sum(usage.total_tokens, extraction.total_tokens),
     /* retrieval_failed distinguishes an infrastructure failure from a
        genuine no-match — `retrieved_chunks: 0` alone cannot. */
     metadata: {
       retrieved_chunks: retrieval.chunks.length,
       retrieval_failed: retrieval.failed,
       ...(commercialSource ? { commercial: commercialSource } : {}),
+      ...(extractionUsage ? { agent_extraction_tokens: extractionUsage } : {}),
       /* Measured, never enforced — a repair loop on legal citations needs
          false-positive data before it may touch a reply. */
       ...(ungroundedCitations && ungroundedCitations.length > 0

@@ -60,13 +60,13 @@ and the model choices found for a member-owned endpoint.
   record-keeping milestones are incomplete. A quiet banner says when the
   last sync could not finish (offline, session ended), with Try again.
 - **Tasks** (All areas, Your workspace): add, edit, tick done; any
-  member writes them. Open work is grouped overdue first, then current;
+  workspace member writes them (never a viewer or consultant). Open work is grouped overdue first, then current;
   finished work starts closed, each bounded at three. **Policies**:
   owners and admins add and mark them for review; ones needing review
   start open ahead of current ones. **Compliance**: HR's score from the
   core with its four parts, "a working signal, not a certification", held
   at 69 while a critical finding is open; the months the server recorded
-  sit closed as reference; findings (any member) and obligations (owners
+  sit closed as reference; findings (any workspace member, never a viewer or consultant) and obligations (owners
   and admins) put what needs attention first and finished work behind a
   closed counted section. **Notifications**: unread first, read behind a
   closed counted section, in the member's language, read by tapping, all

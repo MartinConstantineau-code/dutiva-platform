@@ -2,6 +2,8 @@
 
 **Status:** Accepted (2026-11-22). See the cutover amendment and ADR-0027 for the subsequent deployment decision; current implementation verification is separate.
 **Amended 2026-11-24** by [ADR-0027](0027-one-project-app-subdomains.md): the app moves to `hr.dutiva.ca/app`; `dutiva.ca/app` redirects there.
+
+**Amended 2026-12-12:** decision 8's template count is corrected to the authored catalogue's 50, including T17–T20; the platform core now ships those four rather than leaving them in the React app's custom-template module.
 **Date:** 2026-11-22
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** `apps/hr`, `dutiva-core`'s HR domain, and
@@ -94,7 +96,7 @@ The dated text below retains original rationale and decision history; explicitly
    reaches a model: the core's crisis rule gives HR's fixed safety
    reply and the 988 card. Proposed actions run only after the member
    confirms, each written through the server.
-8. **Documents.** The 51 authored bilingual templates ship as data;
+8. **Documents.** The 50 authored bilingual templates ship as data;
    the core fills merge fields and renders DOCX and PDF (behind a
    feature, so a watch leaves it out). Signing uses the existing
    signing RPCs; a signer opens `/sign/<token>` in the HR web app

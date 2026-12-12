@@ -928,8 +928,7 @@ void main() {
         tierOf('Group termination notice')!.index,
         lessThanOrEqualTo(TemplateTier.growth.index),
       );
-      // The four the core's export leaves out (HR's customTemplates.ts).
-      expect(hrTemplates.length - library.length, 4);
+      expect(library.length, hrTemplates.length);
     });
 
     test('every template on the templates page says which plans include it', () {

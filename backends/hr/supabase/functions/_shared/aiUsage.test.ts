@@ -255,6 +255,17 @@ describe('finalizeAiUsage', () => {
     ])
   })
 
+  it('derives a missing total from prompt and completion tokens', async () => {
+    const { client, updates } = updateClient()
+    await finalizeAiUsage(client, 'claim-total', {
+      status: 'completed',
+      latencyMs: 20,
+      promptTokens: 10,
+      completionTokens: 5,
+    })
+    expect(updates[0]?.values).toMatchObject({ total_tokens: 15 })
+  })
+
   it('nulls absent token counts instead of dropping the columns', async () => {
     const { client, updates } = updateClient()
     await finalizeAiUsage(client, 'claim-4', { status: 'failed', latencyMs: 10 })

@@ -273,7 +273,7 @@ class _SigningPageState extends State<SigningPage> {
         HrCard(
           children: [
             Quiet(
-              '${context.t(HrSigning.waitingTurn)} ${pkg.waitingName} (${pkg.waitingEmail ?? ''})',
+              '${context.t(HrSigning.waitingTurn)} ${pkg.waitingName}${pkg.waitingEmail == null ? '' : ' (${pkg.waitingEmail})'}',
             ),
           ],
         ),

@@ -27,8 +27,9 @@ use crate::store::Store;
 
 /// The meta key holding the organization the member is working in.
 const ACTIVE_ORG: &str = "hr_active_organization";
-/// Rows read per kind and sync (newest first).
-const ROWS_KEPT: u32 = 1000;
+/// Rows read per page. The sync pages until the server answers short;
+/// this is a request size, never a cap on what the organization can hold.
+const SYNC_PAGE: u32 = 1000;
 
 pub(crate) fn invalid(code: &str) -> CoreError {
     CoreError::InvalidHr(code.to_owned())
@@ -424,9 +425,15 @@ impl Kind {
     }
 
     /// Whether only owners and admins write it (`is_org_admin`); tasks and
-    /// findings take any member's change (`is_org_member`).
+    /// findings take a workspace member's change (`is_org_workspace_writer`,
+    /// excluding viewer and consultant seats).
     fn admin_writes(self) -> bool {
         !matches!(self, Self::Task | Self::Finding)
+    }
+
+    /// Whether the two compliance records are collaboratively written.
+    fn collaborative_writes(self) -> bool {
+        matches!(self, Self::Task | Self::Finding)
     }
 
     /// Whether the device drafts changes to it (the score's snapshots and
@@ -513,18 +520,20 @@ impl Kind {
                 .to_owned(),
             Self::Organization => format!("&id=eq.{org}"),
             Self::Screening | Self::WorkSample | Self::Interview | Self::Authenticity => format!(
-                "&hr_candidates.organization_id=eq.{org}&order=created_at.desc&limit={ROWS_KEPT}"
+                "&hr_candidates.organization_id=eq.{org}&order=created_at.desc,id.asc&limit={SYNC_PAGE}"
             ),
             Self::Application => format!(
-                "&hr_job_postings.organization_id=eq.{org}&order=applied_at.desc&limit={ROWS_KEPT}"
+                "&hr_job_postings.organization_id=eq.{org}&order=applied_at.desc,id.asc&limit={SYNC_PAGE}"
             ),
             Self::MemoryFact => format!(
-                "&organization_id=eq.{org}&forgotten_at=is.null&order=created_at.desc&limit={ROWS_KEPT}"
+                "&organization_id=eq.{org}&forgotten_at=is.null&order=created_at.desc,id.asc&limit={SYNC_PAGE}"
             ),
             Self::Notification | Self::Conversation => format!(
-                "&organization_id=eq.{org}&user_id=eq.{user}&order=created_at.desc&limit={ROWS_KEPT}"
+                "&organization_id=eq.{org}&user_id=eq.{user}&order=created_at.desc,id.asc&limit={SYNC_PAGE}"
             ),
-            _ => format!("&organization_id=eq.{org}&order=created_at.desc&limit={ROWS_KEPT}"),
+            _ => {
+                format!("&organization_id=eq.{org}&order=created_at.desc,id.asc&limit={SYNC_PAGE}")
+            }
         }
     }
 }
@@ -1155,7 +1164,10 @@ impl HrCoreRef<'_> {
 
     pub(crate) fn hr_writer(&self, kind: Kind) -> Result<HrMembership> {
         let m = self.hr_active()?;
-        if (kind.admin_writes() && !m.writes()) || !kind_visible(&m, kind) {
+        if (kind.admin_writes() && !m.writes())
+            || (kind.collaborative_writes() && !m.role.compliance_writes())
+            || !kind_visible(&m, kind)
+        {
             return Err(invalid("not_allowed"));
         }
         Ok(m)
@@ -1495,6 +1507,7 @@ impl HrCoreRef<'_> {
 
     /// HR's step of a sync: the member's organizations, then the active
     /// organization's queued changes (oldest first) and its records.
+    #[allow(clippy::too_many_lines)] // each table's page loop stays beside its sync ordering
     pub(crate) fn sync_hr(&self, session: &mut Session) -> Result<u32> {
         if let HrDoor::NeedsOrganization = self.hr_read_memberships(session)? {
             return Ok(0);
@@ -1560,7 +1573,7 @@ impl HrCoreRef<'_> {
             if !kind.pulled() || !kind_visible(&m, kind) {
                 continue;
             }
-            let path = format!(
+            let base_path = format!(
                 "/rest/v1/{}?select={}{}",
                 kind.table(),
                 kind.columns(),
@@ -1569,14 +1582,38 @@ impl HrCoreRef<'_> {
                     &user
                 ),
             );
-            let rows = match self.remote.get_rows(&session.access_token, &path) {
-                Err(CoreError::SignedOut) => {
-                    *session = self.renew(session)?;
-                    self.remote.get_rows(&session.access_token, &path)
+            let paged = !matches!(kind, Kind::Organization | Kind::LawUpdate);
+            let mut rows = Vec::new();
+            let mut seen = std::collections::HashSet::new();
+            let mut offset = 0usize;
+            loop {
+                let path = if paged {
+                    format!("{base_path}&offset={offset}")
+                } else {
+                    base_path.clone()
+                };
+                let page = match self.remote.get_rows(&session.access_token, &path) {
+                    Err(CoreError::SignedOut) => {
+                        *session = self.renew(session)?;
+                        self.remote.get_rows(&session.access_token, &path)
+                    }
+                    other => other,
+                }?;
+                let page = page.as_array().cloned().unwrap_or_default();
+                let count = page.len();
+                for row in page {
+                    if let Some(id) = row.get("id").and_then(Value::as_str)
+                        && !seen.insert(id.to_owned())
+                    {
+                        return Err(CoreError::Server("bad_pagination".into()));
+                    }
+                    rows.push(row);
                 }
-                other => other,
-            }?;
-            let rows = rows.as_array().cloned().unwrap_or_default();
+                if !paged || count < usize::try_from(SYNC_PAGE).unwrap_or(usize::MAX) {
+                    break;
+                }
+                offset += count;
+            }
             self.db().apply_records(kind, &org, &rows)?;
         }
         Ok(pushed)
@@ -1778,6 +1815,7 @@ mod tests {
         fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
             panic!("HR has no check-ins")
         }
+        #[allow(clippy::too_many_lines)] // the fake server mirrors each RPC explicitly
         fn rpc(&self, _: &str, name: &str, args: &Value) -> Result<Value> {
             let mut s = self.0.lock().unwrap();
             match name {
@@ -1842,6 +1880,108 @@ mod tests {
                         .or_default();
                     rows.get_mut(&id).unwrap()["read_at"] = json!("2026-11-22T12:00:00Z");
                     Ok(Value::Null)
+                }
+                "send_hr_document_for_signature" => {
+                    if s.refuse_table.as_deref() == Some("hr_document_recipients") {
+                        return Err(CoreError::Rejected("write_failed".into()));
+                    }
+                    let id = args["p_document_id"].as_str().unwrap_or_default();
+                    let Some(doc) = s
+                        .tables
+                        .get("hr_generated_documents")
+                        .and_then(|rows| rows.get(id))
+                        .cloned()
+                    else {
+                        return Err(CoreError::Rejected("not_found".into()));
+                    };
+                    if doc["status"] != json!("approved")
+                        || doc["signature_status"] != json!("not_sent")
+                    {
+                        return Err(CoreError::Rejected("bad_status".into()));
+                    }
+                    let org = doc["organization_id"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .to_owned();
+                    let version = doc["current_version"].as_u64().unwrap_or(1);
+                    let has_version = s.tables.get("hr_document_versions").is_some_and(|rows| {
+                        rows.values().any(|row| {
+                            row["document_id"].as_str() == Some(id)
+                                && row["version_number"].as_u64() == Some(version)
+                        })
+                    });
+                    if !has_version {
+                        return Err(CoreError::Rejected("not_found".into()));
+                    }
+                    let Some(signers) = args["p_signers"].as_array() else {
+                        return Err(CoreError::Rejected("no_signers".into()));
+                    };
+                    if signers.is_empty() {
+                        return Err(CoreError::Rejected("no_signers".into()));
+                    }
+                    let signature_id = Uuid::new_v4().to_string();
+                    let envelope = format!(
+                        "ENV-{}",
+                        Uuid::new_v4().simple().to_string()[..8].to_ascii_uppercase()
+                    );
+                    s.tables
+                        .entry("hr_document_signatures".into())
+                        .or_default()
+                        .insert(
+                            signature_id.clone(),
+                            json!({
+                                "id": signature_id,
+                                "organization_id": org,
+                                "document_id": id,
+                                "provider": "dutiva_embedded",
+                                "external_envelope_id": envelope,
+                                "status": "sent",
+                                "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                            }),
+                        );
+                    for (index, signer) in signers.iter().enumerate() {
+                        let recipient_id = Uuid::new_v4().to_string();
+                        s.tables
+                            .entry("hr_document_recipients".into())
+                            .or_default()
+                            .insert(
+                                recipient_id.clone(),
+                                json!({
+                                    "id": recipient_id,
+                                    "organization_id": org,
+                                    "document_id": id,
+                                    "signature_id": signature_id,
+                                    "recipient_type": signer["recipient_type"].as_str().unwrap_or("employee"),
+                                    "name": signer["name"],
+                                    "email": signer["email"],
+                                    "signing_order": index + 1,
+                                    "status": "pending"
+                                }),
+                            );
+                    }
+                    if let Some(row) = s
+                        .tables
+                        .get_mut("hr_generated_documents")
+                        .and_then(|rows| rows.get_mut(id))
+                    {
+                        row["status"] = json!("sent_for_signature");
+                        row["signature_status"] = json!("sent");
+                    }
+                    let audit_id = Uuid::new_v4().to_string();
+                    s.tables
+                        .entry("hr_document_audit_events".into())
+                        .or_default()
+                        .insert(
+                            audit_id.clone(),
+                            json!({
+                                "id": audit_id,
+                                "organization_id": org,
+                                "document_id": id,
+                                "event_type": "sent_for_signature",
+                                "actor_label": args["p_actor_label"]
+                            }),
+                        );
+                    Ok(json!({"signature_id": signature_id, "envelope_id": envelope}))
                 }
                 "create_organization" if s.waitlist => Ok(json!({"error": "WAITLIST"})),
                 "create_organization" => {
@@ -1942,15 +2082,23 @@ mod tests {
                 .split('&')
                 .next()
                 .unwrap();
-            Ok(Value::Array(s.tables.get(table).map_or_else(
-                Vec::new,
-                |rows| {
-                    rows.values()
-                        .filter(|r| r["organization_id"].as_str() == Some(org))
-                        .cloned()
-                        .collect()
-                },
-            )))
+            let rows: Vec<Value> = s.tables.get(table).map_or_else(Vec::new, |rows| {
+                rows.values()
+                    .filter(|r| r["organization_id"].as_str() == Some(org))
+                    .cloned()
+                    .collect()
+            });
+            let number = |key: &str| {
+                path.split(&format!("&{key}="))
+                    .nth(1)
+                    .and_then(|v| v.split('&').next()?.parse::<usize>().ok())
+            };
+            Ok(Value::Array(
+                rows.into_iter()
+                    .skip(number("offset").unwrap_or(0))
+                    .take(number("limit").unwrap_or(usize::MAX))
+                    .collect(),
+            ))
         }
         fn insert_member_row(&self, _: &str, table: &str, row: &Value) -> Result<()> {
             let mut s = self.0.lock().unwrap();
@@ -2493,6 +2641,47 @@ mod tests {
         let org = &s.orgs[0].0;
         assert_eq!(s.tables["employees"][&ada]["organization_id"], json!(org));
         assert!(s.tables["employees"][&ada].get("created_by").is_none());
+    }
+
+    #[test]
+    fn a_kind_with_more_than_one_page_syncs_every_row() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let rows = s.tables.entry("employees".into()).or_default();
+            for i in 0..1001 {
+                let id = Uuid::new_v4().to_string();
+                rows.insert(
+                    id.clone(),
+                    json!({
+                        "id": id,
+                        "organization_id": org.clone(),
+                        "name": format!("Person {i}"),
+                        "jurisdiction": "Ontario",
+                        "status": "active",
+                        "created_at": "2026-12-01T12:00:00Z"
+                    }),
+                );
+            }
+        }
+
+        core.sync().unwrap();
+
+        assert_eq!(core.hr().hr_people().unwrap().len(), 1001);
+        let reads = &fake.0.lock().unwrap().reads;
+        assert!(
+            reads
+                .iter()
+                .any(|p| p.starts_with("/rest/v1/employees?") && p.contains("offset=0"))
+        );
+        assert!(
+            reads
+                .iter()
+                .any(|p| p.starts_with("/rest/v1/employees?") && p.contains("offset=1000"))
+        );
     }
 
     #[test]
@@ -4102,6 +4291,24 @@ Leave: two weeks.
         assert!(matches!(
             core.hr().hr_save_record("employee_note", &note, Some(&ada), &[v("body", "x")]),
             Err(CoreError::InvalidHr(c)) if c == "not_allowed"
+        ));
+        assert!(matches!(
+            core.hr().hr_save_record(
+                "job_posting",
+                "",
+                None,
+                &[
+                    v("title", "Baker"),
+                    v("department", "Operations"),
+                    v("location", "Toronto"),
+                    v("type", "full_time"),
+                    v("description", "Bake."),
+                    v("work_sample_scenario", "Bake."),
+                    v("salary_min", "90000"),
+                    v("salary_max", "80000"),
+                ],
+            ),
+            Err(CoreError::InvalidHr(c)) if c == "bad_number"
         ));
         assert_eq!(core.sync().unwrap().pushed, 4);
         {

@@ -58,6 +58,11 @@ const corsHeaders = makeCorsHeaders(CORS)
 
 const MAX_JOBS_PER_SCAN = 25
 const FETCH_TIMEOUT_MS = 15000
+/* One scannable job costs one scoring completion and, when it passes the
+   candidate's threshold, two package completions. Seventy-five is therefore
+   one full scan's worst case, shared with the interactive assistant's daily
+   counter; the SQL claim over-counts rather than refunding a partial burst. */
+const AGENT_MODEL_DAILY_LIMIT = 75
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -276,6 +281,19 @@ async function reserveSubmission(
   }
 }
 
+async function claimAgentModelCalls(
+  db: SupabaseClient,
+  userId: string,
+  calls: number,
+): Promise<boolean> {
+  const { data, error } = await db.rpc('claim_candidate_ai_calls', {
+    p_user_id: userId,
+    p_calls: calls,
+    p_limit: AGENT_MODEL_DAILY_LIMIT,
+  })
+  return !error && data === true
+}
+
 /* ── Per-candidate scan ──────────────────────────────────────────────────── */
 
 interface ProfileRow {
@@ -319,6 +337,14 @@ async function scanCandidate(
   const modelAvailable = 'error' in route ? null : route
 
   for (const posting of fresh.slice(0, MAX_JOBS_PER_SCAN)) {
+    const resumeText = (profile.resume_text ?? '').slice(0, 20000)
+    const modelCanScore = modelAvailable !== null && resumeText.trim() !== ''
+    /* Claim before inserting the discovery: when today's rail is full the
+       posting stays unknown, so tomorrow's scan can still score it. */
+    if (modelCanScore && !(await claimAgentModelCalls(adminClient, profile.user_id, 1))) {
+      summary.errors += 1
+      break
+    }
     const { data: jobRow, error: insertError } = await (adminClient as unknown as SbClient)
       .from('candidate_discovered_jobs')
       .insert({
@@ -343,7 +369,6 @@ async function scanCandidate(
     }
     summary.discovered += 1
 
-    const resumeText = profile.resume_text ?? ''
     if (!modelAvailable || resumeText.trim() === '') continue
 
     const jobId = jobRow.id as string
@@ -364,11 +389,36 @@ async function scanCandidate(
     summary.scored += 1
 
     const action = decideAction(settings, score)
+    if ('error' in scoreResult) {
+      await adminClient
+        .from('candidate_discovered_jobs')
+        .update({
+          status: 'failed',
+          error: `match_scoring_failed:${scoreResult.error}`,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', jobId)
+      summary.errors += 1
+      continue
+    }
     await adminClient
       .from('candidate_discovered_jobs')
-      .update({ match_score: score, updated_at: new Date().toISOString() })
+      .update({
+        match_score: score,
+        status: action === 'skip' ? 'skipped' : 'discovered',
+        updated_at: new Date().toISOString(),
+      })
       .eq('id', jobId)
     if (action === 'skip') continue
+
+    if (!(await claimAgentModelCalls(adminClient, profile.user_id, 2))) {
+      await adminClient
+        .from('candidate_discovered_jobs')
+        .update({ status: 'failed', error: 'model_usage_limit', updated_at: new Date().toISOString() })
+        .eq('id', jobId)
+      summary.errors += 1
+      break
+    }
 
     /* Package: tailored resume + cover letter. A generation failure marks
        the job failed rather than silently shipping a bare resume. */

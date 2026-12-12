@@ -18,11 +18,11 @@ pub enum HrRole {
     Viewer,
     /// An outside adviser; may be scoped to some modules.
     Consultant,
-    /// Reads every module.
+    /// Reads every module and collaborates on compliance tasks and findings.
     Member,
-    /// Reads every module.
+    /// Reads every module and collaborates on compliance tasks and findings.
     Professional,
-    /// Reads every module.
+    /// Reads every module and collaborates on compliance tasks and findings.
     Manager,
     /// Writes the organization's records.
     Admin,
@@ -66,6 +66,14 @@ impl HrRole {
     #[must_use]
     pub fn writes(self) -> bool {
         self >= Self::Admin
+    }
+
+    /// Whether the role may write the two collaborative compliance records
+    /// (`compliance_tasks` and `compliance_findings`). A viewer writes
+    /// nothing; a consultant is read-only inside their scope.
+    #[must_use]
+    pub fn compliance_writes(self) -> bool {
+        !matches!(self, Self::Consultant | Self::Viewer)
     }
 
     /// Whether the role's `granted_modules` list is honoured.

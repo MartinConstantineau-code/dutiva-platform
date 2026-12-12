@@ -268,6 +268,18 @@ def main() -> int:
         psql_file(HR / "tests/candidate_submission_reservations.test.sql")
     elif mode == "verify":
         psql_file(HR / "tests/personal_account_erasure.test.sql")
+        psql_file(HR / "tests/signing_submission_validation.test.sql")
+        psql_file(HR / "tests/signature_send_atomic.test.sql")
+        psql_file(HR / "tests/job_posting_salary_checks.test.sql")
+        psql_file(HR / "tests/compliance_write_roles.test.sql")
+        psql_file(HR / "tests/retired_portal_boundary.test.sql")
+        psql_file(HR / "tests/candidate_agent_model_claims.test.sql")
+        psql_file(HR / "tests/recipient_order_guard.test.sql")
+        psql_file(HR / "tests/signing_ip_header_trust.test.sql")
+        psql_file(HR / "tests/signature_write_boundary.test.sql")
+        psql_file(HR / "tests/signing_invite_recovery.test.sql")
+        psql_file(HR / "tests/hiring_application_admin_writes.test.sql")
+        psql_file(HR / "tests/personal_erasure_predecessor_rows.test.sql")
     else:
         print(f"unknown mode {mode!r}", file=sys.stderr)
         return 2
