@@ -168,7 +168,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   late String? _thread = widget.threadId;
   List<CareersClaireMessage> _messages = const [];
   List<String> _suggests = const [];
-  List<String> _sources = const [];
+  List<CareersClaireSource> _sources = const [];
   CareersClaireReply? _crisis;
   final _text = TextEditingController();
   final _follow = ConversationFollow();
@@ -244,6 +244,17 @@ class _ConversationScreenState extends State<ConversationScreen> {
     navigator.pop();
   }
 
+  Widget _source(BuildContext context, int index, CareersClaireSource source) {
+    final raw = source.url;
+    final uri = raw == null ? null : safeHttpsUri(raw);
+    if (uri == null) return Quiet(source.label);
+    return TextButton(
+      key: ValueKey('source-$index'),
+      onPressed: () => launchUrl(uri),
+      child: Text(source.label),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final tk = DutivaTokens.of(context);
@@ -296,7 +307,16 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 if (_sources.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: Space.sm),
-                    child: Quiet('${context.t(CareersClaire.sources)}: ${_sources.join(' · ')}'),
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 4,
+                      runSpacing: 4,
+                      children: [
+                        Quiet('${context.t(CareersClaire.sources)}:'),
+                        for (final (index, source) in _sources.indexed)
+                          _source(context, index, source),
+                      ],
+                    ),
                   ),
                 if (_crisis case final c?) CrisisCard(reply: c.reply, others: c.others),
                 if (_suggests.isNotEmpty && _crisis == null)

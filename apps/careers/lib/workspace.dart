@@ -64,6 +64,18 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   /// takes it once.
   ({String postingId, bool apply})? link;
 
+  /// Bumped when a posting link arrives while the app runs; the shell
+  /// consumes the link once.
+  int linkVersion = 0;
+
+  /// Opens a posting link, whether the app is already signed in or must
+  /// keep it through signing in.
+  void openPortalLink(({String postingId, bool apply}) value) {
+    link = value;
+    linkVersion++;
+    notifyListeners();
+  }
+
   /// Takes the link the app was opened at, once.
   ({String postingId, bool apply})? takeLink() {
     final l = link;
@@ -73,6 +85,14 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   Stage stage = Stage.opening;
   String? email;
+
+  /// Why the emailed link this build opened with did not sign in, shown
+  /// once on the sign-in screen.
+  Failure? linkFailure;
+
+  /// Bumped each time an emailed link was refused, so a sign-in screen
+  /// already showing reads [linkFailure] again.
+  int linkRefusals = 0;
   CareersProfile? profile;
   List<CareersApplication> applications = const [];
 
@@ -210,6 +230,25 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   @override
   Future<List<AgentProposal>> agentLog() => core.assistantLog(200);
+
+  /// Signs in from the emailed link, then reads and syncs as a code does.
+  Future<void> acceptLink(String url) async {
+    await core.acceptLink(url);
+    final signedInEmail = await core.signedInEmail();
+    if (signedInEmail == null) throw const Failure(kind: FailureKind.signedOut, code: '');
+    await signedIn(signedInEmail);
+  }
+
+  /// [acceptLink] for a link that may arrive while the app runs.
+  Future<void> acceptIncomingLink(String url) async {
+    try {
+      await acceptLink(url);
+    } on Failure catch (f) {
+      linkFailure = f;
+      linkRefusals++;
+      notifyListeners();
+    }
+  }
 
   /// After the code is accepted.
   Future<void> signedIn(String signedInEmail) async {

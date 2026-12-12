@@ -15,7 +15,9 @@
  *    after the filesystem, so the site's own files would answer those
  *    hosts' `/`: the routing is here, before it. Their headers are
  *    vercel.json's (deploy/hosted/), by host.
- * 3. 404 for the private prefixes each app's build sits under (reached
+ * 3. careers.dutiva.ca's /.well-known app-link files from its Flutter build
+ *    (the rest of that host still routes as the app host always has).
+ * 4. 404 for the private prefixes each app's build sits under (reached
  *    only through /app on the app's own host, by a rewrite that runs after
  *    this) and for directory indexes (Directory Listing is on for the
  *    project).
@@ -91,6 +93,11 @@ export default function middleware(request) {
       return new Response(null, { status: 307, headers: { Location: '/app/' } })
     }
     const to = new URL(hostedPath(app, url.pathname) + url.search, url)
+    return new Response(null, { headers: { 'x-middleware-rewrite': to.toString() } })
+  }
+
+  if (host === 'careers.dutiva.ca' && url.pathname.startsWith('/.well-known/')) {
+    const to = new URL(`/_careers${url.pathname}` + url.search, url)
     return new Response(null, { headers: { 'x-middleware-rewrite': to.toString() } })
   }
 

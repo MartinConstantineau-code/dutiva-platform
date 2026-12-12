@@ -39,6 +39,7 @@ class _AgentScreenState extends State<AgentScreen> {
   String _autonomy = 'review';
   Msg? _error;
   String? _scanned;
+  bool _scanning = false;
 
   CorePort get _core => widget.workspace.core;
 
@@ -168,20 +169,29 @@ class _AgentScreenState extends State<AgentScreen> {
   }
 
   Future<void> _scan() async {
+    if (_scanning) return;
     final words = context.tf;
+    setState(() {
+      _scanning = true;
+      _error = null;
+    });
     try {
       final r = await _core.agentScan();
       await widget.workspace.sync();
-      setState(
-        () => _scanned = words(CareersAgent.scanned, {
-          'found': '${r.discovered}',
-          'prepared': '${r.prepared}',
-          'sent': '${r.submitted}',
-        }),
-      );
+      if (mounted) {
+        setState(
+          () => _scanned = words(CareersAgent.scanned, {
+            'found': '${r.discovered}',
+            'prepared': '${r.prepared}',
+            'sent': '${r.submitted}',
+          }),
+        );
+      }
       await _load();
     } on Failure catch (f) {
-      setState(() => _error = failureWords(f));
+      if (mounted) setState(() => _error = failureWords(f));
+    } finally {
+      if (mounted) setState(() => _scanning = false);
     }
   }
 
@@ -265,7 +275,7 @@ class _AgentScreenState extends State<AgentScreen> {
                 ),
                 OutlinedButton(
                   key: const ValueKey('agent-scan'),
-                  onPressed: _scan,
+                  onPressed: _scanning ? null : _scan,
                   child: Text(context.t(CareersAgent.scan)),
                 ),
               ],
@@ -293,6 +303,14 @@ class _AgentScreenState extends State<AgentScreen> {
                   ].where((x) => x.isNotEmpty).join(' · '),
                 ),
                 children: [
+                  if (a.status == 'queued') Quiet(context.t(CareersAgent.queuedBody)),
+                  if (a.error case final error?) Quiet('${context.t(CareersAgent.error)}: $error'),
+                  if (a.channel case final channel?)
+                    Quiet('${context.t(CareersAgent.channel)}: $channel'),
+                  if (a.submittedAt case final at?)
+                    Quiet(
+                      '${context.t(CareersAgent.sentAt)}: ${formatDay(at.length >= 10 ? at.substring(0, 10) : at, french: context.isFrench)}',
+                    ),
                   SyncLine(pending: a.pendingSync, error: a.syncError),
                   if (a.tailoredResume.isNotEmpty)
                     CareersCard(
@@ -322,9 +340,10 @@ class _AgentScreenState extends State<AgentScreen> {
                           child: Text(context.t(CareersAgent.skip)),
                         ),
                       ],
-                      if ((a.applyUrl ?? a.url).isNotEmpty)
+                      if (safeHttpsUri((a.applyUrl?.isNotEmpty ?? false) ? a.applyUrl! : a.url)
+                          case final uri?)
                         TextButton(
-                          onPressed: () => launchUrl(Uri.parse(a.applyUrl ?? a.url)),
+                          onPressed: () => launchUrl(uri),
                           child: Text(context.t(CareersAgent.openPosting)),
                         ),
                     ],

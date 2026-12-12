@@ -109,13 +109,21 @@ abstract final class CareersAgent {
   static const approve = Msg('Approve and send', 'Approuver et envoyer'); // [FR self-authored]
   static const skip = Msg('Skip', 'Passer'); // [FR self-authored]
   static const openPosting = Msg('Open the posting', 'Ouvrir l’offre'); // [FR self-authored]
+  static const channel = Msg('Channel', 'Canal'); // [FR self-authored]
+  static const sentAt = Msg('Sent', 'Envoyée'); // [FR self-authored]
+  static const error = Msg('Problem', 'Problème'); // [FR self-authored]
+  static const queuedBody = Msg(
+    // [FR self-authored]
+    'The server started sending it. Because an answer can be lost, it never sends the same application twice; this line updates when the outcome is known.',
+    'Le serveur a commencé l’envoi. Comme une réponse peut se perdre, il n’envoie jamais la même candidature deux fois; cette ligne change quand le résultat est connu.',
+  );
   static const tailored = Msg('Tailored résumé', 'CV adapté'); // [FR self-authored]
   static const letter = Msg('Cover letter', 'Lettre de motivation');
 
   /// A package's status in words.
   static Msg status(String code) => switch (code) {
     'needs_review' => const Msg('Waiting for you', 'Vous attend'), // [FR self-authored]
-    'queued' => const Msg('Queued', 'En file'), // [FR self-authored]
+    'queued' => const Msg('Being sent', 'Envoi en cours'), // [FR self-authored]
     'submitted' => const Msg('Sent', 'Envoyée'), // [FR self-authored]
     'manual_required' => const Msg('Apply by hand', 'À envoyer vous-même'), // [FR self-authored]
     'skipped' => const Msg('Skipped', 'Passée'), // [FR self-authored]

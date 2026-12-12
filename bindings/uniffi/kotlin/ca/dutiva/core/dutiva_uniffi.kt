@@ -2948,7 +2948,7 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_save_profile(`ptr`: Long,`profile`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_tool(`ptr`: Long,`tool`: RustBuffer.ByValue,`jobTitle`: RustBuffer.ByValue,`jobDescription`: RustBuffer.ByValue,`requirements`: RustBuffer.ByValue,`resume`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_tool(`ptr`: Long,`tool`: RustBuffer.ByValue,`jobTitle`: RustBuffer.ByValue,`jobDescription`: RustBuffer.ByValue,`requirements`: RustBuffer.ByValue,`resume`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_withdraw(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
@@ -5378,7 +5378,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_save_profile() and 0xFFFF) != 38945) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_tool() and 0xFFFF) != 6097) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_tool() and 0xFFFF) != 5410) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_withdraw() and 0xFFFF) != 58296) {
@@ -9338,7 +9338,7 @@ public interface CareersCoreInterface {
     /**
      * One of the four tools on Dutiva's server (online).
      */
-    fun `careersTool`(`tool`: kotlin.String, `jobTitle`: kotlin.String, `jobDescription`: kotlin.String, `requirements`: List<kotlin.String>, `resume`: kotlin.String): CareersToolResult
+    fun `careersTool`(`tool`: kotlin.String, `jobTitle`: kotlin.String, `jobDescription`: kotlin.String, `requirements`: List<kotlin.String>, `resume`: kotlin.String, `lang`: kotlin.String): CareersToolResult
 
     /**
      * Withdraws one of the candidate's applications, queued.
@@ -10313,7 +10313,7 @@ open class CareersCore: Disposable, AutoCloseable, CareersCoreInterface
     /**
      * One of the four tools on Dutiva's server (online).
      */
-    @Throws(DutivaException::class)override fun `careersTool`(`tool`: kotlin.String, `jobTitle`: kotlin.String, `jobDescription`: kotlin.String, `requirements`: List<kotlin.String>, `resume`: kotlin.String): CareersToolResult {
+    @Throws(DutivaException::class)override fun `careersTool`(`tool`: kotlin.String, `jobTitle`: kotlin.String, `jobDescription`: kotlin.String, `requirements`: List<kotlin.String>, `resume`: kotlin.String, `lang`: kotlin.String): CareersToolResult {
             return FfiConverterTypeCareersToolResult.lift(
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
@@ -10324,7 +10324,8 @@ open class CareersCore: Disposable, AutoCloseable, CareersCoreInterface
         FfiConverterString.lower(`jobTitle`),
         FfiConverterString.lower(`jobDescription`),
         FfiConverterSequenceString.lower(`requirements`),
-        FfiConverterString.lower(`resume`),_status)
+        FfiConverterString.lower(`resume`),
+        FfiConverterString.lower(`lang`),_status)
 }
     }
     )
@@ -39599,9 +39600,9 @@ data class CareersClaireReply (
     var `suggests`: List<kotlin.String>
     ,
     /**
-     * Where her answer came from, as the server named it.
+     * Where her answer came from, with its link when there is one.
      */
-    var `sources`: List<kotlin.String>
+    var `sources`: List<CareersClaireSource>
 
 ){
 
@@ -39623,7 +39624,7 @@ public object FfiConverterTypeCareersClaireReply: FfiConverterRustBuffer<Careers
             FfiConverterString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterSequenceString.read(buf),
-            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceTypeCareersClaireSource.read(buf),
         )
     }
 
@@ -39633,7 +39634,7 @@ public object FfiConverterTypeCareersClaireReply: FfiConverterRustBuffer<Careers
             FfiConverterString.allocationSize(value.`reply`) +
             FfiConverterBoolean.allocationSize(value.`others`) +
             FfiConverterSequenceString.allocationSize(value.`suggests`) +
-            FfiConverterSequenceString.allocationSize(value.`sources`)
+            FfiConverterSequenceTypeCareersClaireSource.allocationSize(value.`sources`)
     )
 
     override fun write(value: CareersClaireReply, buf: ByteBuffer) {
@@ -39642,7 +39643,54 @@ public object FfiConverterTypeCareersClaireReply: FfiConverterRustBuffer<Careers
             FfiConverterString.write(value.`reply`, buf)
             FfiConverterBoolean.write(value.`others`, buf)
             FfiConverterSequenceString.write(value.`suggests`, buf)
-            FfiConverterSequenceString.write(value.`sources`, buf)
+            FfiConverterSequenceTypeCareersClaireSource.write(value.`sources`, buf)
+    }
+}
+
+
+
+/**
+ * One source Claire's answer named.
+ */
+data class CareersClaireSource (
+    /**
+     * What it is, in plain words.
+     */
+    var `label`: kotlin.String
+    ,
+    /**
+     * Where it opens, when there is a link.
+     */
+    var `url`: kotlin.String?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCareersClaireSource: FfiConverterRustBuffer<CareersClaireSource> {
+    override fun read(buf: ByteBuffer): CareersClaireSource {
+        return CareersClaireSource(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CareersClaireSource) = (
+            FfiConverterString.allocationSize(value.`label`) +
+            FfiConverterOptionalString.allocationSize(value.`url`)
+    )
+
+    override fun write(value: CareersClaireSource, buf: ByteBuffer) {
+            FfiConverterString.write(value.`label`, buf)
+            FfiConverterOptionalString.write(value.`url`, buf)
     }
 }
 
@@ -74898,6 +74946,34 @@ public object FfiConverterSequenceTypeCareersClaireMessage: FfiConverterRustBuff
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeCareersClaireMessage.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCareersClaireSource: FfiConverterRustBuffer<List<CareersClaireSource>> {
+    override fun read(buf: ByteBuffer): List<CareersClaireSource> {
+        val len = buf.getInt()
+        return List<CareersClaireSource>(len) {
+            FfiConverterTypeCareersClaireSource.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CareersClaireSource>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCareersClaireSource.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CareersClaireSource>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCareersClaireSource.write(it, buf)
         }
     }
 }

@@ -76,6 +76,9 @@ const SENSITIVE_TABLES = [
   'candidate_applications',
   'candidate_ai_usage',
   'candidate_chat_messages',
+  'candidate_agent_settings',
+  'candidate_discovered_jobs',
+  'candidate_external_applications',
   'hr_job_postings',
   // Portal chat history (0202/0203/0204): private conversations between a
   // portal user and their assistant — wellness context, PR strategy, and
@@ -149,7 +152,7 @@ const SENSITIVE_TABLES = [
    a pending skip so the gap stays visible. MOVE each name into
    SENSITIVE_TABLES once its migration is confirmed applied (see
    check:migrations output when SUPABASE_ACCESS_TOKEN is valid). */
-const PENDING_SENSITIVE_TABLES = []
+const PENDING_SENSITIVE_TABLES = ['candidate_agent_scan_usage', 'candidate_submission_reservations']
 
 /**
  * Employer-internal columns on hr_job_postings that must stay ungranted to

@@ -543,7 +543,7 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_careerscore_careers_save_profile(uint6
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_CAREERSCORE_CAREERS_TOOL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_CAREERSCORE_CAREERS_TOOL
-RustBuffer uniffi_dutiva_uniffi_fn_method_careerscore_careers_tool(uint64_t ptr, RustBuffer tool, RustBuffer job_title, RustBuffer job_description, RustBuffer requirements, RustBuffer resume, RustCallStatus *_Nonnull out_status
+RustBuffer uniffi_dutiva_uniffi_fn_method_careerscore_careers_tool(uint64_t ptr, RustBuffer tool, RustBuffer job_title, RustBuffer job_description, RustBuffer requirements, RustBuffer resume, RustBuffer lang, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_CAREERSCORE_CAREERS_WITHDRAW

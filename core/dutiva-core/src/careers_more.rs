@@ -17,6 +17,7 @@ use crate::careers::{
     CareersCoreRef, CareersSync, Kind, MAX_RESUME, bounded, invalid, opt, s, strings,
 };
 use crate::error::{CoreError, Result};
+use crate::remote::Session;
 
 pub use dutiva_types::careers::{CareersAgentScan, CareersToolResult};
 
@@ -47,6 +48,10 @@ pub const CAREERS_TOOLS: [&str; 4] = [
     "match-score",
     "interview-prep",
 ];
+
+/// Rows per export request: the server's usual ceiling, so a full page
+/// means there may be more.
+const EXPORT_PAGE: usize = 1000;
 
 /// The agent's settings.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -177,7 +182,7 @@ fn package_of(v: &Value, sync: CareersSync) -> CareersAgentApplication {
     let status = s(v, "status");
     CareersAgentApplication {
         id: s(v, "id"),
-        awaiting: matches!(status.as_str(), "needs_review" | "queued"),
+        awaiting: status == "needs_review",
         status,
         company: s(job, "company"),
         title: s(job, "title"),
@@ -272,6 +277,28 @@ fn tool_result(tool: &str, v: &Value) -> CareersToolResult {
     }
 }
 
+fn export_page_rows(
+    core: &CareersCoreRef<'_>,
+    session: &mut Session,
+    table: &str,
+    filter: &str,
+    order: &str,
+) -> Result<Value> {
+    let mut all = Vec::new();
+    loop {
+        let path = format!(
+            "/rest/v1/{table}?select=*&{filter}{order}&limit={EXPORT_PAGE}&offset={}",
+            all.len()
+        );
+        let page = core.careers_read(session, &path)?;
+        let n = page.len();
+        all.extend(page);
+        if n < EXPORT_PAGE {
+            return Ok(Value::Array(all));
+        }
+    }
+}
+
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl CareersCoreRef<'_> {
     fn careers_call(&self, name: &str, body: &Value) -> Result<Value> {
@@ -288,22 +315,85 @@ impl CareersCoreRef<'_> {
     }
 
     /// Everything the candidate has here, as one JSON file to keep: their
-    /// profile, their applications, the agent's settings and packages, and
-    /// Claire's conversations (both those on Dutiva's server, as last read,
-    /// and those kept on this device). Offline.
+    /// profile and applications, the agent's settings, discoveries and
+    /// packages, and Claire's server conversations — plus the conversations
+    /// kept only on this device. Syncs first, then reads the server's own
+    /// rows page by page, so the file is not limited to this device's
+    /// offline cache.
     ///
     /// # Errors
-    /// `InvalidCareers("not_careers")`; a store failure.
+    /// `InvalidCareers("not_careers")`; the online errors; a store failure.
+    #[allow(clippy::too_many_lines)]
     pub(crate) fn careers_export(&self) -> Result<String> {
         self.careers_product()?;
-        let db = self.db();
-        let rows = |k: Kind| -> Result<Vec<Value>> {
-            Ok(db
+        // Best effort, as the other products' copies: the file says when a
+        // last change could not reach the server before the read.
+        let synced = self.sync_all();
+        let mut session = self.fresh_session()?;
+        let user = session.user_id.clone();
+        let singleton = |v: &Value| {
+            v.as_array()
+                .and_then(|a| a.first())
+                .cloned()
+                .unwrap_or(Value::Null)
+        };
+
+        let profiles = export_page_rows(
+            self,
+            &mut session,
+            "candidate_profiles",
+            &format!("user_id=eq.{user}"),
+            "",
+        )?;
+        let profile = singleton(&profiles);
+        let candidate = profile["id"].as_str().unwrap_or_default().to_owned();
+        let mut owned = |table: &str| -> Result<Value> {
+            if candidate.is_empty() {
+                return Ok(json!([]));
+            }
+            export_page_rows(
+                self,
+                &mut session,
+                table,
+                &format!("candidate_id=eq.{candidate}"),
+                "&order=id.asc",
+            )
+        };
+        let applications = owned("candidate_applications")?;
+        let discoveries = owned("candidate_discovered_jobs")?;
+        let packages = owned("candidate_external_applications")?;
+        let agent_settings = export_page_rows(
+            self,
+            &mut session,
+            "candidate_agent_settings",
+            &format!("user_id=eq.{user}"),
+            "",
+        )?;
+        let claire_threads = export_page_rows(
+            self,
+            &mut session,
+            "candidate_chat_threads",
+            &format!("user_id=eq.{user}"),
+            "&order=id.asc",
+        )?;
+        let claire_messages = export_page_rows(
+            self,
+            &mut session,
+            "candidate_chat_messages",
+            &format!("user_id=eq.{user}"),
+            "&order=id.asc",
+        )?;
+
+        // Conversations that never leave this device are part of the copy,
+        // separately named rather than mixed into the server's threads.
+        let local_rows = |k: Kind| -> Result<Vec<Value>> {
+            Ok(self
+                .db()
                 .careers_all(k)?
                 .into_iter()
                 .map(|(mut v, _)| {
                     if let Some(o) = v.as_object_mut() {
-                        o.retain(|k, _| !k.starts_with('_'));
+                        o.retain(|key, _| !key.starts_with('_'));
                     }
                     v
                 })
@@ -311,13 +401,42 @@ impl CareersCoreRef<'_> {
         };
         let out = json!({
             "product": "Dutiva Careers",
+            "sync": match &synced {
+                Ok(report) if report.rejected == 0 => "complete".to_owned(),
+                Ok(report) => format!("incomplete: {} change(s) refused", report.rejected),
+                Err(e) => format!("incomplete: {e}"),
+            },
             "exported_at": crate::api::now_rfc3339(),
-            "profile": rows(Kind::Profile)?.into_iter().next(),
-            "applications": rows(Kind::Application)?,
-            "agent_settings": rows(Kind::AgentSettings)?.into_iter().next(),
-            "agent_applications": rows(Kind::AgentApplication)?,
-            "claire_conversations": rows(Kind::Claire)?,
-            "claire_conversations_on_this_device": rows(Kind::ClaireLocal)?,
+            "profile": profile,
+            "applications": applications,
+            "agent_settings": singleton(&agent_settings),
+            "agent_discovered_jobs": discoveries,
+            "agent_applications": packages,
+            "claire_threads": claire_threads,
+            "claire_messages": claire_messages,
+            "claire_conversations_on_this_device": local_rows(Kind::ClaireLocal)?,
+            "pending_or_refused_changes_on_this_device": {
+                "profile": local_rows(Kind::Profile)?
+                    .into_iter()
+                    .zip(self.db().careers_all(Kind::Profile)?)
+                    .filter_map(|(row, (_, sync))| (sync.pending || sync.error.is_some()).then_some(row))
+                    .collect::<Vec<_>>(),
+                "applications": local_rows(Kind::Application)?
+                    .into_iter()
+                    .zip(self.db().careers_all(Kind::Application)?)
+                    .filter_map(|(row, (_, sync))| (sync.pending || sync.error.is_some()).then_some(row))
+                    .collect::<Vec<_>>(),
+                "agent_settings": local_rows(Kind::AgentSettings)?
+                    .into_iter()
+                    .zip(self.db().careers_all(Kind::AgentSettings)?)
+                    .filter_map(|(row, (_, sync))| (sync.pending || sync.error.is_some()).then_some(row))
+                    .collect::<Vec<_>>(),
+                "agent_applications": local_rows(Kind::AgentApplication)?
+                    .into_iter()
+                    .zip(self.db().careers_all(Kind::AgentApplication)?)
+                    .filter_map(|(row, (_, sync))| (sync.pending || sync.error.is_some()).then_some(row))
+                    .collect::<Vec<_>>(),
+            },
         });
         Ok(serde_json::to_string_pretty(&out)?)
     }
@@ -529,7 +648,7 @@ impl CareersCoreRef<'_> {
             .db()
             .careers_get(Kind::AgentApplication, id)?
             .ok_or_else(|| invalid("not_found"))?;
-        if !matches!(s(&body, "status").as_str(), "needs_review" | "queued") {
+        if s(&body, "status") != "needs_review" {
             return Err(invalid("application_closed"));
         }
         body["status"] = json!("skipped");
@@ -570,7 +689,7 @@ impl CareersCoreRef<'_> {
             .db()
             .careers_get(Kind::AgentApplication, id)?
             .ok_or_else(|| invalid("not_found"))?;
-        if !matches!(s(&body, "status").as_str(), "needs_review" | "queued") {
+        if s(&body, "status") != "needs_review" {
             return Err(invalid("application_closed"));
         }
         let v = self.careers_call(
@@ -597,7 +716,7 @@ impl CareersCoreRef<'_> {
     /// the result is a draft for the candidate to read and change.
     ///
     /// # Errors
-    /// `InvalidCareers` (`unknown_tool`, `blank_resume`, `too_long`);
+    /// `InvalidCareers` (`unknown_tool`, `blank_resume`, `blank_job`, `too_long`);
     /// `Rejected` (`daily_limit`, the server's codes), `Offline`,
     /// `SignedOut`.
     pub(crate) fn careers_tool(
@@ -607,6 +726,7 @@ impl CareersCoreRef<'_> {
         job_description: &str,
         requirements: &[String],
         resume: &str,
+        lang: &str,
     ) -> Result<CareersToolResult> {
         self.careers_product()?;
         if !CAREERS_TOOLS.contains(&tool) {
@@ -623,6 +743,9 @@ impl CareersCoreRef<'_> {
         }
         let title = bounded(job_title, 200)?;
         let description = bounded(job_description, 20_000)?;
+        if title.trim().is_empty() || description.trim().is_empty() {
+            return Err(invalid("blank_job"));
+        }
         let requirements: Vec<String> = requirements
             .iter()
             .map(|r| bounded(r, 500))
@@ -636,6 +759,7 @@ impl CareersCoreRef<'_> {
             "jobTitle": title,
             "jobDescription": description,
             "requirements": requirements,
+            "language": if lang == "fr" { "fr" } else { "en" },
         });
         if tool == "cover-letter" {
             payload["candidateName"] = json!(profile.name);

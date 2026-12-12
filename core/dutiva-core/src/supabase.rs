@@ -456,11 +456,11 @@ impl Remote for Supabase {
         redirect_to beats the project's site_url. GoTrue reads it from the
         query string only (a JSON body field is ignored), and drops back
         to site_url when the URL is not on the project's allow list, so
-        only Invest, whose list covers /app, names one. */
-        let path = if self.domain == "invest" {
-            "/auth/v1/otp?redirect_to=https%3A%2F%2Finvest.dutiva.ca%2Fapp"
-        } else {
-            "/auth/v1/otp"
+        Invest and Careers name their own app addresses. */
+        let path = match self.domain {
+            "invest" => "/auth/v1/otp?redirect_to=https%3A%2F%2Finvest.dutiva.ca%2Fapp",
+            "careers" => "/auth/v1/otp?redirect_to=https%3A%2F%2Fcareers.dutiva.ca%2Fapp",
+            _ => "/auth/v1/otp",
         };
         let mut body = json!({ "email": email, "create_user": self.open_signup() });
         if self.domain == "wellness" {

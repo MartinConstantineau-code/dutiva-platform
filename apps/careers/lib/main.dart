@@ -18,8 +18,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dutiva_notice/background.dart' show initBackgroundLook;
 
 import 'app.dart';
+import 'incoming_links.dart';
 import 'background_look.dart';
 import 'core_port.dart';
+import 'sign_in_link.dart';
 import 'web_core.dart';
 import 'workspace.dart';
 
@@ -69,7 +71,7 @@ Future<void> main() async {
   // The look while the app is closed, scheduled where the member turned it on.
   await initBackgroundLook(backgroundLookDispatcher);
   GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
-  runApp(CareersApp(boot: _boot(), prefs: prefs));
+  runApp(CareersApp(boot: _boot(), prefs: prefs, links: deviceLinks()));
 }
 
 /// Opens the encrypted copy of the candidate's records. The 32-byte key is
@@ -77,12 +79,17 @@ Future<void> main() async {
 /// losing it means a fresh sync, never lost data.
 Future<Workspace> _boot() async {
   await RustLibCareers.init();
+  final emailedLink = kIsWeb ? signInLink() : null;
   registerWellnessFontLicenses(); // Lora
   if (_supabaseUrl.isEmpty || _anonKey.isEmpty) throw const NotConfigured();
   final CareersCore core;
   if (kIsWeb) {
     // The browser keeps the copy and its key its own way (ADR-0008).
-    core = await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey);
+    core = await openWebCore(
+      supabaseUrl: _supabaseUrl,
+      anonKey: _anonKey,
+      takeOver: emailedLink != null,
+    );
   } else {
     const storage = FlutterSecureStorage();
     var hex = await storage.read(key: _keyName);
@@ -105,6 +112,20 @@ Future<Workspace> _boot() async {
   final workspace = Workspace(BridgeCore(core))
     // A posting's Apply on the web board lands here (ADR-0026, decision 6).
     ..link = kIsWeb ? portalLink(Uri.base) : null;
+  if (emailedLink != null) {
+    // A signed-in browser already has its account; an emailed link belongs
+    // to signing in, never to silently replacing that account.
+    if (await core.signedInEmail() == null) {
+      try {
+        await workspace.acceptLink(emailedLink);
+      } on Failure catch (f) {
+        workspace.linkFailure = f;
+      } on Object catch (e) {
+        debugPrint('careers: sign-in link not accepted: ${e.runtimeType}');
+      }
+    }
+    dropSignInLink();
+  }
   await workspace.load();
   return workspace;
 }

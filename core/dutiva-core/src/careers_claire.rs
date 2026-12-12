@@ -26,8 +26,8 @@ use crate::http::{Client, Method, Request};
 use crate::model_api::{chat_base, model_names, strip_thinking, turn_signal};
 
 pub use dutiva_types::careers::{
-    CareersChatLine, CareersClaireMessage, CareersClaireReply, CareersClaireThread,
-    CareersClaireTurn, CareersOwnModel,
+    CareersChatLine, CareersClaireMessage, CareersClaireReply, CareersClaireSource,
+    CareersClaireThread, CareersClaireTurn, CareersOwnModel,
 };
 
 const BRAIN_KEY: &str = "careers_claire_brain";
@@ -485,7 +485,14 @@ impl CareersCoreRef<'_> {
             others: v["others"].as_bool().unwrap_or(false),
             suggests: crate::careers::strings(&v["suggests"]),
             sources: v["sources"].as_array().map_or_else(Vec::new, |a| {
-                a.iter().filter_map(|x| opt(x, "label")).collect()
+                a.iter()
+                    .filter_map(|x| {
+                        Some(CareersClaireSource {
+                            label: opt(x, "label")?,
+                            url: opt(x, "url"),
+                        })
+                    })
+                    .collect()
             }),
         })
     }

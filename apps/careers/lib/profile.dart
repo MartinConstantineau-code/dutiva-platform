@@ -240,6 +240,14 @@ class _ProfileFormState extends State<ProfileForm> {
 
   Future<void> _save() async {
     final w = widget.workspace;
+    final yearsText = _years.text.trim();
+    final years = int.tryParse(yearsText);
+    // Only malformed text is refused here: the core owns the numeric
+    // rule (whole years, clamped to its career bound).
+    if (yearsText.isNotEmpty && years == null) {
+      setState(() => _error = CareersRules.codes['bad_number']);
+      return;
+    }
     try {
       await w.core.saveProfile(_current());
       Feel.commit();

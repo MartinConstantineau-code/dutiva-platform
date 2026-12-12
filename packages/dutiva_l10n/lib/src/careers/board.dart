@@ -95,10 +95,14 @@ abstract final class CareersBoard {
     'Votre profil, votre CV et votre lettre de motivation sont envoyés à {employer} en une seule candidature.',
   );
   static const confirmSubmit = Msg('Confirm and submit', 'Confirmer et envoyer');
-  static const submitted = Msg('Application submitted', 'Candidature soumise');
+  static const submitted = Msg(
+    'Application recorded',
+    'Candidature enregistrée',
+  ); // [FR self-authored]
   static const submittedBody = Msg(
-    'Your application went to {employer}. Track its status in your applications.',
-    'Votre candidature a été envoyée à {employer}. Suivez son état dans vos candidatures.',
+    // [FR self-authored]
+    'Your application is on this device and goes to {employer} at the next sync. Track its status in your applications.',
+    'Votre candidature est sur cet appareil et sera envoyée à {employer} à la prochaine synchronisation. Suivez son état dans vos candidatures.',
   );
   static const alreadyApplied = Msg(
     'You’ve already applied to this role.',

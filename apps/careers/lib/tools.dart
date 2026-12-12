@@ -34,7 +34,20 @@ class _ToolsScreenState extends State<ToolsScreen> {
   Msg? _error;
 
   @override
+  void initState() {
+    super.initState();
+    widget.workspace.addListener(_changed);
+    _title.addListener(_changed);
+    _description.addListener(_changed);
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
+    widget.workspace.removeListener(_changed);
     _title.dispose();
     _description.dispose();
     super.dispose();
@@ -43,6 +56,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
   Future<void> _pick(String? postingId) async {
     if (postingId == null) return;
     final p = await widget.workspace.core.posting(postingId);
+    if (!mounted) return;
     setState(() {
       _posting = p;
       _result = null;
@@ -65,11 +79,12 @@ class _ToolsScreenState extends State<ToolsScreen> {
         description,
         p?.requirements ?? const [],
         '',
+        context.isFrench ? 'fr' : 'en',
       );
       Feel.commit();
-      setState(() => _result = r);
+      if (mounted) setState(() => _result = r);
     } on Failure catch (f) {
-      setState(() => _error = failureWords(f));
+      if (mounted) setState(() => _error = failureWords(f));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -90,6 +105,9 @@ class _ToolsScreenState extends State<ToolsScreen> {
     final applied = w.applications.where((a) => a.postingTitle != null).toList();
     final r = _result;
     final p = _posting;
+    final jobReady = p != null
+        ? p.title.trim().isNotEmpty && p.description.trim().isNotEmpty
+        : _title.text.trim().isNotEmpty && _description.text.trim().isNotEmpty;
     return CareersScreen(
       title: context.t(CareersCommon.aiTools),
       children: [
@@ -143,7 +161,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
               ])
                 OutlinedButton(
                   key: ValueKey('tool-$tool'),
-                  onPressed: _busy ? null : () => _run(tool),
+                  onPressed: _busy || !jobReady ? null : () => _run(tool),
                   child: Text(context.t(name)),
                 ),
             ],

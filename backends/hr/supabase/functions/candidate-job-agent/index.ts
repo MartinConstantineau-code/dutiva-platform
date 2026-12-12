@@ -18,6 +18,7 @@ import {
   normalizeLever,
   resolveSubmitChannel,
   validateAction,
+  unsupportedRequiredGreenhouseFields,
   validateApplicationId,
   type AgentSettings,
   type BoardConfig,
@@ -217,6 +218,22 @@ async function fetchBoardPostings(board: BoardConfig): Promise<DiscoveredPosting
 
 /* ── Submission ──────────────────────────────────────────────────────────── */
 
+async function fetchGreenhouseApplicationForm(boardSlug: string, externalId: string) {
+  try {
+    const res = await fetch(
+      `https://boards-api.greenhouse.io/v1/boards/${boardSlug}/jobs/${externalId}?questions=true`,
+      {
+        redirect: 'error',
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+        headers: { Accept: 'application/json', 'User-Agent': 'dutiva-candidate-agent/1.0' },
+      },
+    )
+    return res.ok ? await res.json() : null
+  } catch {
+    return null
+  }
+}
+
 interface ApplicationRow {
   id: string
   candidate_id: string
@@ -236,6 +253,35 @@ async function attemptSubmission(
   const channel = resolveSubmitChannel(job.source)
   if (channel === 'manual' || !boardSlug) {
     return { status: 'manual_required', channel: 'manual', response: null, error: null }
+  }
+
+  const formPayload = await fetchGreenhouseApplicationForm(boardSlug, job.external_id)
+  if (!formPayload) {
+    return {
+      status: 'manual_required',
+      channel: 'manual',
+      response: null,
+      error: 'application_requirements_unverified',
+    }
+  }
+  const available = new Set([
+    'first_name',
+    'last_name',
+    'email',
+    'resume',
+    'resume_text',
+    'cover_letter',
+    'cover_letter_text',
+  ])
+  if (profile.phone?.trim()) available.add('phone')
+  const unsupported = unsupportedRequiredGreenhouseFields(formPayload, available)
+  if (unsupported.length > 0) {
+    return {
+      status: 'manual_required',
+      channel: 'manual',
+      response: null,
+      error: `required_questions_unanswered:${unsupported.join('|').slice(0, 300)}`,
+    }
   }
 
   const [firstName, ...rest] = profile.name.trim().split(/\s+/)
@@ -361,7 +407,7 @@ async function scanCandidate(
       basePayload,
     )
     const score = 'error' in scoreResult ? null : (scoreResult['score'] as number)
-    summary.scored += 1
+    if (score !== null) summary.scored += 1
 
     const action = decideAction(settings, score)
     await adminClient
@@ -534,6 +580,10 @@ const handler = async (req: Request) => {
       .eq('id', candidateId)
       .maybeSingle()
     if (!profile) return json({ error: 'Candidate profile required', code: 'no_profile' }, 409)
+    const { data: scanClaimed, error: scanClaimError } = await (adminClient as unknown as SbClient)
+      .rpc('claim_candidate_agent_scan', { p_user_id: authed.userId })
+    if (scanClaimError) return json({ error: 'scan_rate_limit_unavailable' }, 503)
+    if (scanClaimed !== true) return json({ error: 'rate_limited', code: 'rate_limited' }, 429)
     return json(await scanCandidate(adminClient, settings, profile as ProfileRow))
   }
 
@@ -548,7 +598,7 @@ const handler = async (req: Request) => {
     .eq('candidate_id', candidateId)
     .maybeSingle()
   if (!app) return json({ error: 'Application not found' }, 404)
-  if (!['needs_review', 'queued'].includes(app.status as string)) {
+  if ((app.status as string) !== 'needs_review') {
     return json({ error: `Application is ${app.status}`, code: 'not_submittable' }, 409)
   }
 

@@ -10,6 +10,7 @@ import {
   detectCandidateFlags,
   parseCandidateChatReply,
   parseModelResponse,
+  systemPrompt,
   validateAuthHeader,
   validateFeature,
   validatePayload,
@@ -454,8 +455,25 @@ describe('candidateChatSources', () => {
     expect(out).toEqual([
       {
         label: '"Frontend Developer" at Acme Inc — your application',
-        url: '/careers/portal/jobs/p-1/apply',
+        url: 'https://careers.dutiva.ca/app/jobs/p-1/apply',
       },
+    ])
+  })
+  it('never carries a non-HTTPS source link', () => {
+    const ctx: CandidateChatContext = {
+      ...CTX,
+      discoveredJobs: [{
+        title: 'Platform Engineer',
+        company: 'Initech',
+        location: 'Remote',
+        match_score: null,
+        status: 'new',
+        url: 'javascript:alert(1)',
+        apply_url: 'http://initech.example/platform/apply',
+      }],
+    }
+    expect(candidateChatSources(ctx, 'Platform Engineer at Initech fits.')).toEqual([
+      { label: '"Platform Engineer" at Initech' },
     ])
   })
   it('apply_url fills in when the job has no listing url', () => {
@@ -474,6 +492,14 @@ describe('candidateChatSources', () => {
     expect(candidateChatSources(ctx, 'Platform Engineer at Initech fits.')).toEqual([
       { label: '"Platform Engineer" at Initech', url: 'https://initech.example/platform/apply' },
     ])
+  })
+})
+
+describe('systemPrompt language', () => {
+  it('writes feature answers in Canadian French only when asked', () => {
+    expect(systemPrompt('match-score', 'fr')).toContain('Canadian French')
+    expect(systemPrompt('match-score', 'en')).not.toContain('Canadian French')
+    expect(systemPrompt('match-score', undefined)).not.toContain('Canadian French')
   })
 })
 

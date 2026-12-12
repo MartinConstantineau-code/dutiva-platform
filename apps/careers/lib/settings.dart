@@ -23,16 +23,17 @@ import 'workspace.dart';
 
 /// Where the export is saved; a test swaps it.
 @visibleForTesting
-Future<void> Function(String name, String json) saveExport = _saveExport;
+Future<bool> Function(String name, String json) saveExport = _saveExport;
 
-Future<void> _saveExport(String name, String json) async {
+Future<bool> _saveExport(String name, String json) async {
   final where = await getSaveLocation(suggestedName: name);
-  if (where == null) return;
+  if (where == null) return false;
   await XFile.fromData(
     Uint8List.fromList(utf8.encode(json)),
     mimeType: 'application/json',
     name: name,
   ).saveTo(where.path);
+  return true;
 }
 
 class SettingsScreen extends StatelessWidget {
@@ -43,11 +44,16 @@ class SettingsScreen extends StatelessWidget {
   Future<void> _export(BuildContext context) async {
     final words = context.t;
     final messenger = ScaffoldMessenger.of(context);
-    final json = await workspace.core.exportJson();
-    await saveExport('dutiva-careers-${workspace.today}.json', json);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(words(CareersCommon.exported))));
+    try {
+      final json = await workspace.core.exportJson();
+      final saved = await saveExport('dutiva-careers-${workspace.today}.json', json);
+      if (!saved) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(words(CareersCommon.exported))));
+    } on Failure catch (f) {
+      messenger.showSnackBar(SnackBar(content: Text(words(failureWords(f)))));
+    }
   }
 
   Future<void> _deleteAccount(BuildContext context) async {

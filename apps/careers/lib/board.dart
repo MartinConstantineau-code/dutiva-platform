@@ -103,10 +103,13 @@ class _BoardScreenState extends State<BoardScreen> {
     super.dispose();
   }
 
+  int _loadSeq = 0;
+
   Future<void> _load() async {
+    final seq = ++_loadSeq;
     final postings = await _w.core.board(_filter, _w.today);
     final facets = await _w.core.facets(_w.today);
-    if (mounted) {
+    if (mounted && seq == _loadSeq) {
       setState(() {
         _postings = postings;
         _facets = facets;
@@ -312,14 +315,21 @@ class _PostingScreenState extends State<PostingScreen> {
   @override
   void initState() {
     super.initState();
+    widget.workspace.addListener(_load);
     _load();
+  }
+
+  @override
+  void dispose() {
+    widget.workspace.removeListener(_load);
+    super.dispose();
   }
 
   Future<void> _load() async {
     final p = await widget.workspace.core.posting(widget.postingId);
-    if (mounted) {
+    if (mounted && (p != null || !_loaded)) {
       setState(() {
-        _p = p;
+        _p = p ?? _p;
         _loaded = true;
       });
     }
@@ -432,9 +442,29 @@ class _ApplyScreenState extends State<ApplyScreen> {
   late final _resume = TextEditingController(text: widget.workspace.profile?.resumeText ?? '');
   Msg? _error;
   bool _done = false;
+  bool _sending = false;
+  late bool _couldApply = widget.workspace.canApply;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.workspace.addListener(_workspaceChanged);
+  }
+
+  void _workspaceChanged() {
+    final w = widget.workspace;
+    final can = w.canApply;
+    if (!_couldApply && can) {
+      if (_letter.text.trim().isEmpty) _letter.text = w.profile?.coverLetter ?? _letter.text;
+      if (_resume.text.trim().isEmpty) _resume.text = w.profile?.resumeText ?? _resume.text;
+    }
+    _couldApply = can;
+    if (mounted) setState(() {});
+  }
 
   @override
   void dispose() {
+    widget.workspace.removeListener(_workspaceChanged);
     _letter.dispose();
     _resume.dispose();
     super.dispose();
@@ -452,7 +482,8 @@ class _ApplyScreenState extends State<ApplyScreen> {
       ),
       CareersBoard.confirmSubmit,
     );
-    if (!ok) return;
+    if (!ok || _sending) return;
+    setState(() => _sending = true);
     try {
       final resume = _resume.text.trim() == (w.profile?.resumeText ?? '').trim()
           ? ''
@@ -463,6 +494,8 @@ class _ApplyScreenState extends State<ApplyScreen> {
       if (mounted) setState(() => _done = true);
     } on Failure catch (f) {
       if (mounted) setState(() => _error = failureWords(f));
+    } finally {
+      if (mounted) setState(() => _sending = false);
     }
   }
 
@@ -518,7 +551,7 @@ class _ApplyScreenState extends State<ApplyScreen> {
         const SizedBox(height: Space.md),
         FilledButton(
           key: const ValueKey('submit-application'),
-          onPressed: _submit,
+          onPressed: _sending ? null : _submit,
           child: Text(context.t(CareersBoard.submit)),
         ),
       ],
