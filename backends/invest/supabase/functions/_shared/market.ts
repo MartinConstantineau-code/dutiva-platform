@@ -19,6 +19,15 @@ export interface Quote {
   /** Daily-series technicals when the feed supplies a chart — absent when
       only a spot price was fetched. */
   stats?: DailyStats;
+  /** Dated daily closes from the same chart, oldest first. Benchmark marks
+      need the dates; `stats.closes30d` deliberately stays only the tail the
+      draft context reads. */
+  history?: DailyClose[];
+}
+
+export interface DailyClose {
+  date: string;
+  close: number;
 }
 
 /* Technicals derived from a year of daily closes — the snapshot columns the
@@ -115,17 +124,71 @@ export function dailyStats(closes: number[]): DailyStats {
   };
 }
 
+const addDay = (isoDate: string): string =>
+  new Date(Date.parse(`${isoDate}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+
+/* Benchmark history uses sweep-date semantics: the row for a morning is
+   the newest close before that morning, so weekends and holidays carry the
+   prior session forward. Today's row is not backfilled here — the sweep
+   writes the live quote itself. */
+export function benchmarkBackfillRows(
+  symbol: string,
+  history: DailyClose[] | undefined,
+  today = new Date(),
+): { symbol: string; mark_date: string; close: string }[] {
+  const byDate = new Map<string, number>();
+  for (const h of history ?? []) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(h.date) && Number.isFinite(h.close) && h.close > 0) {
+      byDate.set(h.date, h.close);
+    }
+  }
+  const days = [...byDate.keys()].sort();
+  if (!days.length) return [];
+  const todayIso = today.toISOString().slice(0, 10);
+  const rows: { symbol: string; mark_date: string; close: string }[] = [];
+  let latest = -1;
+  for (let day = addDay(days[0]); day < todayIso; day = addDay(day)) {
+    while (latest + 1 < days.length && days[latest + 1] < day) latest++;
+    if (latest >= 0) {
+      rows.push({ symbol, mark_date: day, close: priceString(byDate.get(days[latest])!) });
+    }
+  }
+  return rows;
+}
+
+/* The current close joins the backfill only when this sync verified the
+   mark: fresh enough to keep, or successfully rewritten. Without that gate
+   a failed feed would falsify today's history with whatever stale price was
+   already stored. */
+export function benchmarkRowsForSync(
+  symbol: string,
+  currentClose: string,
+  history: DailyClose[] | undefined,
+  verified: boolean,
+  today = new Date(),
+): { symbol: string; mark_date: string; close: string }[] {
+  if (!verified) return [];
+  return [
+    ...benchmarkBackfillRows(symbol, history, today),
+    { symbol, mark_date: today.toISOString().slice(0, 10), close: currentClose },
+  ];
+}
+
 const COINGECKO_IDS: Record<string, string> = {
   BTC: "bitcoin",
   ETH: "ethereum",
   SOL: "solana",
 };
 
-async function yahooQuote(symbol: string): Promise<Quote | null> {
+export type YahooRange = "1y" | "2y";
+
+async function yahooQuote(symbol: string, range: YahooRange = "1y"): Promise<Quote | null> {
   /* range=1y: the same meta fields as the 1d call plus the daily close
      series every technical column is derived from — one fetch fills the
-     whole snapshot row. */
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1y`;
+     whole snapshot row. Benchmarks may ask for 2y so the 400-day book
+     window has endpoint coverage; the technicals below still use only the
+     newest 252 sessions. */
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=${range}`;
   const res = await fetch(url, {
     headers: { "user-agent": "dutiva-invest/1.0" },
     signal: AbortSignal.timeout(15_000),
@@ -146,10 +209,21 @@ export function quoteFromChart(symbol: string, j: unknown): Quote | null {
   /* The series can carry null bars (holidays/halts) — drop them; the last
      bar is today's partial session, so prevClose is the bar before it. */
   const indicators = result?.indicators as { quote?: { close?: (number | null)[] }[] } | undefined;
-  const closes = (indicators?.quote?.[0]?.close ?? []).filter(
+  const rawCloses = indicators?.quote?.[0]?.close ?? [];
+  const closes = rawCloses.filter(
     (c): c is number => typeof c === "number" && Number.isFinite(c) && c > 0,
   );
-  const stats = closes.length ? dailyStats(closes) : undefined;
+  const rawTimestamps = (result as { timestamp?: unknown }).timestamp;
+  const timestamps = Array.isArray(rawTimestamps) ? rawTimestamps : [];
+  const history = rawCloses.flatMap((c, i) => {
+    const t = timestamps[i];
+    if (typeof c !== "number" || !Number.isFinite(c) || c <= 0) return [];
+    if (typeof t !== "number" || !Number.isFinite(t) || t <= 0) return [];
+    return [{ date: new Date(t * 1000).toISOString().slice(0, 10), close: c }];
+  });
+  /* 252 sessions is the technical year even when the caller asked the
+     chart for a longer benchmark history. */
+  const stats = closes.length ? dailyStats(closes.slice(-252)) : undefined;
   /* The quote's own previous close beats the series guess — before the
      open there is no partial bar, and closes[n-2] is two sessions back.
      chartPreviousClose is skipped: on range=1y it is the close before
@@ -170,6 +244,7 @@ export function quoteFromChart(symbol: string, j: unknown): Quote | null {
     name: str(meta.shortName) ?? str(meta.longName) ?? str(meta.displayName),
     prevClose,
     stats,
+    ...(history.length ? { history } : {}),
   };
 }
 
@@ -208,15 +283,20 @@ export function quoteTime(unixSeconds: unknown, now: Date = new Date()): string 
 }
 
 /** One fetch path per asset class; returns null on any failure. */
-export async function fetchQuote(symbol: string, assetClass: AssetClass): Promise<Quote | null> {
+export async function fetchQuote(
+  symbol: string,
+  assetClass: AssetClass,
+  range: YahooRange = "1y",
+): Promise<Quote | null> {
   try {
     if (assetClass === "crypto") {
       const cg = await coingeckoQuote(symbol);
       /* CoinGecko stays the price authority but supplies no series — borrow
          Yahoo's chart for the technicals (BTC-USD etc. chart the same spot). */
       if (cg) {
-        const chart = await yahooQuote(`${symbol}-USD`).catch(() => null);
+        const chart = await yahooQuote(`${symbol}-USD`, range).catch(() => null);
         cg.stats = chart?.stats;
+        cg.history = chart?.history;
         // One source per row: the chart's daily close when it came back,
         // else CoinGecko's 24h-ago price.
         cg.prevClose = chart?.stats?.prevClose ?? cg.prevClose;
@@ -225,10 +305,10 @@ export async function fetchQuote(symbol: string, assetClass: AssetClass): Promis
       /* The fallback charts SYMBOL-USD but the quote belongs to the held
          symbol — returned as "DOGE-USD" it never matched the DOGE position
          and the coin stayed unpriced forever. */
-      const yq = await yahooQuote(`${symbol}-USD`);
+      const yq = await yahooQuote(`${symbol}-USD`, range);
       return yq ? { ...yq, symbol } : null;
     }
-    return await yahooQuote(symbol);
+    return await yahooQuote(symbol, range);
   } catch {
     return null;
   }

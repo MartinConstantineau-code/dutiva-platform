@@ -18,7 +18,8 @@
  *
  * The bot never executes orders: execute-order is human-invoked only.
  */
-import { planRun, type RunInput } from "../../../src/data/planRun.ts";
+import { planRun, type PlannedSignal, type RunInput } from "../../../src/data/planRun.ts";
+import { ruleNum, ruleSentence } from "../../../src/i18n/verdict.ts";
 import {
   advanceRecurring,
   applyFill,
@@ -75,7 +76,13 @@ import {
   requireAccess,
   serviceClient,
 } from "../_shared/db.ts";
-import { fetchQuote, markFresh } from "../_shared/market.ts";
+import {
+  benchmarkRowsForSync,
+  fetchQuote,
+  markFresh,
+  type Quote,
+  type YahooRange,
+} from "../_shared/market.ts";
 import {
   answerDecision,
   charterPass,
@@ -145,9 +152,17 @@ async function syncMarks(
   symbols: { symbol: string; assetClass: string }[],
   snapshots: Map<string, MarketSnapshot>,
   force = false,
-): Promise<{ fetched: number; warnings: string[] }> {
+  quoteRange: YahooRange = "1y",
+): Promise<{
+  fetched: number;
+  warnings: string[];
+  quotes: Map<string, Quote>;
+  usable: Set<string>;
+}> {
   const now = new Date();
   const warnings: string[] = [];
+  const quotes = new Map<string, Quote>();
+  const usable = new Set<string>();
   let fetched = 0;
   for (const { symbol, assetClass } of symbols) {
     /* Holder-typed symbols reach the shared snapshot table — anything the
@@ -156,9 +171,13 @@ async function syncMarks(
       warnings.push(`invalid_symbol:${symbol.slice(0, 16)}`);
       continue;
     }
-    const mark = snapshots.get(snapKey(assetClass, symbol));
-    if (!force && markFresh(mark?.asOf, now, MARK_TTL_MS)) continue;
-    const q = await fetchQuote(symbol, assetClass as never);
+    const key = snapKey(assetClass, symbol);
+    const mark = snapshots.get(key);
+    if (!force && markFresh(mark?.asOf, now, MARK_TTL_MS)) {
+      usable.add(key);
+      continue;
+    }
+    const q = await fetchQuote(symbol, assetClass as never, quoteRange);
     if (!q) {
       warnings.push(`mark_unavailable:${symbol}`);
       continue;
@@ -201,9 +220,13 @@ async function syncMarks(
       { onConflict: "asset_class,symbol,source" },
     );
     if (error) warnings.push(`mark_write_failed:${symbol}`);
-    else fetched++;
+    else {
+      fetched++;
+      usable.add(key);
+      quotes.set(key, q);
+    }
   }
-  return { fetched, warnings };
+  return { fetched, warnings, quotes, usable };
 }
 
 async function syncForUser(
@@ -315,6 +338,39 @@ async function syncFx(
 
 // ---------- passes 1-7 ----------
 
+/* The alert's words, written once when it fires so every client — web or
+   native — renders the same sentence instead of the bare observed number.
+   Vacuous bounds fold away the way the web's alertText does. */
+const RULE_BIG = 9999;
+
+function alertCondition(d: PlannedSignal["evalDetail"]) {
+  const metric = d.metric as RuleMetric;
+  const op = d.op as RuleOp;
+  if ((op === "lt" && d.value >= RULE_BIG) || (op === "gt" && d.value <= -RULE_BIG)) return null;
+  if (op === "between") {
+    const lo = Math.min(d.value, d.value2 ?? d.value);
+    const hi = Math.max(d.value, d.value2 ?? d.value);
+    const pctFloor = metric.endsWith("_pct") && lo <= -100;
+    if (lo <= -RULE_BIG || pctFloor) return { metric, op: "lt" as RuleOp, value: hi };
+    if (hi >= RULE_BIG) return { metric, op: "gt" as RuleOp, value: lo };
+    return { metric, op, value: lo, value2: hi };
+  }
+  return { metric, op, value: d.value, value2: d.value2 };
+}
+
+export function alertText(sig: PlannedSignal): { en: string; fr: string } {
+  const cond = alertCondition(sig.evalDetail);
+  const one = (lang: "en" | "fr"): string => {
+    const seen = ruleNum(sig.evalDetail.metric, sig.observed, lang);
+    const today = lang === "fr" ? `Aujourd'hui : ${seen}.` : `Today it's ${seen}.`;
+    const body = cond ? `${cap(ruleSentence(cond, lang))}. ${today}` : today;
+    return sig.symbol ? `${sig.symbol} — ${body}` : body;
+  };
+  return { en: one("en"), fr: one("fr") };
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 async function sweepUser(
   sb: SupabaseClient,
   userId: string,
@@ -350,6 +406,7 @@ async function sweepUser(
     const plan = planRun(input);
     allWarnings(...plan.warnings);
     for (const sig of plan.signals) {
+      const text = alertText(sig);
       const { error } = await sb.from("invest_signals").upsert(
         {
           user_id: userId,
@@ -359,10 +416,10 @@ async function sweepUser(
           asset_class: sig.assetClass,
           strategy_id: strategy.id,
           rule_id: sig.ruleIdent,
-          title: sig.ruleTitle,
-          title_fr: sig.ruleTitle,
-          body: String(sig.observed),
-          body_fr: String(sig.observed),
+          title: text.en,
+          title_fr: text.fr,
+          body: text.en,
+          body_fr: text.fr,
           score: sig.score,
           eval_detail: sig.evalDetail,
           in_feed: sig.inFeed,
@@ -396,6 +453,17 @@ async function sweepUser(
       .from("invest_strategies")
       .update({ last_evaluated_at: now.toISOString() })
       .eq("id", strategy.id);
+    /* A run row per rule — the native client's "last ran" line keys on
+       strategy_id, and a single sweep-wide row leaves every rule reading
+       "hasn't run yet" even though it ran. */
+    await auditRun(sb, userId, {
+      strategyId: strategy.id,
+      status: plan.warnings.length > 0 ? "partial" : "ok",
+      summary: `${strategy.name}: ${plan.signals.length} signals, ${plan.drafts.length} drafts`,
+      symbolsScanned: plan.symbolsScanned,
+      ruleHits: plan.ruleHits,
+      warningDetails: plan.warnings,
+    });
   }
 
   // Mark the book once — thesis, goal and insight passes share it.
@@ -2358,9 +2426,11 @@ async function syncBenchmarks(sb: SupabaseClient): Promise<string[]> {
     "benchmarks",
     symbols.map((symbol) => ({ symbol, assetClass: "etf" })),
     existing,
+    false,
+    "2y",
   );
   const warnings = [...r.warnings];
-  const today = new Date().toISOString().slice(0, 10);
+  const now = new Date();
   const { data: fresh } = await sb
     .from("invest_market_snapshots")
     .select("symbol,price")
@@ -2368,12 +2438,20 @@ async function syncBenchmarks(sb: SupabaseClient): Promise<string[]> {
     .eq("asset_class", "etf")
     .neq("source", "manual");
   for (const row of fresh ?? []) {
-    const { error } = await sb.from("invest_benchmark_marks").upsert({
-      symbol: String(row.symbol),
-      mark_date: today,
-      close: String(row.price),
+    const symbol = String(row.symbol);
+    const key = snapKey("etf", symbol);
+    const rows = benchmarkRowsForSync(
+      symbol,
+      String(row.price),
+      r.quotes.get(key)?.history,
+      r.usable.has(key),
+      now,
+    );
+    if (!rows.length) continue;
+    const { error } = await sb.from("invest_benchmark_marks").upsert(rows, {
+      onConflict: "symbol,mark_date",
     });
-    if (error) warnings.push(`benchmark_write_failed:${row.symbol}`);
+    if (error) warnings.push(`benchmark_write_failed:${symbol}`);
   }
   return warnings;
 }
