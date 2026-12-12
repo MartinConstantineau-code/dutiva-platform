@@ -40,17 +40,53 @@ set constraints all immediate;
 
 -- ── fixtures ─────────────────────────────────────────────────────────
 insert into auth.users (id, raw_user_meta_data) values
-  ('00000000-0000-4000-8000-0000000000a1', '{"adult_declared":true}'::jsonb),
-  ('00000000-0000-4000-8000-0000000000a2', '{"adult_declared":true}'::jsonb);
+  ('00000000-0000-4000-8000-0000000000a1', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb),
+  ('00000000-0000-4000-8000-0000000000a2', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb);
 
 select pg_temp.raises(
   $$insert into auth.users (id) values ('00000000-0000-4000-8000-0000000000aa')$$,
   'adult_required', 'signup: a new auth user without the adult declaration is refused');
-select pg_temp.ok(true, 'signup: fixture users carry the adult declaration');
+select pg_temp.raises(
+  $$insert into auth.users (id, raw_user_meta_data) values
+    ('00000000-0000-4000-8000-0000000000ab', '{"adult_declared":true,"adult_declaration_version":"wrong"}'::jsonb)$$,
+  'adult_required', 'signup: a wrong adult-declaration version is refused');
+select pg_temp.ok(
+  (select raw_user_meta_data ? 'adult_declaration_at'
+   from auth.users where id = '00000000-0000-4000-8000-0000000000a1'),
+  'signup: the server stamps the adult-declaration time');
 select pg_temp.raises(
   $$insert into public.community_handles (user_id, handle, accepted_adult_declaration)
     values ('00000000-0000-4000-8000-0000000000a1', 'undated-adult', true)$$,
   'community_handles_adult_declaration_record', 'community: an accepted adult declaration needs its version and date');
+select pg_temp.raises(
+  $$insert into public.community_handles
+    (user_id, handle, accepted_adult_declaration, adult_declaration_at, adult_declaration_version)
+    values ('00000000-0000-4000-8000-0000000000a1', 'wrong-version-adult', true, now(), 'wrong')$$,
+  'community_handles_adult_declaration_record', 'community: a wrong adult-declaration version is refused');
+
+select pg_temp.raises(
+  $$insert into public.portal_habits (user_id, name) values
+    ('00000000-0000-4000-8000-0000000000a2', repeat('x', 201))$$,
+  'portal_habits_name_length', 'content contract: a habit name longer than the core allows is refused');
+select pg_temp.raises(
+  $$insert into public.portal_health_items (user_id, kind, title, detail) values
+    ('00000000-0000-4000-8000-0000000000a2', 'condition', 'x', jsonb_build_object('note', repeat('x', 2001)))$$,
+  'portal_health_items_note_length', 'content contract: a record note longer than the core allows is refused');
+select pg_temp.raises(
+  $$insert into public.portal_journal_entries (user_id, body) values
+    ('00000000-0000-4000-8000-0000000000a2', repeat('x', 20001))$$,
+  'portal_journal_entries_body_length', 'content contract: a journal page longer than the core allows is refused');
+
+insert into public.community_note_requests
+  (sender_id, recipient_id, sender_handle, body, content_hash, status) values
+  ('00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-0000000000a2',
+   'one', 'hello there', 'hash-one', 'pending');
+select pg_temp.raises(
+  $$insert into public.community_note_requests
+    (sender_id, recipient_id, sender_handle, body, content_hash, status) values
+    ('00000000-0000-4000-8000-0000000000a2', '00000000-0000-4000-8000-0000000000a1',
+     'two', 'hello back', 'hash-two', 'held')$$,
+  'cnr_open_pair_dedupe', 'notes: a reverse open request for the same pair is refused');
 
 insert into public.portal_members (user_id, is_staff) values
   ('00000000-0000-4000-8000-0000000000a1', true),
@@ -278,6 +314,74 @@ select pg_temp.ok(
     where source_id = (select id from public.portal_checkins
       where user_id = '00000000-0000-4000-8000-0000000000a2' and day = '2026-11-14')),
   'replace_embeddings banks the 1024 vector when the row carries it');
+
+-- Closing the day to Mira is decisive inside the atomic replacement too:
+-- the function deletes the old vectors and writes none for a "Just me" note.
+update public.portal_checkins set mira_reads = false
+ where user_id = '00000000-0000-4000-8000-0000000000a2' and day = '2026-11-14';
+do $$
+declare
+  cid uuid := (select id from public.portal_checkins
+    where user_id = '00000000-0000-4000-8000-0000000000a2' and day = '2026-11-14');
+begin
+  perform public.replace_embeddings(
+    '00000000-0000-4000-8000-0000000000a2', 'portal_checkins', cid,
+    jsonb_build_array(jsonb_build_object(
+      'chunk_index', 0, 'content', 'shared note',
+      'embedding_1024', (select array_agg(0.1) from generate_series(1,1024)),
+      'embedding_model', 'cohere.embed-multilingual-v3')));
+end $$;
+select pg_temp.ok(
+  (select count(*) = 0 from public.portal_embeddings
+    where source_id = (select id from public.portal_checkins
+      where user_id = '00000000-0000-4000-8000-0000000000a2' and day = '2026-11-14')),
+  'replace_embeddings never banks a Just me check-in');
+
+-- The synced journey switch sits above the row's own choice in the same
+-- atomic consent check: closed means no vectors even when the check-in
+-- itself says Mira may read it; open again restores the member's choice.
+update public.portal_checkins set mira_reads = true
+ where user_id = '00000000-0000-4000-8000-0000000000a2' and day = '2026-11-14';
+insert into public.portal_members (user_id, journey_mood_chart)
+values ('00000000-0000-4000-8000-0000000000a2', false)
+on conflict (user_id) do update set journey_mood_chart = false;
+do $$
+declare
+  cid uuid := (select id from public.portal_checkins
+    where user_id = '00000000-0000-4000-8000-0000000000a2' and day = '2026-11-14');
+begin
+  perform public.replace_embeddings(
+    '00000000-0000-4000-8000-0000000000a2', 'portal_checkins', cid,
+    jsonb_build_array(jsonb_build_object(
+      'chunk_index', 0, 'content', 'shared note',
+      'embedding_1024', (select array_agg(0.1) from generate_series(1,1024)),
+      'embedding_model', 'cohere.embed-multilingual-v3')));
+end $$;
+select pg_temp.ok(
+  (select count(*) = 0 from public.portal_embeddings
+    where source_id = (select id from public.portal_checkins
+      where user_id = '00000000-0000-4000-8000-0000000000a2' and day = '2026-11-14')),
+  'replace_embeddings never banks a check-in whose journey switch is closed');
+
+update public.portal_members set journey_mood_chart = true
+ where user_id = '00000000-0000-4000-8000-0000000000a2';
+do $$
+declare
+  cid uuid := (select id from public.portal_checkins
+    where user_id = '00000000-0000-4000-8000-0000000000a2' and day = '2026-11-14');
+begin
+  perform public.replace_embeddings(
+    '00000000-0000-4000-8000-0000000000a2', 'portal_checkins', cid,
+    jsonb_build_array(jsonb_build_object(
+      'chunk_index', 0, 'content', 'shared note',
+      'embedding_1024', (select array_agg(0.1) from generate_series(1,1024)),
+      'embedding_model', 'cohere.embed-multilingual-v3')));
+end $$;
+select pg_temp.ok(
+  (select count(*) = 1 from public.portal_embeddings
+    where source_id = (select id from public.portal_checkins
+      where user_id = '00000000-0000-4000-8000-0000000000a2' and day = '2026-11-14')),
+  'opening the journey switch lets the row’s own Mira-may-read choice index again');
 
 rollback;
 do $$ begin raise notice 'canada_rungs: all assertions passed'; end $$;

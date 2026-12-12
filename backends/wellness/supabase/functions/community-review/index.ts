@@ -19,6 +19,7 @@ import { defuseTags } from '../_shared/promptData.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { judgePrompt } from '../_shared/judge.ts'
 import { logEvent, reasonText } from '../_shared/moderate.ts'
+import type { SubjectType } from '../_shared/moderate.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!
@@ -79,7 +80,8 @@ Deno.serve(async (req) => {
     const reqIds = [...new Set(queue.filter((q) => q.subject_type === 'note_request').map((q) => q.subject_id))]
     const msgIds = [...new Set(queue.filter((q) => q.subject_type === 'note_message').map((q) => q.subject_id))]
     const handleIds = [...new Set(queue.filter((q) => q.subject_type === 'handle').map((q) => q.subject_id))]
-    const [{ data: posts }, { data: reqs }, { data: msgs }, { data: handles }] = await Promise.all([
+    const checkinIds = [...new Set(queue.filter((q) => q.subject_type === 'checkin').map((q) => q.subject_id))]
+    const [{ data: posts }, { data: reqs }, { data: msgs }, { data: handles }, { data: checkins }] = await Promise.all([
       postIds.length
         ? db.from('community_posts').select('id, body, media_path, report_count').in('id', postIds)
         : Promise.resolve({ data: [] }),
@@ -90,20 +92,31 @@ Deno.serve(async (req) => {
         ? db.from('community_note_messages').select('id, body, media_path, report_count').in('id', msgIds)
         : Promise.resolve({ data: [] }),
       handleIds.length
-        ? db.from('community_handles').select('user_id, handle').in('user_id', handleIds)
+        ? db.from('community_handles').select('user_id, handle, about').in('user_id', handleIds)
+        : Promise.resolve({ data: [] }),
+      checkinIds.length
+        ? db.from('community_checkins').select('id, mood, line').in('id', checkinIds)
         : Promise.resolve({ data: [] }),
     ])
     const excerpt = new Map<string, string>()
     for (const p of posts ?? []) excerpt.set(p.id, p.body ? `"${defuseTags(p.body.slice(0, 160))}"` : `[image${p.media_path ? ' attached' : ''}]`)
     for (const r of reqs ?? []) excerpt.set(r.id, r.body ? `"${defuseTags(r.body.slice(0, 160))}"` : '[image attached]')
     for (const m of msgs ?? []) excerpt.set(m.id, m.body ? `"${defuseTags(m.body.slice(0, 160))}"` : '[image attached]')
-    for (const h of handles ?? []) excerpt.set(h.user_id, `handle "${h.handle}"`)
+    for (const h of handles ?? []) {
+      const about = h.about ? `, about "${defuseTags(String(h.about).slice(0, 140))}"` : ''
+      excerpt.set(h.user_id, `handle "${h.handle}"${about}`)
+    }
+    for (const c of checkins ?? []) {
+      const words = [c.mood, c.line].filter(Boolean).join(' — ')
+      excerpt.set(c.id, `check-in "${defuseTags(words.slice(0, 160))}"`)
+    }
 
     const subjectWords: Record<string, string> = {
       post: 'a public post',
       note_request: 'a private note request',
       note_message: 'a private note reply',
       handle: 'a member handle',
+      checkin: 'a shared check-in',
     }
     const lines = queue.map((q) => {
       const ageH = Math.max(0, Math.round((Date.now() - new Date(q.opened_at).getTime()) / 3600e3))
@@ -128,12 +141,13 @@ Deno.serve(async (req) => {
       .order('opened_at', { ascending: true })
       .limit(100)
 
-    // Subject hydration — posts, handles, and note subjects in one pass each.
+    // Subject hydration — posts, handles, check-ins, and note subjects in one pass each.
     const postIds = [...new Set((queue ?? []).filter((q) => q.subject_type === 'post').map((q) => q.subject_id))]
     const handleIds = [...new Set((queue ?? []).filter((q) => q.subject_type === 'handle').map((q) => q.subject_id))]
+    const checkinIds = [...new Set((queue ?? []).filter((q) => q.subject_type === 'checkin').map((q) => q.subject_id))]
     const reqIds = [...new Set((queue ?? []).filter((q) => q.subject_type === 'note_request').map((q) => q.subject_id))]
     const msgIds = [...new Set((queue ?? []).filter((q) => q.subject_type === 'note_message').map((q) => q.subject_id))]
-    const [{ data: posts }, { data: handles }, { data: noteReqs }, { data: noteMsgs }] = await Promise.all([
+    const [{ data: posts }, { data: handles }, { data: checkins }, { data: noteReqs }, { data: noteMsgs }] = await Promise.all([
       postIds.length
         ? db.from('community_posts')
             .select('id, space_id, parent_id, author_id, handle_text, body, lang, status, status_reason, category, severity, confidence, report_count, source, media_path, created_at')
@@ -141,8 +155,13 @@ Deno.serve(async (req) => {
         : Promise.resolve({ data: [] }),
       handleIds.length
         ? db.from('community_handles')
-            .select('id, user_id, handle, status, created_at')
+            .select('id, user_id, handle, status, about, about_status, created_at')
             .in('user_id', handleIds)
+        : Promise.resolve({ data: [] }),
+      checkinIds.length
+        ? db.from('community_checkins')
+            .select('id, user_id, handle_text, mood, line, lang, status, status_reason, created_at')
+            .in('id', checkinIds)
         : Promise.resolve({ data: [] }),
       reqIds.length
         ? db.from('community_note_requests')
@@ -195,17 +214,21 @@ Deno.serve(async (req) => {
       .order('created_at', { ascending: false })
       .limit(20)
 
-    // Held counts every subject type — posts plus both note tables.
-    const [heldPosts, heldReqs, heldMsgs] = await Promise.all([
+    // Held counts every subject type.
+    const [heldPosts, heldReqs, heldMsgs, heldCheckins] = await Promise.all([
       db.from('community_posts').select('id', { count: 'exact', head: true }).eq('status', 'held'),
       db.from('community_note_requests').select('id', { count: 'exact', head: true }).eq('status', 'held'),
       db.from('community_note_messages').select('id', { count: 'exact', head: true }).eq('status', 'held'),
+      db.from('community_checkins').select('id', { count: 'exact', head: true }).eq('status', 'held'),
     ])
 
     return json({
       queue: (queue ?? []).map((q) => {
         const post = (posts ?? []).find((p) => p.id === q.subject_id) ?? null
         const handle = (handles ?? []).find((h) => h.user_id === q.subject_id) ?? null
+        const checkin = q.subject_type === 'checkin'
+          ? (checkins ?? []).find((c) => c.id === q.subject_id) ?? null
+          : null
         const note = q.subject_type === 'note_request'
           ? (noteReqs ?? []).find((r) => r.id === q.subject_id) ?? null
           : q.subject_type === 'note_message'
@@ -216,10 +239,11 @@ Deno.serve(async (req) => {
           post,
           parentBody: post?.parent_id ? parentMap.get(post.parent_id) : null,
           handle,
+          checkin,
           note,
           // A queue row whose subject was deleted still needs closing —
           // the console renders it honestly with only "dismiss" live.
-          subjectGone: !post && !handle && !note,
+          subjectGone: !post && !handle && !checkin && !note,
           noteContext: q.subject_type === 'note_message' && note && 'thread_id' in note
             ? noteCtxMap.get(note.thread_id) ?? []
             : [],
@@ -229,7 +253,7 @@ Deno.serve(async (req) => {
       crisisEvents: crisis ?? [],
       stats: {
         open: (queue ?? []).length,
-        held: (heldPosts.count ?? 0) + (heldReqs.count ?? 0) + (heldMsgs.count ?? 0),
+        held: (heldPosts.count ?? 0) + (heldReqs.count ?? 0) + (heldMsgs.count ?? 0) + (heldCheckins.count ?? 0),
         alerts: (queue ?? []).filter((q) => q.severity === 's0' || q.severity === 's1').length,
       },
     })
@@ -275,10 +299,37 @@ Deno.serve(async (req) => {
         .eq('id', post.id)
     }
     if (item.subject_type === 'handle' && verdict !== 'dismiss') {
+      // The handle itself is never queued for review today; a handle
+      // subject is its submitted about line. Publishing the queue item
+      // publishes the line — not the member's handle.
       await db
         .from('community_handles')
-        .update({ status: verdict === 'publish' ? 'active' : 'rejected' })
+        .update({ about_status: verdict === 'publish' ? 'published' : 'rejected' })
         .eq('user_id', item.subject_id)
+    }
+    if (item.subject_type === 'checkin' && verdict !== 'dismiss') {
+      const { data: checkin } = await db
+        .from('community_checkins')
+        .select('id, lang, status_reason')
+        .eq('id', item.subject_id)
+        .maybeSingle()
+      if (!checkin) return json({ error: 'subject_gone' }, 404)
+      const status =
+        verdict === 'publish' ? 'published' : verdict === 'remove' ? 'removed' : 'rejected'
+      await db
+        .from('community_checkins')
+        .update({
+          status,
+          resolved_at: new Date().toISOString(),
+          resolved_by: 'staff',
+          ...(status === 'published'
+            ? { published_at: new Date().toISOString(), status_reason: null }
+            : {}),
+          ...(status !== 'published' && !checkin.status_reason
+            ? { status_reason: reasonText('quality', checkin.lang === 'fr' ? 'fr' : 'en') }
+            : {}),
+        })
+        .eq('id', checkin.id)
     }
     if (item.subject_type === 'note_request' && verdict !== 'dismiss') {
       // Publish delivers the request to the recipient; reject declines it.
@@ -316,7 +367,7 @@ Deno.serve(async (req) => {
       })
       .eq('id', item.id)
     await logEvent(db, {
-      subjectType: item.subject_type as 'post' | 'handle',
+      subjectType: item.subject_type as SubjectType,
       subjectId: item.subject_id,
       stage: 'staff', actor: 'staff', action: verdict,
       rationale: `queue ${item.kind} resolved by staff`,

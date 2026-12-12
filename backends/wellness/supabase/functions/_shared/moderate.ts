@@ -11,7 +11,7 @@ import type { Category, Severity } from './communityRules.ts'
 export type SubjectType = 'post' | 'handle' | 'note_request' | 'note_message' | 'checkin'
 
 export async function logEvent(
-  db: SupabaseClient<any, any, any>,
+  db: SupabaseClient,
   e: {
     subjectType: SubjectType
     subjectId: string
@@ -41,7 +41,7 @@ export async function logEvent(
 }
 
 export async function enqueue(
-  db: SupabaseClient<any, any, any>,
+  db: SupabaseClient,
   item: {
     subjectId: string
     kind: 'held' | 'report' | 'appeal' | 'crisis' | 'flag' | 'audit'
@@ -97,7 +97,7 @@ export function reasonText(category: string, lang: 'en' | 'fr'): string {
 /** A post routed to the crisis lane (by rules or the judge) is the
  *  founder's to resolve — never auto-published by the judge, the retry
  *  sweep, an edit, or expiry. */
-export async function crisisHeld(db: SupabaseClient<any, any, any>, subjectId: string): Promise<boolean> {
+export async function crisisHeld(db: SupabaseClient, subjectId: string): Promise<boolean> {
   const [events, queue] = await Promise.all([
     db.from('moderation_events').select('id').eq('subject_id', subjectId).eq('action', 'crisis_route').limit(1),
     db
@@ -115,7 +115,7 @@ export async function crisisHeld(db: SupabaseClient<any, any, any>, subjectId: s
  *  Returns the action taken. Judge unavailable → stays held + queued
  *  (fail-closed to the founder). */
 export async function judgePost(
-  db: SupabaseClient<any, any, any>,
+  db: SupabaseClient,
   post: { id: string; parent_id: string | null; body: string; lang: string; status: string },
 ): Promise<'published' | 'removed' | 'held' | 'judge_unavailable'> {
   if (await crisisHeld(db, post.id)) return 'held'
@@ -215,7 +215,7 @@ export async function judgePost(
 /** Judge a shared check-in and apply the same bands as a post, without
  * topics: the row carries only its own mood and line, and no topic labels. */
 export async function judgeCheckin(
-  db: SupabaseClient<any, any, any>,
+  db: SupabaseClient,
   checkin: { id: string; mood: string; line: string | null; lang: string; status: string },
 ): Promise<'published' | 'removed' | 'held' | 'judge_unavailable'> {
   const text = [checkin.mood, checkin.line ?? ''].filter(Boolean).join('\n')
@@ -308,7 +308,7 @@ export async function judgeCheckin(
  *  judged_at marker exists on messages only (requests are always
  *  judged inline at send time). */
 export async function judgeNote(
-  db: SupabaseClient<any, any, any>,
+  db: SupabaseClient,
   subject: {
     table: 'community_note_requests' | 'community_note_messages'
     subjectType: 'note_request' | 'note_message'
@@ -333,18 +333,26 @@ export async function judgeNote(
   }
 
   if (!verdict) {
+    // Cold contact is judged before delivery. When the judge is dark a
+    // request that passed the rules must close toward staff, not land on
+    // the recipient's card simply because it began as pending.
+    if (subject.subjectType === 'note_request' && subject.status === 'pending') {
+      await db
+        .from(subject.table)
+        .update({ status: 'held' })
+        .eq('id', subject.id)
+    }
     await enqueue(db, {
       subjectId: subject.id, kind: 'held', severity: 's2',
       subjectType: subject.subjectType,
     })
     await logEvent(db, {
-      ...base, action: 'hold',
+      ...base, actor: 'system', action: 'hold',
       rationale: 'judge unavailable — fail-closed to queue',
     })
     return 'judge_unavailable'
   }
 
-  const action = verdictAction(verdict)
   const evt = {
     ...base,
     category: verdict.category === 'clean' ? undefined : verdict.category,
@@ -355,6 +363,27 @@ export async function judgeNote(
   }
   const reason =
     verdict.rationale || reasonText(verdict.category as Category, subject.lang === 'fr' ? 'fr' : 'en')
+  // A judge-found crisis in a private note takes the same lane as a
+  // rules-found one: a delivered message stays with its peer, a held
+  // request or image stays held, and either way the founder's crisis
+  // queue — never the expiry sweep — owns what happens next.
+  if (verdict.category === 'crisis') {
+    const status = subject.subjectType === 'note_message' && subject.status === 'published'
+      ? 'published'
+      : 'held'
+    await db
+      .from(subject.table)
+      .update({ ...patch, status, status_reason: reason })
+      .eq('id', subject.id)
+    await logEvent(db, { ...evt, action: 'crisis_route' })
+    await enqueue(db, {
+      subjectId: subject.id, kind: 'crisis', severity: 's1',
+      subjectType: subject.subjectType,
+    })
+    return 'held'
+  }
+
+  const action = verdictAction(verdict)
   const publishStatus = subject.subjectType === 'note_request' ? 'pending' : 'published'
   const removeStatus = subject.subjectType === 'note_request' ? 'rejected' : 'removed'
 

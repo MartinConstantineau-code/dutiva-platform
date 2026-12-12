@@ -9,7 +9,9 @@
  *
  * Consent is structural: a row is only indexed if the member's consent
  * marker is present server-side (shared_with_mira_at for journal
- * entries; a non-empty note for check-ins). No marker → revoke path.
+ * entries; mira_reads plus a non-empty note for check-ins) and that
+ * part's synced journey switch is open. No effective consent → revoke
+ * path.
  */
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { allow, LIMITS, RATE_LIMITED } from '../_shared/rateLimit.ts'
@@ -124,7 +126,7 @@ async function embedText(
   return null
 }
 
-type Db = SupabaseClient<any, any, any>
+type Db = SupabaseClient
 
 async function revokeSource(db: Db, userId: string, sourceTable: string, sourceId: string) {
   await db
@@ -146,6 +148,11 @@ async function indexSource(
   // Re-fetch the source row and verify the consent marker ourselves —
   // the client asks; the function decides.
   let text: string | null = null
+  const { data: member } = await db
+    .from('portal_members')
+    .select('journey_mood_chart, journey_journal')
+    .eq('user_id', userId)
+    .maybeSingle()
   if (sourceTable === 'portal_journal_entries') {
     const { data } = await db
       .from('portal_journal_entries')
@@ -153,7 +160,7 @@ async function indexSource(
       .eq('id', sourceId)
       .eq('user_id', userId)
       .maybeSingle()
-    text = data?.shared_with_mira_at ? data.body : null
+    text = data?.shared_with_mira_at && member?.journey_journal !== false ? data.body : null
   } else if (sourceTable === 'portal_checkins') {
     const { data } = await db
       .from('portal_checkins')
@@ -161,8 +168,10 @@ async function indexSource(
       .eq('id', sourceId)
       .eq('user_id', userId)
       .maybeSingle()
-    // "Just me": nothing to index, and anything indexed before goes.
-    text = data?.mira_reads ? (data.note ?? null) : null
+    // "Just me", or the mood chart's master switch closed: nothing to
+    // index, and anything indexed before goes. The row keeps the
+    // member's per-entry choice; the switch is what Mira may use now.
+    text = data?.mira_reads && member?.journey_mood_chart !== false ? (data.note ?? null) : null
   }
 
   if (!text?.trim()) {
@@ -280,6 +289,10 @@ export async function portalEmbedHandler(
         uid: userId,
       })
       if (aiErr || ai !== true) return json({ skipped: 'mira_invite_only' })
+    }
+
+    if (action === 'index' && !(await allow(db, userId, LIMITS.embedIndex))) {
+      return json(RATE_LIMITED, 429)
     }
 
     if (action === 'backfill') {

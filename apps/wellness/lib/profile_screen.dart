@@ -220,7 +220,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         PopupMenuButton<String>(
                           key: const ValueKey('profile-overflow'),
                           icon: Icon(LucideIcons.ellipsis, color: t.text2),
-                          tooltip: '',
+                          tooltip: context.t(S.moreActions),
                           onSelected: (action) => switch (action) {
                             'write' => _writePrivately(),
                             'mute' => _mute(),

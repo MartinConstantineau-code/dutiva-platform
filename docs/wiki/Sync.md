@@ -268,10 +268,17 @@ memory changes after refreshing the cash ledger
   order (`requeue_vault_absent`). Before this, Wellness's live app
   showed "Our side didn't answer properly" on every open (2026-11-20).
 
+## Journey privacy
+
+For Wellness, `Core::sync` first reconciles the four journey-privacy
+switches on `portal_members`: a local change is pushed whole, otherwise
+the server's state is applied locally so every device and Mira's
+server-side context enforce the same consent.
+
 ## Check-ins
 
-For Wellness, `Core::sync` sends the queued check-ins and pulls the
-recent days before it touches the memory queue
+The sync then sends the queued check-ins and pulls the recent days
+before it touches the memory queue
 ([Core](Core.md#check-ins)): `portal_checkins` is live on Wellness's
 project, and a memory failure must not hold a check-in back.
 
@@ -315,8 +322,9 @@ After the guide, a Wellness sync sends and pulls, in order
 
 - **Habits, then ticks:** an upsert by id on `portal_habits` (removing
   sends `archived_at`); a tick is an insert on `portal_habit_logs`, a
-  tick taken back a delete. Pull: the live habits and the last 14 days of
-  ticks.
+  tick taken back a delete. Pull: every habit, archived ones included —
+  another device needs the archived row to keep a past day's habit name —
+  and the last 14 days of ticks.
 - **Journal pages:** an upsert by id on `portal_journal_entries` with the
   words and `shared_with_mira_at`; when the sharing changed (or a shared
   page was edited) the push then calls `portal-embed` to index or revoke

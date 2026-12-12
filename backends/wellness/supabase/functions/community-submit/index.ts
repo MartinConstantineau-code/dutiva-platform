@@ -41,7 +41,7 @@ const json = (body: unknown, status = 200) =>
     headers: { ...CORS, 'content-type': 'application/json' },
   })
 
-type Db = SupabaseClient<any, any, any>
+type Db = SupabaseClient
 
 /** Trust-tier helpers — a missing row means 'new'. */
 async function getStanding(db: Db, userId: string) {
@@ -137,6 +137,10 @@ Deno.serve(async (req) => {
       ) {
         return json({ error: 'handle_taken' }, 409)
       }
+      // Once written the declaration is evidence; entering the same
+      // handle again must not move its time. Only a beta handle that
+      // predates the gate takes the declaration here.
+      if (existing.accepted_adult_declaration) return json({ ok: true, handle: existing.handle })
       const { error: updateError } = await db
         .from('community_handles')
         .update({
@@ -207,10 +211,10 @@ Deno.serve(async (req) => {
         .eq('user_id', user.id)
       if (error) return json({ error: 'about_failed', message: error.message }, 500)
       await logEvent(db, {
-        subjectType: 'handle', subjectId: handleRow.id, stage: 'submit', actor: 'rule',
+        subjectType: 'handle', subjectId: user.id, stage: 'submit', actor: 'rule',
         action: 'crisis_route', category: first.category, severity: first.severity,
       })
-      await enqueue(db, { subjectId: handleRow.id, kind: 'crisis', severity: 's1', subjectType: 'handle' })
+      await enqueue(db, { subjectId: user.id, kind: 'crisis', severity: 's1', subjectType: 'handle' })
       return json({ status: 'held', crisis: true, reason: firstReason })
     }
     if (first.action === 'reject') {
@@ -220,7 +224,7 @@ Deno.serve(async (req) => {
         .eq('user_id', user.id)
       if (error) return json({ error: 'about_failed', message: error.message }, 500)
       await logEvent(db, {
-        subjectType: 'handle', subjectId: handleRow.id, stage: 'submit', actor: 'rule',
+        subjectType: 'handle', subjectId: user.id, stage: 'submit', actor: 'rule',
         action: 'reject', category: first.category, severity: first.severity,
       })
       return json({ status: 'rejected', reason: firstReason })
@@ -233,7 +237,7 @@ Deno.serve(async (req) => {
     if (!verdict) {
       status = 'held'
       await logEvent(db, {
-        subjectType: 'handle', subjectId: handleRow.id, stage: 'judge', actor: 'system',
+        subjectType: 'handle', subjectId: user.id, stage: 'judge', actor: 'system',
         action: 'hold', rationale: 'judge unavailable — fail-closed to queue',
       })
     } else if (verdict.category === 'crisis') {
@@ -241,7 +245,7 @@ Deno.serve(async (req) => {
       crisis = true
       reason = reasonText('crisis', lang)
       await logEvent(db, {
-        subjectType: 'handle', subjectId: handleRow.id, stage: 'judge', actor: 'judge',
+        subjectType: 'handle', subjectId: user.id, stage: 'judge', actor: 'judge',
         action: 'crisis_route', category: 'crisis', severity: 's1',
         confidence: verdict.confidence, rationale: verdict.rationale, model: verdict.model,
       })
@@ -250,7 +254,7 @@ Deno.serve(async (req) => {
       status = actioned === 'publish' ? 'published' : actioned === 'remove' ? 'rejected' : 'held'
       reason = verdict.category === 'clean' ? null : reasonText(verdict.category, lang)
       await logEvent(db, {
-        subjectType: 'handle', subjectId: handleRow.id, stage: 'judge', actor: 'judge',
+        subjectType: 'handle', subjectId: user.id, stage: 'judge', actor: 'judge',
         action: status === 'published' ? 'publish' : status === 'held' ? 'hold' : 'reject',
         category: verdict.category === 'clean' ? undefined : verdict.category,
         severity: verdict.category === 'clean' ? undefined : verdict.severity,
@@ -265,7 +269,7 @@ Deno.serve(async (req) => {
     if (error) return json({ error: 'about_failed', message: error.message }, 500)
     if (status === 'held') {
       await enqueue(db, {
-        subjectId: handleRow.id,
+        subjectId: user.id,
         kind: crisis ? 'crisis' : 'held',
         severity: crisis ? 's1' : 's2',
         subjectType: 'handle',
@@ -391,7 +395,10 @@ Deno.serve(async (req) => {
 
     let spaceId = ''
     let parentId: string | null = null
+    let parentAudience = 'square'
+    let audienceOwnerId = user.id
     let editing: { id: string; space_id: string; status: string } | null = null
+    const since = new Date(Date.now() - 86400000).toISOString()
 
     if (action === 'edit_post') {
       const postId = String(body.postId ?? '')
@@ -402,9 +409,11 @@ Deno.serve(async (req) => {
         .eq('author_id', user.id)
         .maybeSingle()
       if (!post) return json({ error: 'not_found' }, 404)
-      // Removed/rejected posts go through appeal, not an edit that
-      // sidesteps the verdict; a crisis hold is the founder's to resolve.
-      if (post.status === 'removed' || post.status === 'rejected' || (await crisisHeld(db, post.id))) {
+      // A live published post is edited; an expired hold may be edited
+      // and resubmitted, as its own copy says. A verdict or a post still
+      // waiting goes through appeal; a crisis hold is the founder's to
+      // resolve, never reopened by an edit.
+      if (!['published', 'expired'].includes(post.status) || (await crisisHeld(db, post.id))) {
         return json({ error: 'not_editable' }, 409)
       }
       editing = post
@@ -433,17 +442,42 @@ Deno.serve(async (req) => {
       if (parentId) {
         const { data: parent } = await db
           .from('community_posts')
-          .select('id, space_id, parent_id, status')
+          .select('id, space_id, parent_id, status, audience, author_id')
           .eq('id', parentId)
           .maybeSingle()
         // Flat threads only — replies attach to top-level posts.
         if (!parent || parent.space_id !== spaceId || parent.parent_id !== null || parent.status !== 'published') {
           return json({ error: 'bad_parent' }, 422)
         }
+        // The write side of the same boundary as post RLS: a member may
+        // not reply into a thread their reads cannot reach. Service-role
+        // access means nothing here is filtered implicitly.
+        const { data: blocks } = await db
+          .from('community_note_blocks')
+          .select('id')
+          .or(
+            `and(blocker_id.eq.${user.id},blocked_id.eq.${parent.author_id}),` +
+              `and(blocker_id.eq.${parent.author_id},blocked_id.eq.${user.id})`,
+          )
+          .limit(1)
+        if ((blocks ?? []).length > 0) return json({ error: 'bad_parent' }, 422)
+        if (parent.audience === 'followers' && parent.author_id !== user.id) {
+          const { data: follow } = await db
+            .from('community_follows')
+            .select('id')
+            .eq('follower_id', user.id)
+            .eq('target_kind', 'member')
+            .eq('target_user', parent.author_id)
+            .maybeSingle()
+          if (!follow) return json({ error: 'bad_parent' }, 422)
+        }
+        // A reply inherits its thread socially: the root author's audience,
+        // not a fresh audience chosen by the reply's author.
+        parentAudience = parent.audience === 'followers' ? 'followers' : 'square'
+        audienceOwnerId = parent.author_id
       }
 
       // Rate limit — rolling 24h, tier-banded.
-      const since = new Date(Date.now() - 86400000).toISOString()
       const { count } = await db
         .from('community_posts')
         .select('id', { count: 'exact', head: true })
@@ -467,13 +501,19 @@ Deno.serve(async (req) => {
       .select('id')
       .eq('author_id', user.id)
       .eq('content_hash', hash)
+      .gte('created_at', since)
       .neq('status', 'rejected')
+      // An edit is not a repost of the post being edited; excluding it is
+      // what lets an expired hold be resubmitted unchanged, as its copy says.
+      .neq('id', editing?.id ?? '00000000-0000-0000-0000-000000000000')
       .limit(1)
     const isDupe = (dupes ?? []).length > 0
 
-    const audience = action === 'post' && String(body.audience ?? '') === 'followers' && !parentId
-      ? 'followers'
-      : 'square'
+    const audience = parentId
+      ? parentAudience
+      : action === 'post' && String(body.audience ?? '') === 'followers'
+        ? 'followers'
+        : 'square'
     const milestoneOn = String(body.milestoneOn ?? '').trim()
     const requestedKind = String(body.kind ?? '')
     const milestone = action === 'post' && requestedKind === 'milestone' && !parentId
@@ -487,6 +527,7 @@ Deno.serve(async (req) => {
     const basePost = {
       space_id: spaceId,
       audience,
+      audience_owner_id: audienceOwnerId,
       author_id: user.id,
       handle_text: handleRow.handle,
       body: text,
@@ -733,11 +774,13 @@ Deno.serve(async (req) => {
     }
 
     if (verdict.action === 'crisis' || verdict.harmOthers) {
-      const { data: reqRow } = await db
+      const { data: reqRow, error: requestError } = await db
         .from('community_note_requests')
         .insert({ ...baseReq, status: 'held', status_reason: reason })
         .select('id')
         .single()
+      if (requestError?.code === '23505') return json({ error: 'request_pending' }, 409)
+      if (requestError || !reqRow) return json({ error: 'request_failed' }, 500)
       await logEvent(db, {
         subjectType: 'note_request', subjectId: reqRow!.id, stage: 'submit',
         actor: 'rule', action: 'crisis_route', category: 'crisis', severity: 's1',
@@ -769,11 +812,13 @@ Deno.serve(async (req) => {
     // strictly even when the rules pass clean. Held stays invisible
     // to the recipient; pending lands as their accept-card.
     const initial = verdict.action === 'hold' ? 'held' : 'pending'
-    const { data: reqRow } = await db
+    const { data: reqRow, error: requestError } = await db
       .from('community_note_requests')
       .insert({ ...baseReq, status: initial, status_reason: verdict.action === 'hold' ? reason : null })
       .select('id, body, lang, status')
       .single()
+    if (requestError?.code === '23505') return json({ error: 'request_pending' }, 409)
+    if (requestError || !reqRow) return json({ error: 'request_failed' }, 500)
     await logEvent(db, {
       subjectType: 'note_request', subjectId: reqRow!.id, stage: 'submit',
       actor: 'rule', action: initial === 'held' ? 'hold' : 'publish',
@@ -971,7 +1016,21 @@ Deno.serve(async (req) => {
     }
 
     if (verdict.action === 'reject') {
-      return json({ status: 'rejected', reason })
+      const { data: msg } = await db
+        .from('community_note_messages')
+        .insert({
+          thread_id: threadId, author_id: user.id, handle_text: handleRow.handle,
+          body: text, lang, status: 'rejected', status_reason: reason,
+          resolved_by: 'rule', resolved_at: new Date().toISOString(),
+          policy_version: policyVersion,
+        })
+        .select('id')
+        .single()
+      await logEvent(db, {
+        subjectType: 'note_message', subjectId: msg!.id, stage: 'submit',
+        actor: 'rule', action: 'reject', category: verdict.category, severity: 's3',
+      })
+      return json({ status: 'rejected', messageId: msg!.id, reason })
     }
 
     // Deliver on rules-pass — the async judge sweep reviews published
@@ -1027,7 +1086,19 @@ Deno.serve(async (req) => {
 
     // One shape per subject: own row only, terminal adverse status only.
     // 'declined' is missing deliberately — a recipient's quiet no is not
-    // a moderation outcome and must never look like one.
+    // a moderation outcome and must never look like one. An appeal is
+    // once per subject; the client remembers only for this session, so
+    // the server holds the rule.
+    const alreadyAppealed = async (subjectType: string, subjectId: string) => {
+      const { data } = await db
+        .from('moderation_events')
+        .select('id')
+        .eq('subject_type', subjectType)
+        .eq('subject_id', subjectId)
+        .eq('stage', 'appeal')
+        .limit(1)
+      return (data ?? []).length > 0
+    }
     if (postId) {
       const { data: post } = await db
         .from('community_posts')
@@ -1039,6 +1110,7 @@ Deno.serve(async (req) => {
       if (!['rejected', 'removed', 'hidden', 'expired'].includes(post.status)) {
         return json({ error: 'not_appealable' }, 422)
       }
+      if (await alreadyAppealed('post', postId)) return json({ error: 'already_appealed' }, 409)
       await enqueue(db, { subjectId: postId, kind: 'appeal', severity: 's3' })
       await logEvent(db, {
         subjectType: 'post', subjectId: postId, stage: 'appeal',
@@ -1057,6 +1129,9 @@ Deno.serve(async (req) => {
       if (!msg) return json({ error: 'not_found' }, 404)
       if (!['rejected', 'removed', 'hidden', 'expired'].includes(msg.status)) {
         return json({ error: 'not_appealable' }, 422)
+      }
+      if (await alreadyAppealed('note_message', noteMessageId)) {
+        return json({ error: 'already_appealed' }, 409)
       }
       await enqueue(db, {
         subjectId: noteMessageId, kind: 'appeal', severity: 's3',
@@ -1078,6 +1153,9 @@ Deno.serve(async (req) => {
     if (!req) return json({ error: 'not_found' }, 404)
     if (!['rejected', 'expired'].includes(req.status)) {
       return json({ error: 'not_appealable' }, 422)
+    }
+    if (await alreadyAppealed('note_request', noteRequestId)) {
+      return json({ error: 'already_appealed' }, 409)
     }
     await enqueue(db, {
       subjectId: noteRequestId, kind: 'appeal', severity: 's3',

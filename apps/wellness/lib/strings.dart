@@ -45,6 +45,9 @@ abstract final class S {
   static const unlock = Msg('Unlock', 'Déverrouiller');
   static const unlockReason = Msg('Unlock Dutiva Wellness', 'Déverrouiller Dutiva Mieux-être');
 
+  /// An overflow menu button's accessible name. [FR self-authored]
+  static const moreActions = Msg('More actions', 'Autres actions');
+
   static const errOffline = Msg(
     'You’re offline. What you changed stays on this device and goes out when you’re back.',
     'Vous êtes hors ligne. Vos changements restent sur cet appareil et partiront à votre retour.',

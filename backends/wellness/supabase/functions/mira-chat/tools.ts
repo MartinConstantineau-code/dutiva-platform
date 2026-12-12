@@ -195,16 +195,18 @@ export async function executeTool(
     case 'get_recent_record': {
       const days = Math.min(Math.max(Number(args.days) || 14, 1), 60)
       const sinceKey = dayKeyIn(ctx.timeZone, days - 1)
-      const [checkins, habits, logs] = await Promise.all([
+      const [member, checkins, habits, logs] = await Promise.all([
+        ctx.db.from('portal_members').select('journey_mood_chart').eq('user_id', ctx.userId).maybeSingle(),
         ctx.db.from('portal_checkins').select('day, mood, energy, note').gte('day', sinceKey).eq('user_id', ctx.userId).eq('mira_reads', true),
         ctx.db.from('portal_habits').select('id, name').eq('user_id', ctx.userId).is('archived_at', null),
         ctx.db.from('portal_habit_logs').select('habit_id, day').eq('user_id', ctx.userId).gte('day', sinceKey),
       ])
+      const readableCheckins = member.data?.journey_mood_chart === false ? [] : (checkins.data ?? [])
       const keptByHabit = new Map<string, number>()
       for (const l of logs.data ?? []) keptByHabit.set(l.habit_id, (keptByHabit.get(l.habit_id) ?? 0) + 1)
-      const lines = (checkins.data ?? [])
+      const lines = readableCheckins
         .sort((a, b) => b.day.localeCompare(a.day))
-        .map((c) => `${c.day}: mood ${c.mood ?? '—'}, energy ${c.energy ?? '—'}${c.note ? ` — "${c.note}"` : ''}`)
+        .map((c) => `${c.day}: mood ${c.mood ?? '—'}, energy ${c.energy ?? '—'}${c.note ? ` — "${c.note.slice(0, 500)}"` : ''}`)
       const habitLines = (habits.data ?? []).map(
         (h) => `${h.name}: kept ${keptByHabit.get(h.id) ?? 0} day(s) in window`,
       )
@@ -256,18 +258,61 @@ export async function executeTool(
         .eq('user_id', ctx.userId)
         .eq('day', day)
         .maybeSingle()
-      const { error } = await ctx.db.from('portal_checkins').upsert(
+      const finalNote = note || existing?.note || null
+      const { data: saved, error } = await ctx.db.from('portal_checkins').upsert(
         {
           user_id: ctx.userId,
           day,
           mood: args.mood != null && args.mood !== '' ? rating(args.mood) : (existing?.mood ?? null),
           energy: args.energy != null && args.energy !== '' ? rating(args.energy) : (existing?.energy ?? null),
-          note: note || existing?.note || null,
+          note: finalNote,
         },
         { onConflict: 'user_id,day' },
-      )
+      ).select('id, mira_reads').single()
       if (error) return { text: `could not save: ${error.message}` }
-      return { text: `saved today's entry${note ? ' (note indexed for your context next time)' : ''}` }
+
+      // This server-side write does not pass through the client's sync,
+      // so index a newly written note here through the same consent-checked
+      // atomic swap the sync path uses. A failed embedding never fails the
+      // check-in itself; the row is already saved.
+      const { data: member } = await ctx.db
+        .from('portal_members')
+        .select('journey_mood_chart')
+        .eq('user_id', ctx.userId)
+        .maybeSingle()
+      if (note && saved?.id && saved.mira_reads !== false && member?.journey_mood_chart !== false) {
+        const { data: dimsRow } = await ctx.db
+          .from('portal_settings')
+          .select('value')
+          .eq('key', 'embedding_dims')
+          .maybeSingle()
+        const dims = Number(dimsRow?.value) === 1024 ? 1024 : 768
+        const embeddingKey = dims === 1024 ? 'embedding_1024' : 'embedding'
+        const rows: Record<string, unknown>[] = []
+        for (let i = 0, chunkIndex = 0; i < note.length; i += 800, chunkIndex++) {
+          const chunk = note.slice(i, i + 800)
+          const emb = await embed(ctx.db, ctx.userId, chunk, 'search_document', dims)
+          if (!emb?.vector) {
+            rows.length = 0
+            break
+          }
+          rows.push({
+            chunk_index: chunkIndex,
+            content: chunk,
+            [embeddingKey]: emb.vector,
+            embedding_model: emb.model,
+          })
+        }
+        if (rows.length) {
+          await ctx.db.rpc('replace_embeddings', {
+            uid: ctx.userId,
+            src_table: 'portal_checkins',
+            src_id: saved.id,
+            rows,
+          })
+        }
+      }
+      return { text: `saved today's entry` }
     }
 
     case 'propose_memory': {

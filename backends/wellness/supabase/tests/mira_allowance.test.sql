@@ -35,9 +35,9 @@ begin;
 
 -- ── fixtures ─────────────────────────────────────────────────────────
 insert into auth.users (id, raw_user_meta_data) values
-  ('00000000-0000-4000-8000-0000000000a1', '{"adult_declared":true}'::jsonb),  -- staff
-  ('00000000-0000-4000-8000-0000000000a2', '{"adult_declared":true}'::jsonb),  -- member
-  ('00000000-0000-4000-8000-0000000000a3', '{"adult_declared":true}'::jsonb);  -- member
+  ('00000000-0000-4000-8000-0000000000a1', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb),  -- staff
+  ('00000000-0000-4000-8000-0000000000a2', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb),  -- member
+  ('00000000-0000-4000-8000-0000000000a3', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb);  -- member
 
 insert into public.portal_members (user_id, is_staff) values
   ('00000000-0000-4000-8000-0000000000a1', true),

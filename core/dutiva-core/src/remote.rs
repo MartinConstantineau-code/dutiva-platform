@@ -470,6 +470,37 @@ pub trait Remote: Send + Sync {
         limit: u32,
     ) -> Result<crate::memory::MemoryPull>;
 
+    /// The server's four journey-privacy switches (Wellness), when the
+    /// member row is there. Missing columns/rows read as absent so a
+    /// project not yet migrated does not invent consent state.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "journal")]
+    fn fetch_journey_privacy(
+        &self,
+        access_token: &str,
+    ) -> Result<Option<crate::account::JourneyPrivacy>> {
+        let _ = access_token;
+        Ok(None)
+    }
+
+    /// Writes the four journey-privacy switches together (Wellness).
+    /// They are one consent state: sending only one could reopen another
+    /// on a server whose writer is behind.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "journal")]
+    fn push_journey_privacy(
+        &self,
+        access_token: &str,
+        privacy: &crate::account::JourneyPrivacy,
+    ) -> Result<()> {
+        let _ = (access_token, privacy);
+        Ok(())
+    }
+
     /// Saves one day's check-in (Wellness), replacing its mood, energy,
     /// sensory load and note and keeping its day mode. One row per member
     /// per day, so a resend is safe.

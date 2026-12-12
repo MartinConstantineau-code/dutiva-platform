@@ -26,7 +26,7 @@ export async function buildContext(
   const sinceKey = dayKeyIn(timeZone, 13)
 
   const [member, memories, checkins, habits, logs, sharedEntries, healthItems, knowledge, paths, exercises, enrollments, pathSteps, guideSections, guideLines, guideMarkers] = await Promise.all([
-    db.from('portal_members').select('display_name, locale, timezone, focus').eq('user_id', userId).maybeSingle(),
+    db.from('portal_members').select('display_name, locale, timezone, focus, journey_mood_chart, journey_milestones, journey_journal, journey_patterns').eq('user_id', userId).maybeSingle(),
     // The memory vault's context view: confirmed, consented, not expired,
     // not due for review, not forgotten. The web app's old table is
     // mirrored into the vault, so both apps' memories arrive here.
@@ -56,6 +56,19 @@ export async function buildContext(
   const keptByHabit = new Map<string, number>()
   for (const l of logs.data ?? []) keptByHabit.set(l.habit_id, (keptByHabit.get(l.habit_id) ?? 0) + 1)
 
+  // The journey switches are master consent above the rows' own
+  // per-entry choices. Missing columns/rows mean the switch predates the
+  // member row and reads open; an explicit false closes the whole part.
+  const moodChartOpen = member.data?.journey_mood_chart !== false
+  const milestonesOpen = member.data?.journey_milestones !== false
+  const journalOpen = member.data?.journey_journal !== false
+  const patternsOpen = member.data?.journey_patterns !== false
+  const readableCheckins = moodChartOpen ? (checkins.data ?? []) : []
+  const readableEntries = journalOpen ? (sharedEntries.data ?? []) : []
+  const readableHealthItems = (healthItems.data ?? []).filter(
+    (i) => milestonesOpen || i.kind !== 'event',
+  )
+
   // Today first, in the member's calendar — every dated line below is
   // read against it, never against "now" as the model imagines it.
   const todayKey = dayKeyIn(timeZone)
@@ -74,11 +87,13 @@ export async function buildContext(
     blocks.push(`MEMBER PROFILE (member-stated):\n${profile}`)
   }
 
-  const mems = (memories.data ?? []).map((m) => `- ${m.text}`)
+  const mems = (memories.data ?? [])
+    .filter((m) => patternsOpen || m.kind !== 'pattern')
+    .map((m) => `- ${m.text}`)
   if (mems.length) blocks.push(`WHAT THE MEMBER LET YOU REMEMBER:\n${mems.join('\n')}`)
 
-  const checkinLines = (checkins.data ?? []).map(
-    (c) => `${c.day} (${daysAgoLabel(c.day, todayKey)}): mood ${c.mood ?? '—'}/5, energy ${c.energy ?? '—'}/5${c.day_mode ? `, chose a ${c.day_mode === 'low' ? 'low-battery' : c.day_mode} day` : ''}${c.note ? ` — "${c.note}"` : ''}`,
+  const checkinLines = readableCheckins.map(
+    (c) => `${c.day} (${daysAgoLabel(c.day, todayKey)}): mood ${c.mood ?? '—'}/5, energy ${c.energy ?? '—'}/5${c.day_mode ? `, chose a ${c.day_mode === 'low' ? 'low-battery' : c.day_mode} day` : ''}${c.note ? ` — "${c.note.slice(0, 500)}"` : ''}`,
   )
   if (checkinLines.length) blocks.push(`RECENT CHECK-INS (last ~2 weeks):\n${checkinLines.join('\n')}`)
 
@@ -87,12 +102,12 @@ export async function buildContext(
   )
   if (habitLines.length) blocks.push(`HABITS:\n${habitLines.join('\n')}`)
 
-  const shared = (sharedEntries.data ?? []).map(
+  const shared = readableEntries.map(
     (e) => `- "${e.body.slice(0, 500)}" (${e.created_at.slice(0, 10)})`,
   )
   if (shared.length) blocks.push(`JOURNAL EXCERPTS THE MEMBER EXPLICITLY SHARED:\n${shared.join('\n')}`)
 
-  const record = (healthItems.data ?? []).map(
+  const record = readableHealthItems.map(
     (i) =>
       `- ${i.kind}: ${i.title}${i.occurred_on ? ` (${i.occurred_on})` : ''}${i.detail?.note ? ` — ${i.detail.note}` : ''}`,
   )
@@ -109,7 +124,7 @@ export async function buildContext(
       ? markersMet(
           (guideMarkers.data ?? []) as Marker[],
           todayKey,
-          (checkins.data ?? []).map((c) => ({ day: c.day, mood: c.mood, energy: c.energy, day_mode: c.day_mode ?? null })),
+          readableCheckins.map((c) => ({ day: c.day, mood: c.mood, energy: c.energy, day_mode: c.day_mode ?? null })),
           logs.data ?? [],
         )
       : []

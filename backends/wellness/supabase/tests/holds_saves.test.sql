@@ -29,9 +29,9 @@ end $$;
 begin;
 
 insert into auth.users (id, raw_user_meta_data) values
-  ('00000000-0000-4000-8000-0000000000c1', '{"adult_declared":true}'::jsonb),
-  ('00000000-0000-4000-8000-0000000000c2', '{"adult_declared":true}'::jsonb),
-  ('00000000-0000-4000-8000-0000000000c3', '{"adult_declared":true}'::jsonb);
+  ('00000000-0000-4000-8000-0000000000c1', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb),
+  ('00000000-0000-4000-8000-0000000000c2', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb),
+  ('00000000-0000-4000-8000-0000000000c3', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb);
 
 delete from public.portal_members
  where user_id = '00000000-0000-4000-8000-0000000000c3';
@@ -57,6 +57,22 @@ insert into public.community_note_blocks (blocker_id, blocked_id) values
 set role authenticated;
 set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-0000000000c2';
+
+insert into public.community_holds (post_id) values
+  ('21000000-0000-4000-8000-0000000000c1');
+select pg_temp.ok(
+  (select count(*) = 1 from public.community_holds
+    where member_id = auth.uid()),
+  'a hold names only the post; the caller owns the row');
+delete from public.community_holds where post_id = '21000000-0000-4000-8000-0000000000c1';
+
+insert into public.community_saves (post_id) values
+  ('21000000-0000-4000-8000-0000000000c1');
+select pg_temp.ok(
+  (select count(*) = 1 from public.community_saves
+    where member_id = auth.uid()),
+  'a save names only the post; the caller owns the row');
+delete from public.community_saves where post_id = '21000000-0000-4000-8000-0000000000c1';
 
 insert into public.community_holds (post_id, member_id) values
   ('21000000-0000-4000-8000-0000000000c1', '00000000-0000-4000-8000-0000000000c2');
@@ -117,5 +133,16 @@ select pg_temp.raises(
   $$insert into public.community_holds (post_id, member_id) values
     ('21000000-0000-4000-8000-0000000000c1', '00000000-0000-4000-8000-0000000000c3')$$,
   'row-level security', 'a blocked member cannot hold the blocker''s post');
+
+reset role; reset request.jwt.claim.sub;
+set role authenticated;
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claim.sub = '00000000-0000-4000-8000-0000000000c2';
+insert into public.community_note_blocks (blocked_id) values
+  ('00000000-0000-4000-8000-0000000000c1');
+select pg_temp.ok(
+  (select count(*) = 1 from public.community_note_blocks
+    where blocker_id = auth.uid() and blocked_id = '00000000-0000-4000-8000-0000000000c1'),
+  'a note block names only the blocked member; the caller owns the row');
 
 rollback;

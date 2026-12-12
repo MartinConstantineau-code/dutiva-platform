@@ -20,6 +20,7 @@ export const LIMITS = {
   miraBurst: { bucket: 'mira', max: 20, windowSeconds: 10 * 60 },
   miraDaily: { bucket: 'mira_day', max: 300, windowSeconds: 24 * 60 * 60 },
   voiceBurst: { bucket: 'voice', max: 60, windowSeconds: 10 * 60 },
+  embedIndex: { bucket: 'embed_index', max: 60, windowSeconds: 10 * 60 },
   backfill: { bucket: 'embed_backfill', max: 3, windowSeconds: 60 * 60 },
   knowledgeIndex: { bucket: 'knowledge_index', max: 30, windowSeconds: 60 * 60 },
 } satisfies Record<string, Limit>

@@ -466,14 +466,12 @@ impl Remote for Supabase {
         if self.domain == "wellness" {
             /* Wellness is for adults. The sign-in screen will not send a code
             until the member declares this; GoTrue keeps it in user_metadata
-            when the address creates its account. Self-declaration is not age
-            assurance, and no birth date is collected. */
+            when the address creates its account, and the database stamps its
+            time server-side. Self-declaration is not age assurance, and no
+            birth date is collected. */
             body["data"] = json!({
                 "adult_declared": true,
                 "adult_declaration_version": "2026-12-10",
-                "adult_declaration_at": time::OffsetDateTime::now_utc()
-                    .format(&time::format_description::well_known::Rfc3339)
-                    .unwrap_or_default(),
             });
         }
         let (status, body) = self.post(path, None, &body)?;
@@ -1404,6 +1402,59 @@ impl Remote for Supabase {
         }
     }
 
+    // The journey switches: consent state on the member row. They are
+    // written together so no partial state can reopen a part a member
+    // closed on a device whose sync is behind.
+
+    #[cfg(feature = "journal")]
+    fn fetch_journey_privacy(
+        &self,
+        access_token: &str,
+    ) -> Result<Option<crate::account::JourneyPrivacy>> {
+        #[derive(Deserialize)]
+        #[allow(clippy::struct_excessive_bools)] // four independent consent switches
+        struct Row {
+            journey_mood_chart: bool,
+            journey_milestones: bool,
+            journey_journal: bool,
+            journey_patterns: bool,
+        }
+        let rows: Vec<Row> = self.get(
+            "/rest/v1/portal_members?select=journey_mood_chart,journey_milestones,journey_journal,journey_patterns&limit=1",
+            access_token,
+        )?;
+        Ok(rows
+            .into_iter()
+            .next()
+            .map(|r| crate::account::JourneyPrivacy {
+                mood_chart: r.journey_mood_chart,
+                milestones: r.journey_milestones,
+                journal: r.journey_journal,
+                patterns: r.journey_patterns,
+            }))
+    }
+
+    #[cfg(feature = "journal")]
+    fn push_journey_privacy(
+        &self,
+        access_token: &str,
+        privacy: &crate::account::JourneyPrivacy,
+    ) -> Result<()> {
+        let (status, body) = self.write(
+            true,
+            "/rest/v1/portal_members",
+            access_token,
+            &json!({
+                "journey_mood_chart": privacy.mood_chart,
+                "journey_milestones": privacy.milestones,
+                "journey_journal": privacy.journal,
+                "journey_patterns": privacy.patterns,
+            }),
+            Some("return=minimal"),
+        )?;
+        write_status_any(status, &body)
+    }
+
     // Check-ins: Wellness's `portal_checkins`, unique on (user_id, day);
     // `user_id` defaults to the caller. A merge upsert writes only the
     // columns sent, so the day's mode stays as the member picked it.
@@ -1547,8 +1598,8 @@ impl Remote for Supabase {
         Vec<crate::habits::ServerHabitLog>,
     )> {
         let habits = self.get(
-            "/rest/v1/portal_habits?select=id,name,small_version,sort_order,created_at\
-             &archived_at=is.null&order=sort_order,created_at",
+            "/rest/v1/portal_habits?select=id,name,small_version,sort_order,created_at,archived_at\
+             &order=sort_order,created_at",
             access_token,
         )?;
         let ticks = self.get(
@@ -2050,11 +2101,11 @@ impl Remote for Supabase {
         let mut path = match parent {
             None => format!(
                 "/rest/v1/community_posts?select={COLS}&space_id=eq.{}&parent_id=is.null\
-                 &status=neq.expired&order=pinned.desc,published_at.desc.nullslast&limit={limit}",
+                 &order=pinned.desc,published_at.desc.nullslast&limit={limit}",
                 query_value(space_id)
             ),
             Some(p) => format!(
-                "/rest/v1/community_posts?select={COLS}&parent_id=eq.{}&status=neq.expired\
+                "/rest/v1/community_posts?select={COLS}&parent_id=eq.{}\
                  &order=created_at.desc&limit={limit}",
                 query_value(p)
             ),
@@ -2271,8 +2322,8 @@ impl Remote for Supabase {
         self.get(
             &format!(
                 "/rest/v1/community_posts?select=id,space_id,parent_id,handle_text,body,status,\
-                 status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path\
-                 &space_id=eq.{}&status=eq.published&body=ilike.*{}*&order=created_at.desc&limit=30",
+                 status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path,topics,hard_topic,kind,milestone_on\
+                 &space_id=eq.{}&status=eq.published&body=ilike.%25{}%25&order=created_at.desc&limit=30",
                 query_value(space_id),
                 query_value(pattern)
             ),
@@ -2660,6 +2711,7 @@ fn write_status(status: u16, body: &Value) -> Result<()> {
 
 /// A member write's answer, for any feature.
 #[cfg(any(
+    feature = "journal",
     feature = "practice",
     feature = "community",
     feature = "mira",

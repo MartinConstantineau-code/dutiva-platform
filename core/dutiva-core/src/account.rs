@@ -36,6 +36,8 @@ use time::OffsetDateTime;
 
 use crate::api::Core;
 use crate::error::{CoreError, Result};
+#[cfg(feature = "journal")]
+use crate::remote::Session;
 use crate::store::Store;
 
 /// What "everything the member owns" means, table by table: the owner
@@ -98,6 +100,23 @@ fn invest_export_order(table: &str) -> &'static str {
     }
 }
 
+/// Wellness tables without an `id` still need a deterministic paging
+/// order. Empty means one row per member by construction.
+fn wellness_export_order(table: &str) -> &'static str {
+    match table {
+        "portal_members"
+        | "portal_entitlements"
+        | "portal_notification_prefs"
+        | "member_standing" => "",
+        "portal_habit_logs" => "&order=habit_id.asc,day.asc",
+        "portal_sync_tombstones" => "&order=coll.asc,row_id.asc",
+        "community_space_members" => "&order=space_id.asc",
+        "community_holds" | "community_saves" => "&order=post_id.asc",
+        "community_note_blocks" => "&order=blocked_id.asc",
+        _ => "&order=id.asc",
+    }
+}
+
 const EXPORT_PLAN: &[(&str, &[&str], &str)] = &[
     ("portal_members", &["user_id"], "*"),
     ("portal_checkins", &["user_id"], "*"),
@@ -107,7 +126,10 @@ const EXPORT_PLAN: &[(&str, &[&str], &str)] = &[
     ("portal_chat_threads", &["user_id"], "*"),
     ("portal_chat_messages", &["user_id"], "*"),
     ("portal_mira_memories", &["user_id"], "*"),
+    ("portal_memory_items", &["user_id"], "*"),
     ("portal_mira_letters", &["user_id"], "*"),
+    ("portal_entitlements", &["user_id"], "*"),
+    ("portal_mira_turns", &["user_id"], "*"),
     ("portal_screenings", &["user_id"], "*"),
     ("portal_exercise_runs", &["user_id"], "*"),
     ("portal_health_items", &["user_id"], "*"),
@@ -132,6 +154,11 @@ const EXPORT_PLAN: &[(&str, &[&str], &str)] = &[
     ("community_space_members", &["member_id"], "*"),
     ("community_posts", &["author_id"], "*"),
     ("community_reports", &["reporter_id"], "*"),
+    ("community_checkins", &["user_id"], "*"),
+    ("community_checkin_holds", &["user_id"], "*"),
+    ("community_follows", &["follower_id"], "*"),
+    ("community_holds", &["member_id"], "*"),
+    ("community_saves", &["member_id"], "*"),
     ("member_standing", &["user_id"], "*"),
     ("community_note_threads", &["member_a", "member_b"], "*"),
     ("community_note_requests", &["sender_id"], "*"),
@@ -200,13 +227,32 @@ impl Store {
         })
     }
 
-    /// Writes one switch.
+    /// Writes one switch, dirty until the server carries the same state.
     pub(crate) fn set_journey_gate(&self, part: &str, allowed: bool) -> Result<()> {
         self.conn.execute(
-            "INSERT INTO journey_privacy (part, allowed) VALUES (?1, ?2)
-             ON CONFLICT (part) DO UPDATE SET allowed = excluded.allowed",
+            "INSERT INTO journey_privacy (part, allowed, synced) VALUES (?1, ?2, 0)
+             ON CONFLICT (part) DO UPDATE SET allowed = excluded.allowed, synced = 0",
             params![part, i64::from(allowed)],
         )?;
+        Ok(())
+    }
+
+    /// Whether any switch waits to reach the server. Rows written before
+    /// sync existed start dirty, so an upgrade does not leave a closed
+    /// part open in Mira's server-side context.
+    pub(crate) fn journey_privacy_dirty(&self) -> Result<bool> {
+        let n: i64 = self.conn.query_row(
+            "SELECT count(*) FROM journey_privacy WHERE synced = 0",
+            [],
+            |r| r.get(0),
+        )?;
+        Ok(n > 0)
+    }
+
+    /// The server now carries the switches as this device has them.
+    pub(crate) fn mark_journey_privacy_synced(&self) -> Result<()> {
+        self.conn
+            .execute("UPDATE journey_privacy SET synced = 1", [])?;
         Ok(())
     }
 }
@@ -241,9 +287,8 @@ const EXPORT_PAGE: usize = 1000;
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl Core {
-    /// Every row of one table the member owns, page by page (a single
-    /// request stops at the server's row ceiling and drops the rest).
-    /// Ordered by `id` where the table has one, so pages don't overlap.
+    /// Every row of one table the member owns, page by page. Ordered
+    /// deterministically, so pages neither overlap nor skip.
     fn export_table(
         &self,
         token: &str,
@@ -255,17 +300,12 @@ impl Core {
     ) -> Result<Value> {
         let base = export_path(table, owners, columns, me);
         let mut all = Vec::new();
-        let mut order = page_order;
+        let order = page_order;
         loop {
             let path = format!("{base}{order}&limit={EXPORT_PAGE}&offset={}", all.len());
             let page = match self.remote.get_rows(token, &path) {
                 // Not in the server's schema yet: an empty slice, as the web.
                 Err(CoreError::Server(code)) if code == "http_404" => return Ok(json!([])),
-                // A table without an `id` column: its rows in the server's order.
-                Err(CoreError::Rejected(_) | CoreError::Server(_)) if !order.is_empty() => {
-                    order = "";
-                    continue;
-                }
                 other => other?,
             };
             let rows = page.as_array().cloned().unwrap_or_default();
@@ -319,6 +359,79 @@ fn export_path(table: &str, owners: &[&str], columns: &str, me: &str) -> String 
 
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl Core {
+    /// Carries the journey switches between this device and the server.
+    /// A local change wins and is pushed whole; otherwise the server's
+    /// state is applied through the same withdrawal path as a local tap,
+    /// so closing a part on another device revokes embeddings here too.
+    /// The server needs this state because its context assembly reads
+    /// the raw rows the per-entry choices still mark as shared.
+    #[cfg(feature = "journal")]
+    pub(crate) fn sync_journey_privacy(&self, session: &mut Session) -> Result<()> {
+        wellness(self)?;
+        let (dirty, privacy) = {
+            let db = self.db();
+            (db.journey_privacy_dirty()?, db.journey_privacy()?)
+        };
+        if dirty {
+            let pushed = self
+                .remote
+                .push_journey_privacy(&session.access_token, &privacy);
+            match pushed {
+                Err(CoreError::SignedOut) => {
+                    *session = self.renew(session)?;
+                    self.remote
+                        .push_journey_privacy(&session.access_token, &privacy)?;
+                }
+                other => other?,
+            }
+            // A tap during the push stays dirty for the next sync; only
+            // the state the server actually acknowledged is marked sent.
+            if self.db().journey_privacy()? == privacy {
+                self.db().mark_journey_privacy_synced()?;
+            }
+            return Ok(());
+        }
+
+        let fetched = self.remote.fetch_journey_privacy(&session.access_token);
+        let server = match fetched {
+            Err(CoreError::SignedOut) => {
+                *session = self.renew(session)?;
+                self.remote.fetch_journey_privacy(&session.access_token)?
+            }
+            other => other?,
+        };
+        if let Some(server) = server {
+            // A tap while the read was in flight wins over what the
+            // server said before it; the next sync carries that tap.
+            if self.db().journey_privacy_dirty()? {
+                return Ok(());
+            }
+            let changes = {
+                let db = self.db();
+                let mut changes = Vec::new();
+                for (part, allowed) in [
+                    ("mood_chart", server.mood_chart),
+                    ("milestones", server.milestones),
+                    ("journal", server.journal),
+                    ("patterns", server.patterns),
+                ] {
+                    if db.journey_allowed(part)? != allowed {
+                        changes.push((part, allowed));
+                    }
+                }
+                changes
+            };
+            for (part, allowed) in changes {
+                self.set_journey_privacy(part, allowed)?;
+            }
+            // What arrived is already the server's state; applying it
+            // locally dirties the rows through the ordinary change path,
+            // but there is nothing to send back.
+            self.db().mark_journey_privacy_synced()?;
+        }
+        Ok(())
+    }
+
     fn account_call<T>(&self, call: impl Fn(&str, &str) -> Result<T>) -> Result<T> {
         let session = self.fresh_session()?;
         match call(&session.access_token, &session.user_id) {
@@ -581,7 +694,7 @@ impl Core {
         );
         for (table, owners, columns) in EXPORT_PLAN {
             let rows = self.account_call(|t, me| {
-                self.export_table(t, table, owners, columns, me, "&order=id.asc")
+                self.export_table(t, table, owners, columns, me, wellness_export_order(table))
             })?;
             out.insert((*table).to_owned(), rows);
         }
@@ -714,6 +827,47 @@ mod tests {
         );
         // Every table names its owner.
         assert!(EXPORT_PLAN.iter().all(|(_, owners, _)| !owners.is_empty()));
+        for required in [
+            "portal_memory_items",
+            "portal_entitlements",
+            "portal_mira_turns",
+            "community_checkins",
+            "community_checkin_holds",
+            "community_follows",
+            "community_holds",
+            "community_saves",
+        ] {
+            assert!(
+                EXPORT_PLAN.iter().any(|(table, _, _)| *table == required),
+                "the member's copy is missing {required}"
+            );
+        }
+    }
+
+    #[test]
+    fn wellness_pages_without_an_id_still_have_a_deterministic_order() {
+        assert_eq!(
+            wellness_export_order("portal_habit_logs"),
+            "&order=habit_id.asc,day.asc"
+        );
+        assert_eq!(
+            wellness_export_order("portal_sync_tombstones"),
+            "&order=coll.asc,row_id.asc"
+        );
+        assert_eq!(
+            wellness_export_order("community_holds"),
+            "&order=post_id.asc"
+        );
+        assert_eq!(
+            wellness_export_order("community_saves"),
+            "&order=post_id.asc"
+        );
+        assert_eq!(
+            wellness_export_order("community_note_blocks"),
+            "&order=blocked_id.asc"
+        );
+        assert_eq!(wellness_export_order("portal_members"), "");
+        assert_eq!(wellness_export_order("portal_checkins"), "&order=id.asc");
     }
 
     #[test]

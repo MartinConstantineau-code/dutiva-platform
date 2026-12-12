@@ -1784,6 +1784,7 @@ class _Composer extends StatelessWidget {
                           borderRadius: BorderRadius.circular(WellnessRadii.control),
                           child: Image.memory(
                             p,
+                            semanticLabel: context.t(WellnessMira.threadPhoto),
                             width: 56,
                             height: 56,
                             fit: BoxFit.cover,

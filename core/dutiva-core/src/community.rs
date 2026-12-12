@@ -214,9 +214,9 @@ pub struct Post {
     /// The member's own post (set by the core; the author id never leaves it).
     #[serde(skip)]
     pub mine: bool,
-    /// The member may change its words: their own post, published, not
-    /// posted or expired (one waiting for a person, hidden or removed
-    /// cannot be edited; set by the core).
+    /// The member may change its words while their own post is published,
+    /// or resubmit one whose review expired. One waiting for a person,
+    /// refused, hidden or removed goes through appeal instead (set by the core).
     #[serde(skip)]
     pub editable: bool,
     /// A photo with it (held for a person to look at first).
@@ -259,7 +259,7 @@ fn post_kind() -> String {
 fn mark_mine(posts: &mut [Post], me: &str) {
     for p in posts {
         p.mine = p.author_id.as_deref() == Some(me);
-        p.editable = p.mine && matches!(p.status.as_str(), "published" | "rejected" | "expired");
+        p.editable = p.mine && matches!(p.status.as_str(), "published" | "expired");
         p.author_id = None;
     }
 }
@@ -303,7 +303,7 @@ pub struct SharedCheckin {
     /// The optional line.
     #[serde(default)]
     pub line: Option<String>,
-    /// `held`, `published`, `removed`, `rejected` or `hidden`.
+    /// `held`, `published`, `removed`, `rejected`, `hidden` or `expired`.
     pub status: String,
     /// RFC 3339.
     pub created_at: String,
@@ -833,7 +833,7 @@ impl WellnessCoreRef<'_> {
                 t,
                 &format!(
                     "/rest/v1/community_posts?select=id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path,topics,hard_topic,kind,milestone_on&handle_text=ilike.{}&status=eq.published&parent_id=is.null&order=published_at.desc&limit=100",
-                    path_value(&h)
+                    path_value(&like_escape(&h))
                 ),
             )
         })?;
@@ -1095,6 +1095,7 @@ impl WellnessCoreRef<'_> {
         let pattern = like_escape(q);
         let mut posts = self.online_call(|t| self.remote.search_posts(t, space_id, &pattern))?;
         mark_mine(&mut posts, &me);
+        without_muted(&mut posts, &self.muted_handles()?);
         without_bots(&mut posts, self.hide_bots()?);
         Ok(posts)
     }
@@ -1125,9 +1126,10 @@ impl WellnessCoreRef<'_> {
         Ok(PostOutcome::from_server(&v))
     }
 
-    /// Changes the words of one of the member's own posts. The server
-    /// screens them again and decides, as for a new post; a post waiting
-    /// for a person, or removed, cannot be edited (`not_editable`).
+    /// Changes the words of one of the member's own published posts, or
+    /// resubmits one whose review expired. The server screens them again
+    /// and decides, as for a new post; anything waiting, refused, hidden
+    /// or removed goes through appeal instead (`not_editable`).
     ///
     /// # Errors
     /// [`CoreError::InvalidPost`] for empty or long words;
@@ -1150,8 +1152,8 @@ impl WellnessCoreRef<'_> {
     ///
     /// # Errors
     /// [`CoreError::InvalidPost`] for an unknown kind or a long line;
-    /// [`CoreError::Rejected`] (`not_appealable`, `bad_subject`); the
-    /// online errors.
+    /// [`CoreError::Rejected`] (`not_appealable`, `already_appealed`,
+    /// `bad_subject`); the online errors.
     pub(crate) fn appeal(&self, kind: &str, id: &str, note: Option<&str>) -> Result<()> {
         self.community_product()?;
         let key = match kind {
@@ -1293,6 +1295,49 @@ mod tests {
         assert_eq!(handle_problem("Mira"), Some("reserved"));
         assert_eq!(handle_problem("a@b.ca"), Some("bad_chars"));
         assert_eq!(handle_problem("514 555 0199"), Some("contact"));
+    }
+
+    #[test]
+    fn a_live_or_expired_own_post_is_editable() {
+        let post = |status: &str| Post {
+            id: "p".into(),
+            space_id: "s".into(),
+            parent_id: None,
+            handle_text: "river".into(),
+            body: "words".into(),
+            status: status.into(),
+            status_reason: None,
+            is_bot: false,
+            is_prompt: false,
+            pinned: false,
+            author_id: Some("me".into()),
+            created_at: "2026-12-12T00:00:00Z".into(),
+            published_at: None,
+            edited_at: None,
+            mine: false,
+            editable: false,
+            media_path: None,
+            topics: Vec::new(),
+            hard_topic: false,
+            kind: "post".into(),
+            milestone_on: None,
+            held: false,
+            saved: false,
+            hold_count: None,
+        };
+        let mut posts = vec![
+            post("published"),
+            post("held"),
+            post("rejected"),
+            post("hidden"),
+            post("expired"),
+        ];
+        mark_mine(&mut posts, "me");
+        assert_eq!(
+            posts.iter().map(|p| p.editable).collect::<Vec<_>>(),
+            [true, false, false, false, true]
+        );
+        assert!(posts.iter().all(|p| p.author_id.is_none() && p.mine));
     }
 
     #[test]

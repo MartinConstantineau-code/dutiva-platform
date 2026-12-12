@@ -41,7 +41,13 @@ class CommunityPhoto extends StatefulWidget {
 }
 
 class _CommunityPhotoState extends State<CommunityPhoto> {
-  late final Future<String> _url = widget.core.photoUrl(widget.path);
+  late Future<String> _url = widget.core.photoUrl(widget.path);
+
+  @override
+  void didUpdateWidget(CommunityPhoto old) {
+    super.didUpdateWidget(old);
+    if (old.path != widget.path) _url = widget.core.photoUrl(widget.path);
+  }
 
   @override
   Widget build(BuildContext context) => FutureBuilder<String>(

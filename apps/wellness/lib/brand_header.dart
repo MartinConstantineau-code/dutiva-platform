@@ -112,6 +112,7 @@ class ArtBanner extends StatelessWidget {
     // filter layer).
     Widget art = Image.asset(
       asset,
+      excludeFromSemantics: true,
       fit: BoxFit.cover,
       alignment: alignment,
       color: tint.toARGB32() == 0xFFFFFFFF ? null : tint,

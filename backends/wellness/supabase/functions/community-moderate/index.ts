@@ -11,7 +11,7 @@
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { mergeThresholds, POLICY_VERSION } from '../_shared/policy.ts'
-import { judgeNote, judgePost, logEvent, crisisHeld } from '../_shared/moderate.ts'
+import { judgeCheckin, judgeNote, judgePost, logEvent, crisisHeld } from '../_shared/moderate.ts'
 import { runBotSweep } from '../_shared/botSweep.ts'
 import { secretEquals } from '../_shared/secretEqual.ts'
 
@@ -73,6 +73,29 @@ Deno.serve(async (req) => {
     if (await crisisHeld(db, post.id)) continue
     stats.judgeRetries++
     const result = await judgePost(db, post)
+    if (result !== 'judge_unavailable') stats.judgeResolved++
+  }
+
+  // Shared check-ins get the same recovery pass as posts; a dark judge
+  // at submit time must not turn a transient outage into a permanent
+  // staff-only wait.
+  const { data: staleCheckins } = await db
+    .from('community_checkins')
+    .select('id, mood, line, lang, status')
+    .eq('status', 'held')
+    .lt('created_at', retryAfter)
+    .limit(15)
+  for (const checkin of staleCheckins ?? []) {
+    const { data: judgeEvents } = await db
+      .from('moderation_events')
+      .select('id')
+      .eq('subject_id', checkin.id)
+      .eq('actor', 'judge')
+      .limit(1)
+    if ((judgeEvents ?? []).length) continue
+    if (await crisisHeld(db, checkin.id)) continue
+    stats.judgeRetries++
+    const result = await judgeCheckin(db, checkin)
     if (result !== 'judge_unavailable') stats.judgeResolved++
   }
 
@@ -171,6 +194,47 @@ Deno.serve(async (req) => {
     stats.expired++
   }
 
+  // Shared check-ins live only for their day. If nobody could review one
+  // inside that day it closes as expired — never published — and leaves
+  // the digest rather than waiting there forever.
+  const checkinExpiryCutoff = new Date(Date.now() - 24 * 3600000).toISOString()
+  const { data: expiredCheckins } = await db
+    .from('community_checkins')
+    .select('id, lang')
+    .eq('status', 'held')
+    .lt('created_at', checkinExpiryCutoff)
+    .limit(50)
+  for (const c of expiredCheckins ?? []) {
+    if (await crisisHeld(db, c.id)) continue
+    const reason =
+      c.lang === 'fr'
+        ? 'Ceci n’a pas pu être révisé à temps — vous pouvez le partager de nouveau.'
+        : 'This couldn’t be reviewed in time — you can share it again.'
+    await db
+      .from('community_checkins')
+      .update({
+        status: 'expired',
+        status_reason: reason,
+        resolved_at: new Date().toISOString(),
+        resolved_by: 'expiry',
+      })
+      .eq('id', c.id)
+    await logEvent(db, {
+      subjectType: 'checkin', subjectId: c.id, stage: 'system',
+      actor: 'system', action: 'expired',
+      rationale: "unreviewed past the shared row's day — fail-closed",
+    })
+    const { data: resolved } = await db
+      .from('moderation_queue')
+      .update({ state: 'resolved', resolved_at: new Date().toISOString(), resolved_action: 'expired' })
+      .eq('subject_id', c.id)
+      .eq('state', 'open')
+      .neq('kind', 'crisis')
+      .select('id')
+    stats.queueResolved += (resolved ?? []).length
+    stats.expired++
+  }
+
   // Held note requests expire the same way — the sender's copy tells
   // them the request lapsed; the recipient never saw it.
   const { data: expiredReqs } = await db
@@ -180,6 +244,8 @@ Deno.serve(async (req) => {
     .lt('created_at', expiryCutoff)
     .limit(50)
   for (const r of expiredReqs ?? []) {
+    // A crisis disclosure is never swept out of the founder's lane.
+    if (await crisisHeld(db, r.id)) continue
     const reason =
       r.lang === 'fr'
         ? 'Ceci n’a pas pu être révisé à temps — vous pouvez le renvoyer.'
@@ -203,6 +269,48 @@ Deno.serve(async (req) => {
       .update({ state: 'resolved', resolved_at: new Date().toISOString(), resolved_action: 'expired' })
       .eq('subject_id', r.id)
       .eq('state', 'open')
+      .neq('kind', 'crisis')
+      .select('id')
+    stats.queueResolved += (resolved ?? []).length
+    stats.expired++
+  }
+
+  // Held note messages are media awaiting a person. They fail closed too:
+  // after the review window the sender can appeal or write again, but an
+  // unreviewed image never reaches the peer. Crisis lanes stay with the
+  // founder.
+  const { data: expiredMsgs } = await db
+    .from('community_note_messages')
+    .select('id, lang')
+    .eq('status', 'held')
+    .lt('created_at', expiryCutoff)
+    .limit(50)
+  for (const m of expiredMsgs ?? []) {
+    if (await crisisHeld(db, m.id)) continue
+    const reason =
+      m.lang === 'fr'
+        ? 'Ceci n’a pas pu être révisé à temps — vous pouvez l’envoyer de nouveau.'
+        : 'This couldn’t be reviewed in time — you can send it again.'
+    await db
+      .from('community_note_messages')
+      .update({
+        status: 'expired',
+        status_reason: reason,
+        resolved_at: new Date().toISOString(),
+        resolved_by: 'expiry',
+      })
+      .eq('id', m.id)
+    await logEvent(db, {
+      subjectType: 'note_message', subjectId: m.id, stage: 'system',
+      actor: 'system', action: 'expired',
+      rationale: `unreviewed past ${t.holdExpireHours}h — fail-closed`,
+    })
+    const { data: resolved } = await db
+      .from('moderation_queue')
+      .update({ state: 'resolved', resolved_at: new Date().toISOString(), resolved_action: 'expired' })
+      .eq('subject_id', m.id)
+      .eq('state', 'open')
+      .neq('kind', 'crisis')
       .select('id')
     stats.queueResolved += (resolved ?? []).length
     stats.expired++

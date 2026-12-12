@@ -1001,7 +1001,11 @@ class _PostCardState extends State<PostCard> {
       Feel.commit();
       if (mounted) setState(() => _appealed = true);
     } on Failure catch (f) {
-      if (mounted) showFailure(context, f);
+      if (f.kind == FailureKind.rejected && f.code == 'already_appealed') {
+        if (mounted) setState(() => _appealed = true);
+      } else if (mounted) {
+        showFailure(context, f);
+      }
     }
   }
 
@@ -1959,7 +1963,7 @@ class _PostOverflow extends StatelessWidget {
     return PopupMenuButton<String>(
       key: ValueKey('overflow-${p.id}'),
       icon: const Icon(LucideIcons.ellipsis, size: 18),
-      tooltip: '',
+      tooltip: context.t(S.moreActions),
       onSelected: (choice) => switch (choice) {
         'edit' => onEdit(),
         'delete' => onDelete(),

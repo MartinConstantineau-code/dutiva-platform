@@ -66,6 +66,11 @@ pub struct ServerHabit {
     pub sort_order: i64,
     /// RFC 3339.
     pub created_at: String,
+    /// Set when the member removed it. Archived rows must sync too:
+    /// without them another device drops the habit row and its past days
+    /// lose the habit's name.
+    #[serde(default)]
+    pub archived_at: Option<String>,
 }
 
 /// One day's tick, as the server has it.
@@ -268,9 +273,9 @@ impl Store {
                 .map(str::trim)
                 .filter(|s| !s.is_empty() && s.chars().count() <= MAX_SMALL);
             tx.execute(
-                "INSERT INTO habits (id, name, small_version, sort_order, created_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT (id) DO NOTHING",
-                params![h.id, name, small, h.sort_order, h.created_at],
+                "INSERT INTO habits (id, name, small_version, sort_order, created_at, archived_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (id) DO NOTHING",
+                params![h.id, name, small, h.sort_order, h.created_at, h.archived_at],
             )?;
         }
         tx.execute(
@@ -386,5 +391,61 @@ impl WellnessCoreRef<'_> {
             other => other,
         }?;
         self.db().apply_habits(&habits, &ticks, &since)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::store::Store;
+
+    fn habit(id: &str, archived_at: Option<String>) -> ServerHabit {
+        ServerHabit {
+            id: id.into(),
+            name: "Stretch".into(),
+            small_version: None,
+            sort_order: 0,
+            created_at: "2026-01-01T00:00:00Z".into(),
+            archived_at,
+        }
+    }
+
+    #[test]
+    fn an_archived_habit_syncs_as_archived_not_as_a_missing_row() {
+        let db = Store::open_in_memory(&[7; 32]).unwrap();
+        db.apply_habits(
+            &[habit("h1", Some("2026-01-02T00:00:00Z".into()))],
+            &[ServerHabitLog {
+                habit_id: "h1".into(),
+                day: "2026-01-01".into(),
+            }],
+            "2026-01-01",
+        )
+        .unwrap();
+        let archived: Option<String> = db
+            .conn
+            .query_row("SELECT archived_at FROM habits WHERE id = 'h1'", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(archived.as_deref(), Some("2026-01-02T00:00:00Z"));
+        assert_eq!(db.habits_on("2026-01-01").unwrap().len(), 0);
+        let named: i64 = db
+            .conn
+            .query_row(
+                "SELECT count(*) FROM habit_logs l JOIN habits h ON h.id = l.habit_id",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(named, 1);
+    }
+
+    #[test]
+    fn a_live_server_habit_keeps_syncing_without_an_archive_day() {
+        let db = Store::open_in_memory(&[7; 32]).unwrap();
+        db.apply_habits(&[habit("h1", None)], &[], "2026-01-01")
+            .unwrap();
+        assert_eq!(db.habits_on("2026-01-01").unwrap().len(), 1);
     }
 }
