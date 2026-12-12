@@ -626,6 +626,9 @@ export const DEDUPE_BY_IDENTITY_KINDS: ReadonlySet<string> = new Set([
   "draft_goal",
   "draft_swot",
   "draft_charter_clause",
+  /* Identity comes from attachmentId in the filing loop; the in-turn
+     symbol dedupe below simply no-ops because rows carry no one symbol. */
+  "draft_positions",
 ]);
 
 /**

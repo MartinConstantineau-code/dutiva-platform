@@ -240,7 +240,11 @@ export function planRun(input: RunInput): RunPlan {
     observed: number,
   ) => {
     const sev = rule.type === "signal" ? rule.severity : "alert";
-    const kind: SignalKind = sev === "alert" ? "alert" : "screen";
+    /* Severity is the stored signal kind: an insight feeds Today's
+       overnight list; an alert stays in triage. Mapping insight to
+       "screen" meant no sweep ever wrote the kind the overnight list
+       reads. */
+    const kind: SignalKind = sev === "alert" ? "alert" : "insight";
     const key = signalDedupeKey(strategy.id, symbol, kind, rule);
     plan.ruleHits[ruleIdent(rule)] = (plan.ruleHits[ruleIdent(rule)] ?? 0) + 1;
     if (input.suppressedSignalKeys.has(key)) return;

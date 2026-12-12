@@ -4,6 +4,7 @@
  * the chat prompt may grow. Pure — the edge passes in clocks and rows.
  */
 import { TICKER } from "./chat.ts";
+import { decAdd, decCmp, decDiv, decMul, fromScaled, parseAmount, toScaled } from "../../../src/data/fx.ts";
 
 /* Output caps per call kind. A bilingual 4-sentence reply plus one action
    is ~400 tokens; a bilingual check-up draft with six rules is ~600. The
@@ -125,27 +126,77 @@ const STATEMENT_WORDS = new Set([
   "SOLDE",
 ]);
 
+export interface ExtractedPosition {
+  symbol: string;
+  quantity: string;
+  avgCost?: string;
+  currency?: string;
+}
+
 export function cleanExtractedPositions(
-  rows: { symbol: string; quantity: string; avgCost?: string }[],
-): { kept: { symbol: string; quantity: string; avgCost?: string }[]; dropped: number } {
-  const num = (v: string) => Number(v.replace(/[,\s$]/g, ""));
-  const kept: { symbol: string; quantity: string; avgCost?: string }[] = [];
+  rows: ExtractedPosition[],
+): { kept: ExtractedPosition[]; dropped: number } {
+  /* Quantities and costs stay decimal text end to end. Number() would
+     round small crypto quantities before the fixed-precision path ever saw
+     them; parseAmount keeps the statement's grouping and decimal marks. */
+  const decimal = (v: string): string | null => {
+    const parsed = parseAmount(v.replace(/[$£€]/g, ""));
+    return parsed === null ? null : fromScaled(toScaled(parsed));
+  };
+  type Acc = {
+    quantity: string;
+    costedQuantity: string;
+    costTotal: string;
+    costRows: number;
+    firstCost: string | null;
+    currency?: string;
+  };
+  const bySymbol = new Map<string, Acc>();
+  let valid = 0;
   for (const r of rows) {
     const symbol = r.symbol.trim().toUpperCase();
-    const q = num(r.quantity);
-    if (!TICKER.test(symbol) || STATEMENT_WORDS.has(symbol) || !Number.isFinite(q) || q <= 0) {
+    const q = decimal(r.quantity);
+    if (!TICKER.test(symbol) || STATEMENT_WORDS.has(symbol) || q === null || decCmp(q, "0") <= 0) {
       continue;
     }
-    const row: { symbol: string; quantity: string; avgCost?: string } = {
-      symbol,
-      quantity: String(q),
-    };
+    let cost: string | null = null;
     if (r.avgCost !== undefined && r.avgCost !== "") {
-      const c = num(r.avgCost);
-      if (!Number.isFinite(c) || c < 0) continue;
-      row.avgCost = String(c);
+      cost = decimal(r.avgCost);
+      if (cost === null || decCmp(cost, "0") < 0) continue;
     }
-    kept.push(row);
+    valid++;
+    const currency = String(r.currency ?? "").trim().toUpperCase();
+    const acc = bySymbol.get(symbol) ?? {
+      quantity: "0",
+      costedQuantity: "0",
+      costTotal: "0",
+      costRows: 0,
+      firstCost: null,
+    };
+    if (acc.currency === undefined && /^[A-Z]{3}$/.test(currency)) acc.currency = currency;
+    acc.quantity = decAdd(acc.quantity, q);
+    /* A statement can split one holding across rows. The position table has
+       one row per symbol, so the rows merge here; the cost is the exact
+       quantity-weighted average of the rows that carried one. */
+    if (cost !== null) {
+      acc.costedQuantity = decAdd(acc.costedQuantity, q);
+      acc.costTotal = decAdd(acc.costTotal, decMul(q, cost));
+      acc.costRows++;
+      acc.firstCost ??= cost;
+    }
+    bySymbol.set(symbol, acc);
   }
-  return { kept, dropped: rows.length - kept.length };
+  const kept = [...bySymbol.entries()].map(([symbol, acc]) => ({
+    symbol,
+    quantity: acc.quantity,
+    ...(decCmp(acc.costedQuantity, "0") > 0
+      ? {
+        avgCost: acc.costRows === 1 && acc.firstCost !== null
+          ? acc.firstCost
+          : decDiv(acc.costTotal, acc.costedQuantity),
+      }
+      : {}),
+    ...(acc.currency !== undefined ? { currency: acc.currency } : {}),
+  }));
+  return { kept, dropped: rows.length - valid };
 }

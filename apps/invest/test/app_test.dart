@@ -761,6 +761,27 @@ void main() {
     });
   });
 
+  group('Tally review', () {
+    testWidgets('an extraction proposal lists its rows before acceptance', (tester) async {
+      final core = FakeCore();
+      core.inbox.add(
+        const TallySuggestion(
+          id: 'x1',
+          kind: 'extraction',
+          title: 'Statement positions',
+          payload: '{"positions":[{"symbol":"VFV","quantity":"4","avgCost":"110","currency":"CAD"},{"symbol":"XEQT","quantity":"2"}]}',
+          createdAt: '2026-11-20T15:01:00Z',
+        ),
+      );
+      await pumpApp(tester, core: core);
+      await openTab(tester, S.tallyTab);
+      await tester.tap(find.byKey(const ValueKey('tally-inbox')));
+      await tester.pumpAndSettle();
+      expect(find.text('VFV — 4 units · cost CA\$110.00'), findsOneWidget);
+      expect(find.text('XEQT — 2 units · cost not read — priced when accepted'), findsOneWidget);
+    });
+  });
+
   group('memories', () {
     Future<void> openMemories(WidgetTester tester, {bool french = false}) async {
       await openTab(tester, S.tallyTab, french: french);

@@ -662,7 +662,7 @@ class _Bubble extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: Space.xs),
                   child: Text(
-                    w,
+                    context.t(investWarningMessage(w)),
                     style: TextStyle(color: t.warn, fontSize: TypeScale.bodySmall),
                   ),
                 ),
@@ -864,6 +864,66 @@ class _IdeaDetails extends StatelessWidget {
   }
 }
 
+class _ExtractionDetails extends StatelessWidget {
+  const _ExtractionDetails({required this.payload});
+  final String payload;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    final decoded = () {
+      try {
+        return jsonDecode(payload);
+      } on FormatException {
+        return null;
+      }
+    }();
+    if (decoded is! Map || decoded['positions'] is! List) return const SizedBox.shrink();
+    final rows = (decoded['positions'] as List).whereType<Map>().toList();
+    final style = TextStyle(color: t.text2, fontSize: TypeScale.bodySmall, height: 1.35);
+    String line(Map row) {
+      final symbol = row['symbol']?.toString() ?? '';
+      final quantity = row['quantity']?.toString() ?? '';
+      final cost = row['avgCost']?.toString() ?? '';
+      final currency = row['currency']?.toString() ?? '';
+      if (cost.isEmpty) {
+        return context.tf(InvestTally.extractionRowNoCost, {
+          'symbol': symbol,
+          'quantity': quantity,
+        });
+      }
+      var shownCost = cost;
+      if (currency.length == 3) {
+        try {
+          shownCost = formatMoney(cost, currency, french: context.isFrench);
+        } on FormatException {
+          // A malformed stored card still renders its raw digits; it must not
+          // take the review inbox down.
+        } on ArgumentError {
+          // An unknown currency code is malformed card data, not a crash.
+        }
+      }
+      return context.tf(InvestTally.extractionRowCost, {
+        'symbol': symbol,
+        'quantity': quantity,
+        'cost': shownCost,
+      });
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final row in rows.take(6)) Text(line(row), style: style),
+          if (rows.length > 6)
+            Text(context.tf(InvestTally.extractionMore, {'n': '${rows.length - 6}'}), style: style),
+        ],
+      ),
+    );
+  }
+}
+
 /// The review inbox: everything Tally or the daily check proposed,
 /// waiting for a yes. Nothing applies until the holder accepts it.
 class InboxScreen extends StatelessWidget {
@@ -920,6 +980,7 @@ class InboxScreen extends StatelessWidget {
                         const SizedBox(height: Space.xs),
                         Text(s.title, style: const TextStyle(fontWeight: FontWeight.w600)),
                         if (s.kind == 'idea') _IdeaDetails(payload: s.payload),
+                        if (s.kind == 'extraction') _ExtractionDetails(payload: s.payload),
                         const SizedBox(height: Space.md),
                         Wrap(
                           spacing: Space.sm,

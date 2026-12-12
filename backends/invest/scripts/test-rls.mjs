@@ -99,7 +99,9 @@ if (!env.PGHOST) {
   run(bin("initdb"), ["-D", dataDir, "-U", "postgres", "-E", "UTF8", "--locale=C"], {
     stdio: "ignore",
   });
-  run(bin("pg_ctl"), ["-D", dataDir, "-o", `-p ${port}`, "-w", "start"], { stdio: "ignore" });
+  run(bin("pg_ctl"), ["-D", dataDir, "-o", `-p ${port} -k ${dataDir}`, "-w", "start"], {
+    stdio: "ignore",
+  });
   ownServer = true;
 }
 

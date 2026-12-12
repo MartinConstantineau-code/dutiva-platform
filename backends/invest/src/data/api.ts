@@ -3,7 +3,7 @@
  * Postgres; domain objects are camelCase at the boundary. Reads fail loudly:
  * every query returns a ReadResult, never a silent empty book.
  */
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { PlanBreak } from "./charterTypes.ts";
 import { fromScaled, toScaled } from "./fx.ts";
 import type {

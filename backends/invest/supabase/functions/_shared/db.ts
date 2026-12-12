@@ -91,7 +91,11 @@ export interface BookInputs {
   activeSymbols: string[];
 }
 
-export async function loadBook(sb: SupabaseClient, userId: string): Promise<BookInputs> {
+export async function loadBook(
+  sb: SupabaseClient,
+  userId: string,
+  extraSymbols: string[] = [],
+): Promise<BookInputs> {
   /* created_at order keeps accounts[0] — the book base currency — stable
      across sweeps. */
   const { data: accountRows, error: accountErr } = await sb
@@ -103,17 +107,51 @@ export async function loadBook(sb: SupabaseClient, userId: string): Promise<Book
   const accounts = (accountRows ?? []).map((r) =>
     mapAccount(r as unknown as Record<string, unknown>),
   );
-  const [positions, watch] = await Promise.all([
+  const [positions, watch, strategyRows, thesisRows] = await Promise.all([
     rows(sb, "invest_positions", userId, mapPosition),
     rows(sb, "invest_watchlist", userId, mapWatchItem),
+    sb.from("invest_strategies").select("scope").eq("user_id", userId),
+    sb.from("invest_theses").select("asset_class, symbol").eq("user_id", userId),
   ]);
+  if (strategyRows.error) throw new Error(`invest_strategies:${strategyRows.error.message}`);
+  if (thesisRows.error) throw new Error(`invest_theses:${thesisRows.error.message}`);
 
-  // Snapshots: shared feed rows ∪ owner-scoped manual marks (manual wins).
-  const { data: feed, error: feedErr } = await sb
-    .from("invest_market_snapshots")
-    .select(exactSelect("invest_market_snapshots"))
-    .neq("source", "manual");
-  if (feedErr) throw new Error(`invest_market_snapshots:${feedErr.message}`);
+  /* Snapshots: the shared feed rows this book can actually evaluate ∪
+     owner-scoped manual marks (manual wins). Loading every holder's feed
+     row made every sweep, chat turn and order grow with the shared market
+     table. Strategy scopes and check-ups count even when the symbol is not
+     held or watched; callers such as test-scan pass their probe symbols in
+     extraSymbols. */
+  const feedSymbols = new Set<string>();
+  for (const p of positions) feedSymbols.add(p.symbol);
+  for (const w of watch) feedSymbols.add(w.symbol);
+  for (const row of strategyRows.data ?? []) {
+    const scope = (row as { scope?: { symbols?: unknown } }).scope;
+    if (!Array.isArray(scope?.symbols)) continue;
+    for (const s of scope.symbols) {
+      const symbol = String(s ?? "").trim().toUpperCase();
+      if (symbol) feedSymbols.add(symbol);
+    }
+  }
+  for (const row of thesisRows.data ?? []) {
+    const symbol = String((row as { symbol?: unknown }).symbol ?? "").trim().toUpperCase();
+    if (symbol) feedSymbols.add(symbol);
+  }
+  for (const raw of extraSymbols) {
+    const symbol = raw.trim().toUpperCase();
+    if (symbol) feedSymbols.add(symbol);
+  }
+  const feed: Record<string, unknown>[] = [];
+  const symbols = [...feedSymbols];
+  for (let i = 0; i < symbols.length; i += 100) {
+    const { data, error } = await sb
+      .from("invest_market_snapshots")
+      .select(exactSelect("invest_market_snapshots"))
+      .neq("source", "manual")
+      .in("symbol", symbols.slice(i, i + 100));
+    if (error) throw new Error(`invest_market_snapshots:${error.message}`);
+    feed.push(...((data ?? []) as unknown as Record<string, unknown>[]));
+  }
   const { data: manual, error: manualErr } = await sb
     .from("invest_market_snapshots")
     .select(exactSelect("invest_market_snapshots"))
