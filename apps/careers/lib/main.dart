@@ -78,8 +78,10 @@ Future<void> main() async {
 /// made once per install and lives only in the platform's secure store;
 /// losing it means a fresh sync, never lost data.
 Future<Workspace> _boot() async {
-  await RustLibCareers.init();
+  // Read synchronously: Flutter's path URLs can consume the fragment while
+  // the first awaited bridge initialization is still in flight.
   final emailedLink = kIsWeb ? signInLink() : null;
+  await RustLibCareers.init();
   registerWellnessFontLicenses(); // Lora
   if (_supabaseUrl.isEmpty || _anonKey.isEmpty) throw const NotConfigured();
   final CareersCore core;
