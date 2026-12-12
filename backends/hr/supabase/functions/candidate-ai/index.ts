@@ -12,7 +12,7 @@ import {
 import { createReplyDeltaExtractor } from '../_shared/replyDelta.ts'
 import { isInternalDutivaAccount } from '../_shared/adminAccess.ts'
 import {
-  SYSTEM_PROMPTS,
+  systemPrompt,
   buildCandidateRepairNote,
   buildUserMessage,
   CANDIDATE_FALLBACK_EN,
@@ -841,6 +841,12 @@ const handler = async (req: Request) => {
     return json({ threads: data ?? [] })
   }
   if (kind === 'chat_thread_new') {
+    const { count, error: countError } = await authenticated.adminClient
+      .from('candidate_chat_threads')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', authenticated.user.id)
+    if (countError) return json({ error: countError.message }, 500)
+    if ((count ?? 0) >= 200) return json({ error: 'thread_limit', code: 'thread_limit' }, 429)
     const { data, error } = await authenticated.adminClient
       .from('candidate_chat_threads')
       .insert({ user_id: authenticated.user.id, title: null })
@@ -851,8 +857,8 @@ const handler = async (req: Request) => {
   }
 
   /* History read/clear/feedback need no model and cost no rail — they run
-     through this function so the table's only writer is this code path (a
-     client can't file its own 'assistant' rows under the owner policy). */
+     through this function so the table's only writer is this code path; RLS
+     leaves the client read-only (migration 0271). */
   if (kind === 'chat_history') {
     const limit =
       typeof body['limit'] === 'number' && Number.isInteger(body['limit'])
@@ -1012,13 +1018,14 @@ const handler = async (req: Request) => {
   if (activeRoute instanceof Response) return activeRoute
 
   /* Build prompt and call model */
-  const systemPrompt = SYSTEM_PROMPTS[feature]
+  const language = payloadCheck.value.language
+  const prompt = systemPrompt(feature, language)
   const userMessage = buildUserMessage(feature, payloadCheck.value)
 
   const modelResult = await callModel(
     activeRoute.route,
     activeRoute.provider,
-    systemPrompt,
+    prompt,
     userMessage,
   )
   if (modelResult instanceof Response) return modelResult

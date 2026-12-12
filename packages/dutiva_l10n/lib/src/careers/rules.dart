@@ -30,6 +30,11 @@ abstract final class CareersRules {
       'Vous avez déjà postulé à ce poste.',
     ),
     'blank_resume': Msg('Add your résumé first', 'Ajoutez d’abord votre CV'),
+    'blank_job': Msg(
+      // [FR self-authored]
+      'Paste the job’s title and description first.',
+      'Collez d’abord le titre et la description du poste.',
+    ),
     'not_found': Msg(
       // [FR self-authored]
       'That’s no longer here.',

@@ -117,6 +117,24 @@ last write times) that must precede any archive/export/delete migration.
 `backends/hr/scripts/check_legacy_boundary.py` is the static regression
 check: no new `invest_*`, `health_*` or `pr_*` table may be added to HR.
 
+## HR/Careers candidate-agent contract
+
+Careers' candidate-facing writes are narrow. `candidate-ai` is the only
+writer of server Claire threads/messages; migration
+`0271_candidate_server_write_truth.sql` leaves authenticated candidates
+read-only on those tables. Discovered jobs are likewise read-only to
+clients. `candidate-job-agent` scans on demand only after
+`claim_candidate_agent_scan` (migration `0270`, ten minutes per candidate),
+scores only successful answers, and submits exactly a `needs_review`
+package through the reservation guard. A Greenhouse submission first reads
+the public form's required questions: anything beyond truthful basics is
+`manual_required`, never invented; definitive Greenhouse 4xx answers
+settle `failed`, while redirects, throttling/conflict/timeout, 5xx and
+lost responses stay `unconfirmed` rather than instructing a resend.
+Migration `0269` moves legacy `queued` packages with no reservation back
+to `needs_review` so a reservation never strands them outside candidate
+control.
+
 ## Wellness's social-feed contract
 
 The Wellness project owns the community schema and `community-submit`; this

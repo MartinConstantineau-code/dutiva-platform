@@ -8,17 +8,17 @@ import 'package:dutiva_web/web_vault.dart';
 export 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
 
 /// Opens Careers' core in the browser.
-Future<CareersCore> openWebCore({required String supabaseUrl, required String anonKey}) =>
-    openProductWebVault<CareersCore>(
-      name: 'careers',
-      dbPath: '/careers.db',
-      open: (dbPath, key) => CareersCore.openCareers(
-        dbPath: dbPath,
-        key: key,
-        supabaseUrl: supabaseUrl,
-        anonKey: anonKey,
-      ),
-      restore: (path, bytes) => CareersCore.restoreVaultSnapshot(dbPath: path, bytes: bytes),
-      snapshot: (core) => core.vaultSnapshot(),
-      changes: (core) => core.vaultChanges(),
-    );
+Future<CareersCore> openWebCore({
+  required String supabaseUrl,
+  required String anonKey,
+  bool takeOver = false,
+}) => openProductWebVault<CareersCore>(
+  name: 'careers',
+  dbPath: '/careers.db',
+  open: (dbPath, key) =>
+      CareersCore.openCareers(dbPath: dbPath, key: key, supabaseUrl: supabaseUrl, anonKey: anonKey),
+  restore: (path, bytes) => CareersCore.restoreVaultSnapshot(dbPath: path, bytes: bytes),
+  snapshot: (core) => core.vaultSnapshot(),
+  changes: (core) => core.vaultChanges(),
+  takeOver: takeOver,
+);

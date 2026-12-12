@@ -271,8 +271,8 @@ pub(crate) fn careers_package_out(
 
 pub use dutiva_types::careers::{
     CareersAgentScan, CareersBoardFilter, CareersChatLine, CareersClaireMessage,
-    CareersClaireReply, CareersClaireThread, CareersClaireTurn, CareersFacets, CareersOwnModel,
-    CareersPosting, CareersResumeFields, CareersToolResult,
+    CareersClaireReply, CareersClaireSource, CareersClaireThread, CareersClaireTurn, CareersFacets,
+    CareersOwnModel, CareersPosting, CareersResumeFields, CareersToolResult,
 };
 
 // flutter_rust_bridge's mirrors compile-check these shared Careers records
@@ -406,6 +406,15 @@ pub struct _CareersClaireMessage {
     pub at: Option<String>,
 }
 
+/// One source Claire's answer named.
+#[frb(mirror(CareersClaireSource))]
+pub struct _CareersClaireSource {
+    /// What it is, in plain words.
+    pub label: String,
+    /// Where it opens, when there is a link.
+    pub url: Option<String>,
+}
+
 /// What a send gave back.
 #[frb(mirror(CareersClaireReply))]
 pub struct _CareersClaireReply {
@@ -419,8 +428,8 @@ pub struct _CareersClaireReply {
     pub others: bool,
     /// Up to three short things to ask next.
     pub suggests: Vec<String>,
-    /// Where her answer came from, as the server named it.
-    pub sources: Vec<String>,
+    /// Where her answer came from, with its link when there is one.
+    pub sources: Vec<CareersClaireSource>,
 }
 
 /// One conversation with Claire.
@@ -736,10 +745,16 @@ impl CareersCore {
         job_description: String,
         requirements: Vec<String>,
         resume: String,
+        lang: String,
     ) -> Result<CareersToolResult, Failure> {
-        Ok(self
-            .0
-            .careers_tool(&tool, &job_title, &job_description, &requirements, &resume)?)
+        Ok(self.0.careers_tool(
+            &tool,
+            &job_title,
+            &job_description,
+            &requirements,
+            &resume,
+            &lang,
+        )?)
     }
     /// Where Claire thinks: `dutiva`, `device` or `own`.
     pub fn careers_claire_brain(&self) -> Result<String, Failure> {

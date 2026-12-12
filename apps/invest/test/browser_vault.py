@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 from shutil import which
 from threading import Thread
+import time
 import unittest
 
 from playwright.sync_api import sync_playwright
@@ -500,6 +501,26 @@ class BrowserVaultTests(unittest.TestCase):
         self.assertEqual(other.evaluate("async () => [...await dutivaVault('invest').load()]"), original)
         self.assert_fixture_opens()
 
+    def test_a_second_tab_hears_open_elsewhere_without_a_timer(self):
+        self.assertTrue(self.page.evaluate("dutivaVault('invest').claim(false)"))
+        other = self.context.new_page()
+        try:
+            other.goto(self.url)
+            started = time.monotonic()
+            self.assertFalse(other.evaluate("dutivaVault('invest').claim(false)"))
+            self.assertLess(time.monotonic() - started, 1.0)
+        finally:
+            other.close()
+
+    def test_a_waiting_tab_can_claim_once_the_open_one_closes(self):
+        self.assertTrue(self.page.evaluate("dutivaVault('invest').claim(false)"))
+        other = self.context.new_page()
+        other.goto(self.url)
+        self.assertFalse(other.evaluate("dutivaVault('invest').claim(false)"))
+        self.page.close()
+        other.wait_for_event('framenavigated', timeout=3000)
+        self.assertTrue(other.evaluate("dutivaVault('invest').claim(false)"))
+        other.close()
 
     def test_takeover_waits_for_the_losing_window_final_flush(self):
         self.page.evaluate(SAVE_FIXTURE)

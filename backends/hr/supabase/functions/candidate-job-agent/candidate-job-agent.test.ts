@@ -11,6 +11,7 @@ import {
   resolveSubmitChannel,
   stripHtml,
   validateAction,
+  unsupportedRequiredGreenhouseFields,
   validateApplicationId,
   type AgentSettings,
   type DiscoveredPosting,
@@ -177,11 +178,46 @@ describe('normalizeGreenhouse', () => {
     expect(postings[0]).toMatchObject({
       source: 'greenhouse',
       external_id: '1234',
-      company: 'Acme Co',
+      company: 'acme-co',
       title: 'HR Coordinator',
       location: 'Montreal, QC',
       description: 'Coordinate hiring.',
     })
+  })
+
+
+  it('uses the board’s own company name when provided', () => {
+    const postings = normalizeGreenhouse(
+      {
+        jobs: [
+          {
+            id: 1234,
+            title: 'HR Coordinator',
+            company_name: 'Acme Corporation',
+            absolute_url: 'https://boards.greenhouse.io/acme/jobs/1234',
+          },
+        ],
+      },
+      'acme-co',
+    )
+    expect(postings[0]?.company).toBe('Acme Corporation')
+  })
+
+  it('drops non-HTTPS posting links', () => {
+    const postings = normalizeGreenhouse(
+      {
+        jobs: [
+          {
+            id: 1234,
+            title: 'HR Coordinator',
+            absolute_url: 'javascript:alert(1)',
+          },
+        ],
+      },
+      'acme-co',
+    )
+    expect(postings[0]?.url).toBe('')
+    expect(postings[0]?.apply_url).toBeNull()
   })
 
   it('handles an empty payload', () => {
@@ -284,5 +320,47 @@ describe('validateAction / validateApplicationId', () => {
   it('requires a uuid application id', () => {
     expect(validateApplicationId('8b2f1f60-7f1d-4b3b-9b1f-7c1d0f2a3b4c').ok).toBe(true)
     expect(validateApplicationId('nope').ok).toBe(false)
+    expect(validateApplicationId('8b2f1f607f1d4b3b9b1f7c1d0f2a3b4c').ok).toBe(false)
+    expect(validateApplicationId('8b2f1f60-7f1d-4b3b-9b1f-7c1d0f2a3b4c/extra').ok).toBe(false)
+  })
+})
+
+describe('unsupportedRequiredGreenhouseFields', () => {
+  const basic = new Set(['first_name', 'last_name', 'email', 'phone', 'resume_text', 'cover_letter_text'])
+
+  it('accepts the standard truthful fields, including a résumé text alternative', () => {
+    expect(
+      unsupportedRequiredGreenhouseFields(
+        {
+          questions: [
+            { label: 'First Name', required: true, fields: [{ name: 'first_name' }] },
+            {
+              label: 'Resume/CV',
+              required: true,
+              fields: [{ name: 'resume' }, { name: 'resume_text' }],
+            },
+          ],
+        },
+        basic,
+      ),
+    ).toEqual([])
+  })
+
+  it('names required custom questions instead of inventing answers', () => {
+    expect(
+      unsupportedRequiredGreenhouseFields(
+        {
+          questions: [
+            {
+              label: 'Are you authorized to work in Canada?',
+              required: true,
+              fields: [{ name: 'question_123' }],
+            },
+            { label: 'Anything else?', required: false, fields: [{ name: 'question_456' }] },
+          ],
+        },
+        basic,
+      ),
+    ).toEqual(['Are you authorized to work in Canada?'])
   })
 })

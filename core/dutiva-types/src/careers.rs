@@ -131,6 +131,15 @@ pub struct CareersClaireMessage {
     pub at: Option<String>,
 }
 
+/// One source Claire's answer named.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CareersClaireSource {
+    /// What it is, in plain words.
+    pub label: String,
+    /// Where it opens, when there is a link.
+    pub url: Option<String>,
+}
+
 /// What a send gave back.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct CareersClaireReply {
@@ -144,8 +153,8 @@ pub struct CareersClaireReply {
     pub others: bool,
     /// Up to three short things to ask next.
     pub suggests: Vec<String>,
-    /// Where her answer came from, as the server named it.
-    pub sources: Vec<String>,
+    /// Where her answer came from, with its link when there is one.
+    pub sources: Vec<CareersClaireSource>,
 }
 
 /// One conversation with Claire.

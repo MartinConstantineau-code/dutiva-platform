@@ -56,9 +56,17 @@ titles) with Wellness's feature tokens alongside for the banner's colours
   `/careers/portal/jobs/<id>/apply`, which redirects to
   `careers.dutiva.ca/app/jobs/<id>/apply` (`portalLink`); the app opens that
   posting and its apply form over the board, after signing in if needed.
-- **Sign-in with an emailed code**; a new email makes the account. There
-  is no demo. Open in another window or tab, the browser says so and
-  offers Use it here (`takeOverVault`).
+  Android App Links and iOS Universal Links carry the same addresses into
+  the installed app while it runs (`incoming_links.dart`); the hosted
+  association files are deployed under `/.well-known`, with the release
+  signing fingerprint and Apple team ID still placeholders until the
+  release credentials are registered.
+- **Sign-in with an emailed code or link**; a new email makes the account.
+  The code request names `/app`, the emailed link's fragment is read once
+  and removed from the address bar, and a refused or expired link is said
+  on the sign-in card. A link that arrives while the app runs signs in
+  only while signed out. There is no demo. Open in another window or tab,
+  the browser says so and offers Use it here (`takeOverVault`).
 - **Four destinations**: Browse jobs, Applications, Claire, Profile. A
   bottom bar on phones (the Cupertino tab bar on iOS), a navigation rail
   on wide windows; each tab keeps its own stack. Settings, the AI tools and
@@ -100,9 +108,15 @@ titles) with Wellness's feature tokens alongside for the banner's colours
   (`greenhouse:name`, `lever:name`), roles, places, remote, the lowest
   match, the daily cap, and whether it waits for approval or applies on the
   candidate's behalf (said in those words when chosen). Run a search now;
-  what it prepared, with approve and send, skip, or open the posting.
+  what it prepared, with approve and send, skip, or open the posting. A
+  package being sent says so and cannot be sent or skipped again; the log
+  carries its channel, outcome time and failure. Required Greenhouse
+  questions the truthful basics cannot answer are never invented: the
+  package is marked for applying by hand.
 - **Settings**: language, theme, sensory and access, download all their
-  data as one JSON file, delete the profile and its applications, delete
+  data as one JSON file (after a best-effort sync the server's rows, read
+  page by page, plus conversations kept only on this device; cancelling
+  the save says nothing was exported), delete the profile and its applications, delete
   the whole HR/Careers account (confirmed first, online; organization-
   owned HR records stay behind and the device is wiped), help offered by
   email and never required, and sign out.
@@ -126,8 +140,9 @@ Look now and "What Claire did". The `CorePort` calls are named
 
 | File | What it holds |
 |---|---|
-| `lib/main.dart` | Boot: preferences before the first frame, the key in the secure store, the web vault in the browser, `CareersCore.openCareers`. |
-| `lib/app.dart` | `CareersApp`, `Prefs` (language, theme, access), the boot states. |
+| `lib/main.dart` | Boot: preferences before the first frame, the key in the secure store, the web vault in the browser, `CareersCore.openCareers`, the emailed sign-in fragment. |
+| `lib/app.dart` | `CareersApp`, `Prefs` (language, theme, access), the boot states, links arriving while the app runs. |
+| `lib/incoming_links.dart`, `lib/sign_in_link*.dart` | Android/iOS app links and the web sign-in fragment. |
 | `lib/workspace.dart` | `Workspace`: the stage, the profile and applications as the core holds them, sync with a quiet notice. |
 | `lib/core_port.dart` | `CorePort` and `BridgeCore`: every call the screens make. |
 | `lib/shell.dart` | The four destinations, a bar or a rail. |
@@ -140,7 +155,7 @@ Look now and "What Claire did". The `CorePort` calls are named
 | `lib/assistant.dart` | Claire's suggestions in Careers' words (`careersLook`) for the shared screens of `dutiva_assistant`: the question and the packages waiting on the board, the settings in Settings. |
 | `lib/settings.dart` | `SettingsScreen`: preferences, the export, deleting the profile, deleting the account, help, signing out. |
 | `lib/ui.dart` | The shared widgets, `failureWords`, `confirm`, haptics. |
-| `test/fake_core.dart`, `test/app_test.dart` | The in-memory fake (a profile before applying, once per posting, a withdrawn one closed, the crisis rule before any model) and 24 tests: the board's family opening (brand, welcome, Claire's corner, the end, the theme switch); the sign-in bar's language and theme switches; Ctrl+2 and back; a web board link read (`portalLink`); opened at Apply through signing in (French); sign-in by code; the board filtered, a posting, applying needing a profile and the résumé read from a file; applying once then withdrawing; Claire coaching and a crisis reaching no model (each at phone and laptop, English and French, light and dark); Claire on this device; the tools and the score's hedge; the tools asking for a résumé; the agent (a bad board refused, a search run) on a laptop in dark; Claire's suggestions (asked once then a package sent by the tap, skipped in French and dark) and auto-apply on consent (asked in its words, refused then agreed, a higher limit asking again, stopped in one tap); settings (export, delete, sign out); offline in French and dark. |
+| `test/fake_core.dart`, `test/app_test.dart` | The in-memory fake (a profile before applying, once per posting, a withdrawn one closed, the crisis rule before any model) and 33 tests: the board's family opening (brand, welcome, Claire's corner, the end, the theme switch); the sign-in bar's language and theme switches; Ctrl+2 and back; web board and device links read (`portalLink`, `isCareersLink`); opened at Apply through signing in (French) or while the app runs; sign-in by code or link, a refused link, resend and six-digit verification; the board filtered, a posting, applying needing a profile and the résumé read from a file; applying once then withdrawing; Claire coaching and a crisis reaching no model (each at phone and laptop, English and French, light and dark); Claire on this device; the tools and the score's hedge; the tools asking for a résumé or a job's title and description, answered in the app's language; an invalid years entry refused; the agent (a bad board refused, a search run) on a laptop in dark; a queued package unable to send twice, with its outcome shown; Claire's suggestions (asked once then a package sent by the tap, skipped in French and dark) and auto-apply on consent (asked in its words, refused then agreed, a higher limit asking again, stopped in one tap); settings (export, cancelling its save, delete, sign out); offline in French and dark. |
 
 ## The web app
 
@@ -154,7 +169,10 @@ headers
 posting's Apply link still opens at the posting (`portalLink` reads
 `/app/jobs/<id>[/apply]`).
 `tool/check_pwa.dart` keeps `apps/careers/web` an installable, offline web
-app.
+app. Its `.well-known/assetlinks.json` and
+`.well-known/apple-app-site-association` are routed by the one deploy for
+native app links; both intentionally carry placeholders until the release
+signing fingerprint and Apple team ID are known.
 
 ## Android and iOS
 
@@ -164,7 +182,9 @@ build file follows Invest's: the NDK the Rust core is built with, Android
 `DUTIVA_UPLOAD_*`, nothing backed up). The launcher and adaptive
 icons are the briefcase (`tool/brand_icons.py careers`), with a themed monochrome
 variant; the launch screen is the shared light or dark page with the app's
-mark. iOS carries the same mark and launch screen. Under the assistant's settings, "Sync while the
+mark. iOS carries the same mark and launch screen. A native Careers link is
+read both when it cold-starts the app (`app_links`' initial link) and when it
+arrives while the app is already running. Under the assistant's settings, "Sync while the
 app is closed" schedules the look about once an hour on Android and through BGTaskScheduler on iOS, which chooses when it runs (synced first), and "Tell me
 when a suggestion waits" a quiet notification, never what it is
 (`lib/background_look.dart`, `dutiva_notice`; [ADR-0034](../adr/0034-assistant-autonomy.md)).

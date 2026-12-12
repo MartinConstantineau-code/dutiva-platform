@@ -54,20 +54,20 @@ abstract final class CareersClaire {
   static const brainDutiva = Msg('Dutiva', 'Dutiva');
   static const brainDutivaNote = Msg(
     // [FR self-authored]
-    'Dutiva’s servers in Canada. Claire sees your profile and applications to coach you.',
-    'Les serveurs de Dutiva au Canada. Claire voit votre profil et vos candidatures pour vous accompagner.',
+    'Dutiva’s servers. Claire sees your profile, résumé excerpt, applications and job-search agent to coach you.',
+    'Les serveurs de Dutiva. Claire voit votre profil, un extrait de votre CV, vos candidatures et votre agent de recherche pour vous accompagner.',
   );
   static const brainDevice = Msg('This device', 'Cet appareil'); // [FR self-authored]
   static const brainDeviceNote = Msg(
     // [FR self-authored]
-    'A model on this device. Nothing you say leaves it; she sees only the conversation.',
-    'Un modèle sur cet appareil. Rien de ce que vous dites n’en sort; elle ne voit que la conversation.',
+    'A model on this device. Nothing you say leaves it; it sees the conversation, and profile fields only if you share them. Dutiva does not check its replies.',
+    'Un modèle sur cet appareil. Rien de ce que vous dites n’en sort; il voit la conversation, et les champs du profil seulement si vous les partagez. Dutiva ne vérifie pas ses réponses.',
   );
   static const brainOwn = Msg('Your own model', 'Votre propre modèle'); // [FR self-authored]
   static const brainOwnNote = Msg(
     // [FR self-authored]
-    'A model you run or a provider you chose, with your own key, kept on this device.',
-    'Un modèle que vous faites fonctionner ou un fournisseur que vous avez choisi, avec votre propre clé, gardée sur cet appareil.',
+    'A model you run or a provider you chose, with your own key kept on this device. It sees the conversation, and profile fields only if you share them. Dutiva does not check its replies.',
+    'Un modèle que vous faites fonctionner ou un fournisseur que vous avez choisi, avec votre propre clé gardée sur cet appareil. Il voit la conversation, et les champs du profil seulement si vous les partagez. Dutiva ne vérifie pas ses réponses.',
   );
   static const safetyNote = Msg(
     // [FR self-authored]

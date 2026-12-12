@@ -89,10 +89,21 @@ abstract final class CareersCommon {
   static const code = Msg('6-digit code', 'Code à 6 chiffres');
   static const verify = Msg('Verify code', 'Vérifier le code');
   static const otherEmail = Msg('Use a different email', 'Utiliser un autre courriel');
+  static const resendCode = Msg('Send a new code', 'Envoyer un nouveau code'); // [FR self-authored]
   static const badEmail = Msg(
     // [FR self-authored]
     'Enter a valid email.',
     'Entrez un courriel valide.',
+  );
+  static const linkExpired = Msg(
+    // [FR self-authored]
+    'That sign-in link was already used or ran out. Ask for a new code.',
+    'Ce lien de connexion a déjà été utilisé ou a expiré. Demandez un nouveau code.',
+  );
+  static const badLink = Msg(
+    // [FR self-authored]
+    'That sign-in link could not be used. Ask for a new code.',
+    'Ce lien de connexion n’a pas pu être utilisé. Demandez un nouveau code.',
   );
   static const badCode = Msg(
     // [FR self-authored]

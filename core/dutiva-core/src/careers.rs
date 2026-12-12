@@ -36,10 +36,8 @@ pub(crate) fn invalid(code: &str) -> CoreError {
     CoreError::InvalidCareers(code.to_owned())
 }
 
-/// The most postings a sync keeps (newest first).
-const POSTINGS_KEPT: u32 = 500;
-/// The most of the candidate's applications a sync reads.
-const APPLICATIONS_KEPT: u32 = 500;
+/// `PostgREST`'s page size while a sync reads whole owned/public sets.
+const SYNC_PAGE: usize = 1000;
 /// Self-reported years of experience stop here (the web's bound: a full
 /// career from about 16; anything past it is a typing slip).
 pub const MAX_YEARS_EXPERIENCE: u32 = 60;
@@ -635,6 +633,10 @@ impl<'a> CareersCoreRef<'a> {
         self.core.sign_out()
     }
 
+    pub(crate) fn sync_all(&self) -> Result<crate::api::SyncReport> {
+        self.core.sync()
+    }
+
     pub(crate) fn brain_of(&self, slot: &crate::brain::BrainSlot) -> Result<String> {
         self.core.brain_of(slot)
     }
@@ -817,11 +819,20 @@ impl CareersCoreRef<'_> {
         let mut out: Vec<CareersApplication> = rows
             .into_iter()
             .map(|(v, sync)| {
+                let applied_posting = s(&v, "job_posting_id");
                 let posting = self
                     .db()
-                    .careers_get(Kind::Posting, &s(&v, "job_posting_id"))
+                    .careers_get(Kind::Posting, &applied_posting)
                     .ok()
                     .flatten()
+                    .or_else(|| {
+                        self.db()
+                            .careers_all(Kind::Posting)
+                            .ok()?
+                            .into_iter()
+                            .map(|(p, _)| p)
+                            .find(|p| s(p, "slug") == applied_posting)
+                    })
                     .map(|p| posting_of(&p));
                 let status = opt(&v, "status").unwrap_or_else(|| "submitted".into());
                 CareersApplication {
@@ -881,7 +892,10 @@ impl CareersCoreRef<'_> {
             .db()
             .careers_all(Kind::Application)?
             .iter()
-            .any(|(v, _)| s(v, "job_posting_id") == posting_id)
+            .any(|(v, _)| {
+                let applied = s(v, "job_posting_id");
+                applied == posting.id || (!posting.slug.is_empty() && applied == posting.slug)
+            })
         {
             return Err(invalid("already_applied"));
         }
@@ -899,7 +913,7 @@ impl CareersCoreRef<'_> {
             Kind::Application,
             &id,
             &json!({
-                "id": id, "candidate_id": profile.id, "job_posting_id": posting_id,
+                "id": id, "candidate_id": profile.id, "job_posting_id": posting.id,
                 "cover_letter": cover_letter, "submitted_resume": resume,
                 "status": "submitted", "_new": true,
             }),
@@ -954,6 +968,22 @@ impl CareersCoreRef<'_> {
             other => other,
         }?;
         Ok(rows.as_array().cloned().unwrap_or_default())
+    }
+
+    /// Reads every row of a stably ordered query, one page at a time.
+    pub(crate) fn careers_read_all(&self, session: &mut Session, path: &str) -> Result<Vec<Value>> {
+        let mut all = Vec::new();
+        loop {
+            let page = self.careers_read(
+                session,
+                &format!("{path}&limit={SYNC_PAGE}&offset={}", all.len()),
+            )?;
+            let n = page.len();
+            all.extend(page);
+            if n < SYNC_PAGE {
+                return Ok(all);
+            }
+        }
     }
 
     /// Careers' step of a sync: the queued changes (oldest first), then
@@ -1029,7 +1059,7 @@ impl CareersCoreRef<'_> {
                     self.remote.patch_rows(
                         t,
                         &format!(
-                            "/rest/v1/{}?id=eq.{}&status=in.(needs_review,queued)",
+                            "/rest/v1/{}?id=eq.{}&status=eq.needs_review",
                             kind.table(),
                             Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
                         ),
@@ -1063,25 +1093,25 @@ impl CareersCoreRef<'_> {
             .and_then(|p| p["id"].as_str())
             .and_then(|i| Uuid::parse_str(i).ok());
         let applications = match mine {
-            Some(profile) => self.careers_read(
+            Some(profile) => self.careers_read_all(
                 session,
                 &format!(
                     "/rest/v1/{}?select=id,candidate_id,job_posting_id,status,cover_letter,\
                      submitted_resume,applied_at,updated_at&candidate_id=eq.{profile}\
-                     &order=applied_at.desc&limit={APPLICATIONS_KEPT}",
+                     &order=applied_at.desc,id.desc",
                     Kind::Application.table()
                 ),
             )?,
             None => Vec::new(),
         };
         self.db().careers_apply(Kind::Application, &applications)?;
-        let postings = self.careers_read(
+        let postings = self.careers_read_all(
             session,
             &format!(
                 "/rest/v1/{}?select=id,slug,organization_name,title,department,location,type,\
                  description,requirements,responsibilities,benefits,salary_min::text,\
                  salary_max::text,salary_period,employer_blurb,status,posted_date,closing_date\
-                 &order=posted_date.desc.nullslast&limit={POSTINGS_KEPT}",
+                 &order=posted_date.desc.nullslast,id.desc",
                 Kind::Posting.table()
             ),
         )?;
@@ -1102,13 +1132,13 @@ impl CareersCoreRef<'_> {
             row["id"] = row["user_id"].clone();
         }
         self.db().careers_apply(Kind::AgentSettings, &settings)?;
-        let packages = self.careers_read(
+        let packages = self.careers_read_all(
             session,
             &format!(
                 "/rest/v1/{}?select=id,discovered_job_id,status,tailored_resume,cover_letter,\
                  match_score,channel,submitted_at,response,error,created_at,\
                  candidate_discovered_jobs(company,title,location,url,apply_url,source)\
-                 &order=created_at.desc&limit=200",
+                 &order=created_at.desc,id.desc",
                 Kind::AgentApplication.table()
             ),
         )?;
@@ -1319,10 +1349,18 @@ mod tests {
                 .unwrap()
                 .to_owned();
             let rows = s.tables.get(&table).cloned().unwrap_or_default();
+            let offset = param(path, "offset")
+                .and_then(|n| n.parse::<usize>().ok())
+                .unwrap_or(0);
+            let limit = param(path, "limit")
+                .and_then(|n| n.parse::<usize>().ok())
+                .unwrap_or(usize::MAX);
             Ok(Value::Array(
                 rows.into_values()
                     .filter(|r| param(path, "user_id").is_none_or(|u| r["user_id"] == u))
                     .filter(|r| param(path, "candidate_id").is_none_or(|c| r["candidate_id"] == c))
+                    .skip(offset)
+                    .take(limit)
                     .collect(),
             ))
         }
@@ -1518,6 +1556,11 @@ mod tests {
             core.careers().careers_apply("p1", None, "", "2026-11-23"),
             Err(CoreError::InvalidCareers(c)) if c == "already_applied"
         ));
+        assert!(matches!(
+            core.careers()
+                .careers_apply("head-baker-p1", None, "", "2026-11-23"),
+            Err(CoreError::InvalidCareers(c)) if c == "already_applied"
+        ));
         let mine = core.careers().careers_applications().unwrap();
         assert_eq!(mine[0].status, "submitted");
         assert!(mine[0].sync.pending && mine[0].may_withdraw);
@@ -1623,6 +1666,8 @@ mod tests {
             .unwrap();
         assert_eq!(r.reply, "Lead with the ovens you ran.");
         assert_eq!(r.suggests, ["Practise the answer"]);
+        assert_eq!(r.sources[0].label, "Your profile");
+        assert_eq!(r.sources[0].url, None);
         let thread = r.thread_id.unwrap();
         assert_eq!(
             core.careers()
@@ -1713,7 +1758,7 @@ mod tests {
         ));
         // A tool over the profile's résumé.
         assert!(matches!(
-            core.careers().careers_tool("match-score", "Baker", "Bread", &[], ""),
+            core.careers().careers_tool("match-score", "Baker", "Bread", &[], "", "en"),
             Err(CoreError::InvalidCareers(c)) if c == "blank_resume"
         ));
         let t = core
@@ -1724,9 +1769,13 @@ mod tests {
                 "Bread",
                 &["Sourdough".into()],
                 "Ten years",
+                "fr",
             )
             .unwrap();
         assert_eq!(t.score, Some(77));
+        assert!(fake.0.lock().unwrap().calls.iter().any(|(name, body)| {
+            name == "candidate-ai" && body["payload"]["language"] == json!("fr")
+        }));
     }
 
     #[test]

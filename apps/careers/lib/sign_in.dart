@@ -41,12 +41,24 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   void initState() {
     super.initState();
+    final linkFailure = widget.workspace.linkFailure;
+    widget.workspace.linkFailure = null;
+    _error = switch ((linkFailure?.kind, linkFailure?.code)) {
+      (FailureKind.rejected, 'link_expired') => CareersCommon.linkExpired,
+      (FailureKind.rejected, _) ||
+      (FailureKind.signedOut, _) when linkFailure != null => CareersCommon.badLink,
+      (FailureKind.offline, _) => CareersCommon.offline,
+      (null, _) => null,
+      _ when linkFailure != null => CareersCommon.failed,
+      _ => null,
+    };
     // A code sent before the browser reloaded the tab: back to entering it.
     final pending = widget.prefs?.pendingCodeEmail;
     if (pending != null) {
       _sentTo = pending;
       _email.text = pending;
     }
+    _code.addListener(() => setState(() {}));
   }
 
   @override
@@ -76,9 +88,14 @@ class _SignInScreenState extends State<SignInScreen> {
     try {
       await widget.workspace.core.requestCode(email);
       unawaited(widget.prefs?.setPendingCode(email));
-      setState(() => _sentTo = email);
+      if (mounted) {
+        setState(() {
+          _sentTo = email;
+          _code.clear();
+        });
+      }
     } on Failure catch (f) {
-      setState(() => _error = _failure(f));
+      if (mounted) setState(() => _error = _failure(f));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -86,6 +103,10 @@ class _SignInScreenState extends State<SignInScreen> {
 
   Future<void> _verify() async {
     final email = _sentTo!;
+    if (_code.text.trim().length != 6) {
+      setState(() => _error = CareersCommon.badCode);
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -168,7 +189,9 @@ class _SignInScreenState extends State<SignInScreen> {
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                     textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => _verify(),
+                    onSubmitted: (_) {
+                      if (_code.text.trim().length == 6) _verify();
+                    },
                     decoration: InputDecoration(
                       labelText: context.t(CareersCommon.code),
                       hintText: '000000',
@@ -178,7 +201,9 @@ class _SignInScreenState extends State<SignInScreen> {
                 const SizedBox(height: Space.md),
                 FilledButton(
                   key: ValueKey(sent ? 'verify' : 'send-code'),
-                  onPressed: _busy ? null : (sent ? _verify : _send),
+                  onPressed: _busy || (sent && _code.text.trim().length != 6)
+                      ? null
+                      : (sent ? _verify : _send),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -213,6 +238,12 @@ class _SignInScreenState extends State<SignInScreen> {
                 ),
                 if (sent) ...[
                   const SizedBox(height: Space.xs),
+                  TextButton.icon(
+                    key: const ValueKey('resend-code'),
+                    onPressed: _busy ? null : _send,
+                    icon: const Icon(LucideIcons.refreshCw, size: 14),
+                    label: Text(context.t(CareersCommon.resendCode)),
+                  ),
                   TextButton.icon(
                     onPressed: _busy
                         ? null

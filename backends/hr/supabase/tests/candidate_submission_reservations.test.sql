@@ -35,13 +35,19 @@ begin
   begin
     update public.candidate_discovered_jobs set board_slug='other'
       where id='00000000-0000-4000-8000-00000000f521';
-    raise exception 'client was allowed to change board';
+    if found then raise exception 'client was allowed to change board'; end if;
   exception when insufficient_privilege then null; end;
   begin
     update public.candidate_external_applications set status='submitted'
       where id='00000000-0000-4000-8000-00000000f531';
-    raise exception 'client was allowed to forge submission';
+    if found then raise exception 'client was allowed to forge submission'; end if;
   exception when insufficient_privilege then null; end;
+  if (select board_slug from public.candidate_discovered_jobs
+      where id='00000000-0000-4000-8000-00000000f521') <> 'fixture'
+    then raise exception 'client changed board'; end if;
+  if (select status from public.candidate_external_applications
+      where id='00000000-0000-4000-8000-00000000f531') <> 'needs_review'
+    then raise exception 'client forged submission'; end if;
 end $$;
 reset role;
 reset request.jwt.claim.sub;

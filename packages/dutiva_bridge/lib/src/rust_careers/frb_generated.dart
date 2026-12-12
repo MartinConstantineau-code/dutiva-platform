@@ -10,13 +10,19 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'frb_generated.dart';
-import 'frb_generated.io.dart' if (dart.library.js_interop) 'frb_generated.web.dart';
+import 'frb_generated.io.dart'
+    if (dart.library.js_interop) 'frb_generated.web.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 /// Main entrypoint of the Rust API
 class RustLibCareers
-    extends BaseEntrypoint<RustLibCareersApi, RustLibCareersApiImpl, RustLibCareersWire> {
+    extends
+        BaseEntrypoint<
+          RustLibCareersApi,
+          RustLibCareersApiImpl,
+          RustLibCareersWire
+        > {
   @internal
   static final instance = RustLibCareers._();
 
@@ -50,11 +56,12 @@ class RustLibCareers
   static void dispose() => instance.disposeImpl();
 
   @override
-  ApiImplConstructor<RustLibCareersApiImpl, RustLibCareersWire> get apiImplConstructor =>
-      RustLibCareersApiImpl.new;
+  ApiImplConstructor<RustLibCareersApiImpl, RustLibCareersWire>
+  get apiImplConstructor => RustLibCareersApiImpl.new;
 
   @override
-  WireConstructor<RustLibCareersWire> get wireConstructor => RustLibCareersWire.fromExternalLibrary;
+  WireConstructor<RustLibCareersWire> get wireConstructor =>
+      RustLibCareersWire.fromExternalLibrary;
 
   @override
   Future<void> executeRustInitializers() async {}
@@ -69,12 +76,13 @@ class RustLibCareers
   @override
   int get rustContentHash => 976677689;
 
-  static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
-    stem: 'dutiva_bridge',
-    ioDirectory: 'rust/target/release/',
-    webPrefix: 'pkg/',
-    wasmBindgenName: 'wasm_bindgen',
-  );
+  static const kDefaultExternalLibraryLoaderConfig =
+      ExternalLibraryLoaderConfig(
+        stem: 'dutiva_bridge',
+        ioDirectory: 'rust/target/release/',
+        webPrefix: 'pkg/',
+        wasmBindgenName: 'wasm_bindgen',
+      );
 }
 
 abstract class RustLibCareersApi extends BaseApi {
@@ -88,7 +96,9 @@ abstract class RustLibCareersApi extends BaseApi {
     required String id,
   });
 
-  Future<AgentRun> crateApiCareersCareersCoreAgentAsk({required CareersCore that});
+  Future<AgentRun> crateApiCareersCareersCoreAgentAsk({
+    required CareersCore that,
+  });
 
   Future<AgentProposal> crateApiCareersCareersCoreAgentDecline({
     required CareersCore that,
@@ -111,9 +121,13 @@ abstract class RustLibCareersApi extends BaseApi {
     required String id,
   });
 
-  Future<List<AgentProposal>> crateApiCareersCareersCoreAgentProposals({required CareersCore that});
+  Future<List<AgentProposal>> crateApiCareersCareersCoreAgentProposals({
+    required CareersCore that,
+  });
 
-  Future<AgentRun> crateApiCareersCareersCoreAgentRun({required CareersCore that});
+  Future<AgentRun> crateApiCareersCareersCoreAgentRun({
+    required CareersCore that,
+  });
 
   Future<AgentSettings> crateApiCareersCareersCoreAgentSetAct({
     required CareersCore that,
@@ -136,7 +150,9 @@ abstract class RustLibCareersApi extends BaseApi {
     int? day,
   });
 
-  Future<AgentSettings> crateApiCareersCareersCoreAgentSettings({required CareersCore that});
+  Future<AgentSettings> crateApiCareersCareersCoreAgentSettings({
+    required CareersCore that,
+  });
 
   Future<AgentProposal> crateApiCareersCareersCoreAgentUndo({
     required CareersCore that,
@@ -148,11 +164,14 @@ abstract class RustLibCareersApi extends BaseApi {
     required String action,
   });
 
-  Future<List<CareersAgentApplication>> crateApiCareersCareersCoreCareersAgentApplications({
+  Future<List<CareersAgentApplication>>
+  crateApiCareersCareersCoreCareersAgentApplications({
     required CareersCore that,
   });
 
-  Future<CareersAgentScan> crateApiCareersCareersCoreCareersAgentScan({required CareersCore that});
+  Future<CareersAgentScan> crateApiCareersCareersCoreCareersAgentScan({
+    required CareersCore that,
+  });
 
   Future<CareersAgentSettings> crateApiCareersCareersCoreCareersAgentSettings({
     required CareersCore that,
@@ -168,9 +187,8 @@ abstract class RustLibCareersApi extends BaseApi {
     required String id,
   });
 
-  Future<List<CareersApplication>> crateApiCareersCareersCoreCareersApplications({
-    required CareersCore that,
-  });
+  Future<List<CareersApplication>>
+  crateApiCareersCareersCoreCareersApplications({required CareersCore that});
 
   Future<String> crateApiCareersCareersCoreCareersApply({
     required CareersCore that,
@@ -191,9 +209,12 @@ abstract class RustLibCareersApi extends BaseApi {
     required String today,
   });
 
-  Future<String> crateApiCareersCareersCoreCareersClaireBrain({required CareersCore that});
+  Future<String> crateApiCareersCareersCoreCareersClaireBrain({
+    required CareersCore that,
+  });
 
-  Future<CareersClaireReply> crateApiCareersCareersCoreCareersClaireLocalAnswer({
+  Future<CareersClaireReply>
+  crateApiCareersCareersCoreCareersClaireLocalAnswer({
     required CareersCore that,
     String? threadId,
     required String text,
@@ -207,7 +228,8 @@ abstract class RustLibCareersApi extends BaseApi {
     required String lang,
   });
 
-  Future<List<CareersClaireMessage>> crateApiCareersCareersCoreCareersClaireMessages({
+  Future<List<CareersClaireMessage>>
+  crateApiCareersCareersCoreCareersClaireMessages({
     required CareersCore that,
     required String threadId,
   });
@@ -222,7 +244,9 @@ abstract class RustLibCareersApi extends BaseApi {
     String? key,
   });
 
-  Future<void> crateApiCareersCareersCoreCareersClaireRefresh({required CareersCore that});
+  Future<void> crateApiCareersCareersCoreCareersClaireRefresh({
+    required CareersCore that,
+  });
 
   Future<CareersClaireReply> crateApiCareersCareersCoreCareersClaireSend({
     required CareersCore that,
@@ -231,11 +255,12 @@ abstract class RustLibCareersApi extends BaseApi {
     required String lang,
   });
 
-  Future<bool> crateApiCareersCareersCoreCareersClaireSharesProfile({required CareersCore that});
-
-  Future<List<CareersClaireThread>> crateApiCareersCareersCoreCareersClaireThreads({
+  Future<bool> crateApiCareersCareersCoreCareersClaireSharesProfile({
     required CareersCore that,
   });
+
+  Future<List<CareersClaireThread>>
+  crateApiCareersCareersCoreCareersClaireThreads({required CareersCore that});
 
   Future<void> crateApiCareersCareersCoreCareersConsentAutoSubmit({
     required CareersCore that,
@@ -243,18 +268,26 @@ abstract class RustLibCareersApi extends BaseApi {
     required int dailyCap,
   });
 
-  Future<void> crateApiCareersCareersCoreCareersDeleteAccount({required CareersCore that});
+  Future<void> crateApiCareersCareersCoreCareersDeleteAccount({
+    required CareersCore that,
+  });
 
-  Future<void> crateApiCareersCareersCoreCareersDeleteProfile({required CareersCore that});
+  Future<void> crateApiCareersCareersCoreCareersDeleteProfile({
+    required CareersCore that,
+  });
 
-  Future<String> crateApiCareersCareersCoreCareersExport({required CareersCore that});
+  Future<String> crateApiCareersCareersCoreCareersExport({
+    required CareersCore that,
+  });
 
   Future<CareersPosting?> crateApiCareersCareersCoreCareersPosting({
     required CareersCore that,
     required String id,
   });
 
-  Future<CareersProfile?> crateApiCareersCareersCoreCareersProfile({required CareersCore that});
+  Future<CareersProfile?> crateApiCareersCareersCoreCareersProfile({
+    required CareersCore that,
+  });
 
   Future<void> crateApiCareersCareersCoreCareersSaveAgentSettings({
     required CareersCore that,
@@ -273,6 +306,7 @@ abstract class RustLibCareersApi extends BaseApi {
     required String jobDescription,
     required List<String> requirements,
     required String resume,
+    required String lang,
   });
 
   Future<void> crateApiCareersCareersCoreCareersWithdraw({
@@ -280,9 +314,13 @@ abstract class RustLibCareersApi extends BaseApi {
     required String id,
   });
 
-  Future<void> crateApiCareersCareersCoreCareersWithdrawAutoSubmit({required CareersCore that});
+  Future<void> crateApiCareersCareersCoreCareersWithdrawAutoSubmit({
+    required CareersCore that,
+  });
 
-  Future<void> crateApiCareersCareersCoreClearCareersClaireOwnModel({required CareersCore that});
+  Future<void> crateApiCareersCareersCoreClearCareersClaireOwnModel({
+    required CareersCore that,
+  });
 
   Future<void> crateApiCareersCareersCoreForgetCareersClaireThread({
     required CareersCore that,
@@ -325,13 +363,21 @@ abstract class RustLibCareersApi extends BaseApi {
 
   Future<void> crateApiCareersCareersCoreSignOut({required CareersCore that});
 
-  Future<String?> crateApiCareersCareersCoreSignedInEmail({required CareersCore that});
+  Future<String?> crateApiCareersCareersCoreSignedInEmail({
+    required CareersCore that,
+  });
 
-  Future<SyncResult> crateApiCareersCareersCoreSync({required CareersCore that});
+  Future<SyncResult> crateApiCareersCareersCoreSync({
+    required CareersCore that,
+  });
 
-  Future<int> crateApiCareersCareersCoreVaultChanges({required CareersCore that});
+  Future<int> crateApiCareersCareersCoreVaultChanges({
+    required CareersCore that,
+  });
 
-  Future<Uint8List> crateApiCareersCareersCoreVaultSnapshot({required CareersCore that});
+  Future<Uint8List> crateApiCareersCareersCoreVaultSnapshot({
+    required CareersCore that,
+  });
 
   Future<void> crateApiCareersCareersCoreVerifyCode({
     required CareersCore that,
@@ -351,14 +397,17 @@ abstract class RustLibCareersApi extends BaseApi {
     required List<int> bytes,
   });
 
-  RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_CareersCore;
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_CareersCore;
 
-  RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_CareersCore;
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_CareersCore;
 
   CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_CareersCorePtr;
 }
 
-class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements RustLibCareersApi {
+class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform
+    implements RustLibCareersApi {
   RustLibCareersApiImpl({
     required super.handler,
     required super.wire,
@@ -380,9 +429,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(url, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 1,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreAcceptLinkConstMeta,
         argValues: [that, url],
         apiImpl: this,
@@ -391,7 +448,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreAcceptLinkConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_accept_link", argNames: ["that", "url"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_accept_link",
+        argNames: ["that", "url"],
+      );
 
   @override
   Future<AgentProposal> crateApiCareersCareersCoreAgentApprove({
@@ -407,7 +467,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 2,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_proposal,
@@ -421,10 +486,15 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreAgentApproveConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_agent_approve", argNames: ["that", "id"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_agent_approve",
+        argNames: ["that", "id"],
+      );
 
   @override
-  Future<AgentRun> crateApiCareersCareersCoreAgentAsk({required CareersCore that}) {
+  Future<AgentRun> crateApiCareersCareersCoreAgentAsk({
+    required CareersCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -433,7 +503,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_run,
@@ -447,7 +522,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreAgentAskConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_agent_ask", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_agent_ask",
+        argNames: ["that"],
+      );
 
   @override
   Future<AgentProposal> crateApiCareersCareersCoreAgentDecline({
@@ -463,7 +541,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 4,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_proposal,
@@ -477,7 +560,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreAgentDeclineConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_agent_decline", argNames: ["that", "id"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_agent_decline",
+        argNames: ["that", "id"],
+      );
 
   @override
   Future<AgentProposal> crateApiCareersCareersCoreAgentLater({
@@ -495,7 +581,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           );
           sse_encode_String(id, serializer);
           sse_encode_u_32(days, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 5,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_proposal,
@@ -509,7 +600,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreAgentLaterConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_agent_later", argNames: ["that", "id", "days"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_agent_later",
+        argNames: ["that", "id", "days"],
+      );
 
   @override
   Future<List<AgentProposal>> crateApiCareersCareersCoreAgentLog({
@@ -525,7 +619,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_u_32(limit, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 6,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_agent_proposal,
@@ -539,7 +638,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreAgentLogConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_agent_log", argNames: ["that", "limit"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_agent_log",
+        argNames: ["that", "limit"],
+      );
 
   @override
   Future<AgentSettings> crateApiCareersCareersCoreAgentMute({
@@ -555,7 +657,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 7,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_settings,
@@ -569,7 +676,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreAgentMuteConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_agent_mute", argNames: ["that", "id"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_agent_mute",
+        argNames: ["that", "id"],
+      );
 
   @override
   Future<List<AgentProposal>> crateApiCareersCareersCoreAgentProposals({
@@ -583,7 +693,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 8,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_agent_proposal,
@@ -597,10 +712,15 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreAgentProposalsConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_agent_proposals", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_agent_proposals",
+        argNames: ["that"],
+      );
 
   @override
-  Future<AgentRun> crateApiCareersCareersCoreAgentRun({required CareersCore that}) {
+  Future<AgentRun> crateApiCareersCareersCoreAgentRun({
+    required CareersCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -609,7 +729,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 9,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_run,
@@ -623,7 +748,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreAgentRunConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_agent_run", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_agent_run",
+        argNames: ["that"],
+      );
 
   @override
   Future<AgentSettings> crateApiCareersCareersCoreAgentSetAct({
@@ -641,7 +769,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           );
           sse_encode_String(kind, serializer);
           sse_encode_bool(on_, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 10,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_settings,
@@ -654,10 +787,11 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreAgentSetActConstMeta => const TaskConstMeta(
-    debugName: "CareersCore_agent_set_act",
-    argNames: ["that", "kind", "on_"],
-  );
+  TaskConstMeta get kCrateApiCareersCareersCoreAgentSetActConstMeta =>
+      const TaskConstMeta(
+        debugName: "CareersCore_agent_set_act",
+        argNames: ["that", "kind", "on_"],
+      );
 
   @override
   Future<AgentSettings> crateApiCareersCareersCoreAgentSetLevel({
@@ -673,7 +807,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(level, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 11,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_settings,
@@ -687,7 +826,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreAgentSetLevelConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_agent_set_level", argNames: ["that", "level"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_agent_set_level",
+        argNames: ["that", "level"],
+      );
 
   @override
   Future<AgentSettings> crateApiCareersCareersCoreAgentSetPaused({
@@ -703,7 +845,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_bool(paused, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 12,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_settings,
@@ -717,7 +864,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreAgentSetPausedConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_agent_set_paused", argNames: ["that", "paused"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_agent_set_paused",
+        argNames: ["that", "paused"],
+      );
 
   @override
   Future<AgentSettings> crateApiCareersCareersCoreAgentSetWeekly({
@@ -733,7 +883,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_opt_box_autoadd_u_32(day, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 13,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_settings,
@@ -747,10 +902,15 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreAgentSetWeeklyConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_agent_set_weekly", argNames: ["that", "day"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_agent_set_weekly",
+        argNames: ["that", "day"],
+      );
 
   @override
-  Future<AgentSettings> crateApiCareersCareersCoreAgentSettings({required CareersCore that}) {
+  Future<AgentSettings> crateApiCareersCareersCoreAgentSettings({
+    required CareersCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -759,7 +919,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 14,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_settings,
@@ -773,7 +938,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreAgentSettingsConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_agent_settings", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_agent_settings",
+        argNames: ["that"],
+      );
 
   @override
   Future<AgentProposal> crateApiCareersCareersCoreAgentUndo({
@@ -789,7 +957,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 15,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_proposal,
@@ -803,7 +976,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreAgentUndoConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_agent_undo", argNames: ["that", "id"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_agent_undo",
+        argNames: ["that", "id"],
+      );
 
   @override
   Future<AgentSettings> crateApiCareersCareersCoreAgentUnmute({
@@ -819,7 +995,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(action, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 16,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_agent_settings,
@@ -833,10 +1014,14 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreAgentUnmuteConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_agent_unmute", argNames: ["that", "action"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_agent_unmute",
+        argNames: ["that", "action"],
+      );
 
   @override
-  Future<List<CareersAgentApplication>> crateApiCareersCareersCoreCareersAgentApplications({
+  Future<List<CareersAgentApplication>>
+  crateApiCareersCareersCoreCareersAgentApplications({
     required CareersCore that,
   }) {
     return handler.executeNormal(
@@ -847,7 +1032,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 17,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_careers_agent_application,
@@ -860,11 +1050,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreCareersAgentApplicationsConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_careers_agent_applications", argNames: ["that"]);
+  TaskConstMeta
+  get kCrateApiCareersCareersCoreCareersAgentApplicationsConstMeta =>
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_agent_applications",
+        argNames: ["that"],
+      );
 
   @override
-  Future<CareersAgentScan> crateApiCareersCareersCoreCareersAgentScan({required CareersCore that}) {
+  Future<CareersAgentScan> crateApiCareersCareersCoreCareersAgentScan({
+    required CareersCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -873,7 +1069,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 18,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_careers_agent_scan,
@@ -887,7 +1088,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreCareersAgentScanConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_careers_agent_scan", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_agent_scan",
+        argNames: ["that"],
+      );
 
   @override
   Future<CareersAgentSettings> crateApiCareersCareersCoreCareersAgentSettings({
@@ -901,7 +1105,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 19, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 19,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_careers_agent_settings,
@@ -915,7 +1124,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreCareersAgentSettingsConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_careers_agent_settings", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_agent_settings",
+        argNames: ["that"],
+      );
 
   @override
   Future<void> crateApiCareersCareersCoreCareersAgentSkip({
@@ -931,9 +1143,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 20, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 20,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreCareersAgentSkipConstMeta,
         argValues: [that, id],
         apiImpl: this,
@@ -942,7 +1162,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreCareersAgentSkipConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_careers_agent_skip", argNames: ["that", "id"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_agent_skip",
+        argNames: ["that", "id"],
+      );
 
   @override
   Future<String> crateApiCareersCareersCoreCareersAgentSubmit({
@@ -958,9 +1181,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 21, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 21,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreCareersAgentSubmitConstMeta,
         argValues: [that, id],
         apiImpl: this,
@@ -969,12 +1200,14 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreCareersAgentSubmitConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_careers_agent_submit", argNames: ["that", "id"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_agent_submit",
+        argNames: ["that", "id"],
+      );
 
   @override
-  Future<List<CareersApplication>> crateApiCareersCareersCoreCareersApplications({
-    required CareersCore that,
-  }) {
+  Future<List<CareersApplication>>
+  crateApiCareersCareersCoreCareersApplications({required CareersCore that}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -983,7 +1216,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 22, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 22,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_careers_application,
@@ -997,7 +1235,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreCareersApplicationsConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_careers_applications", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_applications",
+        argNames: ["that"],
+      );
 
   @override
   Future<String> crateApiCareersCareersCoreCareersApply({
@@ -1019,9 +1260,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           sse_encode_opt_String(coverLetter, serializer);
           sse_encode_String(resume, serializer);
           sse_encode_String(today, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 23, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 23,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreCareersApplyConstMeta,
         argValues: [that, postingId, coverLetter, resume, today],
         apiImpl: this,
@@ -1029,10 +1278,11 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreCareersApplyConstMeta => const TaskConstMeta(
-    debugName: "CareersCore_careers_apply",
-    argNames: ["that", "postingId", "coverLetter", "resume", "today"],
-  );
+  TaskConstMeta get kCrateApiCareersCareersCoreCareersApplyConstMeta =>
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_apply",
+        argNames: ["that", "postingId", "coverLetter", "resume", "today"],
+      );
 
   @override
   Future<List<CareersPosting>> crateApiCareersCareersCoreCareersBoard({
@@ -1050,7 +1300,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           );
           sse_encode_box_autoadd_careers_board_filter(filter, serializer);
           sse_encode_String(today, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 24, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 24,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_careers_posting,
@@ -1063,10 +1318,11 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreCareersBoardConstMeta => const TaskConstMeta(
-    debugName: "CareersCore_careers_board",
-    argNames: ["that", "filter", "today"],
-  );
+  TaskConstMeta get kCrateApiCareersCareersCoreCareersBoardConstMeta =>
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_board",
+        argNames: ["that", "filter", "today"],
+      );
 
   @override
   Future<CareersFacets> crateApiCareersCareersCoreCareersBoardFacets({
@@ -1082,7 +1338,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(today, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 25, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 25,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_careers_facets,
@@ -1095,13 +1356,16 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreCareersBoardFacetsConstMeta => const TaskConstMeta(
-    debugName: "CareersCore_careers_board_facets",
-    argNames: ["that", "today"],
-  );
+  TaskConstMeta get kCrateApiCareersCareersCoreCareersBoardFacetsConstMeta =>
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_board_facets",
+        argNames: ["that", "today"],
+      );
 
   @override
-  Future<String> crateApiCareersCareersCoreCareersClaireBrain({required CareersCore that}) {
+  Future<String> crateApiCareersCareersCoreCareersClaireBrain({
+    required CareersCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -1110,9 +1374,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 26, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 26,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreCareersClaireBrainConstMeta,
         argValues: [that],
         apiImpl: this,
@@ -1121,10 +1393,14 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreCareersClaireBrainConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_careers_claire_brain", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_claire_brain",
+        argNames: ["that"],
+      );
 
   @override
-  Future<CareersClaireReply> crateApiCareersCareersCoreCareersClaireLocalAnswer({
+  Future<CareersClaireReply>
+  crateApiCareersCareersCoreCareersClaireLocalAnswer({
     required CareersCore that,
     String? threadId,
     required String text,
@@ -1141,7 +1417,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           sse_encode_opt_String(threadId, serializer);
           sse_encode_String(text, serializer);
           sse_encode_String(reply, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 27, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 27,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_careers_claire_reply,
@@ -1154,7 +1435,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreCareersClaireLocalAnswerConstMeta =>
+  TaskConstMeta
+  get kCrateApiCareersCareersCoreCareersClaireLocalAnswerConstMeta =>
       const TaskConstMeta(
         debugName: "CareersCore_careers_claire_local_answer",
         argNames: ["that", "threadId", "text", "reply"],
@@ -1178,7 +1460,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           sse_encode_opt_String(threadId, serializer);
           sse_encode_String(text, serializer);
           sse_encode_String(lang, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 28, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 28,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_careers_claire_turn,
@@ -1191,14 +1478,16 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreCareersClaireLocalTurnConstMeta =>
+  TaskConstMeta
+  get kCrateApiCareersCareersCoreCareersClaireLocalTurnConstMeta =>
       const TaskConstMeta(
         debugName: "CareersCore_careers_claire_local_turn",
         argNames: ["that", "threadId", "text", "lang"],
       );
 
   @override
-  Future<List<CareersClaireMessage>> crateApiCareersCareersCoreCareersClaireMessages({
+  Future<List<CareersClaireMessage>>
+  crateApiCareersCareersCoreCareersClaireMessages({
     required CareersCore that,
     required String threadId,
   }) {
@@ -1211,7 +1500,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(threadId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 29, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 29,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_careers_claire_message,
@@ -1242,7 +1536,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 30, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 30,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_careers_own_model,
@@ -1256,7 +1555,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreCareersClaireOwnModelConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_careers_claire_own_model", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_claire_own_model",
+        argNames: ["that"],
+      );
 
   @override
   Future<List<String>> crateApiCareersCareersCoreCareersClaireOwnProbe({
@@ -1274,7 +1576,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           );
           sse_encode_String(url, serializer);
           sse_encode_opt_String(key, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 31, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 31,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_String,
@@ -1294,7 +1601,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
       );
 
   @override
-  Future<void> crateApiCareersCareersCoreCareersClaireRefresh({required CareersCore that}) {
+  Future<void> crateApiCareersCareersCoreCareersClaireRefresh({
+    required CareersCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -1303,9 +1612,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 32, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 32,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreCareersClaireRefreshConstMeta,
         argValues: [that],
         apiImpl: this,
@@ -1314,7 +1631,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreCareersClaireRefreshConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_careers_claire_refresh", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_claire_refresh",
+        argNames: ["that"],
+      );
 
   @override
   Future<CareersClaireReply> crateApiCareersCareersCoreCareersClaireSend({
@@ -1334,7 +1654,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           sse_encode_opt_String(threadId, serializer);
           sse_encode_String(text, serializer);
           sse_encode_String(lang, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 33, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 33,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_careers_claire_reply,
@@ -1347,39 +1672,14 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreCareersClaireSendConstMeta => const TaskConstMeta(
-    debugName: "CareersCore_careers_claire_send",
-    argNames: ["that", "threadId", "text", "lang"],
-  );
-
-  @override
-  Future<bool> crateApiCareersCareersCoreCareersClaireSharesProfile({required CareersCore that}) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCore(
-            that,
-            serializer,
-          );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 34, port: port_);
-        },
-        codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: sse_decode_failure),
-        constMeta: kCrateApiCareersCareersCoreCareersClaireSharesProfileConstMeta,
-        argValues: [that],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiCareersCareersCoreCareersClaireSharesProfileConstMeta =>
+  TaskConstMeta get kCrateApiCareersCareersCoreCareersClaireSendConstMeta =>
       const TaskConstMeta(
-        debugName: "CareersCore_careers_claire_shares_profile",
-        argNames: ["that"],
+        debugName: "CareersCore_careers_claire_send",
+        argNames: ["that", "threadId", "text", "lang"],
       );
 
   @override
-  Future<List<CareersClaireThread>> crateApiCareersCareersCoreCareersClaireThreads({
+  Future<bool> crateApiCareersCareersCoreCareersClaireSharesProfile({
     required CareersCore that,
   }) {
     return handler.executeNormal(
@@ -1390,7 +1690,49 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 35, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 34,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta:
+            kCrateApiCareersCareersCoreCareersClaireSharesProfileConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiCareersCareersCoreCareersClaireSharesProfileConstMeta =>
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_claire_shares_profile",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<List<CareersClaireThread>>
+  crateApiCareersCareersCoreCareersClaireThreads({required CareersCore that}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCore(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 35,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_careers_claire_thread,
@@ -1404,7 +1746,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreCareersClaireThreadsConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_careers_claire_threads", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_claire_threads",
+        argNames: ["that"],
+      );
 
   @override
   Future<void> crateApiCareersCareersCoreCareersConsentAutoSubmit({
@@ -1422,9 +1767,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           );
           sse_encode_String(version, serializer);
           sse_encode_u_32(dailyCap, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 36, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 36,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreCareersConsentAutoSubmitConstMeta,
         argValues: [that, version, dailyCap],
         apiImpl: this,
@@ -1432,14 +1785,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreCareersConsentAutoSubmitConstMeta =>
+  TaskConstMeta
+  get kCrateApiCareersCareersCoreCareersConsentAutoSubmitConstMeta =>
       const TaskConstMeta(
         debugName: "CareersCore_careers_consent_auto_submit",
         argNames: ["that", "version", "dailyCap"],
       );
 
   @override
-  Future<void> crateApiCareersCareersCoreCareersDeleteAccount({required CareersCore that}) {
+  Future<void> crateApiCareersCareersCoreCareersDeleteAccount({
+    required CareersCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -1448,9 +1804,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 37, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 37,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreCareersDeleteAccountConstMeta,
         argValues: [that],
         apiImpl: this,
@@ -1459,10 +1823,15 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreCareersDeleteAccountConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_careers_delete_account", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_delete_account",
+        argNames: ["that"],
+      );
 
   @override
-  Future<void> crateApiCareersCareersCoreCareersDeleteProfile({required CareersCore that}) {
+  Future<void> crateApiCareersCareersCoreCareersDeleteProfile({
+    required CareersCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -1471,9 +1840,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 38, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 38,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreCareersDeleteProfileConstMeta,
         argValues: [that],
         apiImpl: this,
@@ -1482,10 +1859,15 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreCareersDeleteProfileConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_careers_delete_profile", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_delete_profile",
+        argNames: ["that"],
+      );
 
   @override
-  Future<String> crateApiCareersCareersCoreCareersExport({required CareersCore that}) {
+  Future<String> crateApiCareersCareersCoreCareersExport({
+    required CareersCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -1494,9 +1876,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 39, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 39,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreCareersExportConstMeta,
         argValues: [that],
         apiImpl: this,
@@ -1505,7 +1895,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreCareersExportConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_careers_export", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_export",
+        argNames: ["that"],
+      );
 
   @override
   Future<CareersPosting?> crateApiCareersCareersCoreCareersPosting({
@@ -1521,7 +1914,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 40, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 40,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_careers_posting,
@@ -1535,10 +1933,15 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreCareersPostingConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_careers_posting", argNames: ["that", "id"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_posting",
+        argNames: ["that", "id"],
+      );
 
   @override
-  Future<CareersProfile?> crateApiCareersCareersCoreCareersProfile({required CareersCore that}) {
+  Future<CareersProfile?> crateApiCareersCareersCoreCareersProfile({
+    required CareersCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -1547,7 +1950,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 41, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 41,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_careers_profile,
@@ -1561,7 +1969,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreCareersProfileConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_careers_profile", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_profile",
+        argNames: ["that"],
+      );
 
   @override
   Future<void> crateApiCareersCareersCoreCareersSaveAgentSettings({
@@ -1577,9 +1988,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_box_autoadd_careers_agent_settings(settings, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 42, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 42,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreCareersSaveAgentSettingsConstMeta,
         argValues: [that, settings],
         apiImpl: this,
@@ -1587,7 +2006,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreCareersSaveAgentSettingsConstMeta =>
+  TaskConstMeta
+  get kCrateApiCareersCareersCoreCareersSaveAgentSettingsConstMeta =>
       const TaskConstMeta(
         debugName: "CareersCore_careers_save_agent_settings",
         argNames: ["that", "settings"],
@@ -1607,9 +2027,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_box_autoadd_careers_profile(profile, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 43, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 43,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreCareersSaveProfileConstMeta,
         argValues: [that, profile],
         apiImpl: this,
@@ -1617,10 +2045,11 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreCareersSaveProfileConstMeta => const TaskConstMeta(
-    debugName: "CareersCore_careers_save_profile",
-    argNames: ["that", "profile"],
-  );
+  TaskConstMeta get kCrateApiCareersCareersCoreCareersSaveProfileConstMeta =>
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_save_profile",
+        argNames: ["that", "profile"],
+      );
 
   @override
   Future<CareersToolResult> crateApiCareersCareersCoreCareersTool({
@@ -1630,6 +2059,7 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     required String jobDescription,
     required List<String> requirements,
     required String resume,
+    required String lang,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -1644,23 +2074,46 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           sse_encode_String(jobDescription, serializer);
           sse_encode_list_String(requirements, serializer);
           sse_encode_String(resume, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 44, port: port_);
+          sse_encode_String(lang, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 44,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_careers_tool_result,
           decodeErrorData: sse_decode_failure,
         ),
         constMeta: kCrateApiCareersCareersCoreCareersToolConstMeta,
-        argValues: [that, tool, jobTitle, jobDescription, requirements, resume],
+        argValues: [
+          that,
+          tool,
+          jobTitle,
+          jobDescription,
+          requirements,
+          resume,
+          lang,
+        ],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreCareersToolConstMeta => const TaskConstMeta(
-    debugName: "CareersCore_careers_tool",
-    argNames: ["that", "tool", "jobTitle", "jobDescription", "requirements", "resume"],
-  );
+  TaskConstMeta get kCrateApiCareersCareersCoreCareersToolConstMeta =>
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_tool",
+        argNames: [
+          "that",
+          "tool",
+          "jobTitle",
+          "jobDescription",
+          "requirements",
+          "resume",
+          "lang",
+        ],
+      );
 
   @override
   Future<void> crateApiCareersCareersCoreCareersWithdraw({
@@ -1676,9 +2129,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 45, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 45,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreCareersWithdrawConstMeta,
         argValues: [that, id],
         apiImpl: this,
@@ -1687,10 +2148,15 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreCareersWithdrawConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_careers_withdraw", argNames: ["that", "id"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_careers_withdraw",
+        argNames: ["that", "id"],
+      );
 
   @override
-  Future<void> crateApiCareersCareersCoreCareersWithdrawAutoSubmit({required CareersCore that}) {
+  Future<void> crateApiCareersCareersCoreCareersWithdrawAutoSubmit({
+    required CareersCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -1699,24 +2165,36 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 46, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 46,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
-        constMeta: kCrateApiCareersCareersCoreCareersWithdrawAutoSubmitConstMeta,
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta:
+            kCrateApiCareersCareersCoreCareersWithdrawAutoSubmitConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreCareersWithdrawAutoSubmitConstMeta =>
+  TaskConstMeta
+  get kCrateApiCareersCareersCoreCareersWithdrawAutoSubmitConstMeta =>
       const TaskConstMeta(
         debugName: "CareersCore_careers_withdraw_auto_submit",
         argNames: ["that"],
       );
 
   @override
-  Future<void> crateApiCareersCareersCoreClearCareersClaireOwnModel({required CareersCore that}) {
+  Future<void> crateApiCareersCareersCoreClearCareersClaireOwnModel({
+    required CareersCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -1725,17 +2203,27 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 47, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 47,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
-        constMeta: kCrateApiCareersCareersCoreClearCareersClaireOwnModelConstMeta,
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta:
+            kCrateApiCareersCareersCoreClearCareersClaireOwnModelConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreClearCareersClaireOwnModelConstMeta =>
+  TaskConstMeta
+  get kCrateApiCareersCareersCoreClearCareersClaireOwnModelConstMeta =>
       const TaskConstMeta(
         debugName: "CareersCore_clear_careers_claire_own_model",
         argNames: ["that"],
@@ -1755,17 +2243,27 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(threadId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 48, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 48,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
-        constMeta: kCrateApiCareersCareersCoreForgetCareersClaireThreadConstMeta,
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta:
+            kCrateApiCareersCareersCoreForgetCareersClaireThreadConstMeta,
         argValues: [that, threadId],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreForgetCareersClaireThreadConstMeta =>
+  TaskConstMeta
+  get kCrateApiCareersCareersCoreForgetCareersClaireThreadConstMeta =>
       const TaskConstMeta(
         debugName: "CareersCore_forget_careers_claire_thread",
         argNames: ["that", "threadId"],
@@ -1786,7 +2284,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           sse_encode_list_prim_u_8_loose(key, serializer);
           sse_encode_String(supabaseUrl, serializer);
           sse_encode_String(anonKey, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 49, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 49,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData:
@@ -1800,10 +2303,11 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreOpenCareersConstMeta => const TaskConstMeta(
-    debugName: "CareersCore_open_careers",
-    argNames: ["dbPath", "key", "supabaseUrl", "anonKey"],
-  );
+  TaskConstMeta get kCrateApiCareersCareersCoreOpenCareersConstMeta =>
+      const TaskConstMeta(
+        debugName: "CareersCore_open_careers",
+        argNames: ["dbPath", "key", "supabaseUrl", "anonKey"],
+      );
 
   @override
   Future<void> crateApiCareersCareersCoreRequestCode({
@@ -1819,9 +2323,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(email, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 50, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 50,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreRequestCodeConstMeta,
         argValues: [that, email],
         apiImpl: this,
@@ -1830,7 +2342,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreRequestCodeConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_request_code", argNames: ["that", "email"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_request_code",
+        argNames: ["that", "email"],
+      );
 
   @override
   Future<void> crateApiCareersCareersCoreRestoreVaultSnapshot({
@@ -1843,9 +2358,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(dbPath, serializer);
           sse_encode_list_prim_u_8_loose(bytes, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 51, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 51,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreRestoreVaultSnapshotConstMeta,
         argValues: [dbPath, bytes],
         apiImpl: this,
@@ -1853,10 +2376,11 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreRestoreVaultSnapshotConstMeta => const TaskConstMeta(
-    debugName: "CareersCore_restore_vault_snapshot",
-    argNames: ["dbPath", "bytes"],
-  );
+  TaskConstMeta get kCrateApiCareersCareersCoreRestoreVaultSnapshotConstMeta =>
+      const TaskConstMeta(
+        debugName: "CareersCore_restore_vault_snapshot",
+        argNames: ["dbPath", "bytes"],
+      );
 
   @override
   Future<void> crateApiCareersCareersCoreSetCareersClaireBrain({
@@ -1872,9 +2396,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_String(brain, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 52, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 52,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreSetCareersClaireBrainConstMeta,
         argValues: [that, brain],
         apiImpl: this,
@@ -1906,9 +2438,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           sse_encode_String(url, serializer);
           sse_encode_String(model, serializer);
           sse_encode_opt_String(key, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 53, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 53,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreSetCareersClaireOwnModelConstMeta,
         argValues: [that, url, model, key],
         apiImpl: this,
@@ -1916,7 +2456,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreSetCareersClaireOwnModelConstMeta =>
+  TaskConstMeta
+  get kCrateApiCareersCareersCoreSetCareersClaireOwnModelConstMeta =>
       const TaskConstMeta(
         debugName: "CareersCore_set_careers_claire_own_model",
         argNames: ["that", "url", "model", "key"],
@@ -1936,17 +2477,27 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             serializer,
           );
           sse_encode_bool(on_, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 54, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 54,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
-        constMeta: kCrateApiCareersCareersCoreSetCareersClaireSharesProfileConstMeta,
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta:
+            kCrateApiCareersCareersCoreSetCareersClaireSharesProfileConstMeta,
         argValues: [that, on_],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreSetCareersClaireSharesProfileConstMeta =>
+  TaskConstMeta
+  get kCrateApiCareersCareersCoreSetCareersClaireSharesProfileConstMeta =>
       const TaskConstMeta(
         debugName: "CareersCore_set_careers_claire_shares_profile",
         argNames: ["that", "on_"],
@@ -1962,9 +2513,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 55, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 55,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreSignOutConstMeta,
         argValues: [that],
         apiImpl: this,
@@ -1973,10 +2532,15 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreSignOutConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_sign_out", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_sign_out",
+        argNames: ["that"],
+      );
 
   @override
-  Future<String?> crateApiCareersCareersCoreSignedInEmail({required CareersCore that}) {
+  Future<String?> crateApiCareersCareersCoreSignedInEmail({
+    required CareersCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -1985,7 +2549,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 56, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 56,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_String,
@@ -1999,10 +2568,15 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreSignedInEmailConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_signed_in_email", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_signed_in_email",
+        argNames: ["that"],
+      );
 
   @override
-  Future<SyncResult> crateApiCareersCareersCoreSync({required CareersCore that}) {
+  Future<SyncResult> crateApiCareersCareersCoreSync({
+    required CareersCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -2011,7 +2585,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 57, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 57,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sync_result,
@@ -2028,7 +2607,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
       const TaskConstMeta(debugName: "CareersCore_sync", argNames: ["that"]);
 
   @override
-  Future<int> crateApiCareersCareersCoreVaultChanges({required CareersCore that}) {
+  Future<int> crateApiCareersCareersCoreVaultChanges({
+    required CareersCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -2037,9 +2618,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 58, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 58,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_CastedPrimitive_u_64, decodeErrorData: null),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_CastedPrimitive_u_64,
+          decodeErrorData: null,
+        ),
         constMeta: kCrateApiCareersCareersCoreVaultChangesConstMeta,
         argValues: [that],
         apiImpl: this,
@@ -2048,10 +2637,15 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreVaultChangesConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_vault_changes", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_vault_changes",
+        argNames: ["that"],
+      );
 
   @override
-  Future<Uint8List> crateApiCareersCareersCoreVaultSnapshot({required CareersCore that}) {
+  Future<Uint8List> crateApiCareersCareersCoreVaultSnapshot({
+    required CareersCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -2060,7 +2654,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 59, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 59,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_prim_u_8_strict,
@@ -2074,7 +2673,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersCoreVaultSnapshotConstMeta =>
-      const TaskConstMeta(debugName: "CareersCore_vault_snapshot", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "CareersCore_vault_snapshot",
+        argNames: ["that"],
+      );
 
   @override
   Future<void> crateApiCareersCareersCoreVerifyCode({
@@ -2092,9 +2694,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           );
           sse_encode_String(email, serializer);
           sse_encode_String(code, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 60, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 60,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCareersCareersCoreVerifyCodeConstMeta,
         argValues: [that, email, code],
         apiImpl: this,
@@ -2102,10 +2712,11 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     );
   }
 
-  TaskConstMeta get kCrateApiCareersCareersCoreVerifyCodeConstMeta => const TaskConstMeta(
-    debugName: "CareersCore_verify_code",
-    argNames: ["that", "email", "code"],
-  );
+  TaskConstMeta get kCrateApiCareersCareersCoreVerifyCodeConstMeta =>
+      const TaskConstMeta(
+        debugName: "CareersCore_verify_code",
+        argNames: ["that", "email", "code"],
+      );
 
   @override
   CareersProfile crateApiCareersCareersPrefillProfile({
@@ -2120,7 +2731,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
           sse_encode_box_autoadd_careers_resume_fields(read, serializer);
           return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 61)!;
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_careers_profile, decodeErrorData: null),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_careers_profile,
+          decodeErrorData: null,
+        ),
         constMeta: kCrateApiCareersCareersPrefillProfileConstMeta,
         argValues: [profile, read],
         apiImpl: this,
@@ -2129,7 +2743,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersPrefillProfileConstMeta =>
-      const TaskConstMeta(debugName: "careers_prefill_profile", argNames: ["profile", "read"]);
+      const TaskConstMeta(
+        debugName: "careers_prefill_profile",
+        argNames: ["profile", "read"],
+      );
 
   @override
   Future<CareersProfile> crateApiCareersCareersProfileDefault() {
@@ -2137,9 +2754,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 62, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 62,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_careers_profile, decodeErrorData: null),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_careers_profile,
+          decodeErrorData: null,
+        ),
         constMeta: kCrateApiCareersCareersProfileDefaultConstMeta,
         argValues: [],
         apiImpl: this,
@@ -2175,12 +2800,17 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   TaskConstMeta get kCrateApiCareersCareersReadResumeConstMeta =>
-      const TaskConstMeta(debugName: "careers_read_resume", argNames: ["name", "bytes"]);
+      const TaskConstMeta(
+        debugName: "careers_read_resume",
+        argNames: ["name", "bytes"],
+      );
 
-  RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_CareersCore => wire
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_CareersCore => wire
       .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCore;
 
-  RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_CareersCore => wire
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_CareersCore => wire
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCore;
 
   @protected
@@ -2204,11 +2834,14 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   @protected
   int dco_decode_CastedPrimitive_u_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    throw UnimplementedError('Not implemented in this codec, please use the other one');
+    throw UnimplementedError(
+      'Not implemented in this codec, please use the other one',
+    );
   }
 
   @protected
-  CareersCore dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCore(
+  CareersCore
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCore(
     dynamic raw,
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -2225,15 +2858,20 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   AgentCap dco_decode_agent_cap(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return AgentCap(kind: dco_decode_String(arr[0]), level: dco_decode_String(arr[1]));
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return AgentCap(
+      kind: dco_decode_String(arr[0]),
+      level: dco_decode_String(arr[1]),
+    );
   }
 
   @protected
   AgentProposal dco_decode_agent_proposal(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 16) throw Exception('unexpected arr length: expect 16 but see ${arr.length}');
+    if (arr.length != 16)
+      throw Exception('unexpected arr length: expect 16 but see ${arr.length}');
     return AgentProposal(
       id: dco_decode_String(arr[0]),
       kind: dco_decode_String(arr[1]),
@@ -2258,7 +2896,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   AgentRun dco_decode_agent_run(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3) throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
     return AgentRun(
       proposed: dco_decode_u_32(arr[0]),
       done: dco_decode_u_32(arr[1]),
@@ -2270,7 +2909,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   AgentSettings dco_decode_agent_settings(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 10) throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
     return AgentSettings(
       level: dco_decode_String(arr[0]),
       chosen: dco_decode_bool(arr[1]),
@@ -2289,8 +2929,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   AgentStep dco_decode_agent_step(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return AgentStep(action: dco_decode_String(arr[0]), args: dco_decode_list_String(arr[1]));
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return AgentStep(
+      action: dco_decode_String(arr[0]),
+      args: dco_decode_list_String(arr[1]),
+    );
   }
 
   @protected
@@ -2300,7 +2944,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  CareersAgentSettings dco_decode_box_autoadd_careers_agent_settings(dynamic raw) {
+  CareersAgentSettings dco_decode_box_autoadd_careers_agent_settings(
+    dynamic raw,
+  ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_careers_agent_settings(raw);
   }
@@ -2330,7 +2976,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  CareersResumeFields dco_decode_box_autoadd_careers_resume_fields(dynamic raw) {
+  CareersResumeFields dco_decode_box_autoadd_careers_resume_fields(
+    dynamic raw,
+  ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_careers_resume_fields(raw);
   }
@@ -2345,7 +2993,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   CareersAgentApplication dco_decode_careers_agent_application(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 18) throw Exception('unexpected arr length: expect 18 but see ${arr.length}');
+    if (arr.length != 18)
+      throw Exception('unexpected arr length: expect 18 but see ${arr.length}');
     return CareersAgentApplication(
       id: dco_decode_String(arr[0]),
       status: dco_decode_String(arr[1]),
@@ -2372,7 +3021,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   CareersAgentScan dco_decode_careers_agent_scan(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return CareersAgentScan(
       discovered: dco_decode_u_32(arr[0]),
       scored: dco_decode_u_32(arr[1]),
@@ -2386,7 +3036,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   CareersAgentSettings dco_decode_careers_agent_settings(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 12) throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
+    if (arr.length != 12)
+      throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
     return CareersAgentSettings(
       enabled: dco_decode_bool(arr[0]),
       autonomy: dco_decode_String(arr[1]),
@@ -2407,7 +3058,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   CareersApplication dco_decode_careers_application(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 11) throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
+    if (arr.length != 11)
+      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
     return CareersApplication(
       id: dco_decode_String(arr[0]),
       postingId: dco_decode_String(arr[1]),
@@ -2427,7 +3079,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   CareersBoardFilter dco_decode_careers_board_filter(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 7) throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return CareersBoardFilter(
       query: dco_decode_String(arr[0]),
       location: dco_decode_String(arr[1]),
@@ -2443,15 +3096,20 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   CareersChatLine dco_decode_careers_chat_line(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return CareersChatLine(role: dco_decode_String(arr[0]), content: dco_decode_String(arr[1]));
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return CareersChatLine(
+      role: dco_decode_String(arr[0]),
+      content: dco_decode_String(arr[1]),
+    );
   }
 
   @protected
   CareersClaireMessage dco_decode_careers_claire_message(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3) throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
     return CareersClaireMessage(
       role: dco_decode_String(arr[0]),
       content: dco_decode_String(arr[1]),
@@ -2463,14 +3121,27 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   CareersClaireReply dco_decode_careers_claire_reply(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6) throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return CareersClaireReply(
       kind: dco_decode_String(arr[0]),
       threadId: dco_decode_opt_String(arr[1]),
       reply: dco_decode_String(arr[2]),
       others: dco_decode_bool(arr[3]),
       suggests: dco_decode_list_String(arr[4]),
-      sources: dco_decode_list_String(arr[5]),
+      sources: dco_decode_list_careers_claire_source(arr[5]),
+    );
+  }
+
+  @protected
+  CareersClaireSource dco_decode_careers_claire_source(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return CareersClaireSource(
+      label: dco_decode_String(arr[0]),
+      url: dco_decode_opt_String(arr[1]),
     );
   }
 
@@ -2478,7 +3149,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   CareersClaireThread dco_decode_careers_claire_thread(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return CareersClaireThread(
       id: dco_decode_String(arr[0]),
       title: dco_decode_String(arr[1]),
@@ -2491,7 +3163,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   CareersClaireTurn dco_decode_careers_claire_turn(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return CareersClaireTurn(
       kind: dco_decode_String(arr[0]),
       others: dco_decode_bool(arr[1]),
@@ -2504,7 +3177,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   CareersFacets dco_decode_careers_facets(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return CareersFacets(
       locations: dco_decode_list_String(arr[0]),
       employers: dco_decode_list_String(arr[1]),
@@ -2518,7 +3192,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   CareersOwnModel dco_decode_careers_own_model(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return CareersOwnModel(
       url: dco_decode_String(arr[0]),
       model: dco_decode_String(arr[1]),
@@ -2531,7 +3206,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   CareersPosting dco_decode_careers_posting(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 18) throw Exception('unexpected arr length: expect 18 but see ${arr.length}');
+    if (arr.length != 18)
+      throw Exception('unexpected arr length: expect 18 but see ${arr.length}');
     return CareersPosting(
       id: dco_decode_String(arr[0]),
       slug: dco_decode_String(arr[1]),
@@ -2558,7 +3234,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   CareersProfile dco_decode_careers_profile(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 16) throw Exception('unexpected arr length: expect 16 but see ${arr.length}');
+    if (arr.length != 16)
+      throw Exception('unexpected arr length: expect 16 but see ${arr.length}');
     return CareersProfile(
       id: dco_decode_String(arr[0]),
       name: dco_decode_String(arr[1]),
@@ -2583,7 +3260,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   CareersResumeFields dco_decode_careers_resume_fields(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 11) throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
+    if (arr.length != 11)
+      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
     return CareersResumeFields(
       text: dco_decode_String(arr[0]),
       name: dco_decode_opt_String(arr[1]),
@@ -2603,7 +3281,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   CareersToolResult dco_decode_careers_tool_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6) throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return CareersToolResult(
       tool: dco_decode_String(arr[0]),
       text: dco_decode_opt_String(arr[1]),
@@ -2618,8 +3297,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   Failure dco_decode_failure(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return Failure(kind: dco_decode_failure_kind(arr[0]), code: dco_decode_String(arr[1]));
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return Failure(
+      kind: dco_decode_failure_kind(arr[0]),
+      code: dco_decode_String(arr[1]),
+    );
   }
 
   @protected
@@ -2659,9 +3342,13 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  List<CareersAgentApplication> dco_decode_list_careers_agent_application(dynamic raw) {
+  List<CareersAgentApplication> dco_decode_list_careers_agent_application(
+    dynamic raw,
+  ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_careers_agent_application).toList();
+    return (raw as List<dynamic>)
+        .map(dco_decode_careers_agent_application)
+        .toList();
   }
 
   @protected
@@ -2677,15 +3364,29 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  List<CareersClaireMessage> dco_decode_list_careers_claire_message(dynamic raw) {
+  List<CareersClaireMessage> dco_decode_list_careers_claire_message(
+    dynamic raw,
+  ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_careers_claire_message).toList();
+    return (raw as List<dynamic>)
+        .map(dco_decode_careers_claire_message)
+        .toList();
+  }
+
+  @protected
+  List<CareersClaireSource> dco_decode_list_careers_claire_source(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_careers_claire_source)
+        .toList();
   }
 
   @protected
   List<CareersClaireThread> dco_decode_list_careers_claire_thread(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return (raw as List<dynamic>).map(dco_decode_careers_claire_thread).toList();
+    return (raw as List<dynamic>)
+        .map(dco_decode_careers_claire_thread)
+        .toList();
   }
 
   @protected
@@ -2746,7 +3447,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   SyncResult dco_decode_sync_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return SyncResult(
       pushed: dco_decode_u_32(arr[0]),
       rejected: dco_decode_u_32(arr[1]),
@@ -2817,7 +3519,8 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  CareersCore sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCore(
+  CareersCore
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCore(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -2887,7 +3590,11 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     var var_proposed = sse_decode_u_32(deserializer);
     var var_done = sse_decode_u_32(deserializer);
     var var_expired = sse_decode_u_32(deserializer);
-    return AgentRun(proposed: var_proposed, done: var_done, expired: var_expired);
+    return AgentRun(
+      proposed: var_proposed,
+      done: var_done,
+      expired: var_expired,
+    );
   }
 
   @protected
@@ -2932,37 +3639,49 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  CareersAgentSettings sse_decode_box_autoadd_careers_agent_settings(SseDeserializer deserializer) {
+  CareersAgentSettings sse_decode_box_autoadd_careers_agent_settings(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_careers_agent_settings(deserializer));
   }
 
   @protected
-  CareersBoardFilter sse_decode_box_autoadd_careers_board_filter(SseDeserializer deserializer) {
+  CareersBoardFilter sse_decode_box_autoadd_careers_board_filter(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_careers_board_filter(deserializer));
   }
 
   @protected
-  CareersOwnModel sse_decode_box_autoadd_careers_own_model(SseDeserializer deserializer) {
+  CareersOwnModel sse_decode_box_autoadd_careers_own_model(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_careers_own_model(deserializer));
   }
 
   @protected
-  CareersPosting sse_decode_box_autoadd_careers_posting(SseDeserializer deserializer) {
+  CareersPosting sse_decode_box_autoadd_careers_posting(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_careers_posting(deserializer));
   }
 
   @protected
-  CareersProfile sse_decode_box_autoadd_careers_profile(SseDeserializer deserializer) {
+  CareersProfile sse_decode_box_autoadd_careers_profile(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_careers_profile(deserializer));
   }
 
   @protected
-  CareersResumeFields sse_decode_box_autoadd_careers_resume_fields(SseDeserializer deserializer) {
+  CareersResumeFields sse_decode_box_autoadd_careers_resume_fields(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_careers_resume_fields(deserializer));
   }
@@ -2974,7 +3693,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  CareersAgentApplication sse_decode_careers_agent_application(SseDeserializer deserializer) {
+  CareersAgentApplication sse_decode_careers_agent_application(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
     var var_status = sse_decode_String(deserializer);
@@ -3034,7 +3755,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  CareersAgentSettings sse_decode_careers_agent_settings(SseDeserializer deserializer) {
+  CareersAgentSettings sse_decode_careers_agent_settings(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_enabled = sse_decode_bool(deserializer);
     var var_autonomy = sse_decode_String(deserializer);
@@ -3045,7 +3768,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     var var_boards = sse_decode_list_String(deserializer);
     var var_dailyApplyCap = sse_decode_u_32(deserializer);
     var var_autoSubmitConsentedAt = sse_decode_opt_String(deserializer);
-    var var_autoSubmitConsentedCap = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_autoSubmitConsentedCap = sse_decode_opt_box_autoadd_u_32(
+      deserializer,
+    );
     var var_pendingSync = sse_decode_bool(deserializer);
     var var_syncError = sse_decode_opt_String(deserializer);
     return CareersAgentSettings(
@@ -3065,7 +3790,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  CareersApplication sse_decode_careers_application(SseDeserializer deserializer) {
+  CareersApplication sse_decode_careers_application(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
     var var_postingId = sse_decode_String(deserializer);
@@ -3094,7 +3821,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  CareersBoardFilter sse_decode_careers_board_filter(SseDeserializer deserializer) {
+  CareersBoardFilter sse_decode_careers_board_filter(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_query = sse_decode_String(deserializer);
     var var_location = sse_decode_String(deserializer);
@@ -3123,23 +3852,31 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  CareersClaireMessage sse_decode_careers_claire_message(SseDeserializer deserializer) {
+  CareersClaireMessage sse_decode_careers_claire_message(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_role = sse_decode_String(deserializer);
     var var_content = sse_decode_String(deserializer);
     var var_at = sse_decode_opt_String(deserializer);
-    return CareersClaireMessage(role: var_role, content: var_content, at: var_at);
+    return CareersClaireMessage(
+      role: var_role,
+      content: var_content,
+      at: var_at,
+    );
   }
 
   @protected
-  CareersClaireReply sse_decode_careers_claire_reply(SseDeserializer deserializer) {
+  CareersClaireReply sse_decode_careers_claire_reply(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_kind = sse_decode_String(deserializer);
     var var_threadId = sse_decode_opt_String(deserializer);
     var var_reply = sse_decode_String(deserializer);
     var var_others = sse_decode_bool(deserializer);
     var var_suggests = sse_decode_list_String(deserializer);
-    var var_sources = sse_decode_list_String(deserializer);
+    var var_sources = sse_decode_list_careers_claire_source(deserializer);
     return CareersClaireReply(
       kind: var_kind,
       threadId: var_threadId,
@@ -3151,7 +3888,19 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  CareersClaireThread sse_decode_careers_claire_thread(SseDeserializer deserializer) {
+  CareersClaireSource sse_decode_careers_claire_source(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_label = sse_decode_String(deserializer);
+    var var_url = sse_decode_opt_String(deserializer);
+    return CareersClaireSource(label: var_label, url: var_url);
+  }
+
+  @protected
+  CareersClaireThread sse_decode_careers_claire_thread(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
     var var_title = sse_decode_String(deserializer);
@@ -3166,7 +3915,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  CareersClaireTurn sse_decode_careers_claire_turn(SseDeserializer deserializer) {
+  CareersClaireTurn sse_decode_careers_claire_turn(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_kind = sse_decode_String(deserializer);
     var var_others = sse_decode_bool(deserializer);
@@ -3204,7 +3955,12 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     var var_model = sse_decode_String(deserializer);
     var var_hasKey = sse_decode_bool(deserializer);
     var var_cloud = sse_decode_bool(deserializer);
-    return CareersOwnModel(url: var_url, model: var_model, hasKey: var_hasKey, cloud: var_cloud);
+    return CareersOwnModel(
+      url: var_url,
+      model: var_model,
+      hasKey: var_hasKey,
+      cloud: var_cloud,
+    );
   }
 
   @protected
@@ -3290,7 +4046,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  CareersResumeFields sse_decode_careers_resume_fields(SseDeserializer deserializer) {
+  CareersResumeFields sse_decode_careers_resume_fields(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_text = sse_decode_String(deserializer);
     var var_name = sse_decode_opt_String(deserializer);
@@ -3319,7 +4077,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  CareersToolResult sse_decode_careers_tool_result(SseDeserializer deserializer) {
+  CareersToolResult sse_decode_careers_tool_result(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_tool = sse_decode_String(deserializer);
     var var_text = sse_decode_opt_String(deserializer);
@@ -3383,7 +4143,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  List<AgentProposal> sse_decode_list_agent_proposal(SseDeserializer deserializer) {
+  List<AgentProposal> sse_decode_list_agent_proposal(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
@@ -3421,7 +4183,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  List<CareersApplication> sse_decode_list_careers_application(SseDeserializer deserializer) {
+  List<CareersApplication> sse_decode_list_careers_application(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
@@ -3433,7 +4197,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  List<CareersChatLine> sse_decode_list_careers_chat_line(SseDeserializer deserializer) {
+  List<CareersChatLine> sse_decode_list_careers_chat_line(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
@@ -3445,7 +4211,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  List<CareersClaireMessage> sse_decode_list_careers_claire_message(SseDeserializer deserializer) {
+  List<CareersClaireMessage> sse_decode_list_careers_claire_message(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
@@ -3457,7 +4225,23 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  List<CareersClaireThread> sse_decode_list_careers_claire_thread(SseDeserializer deserializer) {
+  List<CareersClaireSource> sse_decode_list_careers_claire_source(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <CareersClaireSource>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_careers_claire_source(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<CareersClaireThread> sse_decode_list_careers_claire_thread(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
@@ -3469,7 +4253,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  List<CareersPosting> sse_decode_list_careers_posting(SseDeserializer deserializer) {
+  List<CareersPosting> sse_decode_list_careers_posting(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
@@ -3513,7 +4299,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  CareersOwnModel? sse_decode_opt_box_autoadd_careers_own_model(SseDeserializer deserializer) {
+  CareersOwnModel? sse_decode_opt_box_autoadd_careers_own_model(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
@@ -3524,7 +4312,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  CareersPosting? sse_decode_opt_box_autoadd_careers_posting(SseDeserializer deserializer) {
+  CareersPosting? sse_decode_opt_box_autoadd_careers_posting(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
@@ -3535,7 +4325,9 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  CareersProfile? sse_decode_opt_box_autoadd_careers_profile(SseDeserializer deserializer) {
+  CareersProfile? sse_decode_opt_box_autoadd_careers_profile(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
@@ -3607,7 +4399,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_usize((self as CareersCoreImpl).frbInternalSseEncode(move: true), serializer);
+    sse_encode_usize(
+      (self as CareersCoreImpl).frbInternalSseEncode(move: true),
+      serializer,
+    );
   }
 
   @protected
@@ -3617,7 +4412,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_usize((self as CareersCoreImpl).frbInternalSseEncode(move: false), serializer);
+    sse_encode_usize(
+      (self as CareersCoreImpl).frbInternalSseEncode(move: false),
+      serializer,
+    );
   }
 
   @protected
@@ -3627,12 +4425,16 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCore(
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCore(
     CareersCore self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_usize((self as CareersCoreImpl).frbInternalSseEncode(move: null), serializer);
+    sse_encode_usize(
+      (self as CareersCoreImpl).frbInternalSseEncode(move: null),
+      serializer,
+    );
   }
 
   @protected
@@ -3724,19 +4526,28 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_box_autoadd_careers_own_model(CareersOwnModel self, SseSerializer serializer) {
+  void sse_encode_box_autoadd_careers_own_model(
+    CareersOwnModel self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_careers_own_model(self, serializer);
   }
 
   @protected
-  void sse_encode_box_autoadd_careers_posting(CareersPosting self, SseSerializer serializer) {
+  void sse_encode_box_autoadd_careers_posting(
+    CareersPosting self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_careers_posting(self, serializer);
   }
 
   @protected
-  void sse_encode_box_autoadd_careers_profile(CareersProfile self, SseSerializer serializer) {
+  void sse_encode_box_autoadd_careers_profile(
+    CareersProfile self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_careers_profile(self, serializer);
   }
@@ -3783,7 +4594,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_careers_agent_scan(CareersAgentScan self, SseSerializer serializer) {
+  void sse_encode_careers_agent_scan(
+    CareersAgentScan self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_32(self.discovered, serializer);
     sse_encode_u_32(self.scored, serializer);
@@ -3793,7 +4607,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_careers_agent_settings(CareersAgentSettings self, SseSerializer serializer) {
+  void sse_encode_careers_agent_settings(
+    CareersAgentSettings self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_bool(self.enabled, serializer);
     sse_encode_String(self.autonomy, serializer);
@@ -3810,7 +4627,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_careers_application(CareersApplication self, SseSerializer serializer) {
+  void sse_encode_careers_application(
+    CareersApplication self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
     sse_encode_String(self.postingId, serializer);
@@ -3826,7 +4646,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_careers_board_filter(CareersBoardFilter self, SseSerializer serializer) {
+  void sse_encode_careers_board_filter(
+    CareersBoardFilter self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.query, serializer);
     sse_encode_String(self.location, serializer);
@@ -3838,14 +4661,20 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_careers_chat_line(CareersChatLine self, SseSerializer serializer) {
+  void sse_encode_careers_chat_line(
+    CareersChatLine self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.role, serializer);
     sse_encode_String(self.content, serializer);
   }
 
   @protected
-  void sse_encode_careers_claire_message(CareersClaireMessage self, SseSerializer serializer) {
+  void sse_encode_careers_claire_message(
+    CareersClaireMessage self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.role, serializer);
     sse_encode_String(self.content, serializer);
@@ -3853,18 +4682,34 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_careers_claire_reply(CareersClaireReply self, SseSerializer serializer) {
+  void sse_encode_careers_claire_reply(
+    CareersClaireReply self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.kind, serializer);
     sse_encode_opt_String(self.threadId, serializer);
     sse_encode_String(self.reply, serializer);
     sse_encode_bool(self.others, serializer);
     sse_encode_list_String(self.suggests, serializer);
-    sse_encode_list_String(self.sources, serializer);
+    sse_encode_list_careers_claire_source(self.sources, serializer);
   }
 
   @protected
-  void sse_encode_careers_claire_thread(CareersClaireThread self, SseSerializer serializer) {
+  void sse_encode_careers_claire_source(
+    CareersClaireSource self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.label, serializer);
+    sse_encode_opt_String(self.url, serializer);
+  }
+
+  @protected
+  void sse_encode_careers_claire_thread(
+    CareersClaireThread self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
     sse_encode_String(self.title, serializer);
@@ -3873,7 +4718,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_careers_claire_turn(CareersClaireTurn self, SseSerializer serializer) {
+  void sse_encode_careers_claire_turn(
+    CareersClaireTurn self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.kind, serializer);
     sse_encode_bool(self.others, serializer);
@@ -3892,7 +4740,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_careers_own_model(CareersOwnModel self, SseSerializer serializer) {
+  void sse_encode_careers_own_model(
+    CareersOwnModel self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.url, serializer);
     sse_encode_String(self.model, serializer);
@@ -3901,7 +4752,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_careers_posting(CareersPosting self, SseSerializer serializer) {
+  void sse_encode_careers_posting(
+    CareersPosting self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
     sse_encode_String(self.slug, serializer);
@@ -3924,7 +4778,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_careers_profile(CareersProfile self, SseSerializer serializer) {
+  void sse_encode_careers_profile(
+    CareersProfile self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
     sse_encode_String(self.name, serializer);
@@ -3945,7 +4802,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_careers_resume_fields(CareersResumeFields self, SseSerializer serializer) {
+  void sse_encode_careers_resume_fields(
+    CareersResumeFields self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.text, serializer);
     sse_encode_opt_String(self.name, serializer);
@@ -3961,7 +4821,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_careers_tool_result(CareersToolResult self, SseSerializer serializer) {
+  void sse_encode_careers_tool_result(
+    CareersToolResult self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.tool, serializer);
     sse_encode_opt_String(self.text, serializer);
@@ -4000,7 +4863,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_list_agent_cap(List<AgentCap> self, SseSerializer serializer) {
+  void sse_encode_list_agent_cap(
+    List<AgentCap> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -4009,7 +4875,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_list_agent_proposal(List<AgentProposal> self, SseSerializer serializer) {
+  void sse_encode_list_agent_proposal(
+    List<AgentProposal> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -4018,7 +4887,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_list_agent_step(List<AgentStep> self, SseSerializer serializer) {
+  void sse_encode_list_agent_step(
+    List<AgentStep> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -4051,7 +4923,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_list_careers_chat_line(List<CareersChatLine> self, SseSerializer serializer) {
+  void sse_encode_list_careers_chat_line(
+    List<CareersChatLine> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -4072,6 +4947,18 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
+  void sse_encode_list_careers_claire_source(
+    List<CareersClaireSource> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_careers_claire_source(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_careers_claire_thread(
     List<CareersClaireThread> self,
     SseSerializer serializer,
@@ -4084,7 +4971,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_list_careers_posting(List<CareersPosting> self, SseSerializer serializer) {
+  void sse_encode_list_careers_posting(
+    List<CareersPosting> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -4093,21 +4983,32 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_list_prim_u_32_strict(Uint32List self, SseSerializer serializer) {
+  void sse_encode_list_prim_u_32_strict(
+    Uint32List self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint32List(self);
   }
 
   @protected
-  void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer) {
+  void sse_encode_list_prim_u_8_loose(
+    List<int> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
-    serializer.buffer.putUint8List(self is Uint8List ? self : Uint8List.fromList(self));
+    serializer.buffer.putUint8List(
+      self is Uint8List ? self : Uint8List.fromList(self),
+    );
   }
 
   @protected
-  void sse_encode_list_prim_u_8_strict(Uint8List self, SseSerializer serializer) {
+  void sse_encode_list_prim_u_8_strict(
+    Uint8List self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
@@ -4137,7 +5038,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_careers_posting(CareersPosting? self, SseSerializer serializer) {
+  void sse_encode_opt_box_autoadd_careers_posting(
+    CareersPosting? self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -4147,7 +5051,10 @@ class RustLibCareersApiImpl extends RustLibCareersApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_opt_box_autoadd_careers_profile(CareersProfile? self, SseSerializer serializer) {
+  void sse_encode_opt_box_autoadd_careers_profile(
+    CareersProfile? self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -4220,101 +5127,136 @@ class CareersCoreImpl extends RustOpaque implements CareersCore {
         RustLibCareers.instance.api.rust_arc_increment_strong_count_CareersCore,
     rustArcDecrementStrongCount:
         RustLibCareers.instance.api.rust_arc_decrement_strong_count_CareersCore,
-    rustArcDecrementStrongCountPtr:
-        RustLibCareers.instance.api.rust_arc_decrement_strong_count_CareersCorePtr,
+    rustArcDecrementStrongCountPtr: RustLibCareers
+        .instance
+        .api
+        .rust_arc_decrement_strong_count_CareersCorePtr,
   );
 
   /// Accepts the emailed sign-in link's landing URL.
-  Future<void> acceptLink({required String url}) =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreAcceptLink(that: this, url: url);
+  Future<void> acceptLink({required String url}) => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreAcceptLink(that: this, url: url);
 
   /// Approves a proposal.
-  Future<AgentProposal> agentApprove({required String id}) =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreAgentApprove(that: this, id: id);
+  Future<AgentProposal> agentApprove({required String id}) => RustLibCareers
+      .instance
+      .api
+      .crateApiCareersCareersCoreAgentApprove(that: this, id: id);
 
   /// Looks now because the person asked.
-  Future<AgentRun> agentAsk() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreAgentAsk(that: this);
+  Future<AgentRun> agentAsk() => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreAgentAsk(that: this);
 
   /// Declines a proposal.
-  Future<AgentProposal> agentDecline({required String id}) =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreAgentDecline(that: this, id: id);
+  Future<AgentProposal> agentDecline({required String id}) => RustLibCareers
+      .instance
+      .api
+      .crateApiCareersCareersCoreAgentDecline(that: this, id: id);
 
   /// Brings a proposal back later.
-  Future<AgentProposal> agentLater({required String id, required int days}) => RustLibCareers
-      .instance
-      .api
-      .crateApiCareersCareersCoreAgentLater(that: this, id: id, days: days);
+  Future<AgentProposal> agentLater({required String id, required int days}) =>
+      RustLibCareers.instance.api.crateApiCareersCareersCoreAgentLater(
+        that: this,
+        id: id,
+        days: days,
+      );
 
   /// The assistant's recent log.
-  Future<List<AgentProposal>> agentLog({required int limit}) =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreAgentLog(that: this, limit: limit);
-
-  /// Mutes the kind of act a proposal belongs to.
-  Future<AgentSettings> agentMute({required String id}) =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreAgentMute(that: this, id: id);
-
-  /// Proposals waiting for the person.
-  Future<List<AgentProposal>> agentProposals() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreAgentProposals(that: this);
-
-  /// Runs the assistant's due sweep.
-  Future<AgentRun> agentRun() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreAgentRun(that: this);
-
-  /// Lets a kind of action run on its own, or stops it.
-  Future<AgentSettings> agentSetAct({required String kind, required bool on_}) => RustLibCareers
+  Future<List<AgentProposal>> agentLog({required int limit}) => RustLibCareers
       .instance
       .api
-      .crateApiCareersCareersCoreAgentSetAct(that: this, kind: kind, on_: on_);
+      .crateApiCareersCareersCoreAgentLog(that: this, limit: limit);
+
+  /// Mutes the kind of act a proposal belongs to.
+  Future<AgentSettings> agentMute({required String id}) => RustLibCareers
+      .instance
+      .api
+      .crateApiCareersCareersCoreAgentMute(that: this, id: id);
+
+  /// Proposals waiting for the person.
+  Future<List<AgentProposal>> agentProposals() => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreAgentProposals(that: this);
+
+  /// Runs the assistant's due sweep.
+  Future<AgentRun> agentRun() => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreAgentRun(that: this);
+
+  /// Lets a kind of action run on its own, or stops it.
+  Future<AgentSettings> agentSetAct({
+    required String kind,
+    required bool on_,
+  }) => RustLibCareers.instance.api.crateApiCareersCareersCoreAgentSetAct(
+    that: this,
+    kind: kind,
+    on_: on_,
+  );
 
   /// Sets how far the assistant may go.
-  Future<AgentSettings> agentSetLevel({required String level}) =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreAgentSetLevel(that: this, level: level);
+  Future<AgentSettings> agentSetLevel({required String level}) => RustLibCareers
+      .instance
+      .api
+      .crateApiCareersCareersCoreAgentSetLevel(that: this, level: level);
 
   /// Pauses or resumes the assistant.
-  Future<AgentSettings> agentSetPaused({required bool paused}) => RustLibCareers.instance.api
+  Future<AgentSettings> agentSetPaused({required bool paused}) => RustLibCareers
+      .instance
+      .api
       .crateApiCareersCareersCoreAgentSetPaused(that: this, paused: paused);
 
   /// Sets the assistant's weekly review day, or clears it.
-  Future<AgentSettings> agentSetWeekly({int? day}) =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreAgentSetWeekly(that: this, day: day);
+  Future<AgentSettings> agentSetWeekly({int? day}) => RustLibCareers
+      .instance
+      .api
+      .crateApiCareersCareersCoreAgentSetWeekly(that: this, day: day);
 
   /// The person's choices for this app's assistant.
-  Future<AgentSettings> agentSettings() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreAgentSettings(that: this);
+  Future<AgentSettings> agentSettings() => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreAgentSettings(that: this);
 
   /// Undoes a settled proposal where Careers can.
-  Future<AgentProposal> agentUndo({required String id}) =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreAgentUndo(that: this, id: id);
+  Future<AgentProposal> agentUndo({required String id}) => RustLibCareers
+      .instance
+      .api
+      .crateApiCareersCareersCoreAgentUndo(that: this, id: id);
 
   /// Unmutes one kind of act.
-  Future<AgentSettings> agentUnmute({required String action}) =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreAgentUnmute(that: this, action: action);
+  Future<AgentSettings> agentUnmute({required String action}) => RustLibCareers
+      .instance
+      .api
+      .crateApiCareersCareersCoreAgentUnmute(that: this, action: action);
 
   /// The packages the agent prepared, newest first.
   Future<List<CareersAgentApplication>> careersAgentApplications() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersAgentApplications(that: this);
+      RustLibCareers.instance.api
+          .crateApiCareersCareersCoreCareersAgentApplications(that: this);
 
   /// Asks the agent to search now (online).
-  Future<CareersAgentScan> careersAgentScan() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersAgentScan(that: this);
+  Future<CareersAgentScan> careersAgentScan() => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreCareersAgentScan(that: this);
 
   /// The job-search agent's settings, as last read.
-  Future<CareersAgentSettings> careersAgentSettings() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersAgentSettings(that: this);
+  Future<CareersAgentSettings> careersAgentSettings() => RustLibCareers
+      .instance
+      .api
+      .crateApiCareersCareersCoreCareersAgentSettings(that: this);
 
   /// Skips a package still waiting, queued.
-  Future<void> careersAgentSkip({required String id}) =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersAgentSkip(that: this, id: id);
+  Future<void> careersAgentSkip({required String id}) => RustLibCareers
+      .instance
+      .api
+      .crateApiCareersCareersCoreCareersAgentSkip(that: this, id: id);
 
   /// Approves a package waiting for review (online); its new status.
-  Future<String> careersAgentSubmit({required String id}) =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersAgentSubmit(that: this, id: id);
+  Future<String> careersAgentSubmit({required String id}) => RustLibCareers
+      .instance
+      .api
+      .crateApiCareersCareersCoreCareersAgentSubmit(that: this, id: id);
 
   /// The candidate's applications, newest first (offline).
-  Future<List<CareersApplication>> careersApplications() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersApplications(that: this);
+  Future<List<CareersApplication>> careersApplications() => RustLibCareers
+      .instance
+      .api
+      .crateApiCareersCareersCoreCareersApplications(that: this);
 
   /// sends the profile's. The application's id.
   Future<String> careersApply({
@@ -4341,57 +5283,71 @@ class CareersCoreImpl extends RustOpaque implements CareersCore {
   );
 
   /// The board's filter choices, from the postings open on `today`.
-  Future<CareersFacets> careersBoardFacets({required String today}) => RustLibCareers.instance.api
-      .crateApiCareersCareersCoreCareersBoardFacets(that: this, today: today);
+  Future<CareersFacets> careersBoardFacets({required String today}) =>
+      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersBoardFacets(
+        that: this,
+        today: today,
+      );
 
   /// Where Claire thinks: `dutiva`, `device` or `own`.
-  Future<String> careersClaireBrain() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersClaireBrain(that: this);
+  Future<String> careersClaireBrain() => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreCareersClaireBrain(that: this);
 
   /// Files a device model's reply, kept on this device only.
   Future<CareersClaireReply> careersClaireLocalAnswer({
     String? threadId,
     required String text,
     required String reply,
-  }) => RustLibCareers.instance.api.crateApiCareersCareersCoreCareersClaireLocalAnswer(
-    that: this,
-    threadId: threadId,
-    text: text,
-    reply: reply,
-  );
+  }) => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreCareersClaireLocalAnswer(
+        that: this,
+        threadId: threadId,
+        text: text,
+        reply: reply,
+      );
 
   /// A turn for a model on this device; a crisis turn has no lines.
   Future<CareersClaireTurn> careersClaireLocalTurn({
     String? threadId,
     required String text,
     required String lang,
-  }) => RustLibCareers.instance.api.crateApiCareersCareersCoreCareersClaireLocalTurn(
-    that: this,
-    threadId: threadId,
-    text: text,
-    lang: lang,
-  );
+  }) => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreCareersClaireLocalTurn(
+        that: this,
+        threadId: threadId,
+        text: text,
+        lang: lang,
+      );
 
   /// One conversation's messages, oldest first.
-  Future<List<CareersClaireMessage>> careersClaireMessages({required String threadId}) =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersClaireMessages(
+  Future<List<CareersClaireMessage>> careersClaireMessages({
+    required String threadId,
+  }) => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreCareersClaireMessages(
         that: this,
         threadId: threadId,
       );
 
   /// The candidate's own model, if one is kept.
-  Future<CareersOwnModel?> careersClaireOwnModel() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersClaireOwnModel(that: this);
-
-  /// The models an address serves.
-  Future<List<String>> careersClaireOwnProbe({required String url, String? key}) => RustLibCareers
+  Future<CareersOwnModel?> careersClaireOwnModel() => RustLibCareers
       .instance
       .api
-      .crateApiCareersCareersCoreCareersClaireOwnProbe(that: this, url: url, key: key);
+      .crateApiCareersCareersCoreCareersClaireOwnModel(that: this);
+
+  /// The models an address serves.
+  Future<List<String>> careersClaireOwnProbe({
+    required String url,
+    String? key,
+  }) => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreCareersClaireOwnProbe(
+        that: this,
+        url: url,
+        key: key,
+      );
 
   /// Reads Claire's conversations on Dutiva's server again (online).
-  Future<void> careersClaireRefresh() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersClaireRefresh(that: this);
+  Future<void> careersClaireRefresh() => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreCareersClaireRefresh(that: this);
 
   /// Sends the candidate's words to Claire; a crisis turn goes nowhere.
   Future<CareersClaireReply> careersClaireSend({
@@ -4406,16 +5362,21 @@ class CareersCoreImpl extends RustOpaque implements CareersCore {
   );
 
   /// Whether a local model may read the candidate's profile.
-  Future<bool> careersClaireSharesProfile() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersClaireSharesProfile(that: this);
+  Future<bool> careersClaireSharesProfile() => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreCareersClaireSharesProfile(that: this);
 
   /// Claire's conversations, newest first.
-  Future<List<CareersClaireThread>> careersClaireThreads() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersClaireThreads(that: this);
+  Future<List<CareersClaireThread>> careersClaireThreads() => RustLibCareers
+      .instance
+      .api
+      .crateApiCareersCareersCoreCareersClaireThreads(that: this);
 
   /// applications sent on their behalf, up to `daily_cap` a day.
-  Future<void> careersConsentAutoSubmit({required String version, required int dailyCap}) =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersConsentAutoSubmit(
+  Future<void> careersConsentAutoSubmit({
+    required String version,
+    required int dailyCap,
+  }) => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreCareersConsentAutoSubmit(
         that: this,
         version: version,
         dailyCap: dailyCap,
@@ -4423,36 +5384,42 @@ class CareersCoreImpl extends RustOpaque implements CareersCore {
 
   /// Deletes the candidate's own HR/Careers account (online), then wipes
   /// this device. Organization-owned records stay with their organizations.
-  Future<void> careersDeleteAccount() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersDeleteAccount(that: this);
+  Future<void> careersDeleteAccount() => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreCareersDeleteAccount(that: this);
 
   /// Deletes the candidate's profile and its applications (online).
-  Future<void> careersDeleteProfile() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersDeleteProfile(that: this);
+  Future<void> careersDeleteProfile() => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreCareersDeleteProfile(that: this);
 
   /// Everything the candidate has here, as one JSON file (offline).
-  Future<String> careersExport() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersExport(that: this);
+  Future<String> careersExport() => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreCareersExport(that: this);
 
   /// One posting as last read; none once it has left the board.
-  Future<CareersPosting?> careersPosting({required String id}) =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersPosting(that: this, id: id);
+  Future<CareersPosting?> careersPosting({required String id}) => RustLibCareers
+      .instance
+      .api
+      .crateApiCareersCareersCoreCareersPosting(that: this, id: id);
 
   /// The candidate's profile (offline); none before they make one.
-  Future<CareersProfile?> careersProfile() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersProfile(that: this);
+  Future<CareersProfile?> careersProfile() => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreCareersProfile(that: this);
 
   /// Saves the agent's settings, queued.
-  Future<void> careersSaveAgentSettings({required CareersAgentSettings settings}) => RustLibCareers
-      .instance
-      .api
-      .crateApiCareersCareersCoreCareersSaveAgentSettings(that: this, settings: settings);
+  Future<void> careersSaveAgentSettings({
+    required CareersAgentSettings settings,
+  }) => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreCareersSaveAgentSettings(
+        that: this,
+        settings: settings,
+      );
 
   /// Saves the candidate's profile, queued; its id.
-  Future<String> careersSaveProfile({required CareersProfile profile}) => RustLibCareers
-      .instance
-      .api
-      .crateApiCareersCareersCoreCareersSaveProfile(that: this, profile: profile);
+  Future<String> careersSaveProfile({required CareersProfile profile}) =>
+      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersSaveProfile(
+        that: this,
+        profile: profile,
+      );
 
   /// One of the four tools on Dutiva's server (online).
   Future<CareersToolResult> careersTool({
@@ -4461,6 +5428,7 @@ class CareersCoreImpl extends RustOpaque implements CareersCore {
     required String jobDescription,
     required List<String> requirements,
     required String resume,
+    required String lang,
   }) => RustLibCareers.instance.api.crateApiCareersCareersCoreCareersTool(
     that: this,
     tool: tool,
@@ -4468,71 +5436,92 @@ class CareersCoreImpl extends RustOpaque implements CareersCore {
     jobDescription: jobDescription,
     requirements: requirements,
     resume: resume,
+    lang: lang,
   );
 
   /// Withdraws one of the candidate's applications, queued.
-  Future<void> careersWithdraw({required String id}) =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersWithdraw(that: this, id: id);
+  Future<void> careersWithdraw({required String id}) => RustLibCareers
+      .instance
+      .api
+      .crateApiCareersCareersCoreCareersWithdraw(that: this, id: id);
 
   /// Withdraws that consent: back to review.
-  Future<void> careersWithdrawAutoSubmit() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreCareersWithdrawAutoSubmit(that: this);
+  Future<void> careersWithdrawAutoSubmit() => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreCareersWithdrawAutoSubmit(that: this);
 
   /// Forgets the candidate's own model and its key.
-  Future<void> clearCareersClaireOwnModel() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreClearCareersClaireOwnModel(that: this);
+  Future<void> clearCareersClaireOwnModel() => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreClearCareersClaireOwnModel(that: this);
 
   /// Forgets one conversation kept on this device.
-  Future<void> forgetCareersClaireThread({required String threadId}) => RustLibCareers.instance.api
-      .crateApiCareersCareersCoreForgetCareersClaireThread(that: this, threadId: threadId);
+  Future<void> forgetCareersClaireThread({required String threadId}) =>
+      RustLibCareers.instance.api
+          .crateApiCareersCareersCoreForgetCareersClaireThread(
+            that: this,
+            threadId: threadId,
+          );
 
   /// Starts a sign-in code for the candidate's email.
-  Future<void> requestCode({required String email}) =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreRequestCode(that: this, email: email);
+  Future<void> requestCode({required String email}) => RustLibCareers
+      .instance
+      .api
+      .crateApiCareersCareersCoreRequestCode(that: this, email: email);
 
   /// Chooses where Claire thinks.
-  Future<void> setCareersClaireBrain({required String brain}) => RustLibCareers.instance.api
-      .crateApiCareersCareersCoreSetCareersClaireBrain(that: this, brain: brain);
+  Future<void> setCareersClaireBrain({required String brain}) => RustLibCareers
+      .instance
+      .api
+      .crateApiCareersCareersCoreSetCareersClaireBrain(
+        that: this,
+        brain: brain,
+      );
 
   /// Keeps the candidate's own model and, if given, their key.
   Future<void> setCareersClaireOwnModel({
     required String url,
     required String model,
     String? key,
-  }) => RustLibCareers.instance.api.crateApiCareersCareersCoreSetCareersClaireOwnModel(
-    that: this,
-    url: url,
-    model: model,
-    key: key,
-  );
+  }) => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreSetCareersClaireOwnModel(
+        that: this,
+        url: url,
+        model: model,
+        key: key,
+      );
 
   /// Turns sharing the profile with a local model on or off.
-  Future<void> setCareersClaireSharesProfile({required bool on_}) => RustLibCareers.instance.api
-      .crateApiCareersCareersCoreSetCareersClaireSharesProfile(that: this, on_: on_);
+  Future<void> setCareersClaireSharesProfile({required bool on_}) =>
+      RustLibCareers.instance.api
+          .crateApiCareersCareersCoreSetCareersClaireSharesProfile(
+            that: this,
+            on_: on_,
+          );
 
   /// Signs out and wipes this product's copy.
   Future<void> signOut() =>
       RustLibCareers.instance.api.crateApiCareersCareersCoreSignOut(that: this);
 
   /// The signed-in email, if there is one.
-  Future<String?> signedInEmail() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreSignedInEmail(that: this);
+  Future<String?> signedInEmail() => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreSignedInEmail(that: this);
 
   /// Sends queued changes and reads the candidate's records again.
   Future<SyncResult> sync_() =>
       RustLibCareers.instance.api.crateApiCareersCareersCoreSync(that: this);
 
   /// How many changes the vault has taken since it opened.
-  Future<int> vaultChanges() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreVaultChanges(that: this);
+  Future<int> vaultChanges() => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreVaultChanges(that: this);
 
   /// The vault's bytes at rest, still encrypted, for the browser to keep.
-  Future<Uint8List> vaultSnapshot() =>
-      RustLibCareers.instance.api.crateApiCareersCareersCoreVaultSnapshot(that: this);
+  Future<Uint8List> vaultSnapshot() => RustLibCareers.instance.api
+      .crateApiCareersCareersCoreVaultSnapshot(that: this);
 
   /// Verifies the emailed sign-in code.
-  Future<void> verifyCode({required String email, required String code}) => RustLibCareers
-      .instance
-      .api
-      .crateApiCareersCareersCoreVerifyCode(that: this, email: email, code: code);
+  Future<void> verifyCode({required String email, required String code}) =>
+      RustLibCareers.instance.api.crateApiCareersCareersCoreVerifyCode(
+        that: this,
+        email: email,
+        code: code,
+      );
 }
