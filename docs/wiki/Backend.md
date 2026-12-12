@@ -89,7 +89,11 @@ All through `core/dutiva-core/src/supabase.rs`
 
 Every request sends the anon key as `apikey`. Reads and writes carry the
 member's access token as the bearer, so RLS scopes every row to them.
-Sign-in calls use the anon key as the bearer.
+Sign-in calls use the anon key as the bearer. Browser-facing edge functions
+answer through the shared allowlist in `_shared/cors.ts`: preflights and
+responses are stamped at the `Deno.serve` boundary with `withCors(req, ...)`,
+so the canonical HR and Careers origins receive their own origin rather than
+the marketing fallback.
 
 
 ## HR/Careers personal erasure
@@ -99,41 +103,64 @@ erasure is the authenticated `POST /functions/v1/delete-personal-account`
 edge function. It reads the caller from their bearer token, refuses 409
 `last_owner` while they are the only active owner of an organization that
 is not already closing, removes their uid-prefixed personal storage
-objects, deletes candidate/profile/membership rows, nulls the requester
-identity on support tickets, then deletes the auth user. Most personal
-rows cascade with `auth.users`; migration
-`0266_personal_account_erasure.sql` makes organization-owned actor
-references nullable historical attribution (`ON DELETE SET NULL`) so those
-records remain with their organizations; `0267` makes the public-schema
-row removals one database transaction before the external auth delete. The
-native core calls it through
-`hr_delete_account` or `careers_delete_account`, then signs out and wipes
-the device only after server success.
+objects, then deletes the auth user. Most personal rows cascade with
+`auth.users`; migration `0266_personal_account_erasure.sql` makes
+organization-owned actor references nullable historical attribution
+(`ON DELETE SET NULL`) so those records remain with their organizations.
+Migration `0274_personal_erasure_auth_trigger.sql` moves the remaining
+public-schema removals into the auth-user delete's own database
+transaction: Auth's refusal or any row-removal failure rolls the account
+delete back together. Migration `0285_personal_erasure_predecessor_rows.sql`
+covers predecessor references whose auth constraints are absent: the account
+admission waitlist is removed, and the admission log and legacy document
+creator keys lose the erased user. Organization-owned operational free text
+follows the separate legal-retention decision. The native core calls it
+through `hr_delete_account`
+or `careers_delete_account`, then signs out and wipes the device only after
+server success.
 
 The 44 legacy Invest/Wellness/PR tables retired by migration 0263 remain
-residue, not product storage. `backends/hr/scripts/legacy_inventory.sql`
-is the read-only production inventory (row counts and best-effort first /
-last write times) that must precede any archive/export/delete migration.
+residue, not product storage. Migration `0278_retired_portal_boundary.sql`
+closes their anon/authenticated API surface, keeps them service-role-only
+for a separately approved archive/erasure decision, and removes the auth
+signup triggers that kept writing new access rows.
+`backends/hr/scripts/legacy_inventory.sql` is the read-only production
+inventory (row counts and best-effort first / last write times) that must
+precede any archive/export/delete migration.
 `backends/hr/scripts/check_legacy_boundary.py` is the static regression
 check: no new `invest_*`, `health_*` or `pr_*` table may be added to HR.
 
-## HR/Careers candidate-agent contract
+## HR/Careers candidate-agent contract and spend rail
 
 Careers' candidate-facing writes are narrow. `candidate-ai` is the only
 writer of server Claire threads/messages; migration
 `0271_candidate_server_write_truth.sql` leaves authenticated candidates
 read-only on those tables. Discovered jobs are likewise read-only to
-clients. `candidate-job-agent` scans on demand only after
-`claim_candidate_agent_scan` (migration `0270`, ten minutes per candidate),
-scores only successful answers, and submits exactly a `needs_review`
-package through the reservation guard. A Greenhouse submission first reads
-the public form's required questions: anything beyond truthful basics is
-`manual_required`, never invented; definitive Greenhouse 4xx answers
-settle `failed`, while redirects, throttling/conflict/timeout, 5xx and
-lost responses stay `unconfirmed` rather than instructing a resend.
-Migration `0269` moves legacy `queued` packages with no reservation back
-to `needs_review` so a reservation never strands them outside candidate
-control.
+clients. Migration `0269_candidate_package_queue_truth.sql` moves legacy
+`queued` packages with no reservation back to `needs_review` so a
+reservation never strands them outside candidate control.
+
+`candidate-job-agent` scans on demand only after
+`claim_candidate_agent_scan` (migration `0270_candidate_agent_scan_rate.sql`,
+ten minutes per candidate), scores only successful answers, and submits
+exactly a `needs_review` package through the reservation guard. A Greenhouse
+submission first reads the public form's required questions: anything beyond
+truthful basics is `manual_required`, never invented; definitive Greenhouse
+4xx answers settle `failed`, while redirects, throttling/conflict/timeout,
+5xx and lost responses stay `unconfirmed` rather than instructing a resend.
+
+The agent never calls the model unclaimed. Before a discovered posting is
+inserted it atomically claims its scoring completion through
+`claim_candidate_ai_calls`; before a package it claims the two tailoring
+completions. Its rail is capped at 75 model completions on the same
+`candidate_ai_usage` day row as the interactive assistant (whose own lower
+ceiling is unchanged), and an over-cap claim still counts so a retry burst
+cannot spend the budget for free. A posting not yet claimed is not inserted,
+leaving it for the next day's scan; the résumé text sent upstream is capped
+at 20,000 characters per completion. A scoring failure marks the discovery
+`failed`; a score below the candidate's threshold marks it `skipped` rather
+than leaving it looking unprocessed.
+
 
 ## Wellness's social-feed contract
 

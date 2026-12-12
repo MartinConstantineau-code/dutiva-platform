@@ -2890,7 +2890,7 @@ Les publications qui enfreignent les règles peuvent être retenues, retirées o
 "Dutiva HR","HrDocuments.sendNow","Send","Envoyer","HR: Documents",,
 "Dutiva HR","HrDocuments.sendNote","Each signer gets an email with a private link, in this order. They need no account.","Chaque signataire reçoit un courriel avec un lien privé, dans cet ordre. Aucun compte n’est requis.","HR: Documents",,
 "Dutiva HR","HrDocuments.pendingSync","This document isn’t on the server yet. Sync, then send it.","Ce document n’est pas encore sur le serveur. Synchronisez, puis envoyez-le.","HR: Documents",,
-"Dutiva HR","HrDocuments.inviteFailed","The document is out for signature, but the invitation email didn’t go out. Try sending it again.","Le document est en signature, mais le courriel d’invitation n’est pas parti. Essayez de le renvoyer.","HR: Documents",,
+"Dutiva HR","HrDocuments.inviteFailed","The document is out for signature, but the invitation email didn’t go out. We’ll send a reminder automatically.","Le document est en signature, mais le courriel d’invitation n’est pas parti. Une relance sera envoyée automatiquement.","HR: Documents",,
 "Dutiva HR","HrDocuments.statusExported","Exported","Exporté","HR: Documents",,
 "Dutiva HR","HrDocuments.exportPdf","Download PDF","Télécharger le PDF","HR: Documents",,
 "Dutiva HR","HrDocuments.storedExports","Stored exports","Exports enregistrés","HR: Documents",,

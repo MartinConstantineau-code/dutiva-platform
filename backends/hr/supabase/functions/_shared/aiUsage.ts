@@ -335,6 +335,16 @@ export async function finalizeAiUsage(
   result: UsageResult,
 ): Promise<void> {
   try {
+    /* OpenAI-compatible local servers sometimes omit total_tokens while still
+       reporting the two halves. The daily token ceiling reads total_tokens,
+       so derive the sum here rather than letting a complete-but-unlabeled
+       usage record count as zero. */
+    const totalTokens =
+      typeof result.totalTokens === 'number'
+        ? result.totalTokens
+        : typeof result.promptTokens === 'number' && typeof result.completionTokens === 'number'
+          ? result.promptTokens + result.completionTokens
+          : null
     const { error } = await admin
       .from('ai_telemetry_events')
       .update({
@@ -342,7 +352,7 @@ export async function finalizeAiUsage(
         latency_ms: Math.max(0, Math.trunc(result.latencyMs)),
         prompt_tokens: result.promptTokens ?? null,
         completion_tokens: result.completionTokens ?? null,
-        total_tokens: result.totalTokens ?? null,
+        total_tokens: totalTokens,
         estimated_cost_cents: (() => {
           const inputRate = costRate(
             result.metadata,
@@ -354,7 +364,7 @@ export async function finalizeAiUsage(
             'output_cents_per_mtok',
             'AI_OUTPUT_CENTS_PER_MTOK',
           )
-          if (inputRate == null || outputRate == null || typeof result.totalTokens !== 'number')
+          if (inputRate == null || outputRate == null || typeof totalTokens !== 'number')
             return null
           return (
             Math.round(
@@ -378,7 +388,7 @@ export async function finalizeAiUsage(
             'AI_OUTPUT_CENTS_PER_MTOK',
           )
           if (inputRate == null || outputRate == null) return 'unpriced'
-          return typeof result.totalTokens === 'number' ? 'ok' : 'unknown'
+          return typeof totalTokens === 'number' ? 'ok' : 'unknown'
         })(),
         metadata: result.metadata ?? {},
       })

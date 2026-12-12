@@ -570,6 +570,19 @@ impl HrCoreRef<'_> {
                 .map(|v| v.value.as_str());
             fields.insert(x.key.into(), checked(x, raw)?);
         }
+        if schema.kind == "job_posting" {
+            let money = |key| {
+                fields
+                    .get(key)
+                    .and_then(Value::as_str)
+                    .and_then(|v| v.parse::<Decimal>().ok())
+            };
+            if let (Some(min), Some(max)) = (money("salary_min"), money("salary_max"))
+                && max < min
+            {
+                return Err(invalid("bad_number"));
+            }
+        }
         if schema.kind == "onboarding_task" {
             let done = fields.get("completed") == Some(&Value::Bool(true));
             let was = self

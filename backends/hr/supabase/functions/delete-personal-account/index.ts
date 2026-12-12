@@ -4,10 +4,10 @@ import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 
 /**
  * delete-personal-account — the caller leaves HR/Careers without asking
- * anyone. Personal rows are cascade-owned by the auth user; organization-
- * owned records stay with the organization, with their actor references
- * nulled by migration 0266. A candidate profile and its applications go
- * with the person.
+ * anyone. Personal rows are erased inside the auth-user delete transaction
+ * (migration 0271); organization-owned records stay with the organization,
+ * with their actor references nulled by migration 0266. A candidate profile
+ * and its applications go with the person.
  *
  * Refused with `last_owner` while the caller is the only active owner of
  * an organization that is not already closing: they name another owner or
@@ -28,6 +28,7 @@ type Membership = {
   organization_id: string
   role: string
   status: string
+  access_expires_at: string | null
 }
 
 type OwnerRow = {
@@ -99,13 +100,23 @@ const handler = async (req: Request) => {
 
   const { data: mine, error: membershipError } = await admin
     .from('organization_members')
-    .select('organization_id, role, status')
+    .select('organization_id, role, status, access_expires_at')
     .eq('user_id', uid)
   if (membershipError) return json({ error: 'membership_read_failed' }, 500)
 
   const blocked: string[] = []
+  const now = Date.now()
   for (const membership of (mine ?? []) as Membership[]) {
     if (membership.role !== 'owner' || membership.status !== 'active') continue
+    /* Expired access is not active access anywhere else in HR (0268). In
+       particular an expired owner can no longer name a successor inside the
+       product, so that row must not trap the person in the account either. */
+    if (
+      membership.access_expires_at &&
+      new Date(membership.access_expires_at).getTime() <= now
+    ) {
+      continue
+    }
     const orgId = membership.organization_id
     const [{ data: org }, { data: owners, error: ownersError }] = await Promise.all([
       admin.from('organizations').select('deletion_requested_at').eq('id', orgId).maybeSingle(),
@@ -117,7 +128,6 @@ const handler = async (req: Request) => {
         .eq('status', 'active'),
     ])
     if (ownersError) return json({ error: 'owner_read_failed' }, 500)
-    const now = Date.now()
     const anotherOwner = ((owners ?? []) as OwnerRow[]).some((owner) =>
       owner.user_id !== uid &&
       (!owner.access_expires_at || new Date(owner.access_expires_at).getTime() > now)
@@ -137,16 +147,9 @@ const handler = async (req: Request) => {
     return json({ error: 'delete_failed', table: 'storage.objects' }, 500)
   }
 
-  // Public-schema rows move as one database transaction (migration 0267).
-  // Storage above and the auth-user delete below remain external steps, but
-  // a failed ticket/profile/membership update can no longer leave a half-
-  // erased database behind.
-  const { error: rowsError } = await admin.rpc('delete_personal_account_rows', {
-    p_user_id: uid,
-    p_email: user.email ?? null,
-  })
-  if (rowsError) return json({ error: 'delete_failed', table: 'public_rows' }, 500)
-
+  // The auth delete's BEFORE DELETE trigger moves every public-schema row
+  // in the same database transaction (migration 0271). If Auth refuses or
+  // any row update fails, the whole account delete rolls back together.
   const { error: authDeleteError } = await admin.auth.admin.deleteUser(uid)
   if (authDeleteError) return json({ error: 'delete_failed', table: 'auth.users' }, 500)
   return json({ deleted: true })

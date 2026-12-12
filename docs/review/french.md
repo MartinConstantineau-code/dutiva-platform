@@ -2929,7 +2929,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `HrDocuments.sendNow` | Send | Envoyer | HR: Documents |
 | `HrDocuments.sendNote` | Each signer gets an email with a private link, in this order. They need no account. | Chaque signataire reçoit un courriel avec un lien privé, dans cet ordre. Aucun compte n’est requis. | HR: Documents |
 | `HrDocuments.pendingSync` | This document isn’t on the server yet. Sync, then send it. | Ce document n’est pas encore sur le serveur. Synchronisez, puis envoyez-le. | HR: Documents |
-| `HrDocuments.inviteFailed` | The document is out for signature, but the invitation email didn’t go out. Try sending it again. | Le document est en signature, mais le courriel d’invitation n’est pas parti. Essayez de le renvoyer. | HR: Documents |
+| `HrDocuments.inviteFailed` | The document is out for signature, but the invitation email didn’t go out. We’ll send a reminder automatically. | Le document est en signature, mais le courriel d’invitation n’est pas parti. Une relance sera envoyée automatiquement. | HR: Documents |
 | `HrDocuments.statusExported` | Exported | Exporté | HR: Documents |
 | `HrDocuments.exportPdf` | Download PDF | Télécharger le PDF | HR: Documents |
 | `HrDocuments.storedExports` | Stored exports | Exports enregistrés | HR: Documents |

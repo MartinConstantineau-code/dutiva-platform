@@ -104,11 +104,13 @@ The dated text below preserves decision history; later accepted amendments gover
    everything below it; Free holds only templates the library marks
    `core`, and the group termination notice, which the library calls
    required from 50 employees, comes with Growth. The list is
-   `site/lib/hr_templates.dart`. Not yet enforced: HR's
-   `src/config/planEntitlements.ts` still gives every plan, Free included,
-   `all_templates_visible`, and the platform core ships 46 of the 50
-   (`tool/hr_templates/export.mjs` reads `docTemplates` only, not the
-   catalogue's `customTemplates`, T17 to T20). Both must change before a
+   `site/lib/hr_templates.dart`.
+
+   **Amended 2026-12-12:** the platform core now ships all 50 templates,
+   and `tool/hr_templates/export.mjs` reads the catalogue's
+   `customTemplates` as well as `docTemplates`. Still not enforced: HR's
+   `src/config/planEntitlements.ts` gives every plan, Free included,
+   `all_templates_visible`. That entitlement split must change before a
    plan is sold.
 
 7. **Price stability: no scheduled increases.** Prices change only when

@@ -1,7 +1,7 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
-import { makeCorsHeaders } from '../_shared/cors.ts'
+import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 import { proposalAccessError } from '../_shared/proposalAccess.ts'
 import {
   actionKindOf,
@@ -10,7 +10,6 @@ import {
   moduleOf,
   proposalDigest,
   roleWrites,
-  sha256Hex,
 } from '../_shared/agentAuthorization.ts'
 import { validAgentActionPayload } from '../_shared/agentActionPayload.ts'
 
@@ -247,75 +246,28 @@ async function executeDocumentSend(
   if (!doc) return { ok: false, code: 'not_found' }
   if (doc.signature_status !== 'not_sent') return { ok: false, code: 'already_sent' }
   if (doc.status !== 'approved') return { ok: false, code: 'bad_status' }
-  const version = Number(doc.current_version ?? 1)
-  const { data: versions, error: versionError } = await db
-    .from('hr_document_versions')
-    .select('content_json')
-    .eq('organization_id', orgId)
-    .eq('document_id', str(doc.id))
-    .eq('version_number', version)
-    .maybeSingle()
-  if (versionError || !versions) return { ok: false, code: 'not_found' }
-  const hash = await sha256Hex(JSON.stringify((versions as Row).content_json ?? {}))
-  const signatureId = crypto.randomUUID()
-  const envelope = `ENV-${crypto.randomUUID().replaceAll('-', '').slice(0, 8).toUpperCase()}`
-  const now = new Date().toISOString()
   const signerName = clip(p.name, 160) || email.split('@')[0]
-  const { error: signatureError } = await db.from('hr_document_signatures').insert({
-    id: signatureId,
-    organization_id: orgId,
-    document_id: str(doc.id),
-    provider: 'dutiva_embedded',
-    external_envelope_id: envelope,
-    status: 'sent',
-    sent_at: now,
-    content_hash: hash,
+  const { error: sendError } = await db.rpc('send_hr_document_for_signature', {
+    p_document_id: str(doc.id),
+    p_signers: [{ name: signerName, email, recipient_type: 'external' }],
+    p_actor_label: userEmail || 'Advisor action',
+    p_agent_proposal_id: proposalId,
   })
-  if (signatureError) return { ok: false, code: 'write_failed' }
-  const undo = async () => {
-    await db
-      .from('hr_document_recipients')
-      .delete()
-      .eq('signature_id', signatureId)
-      .eq('organization_id', orgId)
-    await db
-      .from('hr_document_signatures')
-      .delete()
-      .eq('id', signatureId)
-      .eq('organization_id', orgId)
-  }
-  const { error: recipientError } = await db.from('hr_document_recipients').insert({
-    organization_id: orgId,
-    document_id: str(doc.id),
-    signature_id: signatureId,
-    recipient_type: 'external',
-    name: signerName,
-    email,
-    signing_order: 1,
-    status: 'pending',
-  })
-  if (recipientError) {
-    await undo()
+  if (sendError) {
+    const message = typeof sendError.message === 'string' ? sendError.message : ''
+    if (message === 'not_found') return { ok: false, code: 'not_found' }
+    if (message === 'bad_status') return { ok: false, code: 'already_sent' }
+    if (
+      message === 'bad_email' ||
+      message === 'blank_name' ||
+      message === 'no_signers' ||
+      message === 'bad_param'
+    ) {
+      return { ok: false, code: 'bad_param' }
+    }
+    if (message === 'not_allowed') return { ok: false, code: 'not_allowed' }
     return { ok: false, code: 'write_failed' }
   }
-  const { error: docError } = await db
-    .from('hr_generated_documents')
-    .update({ status: 'sent_for_signature', signature_status: 'sent', updated_at: now })
-    .eq('id', str(doc.id))
-    .eq('organization_id', orgId)
-    .eq('signature_status', 'not_sent')
-  if (docError) {
-    await undo()
-    return { ok: false, code: 'write_failed' }
-  }
-  await db.from('hr_document_audit_events').insert({
-    organization_id: orgId,
-    document_id: str(doc.id),
-    event_type: 'sent_for_signature',
-    actor_label: userEmail || 'Advisor action',
-    meta: `${envelope} · hash ${hash.slice(0, 12)}`,
-    agent_proposal_id: proposalId,
-  })
   const invited = await invite({ organization_id: orgId, document_id: str(doc.id), language: lang })
   if (!invited) return { ok: false, code: 'invite_failed' }
   return done(str(doc.id), [item(str(doc.ref), `${signerName} <${email}>`)])
@@ -490,4 +442,4 @@ const handler = async (req: Request) => {
   })
 }
 
-Deno.serve(handler)
+Deno.serve(async (req) => withCors(req, await handler(req)))

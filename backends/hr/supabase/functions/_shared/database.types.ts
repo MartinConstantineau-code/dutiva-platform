@@ -1324,7 +1324,10 @@ export type Database = {
       ai_telemetry_events: {
         Row: {
           completion_tokens: number | null
+          cost_ccy: string | null
+          cost_state: string | null
           created_at: string
+          day: string
           estimated_cost_cents: number | null
           id: string
           latency_ms: number | null
@@ -1342,7 +1345,10 @@ export type Database = {
         }
         Insert: {
           completion_tokens?: number | null
+          cost_ccy?: string | null
+          cost_state?: string | null
           created_at?: string
+          day?: string
           estimated_cost_cents?: number | null
           id?: string
           latency_ms?: number | null
@@ -1360,7 +1366,10 @@ export type Database = {
         }
         Update: {
           completion_tokens?: number | null
+          cost_ccy?: string | null
+          cost_state?: string | null
           created_at?: string
+          day?: string
           estimated_cost_cents?: number | null
           id?: string
           latency_ms?: number | null
@@ -1801,6 +1810,7 @@ export type Database = {
       candidate_discovered_jobs: {
         Row: {
           apply_url: string | null
+          board_slug: string | null
           candidate_id: string
           company: string
           description: string
@@ -1818,6 +1828,7 @@ export type Database = {
         }
         Insert: {
           apply_url?: string | null
+          board_slug?: string | null
           candidate_id: string
           company?: string
           description?: string
@@ -1835,6 +1846,7 @@ export type Database = {
         }
         Update: {
           apply_url?: string | null
+          board_slug?: string | null
           candidate_id?: string
           company?: string
           description?: string
@@ -1982,6 +1994,42 @@ export type Database = {
           years_experience?: number | null
         }
         Relationships: []
+      }
+      candidate_submission_reservations: {
+        Row: {
+          application_id: string
+          automatic: boolean
+          candidate_id: string
+          reserved_at: string
+        }
+        Insert: {
+          application_id: string
+          automatic: boolean
+          candidate_id: string
+          reserved_at?: string
+        }
+        Update: {
+          application_id?: string
+          automatic?: boolean
+          candidate_id?: string
+          reserved_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'candidate_submission_reservations_application_id_fkey'
+            columns: ['application_id']
+            isOneToOne: true
+            referencedRelation: 'candidate_external_applications'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'candidate_submission_reservations_candidate_id_fkey'
+            columns: ['candidate_id']
+            isOneToOne: false
+            referencedRelation: 'candidate_profiles'
+            referencedColumns: ['id']
+          },
+        ]
       }
       categories: {
         Row: {
@@ -12323,6 +12371,24 @@ export type Database = {
         }
         Relationships: []
       }
+      organization_deletions: {
+        Row: {
+          organization_id: string
+          purged_at: string
+          requested_at: string
+        }
+        Insert: {
+          organization_id: string
+          purged_at?: string
+          requested_at: string
+        }
+        Update: {
+          organization_id?: string
+          purged_at?: string
+          requested_at?: string
+        }
+        Relationships: []
+      }
       organization_billing_events: {
         Row: {
           created_at: string
@@ -12587,11 +12653,15 @@ export type Database = {
       organizations: {
         Row: {
           advisor_overage_opt_in: boolean
+          agent_ceiling: Json
+          ai_daily_token_cap: number
           billing_owner_user_id: string | null
           billing_period: string
           created_at: string
           created_by: string | null
           default_jurisdiction: string
+          deletion_requested_at: string | null
+          deletion_requested_by: string | null
           default_language: string
           enabled_modules: Json
           finance_features: Json
@@ -12604,6 +12674,7 @@ export type Database = {
           name: string
           plan: string
           policy_review_days: number
+          purge_after: string | null
           signing_reminder_days: number
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
@@ -12613,11 +12684,15 @@ export type Database = {
         }
         Insert: {
           advisor_overage_opt_in?: boolean
+          agent_ceiling?: Json
+          ai_daily_token_cap?: number
           billing_owner_user_id?: string | null
           billing_period?: string
           created_at?: string
           created_by?: string | null
           default_jurisdiction?: string
+          deletion_requested_at?: string | null
+          deletion_requested_by?: string | null
           default_language?: string
           enabled_modules?: Json
           finance_features?: Json
@@ -12630,6 +12705,7 @@ export type Database = {
           name: string
           plan?: string
           policy_review_days?: number
+          purge_after?: string | null
           signing_reminder_days?: number
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
@@ -12639,11 +12715,15 @@ export type Database = {
         }
         Update: {
           advisor_overage_opt_in?: boolean
+          agent_ceiling?: Json
+          ai_daily_token_cap?: number
           billing_owner_user_id?: string | null
           billing_period?: string
           created_at?: string
           created_by?: string | null
           default_jurisdiction?: string
+          deletion_requested_at?: string | null
+          deletion_requested_by?: string | null
           default_language?: string
           enabled_modules?: Json
           finance_features?: Json
@@ -12656,6 +12736,7 @@ export type Database = {
           name?: string
           plan?: string
           policy_review_days?: number
+          purge_after?: string | null
           signing_reminder_days?: number
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
@@ -16808,11 +16889,15 @@ export type Database = {
         }
         Returns: {
           advisor_overage_opt_in: boolean
+          agent_ceiling: Json
+          ai_daily_token_cap: number
           billing_owner_user_id: string | null
           billing_period: string
           created_at: string
           created_by: string | null
           default_jurisdiction: string
+          deletion_requested_at: string | null
+          deletion_requested_by: string | null
           default_language: string
           enabled_modules: Json
           finance_features: Json
@@ -16825,6 +16910,7 @@ export type Database = {
           name: string
           plan: string
           policy_review_days: number
+          purge_after: string | null
           signing_reminder_days: number
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
@@ -16914,6 +17000,10 @@ export type Database = {
         Returns: Json
       }
       claim_candidate_ai_call: { Args: { p_user_id: string }; Returns: boolean }
+      claim_candidate_ai_calls: {
+        Args: { p_user_id: string; p_calls: number; p_limit?: number }
+        Returns: boolean
+      }
       claim_document_save: {
         Args: { p_document_id: string; p_organization_id: string }
         Returns: Json
@@ -17783,7 +17873,10 @@ export type Database = {
         }
         Returns: {
           completion_tokens: number | null
+          cost_ccy: string | null
+          cost_state: string | null
           created_at: string
+          day: string
           estimated_cost_cents: number | null
           id: string
           latency_ms: number | null
@@ -17944,6 +18037,15 @@ export type Database = {
           orgs_with_current_month: number
           secret_configured: boolean
         }[]
+      }
+      send_hr_document_for_signature: {
+        Args: {
+          p_document_id: string
+          p_signers: Json
+          p_actor_label?: string
+          p_agent_proposal_id?: string
+        }
+        Returns: Json
       }
       set_advisor_overage_opt_in: {
         Args: { p_opt_in: boolean }

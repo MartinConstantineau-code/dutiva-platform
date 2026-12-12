@@ -104,7 +104,7 @@ const handler = async (req: Request) => {
         .maybeSingle(),
       db
         .from('hr_document_recipients')
-        .select('id, name, email, signing_token, token_expires_at, signing_order')
+        .select('id, name, email, signing_token, token_expires_at, signing_order, last_invite_sent_at')
         .eq('id', recipientId)
         .maybeSingle(),
     ])
@@ -127,7 +127,7 @@ const handler = async (req: Request) => {
       language: docLang,
       actorLabel: 'Dutiva Signature',
       row: recipient,
-      reminder: true,
+      reminder: recipient.last_invite_sent_at !== null,
     })
 
     if (result.ok) sent += 1

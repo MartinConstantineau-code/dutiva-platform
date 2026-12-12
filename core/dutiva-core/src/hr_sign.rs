@@ -105,7 +105,9 @@ fn package_of(v: &Value) -> Option<HrSigningPackage> {
         signer_email: str_of(recipient, "email").to_owned(),
         can_sign: !done && turn == Some(mine),
         waiting_name: waiting.map(|r| str_of(r, "name").to_owned()),
-        waiting_email: waiting.map(|r| str_of(r, "email").to_owned()),
+        waiting_email: waiting
+            .map(|r| str_of(r, "email").to_owned())
+            .filter(|email| !email.is_empty()),
         document_signed: str_of(doc, "signature_status") == "signed",
         status,
         language,

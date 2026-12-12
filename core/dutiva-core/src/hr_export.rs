@@ -491,6 +491,13 @@ fn signature_image(data_url: &str) -> Option<Image> {
     let mut decoder = png::Decoder::new(std::io::Cursor::new(bytes));
     decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
     let mut reader = decoder.read_info().ok()?;
+    /* A compressed solid-color PNG of a few kilobytes can otherwise decode
+    to gigabytes before the first page is drawn. A signature is a small
+    ink mark; refuse absurd dimensions before allocating its pixels. */
+    let (w, h) = (reader.info().width, reader.info().height);
+    if w == 0 || h == 0 || w > 4096 || h > 4096 || u64::from(w) * u64::from(h) > 4_000_000 {
+        return None;
+    }
     let mut buf = vec![0; reader.output_buffer_size()?];
     let info = reader.next_frame(&mut buf).ok()?;
     let px = info.width as usize * info.height as usize;

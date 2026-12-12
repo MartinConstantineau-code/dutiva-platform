@@ -7,9 +7,9 @@
 //
 // The names are the templates page's own (content/hr/pricing.json, from the
 // HR repo's catalogue of 50: T01 to T50, T17 to T20 from its
-// customTemplates.ts) and the platform core's (data/hr_templates.json, which
-// has 46: its export leaves T17 to T20 out). test/site_test.dart holds that
-// every template in either has a tier here, in both languages, that Free
+// customTemplates.ts, now ported into the platform core's data/hr_templates.json).
+// test/site_test.dart holds that every template has a tier here, in both
+// languages, that Free
 // holds only core ones, and that the plans' words match the counts.
 
 import 'site.dart';

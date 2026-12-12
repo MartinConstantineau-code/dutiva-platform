@@ -404,8 +404,8 @@ impl HrCoreRef<'_> {
     }
 
     /// Adds (empty id) or changes a task; queued. Completing it stamps
-    /// `completed_at`; reopening clears it. Any member who may open
-    /// Compliance writes tasks (`is_org_member`). Returns its id.
+    /// `completed_at`; reopening clears it. Any workspace member who may open
+    /// Compliance writes tasks (not a viewer or consultant). Returns its id.
     ///
     /// # Errors
     /// `InvalidHr` (`blank_title`, `too_long`, `bad_category`,
@@ -494,7 +494,7 @@ impl HrCoreRef<'_> {
     }
 
     /// Adds or changes a finding; queued. Resolving or dismissing it stamps
-    /// `resolved_at`. Any member who may open Compliance writes findings.
+    /// `resolved_at`. Any workspace member who may open Compliance writes findings (not a viewer or consultant).
     ///
     /// # Errors
     /// `InvalidHr` (`blank_title`, `bad_severity`, `bad_status`,

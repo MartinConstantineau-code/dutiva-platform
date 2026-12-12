@@ -75,7 +75,14 @@ Future<void> main() async {
   // The look while the app is closed, scheduled where the member turned it on.
   await initBackgroundLook(backgroundLookDispatcher);
   GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
-  runApp(HrApp(boot: _boot(), prefs: prefs, signToken: link?.token));
+  runApp(
+    HrApp(
+      boot: _boot(),
+      prefs: prefs,
+      signToken: link?.token,
+      signingFrench: link?.french ?? false,
+    ),
+  );
 }
 
 /// Opens the encrypted copy of the workspace. The 32-byte key is made once

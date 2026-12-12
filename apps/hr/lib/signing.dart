@@ -28,6 +28,11 @@ import 'sign_in.dart' show FormError;
   return (token: Uri.decodeComponent(m.group(2)!), french: m.group(1) != null);
 }
 
+/// The signing link's route inside the app. The browser's base (`/app` in
+/// the hosted web build) is added by the URL strategy, never stored here.
+Uri signingPlace(String token, {bool french = false}) =>
+    Uri(path: '${french ? '/fr' : ''}/sign/$token');
+
 /// A signature being made: the typed name, and the strokes drawn or the
 /// name typed as the mark.
 class SignatureDraft {
@@ -273,7 +278,7 @@ class _SigningPageState extends State<SigningPage> {
         HrCard(
           children: [
             Quiet(
-              '${context.t(HrSigning.waitingTurn)} ${pkg.waitingName} (${pkg.waitingEmail ?? ''})',
+              '${context.t(HrSigning.waitingTurn)} ${pkg.waitingName}${pkg.waitingEmail == null ? '' : ' (${pkg.waitingEmail})'}',
             ),
           ],
         ),

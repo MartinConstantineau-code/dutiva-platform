@@ -3,7 +3,7 @@
 //! `documents/engine.ts`), the organization's generated documents with
 //! their versions and audit trail, and sending one for signature.
 //!
-//! The 46 bilingual templates ship as data (`data/hr_templates.json`,
+//! The 50 bilingual templates ship as data (`data/hr_templates.json`,
 //! exported by `tool/hr_templates`). A block renders when its gate passes
 //! (jurisdiction, headcount, a collective agreement, a wizard answer);
 //! `{{snake_case}}` merge fields are filled from the answers (a select's
@@ -17,7 +17,6 @@ use std::sync::LazyLock;
 
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
-use sha2::{Digest, Sha256};
 use time::OffsetDateTime;
 use uuid::Uuid;
 
@@ -716,16 +715,6 @@ fn reference(now: OffsetDateTime) -> String {
     )
 }
 
-/// The SHA-256 of a version's content, hex: kept on its signature envelope.
-fn content_hash(content: &Value) -> String {
-    let digest = Sha256::digest(content.to_string().as_bytes());
-    digest.iter().fold(String::with_capacity(64), |mut out, b| {
-        use std::fmt::Write;
-        let _ = write!(out, "{b:02x}");
-        out
-    })
-}
-
 #[cfg_attr(not(feature = "all-products"), allow(dead_code))] // feature-dependent implementations
 impl HrCoreRef<'_> {
     fn actor(&self) -> String {
@@ -1037,9 +1026,9 @@ impl HrCoreRef<'_> {
     }
 
     /// Sends an approved document for signature (online), the web app's
-    /// way: the envelope with the current version's content hash, the
-    /// signers in order, the document's status, the audit entry; any
-    /// failure takes back what was written. Then emails the first signer
+    /// way: `send_hr_document_for_signature` locks the document, hashes the
+    /// current version, and commits the envelope, signers, status and audit
+    /// entry as one transaction. Then emails the first signer
     /// (`send-signing-invite`); a refused email leaves the envelope out
     /// and says so (`Rejected("invite_failed")`).
     ///
@@ -1048,7 +1037,6 @@ impl HrCoreRef<'_> {
     /// sent, `pending_sync` until the document is on the server,
     /// `no_signers`, `bad_email`, `blank_name`, `not_allowed`); `Offline`,
     /// `SignedOut`, `Rejected`, `Server`.
-    // The web app's sequence with its undo, read best whole.
     #[allow(clippy::too_many_lines)]
     pub(crate) fn hr_send_for_signature(
         &self,
@@ -1100,91 +1088,28 @@ impl HrCoreRef<'_> {
                 u32::try_from(i + 1).unwrap_or(u32::MAX),
             ));
         }
-        let current = s(&body, "current_version")
-            .and_then(|v| v.parse::<u64>().ok())
-            .or_else(|| body.get("current_version").and_then(Value::as_u64))
-            .unwrap_or(1);
-        let content = self
-            .db()
-            .records(Kind::DocVersion, &org)?
-            .into_iter()
-            .map(|(v, _)| v)
-            .find(|v| {
-                v.get("document_id").and_then(Value::as_str) == Some(id)
-                    && v.get("version_number").and_then(Value::as_u64) == Some(current)
+        let signer_rows: Vec<Value> = rows
+            .iter()
+            .map(|(name, email, kind, _order)| {
+                json!({"name": name, "email": email, "recipient_type": kind})
             })
-            .and_then(|v| v.get("content_json").cloned())
-            .ok_or_else(|| invalid("not_found"))?;
-        let hash = content_hash(&content);
-        let envelope = format!(
-            "ENV-{}",
-            Uuid::new_v4().simple().to_string()[..8].to_ascii_uppercase()
-        );
-        let signature_id = Uuid::new_v4().to_string();
-        let now = now_rfc3339();
+            .collect();
         let mut session = self.fresh_session()?;
-        let write = |session: &mut crate::remote::Session, table: &str, row: Value| -> Result<()> {
-            match self.with_renewal(session, |t| self.remote.insert_member_row(t, table, &row))? {
-                None => Ok(()),
-                Some(code) => Err(CoreError::Rejected(code)),
-            }
-        };
-        let undo = |session: &mut crate::remote::Session| {
-            let _ = self.with_renewal(session, |t| {
-                self.remote.delete_rows(
-                    t,
-                    &format!("/rest/v1/hr_document_recipients?signature_id=eq.{signature_id}&organization_id=eq.{org}"),
-                )
-            });
-            let _ = self.with_renewal(session, |t| {
-                self.remote.delete_rows(
-                    t,
-                    &format!("/rest/v1/hr_document_signatures?id=eq.{signature_id}&organization_id=eq.{org}"),
-                )
-            });
-        };
-        write(
-            &mut session,
-            "hr_document_signatures",
-            json!({
-                "id": signature_id, "organization_id": org, "document_id": id,
-                "provider": "dutiva_embedded", "external_envelope_id": envelope,
-                "status": "sent", "sent_at": now, "content_hash": hash,
-            }),
-        )?;
-        let rest = (|| -> Result<()> {
-            for (name, email, kind, order) in &rows {
-                write(
-                    &mut session,
-                    "hr_document_recipients",
-                    json!({
-                        "organization_id": org, "document_id": id, "signature_id": signature_id,
-                        "recipient_type": kind, "name": name, "email": email,
-                        "signing_order": order, "status": "pending",
-                    }),
-                )?;
-            }
-            let path =
-                format!("/rest/v1/hr_generated_documents?id=eq.{id}&organization_id=eq.{org}");
-            let fields = json!({ "status": "sent_for_signature", "signature_status": "sent", "updated_at": now });
-            if let Some(code) =
-                self.with_renewal(&mut session, |t| self.remote.patch_rows(t, &path, &fields))?
-            {
-                return Err(CoreError::Rejected(code));
-            }
-            write(
-                &mut session,
-                "hr_document_audit_events",
-                json!({
-                    "organization_id": org, "document_id": id, "event_type": "sent_for_signature",
-                    "actor_label": self.actor(),
-                    "meta": format!("{envelope} · hash {}", &hash[..12]),
-                }),
-            )
-        })();
-        if let Err(e) = rest {
-            undo(&mut session);
-            return Err(e);
+        let send = json!({
+            "p_document_id": id,
+            "p_signers": signer_rows,
+            "p_actor_label": self.actor(),
+            "p_agent_proposal_id": Value::Null,
+        });
+        /* The server owns this multi-row write: it locks the document, checks
+        the state under that lock, hashes the current version and commits
+        envelope, recipients, status and audit as one transaction. */
+        if let Some(code) = self.with_renewal(&mut session, |t| {
+            self.remote
+                .rpc(t, "send_hr_document_for_signature", &send)
+                .map(|_| ())
+        })? {
+            return Err(CoreError::Rejected(code));
         }
         // The device's copy follows at once; the next sync brings the rest.
         let mut kept = body;
@@ -1250,7 +1175,7 @@ mod tests {
 
     #[test]
     fn the_library_ships_every_template() {
-        assert_eq!(LIBRARY.templates.len(), 46);
+        assert_eq!(LIBRARY.templates.len(), 50);
         assert_eq!(hr_document_categories("en").len(), 10);
         assert!(LIBRARY.templates.iter().all(|t| !t.preview.is_empty()));
     }
@@ -1326,9 +1251,8 @@ mod tests {
     }
 
     #[test]
-    fn references_and_hashes_are_stable() {
+    fn references_are_stable() {
         let at = time::macros::datetime!(2026-11-22 14:30:05 UTC);
         assert_eq!(reference(at), "DOC-2026-1122-143005");
-        assert_eq!(content_hash(&json!({"a": 1})).len(), 64);
     }
 }

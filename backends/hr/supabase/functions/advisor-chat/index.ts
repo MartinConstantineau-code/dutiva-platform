@@ -24,7 +24,7 @@ import {
 import type { UpstreamMessage } from '../_shared/modelUpstream.ts'
 import { isInternalDutivaAccount } from '../_shared/adminAccess.ts'
 import { withCors } from '../_shared/cors.ts'
-import type { ChatMessage } from './chatTypes.ts'
+import type { ChatMessage, Completion } from './chatTypes.ts'
 import { guidanceBlock, retrieveGuidance } from './guidance.ts'
 import {
   loadOrganizationPlan,
@@ -39,6 +39,7 @@ import {
   verifyOrgMembership,
 } from './requestSetup.ts'
 import {
+  completionWithAddedUsage,
   loadConversation,
   recordCompletion,
   reportOverageIfNeeded,
@@ -257,14 +258,18 @@ const handler = async (req: Request) => {
           advisorFallbackLang(rawReply) === 'fr' ? ADVISOR_FALLBACK_FR : ADVISOR_FALLBACK_EN
       } else {
         const repaired = repairResult.completion.choices?.[0]?.message?.content ?? ''
+        const combined = completionWithAddedUsage(completion, repairResult.completion)
+        latencyMs += repairResult.latencyMs
         if (repaired && detectAdvisorAdviceFlags(repaired).length === 0) {
-          completion = repairResult.completion
-          latencyMs += repairResult.latencyMs
+          completion = combined
           const repairReasoning =
             repairResult.completion.choices?.[0]?.message?.reasoning_content ?? ''
           if (repairReasoning) reasoning = [reasoning, repairReasoning].filter(Boolean).join('\n\n')
           rawReply = repaired
         } else {
+          /* A declined repair still spent upstream tokens; keep the original
+             reply text but not the original call's partial accounting. */
+          completion = { ...completion, usage: combined.usage }
           console.warn('advisor-chat advice-flagged reply suppressed', JSON.stringify(flags))
           rawReply =
             advisorFallbackLang(rawReply) === 'fr' ? ADVISOR_FALLBACK_FR : ADVISOR_FALLBACK_EN
@@ -304,27 +309,6 @@ const handler = async (req: Request) => {
       ...(reasoning ? { reasoning } : {}),
     },
   ]
-  /* Close the claim before persisting the turn: the tokens are already spent
-     upstream, so they must be recorded even if the conversation write fails. */
-  await recordCompletion(
-    authenticated.adminClient,
-    decision.claimId,
-    completion,
-    latencyMs,
-    retrieval,
-    decision.commercialSource,
-    /* Citation grounding is measured, never enforced — the flag lands in
-       ai_usage metadata so a future repair pass can be tuned on real
-       false-positive data before it touches a reply. */
-    findUngroundedCitations(reply, guidanceChunks),
-  )
-  await reportOverageIfNeeded(
-    authenticated.adminClient,
-    authenticated.user.id,
-    request.organizationId,
-    decision.commercialSource,
-  )
-
   /* The structured contract the Compliance Workspace renders — computed
      deterministically from the message, the retrieved chunks and the reply
      (responsePayload.ts); the model is never asked for it. Never let a
@@ -357,31 +341,60 @@ const handler = async (req: Request) => {
      stale confirm card. The model proposes; the client executor still
      gates execution behind human confirmation. */
   let wireAdvisorResponse: unknown = advisorResponse
-  if (advisorResponse !== null && agentActionsEnabled() && looksActionable(request.message)) {
-    const payload = advisorResponse as AdvisorResponsePayload
-    if (payload.route.responseMode === 'hr' && payload.isCrisis !== true) {
-      const extracted = await extractActions(
-        activeRoute.provider,
-        activeRoute.route,
-        request.message,
-        history,
-      )
-      const proposedActions = request.organizationId
-        ? await fileAdvisorProposals(authenticated.userClient, authenticated.adminClient, {
-            orgId: request.organizationId,
-            userId: authenticated.user.id,
-            conversationId: conversation.id,
-            actions: extracted,
-          })
-        : extracted.filter((action) => !SERVER_WRITE_TOOLS.has(action.toolId))
-      if (proposedActions.length > 0) {
-        wireAdvisorResponse = {
-          ...payload,
-          route: { ...payload.route, actionsAllowed: true },
-          proposedActions,
+  let extractionUsage: Completion['usage'] | undefined
+  try {
+    if (advisorResponse !== null && agentActionsEnabled() && looksActionable(request.message)) {
+      const payload = advisorResponse as AdvisorResponsePayload
+      if (payload.route.responseMode === 'hr' && payload.isCrisis !== true) {
+        const extraction = await extractActions(
+          activeRoute.provider,
+          activeRoute.route,
+          request.message,
+          history,
+        )
+        extractionUsage = extraction.usage
+        const proposedActions = request.organizationId
+          ? await fileAdvisorProposals(authenticated.userClient, authenticated.adminClient, {
+              orgId: request.organizationId,
+              userId: authenticated.user.id,
+              conversationId: conversation.id,
+              actions: extraction.actions,
+            })
+          : extraction.actions.filter((action) => !SERVER_WRITE_TOOLS.has(action.toolId))
+        if (proposedActions.length > 0) {
+          wireAdvisorResponse = {
+            ...payload,
+            route: { ...payload.route, actionsAllowed: true },
+            proposedActions,
+          }
         }
       }
     }
+  } finally {
+    /* Close the claim before persisting the turn: the tokens are already
+       spent upstream, so they must be recorded even if proposal persistence
+       or the conversation write fails. The action extractor's second upstream
+       completion is folded into this same turn rather than left unmetered or
+       billed as another reply. */
+    await recordCompletion(
+      authenticated.adminClient,
+      decision.claimId,
+      completion,
+      latencyMs,
+      retrieval,
+      decision.commercialSource,
+      /* Citation grounding is measured, never enforced — the flag lands in
+         ai_usage metadata so a future repair pass can be tuned on real
+         false-positive data before it touches a reply. */
+      findUngroundedCitations(reply, guidanceChunks),
+      extractionUsage,
+    )
+    await reportOverageIfNeeded(
+      authenticated.adminClient,
+      authenticated.user.id,
+      request.organizationId,
+      decision.commercialSource,
+    )
   }
 
   const updateResponse = await saveConversation(
