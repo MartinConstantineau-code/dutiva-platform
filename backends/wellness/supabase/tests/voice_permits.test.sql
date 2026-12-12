@@ -31,8 +31,8 @@ create temporary table voice_permit_ids (label text primary key, id uuid);
 grant all on voice_permit_ids to service_role;
 
 insert into auth.users (id, email, raw_user_meta_data) values
-  ('00000000-0000-4000-8000-0000000000c1','voice1@example.test', '{"adult_declared":true}'::jsonb),
-  ('00000000-0000-4000-8000-0000000000c2','voice2@example.test', '{"adult_declared":true}'::jsonb);
+  ('00000000-0000-4000-8000-0000000000c1','voice1@example.test', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb),
+  ('00000000-0000-4000-8000-0000000000c2','voice2@example.test', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb);
 insert into public.portal_members (user_id,is_staff) values
   ('00000000-0000-4000-8000-0000000000c1',true),
   ('00000000-0000-4000-8000-0000000000c2',false)

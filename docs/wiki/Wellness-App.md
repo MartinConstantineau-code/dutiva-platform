@@ -23,7 +23,7 @@ memories.
 
 | Screen | What it shows |
 |---|---|
-| Sign-in | Open sign-up (ADR-0011): any email, then the emailed code; the same code signs in or makes the account (the core asks with `create_user` on, for Wellness only, and the database gives a new account its member row). The cloud AI stays invite-only, decided by the server (`mira_ai_access`): without it Mira's chat answers with her fixed invite-only words, the greeting keeps the app's own line, there is no weekly letter, and voice stays on the device. Drawn as the web portal drew it (the founder's direction, 2026-11-18): a bar with the leaf mark (on the web, back to the home page; the brand's name beside it from 640 wide), the theme switch and the language switch, then one soft card on the page colour with the mark, the title, the field (its label for screen readers, `you@example.com` as its placeholder), the adult declaration (Wellness is for people 18 and over; the declaration is kept with its version and date in the new account's user metadata, never a birth date; the database refuses a new auth user without it) and the pill button. Send stays unavailable until the declaration is made, and Verify stays dimmed until the code is whole. Problems read in clay, as on the web. The standing disclaimer isn't on this card (it is the site footer's and the hard-day card's), as on the web. |
+| Sign-in | Open sign-up (ADR-0011): any email, then the emailed code; the same code signs in or makes the account (the core asks with `create_user` on, for Wellness only, and the database gives a new account its member row). The cloud AI stays invite-only, decided by the server (`mira_ai_access`): without it Mira's chat answers with her fixed invite-only words, the greeting keeps the app's own line, there is no weekly letter, and voice stays on the device. Drawn as the web portal drew it (the founder's direction, 2026-11-18): a bar with the leaf mark (on the web, back to the home page; the brand's name beside it from 640 wide), the theme switch and the language switch, then one soft card on the page colour with the mark, the title, the field (its label for screen readers, `you@example.com` as its placeholder), the adult declaration (Wellness is for people 18 and over; the declaration is kept with its version in the new account's user metadata and the database stamps its date server-side, never a birth date; the database refuses a new auth user without the declaration or with a different declaration version) and the pill button. Send stays unavailable until the declaration is made, and Verify stays dimmed until the code is whole. Problems read in clay, as on the web. The standing disclaimer isn't on this card (it is the site footer's and the hard-day card's), as on the web. |
 | Home | Today, then people ([ADR-0010](../adr/0010-wellness-home-grove.md), proposed, draws it). The shared brand header opens You; what waits on the member is a quiet line ("2 waiting for you"), then "Needs you": the private moments asking for a yes or a tick, ahead of the check-in row and reading. The social feed's For you and Following tabs follow (see [Home's social feed](#homes-social-feed)), each capped at the first three posts behind "Show all" and ending at "You're caught up" with a quiet way on. A failed sync shows as a chip. |
 | Talk | Every conversation in one inbox: Mira pinned first, then note requests open because they wait on the member. Sent requests, conversations and blocks are counted collapsible groups; each growing group shows three rows behind "Show all". Before the member has a community name, Mira alone, with a line saying where notes come from. From 1200 wide (`wellnessTwoPanes`, a desktop window or browser) the inbox and the open conversation sit side by side: Mira until a note thread is opened, and Mira again whenever she's asked for from anywhere. |
 | Story | "Only you see this. Mira reads what you let her." (its eye opens Your data). Add (a filled button, not in the preview) asks what: a page (Your days' composer, brought into view), something for the record, or a line for the field guide. "Needs you" answers first, then the shelves (What Mira knows, the field guide, Your record, the hard-day card once it has a line, the library). Your days follow the shelves, three day groups behind "Show all"; reference — the privacy card, the week at a glance, the mood chart, Mira's patterns, the milestones and paths — sit after them in one counted disclosure, closed until asked for. |
@@ -292,7 +292,9 @@ The older grove stream is on Circles (`community_stream.dart`).
   wide window, side arrows move between check-ins; down or Escape closes,
   and Held is the only action on someone else's circle. Write privately
   sits in the viewer's overflow when the member's trust tier allows it;
-  one's own circle carries Take down there. There are no timers or progress bars.
+  one's own circle carries Take down there. Sharing enters only through
+  `community-submit`; one left unreviewed through its day expires closed,
+  never publishes. There are no timers or progress bars.
 - **Profiles:** handle, the optional about line, shared milestones and
   posts, and Follow. Nobody sees follower counts, join dates, trust or
   followed-by lines. The overflow offers Write privately where trust
@@ -328,9 +330,11 @@ The web's `/community`, in its words (`WellnessCommunity`):
 - A handle comes first, with the community rules (policy v1 as seeded)
   and separate checkboxes for reading the rules and declaring oneself an adult;
   the server records both acceptances on the handle. A beta handle made
-  before that declaration — recorded server-side with its version and date — reads back as `adult_required`: the setup shows
-  the existing name, and entering it again with both boxes checked affirms
-  it instead of duplicating or renaming the handle. Refusals read in the
+  before that declaration — recorded server-side with the current text
+  version and date, and not moved by entering the same handle again —
+  reads back as `adult_required`: the setup shows the existing name, and
+  entering it again with both boxes checked affirms it instead of
+  duplicating or renaming the handle. Refusals read in the
   web's words.
 - Rooms with their descriptions; the public square is open to every
   member, other rooms are joined first.
@@ -361,7 +365,8 @@ The web's `/community`, in its words (`WellnessCommunity`):
   behind "Show all". Asking to write from a post is established members
   only; a note held for crisis meets the support card.
 - **Photos** on posts and notes: picked from the gallery, re-encoded by
-  the core, reviewed by a person before anyone else sees them.
+  the core, reviewed by a person before anyone else sees them; an
+  unreviewed photo note expires closed rather than reaching the peer.
 - **The support card** dials 9-8-8 (it opens the dialer; the member
   calls).
 - **The crisis check in every composer** ([ADR-0007](../adr/0007-wellness-social-first.md),
@@ -444,7 +449,9 @@ linked to an item opens Your record with the item marked, and FG7 offers
 From You, as on the web's "Your data": the "Who can see your journey"
 card — one switch per part (the mood chart, the milestones, the journal,
 Mira's patterns), each closing what she may read there and opening it
-shares the same things again — and how many pages, record items and
+shares the same things again. The switches sync as consent state: every
+device, the embedding writer and Mira's server-side context enforce the
+same state; how many pages, record items and
 check-ins Mira may read ("2 entries shared with Mira.") with "Stop sharing
 everything"; "Let Mira use services outside Canada", off by default and
 disabled while it cannot be read; "Download my data", a JSON copy handed

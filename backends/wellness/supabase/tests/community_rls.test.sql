@@ -41,10 +41,19 @@ begin;
 
 -- ── fixtures (as the trusted session, before any role switch) ────────
 insert into auth.users (id, raw_user_meta_data) values
-  ('00000000-0000-4000-8000-0000000000a1', '{"adult_declared":true}'::jsonb),
-  ('00000000-0000-4000-8000-0000000000a2', '{"adult_declared":true}'::jsonb),
-  ('00000000-0000-4000-8000-0000000000a3', '{"adult_declared":true}'::jsonb),
-  ('00000000-0000-4000-8000-0000000000a4', '{"adult_declared":true}'::jsonb);
+  ('00000000-0000-4000-8000-0000000000a1', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb),
+  ('00000000-0000-4000-8000-0000000000a2', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb),
+  ('00000000-0000-4000-8000-0000000000a3', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb),
+  ('00000000-0000-4000-8000-0000000000a4', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb);
+
+update auth.users
+   set raw_user_meta_data = '{"adult_declared":false,"other":true}'::jsonb
+ where id = '00000000-0000-4000-8000-0000000000a1';
+select pg_temp.ok(
+  (select raw_user_meta_data ->> 'adult_declared' = 'true'
+     and raw_user_meta_data ->> 'other' = 'true'
+   from auth.users where id = '00000000-0000-4000-8000-0000000000a1'),
+  'the adult declaration is immutable while ordinary metadata still changes');
 
 -- the provisioning trigger already made member rows; only a3 is staff.
 update public.portal_members set is_staff = true
@@ -89,12 +98,8 @@ insert into public.community_note_requests (id, sender_id, recipient_id, sender_
    '00000000-0000-4000-8000-0000000000a1',
    '00000000-0000-4000-8000-0000000000a2', 'alpha', 'will you note?', 'h1', 'held'),
   ('50000000-0000-4000-8000-0000000000a2',
-   '00000000-0000-4000-8000-0000000000a1',
-   '00000000-0000-4000-8000-0000000000a2', 'alpha', 'pending request', 'h2', 'pending');
-
-insert into public.community_note_blocks (blocker_id, blocked_id, blocked_handle) values
-  ('00000000-0000-4000-8000-0000000000a2',
-   '00000000-0000-4000-8000-0000000000a1', 'alpha');
+   '00000000-0000-4000-8000-0000000000a3',
+   '00000000-0000-4000-8000-0000000000a2', 'gamma', 'pending request', 'h2', 'pending');
 
 insert into public.member_standing (user_id, muted_until) values
   ('00000000-0000-4000-8000-0000000000a2', now() + interval '1 day'),
@@ -153,10 +158,18 @@ select pg_temp.ok(
     where status = 'pending'),
   'a2 recipient sees only the pending request, not the held one');
 
--- blocks: a2 made the block, reads it back, can lift it.
+-- blocks: a2 makes the block after the post/report surface above, reads
+-- it back, and can lift it. The same row also governs community posts now.
+insert into public.community_note_blocks (blocker_id, blocked_id, blocked_handle) values
+  ('00000000-0000-4000-8000-0000000000a2',
+   '00000000-0000-4000-8000-0000000000a1', 'alpha');
 select pg_temp.ok(
   (select count(*) = 1 from public.community_note_blocks),
   'a2 reads its own block row');
+select pg_temp.ok(
+  (select count(*) = 0 from public.community_posts
+    where id = '20000000-0000-4000-8000-0000000000a2'),
+  'the block also takes a1''s published post out of a2''s community reads');
 select pg_temp.raises(
   $$insert into public.community_note_blocks (blocker_id, blocked_id)
     values ('00000000-0000-4000-8000-0000000000a1',
@@ -199,8 +212,9 @@ select pg_temp.ok(
   (select count(*) = 1 from public.community_note_messages),
   'a1 sees the published note but not the peer''s held one');
 select pg_temp.ok(
-  (select count(*) = 2 from public.community_note_requests),
-  'a1 sender sees both its requests, held included');
+  (select count(*) = 1 from public.community_note_requests
+    where status = 'held'),
+  'a1 sender reads its own held request');
 select pg_temp.ok(
   (select count(*) = 0 from public.community_reports),
   'a1 does not see the report filed on its own post');

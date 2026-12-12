@@ -418,7 +418,7 @@ class _CheckinViewerState extends State<_CheckinViewer> {
                         return PopupMenuButton<String>(
                           key: const ValueKey('checkin-overflow'),
                           icon: Icon(LucideIcons.ellipsis, color: t.text2),
-                          tooltip: '',
+                          tooltip: context.t(S.moreActions),
                           onSelected: (action) {
                             if (action == 'write') _writePrivately(circle);
                             if (action == 'down') _takeDown(circle);

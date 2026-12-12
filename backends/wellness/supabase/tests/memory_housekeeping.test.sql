@@ -24,8 +24,8 @@ begin;
 -- The trusted (owner) path keeps the created_at we set, so the stale
 -- draft really is 40 days old.
 insert into auth.users (id, raw_user_meta_data) values
-  ('00000000-0000-4000-8000-0000000000d1', '{"adult_declared":true}'::jsonb),
-  ('00000000-0000-4000-8000-0000000000d2', '{"adult_declared":true}'::jsonb);
+  ('00000000-0000-4000-8000-0000000000d1', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb),
+  ('00000000-0000-4000-8000-0000000000d2', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb);
 
 insert into public.portal_memory_items
   (id, user_id, kind, text, source, provenance, scope, assistant_consent_at, confirmed_at, expires_at, created_at)

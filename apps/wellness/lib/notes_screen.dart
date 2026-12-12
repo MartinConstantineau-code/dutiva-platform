@@ -304,7 +304,14 @@ class _NotesScreenState extends State<NotesScreen> {
                                                       setState(() => _appealed.add(r.id));
                                                     }
                                                   } on Failure catch (f) {
-                                                    if (context.mounted) showFailure(context, f);
+                                                    if (f.kind == FailureKind.rejected &&
+                                                        f.code == 'already_appealed') {
+                                                      if (mounted) {
+                                                        setState(() => _appealed.add(r.id));
+                                                      }
+                                                    } else if (context.mounted) {
+                                                      showFailure(context, f);
+                                                    }
                                                   }
                                                 },
                                                 child: Text(context.t(WellnessCommunity.appealCta)),
@@ -444,7 +451,11 @@ class _NoteThreadScreenState extends State<NoteThreadScreen> {
       Feel.commit();
       if (mounted) setState(() => _appealed.add(messageId));
     } on Failure catch (f) {
-      if (mounted) showFailure(context, f);
+      if (f.kind == FailureKind.rejected && f.code == 'already_appealed') {
+        if (mounted) setState(() => _appealed.add(messageId));
+      } else if (mounted) {
+        showFailure(context, f);
+      }
     }
   }
 

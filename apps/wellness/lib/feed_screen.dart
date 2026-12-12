@@ -1013,7 +1013,7 @@ class _MomentShell extends StatelessWidget {
               PopupMenuButton<String>(
                 key: const ValueKey('moment-overflow'),
                 icon: Icon(LucideIcons.ellipsis, size: 16, color: t.text2),
-                tooltip: '',
+                tooltip: context.t(S.moreActions),
                 onSelected: (_) => onHide(),
                 itemBuilder: (c) => [
                   PopupMenuItem(

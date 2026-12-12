@@ -18,7 +18,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::error::{CoreError, Result};
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 42;
+const SCHEMA_VERSION: i64 = 43;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -150,6 +150,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0041_agent_organization.sql"),
     // 42 — versioned memory consent state and durable operation identities.
     include_str!("migrations/0042_memory_consent_v2.sql"),
+    // 43 — the journey switches sync with the server (account.rs)
+    include_str!("migrations/0043_journey_privacy_sync.sql"),
 ];
 
 /// An open, unlocked database.

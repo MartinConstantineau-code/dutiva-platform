@@ -1099,6 +1099,7 @@ Les publications qui enfreignent les règles peuvent être retenues, retirées o
 "Dutiva Wellness","S.locked","Dutiva Wellness is locked","Dutiva Mieux-être est verrouillée","Wellness: Navigation",,
 "Dutiva Wellness","S.unlock","Unlock","Déverrouiller","Wellness: Navigation",,
 "Dutiva Wellness","S.unlockReason","Unlock Dutiva Wellness","Déverrouiller Dutiva Mieux-être","Wellness: Navigation; Wellness: You: preferences",,
+"Dutiva Wellness","S.moreActions","More actions","Autres actions","Wellness: Community; Wellness: checkin_row; Wellness: feed_screen; Wellness: profile_screen",,
 "Dutiva Wellness","S.errOffline","You’re offline. What you changed stays on this device and goes out when you’re back.","Vous êtes hors ligne. Vos changements restent sur cet appareil et partiront à votre retour.","Wellness: Error messages",,
 "Dutiva Wellness","S.errSignedOut","Your session ended. Sign in again; nothing on this device is lost.","Votre session a pris fin. Reconnectez-vous; rien n’est perdu sur cet appareil.","Wellness: Error messages",,
 "Dutiva Wellness","S.errServer","Our side didn’t answer properly. Your changes are kept; try again in a moment.","Notre serveur n’a pas bien répondu. Vos changements sont gardés; réessayez dans un moment.","Wellness: Error messages",,

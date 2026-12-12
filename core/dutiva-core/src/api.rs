@@ -451,6 +451,12 @@ impl Core {
         )]
         let personal = true;
 
+        // Consent state goes before the rows it governs: when a switch
+        // closes, the same sync carries the withdrawals it queues.
+        #[cfg(feature = "journal")]
+        if personal && self.is_wellness() {
+            self.sync_journey_privacy(&mut session)?;
+        }
         #[cfg(feature = "checkin")]
         if personal && self.is_wellness() {
             self.wellness().sync_checkins(&mut session)?;
@@ -796,6 +802,9 @@ mod tests {
         /// read asked for (`get_rows`).
         export_rows: Mutex<usize>,
         export_reads: Mutex<Vec<String>>,
+        /// The server's journey switches on the member row.
+        #[cfg(feature = "journal")]
+        journey_privacy: Mutex<Option<crate::account::JourneyPrivacy>>,
         /// The server's `portal_checkins`, by day.
         #[cfg(feature = "checkin")]
         checkins: Mutex<std::collections::BTreeMap<String, crate::checkin::ServerCheckin>>,
@@ -2010,13 +2019,13 @@ mod tests {
                 .lock()
                 .unwrap()
                 .values()
-                .filter(|h| h.archived_at.is_none())
                 .map(|h| crate::habits::ServerHabit {
                     id: h.id.clone(),
                     name: h.name.clone(),
                     small_version: h.small_version.clone(),
                     sort_order: h.sort_order,
                     created_at: h.created_at.clone(),
+                    archived_at: h.archived_at.clone(),
                 })
                 .collect();
             let ticks = self
@@ -2342,6 +2351,37 @@ mod tests {
             {
                 r.3 = meta.clone();
             }
+            Ok(())
+        }
+
+        #[cfg(feature = "journal")]
+        fn fetch_journey_privacy(
+            &self,
+            token: &str,
+        ) -> Result<Option<crate::account::JourneyPrivacy>> {
+            if token != *self.0.token.lock().unwrap() {
+                return Err(CoreError::SignedOut);
+            }
+            Ok(Some(
+                self.0
+                    .journey_privacy
+                    .lock()
+                    .unwrap()
+                    .clone()
+                    .unwrap_or_else(crate::account::JourneyPrivacy::all_allowed),
+            ))
+        }
+
+        #[cfg(feature = "journal")]
+        fn push_journey_privacy(
+            &self,
+            token: &str,
+            privacy: &crate::account::JourneyPrivacy,
+        ) -> Result<()> {
+            if token != *self.0.token.lock().unwrap() {
+                return Err(CoreError::SignedOut);
+            }
+            *self.0.journey_privacy.lock().unwrap() = Some(privacy.clone());
             Ok(())
         }
 
@@ -6998,6 +7038,7 @@ mod tests {
 
     #[cfg(feature = "journal")]
     #[test]
+    #[allow(clippy::too_many_lines)] // one end-to-end narrative across all four switches
     fn journey_switches_gate_what_mira_may_read_and_the_count_follows() {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
@@ -7050,6 +7091,19 @@ mod tests {
             fake.checkins.lock().unwrap()["2026-11-10"].mira_reads,
             Some(true)
         );
+        assert!(
+            !fake
+                .journey_privacy
+                .lock()
+                .unwrap()
+                .as_ref()
+                .unwrap()
+                .mood_chart
+        );
+        // The switch is consent state, so another device closes it too.
+        let laptop = wellness_device(&fake);
+        laptop.sync().unwrap();
+        assert!(!laptop.journey_privacy().unwrap().mood_chart);
         // Opening it again shares the check-in again, unasked.
         fake.embeds.lock().unwrap().clear();
         phone.set_journey_privacy("mood_chart", true).unwrap();
@@ -7058,6 +7112,14 @@ mod tests {
         assert_eq!(
             fake.embeds.lock().unwrap().clone(),
             vec![("index".to_owned(), "2026-11-10".to_owned())]
+        );
+        assert!(
+            fake.journey_privacy
+                .lock()
+                .unwrap()
+                .as_ref()
+                .unwrap()
+                .mood_chart
         );
 
         // Closing milestones withdraws the event from the column Mira

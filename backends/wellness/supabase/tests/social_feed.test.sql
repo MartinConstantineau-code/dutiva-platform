@@ -30,16 +30,18 @@ end $$;
 begin;
 
 insert into auth.users (id, raw_user_meta_data) values
-  ('00000000-0000-4000-8000-0000000000b1', '{"adult_declared":true}'::jsonb),
-  ('00000000-0000-4000-8000-0000000000b2', '{"adult_declared":true}'::jsonb),
-  ('00000000-0000-4000-8000-0000000000b3', '{"adult_declared":true}'::jsonb);
+  ('00000000-0000-4000-8000-0000000000b1', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb),
+  ('00000000-0000-4000-8000-0000000000b2', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb),
+  ('00000000-0000-4000-8000-0000000000b3', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb),
+  ('00000000-0000-4000-8000-0000000000b4', '{"adult_declared":true,"adult_declaration_version":"2026-12-10"}'::jsonb);
 
 delete from public.portal_members
  where user_id = '00000000-0000-4000-8000-0000000000b3';
 
 insert into public.community_handles (user_id, handle) values
   ('00000000-0000-4000-8000-0000000000b1', 'river'),
-  ('00000000-0000-4000-8000-0000000000b2', 'stone');
+  ('00000000-0000-4000-8000-0000000000b2', 'stone'),
+  ('00000000-0000-4000-8000-0000000000b4', 'cloud');
 -- b3 has no handle.
 
 insert into public.community_spaces (id, slug, kind, name_en, name_fr, is_public) values
@@ -52,7 +54,9 @@ insert into public.community_posts (id, space_id, author_id, handle_text, body, 
   ('21000000-0000-4000-8000-0000000000b2', '11000000-0000-4000-8000-0000000000b2',
    '00000000-0000-4000-8000-0000000000b2', 'stone', 'private post', 'published', now()),
   ('21000000-0000-4000-8000-0000000000b3', '11000000-0000-4000-8000-0000000000b1',
-   '00000000-0000-4000-8000-0000000000b1', 'river', 'held post', 'held', null);
+   '00000000-0000-4000-8000-0000000000b1', 'river', 'held post', 'held', null),
+  ('21000000-0000-4000-8000-0000000000b5', '11000000-0000-4000-8000-0000000000b1',
+   '00000000-0000-4000-8000-0000000000b2', 'stone', 'stone public post', 'published', now());
 
 -- ── follows, as b1 ───────────────────────────────────────────────────
 set role authenticated;
@@ -63,6 +67,12 @@ insert into public.community_follows (follower_id, target_kind, target_user) val
   ('00000000-0000-4000-8000-0000000000b1', 'member', '00000000-0000-4000-8000-0000000000b2');
 insert into public.community_follows (follower_id, target_kind, target_space) values
   ('00000000-0000-4000-8000-0000000000b1', 'space', '11000000-0000-4000-8000-0000000000b1');
+select pg_temp.ok(
+  (select count(*) = 3 from information_schema.columns
+    where table_schema = 'public' and table_name = 'community_checkins'
+      and column_name in ('confidence', 'resolved_at', 'resolved_by')),
+  'shared check-ins carry the judge resolution columns their writer uses');
+
 select pg_temp.ok(
   (select count(*) = 2 from public.community_follows),
   'b1 follows a member and a space, and reads own rows');
@@ -115,16 +125,13 @@ set local request.jwt.claim.role = 'authenticated';
 set local request.jwt.claim.sub = '00000000-0000-4000-8000-0000000000b1';
 
 select pg_temp.raises(
-  $$insert into public.community_checkins (user_id, handle_text, mood)
-    values ('00000000-0000-4000-8000-0000000000b1', 'not-my-handle', 'okay')$$,
-  'row-level security', 'the handle snapshot must be the member''s own');
+  $$insert into public.community_checkins (user_id, handle_text, mood, line)
+    values ('00000000-0000-4000-8000-0000000000b1', 'river', 'tired', 'a long week')$$,
+  'row-level security', 'a shared check-in enters only through community-submit');
+reset role; reset request.jwt.claim.sub;
 
 insert into public.community_checkins (id, user_id, handle_text, mood, line) values
   ('61000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-0000000000b1', 'river', 'tired', 'a long week');
-select pg_temp.ok(
-  (select count(*) = 1 from public.community_checkins where user_id = auth.uid()),
-  'b1 shares a check-in, held first');
-reset role; reset request.jwt.claim.sub;
 
 -- published by the service; one fresh, one stale.
 update public.community_checkins set status = 'published', published_at = now()
@@ -173,9 +180,53 @@ select pg_temp.ok(
   'the author''s own update and delete touch nothing (no policy)');
 reset role; reset request.jwt.claim.sub;
 
+-- ── followers-only threads inherit the root author's audience ───────
+insert into public.community_posts (
+    id, space_id, author_id, audience_owner_id, handle_text, body, status,
+    audience, published_at
+  ) values
+  ('21000000-0000-4000-8000-0000000000b6', '11000000-0000-4000-8000-0000000000b1',
+   '00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-0000000000b1',
+   'river', 'followers root', 'published', 'followers', now());
+insert into public.community_posts (
+    id, space_id, parent_id, author_id, audience_owner_id, handle_text, body,
+    status, audience, published_at
+  ) values
+  ('21000000-0000-4000-8000-0000000000b7', '11000000-0000-4000-8000-0000000000b1',
+   '21000000-0000-4000-8000-0000000000b6', '00000000-0000-4000-8000-0000000000b2',
+   '00000000-0000-4000-8000-0000000000b1', 'stone', 'thread reply', 'published',
+   'followers', now());
+
+set role authenticated;
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claim.sub = '00000000-0000-4000-8000-0000000000b4';
+select pg_temp.ok(
+  (select count(*) = 0 from public.community_posts
+    where id in ('21000000-0000-4000-8000-0000000000b6',
+                 '21000000-0000-4000-8000-0000000000b7')),
+  'a non-follower reads neither a followers-only root nor its reply');
+insert into public.community_follows (follower_id, target_kind, target_user) values
+  ('00000000-0000-4000-8000-0000000000b4', 'member', '00000000-0000-4000-8000-0000000000b1');
+select pg_temp.ok(
+  (select count(*) = 2 from public.community_posts
+    where id in ('21000000-0000-4000-8000-0000000000b6',
+                 '21000000-0000-4000-8000-0000000000b7')),
+  'the root author''s followers read the whole inherited thread');
+reset role; reset request.jwt.claim.sub;
+
+set role authenticated;
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claim.sub = '00000000-0000-4000-8000-0000000000b1';
+select pg_temp.ok(
+  (select count(*) = 2 from public.community_posts
+    where id in ('21000000-0000-4000-8000-0000000000b6',
+                 '21000000-0000-4000-8000-0000000000b7')),
+  'the root author reads every reply in their own followers-only thread');
+reset role; reset request.jwt.claim.sub;
+
 -- ── posts: hard topic and kind ───────────────────────────────────────
 select pg_temp.ok(
-  (select count(*) = 3 from public.community_posts where not hard_topic and kind = 'post'),
+  (select count(*) = 6 from public.community_posts where not hard_topic and kind = 'post'),
   'posts default to hard_topic false, kind post');
 
 -- ── the topic list and the judge''s labels ──────────────────────────
@@ -252,6 +303,25 @@ select pg_temp.ok(
   (select count(*) = 0 from public.for_you_pool()
     where id = '21000000-0000-4000-8000-0000000000b1'),
   'a blocked author leaves the pool');
+select pg_temp.ok(
+  (select count(*) = 0 from public.community_posts
+    where id = '21000000-0000-4000-8000-0000000000b1'),
+  'a blocked author leaves direct post reads too');
+select pg_temp.ok(
+  (select count(*) = 0 from public.community_profile_page('river')),
+  'a blocked handle leaves the profile page');
+reset role; reset request.jwt.claim.sub;
+
+set role authenticated;
+set local request.jwt.claim.role = 'authenticated';
+set local request.jwt.claim.sub = '00000000-0000-4000-8000-0000000000b1';
+select pg_temp.ok(
+  (select count(*) = 0 from public.community_posts
+    where id = '21000000-0000-4000-8000-0000000000b5'),
+  'the block is symmetric on direct post reads');
+select pg_temp.ok(
+  (select count(*) = 0 from public.community_profile('stone')),
+  'the block is symmetric on the profile read');
 reset role; reset request.jwt.claim.sub;
 
 
@@ -340,6 +410,18 @@ select pg_temp.ok(
   (select count(*) = 1 from public.following_pool(p_before => now() - interval '1 day')
     where id = '21000000-0000-4000-8000-0000000000b4'),
   'following uses the same older-page cursor');
+select pg_temp.ok(
+  (select count(*) = 0 from public.for_you_pool(
+      p_before => (select published_at from public.community_posts
+        where id = '21000000-0000-4000-8000-0000000000b4'))
+    where id = '21000000-0000-4000-8000-0000000000b4'),
+  'the pool cursor never repeats its own post');
+select pg_temp.ok(
+  (select count(*) = 0 from public.following_pool(
+      p_before => (select published_at from public.community_posts
+        where id = '21000000-0000-4000-8000-0000000000b4'))
+    where id = '21000000-0000-4000-8000-0000000000b4'),
+  'the following cursor never repeats its own post');
 reset role; reset request.jwt.claim.sub;
 
 -- composer audience: followers-only is invisible until the quiet follow,
@@ -373,5 +455,48 @@ select pg_temp.ok(
     where id = '21000000-0000-4000-8000-0000000000b1'),
   'unfollowing takes the followers-only post out of Following');
 reset role; reset request.jwt.claim.sub;
+
+-- erase_member takes the social rows the feed added after the function's
+-- first shape, and unlinks operational telemetry as auth deletion would.
+insert into public.community_checkin_holds (checkin_id, user_id) values
+  ('61000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-0000000000b2');
+insert into public.community_follows (follower_id, target_kind, target_user) values
+  ('00000000-0000-4000-8000-0000000000b2', 'member', '00000000-0000-4000-8000-0000000000b1');
+insert into public.community_holds (post_id, member_id) values
+  ('21000000-0000-4000-8000-0000000000b5', '00000000-0000-4000-8000-0000000000b1');
+insert into public.community_saves (post_id, member_id) values
+  ('21000000-0000-4000-8000-0000000000b5', '00000000-0000-4000-8000-0000000000b1');
+insert into public.portal_ai_telemetry (user_id, route, outcome) values
+  ('00000000-0000-4000-8000-0000000000b1', 'mira_chat', 'ok');
+
+select public.erase_member('00000000-0000-4000-8000-0000000000b1');
+select pg_temp.ok(
+  (select count(*) = 0 from public.community_checkins
+    where user_id = '00000000-0000-4000-8000-0000000000b1'),
+  'erase_member takes shared check-ins');
+select pg_temp.ok(
+  (select count(*) = 0 from public.community_checkin_holds
+    where checkin_id = '61000000-0000-4000-8000-0000000000b1'),
+  'erase_member cascades holds left on the erased check-in');
+select pg_temp.ok(
+  (select count(*) = 0 from public.community_follows
+    where follower_id = '00000000-0000-4000-8000-0000000000b1'
+       or target_user = '00000000-0000-4000-8000-0000000000b1'),
+  'erase_member takes follows in both directions');
+select pg_temp.ok(
+  (select count(*) = 0 from public.community_holds
+    where member_id = '00000000-0000-4000-8000-0000000000b1')
+  and
+  (select count(*) = 0 from public.community_saves
+    where member_id = '00000000-0000-4000-8000-0000000000b1'),
+  'erase_member takes held and saved gestures');
+select pg_temp.ok(
+  (select count(*) = 0 from public.portal_ai_telemetry
+    where user_id = '00000000-0000-4000-8000-0000000000b1')
+  and exists (
+    select 1 from public.portal_ai_telemetry
+    where route = 'mira_chat' and user_id is null
+  ),
+  'erase_member unlinks operational AI telemetry');
 
 rollback;
