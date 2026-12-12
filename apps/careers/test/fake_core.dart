@@ -98,6 +98,7 @@ class FakeCore implements CorePort {
     pendingSync: false,
   );
   final packages = <CareersAgentApplication>[];
+  final toolLangs = <String>[];
   var _ids = 0;
   String _id() => 'id-${++_ids}';
 
@@ -114,6 +115,15 @@ class FakeCore implements CorePort {
     _online();
     if (code != '123456') throw const Failure(kind: FailureKind.rejected, code: 'invalid_code');
     signedIn = email;
+  }
+
+  @override
+  Future<void> acceptLink(String url) async {
+    _online();
+    if (!url.contains('access_token=')) {
+      throw const Failure(kind: FailureKind.rejected, code: 'bad_link');
+    }
+    signedIn ??= 'linked@example.com';
   }
 
   @override
@@ -361,8 +371,11 @@ class FakeCore implements CorePort {
     String description,
     List<String> requirements,
     String resume,
+    String lang,
   ) async {
     _online();
+    if (title.trim().isEmpty || description.trim().isEmpty) throw refuse('blank_job');
+    toolLangs.add(lang);
     asked.add('tool $tool $title');
     return switch (tool) {
       'match-score' => const CareersToolResult(
@@ -432,7 +445,9 @@ class FakeCore implements CorePort {
       reply: reply,
       others: false,
       suggests: const ['Practise the answer'],
-      sources: const [],
+      sources: const [
+        CareersClaireSource(label: '"Head baker" at Maple Bakery', url: 'https://example.com/job'),
+      ],
     );
   }
 

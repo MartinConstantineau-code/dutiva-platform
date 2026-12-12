@@ -1,4 +1,4 @@
-/* 0277_hr_recipient_order_guard.sql
+/* 0280_hr_recipient_order_guard.sql
    Signing order is a sequence, not a batch label: two recipients holding the
    same order would both become the current turn holder because turn selection
    uses min(signing_order). A plain unique index could fail a production push

@@ -161,7 +161,7 @@ delegate_product! {
     /// Submits a prepared package.
     pub fn careers_agent_submit(&self, id: &str) -> Result<String>;
     /// Runs one of Careers' writing tools.
-    pub fn careers_tool(&self, tool: &str, job_title: &str, job_description: &str, requirements: &[String], resume: &str) -> Result<CareersToolResult>;
+    pub fn careers_tool(&self, tool: &str, job_title: &str, job_description: &str, requirements: &[String], resume: &str, lang: &str) -> Result<CareersToolResult>;
 
     /// Where Claire thinks on this device.
     pub fn careers_claire_brain(&self) -> Result<String>;

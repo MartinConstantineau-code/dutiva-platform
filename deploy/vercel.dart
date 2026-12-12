@@ -416,6 +416,15 @@ void main(List<String> args) {
       {'source': '/app/(.*)', ...onHost(a), 'headers': hdrs(appHeaders(a, page: false))},
       if (modelApps.contains(a))
         {'source': '/app/mind/(.*)', ...onHost(a), 'headers': hdrs(workerHeaders())},
+      if (a == 'careers')
+        {
+          'source': '/.well-known/:path*',
+          ...onHost(a),
+          'headers': hdrs({
+            'Content-Type': 'application/json',
+            'Cache-Control': 'public, max-age=3600',
+          }),
+        },
       {
         'source': '/app/:path((?!.*\\.[A-Za-z0-9]+\$).*)',
         ...onHost(a),

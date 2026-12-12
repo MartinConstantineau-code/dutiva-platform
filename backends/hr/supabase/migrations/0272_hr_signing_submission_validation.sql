@@ -1,4 +1,4 @@
-/* 0269_hr_signing_submission_validation.sql
+/* 0272_hr_signing_submission_validation.sql
 
    Server-side validation for the public signing RPC. Until now the only
    PNG structure, byte and pixel dimensions, consent-version and name-length checks lived in the clients;

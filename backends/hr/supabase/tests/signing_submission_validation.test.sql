@@ -1,4 +1,4 @@
--- Migration 0269: token-scoped signing validates the signature payload at
+-- Migration 0272: token-scoped signing validates the signature payload at
 -- the server, not only in the public page's client. Synthetic rows only;
 -- run against a disposable database after the full migration replay.
 \set ON_ERROR_STOP on

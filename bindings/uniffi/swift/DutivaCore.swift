@@ -1112,7 +1112,7 @@ public protocol CareersCoreProtocol: AnyObject, Sendable {
     /**
      * One of the four tools on Dutiva's server (online).
      */
-    func careersTool(tool: String, jobTitle: String, jobDescription: String, requirements: [String], resume: String) throws  -> CareersToolResult
+    func careersTool(tool: String, jobTitle: String, jobDescription: String, requirements: [String], resume: String, lang: String) throws  -> CareersToolResult
 
     /**
      * Withdraws one of the candidate's applications, queued.
@@ -1840,7 +1840,7 @@ open func careersSaveProfile(profile: CareersProfile)throws  -> String  {
     /**
      * One of the four tools on Dutiva's server (online).
      */
-open func careersTool(tool: String, jobTitle: String, jobDescription: String, requirements: [String], resume: String)throws  -> CareersToolResult  {
+open func careersTool(tool: String, jobTitle: String, jobDescription: String, requirements: [String], resume: String, lang: String)throws  -> CareersToolResult  {
     return try  FfiConverterTypeCareersToolResult_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_careerscore_careers_tool(
@@ -1849,7 +1849,8 @@ open func careersTool(tool: String, jobTitle: String, jobDescription: String, re
         FfiConverterString.lower(jobTitle),
         FfiConverterString.lower(jobDescription),
         FfiConverterSequenceString.lower(requirements),
-        FfiConverterString.lower(resume),uniffiCallStatus
+        FfiConverterString.lower(resume),
+        FfiConverterString.lower(lang),uniffiCallStatus
     )
 })
 }
@@ -25407,9 +25408,9 @@ public struct CareersClaireReply: Equatable, Hashable {
      */
     public var suggests: [String]
     /**
-     * Where her answer came from, as the server named it.
+     * Where her answer came from, with its link when there is one.
      */
-    public var sources: [String]
+    public var sources: [CareersClaireSource]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -25430,8 +25431,8 @@ public struct CareersClaireReply: Equatable, Hashable {
          * Up to three short things to ask next.
          */suggests: [String],
         /**
-         * Where her answer came from, as the server named it.
-         */sources: [String]) {
+         * Where her answer came from, with its link when there is one.
+         */sources: [CareersClaireSource]) {
         self.kind = kind
         self.threadId = threadId
         self.reply = reply
@@ -25461,7 +25462,7 @@ public struct FfiConverterTypeCareersClaireReply: FfiConverterRustBuffer {
                 reply: FfiConverterString.read(from: &buf),
                 others: FfiConverterBool.read(from: &buf),
                 suggests: FfiConverterSequenceString.read(from: &buf),
-                sources: FfiConverterSequenceString.read(from: &buf)
+                sources: FfiConverterSequenceTypeCareersClaireSource.read(from: &buf)
         )
     }
 
@@ -25471,7 +25472,7 @@ public struct FfiConverterTypeCareersClaireReply: FfiConverterRustBuffer {
         FfiConverterString.write(value.reply, into: &buf)
         FfiConverterBool.write(value.others, into: &buf)
         FfiConverterSequenceString.write(value.suggests, into: &buf)
-        FfiConverterSequenceString.write(value.sources, into: &buf)
+        FfiConverterSequenceTypeCareersClaireSource.write(value.sources, into: &buf)
     }
 }
 
@@ -25488,6 +25489,75 @@ public func FfiConverterTypeCareersClaireReply_lift(_ buf: RustBuffer) throws ->
 #endif
 public func FfiConverterTypeCareersClaireReply_lower(_ value: CareersClaireReply) -> RustBuffer {
     return FfiConverterTypeCareersClaireReply.lower(value)
+}
+
+
+/**
+ * One source Claire's answer named.
+ */
+public struct CareersClaireSource: Equatable, Hashable {
+    /**
+     * What it is, in plain words.
+     */
+    public var label: String
+    /**
+     * Where it opens, when there is a link.
+     */
+    public var url: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * What it is, in plain words.
+         */label: String,
+        /**
+         * Where it opens, when there is a link.
+         */url: String?) {
+        self.label = label
+        self.url = url
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension CareersClaireSource: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCareersClaireSource: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CareersClaireSource {
+        return
+            try CareersClaireSource(
+                label: FfiConverterString.read(from: &buf),
+                url: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CareersClaireSource, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.label, into: &buf)
+        FfiConverterOptionString.write(value.url, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCareersClaireSource_lift(_ buf: RustBuffer) throws -> CareersClaireSource {
+    return try FfiConverterTypeCareersClaireSource.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCareersClaireSource_lower(_ value: CareersClaireSource) -> RustBuffer {
+    return FfiConverterTypeCareersClaireSource.lower(value)
 }
 
 
@@ -71130,6 +71200,31 @@ fileprivate struct FfiConverterSequenceTypeCareersClaireMessage: FfiConverterRus
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeCareersClaireSource: FfiConverterRustBuffer {
+    typealias SwiftType = [CareersClaireSource]
+
+    public static func write(_ value: [CareersClaireSource], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCareersClaireSource.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [CareersClaireSource] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [CareersClaireSource]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCareersClaireSource.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeCareersClaireThread: FfiConverterRustBuffer {
     typealias SwiftType = [CareersClaireThread]
 
@@ -78442,7 +78537,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_save_profile() != 38945) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_tool() != 6097) {
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_tool() != 5410) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_withdraw() != 58296) {

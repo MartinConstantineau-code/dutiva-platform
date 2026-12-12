@@ -44,6 +44,20 @@ export const SYSTEM_PROMPTS: Record<AiFeature, string> = {
     'Return only the JSON, no other text.',
 }
 
+
+/* The writing tools answer in the caller's product language. Legacy callers
+   omit it and keep English; structured JSON keys stay the contract, only
+   their human-readable values are localized. */
+export function systemPrompt(feature: AiFeature, language: unknown): string {
+  const base = SYSTEM_PROMPTS[feature]
+  if (language !== 'fr') return base
+  return (
+    base +
+    '\n\nWrite every human-readable word of the answer in Canadian French. ' +
+    'Keep any JSON field names exactly as instructed.'
+  )
+}
+
 /* Payload shapes — mirror the client contract in
    src/features/careers/data/candidateAi.ts. */
 export interface BasePayload {
@@ -51,6 +65,7 @@ export interface BasePayload {
   jobTitle: string
   jobDescription: string
   requirements: string[]
+  language?: string
 }
 
 export interface CoverLetterPayload extends BasePayload {
@@ -360,8 +375,18 @@ export function candidateChatPrompt(
   }
 }
 
+function safeHttpsUrl(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && url.hostname !== '' ? url.toString() : undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** Sources the reply grounded on — postings the agent found carry real
-    external links; applications point at the portal's own apply page. A job
+    external links; applications point at the app's own apply page. A job
     counts when the reply names its title; the model never emits URLs, so a
     link can only point at a row that exists. */
 export function candidateChatSources(
@@ -377,14 +402,14 @@ export function candidateChatSources(
   }
   for (const j of ctx.discoveredJobs) {
     if (j.title.length > 8 && reply.includes(j.title)) {
-      push(`"${j.title}" at ${j.company}`, j.url || j.apply_url || undefined)
+      push(`"${j.title}" at ${j.company}`, safeHttpsUrl(j.url || j.apply_url))
     }
   }
   for (const a of ctx.applications) {
     if (a.title && a.title.length > 8 && reply.includes(a.title)) {
       push(
         `"${a.title}"${a.organization ? ` at ${a.organization}` : ''} — your application`,
-        a.postingId ? `/careers/portal/jobs/${a.postingId}/apply` : undefined,
+        a.postingId ? `https://careers.dutiva.ca/app/jobs/${a.postingId}/apply` : undefined,
       )
     }
   }

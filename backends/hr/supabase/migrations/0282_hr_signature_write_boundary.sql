@@ -1,4 +1,4 @@
-/* 0279_hr_signature_write_boundary.sql
+/* 0282_hr_signature_write_boundary.sql
    The signature envelope is one server transaction. Migration 0270 added the
    transactional RPC, but the older direct insert/update policies still let a
    signed-in client write half an envelope around it. The canonical product

@@ -53,12 +53,14 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Plac
   /// The fade into a place, as Wellness's places fade (instant with
   /// reduced motion).
   late final _fade = AnimationController(vsync: this, duration: Motion.fast, value: 1);
+  int _seenLinkVersion = 0;
 
   /// The focus scope the keyboard shortcuts live in.
   final _keys = FocusScopeNode(debugLabel: 'places');
 
   @override
   void dispose() {
+    widget.workspace.removeListener(_incomingLink);
     _fade.dispose();
     _keys.dispose();
     super.dispose();
@@ -127,10 +129,20 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Plac
     super.initState();
     // Opened at a posting from the web board: show it, and the apply form
     // when that is what was asked, over the board.
+    _seenLinkVersion = widget.workspace.linkVersion;
+    widget.workspace.addListener(_incomingLink);
     final link = widget.workspace.takeLink();
     if (link != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _open(link));
     }
+  }
+
+  void _incomingLink() {
+    final w = widget.workspace;
+    if (w.linkVersion == _seenLinkVersion) return;
+    _seenLinkVersion = w.linkVersion;
+    final link = w.takeLink();
+    if (link != null && mounted) unawaited(_open(link));
   }
 
   Future<void> _open(({String postingId, bool apply}) link) async {
@@ -145,12 +157,21 @@ class _ShellState extends State<Shell> with SingleTickerProviderStateMixin, Plac
       ),
     );
     if (!link.apply) return;
-    final p = await w.core.posting(link.postingId);
-    if (p != null && mounted) {
+    var p = await w.core.posting(link.postingId);
+    if (p == null) {
+      if (!w.syncing) unawaited(w.sync());
+      final waited = Stopwatch()..start();
+      while (w.syncing && waited.elapsed < const Duration(seconds: 8)) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+      p = await w.core.posting(link.postingId);
+    }
+    final posting = p;
+    if (posting != null && mounted) {
       unawaited(
         nav.push(
           MaterialPageRoute<void>(
-            builder: (_) => ApplyScreen(workspace: w, posting: p),
+            builder: (_) => ApplyScreen(workspace: w, posting: posting),
           ),
         ),
       );

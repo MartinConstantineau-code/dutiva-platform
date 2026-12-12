@@ -6,6 +6,10 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 mode="${1:-}"
 require() { command -v "$1" >/dev/null || { echo "Required tool unavailable: $1" >&2; exit 2; }; }
+# Debian/Ubuntu keep PostgreSQL's cluster tools out of PATH.
+for pg_bin in /usr/lib/postgresql/*/bin; do
+  [[ -x "$pg_bin/initdb" ]] && PATH="$pg_bin:$PATH"
+done
 clean() { env -i PATH="$PATH" HOME="${HOME:-/tmp}" "$@"; }
 case "$mode" in
   integrity)

@@ -151,19 +151,28 @@ export function stripHtml(html: string): string {
     .trim()
 }
 
-function titleCaseSlug(slug: string): string {
-  return slug.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-}
-
 function asRecord(v: unknown): Record<string, unknown> | null {
   return v !== null && typeof v === 'object' ? (v as Record<string, unknown>) : null
+}
+
+/** A posting URL only when it is a real HTTPS address. Board payloads are
+    external input; never carry a javascript: or malformed address into the
+    candidate's application log. */
+function safeHttpsUrl(value: unknown): string {
+  if (typeof value !== 'string') return ''
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && url.hostname !== '' ? url.toString() : ''
+  } catch {
+    return ''
+  }
 }
 
 /** Greenhouse `GET /v1/boards/{board}/jobs?content=true` → `{ jobs: [...] }`. */
 export function normalizeGreenhouse(payload: unknown, slug: string): DiscoveredPosting[] {
   const root = asRecord(payload)
   const jobs = Array.isArray(root?.['jobs']) ? (root['jobs'] as unknown[]) : []
-  const company = titleCaseSlug(slug)
+  const company = slug
   const postings: DiscoveredPosting[] = []
   for (const job of jobs) {
     const j = asRecord(job)
@@ -172,11 +181,13 @@ export function normalizeGreenhouse(payload: unknown, slug: string): DiscoveredP
     const title = j['title']
     if (typeof id !== 'number' || typeof title !== 'string' || title.trim() === '') continue
     const location = asRecord(j['location'])
-    const absoluteUrl = typeof j['absolute_url'] === 'string' ? j['absolute_url'] : ''
+    const absoluteUrl = safeHttpsUrl(j['absolute_url'])
     postings.push({
       source: 'greenhouse',
       external_id: String(id),
-      company,
+      company: typeof j['company_name'] === 'string' && j['company_name'].trim() !== ''
+        ? j['company_name'].trim()
+        : company,
       title: title.trim(),
       location: typeof location?.['name'] === 'string' ? location['name'] : '',
       url: absoluteUrl,
@@ -190,7 +201,7 @@ export function normalizeGreenhouse(payload: unknown, slug: string): DiscoveredP
 /** Lever `GET /v0/postings/{site}?mode=json` → array of postings. */
 export function normalizeLever(payload: unknown, slug: string): DiscoveredPosting[] {
   if (!Array.isArray(payload)) return []
-  const company = titleCaseSlug(slug)
+  const company = slug
   const postings: DiscoveredPosting[] = []
   for (const job of payload) {
     const j = asRecord(job)
@@ -199,7 +210,7 @@ export function normalizeLever(payload: unknown, slug: string): DiscoveredPostin
     const text = j['text']
     if (typeof id !== 'string' || typeof text !== 'string' || text.trim() === '') continue
     const categories = asRecord(j['categories'])
-    const hostedUrl = typeof j['hostedUrl'] === 'string' ? j['hostedUrl'] : ''
+    const hostedUrl = safeHttpsUrl(j['hostedUrl'])
     const description = stripHtml(
       typeof j['descriptionPlain'] === 'string'
         ? j['descriptionPlain']
@@ -283,6 +294,36 @@ export function greenhouseSubmitUrl(boardSlug: string, jobId: string): string {
   return `https://boards-api.greenhouse.io/v1/boards/${boardSlug}/jobs/${jobId}`
 }
 
+/* --- Greenhouse application requirements ------------------------------------- */
+
+/** The fields Greenhouse says an application requires and the basic
+    truthfully answerable set does not cover. A group is satisfied when one
+    of its fields is available (the résumé group takes a file or pasted
+    text). Unknown required questions are never invented: the package goes
+    to manual application instead. */
+export function unsupportedRequiredGreenhouseFields(
+  payload: unknown,
+  available: ReadonlySet<string>,
+): string[] {
+  const root = asRecord(payload)
+  const questions = Array.isArray(root?.['questions']) ? (root['questions'] as unknown[]) : []
+  const unsupported: string[] = []
+  for (const question of questions) {
+    const q = asRecord(question)
+    if (!q || q['required'] !== true) continue
+    const fields = Array.isArray(q['fields']) ? (q['fields'] as unknown[]) : []
+    const names = fields
+      .map((field) => asRecord(field)?.['name'])
+      .filter((name): name is string => typeof name === 'string' && name.trim() !== '')
+    if (names.some((name) => available.has(name))) continue
+    const label = typeof q['label'] === 'string' && q['label'].trim() !== ''
+      ? q['label'].trim()
+      : names.join('/') || 'required question'
+    if (!unsupported.includes(label)) unsupported.push(label)
+  }
+  return unsupported
+}
+
 /* --- Request validation ------------------------------------------------------ */
 
 export type AgentAction = 'scan' | 'scan-all' | 'submit'
@@ -295,6 +336,11 @@ export function validateAction(action: unknown): ValidationResult<AgentAction> {
 }
 
 export function validateApplicationId(id: unknown): ValidationResult<string> {
-  if (typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id)) return { ok: true, value: id }
+  if (
+    typeof id === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+  ) {
+    return { ok: true, value: id }
+  }
   return { ok: false, error: 'application_id must be a uuid' }
 }

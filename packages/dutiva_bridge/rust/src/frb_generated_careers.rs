@@ -2353,6 +2353,7 @@ fn wire__crate__api__careers__CareersCore_careers_tool_impl(
             let api_job_description = <String>::sse_decode(&mut deserializer);
             let api_requirements = <Vec<String>>::sse_decode(&mut deserializer);
             let api_resume = <String>::sse_decode(&mut deserializer);
+            let api_lang = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -2377,6 +2378,7 @@ fn wire__crate__api__careers__CareersCore_careers_tool_impl(
                         api_job_description,
                         api_requirements,
                         api_resume,
+                        api_lang,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -3379,7 +3381,12 @@ const _: fn() = || {
         let _: String = CareersClaireReply.reply;
         let _: bool = CareersClaireReply.others;
         let _: Vec<String> = CareersClaireReply.suggests;
-        let _: Vec<String> = CareersClaireReply.sources;
+        let _: Vec<crate::api::careers::CareersClaireSource> = CareersClaireReply.sources;
+    }
+    {
+        let CareersClaireSource = None::<crate::api::careers::CareersClaireSource>.unwrap();
+        let _: String = CareersClaireSource.label;
+        let _: Option<String> = CareersClaireSource.url;
     }
     {
         let CareersClaireThread = None::<crate::api::careers::CareersClaireThread>.unwrap();
@@ -3785,7 +3792,8 @@ impl SseDecode for crate::api::careers::CareersClaireReply {
         let mut var_reply = <String>::sse_decode(deserializer);
         let mut var_others = <bool>::sse_decode(deserializer);
         let mut var_suggests = <Vec<String>>::sse_decode(deserializer);
-        let mut var_sources = <Vec<String>>::sse_decode(deserializer);
+        let mut var_sources =
+            <Vec<crate::api::careers::CareersClaireSource>>::sse_decode(deserializer);
         return crate::api::careers::CareersClaireReply {
             kind: var_kind,
             thread_id: var_threadId,
@@ -3793,6 +3801,18 @@ impl SseDecode for crate::api::careers::CareersClaireReply {
             others: var_others,
             suggests: var_suggests,
             sources: var_sources,
+        };
+    }
+}
+
+impl SseDecode for crate::api::careers::CareersClaireSource {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_label = <String>::sse_decode(deserializer);
+        let mut var_url = <Option<String>>::sse_decode(deserializer);
+        return crate::api::careers::CareersClaireSource {
+            label: var_label,
+            url: var_url,
         };
     }
 }
@@ -4150,6 +4170,20 @@ impl SseDecode for Vec<crate::api::careers::CareersClaireMessage> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::careers::CareersClaireMessage>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::careers::CareersClaireSource> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::careers::CareersClaireSource>::sse_decode(
                 deserializer,
             ));
         }
@@ -5057,6 +5091,27 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::careers::CareersCl
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::careers::CareersClaireSource> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.label.into_into_dart().into_dart(),
+            self.0.url.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::careers::CareersClaireSource>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::careers::CareersClaireSource>>
+    for crate::api::careers::CareersClaireSource
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::careers::CareersClaireSource> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::careers::CareersClaireThread> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -5559,7 +5614,15 @@ impl SseEncode for crate::api::careers::CareersClaireReply {
         <String>::sse_encode(self.reply, serializer);
         <bool>::sse_encode(self.others, serializer);
         <Vec<String>>::sse_encode(self.suggests, serializer);
-        <Vec<String>>::sse_encode(self.sources, serializer);
+        <Vec<crate::api::careers::CareersClaireSource>>::sse_encode(self.sources, serializer);
+    }
+}
+
+impl SseEncode for crate::api::careers::CareersClaireSource {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.label, serializer);
+        <Option<String>>::sse_encode(self.url, serializer);
     }
 }
 
@@ -5811,6 +5874,16 @@ impl SseEncode for Vec<crate::api::careers::CareersClaireMessage> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::careers::CareersClaireMessage>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::careers::CareersClaireSource> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::careers::CareersClaireSource>::sse_encode(item, serializer);
         }
     }
 }

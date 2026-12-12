@@ -1,4 +1,4 @@
-/* 0280_hr_signing_invite_recovery.sql
+/* 0283_hr_signing_invite_recovery.sql
    An invite provider can fail after the atomic envelope commits. That failure
    is intentionally not rolled back, but the reminder query previously required
    last_invite_sent_at, so a recipient whose first invite never sent was never

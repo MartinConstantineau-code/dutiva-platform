@@ -22,6 +22,7 @@ export 'package:dutiva_bridge/careers.dart'
         CareersChatLine,
         CareersClaireMessage,
         CareersClaireReply,
+        CareersClaireSource,
         CareersClaireThread,
         CareersClaireTurn,
         CareersFacets,
@@ -40,6 +41,7 @@ abstract interface class CorePort {
   Future<String?> signedInEmail();
   Future<void> requestCode(String email);
   Future<void> verifyCode(String email, String code);
+  Future<void> acceptLink(String url);
   Future<void> signOut();
 
   /// Sends what is queued and reads the candidate's records again.
@@ -100,6 +102,7 @@ abstract interface class CorePort {
     String description,
     List<String> requirements,
     String resume,
+    String lang,
   );
 
   // Claire.
@@ -131,6 +134,8 @@ class BridgeCore implements CorePort {
   Future<void> requestCode(String email) => _core.requestCode(email: email);
   @override
   Future<void> verifyCode(String email, String code) => _core.verifyCode(email: email, code: code);
+  @override
+  Future<void> acceptLink(String url) => _core.acceptLink(url: url);
   @override
   Future<void> signOut() => _core.signOut();
   @override
@@ -223,12 +228,14 @@ class BridgeCore implements CorePort {
     String description,
     List<String> requirements,
     String resume,
+    String lang,
   ) => _core.careersTool(
     tool: tool,
     jobTitle: title,
     jobDescription: description,
     requirements: requirements,
     resume: resume,
+    lang: lang,
   );
 
   @override

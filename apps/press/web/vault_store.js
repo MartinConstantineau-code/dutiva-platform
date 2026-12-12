@@ -270,32 +270,44 @@
       }
       return new Promise(function (resolve) {
         var answered = false;
-        // A reload of the window that held it lets go a moment late: a
-        // short wait before saying it's open elsewhere.
-        var wait = setTimeout(function () {
+        var opened = false;
+        var waiting = false;
+        var answer = function (value) {
+          if (answered) return;
           answered = true;
-          resolve(false);
-        }, 1500);
-        var granted = false;
-        navigator.locks.request(lock, function () {
-          if (answered) {
-            // The other window closed: open the vault here, afresh.
-            location.reload();
-          } else {
-            granted = true;
-            answered = true;
-            clearTimeout(wait);
-            resolve(true);
+          resolve(value);
+        };
+        var waitForRelease = function () {
+          if (waiting) return;
+          waiting = true;
+          navigator.locks.request(lock, function () {
+            if (!opened) location.reload();
+            return new Promise(function () {});
+          }).catch(function () {
+            if (opened) lost();
+          });
+        };
+        // Answer from the lock probe itself, never a timer: a backgrounded
+        // second tab can have timers throttled, and would otherwise stay
+        // blank even though the open-elsewhere answer is already known.
+        navigator.locks.request(lock, { ifAvailable: true }, function (held) {
+          if (held) {
+            opened = true;
+            answer(true);
+            // Held until the page goes, or a newer window takes it.
+            return new Promise(function () {});
           }
-          // Held until the page goes, or a newer window takes it.
-          return new Promise(function () {});
+          answer(false);
+          // The locked-out page still opens by itself when the other
+          // window lets go.
+          waitForRelease();
+          return null;
         }).catch(function () {
-          if (granted) {
+          if (opened) {
             lost();
-          } else if (!answered) {
-            answered = true;
-            clearTimeout(wait);
-            resolve(true);
+          } else {
+            // A browser whose probe fails must not lock the member out.
+            answer(true);
           }
         });
       });

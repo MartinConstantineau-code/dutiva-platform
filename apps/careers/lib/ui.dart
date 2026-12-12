@@ -24,6 +24,13 @@ abstract final class Feel {
   static void commit() => HapticFeedback.mediumImpact();
 }
 
+/// Only a real HTTPS address may be opened; a malformed or script-scheme
+/// value in an old or hostile row is not offered as a link.
+Uri? safeHttpsUri(String raw) {
+  final uri = Uri.tryParse(raw);
+  return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty ? uri : null;
+}
+
 /// The words for a failure: the core's rule by its code, else plainly.
 Msg failureWords(Failure f) => switch (f.kind) {
   FailureKind.invalidCareers => CareersRules.codes[f.code] ?? CareersCommon.failed,

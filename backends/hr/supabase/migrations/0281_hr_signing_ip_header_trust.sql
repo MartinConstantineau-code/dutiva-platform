@@ -1,4 +1,4 @@
-/* 0278_hr_signing_ip_header_trust.sql
+/* 0281_hr_signing_ip_header_trust.sql
    Only cf-connecting-ip is evidence of the client address on hosted Supabase:
    x-forwarded-for preserves caller-supplied leading entries and x-real-ip is
    caller-influenced too. Treating either as authoritative let a signer mint a

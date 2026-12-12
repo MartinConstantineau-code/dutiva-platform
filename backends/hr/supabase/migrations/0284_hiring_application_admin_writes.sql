@@ -1,4 +1,4 @@
-/* 0281_hiring_application_admin_writes.sql
+/* 0284_hiring_application_admin_writes.sql
    ADR-0020's role rule places employer-side application writes with owners
    and admins. Migration 0268 correctly scoped reads by the hiring module but
    left status updates open to every active member in that module, including

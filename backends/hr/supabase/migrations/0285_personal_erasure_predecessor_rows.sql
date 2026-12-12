@@ -1,4 +1,4 @@
-/* 0282_personal_erasure_predecessor_rows.sql
+/* 0285_personal_erasure_predecessor_rows.sql
    Most personal rows cascade with auth.users or lose their user key through
    the production foreign keys. Three predecessor tables do not: the admission
    waitlist is an account-request row keyed by the person (and usually their

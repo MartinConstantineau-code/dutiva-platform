@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // Dutiva Careers, the candidate's app: the shared look (ADR-0017), both
 // languages, both themes, and where the person is: signing in, or at their
 // own board, applications, Claire and profile (ADR-0026). It starts empty on
@@ -15,6 +17,7 @@ import 'package:dutiva_web/browser_bar.dart';
 import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, takeOverVault;
 import 'package:material_ui/material_ui.dart';
 
+import 'incoming_links.dart';
 import 'shell.dart';
 import 'sign_in.dart';
 import 'ui.dart';
@@ -140,11 +143,14 @@ class NotConfigured implements Exception {
 }
 
 class CareersApp extends StatefulWidget {
-  const CareersApp({super.key, required this.boot, required this.prefs, this.places});
+  const CareersApp({super.key, required this.boot, required this.prefs, this.places, this.links});
 
   /// The candidate's records, once the core is open.
   final Future<Workspace> boot;
   final Prefs prefs;
+
+  /// Links the phone or tablet hands the app while it runs (none on web).
+  final Stream<String>? links;
 
   /// Where the person is, in the browser's address bar and tab title; a
   /// test may hand in its own.
@@ -160,9 +166,35 @@ class _CareersAppState extends State<CareersApp> {
 
   Future<Workspace> get boot => widget.boot;
   Prefs get prefs => widget.prefs;
+  StreamSubscription<String>? _links;
+
+  @override
+  void initState() {
+    super.initState();
+    _links = widget.links?.where(isCareersLink).listen((url) => unawaited(_incoming(url)));
+  }
+
+  /// A link that opens a signed-in app as a sign-in link is left alone: it
+  /// belongs to another account. A posting link is kept through signing in
+  /// or opened at once in the shell.
+  Future<void> _incoming(String url) async {
+    try {
+      final w = await boot;
+      if (isSignInLink(url)) {
+        if (w.stage == Stage.ready) return;
+        await w.acceptIncomingLink(url);
+        return;
+      }
+      final link = portalLink(Uri.parse(url));
+      if (link != null) w.openPortalLink(link);
+    } on Object catch (e) {
+      debugPrint('careers: link not accepted: ${e.runtimeType}');
+    }
+  }
 
   @override
   void dispose() {
+    unawaited(_links?.cancel());
     _delegate.dispose();
     super.dispose();
   }
@@ -245,7 +277,11 @@ class _CareersAppState extends State<CareersApp> {
           Stage.opening => const Scaffold(
             body: Center(child: CircularProgressIndicator.adaptive()),
           ),
-          Stage.signedOut => SignInScreen(workspace: w, prefs: prefs),
+          Stage.signedOut => SignInScreen(
+            key: ValueKey(w.linkRefusals),
+            workspace: w,
+            prefs: prefs,
+          ),
           Stage.ready => Shell(places: _places, prefs: prefs, workspace: w),
         },
       );

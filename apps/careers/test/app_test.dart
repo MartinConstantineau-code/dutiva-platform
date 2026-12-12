@@ -1,13 +1,18 @@
+import 'dart:async';
+
 import 'package:dutiva_careers/app.dart';
 import 'package:dutiva_careers/core_port.dart';
 import 'package:dutiva_careers/profile.dart' show resumePicker;
 import 'package:dutiva_careers/settings.dart' show saveExport;
+import 'package:dutiva_careers/ui.dart';
 import 'package:dutiva_careers/workspace.dart';
 import 'package:dutiva_l10n/careers.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'package:dutiva_careers/incoming_links.dart';
 
 import 'fake_core.dart';
 
@@ -25,6 +30,7 @@ Future<FakeCore> pumpApp(
   FakeDeviceModels? models,
   ({String postingId, bool apply})? link,
   Prefs? prefs,
+  Stream<String>? links,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -48,6 +54,7 @@ Future<FakeCore> pumpApp(
     CareersApp(
       boot: Future.value(workspace),
       prefs: prefs ?? Prefs(locale: french ? supportedLocales.last : null, themeMode: theme),
+      links: links,
     ),
   );
   await tester.pumpAndSettle();
@@ -120,6 +127,16 @@ void main() {
     expect(portalLink(Uri.parse('https://dutiva.ca/careers/portal/jobs/p1')), isNull);
   });
 
+  test('a device link is Careers’ own app address; unsafe links never open', () {
+    expect(isCareersLink('https://careers.dutiva.ca/app/jobs/p1'), isTrue);
+    expect(isCareersLink('https://dutiva.ca/app/jobs/p1'), isFalse);
+    expect(isSignInLink('https://careers.dutiva.ca/app#access_token=t&refresh_token=r'), isTrue);
+    expect(isSignInLink('https://careers.dutiva.ca/app/jobs/p1'), isFalse);
+    expect(safeHttpsUri('https://boards.greenhouse.io/acme/jobs/1')?.host, 'boards.greenhouse.io');
+    expect(safeHttpsUri('javascript:alert(1)'), isNull);
+    expect(safeHttpsUri('http://example.com/x'), isNull);
+  });
+
   testWidgets('opened at Apply from the web board, the form waits through signing in (fr)', (
     tester,
   ) async {
@@ -136,6 +153,19 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text(CareersBoard.requirements.fr), findsOneWidget);
+  });
+
+  testWidgets('a posting link that arrives while the app runs opens its apply form', (
+    tester,
+  ) async {
+    final c = FakeCore(signedIn: 'jane@example.com', postings: [posting('p1', 'Head baker')]);
+    withProfile(c);
+    final links = StreamController<String>();
+    addTearDown(links.close);
+    await pumpApp(tester, core: c, links: links.stream);
+    links.add('https://careers.dutiva.ca/app/jobs/p1/apply');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('submit-application')), findsOneWidget);
   });
 
   testWidgets('the board opens as the family apps do: brand, welcome, Claire, an end', (
@@ -193,6 +223,37 @@ void main() {
       expect(c.signedIn, 'jane@example.com');
       expect(find.text(w(CareersBoard.title)), findsOneWidget);
       expect(find.text(w(CareersBoard.empty)), findsOneWidget);
+    });
+
+    testWidgets('a sign-in link arriving while signed out signs in; a refusal is said', (
+      tester,
+    ) async {
+      final c = FakeCore();
+      final links = StreamController<String>();
+      addTearDown(links.close);
+      await pumpApp(tester, core: c, links: links.stream);
+      links.add('https://careers.dutiva.ca/app#access_token=t&refresh_token=r');
+      await tester.pumpAndSettle();
+      expect(c.signedIn, 'linked@example.com');
+      expect(find.text(w(CareersBoard.title)), findsOneWidget);
+    });
+
+    testWidgets('a refused sign-in link is said, and a new code can be asked for', (tester) async {
+      final c = FakeCore();
+      final links = StreamController<String>();
+      addTearDown(links.close);
+      await pumpApp(tester, core: c, links: links.stream);
+      links.add('https://careers.dutiva.ca/app#error=server_error');
+      await tester.pumpAndSettle();
+      expect(find.text(w(CareersCommon.badLink)), findsOneWidget);
+      await enter(tester, 'email', 'jane@example.com');
+      await tap(tester, 'send-code');
+      expect(find.text(w(CareersCommon.resendCode)), findsOneWidget);
+      // Fewer than six digits cannot be verified.
+      await enter(tester, 'code', '12345');
+      expect(tester.widget<FilledButton>(find.byKey(const ValueKey('verify'))).onPressed, isNull);
+      await tap(tester, 'resend-code');
+      expect(find.byKey(const ValueKey('code')), findsOneWidget);
     });
 
     testWidgets('back from the mail app with a stale keyboard height, the card still shows', (
@@ -349,6 +410,7 @@ void main() {
       await tap(tester, 'claire-send');
       expect(find.text('Lead with the ovens you ran.'), findsOneWidget);
       expect(find.text('Practise the answer'), findsOneWidget);
+      expect(find.byKey(const ValueKey('source-0')), findsOneWidget);
       await enter(tester, 'claire-text', 'I keep thinking about suicide');
       await tap(tester, 'claire-send');
       expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
@@ -391,6 +453,7 @@ void main() {
     await tap(tester, 'tools-for-posting');
     await tap(tester, 'tool-match-score');
     expect(c.asked, contains('tool match-score Head baker'));
+    expect(c.toolLangs, ['en']);
     expect(find.byKey(const ValueKey('tool-score')), findsOneWidget);
     expect(find.text(CareersClaire.scoreHedge.en), findsOneWidget);
     await tap(tester, 'tool-cover-letter');
@@ -407,6 +470,41 @@ void main() {
     await goTo(tester, CareersCommon.profile);
     await tap(tester, 'open-tools');
     expect(find.text(CareersClaire.resumeRequired.en), findsOneWidget);
+  });
+
+  testWidgets('pasted tools need the job’s title and description, then answer in French', (
+    tester,
+  ) async {
+    final c = FakeCore(signedIn: 'jane@example.com');
+    withProfile(c);
+    await pumpApp(tester, core: c, french: true);
+    await goTo(tester, CareersCommon.profile, french: true);
+    await tap(tester, 'open-tools');
+    expect(
+      tester.widget<OutlinedButton>(find.byKey(const ValueKey('tool-match-score'))).onPressed,
+      isNull,
+    );
+    await enter(tester, 'tools-title', 'Boulanger');
+    expect(
+      tester.widget<OutlinedButton>(find.byKey(const ValueKey('tool-match-score'))).onPressed,
+      isNull,
+    );
+    await enter(tester, 'tools-description', 'Pain au levain.');
+    await tap(tester, 'tool-match-score');
+    expect(c.toolLangs, ['fr']);
+  });
+
+  testWidgets('an invalid years entry is refused instead of dropped', (tester) async {
+    final c = FakeCore(signedIn: 'jane@example.com');
+    await pumpApp(tester, core: c);
+    await goTo(tester, CareersCommon.profile);
+    await tap(tester, 'edit-profile');
+    await enter(tester, 'name', 'Jane Tremblay');
+    await enter(tester, 'email', 'jane@example.com');
+    await enter(tester, 'years', 'sixty');
+    await tap(tester, 'save-profile');
+    expect(find.text(CareersRules.codes['bad_number']!.en), findsOneWidget);
+    expect(c.asked.where((a) => a.startsWith('profile ')), isEmpty);
   });
 
   testWidgets(
@@ -430,6 +528,43 @@ void main() {
     },
   );
 
+  testWidgets('a queued package shows the outcome honestly and cannot be sent twice', (
+    tester,
+  ) async {
+    final c = FakeCore(signedIn: 'jane@example.com');
+    withProfile(c);
+    c.packages.add(
+      const CareersAgentApplication(
+        id: 'pkq',
+        status: 'queued',
+        company: 'maple-bakery',
+        title: 'Head baker',
+        location: 'Ottawa',
+        url: 'javascript:alert(1)',
+        source: 'greenhouse',
+        tailoredResume: 'Ten years of bread.',
+        coverLetter: 'Dear Maple,',
+        channel: 'greenhouse_api',
+        submittedAt: '2026-11-23T11:00:00Z',
+        error: 'HTTP 500',
+        createdAt: '2026-11-23T00:00:00Z',
+        awaiting: false,
+        pendingSync: false,
+      ),
+    );
+    await pumpApp(tester, core: c);
+    await goTo(tester, CareersCommon.profile);
+    await tap(tester, 'open-agent');
+    await tap(tester, 'package-pkq');
+    await tester.pumpAndSettle();
+    expect(find.text(CareersAgent.queuedBody.en), findsOneWidget);
+    expect(find.textContaining('HTTP 500'), findsOneWidget);
+    expect(find.textContaining('greenhouse_api'), findsOneWidget);
+    expect(find.byKey(const ValueKey('approve-pkq')), findsNothing);
+    expect(find.byKey(const ValueKey('skip-pkq')), findsNothing);
+    expect(find.text(CareersAgent.openPosting.en), findsNothing);
+  });
+
   testWidgets('settings: the data leaves as one file, the profile can go, sign out', (
     tester,
   ) async {
@@ -437,7 +572,12 @@ void main() {
     withProfile(c);
     await pumpApp(tester, core: c);
     String? saved;
-    saveExport = (name, json) async => saved = '$name $json';
+    final realSaver = saveExport;
+    addTearDown(() => saveExport = realSaver);
+    saveExport = (name, json) async {
+      saved = '$name $json';
+      return true;
+    };
     await goTo(tester, CareersCommon.profile);
     await tap(tester, 'open-settings');
     await tap(tester, 'export');
@@ -447,6 +587,20 @@ void main() {
     expect(c.asked, contains('delete profile'));
     await tap(tester, 'sign-out');
     expect(find.text(CareersCommon.signInTitle.en), findsOneWidget);
+  });
+
+  testWidgets('cancelling the export save does not say it left the device', (tester) async {
+    final c = FakeCore(signedIn: 'jane@example.com');
+    withProfile(c);
+    await pumpApp(tester, core: c);
+    final realSaver = saveExport;
+    addTearDown(() => saveExport = realSaver);
+    saveExport = (name, json) async => false;
+    await goTo(tester, CareersCommon.profile);
+    await tap(tester, 'open-settings');
+    await tap(tester, 'export');
+    expect(find.text(CareersCommon.exported.en), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the account is deleted only after the warning, then the device signs out', (
