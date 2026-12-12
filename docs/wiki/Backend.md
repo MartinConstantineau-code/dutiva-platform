@@ -83,7 +83,7 @@ All through `core/dutiva-core/src/supabase.rs`
 | Unwatch, stop, forget | `DELETE` on the table `?id=eq.…` | |
 | Record a trade | `POST /functions/v1/invest-bot` | `{ action: "execute-order", orderId, fillPrice, quantity: null, reason?, expected?, glass? }`; answers `{ ok }`, `{ ok, status: "cooling", coolingUntil }`, or 409 `charter_out_of_plan`, `charter_reason_short`, `charter_cooling`, `charter_guardrail_*` with `breaks, glass, needs, words, minWords, coolingUntil` |
 | A past trade | `POST /functions/v1/invest-bot` | `{ action: "import-fill", orderId, price, quantity, filledAt? }` on a draft filed with note `import` |
-| Dividend, split | `POST /functions/v1/invest-bot` | `{ action: "record-dividend", opId, accountId, symbol, amount }`; `{ action: "record-split", accountId, symbol, ratio }` |
+| Dividend, split | `POST /functions/v1/invest-bot` | `{ action: "record-dividend", accountId, symbol, amount }`; `{ action: "record-split", accountId, symbol, ratio }`; a split also accepts a client-supplied `opId` |
 | Alert triage | `PATCH /rest/v1/invest_signals?id=eq.…` | `{ status, dismissed_at }` (the day only when dismissed) |
 | Overnight | `GET /rest/v1/invest_signals` | `id, title, body, title_fr, body_fr, created_at`, kind `insight`, status `new`, in the feed, newest first, limit 5 |
 
@@ -148,8 +148,21 @@ repo owns only the client contract. The feed-specific rules are:
 
 ## The contract the core relies on
 
-- **`invest-bot` applies each `opId` once.** A resend after a lost
-  response must not post twice.
+- **`invest-bot` applies each operation once.** A resend after a lost
+  response must not post twice; the same `opId` with a different account,
+  kind, amount or note is 409 `op_id_conflict`. A dividend's key is always
+  derived from the entry's account, symbol, amount, note and recording day,
+  so older clients' fresh random keys cannot duplicate it. A split without
+  a key derives one the same way from its ratio, and the position remembers
+  the key that last moved it. Accepting a suggestion carries the
+  suggestion's own id the same way, so a retry cannot duplicate its cash,
+  order, schedule or other single-row write.
+- **A fill settles in one database transaction.** `execute-order` hands
+  the computed order, cash, fill and position writes to
+  `invest_execute_fill`; either the whole settlement exists or none of it
+  does. Positions and portfolio history are server-written rows, and a
+  client cannot delete an account ledger. A backdated import may append
+  behind the position's existing fills, never before them.
 - **Refusals carry a stable code** in `error` (edge functions) or
   `error_code` (GoTrue). The app turns codes into sentences
   ([Invest app](Invest-App.md#failures-into-words)).

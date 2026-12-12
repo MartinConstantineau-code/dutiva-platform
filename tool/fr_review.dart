@@ -353,6 +353,11 @@ void _place(List<Item> items) {
         names.add('S.${a.group(1)}');
       }
       if (item.source == 'apps/$app/lib/strings.dart') names.add(ref);
+      // Tally's warning catalogue is looked up through investWarningMessage;
+      // naming that helper shows both a mapped entry and its generic fallback.
+      if (ref == 'InvestTally.warnings' || ref == 'InvestTally.genericWarning') {
+        names.add('investWarningMessage');
+      }
       for (final MapEntry(key: f, value: text) in texts.entries) {
         final stem = f.uri.pathSegments.last.replaceAll('.dart', '');
         if (stem == 'strings') continue;

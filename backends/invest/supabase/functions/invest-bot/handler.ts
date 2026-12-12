@@ -63,7 +63,7 @@ import type {
   WarningDetail,
 } from "../../../src/data/types.ts";
 import { findSnapshot, snapKey } from "../../../src/data/types.ts";
-import { exactSelect, mapCheckAnswer, mapThesis } from "../../../src/data/api.ts";
+import { decCol, exactSelect, mapCheckAnswer, mapThesis } from "../../../src/data/api.ts";
 import {
   auditRun,
   caller,
@@ -96,10 +96,10 @@ import { callScoresPass } from "../_shared/callScores.ts";
 import { callRuleTunePass } from "../_shared/callRuleTune.ts";
 import { callOrderDrafts, CALL_BENCHMARKS } from "../../../src/data/calls.ts";
 import { fetchEarningsDates, wantsEarningsDate, withEarningsDate } from "../_shared/earnings.ts";
-import { TICKER } from "../_shared/chat.ts";
+import { errorCode, TICKER } from "../_shared/chat.ts";
 import { acceptCharterClause } from "../_shared/charterClause.ts";
 import { inviteCutoffs } from "../_shared/invite.ts";
-import { parseOpId } from "../_shared/opId.ts";
+import { parseOpId, semanticOpId } from "../_shared/opId.ts";
 import {
   googleNewsUrl,
   interleaveNewsFeeds,
@@ -266,6 +266,28 @@ async function syncForUser(
     const assetClass = cls ?? "equity";
     kinds.set(snapKey(assetClass, symbol), { symbol, assetClass });
   }
+  /* Explicit strategy scope is part of the quote universe too. Scope rows
+     historically carry only a symbol, so an unheld/unwatched entry uses an
+     existing mark's class when one exists and the equity/etf quote path
+     otherwise; without this pass such a rule could never observe a price. */
+  const { data: scopedStrategies, error: scopeErr } = await sb
+    .from("invest_strategies")
+    .select("scope, enabled")
+    .eq("user_id", userId);
+  if (scopeErr) throw new Error(`invest_strategies:${scopeErr.message}`);
+  for (const st of scopedStrategies ?? []) {
+    if (st.enabled !== true) continue;
+    const scope = st.scope as { symbols?: unknown } | null;
+    if (!Array.isArray(scope?.symbols)) continue;
+    for (const raw of scope.symbols) {
+      const symbol = String(raw ?? "").trim().toUpperCase();
+      if (!TICKER.test(symbol)) continue;
+      const alreadyClassed = [...kinds.values()].some((k) => k.symbol === symbol);
+      if (alreadyClassed) continue;
+      const assetClass = findSnapshot(book.snapshots, symbol, null)?.assetClass ?? "equity";
+      kinds.set(snapKey(assetClass, symbol), { symbol, assetClass });
+    }
+  }
   const marks = await syncMarks(sb, userId, [...kinds.values()], book.snapshots, force);
   const fxWarnings = await syncFx(sb, book, baseCurrency(book.accounts), force);
   const warnings = [...throttled, ...marks.warnings, ...fxWarnings];
@@ -380,7 +402,9 @@ async function sweepUser(
   scheduled = false,
 ): Promise<Record<string, unknown>> {
   const now = new Date();
-  const book = await loadBook(sb, userId);
+  /* The calls pass measures every sleeve against its benchmark even when
+     the holder neither owns nor watches the benchmark fund. */
+  const book = await loadBook(sb, userId, Object.values(CALL_BENCHMARKS));
   const intel = await loadIntel(sb, userId);
   const base = baseCurrency(book.accounts);
   const warnings: WarningDetail[] = [];
@@ -473,22 +497,16 @@ async function sweepUser(
   /* Persist the daily book mark — the chart's history lives in
      invest_book_snapshots; a null book (failed FX leg) writes nothing and
      the gap shows up as a missing day, not a fake zero. The book-level row
-     keys (user_id, mark_date) with account_id NULL, a partial index
-     PostgREST upsert can't target — delete-then-insert keeps it one row. */
+     keys (user_id, mark_date) with account_id NULL through a partial index
+     PostgREST can't target, so the database upsert owns the rewrite as one
+     statement. */
   if (marked.totalValue !== null) {
     const markDate = now.toISOString().slice(0, 10);
-    await sb
-      .from("invest_book_snapshots")
-      .delete()
-      .eq("user_id", userId)
-      .is("account_id", null)
-      .eq("mark_date", markDate);
-    const { error: snapErr } = await sb.from("invest_book_snapshots").insert({
-      user_id: userId,
-      account_id: null,
-      value: marked.totalValue,
-      currency: base,
-      mark_date: markDate,
+    const { error: snapErr } = await sb.rpc("invest_mark_book", {
+      p_user: userId,
+      p_value: marked.totalValue,
+      p_currency: base,
+      p_mark_date: markDate,
     });
     // Codes only — the warning feeds suggestion payloads and the run response.
     if (snapErr) warnings.push({ code: "book_snapshot_write_failed" });
@@ -844,34 +862,59 @@ async function executeOrder(
   body: Record<string, unknown>,
 ): Promise<Response> {
   const orderId = String(body.orderId ?? "");
-  const { data: order } = await sb
+  const { data: orderData } = await sb
     .from("invest_orders")
-    .select("*")
+    .select(exactSelect("invest_orders"))
     .eq("id", orderId)
     .eq("user_id", userId)
     .maybeSingle();
-  if (!order) return json({ error: "order_not_found" }, 404);
+  if (!orderData) return json({ error: "order_not_found" }, 404);
+  const order = orderData as unknown as Record<string, unknown>;
+  if (order.status === "executed") {
+    /* The order id is the execution's idempotency identity. Once its fill
+       exists, a retry after a lost response is a receipt, not a conflict
+       that makes the holder wonder whether the trade happened. */
+    const { data: fillData } = await sb
+      .from("invest_order_fills")
+      .select("id")
+      .eq("order_id", orderId)
+      .eq("user_id", userId)
+      .limit(1);
+    if (fillData?.length) {
+      return json({ ok: true, status: "executed", replayed: true });
+    }
+  }
   if (order.status !== "draft" && order.status !== "queued") {
     return json({ error: "order_not_open" }, 409);
   }
-  const price = String(body.fillPrice ?? order.requested_price ?? "");
-  const qty = String(body.quantity ?? order.quantity);
+  const orderQty = decCol(order, "quantity") ?? String(order.quantity);
+  const requestedPrice = decCol(order, "requested_price") ??
+    (order.requested_price == null ? null : String(order.requested_price));
+  const price = String(body.fillPrice ?? requestedPrice ?? "");
+  const qty = String(body.quantity ?? orderQty);
   if (!price) return json({ error: "fill_price_required" }, 400);
 
-  const { data: pos } = await sb
+  const { data: posData } = await sb
     .from("invest_positions")
-    .select("*")
+    .select(exactSelect("invest_positions"))
     .eq("user_id", userId)
     .eq("account_id", order.account_id)
     .eq("asset_class", order.asset_class)
     .eq("symbol", order.symbol)
     .maybeSingle();
+  const pos = posData === null
+    ? null
+    : posData as unknown as Record<string, unknown>;
+  const posQuantity = pos ? decCol(pos, "quantity") ?? String(pos.quantity) : null;
+  const posAvgCost = pos ? decCol(pos, "avg_cost") ?? String(pos.avg_cost) : null;
   /* Inventory check before settlement — sells against nothing held or past
      the position's size reject here, never negative quantity, never free
      cash. */
   const applied = applyFill(
-    pos === null ? null : { quantity: String(pos.quantity), avgCost: String(pos.avg_cost) },
-    order.side,
+    pos === null || posQuantity === null || posAvgCost === null
+      ? null
+      : { quantity: posQuantity, avgCost: posAvgCost },
+    order.side as "buy" | "sell",
     qty,
     price,
   );
@@ -880,13 +923,15 @@ async function executeOrder(
   /* Settlement math upfront — buys debit, sells credit, converted through
      the one FX path. Validation failures leave the order open so the
      holder can retry (deposit cash, wait for the sweep's fx_rates). */
-  const { data: acct } = await sb
+  const { data: acctData } = await sb
     .from("invest_accounts")
-    .select("base_currency, cash_balance")
+    .select(exactSelect("invest_accounts", "base_currency,cash_balance"))
     .eq("id", order.account_id)
     .eq("user_id", userId)
     .maybeSingle();
-  if (!acct) return json({ error: "account_not_found" }, 404);
+  if (!acctData) return json({ error: "account_not_found" }, 404);
+  const acct = acctData as unknown as Record<string, unknown>;
+  const accountCash = decCol(acct, "cash_balance") ?? String(acct.cash_balance);
   /* Quote currency comes from the symbol's own mark, scoped to the order's
      asset class — feed rows (user_id NULL) plus this holder's manual marks.
      Ordering on as_of (the only timestamp the table carries) picks the
@@ -943,12 +988,12 @@ async function executeOrder(
     }
   }
   const plan = planFillSettlement(
-    order.side,
+    order.side as "buy" | "sell",
     qty,
     price,
     quoteCcy,
     baseCcy,
-    String(acct.cash_balance),
+    accountCash,
     fxRates,
   );
   if (!plan.ok) return json({ error: plan.error, detail: plan.detail }, 400);
@@ -973,93 +1018,62 @@ async function executeOrder(
      the order's executed_at (YTD P&L keys off filled_at). The cash event
      keeps its own timestamp: the ledger records when the book absorbed
      the trade, and balance_after must sequence against now. */
-  const fillTs = typeof body.filledAt === "string" ? body.filledAt : now;
-  /* The order's error column renders on the Orders card — it carries the
-     step and the Postgres error code, never the raw DB message. */
-  const fail = async (step: string, err: { code?: string } | null) => {
-    const msg = `${step}:${err?.code ?? "unknown"}`;
-    await sb.from("invest_orders").update({ status: "failed", error: msg }).eq("id", orderId);
-    return json({ error: "execution_failed", detail: step }, 500);
-  };
-
-  /* Claim the order before any write: the status flip only succeeds from
-     draft/queued, so two concurrent executes (double tap, two tabs) can't
-     both settle — the loser gets order_not_open and writes nothing. */
-  const { data: claimed, error: claimErr } = await sb
-    .from("invest_orders")
-    .update({ status: "executed", executed_price: price, executed_at: fillTs })
-    .eq("id", orderId)
-    .eq("user_id", userId)
-    .in("status", ["draft", "queued"])
-    .select("id");
-  if (claimErr) {
-    return json({ error: "execution_failed", detail: "order_claim" }, 500);
-  }
-  if (!claimed || claimed.length === 0) {
-    return json({ error: "order_not_open" }, 409);
-  }
-
-  /* Cash settles first and atomically (overdraft re-checked against the
-     live balance). If it refuses, the order reopens untouched. */
-  const settled = await postCashEvent(
-    sb,
-    userId,
-    order.account_id,
-    plan.kind,
-    plan.amount,
-    `fill:${orderId}`,
-  );
-  if (!settled.ok) {
-    await sb
-      .from("invest_orders")
-      .update({ status: order.status, executed_price: null, executed_at: null })
-      .eq("id", orderId);
-    return json({ error: settled.error }, settled.error === "ledger_write_failed" ? 500 : 400);
-  }
-
-  const { error: fillErr } = await sb.from("invest_order_fills").insert({
-    order_id: orderId,
-    user_id: userId,
-    account_id: order.account_id,
-    asset_class: order.asset_class,
-    symbol: order.symbol,
-    side: order.side,
-    quantity: qty,
-    price,
-    /* avgCostAtFill freezes the pre-fill cost basis on the row — realized
-       P&L reporting (and the YTD export) reads it, so it can never be null
-       on a real fill. */
-    avg_cost_at_fill: applied.avgCostAtFill,
-    filled_at: fillTs,
-  });
-  if (fillErr) return await fail("fill_insert", fillErr);
-
-  if (pos) {
-    /* Guarded on the quantity this fill was computed from — a concurrent
-       fill on the same position fails loudly instead of being overwritten. */
-    const { data: moved, error: posErr } = await sb
-      .from("invest_positions")
-      .update({ quantity: applied.quantity, avg_cost: applied.avgCost })
-      .eq("id", pos.id)
-      .eq("quantity", String(pos.quantity))
-      .select("id");
-    if (posErr) return await fail("position_update", posErr);
-    if (!moved || moved.length === 0) {
-      return await fail("position_update", { code: "concurrent_fill" });
+  let fillTs = now;
+  if (body.filledAt != null) {
+    /* A live execution happens now. Only import-fill may carry the date
+       the broker's fill happened; otherwise a direct caller could rewrite
+       when a position was owned. */
+    if (body.imported !== true) return json({ error: "bad_filled_at" }, 400);
+    const d = new Date(String(body.filledAt));
+    if (isNaN(d.getTime()) || d.getTime() > Date.now()) {
+      return json({ error: "bad_filled_at" }, 400);
     }
-  } else if (order.side === "buy") {
-    /* currency is NOT NULL — quote currency resolved above. */
-    const { error: posErr } = await sb.from("invest_positions").insert({
-      user_id: userId,
-      account_id: order.account_id,
-      asset_class: order.asset_class,
-      symbol: order.symbol,
-      quantity: applied.quantity,
-      avg_cost: applied.avgCost,
-      currency: quoteCcy,
-    });
-    if (posErr) return await fail("position_insert", posErr);
+    fillTs = d.toISOString();
   }
+  /* One database transaction now owns the claim, cash, fill and position
+     writes. The edge still does validation and decimal math; the RPC
+     re-locks and re-checks the order and position it was computed from.
+     A failure returns before the charter log, with the order still open:
+     retrying is safe whether the transaction rolled back or had already
+     committed beyond an ambiguous network error. */
+  const { data: settlementRows, error: settleErr } = await sb.rpc("invest_execute_fill", {
+    p_user: userId,
+    p_order: orderId,
+    p_quantity: qty,
+    p_price: price,
+    p_filled_at: fillTs,
+    p_cash_kind: plan.kind,
+    p_cash_amount: plan.amount,
+    p_position_id: pos?.id ?? null,
+    p_expected_position_quantity: pos ? posQuantity : null,
+    p_expected_position_avg_cost: pos ? posAvgCost : null,
+    p_new_position_quantity: applied.quantity,
+    p_new_position_avg_cost: applied.avgCost,
+    p_avg_cost_at_fill: applied.avgCostAtFill,
+    p_quote_currency: quoteCcy,
+  });
+  if (settleErr) {
+    const msg = settleErr.message ?? "";
+    const known = [
+      "order_not_open",
+      "concurrent_fill",
+      "overdraft",
+      "account_not_found",
+      "order_not_found",
+      "invalid_settlement",
+      "invalid_kind",
+      "backdated_before_ledger",
+    ].find((code) => msg.includes(code));
+    if (known === "order_not_open" || known === "concurrent_fill") {
+      return json({ error: known }, 409);
+    }
+    if (known) return json({ error: known }, known === "order_not_found" ? 404 : 400);
+    return json({ error: "execution_failed", detail: "settlement" }, 500);
+  }
+  const settled = {
+    ok: true as const,
+    balanceAfter: String((settlementRows as { balance_after?: unknown }[] | null)?.[0]?.balance_after ?? ""),
+  };
 
   const logged = gate.log ? await gate.log() : null;
   return json({
@@ -1076,6 +1090,7 @@ const CASH_ERRORS = new Set([
   "account_not_found",
   "overdraft",
   "invalid_op_id",
+  "op_id_conflict",
 ]);
 
 async function postCashEvent(
@@ -1089,7 +1104,7 @@ async function postCashEvent(
   /* Balance delta and ledger row land in one statement under the account
      row lock — no read-modify-write, so concurrent posts can't clobber
      each other and the ledger can't diverge from the balance. */
-  const { data, error } = await sb.rpc("invest_post_cash", {
+  const { data, error } = await sb.rpc("invest_post_cash_exact", {
     p_user: userId,
     p_account: accountId,
     p_kind: kind,
@@ -1114,7 +1129,7 @@ async function postCashEventOnce(
   body: Record<string, unknown>,
   opId: string,
 ): Promise<Response> {
-  const { data, error } = await sb.rpc("invest_post_cash_once", {
+  const { data, error } = await sb.rpc("invest_post_cash_once_exact", {
     p_user: userId,
     p_account: String(body.accountId ?? ""),
     p_kind: String(body.kind ?? "deposit"),
@@ -1124,7 +1139,10 @@ async function postCashEventOnce(
   });
   if (error) {
     const code = CASH_ERRORS.has(error.message) ? error.message : "ledger_write_failed";
-    return json({ error: code }, code === "account_not_found" ? 404 : 400);
+    return json(
+      { error: code },
+      code === "account_not_found" ? 404 : code === "op_id_conflict" ? 409 : 400,
+    );
   }
   const row = Array.isArray(data) ? data[0] : data;
   return json({
@@ -1407,9 +1425,13 @@ async function acceptSuggestion(
     .select("*")
     .eq("id", id)
     .eq("user_id", userId)
-    .eq("status", "pending")
     .maybeSingle();
   if (!sug) return json({ error: "suggestion_not_found" }, 404);
+  /* The suggestion id is the accept's operation identity too. Once the
+     first accept has resolved the card, a retry after a lost response is
+     its receipt; it must not look like a missing proposal. */
+  if (sug.status === "accepted") return json({ ok: true, applied: true, replayed: true });
+  if (sug.status !== "pending") return json({ error: "suggestion_not_open" }, 409);
   if (sug.kind === "idea" && !internal) return json({ error: "forbidden" }, 403);
 
   /* A check-up draft's rules can be changed in review before accepting —
@@ -1426,6 +1448,7 @@ async function acceptSuggestion(
 
   // Human confirmation disposes: deterministic kinds materialize here.
   const applied = await applySuggestion(sb, userId, sug.kind, payload, {
+    opId: String(sug.id ?? id),
     /* A clause whose draft moved gets the difference shown first; the
        second accept carries the hash of the version the holder
        confirmed — a bare boolean or a stale hash doesn't write (§5).
@@ -1477,17 +1500,14 @@ async function acceptSuggestion(
     try {
       thesisStatus = await evaluateAcceptedThesis(sb, userId, payload);
     } catch (e) {
-      // Stable code to the client; the raw exception stays in the run row.
+      // Stable code to the client and in the member-readable run row;
+      // the raw exception stays in operator logs only.
       evalError = "thesis_eval_failed";
+      console.error("accept-suggestion thesis eval failed", e);
       await auditRun(sb, userId, {
         status: "failed",
         summary: "accept-suggestion thesis eval failed",
-        warningDetails: [
-          {
-            code: "internal",
-            detail: e instanceof Error ? e.message : String(e),
-          },
-        ],
+        warningDetails: [{ code: "internal", detail: errorCode(e, "internal_error") }],
       });
     }
   }
@@ -1575,12 +1595,19 @@ function sanitizeRules(rs: unknown): StrategyRule[] | undefined {
    constraints and values, and the accept response reaches the client. */
 const WRITE_FAILED = { ok: false, error: "write_failed", status: 500 } as const;
 
+/* A duplicate of a deterministic accept key means this same logical write
+   already landed (a retry after a lost response), not a failed accept. */
+const idempotentWriteResult = (error: { code?: string } | null) =>
+  error
+    ? error.code === "23505" ? { ok: true, applied: true } : WRITE_FAILED
+    : { ok: true, applied: true };
+
 export async function applySuggestion(
   sb: SupabaseClient,
   userId: string,
   kind: string,
   payload: Record<string, unknown>,
-  opts?: { confirmChanged?: string; confirmFlags?: string[]; internal?: boolean },
+  opts?: { confirmChanged?: string; confirmFlags?: string[]; internal?: boolean; opId?: string },
 ): Promise<{
   ok: boolean;
   applied?: boolean;
@@ -1631,7 +1658,7 @@ export async function applySuggestion(
       const symbol = payload.symbol ? String(payload.symbol).toUpperCase() : null;
       const now = new Date().toISOString();
       const { error } = await sb.from("invest_memory_items").insert({
-        id: crypto.randomUUID(),
+        id: opts?.opId ?? crypto.randomUUID(),
         user_id: userId,
         domain: "invest",
         kind: mk,
@@ -1646,7 +1673,7 @@ export async function applySuggestion(
         assistant_consent_at: null,
         confirmed_at: now,
       });
-      return error ? WRITE_FAILED : { ok: true, applied: true };
+      return idempotentWriteResult(error);
     }
     case "order": {
       const accountId = String(payload.accountId ?? (await defaultAccount(sb, userId))?.id ?? "");
@@ -1660,6 +1687,7 @@ export async function applySuggestion(
         return { ok: false, error: "invalid_symbol" };
       }
       const { error } = await sb.from("invest_orders").insert({
+        ...(opts?.opId ? { id: opts.opId } : {}),
         user_id: userId,
         account_id: accountId,
         asset_class: cls(payload.assetClass),
@@ -1670,8 +1698,9 @@ export async function applySuggestion(
         status: "draft",
         order_type: payload.limitPrice ? "limit" : "market",
         limit_price: payload.limitPrice ? String(payload.limitPrice) : null,
+        dedupe_key: opts?.opId ? `suggestion-order:${opts.opId}` : null,
       });
-      return error ? WRITE_FAILED : { ok: true, applied: true };
+      return idempotentWriteResult(error);
     }
     case "cash": {
       const accountId = String(payload.accountId ?? (await defaultAccount(sb, userId))?.id ?? "");
@@ -1680,7 +1709,29 @@ export async function applySuggestion(
       if (!accountId || !amount || !["deposit", "withdrawal", "dividend"].includes(k)) {
         return { ok: false, error: "incomplete_cash" };
       }
-      const r = await postCashEvent(sb, userId, accountId, k as never, amount, "suggestion");
+      let r: { ok: boolean; error?: string };
+      if (opts?.opId) {
+        /* Accepting is retried after lost responses and can race a double
+           tap. The suggestion id is the cash operation key, so the second
+           attempt receives the first post's receipt instead of posting
+           money again. */
+        const { error } = await sb.rpc("invest_post_cash_once_exact", {
+          p_user: userId,
+          p_account: accountId,
+          p_kind: k,
+          p_amount: amount,
+          p_note: "suggestion",
+          p_op: opts.opId,
+        });
+        r = error
+          ? {
+            ok: false,
+            error: CASH_ERRORS.has(error.message) ? error.message : "ledger_write_failed",
+          }
+          : { ok: true };
+      } else {
+        r = await postCashEvent(sb, userId, accountId, k as never, amount, "suggestion");
+      }
       return r.ok ? { ok: true, applied: true } : { ok: false, error: r.error };
     }
     case "extraction": {
@@ -1689,7 +1740,16 @@ export async function applySuggestion(
       if (!accountId || positions.length === 0) {
         return { ok: false, error: "incomplete_positions" };
       }
-      const account = await defaultAccount(sb, userId);
+      /* The fallback currency is the account the rows are being written
+         to — not the book's first account. An extraction aimed at a
+         non-default account used to inherit the default account's currency. */
+      const { data: accountRow } = await sb
+        .from("invest_accounts")
+        .select("base_currency")
+        .eq("id", accountId)
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (!accountRow) return { ok: false, error: "account_not_found" };
       const rows = (positions as Record<string, unknown>[])
         .filter((p) => p.symbol && p.quantity !== undefined)
         .map((p) => ({
@@ -1698,11 +1758,49 @@ export async function applySuggestion(
           asset_class: cls(p.assetClass),
           symbol: String(p.symbol).toUpperCase(),
           quantity: String(p.quantity),
-          avg_cost: String(p.avgCost ?? "0"),
-          currency: String(p.currency ?? account?.base_currency ?? "CAD"),
+          avg_cost: p.avgCost === undefined || p.avgCost === "" ? "" : String(p.avgCost),
+          currency: String(p.currency ?? "").toUpperCase(),
         }));
       if (rows.length === 0) {
         return { ok: false, error: "incomplete_positions" };
+      }
+      /* A statement that shows units but no cost cannot write cost zero:
+         that fabricates a gain. The import starts those rows at the newest
+         mark the holder's book may read instead — the review copy says the
+         cost is priced when accepted. No mark means the row is incomplete. */
+      const missingCost = rows.filter((r) => r.avg_cost === "");
+      if (missingCost.length > 0) {
+        const symbols = [...new Set(missingCost.map((r) => r.symbol))];
+        const { data: markRows, error: markErr } = await sb
+          .from("invest_market_snapshots")
+          .select(exactSelect("invest_market_snapshots"))
+          .in("symbol", symbols)
+          .or(`source.neq.manual,and(source.eq.manual,user_id.eq.${userId})`)
+          .order("as_of", { ascending: false });
+        if (markErr) return WRITE_FAILED;
+        const marks = new Map<string, { price: string; currency: string | null }>();
+        for (const raw of (markRows ?? []) as unknown as Record<string, unknown>[]) {
+          const key = `${String(raw.asset_class)}:${String(raw.symbol).toUpperCase()}`;
+          if (marks.has(key)) continue; // query order is freshest first
+          const price = decCol(raw, "price");
+          if (!price) continue;
+          const fundamentals = raw.fundamentals && typeof raw.fundamentals === "object"
+            ? raw.fundamentals as Record<string, unknown>
+            : {};
+          const currency = typeof fundamentals.currency === "string"
+            ? fundamentals.currency.toUpperCase()
+            : null;
+          marks.set(key, { price, currency });
+        }
+        for (const row of missingCost) {
+          const mark = marks.get(`${row.asset_class}:${row.symbol}`);
+          if (!mark) return { ok: false, error: "incomplete_positions" };
+          row.avg_cost = mark.price;
+          if (!row.currency && mark.currency) row.currency = mark.currency;
+        }
+      }
+      for (const row of rows) {
+        if (!CCY.test(row.currency)) row.currency = String(accountRow.base_currency ?? "CAD");
       }
       const { error } = await sb
         .from("invest_positions")
@@ -1729,8 +1827,9 @@ export async function applySuggestion(
           payload.notify && typeof payload.notify === "object" ? payload.notify : { inApp: true },
         enabled: false,
         template: String(payload.template ?? ""),
+        ...(opts?.opId ? { id: opts.opId } : {}),
       });
-      return error ? WRITE_FAILED : { ok: true, applied: true };
+      return idempotentWriteResult(error);
     }
     case "rule_add":
     case "rule_tune":
@@ -1743,48 +1842,51 @@ export async function applySuggestion(
         return { ok: true, applied: true };
       }
       if (!strategyId) return { ok: false, error: "missing_strategy" };
-      const { data: st } = await sb
-        .from("invest_strategies")
-        .select("id, rules, scope")
-        .eq("id", strategyId)
-        .eq("user_id", userId)
-        .maybeSingle();
-      if (!st) return { ok: false, error: "strategy_not_found" };
-      const rules = Array.isArray(st.rules) ? [...st.rules] : [];
-      const scope = (st.scope ?? { watchlist: true, symbols: [] }) as {
-        watchlist?: boolean;
-        symbols?: string[];
-      };
+      let rpcRule: Record<string, unknown> | null = null;
+      let symbols: string[] = [];
       if (kind === "scope_add") {
-        const add = (Array.isArray(payload.symbols) ? payload.symbols : []).map((s) =>
-          String(s).toUpperCase(),
-        );
-        if (add.length === 0) return { ok: false, error: "incomplete_scope" };
-        scope.symbols = [...new Set([...(scope.symbols ?? []), ...add])];
+        symbols = [...new Set(
+          (Array.isArray(payload.symbols) ? payload.symbols : []).map((s) =>
+            String(s).toUpperCase()
+          ),
+        )];
+        if (symbols.length === 0) return { ok: false, error: "incomplete_scope" };
       } else if (kind === "rule_add") {
         if (!payload.rule || typeof payload.rule !== "object") {
           return { ok: false, error: "incomplete_rule" };
         }
-        rules.push(withRuleId(payload.rule));
-      } else {
-        const ident = String(payload.ruleIdent ?? "");
-        const idx = rules.findIndex(
-          (r) => String((r as Record<string, unknown>).id ?? "") === ident,
-        );
-        if (idx < 0 || !payload.rule || typeof payload.rule !== "object") {
-          return { ok: false, error: "rule_not_found" };
-        }
-        // A tune keeps the rule's identity — its signal history follows.
-        rules[idx] = {
+        /* The suggestion id is the rule id when the draft did not carry
+           one, so a retried accept is a replay inside the locked patch
+           instead of a second copy. */
+        rpcRule = withRuleId({
           ...(payload.rule as Record<string, unknown>),
-          id: (rules[idx] as Record<string, unknown>).id,
-        };
+          ...(opts?.opId && !(payload.rule as Record<string, unknown>).id
+            ? { id: `suggestion:${opts.opId}` }
+            : {}),
+        });
+      } else {
+        if (!payload.rule || typeof payload.rule !== "object") {
+          return { ok: false, error: "incomplete_rule" };
+        }
+        rpcRule = payload.rule as Record<string, unknown>;
       }
-      const { error } = await sb
-        .from("invest_strategies")
-        .update(kind === "scope_add" ? { scope } : { rules })
-        .eq("id", strategyId);
-      return error ? WRITE_FAILED : { ok: true, applied: true };
+      const { error } = await sb.rpc("invest_patch_strategy", {
+        p_user: userId,
+        p_strategy: strategyId,
+        p_action: kind,
+        p_rule: rpcRule,
+        p_rule_ident: kind === "rule_tune" ? String(payload.ruleIdent ?? "") : null,
+        p_symbols: kind === "scope_add" ? symbols : null,
+      });
+      if (error) {
+        const msg = error.message ?? "";
+        if (msg.includes("strategy_not_found")) return { ok: false, error: "strategy_not_found" };
+        if (msg.includes("rule_not_found")) return { ok: false, error: "rule_not_found" };
+        if (msg.includes("incomplete_scope")) return { ok: false, error: "incomplete_scope" };
+        if (msg.includes("incomplete_rule")) return { ok: false, error: "incomplete_rule" };
+        return WRITE_FAILED;
+      }
+      return { ok: true, applied: true };
     }
     case "idea": {
       /* ADR-0036: ideas are internal-tier only. A yes adds the symbol to
@@ -1848,8 +1950,9 @@ export async function applySuggestion(
         checks: [],
         status: "unscanned",
         last_evaluated_at: null,
+        ...(opts?.opId ? { id: opts.opId } : {}),
       });
-      if (error) return WRITE_FAILED;
+      if (error) return idempotentWriteResult(error);
       return { ok: true, applied: true, thesisStarted: true };
     }
     case "thesis": {
@@ -1935,8 +2038,9 @@ export async function applySuggestion(
           enabled: true,
           cadence: "daily",
           scope: { watchlist: false, symbols: [symbol] },
+          ...(opts?.opId ? { id: opts.opId } : {}),
         });
-        if (alertErr) return WRITE_FAILED;
+        if (alertErr) return idempotentWriteResult(alertErr);
       }
       return {
         ok: true,
@@ -1967,8 +2071,9 @@ export async function applySuggestion(
         target: String(payload.target),
         baseline: payload.baseline !== undefined ? String(payload.baseline) : null,
         deadline: payload.deadline ? String(payload.deadline) : null,
+        ...(opts?.opId ? { id: opts.opId } : {}),
       });
-      return error ? WRITE_FAILED : { ok: true, applied: true };
+      return idempotentWriteResult(error);
     }
     case "scan": {
       const THEMES = new Set([
@@ -1993,8 +2098,9 @@ export async function applySuggestion(
           ? payload.symbols.map((s) => String(s).toUpperCase())
           : [],
         note: payload.note ? String(payload.note) : null,
+        ...(opts?.opId ? { id: opts.opId } : {}),
       });
-      return error ? WRITE_FAILED : { ok: true, applied: true };
+      return idempotentWriteResult(error);
     }
     case "swot": {
       if (!payload.swot || typeof payload.swot !== "object") {
@@ -2060,8 +2166,9 @@ export async function applySuggestion(
           String(payload.nextRunOn ?? new Date().toISOString().slice(0, 10)).slice(8, 10),
         ),
         enabled: true,
+        ...(opts?.opId ? { id: opts.opId } : {}),
       });
-      return error ? WRITE_FAILED : { ok: true, applied: true };
+      return idempotentWriteResult(error);
     }
     case "stress_scenario": {
       const name = String(payload.name ?? "").slice(0, 200);
@@ -2070,8 +2177,13 @@ export async function applySuggestion(
       }
       const { error } = await sb
         .from("invest_stress_scenarios")
-        .insert({ user_id: userId, name, shocks: payload.shocks });
-      return error ? WRITE_FAILED : { ok: true, applied: true };
+        .insert({
+          user_id: userId,
+          name,
+          shocks: payload.shocks,
+          ...(opts?.opId ? { id: opts.opId } : {}),
+        });
+      return idempotentWriteResult(error);
     }
     case "order_cross":
     case "exit_proposal": {
@@ -2083,18 +2195,23 @@ export async function applySuggestion(
         if (orderId) {
           const { data: o } = await sb
             .from("invest_orders")
-            .select("account_id,asset_class,symbol,side,quantity,order_type,limit_price")
+            .select(
+              exactSelect("invest_orders", "account_id,asset_class,symbol,side,quantity,order_type,limit_price"),
+            )
             .eq("id", orderId)
             .eq("user_id", userId)
             .maybeSingle();
           if (!o) return { ok: false, error: "order_not_found" };
+          const row = o as unknown as Record<string, unknown>;
+          const quantity = decCol(row, "quantity");
+          const limitPrice = decCol(row, "limit_price") ?? undefined;
           ref = {
-            accountId: o.account_id,
-            assetClass: o.asset_class,
-            symbol: o.symbol,
-            side: o.side === "buy" ? "sell" : "buy",
-            quantity: String(o.quantity),
-            limitPrice: o.limit_price !== null ? String(o.limit_price) : undefined,
+            accountId: row.account_id,
+            assetClass: row.asset_class,
+            symbol: row.symbol,
+            side: row.side === "buy" ? "sell" : "buy",
+            quantity,
+            limitPrice,
           };
         }
       } else {
@@ -2110,7 +2227,7 @@ export async function applySuggestion(
           ref = { assetClass: t.asset_class, symbol: t.symbol, side: "sell" };
           const { data: pos } = await sb
             .from("invest_positions")
-            .select("account_id,quantity")
+            .select(exactSelect("invest_positions", "account_id,quantity"))
             .eq("user_id", userId)
             .eq("asset_class", t.asset_class)
             .eq("symbol", t.symbol)
@@ -2119,10 +2236,11 @@ export async function applySuggestion(
             .limit(1)
             .maybeSingle();
           if (pos) {
+            const row = pos as unknown as Record<string, unknown>;
             ref = {
               ...ref,
-              accountId: pos.account_id,
-              quantity: String(pos.quantity),
+              accountId: row.account_id,
+              quantity: decCol(row, "quantity"),
             };
           }
         }
@@ -2140,6 +2258,7 @@ export async function applySuggestion(
         return { ok: false, error: "incomplete_order" };
       }
       const { error } = await sb.from("invest_orders").insert({
+        ...(opts?.opId ? { id: opts.opId } : {}),
         user_id: userId,
         account_id: accountId,
         asset_class: cls(payload.assetClass ?? ref.assetClass),
@@ -2151,8 +2270,9 @@ export async function applySuggestion(
         order_type: payload.limitPrice ? "limit" : "market",
         limit_price: payload.limitPrice ? String(payload.limitPrice) : null,
         signal_id: null,
+        dedupe_key: opts?.opId ? `suggestion-order:${opts.opId}` : null,
       });
-      return error ? WRITE_FAILED : { ok: true, applied: true };
+      return idempotentWriteResult(error);
     }
     case "charter_clause":
       /* CHARTER.md §5 — a clause patches the holder's draft only: never
@@ -2167,7 +2287,11 @@ export async function applySuggestion(
   return { ok: true, applied: false };
 }
 
-async function deleteAccount(sb: SupabaseClient, userId: string): Promise<Response> {
+async function deleteAccount(
+  sb: SupabaseClient,
+  userId: string,
+  email: string | null,
+): Promise<Response> {
   /* Storage objects go first — the attachment rows are about to be deleted,
      and orphaned bytes in a private bucket outlive every trace of them. */
   const { data: atts } = await sb
@@ -2198,6 +2322,7 @@ async function deleteAccount(sb: SupabaseClient, userId: string): Promise<Respon
     "invest_positions",
     "invest_cash_events",
     "invest_recurring_contributions",
+    "invest_check_answers",
     "invest_theses",
     // After the theses: deleting them fires the audit trigger, which logs
     // a 'deleted' event carrying the thesis text.
@@ -2216,6 +2341,7 @@ async function deleteAccount(sb: SupabaseClient, userId: string): Promise<Respon
     "invest_memory_items",
     "invest_book_snapshots",
     "invest_stress_scenarios",
+    "invest_sync_tombstones",
     "invest_user_profile",
     "ai_telemetry_events",
     "ai_usage_claims",
@@ -2237,6 +2363,16 @@ async function deleteAccount(sb: SupabaseClient, userId: string): Promise<Respon
     const { count, error } = await sb.from(t).delete({ count: "exact" }).eq("user_id", userId);
     deleted[t] = error ? null : count;
     if (error) failed.push(t);
+  }
+  /* Invite intake is keyed by email rather than user id. It is still the
+     holder's address in this product's database, so erasure removes it
+     before the login goes. */
+  if (email) {
+    const { error: inviteErr } = await sb
+      .from("invest_invite_requests")
+      .delete()
+      .eq("email", email.toLowerCase());
+    if (inviteErr) failed.push("invest_invite_requests");
   }
   /* A partial delete reports loudly and keeps the login, so the holder can
      retry; only a clean purge removes the auth user (DATA_MODEL). */
@@ -2261,23 +2397,11 @@ async function syncSharedNews(
   let reached = 0;
   /* Granted holders only — an ungranted account must never steer the
      shared feed every holder reads. */
-  const [{ data: positions }, { data: watch }, { data: scans }, { data: marks }] =
-    await Promise.all([
-      sb.from("invest_positions").select("symbol,asset_class").in("user_id", grantedUserIds),
-      sb.from("invest_watchlist").select("symbol,asset_class").in("user_id", grantedUserIds),
-      sb.from("invest_scan_items").select("theme,symbols").in("user_id", grantedUserIds),
-      sb.from("invest_market_snapshots").select("symbol,quote_name"),
-    ]);
-  /* Quote names beat tickers for headline matching — "Apple" finds the
-     story "AAPL" never mentions by name. */
-  const names = new Map<string, string>();
-  for (const m of marks ?? []) {
-    const sym = String(m.symbol ?? "")
-      .trim()
-      .toUpperCase();
-    const name = String(m.quote_name ?? "").trim();
-    if (sym && name) names.set(sym, name);
-  }
+  const [{ data: positions }, { data: watch }, { data: scans }] = await Promise.all([
+    sb.from("invest_positions").select("symbol,asset_class").in("user_id", grantedUserIds),
+    sb.from("invest_watchlist").select("symbol,asset_class").in("user_id", grantedUserIds),
+    sb.from("invest_scan_items").select("theme,symbols").in("user_id", grantedUserIds),
+  ]);
   const targets = new Map<string, NewsTarget>();
   for (const p of positions ?? []) {
     const sym = String(p.symbol ?? "")
@@ -2288,7 +2412,6 @@ async function syncSharedNews(
       targets.set(sym, {
         symbol: sym,
         assetClass: String(p.asset_class ?? "equity"),
-        name: names.get(sym),
         held: true,
       });
     }
@@ -2301,9 +2424,29 @@ async function syncSharedNews(
       targets.set(sym, {
         symbol: sym,
         assetClass: String(w.asset_class ?? "equity"),
-        name: names.get(sym),
       });
     }
+  }
+  /* Quote names beat tickers for headline matching — "Apple" finds the
+     story "AAPL" never mentions by name. Read names only for symbols that
+     can steer a feed; the shared market table itself is not the universe. */
+  const names = new Map<string, string>();
+  const targetSymbols = [...targets.keys()];
+  for (let i = 0; i < targetSymbols.length; i += 100) {
+    const { data: marks } = await sb
+      .from("invest_market_snapshots")
+      .select("symbol,quote_name")
+      .in("symbol", targetSymbols.slice(i, i + 100));
+    for (const m of marks ?? []) {
+      const sym = String(m.symbol ?? "")
+        .trim()
+        .toUpperCase();
+      const name = String(m.quote_name ?? "").trim();
+      if (sym && name) names.set(sym, name);
+    }
+  }
+  for (const target of targets.values()) {
+    target.name = names.get(target.symbol);
   }
 
   const seen = new Set<string>();
@@ -2576,12 +2719,12 @@ async function sweepAll(sb: SupabaseClient): Promise<{
         ),
       });
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
+      console.error("run-all user sweep failed", e);
       totals.failed++;
       await auditRun(sb, u.user_id, {
         status: "failed",
         summary: "run-all failed",
-        warningDetails: [{ code: "internal", detail: msg }],
+        warningDetails: [{ code: "internal", detail: errorCode(e, "internal_error") }],
       });
     }
   }
@@ -2590,12 +2733,15 @@ async function sweepAll(sb: SupabaseClient): Promise<{
   const news = await syncSharedNews(
     sb,
     (users ?? []).map((u) => String(u.user_id)),
-  ).catch((e) => ({
-    feeds: 0,
-    stored: 0,
-    added: 0,
-    warnings: [`news_failed:${e instanceof Error ? e.message : "unknown"}`],
-  }));
+  ).catch((e) => {
+    console.error("shared news sync failed", e);
+    return {
+      feeds: 0,
+      stored: 0,
+      added: 0,
+      warnings: ["news_failed"],
+    };
+  });
   return {
     ...totals,
     news: {
@@ -2718,7 +2864,7 @@ export async function investBotHandler(
         if (symbols.length > TEST_SCAN_MAX_SYMBOLS) {
           return json({ error: "too_many_symbols", max: TEST_SCAN_MAX_SYMBOLS }, 400);
         }
-        const book = await loadBook(sb, me.id);
+        const book = await loadBook(sb, me.id, symbols);
         const probe = {
           id: "test",
           userId: me.id,
@@ -2792,7 +2938,7 @@ export async function investBotHandler(
       case "record-dividend": {
         /* A dividend pays on a position the account holds (or held — the
            row outlives a full sale, and payment lands after the ex-date). */
-        const symbol = String(body.symbol ?? "");
+        const symbol = String(body.symbol ?? "").trim().toUpperCase();
         let divQ = sb
           .from("invest_positions")
           .select("id")
@@ -2804,34 +2950,71 @@ export async function investBotHandler(
         }
         const { data: held } = await divQ.limit(1);
         if (!held?.length) return json({ error: "position_not_found" }, 404);
+        /* The dividend key is always the entry's semantic key, even when
+           an older client sends a fresh random one on each attempt: the
+           server cannot tell that random key's retry from a deliberate
+           second entry. The recording day is part of the key, so next
+           quarter's identical dividend is another operation. */
+        const opId = await semanticOpId("invest-dividend", [
+          String(body.accountId ?? ""),
+          symbol,
+          String(body.assetClass ?? ""),
+          String(body.amount ?? ""),
+          String(body.note ?? ""),
+        ]);
         return await recordCash(sb, me.id, {
           ...body,
+          opId,
           kind: "dividend",
           note: body.note ?? `dividend:${symbol}`,
         });
       }
       case "record-split": {
+        const splitSymbol = String(body.symbol ?? "").trim().toUpperCase();
         let posQ = sb
           .from("invest_positions")
-          .select("*")
+          .select(exactSelect("invest_positions"))
           .eq("user_id", me.id)
           .eq("account_id", String(body.accountId ?? ""))
-          .eq("symbol", String(body.symbol ?? ""));
+          .eq("symbol", splitSymbol);
         if (body.assetClass !== undefined) {
           posQ = posQ.eq("asset_class", String(body.assetClass));
         }
-        const { data: pos } = await posQ.maybeSingle();
-        if (!pos) return json({ error: "position_not_found" }, 404);
+        const { data: posData } = await posQ.maybeSingle();
+        if (!posData) return json({ error: "position_not_found" }, 404);
+        const pos = posData as unknown as Record<string, unknown>;
+        const opId = body.opId === undefined
+          ? await semanticOpId("invest-split", [
+            String(body.accountId ?? ""),
+            String(body.assetClass ?? ""),
+            splitSymbol,
+            String(body.ratio ?? ""),
+          ])
+          : parseOpId(body.opId);
+        if (!opId) return json({ error: "invalid_op_id" }, 400);
+        const splitQuantity = decCol(pos, "quantity") ?? String(pos.quantity);
+        const splitAvgCost = decCol(pos, "avg_cost") ?? String(pos.avg_cost);
+        if (pos.last_split_op_id === opId) {
+          return json({ ok: true, quantity: splitQuantity, avgCost: splitAvgCost, replayed: true });
+        }
         const s = applySplit(
-          { quantity: String(pos.quantity), avgCost: String(pos.avg_cost) },
+          { quantity: splitQuantity, avgCost: splitAvgCost },
           String(body.ratio ?? ""),
         );
         if (!s.ok) return json({ error: s.error }, 400);
-        const { error: splitErr } = await sb
+        /* Guarded on the row this split was computed from — a fill or
+           another split in between fails loudly instead of being
+           overwritten. The operation key on the row makes the retry after
+           a lost response a receipt rather than a second split. */
+        const { data: splitMoved, error: splitErr } = await sb
           .from("invest_positions")
-          .update({ quantity: s.quantity, avg_cost: s.avgCost })
-          .eq("id", pos.id);
+          .update({ quantity: s.quantity, avg_cost: s.avgCost, last_split_op_id: opId })
+          .eq("id", pos.id)
+          .eq("quantity", splitQuantity)
+          .eq("avg_cost", splitAvgCost)
+          .select("id");
         if (splitErr) return json({ error: "write_failed" }, 500);
+        if (!splitMoved?.length) return json({ error: "concurrent_position" }, 409);
         return json({ ok: true, quantity: s.quantity, avgCost: s.avgCost });
       }
       case "accept-suggestion":
@@ -2851,22 +3034,19 @@ export async function investBotHandler(
       case "withdraw-charter":
         return await withdrawCharter(sb, me.id, body);
       case "delete-account":
-        return await deleteAccount(sb, me.id);
+        return await deleteAccount(sb, me.id, me.email);
       default:
         return json({ error: "unknown_action" }, 400);
     }
   } catch (e) {
-    /* The audit row keeps the raw exception for operators; the client gets
-       the stable code — internal messages can carry schema or env detail. */
+    /* Run rows are member-readable. Keep only a stable code there; the
+       raw exception stays in operator logs because it can carry schema or
+       environment detail. */
+    console.error("invest-bot action failed", { action, error: e });
     await auditRun(sb, me.id, {
       status: "failed",
       summary: `${action} failed`,
-      warningDetails: [
-        {
-          code: "internal",
-          detail: e instanceof Error ? e.message : String(e),
-        },
-      ],
+      warningDetails: [{ code: "internal", detail: errorCode(e, "internal_error") }],
     });
     return json({ error: "internal" }, 500);
   }

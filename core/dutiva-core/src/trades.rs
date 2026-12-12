@@ -1645,9 +1645,11 @@ impl InvestCoreRef<'_> {
         if !self.db().holds(account_id, &symbol)? {
             return Err(CoreError::Rejected("position_not_found".into()));
         }
+        // No op id: the entry fields and recording day are its retry
+        // identity on the server. Minting one here made a retry after a
+        // lost response a second dividend.
         let body = json!({
             "action": "record-dividend",
-            "opId": uuid::Uuid::new_v4().to_string(),
             "accountId": account_id,
             "symbol": symbol,
             "amount": amount,

@@ -41,10 +41,13 @@ use crate::store::Store;
 /// What "everything the member owns" means, table by table: the owner
 /// column(s) and the columns to take (the web's `EXPORT_PLAN`).
 /// Invest's copy (phase 6 of the native plan): every table the web
-/// app's export reads, plus the three it misses (check-up answers, a
-/// check-up's history, chat attachments' records; their stored bytes stay
-/// out, as photos do here). Each is the holder's own rows, by `user_id`.
+/// app's export reads, plus the rows it misses (check-up answers, a
+/// check-up's history, chat attachments' records, calls and their scores,
+/// research themes, profile preferences, access and AI usage records;
+/// attachment bytes stay out, as photos do here). Each is the holder's
+/// own rows, by `user_id`.
 const INVEST_EXPORT_PLAN: &[&str] = &[
+    "invest_access",
     "invest_accounts",
     "invest_positions",
     "invest_watchlist",
@@ -66,14 +69,34 @@ const INVEST_EXPORT_PLAN: &[&str] = &[
     "invest_cash_events",
     "invest_recurring_contributions",
     "invest_stress_scenarios",
+    "invest_sync_tombstones",
     "agent_suggestions",
+    "ai_usage_claims",
+    "ai_telemetry_events",
     "invest_chat_threads",
     "invest_chat_messages",
     "invest_chat_attachments",
     "invest_news_source_mutes",
     "invest_user_profile",
     "invest_market_snapshots",
+    "invest_calls",
+    "invest_call_scores",
+    "invest_idea_themes",
+    "profiles",
 ];
+
+/// Tables without an `id` still page in a deterministic order; an unordered
+/// offset scan can overlap or skip rows between requests. Empty means the
+/// table is one row per holder by construction.
+fn invest_export_order(table: &str) -> &'static str {
+    match table {
+        "invest_access" | "invest_user_profile" | "profiles" => "",
+        "invest_sync_tombstones" => "&order=coll.asc,row_id.asc",
+        "invest_news_source_mutes" => "&order=source.asc",
+        "invest_market_snapshots" => "&order=asset_class.asc,symbol.asc,source.asc",
+        _ => "&order=id.asc",
+    }
+}
 
 const EXPORT_PLAN: &[(&str, &[&str], &str)] = &[
     ("portal_members", &["user_id"], "*"),
@@ -228,10 +251,11 @@ impl Core {
         owners: &[&str],
         columns: &str,
         me: &str,
+        page_order: &str,
     ) -> Result<Value> {
         let base = export_path(table, owners, columns, me);
         let mut all = Vec::new();
-        let mut order = "&order=id.asc";
+        let mut order = page_order;
         loop {
             let path = format!("{base}{order}&limit={EXPORT_PAGE}&offset={}", all.len());
             let page = match self.remote.get_rows(token, &path) {
@@ -556,8 +580,9 @@ impl Core {
             ),
         );
         for (table, owners, columns) in EXPORT_PLAN {
-            let rows =
-                self.account_call(|t, me| self.export_table(t, table, owners, columns, me))?;
+            let rows = self.account_call(|t, me| {
+                self.export_table(t, table, owners, columns, me, "&order=id.asc")
+            })?;
             out.insert((*table).to_owned(), rows);
         }
         // What this device keeps: the member's own copy of their records
@@ -643,8 +668,9 @@ impl Core {
             ),
         );
         for table in INVEST_EXPORT_PLAN {
-            let rows =
-                self.account_call(|t, me| self.export_table(t, table, &["user_id"], "*", me))?;
+            let rows = self.account_call(|t, me| {
+                self.export_table(t, table, &["user_id"], "*", me, invest_export_order(table))
+            })?;
             out.insert((*table).to_owned(), rows);
         }
         let mut device = Map::new();
@@ -688,5 +714,19 @@ mod tests {
         );
         // Every table names its owner.
         assert!(EXPORT_PLAN.iter().all(|(_, owners, _)| !owners.is_empty()));
+    }
+
+    #[test]
+    fn invest_pages_without_an_id_still_have_a_deterministic_order() {
+        assert_eq!(
+            invest_export_order("invest_sync_tombstones"),
+            "&order=coll.asc,row_id.asc"
+        );
+        assert_eq!(
+            invest_export_order("invest_market_snapshots"),
+            "&order=asset_class.asc,symbol.asc,source.asc"
+        );
+        assert_eq!(invest_export_order("invest_access"), "");
+        assert_eq!(invest_export_order("invest_accounts"), "&order=id.asc");
     }
 }

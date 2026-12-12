@@ -97,6 +97,7 @@ import {
   subTurn,
   takeRetry,
   type Turn,
+  type ExtractedPosition,
 } from "../_shared/limits.ts";
 import {
   auditRun,
@@ -110,7 +111,7 @@ import {
   serviceClient,
   SSE_HEADERS,
 } from "../_shared/db.ts";
-import { applyCashEvent, markBook } from "../../../src/data/bookkeeping.ts";
+import { markBook } from "../../../src/data/bookkeeping.ts";
 import { compareOp, type MetricContext, observeMetric } from "../../../src/data/rules.ts";
 import { normalizeChecks } from "../../../src/data/checks.ts";
 import {
@@ -169,6 +170,32 @@ async function claimUsage(
   });
   if (error) return "error";
   return (data as string | null) ?? null;
+}
+
+/* The upfront actions share one settlement rule: a completed model-action
+   response finalizes its claim; validation, unavailable providers and
+   failures deny it. Without this the row stayed 'claimed' forever even
+   though voice had already paid for (or never made) its model call. */
+async function settleClaimedAction(
+  sb: SupabaseClient,
+  claimId: string | null,
+  work: () => Promise<Response>,
+): Promise<Response> {
+  try {
+    const res = await work();
+    if (claimId) {
+      await sb
+        .from("ai_usage_claims")
+        .update({ state: res.status < 400 ? "finalized" : "denied" })
+        .eq("id", claimId);
+    }
+    return res;
+  } catch (e) {
+    if (claimId) {
+      await sb.from("ai_usage_claims").update({ state: "denied" }).eq("id", claimId);
+    }
+    throw e;
+  }
 }
 
 // Chat kinds map onto the suggestion vocabulary (DB check-constrained).
@@ -247,7 +274,7 @@ async function callVisionModel(
 }
 
 /** Tolerant positions extraction: first JSON object with a positions array. */
-function extractPositions(text: string): { symbol: string; quantity: string; avgCost?: string }[] {
+function extractPositions(text: string): ExtractedPosition[] {
   const j = ((): unknown => {
     const start = text.indexOf("{");
     const end = text.lastIndexOf("}");
@@ -267,6 +294,7 @@ function extractPositions(text: string): { symbol: string; quantity: string; avg
       symbol: String(p.symbol).toUpperCase(),
       quantity: String(p.quantity),
       ...(p.avgCost !== undefined ? { avgCost: String(p.avgCost) } : {}),
+      ...(typeof p.currency === "string" ? { currency: p.currency } : {}),
     }));
 }
 
@@ -291,12 +319,22 @@ async function ingestAttachments(
   attachments: unknown,
   warnings: string[],
   turn: Turn,
-): Promise<{ symbol: string; quantity: string; avgCost?: string }[]> {
-  if (!Array.isArray(attachments) || attachments.length === 0) return [];
+): Promise<{ positions: ExtractedPosition[]; attachmentId: string | null }> {
+  if (!Array.isArray(attachments) || attachments.length === 0) {
+    return { positions: [], attachmentId: null };
+  }
+  /* The composer carries one attachment per turn. Enforcing that here keeps
+     a direct caller from turning one chat claim into an unbounded batch of
+     vision calls. */
+  if (attachments.length > 1 && !warnings.includes("too_many_attachments")) {
+    warnings.push("too_many_attachments");
+  }
+  attachments = attachments.slice(0, 1);
   const visionProviders = await resolveProviders(sb, ROUTE_VISION, consent);
   const gate = await openSpendGate(sb);
   const ceiling = ceilingDepsFor(sb, userId);
-  const extracted: { symbol: string; quantity: string; avgCost?: string }[] = [];
+  const extracted: ExtractedPosition[] = [];
+  let attachmentId: string | null = null;
   for (const a of attachments as AttachmentInput[]) {
     const mime = String(a?.mime ?? "");
     const sizeBytes = a?.dataBase64 ? Math.floor(a.dataBase64.length * 0.75) : 0;
@@ -315,7 +353,7 @@ async function ingestAttachments(
       continue;
     }
     const storageKey = `chat/${userId}/${crypto.randomUUID()}`;
-    const { data: row } = await sb
+    const { data: row, error: rowErr } = await sb
       .from("invest_chat_attachments")
       .insert({
         user_id: userId,
@@ -327,6 +365,14 @@ async function ingestAttachments(
       })
       .select("id")
       .single();
+    if (rowErr || !row) {
+      // Without the row there is no map back to the bytes: never store them.
+      if (!warnings.includes("attachment_store_failed")) {
+        warnings.push("attachment_store_failed");
+      }
+      continue;
+    }
+    attachmentId = row.id ?? null;
     /* The bytes persist under the row's storage_key — a metadata-only
        trail can't render the file it describes. Storage failures warn;
        the row still carries honest metadata. */
@@ -368,7 +414,7 @@ async function ingestAttachments(
       try {
         const r = await callVisionModel(
           vp,
-          'Extract positions from this statement image. Reply JSON only: {"positions":[{"symbol":"X","quantity":"1","avgCost":"2"}]} — symbol is the ticker as printed, quantity the number of units, avgCost the cost per unit if shown.',
+          'Extract positions from this statement image. Reply JSON only: {"positions":[{"symbol":"X","quantity":"1","avgCost":"2","currency":"CAD"}]} — symbol is the ticker as printed, quantity the number of units, avgCost the cost per unit if shown, currency the three-letter currency when shown.',
           `data:${mime};base64,${a.dataBase64}`,
           turn,
         );
@@ -416,7 +462,7 @@ async function ingestAttachments(
         .eq("id", row.id);
     }
   }
-  return extracted;
+  return { positions: extracted, attachmentId };
 }
 
 // ---------- SSE framing ----------------------------------------------------
@@ -797,13 +843,14 @@ async function buildContext(sb: SupabaseClient, userId: string) {
 }
 
 /** Stable key fragment from payload identity fields — never free text. */
-function suggestionKeyPart(payload: Record<string, unknown>): string {
+export function suggestionKeyPart(payload: Record<string, unknown>): string {
   /* A clause's identity is the field it would write — two re-drafts for
      the same article+field are revisions, not two cards. */
   const clause =
     payload.article && payload.field ? `${payload.article}:${payload.field}` : payload.article;
   const id =
-    payload.symbol ?? payload.strategyId ?? payload.accountId ?? clause ?? payload.id ?? "";
+    payload.attachmentId ?? payload.symbol ?? payload.strategyId ?? payload.accountId ?? clause ??
+    payload.id ?? "";
   return String(id).slice(0, 40) || "x";
 }
 
@@ -1257,7 +1304,13 @@ async function chat(
       reply.warnings.push("unsolicited_draft");
     }
     reply.actions = reply.actions.filter((a) => !starred.includes(a) && !thesisDrafts.includes(a));
-    const bookRef: DraftBookRef = { book: await loadBook(sb, userId) };
+    const bookRef: DraftBookRef = {
+      book: await loadBook(
+        sb,
+        userId,
+        thesisDrafts.map((a) => String(a.payload.symbol ?? a.payload.ticker ?? "")),
+      ),
+    };
     const seen = new Set<string>();
     const authored = new Set<string>();
     const entries: {
@@ -1445,7 +1498,7 @@ async function chat(
     .single();
 
   // Attachments: vision extraction proposes draft positions for review.
-  const extracted = await ingestAttachments(
+  const extraction = await ingestAttachments(
     sb,
     userId,
     msg?.id ?? null,
@@ -1454,10 +1507,17 @@ async function chat(
     reply.warnings,
     turn,
   );
-  if (extracted.length > 0) {
+  if (extraction.positions.length > 0) {
     reply.actions.push({
       kind: "draft_positions",
-      payload: { positions: extracted },
+      payload: {
+        positions: extraction.positions,
+        /* The review card's identity is the attachment it came from. Without
+           it every extraction keyed `extraction:undefined`, so a newer
+           statement superseded an older unrelated one and a deleted
+           attachment could never expire its card. */
+        ...(extraction.attachmentId ? { attachmentId: extraction.attachmentId } : {}),
+      },
     });
   }
   // The message was inserted before ingestion — persist new actions/warnings.
@@ -1628,7 +1688,7 @@ async function fileDraft(
   let ruleCtx: MetricContext | null = null;
   let ctxNumbers: number[] = [];
   if (["draft-thesis", "draft-swot"].includes(kind) && inSym) {
-    bookRef.book ??= await loadBook(sb, userId);
+    bookRef.book ??= await loadBook(sb, userId, [inSym]);
     /* Holder posture rides input.holder — outside `context` so it never
        enters the figure-verifier's number set or the anchor list. Only
        non-null slots ship: a missing horizon stays missing rather than
@@ -2257,7 +2317,9 @@ async function fileDraftBatch(
   const ids: string[] = [];
   const failed: string[] = [];
   const failures: { symbol: string; reason: string }[] = [];
-  if (entries.length) bookRef.book ??= await loadBook(deps.sb, deps.userId);
+  if (entries.length) {
+    bookRef.book ??= await loadBook(deps.sb, deps.userId, entries.map((e) => e.symbol));
+  }
   for (let i = 0; i < entries.length; i += CHUNK) {
     const chunk = entries.slice(i, i + CHUNK);
     /* Each draft is a model call or two, so each is counted — a batch of
@@ -2717,6 +2779,16 @@ async function newestRowId(
   return (data?.id as string | undefined) ?? null;
 }
 
+
+async function undoOperationId(suggestionId: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(`invest-undo:${suggestionId}`),
+  );
+  const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
+
 /**
  * Reverse one accepted suggestion. Only kinds whose applied row is cleanly
  * identifiable are undone; upsert kinds (thesis, extraction, profile, …) can
@@ -2727,6 +2799,7 @@ async function reverseApplied(
   userId: string,
   kind: string,
   payload: Record<string, unknown>,
+  opId: string,
 ): Promise<{ ok: boolean; reason?: string }> {
   switch (kind) {
     case "watchlist": {
@@ -2779,32 +2852,26 @@ async function reverseApplied(
         ? { id: String(payload.accountId), base_currency: null }
         : await defaultAccount(sb, userId);
       if (!account) return { ok: false, reason: "account_not_found" };
-      const { data: row } = await sb
-        .from("invest_accounts")
-        .select("cash_balance, base_currency")
-        .eq("id", account.id)
-        .eq("user_id", userId)
-        .maybeSingle();
-      if (!row) return { ok: false, reason: "account_not_found" };
-      const applied = applyCashEvent(
-        { cashBalance: String(row.cash_balance) },
-        flip as "deposit" | "withdrawal",
-        amount,
-      );
-      if (!applied.ok) return { ok: false, reason: applied.error };
-      await sb.from("invest_cash_events").insert({
-        user_id: userId,
-        account_id: account.id,
-        kind: flip,
-        amount,
-        currency: String(row.base_currency ?? "CAD"),
-        note: "undo",
-        balance_after: applied.balanceAfter,
+      /* Reversing cash is still a ledger write: use the same atomic RPC as
+         record-cash rather than reading a JSON numeric, inserting the event
+         and then updating the balance in separate writes. */
+      const { error } = await sb.rpc("invest_post_cash_once_exact", {
+        p_user: userId,
+        p_account: account.id,
+        p_kind: flip,
+        p_amount: amount,
+        p_note: "undo",
+        p_op: opId,
       });
-      await sb
-        .from("invest_accounts")
-        .update({ cash_balance: applied.balanceAfter })
-        .eq("id", account.id);
+      if (error) {
+        const msg = error.message ?? "";
+        return {
+          ok: false,
+          reason: ["invalid_kind", "amount_nonpositive", "account_not_found", "overdraft"].includes(msg)
+            ? msg
+            : "ledger_write_failed",
+        };
+      }
       return { ok: true };
     }
     case "strategy": {
@@ -2918,6 +2985,7 @@ async function undoChat(
           userId,
           sug.kind,
           (sug.payload ?? {}) as Record<string, unknown>,
+          await undoOperationId(String(sug.id)),
         );
         /* A reversed apply is not an accepted state — expired frees the
            dedupe key without counting as a dismissal. */
@@ -3231,6 +3299,7 @@ export async function investAiHandler(req: Request, client?: SupabaseClient): Pr
 
   /* Every model-calling action except chat (which claims inside, with its
      own finalize/deny bookkeeping) takes a claim up front. */
+  let modelClaim: string | null = null;
   if (MODEL_ACTIONS.has(action)) {
     const claimed = await claimUsage(
       sb,
@@ -3239,6 +3308,7 @@ export async function investAiHandler(req: Request, client?: SupabaseClient): Pr
     );
     if (claimed === "error") return json({ error: "usage_claim_failed" }, 402);
     if (claimed === null) return json({ error: "rate_limited" }, 429);
+    modelClaim = claimed;
   }
 
   try {
@@ -3254,7 +3324,9 @@ export async function investAiHandler(req: Request, client?: SupabaseClient): Pr
       case "draft-swot":
       case "draft-scan":
       case "draft-goal":
-        return await draft(sb, me.id, consent, internal, action, body, turn);
+        return await settleClaimedAction(sb, modelClaim, () =>
+          draft(sb, me.id, consent, internal, action, body, turn),
+        );
       case "review-memories": {
         const { data: mems } = await sb
           .from("invest_memory_items")
@@ -3325,12 +3397,11 @@ export async function investAiHandler(req: Request, client?: SupabaseClient): Pr
           themes.push(theme);
         }
         if (themes.length === 0) return json({ error: "invalid_theme" }, 400);
-        const { error: delErr } = await sb.from("invest_idea_themes").delete().eq("user_id", me.id);
-        if (delErr) return json({ error: "write_failed" }, 500);
-        const { error: insErr } = await sb
-          .from("invest_idea_themes")
-          .insert(themes.map((theme) => ({ user_id: me.id, theme, enabled: true })));
-        if (insErr) return json({ error: "write_failed" }, 500);
+        const { error } = await sb.rpc("invest_replace_idea_themes", {
+          p_user: me.id,
+          p_themes: themes,
+        });
+        if (error) return json({ error: "write_failed" }, 500);
         return json({ ok: true, themes, customized: true });
       }
       case "ideas":
@@ -3339,9 +3410,13 @@ export async function investAiHandler(req: Request, client?: SupabaseClient): Pr
       case "undo-chat-action":
         return await undoChat(sb, me.id, body);
       case "voice":
-        return await voice(sb, me.id, consent, body, turn);
+        return await settleClaimedAction(sb, modelClaim, () =>
+          voice(sb, me.id, consent, body, turn),
+        );
       case "news-digest":
-        return await newsDigest(sb, me.id, consent, body, turn);
+        return await settleClaimedAction(sb, modelClaim, () =>
+          newsDigest(sb, me.id, consent, body, turn),
+        );
       case "reaction": {
         const event = String(body.event ?? "");
         if (!(REACTION_VOCABULARY as readonly string[]).includes(event)) {
@@ -3370,17 +3445,14 @@ export async function investAiHandler(req: Request, client?: SupabaseClient): Pr
         return json({ error: "unknown_action" }, 400);
     }
   } catch (e) {
-    /* The audit row keeps the raw exception for operators; the client gets
-       the stable code — internal messages can carry schema or env detail. */
+    /* Run rows are member-readable. Keep only a stable code there; the
+       raw exception stays in operator logs because it can carry schema or
+       environment detail. */
+    console.error("invest-ai action failed", { action, error: e });
     await auditRun(sb, me.id, {
       status: "failed",
       summary: `ai:${action} failed`,
-      warningDetails: [
-        {
-          code: "internal",
-          detail: e instanceof Error ? e.message : String(e),
-        },
-      ],
+      warningDetails: [{ code: "internal", detail: errorCode(e, "internal_error") }],
     });
     return json({ error: "internal" }, 500);
   }

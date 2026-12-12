@@ -91,6 +91,30 @@ Deno.test("cleanExtractedPositions keeps real rows, drops misreads", () => {
   assertEquals(r.dropped, 4);
 });
 
+Deno.test("cleanExtractedPositions keeps exact small quantities and decimal commas", () => {
+  const r = cleanExtractedPositions([
+    { symbol: "BTC", quantity: "0.000000000000000123", avgCost: "102,450.25" },
+    { symbol: "ETH", quantity: "0,5" },
+  ]);
+  assertEquals(r.kept, [
+    { symbol: "BTC", quantity: "0.000000000000000123", avgCost: "102450.25" },
+    { symbol: "ETH", quantity: "0.5" },
+  ]);
+  assertEquals(r.dropped, 0);
+});
+
+Deno.test("cleanExtractedPositions merges split rows for one symbol exactly", () => {
+  const r = cleanExtractedPositions([
+    { symbol: "VFV", quantity: "2", avgCost: "100", currency: "CAD" },
+    { symbol: "vfv", quantity: "1", avgCost: "130" },
+    { symbol: "VFV", quantity: "1" },
+  ]);
+  assertEquals(r.kept, [
+    { symbol: "VFV", quantity: "4", avgCost: "110", currency: "CAD" },
+  ]);
+  assertEquals(r.dropped, 0);
+});
+
 Deno.test("draftInputJson keeps the figures when the input is long", () => {
   const input = {
     thesis: "long authored text ".repeat(300),

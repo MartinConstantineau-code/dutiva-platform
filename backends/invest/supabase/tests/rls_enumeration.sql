@@ -62,6 +62,11 @@ values ('11111111-1111-4111-8111-111111111111', 'client', 'test'),
        ('44444444-4444-4444-8444-444444444444', 'client', 'test')
 on conflict (user_id) do nothing;
 
+
+insert into public.invest_sync_tombstones (user_id, coll, row_id, deleted_at)
+values ('11111111-1111-4111-8111-111111111111', 'invest_watchlist', 'dead-row', now())
+on conflict do nothing;
+
 -- u1's rows, one in every member table, as the owner (RLS does not apply
 -- to the owner; the guards read current_user, so they pass too).
 insert into public.invest_accounts (id, user_id, name, kind, base_currency, cash_balance)
@@ -105,6 +110,23 @@ values ('11111111-1111-4111-8111-111111111111',
         'cccccccc-2222-4222-8222-222222222222',
         'aaaaaaaa-1111-4111-8111-111111111111', 'etf', 'XEQT.TO', 'buy', 5, 26.0)
 on conflict do nothing;
+
+insert into public.invest_accounts (id, user_id, name, kind, base_currency, cash_balance)
+values ('aaaaaaaa-5555-4555-8555-555555555555',
+        '11111111-1111-4111-8111-111111111111', 'Atomic probe', 'paper', 'CAD', 1000)
+on conflict (id) do nothing;
+
+insert into public.invest_orders (id, user_id, account_id, asset_class, symbol, side, quantity, mode, status)
+values ('cccccccc-5555-4555-8555-555555555555',
+        '11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-5555-4555-8555-555555555555', 'etf', 'ATOM.TO', 'buy', 2, 'paper', 'draft'),
+       ('cccccccc-6666-4666-8666-666666666666',
+        '11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-5555-4555-8555-555555555555', 'etf', 'ROLLBACK.TO', 'buy', 2, 'paper', 'draft'),
+       ('cccccccc-7777-4777-8777-777777777777',
+        '11111111-1111-4111-8111-111111111111',
+        'aaaaaaaa-5555-4555-8555-555555555555', 'etf', 'ATOM.TO', 'buy', 1, 'paper', 'draft')
+on conflict (id) do nothing;
 
 insert into public.invest_bot_runs (user_id, strategy_id, status)
 values ('11111111-1111-4111-8111-111111111111',
@@ -161,6 +183,11 @@ insert into public.invest_cash_events (user_id, account_id, kind, amount, curren
 values ('11111111-1111-4111-8111-111111111111',
         'aaaaaaaa-1111-4111-8111-111111111111', 'deposit', 1000, 'CAD', 1000)
 on conflict do nothing;
+
+insert into public.invest_accounts (id, user_id, name, kind, base_currency, cash_balance)
+values ('aaaaaaaa-9999-4999-8999-999999999999',
+        '11111111-1111-4111-8111-111111111111', 'Delete probe', 'paper', 'CAD', 0)
+on conflict (id) do nothing;
 
 insert into public.invest_recurring_contributions (id, user_id, account_id, amount, cadence, next_run_on)
 values ('12121212-1111-4111-8111-111111111111',
@@ -275,6 +302,177 @@ values ('invest-chat', 'chat/11111111-1111-4111-8111-111111111111/f.png',
         '11111111-1111-4111-8111-111111111111')
 on conflict do nothing;
 
+-- ---------- 0. atomic settlement and cash idempotency --------------------------
+-- These are service-role-only functions. They run here as the migration
+-- owner so their transaction semantics are tested directly; the client
+-- privilege assertions below still run as PostgREST roles.
+do $$
+declare
+  bal text;
+  st text;
+  q numeric;
+  n int;
+  replay boolean;
+  cash numeric;
+  cash_text text;
+  cash_type text;
+  patch_result text;
+begin
+  select f.balance_after into bal
+    from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-5555-4555-8555-555555555555',
+      2, 10.123456789012345678, '2026-12-01T12:00:00Z',
+      'withdrawal', 20.246913578024691356,
+      null, null, null,
+      2, 10.123456789012345678, 0, 'CAD') f;
+  perform rlstest.expect('atomic fill returns exact balance text',
+    bal = '979.753086421975308644', bal);
+
+  select status into st from public.invest_orders
+    where id = 'cccccccc-5555-4555-8555-555555555555';
+  select quantity into q from public.invest_positions
+    where account_id = 'aaaaaaaa-5555-4555-8555-555555555555' and symbol = 'ATOM.TO';
+  perform rlstest.expect('atomic fill writes order and position together',
+    st = 'executed' and q = 2, format('status=%s quantity=%s', st, q));
+
+  select count(*) into n from public.invest_order_fills
+    where order_id = 'cccccccc-5555-4555-8555-555555555555';
+  perform rlstest.expect('atomic fill writes one fill row', n = 1, n::text);
+  select count(*) into n from public.invest_cash_events
+    where account_id = 'aaaaaaaa-5555-4555-8555-555555555555'
+      and note = 'fill:cccccccc-5555-4555-8555-555555555555';
+  perform rlstest.expect('atomic fill writes one cash row', n = 1, n::text);
+
+  perform rlstest.expect_err('settlement failure rolls the whole fill back',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-6666-4666-8666-666666666666',
+      2, 1000, '2026-12-01T12:00:00Z',
+      'withdrawal', 2000,
+      null, null, null,
+      2, 1000, 0, 'CAD')$t$);
+  select status into st from public.invest_orders
+    where id = 'cccccccc-6666-4666-8666-666666666666';
+  perform rlstest.expect('failed settlement leaves the order open', st = 'draft', st);
+  select count(*) into n from public.invest_order_fills
+    where order_id = 'cccccccc-6666-4666-8666-666666666666';
+  perform rlstest.expect('failed settlement writes no fill', n = 0, n::text);
+  select count(*) into n from public.invest_positions
+    where account_id = 'aaaaaaaa-5555-4555-8555-555555555555' and symbol = 'ROLLBACK.TO';
+  perform rlstest.expect('failed settlement writes no position', n = 0, n::text);
+  select cash_balance into cash from public.invest_accounts
+    where id = 'aaaaaaaa-5555-4555-8555-555555555555';
+  perform rlstest.expect('failed settlement writes no cash movement',
+    cash = 979.753086421975308644, cash::text);
+
+  perform rlstest.expect_err('backdated import cannot precede the position ledger',
+    $t$select * from public.invest_execute_fill(
+      '11111111-1111-4111-8111-111111111111',
+      'cccccccc-7777-4777-8777-777777777777',
+      1, 9, '2026-11-30T12:00:00Z',
+      'withdrawal', 9,
+      (select id from public.invest_positions
+        where account_id = 'aaaaaaaa-5555-4555-8555-555555555555' and symbol = 'ATOM.TO'),
+      2, 10.123456789012345678,
+      3, 10.123456789012345678, 9, 'CAD')$t$);
+  select status into st from public.invest_orders
+    where id = 'cccccccc-7777-4777-8777-777777777777';
+  perform rlstest.expect('refused backdated import leaves the order open', st = 'draft', st);
+
+  select f.balance_after, pg_typeof(f.balance_after)::text, f.replayed
+    into cash_text, cash_type, replay
+    from public.invest_post_cash_once_exact(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-9999-4999-8999-999999999999',
+      'deposit', 10, 'idempotent', 'abababab-1111-4111-8111-111111111111') f;
+  perform rlstest.expect('first cash operation posts once', cash_text::numeric = 10 and not replay,
+    format('cash=%s replay=%s', cash_text, replay));
+  perform rlstest.expect('cash operation balance is decimal text',
+    cash_type = 'text', cash_type);
+  select f.balance_after, f.replayed into cash_text, replay
+    from public.invest_post_cash_once_exact(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-9999-4999-8999-999999999999',
+      'deposit', 10, 'idempotent', 'abababab-1111-4111-8111-111111111111') f;
+  perform rlstest.expect('exact cash operation replay is a receipt', cash_text::numeric = 10 and replay,
+    format('cash=%s replay=%s', cash_text, replay));
+  perform rlstest.expect_err('cash operation key reuse conflicts',
+    $t$select * from public.invest_post_cash_once_exact(
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-9999-4999-8999-999999999999',
+      'deposit', 11, 'idempotent', 'abababab-1111-4111-8111-111111111111')$t$);
+
+  perform public.invest_mark_book(
+    '11111111-1111-4111-8111-111111111111', 12.34, 'CAD', '2026-12-02');
+  perform public.invest_mark_book(
+    '11111111-1111-4111-8111-111111111111', 56.78, 'CAD', '2026-12-02');
+  select count(*) into n from public.invest_book_snapshots
+    where user_id = '11111111-1111-4111-8111-111111111111'
+      and account_id is null and mark_date = '2026-12-02';
+  select value into cash from public.invest_book_snapshots
+    where user_id = '11111111-1111-4111-8111-111111111111'
+      and account_id is null and mark_date = '2026-12-02';
+  perform rlstest.expect('book mark rewrite stays one atomic row',
+    n = 1 and cash = 56.78, format('rows=%s value=%s', n, cash));
+
+  patch_result := public.invest_patch_strategy(
+    '11111111-1111-4111-8111-111111111111',
+    'bbbbbbbb-1111-4111-8111-111111111111',
+    'rule_add', '{"id":"rule-one","metric":"weight_pct","op":"gt","value":10}'::jsonb,
+    null, null);
+  perform rlstest.expect('first strategy rule patch applies', patch_result = 'ok', patch_result);
+  patch_result := public.invest_patch_strategy(
+    '11111111-1111-4111-8111-111111111111',
+    'bbbbbbbb-1111-4111-8111-111111111111',
+    'rule_add', '{"id":"rule-one","metric":"weight_pct","op":"gt","value":10}'::jsonb,
+    null, null);
+  perform rlstest.expect('replayed strategy rule patch does not duplicate', patch_result = 'replayed', patch_result);
+  select count(*) into n from jsonb_array_elements(
+    (select rules from public.invest_strategies where id = 'bbbbbbbb-1111-4111-8111-111111111111')
+  ) elem where elem->>'id' = 'rule-one';
+  perform rlstest.expect('replayed strategy rule stays one row', n = 1, n::text);
+
+  perform public.invest_patch_strategy(
+    '11111111-1111-4111-8111-111111111111',
+    'bbbbbbbb-1111-4111-8111-111111111111',
+    'rule_add', '{"id":"rule-two","metric":"weight_pct","op":"lt","value":20}'::jsonb,
+    null, null);
+  patch_result := public.invest_patch_strategy(
+    '11111111-1111-4111-8111-111111111111',
+    'bbbbbbbb-1111-4111-8111-111111111111',
+    'rule_tune', '{"metric":"weight_pct","op":"gt","value":8}'::jsonb,
+    'rule-one', null);
+  perform rlstest.expect('strategy rule tune applies in place', patch_result = 'ok', patch_result);
+  select count(*) into n from jsonb_array_elements(
+    (select rules from public.invest_strategies where id = 'bbbbbbbb-1111-4111-8111-111111111111')
+  ) elem where elem->>'id' = 'rule-one' and elem->>'value' = '8';
+  perform rlstest.expect('tuned strategy rule keeps its identity', n = 1, n::text);
+  select string_agg(elems.elem->>'id', ',' order by elems.ord) into patch_result
+    from jsonb_array_elements(
+      (select rules from public.invest_strategies where id = 'bbbbbbbb-1111-4111-8111-111111111111')
+    ) with ordinality as elems(elem, ord);
+  perform rlstest.expect('strategy rule tune preserves rule order', patch_result = 'rule-one,rule-two', patch_result);
+
+  perform public.invest_patch_strategy(
+    '11111111-1111-4111-8111-111111111111',
+    'bbbbbbbb-1111-4111-8111-111111111111',
+    'scope_add', null, null, '["A.TO","B.TO"]'::jsonb);
+  perform public.invest_patch_strategy(
+    '11111111-1111-4111-8111-111111111111',
+    'bbbbbbbb-1111-4111-8111-111111111111',
+    'scope_add', null, null, '["B.TO","C.TO"]'::jsonb);
+  select count(*) into n from jsonb_array_elements_text(
+    (select scope->'symbols' from public.invest_strategies where id = 'bbbbbbbb-1111-4111-8111-111111111111')
+  ) sym;
+  perform rlstest.expect('scope patch merges without duplicates', n = 3, n::text);
+  perform rlstest.expect_err('cross-owner strategy patch is refused',
+    $t$select public.invest_patch_strategy(
+      '22222222-2222-4222-8222-222222222222',
+      'bbbbbbbb-1111-4111-8111-111111111111',
+      'rule_add', '{"id":"stolen"}'::jsonb, null, null)$t$);
+end $$;
+
 -- ---------- 1. member reads their own rows -------------------------------------
 set role authenticated;
 select set_config('request.jwt.claims',
@@ -292,7 +490,8 @@ declare
     'invest_memory_items','invest_user_profile','invest_book_snapshots',
     'invest_cash_events','invest_recurring_contributions',
     'invest_stress_scenarios','agent_suggestions','invest_chat_threads',
-    'invest_chat_messages','invest_chat_attachments','profiles','invest_access'
+    'invest_chat_messages','invest_chat_attachments','profiles','invest_access',
+    'invest_sync_tombstones','ai_usage_claims','ai_telemetry_events'
   ];
 begin
   foreach t in array member_tables loop
@@ -319,7 +518,8 @@ declare
     'invest_memory_items','invest_user_profile','invest_book_snapshots',
     'invest_cash_events','invest_recurring_contributions',
     'invest_stress_scenarios','agent_suggestions','invest_chat_threads',
-    'invest_chat_messages','invest_chat_attachments','profiles','invest_access'
+    'invest_chat_messages','invest_chat_attachments','profiles','invest_access',
+    'invest_sync_tombstones','ai_usage_claims','ai_telemetry_events'
   ];
 begin
   foreach t in array member_tables loop
@@ -349,7 +549,8 @@ declare
     'invest_memory_items','invest_user_profile','invest_book_snapshots',
     'invest_cash_events','invest_recurring_contributions',
     'invest_stress_scenarios','agent_suggestions','invest_chat_threads',
-    'invest_chat_messages','invest_chat_attachments','profiles','invest_access'
+    'invest_chat_messages','invest_chat_attachments','profiles','invest_access',
+    'invest_sync_tombstones','ai_usage_claims','ai_telemetry_events'
   ];
 begin
   foreach t in array member_tables loop
@@ -389,7 +590,8 @@ declare
     'invest_memory_items','invest_user_profile','invest_book_snapshots',
     'invest_cash_events','invest_recurring_contributions',
     'invest_stress_scenarios','agent_suggestions','invest_chat_threads',
-    'invest_chat_messages','invest_chat_attachments','profiles','invest_access'
+    'invest_chat_messages','invest_chat_attachments','profiles','invest_access',
+    'invest_sync_tombstones','ai_usage_claims','ai_telemetry_events'
   ];
 begin
   foreach t in array member_tables loop
@@ -458,6 +660,22 @@ begin
     $t$insert into public.invest_bot_runs (user_id, strategy_id, status)
       values ('11111111-1111-4111-8111-111111111111',
               'bbbbbbbb-1111-4111-8111-111111111111', 'done')$t$);
+  perform rlstest.expect_err('client cannot insert a position',
+    $t$insert into public.invest_positions (user_id, account_id, asset_class, symbol, quantity, avg_cost, currency)
+      values ('11111111-1111-4111-8111-111111111111',
+              'aaaaaaaa-1111-4111-8111-111111111111', 'etf', 'FORGED.TO', 1, 1, 'CAD')$t$);
+  perform rlstest.expect_err('client cannot update a position',
+    $t$update public.invest_positions set quantity = 999999
+      where user_id = '11111111-1111-4111-8111-111111111111'$t$);
+  perform rlstest.expect_err('client cannot delete a position',
+    $t$delete from public.invest_positions
+      where user_id = '11111111-1111-4111-8111-111111111111'$t$);
+  perform rlstest.expect_err('client cannot write book history',
+    $t$insert into public.invest_book_snapshots (user_id, mark_date, value, currency)
+      values ('11111111-1111-4111-8111-111111111111', '2026-11-02', 999999, 'CAD')$t$);
+  perform rlstest.expect_err('client cannot delete an account ledger',
+    $t$delete from public.invest_accounts
+      where id = 'aaaaaaaa-9999-4999-8999-999999999999'$t$);
 end $$;
 reset role;
 
@@ -578,7 +796,7 @@ begin
 end $$;
 reset role;
 
--- ---------- 9. AI tables are server-only ----------------------------------------
+-- ---------- 9. AI usage reads are owner-only; writes stay service-only ---------------------
 set role authenticated;
 select set_config('request.jwt.claims',
   '{"role":"authenticated","sub":"11111111-1111-4111-8111-111111111111"}', false);
@@ -586,9 +804,9 @@ do $$
 declare n int;
 begin
   select count(*) into n from public.ai_usage_claims;
-  perform rlstest.expect('member reads no usage claims', n = 0, format('%s rows', n));
+  perform rlstest.expect('member reads own usage claims', n = 1, format('%s rows', n));
   select count(*) into n from public.ai_telemetry_events;
-  perform rlstest.expect('member reads no telemetry', n = 0, format('%s rows', n));
+  perform rlstest.expect('member reads own telemetry', n = 1, format('%s rows', n));
   perform rlstest.expect_err('member cannot insert a usage claim',
     $t$insert into public.ai_usage_claims (user_id, route)
       values ('11111111-1111-4111-8111-111111111111', 'chat')$t$,

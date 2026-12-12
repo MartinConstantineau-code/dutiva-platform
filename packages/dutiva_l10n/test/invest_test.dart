@@ -7,7 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 Map<String, Msg> allPairs() => {
   for (final MapEntry(:key, :value) in investStatus.entries) 'status.$key': value,
   for (final MapEntry(:key, :value) in investErrors.entries) 'errors.$key': value,
+  for (final MapEntry(:key, :value) in InvestTally.warnings.entries) 'warnings.$key': value,
   'errors.generic': investGenericError,
+  'warnings.generic': InvestTally.genericWarning,
   ...commonPairs,
 };
 
@@ -147,6 +149,35 @@ void main() {
     expect(investErrorMessage('incomplete_thesis'), investErrors['incomplete']);
     expect(investErrorMessage('a server said something odd'), investGenericError);
     expect(investErrorMessage(null), investGenericError);
+  });
+
+  test('Tally warning codes map to sentences without their diagnostic detail', () {
+    expect(
+      investWarningMessage('too_many_attachments'),
+      InvestTally.warnings['too_many_attachments'],
+    );
+    expect(
+      investWarningMessage('unverified_number:100'),
+      InvestTally.warnings['unverified_number'],
+    );
+    expect(
+      investWarningMessage('vision_rows_dropped:2'),
+      InvestTally.warnings['vision_rows_dropped'],
+    );
+    expect(investWarningMessage('something_new:detail'), InvestTally.genericWarning);
+    expect(investWarningMessage(null), InvestTally.genericWarning);
+  });
+
+  test('the extraction review rows keep the same placeholders in both languages', () {
+    for (final m in [
+      InvestTally.extractionRowCost,
+      InvestTally.extractionRowNoCost,
+      InvestTally.extractionMore,
+    ]) {
+      expect(m.en.trim(), isNotEmpty);
+      expect(m.fr.trim(), isNotEmpty);
+      expect(placeholders(m.fr), placeholders(m.en));
+    }
   });
 
   test('status words, and unknown statuses as themselves', () {

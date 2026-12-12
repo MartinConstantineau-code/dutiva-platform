@@ -66,3 +66,12 @@ Msg investErrorMessage(String? code) {
   if (k.startsWith('incomplete_')) return investErrors['incomplete']!;
   return investGenericError;
 }
+
+/// The holder-facing sentence for one of Tally's stable warning codes.
+/// Codes can carry diagnostic detail after `:`; that detail never shows.
+Msg investWarningMessage(String? warning) {
+  final k = warning?.trim() ?? '';
+  if (k.isEmpty) return InvestTally.genericWarning;
+  final code = k.split(':').first;
+  return InvestTally.warnings[code] ?? InvestTally.genericWarning;
+}

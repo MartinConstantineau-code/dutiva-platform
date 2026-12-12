@@ -597,7 +597,10 @@ Phase 4 of the plan, in the web app's words (`InvestTally`).
   (911 first when someone else could be hurt) with buttons to call or
   text, that the portfolio will wait, and that the message stayed on
   the phone. A crisis reply from the server shows the same card.
-- **The review inbox:** each proposal with its kind and title,
+- **The review inbox:** each proposal with its kind and title; a
+  position extraction also lists the rows it would write (a cost the
+  statement did not carry is marked as priced when accepted). A reply's
+  warning codes show as holder-facing sentences, never as raw codes.
   **Accept** (the server applies it; the book is read again) or
   **Dismiss** (or swipe).
 
@@ -790,8 +793,10 @@ Phase 6 (`S.yourData`). Under the account on Your plan:
 - **Get a copy:** the core syncs, then hands over one JSON file
   (`dutiva-invest-export-<day>.json`) through the share sheet: every
   table the web's export has plus check-up answers, a check-up's
-  history and chat attachments' records, and the money check-ins kept
-  only on this device. In the browser, from memory.
+  history, chat attachments' records, live calls and their measured
+  scores, research themes, the holder's profile, access, row-sync and
+  AI usage records, and the money check-ins kept only on this device.
+  In the browser, from memory.
 - **Erase my account** asks first in the platform's dialog (the
   destructive action in red on iOS), then the server deletes
   everything and the app returns to sign-in. Other Dutiva apps are not
