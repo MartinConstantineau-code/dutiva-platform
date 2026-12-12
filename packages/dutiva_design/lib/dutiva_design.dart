@@ -1,11 +1,13 @@
-/// Dutiva design system: Invest's semantic tokens and its two designed
-/// themes. Wellness's tokens are in `wellness.dart`.
+/// Dutiva design system: the shared semantic tokens, two designed themes
+/// and the adaptive components every app uses. Wellness's feature overlay
+/// is in `wellness.dart`.
 ///
-/// The tokens are generated from `tokens/invest.json` (the one source every
-/// Invest client shares) into `src/tokens.g.dart`: run `dart run tool/gen_tokens.dart`
-/// after changing them. Screens read colours through [DutivaTokens.of] by
-/// meaning (`panel`, `text2`, `neg`), never as literals, and never branch on
-/// the theme. Dark is the signature; light is a designed peer.
+/// The tokens are generated from `tokens/dutiva.json` with a product's
+/// overlay (`tokens/invest.json` for this base client's constants) into
+/// `src/tokens.g.dart`: run `dart run tool/gen_tokens.dart` after changing
+/// them. Screens read colours through [DutivaTokens.of] by meaning
+/// (`panel`, `text2`, `neg`), never as literals, and never branch on the
+/// theme. Light and dark are designed peers.
 library;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
@@ -21,6 +23,12 @@ part 'src/tokens.g.dart';
 
 /// Tabular figures, so columns of money line up.
 const moneyFigures = [FontFeature.tabularFigures()];
+
+/// The one product-mark geometry shared by door bars and navigation rails.
+/// It is component chrome, not page layout, so it is a named constant here
+/// rather than a generated layout token.
+const productMarkSize = 36.0;
+const productMarkRadius = 9.0;
 
 /// [base], unless motion is reduced: then the page is just there (the back
 /// gesture still works where [base] gives one). Shared so every product's

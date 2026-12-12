@@ -31,6 +31,7 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
     required this.goldSoft,
     required this.clay,
     required this.claySoft,
+    required this.shadow,
     required this.ambient,
   });
 
@@ -57,6 +58,7 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
   final Color goldSoft;
   final Color clay;
   final Color claySoft;
+  final Color shadow;
   final Color ambient;
 
   static const dark = DutivaTokens(
@@ -83,6 +85,7 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
     goldSoft: Color(0xFF1F281B),
     clay: Color(0xFFCF9070),
     claySoft: Color(0xFF36261B),
+    shadow: Color(0xFF323C28),
     ambient: Color(0x0DD9B95A),
   );
 
@@ -110,6 +113,7 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
     goldSoft: Color(0xFFF3E5B8),
     clay: Color(0xFF8E5235),
     claySoft: Color(0xFFF0DFD0),
+    shadow: Color(0xFF0A1730),
     ambient: Color(0x14D4AF37),
   );
 
@@ -192,6 +196,7 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
     Color? goldSoft,
     Color? clay,
     Color? claySoft,
+    Color? shadow,
     Color? ambient,
   }) => DutivaTokens(
     void_: void_ ?? this.void_,
@@ -217,6 +222,7 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
     goldSoft: goldSoft ?? this.goldSoft,
     clay: clay ?? this.clay,
     claySoft: claySoft ?? this.claySoft,
+    shadow: shadow ?? this.shadow,
     ambient: ambient ?? this.ambient,
   );
 

@@ -4,8 +4,9 @@ Back to [Home](Home.md). The brief for anyone, person or agent,
 redesigning a Dutiva app or site so the ecosystem has one look. The
 decision is [ADR-0017](../adr/0017-one-shared-look.md) (accepted
 2026-11-22): **one shared base, and a product adds only what makes it
-itself.** Step 1 is built (the base, `tokens/dutiva.json`, read by
-Invest and HR); this page says where things stand and what to keep.
+itself.** Steps 1 and 2 are built (the base, `tokens/dutiva.json`, read
+by Invest and HR, and Wellness migrated onto it); this page says where
+things stand and what to keep.
 HR, Press, Ops and Sentinel join as native apps
 ([ADR-0019](../adr/0019-hr-press-ops-sentinel-native.md)).
 
@@ -17,13 +18,14 @@ HR, Press, Ops and Sentinel join as native apps
   product may add, the build order, and the open decisions.
 - [Design system](Design-System.md): today's tokens, theme and the
   native-feel table with what each app has done.
-- The token files in `packages/dutiva_design/tokens/` (`invest.json`,
-  `wellness.json`, `mira.json`, and `dutiva.json` once it exists).
+- The token files in `packages/dutiva_design/tokens/` (`dutiva.json`,
+  `invest.json`, `wellness.json`, `hr.json` and `mira.json`).
   `tool/gen_tokens.dart` writes the Flutter, Kotlin and Swift constants
   from them. **Edit the JSON, never a generated file.**
-- Each product's brand and claims, in its own repo: Invest's
-  `docs/BRAND.md`, `EXPERIENCE.md` and `docs/FACTS.md`; Wellness's
-  `src/index.css` and `docs/CANONICAL_FACTS.md`.
+- Each product's claims, in its own fact sheet: Invest's
+  `docs/FACTS.md`; Wellness's `docs/CANONICAL_FACTS.md`; the site itself
+  is `site/` in this repo and generates `assets/tokens.css` directly
+  from the shared base.
 
 ## Decided: do not reopen
 
@@ -104,25 +106,27 @@ fact sheet and claims (Invest is informational tooling, not advice).
 What stays distinct on purpose: Mira's art and her rooms, Wellness's
 hero banner and mood dots, the watch's dark-only theme.
 
+## Where products stand
+
+- Press and Ops intentionally use `hrTheme` for their Lora titles;
+  Sentinel and Library use the base directly, so no additional token
+  files are needed unless a product adds a permitted feature layer.
+- The shared sensory and access settings (`packages/dutiva_access`,
+  ADR-0017, Amended) are used across the native apps.
+- Wellness is on the shared base (step 2): shared roles, shapes,
+  platform text, dark ladder and green, with only hero art, mood dots,
+  `artTint` and Lora titles as its feature layer.
+
 ## Known gaps
 
-- Press, Ops and Sentinel have no token file yet; Press and Ops take
-  Lora titles, like HR, when their apps start.
-- Wellness's gold and clay are a shade lighter than the shared ones in
-  light (`#8A6D14`, `#955738`); they take the shared values when
-  Wellness moves onto the base (step 2).
-- The shared sensory and access settings (`packages/dutiva_access`,
-  ADR-0017, Amended) are in Wellness and HR; Invest has not joined yet.
+- The Swift token package has a Swift Testing harness
+  (`bindings/uniffi/swift-check`) for Linux/macOS, but generated tokens
+  still need validation in a real Xcode build.
 
-- Wellness still uses its own role names (`bg`/`surface`/`accent`),
-  its lighter dark page (`#141A13`), its sage accent and DM Sans: all
-  to move (ADR-0017, build order step 2).
-- Invest's web brand (`BRAND.md`, `tokens.css`) still describes
-  near-black "obsidian terminal"; it moves to the calm palette (step
-  3).
-- The web sites keep their own copies of the palette (`tokens.css`,
-  `index.css`); nothing generates them yet (ADR-0017, decision 3).
-- The Swift tokens have never been built with Xcode.
+The marketing site is no longer a palette-copy gap: `site/` generates
+`assets/tokens.css` directly from `packages/dutiva_design/tokens/dutiva.json`
+(ADR-0027). Older product-repository stylesheets are historical/content
+inputs, not the current site's implementation.
 
 ## Done means
 

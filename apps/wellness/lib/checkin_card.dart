@@ -1108,7 +1108,6 @@ class _Reflection extends StatelessWidget {
                           key: const ValueKey('checkin-reflection-discuss'),
                           style: TextButton.styleFrom(
                             foregroundColor: t.text2,
-                            visualDensity: VisualDensity.compact,
                             textStyle: const TextStyle(
                               fontSize: WellnessTypeScale.label,
                               fontWeight: FontWeight.w600,

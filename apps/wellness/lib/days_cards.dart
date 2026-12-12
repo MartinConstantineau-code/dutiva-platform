@@ -560,7 +560,6 @@ class _YourDaysState extends State<YourDays> with AutomaticKeepAliveClientMixin 
                   key: ValueKey('discuss-${row.day}'),
                   style: TextButton.styleFrom(
                     foregroundColor: t.text2,
-                    visualDensity: VisualDensity.compact,
                     textStyle: const TextStyle(
                       fontSize: WellnessTypeScale.label,
                       fontWeight: FontWeight.w600,
@@ -841,7 +840,6 @@ class _EntryCardState extends State<_EntryCard> {
     final small = TextButton.styleFrom(
       foregroundColor: t.text2,
       textStyle: const TextStyle(fontSize: WellnessTypeScale.label, fontWeight: FontWeight.w500),
-      visualDensity: VisualDensity.compact,
     );
     return Card(
       child: Padding(
@@ -1012,7 +1010,6 @@ class _RecordDayEntry extends StatelessWidget {
               key: ValueKey('day-record-discuss-${item.id}'),
               style: TextButton.styleFrom(
                 foregroundColor: t.text2,
-                visualDensity: VisualDensity.compact,
                 textStyle: const TextStyle(
                   fontSize: WellnessTypeScale.label,
                   fontWeight: FontWeight.w500,

@@ -3,7 +3,6 @@
 // Flutter's own transitions don't check.
 
 import 'package:dutiva_design/dutiva_design.dart';
-import 'package:dutiva_design/motion.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

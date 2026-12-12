@@ -63,7 +63,7 @@ Future<T?> openPlace<T>(
 
 /// Where the person is: the address and the tab's title. One per app.
 class Places extends ChangeNotifier {
-  Places({Uri? start, this.fallbackTitle = ''}) : _uri = start ?? Uri(path: '/');
+  Places({Uri? start, this.fallbackTitle = ''}) : _uri = start ?? Uri(path: '/'), _pending = start;
 
   Uri _uri;
   String _title = '';

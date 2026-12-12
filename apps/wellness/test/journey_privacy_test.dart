@@ -177,6 +177,8 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).hitTestable().first,
     );
+    await tester.ensureVisible(reference);
+    await tester.pumpAndSettle();
     await tester.tap(reference);
     await tester.pumpAndSettle();
     await scrollTo(tester, find.byKey(const ValueKey('journey-privacy')));

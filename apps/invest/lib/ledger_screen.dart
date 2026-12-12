@@ -479,7 +479,6 @@ class _EntryTile extends StatelessWidget {
 
   static final _compact = TextButton.styleFrom(
     padding: const EdgeInsets.symmetric(horizontal: Space.sm),
-    visualDensity: VisualDensity.compact,
   );
 
   Future<void> _cancel(BuildContext context) async {

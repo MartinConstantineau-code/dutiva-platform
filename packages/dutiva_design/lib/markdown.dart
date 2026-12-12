@@ -142,15 +142,15 @@ List<MdRun> parseMarkdownInline(String text) {
   return runs;
 }
 
-/// [raw] as the URI a Markdown link may open, or null. Only ordinary web,
+/// [raw] as the URI a Markdown link may open, or null. Only secure web,
 /// mail and telephone links open; anything else stays visible as text.
 Uri? markdownLinkUri(String raw) {
   if (raw.isEmpty || raw.contains(RegExp(r'\s|[\u0000-\u001f\u007f]'))) return null;
   final uri = Uri.tryParse(raw.replaceAll('\\)', ')').replaceAll('\\(', '('));
   if (uri == null || !uri.hasScheme) return null;
   final scheme = uri.scheme.toLowerCase();
-  if (!{'https', 'http', 'mailto', 'tel'}.contains(scheme)) return null;
-  if ((scheme == 'https' || scheme == 'http') && uri.host.isEmpty) return null;
+  if (!{'https', 'mailto', 'tel'}.contains(scheme)) return null;
+  if (scheme == 'https' && uri.host.isEmpty) return null;
   return uri;
 }
 
@@ -239,6 +239,10 @@ const _numberMarkerWidth = 26.0;
 
 /// [text] drawn from its Markdown. Inside a [SelectionArea] it selects with
 /// the rest of the page; elsewhere it brings its own.
+/// Optical breathing room after an inline symbol; component-internal,
+/// deliberately tighter than the spacing scale.
+const markdownSymbolGap = 2.0;
+
 class MarkdownText extends StatefulWidget {
   const MarkdownText(this.text, {super.key, this.style, this.onLink});
 
@@ -290,7 +294,7 @@ class _MarkdownTextState extends State<MarkdownText> {
             WidgetSpan(
               alignment: PlaceholderAlignment.middle,
               child: Padding(
-                padding: const EdgeInsets.only(right: 2),
+                padding: const EdgeInsets.only(right: markdownSymbolGap),
                 child: Icon(
                   piece,
                   size: size,

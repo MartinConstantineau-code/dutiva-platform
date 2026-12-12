@@ -269,8 +269,17 @@ class PageFooter extends StatelessWidget {
 
 /// A list beside what it opens, on a window wide enough ([showsTwoPanes]):
 /// the list keeps its width, the detail takes the rest.
+/// The list column's usual width in [TwoPanes]; component-internal
+/// geometry, overridable by the caller.
+const twoPaneListWidth = 360.0;
+
 class TwoPanes extends StatelessWidget {
-  const TwoPanes({super.key, required this.list, required this.detail, this.listWidth = 360});
+  const TwoPanes({
+    super.key,
+    required this.list,
+    required this.detail,
+    this.listWidth = twoPaneListWidth,
+  });
   final Widget list;
   final Widget detail;
   final double listWidth;
@@ -372,8 +381,13 @@ class RailBrand extends StatelessWidget {
     final image = mark == null
         ? null
         : ClipRRect(
-            borderRadius: BorderRadius.circular(9),
-            child: Image.asset(mark!, width: 36, height: 36, excludeFromSemantics: true),
+            borderRadius: BorderRadius.circular(productMarkRadius),
+            child: Image.asset(
+              mark!,
+              width: productMarkSize,
+              height: productMarkSize,
+              excludeFromSemantics: true,
+            ),
           );
     if (!extended) {
       // Without a mark, a compact rail keeps only its space at the top.
@@ -386,7 +400,7 @@ class RailBrand extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.md),
       child: SizedBox(
-        width: 232 - 2 * Space.lg,
+        width: railExtendedWidth - 2 * Space.lg,
         child: Row(
           children: [
             if (image != null) ...[image, const SizedBox(width: Space.md)],
@@ -455,7 +469,7 @@ class RailAction extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.sm, 0, Space.sm, Space.md),
       child: SizedBox(
-        width: 232 - 2 * Space.sm,
+        width: railExtendedWidth - 2 * Space.sm,
         child: TextButton.icon(
           style: TextButton.styleFrom(
             foregroundColor: selected ? t.text1 : t.text2,
@@ -655,7 +669,7 @@ class FocusRingLayer extends StatefulWidget {
   State<FocusRingLayer> createState() => _FocusRingLayerState();
 }
 
-class _FocusRingLayerState extends State<FocusRingLayer> {
+class _FocusRingLayerState extends State<FocusRingLayer> with WidgetsBindingObserver {
   final _box = GlobalKey();
   Rect? _ring;
   bool _measureQueued = false;
@@ -663,18 +677,23 @@ class _FocusRingLayerState extends State<FocusRingLayer> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     FocusManager.instance.addListener(_later);
     FocusManager.instance.addHighlightModeListener(_mode);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     FocusManager.instance.removeListener(_later);
     FocusManager.instance.removeHighlightModeListener(_mode);
     super.dispose();
   }
 
   void _mode(FocusHighlightMode _) => _later();
+
+  @override
+  void didChangeMetrics() => _later();
 
   /// After the frame, when the focused widget has its place. Resize and
   /// layout changes are remeasured the same way, not only focus changes.
@@ -980,8 +999,9 @@ void keepSemanticsOn() {
   _semantics ??= SemanticsBinding.instance.ensureSemantics();
 }
 
-/// A computer: a browser, or a desktop window. It unlocks with its own
-/// sign-in (Windows Hello, Touch ID, a passkey), not a phone's Face ID.
+/// A desktop computer's interaction model. In a browser Flutter reports the
+/// platform the browser runs on, so a phone or tablet browser is Android/iOS
+/// here rather than being mistaken for a computer merely because it is web.
 bool get onComputer => const {
   TargetPlatform.windows,
   TargetPlatform.macOS,

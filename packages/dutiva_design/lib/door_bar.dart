@@ -28,6 +28,7 @@ enum DoorMark {
 const doorBarHeight = 64.0;
 const doorBarMaxWidth = 1120.0;
 const doorBarWideBreakpoint = 640.0;
+const doorBrandGap = 10.0;
 
 /// What the bar shows, its words already in the person's language.
 class DoorBar extends StatelessWidget {
@@ -70,11 +71,11 @@ class DoorBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(9),
-          child: Image.asset(mark.asset, width: 36, height: 36),
+          borderRadius: BorderRadius.circular(productMarkRadius),
+          child: Image.asset(mark.asset, width: productMarkSize, height: productMarkSize),
         ),
         if (wide) ...[
-          const SizedBox(width: 10),
+          const SizedBox(width: doorBrandGap),
           Text(
             name,
             style: TextStyle(

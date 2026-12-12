@@ -31,6 +31,7 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
     required this.goldSoft,
     required this.clay,
     required this.claySoft,
+    required this.shadow,
     required this.heroTop,
     required this.heroGround,
     required this.heroText,
@@ -71,6 +72,7 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
   final Color goldSoft;
   final Color clay;
   final Color claySoft;
+  final Color shadow;
   final Color heroTop;
   final Color heroGround;
   final Color heroText;
@@ -111,6 +113,7 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
     goldSoft: Color(0xFF1F281B),
     clay: Color(0xFFCF9070),
     claySoft: Color(0xFF36261B),
+    shadow: Color(0xFF323C28),
     heroTop: Color(0xFF141A13),
     heroGround: Color(0xFF0C120B),
     heroText: Color(0xFFFDF8EC),
@@ -152,6 +155,7 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
     goldSoft: Color(0xFFF3E5B8),
     clay: Color(0xFF8E5235),
     claySoft: Color(0xFFF0DFD0),
+    shadow: Color(0xFF0A1730),
     heroTop: Color(0xFF0A1730),
     heroGround: Color(0xFF060E1E),
     heroText: Color(0xFFFDF8EC),
@@ -246,6 +250,7 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
     Color? goldSoft,
     Color? clay,
     Color? claySoft,
+    Color? shadow,
     Color? heroTop,
     Color? heroGround,
     Color? heroText,
@@ -285,6 +290,7 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
     goldSoft: goldSoft ?? this.goldSoft,
     clay: clay ?? this.clay,
     claySoft: claySoft ?? this.claySoft,
+    shadow: shadow ?? this.shadow,
     heroTop: heroTop ?? this.heroTop,
     heroGround: heroGround ?? this.heroGround,
     heroText: heroText ?? this.heroText,

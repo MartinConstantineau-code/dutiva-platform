@@ -185,10 +185,7 @@ class _Circle extends StatelessWidget {
                 padding: const EdgeInsets.all(2),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: opened ? t.line : t.signal,
-                    width: opened ? 1 : 2,
-                  ),
+                  border: Border.all(color: opened ? t.line : t.signal, width: opened ? 1 : 2),
                 ),
                 child: CircleAvatar(
                   backgroundColor: mine ? t.signalSoft : t.void_,

@@ -101,7 +101,7 @@ class CareersScreen extends StatelessWidget {
 /// stimulation, whose theme has no shadow colour).
 BoxDecoration softCard(BuildContext context) {
   final t = DutivaTokens.of(context);
-  final shadow = Theme.of(context).shadowColor == Colors.transparent ? null : t.text1;
+  final shadow = Theme.of(context).shadowColor == Colors.transparent ? null : t.shadow;
   return BoxDecoration(
     color: t.panel,
     borderRadius: BorderRadius.circular(WellnessRadii.panel),

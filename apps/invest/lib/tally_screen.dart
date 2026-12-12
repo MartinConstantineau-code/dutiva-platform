@@ -675,10 +675,7 @@ class _Bubble extends StatelessWidget {
                   if (m.proposed > 0)
                     Tooltip(
                       message: context.t(InvestTally.proposedHint),
-                      child: Chip(
-                        label: Text('${m.proposed} ${context.t(InvestTally.proposed)}'),
-                        visualDensity: VisualDensity.compact,
-                      ),
+                      child: Chip(label: Text('${m.proposed} ${context.t(InvestTally.proposed)}')),
                     ),
                   if (m.undone)
                     Text(context.t(InvestTally.undone), style: TextStyle(color: t.text3))

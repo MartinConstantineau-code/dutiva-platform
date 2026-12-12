@@ -181,8 +181,10 @@ ThemeData highContrastTheme(ThemeData base) {
     extensions[WellnessTokens] = contrastWellness(t);
   }
   var themed = base;
-  if (base.extension<DutivaTokens>() case final t?) {
-    themed = dutivaTheme(contrastDutiva(t), base.brightness).copyWith(
+  // Wellness carries the shared token extension beside its own; prefer its
+  // product builder so its permitted title face and feature theme survive.
+  if (base.extension<WellnessTokens>() case final t?) {
+    themed = wellnessTheme(contrastWellness(t), base.brightness).copyWith(
       extensions: extensions.values,
       textTheme: base.textTheme,
       primaryTextTheme: base.primaryTextTheme,
@@ -190,8 +192,8 @@ ThemeData highContrastTheme(ThemeData base) {
       highlightColor: base.highlightColor,
       shadowColor: base.shadowColor,
     );
-  } else if (base.extension<WellnessTokens>() case final t?) {
-    themed = wellnessTheme(contrastWellness(t), base.brightness).copyWith(
+  } else if (base.extension<DutivaTokens>() case final t?) {
+    themed = dutivaTheme(contrastDutiva(t), base.brightness).copyWith(
       extensions: extensions.values,
       textTheme: base.textTheme,
       primaryTextTheme: base.primaryTextTheme,

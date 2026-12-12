@@ -31,6 +31,7 @@ data class DutivaColors(
     val goldSoft: Color,
     val clay: Color,
     val claySoft: Color,
+    val shadow: Color,
     val ambient: Color,
 ) {
     /** The one fixed colour for a status; unknown statuses read as text2. */
@@ -73,6 +74,7 @@ object DutivaTokens {
             goldSoft = Color(0xFF1F281B),
             clay = Color(0xFFCF9070),
             claySoft = Color(0xFF36261B),
+            shadow = Color(0xFF323C28),
             ambient = Color(0x0DD9B95A),
         )
 
@@ -101,6 +103,7 @@ object DutivaTokens {
             goldSoft = Color(0xFFF3E5B8),
             clay = Color(0xFF8E5235),
             claySoft = Color(0xFFF0DFD0),
+            shadow = Color(0xFF0A1730),
             ambient = Color(0x14D4AF37),
         )
 

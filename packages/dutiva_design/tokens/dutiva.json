@@ -1,7 +1,7 @@
 {
-  "$comment": "The shared Dutiva base (ADR-0017): what every Dutiva app shares, under one set of role names. A product's file adds only what makes it itself (second accents, roles only it has, its title face) and may not redefine anything here; gen_tokens fails if it tries. The values are Invest's calm palette (ADR-0013), the one the contrast test measures. Wellness moves onto this base in ADR-0017's build order step 2. Edit here, then run `dart run tool/gen_tokens.dart`; never edit the generated files.",
+  "$comment": "The shared Dutiva base (ADR-0017): what every Dutiva app shares, under one set of role names. A product's file adds only what makes it itself (second accents, roles only it has, its title face) and may not redefine anything here; gen_tokens fails if it tries. The values are Invest's calm palette (ADR-0013), the one the contrast test measures. Wellness is on this base in ADR-0017's build order step 2. Edit here, then run `dart run tool/gen_tokens.dart`; never edit the generated files.",
   "color": {
-    "$comment": "#RRGGBB, or #RRGGBB@NN for NN% alpha. Both themes define every key. Light: the light cream page (`floor`, #FDF8EC, Wellness's and the prototypes' page; the founder's decision, 2026-11-22, replacing Invest's #F7EEDA, which is now `void`, the deepest rung), paper cards, navy ink, forest green. Dark: the moss ladder and parchment. `signal` is the one shared green: links, focus, selection and primary actions in every product. One palette for every app (the founder's decision, 2026-11-22): `navy` (an ink accent: a thread's knots, a meter's fill) and `navySoft` its wash; `gold` (care moments, the decisions about a person, as text and as a card's edge) and `goldSoft` its fill; `clay` (Wellness's warm highlight) and `claySoft` its fill. Light gold is #7A5F10 and light clay #8E5235, a shade deeper than Wellness's #8A6D14 and #955738, so both hold 4.5:1 on every rung and on their own fills.",
+    "$comment": "#RRGGBB, or #RRGGBB@NN for NN% alpha. Both themes define every key. Light: the light cream page (`floor`, #FDF8EC, Wellness's and the prototypes' page; the founder's decision, 2026-11-22, replacing Invest's #F7EEDA, which is now `void`, the deepest rung), paper cards, navy ink, forest green. Dark: the moss ladder and parchment. `signal` is the one shared green: links, focus, selection and primary actions in every product. One palette for every app (the founder's decision, 2026-11-22): `navy` (an ink accent: a thread's knots, a meter's fill) and `navySoft` its wash; `gold` (care moments, the decisions about a person, as text and as a card's edge) and `goldSoft` its fill; `clay` (Wellness's warm highlight) and `claySoft` its fill. Light gold is #7A5F10 and light clay #8E5235, a shade deeper than Wellness's #8A6D14 and #955738, so both hold 4.5:1 on every rung and on their own fills. `shadow` is the soft card shadow tone.",
     "dark": {
       "void": "#0B140E",
       "floor": "#0F1B14",
@@ -25,7 +25,8 @@
       "gold": "#D9B85C",
       "goldSoft": "#1F281B",
       "clay": "#CF9070",
-      "claySoft": "#36261B"
+      "claySoft": "#36261B",
+      "shadow": "#323C28"
     },
     "light": {
       "void": "#F7EEDA",
@@ -50,7 +51,8 @@
       "gold": "#7A5F10",
       "goldSoft": "#F3E5B8",
       "clay": "#8E5235",
-      "claySoft": "#F0DFD0"
+      "claySoft": "#F0DFD0",
+      "shadow": "#0A1730"
     }
   },
   "radius": {

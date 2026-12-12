@@ -32,8 +32,9 @@ and its gold rule, "Good morning, Jane." and the gold italic "Find work that
 fits.", the line under it on wide windows, and the thin gold frame. Then
 Claire's corner on the warm panel (gold's soft fill); then the board,
 ending in "That's everything for now" and the standing line that employers
-make every decision. Cards are Wellness's soft cards (`softCard`: 24
-rounded, a faint edge, a long low shadow, none under low stimulation).
+make every decision. Cards are Wellness's soft cards (`softCard`: the
+shared 16 px panel radius, a faint edge, a long low shadow, none under low
+stimulation).
 Places fade into each other (instant with reduced motion); Ctrl+1 to Ctrl+4
 switch them (Alt in the browser); Back on another place's first screen
 returns to the board.
@@ -44,10 +45,10 @@ switch, then one soft card with the mark's tile, the Lora title, the field
 and the pill button ("Send code", then "Verify code" and "Use a different
 email").
 
-The palette is the shared one (ADR-0017). The theme is `careersTheme`
-(`app.dart`): HR's (Lora titles) with Wellness's DM Sans for every other
-line and Wellness's 16 rounded fields, and Wellness's tokens alongside for
-the banner's colours (`WellnessTokens.hero*`).
+The palette, body type, controls, fields and shapes are the shared base
+(ADR-0017). The theme is `careersTheme` (`app.dart`): HR's theme (Lora
+titles) with Wellness's feature tokens alongside for the banner's colours
+(`WellnessTokens.hero*`).
 
 ## What it shows
 

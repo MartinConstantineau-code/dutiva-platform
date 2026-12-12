@@ -6,34 +6,27 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'tokens_test.dart' show contrast;
 
-/// Pairs below the floor in the web's own palette, measured 2026-11-10. The
-/// colours are the Wellness web's (src/index.css); fix them there first,
-/// then here, and remove the pair. A new gap, or this one fixed, fails.
-///
-/// The November 18 palette (cream, near-black navy, metallic gold, fresh
-/// green) fixed both gaps that were here: light accent on surface2 and
-/// light clay on surface2 now hold 4.5:1, so the set is empty. The web's
-/// src/index.css still carries the old values; that file lives in the
-/// wellness repo and is out of scope for the Flutter rebuild.
+/// Pairs below the floor in the shared palette. The historical Wellness
+/// gaps measured on 2026-11-10 are fixed in the shared values, so the set
+/// is empty. A new gap fails.
 const knownGaps = <String>{};
 
 void main() {
   final gaps = <String>{};
   tearDownAll(() => expect(gaps, knownGaps, reason: 'contrast gaps changed'));
 
-  // The floor the Wellness web states in src/index.css: text, accent and
-  // clay at 4.5:1 on the page and every surface; control edges at 3:1.
+  // The shared floor: text, signal and clay at 4.5:1 on the page and
+  // every surface; control edges at 3:1.
   for (final (name, t) in [('dark', WellnessTokens.dark), ('light', WellnessTokens.light)]) {
     group('$name theme', () {
-      final rungs = {'bg': t.floor, 'surface': t.panel, 'surface2': t.void_, 'field': t.panel};
+      final rungs = {'floor': t.floor, 'surface': t.panel, 'void': t.void_, 'field': t.panel};
 
       test('text, accent and clay hold 4.5:1 on every rung', () {
         final inks = {
           'text': t.text1,
           'text2': t.text2,
           'text3': t.text3,
-          'accent': t.signal,
-          'accentStrong': t.signal,
+          'signal': t.signal,
           'clay': t.clay,
         };
         for (final MapEntry(key: ink, value: fg) in inks.entries) {
@@ -49,7 +42,7 @@ void main() {
 
       test('text holds 4.5:1 on the soft washes', () {
         for (final (wash, bg) in [
-          ('accentSoft', Color.alphaBlend(t.signalSoft, t.panel)),
+          ('signalSoft', Color.alphaBlend(t.signalSoft, t.panel)),
           ('claySoft', t.claySoft),
         ]) {
           expect(contrast(t.text1, bg), greaterThanOrEqualTo(4.5), reason: 'text on $wash');
@@ -61,19 +54,37 @@ void main() {
         expect(contrast(t.clay, t.claySoft), greaterThanOrEqualTo(3), reason: 'End icon');
       });
 
+      test('the hero’s words hold 4.5:1 on its own drawing', () {
+        for (final (ink, fg) in [
+          ('heroText', t.heroText),
+          ('heroText2', t.heroText2),
+          ('heroGold', t.heroGold),
+          ('heroAccent', t.heroAccent),
+          ('heroGoldQuiet', t.heroGoldQuiet),
+        ]) {
+          for (final (ground, bg) in [('heroTop', t.heroTop), ('heroGround', t.heroGround)]) {
+            expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$ink on $ground');
+          }
+        }
+      });
+
       test('control edges hold 3:1 on the page and the fields', () {
-        for (final (rung, bg) in [('bg', t.floor), ('surface', t.panel), ('field', t.panel)]) {
+        for (final (rung, bg) in [('floor', t.floor), ('surface', t.panel), ('field', t.panel)]) {
           expect(
             contrast(t.lineStrong, bg),
             greaterThanOrEqualTo(3),
-            reason: 'borderStrong on $rung',
+            reason: 'lineStrong on $rung',
           );
         }
       });
 
       test('a filled button\'s label holds 4.5:1, resting and pressed', () {
-        expect(contrast(t.onFill, t.signal), greaterThanOrEqualTo(4.5), reason: 'on accent');
-        expect(contrast(t.onFill, t.signal), greaterThanOrEqualTo(4.5), reason: 'on accentStrong');
+        expect(contrast(t.onFill, t.signal), greaterThanOrEqualTo(4.5), reason: 'on signal');
+        expect(
+          contrast(t.onFill, t.signal),
+          greaterThanOrEqualTo(4.5),
+          reason: 'on pressed signal',
+        );
       });
     });
   }
@@ -160,6 +171,29 @@ void main() {
     for (final name in ['Lora']) {
       final ofl = licences.where((l) => l.packages.contains(name)).single;
       expect(ofl.paragraphs.map((p) => p.text).join(' '), contains('SIL Open Font License'));
+    }
+  });
+  testWidgets('a missing WellnessTokens extension follows the surrounding brightness', (
+    tester,
+  ) async {
+    late BuildContext context;
+    for (final brightness in Brightness.values) {
+      await tester.pumpWidget(
+        MaterialApp(
+          key: ValueKey(brightness),
+          theme: brightness == Brightness.dark ? ThemeData.dark() : ThemeData.light(),
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(
+        WellnessTokens.of(context).floor,
+        brightness == Brightness.dark ? WellnessTokens.dark.floor : WellnessTokens.light.floor,
+      );
     }
   });
 }

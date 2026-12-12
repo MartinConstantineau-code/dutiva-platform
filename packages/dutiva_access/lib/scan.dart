@@ -88,29 +88,29 @@ class _DisclosureState extends State<Disclosure> {
             borderRadius: BorderRadius.circular(Radii.pill),
             onTap: () => setState(() => _open = !_open),
             child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
-            child: Padding(
-              padding: widget.padding,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      widget.count == null ? widget.title : '${widget.title} (${widget.count})',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: _open ? scheme.onSurface : scheme.onSurfaceVariant,
-                        fontSize: TypeScale.label,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
+              constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+              child: Padding(
+                padding: widget.padding,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        widget.count == null ? widget.title : '${widget.title} (${widget.count})',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: _open ? scheme.onSurface : scheme.onSurfaceVariant,
+                          fontSize: TypeScale.label,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
+                        ),
                       ),
                     ),
-                  ),
-                  Icon(
-                    key: ValueKey('${widget.toggleKey}-${_open ? 'open' : 'closed'}'),
-                    _open ? LucideIcons.chevronUp : LucideIcons.chevronDown,
-                    size: 16,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ],
+                    Icon(
+                      key: ValueKey('${widget.toggleKey}-${_open ? 'open' : 'closed'}'),
+                      _open ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+                      size: 16,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ],
                 ),
               ),
             ),

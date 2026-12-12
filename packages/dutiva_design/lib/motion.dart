@@ -289,6 +289,13 @@ Future<TimeOfDay?> showAccessibleTimePicker({
   );
 }
 
+/// The wheel sheet's component-internal geometry: enough for the wheel
+/// and its cancel/confirm row without filling the phone. The padding is
+/// the shared spacing scale's values, repeated numerically here because
+/// this library is below the token barrel.
+const cupertinoWheelSheetHeight = 324.0;
+const cupertinoWheelButtonPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
+
 class _CupertinoSheetBar extends StatelessWidget {
   const _CupertinoSheetBar({this.cancelText, this.confirmText, required this.confirm});
 
@@ -305,12 +312,12 @@ class _CupertinoSheetBar extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         CupertinoButton(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: cupertinoWheelButtonPadding,
           onPressed: () => Navigator.of(context).pop(),
           child: Text(cancel),
         ),
         CupertinoButton(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: cupertinoWheelButtonPadding,
           onPressed: confirm,
           child: Text(ok, style: const TextStyle(fontWeight: FontWeight.w600)),
         ),
@@ -344,7 +351,7 @@ class _CupertinoDateSheetState extends State<_CupertinoDateSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 324,
+      height: cupertinoWheelSheetHeight,
       color: CupertinoColors.systemBackground.resolveFrom(context),
       child: SafeArea(
         top: false,
@@ -394,7 +401,7 @@ class _CupertinoTimeSheetState extends State<_CupertinoTimeSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 324,
+      height: cupertinoWheelSheetHeight,
       color: CupertinoColors.systemBackground.resolveFrom(context),
       child: SafeArea(
         top: false,

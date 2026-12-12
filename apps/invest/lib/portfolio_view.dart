@@ -266,7 +266,6 @@ class HoldingsCard extends StatelessWidget {
                   IconButton(
                     key: const ValueKey('holding-display-button'),
                     tooltip: context.t(S.displayPreferences),
-                    visualDensity: VisualDensity.compact,
                     icon: Icon(LucideIcons.slidersHorizontal, size: 18, color: t.text2),
                     onPressed: () => _openHoldingDisplayPreferences(
                       context,

@@ -5,6 +5,15 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+class _ExtraTheme extends ThemeExtension<_ExtraTheme> {
+  const _ExtraTheme(this.value);
+  final int value;
+  @override
+  _ExtraTheme copyWith({int? value}) => _ExtraTheme(value ?? this.value);
+  @override
+  _ExtraTheme lerp(_ExtraTheme? other, double t) => other ?? this;
+}
+
 void main() {
   test('kept under the same names in every app, and read back', () {
     expect(AccessSetting.lowStimulation.key('wellness'), 'wellness.low_stimulation');
@@ -66,6 +75,34 @@ void main() {
     expect(wellness.lineStrong, WellnessTokens.light.text2);
     final border = strong.inputDecorationTheme.border! as OutlineInputBorder;
     expect(border.borderSide.color, DutivaTokens.light.text1);
+  });
+
+  test('high contrast rebuilds component themes and keeps unrelated extensions', () {
+    final base = dutivaTheme(
+      DutivaTokens.light,
+      Brightness.light,
+    ).copyWith(extensions: const [DutivaTokens.light, _ExtraTheme(3)]);
+    final strong = highContrastTheme(base);
+    final tokens = strong.extension<DutivaTokens>()!;
+    expect(strong.extension<_ExtraTheme>()?.value, 3);
+    expect(
+      strong.outlinedButtonTheme.style?.side?.resolve({})?.color,
+      tokens.lineStrong,
+      reason: 'button borders come from the contrasted tokens, not the captured originals',
+    );
+    expect(strong.chipTheme.side?.color, tokens.lineStrong);
+  });
+
+  test('high contrast keeps Wellness its own theme while strengthening it', () {
+    final base = wellnessTheme(WellnessTokens.light, Brightness.light);
+    final strong = highContrastTheme(base);
+    expect(strong.extension<DutivaTokens>()!.text2, DutivaTokens.light.text1);
+    expect(strong.extension<WellnessTokens>()!.text2, WellnessTokens.light.text1);
+    expect(strong.textTheme.titleLarge?.fontFamily, base.textTheme.titleLarge?.fontFamily);
+    expect(
+      strong.appBarTheme.titleTextStyle?.fontFamily,
+      base.appBarTheme.titleTextStyle?.fontFamily,
+    );
   });
 
   testWidgets('high contrast follows the setting or the device once, at the root', (tester) async {
@@ -159,6 +196,17 @@ void main() {
       ),
     );
     expect(find.text('Inside'), findsNothing);
+    expect(
+      tester.getSemantics(find.byKey(const ValueKey('more'))),
+      matchesSemantics(
+        label: 'More',
+        isButton: true,
+        isFocusable: true,
+        hasExpandedState: true,
+        hasTapAction: true,
+        hasFocusAction: true,
+      ),
+    );
     expect(find.byKey(const ValueKey('disclosure-more')), findsOneWidget);
     expect(find.byKey(const ValueKey('more-closed')), findsOneWidget);
     expect(find.byKey(const ValueKey('capped-list-things')), findsOneWidget);
@@ -167,6 +215,18 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('more')));
     await tester.pump();
     expect(find.byKey(const ValueKey('more-open')), findsOneWidget);
+    expect(
+      tester.getSemantics(find.byKey(const ValueKey('more'))),
+      matchesSemantics(
+        label: 'More',
+        isButton: true,
+        isFocusable: true,
+        hasExpandedState: true,
+        isExpanded: true,
+        hasTapAction: true,
+        hasFocusAction: true,
+      ),
+    );
     expect(find.text('Inside'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('things')));
     await tester.pump();

@@ -140,12 +140,12 @@ class _SignInScreenState extends State<SignInScreen> {
           border: Border.all(color: t.line.withValues(alpha: 0.7)),
           boxShadow: [
             BoxShadow(
-              color: t.scrim.withValues(alpha: 0.03),
+              color: t.shadow.withValues(alpha: 0.03),
               offset: const Offset(0, 1),
               blurRadius: 2,
             ),
             BoxShadow(
-              color: t.scrim.withValues(alpha: 0.2),
+              color: t.shadow.withValues(alpha: 0.2),
               offset: const Offset(0, 18),
               blurRadius: 40,
               spreadRadius: -24,

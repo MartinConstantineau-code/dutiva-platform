@@ -150,4 +150,27 @@ void main() {
     expect(theme.colorScheme.secondaryContainer, DutivaTokens.light.signalSoft);
     expect(theme.chipTheme.selectedColor, DutivaTokens.light.signalSoft);
   });
+  testWidgets('a missing DutivaTokens extension follows the surrounding brightness', (
+    tester,
+  ) async {
+    late BuildContext context;
+    for (final brightness in Brightness.values) {
+      await tester.pumpWidget(
+        MaterialApp(
+          key: ValueKey(brightness),
+          theme: brightness == Brightness.dark ? ThemeData.dark() : ThemeData.light(),
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(
+        DutivaTokens.of(context).floor,
+        brightness == Brightness.dark ? DutivaTokens.dark.floor : DutivaTokens.light.floor,
+      );
+    }
+  });
 }

@@ -116,7 +116,7 @@ class _AgentCeilingEditorState extends State<AgentCeilingEditor> {
                 decoration: InputDecoration(labelText: context.t(AgentText.kinds[kind]!)),
                 items: [
                   DropdownMenuItem(value: 'each', child: Text(context.t(widget.each))),
-                  for (final level in const ['suggest', 'off'])
+                  for (final level in const ['suggest', 'prepare', 'off'])
                     DropdownMenuItem(value: level, child: Text(context.t(AgentText.caps[level]!))),
                 ],
                 onChanged: _busy ? null : (v) => _change(kind, v),

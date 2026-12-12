@@ -1,10 +1,11 @@
-/// Dutiva Wellness's design tokens and theme: colour, shape, type, spacing
-/// and motion for every Wellness client, generated from
-/// `tokens/wellness.json`, and [wellnessTheme] over them.
+/// Dutiva Wellness's tokens and theme. `tokens/wellness.json` is a feature
+/// overlay on the shared base (ADR-0017): shared surfaces, roles, shape,
+/// spacing, layout and motion come from `dutiva.json`, while Wellness keeps
+/// only its hero art, mood colours, `artTint` and Lora title face.
 ///
-/// A separate library from Invest's ([DutivaTokens] in
-/// `dutiva_design.dart`): the products have different palettes and colour
-/// roles, and a Wellness app imports only its own.
+/// A separate library because the Wellness feature tokens and Mira's
+/// palette are Wellness's own; [wellnessTheme] itself is [dutivaTheme] with
+/// those distinctions over it.
 library;
 
 import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
@@ -78,6 +79,10 @@ ThemeData wellnessTheme(WellnessTokens t, Brightness brightness) {
         goldSoft: t.goldSoft,
         clay: t.clay,
         claySoft: t.claySoft,
+        shadow: t.shadow,
+        // Invest's gold atmosphere is its own overlay, never inherited here:
+        // Wellness's ambient pools are stilled.
+        ambient: Colors.transparent,
       );
   final shared = dutivaTheme(sharedTokens, brightness);
   final text = shared.textTheme;

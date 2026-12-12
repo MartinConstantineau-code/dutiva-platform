@@ -93,7 +93,7 @@ Future<List<String>> _brokenStagedPngs() async {
 
 /// Each web app and the token its page is painted with.
 const _apps = {
-  'wellness': 'bg',
+  'wellness': 'floor',
   'invest': 'floor',
   'hr': 'floor',
   'press': 'floor',

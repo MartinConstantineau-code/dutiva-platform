@@ -34,7 +34,9 @@ class MiraConversation extends ChangeNotifier {
     required this.preview,
     this.addGuideLine,
     this.device = const NoDeviceAi(),
-  });
+  }) {
+    _watchDraft();
+  }
 
   final CorePort _core;
 
@@ -49,6 +51,16 @@ class MiraConversation extends ChangeNotifier {
   final bool preview;
 
   final draft = TextEditingController();
+  bool _sendableDraft = false;
+
+  void _draftChanged() {
+    final sendable = draft.text.trim().isNotEmpty;
+    if (sendable == _sendableDraft) return;
+    _sendableDraft = sendable;
+    notifyListeners();
+  }
+
+  void _watchDraft() => draft.addListener(_draftChanged);
 
   /// Photos picked for the next message (at most three), as picked: the
   /// core re-encodes them when they go.

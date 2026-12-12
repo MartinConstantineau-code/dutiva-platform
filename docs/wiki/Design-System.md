@@ -3,13 +3,13 @@
 Back to [Home](Home.md). Colour, type, shape, spacing and motion for
 every Dutiva client (`packages/dutiva_design`).
 
-Every app is moving to one shared base
-([ADR-0017](../adr/0017-one-shared-look.md), accepted 2026-11-22, not
-built beyond its first step): Invest's role names, Invest's dark moss,
-one green, the platform's own font, and Invest's web on the calm
-palette. Step 1 is in: the shared base is `tokens/dutiva.json`, which
-Invest and HR read; Wellness still has its own file until step 2. An agent redesigning any app starts at
-[Unifying the look](Unifying-the-Look.md).
+Every app uses one shared base
+([ADR-0017](../adr/0017-one-shared-look.md), build-order steps 1 and 2
+built): Invest's role names, the shared dark moss ladder, one green,
+the shared shapes and type scale, and the platform's own font. The
+shared base is `tokens/dutiva.json`; Invest and HR read it directly,
+and Wellness reads it with only its permitted feature layer. An agent
+redesigning any app starts at [Unifying the look](Unifying-the-Look.md).
 
 ## One token source, every client
 
@@ -25,8 +25,8 @@ writes each client's constants:
 
 | Source | Flutter | Compose (Wear OS now, Android XR later) | Swift (watchOS, visionOS) |
 |---|---|---|---|
-| `dutiva.json` + `invest.json` | `lib/src/tokens.g.dart`, in `dutiva_design.dart`: `DutivaTokens`, `Radii`, `TypeScale`, `Space`, `Fonts`, `Motion` | `native/kotlin/ca/dutiva/design/DutivaTokens.kt` | `native/swift/DutivaTokens.swift` |
-| `wellness.json` | `lib/src/wellness_tokens.g.dart`, in `wellness.dart`: `WellnessTokens`, `WellnessRadii`, `WellnessTypeScale` and the rest | `native/wellness/kotlin/ca/dutiva/design/WellnessTokens.kt`, a folder of its own so the Invest watch app does not compile it | `native/wellness/swift/WellnessTokens.swift`, likewise |
+| `dutiva.json` + `invest.json` | `lib/src/tokens.g.dart`, in `dutiva_design.dart`: `DutivaTokens`, `Radii`, `TypeScale`, `Space`, `Motion` | `native/kotlin/ca/dutiva/design/DutivaTokens.kt` | `native/swift/DutivaTokens.swift` |
+| `dutiva.json` + `wellness.json` | `lib/src/wellness_tokens.g.dart`, in `wellness.dart`: `WellnessTokens`, `WellnessRadii`, `WellnessTypeScale` and the rest | `native/wellness/kotlin/ca/dutiva/design/WellnessTokens.kt`, a folder of its own so the Invest watch app does not compile it | `native/wellness/swift/WellnessTokens.swift`, likewise |
 | `hr.json` (shares every token, ADR-0019) | `lib/src/hr_tokens.g.dart`, in `hr.dart`: `HrFonts`, HR's one token of its own (Lora for titles); `hrTheme` is the shared theme with titles in Lora. Every colour is read from `DutivaTokens.of` | none | none |
 | `mira.json` | `lib/src/mira_tokens.g.dart`, a part of `wellness.dart`: `MiraInk` (one name per colour of Mira and her room) and `MiraPalette`, a theme extension with the **day room** (light theme) and the **evening room** (dark theme). Her skin, hair and clothes are the same in both; the evening room is the day's room colours dimmed, the lamp and window glow its own. `wellnessTheme` installs the one for its brightness. Every colour `tool/gen_mira.dart` draws is a name here | none | none |
 
@@ -47,33 +47,29 @@ on Apple platforms:
   semantic name; Invest's has `status(_:)`, the same mapping as Dart and
   Kotlin.
 - `DutivaTokens.Radius`, `Size`, `Space` and `Layout` hold points as
-  `Double`, `Font` the family names, and `Motion` each duration as a
-  Swift `Duration`.
+  `Double`, and `Motion` each duration as a Swift `Duration`. A product
+  with a permitted title face (Wellness's Lora) has its own `Font`
+  constants; the shared base has no text font because text uses the
+  platform's own.
 
 The Swift check (`bindings/uniffi/swift-check`, the `DesignTokenTests`
 suite) compares every colour in both themes and the scales against the
 JSON, on Linux with Swift 6.4.2. No Apple app uses the Swift output yet,
 and it has not been built with Xcode.
 
-The rest of this page is Invest's: its `docs/BRAND.md` is the spec and
-its `src/styles/tokens.css` the web implementation. The brand calls the
-look "obsidian terminal": a dark, quiet instrument console where the
-numbers are what glow. Wellness's are [below](#wellness).
-
 ## Rules
 
-From Invest's `BRAND.md`, and enforced where a test can:
+Enforced where a test can:
 
 - **Semantic tokens, never literals.** Screens read colours through
   `DutivaTokens.of(context)` by meaning (`panel`, `text2`, `neg`), never
   as hex values, and never branch on the theme.
-- **Two designed themes.** Dark is the signature; light is a designed
-  peer, not an inversion. Verify every screen in both.
+- **Two designed themes.** Light and dark are designed peers, neither
+  an inversion of the other. Verify every screen in both.
 - **The contrast floor** (`test/tokens_test.dart`, both themes): every
   text and status colour holds 4.5:1 on every surface rung; control
   borders (`lineStrong`) hold 3:1; labels on filled controls (`onFill`)
-  hold 4.5:1 on every fill. The test's maths reproduces the ratios
-  `BRAND.md` publishes (4.72:1, 4.57:1).
+  hold 4.5:1 on every fill.
 - **One accent.** `signal` owns interaction: links, focus, primary
   actions, selections. Status colours carry status only.
 - **A move carries its sign.** A delta always shows `+` or `−`; hue
@@ -83,9 +79,7 @@ From Invest's `BRAND.md`, and enforced where a test can:
   dialogs and sheets 28 px. This is the founder's decision (2026-11-10),
   for the native apps and the web alike. Invest's `BRAND.md` records it
   as decision D37 in `EXPERIENCE.md`, with the same radius scale, and it
-  replaces the old near-square rule. The web follows it through the
-  same four tokens in its `tokens.css` (`rounded-field`, `-panel`,
-  `-sheet`, `-pill`).
+  replaces the old near-square rule.
 - **Motion is functional:** short, and the platform's own page
   transitions (predictive back on Android, Cupertino on iOS).
 - **Icons** come from `lucide_icons_flutter` only. No emoji anywhere.
@@ -143,7 +137,7 @@ first. The tokens set the look; the platform sets the behaviour.
 | System bars | Edge to edge, bar icons styled per theme | Done (`systemBarsFor`, edge-to-edge at start) |
 | Keyboard and bars | Sheets and forms clear of both | Done (tested at a 400 px keyboard and a 64 px navigation bar) |
 | Touch targets | At least 48 px | Done: buttons are 48 px tall; Material pads smaller hit areas to 48 |
-| Type | The platform's own fonts, tabular figures for money; a product's title face where ADR-0017 allows one | Invest: done, the system font throughout (money with tabular figures). HR: the platform font, with Lora for page and card titles (`hrTheme`, `hrDisplay`; the founder's decision, 2026-11-22). Wellness: the bundled DM Sans, with Lora for titles (the founder's direction, 2026-11-19, replacing Newsreader and the platform font) |
+| Type | The platform's own fonts, tabular figures for money; a product's title face where ADR-0017 allows one | Invest: done, the system font throughout (money with tabular figures). HR: the platform font, with Lora for page and card titles (`hrTheme`, `hrDisplay`; the founder's decision, 2026-11-22). Wellness: the platform font, with Lora for titles only (ADR-0017 step 2) |
 
 ## Colour tokens
 
@@ -166,13 +160,14 @@ first. The tokens set the look; the platform sets the behaviour.
 | `info` | In flight, informational | `#A9C2E8` | `#13294E` |
 | `onFill` | Label on a filled control | `#0F1B14` | `#FFFFFF` |
 | `scrim` | Behind a modal | black at 72% | `#0A1730` at 45% |
-| `ambient` | A faint gold warmth over the floor | `#D9B95A` at 5% | `#D4AF37` at 8% |
+| `shadow` | The soft card shadow tone | `#323C28` | `#0A1730` |
 | `navy`, `navySoft` | Every app: the ink accent (a thread's knots, a meter's fill); its wash | `#A9C2E8`, at 14% | `#13294E`, at 8% |
 | `gold`, `goldSoft` | Every app: care moments, the decisions about a person (text, a card's edge); its fill | `#D9B85C`, `#1F281B` | `#7A5F10`, `#F3E5B8` |
 | `clay`, `claySoft` | Every app: a warm highlight; its fill | `#CF9070`, `#36261B` | `#8E5235`, `#F0DFD0` |
 
-`ambient` is Invest's own; every other row is the shared base
-(`dutiva.json`), the one palette every app uses (ADR-0017, Amended).
+Every row above is the shared base (`dutiva.json`), the one palette
+every app uses (ADR-0017, Amended). Invest's token file adds only
+`ambient`, its faint gold warmth over the floor.
 
 These are the calm palette (the founder's choice, 2026-11-20,
 [ADR-0013](../adr/0013-invest-steadying.md)), drawn from
@@ -182,8 +177,9 @@ watch). The tightest pairs: `text3` on `void` in light (5.0:1),
 `text3` on `raised` and `lineStrong` on `raised` in dark (6.69:1,
 3.76:1); `tokens_test.dart` measures every one.
 
-`DutivaTokens.of` falls back to `dark` when a theme carries no tokens.
-Themes switch without blending the two palettes.
+`DutivaTokens.of` follows the surrounding theme's brightness when a
+theme carries no tokens. Themes switch without blending the two
+palettes.
 
 ## Status colours
 
@@ -227,15 +223,13 @@ failure.
 | `TypeScale.heroSmall` | 28 | A secondary hero figure (cash across accounts) |
 | `TypeScale.hero` | 32 | The hero figure (an account's balance) |
 
-The web uses two faces: **Inter** (`Fonts.text`) for chrome and prose,
-and **JetBrains Mono** (`Fonts.data`) for data values. The native apps
-use **the platform's own font** instead (SF Pro, Roboto), as AGENTS.md
-asks: the founder's decision, 2026-11-11. Neither face is bundled, and
-the token names stay for the web. Data values go through
-`dataStyle(size:, color:, weight:)`: the system font with tabular
-figures, so columns of money line up. It does not fall back to the
-system monospace, which on Android reads as typewriter text (seen on the
-emulator, 2026-11-10).
+Every app and site uses **the platform's own font** for chrome, prose
+and data (SF Pro, Roboto, or the system-ui stack in a browser), as
+ADR-0017 decides. Inter, JetBrains Mono and DM Sans are retired and are
+not bundled. Data values go through `dataStyle(size:, color:, weight:)`:
+the system font with tabular figures, so columns of money line up. It
+does not fall back to the system monospace, which on Android reads as
+typewriter text (seen on the emulator, 2026-11-10).
 
 ## Shape, spacing, layout, motion
 
@@ -354,8 +348,8 @@ Each app's `test/desktop_test.dart` checks them at a wide window.
 - **System bars:** `systemBarsFor(brightness)` gives transparent bars
   with icons that read on the theme; the app sets it at its root and in
   the app bar theme.
-- **Type:** Material 2021 typography at the sizes above, in `Fonts.text`,
-  coloured `text1`.
+- **Type:** Material 2021 typography at the sizes above, in the
+  platform's own font, coloured `text1`.
 
 The app passes `dutivaTheme(DutivaTokens.light, Brightness.light)` and
 the dark equivalent to `MaterialApp`, and the member picks the mode on
@@ -369,65 +363,34 @@ the watch uses the signature theme only ([Wear OS](Wear-OS.md)).
 
 ## Wellness
 
-`package:dutiva_design/wellness.dart`, from `tokens/wellness.json`,
-ported from the Wellness repo's `src/index.css` (commit `995b633`). The
-web calls it "calm & organic": warm cream, sage and clay in light, deep
-moss in dark. The founder kept it (2026-11-18): the November 18 palette
-(navy, metallic gold, a brighter green, a green-charcoal page) was undone,
-and its role names stay on the original colours. Before the prototype's
-light palette (below), two light colours were a shade darker than the
-web's to hold 4.5:1 on `surface2`. Its colour roles are its own, not
-Invest's; the table is `tokens/wellness.json` as it is:
+`package:dutiva_design/wellness.dart`, from `tokens/wellness.json`, is
+now the shared base with Wellness's permitted feature layer (ADR-0017,
+build order step 2). The old parallel palette and role names are gone:
+`floor`, `panel`, `line`, `text1`, `signal`, shape, spacing, layout,
+motion and status behaviour are the shared base's, in both themes.
+`wellnessTheme` builds on `dutivaTheme`; it is not a separate component
+theme.
 
-| Token | Use | Dark | Light |
-|---|---|---|---|
-| `bg` | The page | `#141A13` | `#FDF8EC` |
-| `surface` | Cards, sheets | `#1D251B` | `#FFFEF9` |
-| `surface2` | Sunken areas | `#10160E` | `#F7EEDA` |
-| `header` | The header (and hero surfaces): the page colour | `#141A13` | `#FDF8EC` |
-| `text`, `text2`, `text3` | Primary, secondary, muted text | `#E9E7DA`, `#A6AF97`, `#8A947E` | `#18233A`, `#3D4A63`, `#5F6A80` |
-| `border`, `borderStrong` | Hairlines; control edges | `#2D382A`, `#66755D` | `#DDDBD4`, `#868C99` |
-| `accent`, `accentStrong` | Sage: actions, selection; pressed | `#93AF8B`, `#ABC5A2` | `#3A744A`, `#27573A` |
-| `accentFg`, `accentSoft` | Label on a filled button; the sage wash | `#141A13`, `#28351F` | `#FFFFFF`, `#DDEBD6` |
-| `clay`, `claySoft` | The warm second accent; its wash | `#CF9070`, `#36261B` | `#955738`, `#F0DFD0` |
-| `gold`, `goldSoft` | The gold accent; Mira's panels (dark: a moss a step above the surface, 2026-11-20) | `#D9B85C`, `#1F281B` | `#8A6D14`, `#F3E5B8` |
-| `field` | Input fill | `#1D251B` | `#FFFEF9` |
-| `shadow` | The soft card's shadow tone, at 3% and 20% | `#323C28` | `#0A1730` |
-| `glow1`-`glow3` | The ambient light behind member surfaces: equal to the page in both themes, so the page is one even colour (dark lost its olive-brown pools, 2026-11-20) | `#141A13` | `#FDF8EC` |
+What remains Wellness's own is deliberate:
 
-- **No status colours.** Soft counts only: nothing is scored or flagged.
-- **Rounder than Invest,** as the web already is: the brand mark 12,
-  fields 16, cards 24, the largest surfaces 32, buttons and chips pills.
-- **The prototype's look since 2026-11-19**
-  ([ADR-0010](../adr/0010-wellness-home-grove.md), decision 4): light is
-  the prototype's palette (cream, paper, navy ink, forest green, gold),
-  dark stays the deep moss; cards lift on a soft shadow; `GoldButton`
-  draws the gold pill. Where the lines above say sage and clay lead,
-  that now holds for dark only.
-- **Home's hero** (`hero*` colours, `WellnessRadii.hero`, `heroFrame`,
-  `heroFramePhone`): the dark fade under the words, the pale text, the
-  gold rule and frame, the same in both themes since they sit on the
-  painting. **Mood colours** (`mood1` to `mood5`, `moodUnsure`) are the
-  check-in's dots. **`danger`** is for Report and nothing decorative.
-- **Two faces,** both OFL, bundled in `dutiva_design` from
-  github.com/google/fonts: **DM Sans** for chrome and prose (four fixed
-  weights, `wellnessTextFamily`) and **Lora** for page and card titles
-  (`fonts/Lora.ttf` and `fonts/Lora-Italic.ttf`, unmodified variable
-  files). `wellnessDisplay` sets Lora's weight (500) through
-  `wellnessDisplayFamily`; the platform's serif covers what it cannot
-  draw. `registerWellnessFontLicenses()` puts its licence on the app's
-  licence page.
-- **Type** runs from 12 (labels) through 15 (body) and 17 (reading) to
-  20, 30 and 36 for card, section and page titles, and 24 for the
-  sign-in card's title.
-- **Motion:** 150 ms for small changes; content settles in over 500 ms.
+- **Feature art and mood colour:** the Home hero (`hero*` colours and
+  radii), the check-in mood dots (`mood1` to `mood5`, `moodUnsure`),
+  and `artTint` for the paintings.
+- **Lora titles only.** Body and controls use the platform font. Lora
+  and its OFL licence remain bundled in `dutiva_design`;
+  `registerWellnessFontLicenses()` puts its licence on the app's
+  licence page. DM Sans is retired.
+- **Feature type sizes** for the sign-in/title and hero treatment
+  (`titleLarge`, `heading`, `page`, `hero*`, `tagline`); ordinary body,
+  labels and data use the shared scale.
 - **One reading column,** 720 (`wellnessReadingColumn`).
-- **Contrast** (`test/wellness_tokens_test.dart`, both themes): text,
-  accent and clay at 4.5:1 on the page, surfaces and fields; control
-  edges at 3:1; button labels at 4.5:1 resting and pressed. Two light
-  pairs fall short in the web's own palette and are pinned as known
-  gaps: `accent` on `surface2` (4.24:1) and `clay` on `surface2`
-  (4.36:1). Fix them in the web's `index.css` first, then here.
-- **Not ported yet:** the time-of-day atmospheres (morning, afternoon,
-  evening, night glows) and a Wellness theme builder; both come with
-  `apps/wellness`.
+
+The ambient atmosphere is intentionally plain: the founder stilled the
+glow pools, so low stimulation has no extra glow to remove. Content
+motion is the shared short motion; the old 500 ms `settle` token is
+retired.
+
+`test/wellness_tokens_test.dart` measures the contrast floor in both
+themes. Translucent washes are measured over the surface they paint;
+no known contrast gaps are pinned. The tests also verify that the
+Wellness theme is the shared native theme with Lora titles.

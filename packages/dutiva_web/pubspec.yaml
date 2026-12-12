@@ -14,6 +14,7 @@ dependencies:
     sdk: flutter
   dutiva_bridge:
     path: ../dutiva_bridge
+  # Shared spacing tokens for the install card (no literal dimensions).
   dutiva_design:
     path: ../dutiva_design
   dutiva_l10n:

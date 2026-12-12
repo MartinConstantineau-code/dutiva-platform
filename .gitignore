@@ -57,3 +57,7 @@ Thumbs.db
 
 # JavaScript test harness dependencies
 node_modules/
+
+# Python test harness bytecode
+__pycache__/
+*.py[cod]

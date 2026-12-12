@@ -218,7 +218,6 @@ class _ActionCardState extends State<ActionCard> {
                     context.t(a.writes ? HrActions.tierWrite : HrActions.tierRead),
                     overflow: TextOverflow.ellipsis,
                   ),
-                  visualDensity: VisualDensity.compact,
                 ),
               ),
             ],

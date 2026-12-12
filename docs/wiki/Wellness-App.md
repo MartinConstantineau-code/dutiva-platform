@@ -89,10 +89,10 @@ conversations still are.
 | `strings.dart` | The 187 native-only strings, all `[FR self-authored]` (listed for review in [docs/review/french.md](../review/french.md)); everything else comes from `package:dutiva_l10n/wellness.dart`. |
 
 The theme is `wellnessTheme` from `package:dutiva_design/wellness.dart`
-([Design system](Design-System.md#wellness)): sage owns interaction,
-clay is the warm second accent and the colour of a problem, cards are
-paper on the page, titles in the display face (Lora) and the rest in DM Sans; in light the
-palette is the prototype's (ADR-0010, decision 4).
+([Design system](Design-System.md#wellness)): the shared base's palette,
+roles, controls, shapes, motion and platform text, with Lora only for
+titles and Wellness's hero, mood and painting tint as feature colours
+(ADR-0017, build-order step 2).
 
 ## The check-in
 
@@ -657,7 +657,7 @@ The launcher icon is a sprout before a low sun, on a hill, on sage
 (redrawn 2026-11-29; the master is `packages/dutiva_design/marks/wellness.svg`): an adaptive icon (`mipmap-anydpi-v26`, vector foreground) with a
 themed variant for Android 13's tinted icons, and bitmaps for Android 7
 and iOS drawn by `tool/brand_icons.py`. The launch screen is the app's
-own background (`#FDF8EC`, dark `#141A13`, the tokens' `bg`; the window behind the app uses it too, so a resize never flashes white) with the mark: the system
+own background (`#FDF8EC`, dark `#0F1B14`, the shared base's `floor`; the window behind the app uses it too, so a resize never flashes white) with the mark: the system
 splash on Android 12 and later, a layer list before, a storyboard colour
 asset on iOS. Seen on the Android 17 emulator.
 

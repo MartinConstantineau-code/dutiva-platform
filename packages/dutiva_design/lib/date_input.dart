@@ -74,7 +74,9 @@ class DateInput extends StatefulWidget {
   /// invalid date therefore never leaves a hidden valid one in the parent.
   final ValueChanged<String?> onChanged;
 
-  /// The visible validity, when a form also needs it to gate submission.
+  /// The visible error state: true while a complete invalid date is shown.
+  /// Empty text is not judged here, since whether a date is required belongs
+  /// to the form.
   final ValueChanged<bool>? onValidityChanged;
 
   /// Change this to replace or clear the typed text from outside even when
@@ -109,7 +111,7 @@ class _DateInputState extends State<DateInput> {
       _replace(v);
       return;
     }
-    if (v != old.value) {
+    if (v != (old.value ?? '')) {
       // A null immediately caused by this field's own invalid text must not
       // erase what the person is typing. Any other parent change owns it.
       final echo = v.isEmpty && _expectNullEcho;
@@ -120,13 +122,22 @@ class _DateInputState extends State<DateInput> {
 
   void _replace(String value) {
     _field.text = value;
-    _setWrong(false);
+    // A controlled reset happens while the parent is rebuilding this field;
+    // its validity state reaches it after that build, never inside it.
+    _setWrong(false, defer: true);
   }
 
-  void _setWrong(bool wrong) {
+  void _setWrong(bool wrong, {bool defer = false}) {
     if (_wrong == wrong) return;
     _wrong = wrong;
-    widget.onValidityChanged?.call(wrong);
+    void report() => widget.onValidityChanged?.call(wrong);
+    if (!defer) {
+      report();
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _wrong == wrong) report();
+    });
   }
 
   @override

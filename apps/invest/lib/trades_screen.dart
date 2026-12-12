@@ -315,10 +315,7 @@ Widget _heading(BuildContext context, Msg label, {int? count}) {
         ),
         if (count != null) ...[
           const SizedBox(width: Space.sm),
-          Chip(
-            label: Text('$count', style: tabularFigures),
-            visualDensity: VisualDensity.compact,
-          ),
+          Chip(label: Text('$count', style: tabularFigures)),
         ],
       ],
     ),

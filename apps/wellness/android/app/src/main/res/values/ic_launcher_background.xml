@@ -3,7 +3,7 @@
     <!-- The mark's ground, sage (packages/dutiva_design/marks/wellness.svg). -->
     <color name="ic_launcher_background">#5C7A57</color>
     <!-- The launch screen and the window behind the app (seen while a
-         window or bubble resizes): the app's own page colour, `bg` in
-         dutiva_design's wellness tokens, light and dark. -->
+         window or bubble resizes): the shared page colour, `floor` in
+         dutiva_design's base tokens, light and dark. -->
     <color name="launch_background">#FDF8EC</color>
 </resources>

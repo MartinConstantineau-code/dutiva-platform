@@ -54,6 +54,7 @@ public struct WellnessColors: Hashable, Sendable {
     public let goldSoft: WellnessColor
     public let clay: WellnessColor
     public let claySoft: WellnessColor
+    public let shadow: WellnessColor
     public let heroTop: WellnessColor
     public let heroGround: WellnessColor
     public let heroText: WellnessColor
@@ -118,6 +119,7 @@ public enum WellnessTokens {
         goldSoft: WellnessColor(argb: 0xFF1F281B),
         clay: WellnessColor(argb: 0xFFCF9070),
         claySoft: WellnessColor(argb: 0xFF36261B),
+        shadow: WellnessColor(argb: 0xFF323C28),
         heroTop: WellnessColor(argb: 0xFF141A13),
         heroGround: WellnessColor(argb: 0xFF0C120B),
         heroText: WellnessColor(argb: 0xFFFDF8EC),
@@ -159,6 +161,7 @@ public enum WellnessTokens {
         goldSoft: WellnessColor(argb: 0xFFF3E5B8),
         clay: WellnessColor(argb: 0xFF8E5235),
         claySoft: WellnessColor(argb: 0xFFF0DFD0),
+        shadow: WellnessColor(argb: 0xFF0A1730),
         heroTop: WellnessColor(argb: 0xFF0A1730),
         heroGround: WellnessColor(argb: 0xFF060E1E),
         heroText: WellnessColor(argb: 0xFFFDF8EC),

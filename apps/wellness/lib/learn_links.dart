@@ -70,12 +70,7 @@ class LearnLinks extends StatelessWidget {
             S.learnLibrary,
             () => LibraryScreen(vault: vault),
           ),
-          Divider(
-            height: 1,
-            indent: WellnessSpace.lg,
-            endIndent: WellnessSpace.lg,
-            color: t.line,
-          ),
+          Divider(height: 1, indent: WellnessSpace.lg, endIndent: WellnessSpace.lg, color: t.line),
           door(
             'knowledge',
             knowledgeIcon,

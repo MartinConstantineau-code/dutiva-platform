@@ -861,7 +861,7 @@ class _AgentLogScreenState extends State<AgentLogScreen> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
+            constraints: const BoxConstraints(maxWidth: readingColumn),
             child: ListView(padding: const EdgeInsets.all(Space.lg), children: [body]),
           ),
         ),
