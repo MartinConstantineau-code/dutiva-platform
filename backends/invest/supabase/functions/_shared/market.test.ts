@@ -127,6 +127,23 @@ Deno.test("quoteFromChart keeps closes aligned with their trading dates", () => 
   assertEquals(q?.stats?.closes30d, [10, 12]);
 });
 
+Deno.test("quoteFromChart keeps a longer benchmark history out of one-year technicals", () => {
+  const closes = Array.from({ length: 300 }, (_, i) => i + 1);
+  const start = Date.parse("2025-01-01T14:30:00Z") / 1000;
+  const q = quoteFromChart("XEQT.TO", {
+    chart: {
+      result: [{
+        meta: { regularMarketPrice: 300, currency: "CAD" },
+        timestamp: closes.map((_, i) => start + i * 86_400),
+        indicators: { quote: [{ close: closes }] },
+      }],
+    },
+  });
+  assertEquals(q?.history?.length, 300);
+  assertEquals(q?.stats?.week52Low, "49");
+  assertEquals(q?.stats?.week52High, "300");
+});
+
 Deno.test("benchmark sync writes nothing when the mark was not verified", () => {
   const rows = benchmarkRowsForSync(
     "XEQT.TO",

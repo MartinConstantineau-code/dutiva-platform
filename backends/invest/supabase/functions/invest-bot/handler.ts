@@ -75,7 +75,13 @@ import {
   requireAccess,
   serviceClient,
 } from "../_shared/db.ts";
-import { benchmarkRowsForSync, fetchQuote, markFresh, type Quote } from "../_shared/market.ts";
+import {
+  benchmarkRowsForSync,
+  fetchQuote,
+  markFresh,
+  type Quote,
+  type YahooRange,
+} from "../_shared/market.ts";
 import {
   answerDecision,
   charterPass,
@@ -145,6 +151,7 @@ async function syncMarks(
   symbols: { symbol: string; assetClass: string }[],
   snapshots: Map<string, MarketSnapshot>,
   force = false,
+  quoteRange: YahooRange = "1y",
 ): Promise<{
   fetched: number;
   warnings: string[];
@@ -169,7 +176,7 @@ async function syncMarks(
       usable.add(key);
       continue;
     }
-    const q = await fetchQuote(symbol, assetClass as never);
+    const q = await fetchQuote(symbol, assetClass as never, quoteRange);
     if (!q) {
       warnings.push(`mark_unavailable:${symbol}`);
       continue;
@@ -2373,6 +2380,8 @@ async function syncBenchmarks(sb: SupabaseClient): Promise<string[]> {
     "benchmarks",
     symbols.map((symbol) => ({ symbol, assetClass: "etf" })),
     existing,
+    false,
+    "2y",
   );
   const warnings = [...r.warnings];
   const now = new Date();
