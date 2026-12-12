@@ -85,7 +85,7 @@ class _TalkScreenState extends State<TalkScreen> {
           key: const ValueKey('talk-two-panes'),
           children: [
             SizedBox(width: 400, child: _inbox(context, two: true, open: open)),
-            VerticalDivider(width: 1, color: t.border),
+            VerticalDivider(width: 1, color: t.line),
             Expanded(
               child: KeyedSubtree(
                 key: ValueKey('talk-pane-${open ?? 'mira'}'),
@@ -147,12 +147,12 @@ class _TalkScreenState extends State<TalkScreen> {
             key: const ValueKey('talk-mira'),
             minTileHeight: 80,
             selected: two && open == null,
-            selectedTileColor: t.accentSoft,
+            selectedTileColor: t.signalSoft,
             contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
             leading: conversation.preview
                 ? CircleAvatar(
-                    backgroundColor: t.accentSoft,
-                    child: Icon(LucideIcons.sparkles, size: 18, color: t.accentStrong),
+                    backgroundColor: t.signalSoft,
+                    child: Icon(LucideIcons.sparkles, size: 18, color: t.signal),
                   )
                 : ClipOval(
                     child: SizedBox.square(
@@ -169,7 +169,7 @@ class _TalkScreenState extends State<TalkScreen> {
                   ),
             title: Text(
               context.t(WellnessCommon.mira),
-              style: TextStyle(fontWeight: FontWeight.w600, color: t.text),
+              style: TextStyle(fontWeight: FontWeight.w600, color: t.text1),
             ),
             subtitle: Text(
               last ?? context.t(WellnessCommon.talkWithMira),

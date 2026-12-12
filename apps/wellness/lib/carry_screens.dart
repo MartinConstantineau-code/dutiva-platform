@@ -90,7 +90,7 @@ class _SendSheetState extends State<_SendSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(context.t(CarryText.sendTitle), style: wellnessDisplay(size: 22, color: t.text)),
+            Text(context.t(CarryText.sendTitle), style: wellnessDisplay(size: 22, color: t.text1)),
             const SizedBox(height: WellnessSpace.md),
             // Exactly what leaves, nothing more.
             ConstrainedBox(
@@ -98,14 +98,14 @@ class _SendSheetState extends State<_SendSheet> {
               child: Container(
                 padding: const EdgeInsets.all(WellnessSpace.lg),
                 decoration: BoxDecoration(
-                  color: t.surface2,
+                  color: t.void_,
                   borderRadius: BorderRadius.circular(WellnessRadii.control),
                 ),
                 child: SingleChildScrollView(
                   child: SelectableText(
                     text,
                     key: const ValueKey('carry-out-text'),
-                    style: TextStyle(color: t.text, height: 1.6),
+                    style: TextStyle(color: t.text1, height: 1.6),
                   ),
                 ),
               ),

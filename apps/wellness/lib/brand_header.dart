@@ -33,7 +33,7 @@ class BrandHeader extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: t.gold, width: 1.5),
             ),
-            child: Icon(LucideIcons.sprout, size: 20, color: t.accentStrong),
+            child: Icon(LucideIcons.sprout, size: 20, color: t.signal),
           ),
         ),
         const SizedBox(width: WellnessSpace.md),
@@ -45,7 +45,7 @@ class BrandHeader extends StatelessWidget {
                 context.t(S.brand),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: wellnessDisplay(color: t.text),
+                style: wellnessDisplay(color: t.text1),
               ),
               Text(
                 context.t(S.tagline).toUpperCase(),

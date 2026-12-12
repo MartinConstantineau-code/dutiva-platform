@@ -78,10 +78,10 @@ class _CheckinRowState extends State<CheckinRow> {
       PageRouteBuilder<void>(
         transitionDuration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
-            : WellnessMotion.settle,
+            : WellnessMotion.fast,
         reverseTransitionDuration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
-            : WellnessMotion.settle,
+            : WellnessMotion.fast,
         pageBuilder: (context, animation, secondaryAnimation) => _CheckinViewer(
           core: widget.core,
           circles: circles,
@@ -185,16 +185,13 @@ class _Circle extends StatelessWidget {
                 padding: const EdgeInsets.all(2),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: opened ? t.border : t.accentStrong,
-                    width: opened ? 1 : 2,
-                  ),
+                  border: Border.all(color: opened ? t.line : t.signal, width: opened ? 1 : 2),
                 ),
                 child: CircleAvatar(
-                  backgroundColor: mine ? t.accentSoft : t.surface2,
+                  backgroundColor: mine ? t.signalSoft : t.void_,
                   child: Text(
                     mood.characters.first.toUpperCase(),
-                    style: TextStyle(color: t.accentStrong, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: t.signal, fontWeight: FontWeight.w700),
                   ),
                 ),
               ),
@@ -338,7 +335,7 @@ class _CheckinViewerState extends State<_CheckinViewer> {
     final wide = MediaQuery.sizeOf(context).width >= wellnessWideBreakpoint;
     return Scaffold(
       key: const ValueKey('checkin-viewer'),
-      backgroundColor: t.bg,
+      backgroundColor: t.floor,
       body: CallbackShortcuts(
         bindings: {
           const SingleActivator(LogicalKeyboardKey.arrowRight): () => _move(1),
@@ -501,7 +498,7 @@ class _CheckinPage extends StatelessWidget {
           Text(
             c.mood,
             textAlign: TextAlign.center,
-            style: wellnessDisplay(size: WellnessTypeScale.page, color: t.text),
+            style: wellnessDisplay(size: WellnessTypeScale.page, color: t.text1),
           ),
           if (c.line != null && c.line!.trim().isNotEmpty) ...[
             const SizedBox(height: WellnessSpace.lg),
@@ -510,7 +507,7 @@ class _CheckinPage extends StatelessWidget {
               child: Text(
                 c.line!,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: t.text, fontSize: WellnessTypeScale.title, height: 1.5),
+                style: TextStyle(color: t.text1, fontSize: WellnessTypeScale.title, height: 1.5),
               ),
             ),
           ],
@@ -525,7 +522,7 @@ class _CheckinPage extends StatelessWidget {
             FilledButton.tonalIcon(
               key: ValueKey('hold-checkin-${c.id}'),
               onPressed: busy ? null : onHold,
-              icon: Icon(LucideIcons.handHeart, size: 18, color: c.held ? t.accentStrong : null),
+              icon: Icon(LucideIcons.handHeart, size: 18, color: c.held ? t.signal : null),
               label: Text(context.t(S.actionHeld)),
             ),
         ],

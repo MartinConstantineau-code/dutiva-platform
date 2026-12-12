@@ -109,7 +109,7 @@ class _GlanceCardState extends State<GlanceCard> with AutomaticKeepAliveClientMi
                 Expanded(
                   child: Text(
                     context.t(WellnessToday.glanceTitle),
-                    style: wellnessDisplay(size: 20, color: t.text),
+                    style: wellnessDisplay(size: 20, color: t.text1),
                   ),
                 ),
                 if (!g.empty && details)
@@ -151,7 +151,7 @@ class _GlanceCardState extends State<GlanceCard> with AutomaticKeepAliveClientMi
                                           width: 6,
                                           height: 6,
                                           decoration: BoxDecoration(
-                                            color: t.borderStrong.withValues(alpha: 0.4),
+                                            color: t.lineStrong.withValues(alpha: 0.4),
                                             shape: BoxShape.circle,
                                           ),
                                         )
@@ -159,7 +159,7 @@ class _GlanceCardState extends State<GlanceCard> with AutomaticKeepAliveClientMi
                                           scale: 0.62 + d.mood! * 0.076,
                                           child: Container(
                                             decoration: BoxDecoration(
-                                              color: t.accent.withValues(
+                                              color: t.signal.withValues(
                                                 alpha: 0.22 + d.mood! * 0.13,
                                               ),
                                               shape: BoxShape.circle,
@@ -172,7 +172,7 @@ class _GlanceCardState extends State<GlanceCard> with AutomaticKeepAliveClientMi
                               Text(
                                 loc.narrowWeekdays[_day(d.day).weekday % 7],
                                 style: TextStyle(
-                                  color: i == 6 ? t.text : t.text3,
+                                  color: i == 6 ? t.text1 : t.text3,
                                   fontSize: WellnessTypeScale.label,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -249,7 +249,7 @@ class _Stat extends StatelessWidget {
                   width: 6,
                   height: 6,
                   decoration: BoxDecoration(
-                    color: v <= (d / 10).round() ? t.accent : t.border,
+                    color: v <= (d / 10).round() ? t.signal : t.line,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -257,7 +257,7 @@ class _Stat extends StatelessWidget {
           if (value.isNotEmpty)
             Text(
               value,
-              style: TextStyle(color: t.text, fontWeight: FontWeight.w500),
+              style: TextStyle(color: t.text1, fontWeight: FontWeight.w500),
             ),
         ],
       ),
@@ -410,7 +410,7 @@ class _YourDaysState extends State<YourDays> with AutomaticKeepAliveClientMixin 
       }
       Scrollable.ensureVisible(
         c,
-        duration: MediaQuery.disableAnimationsOf(c) ? Duration.zero : WellnessMotion.settle,
+        duration: MediaQuery.disableAnimationsOf(c) ? Duration.zero : WellnessMotion.fast,
         alignment: 0.1,
       );
       // A long lazy list can still be discovering its extent beneath the
@@ -560,7 +560,6 @@ class _YourDaysState extends State<YourDays> with AutomaticKeepAliveClientMixin 
                   key: ValueKey('discuss-${row.day}'),
                   style: TextButton.styleFrom(
                     foregroundColor: t.text2,
-                    visualDensity: VisualDensity.compact,
                     textStyle: const TextStyle(
                       fontSize: WellnessTypeScale.label,
                       fontWeight: FontWeight.w600,
@@ -585,7 +584,7 @@ class _YourDaysState extends State<YourDays> with AutomaticKeepAliveClientMixin 
                   if (c.mood != null || c.energy != null)
                     Text(
                       _checkinWords(context, c),
-                      style: TextStyle(color: t.text, fontWeight: FontWeight.w500),
+                      style: TextStyle(color: t.text1, fontWeight: FontWeight.w500),
                     ),
                   if (c.note case final n?)
                     Padding(
@@ -597,7 +596,7 @@ class _YourDaysState extends State<YourDays> with AutomaticKeepAliveClientMixin 
                       padding: const EdgeInsets.only(top: WellnessSpace.xs),
                       child: Text(
                         c.kept.join(' · '),
-                        style: TextStyle(color: t.accentStrong, fontSize: WellnessTypeScale.label),
+                        style: TextStyle(color: t.signal, fontSize: WellnessTypeScale.label),
                       ),
                     ),
                 ],
@@ -630,7 +629,7 @@ class _YourDaysState extends State<YourDays> with AutomaticKeepAliveClientMixin 
       key: const ValueKey('your-days'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(context.t(WellnessToday.daysTitle), style: wellnessDisplay(size: 24, color: t.text)),
+        Text(context.t(WellnessToday.daysTitle), style: wellnessDisplay(size: 24, color: t.text1)),
         const SizedBox(height: WellnessSpace.sm),
         KeyedSubtree(key: _composerKey, child: _composer(context)),
         if (vault.letter case final l?) ...[
@@ -672,7 +671,7 @@ class _YourDaysState extends State<YourDays> with AutomaticKeepAliveClientMixin 
           OutlinedButton.icon(
             key: const ValueKey('entry-open'),
             onPressed: widget.vault.preview ? null : () => setState(() => _writing = true),
-            icon: Icon(LucideIcons.penLine, size: 16, color: t.accentStrong),
+            icon: Icon(LucideIcons.penLine, size: 16, color: t.signal),
             label: Text(context.t(WellnessToday.entryOpen)),
           ),
           Text(
@@ -744,7 +743,7 @@ class _LetterCard extends StatelessWidget {
     final t = WellnessTokens.of(context);
     return Card(
       key: const ValueKey('letter'),
-      color: t.accentSoft.withValues(alpha: 0.45),
+      color: t.signalSoft.withValues(alpha: 0.45),
       child: Padding(
         padding: const EdgeInsets.all(WellnessSpace.xl),
         child: Column(
@@ -752,12 +751,12 @@ class _LetterCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(LucideIcons.sparkles, size: 14, color: t.accentStrong),
+                Icon(LucideIcons.sparkles, size: 14, color: t.signal),
                 const SizedBox(width: WellnessSpace.xs),
                 Text(
                   context.t(WellnessToday.letterTitle),
                   style: TextStyle(
-                    color: t.accentStrong,
+                    color: t.signal,
                     fontSize: WellnessTypeScale.label,
                     fontWeight: FontWeight.w700,
                   ),
@@ -765,7 +764,7 @@ class _LetterCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: WellnessSpace.md),
-            Text(letter.body, style: TextStyle(color: t.text, height: 1.7)),
+            Text(letter.body, style: TextStyle(color: t.text1, height: 1.7)),
             const SizedBox(height: WellnessSpace.md),
             Text(
               context.t(WellnessToday.letterNote),
@@ -841,7 +840,6 @@ class _EntryCardState extends State<_EntryCard> {
     final small = TextButton.styleFrom(
       foregroundColor: t.text2,
       textStyle: const TextStyle(fontSize: WellnessTypeScale.label, fontWeight: FontWeight.w500),
-      visualDensity: VisualDensity.compact,
     );
     return Card(
       child: Padding(
@@ -855,7 +853,7 @@ class _EntryCardState extends State<_EntryCard> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (draft == null)
-              Text(e.body, style: TextStyle(color: t.text, height: 1.6))
+              Text(e.body, style: TextStyle(color: t.text1, height: 1.6))
             else ...[
               TextField(
                 key: ValueKey('entry-edit-field-${e.id}'),
@@ -982,19 +980,19 @@ class _RecordDayEntry extends StatelessWidget {
               children: [
                 Text(
                   item.title,
-                  style: TextStyle(color: t.text, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: t.text1, fontWeight: FontWeight.w600),
                 ),
                 if (kind != null)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: t.accentSoft,
+                      color: t.signalSoft,
                       borderRadius: BorderRadius.circular(WellnessRadii.pill),
                     ),
                     child: Text(
                       context.t(kind),
                       style: TextStyle(
-                        color: t.accentStrong,
+                        color: t.signal,
                         fontSize: WellnessTypeScale.label,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1012,7 +1010,6 @@ class _RecordDayEntry extends StatelessWidget {
               key: ValueKey('day-record-discuss-${item.id}'),
               style: TextButton.styleFrom(
                 foregroundColor: t.text2,
-                visualDensity: VisualDensity.compact,
                 textStyle: const TextStyle(
                   fontSize: WellnessTypeScale.label,
                   fontWeight: FontWeight.w500,
@@ -1047,10 +1044,10 @@ class _MemoryDayEntry extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(LucideIcons.leaf, size: 16, color: t.accentStrong),
+            Icon(LucideIcons.leaf, size: 16, color: t.signal),
             const SizedBox(width: WellnessSpace.sm),
             Expanded(
-              child: Text(memory.text, style: TextStyle(color: t.text, height: 1.6)),
+              child: Text(memory.text, style: TextStyle(color: t.text1, height: 1.6)),
             ),
           ],
         ),

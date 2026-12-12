@@ -267,7 +267,7 @@ class _OwnVoiceScreenState extends State<OwnVoiceScreen> {
                 Text(
                   context.t(e),
                   key: const ValueKey('own-voice-error'),
-                  style: TextStyle(color: t.danger),
+                  style: TextStyle(color: t.neg),
                 ),
                 const SizedBox(height: WellnessSpace.md),
               ],

@@ -89,7 +89,7 @@ class _HabitsCardState extends State<HabitsCard> with AutomaticKeepAliveClientMi
               header: true,
               child: Text(
                 context.t(WellnessToday.habitsTitle),
-                style: wellnessDisplay(size: 20, color: t.text),
+                style: wellnessDisplay(size: 20, color: t.text1),
               ),
             ),
             const SizedBox(height: WellnessSpace.xs),
@@ -173,14 +173,14 @@ class _HabitsCardState extends State<HabitsCard> with AutomaticKeepAliveClientMi
                       Icon(
                         h.done ? LucideIcons.circleCheck : LucideIcons.circle,
                         size: 22,
-                        color: h.done ? t.accentStrong : t.text3,
+                        color: h.done ? t.signal : t.text3,
                       ),
                       const SizedBox(width: WellnessSpace.md),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(small ?? h.name, style: TextStyle(color: t.text)),
+                            Text(small ?? h.name, style: TextStyle(color: t.text1)),
                             if (small != null)
                               Text(
                                 '${h.name} · ${context.t(WellnessGuide.smallCounts)}',

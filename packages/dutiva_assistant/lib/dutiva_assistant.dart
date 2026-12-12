@@ -235,8 +235,12 @@ Future<void> _why(BuildContext context, AssistantHost host, AssistantLook look, 
                 onPressed: () async {
                   HapticFeedback.selectionClick();
                   Navigator.of(c).pop();
-                  await host.mute(p.id);
-                  if (context.mounted) _say(context, context.t(AgentText.muted));
+                  try {
+                    await host.mute(p.id);
+                    if (context.mounted) _say(context, context.t(AgentText.muted));
+                  } on Object catch (e) {
+                    if (context.mounted) _say(context, context.t(look.failure(e)));
+                  }
                 },
                 child: Text(c.t(AgentText.mute)),
               ),
@@ -250,13 +254,33 @@ Future<void> _why(BuildContext context, AssistantHost host, AssistantLook look, 
 
 /// The first-use question (decision 9): asked once, the three levels worded
 /// alike, none marked as the one to pick.
-class AgentQuestion extends StatelessWidget {
+class AgentQuestion extends StatefulWidget {
   const AgentQuestion({super.key, required this.host, required this.look});
   final AssistantHost host;
   final AssistantLook look;
 
   @override
+  State<AgentQuestion> createState() => _AgentQuestionState();
+}
+
+class _AgentQuestionState extends State<AgentQuestion> {
+  bool _busy = false;
+
+  Future<void> _choose(String level) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await widget.host.setAgentLevel(level);
+    } on Object catch (e) {
+      if (mounted) _say(context, context.t(widget.look.failure(e)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final look = widget.look;
     final text = Theme.of(context).textTheme;
     Widget choice(String level, Msg title, Msg body) => Padding(
       padding: const EdgeInsets.only(top: Space.sm),
@@ -267,10 +291,12 @@ class AgentQuestion extends StatelessWidget {
           padding: const EdgeInsets.all(Space.md),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.panel)),
         ),
-        onPressed: () {
-          HapticFeedback.mediumImpact();
-          host.setAgentLevel(level);
-        },
+        onPressed: _busy
+            ? null
+            : () {
+                HapticFeedback.mediumImpact();
+                _choose(level);
+              },
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -310,13 +336,38 @@ class AgentQuestion extends StatelessWidget {
 
 /// What waits for the person: each suggestion with Do it and No, thanks.
 /// Nothing changes until one is pressed.
-class AgentSuggestions extends StatelessWidget {
+class AgentSuggestions extends StatefulWidget {
   const AgentSuggestions({super.key, required this.host, required this.look});
   final AssistantHost host;
   final AssistantLook look;
 
   @override
+  State<AgentSuggestions> createState() => _AgentSuggestionsState();
+}
+
+class _AgentSuggestionsState extends State<AgentSuggestions> {
+  final _pending = <String>{};
+
+  bool _busyFor(String id) => _pending.any((key) => key.endsWith(':$id'));
+
+  Future<void> _run(String action, String id, Future<void> Function() run) async {
+    final key = '$action:$id';
+    if (!_pending.add(key)) return;
+    setState(() {});
+    try {
+      await run();
+    } on Object catch (e) {
+      if (mounted) _say(context, context.t(widget.look.failure(e)));
+    } finally {
+      _pending.remove(key);
+      if (mounted) setState(() {});
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final host = widget.host;
+    final look = widget.look;
     final accent = _colors(context).accent;
     return Container(
       key: const ValueKey('agent-suggestions'),
@@ -367,40 +418,53 @@ class AgentSuggestions extends StatelessWidget {
                 ),
                 TextButton(
                   key: ValueKey('later-${p.id}'),
-                  onPressed: () async {
-                    HapticFeedback.selectionClick();
-                    await host.later(p.id);
-                    if (context.mounted) {
-                      _say(context, context.tf(AgentText.laterSaid, {'n': '$agentLaterDays'}));
-                    }
-                  },
+                  onPressed: _busyFor(p.id)
+                      ? null
+                      : () {
+                          HapticFeedback.selectionClick();
+                          _run('later', p.id, () async {
+                            await host.later(p.id);
+                            if (mounted) {
+                              _say(
+                                this.context,
+                                this.context.tf(AgentText.laterSaid, {'n': '$agentLaterDays'}),
+                              );
+                            }
+                          });
+                        },
                   child: Text(context.t(AgentText.later)),
                 ),
                 TextButton(
                   key: ValueKey('decline-${p.id}'),
-                  onPressed: () async {
-                    HapticFeedback.selectionClick();
-                    await host.decline(p.id);
-                    if (context.mounted) _say(context, look.fill(context, AgentText.declined));
-                  },
+                  onPressed: _busyFor(p.id)
+                      ? null
+                      : () {
+                          HapticFeedback.selectionClick();
+                          _run('decline', p.id, () async {
+                            await host.decline(p.id);
+                            if (mounted) {
+                              _say(this.context, look.fill(this.context, AgentText.declined));
+                            }
+                          });
+                        },
                   child: Text(context.t(AgentText.decline)),
                 ),
                 FilledButton.tonal(
                   key: ValueKey('approve-${p.id}'),
-                  onPressed: () async {
-                    HapticFeedback.mediumImpact();
-                    try {
-                      final done = await host.approve(p.id);
-                      if (!context.mounted) return;
-                      if (done.state != 'done') {
-                        _say(context, context.t(agentStateWords(done)));
-                      } else {
-                        look.onDone?.call(context, done);
-                      }
-                    } on Object catch (e) {
-                      if (context.mounted) _say(context, context.t(look.failure(e)));
-                    }
-                  },
+                  onPressed: _busyFor(p.id)
+                      ? null
+                      : () {
+                          HapticFeedback.mediumImpact();
+                          _run('approve', p.id, () async {
+                            final done = await host.approve(p.id);
+                            if (!mounted) return;
+                            if (done.state != 'done') {
+                              _say(this.context, this.context.t(agentStateWords(done)));
+                            } else {
+                              look.onDone?.call(this.context, done);
+                            }
+                          });
+                        },
                   child: Text(context.t(AgentText.approve)),
                 ),
               ],
@@ -414,7 +478,7 @@ class AgentSuggestions extends StatelessWidget {
 
 /// The settings section: the level, doing it without asking (where the
 /// assistant has a kind that may), pause, Look now and the log.
-class AgentSettingsSection extends StatelessWidget {
+class AgentSettingsSection extends StatefulWidget {
   const AgentSettingsSection({
     super.key,
     required this.host,
@@ -437,7 +501,32 @@ class AgentSettingsSection extends StatelessWidget {
   final Widget Function(BuildContext context, String title, Widget body)? logScreen;
 
   @override
+  State<AgentSettingsSection> createState() => _AgentSettingsSectionState();
+}
+
+class _AgentSettingsSectionState extends State<AgentSettingsSection> {
+  final _pending = <String>{};
+
+  Future<void> _run(String key, Future<void> Function() run) async {
+    if (!_pending.add(key)) return;
+    setState(() {});
+    try {
+      await run();
+    } on Object catch (e) {
+      if (mounted) _say(context, context.t(widget.look.failure(e)));
+    } finally {
+      _pending.remove(key);
+      if (mounted) setState(() {});
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final host = widget.host;
+    final look = widget.look;
+    final logScreen = widget.logScreen;
+    final heading = widget.heading;
+    final about = widget.about;
     final s = host.agent;
     if (s == null) return const SizedBox.shrink();
     final text = Theme.of(context).textTheme;
@@ -465,7 +554,7 @@ class AgentSettingsSection extends StatelessWidget {
               heading ? Space.lg : 0,
               Space.sm,
             ),
-            child: _quiet(context, context.t(about!)),
+            child: _quiet(context, context.t(about)),
           ),
         // The same line in every app: one assistant, each app its own.
         Padding(
@@ -507,9 +596,9 @@ class AgentSettingsSection extends StatelessWidget {
         RadioGroup<String>(
           groupValue: level,
           onChanged: (v) {
-            if (v == null) return;
+            if (v == null || _pending.isNotEmpty) return;
             HapticFeedback.selectionClick();
-            host.setAgentLevel(v);
+            _run('level', () => host.setAgentLevel(v));
           },
           child: Column(
             children: [
@@ -546,10 +635,10 @@ class AgentSettingsSection extends StatelessWidget {
                 ].join('\n'),
               ),
               value: s.act.contains(kind) && level == 'prepare' && !orgStops,
-              onChanged: level == 'prepare' && !orgStops
+              onChanged: level == 'prepare' && !orgStops && !_pending.contains('act')
                   ? (v) {
                       HapticFeedback.selectionClick();
-                      host.setAgentAct(v);
+                      _run('act', () => host.setAgentAct(v));
                     }
                   : null,
             ),
@@ -559,27 +648,37 @@ class AgentSettingsSection extends StatelessWidget {
             title: Text(look.fill(context, AgentText.pause)),
             subtitle: Text(context.t(AgentText.pauseBody)),
             value: s.paused,
-            onChanged: (v) {
-              HapticFeedback.selectionClick();
-              host.setAgentPaused(v);
-            },
+            onChanged: _pending.contains('pause')
+                ? null
+                : (v) {
+                    HapticFeedback.selectionClick();
+                    _run('pause', () => host.setAgentPaused(v));
+                  },
           ),
           ListTile(
             key: const ValueKey('agent-look'),
             leading: const Icon(LucideIcons.search),
             title: Text(context.t(AgentText.lookNow)),
-            onTap: () async {
-              HapticFeedback.selectionClick();
-              final run = await host.agentAsk();
-              if (!context.mounted) return;
-              final n = host.proposals.length;
-              _say(
-                context,
-                n == 0 && run.proposed == 0
-                    ? context.t(AgentText.lookedNone)
-                    : context.tf(n == 1 ? AgentText.lookedOne : AgentText.lookedMany, {'n': '$n'}),
-              );
-            },
+            enabled: !_pending.contains('look'),
+            trailing: _pending.contains('look') ? const CircularProgressIndicator.adaptive() : null,
+            onTap: _pending.contains('look')
+                ? null
+                : () {
+                    HapticFeedback.selectionClick();
+                    _run('look', () async {
+                      final run = await host.agentAsk();
+                      if (!mounted) return;
+                      final n = host.proposals.length;
+                      _say(
+                        this.context,
+                        n == 0 && run.proposed == 0
+                            ? this.context.t(AgentText.lookedNone)
+                            : this.context.tf(n == 1 ? AgentText.lookedOne : AgentText.lookedMany, {
+                                'n': '$n',
+                              }),
+                      );
+                    });
+                  },
           ),
         ],
         if (level != 'off')
@@ -603,10 +702,12 @@ class AgentSettingsSection extends StatelessWidget {
                 for (var d = 1; d <= 7; d++)
                   DropdownMenuItem(value: d, child: Text(context.t(AgentText.days[d - 1]))),
               ],
-              onChanged: (d) {
-                HapticFeedback.selectionClick();
-                host.setWeekly(d == null || d == 0 ? null : d);
-              },
+              onChanged: _pending.contains('weekly')
+                  ? null
+                  : (d) {
+                      HapticFeedback.selectionClick();
+                      _run('weekly', () => host.setWeekly(d == null || d == 0 ? null : d));
+                    },
             ),
           ),
         if (s.muted.isNotEmpty) ...[
@@ -625,10 +726,12 @@ class AgentSettingsSection extends StatelessWidget {
               title: Text(look.words(context, _mutedAsProposal(m))),
               trailing: TextButton(
                 key: ValueKey('unmute-${m.action}'),
-                onPressed: () {
-                  HapticFeedback.selectionClick();
-                  host.unmute(m.action);
-                },
+                onPressed: _pending.contains('unmute-${m.action}')
+                    ? null
+                    : () {
+                        HapticFeedback.selectionClick();
+                        _run('unmute-${m.action}', () => host.unmute(m.action));
+                      },
                 child: Text(context.t(AgentText.unmute)),
               ),
             ),
@@ -663,8 +766,18 @@ class AgentLogScreen extends StatefulWidget {
 
 class _AgentLogScreenState extends State<AgentLogScreen> {
   late Future<List<AgentProposal>> _log = widget.host.agentLog();
+  final _undoing = <String>{};
+
+  void _refresh() {
+    final next = widget.host.agentLog();
+    setState(() {
+      _log = next;
+    });
+  }
 
   Future<void> _undo(AgentProposal p) async {
+    if (!_undoing.add(p.id)) return;
+    setState(() {});
     HapticFeedback.mediumImpact();
     try {
       await widget.host.undo(p.id);
@@ -675,11 +788,11 @@ class _AgentLogScreenState extends State<AgentLogScreen> {
         context,
         context.t(f.code == 'cannot_undo' ? AgentText.cannotUndo : widget.look.failure(f)),
       );
+    } on Object catch (e) {
+      if (mounted) _say(context, context.t(widget.look.failure(e)));
     }
-    final next = widget.host.agentLog();
-    setState(() {
-      _log = next;
-    });
+    _undoing.remove(p.id);
+    if (mounted) _refresh();
   }
 
   @override
@@ -688,8 +801,33 @@ class _AgentLogScreenState extends State<AgentLogScreen> {
     final body = FutureBuilder<List<AgentProposal>>(
       future: _log,
       builder: (context, snap) {
+        if (snap.hasError) {
+          final error = snap.error;
+          return Padding(
+            padding: const EdgeInsets.all(Space.lg),
+            child: Column(
+              children: [
+                _quiet(
+                  context,
+                  error == null ? context.t(AgentText.stateFailed) : context.t(look.failure(error)),
+                  center: true,
+                ),
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
+                  onPressed: _refresh,
+                  icon: const Icon(LucideIcons.rotateCw),
+                ),
+              ],
+            ),
+          );
+        }
         final log = snap.data;
-        if (log == null) return const SizedBox.shrink();
+        if (log == null) {
+          return const Padding(
+            padding: EdgeInsets.all(Space.xxl),
+            child: Center(child: CircularProgressIndicator.adaptive()),
+          );
+        }
         if (log.isEmpty) {
           return Padding(
             padding: const EdgeInsets.all(Space.lg),
@@ -706,7 +844,7 @@ class _AgentLogScreenState extends State<AgentLogScreen> {
                 trailing: p.undoable
                     ? TextButton(
                         key: ValueKey('undo-${p.id}'),
-                        onPressed: () => _undo(p),
+                        onPressed: _undoing.contains(p.id) ? null : () => _undo(p),
                         child: Text(context.t(AgentText.undo)),
                       )
                     : null,
@@ -723,7 +861,7 @@ class _AgentLogScreenState extends State<AgentLogScreen> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
+            constraints: const BoxConstraints(maxWidth: readingColumn),
             child: ListView(padding: const EdgeInsets.all(Space.lg), children: [body]),
           ),
         ),

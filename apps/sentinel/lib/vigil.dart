@@ -464,7 +464,7 @@ class _Bubble extends StatelessWidget {
             if (mine)
               SelectableText(message.content)
             else
-              MarkdownText(message.content, onLink: (url) => launchUrl(Uri.parse(url))),
+              MarkdownText(message.content, onLink: launchUrl),
             if (message.suggestionId != null) ...[
               const SizedBox(height: Space.sm),
               Row(

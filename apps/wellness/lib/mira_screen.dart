@@ -216,7 +216,7 @@ class _MiraScreenState extends State<MiraScreen> {
       if (!mounted || !_scroll.hasClients || _scroll.offset <= 0) return;
       _scroll.animateTo(
         0,
-        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : WellnessMotion.settle,
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : WellnessMotion.fast,
         curve: Curves.easeOutCubic,
       );
     });
@@ -358,7 +358,7 @@ class _MiraScreenState extends State<MiraScreen> {
             // a wash of the page colour, so no line is cut mid-word.
             backgroundColor: WidgetStateColor.resolveWith(
               (s) => s.contains(WidgetState.scrolledUnder)
-                  ? t.bg.withValues(alpha: 0.94)
+                  ? t.floor.withValues(alpha: 0.94)
                   : Colors.transparent,
             ),
             scrolledUnderElevation: 0,
@@ -628,7 +628,6 @@ class _MiraScreenState extends State<MiraScreen> {
                   fontSize: WellnessTypeScale.label,
                   fontWeight: FontWeight.w500,
                 ),
-                visualDensity: VisualDensity.compact,
               ),
               icon: const Icon(LucideIcons.pencil, size: 13),
               label: Text(context.t(WellnessMira.edit)),
@@ -809,9 +808,8 @@ class _Thumbs extends StatelessWidget {
       key: ValueKey('mira-$signal-${message.id}'),
       tooltip: context.t(label),
       isSelected: now == signal,
-      visualDensity: VisualDensity.compact,
       iconSize: 16,
-      color: now == signal ? t.accentStrong : t.text3,
+      color: now == signal ? t.signal : t.text3,
       icon: Icon(icon),
       onPressed: () {
         Feel.selection();
@@ -833,9 +831,8 @@ class _Thumbs extends StatelessWidget {
             key: ValueKey('mira-read-${message.id}'),
             tooltip: context.t(reading ? WellnessVoice.stopRead : WellnessVoice.speak),
             isSelected: reading,
-            visualDensity: VisualDensity.compact,
             iconSize: 16,
-            color: reading ? t.accentStrong : t.text3,
+            color: reading ? t.signal : t.text3,
             icon: Icon(reading ? LucideIcons.square : LucideIcons.volume2),
             onPressed: () {
               Feel.selection();
@@ -934,7 +931,7 @@ class _Sources extends StatelessWidget {
             onOpen: () => open(s),
             style: linkStyle,
             hotColor: t.text2,
-            focusColor: t.accent,
+            focusColor: t.signal,
           )
         : ExcludeSemantics(child: Text(s.title, style: style));
 
@@ -1467,17 +1464,17 @@ class _Bubble extends StatelessWidget {
           vertical: WellnessSpace.md,
         ),
         decoration: BoxDecoration(
-          color: mine ? t.accentSoft : t.surface,
+          color: mine ? t.signalSoft : t.panel,
           borderRadius: BorderRadius.circular(WellnessRadii.panel),
-          border: mine ? null : Border.all(color: t.border),
+          border: mine ? null : Border.all(color: t.line),
         ),
         // Mira's words keep her lists and emphasis; the member's are as typed.
         child: mine
-            ? SelectableText(text, style: TextStyle(color: t.text, height: 1.55))
+            ? SelectableText(text, style: TextStyle(color: t.text1, height: 1.55))
             : MarkdownText(
                 text,
-                style: TextStyle(color: t.text, height: 1.55),
-                onLink: (url) => launchUrl(Uri.parse(url)),
+                style: TextStyle(color: t.text1, height: 1.55),
+                onLink: launchUrl,
               ),
       ),
     );
@@ -1536,7 +1533,7 @@ class _MemoryProposal extends StatelessWidget {
       _ => null,
     };
     return Card(
-      color: t.accentSoft.withValues(alpha: 0.5),
+      color: t.signalSoft.withValues(alpha: 0.5),
       child: Padding(
         padding: const EdgeInsets.all(WellnessSpace.lg),
         child: Column(
@@ -1551,10 +1548,10 @@ class _MemoryProposal extends StatelessWidget {
               ),
             ),
             const SizedBox(height: WellnessSpace.xs),
-            Text(p.content ?? '', style: TextStyle(color: t.text, height: 1.5)),
+            Text(p.content ?? '', style: TextStyle(color: t.text1, height: 1.5)),
             const SizedBox(height: WellnessSpace.md),
             if (answered != null)
-              Text(context.t(answered), style: TextStyle(color: t.accentStrong))
+              Text(context.t(answered), style: TextStyle(color: t.signal))
             else
               Wrap(
                 spacing: WellnessSpace.sm,
@@ -1613,7 +1610,7 @@ class _StartProposal extends StatelessWidget {
       _ => null,
     };
     return Card(
-      color: t.accentSoft.withValues(alpha: 0.5),
+      color: t.signalSoft.withValues(alpha: 0.5),
       child: Padding(
         padding: const EdgeInsets.all(WellnessSpace.lg),
         child: Column(
@@ -1625,11 +1622,11 @@ class _StartProposal extends StatelessWidget {
               context.isFrench
                   ? '$label : ${mira.proposalTitle(p, fr: true) ?? name.replaceAll('-', ' ')}'
                   : '$label: ${mira.proposalTitle(p, fr: false) ?? name.replaceAll('-', ' ')}',
-              style: TextStyle(color: t.text),
+              style: TextStyle(color: t.text1),
             ),
             const SizedBox(height: WellnessSpace.sm),
             if (answered != null)
-              Text(context.t(answered), style: TextStyle(color: t.accentStrong))
+              Text(context.t(answered), style: TextStyle(color: t.signal))
             else
               Wrap(
                 spacing: WellnessSpace.sm,
@@ -1691,7 +1688,7 @@ class _GuideProposalState extends State<_GuideProposal> {
       _ => null,
     };
     return Card(
-      color: t.accentSoft.withValues(alpha: 0.5),
+      color: t.signalSoft.withValues(alpha: 0.5),
       child: Padding(
         padding: const EdgeInsets.all(WellnessSpace.lg),
         child: Column(
@@ -1712,9 +1709,9 @@ class _GuideProposalState extends State<_GuideProposal> {
               ),
             const SizedBox(height: WellnessSpace.sm),
             if (answered != null) ...[
-              Text(p.content ?? '', style: TextStyle(color: t.text, height: 1.5)),
+              Text(p.content ?? '', style: TextStyle(color: t.text1, height: 1.5)),
               const SizedBox(height: WellnessSpace.sm),
-              Text(context.t(answered), style: TextStyle(color: t.accentStrong)),
+              Text(context.t(answered), style: TextStyle(color: t.signal)),
             ] else ...[
               TextField(
                 key: ValueKey('guide-proposal-${widget.message.id}-${p.index}'),
@@ -1797,7 +1794,6 @@ class _Composer extends StatelessWidget {
                           right: 0,
                           top: 0,
                           child: IconButton.filledTonal(
-                            visualDensity: VisualDensity.compact,
                             iconSize: 14,
                             tooltip: context.t(WellnessMira.photoRemove),
                             onPressed: () => mira.removePhoto(i),
@@ -1940,7 +1936,7 @@ class _CrisisCard extends StatelessWidget {
     final self = signal.selfHarm || !signal.others;
     return Card(
       key: const ValueKey('crisis-card'),
-      color: t.accentSoft,
+      color: t.signalSoft,
       child: Padding(
         padding: const EdgeInsets.all(WellnessSpace.xl),
         child: Column(
@@ -1951,7 +1947,7 @@ class _CrisisCard extends StatelessWidget {
               child: Text(
                 context.t(self ? WellnessMira.crisisRouteSelf : WellnessMira.crisisRouteOthers),
                 key: const ValueKey('crisis-route'),
-                style: TextStyle(color: t.text, height: 1.6),
+                style: TextStyle(color: t.text1, height: 1.6),
               ),
             ),
             if (!canDial) ...[

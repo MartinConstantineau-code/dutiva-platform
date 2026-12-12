@@ -262,7 +262,7 @@ class _YourDataScreenState extends State<YourDataScreen> {
                           Text(
                             shared,
                             key: const ValueKey('data-shared'),
-                            style: TextStyle(color: t.text),
+                            style: TextStyle(color: t.text1),
                           ),
                           const SizedBox(height: WellnessSpace.sm),
                           OutlinedButton.icon(
@@ -333,7 +333,7 @@ class _YourDataScreenState extends State<YourDataScreen> {
                               const SizedBox(width: WellnessSpace.sm),
                               Text(
                                 context.t(WellnessData.deleteTitle),
-                                style: TextStyle(color: t.text, fontWeight: FontWeight.w600),
+                                style: TextStyle(color: t.text1, fontWeight: FontWeight.w600),
                               ),
                             ],
                           ),

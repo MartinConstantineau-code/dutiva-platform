@@ -266,7 +266,7 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
         ],
       );
     }
-    return Scaffold(key: const ValueKey('video-call'), backgroundColor: t.bg, body: body);
+    return Scaffold(key: const ValueKey('video-call'), backgroundColor: t.floor, body: body);
   }
 }
 
@@ -449,7 +449,7 @@ class _Caption extends StatelessWidget {
               children: [
                 TextSpan(
                   text: text.substring(0, n),
-                  style: TextStyle(color: t.text),
+                  style: TextStyle(color: t.text1),
                 ),
                 TextSpan(
                   text: text.substring(n),

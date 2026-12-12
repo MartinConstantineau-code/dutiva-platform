@@ -104,7 +104,7 @@ class _SignInScreenState extends State<SignInScreen> {
     final screen = MediaQuery.sizeOf(context).height;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom.clamp(0.0, screen / 2);
     return Scaffold(
-      backgroundColor: t.bg,
+      backgroundColor: t.floor,
       resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: Column(
@@ -135,9 +135,9 @@ class _SignInScreenState extends State<SignInScreen> {
       constraints: const BoxConstraints(maxWidth: 420),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: t.surface.withValues(alpha: 0.92),
+          color: t.panel.withValues(alpha: 0.92),
           borderRadius: BorderRadius.circular(WellnessRadii.panel),
-          border: Border.all(color: t.border.withValues(alpha: 0.7)),
+          border: Border.all(color: t.line.withValues(alpha: 0.7)),
           boxShadow: [
             BoxShadow(
               color: t.shadow.withValues(alpha: 0.03),
@@ -169,7 +169,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     context.t(WellnessCommon.signInTitle),
                     style: wellnessDisplay(
                       size: WellnessTypeScale.titleLarge,
-                      color: t.text,
+                      color: t.text1,
                     ).copyWith(letterSpacing: -0.6),
                   ),
                 ),
@@ -184,7 +184,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         TextSpan(text: '${context.t(WellnessCommon.codeSentTo)} '),
                         TextSpan(
                           text: _email.text.trim(),
-                          style: TextStyle(color: t.text, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: t.text1, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -346,7 +346,7 @@ class _GateBar extends StatelessWidget {
           Text(
             context.t(WellnessCommon.appName),
             style: TextStyle(
-              color: t.text,
+              color: t.text1,
               fontSize: WellnessTypeScale.body,
               fontWeight: FontWeight.w600,
               letterSpacing: -0.4,
@@ -427,8 +427,8 @@ class _Mark extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: t.accent, borderRadius: BorderRadius.circular(radius)),
-      child: Icon(LucideIcons.leaf, size: icon, color: t.accentFg),
+      decoration: BoxDecoration(color: t.signal, borderRadius: BorderRadius.circular(radius)),
+      child: Icon(LucideIcons.leaf, size: icon, color: t.onFill),
     );
   }
 }
@@ -459,7 +459,7 @@ class _RoundControlState extends State<_RoundControl> {
   @override
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
-    final fg = _hover || _focus ? t.text : t.text2;
+    final fg = _hover || _focus ? t.text1 : t.text2;
     return Semantics(
       button: true,
       label: widget.label,
@@ -489,7 +489,7 @@ class _RoundControlState extends State<_RoundControl> {
                     // The keyboard's focus: the accent's edge, drawn
                     // thicker.
                     border: Border.all(
-                      color: _hover || _focus ? t.accent : t.border,
+                      color: _hover || _focus ? t.signal : t.line,
                       width: _focus ? 2 : 1,
                     ),
                   ),
@@ -566,18 +566,18 @@ class _FieldState extends State<_Field> {
     );
     final style = widget.code
         ? TextStyle(
-            color: t.text,
+            color: t.text1,
             fontSize: 18,
             letterSpacing: 7.2,
             fontFeatures: const [FontFeature.tabularFigures()],
           )
-        : TextStyle(color: t.text, fontSize: WellnessTypeScale.body);
+        : TextStyle(color: t.text1, fontSize: WellnessTypeScale.body);
     return AnimatedContainer(
       duration: motionDuration(context, WellnessMotion.fast),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(WellnessRadii.control),
         boxShadow: [
-          if (_focus.hasFocus) BoxShadow(color: t.accent.withValues(alpha: 0.3), spreadRadius: 2),
+          if (_focus.hasFocus) BoxShadow(color: t.signal.withValues(alpha: 0.3), spreadRadius: 2),
         ],
       ),
       // The label is for screen readers only, as on the web.
@@ -595,22 +595,22 @@ class _FieldState extends State<_Field> {
           textAlign: widget.code ? TextAlign.center : TextAlign.start,
           onSubmitted: (_) => widget.onSubmitted(),
           style: style,
-          cursorColor: t.accent,
+          cursorColor: t.signal,
           decoration: InputDecoration(
             semanticCounterText: '',
             hintText: widget.hint,
             hintStyle: style.copyWith(color: t.text3),
             filled: true,
-            fillColor: t.field,
+            fillColor: t.panel,
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: WellnessSpace.lg,
               vertical: WellnessSpace.md + 2,
             ),
-            border: edge(t.borderStrong),
-            enabledBorder: edge(t.borderStrong),
-            disabledBorder: edge(t.borderStrong),
-            focusedBorder: edge(t.accent),
+            border: edge(t.lineStrong),
+            enabledBorder: edge(t.lineStrong),
+            disabledBorder: edge(t.lineStrong),
+            focusedBorder: edge(t.signal),
           ),
         ),
       ),
@@ -671,14 +671,14 @@ class _PrimaryButtonState extends State<_PrimaryButton> {
                 duration: motionDuration(context, WellnessMotion.fast),
                 height: 40,
                 decoration: BoxDecoration(
-                  color: _hover && enabled && !widget.dimmed ? t.accentStrong : t.accent,
+                  color: _hover && enabled && !widget.dimmed ? t.signal : t.signal,
                   borderRadius: BorderRadius.circular(WellnessRadii.pill),
                 ),
                 // The keyboard's focus: a ring inside the pill, in the
                 // label's colour.
                 foregroundDecoration: _focus
                     ? BoxDecoration(
-                        border: Border.all(color: t.accentFg, width: 2),
+                        border: Border.all(color: t.onFill, width: 2),
                         borderRadius: BorderRadius.circular(WellnessRadii.pill),
                       )
                     : null,
@@ -690,7 +690,7 @@ class _PrimaryButtonState extends State<_PrimaryButton> {
                         dimension: 15,
                         child: CircularProgressIndicator.adaptive(
                           strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation(t.accentFg),
+                          valueColor: AlwaysStoppedAnimation(t.onFill),
                         ),
                       ),
                       const SizedBox(width: WellnessSpace.sm),
@@ -701,7 +701,7 @@ class _PrimaryButtonState extends State<_PrimaryButton> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: t.accentFg,
+                          color: t.onFill,
                           fontSize: WellnessTypeScale.bodySmall,
                           fontWeight: FontWeight.w600,
                         ),
@@ -709,7 +709,7 @@ class _PrimaryButtonState extends State<_PrimaryButton> {
                     ),
                     if (!widget.busy && widget.trailing != null) ...[
                       const SizedBox(width: WellnessSpace.sm),
-                      Icon(widget.trailing, size: 15, color: t.accentFg),
+                      Icon(widget.trailing, size: 15, color: t.onFill),
                     ],
                   ],
                 ),
@@ -739,7 +739,7 @@ class _TextActionState extends State<_TextAction> {
   @override
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
-    final c = _hover || _focus ? t.text : t.text2;
+    final c = _hover || _focus ? t.text1 : t.text2;
     return Semantics(
       button: true,
       label: widget.label,
@@ -755,7 +755,7 @@ class _TextActionState extends State<_TextAction> {
             child: DecoratedBox(
               position: DecorationPosition.foreground,
               decoration: BoxDecoration(
-                border: Border.all(color: _focus ? t.accent : Colors.transparent, width: 2),
+                border: Border.all(color: _focus ? t.signal : Colors.transparent, width: 2),
                 borderRadius: BorderRadius.circular(WellnessRadii.pill),
               ),
               child: Padding(

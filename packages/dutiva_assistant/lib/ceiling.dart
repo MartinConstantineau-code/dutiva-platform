@@ -45,6 +45,14 @@ class _AgentCeilingEditorState extends State<AgentCeilingEditor> {
     _caps = _read();
   }
 
+  @override
+  void didUpdateWidget(AgentCeilingEditor old) {
+    super.didUpdateWidget(old);
+    // The host can be refreshed outside this editor (another admin, or the
+    // app's settings reload); while idle its values are the source of truth.
+    if (!_busy) _caps = _read();
+  }
+
   Map<String, String> _read() => {
     for (final c in widget.host.agent?.orgCaps ?? const <AgentCap>[]) c.kind: c.level,
   };
@@ -93,7 +101,9 @@ class _AgentCeilingEditorState extends State<AgentCeilingEditor> {
         Text(context.t(widget.title), style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: Space.xs),
         Text(context.t(widget.note), style: TextStyle(color: text2)),
-        const SizedBox(height: Space.md),
+        const SizedBox(height: Space.sm),
+        if (_busy) const LinearProgressIndicator(minHeight: 2),
+        const SizedBox(height: Space.sm),
         for (final kind in widget.kinds)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.md),
@@ -106,7 +116,7 @@ class _AgentCeilingEditorState extends State<AgentCeilingEditor> {
                 decoration: InputDecoration(labelText: context.t(AgentText.kinds[kind]!)),
                 items: [
                   DropdownMenuItem(value: 'each', child: Text(context.t(widget.each))),
-                  for (final level in const ['suggest', 'off'])
+                  for (final level in const ['suggest', 'prepare', 'off'])
                     DropdownMenuItem(value: level, child: Text(context.t(AgentText.caps[level]!))),
                 ],
                 onChanged: _busy ? null : (v) => _change(kind, v),

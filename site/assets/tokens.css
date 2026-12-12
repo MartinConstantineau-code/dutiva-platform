@@ -28,6 +28,7 @@
   --gold-soft: #f3e5b8;
   --clay: #8e5235;
   --clay-soft: #f0dfd0;
+  --shadow: #0a1730;
   --radius-control: 12px;
   --radius-panel: 16px;
   --radius-sheet: 28px;
@@ -50,7 +51,7 @@
   --space-xl: 24px;
   --space-xxl: 32px;
   --layout-wide: 840px;
-  --layout-target: 44px;
+  --layout-target: 48px;
   --motion-fast: 150ms;
 }
 
@@ -80,6 +81,7 @@
     --gold-soft: #1f281b;
     --clay: #cf9070;
     --clay-soft: #36261b;
+    --shadow: #323c28;
   }
 }
 
@@ -108,4 +110,5 @@
   --gold-soft: #1f281b;
   --clay: #cf9070;
   --clay-soft: #36261b;
+  --shadow: #323c28;
 }

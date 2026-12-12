@@ -132,6 +132,7 @@ Future<void> main() async {
   // vault on the old server is closed first: nothing of it (a held turn's
   // retry, a sync, Mira's timers) runs on against the server left behind.
   Future<Vault>? current;
+  GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
   runApp(
     RestartHost(
       beforeRestart: () async => (await current)?.close(),
@@ -319,8 +320,8 @@ class _WellnessAppState extends State<WellnessApp> {
           if (kIsWeb) {
             paintBrowserBar(
               prefs.themeMode,
-              light: WellnessTokens.light.bg,
-              dark: WellnessTokens.dark.bg,
+              light: WellnessTokens.light.floor,
+              dark: WellnessTokens.dark.floor,
             );
           }
           return _app();

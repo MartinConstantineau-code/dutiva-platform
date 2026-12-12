@@ -341,12 +341,12 @@ class _NotesScreenState extends State<NotesScreen> {
                                 child: ListTile(
                                   key: ValueKey('thread-${th.id}'),
                                   selected: th.id == widget.selected,
-                                  selectedTileColor: t.accentSoft,
+                                  selectedTileColor: t.signalSoft,
                                   title: Text(th.otherHandle),
                                   trailing: th.lastFromThem
                                       ? Text(
                                           context.t(WellnessCommunity.noteNew),
-                                          style: TextStyle(color: t.accentStrong),
+                                          style: TextStyle(color: t.signal),
                                         )
                                       : null,
                                   onTap: () async {
@@ -593,7 +593,7 @@ class _NoteThreadScreenState extends State<NoteThreadScreen> {
                                 margin: const EdgeInsets.only(top: WellnessSpace.sm),
                                 padding: const EdgeInsets.all(WellnessSpace.md),
                                 decoration: BoxDecoration(
-                                  color: m.mine ? t.accentSoft : t.surface,
+                                  color: m.mine ? t.signalSoft : t.panel,
                                   borderRadius: BorderRadius.circular(WellnessRadii.panel),
                                 ),
                                 child: Column(

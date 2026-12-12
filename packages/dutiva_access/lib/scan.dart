@@ -80,19 +80,20 @@ class _DisclosureState extends State<Disclosure> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        InkWell(
-          key: ValueKey(widget.toggleKey),
-          borderRadius: BorderRadius.circular(Radii.pill),
-          onTap: () => setState(() => _open = !_open),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
-            child: Padding(
-              padding: widget.padding,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
+        Semantics(
+          button: true,
+          expanded: _open,
+          child: InkWell(
+            key: ValueKey(widget.toggleKey),
+            borderRadius: BorderRadius.circular(Radii.pill),
+            onTap: () => setState(() => _open = !_open),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+              child: Padding(
+                padding: widget.padding,
+                child: Row(
+                  children: [
+                    Expanded(
                       child: Text(
                         widget.count == null ? widget.title : '${widget.title} (${widget.count})',
                         style: theme.textTheme.bodySmall?.copyWith(
@@ -103,14 +104,14 @@ class _DisclosureState extends State<Disclosure> {
                         ),
                       ),
                     ),
-                  ),
-                  Icon(
-                    key: ValueKey('${widget.toggleKey}-${_open ? 'open' : 'closed'}'),
-                    _open ? LucideIcons.chevronUp : LucideIcons.chevronDown,
-                    size: 16,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ],
+                    Icon(
+                      key: ValueKey('${widget.toggleKey}-${_open ? 'open' : 'closed'}'),
+                      _open ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+                      size: 16,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

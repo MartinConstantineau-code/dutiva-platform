@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 // The shared desktop pieces (the desktop audit, 2026-11-30): a page that
 // scrolls from the whole window inside its column, the keys, the find box's
 // matching, a typed date, and an assistant's Markdown.
@@ -46,6 +47,68 @@ void main() {
     expect(position.pixels, greaterThan(0));
   });
 
+  testWidgets('a page footer stays in view while the page scrolls', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      app(
+        DutivaPage(
+          title: 'Tasks',
+          footer: const Text('Save', key: ValueKey('save')),
+          children: [for (var i = 0; i < 60; i++) Text('Row $i')],
+        ),
+      ),
+    );
+    final before = tester.getRect(find.byKey(const ValueKey('save')));
+    await tester.dragFrom(const Offset(30, 600), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(const ValueKey('save'))), before);
+  });
+
+  testWidgets('the rail chooses a destination, extends, and keeps a trailing action', (
+    tester,
+  ) async {
+    var chosen = -1;
+    var settings = 0;
+    Widget host() => app(
+      Scaffold(
+        body: DutivaRail(
+          selectedIndex: 0,
+          onSelect: (i) => chosen = i,
+          items: const [
+            RailItem(icon: Icons.home_outlined, label: 'Home'),
+            RailItem(icon: Icons.person_outline, label: 'People'),
+          ],
+          trailing: (extended) => RailAction(
+            extended: extended,
+            icon: Icons.settings_outlined,
+            label: 'Settings',
+            onPressed: () => settings++,
+          ),
+        ),
+      ),
+    );
+
+    tester.view.physicalSize = const Size(1300, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+    expect(DutivaRail.extendedIn(tester.element(find.byType(DutivaRail))), isTrue);
+    await tester.tap(find.text('People'));
+    expect(chosen, 1);
+    await tester.tap(find.text('Settings'));
+    expect(settings, 1);
+
+    tester.view.physicalSize = const Size(1000, 800);
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+    expect(DutivaRail.extendedIn(tester.element(find.byType(DutivaRail))), isFalse);
+    await tester.tap(find.byTooltip('Settings'));
+    expect(settings, 2);
+  });
+
   testWidgets('Escape goes back unless a text field has the keyboard', (tester) async {
     var back = 0;
     await tester.pumpWidget(
@@ -92,6 +155,40 @@ void main() {
     );
     expect(matchQuickFind(all, 'chantal personne').single.label, 'Chantal Constantineau');
     expect(matchQuickFind(all, ''), hasLength(4));
+    expect(foldForFind('Cœur Æsop'), 'coeur aesop');
+    expect(matchQuickFind([e('Cœur')], 'coeur').single.label, 'Cœur');
+    expect(matchQuickFind([e('Æsop')], 'aesop').single.label, 'Æsop');
+  });
+
+  testWidgets('the find box shows the row the arrow keys choose', (tester) async {
+    await tester.pumpWidget(
+      app(
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showQuickFind(
+                context,
+                entries: [
+                  QuickFindEntry(label: 'One', open: () {}),
+                  QuickFindEntry(label: 'Two', detail: 'Second', open: () {}),
+                ],
+                text: const QuickFindText(hint: 'Find', empty: 'None', label: 'Quick find'),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    bool selected(int i) => tester.widget<ListTile>(find.byKey(ValueKey('quick-find-$i'))).selected;
+    expect(selected(0), isTrue);
+    expect(selected(1), isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect(selected(0), isFalse);
+    expect(selected(1), isTrue);
   });
 
   test('a typed date is a real one', () {
@@ -134,6 +231,102 @@ void main() {
     expect(kept, isNull);
   });
 
+  testWidgets('editing away from a valid date clears the parent without erasing the field', (
+    tester,
+  ) async {
+    String? kept = '2026-03-02';
+    final validity = <bool>[];
+    await tester.pumpWidget(
+      StatefulBuilder(
+        builder: (context, setState) => app(
+          Scaffold(
+            body: DateInput(
+              label: 'Start',
+              value: kept,
+              onChanged: (v) => setState(() => kept = v),
+              onValidityChanged: validity.add,
+              readable: (iso) => iso,
+              text: const DateInputText(
+                hint: 'YYYY-MM-DD',
+                pick: 'Pick',
+                clear: 'Clear',
+                invalid: 'Not a date',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), '2026-03-0');
+    await tester.pump();
+    expect(kept, isNull, reason: 'a half-edited date is no longer the old valid one');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '2026-03-0');
+    await tester.enterText(find.byType(TextField), '2026-02-30');
+    await tester.pump();
+    expect(validity, [true]);
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '2026-02-30');
+    await tester.enterText(find.byType(TextField), '2026-03-04');
+    await tester.pump();
+    expect(kept, '2026-03-04');
+    expect(validity, [true, false]);
+  });
+
+  testWidgets('resetKey clears invalid text even when the ISO value is already null', (
+    tester,
+  ) async {
+    var reset = 1;
+    var wrong = false;
+    final validity = <bool>[];
+    late void Function(void Function()) outerSetState;
+    Widget host() => StatefulBuilder(
+      builder: (context, setOuter) {
+        outerSetState = setOuter;
+        return app(
+          Scaffold(
+            body: Column(
+              children: [
+                DateInput(
+                  label: 'Start',
+                  value: null,
+                  resetKey: reset,
+                  onChanged: (_) {},
+                  onValidityChanged: (v) {
+                    validity.add(v);
+                    setOuter(() => wrong = v);
+                  },
+                  readable: (iso) => iso,
+                  text: const DateInputText(
+                    hint: 'YYYY-MM-DD',
+                    pick: 'Pick',
+                    clear: 'Clear',
+                    invalid: 'Not a date',
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => outerSetState(() => reset = 2),
+                  child: const Text('reset'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    await tester.pumpWidget(host());
+    await tester.enterText(find.byType(TextField), '2026-02-30');
+    await tester.pump();
+    expect(find.text('Not a date'), findsOneWidget);
+    expect(wrong, isTrue);
+    await tester.tap(find.text('reset'));
+    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
+    expect(find.text('Not a date'), findsNothing);
+    expect(wrong, isFalse);
+    expect(validity, [true, false]);
+  });
+
   test('Markdown: blocks and runs', () {
     final blocks = parseMarkdownBlocks(
       '## Notice\n\n**Important:** give *written* notice.\n\n- one\n- two\n\n1. first\n2. second',
@@ -152,6 +345,27 @@ void main() {
     expect(parseMarkdownInline('5 * 3').single.text, '5 * 3');
   });
 
+  test('Markdown links open only safe destinations, parentheses included', () {
+    Uri? link(String source) =>
+        parseMarkdownInline(source)
+            .firstWhere((r) => r.link != null, orElse: () => const MdRun('none'))
+            .link;
+    expect(link('[guide](https://dutiva.ca/a_(en))').toString(), 'https://dutiva.ca/a_(en)');
+    expect(link('[mail](mailto:help@dutiva.ca)').toString(), 'mailto:help@dutiva.ca');
+    expect(link('[phone](tel:+15145550100)').toString(), 'tel:+15145550100');
+    for (final unsafe in [
+      '[x](javascript:alert(1))',
+      '[x](data:text/html,evil)',
+      '[x](http://insecure.example)',
+      '[x](file:///etc/passwd)',
+      '[x](https://)',
+      '[x](not-a-url)',
+    ]) {
+      final runs = parseMarkdownInline(unsafe);
+      expect(runs.every((r) => r.link == null), isTrue, reason: unsafe);
+    }
+  });
+
   testWidgets('a reply reads without its asterisks', (tester) async {
     await tester.pumpWidget(
       app(const Scaffold(body: MarkdownText('**Important:** give notice.\n\n- in writing'))),
@@ -159,6 +373,47 @@ void main() {
     expect(find.textContaining('**'), findsNothing);
     expect(find.textContaining('Important:'), findsOneWidget);
     expect(find.text('•'), findsOneWidget);
+  });
+
+  testWidgets('a safe Markdown link opens as a Uri; an unsafe one never does', (tester) async {
+    final opened = <Uri>[];
+    await tester.pumpWidget(
+      app(
+        Scaffold(
+          body: MarkdownText(
+            '[safe](https://dutiva.ca/help) and [unsafe](javascript:alert(1))',
+            onLink: opened.add,
+          ),
+        ),
+      ),
+    );
+    final words = tester.getRect(find.textContaining('safe'));
+    await tester.tapAt(words.centerLeft + const Offset(2, 0));
+    await tester.pump();
+    expect(opened, [Uri.parse('https://dutiva.ca/help')]);
+    final unsafeRuns = parseMarkdownInline('[unsafe](javascript:alert(1))');
+    expect(unsafeRuns.every((r) => r.link == null), isTrue);
+  });
+
+  testWidgets('Markdown headings are headers and edited links retire safely', (tester) async {
+    await tester.pumpWidget(
+      app(const Scaffold(body: MarkdownText('## Plan\n\n[old](https://dutiva.ca/old)'))),
+    );
+    expect(
+      find.byWidgetPredicate((w) => w is Semantics && w.properties.header == true),
+      findsOneWidget,
+    );
+    // Rebuild with a different destination, then back again: no recognizer is
+    // disposed while a frame still composes its span.
+    await tester.pumpWidget(
+      app(const Scaffold(body: MarkdownText('## Plan\n\n[new](https://dutiva.ca/new)'))),
+    );
+    await tester.pump();
+    await tester.pumpWidget(
+      app(const Scaffold(body: MarkdownText('## Plan\n\n[old](https://dutiva.ca/old)'))),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
   });
 
   test('a reply still being written keeps the space after its last word', () {
@@ -241,5 +496,63 @@ void main() {
       ),
       'Steps\n\nQuick note: ask first.\n1. One\n  • Ontario',
     );
+  });
+
+  test('computer means a desktop platform, never merely a browser', () {
+    for (final (platform, expected) in [
+      (TargetPlatform.android, false),
+      (TargetPlatform.iOS, false),
+      (TargetPlatform.macOS, true),
+      (TargetPlatform.linux, true),
+      (TargetPlatform.windows, true),
+    ]) {
+      debugDefaultTargetPlatformOverride = platform;
+      expect(onComputer, expected, reason: platform.name);
+    }
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  focusRingResizeTests();
+}
+
+void focusRingResizeTests() {
+  testWidgets('the focus ring remeasures when the window layout moves its control', (tester) async {
+    final oldStrategy = FocusManager.instance.highlightStrategy;
+    FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
+    addTearDown(() => FocusManager.instance.highlightStrategy = oldStrategy);
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    tester.view.physicalSize = const Size(800, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    Widget host() => MaterialApp(
+      theme: dutivaTheme(DutivaTokens.light, Brightness.light),
+      home: FocusRingLayer(
+        child: Scaffold(
+          body: Center(
+            child: TextButton(focusNode: node, onPressed: () {}, child: const Text('Go')),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(host());
+    node.requestFocus();
+    await tester.pumpAndSettle();
+
+    Positioned ring() => tester
+        .widgetList<Positioned>(find.byType(Positioned))
+        .firstWhere((p) => p.width != null && p.height != null);
+    final control = tester.getCenter(find.text('Go'));
+    final first = ring();
+    expect(first.left, closeTo(control.dx - first.width! / 2, 1));
+    expect(first.top, closeTo(control.dy - first.height! / 2, 1));
+
+    tester.view.physicalSize = const Size(1000, 700);
+    await tester.pumpAndSettle();
+    final movedControl = tester.getCenter(find.text('Go'));
+    final moved = ring();
+    expect(moved.left, closeTo(movedControl.dx - moved.width! / 2, 1));
+    expect(moved.top, closeTo(movedControl.dy - moved.height! / 2, 1));
   });
 }

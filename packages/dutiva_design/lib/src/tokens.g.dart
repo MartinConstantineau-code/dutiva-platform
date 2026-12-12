@@ -31,6 +31,7 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
     required this.goldSoft,
     required this.clay,
     required this.claySoft,
+    required this.shadow,
     required this.ambient,
   });
 
@@ -57,6 +58,7 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
   final Color goldSoft;
   final Color clay;
   final Color claySoft;
+  final Color shadow;
   final Color ambient;
 
   static const dark = DutivaTokens(
@@ -83,6 +85,7 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
     goldSoft: Color(0xFF1F281B),
     clay: Color(0xFFCF9070),
     claySoft: Color(0xFF36261B),
+    shadow: Color(0xFF323C28),
     ambient: Color(0x0DD9B95A),
   );
 
@@ -110,12 +113,16 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
     goldSoft: Color(0xFFF3E5B8),
     clay: Color(0xFF8E5235),
     claySoft: Color(0xFFF0DFD0),
+    shadow: Color(0xFF0A1730),
     ambient: Color(0x14D4AF37),
   );
 
-  /// The tokens of the current theme; the dark set when none is installed.
-  static DutivaTokens of(BuildContext context) =>
-      Theme.of(context).extension<DutivaTokens>() ?? dark;
+  /// The tokens of the current theme. Outside a product theme, the
+  /// set follows the nearest theme brightness rather than always dark.
+  static DutivaTokens of(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.extension<DutivaTokens>() ?? (theme.brightness == Brightness.dark ? dark : light);
+  }
 
   /// The one fixed colour for a status (a check, an order, an entry).
   /// Unknown statuses read quietly, as [text2].
@@ -189,6 +196,7 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
     Color? goldSoft,
     Color? clay,
     Color? claySoft,
+    Color? shadow,
     Color? ambient,
   }) => DutivaTokens(
     void_: void_ ?? this.void_,
@@ -214,6 +222,7 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
     goldSoft: goldSoft ?? this.goldSoft,
     clay: clay ?? this.clay,
     claySoft: claySoft ?? this.claySoft,
+    shadow: shadow ?? this.shadow,
     ambient: ambient ?? this.ambient,
   );
 
@@ -256,12 +265,6 @@ abstract final class Space {
   static const xxl = 32.0;
 }
 
-/// Type faces: [text] for chrome and prose, [data] for every data value.
-abstract final class Fonts {
-  static const text = 'Inter';
-  static const data = 'JetBrains Mono';
-}
-
 /// Motion is functional: short fades and slides only.
 abstract final class Motion {
   static const fast = Duration(milliseconds: 150);
@@ -270,8 +273,8 @@ abstract final class Motion {
 /// Width at which layouts go two-pane (tablet, laptop window, desktop).
 const wideBreakpoint = 840.0;
 
-/// Smallest touch target on narrative surfaces.
-const minTarget = 44.0;
+/// Smallest interactive touch target.
+const minTarget = 48.0;
 
 /// The one reading column: the widest a page of prose grows.
 const readingColumn = 720.0;

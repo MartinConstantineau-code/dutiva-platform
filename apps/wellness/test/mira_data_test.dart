@@ -379,6 +379,10 @@ void main() {
         await tester.pumpAndSettle();
         // Back on Mira & your data, her conversations are this mind's.
         expect(vault.mira.brain, 'device');
+        // Let the change notice finish: while it floats at the bottom it
+        // covers the composer's Send control it is reporting about.
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
 
         await openMira(tester, french: french);
         expect(find.text(m(WellnessThinks.onDevice, french)), findsOneWidget);
@@ -699,22 +703,22 @@ void main() {
       for (final t in [WellnessTokens.light, WellnessTokens.dark]) {
         // Text: 4.5:1.
         for (final (fg, bg) in [
-          (t.text, t.accentSoft), // a chosen card's title
-          (t.text2, t.accentSoft), // its line
-          (t.text2, t.surface), // a card's line, a quiet chip
-          (t.accentStrong, t.surface), // an on chip
-          (t.text2, t.surface2), // a quiet note
-          (t.text3, t.surface), // sign-in's server line
-          (t.text3, t.bg), // Mira's local line
-          (t.clay, t.surface), // an error, Forget
+          (t.text1, Color.alphaBlend(t.signalSoft, t.panel)), // a chosen card's title
+          (t.text2, Color.alphaBlend(t.signalSoft, t.panel)), // its line
+          (t.text2, t.panel), // a card's line, a quiet chip
+          (t.signal, t.panel), // an on chip
+          (t.text2, t.void_), // a quiet note
+          (t.text3, t.panel), // sign-in's server line
+          (t.text3, t.floor), // Mira's local line
+          (t.clay, t.panel), // an error, Forget
         ]) {
           expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$fg on $bg');
         }
         // Control borders: 3:1.
         for (final (edge, bg) in [
-          (t.borderStrong, t.surface), // a card not chosen
-          (t.accentStrong, t.accentSoft), // the chosen card
-          (t.borderStrong, t.bg),
+          (t.lineStrong, t.panel), // a card not chosen
+          (t.signal, Color.alphaBlend(t.signalSoft, t.panel)), // the chosen card
+          (t.lineStrong, t.floor),
         ]) {
           expect(contrast(edge, bg), greaterThanOrEqualTo(3), reason: '$edge on $bg');
         }

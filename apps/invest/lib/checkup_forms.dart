@@ -250,6 +250,7 @@ class _DriverDraft {
   final TextEditingController text;
   String category;
   String? date;
+  bool dateWrong = false;
 
   DriverInput? input() {
     final words = text.text.trim();
@@ -299,8 +300,10 @@ class _CheckupFormState extends State<CheckupForm> {
   int _words = 0;
   Msg? _error;
   bool _busy = false;
+  bool _reviewDateWrong = false;
 
   bool get _new => widget.existing == null;
+  bool get _wrongDates => _reviewDateWrong || _drivers.any((d) => d.dateWrong);
 
   @override
   void initState() {
@@ -363,6 +366,7 @@ class _CheckupFormState extends State<CheckupForm> {
 
   /// What's wrong before anything is sent, or null.
   Msg? _check(String thesis, List<DriverInput> drivers) {
+    if (_wrongDates) return InvestThesis.dateInvalid;
     if (thesis.isEmpty || thesis.characters.length > 4000) return InvestCheckups.thesisInvalid;
     final lo = _ddMin.text.trim();
     final hi = _ddMax.text.trim();
@@ -533,6 +537,7 @@ class _CheckupFormState extends State<CheckupForm> {
             value: d.date,
             enabled: !_busy,
             onChanged: (v) => setState(() => d.date = v),
+            onValidityChanged: (wrong) => setState(() => d.dateWrong = wrong),
             readable: (iso) => _readableDay(context, iso),
             text: _dateText(context),
           ),
@@ -697,7 +702,12 @@ class _CheckupFormState extends State<CheckupForm> {
             InvestThesis.nextReview,
             _orNone(context, InvestThesis.reviewKind),
             _reviewKind ?? '',
-            _busy ? null : (v) => setState(() => _reviewKind = v.isEmpty ? null : v),
+            _busy
+                ? null
+                : (v) => setState(() {
+                    _reviewKind = v.isEmpty ? null : v;
+                    if (_reviewKind == null) _reviewDateWrong = false;
+                  }),
             key: const ValueKey('checkup-review'),
           ),
           if (_reviewKind case final kind?) ...[
@@ -707,6 +717,7 @@ class _CheckupFormState extends State<CheckupForm> {
               value: _reviewDate,
               enabled: !_busy,
               onChanged: (v) => setState(() => _reviewDate = v),
+              onValidityChanged: (wrong) => setState(() => _reviewDateWrong = wrong),
               readable: (iso) => _readableDay(context, iso),
               text: _dateText(context),
             ),
@@ -748,7 +759,7 @@ class _CheckupFormState extends State<CheckupForm> {
               const SizedBox(width: Space.sm),
               FilledButton(
                 key: const ValueKey('checkup-save'),
-                onPressed: _busy ? null : _save,
+                onPressed: _busy || _wrongDates ? null : _save,
                 child: Text(context.t(InvestCheckups.saveIt)),
               ),
             ],
@@ -1514,6 +1525,7 @@ class _GoalFormState extends State<GoalForm> {
   };
   Msg? _error;
   bool _busy = false;
+  bool _deadlineWrong = false;
 
   @override
   void dispose() {
@@ -1553,6 +1565,10 @@ class _GoalFormState extends State<GoalForm> {
 
   Future<void> _save() async {
     final title = _name.text.trim();
+    if (_deadlineWrong) {
+      setState(() => _error = InvestThesis.dateInvalid);
+      return;
+    }
     if (title.isEmpty || title.characters.length > 200) {
       setState(() => _error = InvestThesis.goalTitleInvalid);
       return;
@@ -1652,6 +1668,7 @@ class _GoalFormState extends State<GoalForm> {
             value: _deadline,
             enabled: !_busy,
             onChanged: (v) => setState(() => _deadline = v),
+            onValidityChanged: (wrong) => setState(() => _deadlineWrong = wrong),
             readable: (iso) => _readableDay(context, iso),
             text: _dateText(context),
           ),
@@ -1680,7 +1697,7 @@ class _GoalFormState extends State<GoalForm> {
               const SizedBox(width: Space.sm),
               FilledButton(
                 key: const ValueKey('goal-save'),
-                onPressed: _busy ? null : _save,
+                onPressed: _busy || _deadlineWrong ? null : _save,
                 child: Text(context.t(InvestCheckups.saveIt)),
               ),
             ],

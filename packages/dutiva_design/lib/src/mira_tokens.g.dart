@@ -1479,8 +1479,12 @@ class MiraPalette extends ThemeExtension<MiraPalette> {
     Color(0xFFE9DCC9), // glint
   ], true);
 
-  /// The palette of the current theme; the day room when none is installed.
-  static MiraPalette of(BuildContext context) => Theme.of(context).extension<MiraPalette>() ?? day;
+  /// The palette of the current theme. Outside a Wellness theme, the
+  /// room follows the nearest theme brightness rather than always day.
+  static MiraPalette of(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.extension<MiraPalette>() ?? (theme.brightness == Brightness.dark ? evening : day);
+  }
 
   @override
   MiraPalette copyWith() => this;

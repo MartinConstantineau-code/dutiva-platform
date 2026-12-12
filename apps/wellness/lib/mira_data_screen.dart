@@ -436,12 +436,12 @@ class SectionHeading extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 18, color: t.accentStrong),
+              Icon(icon, size: 18, color: t.signal),
               const SizedBox(width: WellnessSpace.sm),
               Expanded(
                 child: Text(
                   title,
-                  style: wellnessDisplay(size: WellnessTypeScale.title, color: t.text),
+                  style: wellnessDisplay(size: WellnessTypeScale.title, color: t.text1),
                 ),
               ),
             ],
@@ -487,13 +487,13 @@ class ChoiceCard extends StatelessWidget {
     final t = WellnessTokens.of(context);
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(WellnessRadii.control),
-      side: BorderSide(color: selected ? t.accentStrong : t.borderStrong, width: selected ? 2 : 1),
+      side: BorderSide(color: selected ? t.signal : t.lineStrong, width: selected ? 2 : 1),
     );
     return Semantics(
       selected: selected,
       inMutuallyExclusiveGroup: true,
       child: Material(
-        color: selected ? t.accentSoft : t.surface,
+        color: selected ? t.signalSoft : t.panel,
         shape: shape,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -514,12 +514,12 @@ class ChoiceCard extends StatelessWidget {
                   children: [
                     DecoratedBox(
                       decoration: BoxDecoration(
-                        color: selected ? t.surface : t.accentSoft,
+                        color: selected ? t.panel : t.signalSoft,
                         shape: BoxShape.circle,
                       ),
                       child: Padding(
                         padding: const EdgeInsets.all(WellnessSpace.sm + 2),
-                        child: Icon(icon, size: 22, color: t.accentStrong),
+                        child: Icon(icon, size: 22, color: t.signal),
                       ),
                     ),
                     const Spacer(),
@@ -530,7 +530,7 @@ class ChoiceCard extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
-                    if (selected) Icon(LucideIcons.circleCheck, size: 20, color: t.accentStrong),
+                    if (selected) Icon(LucideIcons.circleCheck, size: 20, color: t.signal),
                   ],
                 ),
                 const SizedBox(height: WellnessSpace.xs),
@@ -564,8 +564,8 @@ class StateChip extends StatelessWidget {
     final t = WellnessTokens.of(context);
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: t.surface,
-        shape: StadiumBorder(side: BorderSide(color: on ? t.accentStrong : t.borderStrong)),
+        color: t.panel,
+        shape: StadiumBorder(side: BorderSide(color: on ? t.signal : t.lineStrong)),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -575,7 +575,7 @@ class StateChip extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            color: on ? t.accentStrong : t.text2,
+            color: on ? t.signal : t.text2,
             fontSize: WellnessTypeScale.label,
             fontWeight: FontWeight.w600,
           ),
@@ -596,7 +596,7 @@ class QuietNote extends StatelessWidget {
     final t = WellnessTokens.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: t.surface2,
+        color: t.void_,
         borderRadius: BorderRadius.circular(WellnessRadii.control),
       ),
       child: Padding(

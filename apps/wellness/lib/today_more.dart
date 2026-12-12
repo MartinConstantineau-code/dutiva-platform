@@ -65,13 +65,13 @@ class PauseTiles extends StatelessWidget {
                               children: [
                                 CircleAvatar(
                                   radius: 18,
-                                  backgroundColor: t.accentSoft,
-                                  child: Icon(icon, size: 16, color: t.accentStrong),
+                                  backgroundColor: t.signalSoft,
+                                  child: Icon(icon, size: 16, color: t.signal),
                                 ),
                                 const SizedBox(height: WellnessSpace.sm),
                                 Text(
                                   context.t(WellnessPause.titles[id]!),
-                                  style: wellnessDisplay(size: 17, color: t.text),
+                                  style: wellnessDisplay(size: 17, color: t.text1),
                                 ),
                                 if (wide) ...[
                                   const SizedBox(height: WellnessSpace.xs),
@@ -147,8 +147,8 @@ class _LibraryFromCardState extends State<LibraryFromCard> with AutomaticKeepAli
       child: ListTile(
         leading: CircleAvatar(
           radius: 18,
-          backgroundColor: t.accentSoft,
-          child: Icon(LucideIcons.bookOpen, size: 15, color: t.accentStrong),
+          backgroundColor: t.signalSoft,
+          child: Icon(LucideIcons.bookOpen, size: 15, color: t.signal),
         ),
         title: Text(
           context.t(WellnessLibrary.fromLibrary),
@@ -158,7 +158,7 @@ class _LibraryFromCardState extends State<LibraryFromCard> with AutomaticKeepAli
           r.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: t.text, fontWeight: FontWeight.w500),
+          style: TextStyle(color: t.text1, fontWeight: FontWeight.w500),
         ),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(

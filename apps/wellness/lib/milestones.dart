@@ -177,7 +177,7 @@ class _MilestonesCardState extends State<MilestonesCard> with AutomaticKeepAlive
           children: [
             Text(
               context.t(WellnessStory.milestonesTitle),
-              style: wellnessDisplay(size: 20, color: t.text),
+              style: wellnessDisplay(size: 20, color: t.text1),
             ),
             const SizedBox(height: WellnessSpace.sm),
             if (milestones.isEmpty)
@@ -215,7 +215,7 @@ class _MilestonesCardState extends State<MilestonesCard> with AutomaticKeepAlive
                               : fr
                               ? m.titleFr
                               : m.titleEn,
-                          style: TextStyle(color: t.text, height: 1.5),
+                          style: TextStyle(color: t.text1, height: 1.5),
                         ),
                       ],
                     ),

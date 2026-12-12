@@ -100,8 +100,8 @@ class MdRun {
   final bool italic;
   final bool code;
 
-  /// Where a link goes.
-  final String? link;
+  /// Where a link goes; non-null links are already validated.
+  final Uri? link;
 }
 
 /// Splits a line into runs: `**bold**`, `*italic*` or `_italic_`, `` `code` ``
@@ -111,7 +111,7 @@ List<MdRun> parseMarkdownInline(String text) {
   final pattern = RegExp(
     r'(\*\*|__)(.+?)\1' // bold
     r'|`([^`]+)`' // code
-    r'|\[([^\]]+)\]\(([^)\s]+)\)' // link
+    r'|\[([^\]]+)\]\(((?:\\.|[^()\\]|\([^()]*\))*)\)' // link, one nested pair allowed
     r'|(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])' // *italic*
     r'|(?<![\w_])_(?!\s)(.+?)(?<!\s)_(?![\w_])', // _italic_
   );
@@ -127,7 +127,12 @@ List<MdRun> parseMarkdownInline(String text) {
     } else if (m.group(3) != null) {
       runs.add(MdRun(m.group(3)!, code: true));
     } else if (m.group(4) != null) {
-      runs.add(MdRun(m.group(4)!, link: m.group(5)));
+      final link = markdownLinkUri(m.group(5)!);
+      if (link == null) {
+        runs.add(MdRun(m.group(0)!));
+      } else {
+        runs.add(MdRun(m.group(4)!, link: link));
+      }
     } else {
       runs.add(MdRun(m.group(6) ?? m.group(7)!, italic: true));
     }
@@ -135,6 +140,18 @@ List<MdRun> parseMarkdownInline(String text) {
   }
   if (at < text.length) runs.add(MdRun(text.substring(at)));
   return runs;
+}
+
+/// [raw] as the URI a Markdown link may open, or null. Only secure web,
+/// mail and telephone links open; anything else stays visible as text.
+Uri? markdownLinkUri(String raw) {
+  if (raw.isEmpty || raw.contains(RegExp(r'\s|[\u0000-\u001f\u007f]'))) return null;
+  final uri = Uri.tryParse(raw.replaceAll('\\)', ')').replaceAll('\\(', '('));
+  if (uri == null || !uri.hasScheme) return null;
+  final scheme = uri.scheme.toLowerCase();
+  if (!{'https', 'mailto', 'tel'}.contains(scheme)) return null;
+  if (scheme == 'https' && uri.host.isEmpty) return null;
+  return uri;
 }
 
 /// [source] as plain text, for copying: the marks gone, lists kept as
@@ -214,8 +231,18 @@ List<Object> splitSymbols(String text) {
   return out;
 }
 
+// List geometry is internal to the Markdown component: the marker column
+// aligns continuation lines, independent of page spacing tokens.
+const _listDepthIndent = 20.0;
+const _bulletMarkerWidth = 18.0;
+const _numberMarkerWidth = 26.0;
+
 /// [text] drawn from its Markdown. Inside a [SelectionArea] it selects with
 /// the rest of the page; elsewhere it brings its own.
+/// Optical breathing room after an inline symbol; component-internal,
+/// deliberately tighter than the spacing scale.
+const markdownSymbolGap = 2.0;
+
 class MarkdownText extends StatefulWidget {
   const MarkdownText(this.text, {super.key, this.style, this.onLink});
 
@@ -223,18 +250,25 @@ class MarkdownText extends StatefulWidget {
   final TextStyle? style;
 
   /// Opens a link; without it, links read as text.
-  final ValueChanged<String>? onLink;
+  /// Called with the already validated URI; unsafe links never call it.
+  final ValueChanged<Uri>? onLink;
 
   @override
   State<MarkdownText> createState() => _MarkdownTextState();
 }
 
 class _MarkdownTextState extends State<MarkdownText> {
-  final _taps = <TapGestureRecognizer>[];
+  final _taps = <Uri, TapGestureRecognizer>{};
+  final _live = <Uri>{};
+  final _retired = <TapGestureRecognizer>[];
+  bool _disposeQueued = false;
 
   @override
   void dispose() {
-    for (final r in _taps) {
+    for (final r in _taps.values) {
+      r.dispose();
+    }
+    for (final r in _retired) {
       r.dispose();
     }
     super.dispose();
@@ -260,8 +294,16 @@ class _MarkdownTextState extends State<MarkdownText> {
             WidgetSpan(
               alignment: PlaceholderAlignment.middle,
               child: Padding(
-                padding: const EdgeInsets.only(right: 2),
-                child: Icon(piece, size: size, color: base.color),
+                padding: const EdgeInsets.only(right: markdownSymbolGap),
+                child: Icon(
+                  piece,
+                  size: size,
+                  color: base.color,
+                  semanticLabel: _symbolName(
+                    piece,
+                    Localizations.localeOf(context).languageCode == 'fr',
+                  ),
+                ),
               ),
             ),
           );
@@ -280,18 +322,42 @@ class _MarkdownTextState extends State<MarkdownText> {
     return TextSpan(children: spans);
   }
 
-  TapGestureRecognizer _tap(String url) {
-    final r = TapGestureRecognizer()..onTap = () => widget.onLink?.call(url);
-    _taps.add(r);
-    return r;
+  TapGestureRecognizer _tap(Uri url) {
+    _live.add(url);
+    // A recognizer stays with its destination across frames. Disposing one
+    // during build can break the span the old frame still composes.
+    return _taps.putIfAbsent(
+      url,
+      () => TapGestureRecognizer()..onTap = () => widget.onLink?.call(url),
+    );
+  }
+
+  void _retireUnused() {
+    final gone = [
+      for (final url in _taps.keys)
+        if (!_live.contains(url)) url,
+    ];
+    if (gone.isEmpty) return;
+    for (final url in gone) {
+      final r = _taps.remove(url);
+      if (r != null) _retired.add(r);
+    }
+    if (_disposeQueued) return;
+    _disposeQueued = true;
+    // The retired recognizer leaves only after the replacement frame has
+    // been composed; then nothing still points at it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _disposeQueued = false;
+      for (final r in _retired) {
+        r.dispose();
+      }
+      _retired.clear();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    for (final r in _taps) {
-      r.dispose();
-    }
-    _taps.clear();
+    _live.clear();
     // Dutiva's palette where it is installed, the theme's own elsewhere
     // (Wellness draws its own).
     final theme = Theme.of(context);
@@ -311,20 +377,23 @@ class _MarkdownTextState extends State<MarkdownText> {
           children.add(Text.rich(_line(text, base, t), style: base));
         case MdHeading(:final text):
           children.add(
-            Text.rich(
-              _line(text, base, t),
-              style: base.copyWith(fontWeight: FontWeight.w600, fontSize: TypeScale.bodyLarge),
+            Semantics(
+              header: true,
+              child: Text.rich(
+                _line(text, base, t),
+                style: base.copyWith(fontWeight: FontWeight.w600, fontSize: TypeScale.bodyLarge),
+              ),
             ),
           );
         case MdItem(:final text, :final number, :final depth):
           children.add(
             Padding(
-              padding: EdgeInsetsDirectional.only(start: depth * 20.0),
+              padding: EdgeInsetsDirectional.only(start: depth * _listDepthIndent),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    width: number == null ? 18 : 26,
+                    width: number == null ? _bulletMarkerWidth : _numberMarkerWidth,
                     child: Text(
                       number == null ? (depth == 0 ? '•' : '◦') : '$number.',
                       style: base,
@@ -338,6 +407,25 @@ class _MarkdownTextState extends State<MarkdownText> {
       }
     }
     final column = Column(crossAxisAlignment: CrossAxisAlignment.start, children: children);
-    return SelectionContainer.maybeOf(context) == null ? SelectionArea(child: column) : column;
+    final out = SelectionContainer.maybeOf(context) == null ? SelectionArea(child: column) : column;
+    _retireUnused();
+    return out;
   }
+}
+
+String _symbolName(IconData icon, bool french) {
+  String pick(String en, String fr) => french ? fr : en;
+  if (icon == LucideIcons.triangleAlert) return pick('warning', 'avertissement');
+  if (icon == LucideIcons.circleCheck) return pick('success', 'succès');
+  if (icon == LucideIcons.check) return pick('checked', 'coché');
+  if (icon == LucideIcons.circleX) return pick('error', 'erreur');
+  if (icon == LucideIcons.x) return pick('not accepted', 'non accepté');
+  if (icon == LucideIcons.pin) return pick('pinned', 'épinglé');
+  if (icon == LucideIcons.lightbulb) return pick('idea', 'idée');
+  if (icon == LucideIcons.search) return pick('search', 'recherche');
+  if (icon == LucideIcons.calendar) return pick('calendar', 'calendrier');
+  if (icon == LucideIcons.fileText) return pick('document', 'document');
+  if (icon == LucideIcons.star) return pick('important', 'important');
+  if (icon == LucideIcons.arrowRight) return pick('next', 'suivant');
+  return pick('symbol', 'symbole');
 }

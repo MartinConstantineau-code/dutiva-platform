@@ -26,6 +26,33 @@ Widget _app({required bool reduced, required ThemeData theme}) => MaterialApp(
 );
 
 void main() {
+  test('the app-level reduced-motion setting stills route durations and helpers', () {
+    final before = MotionPreference.reducedMotion;
+    MotionPreference.reducedMotion = () => true;
+    addTearDown(() => MotionPreference.reducedMotion = before);
+    const builder = StilledPageTransitionsBuilder(PredictiveBackPageTransitionsBuilder());
+    expect(builder.transitionDuration, Duration.zero);
+    expect(builder.reverseTransitionDuration, Duration.zero);
+  });
+
+  testWidgets('the app-level reduced-motion setting stills implicit durations', (tester) async {
+    final before = MotionPreference.reducedMotion;
+    MotionPreference.reducedMotion = () => true;
+    addTearDown(() => MotionPreference.reducedMotion = before);
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(motionDuration(context, Motion.fast), Duration.zero);
+    expect(motionStyle(context), isNotNull);
+  });
   for (final (name, theme) in [
     ('shared', dutivaTheme(DutivaTokens.light, Brightness.light)),
     ('wellness', wellnessTheme(WellnessTokens.light, Brightness.light)),

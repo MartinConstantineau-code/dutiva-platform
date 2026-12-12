@@ -93,8 +93,22 @@ void main() {
       find.byKey(const ValueKey('driver-text-0')),
       'Les entreprises américaines continuent de croître',
     );
+    FilledButton save() => tester.widget<FilledButton>(find.byKey(const ValueKey('checkup-save')));
+    // A visible impossible date is not silently saved as blank; the write
+    // stays unavailable until it is corrected.
+    await tester.enterText(find.byKey(const ValueKey('driver-date-0')), '2027-02-30');
+    await tester.pump();
+    expect(save().onPressed, isNull);
+    await tester.enterText(find.byKey(const ValueKey('driver-date-0')), '2027-06-30');
+    await tester.pump();
+    expect(save().onPressed, isNotNull);
     await pick(tester, 'checkup-review', InvestThesis.reviewKind['date']!.fr);
+    await tester.enterText(find.byKey(const ValueKey('checkup-review-date')), '2027-02-30');
+    await tester.pump();
+    expect(save().onPressed, isNull);
     await tester.enterText(find.byKey(const ValueKey('checkup-review-date')), '2027-03-01');
+    await tester.pump();
+    expect(save().onPressed, isNotNull);
     await tester.enterText(find.byKey(const ValueKey('checkup-not-betting')), 'Un seul secteur');
     await tapIn(tester, 'checkup-save');
     final saved = core.savedCheckups.single;
@@ -112,6 +126,7 @@ void main() {
       ('VTI', 'index', 'core', '20', '35', 'date', '2027-03-01', 'Un seul secteur'),
     );
     expect(saved.drivers.single.text, 'Les entreprises américaines continuent de croître');
+    expect(saved.drivers.single.checkpointDate, '2027-06-30');
     // One thing must go right where 2 are needed: not ready yet.
     await seeKey(tester, 'checkup-new-t0');
     expect(find.text(InvestThesis.notReadyLineOne.fr), findsWidgets);
@@ -233,7 +248,15 @@ void main() {
     await tapIn(tester, 'goal-save');
     expect(find.text(InvestThesis.goalTargetInvalid.en), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('goal-target')), '20%');
+    await tester.enterText(find.byKey(const ValueKey('goal-deadline')), '2027-02-30');
+    await tester.pump();
+    expect(tester.widget<FilledButton>(find.byKey(const ValueKey('goal-save'))).onPressed, isNull);
     await tester.enterText(find.byKey(const ValueKey('goal-deadline')), '2027-06-30');
+    await tester.pump();
+    expect(
+      tester.widget<FilledButton>(find.byKey(const ValueKey('goal-save'))).onPressed,
+      isNotNull,
+    );
     await tapIn(tester, 'goal-save');
     final made = core.savedGoals.single;
     expect(

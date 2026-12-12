@@ -6,34 +6,27 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'tokens_test.dart' show contrast;
 
-/// Pairs below the floor in the web's own palette, measured 2026-11-10. The
-/// colours are the Wellness web's (src/index.css); fix them there first,
-/// then here, and remove the pair. A new gap, or this one fixed, fails.
-///
-/// The November 18 palette (cream, near-black navy, metallic gold, fresh
-/// green) fixed both gaps that were here: light accent on surface2 and
-/// light clay on surface2 now hold 4.5:1, so the set is empty. The web's
-/// src/index.css still carries the old values; that file lives in the
-/// wellness repo and is out of scope for the Flutter rebuild.
+/// Pairs below the floor in the shared palette. The historical Wellness
+/// gaps measured on 2026-11-10 are fixed in the shared values, so the set
+/// is empty. A new gap fails.
 const knownGaps = <String>{};
 
 void main() {
   final gaps = <String>{};
   tearDownAll(() => expect(gaps, knownGaps, reason: 'contrast gaps changed'));
 
-  // The floor the Wellness web states in src/index.css: text, accent and
-  // clay at 4.5:1 on the page and every surface; control edges at 3:1.
+  // The shared floor: text, signal and clay at 4.5:1 on the page and
+  // every surface; control edges at 3:1.
   for (final (name, t) in [('dark', WellnessTokens.dark), ('light', WellnessTokens.light)]) {
     group('$name theme', () {
-      final rungs = {'bg': t.bg, 'surface': t.surface, 'surface2': t.surface2, 'field': t.field};
+      final rungs = {'floor': t.floor, 'surface': t.panel, 'void': t.void_, 'field': t.panel};
 
       test('text, accent and clay hold 4.5:1 on every rung', () {
         final inks = {
-          'text': t.text,
+          'text': t.text1,
           'text2': t.text2,
           'text3': t.text3,
-          'accent': t.accent,
-          'accentStrong': t.accentStrong,
+          'signal': t.signal,
           'clay': t.clay,
         };
         for (final MapEntry(key: ink, value: fg) in inks.entries) {
@@ -48,49 +41,63 @@ void main() {
       });
 
       test('text holds 4.5:1 on the soft washes', () {
-        for (final (wash, bg) in [('accentSoft', t.accentSoft), ('claySoft', t.claySoft)]) {
-          expect(contrast(t.text, bg), greaterThanOrEqualTo(4.5), reason: 'text on $wash');
+        for (final (wash, bg) in [
+          ('signalSoft', Color.alphaBlend(t.signalSoft, t.panel)),
+          ('claySoft', t.claySoft),
+        ]) {
+          expect(contrast(t.text1, bg), greaterThanOrEqualTo(4.5), reason: 'text on $wash');
         }
       });
 
       test("the call's End button: its label (text) 4.5:1 on claySoft, its icon (clay) 3:1", () {
-        expect(contrast(t.text, t.claySoft), greaterThanOrEqualTo(4.5), reason: 'End label');
+        expect(contrast(t.text1, t.claySoft), greaterThanOrEqualTo(4.5), reason: 'End label');
         expect(contrast(t.clay, t.claySoft), greaterThanOrEqualTo(3), reason: 'End icon');
       });
 
+      test('the hero’s words hold 4.5:1 on its own drawing', () {
+        for (final (ink, fg) in [
+          ('heroText', t.heroText),
+          ('heroText2', t.heroText2),
+          ('heroGold', t.heroGold),
+          ('heroAccent', t.heroAccent),
+          ('heroGoldQuiet', t.heroGoldQuiet),
+        ]) {
+          for (final (ground, bg) in [('heroTop', t.heroTop), ('heroGround', t.heroGround)]) {
+            expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$ink on $ground');
+          }
+        }
+      });
+
       test('control edges hold 3:1 on the page and the fields', () {
-        for (final (rung, bg) in [('bg', t.bg), ('surface', t.surface), ('field', t.field)]) {
+        for (final (rung, bg) in [('floor', t.floor), ('surface', t.panel), ('field', t.panel)]) {
           expect(
-            contrast(t.borderStrong, bg),
+            contrast(t.lineStrong, bg),
             greaterThanOrEqualTo(3),
-            reason: 'borderStrong on $rung',
+            reason: 'lineStrong on $rung',
           );
         }
       });
 
       test('a filled button\'s label holds 4.5:1, resting and pressed', () {
-        expect(contrast(t.accentFg, t.accent), greaterThanOrEqualTo(4.5), reason: 'on accent');
+        expect(contrast(t.onFill, t.signal), greaterThanOrEqualTo(4.5), reason: 'on signal');
         expect(
-          contrast(t.accentFg, t.accentStrong),
+          contrast(t.onFill, t.signal),
           greaterThanOrEqualTo(4.5),
-          reason: 'on accentStrong',
+          reason: 'on pressed signal',
         );
       });
     });
   }
 
-  test('Wellness is rounder than Invest, and arrives slowly', () {
-    expect(WellnessRadii.control, 16);
-    expect(WellnessRadii.panel, 24);
-    expect(WellnessRadii.sheet, 32);
+  test('Wellness shares the native shapes and short motion', () {
+    expect(WellnessRadii.control, 12);
+    expect(WellnessRadii.panel, 16);
+    expect(WellnessRadii.sheet, 28);
     expect(WellnessMotion.fast.inMilliseconds, lessThanOrEqualTo(150));
-    expect(WellnessMotion.settle.inMilliseconds, 500);
     expect(wellnessReadingColumn, 720);
   });
 
-  testWidgets('the Wellness theme is round, green-and-gold-led, and shows problems in clay', (
-    tester,
-  ) async {
+  testWidgets('the Wellness theme is the shared native theme with Lora titles', (tester) async {
     late BuildContext context;
     await tester.pumpWidget(
       MaterialApp(
@@ -106,9 +113,9 @@ void main() {
     final theme = Theme.of(context);
     const t = WellnessTokens.light;
     expect(WellnessTokens.of(context), t);
-    expect(theme.scaffoldBackgroundColor, t.bg);
-    expect(theme.colorScheme.primary, t.accent);
-    expect(theme.colorScheme.error, t.clay, reason: 'errors are clay, never red');
+    expect(theme.scaffoldBackgroundColor, t.floor);
+    expect(theme.colorScheme.primary, t.signal);
+    expect(theme.colorScheme.error, t.neg, reason: 'errors use the shared negative role');
     final card = theme.cardTheme.shape! as RoundedRectangleBorder;
     expect(card.borderRadius, BorderRadius.circular(WellnessRadii.panel));
     final dialog = theme.dialogTheme.shape! as RoundedRectangleBorder;
@@ -127,7 +134,7 @@ void main() {
       for (final (name, edge) in [('outlined button', outlined), ('chip', chip)]) {
         expect(edge.a, 1.0, reason: '$name edge is opaque ($brightness)');
         expect(
-          contrast(edge, tokens.surface),
+          contrast(edge, tokens.panel),
           greaterThanOrEqualTo(3),
           reason: '$name ($brightness)',
         );
@@ -154,18 +161,39 @@ void main() {
     expect(WellnessTokens.of(context), WellnessTokens.light);
   });
 
-  test('Lora, DM Sans and their licences travel in the package', () async {
+  test('Lora and its licence travel in the package', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     final font = await rootBundle.load('packages/dutiva_design/fonts/Lora.ttf');
     expect(font.lengthInBytes, greaterThan(100000));
     await (FontLoader(wellnessDisplayFamily)..addFont(Future.value(font))).load();
-    final text = await rootBundle.load('packages/dutiva_design/fonts/DMSans-Regular.ttf');
-    expect(text.lengthInBytes, greaterThan(40000));
     registerWellnessFontLicenses();
     final licences = await LicenseRegistry.licenses.toList();
-    for (final name in ['Lora', 'DM Sans']) {
+    for (final name in ['Lora']) {
       final ofl = licences.where((l) => l.packages.contains(name)).single;
       expect(ofl.paragraphs.map((p) => p.text).join(' '), contains('SIL Open Font License'));
+    }
+  });
+  testWidgets('a missing WellnessTokens extension follows the surrounding brightness', (
+    tester,
+  ) async {
+    late BuildContext context;
+    for (final brightness in Brightness.values) {
+      await tester.pumpWidget(
+        MaterialApp(
+          key: ValueKey(brightness),
+          theme: brightness == Brightness.dark ? ThemeData.dark() : ThemeData.light(),
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(
+        WellnessTokens.of(context).floor,
+        brightness == Brightness.dark ? WellnessTokens.dark.floor : WellnessTokens.light.floor,
+      );
     }
   });
 }

@@ -646,9 +646,7 @@ class _Bubble extends StatelessWidget {
         color: mine ? t.signalSoft : t.raised,
         borderRadius: BorderRadius.circular(Radii.panel),
       ),
-      child: mine
-          ? SelectableText(words)
-          : MarkdownText(words, onLink: (url) => launchUrl(Uri.parse(url))),
+      child: mine ? SelectableText(words) : MarkdownText(words, onLink: launchUrl),
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.md),
@@ -677,10 +675,7 @@ class _Bubble extends StatelessWidget {
                   if (m.proposed > 0)
                     Tooltip(
                       message: context.t(InvestTally.proposedHint),
-                      child: Chip(
-                        label: Text('${m.proposed} ${context.t(InvestTally.proposed)}'),
-                        visualDensity: VisualDensity.compact,
-                      ),
+                      child: Chip(label: Text('${m.proposed} ${context.t(InvestTally.proposed)}')),
                     ),
                   if (m.undone)
                     Text(context.t(InvestTally.undone), style: TextStyle(color: t.text3))

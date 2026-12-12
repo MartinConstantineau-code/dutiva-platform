@@ -61,6 +61,8 @@ class DateInput extends StatefulWidget {
     this.first,
     this.last,
     this.fieldKey,
+    this.onValidityChanged,
+    this.resetKey,
   });
 
   final String label;
@@ -68,8 +70,19 @@ class DateInput extends StatefulWidget {
   /// `YYYY-MM-DD`, or null for none.
   final String? value;
 
-  /// A real date, or null once the field is emptied. Called only for those.
+  /// A real date, or null when the field no longer holds one. A visible
+  /// invalid date therefore never leaves a hidden valid one in the parent.
   final ValueChanged<String?> onChanged;
+
+  /// The visible error state: true while a complete invalid date is shown.
+  /// Empty text is not judged here, since whether a date is required belongs
+  /// to the form.
+  final ValueChanged<bool>? onValidityChanged;
+
+  /// Change this to replace or clear the typed text from outside even when
+  /// the ISO value itself has not changed (for example resetting a form back
+  /// to null while invalid text is visible).
+  final Object? resetKey;
   final DateInputText text;
 
   /// The date in words for the line under the field (`Nov 30, 2026`).
@@ -88,15 +101,43 @@ class DateInput extends StatefulWidget {
 class _DateInputState extends State<DateInput> {
   late final _field = TextEditingController(text: widget.value ?? '');
   bool _wrong = false;
+  bool _expectNullEcho = false;
 
   @override
   void didUpdateWidget(DateInput old) {
     super.didUpdateWidget(old);
     final v = widget.value ?? '';
-    if (v != old.value && v != _field.text && (parseIsoDay(_field.text) != null || v.isNotEmpty)) {
-      _field.text = v;
-      _wrong = false;
+    if (widget.resetKey != old.resetKey) {
+      _replace(v);
+      return;
     }
+    if (v != (old.value ?? '')) {
+      // A null immediately caused by this field's own invalid text must not
+      // erase what the person is typing. Any other parent change owns it.
+      final echo = v.isEmpty && _expectNullEcho;
+      _expectNullEcho = false;
+      if (!echo) _replace(v);
+    }
+  }
+
+  void _replace(String value) {
+    _field.text = value;
+    // A controlled reset happens while the parent is rebuilding this field;
+    // its validity state reaches it after that build, never inside it.
+    _setWrong(false, defer: true);
+  }
+
+  void _setWrong(bool wrong, {bool defer = false}) {
+    if (_wrong == wrong) return;
+    _wrong = wrong;
+    void report() => widget.onValidityChanged?.call(wrong);
+    if (!defer) {
+      report();
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _wrong == wrong) report();
+    });
   }
 
   @override
@@ -108,14 +149,24 @@ class _DateInputState extends State<DateInput> {
   void _typed(String s) {
     final t = s.trim();
     if (t.isEmpty) {
-      setState(() => _wrong = false);
+      _expectNullEcho = false;
+      setState(() => _setWrong(false));
       widget.onChanged(null);
       return;
     }
     final date = parseIsoDay(t);
     // Wrong only once it is the length of a date; half typed is not wrong.
-    setState(() => _wrong = date == null && t.length >= 10);
-    if (date != null) widget.onChanged(isoDay(date));
+    // Even a half-edited value is no longer the old valid date, though, so
+    // the parent's committed value must not keep it.
+    final wrong = date == null && t.length >= 10;
+    setState(() => _setWrong(wrong));
+    if (date != null) {
+      _expectNullEcho = false;
+      widget.onChanged(isoDay(date));
+    } else if (widget.value != null) {
+      _expectNullEcho = true;
+      widget.onChanged(null);
+    }
   }
 
   Future<void> _pick() async {
@@ -134,7 +185,8 @@ class _DateInputState extends State<DateInput> {
     if (picked == null || !mounted) return;
     final iso = isoDay(picked);
     _field.text = iso;
-    setState(() => _wrong = false);
+    _expectNullEcho = false;
+    setState(() => _setWrong(false));
     widget.onChanged(iso);
   }
 

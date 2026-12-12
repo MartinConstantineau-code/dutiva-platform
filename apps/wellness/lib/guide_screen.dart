@@ -220,7 +220,7 @@ class _SectionCardState extends State<_SectionCard> {
     final offers = <(String, List<InlineSpan>)>[];
     TextSpan action(Msg label, VoidCallback onTap) => TextSpan(
       text: context.t(label),
-      style: TextStyle(color: t.accentStrong, fontWeight: FontWeight.w600),
+      style: TextStyle(color: t.signal, fontWeight: FontWeight.w600),
       recognizer: TapGestureRecognizer()..onTap = onTap,
     );
     if (g.tooLong && _kinds.contains('note') && !_dismissed.contains('fg1')) {
@@ -239,7 +239,7 @@ class _SectionCardState extends State<_SectionCard> {
           TextSpan(text: '${context.t(WellnessGuide.fg4)} '),
           TextSpan(
             text: '“$kinder” ',
-            style: TextStyle(color: t.text, fontStyle: FontStyle.italic),
+            style: TextStyle(color: t.text1, fontStyle: FontStyle.italic),
           ),
           action(WellnessGuide.fg4Use, () {
             _body.text = kinder;
@@ -301,7 +301,7 @@ class _SectionCardState extends State<_SectionCard> {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Icon(LucideIcons.feather, size: 12, color: t.accentStrong),
+                child: Icon(LucideIcons.feather, size: 12, color: t.signal),
               ),
               const SizedBox(width: WellnessSpace.xs),
               Expanded(
@@ -450,7 +450,7 @@ class _SectionCardState extends State<_SectionCard> {
                 child: Text(
                   '→ ${linkLabel(context, _cat, l.linkType, l.linkRef, vault: widget.vault) ?? l.label}',
                   key: const ValueKey('draft-link'),
-                  style: TextStyle(color: t.accentStrong, fontSize: WellnessTypeScale.label),
+                  style: TextStyle(color: t.signal, fontSize: WellnessTypeScale.label),
                 ),
               ),
             if (section == 's5' && _kind == 'move' && lines.any((l) => l.kind == 'sign'))
@@ -502,7 +502,7 @@ class _SectionCardState extends State<_SectionCard> {
                     onPressed: () => vault.mira.open(
                       context.tf(WellnessGuide.miraSeed, {'section': context.t(title)}),
                     ),
-                    icon: Icon(LucideIcons.sparkles, size: 14, color: t.accentStrong),
+                    icon: Icon(LucideIcons.sparkles, size: 14, color: t.signal),
                     label: Text(context.t(WellnessGuide.withMira)),
                   ),
               ],
@@ -706,14 +706,14 @@ class _LineItem extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(line.body, style: TextStyle(color: t.text, height: 1.55)),
+          Text(line.body, style: TextStyle(color: t.text1, height: 1.55)),
           if ((line.linkType, line.linkRef) case (final type?, final ref?))
             if (linkLabel(context, cat, type, ref, vault: vault) case final label?)
               TextButton.icon(
                 key: ValueKey('open-link-${line.id}'),
                 style: TextButton.styleFrom(padding: EdgeInsets.zero),
                 onPressed: () => openLink(context, vault, cat, type, ref),
-                icon: Icon(LucideIcons.link, size: 14, color: t.accentStrong),
+                icon: Icon(LucideIcons.link, size: 14, color: t.signal),
                 label: Text(label),
               ),
           Wrap(
@@ -728,7 +728,7 @@ class _LineItem extends StatelessWidget {
               if (line.stillTrueDue) ...[
                 Text(
                   context.t(WellnessGuide.stillTrue),
-                  style: TextStyle(color: t.accentStrong, fontSize: WellnessTypeScale.label),
+                  style: TextStyle(color: t.signal, fontSize: WellnessTypeScale.label),
                 ),
                 TextButton(
                   onPressed: () {
@@ -851,7 +851,7 @@ class _VersionsState extends State<_Versions> {
                     trailing: _brought == v.id
                         ? Text(
                             context.t(WellnessGuide.versionRestored),
-                            style: TextStyle(color: t.accentStrong),
+                            style: TextStyle(color: t.signal),
                           )
                         : TextButton(
                             key: ValueKey('restore-${v.id}'),
@@ -1042,7 +1042,7 @@ class _ProviderNoteScreenState extends State<ProviderNoteScreen> {
                   SelectableText(
                     doc,
                     key: const ValueKey('provider-doc'),
-                    style: TextStyle(color: t.text, height: 1.6),
+                    style: TextStyle(color: t.text1, height: 1.6),
                   ),
                 ],
               ),

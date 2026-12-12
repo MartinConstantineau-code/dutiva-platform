@@ -54,6 +54,7 @@ public struct DutivaColors: Hashable, Sendable {
     public let goldSoft: DutivaColor
     public let clay: DutivaColor
     public let claySoft: DutivaColor
+    public let shadow: DutivaColor
     public let ambient: DutivaColor
 
     /// The one fixed colour for a status; unknown statuses read as text2.
@@ -104,6 +105,7 @@ public enum DutivaTokens {
         goldSoft: DutivaColor(argb: 0xFF1F281B),
         clay: DutivaColor(argb: 0xFFCF9070),
         claySoft: DutivaColor(argb: 0xFF36261B),
+        shadow: DutivaColor(argb: 0xFF323C28),
         ambient: DutivaColor(argb: 0x0DD9B95A)
     )
 
@@ -131,6 +133,7 @@ public enum DutivaTokens {
         goldSoft: DutivaColor(argb: 0xFFF3E5B8),
         clay: DutivaColor(argb: 0xFF8E5235),
         claySoft: DutivaColor(argb: 0xFFF0DFD0),
+        shadow: DutivaColor(argb: 0xFF0A1730),
         ambient: DutivaColor(argb: 0x14D4AF37)
     )
 
@@ -171,8 +174,8 @@ public enum DutivaTokens {
     public enum Layout {
         /// Width at which layouts go two-pane (tablet, laptop window, desktop).
         public static let wideBreakpoint: Double = 840.0
-        /// Smallest touch target on narrative surfaces.
-        public static let minTarget: Double = 44.0
+        /// Smallest interactive touch target.
+        public static let minTarget: Double = 48.0
         /// The one reading column: the widest a page of prose grows.
         public static let readingColumn: Double = 720.0
         /// The paper column: the widest a document drawn as its page grows.
@@ -183,12 +186,6 @@ public enum DutivaTokens {
         public static let twoPanes: Double = 1200.0
         /// Width at which the navigation rail shows its labels beside the icons.
         public static let railExtended: Double = 1280.0
-    }
-
-    /// Type faces, by family name.
-    public enum Font {
-        public static let text = "Inter"
-        public static let data = "JetBrains Mono"
     }
 
     /// Motion is functional: short fades and slides only.

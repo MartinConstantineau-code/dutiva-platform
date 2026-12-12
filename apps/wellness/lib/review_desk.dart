@@ -142,7 +142,7 @@ class _ReviewDeskScreenState extends State<ReviewDeskScreen> {
                   margin: const EdgeInsets.only(top: WellnessSpace.md),
                   padding: const EdgeInsets.all(WellnessSpace.md),
                   decoration: BoxDecoration(
-                    color: t.surface2,
+                    color: t.void_,
                     borderRadius: BorderRadius.circular(WellnessRadii.control),
                   ),
                   child: Semantics(
@@ -237,7 +237,7 @@ class _Both extends StatelessWidget {
             context.t(label),
             style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
           ),
-          Text('EN  ${pair.en}', style: TextStyle(color: t.text, height: 1.5)),
+          Text('EN  ${pair.en}', style: TextStyle(color: t.text1, height: 1.5)),
           Text('FR  ${pair.fr}', style: TextStyle(color: t.text2, height: 1.5)),
         ],
       ),

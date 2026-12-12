@@ -196,7 +196,7 @@ class _PauseScreenState extends State<PauseScreen> {
           Container(
             padding: const EdgeInsets.all(WellnessSpace.lg),
             decoration: BoxDecoration(
-              color: t.accentSoft.withValues(alpha: 0.4),
+              color: t.signalSoft.withValues(alpha: 0.4),
               borderRadius: BorderRadius.circular(WellnessRadii.panel),
             ),
             child: Column(
@@ -209,7 +209,7 @@ class _PauseScreenState extends State<PauseScreen> {
                 for (final l in yours)
                   Padding(
                     padding: const EdgeInsets.only(top: WellnessSpace.xs),
-                    child: Text(l.body, style: TextStyle(color: t.text, height: 1.5)),
+                    child: Text(l.body, style: TextStyle(color: t.text1, height: 1.5)),
                   ),
               ],
             ),
@@ -221,7 +221,7 @@ class _PauseScreenState extends State<PauseScreen> {
             clipBehavior: Clip.antiAlias,
             child: ListTile(
               key: ValueKey('pause-$id'),
-              leading: Icon(icons[id], color: t.accentStrong),
+              leading: Icon(icons[id], color: t.signal),
               title: Text(context.t(WellnessPause.titles[id]!)),
               subtitle: Text(context.t(WellnessPause.hints[id]!)),
               onTap: () {
@@ -310,9 +310,9 @@ class _TimedBreathState extends State<_TimedBreath> {
           decoration: quiet
               ? BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: t.accentStrong, width: 2),
+                  border: Border.all(color: t.signal, width: 2),
                 )
-              : BoxDecoration(color: t.accentSoft, shape: BoxShape.circle),
+              : BoxDecoration(color: t.signalSoft, shape: BoxShape.circle),
         ),
         const SizedBox(height: WellnessSpace.xl),
         Text(context.t(spec.words[phase]), style: Theme.of(context).textTheme.titleLarge),
@@ -382,7 +382,7 @@ class _StepsState extends State<_Steps> {
                 height: 8,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: i <= _at ? t.accent : t.border,
+                  color: i <= _at ? t.signal : t.line,
                 ),
               ),
           ],

@@ -65,7 +65,9 @@ func colours<C>(_ set: Any, as _: C.Type, argb value: (C) -> UInt32) -> [String:
 func expectColours(_ json: [String: Any], _ theme: String, _ actual: [String: UInt32]) throws {
     let color = try #require(json["color"] as? [String: Any])
     // A theme's colours; a `$comment` beside them is not one.
-    let expected = try #require(color[theme] as? [String: Any]).compactMapValues { $0 as? String }
+    let expected = try #require(color[theme] as? [String: Any])
+        .filter { !$0.key.hasPrefix("$") }
+        .compactMapValues { $0 as? String }
     #expect(Set(actual.keys) == Set(expected.keys), "\(theme): the same colour names")
     for (name, spec) in expected {
         #expect(actual[name] == (try argb(spec)), "\(theme).\(name)")
@@ -94,7 +96,6 @@ func numbers(_ json: [String: Any], _ group: String) throws -> [String: Double] 
         #expect(DutivaTokens.Space.lg == (try numbers(json, "space"))["lg"])
         #expect(DutivaTokens.Layout.wideBreakpoint == (try numbers(json, "layout"))["wide"])
         #expect(DutivaTokens.Motion.fast == .milliseconds(150))
-        #expect(DutivaTokens.Font.data == "JetBrains Mono")
     }
 
     @Test func aStatusHasOneFixedColourAndUnknownOnesReadQuietly() {

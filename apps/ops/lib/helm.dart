@@ -721,7 +721,7 @@ class _Bubble extends StatelessWidget {
             if (mine)
               SelectableText(message.content)
             else
-              MarkdownText(message.content, onLink: (url) => openLink(Uri.parse(url))),
+              MarkdownText(message.content, onLink: openLink),
             for (final o in message.outcomes)
               _Outcome(
                 outcome: o,

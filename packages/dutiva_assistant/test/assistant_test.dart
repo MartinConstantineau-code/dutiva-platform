@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:dutiva_assistant/dutiva_assistant.dart';
 import 'package:dutiva_bridge/dutiva_bridge.dart'
     show AgentCap, AgentProposal, AgentRun, AgentSettings, AgentStep;
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _Host implements AssistantHost {
@@ -47,6 +50,44 @@ class _Host implements AssistantHost {
   Future<List<AgentProposal>> agentLog() async => const [];
 }
 
+class _GatedHost extends _Host {
+  final gate = Completer<void>();
+  int laterCalls = 0;
+
+  @override
+  Future<void> later(String id) async {
+    laterCalls++;
+    await super.later(id);
+    await gate.future;
+  }
+}
+
+class _FailingHost extends _Host {
+  bool failLog = false;
+
+  @override
+  Future<void> later(String id) => Future.error(StateError('offline'));
+
+  @override
+  Future<List<AgentProposal>> agentLog() =>
+      failLog ? Future.error(StateError('offline')) : super.agentLog();
+}
+
+AgentProposal proposal(String id) => AgentProposal(
+  id: id,
+  kind: 'record',
+  action: 'one',
+  subject: const [],
+  args: const [],
+  sources: const [],
+  state: 'pending',
+  createdAt: '2026-11-27T12:00:00Z',
+  expiresAt: '2026-12-04T12:00:00Z',
+  undoable: false,
+  origin: 'look',
+  steps: const [],
+);
+
 const _look = AssistantLook(name: Msg('Helper', 'Aide'), words: _words, failure: _failure);
 String _words(BuildContext context, AgentProposal p, {bool done = false}) => p.action;
 Msg _failure(Object e) => const Msg('Failed', 'Échec');
@@ -57,6 +98,12 @@ Widget _app(Widget child, {Locale locale = const Locale('en', 'CA')}) => Materia
   supportedLocales: const [Locale('en', 'CA'), Locale('fr', 'CA')],
   localizationsDelegates: GlobalMaterialLocalizations.delegates,
   home: Scaffold(body: ListView(children: [child])),
+);
+
+Widget _screen(Widget child) => MaterialApp(
+  theme: hrTheme(Brightness.light),
+  localizationsDelegates: GlobalMaterialLocalizations.delegates,
+  home: child,
 );
 
 void main() {
@@ -228,4 +275,107 @@ void main() {
     await tester.pumpAndSettle();
     expect(host.calls.last, 'weekly 5');
   });
+
+  testWidgets('a suggestion action is disabled while pending and cannot double-submit', (
+    tester,
+  ) async {
+    final host = _GatedHost()..proposals = [proposal('p1')];
+    await tester.pumpWidget(_app(AgentSuggestions(host: host, look: _look)));
+    final later = find.byKey(const ValueKey('later-p1'));
+    expect(tester.widget<TextButton>(later).onPressed, isNotNull);
+    await tester.tap(later);
+    await tester.pump();
+    expect(host.laterCalls, 1);
+    expect(tester.widget<TextButton>(later).onPressed, isNull);
+    await tester.tap(later);
+    await tester.pump();
+    expect(host.laterCalls, 1);
+    host.gate.complete();
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextButton>(later).onPressed, isNotNull);
+  });
+
+  testWidgets('a failed suggestion action is said instead of thrown away silently', (tester) async {
+    final host = _FailingHost()..proposals = [proposal('p1')];
+    await tester.pumpWidget(_app(AgentSuggestions(host: host, look: _look)));
+    await tester.tap(find.byKey(const ValueKey('later-p1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Failed'), findsOneWidget);
+    expect(tester.widget<TextButton>(find.byKey(const ValueKey('later-p1'))).onPressed, isNotNull);
+  });
+
+  testWidgets('the log shows loading, failure and retry states', (tester) async {
+    final host = _FailingHost()..failLog = true;
+    await tester.pumpWidget(_screen(AgentLogScreen(host: host, look: _look)));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Failed'), findsOneWidget);
+    host.failLog = false;
+    await tester.tap(find.byIcon(LucideIcons.rotateCw));
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing yet.'), findsOneWidget);
+  });
+
+  testWidgets(
+    'the organization ceiling shows progress, blocks repeat saves, and restores failure',
+    (tester) async {
+      final gate = Completer<List<AgentCap>>();
+      var saves = 0;
+      var fail = false;
+      final host = _Host()
+        ..agent = const AgentSettings(
+          level: 'suggest',
+          chosen: true,
+          paused: false,
+          act: [],
+          dailyMax: 25,
+          orgCaps: [AgentCap(kind: 'record', level: 'prepare')],
+          muted: [],
+          weeklyFound: 0,
+        );
+      Future<List<AgentCap>> save(List<AgentCap> caps) {
+        saves++;
+        if (fail) return Future.error(StateError('offline'));
+        return gate.future.then((kept) => kept);
+      }
+
+      await tester.pumpWidget(
+        _app(
+          AgentCeilingEditor(
+            host: host,
+            look: _look,
+            kinds: const ['record'],
+            title: const Msg('Ceiling', 'Plafond'),
+            note: const Msg('Note', 'Note'),
+            each: const Msg('Each person', 'Chaque personne'),
+            save: save,
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('org-cap-record')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('prepared for approval').last);
+      await tester.pump();
+      expect(saves, 1);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(
+        tester
+            .widget<DropdownButtonFormField<String>>(find.byKey(const ValueKey('org-cap-record')))
+            .onChanged,
+        isNull,
+      );
+      gate.complete(const [AgentCap(kind: 'record', level: 'off')]);
+      await tester.pumpAndSettle();
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.byKey(const ValueKey('org-cap-state-record-off')), findsOneWidget);
+
+      fail = true;
+      await tester.tap(find.byKey(const ValueKey('org-cap-record')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('only when asked').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Failed'), findsOneWidget);
+      expect(find.byKey(const ValueKey('org-cap-state-record-off')), findsOneWidget);
+    },
+  );
 }

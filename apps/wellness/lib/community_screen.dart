@@ -141,7 +141,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 header: true,
                 child: Text(
                   context.t(S.circlesTitle),
-                  style: wellnessDisplay(size: WellnessTypeScale.titleLarge, color: t.text),
+                  style: wellnessDisplay(size: WellnessTypeScale.titleLarge, color: t.text1),
                 ),
               ),
               const SizedBox(height: WellnessSpace.sm),
@@ -1159,9 +1159,9 @@ class _PostCardState extends State<PostCard> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(WellnessSpace.lg),
                   decoration: BoxDecoration(
-                    color: t.surface2,
+                    color: t.void_,
                     borderRadius: BorderRadius.circular(WellnessRadii.control),
-                    border: Border.all(color: t.border),
+                    border: Border.all(color: t.line),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1207,7 +1207,7 @@ class _PostCardState extends State<PostCard> {
                       ),
                       if (p.statusReason case final r?) '${context.t(WellnessCommunity.why)} $r',
                     ].join('\n'),
-                    style: TextStyle(color: t.text, fontSize: WellnessTypeScale.bodySmall),
+                    style: TextStyle(color: t.text1, fontSize: WellnessTypeScale.bodySmall),
                   ),
                 ),
               if (p.mine && WellnessCommunity.appealable.contains(p.status))
@@ -1311,11 +1311,11 @@ class _MilestoneBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(LucideIcons.leaf, size: 18, color: t.accentStrong),
+          Icon(LucideIcons.leaf, size: 18, color: t.signal),
           const SizedBox(height: WellnessSpace.sm),
           Text(
             post.body,
-            style: wellnessDisplay(size: WellnessTypeScale.titleLarge, color: t.text),
+            style: wellnessDisplay(size: WellnessTypeScale.titleLarge, color: t.text1),
           ),
           if (day != null) ...[
             const SizedBox(height: WellnessSpace.sm),
@@ -1362,15 +1362,15 @@ class HandleMark extends StatelessWidget {
         height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: t.accentSoft,
+          color: t.signalSoft,
           shape: BoxShape.circle,
-          border: Border.all(color: t.border),
+          border: Border.all(color: t.line),
         ),
         child: dutiva || name.isEmpty
-            ? Icon(LucideIcons.leaf, size: 18, color: t.accentStrong)
+            ? Icon(LucideIcons.leaf, size: 18, color: t.signal)
             : Text(
                 name.characters.first.toUpperCase(),
-                style: TextStyle(color: t.accentStrong, fontWeight: FontWeight.w600),
+                style: TextStyle(color: t.signal, fontWeight: FontWeight.w600),
               ),
       ),
     );
@@ -1388,8 +1388,8 @@ class _Pill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: WellnessSpace.sm, vertical: 2),
       decoration: ShapeDecoration(
-        color: t.surface2,
-        shape: StadiumBorder(side: BorderSide(color: t.border)),
+        color: t.void_,
+        shape: StadiumBorder(side: BorderSide(color: t.line)),
       ),
       child: Text(
         text,
@@ -1886,7 +1886,7 @@ class SupportCard extends StatelessWidget {
     final t = WellnessTokens.of(context);
     return Card(
       key: const ValueKey('support-card'),
-      color: t.accentSoft,
+      color: t.signalSoft,
       child: Padding(
         padding: const EdgeInsets.all(WellnessSpace.xl),
         child: Column(
@@ -1899,7 +1899,7 @@ class SupportCard extends StatelessWidget {
             const SizedBox(height: WellnessSpace.sm),
             Text(
               context.t(WellnessCommunity.supportBody),
-              style: TextStyle(color: t.text, height: 1.6),
+              style: TextStyle(color: t.text1, height: 1.6),
             ),
             const SizedBox(height: WellnessSpace.md),
             Wrap(
@@ -2032,7 +2032,7 @@ class _FeedAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
-    final color = active ? t.accentStrong : t.text2;
+    final color = active ? t.signal : t.text2;
     return Expanded(
       child: InkWell(
         onTap: busy ? null : onTap,
@@ -2067,7 +2067,7 @@ class _ClampText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
-    final style = TextStyle(color: t.text, height: 1.55);
+    final style = TextStyle(color: t.text1, height: 1.55);
     return LayoutBuilder(
       builder: (context, box) {
         final painter = TextPainter(
@@ -2092,7 +2092,7 @@ class _ClampText extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: WellnessSpace.xs),
                   child: Text(
                     context.t(expanded ? S.readLess : S.readMore),
-                    style: TextStyle(color: t.accentStrong, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: t.signal, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),

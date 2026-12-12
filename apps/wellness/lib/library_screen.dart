@@ -317,7 +317,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             child: Text(
                               context.t(WellnessLibrary.wholeShelf),
                               style: TextStyle(
-                                color: t.accentStrong,
+                                color: t.signal,
                                 fontWeight: FontWeight.w600,
                                 decoration: TextDecoration.underline,
                               ),
@@ -449,7 +449,7 @@ class _ReadCard extends StatelessWidget {
                 )
               else ...[
                 const SizedBox(height: WellnessSpace.sm),
-                SelectableText(r.body, style: TextStyle(color: t.text, height: 1.6)),
+                SelectableText(r.body, style: TextStyle(color: t.text1, height: 1.6)),
                 const SizedBox(height: WellnessSpace.sm),
                 Wrap(
                   spacing: WellnessSpace.sm,
@@ -479,7 +479,7 @@ class _ReadCard extends StatelessWidget {
                           child: Text(
                             label,
                             style: TextStyle(
-                              color: t.accentStrong,
+                              color: t.signal,
                               fontSize: WellnessTypeScale.label,
                               decoration: TextDecoration.underline,
                             ),

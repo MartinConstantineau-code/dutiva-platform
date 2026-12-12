@@ -238,7 +238,7 @@ class _PathsCardState extends State<PathsCard> with AutomaticKeepAliveClientMixi
             ...body,
             if (revisit case final revisit?) ...[
               const SizedBox(height: WellnessSpace.sm),
-              Divider(color: t.border, height: 1),
+              Divider(color: t.line, height: 1),
               revisit,
             ],
           ],

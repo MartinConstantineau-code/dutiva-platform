@@ -129,6 +129,7 @@ Future<void> main() async {
     beforeReload: () => prefs.setLock(false),
   );
   final bootReady = protectedBrowserVault && prefs.lock ? Completer<void>() : null;
+  GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
   runApp(
     InvestApp(
       boot: bootReady == null ? boot() : bootReady.future.then((_) => boot()),

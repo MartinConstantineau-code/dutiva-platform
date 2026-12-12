@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:dutiva_access/dutiva_access.dart';
+import 'package:dutiva_design/wheel_glide.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -29,7 +30,7 @@ const _storeKeyName = 'dutiva.library.db_key.v1';
 const _libraryKeyName = 'dutiva.library.items_key.v1';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  GlideBinding.ensureInitialized();
   // Each page its own address under /app, and the page's text readable by
   // the browser from the first frame (the desktop audit, 2026-11-30).
   useAppPathUrls();
@@ -62,6 +63,7 @@ Future<void> main() async {
   );
   // The look while the app is closed, scheduled where the member turned it on.
   await initBackgroundLook(backgroundLookDispatcher);
+  GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
   runApp(LibraryApp(boot: _boot(), prefs: prefs, web: kIsWeb));
 }
 

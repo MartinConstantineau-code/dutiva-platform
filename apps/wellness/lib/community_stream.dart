@@ -169,7 +169,7 @@ class _CommunityStreamState extends State<CommunityStream> {
     if (top != null) {
       Scrollable.ensureVisible(
         top,
-        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : WellnessMotion.settle,
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : WellnessMotion.fast,
       );
     }
   }
@@ -326,7 +326,7 @@ class _CommunityStreamState extends State<CommunityStream> {
                 header: true,
                 child: Text(
                   context.t(S.streamTitle),
-                  style: wellnessDisplay(size: widget.titleSize, color: t.text),
+                  style: wellnessDisplay(size: widget.titleSize, color: t.text1),
                 ),
               ),
             ),
@@ -428,7 +428,7 @@ class _CommunityStreamState extends State<CommunityStream> {
                 key: const ValueKey('stream-handle'),
                 minTileHeight: 72,
                 contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
-                leading: Icon(LucideIcons.userRound, color: t.accentStrong),
+                leading: Icon(LucideIcons.userRound, color: t.signal),
                 title: Text(context.t(S.streamNoHandle)),
                 subtitle: Text(context.t(S.streamNoHandleHint), style: TextStyle(color: t.text2)),
                 trailing: Icon(LucideIcons.chevronRight, color: t.text3),
@@ -507,7 +507,7 @@ class _Arrive extends StatelessWidget {
     if (!fresh || MediaQuery.disableAnimationsOf(context)) return child;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: WellnessMotion.settle,
+      duration: WellnessMotion.fast,
       curve: Curves.easeOut,
       builder: (context, v, child) => Opacity(
         opacity: v,
@@ -561,9 +561,9 @@ class _ComposeCard extends StatelessWidget {
                     vertical: WellnessSpace.md,
                   ),
                   decoration: BoxDecoration(
-                    color: t.surface2,
+                    color: t.void_,
                     borderRadius: BorderRadius.circular(WellnessRadii.control),
-                    border: Border.all(color: t.border),
+                    border: Border.all(color: t.line),
                   ),
                   child: Row(
                     children: [
@@ -578,7 +578,14 @@ class _ComposeCard extends StatelessWidget {
                 const SizedBox(height: WellnessSpace.md),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
-                  child: GoldButton(label: context.t(S.composeAction)),
+                  child: ExcludeSemantics(
+                    child: IgnorePointer(
+                      child: FilledButton(
+                        onPressed: () {},
+                        child: Text(context.t(S.composeAction)),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -608,7 +615,7 @@ class CaughtUp extends StatelessWidget {
             padding: const EdgeInsets.all(WellnessSpace.xl),
             child: Column(
               children: [
-                Icon(LucideIcons.leaf, size: 20, color: t.accentStrong),
+                Icon(LucideIcons.leaf, size: 20, color: t.signal),
                 const SizedBox(height: WellnessSpace.sm),
                 Semantics(
                   header: true,

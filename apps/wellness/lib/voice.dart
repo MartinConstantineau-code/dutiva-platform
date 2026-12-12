@@ -1057,7 +1057,7 @@ class CallControls extends StatelessWidget {
         // light theme); the icon keeps clay, which holds the 3:1 an icon needs.
         FilledButton.icon(
           key: ValueKey('$id-end'),
-          style: FilledButton.styleFrom(backgroundColor: t.claySoft, foregroundColor: t.text),
+          style: FilledButton.styleFrom(backgroundColor: t.claySoft, foregroundColor: t.text1),
           onPressed: () {
             Feel.commit();
             onEnd();
@@ -1141,7 +1141,7 @@ class CallStrip extends StatelessWidget {
                                               : LucideIcons.audioLines)
                                         : LucideIcons.mic,
                                     size: 18,
-                                    color: t.accentStrong,
+                                    color: t.signal,
                                   ),
                                   const SizedBox(width: WellnessSpace.sm),
                                   Expanded(
@@ -1192,7 +1192,7 @@ class CallStrip extends StatelessWidget {
                       Text(
                         v.heard,
                         key: const ValueKey('call-heard'),
-                        style: TextStyle(color: t.text, fontStyle: FontStyle.italic, height: 1.5),
+                        style: TextStyle(color: t.text1, fontStyle: FontStyle.italic, height: 1.5),
                       ),
                     ],
                     const SizedBox(height: WellnessSpace.md),

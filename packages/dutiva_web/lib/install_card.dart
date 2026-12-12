@@ -5,6 +5,7 @@
 // another app opened it in its own browser tab, which can't install.
 // Nothing once installed, on a computer without a prompt, or on a device.
 
+import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -58,11 +59,11 @@ class InstallCard extends StatelessWidget {
           child: Card(
             key: cardKey,
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(Space.lg),
               child: Row(
                 children: [
                   Icon(LucideIcons.monitorDown, color: theme.colorScheme.primary),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: Space.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,7 +72,7 @@ class InstallCard extends StatelessWidget {
                           context.tf(InstallText.title, {'app': context.t(appName)}),
                           style: theme.textTheme.titleSmall,
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: Space.xs),
                         Text(
                           context.t(hint),
                           style: TextStyle(color: theme.colorScheme.onSurfaceVariant, height: 1.4),
@@ -80,7 +81,7 @@ class InstallCard extends StatelessWidget {
                     ),
                   ),
                   if (available) ...[
-                    const SizedBox(width: 12),
+                    const SizedBox(width: Space.md),
                     FilledButton(
                       key: buttonKey,
                       onPressed: offer.prompt,

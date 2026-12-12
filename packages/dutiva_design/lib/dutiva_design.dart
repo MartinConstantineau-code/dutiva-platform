@@ -1,11 +1,13 @@
-/// Dutiva design system: Invest's semantic tokens and its two designed
-/// themes. Wellness's tokens are in `wellness.dart`.
+/// Dutiva design system: the shared semantic tokens, two designed themes
+/// and the adaptive components every app uses. Wellness's feature overlay
+/// is in `wellness.dart`.
 ///
-/// The tokens are generated from `tokens/invest.json` (the one source every
-/// Invest client shares) into `src/tokens.g.dart`: run `dart run tool/gen_tokens.dart`
-/// after changing them. Screens read colours through [DutivaTokens.of] by
-/// meaning (`panel`, `text2`, `neg`), never as literals, and never branch on
-/// the theme. Dark is the signature; light is a designed peer.
+/// The tokens are generated from `tokens/dutiva.json` with a product's
+/// overlay (`tokens/invest.json` for this base client's constants) into
+/// `src/tokens.g.dart`: run `dart run tool/gen_tokens.dart` after changing
+/// them. Screens read colours through [DutivaTokens.of] by meaning
+/// (`panel`, `text2`, `neg`), never as literals, and never branch on the
+/// theme. Light and dark are designed peers.
 library;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
@@ -13,12 +15,20 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'motion.dart' show MotionPreference, reducedMotionHere;
+
 export 'motion.dart';
 
 part 'src/tokens.g.dart';
 
 /// Tabular figures, so columns of money line up.
 const moneyFigures = [FontFeature.tabularFigures()];
+
+/// The one product-mark geometry shared by door bars and navigation rails.
+/// It is component chrome, not page layout, so it is a named constant here
+/// rather than a generated layout token.
+const productMarkSize = 36.0;
+const productMarkRadius = 9.0;
 
 /// [base], unless motion is reduced: then the page is just there (the back
 /// gesture still works where [base] gives one). Shared so every product's
@@ -28,7 +38,8 @@ class StilledPageTransitionsBuilder extends PageTransitionsBuilder {
   final PageTransitionsBuilder base;
 
   @override
-  Duration get transitionDuration => base.transitionDuration;
+  Duration get transitionDuration =>
+      MotionPreference.isReduced ? Duration.zero : base.transitionDuration;
 
   /// The page beneath moves as [base] moves it, and stays put with reduced
   /// motion.
@@ -37,13 +48,14 @@ class StilledPageTransitionsBuilder extends PageTransitionsBuilder {
     final inner = base.delegatedTransition;
     if (inner == null) return null;
     return (context, animation, secondaryAnimation, allowSnapshotting, child) =>
-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+        reducedMotionHere(context)
         ? child
         : inner(context, animation, secondaryAnimation, allowSnapshotting, child);
   }
 
   @override
-  Duration get reverseTransitionDuration => base.reverseTransitionDuration;
+  Duration get reverseTransitionDuration =>
+      MotionPreference.isReduced ? Duration.zero : base.reverseTransitionDuration;
 
   @override
   Widget buildTransitions<T>(
@@ -53,16 +65,14 @@ class StilledPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return child;
+    if (reducedMotionHere(context)) return child;
     return base.buildTransitions(route, context, animation, secondaryAnimation, child);
   }
 }
 
 /// The style for a data value (an amount, a balance): tabular figures, so
 /// columns of money line up. It uses the platform's own font, as native
-/// finance apps do. [Fonts.data] (JetBrains Mono) is not bundled, and the
-/// system monospace that would stand in for it reads as typewriter text,
-/// not native (seen on the Android emulator, 2026-11-10).
+/// finance apps do (ADR-0017, decision 4).
 TextStyle dataStyle({double size = TypeScale.data, Color? color, FontWeight? weight}) =>
     TextStyle(fontFeatures: moneyFigures, fontSize: size, color: color, fontWeight: weight);
 
@@ -90,16 +100,39 @@ ThemeData dutivaTheme(DutivaTokens t, Brightness brightness) {
     brightness: brightness,
     primary: t.signal,
     onPrimary: t.onFill,
+    primaryContainer: t.signalSoft,
+    onPrimaryContainer: t.text1,
+    // Fixed roles keep the light ramp even in dark mode, as Material intends.
+    primaryFixed: DutivaTokens.light.signalSoft,
+    onPrimaryFixed: DutivaTokens.light.text1,
+    primaryFixedDim: DutivaTokens.light.signal,
+    onPrimaryFixedVariant: DutivaTokens.light.onFill,
     secondary: t.info,
     onSecondary: t.onFill,
     // Selections (chips, segmented buttons, the navigation indicator) ride
     // the accent wash: signal owns interaction, info only informs.
     secondaryContainer: t.signalSoft,
     onSecondaryContainer: t.text1,
+    secondaryFixed: DutivaTokens.light.signalSoft,
+    onSecondaryFixed: DutivaTokens.light.text1,
+    secondaryFixedDim: DutivaTokens.light.info,
+    onSecondaryFixedVariant: DutivaTokens.light.onFill,
+    tertiary: t.gold,
+    onTertiary: t.onFill,
+    tertiaryContainer: t.navySoft,
+    onTertiaryContainer: t.text1,
+    tertiaryFixed: DutivaTokens.light.navySoft,
+    onTertiaryFixed: DutivaTokens.light.text1,
+    tertiaryFixedDim: DutivaTokens.light.gold,
+    onTertiaryFixedVariant: DutivaTokens.light.onFill,
     error: t.neg,
     onError: t.onFill,
+    errorContainer: t.claySoft,
+    onErrorContainer: t.text1,
     surface: t.panel,
     onSurface: t.text1,
+    surfaceDim: t.floor,
+    surfaceBright: t.raised,
     surfaceContainerLowest: t.void_,
     surfaceContainerLow: t.floor,
     surfaceContainer: t.panel,
@@ -109,6 +142,14 @@ ThemeData dutivaTheme(DutivaTokens t, Brightness brightness) {
     outline: t.lineStrong,
     outlineVariant: t.line,
     scrim: t.scrim,
+    // Material's shadow remains its platform effect rather than a visible
+    // ink or fill role; every color a person reads or touches is explicit.
+    inverseSurface: t.text1,
+    onInverseSurface: t.floor,
+    inversePrimary: brightness == Brightness.dark
+        ? DutivaTokens.light.signal
+        : DutivaTokens.dark.signal,
+    surfaceTint: t.signal,
   );
   const pill = StadiumBorder();
   final field = OutlineInputBorder(
@@ -131,7 +172,6 @@ ThemeData dutivaTheme(DutivaTokens t, Brightness brightness) {
     useMaterial3: true,
     brightness: brightness,
     colorScheme: scheme,
-    fontFamily: Fonts.text,
     scaffoldBackgroundColor: t.floor,
     extensions: [t],
     dividerColor: t.line,
@@ -273,6 +313,6 @@ ThemeData dutivaTheme(DutivaTokens t, Brightness brightness) {
           bodyLarge: base.bodyLarge?.copyWith(fontSize: TypeScale.bodyLarge),
           titleLarge: base.titleLarge?.copyWith(fontSize: TypeScale.title),
         )
-        .apply(bodyColor: t.text1, displayColor: t.text1, fontFamily: Fonts.text),
+        .apply(bodyColor: t.text1, displayColor: t.text1),
   );
 }

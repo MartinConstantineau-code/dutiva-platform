@@ -221,7 +221,7 @@ class WellnessFeedState extends State<WellnessFeed> {
       final still = MediaQuery.disableAnimationsOf(context);
       Scrollable.ensureVisible(
         c,
-        duration: still ? Duration.zero : WellnessMotion.settle,
+        duration: still ? Duration.zero : WellnessMotion.fast,
         curve: Curves.easeOutCubic,
       );
     });
@@ -473,7 +473,7 @@ class WellnessFeedState extends State<WellnessFeed> {
       if (c == null) return;
       Scrollable.ensureVisible(
         c,
-        duration: MediaQuery.disableAnimationsOf(c) ? Duration.zero : WellnessMotion.settle,
+        duration: MediaQuery.disableAnimationsOf(c) ? Duration.zero : WellnessMotion.fast,
         alignment: 0.05,
       );
     });
@@ -544,7 +544,7 @@ class WellnessFeedState extends State<WellnessFeed> {
           : Card(
               child: ListTile(
                 key: const ValueKey('feed-handle'),
-                leading: Icon(LucideIcons.userRound, color: t.accentStrong),
+                leading: Icon(LucideIcons.userRound, color: t.signal),
                 title: Text(context.t(S.streamNoHandle)),
                 subtitle: Text(
                   context.t(S.streamNoHandleHint),
@@ -650,7 +650,7 @@ class _FeedArrive extends StatelessWidget {
     if (!fresh || MediaQuery.disableAnimationsOf(context)) return child;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: WellnessMotion.settle,
+      duration: WellnessMotion.fast,
       curve: Curves.easeOut,
       builder: (context, v, child) => Opacity(
         opacity: v,
@@ -992,9 +992,9 @@ class _MomentShell extends StatelessWidget {
     final t = WellnessTokens.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: t.accentSoft,
+        color: t.signalSoft,
         borderRadius: BorderRadius.circular(WellnessRadii.panel),
-        border: Border.all(color: t.border),
+        border: Border.all(color: t.line),
       ),
       padding: const EdgeInsets.all(WellnessSpace.lg),
       child: Column(
@@ -1184,7 +1184,7 @@ class _MomentCard extends StatelessWidget {
               365 => S.yearAgoLine,
               _ => S.weekAgoLine,
             }),
-            style: TextStyle(height: 1.5, color: t.text),
+            style: TextStyle(height: 1.5, color: t.text1),
           ),
           Align(
             alignment: AlignmentDirectional.centerEnd,
@@ -1203,7 +1203,7 @@ class _MomentCard extends StatelessWidget {
         children: [
           Text(
             moment.text ?? '',
-            style: wellnessDisplay(size: WellnessTypeScale.titleLarge, color: t.text),
+            style: wellnessDisplay(size: WellnessTypeScale.titleLarge, color: t.text1),
           ),
           Align(
             alignment: AlignmentDirectional.centerEnd,
@@ -1218,7 +1218,7 @@ class _MomentCard extends StatelessWidget {
       'mira_line' => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(moment.text ?? '', style: TextStyle(height: 1.5, color: t.text)),
+          Text(moment.text ?? '', style: TextStyle(height: 1.5, color: t.text1)),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: TextButton.icon(

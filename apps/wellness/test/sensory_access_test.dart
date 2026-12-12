@@ -305,28 +305,25 @@ void main() {
   });
 
   group('low stimulation', () {
-    testWidgets('quiets the atmosphere; off, the glow stays', (tester) async {
+    testWidgets('keeps the atmosphere plain, on or off', (tester) async {
       Prefs prefs({required bool low}) => Prefs(lowStimulation: low, write: (_, _) async {});
       Widget frame(Prefs p) => PrefsScope(
         prefs: p,
         child: const MaterialApp(home: Atmosphere(child: SizedBox())),
       );
-      await tester.pumpWidget(frame(prefs(low: false)));
-      await tester.pumpAndSettle();
-      final lit = tester
-          .widgetList<DecoratedBox>(find.byType(DecoratedBox))
-          .map((d) => d.decoration)
-          .whereType<BoxDecoration>();
-      expect(lit.any((d) => d.gradient != null), isTrue);
-
-      await tester.pumpWidget(frame(prefs(low: true)));
-      await tester.pumpAndSettle();
-      final quiet = tester
-          .widgetList<DecoratedBox>(find.byType(DecoratedBox))
-          .map((d) => d.decoration)
-          .whereType<BoxDecoration>();
-      expect(quiet, isNotEmpty);
-      expect(quiet.every((d) => d.gradient == null), isTrue);
+      // The founder stilled the ambient pools themselves: low stimulation
+      // has no extra glow to remove, and every member surface keeps one even
+      // page colour.
+      for (final low in [false, true]) {
+        await tester.pumpWidget(frame(prefs(low: low)));
+        await tester.pumpAndSettle();
+        final decorations = tester
+            .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+            .map((d) => d.decoration)
+            .whereType<BoxDecoration>();
+        expect(decorations, isNotEmpty);
+        expect(decorations.every((d) => d.gradient == null), isTrue, reason: 'low=$low');
+      }
     });
   });
 

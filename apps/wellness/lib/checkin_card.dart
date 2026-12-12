@@ -462,7 +462,7 @@ class _CheckinCardState extends State<CheckinCard> with AutomaticKeepAliveClient
           },
         ),
         const SizedBox(height: WellnessSpace.xl),
-        Divider(color: t.border.withValues(alpha: 0.5), height: 1),
+        Divider(color: t.line.withValues(alpha: 0.5), height: 1),
         const SizedBox(height: WellnessSpace.xl),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -568,7 +568,7 @@ class _CheckinCardState extends State<CheckinCard> with AutomaticKeepAliveClient
             if (!widget.vault.preview)
               TextButton.icon(
                 onPressed: () => widget.vault.mira.open(context.t(WellnessMira.tellSeed)),
-                icon: Icon(LucideIcons.sparkles, size: 14, color: t.accentStrong),
+                icon: Icon(LucideIcons.sparkles, size: 14, color: t.signal),
                 label: Text(context.t(WellnessMira.tellInstead)),
               ),
           ],
@@ -610,7 +610,7 @@ class _CheckinCardState extends State<CheckinCard> with AutomaticKeepAliveClient
               child: TextButton.icon(
                 key: const ValueKey('slow-minute'),
                 onPressed: () => openPause(context, widget.vault, practice: 'breathe'),
-                icon: Icon(LucideIcons.wind, size: 14, color: t.accentStrong),
+                icon: Icon(LucideIcons.wind, size: 14, color: t.signal),
                 label: Text(context.t(WellnessArrival.slowMinute)),
               ),
             ),
@@ -635,10 +635,10 @@ class _CheckinCardState extends State<CheckinCard> with AutomaticKeepAliveClient
     }
     return Card(
       key: const ValueKey('checkin'),
-      color: Color.alphaBlend(t.accentSoft.withValues(alpha: 0.5), t.surface),
+      color: Color.alphaBlend(t.signalSoft.withValues(alpha: 0.5), t.panel),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(WellnessRadii.panel),
-        side: BorderSide(color: t.accent.withValues(alpha: 0.35)),
+        side: BorderSide(color: t.signal.withValues(alpha: 0.35)),
       ),
       child: Padding(padding: const EdgeInsets.all(WellnessSpace.xl), child: body),
     );
@@ -699,7 +699,7 @@ class _DayMode extends StatelessWidget {
                 vertical: WellnessSpace.md,
               ),
               decoration: BoxDecoration(
-                color: t.accentSoft.withValues(alpha: 0.4),
+                color: t.signalSoft.withValues(alpha: 0.4),
                 borderRadius: BorderRadius.circular(WellnessRadii.panel),
               ),
               child: Column(
@@ -721,7 +721,7 @@ class _DayMode extends StatelessWidget {
                     toggleKey: 'checkin-mode-notes-$mode-cap',
                     row: (i) => Padding(
                       padding: const EdgeInsets.only(top: WellnessSpace.xs),
-                      child: Text(notes[i].body, style: TextStyle(color: t.text, height: 1.5)),
+                      child: Text(notes[i].body, style: TextStyle(color: t.text1, height: 1.5)),
                     ),
                     showAllLabel: () => cappedShowAll(context, notes.length),
                     showFewerLabel: context.t(S.showFewer),
@@ -753,7 +753,7 @@ Widget _tile(
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(WellnessRadii.control)),
   // text3, not borderStrong: on the check-in's tinted card borderStrong
   // falls under the 3:1 a control's edge needs in dark.
-  side: BorderSide(color: selected ? t.accent : t.text3, width: selected ? 2 : 1),
+  side: BorderSide(color: selected ? t.signal : t.text3, width: selected ? 2 : 1),
   selected: selected,
   onSelected: onSelected,
   // At least the tile's height; taller when large text or a long French
@@ -770,7 +770,7 @@ Widget _tile(
               decoration: BoxDecoration(
                 color: dot,
                 shape: BoxShape.circle,
-                border: Border.all(color: t.text.withValues(alpha: 0.15), width: 2),
+                border: Border.all(color: t.text1.withValues(alpha: 0.15), width: 2),
               ),
               child: const SizedBox.square(dimension: 16),
             ),
@@ -922,7 +922,7 @@ class _SensoryRow extends StatelessWidget {
                 child: Text(
                   context.t(picked),
                   style: TextStyle(
-                    color: t.accentStrong,
+                    color: t.signal,
                     fontSize: WellnessTypeScale.label,
                     fontWeight: FontWeight.w600,
                   ),
@@ -933,11 +933,11 @@ class _SensoryRow extends StatelessWidget {
         ),
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
-            activeTrackColor: t.accentStrong,
+            activeTrackColor: t.signal,
             // text3: borderStrong falls under 3:1 on the tinted card in dark.
             inactiveTrackColor: t.text3,
-            thumbColor: t.accentStrong,
-            overlayColor: t.accentSoft,
+            thumbColor: t.signal,
+            overlayColor: t.signalSoft,
             trackHeight: 4,
           ),
           child: Slider.adaptive(
@@ -979,7 +979,7 @@ class _SensoryRow extends StatelessWidget {
                               textAlign: TextAlign.center,
                               maxLines: 1,
                               style: TextStyle(
-                                color: value == i + 1 ? t.accentStrong : t.text3,
+                                color: value == i + 1 ? t.signal : t.text3,
                                 fontSize: WellnessTypeScale.label,
                                 fontWeight: value == i + 1 ? FontWeight.w600 : FontWeight.normal,
                                 height: 1.4,
@@ -1025,7 +1025,7 @@ class _Acknowledgment extends StatelessWidget {
             vertical: WellnessSpace.md,
           ),
           decoration: BoxDecoration(
-            color: t.accentSoft.withValues(alpha: 0.6),
+            color: t.signalSoft.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(WellnessRadii.panel),
           ),
           child: Row(
@@ -1033,11 +1033,11 @@ class _Acknowledgment extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Icon(LucideIcons.heart, size: 15, color: t.accentStrong),
+                child: Icon(LucideIcons.heart, size: 15, color: t.signal),
               ),
               const SizedBox(width: WellnessSpace.sm + 2),
               Expanded(
-                child: Text(context.t(words), style: TextStyle(color: t.text, height: 1.6)),
+                child: Text(context.t(words), style: TextStyle(color: t.text1, height: 1.6)),
               ),
             ],
           ),
@@ -1076,7 +1076,7 @@ class _Reflection extends StatelessWidget {
             vertical: WellnessSpace.md,
           ),
           decoration: BoxDecoration(
-            color: t.accentSoft.withValues(alpha: 0.4),
+            color: t.signalSoft.withValues(alpha: 0.4),
             borderRadius: BorderRadius.circular(WellnessRadii.panel),
           ),
           child: Row(
@@ -1084,7 +1084,7 @@ class _Reflection extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Icon(LucideIcons.sparkles, size: 15, color: t.accentStrong),
+                child: Icon(LucideIcons.sparkles, size: 15, color: t.signal),
               ),
               const SizedBox(width: WellnessSpace.sm + 2),
               Expanded(
@@ -1100,7 +1100,7 @@ class _Reflection extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: WellnessSpace.xs),
-                    Text(text, style: TextStyle(color: t.text, height: 1.6)),
+                    Text(text, style: TextStyle(color: t.text1, height: 1.6)),
                     if (onDiscuss case final discuss?)
                       Align(
                         alignment: AlignmentDirectional.centerStart,
@@ -1108,7 +1108,6 @@ class _Reflection extends StatelessWidget {
                           key: const ValueKey('checkin-reflection-discuss'),
                           style: TextButton.styleFrom(
                             foregroundColor: t.text2,
-                            visualDensity: VisualDensity.compact,
                             textStyle: const TextStyle(
                               fontSize: WellnessTypeScale.label,
                               fontWeight: FontWeight.w600,

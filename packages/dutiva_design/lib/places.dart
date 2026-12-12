@@ -63,7 +63,7 @@ Future<T?> openPlace<T>(
 
 /// Where the person is: the address and the tab's title. One per app.
 class Places extends ChangeNotifier {
-  Places({Uri? start, this.fallbackTitle = ''}) : _uri = start ?? Uri(path: '/');
+  Places({Uri? start, this.fallbackTitle = ''}) : _uri = start ?? Uri(path: '/'), _pending = start;
 
   Uri _uri;
   String _title = '';
@@ -262,7 +262,9 @@ mixin PlacesShell<T extends StatefulWidget> on State<T> {
   String appName(BuildContext context);
 
   /// Where an address no stack holds lives: a person, a case, a template.
-  /// Null for an address the app does not know (the person stays put).
+  /// The whole [Uri] arrives here, query included; a query is route state,
+  /// not metadata this shell copies onto another page. Null for an address
+  /// the app does not know (the person stays put).
   PlaceTarget? resolvePlace(Uri uri) => null;
 
   /// Destination [index] is one this person reaches (a narrower grant can
@@ -286,6 +288,15 @@ mixin PlacesShell<T extends StatefulWidget> on State<T> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) places.attach(goToPlace);
     });
+    placesChanged();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Place labels are localized; depending on the locale here makes a
+    // language change rewrite the tab title even though no navigation happened.
+    Localizations.localeOf(context);
     placesChanged();
   }
 
@@ -341,6 +352,9 @@ mixin PlacesShell<T extends StatefulWidget> on State<T> {
     }
     if (words.isEmpty) words.add(destinationLabels[currentDestination].of(context));
     words.add(appName(context));
+    // A query is part of the route's address, not browser metadata: a route
+    // that owns state in its query carries it in its route name, and an old
+    // entry's query is never copied onto a different route.
     places.report(Uri.parse(path), words.join(' · '));
   }
 
@@ -364,6 +378,12 @@ mixin PlacesShell<T extends StatefulWidget> on State<T> {
   /// destination, or the pages [resolvePlace] opens (a link, Forward).
   void goToPlace(Uri uri) => _goTo(uri, retried: false);
 
+  bool _samePlace(String? routeName, Uri target) {
+    if (routeName == null) return false;
+    final route = Uri.parse(routeName);
+    return route.path == target.path && route.query == target.query;
+  }
+
   void _goTo(Uri uri, {required bool retried}) {
     final path = uri.path.isEmpty ? '/' : uri.path;
     final order = [
@@ -372,14 +392,14 @@ mixin PlacesShell<T extends StatefulWidget> on State<T> {
         if (i != currentDestination && reaches(i)) i,
     ];
     for (final i in order) {
-      if (_watches[i].routes.any((r) => r.settings.name == path)) {
+      if (_watches[i].routes.any((r) => _samePlace(r.settings.name, uri))) {
         if (i != currentDestination) showDestination(i);
-        placeKeys[i].currentState?.popUntil((r) => r.settings.name == path);
+        placeKeys[i].currentState?.popUntil((r) => _samePlace(r.settings.name, uri));
         placesChanged();
         return;
       }
     }
-    final root = destinationPaths.indexOf(path);
+    final root = uri.query.isEmpty ? destinationPaths.indexOf(path) : -1;
     final target = root >= 0 ? PlaceTarget(root) : resolvePlace(uri);
     if (target == null || !reaches(target.destination)) {
       placesChanged();

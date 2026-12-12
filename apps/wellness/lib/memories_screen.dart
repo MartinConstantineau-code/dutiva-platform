@@ -127,7 +127,7 @@ class MemoriesScreen extends StatelessWidget {
                             toggleKey: 'memory-kept-cap',
                             row: (i) => Column(
                               children: [
-                                if (i > 0) Divider(height: 1, color: t.border),
+                                if (i > 0) Divider(height: 1, color: t.line),
                                 _Kept(memory: kept[i], vault: vault),
                               ],
                             ),
@@ -195,7 +195,7 @@ class _Asking extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: WellnessSpace.md),
       child: Card(
-        color: t.accentSoft,
+        color: t.signalSoft,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(WellnessRadii.panel)),
         child: Padding(
           padding: const EdgeInsets.all(WellnessSpace.lg),
@@ -282,7 +282,7 @@ class _Kept extends StatelessWidget {
               IconButton(
                 key: ValueKey('memory-sync-retry-${memory.id}'),
                 tooltip: context.t(WellnessMemoryText.syncRetry),
-                icon: Icon(LucideIcons.refreshCw, size: 18, color: t.accentStrong),
+                icon: Icon(LucideIcons.refreshCw, size: 18, color: t.signal),
                 onPressed: () {
                   Feel.selection();
                   MemoriesScreen.act(context, () => vault.retryMemorySync(memory.id));
@@ -293,7 +293,7 @@ class _Kept extends StatelessWidget {
               tooltip: context.t(memory.assistantMayRead ? S.miraMayRead : S.miraCantRead),
               isSelected: memory.assistantMayRead,
               icon: Icon(LucideIcons.eyeOff, size: 18, color: t.text3),
-              selectedIcon: Icon(LucideIcons.eye, size: 18, color: t.accentStrong),
+              selectedIcon: Icon(LucideIcons.eye, size: 18, color: t.signal),
               onPressed:
                   memory.kind == 'pattern' &&
                       !vault.journeyPrivacy.patterns &&
