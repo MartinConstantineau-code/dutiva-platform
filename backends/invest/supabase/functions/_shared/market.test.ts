@@ -1,6 +1,8 @@
 import { assert, assertEquals } from "jsr:@std/assert";
 import {
   annualizedVol,
+  benchmarkBackfillRows,
+  benchmarkRowsForSync,
   dailyStats,
   markFresh,
   priceString,
@@ -105,4 +107,50 @@ Deno.test("quoteFromChart prefers the quote's own previous close", () => {
   assertEquals(bare?.stats, undefined);
   assertEquals(bare?.prevClose, "9.5");
   assertEquals(quoteFromChart("X", { chart: { result: [] } }), null);
+});
+
+Deno.test("quoteFromChart keeps closes aligned with their trading dates", () => {
+  const ts = (day: string) => Date.parse(`${day}T14:30:00Z`) / 1000;
+  const q = quoteFromChart("XEQT.TO", {
+    chart: {
+      result: [{
+        meta: { regularMarketPrice: 12, currency: "CAD" },
+        timestamp: [ts("2026-11-13"), ts("2026-11-16"), ts("2026-11-17")],
+        indicators: { quote: [{ close: [10, null, 12] }] },
+      }],
+    },
+  });
+  assertEquals(q?.history, [
+    { date: "2026-11-13", close: 10 },
+    { date: "2026-11-17", close: 12 },
+  ]);
+  assertEquals(q?.stats?.closes30d, [10, 12]);
+});
+
+Deno.test("benchmark sync writes nothing when the mark was not verified", () => {
+  const rows = benchmarkRowsForSync(
+    "XEQT.TO",
+    "44.21",
+    [{ date: "2026-11-17", close: 44 }],
+    false,
+    new Date("2026-11-18T07:45:00Z"),
+  );
+  assertEquals(rows, []);
+});
+
+Deno.test("benchmark backfill carries the newest prior close through weekends", () => {
+  const rows = benchmarkBackfillRows(
+    "XEQT.TO",
+    [
+      { date: "2026-11-13", close: 10 },
+      { date: "2026-11-16", close: 11 },
+    ],
+    new Date("2026-11-18T07:45:00Z"),
+  );
+  assertEquals(rows, [
+    { symbol: "XEQT.TO", mark_date: "2026-11-14", close: "10" },
+    { symbol: "XEQT.TO", mark_date: "2026-11-15", close: "10" },
+    { symbol: "XEQT.TO", mark_date: "2026-11-16", close: "10" },
+    { symbol: "XEQT.TO", mark_date: "2026-11-17", close: "11" },
+  ]);
 });

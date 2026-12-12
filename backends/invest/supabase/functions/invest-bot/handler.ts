@@ -75,7 +75,7 @@ import {
   requireAccess,
   serviceClient,
 } from "../_shared/db.ts";
-import { fetchQuote, markFresh } from "../_shared/market.ts";
+import { benchmarkRowsForSync, fetchQuote, markFresh, type Quote } from "../_shared/market.ts";
 import {
   answerDecision,
   charterPass,
@@ -145,9 +145,16 @@ async function syncMarks(
   symbols: { symbol: string; assetClass: string }[],
   snapshots: Map<string, MarketSnapshot>,
   force = false,
-): Promise<{ fetched: number; warnings: string[] }> {
+): Promise<{
+  fetched: number;
+  warnings: string[];
+  quotes: Map<string, Quote>;
+  usable: Set<string>;
+}> {
   const now = new Date();
   const warnings: string[] = [];
+  const quotes = new Map<string, Quote>();
+  const usable = new Set<string>();
   let fetched = 0;
   for (const { symbol, assetClass } of symbols) {
     /* Holder-typed symbols reach the shared snapshot table — anything the
@@ -156,8 +163,12 @@ async function syncMarks(
       warnings.push(`invalid_symbol:${symbol.slice(0, 16)}`);
       continue;
     }
-    const mark = snapshots.get(snapKey(assetClass, symbol));
-    if (!force && markFresh(mark?.asOf, now, MARK_TTL_MS)) continue;
+    const key = snapKey(assetClass, symbol);
+    const mark = snapshots.get(key);
+    if (!force && markFresh(mark?.asOf, now, MARK_TTL_MS)) {
+      usable.add(key);
+      continue;
+    }
     const q = await fetchQuote(symbol, assetClass as never);
     if (!q) {
       warnings.push(`mark_unavailable:${symbol}`);
@@ -201,9 +212,13 @@ async function syncMarks(
       { onConflict: "asset_class,symbol,source" },
     );
     if (error) warnings.push(`mark_write_failed:${symbol}`);
-    else fetched++;
+    else {
+      fetched++;
+      usable.add(key);
+      quotes.set(key, q);
+    }
   }
-  return { fetched, warnings };
+  return { fetched, warnings, quotes, usable };
 }
 
 async function syncForUser(
@@ -2360,7 +2375,7 @@ async function syncBenchmarks(sb: SupabaseClient): Promise<string[]> {
     existing,
   );
   const warnings = [...r.warnings];
-  const today = new Date().toISOString().slice(0, 10);
+  const now = new Date();
   const { data: fresh } = await sb
     .from("invest_market_snapshots")
     .select("symbol,price")
@@ -2368,12 +2383,20 @@ async function syncBenchmarks(sb: SupabaseClient): Promise<string[]> {
     .eq("asset_class", "etf")
     .neq("source", "manual");
   for (const row of fresh ?? []) {
-    const { error } = await sb.from("invest_benchmark_marks").upsert({
-      symbol: String(row.symbol),
-      mark_date: today,
-      close: String(row.price),
+    const symbol = String(row.symbol);
+    const key = snapKey("etf", symbol);
+    const rows = benchmarkRowsForSync(
+      symbol,
+      String(row.price),
+      r.quotes.get(key)?.history,
+      r.usable.has(key),
+      now,
+    );
+    if (!rows.length) continue;
+    const { error } = await sb.from("invest_benchmark_marks").upsert(rows, {
+      onConflict: "symbol,mark_date",
     });
-    if (error) warnings.push(`benchmark_write_failed:${row.symbol}`);
+    if (error) warnings.push(`benchmark_write_failed:${symbol}`);
   }
   return warnings;
 }

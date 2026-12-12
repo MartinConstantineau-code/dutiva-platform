@@ -27,7 +27,7 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 
-use rusqlite::params;
+use rusqlite::{OptionalExtension, params};
 use rust_decimal::{Decimal, RoundingStrategy};
 use serde::Deserialize;
 use time::OffsetDateTime;
@@ -827,20 +827,26 @@ impl Store {
             [(a, _), .., (b, _)] => value(a).zip(value(b)).and_then(|(a, b)| change(a, b)),
             _ => None,
         };
-        // The index over the same days, never a second line (D21).
+        // The index over the same days, never a second line (D21). Both
+        // endpoint days must have a mark: the first available row inside a
+        // shorter history is a different period, not a partial answer.
         let index = match points.as_slice() {
             [(first, _), .., (last, _)] => {
-                let closes: Vec<String> = self
-                    .conn
-                    .prepare(
+                let (a, b) = {
+                    let mut stmt = self.conn.prepare(
                         "SELECT close FROM index_marks
-                         WHERE symbol = ?1 AND mark_date >= ?2 AND mark_date <= ?3
-                         ORDER BY mark_date",
-                    )?
-                    .query_map(params![INDEX_SYMBOL, first.day, last.day], |r| r.get(0))?
-                    .collect::<std::result::Result<Vec<_>, _>>()?;
-                match closes.as_slice() {
-                    [a, .., b] => dec(a).zip(dec(b)).and_then(|(a, b)| change(a, b)),
+                         WHERE symbol = ?1 AND mark_date = ?2",
+                    )?;
+                    let a = stmt
+                        .query_row(params![INDEX_SYMBOL, first.day], |r| r.get::<_, String>(0))
+                        .optional()?;
+                    let b = stmt
+                        .query_row(params![INDEX_SYMBOL, last.day], |r| r.get::<_, String>(0))
+                        .optional()?;
+                    (a, b)
+                };
+                match (a, b) {
+                    (Some(a), Some(b)) => dec(&a).zip(dec(&b)).and_then(|(a, b)| change(a, b)),
                     _ => None,
                 }
             }
@@ -1229,6 +1235,22 @@ mod tests {
             .value_trend(30)
             .unwrap();
         assert_eq!((none.latest, none.currency), (None, None));
+    }
+
+    #[test]
+    fn the_index_is_absent_when_its_history_does_not_cover_the_same_days() {
+        let p = ServerPortfolio {
+            book: vec![mark("2026-11-17", "1000"), mark("2026-11-20", "1100")],
+            index: vec![close("2026-11-20", "38")],
+            ..ServerPortfolio::default()
+        };
+        assert_eq!(store(&[], &p).value_trend(30).unwrap().index, None);
+
+        let p = ServerPortfolio {
+            index: vec![close("2026-11-17", "40")],
+            ..p
+        };
+        assert_eq!(store(&[], &p).value_trend(30).unwrap().index, None);
     }
 
     #[test]

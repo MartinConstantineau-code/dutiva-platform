@@ -19,6 +19,15 @@ export interface Quote {
   /** Daily-series technicals when the feed supplies a chart — absent when
       only a spot price was fetched. */
   stats?: DailyStats;
+  /** Dated daily closes from the same chart, oldest first. Benchmark marks
+      need the dates; `stats.closes30d` deliberately stays only the tail the
+      draft context reads. */
+  history?: DailyClose[];
+}
+
+export interface DailyClose {
+  date: string;
+  close: number;
 }
 
 /* Technicals derived from a year of daily closes — the snapshot columns the
@@ -115,6 +124,56 @@ export function dailyStats(closes: number[]): DailyStats {
   };
 }
 
+const addDay = (isoDate: string): string =>
+  new Date(Date.parse(`${isoDate}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+
+/* Benchmark history uses sweep-date semantics: the row for a morning is
+   the newest close before that morning, so weekends and holidays carry the
+   prior session forward. Today's row is not backfilled here — the sweep
+   writes the live quote itself. */
+export function benchmarkBackfillRows(
+  symbol: string,
+  history: DailyClose[] | undefined,
+  today = new Date(),
+): { symbol: string; mark_date: string; close: string }[] {
+  const byDate = new Map<string, number>();
+  for (const h of history ?? []) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(h.date) && Number.isFinite(h.close) && h.close > 0) {
+      byDate.set(h.date, h.close);
+    }
+  }
+  const days = [...byDate.keys()].sort();
+  if (!days.length) return [];
+  const todayIso = today.toISOString().slice(0, 10);
+  const rows: { symbol: string; mark_date: string; close: string }[] = [];
+  let latest = -1;
+  for (let day = addDay(days[0]); day < todayIso; day = addDay(day)) {
+    while (latest + 1 < days.length && days[latest + 1] < day) latest++;
+    if (latest >= 0) {
+      rows.push({ symbol, mark_date: day, close: priceString(byDate.get(days[latest])!) });
+    }
+  }
+  return rows;
+}
+
+/* The current close joins the backfill only when this sync verified the
+   mark: fresh enough to keep, or successfully rewritten. Without that gate
+   a failed feed would falsify today's history with whatever stale price was
+   already stored. */
+export function benchmarkRowsForSync(
+  symbol: string,
+  currentClose: string,
+  history: DailyClose[] | undefined,
+  verified: boolean,
+  today = new Date(),
+): { symbol: string; mark_date: string; close: string }[] {
+  if (!verified) return [];
+  return [
+    ...benchmarkBackfillRows(symbol, history, today),
+    { symbol, mark_date: today.toISOString().slice(0, 10), close: currentClose },
+  ];
+}
+
 const COINGECKO_IDS: Record<string, string> = {
   BTC: "bitcoin",
   ETH: "ethereum",
@@ -146,9 +205,18 @@ export function quoteFromChart(symbol: string, j: unknown): Quote | null {
   /* The series can carry null bars (holidays/halts) — drop them; the last
      bar is today's partial session, so prevClose is the bar before it. */
   const indicators = result?.indicators as { quote?: { close?: (number | null)[] }[] } | undefined;
-  const closes = (indicators?.quote?.[0]?.close ?? []).filter(
+  const rawCloses = indicators?.quote?.[0]?.close ?? [];
+  const closes = rawCloses.filter(
     (c): c is number => typeof c === "number" && Number.isFinite(c) && c > 0,
   );
+  const rawTimestamps = (result as { timestamp?: unknown }).timestamp;
+  const timestamps = Array.isArray(rawTimestamps) ? rawTimestamps : [];
+  const history = rawCloses.flatMap((c, i) => {
+    const t = timestamps[i];
+    if (typeof c !== "number" || !Number.isFinite(c) || c <= 0) return [];
+    if (typeof t !== "number" || !Number.isFinite(t) || t <= 0) return [];
+    return [{ date: new Date(t * 1000).toISOString().slice(0, 10), close: c }];
+  });
   const stats = closes.length ? dailyStats(closes) : undefined;
   /* The quote's own previous close beats the series guess — before the
      open there is no partial bar, and closes[n-2] is two sessions back.
@@ -170,6 +238,7 @@ export function quoteFromChart(symbol: string, j: unknown): Quote | null {
     name: str(meta.shortName) ?? str(meta.longName) ?? str(meta.displayName),
     prevClose,
     stats,
+    ...(history.length ? { history } : {}),
   };
 }
 

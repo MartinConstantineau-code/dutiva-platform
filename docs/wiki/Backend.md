@@ -16,7 +16,7 @@ history; they are no longer the backend source of truth.
 | Product | Backend source | Supabase project | Owns |
 |---|---|---|---|
 | HR and Careers | `backends/hr` | `khtwpxnvziiyplaflwru` | the recorded shared HR/Careers project, migrations, RLS and edge functions |
-| Invest | `backends/invest` | `agzqfnalvgzlyhclwllm` | migrations, RLS, `invest-bot` and `invest-ai` |
+| Invest | `backends/invest` | `agzqfnalvgzlyhclwllm` | migrations, RLS, `invest-bot`, `invest-ai` and `invest-sweep-health` |
 | Wellness | `backends/wellness` | `oxvlggxlovwcdrzfgmcm` | migrations, RLS, `mira-chat` and portal functions |
 | Press | `backends/press` | `eaiznmniqpqajmxjipnm` | migrations, RLS and edge functions |
 | Ops | `backends/ops` | `gihgqwxcrpvnlabnhfdx` | migrations, RLS and edge functions |
