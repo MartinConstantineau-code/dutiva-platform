@@ -18,7 +18,8 @@
 // - <app>.dutiva.ca: `/app` and `/app/<anything without an extension>` are
 //   the app's page; `/app/<file.ext>` is that file of its build, kept
 //   under the private prefix `/_<app>/`; every other path redirects to the
-//   product's page on dutiva.ca.
+//   product's page on dutiva.ca, except Careers' `/.well-known` app-link
+//   files (the middleware serves those before routing).
 // - invest. and wellness.dutiva.ca: every path from this deployment
 //   (ADR-0027, amended 2026-11-28): `/app` from the app's build, the rest
 //   from the product's React site, routed by `middleware.js` (it runs
@@ -330,9 +331,13 @@ void main(List<String> args) {
 
   final redirects = <Map<String, Object>>[
     // Each app's host: everything but /app goes to the product's page.
+    // Careers' app-link files must not redirect before middleware can serve
+    // them from the Flutter build.
     for (final a in present)
       {
-        'source': '/:path((?!app(?:/|\$)).*)',
+        'source': a == 'careers'
+            ? '/:path((?!app(?:/|\$)|\\.well-known(?:/|\$)).*)'
+            : '/:path((?!app(?:/|\$)).*)',
         ...onHost(a),
         'destination': apps[a]!,
         'permanent': false,
