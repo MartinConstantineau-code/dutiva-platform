@@ -658,7 +658,7 @@ void main() {
       expect(p.id, core.planList.single.id);
     });
 
-    testWidgets("a step line shows its place, never sync\'s parking number", (tester) async {
+    testWidgets("a step line shows its place, never sync's parking number", (tester) async {
       final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Works');
       final plan = await core.savePlan(
         OpsPlan(
