@@ -39,6 +39,14 @@ abstract final class SentinelCommon {
     'Enter a valid email.',
     'Entrez un courriel valide.',
   ); // [FR self-authored]
+  static const linkExpired = Msg(
+    'That sign-in link was already used or ran out. Ask for a new code.',
+    'Ce lien de connexion a déjà été utilisé ou a expiré. Demandez un nouveau code.',
+  ); // [FR self-authored]
+  static const badLink = Msg(
+    'That sign-in link could not be used. Ask for a new code.',
+    'Ce lien de connexion n’a pas pu être utilisé. Demandez un nouveau code.',
+  ); // [FR self-authored]
   static const badCode = Msg(
     'That code didn’t work. Check it, or ask for a new one.',
     'Ce code n’a pas fonctionné. Vérifiez-le ou demandez-en un nouveau.',

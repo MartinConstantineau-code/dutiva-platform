@@ -392,12 +392,53 @@ export function estateHarness(env: Record<string, string> = {}): Harness {
   })
   let n = 0
   db.rpcs['sentinel_claim_ai_usage'] = () => ({ allowed: true, claim_id: `claim-${++n}` })
+  db.rpcs['sentinel_delete_account'] = (args) => {
+    const owned = db.rows('organization_members').filter((r) =>
+      r.user_id === args.p_user && r.role === 'owner'
+    )
+    for (const row of owned) {
+      const owners = db.rows('organization_members').filter((r) =>
+        r.organization_id === row.organization_id && r.role === 'owner'
+      )
+      if (owners.length <= 1) return { error: 'last_owner' }
+    }
+    db.deletedUsers.push(String(args.p_user))
+    return {}
+  }
   db.defaults['sentinel_suggestions'] = { status: 'pending' }
   db.uniques['sentinel_suggestions'] = [{
     cols: ['organization_id', 'dedupe_key'],
     where: (r) => r.status === 'pending',
   }]
   db.uniques['sentinel_findings'] = [{ cols: ['organization_id', 'dedupe_key'] }]
+  db.rpcs['sentinel_claim_suggestion'] = (args) => {
+    const row = db.rows('sentinel_suggestions').find((r) => r.id === args.p_id)
+    if (!row || row.status !== 'pending') return { error: 'not_found' }
+    const member = db.rows('organization_members').find((r) =>
+      r.organization_id === row.organization_id && r.user_id === args.p_user
+    )
+    const org = db.rows('organizations').find((r) => r.id === row.organization_id)
+    if (!member || !org) return { error: 'not_found' }
+    if (
+      member.role !== args.p_role ||
+      JSON.stringify(org.agent_ceiling ?? {}) !== JSON.stringify(args.p_ceiling ?? {})
+    ) {
+      return { error: 'stale_authority' }
+    }
+    if (!row.expires_at || Date.parse(String(row.expires_at)) <= Date.now()) {
+      return { error: 'stale_authority' }
+    }
+    if (
+      typeof row.authorization_revision === 'string' &&
+      row.authorization_revision !== args.p_revision
+    ) {
+      return { error: 'stale_authority' }
+    }
+    row.status = 'accepted'
+    row.resolved_at = new Date().toISOString()
+    row.resolved_by = args.p_user
+    return { suggestion: structuredClone(row) }
+  }
   return h
 }
 

@@ -4795,6 +4795,8 @@ Les publications qui enfreignent les règles peuvent être retenues, retirées o
 "Dutiva Sentinel","SentinelCommon.verify","Sign in","Se connecter","",,
 "Dutiva Sentinel","SentinelCommon.otherEmail","Use another email","Utiliser un autre courriel","",,
 "Dutiva Sentinel","SentinelCommon.badEmail","Enter a valid email.","Entrez un courriel valide.","",,
+"Dutiva Sentinel","SentinelCommon.linkExpired","That sign-in link was already used or ran out. Ask for a new code.","Ce lien de connexion a déjà été utilisé ou a expiré. Demandez un nouveau code.","",,
+"Dutiva Sentinel","SentinelCommon.badLink","That sign-in link could not be used. Ask for a new code.","Ce lien de connexion n’a pas pu être utilisé. Demandez un nouveau code.","",,
 "Dutiva Sentinel","SentinelCommon.badCode","That code didn’t work. Check it, or ask for a new one.","Ce code n’a pas fonctionné. Vérifiez-le ou demandez-en un nouveau.","",,
 "Dutiva Sentinel","SentinelCommon.tooMany","Too many tries. Wait a minute, then try again.","Trop d’essais. Attendez une minute, puis réessayez.","",,
 "Dutiva Sentinel","SentinelCommon.offline","You’re offline. Connect, then try again.","Vous êtes hors ligne. Connectez-vous, puis réessayez.","",,

@@ -17,6 +17,8 @@
    and the heartbeat: a run row even when nothing was due, and an alert
    finding when the last run is more than 26 hours old. */
 
+import { suggestionActionKind, suggestionDigest } from '../_shared/agentAuthorization.ts'
+import { finishProbe, reserveProbe } from '../_shared/probeAudit.ts'
 import type { Deps } from '../_shared/deps.ts'
 import {
   checkTier,
@@ -70,7 +72,6 @@ export interface RunOutcome {
   warnings: { code: string; detail?: string }[]
 }
 
-const SUGGEST_EXPIRY_DAYS = 14
 const DISMISS_SUPPRESS_DAYS = 30
 const STALE_RUN_MS = 26 * 3_600_000
 
@@ -285,11 +286,12 @@ export async function runOrg(
   // 1. Expiry.
   try {
     const { data: pending } = await ctx.deps.admin.from('sentinel_suggestions').select(
-      'id, created_at',
+      'id, expires_at',
     )
       .eq('organization_id', orgId).eq('status', 'pending')
     for (const s of (pending ?? []) as Row[]) {
-      if (ctx.now.getTime() - Date.parse(String(s.created_at)) > days(SUGGEST_EXPIRY_DAYS)) {
+      const expires = Date.parse(String(s.expires_at ?? ''))
+      if (!Number.isFinite(expires) || expires <= ctx.now.getTime()) {
         await ctx.deps.admin.from('sentinel_suggestions').update({
           status: 'expired',
           resolved_at: ctx.now.toISOString(),
@@ -330,29 +332,28 @@ export async function runOrg(
       try {
         const tier = checkTier(kind)
         if (tier > 0) {
-          const { data: budget } = await ctx.deps.admin.rpc('sentinel_probe_budget', {
-            p_org: orgId,
-            p_asset: asset.id,
-            p_tier: tier,
-          })
-          const b = (budget ?? {}) as { asset_hour?: number; org_day?: number }
+          const probeRow = {
+            organization_id: orgId,
+            check_id: check.id,
+            asset_id: asset.id,
+            tier,
+            target: asset.identifier,
+            actor: 'sweep',
+          }
+          const reservation = await reserveProbe(ctx.deps.admin, probeRow)
+          if ('error' in reservation) throw new Error(reservation.error)
+          const probeId = reservation.reservation.id
           const refused = gate({
             asset: asset as unknown as GateAsset,
             ceiling,
             tier,
             proofs: proofs as unknown as Proof[],
-            budget: { assetHour: Number(b.asset_hour ?? 0), orgDay: Number(b.org_day ?? 0) },
+            budget: reservation.reservation.budget,
             now: ctx.now,
           })
           const t0 = Date.now()
           if (refused) {
-            await ctx.deps.admin.from('sentinel_probe_runs').insert({
-              organization_id: orgId,
-              check_id: check.id,
-              asset_id: asset.id,
-              tier,
-              target: asset.identifier,
-              actor: 'sweep',
+            await finishProbe(ctx.deps.admin, probeId, {
               status: 'refused',
               reason: refused,
               duration_ms: 0,
@@ -372,13 +373,7 @@ export async function runOrg(
             } catch (e) {
               // The name resolved to a private address around a request.
               if (!(e instanceof AddressRefused)) throw e
-              await ctx.deps.admin.from('sentinel_probe_runs').insert({
-                organization_id: orgId,
-                check_id: check.id,
-                asset_id: asset.id,
-                tier,
-                target: asset.identifier,
-                actor: 'sweep',
+              await finishProbe(ctx.deps.admin, probeId, {
                 status: 'refused',
                 reason: e.reason,
                 duration_ms: Date.now() - t0,
@@ -387,18 +382,12 @@ export async function runOrg(
               evaluatedAll = false
               continue
             }
-            const { data: run } = await ctx.deps.admin.from('sentinel_probe_runs').insert({
-              organization_id: orgId,
-              check_id: check.id,
-              asset_id: asset.id,
-              tier,
-              target: asset.identifier,
-              actor: 'sweep',
+            await finishProbe(ctx.deps.admin, probeId, {
               status: 'ok',
               detail: { status: o.status, headers: Object.keys(o.headers).length },
               duration_ms: Date.now() - t0,
-            }).select('id').single()
-            slot.probeRunId = (run as Row | null)?.id as string | undefined
+            })
+            slot.probeRunId = probeId
             misses = evalHttp(o, params as never)
           } else {
             const o = await connectScan(
@@ -407,20 +396,14 @@ export async function runOrg(
               proofs as unknown as Proof[],
               ctx.now,
             )
-            const { data: run } = await ctx.deps.admin.from('sentinel_probe_runs').insert({
-              organization_id: orgId,
-              check_id: check.id,
-              asset_id: asset.id,
-              tier,
-              target: asset.identifier,
+            await finishProbe(ctx.deps.admin, probeId, {
               addresses: o.addresses,
               ports: o.ports,
-              actor: 'sweep',
               status: o.addresses.length ? 'ok' : 'failed',
               detail: { open: o.open.map((p) => p.port) },
               duration_ms: Date.now() - t0,
-            }).select('id').single()
-            slot.probeRunId = (run as Row | null)?.id as string | undefined
+            })
+            slot.probeRunId = probeId
             if (o.addresses.length === 0) throw new Error('no_proven_address_resolved')
             misses = evalPorts(o.open, (params.allowedPorts ?? []) as number[])
           }
@@ -587,6 +570,22 @@ export async function runOrg(
         )
         if (quiet) continue
         const tls = kind === 'tls_cert'
+        const payload = {
+          kind,
+          title: tls ? `Certificate: ${a.identifier}` : `DMARC: ${a.identifier}`,
+          scope: { assetIds: [a.id] },
+          params: tls ? { daysToExpiry: 30 } : { assert: 'dmarc_present' },
+          cadence: 'daily',
+          reason: 'coverage_gap',
+        }
+        const actionKind = suggestionActionKind('check_add', payload)
+        const digest = await suggestionDigest({
+          orgId,
+          requestedBy: null,
+          kind: 'check_add',
+          actionKind,
+          payload,
+        })
         await ctx.deps.admin.from('sentinel_suggestions').insert({
           organization_id: orgId,
           kind: 'check_add',
@@ -598,14 +597,10 @@ export async function runOrg(
           title_fr: tls
             ? `Surveiller le certificat de ${a.identifier}`
             : `Vérifier les enregistrements de courriel de ${a.identifier}`,
-          payload: {
-            kind,
-            title: tls ? `Certificate: ${a.identifier}` : `DMARC: ${a.identifier}`,
-            scope: { assetIds: [a.id] },
-            params: tls ? { daysToExpiry: 30 } : { assert: 'dmarc_present' },
-            cadence: 'daily',
-            reason: 'coverage_gap',
-          },
+          payload,
+          action_kind: actionKind,
+          payload_digest: digest,
+          expires_at: new Date(ctx.now.getTime() + days(7)).toISOString(),
         })
       }
     }

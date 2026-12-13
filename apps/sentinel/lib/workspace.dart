@@ -82,6 +82,9 @@ class Workspace extends ChangeNotifier implements AssistantHost {
         s,
   ];
 
+  /// Why an emailed sign-in link was refused, shown once on the sign-in screen.
+  Failure? linkFailure;
+
   /// The last sync's problem, shown quietly; null when it went through.
   Msg? notice;
   bool syncing = false;
@@ -228,6 +231,13 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   /// The asset with [id], if it is here.
   SentinelAsset? asset(String? id) => assets.where((a) => a.id == id).firstOrNull;
+
+  /// Signs in from the emailed link's landing address.
+  Future<void> acceptLink(String url) async {
+    await core.acceptLink(url);
+    final signedInEmail = await core.signedInEmail();
+    if (signedInEmail != null) await signedIn(signedInEmail);
+  }
 
   /// After the code is accepted: the door, then the estate.
   Future<void> signedIn(String signedInEmail) async {

@@ -11,8 +11,7 @@ feature (`sentinel.rs` and `sentinel_book.rs`, see
 server's, and the app shows the core's refusal codes in words
 (`SentinelRules.codes`).
 
-Its backend (its own Supabase project) lives in the
-`dutiva-canada/cyber-security` repo. Without the project's build
+Its backend (its own Supabase project) lives in `backends/sentinel`. Without the project's build
 settings, the app is built and tested over the in-memory fake
 (`apps/sentinel/test/fake_core.dart`); a build with no server set says
 so.
@@ -27,7 +26,8 @@ client grants before use; they are not shipped today.
 
 ## What it shows
 
-- **Sign-in with an emailed code**, then **the door**: a member in no
+- **Sign-in with an emailed code or, in the browser, its link back to
+  `/app`**, then **the door**: a member in no
   organization names one and becomes its owner
   (`sentinel_create_organization`). Waiting invitations are claimed at
   the door. There is no demo. Open in another window or tab, the browser
@@ -66,7 +66,8 @@ client grants before use; they are not shipped today.
   **Check now** (`sentinel-bot`'s `verify-asset`); a server's proven
   addresses and their dates; its probe policy and probe log, refused
   attempts included. The asset form puts the identifier in its canonical
-  form and fixes it once registered; the probe policy is an owner's or
+  form and fixes it once registered; the server applies the same canonical
+  estate shape the core writes. The probe policy is an owner's or
   admin's to widen (the core says so when a member tries). Checks with
   their kind's own settings, what they look at (kinds or assets) and how
   often; a probing check is an owner's or admin's to turn on. The watch
@@ -90,9 +91,10 @@ client grants before use; they are not shipped today.
   organization, how far Vigil may go for everyone here for owners and
   admins (`sentinel_agent_ceiling`, `record`, `organize` and `verdict`),
   how far probes may go (an owner's or admin's), the team
-  and invitations, what Vigil remembers (the member's own; it never hides
+  and invitations (leaving or removal takes the member's own memories and
+  conversations), what Vigil remembers (the member's own; it never hides
   a finding), language, theme, sensory and access, export (the
-  estate as JSON), deleting one's own account (not as a last owner), deleting the organization (an owner, by its name, 30
+  estate as JSON), deleting one's own account (the server checks and deletes it in one serialized transaction, never as a last owner), deleting the organization (an owner, by its name, 30
   days on, taken back with Keep it), leaving (the last owner stays) and
   signing out.
 
@@ -105,7 +107,14 @@ the estate has an asset or a finding, Watch asks once how much Vigil
 should do (not in focus). At "Do the legwork for me" Vigil prepares the
 renewal of an attestation about to lapse and shows the review queue's
 items in the same card ("Do it" accepts on the server, "No, thanks"
-dismisses); the queue below lists only what isn't there. Accepting a
+dismisses); the queue below lists only what isn't there. The server
+  claims a proposal atomically only while unexpired and only against the
+  exact organization ceiling and member role it now reads; probe attempts
+  reserve their audit row before the budget decision, so concurrent
+  attempts cannot spend the same slot. A Dutiva-hosted conversation reserves
+  estimated tokens before the provider call and finalizes the measured use,
+  so simultaneous calls cannot pass the organization's cap uncounted.
+  Accepting a
 lapsing risk again (an owner's or admin's) and acknowledging a finding
 untouched for a week are verdicts: suggested only on Look now. Settings
 hold the level, what Vigil looks at, pause, Look now and "What Vigil did"

@@ -2,7 +2,12 @@ import { assert, assertEquals } from '@std/assert'
 import { estateHarness, ORG, post, TOKEN, USER } from '../_shared/testing/fakeDb.ts'
 import type { Net } from '../_shared/probe.ts'
 import { parseAction, parseReply } from './grammar.ts'
-import { suggestionActionKind, suggestionDigest } from '../_shared/agentAuthorization.ts'
+import {
+  canonicalJson,
+  sha256Hex,
+  suggestionActionKind,
+  suggestionDigest,
+} from '../_shared/agentAuthorization.ts'
 import { handle } from './router.ts'
 
 const ASSET = '44444444-4444-4444-8444-444444444444'
@@ -22,6 +27,14 @@ async function validSuggestion(
     actionKind,
     payload,
   })
+  const member = h.db.rows('organization_members').find((m) =>
+    m.organization_id === String(row.organization_id ?? ORG) && m.user_id === USER
+  )
+  const org = h.db.rows('organizations').find((o) => o.id === String(row.organization_id ?? ORG))
+  const revision = await sha256Hex(canonicalJson({
+    role: String(member?.role ?? 'owner'),
+    ceiling: org?.agent_ceiling ?? {},
+  }))
   return h.db.seed('sentinel_suggestions', {
     organization_id: ORG,
     kind,
@@ -32,6 +45,9 @@ async function validSuggestion(
     payload,
     action_kind: actionKind,
     payload_digest: digest,
+    authorization_revision: row.authorization_revision === undefined
+      ? revision
+      : row.authorization_revision,
     expires_at: new Date(Date.now() + 60_000).toISOString(),
   })[0]
 }
@@ -67,6 +83,27 @@ Deno.test('grammar: one action from the whitelist; never resolved, never a free 
   assertEquals(parseReply('not json'), null)
 })
 
+Deno.test('a chat cannot continue another member’s thread', async () => {
+  const h = estateHarness()
+  const [foreign] = h.db.seed('sentinel_chat_threads', {
+    id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    organization_id: ORG,
+    user_id: '55555555-5555-4555-8555-555555555555',
+    title: 'Theirs',
+  })
+  const res = await handle(
+    post({
+      kind: 'chat',
+      organization_id: ORG,
+      thread_id: foreign.id,
+      text: 'continue',
+    }),
+    h.deps,
+  )
+  assertEquals(res.status, 404)
+  assertEquals(h.db.rows('sentinel_chat_messages').length, 0)
+})
+
 Deno.test('chat: a crisis turn reaches no model and gets the fixed reply', async () => {
   const h = estateHarness()
   const res = await handle(
@@ -79,6 +116,8 @@ Deno.test('chat: a crisis turn reaches no model and gets the fixed reply', async
   assertEquals(body.crisis, true)
   assert(String(body.reply).includes('9-8-8'))
   assertEquals(h.model.calls.length, 0)
+  assertEquals(h.db.rows('sentinel_chat_threads').length, 0)
+  assertEquals(h.db.rows('sentinel_chat_messages').length, 0)
 })
 
 Deno.test('chat: an organization over its cap is refused before the provider', async () => {
@@ -357,6 +396,21 @@ Deno.test('assistant server authority is current, exact and organization-bound',
       quietNet,
     )
     assertEquals([res.status, (await res.json()).error], [503, 'authority_unavailable'])
+  }
+
+  // A changed-but-still-permissive ceiling is stale filed authority.
+  {
+    const h = estateHarness()
+    const s = await validSuggestion(h, { payload })
+    h.db.rows('organizations')[0].agent_ceiling = { record: 'prepare' }
+    const res = await handle(
+      post({ kind: 'accept-suggestion', suggestion_id: s.id }),
+      h.deps,
+      quietNet,
+    )
+    assertEquals([res.status, (await res.json()).error], [409, 'stale_authority'])
+    assertEquals(h.db.rows('sentinel_suggestions')[0].status, 'pending')
+    assertEquals(h.db.rows('sentinel_assets').length, 0)
   }
 
   // A legacy undigested positive row never materializes.
