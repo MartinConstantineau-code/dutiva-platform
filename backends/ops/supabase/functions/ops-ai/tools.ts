@@ -45,7 +45,7 @@ export type ToolResult =
 /** One-use proof that this draft came through ops-ai, filed by the service
     role and consumed by the database in the draft's transaction. The write
     itself still goes through the member's own JWT. */
-async function helmWriteToken(ctx: ToolCtx, kind: 'plan' | 'document'): Promise<string | null> {
+async function helmWriteToken(ctx: ToolCtx, kind: 'comms' | 'plan' | 'document'): Promise<string | null> {
   const { data, error } = await ctx.admin.from('helm_write_tokens').insert({
     organization_id: ctx.m.orgId,
     user_id: ctx.m.userId,
@@ -389,11 +389,22 @@ export const TOOLS: Tool[] = [
         status: 'draft',
         origin: 'helm',
       }
-      const id = await insertOne(ctx, 'comms_drafts', {
-        ...wrote,
-        author_member_id: ctx.m.memberId,
+      const token = await helmWriteToken(ctx, 'comms')
+      if (!token) return { ok: false, error: 'write_failed' }
+      const { data, error } = await ctx.m.db.rpc('ops_helm_draft_comms', {
+        p_org: ctx.m.orgId,
+        p_channel: wrote.channel,
+        p_subject: wrote.subject,
+        p_body_en: wrote.body_en,
+        p_body_fr: wrote.body_fr,
+        p_to_address: wrote.to_address,
+        p_token: token,
       })
-      if (typeof id !== 'string') return { ok: false, error: id.error }
+      if (error) return { ok: false, error: dbErrorCode(error) }
+      const out = (data ?? {}) as Row
+      if (typeof out.error === 'string') return { ok: false, error: out.error }
+      const id = s(out.id)
+      if (!id) return { ok: false, error: 'write_failed' }
       return { ok: true, ref: { table: 'comms_drafts', id, wrote }, result: { comms_draft_id: id } }
     },
   },

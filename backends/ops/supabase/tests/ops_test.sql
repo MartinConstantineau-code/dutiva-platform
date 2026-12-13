@@ -876,12 +876,21 @@ select pg_temp.eq((select name || ' ' || kind from public.crm_companies where id
 
 select pg_temp.eq(public.ops_helm_draft_plan(:'maple', 'Forged', '[]'::jsonb, gen_random_uuid()) ->> 'error',
   'not_allowed', 'a member never mints Helm''s provenance');
+select pg_temp.eq(public.ops_helm_draft_comms(:'maple', 'email', 'Forged', 'x', '', '', gen_random_uuid()) ->> 'error',
+  'not_allowed', 'nor a Helm correspondence draft');
 set role service_role;
+insert into public.helm_write_tokens (organization_id, user_id, kind)
+  values (:'maple', :'mia', 'comms') returning id as helm_comms_token \gset
 insert into public.helm_write_tokens (organization_id, user_id, kind)
   values (:'maple', :'mia', 'plan') returning id as helm_plan_token \gset
 insert into public.helm_write_tokens (organization_id, user_id, kind)
   values (:'maple', :'mia', 'document') returning id as helm_doc_token \gset
 set role authenticated;
+select (public.ops_helm_draft_comms(:'maple', 'email', 'Renewal', 'Hello.', 'Bonjour.', 'jo@birch.example', :'helm_comms_token') ->> 'id')::uuid as helm_comms_id \gset
+select pg_temp.eq((select channel || ' ' || origin from public.comms_drafts where id = :'helm_comms_id'),
+  'email helm'::text, 'Helm''s correspondence draft is one capability write');
+select pg_temp.eq((select author_member_id from public.comms_drafts where id = :'helm_comms_id'),
+  :'mia_member'::uuid, 'its author is the member Helm served');
 select (public.ops_helm_draft_plan(:'maple', 'Close the year', '[
   {"title":"Reconcile", "offset_days":0}, {"title":"File", "offset_days":5}]'::jsonb, :'helm_plan_token') ->> 'plan_id')::uuid as helm_plan_id \gset
 select pg_temp.eq(public.ops_helm_draft_plan(:'maple', 'Replay', '[
@@ -1178,7 +1187,8 @@ select pg_temp.eq((select string_agg(p.oid::regprocedure::text, ', ' order by p.
   ('agent_ceiling_valid(jsonb), can_delete_module(uuid,text), can_reach_module(uuid,text), can_write_module(uuid,text), '
    'is_ops_admin(uuid), is_ops_member(uuid), ops_cancel_close(uuid), ops_claim_invitations(), '
    'ops_close_org(uuid,text), ops_create_org(text), '
-   'ops_helm_draft_document(uuid,text,text,text,text,uuid), ops_helm_draft_plan(uuid,text,jsonb,uuid), '
+   'ops_helm_draft_comms(uuid,text,text,text,text,text,uuid), ops_helm_draft_document(uuid,text,text,text,text,uuid), '
+   'ops_helm_draft_plan(uuid,text,jsonb,uuid), '
    'ops_invite(uuid,text,text,text[],timestamp with time zone), ops_is_day(jsonb), '
    'ops_leave_org(uuid), ops_member_id(uuid), ops_memberships(), ops_move_plan_step(uuid,integer), '
    'ops_position_ok(jsonb), ops_record_export(uuid), ops_recurrence_ok(jsonb), '

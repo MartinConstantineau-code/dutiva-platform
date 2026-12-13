@@ -548,6 +548,20 @@ export function opsHarness(env: Record<string, string> = {}) {
     db.tables.helm_write_tokens = tokens.filter((t) => t !== token)
     return true
   }
+  db.rpcs['ops_helm_draft_comms'] = (args, as) => {
+    if (!useWriteToken(args, 'comms', as)) return { error: 'not_allowed' }
+    const [draft] = db.seed('comms_drafts', {
+      organization_id: args.p_org,
+      channel: args.p_channel,
+      subject: args.p_subject,
+      body_en: args.p_body_en,
+      body_fr: args.p_body_fr,
+      to_address: args.p_to_address,
+      status: 'draft',
+      origin: 'helm',
+    })
+    return { id: draft.id }
+  }
   db.rpcs['ops_helm_draft_plan'] = (args, as) => {
     if (!useWriteToken(args, 'plan', as)) return { error: 'not_allowed' }
     const [plan] = db.seed('plans', {

@@ -15,7 +15,7 @@
    - Plan lifecycle rules lived in the core alone. The database now enforces
      the same transitions, and activation derives the steps' tasks in the
      same transaction as the transition.
-   - Helm's drafted plan/document and the sweep's workflow firing were
+   - Helm's drafted comms/plan/document and the sweep's workflow firing were
      multi-request writes. RPCs make each one transaction, behind one-use
      service-filed capabilities so a member cannot mint Helm provenance.
    - A document version's number came from the client, so two devices could
@@ -303,7 +303,7 @@ create table if not exists public.helm_write_tokens (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.organizations(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
-  kind text not null check (kind in ('plan', 'document')),
+  kind text not null check (kind in ('comms', 'plan', 'document')),
   expires_at timestamptz not null default (now() + interval '2 minutes'),
   created_at timestamptz not null default now()
 );
@@ -314,6 +314,86 @@ create policy "The service reads write capabilities" on public.helm_write_tokens
   for select to service_role using (true);
 
 -- ── Helm's atomic draft writes ───────────────────────────────────────────
+
+create or replace function ops_private.ops_helm_draft_comms(
+  p_org uuid,
+  p_channel text,
+  p_subject text,
+  p_body_en text,
+  p_body_fr text,
+  p_to_address text,
+  p_token uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_draft uuid;
+  v_token uuid;
+  v_channel text := coalesce(nullif(btrim(p_channel), ''), 'email');
+  v_to text := lower(btrim(coalesce(p_to_address, '')));
+begin
+  if not public.can_write_module(p_org, 'relationships') then
+    return jsonb_build_object('error', 'not_allowed');
+  end if;
+  delete from public.helm_write_tokens
+   where id = p_token
+     and organization_id = p_org
+     and user_id = auth.uid()
+     and kind = 'comms'
+     and expires_at > now()
+  returning id into v_token;
+  if v_token is null then
+    return jsonb_build_object('error', 'not_allowed');
+  end if;
+  if length(btrim(coalesce(p_subject, ''))) not between 1 and 300 then
+    return jsonb_build_object('error', 'bad_params');
+  end if;
+  if length(coalesce(p_body_en, '')) > 8000 or length(coalesce(p_body_fr, '')) > 8000
+     or (btrim(coalesce(p_body_en, '')) = '' and btrim(coalesce(p_body_fr, '')) = '') then
+    return jsonb_build_object('error', 'bad_params');
+  end if;
+  if v_channel not in ('email','letter','message','call','other')
+     or (v_to <> '' and (length(v_to) > 254 or v_to !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$')) then
+    return jsonb_build_object('error', 'bad_params');
+  end if;
+
+  insert into public.comms_drafts (
+    organization_id, channel, subject, body_en, body_fr, to_address, status, origin, author_member_id
+  ) values (
+    p_org, v_channel, btrim(p_subject), coalesce(p_body_en, ''), coalesce(p_body_fr, ''),
+    v_to, 'draft', 'helm', public.ops_member_id(p_org)
+  ) returning id into v_draft;
+
+  return jsonb_build_object('id', v_draft);
+end;
+$$;
+
+create or replace function public.ops_helm_draft_comms(
+  p_org uuid,
+  p_channel text,
+  p_subject text,
+  p_body_en text,
+  p_body_fr text,
+  p_to_address text,
+  p_token uuid
+)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  return ops_private.ops_helm_draft_comms(p_org, p_channel, p_subject, p_body_en, p_body_fr, p_to_address, p_token);
+end;
+$$;
+
+revoke all on function ops_private.ops_helm_draft_comms(uuid, text, text, text, text, text, uuid) from public, anon, authenticated, service_role;
+grant execute on function ops_private.ops_helm_draft_comms(uuid, text, text, text, text, text, uuid) to authenticated, service_role;
+revoke all on function public.ops_helm_draft_comms(uuid, text, text, text, text, text, uuid) from public, anon;
+grant execute on function public.ops_helm_draft_comms(uuid, text, text, text, text, text, uuid) to authenticated, service_role;
 
 create or replace function ops_private.ops_helm_draft_plan(
   p_org uuid,

@@ -452,7 +452,9 @@ describe('ops-ai: drafts land as drafts, and undo takes them back', () => {
     expect(o).toMatchObject({ kind: 'draft', tool_id: 'comms.draft', ok: true })
     const [d] = h.db.rows('comms_drafts')
     expect(d).toMatchObject({ status: 'draft', origin: 'helm', to_address: 'jo@birch.example' })
-    expect(h.db.writesTo('comms_drafts')[0].as).toBe('jwt-member')
+    expect(h.db.rpcCalls.find((c) => c.fn === 'ops_helm_draft_comms')?.as).toBe('jwt-member')
+    expect(h.db.writes.find((w) => w.table === 'helm_write_tokens')?.as).toBeNull()
+    expect(h.db.rows('helm_write_tokens')).toHaveLength(0)
     expect(h.db.rows('comms_log')).toHaveLength(0)
     expect(h.fetched.every((u) => u === `${MODEL_BASE}/chat/completions`)).toBe(true)
 
