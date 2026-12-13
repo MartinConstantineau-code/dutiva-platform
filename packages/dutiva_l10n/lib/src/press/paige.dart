@@ -34,6 +34,14 @@ abstract final class PressPaige {
     'Forget this conversation',
     'Oublier cette conversation',
   ); // [FR self-authored]
+  static const forgetAsk = Msg(
+    'Forget this conversation?',
+    'Oublier cette conversation?',
+  ); // [FR self-authored]
+  static const forgetBody = Msg(
+    'It’s removed here and anywhere you use Press.',
+    'Elle est retirée ici et partout où vous utilisez Press.',
+  ); // [FR self-authored]
   static const sources = Msg('From the desk', 'Tiré du bureau'); // [FR self-authored]
   static const did = Msg('Paige did this', 'Paige a fait ceci'); // [FR self-authored]
   static const undo = Msg('Undo', 'Annuler'); // [FR self-authored]

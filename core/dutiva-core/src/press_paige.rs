@@ -451,19 +451,167 @@ impl PressCoreRef<'_> {
     /// One call to `press-ai` for the active organization; its refusal is
     /// `Rejected` with the function's code.
     pub(crate) fn press_ai(&self, body: Value) -> Result<Value> {
+        let mut session = self.fresh_session()?;
+        self.press_ai_in(&mut session, body)
+    }
+
+    pub(crate) fn press_ai_in(
+        &self,
+        session: &mut crate::remote::Session,
+        body: Value,
+    ) -> Result<Value> {
         let m = self.press_active()?;
         let mut body = body;
         body["org_id"] = Value::String(m.organization_id);
         body["stream"] = Value::Bool(false);
-        let mut session = self.fresh_session()?;
-        let answer = self.press_call(&mut session, |t| {
-            self.remote.call_function(t, "press-ai", &body)
-        })?;
+        let answer =
+            self.press_call(session, |t| self.remote.call_function(t, "press-ai", &body))?;
         let answer = answer.get("data").cloned().unwrap_or(answer);
         if let Some(code) = answer.get("error").and_then(Value::as_str) {
             return Err(CoreError::Rejected(code.to_owned()));
         }
         Ok(answer)
+    }
+
+    /// Brings the member's `dutiva` conversations back from the server into
+    /// the offline copy. Without this, signing in on another device — or
+    /// signing back in after the wipe — left rows on the server nobody could
+    /// reach or export.
+    pub(crate) fn press_sync_paige(&self, session: &mut crate::remote::Session) -> Result<()> {
+        let Some(m) = self.press_active_membership()? else {
+            return Ok(());
+        };
+        if m.closing {
+            return Ok(());
+        }
+        let org = m.organization_id;
+        let mut ids = vec![PRESS_DEFAULT_THREAD.to_owned()];
+        let threads = self.press_ai_in(session, json!({ "kind": "chat_threads" }))?;
+        if let Some(list) = threads.get("threads").and_then(Value::as_array) {
+            for t in list {
+                if let Some(id) = t.get("id").and_then(Value::as_str)
+                    && Uuid::parse_str(id).is_ok()
+                {
+                    ids.push(id.to_owned());
+                }
+            }
+        }
+        let mut rows = Vec::new();
+        for id in ids {
+            let wire = if id == PRESS_DEFAULT_THREAD {
+                Value::Null
+            } else {
+                Value::String(id.clone())
+            };
+            let turns = match self.paige_server_history(session, &wire) {
+                Ok(turns) => turns,
+                Err(CoreError::Rejected(code))
+                    if code == "unknown_thread" && id != PRESS_DEFAULT_THREAD =>
+                {
+                    continue;
+                }
+                Err(e) => return Err(e),
+            };
+            let messages: Vec<Value> = turns
+                .iter()
+                .filter_map(|turn| {
+                    let role = turn.get("role").and_then(Value::as_str)?;
+                    if !matches!(role, "user" | "assistant") {
+                        return None;
+                    }
+                    let mut msg = json!({
+                        "role": role,
+                        "content": turn.get("content").cloned().unwrap_or(Value::String(String::new())),
+                        "at": turn.get("created_at").cloned().unwrap_or(Value::Null),
+                    });
+                    if role == "assistant"
+                        && let Some(mid) = turn.get("id").and_then(Value::as_str)
+                    {
+                        msg["message_id"] = Value::String(mid.to_owned());
+                    }
+                    if let Some(action) = turn.get("action").filter(|a| !a.is_null()) {
+                        msg["action"] = action.clone();
+                    }
+                    Some(msg)
+                })
+                .collect();
+            if messages.is_empty() {
+                continue;
+            }
+            let created_at = messages
+                .first()
+                .and_then(|m| m.get("at").cloned())
+                .unwrap_or(Value::Null);
+            let updated_at = messages
+                .last()
+                .and_then(|m| m.get("at").cloned())
+                .unwrap_or(Value::Null);
+            rows.push(json!({
+                "id": id,
+                "messages": messages,
+                "created_at": created_at,
+                "updated_at": updated_at,
+            }));
+        }
+        self.db().press_apply(Kind::PaigeThread, &org, &rows)
+    }
+
+    fn paige_server_history(
+        &self,
+        session: &mut crate::remote::Session,
+        thread: &Value,
+    ) -> Result<Vec<Value>> {
+        const LIMIT: usize = 120;
+        let mut out: Vec<Value> = Vec::new();
+        let mut before: Option<(String, String)> = None;
+        for _ in 0..100 {
+            let mut body = json!({ "kind": "chat_history", "thread_id": thread, "limit": LIMIT });
+            if let Some((at, id)) = &before {
+                body["before"] = Value::String(at.clone());
+                body["before_id"] = Value::String(id.clone());
+            }
+            let data = self.press_ai_in(session, body)?;
+            let page = data
+                .get("turns")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            if page.is_empty() {
+                break;
+            }
+            let raw_count = page.len();
+            let mut page = page;
+            let held: std::collections::HashSet<&str> = out
+                .iter()
+                .filter_map(|turn| turn.get("id").and_then(Value::as_str))
+                .collect();
+            page.retain(|turn| {
+                turn.get("id")
+                    .and_then(Value::as_str)
+                    .is_none_or(|id| !held.contains(id))
+            });
+            if let Some((_, boundary_id)) = &before {
+                page.retain(|turn| {
+                    turn.get("id").and_then(Value::as_str) != Some(boundary_id.as_str())
+                });
+            }
+            let oldest = page.first().and_then(|turn| {
+                Some((
+                    turn.get("created_at").and_then(Value::as_str)?.to_owned(),
+                    turn.get("id").and_then(Value::as_str)?.to_owned(),
+                ))
+            });
+            page.extend(out);
+            out = page;
+            let Some(oldest) = oldest else {
+                break;
+            };
+            before = Some(oldest);
+            if raw_count < LIMIT {
+                break;
+            }
+        }
+        Ok(out)
     }
 
     fn paige_server_turn(
@@ -477,8 +625,23 @@ impl PressCoreRef<'_> {
         if thread_id.is_some_and(|t| t.starts_with(PRESS_LOCAL_PREFIX)) {
             return Err(CoreError::Rejected("thread_not_found".into()));
         }
-        // The server's default conversation has no id of its own.
-        let wire = thread_id.filter(|t| *t != PRESS_DEFAULT_THREAD);
+        // No id means the person asked for a new conversation. The server's
+        // legacy default conversation is still read and continued as
+        // `default`; it is not where a new one goes.
+        let wire = match thread_id {
+            Some(t) if t == PRESS_DEFAULT_THREAD => None,
+            Some(t) => Some(t.to_owned()),
+            None => {
+                let made = self.press_ai(json!({ "kind": "chat_thread_new" }))?;
+                let id = made
+                    .get("thread")
+                    .and_then(|t| t.get("id"))
+                    .and_then(Value::as_str)
+                    .filter(|id| Uuid::parse_str(id).is_ok())
+                    .ok_or_else(|| CoreError::Server("thread_bad".into()))?;
+                Some(id.to_owned())
+            }
+        };
         let mut body = json!({
             "kind": "chat", "message": text, "lang": lang, "thread_id": wire,
         });
@@ -661,15 +824,31 @@ impl PressCoreRef<'_> {
         })
     }
 
-    /// Forgets a conversation kept on this device only.
+    /// Forgets a conversation. A `device` or `own` one leaves this device;
+    /// a `dutiva` one is deleted or cleared on the server first, then leaves
+    /// this device.
     ///
     /// # Errors
-    /// `Rejected("thread_not_found")` for one that is not local.
+    /// `Rejected("thread_not_found")`; `Offline` or the server's code for a
+    /// `dutiva` conversation (nothing here is forgotten then).
     pub(crate) fn forget_press_paige_thread(&self, thread_id: &str) -> Result<()> {
-        if !thread_id.starts_with(PRESS_LOCAL_PREFIX) {
-            return Err(CoreError::Rejected("thread_not_found".into()));
+        let m = self.press_active()?;
+        if thread_id.starts_with(PRESS_LOCAL_PREFIX) {
+            return self
+                .db()
+                .press_forget(Kind::PaigeLocal, &m.organization_id, thread_id);
         }
-        self.db().press_forget(Kind::PaigeLocal, thread_id)
+        let body = if thread_id == PRESS_DEFAULT_THREAD {
+            json!({ "kind": "chat_clear", "thread_id": Value::Null })
+        } else {
+            let id = Uuid::parse_str(thread_id)
+                .map_err(|_| CoreError::Rejected("thread_not_found".into()))?
+                .to_string();
+            json!({ "kind": "chat_thread_delete", "thread_id": id })
+        };
+        self.press_ai(body)?;
+        self.db()
+            .press_forget(Kind::PaigeThread, &m.organization_id, thread_id)
     }
 
     fn paige_own_turn(
@@ -792,7 +971,8 @@ impl PressCoreRef<'_> {
             "dismiss-suggestion"
         };
         let answer = self.press_ai(json!({ "kind": kind, "suggestion_id": id }))?;
-        self.db().press_forget(Kind::Suggestion, &id)?;
+        let org = self.press_active()?.organization_id;
+        self.db().press_forget(Kind::Suggestion, &org, &id)?;
         Ok(answer["result"].clone())
     }
 

@@ -22,7 +22,7 @@
     }
   },
   "tasks": {
-    "check": "deno check press-ai/index.ts press-desk/index.ts",
+    "check": "deno check press-ai/index.ts press-desk/index.ts press-file/index.ts",
     "test": "deno test --allow-env --allow-read=. .",
     "eval": "deno run --allow-env --allow-net press-ai/eval/eval.ts"
   }

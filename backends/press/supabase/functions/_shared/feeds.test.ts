@@ -1,7 +1,13 @@
 /* Ported from the portal's pr-mentions-feed.test.ts (the digest and alert helpers it covered are not ported: Press sends no email). */
 import { describe, it } from '@std/testing/bdd'
 import { expect } from '@std/expect'
-import { decodeEntities, dedupeFeedItems, parseFeedItems, unwrapGoogleRedirect } from './feeds.ts'
+import {
+  canonicalizeMentionUrl,
+  decodeEntities,
+  dedupeFeedItems,
+  parseFeedItems,
+  unwrapGoogleRedirect,
+} from './feeds.ts'
 
 describe('decodeEntities', () => {
   it('decodes named and numeric entities', () => {
@@ -12,6 +18,33 @@ describe('decodeEntities', () => {
   it('leaves unknown entities alone', () => {
     expect(decodeEntities('a &bogus; b')).toBe('a &bogus; b')
   })
+
+  it('leaves malformed and out-of-range numeric entities as text instead of throwing', () => {
+    expect(decodeEntities('a &#999999999999999999999; b')).toBe('a &#999999999999999999999; b')
+    expect(decodeEntities('a &#x110000; b')).toBe('a &#x110000; b')
+    expect(decodeEntities('a &#55296; b')).toBe('a &#55296; b')
+    expect(decodeEntities('a &#123abc; b')).toBe('a &#123abc; b')
+  })
+})
+
+describe('canonicalizeMentionUrl', () => {
+  it('matches the core canonical form', () => {
+    expect(canonicalizeMentionUrl('HTTPS://Gazette.ca.:443/a//?utm_source=x&id=7#top')).toBe(
+      'https://gazette.ca/a?id=7',
+    )
+  })
+
+  it('refuses credentials and literal IP addresses', () => {
+    for (
+      const bad of ['https://user:secret@gazette.ca/a', 'https://127.0.0.1/a', 'https://[::1]/a']
+    ) {
+      expect(canonicalizeMentionUrl(bad)).toBe('')
+    }
+  })
+
+  it('refuses an overlong address as the core does', () => {
+    expect(canonicalizeMentionUrl(`https://gazette.ca/${'a'.repeat(2000)}`)).toBe('')
+  })
 })
 
 describe('unwrapGoogleRedirect', () => {
@@ -21,6 +54,12 @@ describe('unwrapGoogleRedirect', () => {
         'https://www.google.com/url?rct=j&sa=t&url=https%3A%2F%2Fexample.com%2Fstory&ct=ga',
       ),
     ).toBe('https://example.com/story')
+  })
+
+  it('unwraps a nested redirect chain as the core does', () => {
+    const inner = 'https://google.ca/url?q=' + encodeURIComponent('https://news.example/story')
+    const outer = 'https://www.google.com/url?url=' + encodeURIComponent(inner)
+    expect(unwrapGoogleRedirect(outer)).toBe('https://news.example/story')
   })
 
   it('returns ordinary links unchanged', () => {
@@ -198,6 +237,9 @@ describe('unwrapGoogleRedirect — regional hosts', () => {
     )
     expect(unwrapGoogleRedirect('https://google.co.uk/url?url=https://news.example/b')).toBe(
       'https://news.example/b',
+    )
+    expect(unwrapGoogleRedirect('https://google.ca./url?url=https://news.example/c')).toBe(
+      'https://news.example/c',
     )
     expect(unwrapGoogleRedirect('https://google.evil.example/url?url=https://x.example/')).toBe(
       'https://google.evil.example/url?url=https://x.example/',

@@ -66,7 +66,7 @@ class RustLibPress extends BaseEntrypoint<RustLibPressApi, RustLibPressApiImpl, 
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 836115800;
+  int get rustContentHash => 401428864;
 
   static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
     stem: 'dutiva_bridge',
@@ -178,6 +178,11 @@ abstract class RustLibPressApi extends BaseApi {
 
   Future<List<PressCampaign>> crateApiPressPressCorePressCampaigns({required PressCore that});
 
+  Future<PressDoor> crateApiPressPressCorePressCancelOrganizationClose({
+    required PressCore that,
+    required String organizationId,
+  });
+
   Future<void> crateApiPressPressCorePressCheckGeoPrompt({
     required PressCore that,
     required String id,
@@ -191,6 +196,11 @@ abstract class RustLibPressApi extends BaseApi {
     int? position,
   });
 
+  Future<String> crateApiPressPressCorePressCloseOrganization({
+    required PressCore that,
+    required String confirmName,
+  });
+
   Future<List<PressContact>> crateApiPressPressCorePressContacts({required PressCore that});
 
   Future<List<PressContent>> crateApiPressPressCorePressContent({required PressCore that});
@@ -199,6 +209,8 @@ abstract class RustLibPressApi extends BaseApi {
     required PressCore that,
     required String name,
   });
+
+  Future<void> crateApiPressPressCorePressDeleteAccount({required PressCore that});
 
   Future<void> crateApiPressPressCorePressDeleteRecord({
     required PressCore that,
@@ -223,6 +235,8 @@ abstract class RustLibPressApi extends BaseApi {
     required String notes,
   });
 
+  Future<String> crateApiPressPressCorePressExport({required PressCore that});
+
   Future<List<PressFeed>> crateApiPressPressCorePressFeeds({required PressCore that});
 
   Future<PressLinkMeta> crateApiPressPressCorePressFetchMeta({
@@ -231,6 +245,14 @@ abstract class RustLibPressApi extends BaseApi {
   });
 
   Future<List<PressGeoPrompt>> crateApiPressPressCorePressGeoPrompts({required PressCore that});
+
+  Future<List<PressInvitation>> crateApiPressPressCorePressInvitations({required PressCore that});
+
+  Future<void> crateApiPressPressCorePressInvite({
+    required PressCore that,
+    required String email,
+    required String role,
+  });
 
   Future<List<PressKeyword>> crateApiPressPressCorePressKeywords({required PressCore that});
 
@@ -267,6 +289,8 @@ abstract class RustLibPressApi extends BaseApi {
     required String lang,
     String? releaseId,
   });
+
+  Future<String> crateApiPressPressCorePressOrganizationWebsite({required PressCore that});
 
   Future<List<PressOutlet>> crateApiPressPressCorePressOutlets({required PressCore that});
 
@@ -366,6 +390,11 @@ abstract class RustLibPressApi extends BaseApi {
 
   Future<List<PressRelease>> crateApiPressPressCorePressReleases({required PressCore that});
 
+  Future<void> crateApiPressPressCorePressRemoveMember({
+    required PressCore that,
+    required String userId,
+  });
+
   Future<PressReport> crateApiPressPressCorePressReport({
     required PressCore that,
     required String month,
@@ -461,6 +490,17 @@ abstract class RustLibPressApi extends BaseApi {
     required String email,
   });
 
+  Future<void> crateApiPressPressCorePressSetOrganizationWebsite({
+    required PressCore that,
+    required String website,
+  });
+
+  Future<void> crateApiPressPressCorePressSetRole({
+    required PressCore that,
+    required String userId,
+    required String role,
+  });
+
   Future<String> crateApiPressPressCorePressSuggestTone({
     required PressCore that,
     required String title,
@@ -470,7 +510,20 @@ abstract class RustLibPressApi extends BaseApi {
 
   Future<List<PressSuggestion>> crateApiPressPressCorePressSuggestions({required PressCore that});
 
+  Future<List<PressTeamMember>> crateApiPressPressCorePressTeam({required PressCore that});
+
   Future<void> crateApiPressPressCorePressUnpublishRelease({
+    required PressCore that,
+    required String id,
+  });
+
+  Future<String> crateApiPressPressCorePressUploadAssetFile({
+    required PressCore that,
+    required String id,
+    required List<int> bytes,
+  });
+
+  Future<void> crateApiPressPressCorePressWithdrawInvitation({
     required PressCore that,
     required String id,
   });
@@ -535,6 +588,8 @@ abstract class RustLibPressApi extends BaseApi {
 
   Future<PressGeoPrompt> crateApiPressPressGeoPromptDefault();
 
+  Future<PressInvitation> crateApiPressPressInvitationDefault();
+
   Future<PressKeyword> crateApiPressPressKeywordDefault();
 
   Future<PressList> crateApiPressPressListDefault();
@@ -548,6 +603,8 @@ abstract class RustLibPressApi extends BaseApi {
   Future<PressPitch> crateApiPressPressPitchDefault();
 
   Future<PressRelease> crateApiPressPressReleaseDefault();
+
+  Future<PressTeamMember> crateApiPressPressTeamMemberDefault();
 
   RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_PressCore;
 
@@ -1307,6 +1364,39 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       const TaskConstMeta(debugName: "PressCore_press_campaigns", argNames: ["that"]);
 
   @override
+  Future<PressDoor> crateApiPressPressCorePressCancelOrganizationClose({
+    required PressCore that,
+    required String organizationId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPressCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(organizationId, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 27, port: port_);
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_press_door,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiPressPressCorePressCancelOrganizationCloseConstMeta,
+        argValues: [that, organizationId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressCorePressCancelOrganizationCloseConstMeta =>
+      const TaskConstMeta(
+        debugName: "PressCore_press_cancel_organization_close",
+        argNames: ["that", "organizationId"],
+      );
+
+  @override
   Future<void> crateApiPressPressCorePressCheckGeoPrompt({
     required PressCore that,
     required String id,
@@ -1324,7 +1414,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           sse_encode_String(id, serializer);
           sse_encode_String(result, serializer);
           sse_encode_String(note, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 27, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 28, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressCheckGeoPromptConstMeta,
@@ -1355,7 +1445,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           );
           sse_encode_String(id, serializer);
           sse_encode_opt_box_autoadd_u_8(position, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 28, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 29, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressCheckKeywordConstMeta,
@@ -1371,6 +1461,35 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
   );
 
   @override
+  Future<String> crateApiPressPressCorePressCloseOrganization({
+    required PressCore that,
+    required String confirmName,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPressCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(confirmName, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 30, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiPressPressCorePressCloseOrganizationConstMeta,
+        argValues: [that, confirmName],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressCorePressCloseOrganizationConstMeta => const TaskConstMeta(
+    debugName: "PressCore_press_close_organization",
+    argNames: ["that", "confirmName"],
+  );
+
+  @override
   Future<List<PressContact>> crateApiPressPressCorePressContacts({required PressCore that}) {
     return handler.executeNormal(
       NormalTask(
@@ -1380,7 +1499,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 29, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 31, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_press_contact,
@@ -1406,7 +1525,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 30, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 32, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_press_content,
@@ -1436,7 +1555,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_String(name, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 31, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 33, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_press_door,
@@ -1455,6 +1574,29 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
   );
 
   @override
+  Future<void> crateApiPressPressCorePressDeleteAccount({required PressCore that}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPressCore(
+            that,
+            serializer,
+          );
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 34, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiPressPressCorePressDeleteAccountConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressCorePressDeleteAccountConstMeta =>
+      const TaskConstMeta(debugName: "PressCore_press_delete_account", argNames: ["that"]);
+
+  @override
   Future<void> crateApiPressPressCorePressDeleteRecord({
     required PressCore that,
     required String kind,
@@ -1470,7 +1612,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           );
           sse_encode_String(kind, serializer);
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 32, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 35, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressDeleteRecordConstMeta,
@@ -1499,7 +1641,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_String(today, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 33, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 36, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_press_desk_counts,
@@ -1525,7 +1667,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 34, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 37, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_press_desk_run,
@@ -1551,7 +1693,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 35, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 38, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_press_door,
@@ -1587,7 +1729,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           sse_encode_String(channel, serializer);
           sse_encode_String(title, serializer);
           sse_encode_String(notes, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 36, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 39, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_press_draft,
@@ -1606,6 +1748,29 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
   );
 
   @override
+  Future<String> crateApiPressPressCorePressExport({required PressCore that}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPressCore(
+            that,
+            serializer,
+          );
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 40, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiPressPressCorePressExportConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressCorePressExportConstMeta =>
+      const TaskConstMeta(debugName: "PressCore_press_export", argNames: ["that"]);
+
+  @override
   Future<List<PressFeed>> crateApiPressPressCorePressFeeds({required PressCore that}) {
     return handler.executeNormal(
       NormalTask(
@@ -1615,7 +1780,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 37, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 41, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_press_feed,
@@ -1645,7 +1810,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_String(url, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 38, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 42, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_press_link_meta,
@@ -1671,7 +1836,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 39, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 43, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_press_geo_prompt,
@@ -1688,6 +1853,61 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       const TaskConstMeta(debugName: "PressCore_press_geo_prompts", argNames: ["that"]);
 
   @override
+  Future<List<PressInvitation>> crateApiPressPressCorePressInvitations({required PressCore that}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPressCore(
+            that,
+            serializer,
+          );
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 44, port: port_);
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_press_invitation,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiPressPressCorePressInvitationsConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressCorePressInvitationsConstMeta =>
+      const TaskConstMeta(debugName: "PressCore_press_invitations", argNames: ["that"]);
+
+  @override
+  Future<void> crateApiPressPressCorePressInvite({
+    required PressCore that,
+    required String email,
+    required String role,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPressCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(email, serializer);
+          sse_encode_String(role, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 45, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiPressPressCorePressInviteConstMeta,
+        argValues: [that, email, role],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressCorePressInviteConstMeta =>
+      const TaskConstMeta(debugName: "PressCore_press_invite", argNames: ["that", "email", "role"]);
+
+  @override
   Future<List<PressKeyword>> crateApiPressPressCorePressKeywords({required PressCore that}) {
     return handler.executeNormal(
       NormalTask(
@@ -1697,7 +1917,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 40, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 46, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_press_keyword,
@@ -1723,7 +1943,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 41, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 47, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_press_door,
@@ -1753,7 +1973,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_String(listId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 42, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 48, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_press_list_member,
@@ -1779,7 +1999,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 43, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 49, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_press_list,
@@ -1811,7 +2031,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           );
           sse_encode_String(id, serializer);
           sse_encode_opt_String(at, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 44, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 50, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressMarkPitchSentConstMeta,
@@ -1836,7 +2056,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 45, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 51, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_press_membership,
@@ -1862,7 +2082,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 46, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 52, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_press_mention,
@@ -1896,7 +2116,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           sse_encode_String(month, serializer);
           sse_encode_String(today, serializer);
           sse_encode_String(lang, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 47, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 53, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressMonthSummaryConstMeta,
@@ -1921,7 +2141,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 48, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 54, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressNewsroomEmailConstMeta,
@@ -1950,7 +2170,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           );
           sse_encode_String(lang, serializer);
           sse_encode_opt_String(releaseId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 49, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 55, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_String,
@@ -1969,6 +2189,29 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
   );
 
   @override
+  Future<String> crateApiPressPressCorePressOrganizationWebsite({required PressCore that}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPressCore(
+            that,
+            serializer,
+          );
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 56, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiPressPressCorePressOrganizationWebsiteConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressCorePressOrganizationWebsiteConstMeta =>
+      const TaskConstMeta(debugName: "PressCore_press_organization_website", argNames: ["that"]);
+
+  @override
   Future<List<PressOutlet>> crateApiPressPressCorePressOutlets({required PressCore that}) {
     return handler.executeNormal(
       NormalTask(
@@ -1978,7 +2221,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 50, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 57, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_press_outlet,
@@ -2004,7 +2247,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 51, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 58, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressPaigeBrainConstMeta,
@@ -2037,7 +2280,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           sse_encode_String(text, serializer);
           sse_encode_String(reply, serializer);
           sse_encode_list_String(fileNames, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 52, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 59, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_press_paige_reply,
@@ -2075,7 +2318,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           sse_encode_String(text, serializer);
           sse_encode_String(lang, serializer);
           sse_encode_list_press_attachment(files, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 53, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 60, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_press_paige_turn,
@@ -2107,7 +2350,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_String(threadId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 54, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 61, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_press_paige_message,
@@ -2135,7 +2378,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 55, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 62, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_press_own_model,
@@ -2167,7 +2410,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           );
           sse_encode_String(url, serializer);
           sse_encode_opt_String(key, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 56, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 63, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_String,
@@ -2205,7 +2448,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           sse_encode_String(text, serializer);
           sse_encode_String(lang, serializer);
           sse_encode_list_press_attachment(files, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 57, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 64, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_press_paige_reply,
@@ -2235,7 +2478,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 58, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 65, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_press_paige_thread,
@@ -2267,7 +2510,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           );
           sse_encode_String(threadId, serializer);
           sse_encode_String(messageId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 59, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 66, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressPaigeUndoConstMeta,
@@ -2298,7 +2541,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           );
           sse_encode_String(id, serializer);
           sse_encode_String(lang, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 60, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 67, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressPitchMailtoConstMeta,
@@ -2331,7 +2574,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           sse_encode_String(id, serializer);
           sse_encode_String(outcome, serializer);
           sse_encode_String(note, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 61, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 68, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressPitchOutcomeConstMeta,
@@ -2356,7 +2599,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 62, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 69, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_press_pitch,
@@ -2390,7 +2633,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           sse_encode_String(kind, serializer);
           sse_encode_String(subject, serializer);
           sse_encode_opt_String(contactId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 63, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 70, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressProposeBriefConstMeta,
@@ -2425,7 +2668,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           sse_encode_opt_String(listId, serializer);
           sse_encode_String(listName, serializer);
           sse_encode_String(lang, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 64, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 71, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressProposeMediaListConstMeta,
@@ -2458,7 +2701,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           sse_encode_String(contactId, serializer);
           sse_encode_String(angle, serializer);
           sse_encode_String(lang, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 65, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 72, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressProposePitchConstMeta,
@@ -2487,7 +2730,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_String(lang, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 66, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 73, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressProposePromptsConstMeta,
@@ -2514,7 +2757,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 67, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 74, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressPublishReleaseConstMeta,
@@ -2537,7 +2780,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 68, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 75, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_press_release,
@@ -2552,6 +2795,33 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
 
   TaskConstMeta get kCrateApiPressPressCorePressReleasesConstMeta =>
       const TaskConstMeta(debugName: "PressCore_press_releases", argNames: ["that"]);
+
+  @override
+  Future<void> crateApiPressPressCorePressRemoveMember({
+    required PressCore that,
+    required String userId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPressCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(userId, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 76, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiPressPressCorePressRemoveMemberConstMeta,
+        argValues: [that, userId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressCorePressRemoveMemberConstMeta =>
+      const TaskConstMeta(debugName: "PressCore_press_remove_member", argNames: ["that", "userId"]);
 
   @override
   Future<PressReport> crateApiPressPressCorePressReport({
@@ -2569,7 +2839,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           );
           sse_encode_String(month, serializer);
           sse_encode_String(today, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 69, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 77, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_press_report,
@@ -2603,7 +2873,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           );
           sse_encode_String(id, serializer);
           sse_encode_bool(accept, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 70, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 78, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_String,
@@ -2635,7 +2905,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_String(what, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 71, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 79, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressRunSweepConstMeta,
@@ -2662,7 +2932,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_box_autoadd_press_asset(asset, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 72, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 80, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressSaveAssetConstMeta,
@@ -2689,7 +2959,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_box_autoadd_press_brief(brief, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 73, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 81, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressSaveBriefConstMeta,
@@ -2716,7 +2986,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_box_autoadd_press_campaign(campaign, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 74, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 82, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressSaveCampaignConstMeta,
@@ -2745,7 +3015,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_box_autoadd_press_contact(contact, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 75, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 83, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressSaveContactConstMeta,
@@ -2772,7 +3042,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_box_autoadd_press_content(content, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 76, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 84, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressSaveContentConstMeta,
@@ -2799,7 +3069,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_box_autoadd_press_feed(feed, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 77, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 85, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressSaveFeedConstMeta,
@@ -2826,7 +3096,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_box_autoadd_press_geo_prompt(geoPrompt, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 78, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 86, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressSaveGeoPromptConstMeta,
@@ -2855,7 +3125,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_box_autoadd_press_keyword(keyword, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 79, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 87, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressSaveKeywordConstMeta,
@@ -2882,7 +3152,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_box_autoadd_press_list(list, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 80, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 88, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressSaveListConstMeta,
@@ -2909,7 +3179,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_box_autoadd_press_mention(mention, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 81, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 89, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressSaveMentionConstMeta,
@@ -2936,7 +3206,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_box_autoadd_press_outlet(outlet, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 82, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 90, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressSaveOutletConstMeta,
@@ -2963,7 +3233,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_box_autoadd_press_pitch(pitch, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 83, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 91, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressSavePitchConstMeta,
@@ -2990,7 +3260,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_box_autoadd_press_release(release, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 84, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 92, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressSaveReleaseConstMeta,
@@ -3017,7 +3287,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_list_agent_cap(caps, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 85, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 93, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_agent_cap,
@@ -3051,7 +3321,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           );
           sse_encode_String(id, serializer);
           sse_encode_bool(visible, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 86, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 94, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressSetAssetVisibleConstMeta,
@@ -3080,7 +3350,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_String(email, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 87, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 95, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressSetNewsroomEmailConstMeta,
@@ -3093,6 +3363,67 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
   TaskConstMeta get kCrateApiPressPressCorePressSetNewsroomEmailConstMeta => const TaskConstMeta(
     debugName: "PressCore_press_set_newsroom_email",
     argNames: ["that", "email"],
+  );
+
+  @override
+  Future<void> crateApiPressPressCorePressSetOrganizationWebsite({
+    required PressCore that,
+    required String website,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPressCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(website, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 96, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiPressPressCorePressSetOrganizationWebsiteConstMeta,
+        argValues: [that, website],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressCorePressSetOrganizationWebsiteConstMeta =>
+      const TaskConstMeta(
+        debugName: "PressCore_press_set_organization_website",
+        argNames: ["that", "website"],
+      );
+
+  @override
+  Future<void> crateApiPressPressCorePressSetRole({
+    required PressCore that,
+    required String userId,
+    required String role,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPressCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(userId, serializer);
+          sse_encode_String(role, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 97, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiPressPressCorePressSetRoleConstMeta,
+        argValues: [that, userId, role],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressCorePressSetRoleConstMeta => const TaskConstMeta(
+    debugName: "PressCore_press_set_role",
+    argNames: ["that", "userId", "role"],
   );
 
   @override
@@ -3113,7 +3444,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           sse_encode_String(title, serializer);
           sse_encode_String(source, serializer);
           sse_encode_opt_String(mentionId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 88, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 98, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressSuggestToneConstMeta,
@@ -3138,7 +3469,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 89, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 99, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_press_suggestion,
@@ -3155,6 +3486,32 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       const TaskConstMeta(debugName: "PressCore_press_suggestions", argNames: ["that"]);
 
   @override
+  Future<List<PressTeamMember>> crateApiPressPressCorePressTeam({required PressCore that}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPressCore(
+            that,
+            serializer,
+          );
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 100, port: port_);
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_press_team_member,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiPressPressCorePressTeamConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressCorePressTeamConstMeta =>
+      const TaskConstMeta(debugName: "PressCore_press_team", argNames: ["that"]);
+
+  @override
   Future<void> crateApiPressPressCorePressUnpublishRelease({
     required PressCore that,
     required String id,
@@ -3168,7 +3525,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_String(id, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 90, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 101, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCorePressUnpublishReleaseConstMeta,
@@ -3180,6 +3537,66 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
 
   TaskConstMeta get kCrateApiPressPressCorePressUnpublishReleaseConstMeta =>
       const TaskConstMeta(debugName: "PressCore_press_unpublish_release", argNames: ["that", "id"]);
+
+  @override
+  Future<String> crateApiPressPressCorePressUploadAssetFile({
+    required PressCore that,
+    required String id,
+    required List<int> bytes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPressCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          sse_encode_list_prim_u_8_loose(bytes, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 102, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiPressPressCorePressUploadAssetFileConstMeta,
+        argValues: [that, id, bytes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressCorePressUploadAssetFileConstMeta => const TaskConstMeta(
+    debugName: "PressCore_press_upload_asset_file",
+    argNames: ["that", "id", "bytes"],
+  );
+
+  @override
+  Future<void> crateApiPressPressCorePressWithdrawInvitation({
+    required PressCore that,
+    required String id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPressCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 103, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiPressPressCorePressWithdrawInvitationConstMeta,
+        argValues: [that, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressCorePressWithdrawInvitationConstMeta => const TaskConstMeta(
+    debugName: "PressCore_press_withdraw_invitation",
+    argNames: ["that", "id"],
+  );
 
   @override
   Future<PressDraft> crateApiPressPressCorePressWriteRelease({
@@ -3197,7 +3614,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           );
           sse_encode_String(angle, serializer);
           sse_encode_String(facts, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 91, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 104, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_press_draft,
@@ -3226,7 +3643,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_String(email, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 92, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 105, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCoreRequestCodeConstMeta,
@@ -3250,7 +3667,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(dbPath, serializer);
           sse_encode_list_prim_u_8_loose(bytes, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 93, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 106, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCoreRestoreVaultSnapshotConstMeta,
@@ -3279,7 +3696,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_String(organizationId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 94, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 107, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCoreSetPressActiveOrganizationConstMeta,
@@ -3309,7 +3726,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             serializer,
           );
           sse_encode_String(brain, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 95, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 108, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCoreSetPressPaigeBrainConstMeta,
@@ -3342,7 +3759,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           sse_encode_String(url, serializer);
           sse_encode_String(model, serializer);
           sse_encode_opt_String(key, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 96, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 109, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCoreSetPressPaigeOwnModelConstMeta,
@@ -3367,7 +3784,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 97, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 110, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCoreSignOutConstMeta,
@@ -3390,7 +3807,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 98, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 111, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_String,
@@ -3416,7 +3833,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 99, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 112, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sync_result,
@@ -3442,7 +3859,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 100, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 113, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_CastedPrimitive_u_64, decodeErrorData: null),
         constMeta: kCrateApiPressPressCoreVaultChangesConstMeta,
@@ -3465,7 +3882,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 101, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 114, port: port_);
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_prim_u_8_strict,
@@ -3497,7 +3914,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
           );
           sse_encode_String(email, serializer);
           sse_encode_String(code, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 102, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 115, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiPressPressCoreVerifyCodeConstMeta,
@@ -3516,7 +3933,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 103, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 116, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_press_asset, decodeErrorData: null),
         constMeta: kCrateApiPressPressAssetDefaultConstMeta,
@@ -3535,7 +3952,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 104, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 117, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_press_brief, decodeErrorData: null),
         constMeta: kCrateApiPressPressBriefDefaultConstMeta,
@@ -3554,7 +3971,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 105, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 118, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_press_campaign, decodeErrorData: null),
         constMeta: kCrateApiPressPressCampaignDefaultConstMeta,
@@ -3573,7 +3990,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 106, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 119, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_press_contact, decodeErrorData: null),
         constMeta: kCrateApiPressPressContactDefaultConstMeta,
@@ -3592,7 +4009,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 107, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 120, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_press_content, decodeErrorData: null),
         constMeta: kCrateApiPressPressContentDefaultConstMeta,
@@ -3611,7 +4028,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 108, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 121, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_press_feed, decodeErrorData: null),
         constMeta: kCrateApiPressPressFeedDefaultConstMeta,
@@ -3630,7 +4047,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 109, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 122, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_press_geo_prompt, decodeErrorData: null),
         constMeta: kCrateApiPressPressGeoPromptDefaultConstMeta,
@@ -3644,12 +4061,31 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       const TaskConstMeta(debugName: "press_geo_prompt_default", argNames: []);
 
   @override
+  Future<PressInvitation> crateApiPressPressInvitationDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 123, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_press_invitation, decodeErrorData: null),
+        constMeta: kCrateApiPressPressInvitationDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressInvitationDefaultConstMeta =>
+      const TaskConstMeta(debugName: "press_invitation_default", argNames: []);
+
+  @override
   Future<PressKeyword> crateApiPressPressKeywordDefault() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 110, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 124, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_press_keyword, decodeErrorData: null),
         constMeta: kCrateApiPressPressKeywordDefaultConstMeta,
@@ -3668,7 +4104,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 111, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 125, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_press_list, decodeErrorData: null),
         constMeta: kCrateApiPressPressListDefaultConstMeta,
@@ -3687,7 +4123,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 112, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 126, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_press_list_member, decodeErrorData: null),
         constMeta: kCrateApiPressPressListMemberDefaultConstMeta,
@@ -3706,7 +4142,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 113, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 127, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_press_mention, decodeErrorData: null),
         constMeta: kCrateApiPressPressMentionDefaultConstMeta,
@@ -3725,7 +4161,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 114, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 128, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_press_outlet, decodeErrorData: null),
         constMeta: kCrateApiPressPressOutletDefaultConstMeta,
@@ -3744,7 +4180,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 115, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 129, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_press_pitch, decodeErrorData: null),
         constMeta: kCrateApiPressPressPitchDefaultConstMeta,
@@ -3763,7 +4199,7 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 116, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 130, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_press_release, decodeErrorData: null),
         constMeta: kCrateApiPressPressReleaseDefaultConstMeta,
@@ -3775,6 +4211,25 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
 
   TaskConstMeta get kCrateApiPressPressReleaseDefaultConstMeta =>
       const TaskConstMeta(debugName: "press_release_default", argNames: []);
+
+  @override
+  Future<PressTeamMember> crateApiPressPressTeamMemberDefault() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 131, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_press_team_member, decodeErrorData: null),
+        constMeta: kCrateApiPressPressTeamMemberDefaultConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiPressPressTeamMemberDefaultConstMeta =>
+      const TaskConstMeta(debugName: "press_team_member_default", argNames: []);
 
   RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_PressCore => wire
       .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerPressCore;
@@ -4129,6 +4584,12 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
   }
 
   @protected
+  List<PressInvitation> dco_decode_list_press_invitation(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_press_invitation).toList();
+  }
+
+  @protected
   List<PressKeyword> dco_decode_list_press_keyword(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_press_keyword).toList();
@@ -4198,6 +4659,12 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
   List<PressSuggestion> dco_decode_list_press_suggestion(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_press_suggestion).toList();
+  }
+
+  @protected
+  List<PressTeamMember> dco_decode_list_press_team_member(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_press_team_member).toList();
   }
 
   @protected
@@ -4473,6 +4940,19 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
   }
 
   @protected
+  PressInvitation dco_decode_press_invitation(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return PressInvitation(
+      id: dco_decode_String(arr[0]),
+      email: dco_decode_String(arr[1]),
+      role: dco_decode_String(arr[2]),
+      createdAt: dco_decode_opt_String(arr[3]),
+    );
+  }
+
+  @protected
   PressKeyword dco_decode_press_keyword(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -4535,13 +5015,15 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
   PressMembership dco_decode_press_membership(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 7) throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return PressMembership(
       organizationId: dco_decode_String(arr[0]),
       name: dco_decode_String(arr[1]),
       slug: dco_decode_String(arr[2]),
       role: dco_decode_String(arr[3]),
       manages: dco_decode_bool(arr[4]),
+      closing: dco_decode_bool(arr[5]),
+      purgeAfter: dco_decode_opt_String(arr[6]),
     );
   }
 
@@ -4764,6 +5246,19 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       payload: dco_decode_String(arr[4]),
       source: dco_decode_String(arr[5]),
       createdAt: dco_decode_opt_String(arr[6]),
+    );
+  }
+
+  @protected
+  PressTeamMember dco_decode_press_team_member(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return PressTeamMember(
+      userId: dco_decode_String(arr[0]),
+      email: dco_decode_String(arr[1]),
+      role: dco_decode_String(arr[2]),
+      joinedAt: dco_decode_opt_String(arr[3]),
     );
   }
 
@@ -5279,6 +5774,18 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
   }
 
   @protected
+  List<PressInvitation> sse_decode_list_press_invitation(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <PressInvitation>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_press_invitation(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<PressKeyword> sse_decode_list_press_keyword(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -5418,6 +5925,18 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
     var ans_ = <PressSuggestion>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_press_suggestion(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<PressTeamMember> sse_decode_list_press_team_member(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <PressTeamMember>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_press_team_member(deserializer));
     }
     return ans_;
   }
@@ -5793,6 +6312,16 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
   }
 
   @protected
+  PressInvitation sse_decode_press_invitation(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_String(deserializer);
+    var var_email = sse_decode_String(deserializer);
+    var var_role = sse_decode_String(deserializer);
+    var var_createdAt = sse_decode_opt_String(deserializer);
+    return PressInvitation(id: var_id, email: var_email, role: var_role, createdAt: var_createdAt);
+  }
+
+  @protected
   PressKeyword sse_decode_press_keyword(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
@@ -5874,12 +6403,16 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
     var var_slug = sse_decode_String(deserializer);
     var var_role = sse_decode_String(deserializer);
     var var_manages = sse_decode_bool(deserializer);
+    var var_closing = sse_decode_bool(deserializer);
+    var var_purgeAfter = sse_decode_opt_String(deserializer);
     return PressMembership(
       organizationId: var_organizationId,
       name: var_name,
       slug: var_slug,
       role: var_role,
       manages: var_manages,
+      closing: var_closing,
+      purgeAfter: var_purgeAfter,
     );
   }
 
@@ -6179,6 +6712,21 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
       payload: var_payload,
       source: var_source,
       createdAt: var_createdAt,
+    );
+  }
+
+  @protected
+  PressTeamMember sse_decode_press_team_member(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_userId = sse_decode_String(deserializer);
+    var var_email = sse_decode_String(deserializer);
+    var var_role = sse_decode_String(deserializer);
+    var var_joinedAt = sse_decode_opt_String(deserializer);
+    return PressTeamMember(
+      userId: var_userId,
+      email: var_email,
+      role: var_role,
+      joinedAt: var_joinedAt,
     );
   }
 
@@ -6605,6 +7153,15 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
   }
 
   @protected
+  void sse_encode_list_press_invitation(List<PressInvitation> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_press_invitation(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_press_keyword(List<PressKeyword> self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
@@ -6709,6 +7266,15 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_press_suggestion(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_press_team_member(List<PressTeamMember> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_press_team_member(item, serializer);
     }
   }
 
@@ -6968,6 +7534,15 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
   }
 
   @protected
+  void sse_encode_press_invitation(PressInvitation self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.id, serializer);
+    sse_encode_String(self.email, serializer);
+    sse_encode_String(self.role, serializer);
+    sse_encode_opt_String(self.createdAt, serializer);
+  }
+
+  @protected
   void sse_encode_press_keyword(PressKeyword self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
@@ -7018,6 +7593,8 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
     sse_encode_String(self.slug, serializer);
     sse_encode_String(self.role, serializer);
     sse_encode_bool(self.manages, serializer);
+    sse_encode_bool(self.closing, serializer);
+    sse_encode_opt_String(self.purgeAfter, serializer);
   }
 
   @protected
@@ -7194,6 +7771,15 @@ class RustLibPressApiImpl extends RustLibPressApiImplPlatform implements RustLib
   }
 
   @protected
+  void sse_encode_press_team_member(PressTeamMember self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.userId, serializer);
+    sse_encode_String(self.email, serializer);
+    sse_encode_String(self.role, serializer);
+    sse_encode_opt_String(self.joinedAt, serializer);
+  }
+
+  @protected
   void sse_encode_sync_result(SyncResult self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_32(self.pushed, serializer);
@@ -7361,6 +7947,13 @@ class PressCoreImpl extends RustOpaque implements PressCore {
   Future<List<PressCampaign>> pressCampaigns() =>
       RustLibPress.instance.api.crateApiPressPressCorePressCampaigns(that: this);
 
+  /// Takes back an organization's closing before its purge day (online; an owner).
+  Future<PressDoor> pressCancelOrganizationClose({required String organizationId}) =>
+      RustLibPress.instance.api.crateApiPressPressCorePressCancelOrganizationClose(
+        that: this,
+        organizationId: organizationId,
+      );
+
   /// Records a person's spot-check of an AI-answer prompt.
   Future<void> pressCheckGeoPrompt({
     required String id,
@@ -7377,6 +7970,10 @@ class PressCoreImpl extends RustOpaque implements PressCore {
   Future<void> pressCheckKeyword({required String id, int? position}) => RustLibPress.instance.api
       .crateApiPressPressCorePressCheckKeyword(that: this, id: id, position: position);
 
+  /// Closes the active organization (online; its owner, with its exact name typed).
+  Future<String> pressCloseOrganization({required String confirmName}) => RustLibPress.instance.api
+      .crateApiPressPressCorePressCloseOrganization(that: this, confirmName: confirmName);
+
   /// The desk's contacts (offline).
   Future<List<PressContact>> pressContacts() =>
       RustLibPress.instance.api.crateApiPressPressCorePressContacts(that: this);
@@ -7388,6 +7985,10 @@ class PressCoreImpl extends RustOpaque implements PressCore {
   /// Creates the member's organization's desk (self-serve); they own it.
   Future<PressDoor> pressCreateOrganization({required String name}) => RustLibPress.instance.api
       .crateApiPressPressCorePressCreateOrganization(that: this, name: name);
+
+  /// Deletes the member's Press account (online), then wipes this device.
+  Future<void> pressDeleteAccount() =>
+      RustLibPress.instance.api.crateApiPressPressCorePressDeleteAccount(that: this);
 
   /// Deletes a record (offline, queued); what went out is kept.
   Future<void> pressDeleteRecord({required String kind, required String id}) => RustLibPress
@@ -7421,6 +8022,10 @@ class PressCoreImpl extends RustOpaque implements PressCore {
     notes: notes,
   );
 
+  /// Everything the member may read in the active organization, as JSON (offline).
+  Future<String> pressExport() =>
+      RustLibPress.instance.api.crateApiPressPressCorePressExport(that: this);
+
   /// The desk's feeds (offline).
   Future<List<PressFeed>> pressFeeds() =>
       RustLibPress.instance.api.crateApiPressPressCorePressFeeds(that: this);
@@ -7432,6 +8037,16 @@ class PressCoreImpl extends RustOpaque implements PressCore {
   /// The desk's geo prompts (offline).
   Future<List<PressGeoPrompt>> pressGeoPrompts() =>
       RustLibPress.instance.api.crateApiPressPressCorePressGeoPrompts(that: this);
+
+  /// The invitations waiting to be claimed (online; owners and admins).
+  Future<List<PressInvitation>> pressInvitations() =>
+      RustLibPress.instance.api.crateApiPressPressCorePressInvitations(that: this);
+
+  /// Invites someone by email (online; owners and admins).
+  Future<void> pressInvite({required String email, required String role}) => RustLibPress
+      .instance
+      .api
+      .crateApiPressPressCorePressInvite(that: this, email: email, role: role);
 
   /// The desk's keywords (offline).
   Future<List<PressKeyword>> pressKeywords() =>
@@ -7482,6 +8097,10 @@ class PressCoreImpl extends RustOpaque implements PressCore {
       .instance
       .api
       .crateApiPressPressCorePressNewsroomUrl(that: this, lang: lang, releaseId: releaseId);
+
+  /// The organization's own website, as last read.
+  Future<String> pressOrganizationWebsite() =>
+      RustLibPress.instance.api.crateApiPressPressCorePressOrganizationWebsite(that: this);
 
   /// The desk's outlets (offline).
   Future<List<PressOutlet>> pressOutlets() =>
@@ -7631,6 +8250,10 @@ class PressCoreImpl extends RustOpaque implements PressCore {
   Future<List<PressRelease>> pressReleases() =>
       RustLibPress.instance.api.crateApiPressPressCorePressReleases(that: this);
 
+  /// Removes a team member (online).
+  Future<void> pressRemoveMember({required String userId}) =>
+      RustLibPress.instance.api.crateApiPressPressCorePressRemoveMember(that: this, userId: userId);
+
   /// The month's report (`YYYY-MM`), from stored rows, as of the reader's `today`.
   Future<PressReport> pressReport({required String month, required String today}) => RustLibPress
       .instance
@@ -7715,6 +8338,16 @@ class PressCoreImpl extends RustOpaque implements PressCore {
   Future<void> pressSetNewsroomEmail({required String email}) => RustLibPress.instance.api
       .crateApiPressPressCorePressSetNewsroomEmail(that: this, email: email);
 
+  /// Sets the organization's own website (online; owners and admins).
+  Future<void> pressSetOrganizationWebsite({required String website}) => RustLibPress.instance.api
+      .crateApiPressPressCorePressSetOrganizationWebsite(that: this, website: website);
+
+  /// Changes a team member's role (online).
+  Future<void> pressSetRole({required String userId, required String role}) => RustLibPress
+      .instance
+      .api
+      .crateApiPressPressCorePressSetRole(that: this, userId: userId, role: role);
+
   /// The machine's tone for a headline: a suggestion, never the person's mark.
   Future<String> pressSuggestTone({
     required String title,
@@ -7731,9 +8364,25 @@ class PressCoreImpl extends RustOpaque implements PressCore {
   Future<List<PressSuggestion>> pressSuggestions() =>
       RustLibPress.instance.api.crateApiPressPressCorePressSuggestions(that: this);
 
+  /// The active organization's team (online).
+  Future<List<PressTeamMember>> pressTeam() =>
+      RustLibPress.instance.api.crateApiPressPressCorePressTeam(that: this);
+
   /// Takes a release back out of the newsroom.
   Future<void> pressUnpublishRelease({required String id}) =>
       RustLibPress.instance.api.crateApiPressPressCorePressUnpublishRelease(that: this, id: id);
+
+  /// Uploads a press-kit asset's checked file (online); its storage key.
+  Future<String> pressUploadAssetFile({required String id, required List<int> bytes}) =>
+      RustLibPress.instance.api.crateApiPressPressCorePressUploadAssetFile(
+        that: this,
+        id: id,
+        bytes: bytes,
+      );
+
+  /// Withdraws an invitation still waiting (online; owners and admins).
+  Future<void> pressWithdrawInvitation({required String id}) =>
+      RustLibPress.instance.api.crateApiPressPressCorePressWithdrawInvitation(that: this, id: id);
 
   /// A release draft in both languages (online); it fills the form only.
   Future<PressDraft> pressWriteRelease({required String angle, required String facts}) =>

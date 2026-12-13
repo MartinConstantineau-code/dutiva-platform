@@ -8,6 +8,7 @@ import { bearer, fail, isUuid } from './http.ts'
 
 export interface Caller {
   userId: string
+  email: string
   token: string
   /** The caller's own client: RLS applies to every read and write. */
   db: Db
@@ -24,7 +25,7 @@ export async function authenticate(req: Request, deps: Deps): Promise<Caller | R
   try {
     const { data, error } = await db.auth.getUser(token)
     if (error || !data?.user?.id) return fail('not_signed_in', 401)
-    return { userId: data.user.id, token, db }
+    return { userId: data.user.id, email: data.user.email ?? '', token, db }
   } catch {
     return fail('not_signed_in', 401)
   }

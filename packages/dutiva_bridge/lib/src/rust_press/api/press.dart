@@ -8,8 +8,8 @@ import 'core.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `press_asset_in`, `press_asset_out`, `press_brief_in`, `press_brief_out`, `press_campaign_in`, `press_campaign_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_door_out`, `press_feed_in`, `press_feed_out`, `press_geo_prompt_in`, `press_geo_prompt_out`, `press_keyword_in`, `press_keyword_out`, `press_list_in`, `press_list_member_out`, `press_list_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These functions are ignored because they are not marked as `pub`: `press_asset_in`, `press_asset_out`, `press_brief_in`, `press_brief_out`, `press_campaign_in`, `press_campaign_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_door_out`, `press_feed_in`, `press_feed_out`, `press_geo_prompt_in`, `press_geo_prompt_out`, `press_invitation_out`, `press_keyword_in`, `press_keyword_out`, `press_list_in`, `press_list_member_out`, `press_list_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`, `press_team_member_out`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>>
 abstract class PressCore implements RustOpaqueInterface {
@@ -105,6 +105,9 @@ abstract class PressCore implements RustOpaqueInterface {
   /// The desk's campaigns (offline).
   Future<List<PressCampaign>> pressCampaigns();
 
+  /// Takes back an organization's closing before its purge day (online; an owner).
+  Future<PressDoor> pressCancelOrganizationClose({required String organizationId});
+
   /// Records a person's spot-check of an AI-answer prompt.
   Future<void> pressCheckGeoPrompt({
     required String id,
@@ -115,6 +118,9 @@ abstract class PressCore implements RustOpaqueInterface {
   /// Records a human's check of a keyword's rank (none: not in the first hundred).
   Future<void> pressCheckKeyword({required String id, int? position});
 
+  /// Closes the active organization (online; its owner, with its exact name typed).
+  Future<String> pressCloseOrganization({required String confirmName});
+
   /// The desk's contacts (offline).
   Future<List<PressContact>> pressContacts();
 
@@ -123,6 +129,9 @@ abstract class PressCore implements RustOpaqueInterface {
 
   /// Creates the member's organization's desk (self-serve); they own it.
   Future<PressDoor> pressCreateOrganization({required String name});
+
+  /// Deletes the member's Press account (online), then wipes this device.
+  Future<void> pressDeleteAccount();
 
   /// Deletes a record (offline, queued); what went out is kept.
   Future<void> pressDeleteRecord({required String kind, required String id});
@@ -144,6 +153,9 @@ abstract class PressCore implements RustOpaqueInterface {
     required String notes,
   });
 
+  /// Everything the member may read in the active organization, as JSON (offline).
+  Future<String> pressExport();
+
   /// The desk's feeds (offline).
   Future<List<PressFeed>> pressFeeds();
 
@@ -152,6 +164,12 @@ abstract class PressCore implements RustOpaqueInterface {
 
   /// The desk's geo prompts (offline).
   Future<List<PressGeoPrompt>> pressGeoPrompts();
+
+  /// The invitations waiting to be claimed (online; owners and admins).
+  Future<List<PressInvitation>> pressInvitations();
+
+  /// Invites someone by email (online; owners and admins).
+  Future<void> pressInvite({required String email, required String role});
 
   /// The desk's keywords (offline).
   Future<List<PressKeyword>> pressKeywords();
@@ -186,6 +204,9 @@ abstract class PressCore implements RustOpaqueInterface {
 
   /// for a release not in the newsroom).
   Future<String?> pressNewsroomUrl({required String lang, String? releaseId});
+
+  /// The organization's own website, as last read.
+  Future<String> pressOrganizationWebsite();
 
   /// The desk's outlets (offline).
   Future<List<PressOutlet>> pressOutlets();
@@ -276,6 +297,9 @@ abstract class PressCore implements RustOpaqueInterface {
   /// The desk's releases (offline).
   Future<List<PressRelease>> pressReleases();
 
+  /// Removes a team member (online).
+  Future<void> pressRemoveMember({required String userId});
+
   /// The month's report (`YYYY-MM`), from stored rows, as of the reader's `today`.
   Future<PressReport> pressReport({required String month, required String today});
 
@@ -333,6 +357,12 @@ abstract class PressCore implements RustOpaqueInterface {
   /// Sets the newsroom's contact email (online; owners and admins).
   Future<void> pressSetNewsroomEmail({required String email});
 
+  /// Sets the organization's own website (online; owners and admins).
+  Future<void> pressSetOrganizationWebsite({required String website});
+
+  /// Changes a team member's role (online).
+  Future<void> pressSetRole({required String userId, required String role});
+
   /// The machine's tone for a headline: a suggestion, never the person's mark.
   Future<String> pressSuggestTone({
     required String title,
@@ -343,8 +373,17 @@ abstract class PressCore implements RustOpaqueInterface {
   /// The review queue's pending proposals, as last synced (offline).
   Future<List<PressSuggestion>> pressSuggestions();
 
+  /// The active organization's team (online).
+  Future<List<PressTeamMember>> pressTeam();
+
   /// Takes a release back out of the newsroom.
   Future<void> pressUnpublishRelease({required String id});
+
+  /// Uploads a press-kit asset's checked file (online); its storage key.
+  Future<String> pressUploadAssetFile({required String id, required List<int> bytes});
+
+  /// Withdraws an invitation still waiting (online; owners and admins).
+  Future<void> pressWithdrawInvitation({required String id});
 
   /// A release draft in both languages (online); it fills the form only.
   Future<PressDraft> pressWriteRelease({required String angle, required String facts});
@@ -1163,6 +1202,44 @@ class PressGeoPrompt {
           syncError == other.syncError;
 }
 
+/// An invitation waiting to be claimed.
+class PressInvitation {
+  /// Its id.
+  final String id;
+
+  /// The address invited.
+  final String email;
+
+  /// `admin` or `member`.
+  final String role;
+
+  /// When it was sent.
+  final String? createdAt;
+
+  const PressInvitation({
+    required this.id,
+    required this.email,
+    required this.role,
+    this.createdAt,
+  });
+
+  static Future<PressInvitation> default_() =>
+      RustLibPress.instance.api.crateApiPressPressInvitationDefault();
+
+  @override
+  int get hashCode => id.hashCode ^ email.hashCode ^ role.hashCode ^ createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressInvitation &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          email == other.email &&
+          role == other.role &&
+          createdAt == other.createdAt;
+}
+
 /// A tracked search keyword.
 class PressKeyword {
   /// Its id (empty for a new one).
@@ -1382,17 +1459,31 @@ class PressMembership {
   /// Whether this member manages the team.
   final bool manages;
 
+  /// Whether the organization is closed, waiting for its purge day.
+  final bool closing;
+
+  /// After when the server purges it unless an owner takes the closing back.
+  final String? purgeAfter;
+
   const PressMembership({
     required this.organizationId,
     required this.name,
     required this.slug,
     required this.role,
     required this.manages,
+    required this.closing,
+    this.purgeAfter,
   });
 
   @override
   int get hashCode =>
-      organizationId.hashCode ^ name.hashCode ^ slug.hashCode ^ role.hashCode ^ manages.hashCode;
+      organizationId.hashCode ^
+      name.hashCode ^
+      slug.hashCode ^
+      role.hashCode ^
+      manages.hashCode ^
+      closing.hashCode ^
+      purgeAfter.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1403,7 +1494,9 @@ class PressMembership {
           name == other.name &&
           slug == other.slug &&
           role == other.role &&
-          manages == other.manages;
+          manages == other.manages &&
+          closing == other.closing &&
+          purgeAfter == other.purgeAfter;
 }
 
 /// Coverage the desk logged.
@@ -2237,4 +2330,42 @@ class PressSuggestion {
           payload == other.payload &&
           source == other.source &&
           createdAt == other.createdAt;
+}
+
+/// Someone on the active organization's team.
+class PressTeamMember {
+  /// Their auth user id.
+  final String userId;
+
+  /// Their sign-in email.
+  final String email;
+
+  /// `owner`, `admin` or `member`.
+  final String role;
+
+  /// When they joined.
+  final String? joinedAt;
+
+  const PressTeamMember({
+    required this.userId,
+    required this.email,
+    required this.role,
+    this.joinedAt,
+  });
+
+  static Future<PressTeamMember> default_() =>
+      RustLibPress.instance.api.crateApiPressPressTeamMemberDefault();
+
+  @override
+  int get hashCode => userId.hashCode ^ email.hashCode ^ role.hashCode ^ joinedAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PressTeamMember &&
+          runtimeType == other.runtimeType &&
+          userId == other.userId &&
+          email == other.email &&
+          role == other.role &&
+          joinedAt == other.joinedAt;
 }

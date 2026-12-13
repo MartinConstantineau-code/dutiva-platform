@@ -19,6 +19,21 @@ import 'workspace.dart';
 /// Opens the person's own mail app on a link; a test swaps it.
 Future<bool> Function(Uri) openLink = launchUrl;
 
+/// Opens an external link, or says why nothing seemed to happen. A platform
+/// without a handler answers false and some throw; neither is a desk error.
+Future<void> openLinkOrTell(BuildContext context, Uri uri) async {
+  var opened = false;
+  try {
+    opened = await openLink(uri);
+  } catch (_) {
+    opened = false;
+  }
+  if (!opened && context.mounted) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(context.t(PressCommon.failed))));
+  }
+}
+
 class MediaScreen extends StatelessWidget {
   const MediaScreen({super.key, required this.workspace});
   final Workspace workspace;
@@ -345,10 +360,11 @@ class _PitchFormState extends State<PitchForm> {
     if (id == null) return;
     try {
       final link = await widget.workspace.core.pitchMailto(id, lang);
-      await openLink(Uri.parse(link));
+      if (!mounted) return;
+      await openLinkOrTell(context, Uri.parse(link));
       await _refresh(id);
     } on Failure catch (f) {
-      setState(() => _error = failureWords(f));
+      if (mounted) setState(() => _error = failureWords(f));
     }
   }
 

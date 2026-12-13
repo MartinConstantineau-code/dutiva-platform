@@ -1,6 +1,5 @@
 // The web app's offline shell (ADR-0008, decision 2): the app opens with
-// no network, as the phone app does: the statutory estimates are the
-// core's, in the page.
+// no network, as the phone app does, with the desk kept by the core.
 //
 // - VERSION, RENDERER_VERSION and PRECACHE are filled in after each build
 //   by tool/web_shell.dart (a hash of the built files, a hash of the

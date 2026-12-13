@@ -1,7 +1,8 @@
 /* An in-memory stand-in for the supabase-js client, covering exactly the
    query surface the Press functions use (from/select/insert/update/delete,
    eq/neq/is/in/ilike/not-in/lt/lte/gt/gte, order, limit, single,
-   maybeSingle, rpc, auth.getUser, auth.admin.deleteUser, storage.remove).
+   maybeSingle, rpc, auth.getUser, auth.admin.deleteUser, storage upload,
+   download and remove).
    No RLS: the handlers' own org/user filters are what it sees, and the
    membership answer is whatever the test's `rpc('is_press_member')` says.
    Unique indexes and check constraints a test cares about are declared on
@@ -41,6 +42,7 @@ export class FakeDb {
   rpcCalls: { fn: string; args: Record<string, unknown> }[] = []
   deletedUsers: string[] = []
   removedObjects: string[] = []
+  objects: Record<string, { bytes: Uint8Array; contentType: string }> = {}
   failOn: ((table: string, op: string) => boolean) | null = null
 
   rows(table: string): Row[] {
@@ -91,8 +93,34 @@ export class FakeDb {
 
   storage = {
     from: (bucket: string) => ({
+      upload: (
+        key: string,
+        bytes: Uint8Array,
+        opts?: { contentType?: string; upsert?: boolean },
+      ) => {
+        const name = `${bucket}/${key}`
+        if (this.objects[name] && opts?.upsert !== true) {
+          return Promise.resolve({ data: null, error: { message: 'already exists' } })
+        }
+        this.objects[name] = {
+          bytes: new Uint8Array(bytes),
+          contentType: opts?.contentType ?? 'application/octet-stream',
+        }
+        return Promise.resolve({ data: { path: key }, error: null })
+      },
+      download: (key: string) => {
+        const object = this.objects[`${bucket}/${key}`]
+        if (!object) return Promise.resolve({ data: null, error: { message: 'not found' } })
+        const exact = new Uint8Array(new ArrayBuffer(object.bytes.byteLength))
+        exact.set(object.bytes)
+        return Promise.resolve({
+          data: new Blob([exact], { type: object.contentType }),
+          error: null,
+        })
+      },
       remove: (keys: string[]) => {
         this.removedObjects.push(...keys.map((k) => `${bucket}/${k}`))
+        for (const k of keys) delete this.objects[`${bucket}/${k}`]
         return Promise.resolve({ data: [], error: null })
       },
     }),
@@ -301,12 +329,14 @@ class Query implements PromiseLike<Result> {
   }
 }
 
+type FakeReply = string | { status: number } | { text: string; usage?: boolean }
+
 /** A model provider that answers from a queue and records every call. */
 export class FakeModel {
   calls: { url: string; body: Record<string, unknown> }[] = []
-  replies: (string | { status: number })[] = []
+  replies: FakeReply[] = []
 
-  reply(...texts: (string | { status: number })[]) {
+  reply(...texts: FakeReply[]) {
     this.replies.push(...texts)
     return this
   }
@@ -315,7 +345,7 @@ export class FakeModel {
 export interface Harness {
   db: FakeDb
   model: FakeModel
-  web: Map<string, () => Response>
+  web: Map<string, () => Response | Promise<Response>>
   deps: Deps
 }
 
@@ -324,7 +354,7 @@ export interface Harness {
 export function harness(env: Record<string, string> = {}): Harness {
   const db = new FakeDb()
   const model = new FakeModel()
-  const web = new Map<string, () => Response>()
+  const web = new Map<string, () => Response | Promise<Response>>()
   const fetchImpl: FetchImpl = (input, init) => {
     const url = String(input)
     if (url.endsWith('/chat/completions')) {
@@ -334,14 +364,18 @@ export function harness(env: Record<string, string> = {}): Harness {
       if (next === undefined) {
         return Promise.resolve(new Response('no reply queued', { status: 500 }))
       }
-      if (typeof next !== 'string') {
+      if (typeof next !== 'string' && 'status' in next) {
         return Promise.resolve(new Response('upstream', { status: next.status }))
       }
+      const text = typeof next === 'string' ? next : next.text
+      const withUsage = typeof next === 'string' || next.usage !== false
       return Promise.resolve(
         new Response(
           JSON.stringify({
-            choices: [{ message: { content: next } }],
-            usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 },
+            choices: [{ message: { content: text } }],
+            ...(withUsage
+              ? { usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } }
+              : {}),
           }),
           { headers: { 'content-type': 'application/json' } },
         ),
@@ -395,6 +429,36 @@ export function deskHarness(env: Record<string, string> = {}): Harness {
   })
   let n = 0
   db.rpcs['press_claim_ai_usage'] = () => ({ allowed: true, claim_id: `claim-${++n}` })
+  const locks = new Map<string, string>()
+  db.rpcs['press_acquire_lock'] = (a) => {
+    const job = String(a.p_job)
+    if (locks.has(job)) return false
+    locks.set(job, String(a.p_instance))
+    return true
+  }
+  db.rpcs['press_release_lock'] = (a) => {
+    const job = String(a.p_job)
+    if (locks.get(job) === String(a.p_instance)) locks.delete(job)
+    return null
+  }
+  db.rpcs['press_orgs_due_for_purge'] = () => []
+  db.rpcs['press_delete_account_access'] = (a) => {
+    const uid = String(a.p_user)
+    const blocked = db.rows('press_access').filter((x) => x.user_id === uid && x.role === 'owner')
+      .map((x) => String(x.org_id)).filter((org) => {
+        const team = db.rows('press_access').filter((x) => x.org_id === org && x.user_id !== uid)
+        return team.length > 0 && !team.some((x) => x.role === 'owner')
+      })
+    if (blocked.length > 0) return { error: 'last_owner', org_ids: blocked }
+    db.tables['press_access'] = db.rows('press_access').filter((x) => x.user_id !== uid)
+    for (const org of db.rows('press_orgs')) {
+      if (!db.rows('press_access').some((x) => x.org_id === org.id)) {
+        org.closing_requested_at = new Date().toISOString()
+        org.purge_after = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+      }
+    }
+    return { ok: true }
+  }
   db.uniques['press_mentions'] = [{
     cols: ['org_id', 'url'],
     where: (r) => r.url !== '' && r.url != null,

@@ -3,7 +3,7 @@
    filters on the request's org_id too; nothing crosses organizations. */
 
 import type { Member } from '../_shared/auth.ts'
-import { claimUsage, limitBody, Metered, type Policy } from '../_shared/aiUsage.ts'
+import { limitBody, Metered, type Policy, UsageRefusal } from '../_shared/aiUsage.ts'
 import { resolveRoute } from '../_shared/aiRoute.ts'
 import type { Deps } from '../_shared/deps.ts'
 import { fail, type Lang } from '../_shared/http.ts'
@@ -183,31 +183,26 @@ export async function withModel<T>(
 ): Promise<T | Response> {
   const found = await resolveRoute(deps.admin, routeKeys, deps.env)
   if ('error' in found) return fail(found.error, found.error === 'route_lookup' ? 500 : 503)
-  const claim = await claimUsage(deps, {
+  const mt = new Metered(deps, null, found.route, {
     userId: m.userId,
     orgId: m.orgId,
     operation,
-    routeKey: found.route.routeKey,
-    policy,
-  })
-  if (claim.kind === 'denied') {
-    return new Response(JSON.stringify(limitBody(claim)), {
-      status: 429,
-      headers: { 'Content-Type': 'application/json' },
-    })
-  }
-  if (claim.kind === 'unavailable') return fail('usage_unavailable', 503)
-  const mt = new Metered(deps, claim.claimId, found.route, {
-    userId: m.userId,
-    orgId: m.orgId,
-    operation,
-  })
+  }, policy)
   let ok = false
   try {
     const out = await run(mt)
     ok = out instanceof Response ? out.status < 400 : true
     return out
-  } catch {
+  } catch (e) {
+    if (e instanceof UsageRefusal) {
+      if (e.claim.kind === 'denied') {
+        return new Response(JSON.stringify(limitBody(e.claim)), {
+          status: 429,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+      return fail('usage_unavailable', 503)
+    }
     return fail('upstream', 502)
   } finally {
     await mt.settle(ok)

@@ -172,7 +172,7 @@ class FakeCore extends LocalCore {
     if (offline) throw offlineFailure;
     if (brain == 'own') return paigeLocalAnswer(threadId, text, 'From your own model.');
     if (text.isEmpty && files.isNotEmpty) {
-      final thread = threadId ?? 'default';
+      final thread = threadId ?? newId();
       _file(thread, files.map((f) => '[${f.name}]').join('\n'), 'I read the file.');
       return PressPaigeReply(
         kind: 'reply',
@@ -184,7 +184,7 @@ class FakeCore extends LocalCore {
       );
     }
     sent.add(text);
-    final thread = threadId ?? 'default';
+    final thread = threadId ?? newId();
     final id = newId();
     final contact = await saveContact(
       const PressContact(

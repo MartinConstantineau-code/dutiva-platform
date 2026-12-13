@@ -25,7 +25,7 @@
 import {
   ceilingAllows,
   orgAuthority,
-  suggestionActionKind,
+  parseActionKind,
   suggestionDigest,
 } from '../_shared/agentAuthorization.ts'
 import type { Member } from '../_shared/auth.ts'
@@ -112,7 +112,8 @@ export async function acceptSuggestion(
   if (!(MATERIALIZED_KINDS as readonly string[]).includes(kind)) return fail('unknown_kind', 422)
   if (kind === 'memory' && p.userId !== m.userId) return fail('not_yours', 403)
   const id = str(row.id)
-  const actionKind = suggestionActionKind(kind)
+  const actionKind = parseActionKind(row.action_kind)
+  if (!actionKind) return fail('payload_mismatch', 409)
   const authority = await orgAuthority(m)
   if (!authority || !ceilingAllows(authority.ceiling, actionKind, 'approved_execution')) {
     return fail(authority ? 'org_ceiling' : 'authority_unavailable', authority ? 403 : 503)
@@ -212,6 +213,7 @@ async function materialize(m: Member, kind: string, p: R, lang: Lang): Promise<R
     }
     case 'media_list': {
       let listId = idOrNull(p.listId)
+      let madeList = false
       if (listId) {
         const { data } = await m.db.from('press_lists').select('id').eq('id', listId).eq(
           'org_id',
@@ -227,6 +229,7 @@ async function materialize(m: Member, kind: string, p: R, lang: Lang): Promise<R
         })
         if (!r.id) return null
         listId = r.id
+        madeList = true
       }
       const members = (Array.isArray(p.members) ? p.members : []) as R[]
       // Only contacts still in this organization's book join the list.
@@ -239,14 +242,27 @@ async function materialize(m: Member, kind: string, p: R, lang: Lang): Promise<R
         ? await m.db.from('press_media_contacts').select('id').eq('org_id', m.orgId).in('id', ids)
         : { data: [] }
       let added = 0
+      const addedIds: string[] = []
       for (const c of (live ?? []) as R[]) {
         const r = await insertOne(m, 'press_list_members', {
           org_id: m.orgId,
           list_id: listId,
           contact_id: str(c.id),
         })
-        if (r.id) added++
-        else if (r.code !== '23505') return null
+        if (r.id) {
+          added++
+          addedIds.push(r.id)
+        } else if (r.code !== '23505') {
+          // The resolve is put back to pending by the caller, so the rows
+          // already made must not half-materialize the proposal for retry.
+          if (addedIds.length > 0) {
+            await m.db.from('press_list_members').delete().in('id', addedIds).eq('org_id', m.orgId)
+          }
+          if (madeList) {
+            await m.db.from('press_lists').delete().eq('id', listId).eq('org_id', m.orgId)
+          }
+          return null
+        }
       }
       return { list_id: listId, added }
     }

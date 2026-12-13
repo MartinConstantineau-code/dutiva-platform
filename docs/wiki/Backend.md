@@ -33,6 +33,33 @@ Each product's people live only in its own project. There is no shared
 account, and nothing queries, replicates or keys across projects
 ([ADR-0002](../adr/0002-identity-and-cross-domain-memory.md), accepted).
 
+## Press's edge functions and files
+
+`press-ai` is the member action surface (Paige, exports, account
+erasure, organization close, and press-kit file upload); `press-desk`
+is the secret-called sweep and closing purge. `press-file` is public by
+design (`verify_jwt = false` in `backends/press/supabase/config.toml`):
+it answers only GET/HEAD for a random `<org>/<asset>/<object>` storage
+key whose `press_assets` row is currently visible in an open
+organization's newsroom. The `press-assets` bucket stays private;
+`press-ai` byte-checks PNG, JPEG, WebP or PDF content before storing it,
+and a key is tied to its exact organization and asset by database trigger.
+A closing organization leaves the public newsroom at once; newsroom pages
+and files are `no-store` so a shared cache cannot keep them visible after
+that. The purge after 30 days removes its rows and exact stored files.
+The closing lifecycle columns are not direct table writes: only the close,
+cancel and account-deletion functions may change them.
+
+Every model completion is claimed before its provider call and
+finalized after it, including chat's search and repair rounds. Paige
+attachment bytes are used for their turn and never persisted; a message
+may be attachments alone, kept as its manifest only, and a file-backed
+turn therefore cannot be regenerated (`attachments_not_kept`) rather
+than silently losing the file's context. History pages keyset over
+`(created_at, id)`, since two turns can share a timestamp. The
+organization's daily token ceiling is operations-only; a member cannot
+raise their own organization's cost cap through PostgREST.
+
 ## What the core calls (Invest)
 
 All through `core/dutiva-core/src/supabase.rs`

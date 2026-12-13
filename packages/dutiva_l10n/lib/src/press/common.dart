@@ -87,6 +87,92 @@ abstract final class PressCommon {
     'La déconnexion efface la copie du bureau sur cet appareil, y compris les changements pas encore envoyés.',
   );
 
+  // The team, export and account erasure.
+  static const team = Msg('Team', 'Équipe'); // [FR self-authored]
+  static const teamIntro = Msg(
+    'Invite someone by email; they join when they sign in with that address.',
+    'Invitez une personne par courriel; elle se joint à l’équipe en se connectant avec cette adresse.',
+  ); // [FR self-authored]
+  static const inviteEmail = Msg('Their email', 'Son courriel'); // [FR self-authored]
+  static const inviteRole = Msg('Role', 'Rôle'); // [FR self-authored]
+  static const invite = Msg('Invite', 'Inviter'); // [FR self-authored]
+  static const invited = Msg('Invited', 'Invitée'); // [FR self-authored]
+  static const withdraw = Msg('Withdraw', 'Retirer'); // [FR self-authored]
+  static const remove = Msg('Remove', 'Retirer'); // [FR self-authored]
+  static const owner = Msg('Owner', 'Propriétaire'); // [FR self-authored]
+  static const admin = Msg('Admin', 'Administrateur'); // [FR self-authored]
+  static const member = Msg('Member', 'Membre'); // [FR self-authored]
+  static const teamOffline = Msg(
+    'The team could not be read. Connect, then try again.',
+    'L’équipe n’a pas pu être lue. Connectez-vous, puis réessayez.',
+  ); // [FR self-authored]
+  static const website = Msg(
+    'Organization website',
+    'Site Web de l’organisation',
+  ); // [FR self-authored]
+  static const websiteNote = Msg(
+    'Paige uses its domain to tell a citation from a bare mention in AI answers.',
+    'Paige utilise son domaine pour distinguer une citation d’une simple mention dans les réponses d’IA.',
+  ); // [FR self-authored]
+  static const exportData = Msg('Export your data', 'Exporter vos données'); // [FR self-authored]
+  static const exportBody = Msg(
+    'A copy of everything you may read in this organization, as this device holds it. Sync first for the latest copy.',
+    'Une copie de tout ce que vous pouvez lire dans cette organisation, telle que cet appareil la conserve. Synchronisez d’abord pour la plus récente copie.',
+  ); // [FR self-authored]
+  static const exportNow = Msg('Save the copy', 'Enregistrer la copie'); // [FR self-authored]
+  static const exported = Msg(
+    'The copy was saved.',
+    'La copie a été enregistrée.',
+  ); // [FR self-authored]
+  static const deleteAccount = Msg(
+    'Delete your Press account',
+    'Supprimer votre compte Presse',
+  ); // [FR self-authored]
+  static const deleteAccountAsk = Msg(
+    'Delete your Press account?',
+    'Supprimer votre compte Presse?',
+  ); // [FR self-authored]
+  static const deleteAccountBody = Msg(
+    // [FR self-authored]
+    'Your sign-in, conversations, files, invitations and memberships are erased. The organizations’ desk records stay with them. This cannot be undone.',
+    'Votre connexion, vos conversations, fichiers, invitations et adhésions sont effacés. Les dossiers de presse des organisations leur appartiennent et demeurent. Cette action est irréversible.',
+  );
+  static const deleteAccountNote = Msg(
+    'Export first if you need a copy. The last owner of a team must name another owner first.',
+    'Exportez d’abord si vous avez besoin d’une copie. Le dernier propriétaire d’une équipe doit d’abord nommer un autre propriétaire.',
+  ); // [FR self-authored]
+  static const help = Msg('Help', 'Aide'); // [FR self-authored]
+  static const helpBody = Msg(
+    'Questions about Press? Write to support@dutiva.ca. You never need to talk to anyone to use Dutiva Press.',
+    'Des questions sur Presse? Écrivez à support@dutiva.ca. Vous n’avez jamais besoin de parler à quelqu’un pour utiliser Dutiva Presse.',
+  ); // [FR self-authored]
+  static const emailSupport = Msg('Email support', 'Écrire au soutien'); // [FR self-authored]
+  static const closeOrganization = Msg(
+    'Close the organization',
+    'Fermer l’organisation',
+  ); // [FR self-authored]
+  static const closeOrganizationAsk = Msg('Close {name}?', 'Fermer {name}?'); // [FR self-authored]
+  static const closeOrganizationBody = Msg(
+    'It closes to everyone at once. The server purges every record and file after 30 days unless an owner keeps it first. Type its exact name to close it.',
+    'Elle se ferme à tous aussitôt. Le serveur purge tous les dossiers et fichiers après 30 jours, à moins qu’un propriétaire la conserve avant. Tapez son nom exact pour la fermer.',
+  ); // [FR self-authored]
+  static const typeOrganizationName = Msg(
+    'Type the organization’s name',
+    'Tapez le nom de l’organisation',
+  ); // [FR self-authored]
+  static const closingOrganization = Msg(
+    'Closing soon',
+    'Fermeture prochaine',
+  ); // [FR self-authored]
+  static const closingOrganizationBody = Msg(
+    'This organization is closed to new work. Export what you need; an owner can keep it before the 30 days run out.',
+    'Cette organisation est fermée au nouveau travail. Exportez ce dont vous avez besoin; un propriétaire peut la conserver avant la fin des 30 jours.',
+  ); // [FR self-authored]
+  static const keepOrganization = Msg(
+    'Keep the organization',
+    'Conserver l’organisation',
+  ); // [FR self-authored]
+
   // Settings.
   static const settings = Msg('Settings', 'Paramètres'); // [FR self-authored]
   static const organization = Msg('Organization', 'Organisation'); // [FR self-authored]

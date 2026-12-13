@@ -5,6 +5,7 @@
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/press.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -109,8 +110,7 @@ class _AssetFormState extends State<AssetForm> {
 
   bool get _shown => a?.newsroomVisible ?? false;
 
-  /// A logo or photo can't be shown without its file, and files can't be
-  /// added yet, so the newsroom button stays hidden for them.
+  /// A logo or photo can't be shown without its file.
   bool get _needsFile => const {'logo', 'photo'}.contains(_kind) && a?.storageKey == null;
 
   @override
@@ -147,6 +147,36 @@ class _AssetFormState extends State<AssetForm> {
       navigator.pop();
     } on Failure catch (f) {
       setState(() => _error = failureWords(f));
+    }
+  }
+
+  Future<void> _pickFile() async {
+    final image = _kind != 'fact_sheet';
+    final file = await openFile(
+      acceptedTypeGroups: [
+        XTypeGroup(
+          label: image ? 'images' : 'PDF',
+          extensions: image ? const ['png', 'jpg', 'jpeg', 'webp'] : const ['pdf'],
+          mimeTypes: image
+              ? const ['image/png', 'image/jpeg', 'image/webp']
+              : const ['application/pdf'],
+          uniformTypeIdentifiers: image ? const ['public.image'] : const ['com.adobe.pdf'],
+          webWildCards: image ? const ['image/*'] : const ['application/pdf'],
+        ),
+      ],
+    );
+    if (file == null || !mounted) return;
+    final bytes = await file.readAsBytes();
+    final core = widget.workspace.core;
+    try {
+      final id = await core.saveAsset(_draft(a?.id ?? ''));
+      await widget.workspace.sync();
+      await core.uploadAssetFile(id, bytes);
+      Feel.commit();
+      await _reread(id);
+      setState(() => _error = null);
+    } on Failure catch (f) {
+      if (mounted) setState(() => _error = failureWords(f));
     }
   }
 
@@ -214,11 +244,23 @@ class _AssetFormState extends State<AssetForm> {
         (v) => setState(() => _kind = v ?? 'boilerplate'),
       ),
       Field('asset-title', PressKit.title, _title),
-      if (const {'logo', 'photo'}.contains(_kind))
+      if (const {'logo', 'photo', 'fact_sheet'}.contains(_kind)) ...[
+        Padding(
+          padding: const EdgeInsets.only(bottom: Space.xs),
+          child: Quiet(context.t(PressKit.fileHelp)),
+        ),
         Padding(
           padding: const EdgeInsets.only(bottom: Space.md),
-          child: Quiet(context.t(PressKit.fileLater)),
+          child: OutlinedButton.icon(
+            key: const ValueKey('asset-file'),
+            icon: const Icon(LucideIcons.paperclip),
+            onPressed: _pickFile,
+            label: Text(
+              context.t(a?.storageKey == null ? PressKit.uploadFile : PressKit.replaceFile),
+            ),
+          ),
         ),
+      ],
       Field('asset-en', PressKit.textEn, _en, lines: 5),
       Field('asset-fr', PressKit.textFr, _fr, lines: 5),
       if (_error != null) FormError(context.t(_error!)),

@@ -79,8 +79,25 @@ export async function orgAuthority(m: Member): Promise<OrgAuthority | null> {
   }
 }
 
+export function parseActionKind(value: unknown): ActionKind | null {
+  return typeof value === 'string' && [
+      'read',
+      'organize',
+      'remind',
+      'draft',
+      'record',
+      'send',
+      'money',
+      'verdict',
+    ].includes(value)
+    ? value as ActionKind
+    : null
+}
+
 export function suggestionActionKind(kind: string): ActionKind {
-  if (kind === 'memory') return 'draft'
+  // Remembering is persistent retention, not an ephemeral draft; the core
+  // classifies it as `record` for the same reason (ADR-0034's exception).
+  if (kind === 'memory') return 'record'
   if (kind === 'newsroom_publish') return 'send'
   return 'record'
 }

@@ -10,6 +10,8 @@
 // tests' fake extends it. The rules themselves are tested in Rust
 // (`press.rs`).
 
+import 'dart:convert';
+
 import 'package:dutiva_assistant/stand_in.dart';
 
 import 'package:dutiva_press/core_port.dart';
@@ -59,7 +61,12 @@ class LocalCore implements CorePort {
   final assetList = <PressAsset>[];
   final suggestionList = <PressSuggestion>[];
   final runList = <PressDeskRun>[];
+  final teamList = <PressTeamMember>[];
+  final invitationList = <PressInvitation>[];
   final deleted = <String>[];
+  String orgWebsite = '';
+  bool orgClosing = false;
+  String? orgPurgeAfter;
 
   final mailto = <String>[];
   int syncs = 0;
@@ -83,6 +90,8 @@ class LocalCore implements CorePort {
           slug: 'org',
           role: 'owner',
           manages: true,
+          closing: orgClosing,
+          purgeAfter: orgPurgeAfter,
         );
 
   /// The door as it stands.
@@ -125,9 +134,14 @@ class LocalCore implements CorePort {
       assetList,
       suggestionList,
       runList,
+      invitationList,
     ]) {
       l.clear();
     }
+    teamList.clear();
+    orgWebsite = '';
+    orgClosing = false;
+    orgPurgeAfter = null;
   }
 
   @override
@@ -144,6 +158,110 @@ class LocalCore implements CorePort {
     if (onlyOwner) throw no('last_owner');
     organization = null;
     return doorNow;
+  }
+
+  @override
+  Future<String> closeOrganization(String confirmName) async {
+    if (organization == null) throw no('no_organization');
+    if (confirmName.trim().toLowerCase() != organization!.trim().toLowerCase()) {
+      throw no('wrong_name');
+    }
+    orgClosing = true;
+    orgPurgeAfter = '2027-01-22T00:00:00Z';
+    return orgPurgeAfter!;
+  }
+
+  @override
+  Future<PressDoor> cancelOrganizationClose(String organizationId) async {
+    if (!orgClosing) throw no('not_closing');
+    orgClosing = false;
+    orgPurgeAfter = null;
+    return doorNow;
+  }
+
+  @override
+  Future<List<PressTeamMember>> team() async {
+    if (organization == null) throw no('no_organization');
+    return [
+      PressTeamMember(
+        userId: 'local-user',
+        email: signedIn ?? localTester,
+        role: 'owner',
+        joinedAt: '2026-01-01T00:00:00Z',
+      ),
+      ...teamList,
+    ];
+  }
+
+  @override
+  Future<List<PressInvitation>> invitations() async {
+    if (organization == null) throw no('no_organization');
+    return List.of(invitationList);
+  }
+
+  @override
+  Future<void> invite(String email, String role) async {
+    final clean = email.trim().toLowerCase();
+    if (!clean.contains('@')) throw no('bad_email');
+    if (role != 'admin' && role != 'member') throw no('bad_role');
+    if ((await team()).any((m) => m.email == clean)) throw no('already_member');
+    if (invitationList.any((i) => i.email == clean)) return;
+    invitationList.add(PressInvitation(id: newId(), email: clean, role: role, createdAt: nowIso()));
+  }
+
+  @override
+  Future<void> withdrawInvitation(String id) async {
+    invitationList.removeWhere((i) => i.id == id);
+  }
+
+  @override
+  Future<void> setRole(String userId, String role) async {
+    if (role != 'owner' && role != 'admin' && role != 'member') throw no('bad_role');
+    final at = teamList.indexWhere((m) => m.userId == userId);
+    if (at < 0) throw no('not_found');
+    final m = teamList[at];
+    teamList[at] = PressTeamMember(
+      userId: m.userId,
+      email: m.email,
+      role: role,
+      joinedAt: m.joinedAt,
+    );
+  }
+
+  @override
+  Future<void> removeMember(String userId) async {
+    if (userId == 'local-user') throw no('last_owner');
+    teamList.removeWhere((m) => m.userId == userId);
+  }
+
+  @override
+  Future<String> organizationWebsite() async => orgWebsite;
+  @override
+  Future<void> setOrganizationWebsite(String website) async {
+    final clean = website.trim();
+    if (clean.isNotEmpty && !clean.startsWith('https://')) throw no('bad_url');
+    orgWebsite = clean;
+  }
+
+  @override
+  Future<String> exportJson() async {
+    if (organization == null) throw no('no_organization');
+    return jsonEncode({
+      'format': 'dutiva-press-export@1',
+      'exported_by': signedIn,
+      'organization': {'name': organization, 'website': orgWebsite},
+      'records': {
+        'campaign': [
+          for (final c in campaignList) {'id': c.id, 'name': c.name},
+        ],
+      },
+    });
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    if (onlyOwner) throw no('last_owner');
+    await signOut();
   }
 
   @override
@@ -544,6 +662,38 @@ class LocalCore implements CorePort {
     if (assetList.any((x) => x.id == a.id && x.newsroomVisible)) throw no('published');
     if (a.title.trim().isEmpty) throw no('blank_title');
     return keep(assetList, a.id, (id) => _asset(a, id: id, visible: false), (x) => x.id);
+  }
+
+  @override
+  Future<String> uploadAssetFile(String id, List<int> bytes) async {
+    final at = assetList.indexWhere((x) => x.id == id);
+    if (at < 0) throw no('not_found');
+    final x = assetList[at];
+    if (x.newsroomVisible) throw no('published');
+    if (bytes.isEmpty) throw no('empty_file');
+    if (bytes.length > 5 * 1024 * 1024) throw no('file_too_large');
+    final png = bytes.length > 4 && bytes[0] == 0x89 && bytes[1] == 0x50;
+    final jpeg = bytes.length > 3 && bytes[0] == 0xff && bytes[1] == 0xd8;
+    final webp = bytes.length > 12 && bytes[0] == 0x52 && bytes[8] == 0x57;
+    final pdf = bytes.length > 5 && bytes[0] == 0x25 && bytes[1] == 0x50;
+    final ok = switch (x.kind) {
+      'logo' || 'photo' => png || jpeg || webp,
+      'fact_sheet' => pdf,
+      _ => false,
+    };
+    if (!ok) throw no('unsupported_file');
+    final key = 'test/${x.id}/file';
+    assetList[at] = PressAsset(
+      id: x.id,
+      kind: x.kind,
+      title: x.title,
+      bodyEn: x.bodyEn,
+      bodyFr: x.bodyFr,
+      storageKey: key,
+      newsroomVisible: x.newsroomVisible,
+      pendingSync: true,
+    );
+    return key;
   }
 
   @override

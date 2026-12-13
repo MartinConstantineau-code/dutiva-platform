@@ -145,8 +145,13 @@ const optUrl = (v: unknown): string | undefined => {
   return t && /^https?:\/\/\S+$/i.test(t) ? t : undefined
 }
 const optEmail = (v: unknown): string | undefined => {
-  const t = optStr(v, 200)
-  return t && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t) ? t : undefined
+  const t = optStr(v, 200)?.toLowerCase()
+  return t &&
+      /^[a-z0-9._%+-]+@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(
+        t,
+      )
+    ? t
+    : undefined
 }
 const optEnum = (v: unknown, allowed: Set<string>): string | undefined =>
   typeof v === 'string' && allowed.has(v.trim().toLowerCase()) ? v.trim().toLowerCase() : undefined

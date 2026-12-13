@@ -14,6 +14,7 @@ import {
   USER,
 } from '../_shared/testing/fakeDb.ts'
 import { handle } from './router.ts'
+import { syncFeeds } from './sweep.ts'
 
 const call = async (
   h: Harness,
@@ -40,6 +41,30 @@ describe('press-desk: sync-feeds', () => {
     }
     expect((await call(h, { action: 'sync-feeds', org_id: ORG }, null)).status).toBe(401)
     expect(h.db.writes).toHaveLength(0)
+  })
+
+  it('stops before the lease instead of starting another feed past the time budget', async () => {
+    const h = deskHarness()
+    h.db.seed('press_feeds', { org_id: ORG, url: 'https://alerts.example/feed', label: 'Alerts' })
+    let fetched = false
+    h.web.set('https://alerts.example/feed', () => {
+      fetched = true
+      return new Response(rss())
+    })
+    const pass = await syncFeeds(h.deps, {
+      db: h.db.asDb(),
+      orgId: ORG,
+      org: { name: 'Maple', website: '' },
+      meterUser: USER,
+      actor: USER,
+      deadlineMs: Date.now() - 1,
+    })
+    expect(pass).toEqual({
+      feedsPolled: 0,
+      itemsAdded: 0,
+      warnings: [{ pass: 'feeds', error: 'time_budget' }],
+    })
+    expect(fetched).toBe(false)
   })
 
   it('logs new items, deduped by unwrapped URL against the desk and the batch, with a machine tone', async () => {
@@ -88,6 +113,39 @@ describe('press-desk: sync-feeds', () => {
     h.db.rows('press_desk_runs')[0].created_at = '2000-01-01T00:00:00.000Z'
     const again = await call(h, { action: 'sync-feeds', org_id: ORG })
     expect(again.body.items_added).toBe(0)
+  })
+
+  it('claims every feed tone call separately', async () => {
+    const h = deskHarness()
+    h.db.seed('press_feeds', { org_id: ORG, url: 'https://one.example/feed', label: 'One' })
+    h.db.seed('press_feeds', { org_id: ORG, url: 'https://two.example/feed', label: 'Two' })
+    h.web.set(
+      'https://one.example/feed',
+      () => new Response(rss({ title: 'One', link: 'https://news.example/one' })),
+    )
+    h.web.set(
+      'https://two.example/feed',
+      () => new Response(rss({ title: 'Two', link: 'https://news.example/two' })),
+    )
+    h.model.reply('positive', 'negative')
+    const r = await call(h, { action: 'sync-feeds', org_id: ORG })
+    expect(r.body.items_added).toBe(2)
+    expect(h.model.calls).toHaveLength(2)
+    expect(h.db.rpcCalls.filter((c) => c.fn === 'press_claim_ai_usage')).toHaveLength(2)
+  })
+
+  it('dedupes a long linkless headline in the clipped form the desk keeps', async () => {
+    const h = deskHarness()
+    const title = 'Long headline ' + 'é'.repeat(600)
+    h.db.seed('press_feeds', { org_id: ORG, url: 'https://alerts.example/feed', label: 'Alerts' })
+    h.web.set('https://alerts.example/feed', () => new Response(rss({ title, link: '' })))
+    const first = await call(h, { action: 'sync-feeds', org_id: ORG })
+    expect(first.body.items_added).toBe(1)
+    expect((h.db.rows('press_mentions')[0].title as string).length).toBeLessThanOrEqual(500)
+    h.db.rows('press_desk_runs')[0].created_at = '2000-01-01T00:00:00.000Z'
+    const second = await call(h, { action: 'sync-feeds', org_id: ORG })
+    expect(second.body.items_added).toBe(0)
+    expect(h.db.rows('press_mentions')).toHaveLength(1)
   })
 
   it('never fetches a private, loopback or literal-IP feed; the run warns and the feed row is left alone', async () => {
@@ -160,6 +218,22 @@ describe('press-desk: sync-feeds', () => {
     expect((await call(h, { action: 'sync-feeds', org_id: ORG })).status).toBe(200)
     const r = await call(h, { action: 'sync-feeds', org_id: ORG })
     expect(r).toEqual({ status: 429, body: { error: 'too_soon', retry_after_seconds: 60 } })
+  })
+
+  it('simultaneous manual runs share the organization lease', async () => {
+    const h = deskHarness()
+    h.db.seed('press_feeds', { org_id: ORG, url: 'https://alerts.example/feed' })
+    let answer: (r: Response) => void = () => {}
+    h.web.set('https://alerts.example/feed', () =>
+      new Promise<Response>((resolve) => {
+        answer = resolve
+      }))
+    const first = call(h, { action: 'sync-feeds', org_id: ORG })
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    const second = await call(h, { action: 'sync-feeds', org_id: ORG })
+    expect(second.status).toBe(429)
+    answer(new Response(rss({ title: 'One', link: 'https://n.example/1' })))
+    expect((await first).status).toBe(200)
   })
 })
 
@@ -284,7 +358,11 @@ describe('press-desk: run-all', () => {
     h.db.rpcs['press_acquire_lock'] = () => true
     h.db.rpcs['press_release_lock'] = () => null
     await call(h, { action: 'run-all' }, null, secret)
-    expect(h.db.rpcCalls.filter((c) => c.fn === 'press_release_lock')).toHaveLength(1)
+    expect(
+      h.db.rpcCalls.filter((c) =>
+        c.fn === 'press_release_lock' && c.args.p_job === 'press-desk-sweep'
+      ),
+    ).toHaveLength(1)
   })
 
   it('sweeps every organization with members, one run row each, and caps prompts at 100 a sweep', async () => {
@@ -315,16 +393,49 @@ describe('press-desk: run-all', () => {
     expect(r.body.orgs).toBe(2)
     expect(h.model.calls).toHaveLength(100)
     const runs = h.db.rows('press_desk_runs')
-    expect(runs.map((x) => [x.org_id, x.kind, x.prompts_checked])).toEqual([[ORG, 'daily', 70], [
-      OTHER_ORG,
-      'daily',
-      30,
-    ]])
-    // The cron claims each org's model use against that org's owner.
+    expect(new Set(runs.map((x) => x.org_id))).toEqual(new Set([ORG, OTHER_ORG]))
+    expect(runs.map((x) => x.kind)).toEqual(['daily', 'daily'])
+    expect((runs.map((x) => x.prompts_checked) as number[]).sort((a, b) => a - b)).toEqual([30, 70])
+    // The cron claims each model call, against that organization's owner:
+    // the first desk in the rotating order uses its seventy answers, the
+    // second uses the thirty left in the sweep's prompt budget.
     const users = h.db.rpcCalls.filter((c) => c.fn === 'press_claim_ai_usage').map((c) =>
       c.args.p_user
     )
-    expect(users).toEqual([USER, 'eve'])
+    const counts = [users.filter((u) => u === USER).length, users.filter((u) => u === 'eve').length]
+    expect(counts.sort((a, b) => a - b)).toEqual([30, 70])
+    expect(users).toHaveLength(100)
+  })
+
+  it('purges a due closing organization and its exact files before sweeping', async () => {
+    const h = deskHarness({ PRESS_SWEEP_SECRET: 's3cret' })
+    h.db.rpcs['press_acquire_lock'] = () => true
+    h.db.rpcs['press_release_lock'] = () => null
+    h.db.rpcs['press_orgs_due_for_purge'] = () => [ORG]
+    h.db.rpcs['press_purge_org'] = (a) => {
+      const id = String(a.p_org)
+      h.db.tables['press_orgs'] = h.db.rows('press_orgs').filter((o) => o.id !== id)
+      h.db.tables['press_access'] = h.db.rows('press_access').filter((o) => o.org_id !== id)
+      return {}
+    }
+    h.db.seed('press_chat_attachments', { org_id: ORG, storage_key: 'u/chat.png' })
+    h.db.seed('press_assets', { org_id: ORG, storage_key: 'maple/logo.png' })
+    const r = await call(h, { action: 'run-all' }, null, secret)
+    expect(r.body).toMatchObject({ purged: 1, purge_files: 2, purge_warnings: [] })
+    expect(h.db.removedObjects).toEqual([
+      'press-chat-attachments/u/chat.png',
+      'press-assets/maple/logo.png',
+    ])
+    expect(h.db.rows('press_orgs')).toHaveLength(0)
+  })
+
+  it('does not sweep an organization already closing', async () => {
+    const h = deskHarness({ PRESS_SWEEP_SECRET: 's3cret' })
+    h.db.rpcs['press_acquire_lock'] = () => true
+    h.db.rpcs['press_release_lock'] = () => null
+    h.db.rows('press_orgs')[0].closing_requested_at = new Date().toISOString()
+    const r = await call(h, { action: 'run-all' }, null, secret)
+    expect(r.body.orgs).toBe(0)
   })
 
   it('kind feeds runs pass 0 only', async () => {

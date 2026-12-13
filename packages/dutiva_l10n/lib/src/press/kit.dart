@@ -42,10 +42,12 @@ abstract final class PressKit {
     'photo': Msg('Photo', 'Photo'), // [FR self-authored]
     'other': Msg('Other', 'Autre'), // [FR self-authored]
   };
-  static const fileLater = Msg(
-    'Logos and photos can’t be uploaded yet. Keep a note of them here for now; they can’t be shown in the newsroom.',
-    'Les logos et les photos ne peuvent pas encore être téléversés. Gardez-en une note ici pour l’instant; ils ne peuvent pas être affichés dans la salle de presse.',
+  static const fileHelp = Msg(
+    'PNG, JPEG or WebP for a logo or photo; PDF for a fact sheet. Up to 5 MB.',
+    'PNG, JPEG ou WebP pour un logo ou une photo; PDF pour une fiche d’information. Jusqu’à 5 Mo.',
   ); // [FR self-authored]
+  static const uploadFile = Msg('Add the file', 'Ajouter le fichier'); // [FR self-authored]
+  static const replaceFile = Msg('Replace the file', 'Remplacer le fichier'); // [FR self-authored]
   static const inNewsroom = Msg(
     'Shown in the newsroom',
     'Affiché dans la salle de presse',

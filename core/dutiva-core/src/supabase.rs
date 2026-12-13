@@ -340,11 +340,21 @@ fn forbidden(body: &Value) -> CoreError {
 
 /// The stable code inside an error body (`{ "error": "overdraft" }` from
 /// edge functions, `error_code` from `GoTrue`, and a `raise exception` from
-/// a database rule, which `PostgREST` sends as code `P0001` with the code in
+/// a database rule, which `PostgREST` sends as its SQLSTATE with the code in
 /// `message`).
 fn error_code(value: &Value) -> String {
-    if value.get("code").and_then(Value::as_str) == Some("P0001")
+    let sqlstate = value.get("code").and_then(Value::as_str).is_some_and(|c| {
+        c.len() == 5
+            && c.chars()
+                .all(|x| x.is_ascii_uppercase() || x.is_ascii_digit())
+    });
+    if sqlstate
         && let Some(message) = value.get("message").and_then(Value::as_str)
+        && message.len() <= 80
+        && (message.contains('_') || message == "published")
+        && message
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
     {
         return message.to_owned();
     }
@@ -2195,6 +2205,7 @@ impl Remote for Supabase {
         feature = "mira",
         feature = "guide",
         feature = "hr_workspace",
+        feature = "press_workspace",
         feature = "ops_workspace",
         feature = "sentinel_workspace",
         feature = "careers_core"
@@ -3100,6 +3111,16 @@ mod tests {
         assert_eq!(
             error_code(&json!({ "code": "23505", "message": "dup" })),
             "23505"
+        );
+        // A trigger that deliberately uses the check-violation SQLSTATE
+        // still carries its stable snake-case code in the message.
+        assert_eq!(
+            error_code(&json!({ "code": "23514", "message": "immutable_record_identity" })),
+            "immutable_record_identity"
+        );
+        assert_eq!(
+            error_code(&json!({ "code": "23514", "message": "published" })),
+            "published"
         );
     }
 

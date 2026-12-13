@@ -18,7 +18,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::error::{CoreError, Result};
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 46;
+const SCHEMA_VERSION: i64 = 48;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -158,6 +158,10 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0045_shelf_collection_stamps.sql"),
     // 46 — whether an `own` tomb has reached the mirror
     include_str!("migrations/0046_shelf_own_tomb_pushed.sql"),
+    // 47 — a Press organization closing and its purge day (press.rs)
+    include_str!("migrations/0047_press_org_closing.sql"),
+    // 48 — Press's records keyed inside their organization (press.rs)
+    include_str!("migrations/0048_press_records_org_key.sql"),
 ];
 
 /// An open, unlocked database.
@@ -652,6 +656,34 @@ mod tests {
             )
             .unwrap();
         assert_eq!(at, "2026-11-01T10:00:00Z");
+    }
+
+    #[test]
+    fn migration_48_scopes_press_records_to_their_organization() {
+        let s = migrated_from(
+            47,
+            "INSERT INTO press_records
+               (kind, id, organization_id, body, revision, sent)
+             VALUES ('paige-thread', 'default', 'org-a', '{}', 0, 0)",
+        );
+        let kept: i64 = s
+            .conn
+            .query_row("SELECT count(*) FROM press_records", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(kept, 1);
+        s.conn
+            .execute(
+                "INSERT INTO press_records
+                   (kind, id, organization_id, body, revision, sent)
+                 VALUES ('paige-thread', 'default', 'org-b', '{}', 0, 0)",
+                [],
+            )
+            .unwrap();
+        let both: i64 = s
+            .conn
+            .query_row("SELECT count(*) FROM press_records", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(both, 2);
     }
 
     #[test]

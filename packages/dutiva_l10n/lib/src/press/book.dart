@@ -217,6 +217,32 @@ abstract final class PressRules {
       'Entrez une adresse Web complète (https://…).',
     ), // [FR self-authored]
     'bad_email': Msg('Enter a valid email.', 'Entrez un courriel valide.'), // [FR self-authored]
+    'bad_role': Msg('Choose a role.', 'Choisissez un rôle.'), // [FR self-authored]
+    'already_member': Msg(
+      'That address is already on the team.',
+      'Cette adresse fait déjà partie de l’équipe.',
+    ), // [FR self-authored]
+    'not_found': Msg(
+      'That record is no longer there.',
+      'Ce dossier n’y est plus.',
+    ), // [FR self-authored]
+    'wrong_name': Msg(
+      'Type the organization’s exact name.',
+      'Tapez le nom exact de l’organisation.',
+    ), // [FR self-authored]
+    'organization_closing': Msg(
+      'This organization is closing, so no new work can be changed in it.',
+      'Cette organisation se ferme : aucun nouveau travail ne peut y être changé.',
+    ), // [FR self-authored]
+    'already_closing': Msg(
+      'It is already closing.',
+      'Elle est déjà en fermeture.',
+    ), // [FR self-authored]
+    'not_closing': Msg('It is not closing.', 'Elle n’est pas en fermeture.'), // [FR self-authored]
+    'too_late': Msg(
+      'Its purge day has passed; it can no longer be kept.',
+      'Son jour de purge est passé : elle ne peut plus être conservée.',
+    ), // [FR self-authored]
     'bad_slug': Msg(
       'The newsroom address needs letters or numbers.',
       'L’adresse dans la salle de presse doit contenir des lettres ou des chiffres.',
@@ -271,5 +297,18 @@ abstract final class PressRules {
       'A logo or photo needs its file before the newsroom can show it.',
       'Un logo ou une photo doit avoir son fichier avant que la salle de presse puisse l’afficher.',
     ),
+    'empty_file': Msg('The file is empty.', 'Le fichier est vide.'), // [FR self-authored]
+    'file_too_large': Msg(
+      'The file is over 5 MB.',
+      'Le fichier dépasse 5 Mo.',
+    ), // [FR self-authored]
+    'unsupported_file': Msg(
+      'That file is not the kind this press-kit item needs.',
+      'Ce fichier n’est pas du type requis pour cet élément du dossier de presse.',
+    ), // [FR self-authored]
+    'pending_sync': Msg(
+      'Sync the press-kit item first, then add its file.',
+      'Synchronisez d’abord l’élément du dossier de presse, puis ajoutez son fichier.',
+    ), // [FR self-authored]
   };
 }

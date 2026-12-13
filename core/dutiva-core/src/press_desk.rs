@@ -22,6 +22,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use uuid::Uuid;
 
 use crate::api::now_rfc3339;
 use crate::error::Result;
@@ -187,37 +188,47 @@ pub struct PressAsset {
 /// `InvalidPress("bad_url")`.
 pub fn press_public_url(input: &str) -> Result<String> {
     let u = input.trim();
-    let lower = u.to_ascii_lowercase();
-    let rest = lower
-        .strip_prefix("https://")
-        .or_else(|| lower.strip_prefix("http://"))
-        .ok_or_else(|| invalid("bad_url"))?;
-    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
-    if authority.contains('@') {
+    if u.len() > 2000 || u.chars().any(char::is_whitespace) {
         return Err(invalid("bad_url"));
     }
-    let host = if authority.starts_with('[') {
-        // An IPv6 literal.
-        return Err(invalid("bad_url"));
-    } else {
-        authority.split(':').next().unwrap_or_default()
-    };
-    let bare_ip = host
-        .split('.')
-        .all(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()));
-    if host.is_empty()
-        || !host.contains('.')
-        || bare_ip
-        || host == "localhost"
-        || [".localhost", ".local", ".internal", ".lan", ".home.arpa"]
-            .iter()
-            .any(|s| host.ends_with(s))
-        || u.chars().any(char::is_whitespace)
-        || u.len() > 2000
+    let mut parsed = url::Url::parse(u).map_err(|_| invalid("bad_url"))?;
+    if !matches!(parsed.scheme(), "http" | "https")
+        || !parsed.username().is_empty()
+        || parsed.password().is_some()
+        // Url::parse keeps only non-default ports here; the sweep's server
+        // accepts the web defaults and nothing else.
+        || parsed.port().is_some()
     {
         return Err(invalid("bad_url"));
     }
-    Ok(u.to_owned())
+    let Some(url::Host::Domain(domain)) = parsed.host() else {
+        return Err(invalid("bad_url"));
+    };
+    let host = domain.to_ascii_lowercase();
+    let host = host.trim_end_matches('.').to_owned();
+    if host.is_empty()
+        || !host.contains('.')
+        || matches!(
+            host.as_str(),
+            "localhost" | "localhost.localdomain" | "metadata.google.internal"
+        )
+        || [
+            ".localhost",
+            ".local",
+            ".internal",
+            ".lan",
+            ".home.arpa",
+            ".intranet",
+        ]
+        .iter()
+        .any(|s| host.ends_with(s))
+    {
+        return Err(invalid("bad_url"));
+    }
+    if parsed.set_host(Some(&host)).is_err() {
+        return Err(invalid("bad_url"));
+    }
+    Ok(parsed.to_string())
 }
 
 /// A month as `YYYY-MM`.
@@ -601,6 +612,70 @@ impl PressCoreRef<'_> {
         )
     }
 
+    /// Uploads a press-kit asset's file (online), checks its bytes, and
+    /// links the server's private object to the row. A logo or photo is PNG,
+    /// JPEG or WebP; a fact sheet is a PDF. The row must already be on the
+    /// server: save and sync a new asset first.
+    ///
+    /// # Errors
+    /// `InvalidPress` (`empty_file`, `file_too_large`, `unsupported_file`,
+    /// `pending_sync`, `published`, `organization_closing`, `not_found`,
+    /// `no_organization`); `Rejected` (the server's codes); `Offline`.
+    pub(crate) fn press_upload_asset_file(&self, id: &str, bytes: &[u8]) -> Result<String> {
+        const MAX_FILE: usize = 5 * 1024 * 1024;
+        let m = self.press_active()?;
+        if m.closing {
+            return Err(invalid("organization_closing"));
+        }
+        let a: PressAsset = self.press_get(Kind::Asset, id.trim())?;
+        if a.newsroom_visible {
+            return Err(invalid("published"));
+        }
+        if bytes.is_empty() {
+            return Err(invalid("empty_file"));
+        }
+        if bytes.len() > MAX_FILE {
+            return Err(invalid("file_too_large"));
+        }
+        let pending = self
+            .press_assets()?
+            .into_iter()
+            .find(|x| x.id == a.id)
+            .is_some_and(|x| x.sync.pending);
+        if pending {
+            return Err(invalid("pending_sync"));
+        }
+        let png = bytes.len() > 8 && bytes[..4] == [0x89, 0x50, 0x4e, 0x47];
+        let jpeg = bytes.len() > 3 && bytes[..3] == [0xff, 0xd8, 0xff];
+        let webp = bytes.len() > 12
+            && bytes[..4] == [0x52, 0x49, 0x46, 0x46]
+            && bytes[8..12] == [0x57, 0x45, 0x42, 0x50];
+        let pdf = bytes.len() > 5 && bytes[..5] == [0x25, 0x50, 0x44, 0x46, 0x2d];
+        let image = png || jpeg || webp;
+        let ok = match a.kind.as_str() {
+            "logo" | "photo" => image,
+            "fact_sheet" => pdf,
+            _ => false,
+        };
+        if !ok {
+            return Err(invalid("unsupported_file"));
+        }
+        let answer = self.press_ai(json!({
+            "kind": "upload-asset",
+            "asset_id": a.id,
+            "data": crate::press_ops::base64(bytes),
+        }))?;
+        let key = answer["storage_key"]
+            .as_str()
+            .ok_or_else(|| crate::CoreError::Server("bad_answer".into()))?;
+        let object = key
+            .strip_prefix(&format!("{}/{}/", m.organization_id, a.id))
+            .ok_or_else(|| crate::CoreError::Server("bad_answer".into()))?;
+        Uuid::parse_str(object).map_err(|_| crate::CoreError::Server("bad_answer".into()))?;
+        self.press_save(Kind::Asset, &a.id, json!({ "storage_key": key }))?;
+        Ok(key.to_owned())
+    }
+
     /// Shows a press-kit asset in the public newsroom, or takes it out: the
     /// human act. Its text, when it has any, is needed in both languages; a
     /// logo or photo needs its file.
@@ -742,15 +817,8 @@ impl PressCoreRef<'_> {
     pub(crate) fn press_set_newsroom_email(&self, email: &str) -> Result<()> {
         let m = self.press_active()?;
         let email = email.trim();
-        let ok = email.is_empty()
-            || email.split_once('@').is_some_and(|(local, domain)| {
-                !local.is_empty()
-                    && domain.contains('.')
-                    && !domain.starts_with('.')
-                    && !domain.ends_with('.')
-                    && !email.chars().any(char::is_whitespace)
-            });
-        if !ok || email.chars().count() > 254 {
+        let ok = email.is_empty() || crate::press::press_plausible_email(email);
+        if !ok {
             return Err(invalid("bad_email"));
         }
         if !m.manages() {
@@ -1031,11 +1099,14 @@ impl PressCoreRef<'_> {
         }
         for sg in self.press_suggestions()? {
             out.push(Candidate {
-                // A memory still needs the member's explicit approval:
-                // classifying its persistent retention as `record` keeps it
-                // below ADR-0034's autonomous-act ceiling even when ordinary
-                // organizing may act.
-                kind: "record",
+                // Match the server's authority kind: persistent retention is
+                // `record`; a newsroom handoff is `send` even though the
+                // publish itself still needs the release's own human act.
+                kind: if sg.kind == "newsroom_publish" {
+                    "send"
+                } else {
+                    "record"
+                },
                 action: PRESS_SERVER_SUGGESTION,
                 dedupe: format!("press.suggestion:{}", sg.id),
                 subject: vec![sg.id.clone()],
@@ -1057,6 +1128,18 @@ impl PressCoreRef<'_> {
                     .into_iter()
                     .find(|c| c.id == s("campaign"))
                     .ok_or_else(|| crate::error::CoreError::Rejected("gone".into()))?;
+                // Approval can come days after the look. Re-check why the
+                // proposal existed: a campaign already ended by hand, or one
+                // whose end moved forward, is the person's record now.
+                let today = time::OffsetDateTime::now_utc().date().to_string();
+                let due = c
+                    .ends_on
+                    .as_deref()
+                    .and_then(|d| d.get(..10))
+                    .is_some_and(|d| d < today.as_str());
+                if !matches!(c.status.as_str(), "active" | "paused") || !due {
+                    return Err(crate::error::CoreError::Rejected("changed".into()));
+                }
                 self.press_save_campaign(&crate::press::PressCampaign {
                     status: "done".into(),
                     ..c

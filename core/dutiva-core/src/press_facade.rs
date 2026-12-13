@@ -11,7 +11,8 @@ use crate::api::{Core, SyncReport};
 use crate::error::Result;
 use crate::press::{
     PressCalendarItem, PressCampaign, PressContact, PressContent, PressCoreRef, PressDeskCounts,
-    PressDoor, PressMembership, PressMention, PressOutlet, PressPitch, PressRelease,
+    PressDoor, PressInvitation, PressMembership, PressMention, PressOutlet, PressPitch,
+    PressRelease, PressTeamMember,
 };
 use crate::press_desk::{
     PressAsset, PressBrief, PressDeskRun, PressFeed, PressGeoPrompt, PressKeyword, PressList,
@@ -123,6 +124,38 @@ delegate_product! {
     pub fn press_create_organization(&self, name: &str) -> Result<PressDoor>;
     /// Leaves the active organization (online); its desk leaves this device.
     pub fn press_leave_organization(&self) -> Result<PressDoor>;
+    /// Closes the active organization (online; its owner, with its exact
+    /// name typed); purged after the returned day unless kept in time.
+    pub fn press_close_organization(&self, confirm_name: &str) -> Result<String>;
+    /// Takes back an organization's closing before its purge day (online;
+    /// an owner), whether or not it is active.
+    pub fn press_cancel_organization_close(&self, organization_id: &str) -> Result<PressDoor>;
+    /// The active organization's team, with each member's sign-in email
+    /// (online).
+    pub fn press_team(&self) -> Result<Vec<PressTeamMember>>;
+    /// The invitations waiting to be claimed (online; owners and admins).
+    pub fn press_invitations(&self) -> Result<Vec<PressInvitation>>;
+    /// Invites someone by email (online; owners and admins): `admin` or
+    /// `member`.
+    pub fn press_invite(&self, email: &str, role: &str) -> Result<()>;
+    /// Withdraws an invitation still waiting (online; owners and admins).
+    pub fn press_withdraw_invitation(&self, id: &str) -> Result<()>;
+    /// Changes a team member's role (online). Only an owner touches an owner;
+    /// the last owner stays.
+    pub fn press_set_role(&self, user_id: &str, role: &str) -> Result<()>;
+    /// Removes a team member (online); the last owner stays.
+    pub fn press_remove_member(&self, user_id: &str) -> Result<()>;
+    /// The active organization's own website, as last read (offline).
+    pub fn press_organization_website(&self) -> Result<String>;
+    /// Sets the organization's own website (online; owners and admins).
+    /// Empty clears it.
+    pub fn press_set_organization_website(&self, website: &str) -> Result<()>;
+    /// Everything the member may read in the active organization, as the
+    /// device holds it, in one JSON document (offline).
+    pub fn press_export(&self) -> Result<String>;
+    /// Deletes the member's own Press account (online), then wipes this
+    /// device. Refused while they are the last owner with a team behind them.
+    pub fn press_delete_account(&self) -> Result<()>;
     /// The desk's campaigns, newest first (offline).
     pub fn press_campaigns(&self) -> Result<Vec<PressCampaign>>;
     /// Saves a campaign (offline, queued). A status moves only as the desk
@@ -219,6 +252,9 @@ delegate_product! {
     /// which comes out first. Showing it there is its own act
     /// ([`Core::press_set_asset_visible`]).
     pub fn press_save_asset(&self, a: &PressAsset) -> Result<String>;
+    /// Uploads a press-kit asset's file (online), checked from its bytes,
+    /// and links the server's private object to the row.
+    pub fn press_upload_asset_file(&self, id: &str, bytes: &[u8]) -> Result<String>;
     /// Shows a press-kit asset in the public newsroom, or takes it out: the
     /// human act. Its text, when it has any, is needed in both languages; a
     /// logo or photo needs its file.

@@ -8,7 +8,9 @@ import 'package:dutiva_press/assistant.dart';
 import 'package:dutiva_press/core_port.dart';
 import 'package:dutiva_press/media.dart' as media;
 import 'package:dutiva_press/paige.dart' as paige;
+import 'package:dutiva_press/settings.dart' as settings;
 import 'package:dutiva_press/workspace.dart';
+import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/services.dart';
@@ -19,6 +21,17 @@ import 'fake_core.dart';
 
 const phone = Size(390, 844);
 const laptop = Size(1280, 800);
+
+class FakeFileSelector extends FileSelectorPlatform {
+  FakeFileSelector(this.file);
+  final XFile file;
+  @override
+  Future<XFile?> openFile({
+    List<XTypeGroup>? acceptedTypeGroups,
+    String? initialDirectory,
+    String? confirmButtonText,
+  }) async => file;
+}
 
 /// Pumps the app. By default someone is signed in, at an organization's
 /// desk that is empty, as a new owner's is.
@@ -432,6 +445,96 @@ void main() {
       await tester.pumpAndSettle();
       expect(kept[themeKey], 'dark');
     });
+    testWidgets('the team invites by email and the organization website is managed', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester);
+      await tap(tester, 'open-settings');
+      expect(find.text('lee@maple.ca'), findsOneWidget);
+      await enter(tester, 'organization-website', 'https://maple.ca');
+      await tap(tester, 'website-save');
+      expect(core.orgWebsite, 'https://maple.ca');
+      await enter(tester, 'invite-email', 'sam@maple.ca');
+      await tap(tester, 'invite-send');
+      expect(core.invitationList.single.email, 'sam@maple.ca');
+      await tap(tester, 'withdraw-${core.invitationList.single.id}');
+      expect(core.invitationList, isEmpty);
+    });
+
+    testWidgets('help is reachable without a sales call', (tester) async {
+      await pumpApp(tester);
+      await tap(tester, 'open-settings');
+      await reach(tester, find.byKey(const ValueKey('support-email')));
+      expect(find.text(PressCommon.helpBody.en), findsOneWidget);
+      expect(find.text(PressCommon.emailSupport.en), findsOneWidget);
+    });
+
+    testWidgets('the data export is saved, and account deletion asks first', (tester) async {
+      final saved = <String>[];
+      final before = settings.saveExport;
+      settings.saveExport = (name, json) async {
+        saved.add('$name\n$json');
+        return true;
+      };
+      addTearDown(() => settings.saveExport = before);
+      final core = await pumpApp(tester);
+      await core.saveCampaign(
+        const PressCampaign(
+          id: '',
+          name: 'Opening',
+          channel: 'press',
+          status: 'draft',
+          objective: '',
+          pendingSync: false,
+        ),
+      );
+      await tap(tester, 'open-settings');
+      await tap(tester, 'export-data');
+      expect(saved.single, contains('dutiva-press-20'));
+      expect(saved.single, contains('dutiva-press-export@1'));
+      expect(saved.single, contains('Opening'));
+      expect(find.text(PressCommon.exported.en), findsOneWidget);
+      await tap(tester, 'delete-account');
+      expect(find.text(PressCommon.deleteAccountAsk.en), findsOneWidget);
+      await tap(tester, 'delete-account-confirm');
+      expect(core.signedIn, isNull);
+      expect(find.text(PressCommon.signInTitle.en), findsOneWidget);
+    });
+
+    testWidgets('the owner closes the organization by typed name, then keeps it', (tester) async {
+      final core = await pumpApp(tester);
+      await tap(tester, 'open-settings');
+      await tap(tester, 'close-organization');
+      await enter(tester, 'close-org-name', 'wrong');
+      await tap(tester, 'close-org-confirm');
+      expect(find.text(PressRules.codes['wrong_name']!.en), findsOneWidget);
+      expect(core.orgClosing, isFalse);
+      await tap(tester, 'close-organization');
+      await enter(tester, 'close-org-name', 'Maple Bakery');
+      await tap(tester, 'close-org-confirm');
+      expect(core.orgClosing, isTrue);
+      final keep = find.byKey(const ValueKey('keep-organization'));
+      expect(
+        find.text(PressCommon.closingOrganizationBody.en, skipOffstage: false),
+        findsOneWidget,
+      );
+      await tester.scrollUntilVisible(keep, -200, scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
+      await tester.tap(keep);
+      await tester.pumpAndSettle();
+      expect(core.orgClosing, isFalse);
+    });
+
+    testWidgets('the last owner cannot erase the account', (tester) async {
+      await pumpApp(
+        tester,
+        core: FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery', onlyOwner: true),
+      );
+      await tap(tester, 'open-settings');
+      await tap(tester, 'delete-account');
+      await tap(tester, 'delete-account-confirm');
+      expect(find.text(PressCommon.lastOwner.en), findsOneWidget);
+    });
   });
 
   group('the rest of the desk', () {
@@ -493,6 +596,29 @@ void main() {
       expect(find.text(PressRules.codes['published']!.fr), findsOneWidget);
       await tap(tester, 'asset-hide');
       expect(core.assetList.single.newsroomVisible, isFalse);
+    });
+
+    testWidgets('a logo file is picked, uploaded, and then the logo can be shown', (tester) async {
+      final core = await pumpApp(tester, size: laptop);
+      final before = FileSelectorPlatform.instance;
+      FileSelectorPlatform.instance = FakeFileSelector(
+        XFile.fromData(
+          Uint8List.fromList(const [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1]),
+          name: 'logo.png',
+        ),
+      );
+      addTearDown(() => FileSelectorPlatform.instance = before);
+
+      await goTo(tester, PressCommon.studio);
+      await tap(tester, 'new-asset');
+      await pick(tester, 'asset-kind', PressKit.kinds['logo']!);
+      await enter(tester, 'asset-title', 'Maple logo');
+      await tap(tester, 'asset-file');
+      expect(core.assetList.single.storageKey, 'test/${core.assetList.single.id}/file');
+      expect(find.text(PressKit.replaceFile.en), findsOneWidget);
+      await tap(tester, 'asset-show');
+      await tap(tester, 'show-confirm');
+      expect(core.assetList.single.newsroomVisible, isTrue);
     });
 
     testWidgets('a brief is written in both languages', (tester) async {
@@ -698,14 +824,21 @@ void main() {
       expect(find.text('${PressPaige.sources.en}: Toronto Star'), findsOneWidget);
       expect(find.text('Draft the pitch'), findsOneWidget);
       expect(core.contactList, hasLength(1));
-      await tester.tap(find.byKey(ValueKey('undo-${core.threads['default']![1].messageId}')));
+      final threadId = core.threads.keys.single;
+      await tester.tap(find.byKey(ValueKey('undo-${core.threads[threadId]![1].messageId}')));
       await tester.pumpAndSettle();
       expect(core.contactList, isEmpty);
       expect(find.text('${PressPaige.undone.en}: Sam Reporter'), findsOneWidget);
-      // The conversation is listed when she is opened again.
+      // The conversation is listed when she is opened again, and forgetting
+      // it asks first.
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('thread-default')), findsOneWidget);
+      expect(find.byKey(ValueKey('thread-$threadId')), findsOneWidget);
+      await tap(tester, 'thread-$threadId');
+      await tap(tester, 'paige-forget');
+      expect(find.text(PressPaige.forgetAsk.en), findsOneWidget);
+      await tap(tester, 'forget-confirm');
+      expect(core.threads, isEmpty);
     });
 
     testWidgets('a crisis message reaches no model and offers 988, in French', (tester) async {
@@ -746,6 +879,7 @@ void main() {
       expect(models.asked.single.any((l) => l.content.contains('Secret Source')), isFalse);
       expect(core.threads.keys.single, startsWith('local-'));
       await tap(tester, 'paige-forget');
+      await tap(tester, 'forget-confirm');
       expect(core.threads, isEmpty);
     });
 

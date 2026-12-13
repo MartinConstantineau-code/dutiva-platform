@@ -74,6 +74,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   /// The last sync's problem, shown quietly; null when it went through.
   Msg? notice;
   bool syncing = false;
+  bool _syncAgain = false;
 
   /// Opens from the device's copy, then syncs in the background.
   Future<void> load() async {
@@ -228,6 +229,20 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     await _afterDoor();
   }
 
+  /// Closes the active organization after its typed name. Throws the core's
+  /// [Failure]; returns the server's purge day.
+  Future<String> closeOrganization(String confirmName) async {
+    final purgeAfter = await core.closeOrganization(confirmName);
+    await _afterDoor();
+    return purgeAfter;
+  }
+
+  /// Takes a closing organization back before its purge day.
+  Future<void> cancelOrganizationClose(String organizationId) async {
+    await core.cancelOrganizationClose(organizationId);
+    await _afterDoor();
+  }
+
   Future<void> switchTo(String organizationId) async {
     await core.setActiveOrganization(organizationId);
     await _readLocal();
@@ -240,6 +255,13 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     stage = active == null ? Stage.needsOrganization : Stage.ready;
     notifyListeners();
     if (stage == Stage.ready) unawaited(sync());
+  }
+
+  /// Deletes the account online, then forgets it here. Throws the core's
+  /// [Failure]; a refusal leaves everything exactly where it was.
+  Future<void> deleteAccount() async {
+    await core.deleteAccount();
+    await signOut();
   }
 
   Future<void> signOut() async {
@@ -281,7 +303,11 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   /// Sends what is queued and reads the desk again. Offline keeps the
   /// device's copy as it is, with a quiet word.
   Future<void> sync() async {
-    if (syncing || stage == Stage.signedOut) return;
+    if (stage == Stage.signedOut) return;
+    if (syncing) {
+      _syncAgain = true;
+      return;
+    }
     syncing = true;
     notifyListeners();
     try {
@@ -302,6 +328,10 @@ class Workspace extends ChangeNotifier implements AssistantHost {
         // The device's copy stays as it was shown.
       }
       notifyListeners();
+      if (_syncAgain) {
+        _syncAgain = false;
+        unawaited(sync());
+      }
     }
   }
 }

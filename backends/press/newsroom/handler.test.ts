@@ -3,6 +3,14 @@ import { CACHE_FOUND, handle, type NewsroomEnv, parseRoute } from './handler.ts'
 
 const BASE = 'https://press.dutiva.ca'
 const ORG = { name: 'Érable & Cie', slug: 'erable-cie', newsroom_email: 'press@erable.example' }
+const ASSET = {
+  kind: 'logo',
+  title: 'Logo',
+  body_en: '',
+  body_fr: '',
+  storage_key:
+    '00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-0000000000a1/00000000-0000-4000-8000-0000000000f1',
+}
 const LAUNCH = {
   slug: 'launch',
   title_en: 'We launch',
@@ -21,7 +29,7 @@ interface Call {
 function fakeDb(
   answer: (fn: string, args: Record<string, string>) => unknown | Response = (fn, args) => {
     if (args.p_org !== 'erable-cie') return null
-    if (fn === 'press_newsroom') return { org: ORG, releases: [LAUNCH], assets: [] }
+    if (fn === 'press_newsroom') return { org: ORG, releases: [LAUNCH], assets: [ASSET] }
     if (fn === 'press_newsroom_release') {
       return args.p_slug === 'launch' ? { org: ORG, release: LAUNCH } : null
     }
@@ -122,11 +130,15 @@ Deno.test('a found index: 200, HTML, cache, security headers, the anon read', as
   assertEquals(res.status, 200)
   assertEquals(res.headers.get('Content-Type'), 'text/html; charset=utf-8')
   assertEquals(res.headers.get('Cache-Control'), CACHE_FOUND)
-  assertEquals(CACHE_FOUND, 'public, max-age=60, s-maxage=300, stale-while-revalidate=600')
+  assertEquals(CACHE_FOUND, 'no-store')
   assertSecurityHeaders(res)
   const body = await res.text()
   assertStringIncludes(body, '<html lang="en-CA">')
   assertStringIncludes(body, 'We launch')
+  assertStringIncludes(
+    body,
+    'https://press-project.supabase.co/functions/v1/press-file?key=00000000-0000-4000-8000-000000000001%2F00000000-0000-4000-8000-0000000000a1%2F00000000-0000-4000-8000-0000000000f1',
+  )
   assertEquals(calls.length, 1)
   assertEquals(calls[0].url, 'https://press-project.supabase.co/rest/v1/rpc/press_newsroom')
   assertEquals(calls[0].init.method, 'POST')

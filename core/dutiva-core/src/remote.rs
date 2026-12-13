@@ -1066,6 +1066,7 @@ pub trait Remote: Send + Sync {
         feature = "mira",
         feature = "guide",
         feature = "hr_workspace",
+        feature = "press_workspace",
         feature = "ops_workspace",
         feature = "sentinel_workspace",
         feature = "careers_core"

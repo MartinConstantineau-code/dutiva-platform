@@ -9,7 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
-import 'media.dart' show openLink;
+import 'media.dart' show openLinkOrTell;
 import 'kit.dart';
 import 'paige.dart';
 import 'ui.dart';
@@ -440,7 +440,7 @@ class _ReleaseFormState extends State<ReleaseForm> {
               alignment: AlignmentDirectional.centerStart,
               child: TextButton(
                 key: const ValueKey('release-open-newsroom'),
-                onPressed: () => openLink(Uri.parse(u)),
+                onPressed: () => openLinkOrTell(context, Uri.parse(u)),
                 child: Text(context.t(PressNewsroom.openRelease)),
               ),
             ),

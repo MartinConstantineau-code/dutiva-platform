@@ -23,6 +23,10 @@ pub struct PressMembership {
     pub role: String,
     /// Whether this member manages the team.
     pub manages: bool,
+    /// Whether the organization is closed, waiting for its purge day.
+    pub closing: bool,
+    /// After when the server purges it unless an owner takes the closing back.
+    pub purge_after: Option<String>,
 }
 
 /// Where the door leaves the member.
@@ -482,6 +486,54 @@ pub(crate) fn press_membership_out(m: dutiva_core::press::PressMembership) -> Pr
         name: m.name,
         slug: m.slug,
         role: m.role,
+        closing: m.closing,
+        purge_after: m.purge_after,
+    }
+}
+
+/// Someone on the active organization's team.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct PressTeamMember {
+    /// Their auth user id.
+    pub user_id: String,
+    /// Their sign-in email.
+    pub email: String,
+    /// `owner`, `admin` or `member`.
+    pub role: String,
+    /// When they joined.
+    pub joined_at: Option<String>,
+}
+
+#[cfg(feature = "press")]
+pub(crate) fn press_team_member_out(x: dutiva_core::press::PressTeamMember) -> PressTeamMember {
+    PressTeamMember {
+        user_id: x.user_id,
+        email: x.email,
+        role: x.role,
+        joined_at: x.joined_at,
+    }
+}
+
+/// An invitation waiting to be claimed.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct PressInvitation {
+    /// Its id.
+    pub id: String,
+    /// The address invited.
+    pub email: String,
+    /// `admin` or `member`.
+    pub role: String,
+    /// When it was sent.
+    pub created_at: Option<String>,
+}
+
+#[cfg(feature = "press")]
+pub(crate) fn press_invitation_out(x: dutiva_core::press::PressInvitation) -> PressInvitation {
+    PressInvitation {
+        id: x.id,
+        email: x.email,
+        role: x.role,
+        created_at: x.created_at,
     }
 }
 
@@ -1231,6 +1283,69 @@ impl PressCore {
     pub fn press_leave_organization(&self) -> Result<PressDoor, Failure> {
         Ok(press_door_out(self.0.press_leave_organization()?))
     }
+    /// Closes the active organization (online; its owner, with its exact name typed).
+    pub fn press_close_organization(&self, confirm_name: String) -> Result<String, Failure> {
+        Ok(self.0.press_close_organization(&confirm_name)?)
+    }
+    /// Takes back an organization's closing before its purge day (online; an owner).
+    pub fn press_cancel_organization_close(
+        &self,
+        organization_id: String,
+    ) -> Result<PressDoor, Failure> {
+        Ok(press_door_out(
+            self.0.press_cancel_organization_close(&organization_id)?,
+        ))
+    }
+    /// The active organization's team (online).
+    pub fn press_team(&self) -> Result<Vec<PressTeamMember>, Failure> {
+        Ok(self
+            .0
+            .press_team()?
+            .into_iter()
+            .map(press_team_member_out)
+            .collect())
+    }
+    /// The invitations waiting to be claimed (online; owners and admins).
+    pub fn press_invitations(&self) -> Result<Vec<PressInvitation>, Failure> {
+        Ok(self
+            .0
+            .press_invitations()?
+            .into_iter()
+            .map(press_invitation_out)
+            .collect())
+    }
+    /// Invites someone by email (online; owners and admins).
+    pub fn press_invite(&self, email: String, role: String) -> Result<(), Failure> {
+        Ok(self.0.press_invite(&email, &role)?)
+    }
+    /// Withdraws an invitation still waiting (online; owners and admins).
+    pub fn press_withdraw_invitation(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.press_withdraw_invitation(&id)?)
+    }
+    /// Changes a team member's role (online).
+    pub fn press_set_role(&self, user_id: String, role: String) -> Result<(), Failure> {
+        Ok(self.0.press_set_role(&user_id, &role)?)
+    }
+    /// Removes a team member (online).
+    pub fn press_remove_member(&self, user_id: String) -> Result<(), Failure> {
+        Ok(self.0.press_remove_member(&user_id)?)
+    }
+    /// The organization's own website, as last read.
+    pub fn press_organization_website(&self) -> Result<String, Failure> {
+        Ok(self.0.press_organization_website()?)
+    }
+    /// Sets the organization's own website (online; owners and admins).
+    pub fn press_set_organization_website(&self, website: String) -> Result<(), Failure> {
+        Ok(self.0.press_set_organization_website(&website)?)
+    }
+    /// Everything the member may read in the active organization, as JSON (offline).
+    pub fn press_export(&self) -> Result<String, Failure> {
+        Ok(self.0.press_export()?)
+    }
+    /// Deletes the member's Press account (online), then wipes this device.
+    pub fn press_delete_account(&self) -> Result<(), Failure> {
+        Ok(self.0.press_delete_account()?)
+    }
     /// The member's organizations, as last read.
     pub fn press_memberships(&self) -> Result<Vec<PressMembership>, Failure> {
         Ok(self
@@ -1456,6 +1571,10 @@ impl PressCore {
     /// Saves one (offline, queued); its id.
     pub fn press_save_asset(&self, asset: PressAsset) -> Result<String, Failure> {
         Ok(self.0.press_save_asset(&press_asset_in(asset))?)
+    }
+    /// Uploads a press-kit asset's checked file (online); its storage key.
+    pub fn press_upload_asset_file(&self, id: String, bytes: Vec<u8>) -> Result<String, Failure> {
+        Ok(self.0.press_upload_asset_file(&id, &bytes)?)
     }
     /// Who is on a list (offline).
     pub fn press_list_members(&self, list_id: String) -> Result<Vec<PressListMember>, Failure> {
