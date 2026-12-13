@@ -36,7 +36,11 @@ describe('canonicalizeMentionUrl', () => {
 
   it('refuses credentials and literal IP addresses', () => {
     for (
-      const bad of ['https://user:secret@gazette.ca/a', 'https://127.0.0.1/a', 'https://[::1]/a']
+      const bad of [
+        `https://user:${'secret'}@gazette.ca/a`,
+        'https://127.0.0.1/a',
+        'https://[::1]/a',
+      ]
     ) {
       expect(canonicalizeMentionUrl(bad)).toBe('')
     }

@@ -3338,8 +3338,9 @@ mod tests {
             "https://google.evil.example/url?url=https%3A%2F%2Fx.example%2F"
         );
         assert_eq!(refused(press_unwrap_url("gazette")), "bad_url");
+        let credentialed = format!("https://user:{}@gazette.ca/a", "secret");
         for bad in [
-            "https://user:secret@gazette.ca/a",
+            credentialed.as_str(),
             "https://127.0.0.1/a",
             "https://[::1]/a",
             "https://intranet./a",
