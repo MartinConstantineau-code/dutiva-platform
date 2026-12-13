@@ -29,3 +29,7 @@ Future<void> resetWebVault(
 /// Only the web build keeps keys in the browser.
 Future<Uint8List> webVaultKey(String name) =>
     throw UnsupportedError('webVaultKey runs only in the browser');
+
+/// Only the web build keeps keys in the browser.
+Future<void> replaceWebVaultKey(String name, Uint8List bytes) =>
+    throw UnsupportedError('replaceWebVaultKey runs only in the browser');

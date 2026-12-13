@@ -48,6 +48,7 @@ use uuid::Uuid;
 use crate::api::{Core, now_rfc3339};
 use crate::error::{CoreError, Result};
 use crate::shelf_crypt::{self, CHUNK, Header, SecretKey, TAG};
+use crate::shelf_key::KeyProblem;
 #[cfg(feature = "shelf_own")]
 use crate::shelf_own::{OwnSite, OwnSync};
 use crate::shelf_pack::{self, Keys, Manifest, Packer, Transform};
@@ -97,6 +98,14 @@ pub const THUMB_SIDE: u32 = 320;
 
 fn invalid(code: &str) -> CoreError {
     CoreError::InvalidShelf(code.into())
+}
+
+fn key_problem(p: KeyProblem) -> CoreError {
+    match p {
+        KeyProblem::Random => CoreError::Store("random".into()),
+        KeyProblem::BadCode => invalid("bad_code"),
+        KeyProblem::BadTransfer => invalid("bad_transfer"),
+    }
 }
 
 // ---------------------------------------------------------------- kinds
@@ -612,6 +621,12 @@ pub(crate) struct Shelf {
     /// Chunks recompaction handed out, by id, with their new sealed sizes,
     /// until the app says it kept them.
     recompacted: Mutex<HashMap<ChunkId, u32>>,
+    /// A receiving device's one-time transfer secret and when it expires.
+    transfer: Mutex<Option<(x25519_dalek::StaticSecret, web_time::Instant)>>,
+    /// Key adoption against import starts. An import is registered before
+    /// this guard is released, so adoption either refuses it as busy or the
+    /// import starts under the adopted key.
+    key_lifecycle: Mutex<()>,
     /// The `own` place's storage client, built once (`shelf_own.rs`), and
     /// the one sync allowed to run at a time. Push/pull/garbage collection
     /// is a sequence, not independent operations: two overlapping runs can
@@ -663,6 +678,9 @@ pub(crate) fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 /// The meta row that proves the library key is the one items were
 /// sealed under.
 const KEY_CHECK: &str = "shelf_key_check";
+/// The probe staged before the store is re-encrypted during adoption. It
+/// lets either side of that rekey open the still-empty vault exactly once.
+const KEY_CHECK_PENDING: &str = "shelf_key_check_pending";
 
 /// The meta row that says the person agreed to keep PNGs as pixels.
 const PNG_PIXELS: &str = "shelf_png_pixels";
@@ -878,35 +896,93 @@ pub struct LibraryCore {
 }
 
 impl LibraryCore {
-    /// Opens Dutiva Library with its store key and item key. There is no
-    /// project backend yet: every item is kept on this device or in the
-    /// person's own storage. `library_key` is held in memory and never written.
+    /// Opens Dutiva Library. `key` is the legacy platform store key used
+    /// only to migrate a vault written before the store key was derived
+    /// from `library_key`; new vaults derive it, so the recovery code is
+    /// enough for both metadata and items. `library_key` is held in memory
+    /// and never written.
     ///
     /// # Errors
     /// As [`Core::open`]; `InvalidShelf("wrong_key")` when the library key
     /// is not the one this library's items were sealed under.
     pub fn open(db_path: &std::path::Path, key: &[u8; 32], library_key: &[u8; 32]) -> Result<Self> {
-        let store = crate::store::Store::open(db_path, key)?;
-        Self::with_store(store, library_key)
+        let library_key = SecretKey::from_bytes(*library_key);
+        let derived = crate::shelf_key::store_key(&library_key);
+        let store = match crate::store::Store::open(db_path, &derived) {
+            Ok(store) => store,
+            Err(CoreError::StoreLocked) => {
+                let legacy = match crate::store::Store::open(db_path, key) {
+                    Ok(store) => store,
+                    Err(CoreError::StoreLocked) => return Err(invalid("wrong_key")),
+                    Err(e) => return Err(e),
+                };
+                // Validate before re-encrypting: a wrong recovery key must
+                // never move the vault onto its own derived store key.
+                Self::validate_library_key(&legacy, &library_key)?;
+                legacy.rekey(&derived)?;
+                drop(legacy);
+                crate::store::Store::open(db_path, &derived)?
+            }
+            Err(e) => return Err(e),
+        };
+        Self::with_store(store, library_key.expose())
+    }
+
+    fn probe_matches(key: &SecretKey, check: &str) -> bool {
+        let check_id = Uuid::nil();
+        let Some(wrapped) = unhex(check) else {
+            return false;
+        };
+        shelf_crypt::unwrap_file_key(key, &check_id, &wrapped).is_ok()
+    }
+
+    fn write_probe(store: &crate::store::Store, key: &SecretKey, row: &str) -> Result<String> {
+        let probe = SecretKey::from_bytes([0; 32]);
+        let wrapped = shelf_crypt::wrap_file_key(key, &Uuid::nil(), &probe)
+            .map_err(|_| CoreError::Store("random".into()))?;
+        let wrapped = hex(&wrapped);
+        store.meta_set(row, Some(&wrapped))?;
+        Ok(wrapped)
+    }
+
+    fn validate_library_key(store: &crate::store::Store, key: &SecretKey) -> Result<()> {
+        if let Some(check) = store.meta_get(KEY_CHECK)? {
+            if Self::probe_matches(key, &check) {
+                return Ok(());
+            }
+        } else {
+            // A vault written before the probe existed can still prove the
+            // library key when it holds an item: every item row carries a
+            // file key wrapped under it. Never write a first probe for a
+            // wrong key when such proof is available.
+            let row = store
+                .conn
+                .query_row("SELECT id, wrapped_key FROM shelf_items LIMIT 1", [], |r| {
+                    Ok((r.get::<_, String>(0)?, r.get::<_, Vec<u8>>(1)?))
+                })
+                .optional()?;
+            if let Some((id, wrapped)) = row {
+                let id = parse_id(&id)?;
+                shelf_crypt::unwrap_file_key(key, &id, &wrapped)
+                    .map_err(|_| invalid("wrong_key"))?;
+            }
+            Self::write_probe(store, key, KEY_CHECK)?;
+            return Ok(());
+        }
+        if let Some(pending) = store.meta_get(KEY_CHECK_PENDING)?
+            && Self::probe_matches(key, &pending)
+        {
+            store.meta_set(KEY_CHECK, Some(&pending))?;
+            store.meta_set(KEY_CHECK_PENDING, None)?;
+            return Ok(());
+        }
+        Err(invalid("wrong_key"))
     }
 
     pub(crate) fn with_store(store: crate::store::Store, library_key: &[u8; 32]) -> Result<Self> {
-        let core = Core::with_store(store, Box::new(crate::offline::Offline("library")));
         let key = SecretKey::from_bytes(*library_key);
-        {
-            let db = core.db();
-            let check_id = Uuid::nil();
-            if let Some(check) = db.meta_get(KEY_CHECK)? {
-                let wrapped = unhex(&check).ok_or_else(|| invalid("wrong_key"))?;
-                shelf_crypt::unwrap_file_key(&key, &check_id, &wrapped)
-                    .map_err(|_| invalid("wrong_key"))?;
-            } else {
-                let probe = SecretKey::from_bytes([0; 32]);
-                let wrapped = shelf_crypt::wrap_file_key(&key, &check_id, &probe)
-                    .map_err(|_| CoreError::Store("random".into()))?;
-                db.meta_set(KEY_CHECK, Some(&hex(&wrapped)))?;
-            }
-        }
+        Self::validate_library_key(&store, &key)?;
+        let core = Core::with_store(store, Box::new(crate::offline::Offline("library")));
         *lock(&core.shelf.pack) = Some(Keys::derive(&key));
         *lock(&core.shelf.key) = Some(key);
         Ok(Self { core })
@@ -1095,6 +1171,70 @@ impl LibraryCore {
     #[cfg(feature = "agent")]
     pub fn agent_set_weekly(&self, day: Option<u32>) -> Result<crate::agent::AgentSettings> {
         self.core.agent_set_weekly(day)
+    }
+
+    // ── recovery and device transfer ─────────────────────────────────
+
+    /// The library key encoded as the recovery code the person may print
+    /// or keep in a password manager.
+    ///
+    /// # Errors
+    /// `InvalidShelf` `not_library`.
+    pub fn shelf_recovery_code(&self) -> Result<String> {
+        self.borrow().shelf_recovery_code()
+    }
+
+    /// Decodes a recovery code for the platform's key store, before a
+    /// vault can be opened. The core never keeps the result; the platform
+    /// writes it exactly as it writes a generated library key.
+    ///
+    /// # Errors
+    /// `InvalidShelf` `bad_code` when the code is malformed or mistyped.
+    pub fn shelf_recovery_key_bytes(code: &str) -> Result<[u8; 32]> {
+        Ok(*crate::shelf_key::recovery_key(code)
+            .map_err(key_problem)?
+            .expose())
+    }
+
+    /// Adopts the library key in a recovery code on this open vault. Only
+    /// an empty vault may adopt one: adoption rekeys that empty store but
+    /// does not rewrap items another key made.
+    ///
+    /// # Errors
+    /// `InvalidShelf` `bad_code`, `not_empty`, `busy` or `not_library`.
+    pub fn shelf_adopt_recovery_code(&self, code: &str) -> Result<()> {
+        self.borrow().shelf_adopt_recovery_code(code)
+    }
+
+    /// Starts receiving the library key on this device and returns its
+    /// one-time invitation code. The invitation is public; the secret
+    /// stays in memory for ten minutes.
+    ///
+    /// # Errors
+    /// `InvalidShelf` `not_empty` or `not_library`; `Store` `random`.
+    pub fn shelf_transfer_begin(&self) -> Result<String> {
+        self.borrow().shelf_transfer_begin()
+    }
+
+    /// Wraps this device's library key for a receiving device's
+    /// invitation code. The reply can be shown or copied: the key inside
+    /// is sealed and never travels unwrapped.
+    ///
+    /// # Errors
+    /// `InvalidShelf` `bad_code`, `bad_transfer` or `not_library`; `Store` `random`.
+    pub fn shelf_transfer_offer(&self, invitation: &str) -> Result<String> {
+        self.borrow().shelf_transfer_offer(invitation)
+    }
+
+    /// Opens a transfer reply on the receiving device and adopts its key.
+    /// A mistyped reply may be tried again; successful adoption consumes
+    /// the invitation.
+    ///
+    /// # Errors
+    /// `InvalidShelf` `bad_code`, `bad_transfer`, `no_transfer`, `not_empty`,
+    /// `busy` or `not_library`.
+    pub fn shelf_transfer_accept(&self, offer: &str) -> Result<()> {
+        self.borrow().shelf_transfer_accept(offer)
     }
 
     // ── importing ─────────────────────────────────────────────────────
@@ -1593,6 +1733,113 @@ impl LibraryCoreRef<'_> {
             .ok_or_else(|| invalid("not_library"))
     }
 
+    // ── recovery and device transfer ─────────────────────────────────
+
+    fn shelf_empty(&self) -> Result<bool> {
+        let db = self.db();
+        for table in [
+            "shelf_items",
+            "shelf_collections",
+            "shelf_members",
+            "shelf_chunks",
+            "shelf_own_items",
+            "shelf_own_tombs",
+        ] {
+            let rows: i64 = db.conn.query_row(
+                &format!("SELECT EXISTS(SELECT 1 FROM {table} LIMIT 1)"),
+                [],
+                |r| r.get(0),
+            )?;
+            if rows != 0 {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    fn shelf_adopt_key(&self, key: SecretKey) -> Result<()> {
+        self.shelf_product()?;
+        #[cfg(feature = "shelf_own")]
+        let _own_sync = match self.shelf_state().own_sync.try_lock() {
+            Ok(guard) => guard,
+            Err(std::sync::TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
+            Err(std::sync::TryLockError::WouldBlock) => return Err(invalid("busy")),
+        };
+        let _key_lifecycle = lock(&self.shelf_state().key_lifecycle);
+        if !lock(&self.shelf_state().imports).is_empty()
+            || !lock(&self.shelf_state().streams).is_empty()
+        {
+            return Err(invalid("busy"));
+        }
+        if !self.shelf_empty()? {
+            return Err(invalid("not_empty"));
+        }
+        // The vault is empty, so moving its SQLCipher key under the newly
+        // adopted library key rewrites no item metadata. Stage the probe
+        // first: if the rekey lands and the promotion cannot, the next
+        // opening can still prove this key and finish the promotion.
+        let staged = LibraryCore::write_probe(&self.db(), &key, KEY_CHECK_PENDING)?;
+        self.db().rekey(&crate::shelf_key::store_key(&key))?;
+        // Only retire the pending probe after its promotion lands. If the
+        // promotion itself cannot write, that pending copy is the next
+        // opening's one chance to finish the adoption.
+        if self.db().meta_set(KEY_CHECK, Some(&staged)).is_ok() {
+            let _ = self.db().meta_set(KEY_CHECK_PENDING, None);
+        }
+        *lock(&self.shelf_state().pack) = Some(Keys::derive(&key));
+        *lock(&self.shelf_state().key) = Some(key);
+        Ok(())
+    }
+
+    pub(crate) fn shelf_recovery_code(&self) -> Result<String> {
+        self.shelf_product()?;
+        let _key_lifecycle = lock(&self.shelf_state().key_lifecycle);
+        Ok(crate::shelf_key::recovery_code(&self.library_key()?))
+    }
+
+    pub(crate) fn shelf_adopt_recovery_code(&self, code: &str) -> Result<()> {
+        let key = crate::shelf_key::recovery_key(code).map_err(key_problem)?;
+        self.shelf_adopt_key(key)
+    }
+
+    pub(crate) fn shelf_transfer_begin(&self) -> Result<String> {
+        self.shelf_product()?;
+        if !self.shelf_empty()? {
+            return Err(invalid("not_empty"));
+        }
+        let invite = crate::shelf_key::transfer_invite().map_err(key_problem)?;
+        let expires = web_time::Instant::now() + std::time::Duration::from_mins(10);
+        *lock(&self.shelf_state().transfer) = Some((invite.secret, expires));
+        Ok(invite.code)
+    }
+
+    pub(crate) fn shelf_transfer_offer(&self, invitation: &str) -> Result<String> {
+        self.shelf_product()?;
+        let _key_lifecycle = lock(&self.shelf_state().key_lifecycle);
+        crate::shelf_key::transfer_offer(&self.library_key()?, invitation).map_err(key_problem)
+    }
+
+    pub(crate) fn shelf_transfer_accept(&self, offer: &str) -> Result<()> {
+        self.shelf_product()?;
+        if !self.shelf_empty()? {
+            return Err(invalid("not_empty"));
+        }
+        let mut waiting = lock(&self.shelf_state().transfer);
+        let Some((secret, expires)) = waiting.as_ref() else {
+            return Err(invalid("no_transfer"));
+        };
+        if web_time::Instant::now() >= *expires {
+            *waiting = None;
+            return Err(invalid("no_transfer"));
+        }
+        // A mistyped or corrupt reply is not the invitation's one use: the
+        // person can scan it again. Only successful adoption consumes it.
+        let key = crate::shelf_key::transfer_accept(secret, offer).map_err(key_problem)?;
+        self.shelf_adopt_key(key)?;
+        *waiting = None;
+        Ok(())
+    }
+
     // ── importing ─────────────────────────────────────────────────────
 
     pub(crate) fn pack_keys(&self) -> Result<Keys> {
@@ -1608,6 +1855,7 @@ impl LibraryCoreRef<'_> {
         head: &[u8],
     ) -> Result<ShelfImport> {
         self.shelf_product()?;
+        let _key_lifecycle = lock(&self.shelf_state().key_lifecycle);
         let keys = self.pack_keys()?;
         if size == 0 {
             return Err(invalid("empty_file"));
@@ -3347,6 +3595,187 @@ mod tests {
             .unwrap_err();
         assert_eq!(code(err), "too_large");
         assert_eq!(core.shelf_items(&ShelfFilter::default()).unwrap().len(), 0);
+    }
+
+    #[test]
+    fn a_recovery_code_restores_an_empty_vaults_key() {
+        let source = library();
+        let recovery = source.shelf_recovery_code().unwrap();
+        assert_eq!(
+            LibraryCore::shelf_recovery_key_bytes(&recovery).unwrap(),
+            LIB
+        );
+        assert_eq!(
+            code(LibraryCore::shelf_recovery_key_bytes("DLR1-AAAA").unwrap_err()),
+            "bad_code"
+        );
+
+        let restored =
+            LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
+        restored.shelf_adopt_recovery_code(&recovery).unwrap();
+        assert_eq!(restored.shelf_recovery_code().unwrap(), recovery);
+        let (item, files) = keep(&restored, "restored.txt", b"restored bytes");
+        assert_eq!(read_back(&restored, &item, &files), b"restored bytes");
+    }
+
+    #[test]
+    fn a_device_transfer_moves_the_key_without_exposing_it() {
+        let source = library();
+        let target =
+            LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
+        let invitation = target.shelf_transfer_begin().unwrap();
+        let offer = source.shelf_transfer_offer(&invitation).unwrap();
+        assert_ne!(offer, source.shelf_recovery_code().unwrap());
+        assert_eq!(
+            code(target.shelf_transfer_accept("DLT2-AAAA").unwrap_err()),
+            "bad_code"
+        );
+        // A well-formed reply sealed for someone else may be tried again:
+        // only successful adoption is the invitation's one use.
+        let other_target =
+            LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
+        let other_invitation = other_target.shelf_transfer_begin().unwrap();
+        let wrong_offer = source.shelf_transfer_offer(&other_invitation).unwrap();
+        assert_eq!(
+            code(target.shelf_transfer_accept(&wrong_offer).unwrap_err()),
+            "bad_transfer"
+        );
+        target.shelf_transfer_accept(&offer).unwrap();
+        assert_eq!(
+            target.shelf_recovery_code().unwrap(),
+            source.shelf_recovery_code().unwrap()
+        );
+        assert_eq!(
+            code(target.shelf_transfer_accept(&offer).unwrap_err()),
+            "no_transfer"
+        );
+    }
+
+    fn file_path(name: &str) -> (std::path::PathBuf, std::path::PathBuf) {
+        let dir = std::env::temp_dir().join(format!("dutiva-shelf-{}", Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        (dir.join(name), dir)
+    }
+
+    #[test]
+    fn a_legacy_store_key_migrates_without_letting_a_wrong_library_key_rekey() {
+        let (path, dir) = file_path("library.db");
+        let legacy = [7; 32];
+        let wrong = [3; 32];
+        {
+            let store = Store::open(&path, &legacy).unwrap();
+            let core = LibraryCore::with_store(store, &LIB).unwrap();
+            keep(&core, "legacy.txt", b"legacy words");
+            // Simulate a vault written before key-check probes existed.
+            core.core.db().meta_set(KEY_CHECK, None).unwrap();
+        }
+
+        assert_eq!(
+            code(LibraryCore::open(&path, &legacy, &wrong).err().unwrap()),
+            "wrong_key"
+        );
+        // The failed opening validated first: the vault is still under its
+        // legacy store key, not the wrong key's derived one.
+        assert!(Store::open(&path, &legacy).is_ok());
+
+        let migrated = LibraryCore::open(&path, &legacy, &LIB).unwrap();
+        assert_eq!(
+            migrated.shelf_items(&ShelfFilter::default()).unwrap()[0].title,
+            "legacy"
+        );
+        assert!(matches!(
+            Store::open(&path, &legacy),
+            Err(CoreError::StoreLocked)
+        ));
+        Store::open(
+            &path,
+            &crate::shelf_key::store_key(&SecretKey::from_bytes(LIB)),
+        )
+        .unwrap();
+        // Once migrated, the platform's old random store key is no longer
+        // needed: the recovery library key alone derives the metadata key.
+        LibraryCore::open(&path, &[8; 32], &LIB).unwrap();
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn adoption_rekeys_an_empty_vault_to_the_adopted_library_key() {
+        let (path, dir) = file_path("library.db");
+        let first = [4; 32];
+        let adopted = [5; 32];
+        let recovery = crate::shelf_key::recovery_code(&SecretKey::from_bytes(adopted));
+        {
+            let core = LibraryCore::open(&path, &[7; 32], &first).unwrap();
+            core.shelf_adopt_recovery_code(&recovery).unwrap();
+        }
+        assert_eq!(
+            code(LibraryCore::open(&path, &[7; 32], &first).err().unwrap()),
+            "wrong_key"
+        );
+        let core = LibraryCore::open(&path, &[8; 32], &adopted).unwrap();
+        assert_eq!(core.shelf_recovery_code().unwrap(), recovery);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_probe_staged_before_rekey_finishes_an_interrupted_adoption() {
+        let (path, dir) = file_path("library.db");
+        let first = [4; 32];
+        let adopted = [5; 32];
+        {
+            let core = LibraryCore::open(&path, &[7; 32], &first).unwrap();
+            let adopted_key = SecretKey::from_bytes(adopted);
+            LibraryCore::write_probe(&core.core.db(), &adopted_key, KEY_CHECK_PENDING).unwrap();
+            core.core
+                .db()
+                .rekey(&crate::shelf_key::store_key(&adopted_key))
+                .unwrap();
+            // Drop here, before the pending probe is promoted: the process
+            // was interrupted in the one window rekey cannot make atomic.
+        }
+        let core = LibraryCore::open(&path, &[8; 32], &adopted).unwrap();
+        assert_eq!(core.core.db().meta_get(KEY_CHECK_PENDING).unwrap(), None);
+        assert!(LibraryCore::probe_matches(
+            &SecretKey::from_bytes(adopted),
+            &core.core.db().meta_get(KEY_CHECK).unwrap().unwrap()
+        ));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[cfg(feature = "shelf_own")]
+    #[test]
+    fn key_adoption_refuses_to_wait_behind_own_sync() {
+        let source = library();
+        let recovery = source.shelf_recovery_code().unwrap();
+        let target =
+            LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
+        let _syncing = lock(&target.core.shelf.own_sync);
+        assert_eq!(
+            code(target.shelf_adopt_recovery_code(&recovery).unwrap_err()),
+            "busy"
+        );
+    }
+
+    #[test]
+    fn transfer_never_replaces_a_library_that_holds_anything() {
+        let source = library();
+        let target =
+            LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
+        assert_eq!(
+            code(target.shelf_transfer_offer("DLT1-AAAA").unwrap_err()),
+            "bad_code"
+        );
+        let invitation = target.shelf_transfer_begin().unwrap();
+        keep(&target, "already-here.txt", b"already here");
+        let offer = source.shelf_transfer_offer(&invitation).unwrap();
+        assert_eq!(
+            code(target.shelf_transfer_accept(&offer).unwrap_err()),
+            "not_empty"
+        );
+        assert_eq!(
+            code(target.shelf_transfer_begin().unwrap_err()),
+            "not_empty"
+        );
     }
 
     #[test]

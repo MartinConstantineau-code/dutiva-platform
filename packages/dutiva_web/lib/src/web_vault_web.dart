@@ -38,6 +38,7 @@ extension type _Store(JSObject _) implements JSObject {
   external JSPromise<JSBoolean> claim(bool take);
   external void takeOver();
   external JSPromise<JSUint8Array> key();
+  external JSPromise<JSAny?> replaceKey(JSUint8Array bytes);
   external JSPromise<JSUint8Array?> load();
   external JSPromise<JSAny?> save(JSUint8Array bytes);
   external JSPromise<JSAny?> forget();
@@ -123,6 +124,12 @@ Future<void> resetWebVault(
 /// Library's key for its items (ADR-0028, decision 2), apart from its
 /// store's. Made on first use; the same bytes every visit after.
 Future<Uint8List> webVaultKey(String name) async => (await _vault(name).key().toDart).toDart;
+
+/// Replaces a browser-kept key after a confirmed recovery or device
+/// transfer. Only a key the app itself names is touched.
+Future<void> replaceWebVaultKey(String name, Uint8List bytes) async {
+  await _vault(name).replaceKey(bytes.toJS).toDart;
+}
 
 /// Saves the vault's bytes whenever they change.
 class _Keeper<T> {

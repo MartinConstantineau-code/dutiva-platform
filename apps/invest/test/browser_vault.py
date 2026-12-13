@@ -125,6 +125,56 @@ def gate_subtle(method):
     }}"""
 
 
+
+REPLACE_KEY = """async () => {
+  const store = dutivaVault('invest');
+  const replacement = new Uint8Array(32).fill(9);
+  replacement[0] = 1;
+  await store.replaceKey(replacement);
+  return [...await store.key()];
+}"""
+
+REPLACE_PASSKEY_RECORD = """async () => {
+  const store = dutivaVault('invest');
+  const original = [...await store.key()];
+  const open = indexedDB.open('dutiva-invest', 1);
+  const db = await new Promise((resolve, reject) => {
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => resolve(open.result);
+  });
+  try {
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('keys', 'readwrite');
+      const object = tx.objectStore('keys');
+      const read = object.get('db');
+      read.onsuccess = () => {
+        read.result.passkey = { test: true };
+        object.put(read.result, 'db');
+      };
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    const replacement = new Uint8Array(32).fill(7);
+    const error = await store.replaceKey(replacement).then(() => '', (e) => e.message);
+    const record = await new Promise((resolve, reject) => {
+      const read = db.transaction('keys').objectStore('keys').get('db');
+      read.onsuccess = () => resolve(read.result);
+      read.onerror = () => reject(read.error);
+    });
+    const plain = new Uint8Array(await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: record.iv }, record.wrap, record.data
+    ));
+    return {
+      error,
+      passkey: record.passkey?.test === true,
+      originalStillWrapped: [...plain].join(',') === original.join(','),
+    };
+  } finally {
+    db.close();
+  }
+}"""
+
 CORRUPT_PENDING = """async () => {
   const open = indexedDB.open('dutiva-invest', 1);
   const db = await new Promise((resolve, reject) => {
@@ -491,6 +541,22 @@ class BrowserVaultTests(unittest.TestCase):
         self.assertFalse(self.page.evaluate("self.unlockInFlight"))
         self.assertEqual(self.page.evaluate(READ_MODE), "empty")
         self.assertIsNone(self.page.evaluate("dutivaVault('invest').load()"))
+
+    def test_replace_key_updates_device_wrapping_and_refuses_passkeys(self):
+        expected = [1] + [9] * 31
+        self.assertEqual(self.page.evaluate(REPLACE_KEY), expected)
+
+        refused = self.page.evaluate(REPLACE_PASSKEY_RECORD)
+        self.assertEqual(refused["error"], "vault_passkey_required")
+        self.assertTrue(refused["passkey"])
+        self.assertTrue(refused["originalStillWrapped"])
+
+        self.assertEqual(
+            self.page.evaluate(
+                "dutivaVault('invest').replaceKey(new Uint8Array(31)).then(() => '', (e) => e.message)"
+            ),
+            "vault_key_length",
+        )
 
     def test_a_locked_tab_cannot_reset_an_open_vault(self):
         self.assertTrue(self.page.evaluate("dutivaVault('invest').claim(false)"))

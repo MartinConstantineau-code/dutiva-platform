@@ -6,6 +6,7 @@
 // empty; no app ships a demo in any build.
 
 import 'package:dutiva_access/dutiva_access.dart';
+import 'package:flutter/foundation.dart';
 import 'package:dutiva_design/places.dart';
 import 'package:dutiva_design/frame.dart';
 import 'package:dutiva_design/dutiva_design.dart';
@@ -105,12 +106,20 @@ class LibraryApp extends StatefulWidget {
     super.key,
     required this.boot,
     required this.prefs,
+    this.reboot,
+    this.writeLibraryKey,
     this.web = false,
     this.places,
   });
 
   /// The shelf, once the core is open.
   final Future<Workspace> boot;
+
+  /// Opens the shelf again after a recovered key replaces the platform's.
+  final Future<Workspace> Function()? reboot;
+
+  /// Writes a recovered library key to the platform's key store.
+  final Future<void> Function(Uint8List key)? writeLibraryKey;
   final Prefs prefs;
 
   /// In a browser: the key's notice adds the browser's limits.
@@ -127,13 +136,36 @@ class LibraryApp extends StatefulWidget {
 class _LibraryAppState extends State<LibraryApp> {
   late final Places _places = widget.places ?? Places();
   late final _delegate = PlacesDelegate(places: _places, builder: _home);
-
-  Future<Workspace> get boot => widget.boot;
+  late final ValueNotifier<Future<Workspace>> _bootFuture = ValueNotifier(widget.boot);
   Prefs get prefs => widget.prefs;
   bool get web => widget.web;
 
+  Future<void> _recoverKey(BuildContext context) async {
+    final write = widget.writeLibraryKey;
+    final reboot = widget.reboot;
+    if (write == null || reboot == null) return;
+    final key = await showAdaptiveDialog<Uint8List>(
+      context: context,
+      animationStyle: motionStyle(context),
+      builder: (_) => const _RecoverKeyDialog(),
+    );
+    if (key == null) return;
+    try {
+      await write(key);
+      if (!mounted) return;
+      _bootFuture.value = reboot();
+    } on Object catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(context.t(failureWords(e)))));
+      }
+    }
+  }
+
   @override
   void dispose() {
+    _bootFuture.dispose();
     _delegate.dispose();
     super.dispose();
   }
@@ -194,42 +226,118 @@ class _LibraryAppState extends State<LibraryApp> {
     },
   );
 
-  Widget _home(BuildContext context) => FutureBuilder<Workspace>(
-    future: boot,
-    builder: (context, snap) {
-      if (snap.hasError) {
-        return switch (snap.error) {
-          VaultOpenElsewhere() => const _Message(
-            LibraryCommon.openElsewhere,
-            action: LibraryCommon.useHere,
-            onAction: _useHere,
+  Widget _home(BuildContext context) => ValueListenableBuilder<Future<Workspace>>(
+    valueListenable: _bootFuture,
+    builder: (context, boot, _) => FutureBuilder<Workspace>(
+      future: boot,
+      builder: (context, snap) {
+        if (snap.hasError) {
+          return switch (snap.error) {
+            VaultOpenElsewhere() => const _Message(
+              LibraryCommon.openElsewhere,
+              action: LibraryCommon.useHere,
+              onAction: _useHere,
+            ),
+            Failure(kind: FailureKind.invalidShelf, code: 'wrong_key') => _Message(
+              LibraryCommon.wrongKey,
+              action: widget.writeLibraryKey == null ? null : LibraryCommon.useRecovery,
+              onAction: widget.writeLibraryKey == null ? null : () => _recoverKey(context),
+            ),
+            _ => const _Message(LibraryCommon.storeError),
+          };
+        }
+        final w = snap.data;
+        if (w == null) {
+          return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
+        }
+        // Any input resets how long the app has been idle (recompaction
+        // waits for idle).
+        return Listener(
+          onPointerDown: (_) => w.touch(),
+          onPointerSignal: (_) => w.touch(),
+          child: Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            onKeyEvent: (_, _) {
+              w.touch();
+              return KeyEventResult.ignored;
+            },
+            child: Shell(places: _places, prefs: prefs, workspace: w, web: web),
           ),
-          Failure(kind: FailureKind.invalidShelf, code: 'wrong_key') => const _Message(
-            LibraryCommon.wrongKey,
-          ),
-          _ => const _Message(LibraryCommon.storeError),
-        };
+        );
+      },
+    ),
+  );
+}
+
+/// The recovery-code field used when the platform key no longer opens the
+/// library. Validation is the core's; the dialog returns bytes only for the
+/// platform key store.
+class _RecoverKeyDialog extends StatefulWidget {
+  const _RecoverKeyDialog();
+
+  @override
+  State<_RecoverKeyDialog> createState() => _RecoverKeyDialogState();
+}
+
+class _RecoverKeyDialogState extends State<_RecoverKeyDialog> {
+  final _code = TextEditingController();
+  Msg? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _use() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final key = await LibraryCore.shelfRecoveryKeyBytes(code: _code.text);
+      if (mounted) Navigator.pop(context, key);
+    } on Object catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = failureWords(e);
+          _busy = false;
+        });
       }
-      final w = snap.data;
-      if (w == null) {
-        return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
-      }
-      // Any input resets how long the app has been idle (recompaction
-      // waits for idle).
-      return Listener(
-        onPointerDown: (_) => w.touch(),
-        onPointerSignal: (_) => w.touch(),
-        child: Focus(
-          canRequestFocus: false,
-          skipTraversal: true,
-          onKeyEvent: (_, _) {
-            w.touch();
-            return KeyEventResult.ignored;
-          },
-          child: Shell(places: _places, prefs: prefs, workspace: w, web: web),
-        ),
-      );
-    },
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog.adaptive(
+    title: Text(context.t(LibraryCommon.useRecovery)),
+    content: TextField(
+      key: const ValueKey('boot-recovery-code'),
+      controller: _code,
+      autofocus: true,
+      minLines: 2,
+      maxLines: 4,
+      autocorrect: false,
+      enableSuggestions: false,
+      decoration: InputDecoration(
+        labelText: context.t(LibraryCommon.recoveryCode),
+        errorText: _error == null ? null : context.t(_error!),
+      ),
+      onSubmitted: (_) => _use(),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(context.t(LibraryCommon.cancel)),
+      ),
+      FilledButton(
+        key: const ValueKey('boot-use-recovery'),
+        onPressed: _busy ? null : _use,
+        child: Text(context.t(LibraryCommon.recover)),
+      ),
+    ],
   );
 }
 

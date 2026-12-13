@@ -75,7 +75,9 @@ resume = ["careers_core", "dep:lopdf", "dep:miniz_oxide", "dep:regex"]
 # and derives the library's dedup and chunk keys, `zstd` compresses them
 # (the C library: it builds for phones and the browser alike, and only it
 # has the high levels recompaction uses; ruzstd 0.9 has one level).
-shelf = ["sync", "dep:dutiva-types", "dep:chacha20poly1305", "dep:getrandom", "dep:image", "dep:lopdf", "dep:miniz_oxide", "dep:fastcdc", "dep:blake3", "dep:zstd", "dep:jxl-oxide"]
+# x25519-dalek is the ephemeral key agreement for ADR-0028's device-transfer
+# code; no server ever sees the library key unwrapped.
+shelf = ["sync", "dep:dutiva-types", "dep:chacha20poly1305", "dep:getrandom", "dep:image", "dep:lopdf", "dep:miniz_oxide", "dep:fastcdc", "dep:blake3", "dep:zstd", "dep:jxl-oxide", "dep:x25519-dalek", "dep:web-time"]
 # The `own` place (ADR-0028, decision 14): an S3-compatible client in pure
 # Rust over the core's HTTP layer (SigV4 in `sha2`, HMAC hand-rolled rather
 # than an `hmac` crate for four calls a request), sealed item records and
@@ -226,6 +228,11 @@ zstd = { version = "0.14.5", default-features = false, optional = true }
 # threaded, no rayon.
 jxl-oxide = { version = "0.12.6", default-features = false, optional = true }
 dutiva-jxl = { path = "../dutiva-jxl", optional = true }
+x25519-dalek = { version = "3.0.0", features = ["static_secrets"], optional = true }
+# std::time::Instant panics on wasm32-unknown-unknown; web-time uses the
+# browser's monotonic performance clock there and std elsewhere. Needed for
+# shelf transfer invitations in the browser app.
+web-time = { version = "1.1.0", optional = true }
 
 # On a device: SQLCipher with libtomcrypt (no OpenSSL): rusqlite links
 # `sqlcipher`, which dutiva-sqlcipher builds. bundled_bindings: no bindgen

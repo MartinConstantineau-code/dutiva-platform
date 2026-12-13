@@ -11,11 +11,48 @@ when it and the code disagree, fix one of them in the same change.
 | Key | What it is | Where it lives |
 |---|---|---|
 | Library key `LK` | 256 random bits per library | The platform key store; the recovery code; wrapped for a new device (ADR-0028, decision 3) |
+| Store key `SK` | `BLAKE3.derive_key("dutiva library store v1", LK)` | Derived on use as Library's SQLCipher key; a legacy random platform store key only migrates an older vault once |
 | Dedup key `DK` | `BLAKE3.derive_key("dutiva shelf@2 dedup 2026-11-24", LK)` | Derived on use, never stored |
 | Chunk-key key `CKK` | `BLAKE3.derive_key("dutiva shelf@2 chunk 2026-11-24", LK)` | Derived on use, never stored |
 | File key `FK` | 256 random bits per item | Wrapped under `LK` (`shelf@1` `wrap_file_key`) and stored with the item |
 
 The derive-key contexts are fixed strings. Changing one is a new format.
+
+## Recovery and device-transfer codes
+
+These are the key ceremonies of ADR-0028, decision 3, built in
+`core/dutiva-core/src/shelf_key.rs`. Every code is uppercase base32 with
+the RFC 4648 alphabet and no padding, grouped in five-character chunks
+after its prefix. A decoder accepts whitespace and hyphens for a person
+copying by hand, uppercases letters, and rejects a non-canonical final
+symbol whose unused low bits are not zero.
+
+| Code | Payload after the prefix | Meaning |
+|---|---|---|
+| `DLR1` | `version` (1 byte, `1`) \|\| `LK` (32 bytes) \|\| checksum (4 bytes) | The recovery code. The checksum is the first four bytes of `BLAKE3("dutiva-library-recovery-v1" \|\| LK)`. Anyone who reads it holds the library key. |
+| `DLT1` | `version` (1 byte, `1`) \|\| recipient X25519 public key (32 bytes) | The receiving device's one-time invitation, kept in memory for ten minutes. |
+| `DLT2` | `version` (1 byte, `1`) \|\| sender X25519 public key (32 bytes) \|\| nonce (24 bytes) \|\| sealed `LK` (32 bytes) \|\| Poly1305 tag (16 bytes) | The transfer reply. |
+
+For `DLT2`, sender and recipient each use a fresh X25519 secret. A
+non-contributory shared secret is refused. The XChaCha20-Poly1305 key is
+
+```text
+BLAKE3.derive_key(
+  "dutiva library transfer v1",
+  shared_secret || sender_public || recipient_public
+)
+```
+
+and the associated data is `sender_public || recipient_public`. Neither
+transfer code carries `LK` unwrapped. The invitation itself is public-key
+material, not proof of identity, and authenticated encryption of the reply
+still cannot prove that the sender wrapped the library's true key rather
+than an attacker-chosen one. Each side of the copied path therefore has a
+human check: the invitation check (the first ten base32 symbols after
+`DLT1`, a middle dot, and the final ten) before wrapping, and the transfer
+check (the same encoding of `DLT2`) before accepting. The person compares
+both on the two devices. A reply that does not open is not the
+invitation's one use; successful adoption is.
 
 ## `shelf@1` (built)
 

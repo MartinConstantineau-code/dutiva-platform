@@ -36,6 +36,7 @@ Future<Pumped> pumpApp(
   bool? kept,
   bool canTransform = false,
   bool agentAsked = true,
+  LibraryKeyWriter? saveLibraryKey,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -47,7 +48,13 @@ Future<Pumped> pumpApp(
     ..agentChosen = agentAsked;
   final out = FakeOut();
   final mem = MemoryFiles();
-  final workspace = Workspace(core, mem, out, kept: () async => kept);
+  final workspace = Workspace(
+    core,
+    mem,
+    out,
+    kept: () async => kept,
+    saveLibraryKey: saveLibraryKey ?? (_) async {},
+  );
   await workspace.load();
   if (files.isNotEmpty) {
     await workspace.add([
@@ -125,6 +132,21 @@ void main() {
           expect(find.text(w(LibraryShelf.noCollectionsTitle, french: french)), findsNothing);
         });
 
+        testWidgets('the key screen opens: $name', (tester) async {
+          await pumpApp(tester, size: size, french: french, theme: theme);
+          await tester.tap(find.text(w(LibraryCommon.settings, french: french)).last);
+          await tester.pumpAndSettle();
+          await tap(tester, 'library-key');
+          expect(find.text(w(LibraryCommon.aboutKey, french: french)), findsOneWidget);
+          expect(find.text(w(LibraryCommon.recoveryCode, french: french)), findsWidgets);
+          final addDevice = find.text(w(LibraryCommon.addDevice, french: french));
+          if (addDevice.evaluate().isEmpty) {
+            await tester.scrollUntilVisible(addDevice, 200, scrollable: screenScrollable());
+          }
+          expect(addDevice, findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+
         testWidgets('a file is kept, opened, edited and deleted: $name', (tester) async {
           final p = await pumpApp(
             tester,
@@ -174,11 +196,56 @@ void main() {
     }
   }
 
-  testWidgets('the key notice is agreed to once', (tester) async {
+  testWidgets('the key notice is agreed to once and gives the recovery code', (tester) async {
     final p = await pumpApp(tester, keyRead: false);
     await tap(tester, 'key-agree');
     expect(p.prefs.keyNoticeRead, isTrue);
     expect(find.byKey(const ValueKey('key-notice')), findsNothing);
+    expect(find.text(FakeCore.fakeRecoveryCode), findsOneWidget);
+    await tester.tap(find.text(LibraryCommon.close.en));
+    await tester.pumpAndSettle();
+    expect(find.text(FakeCore.fakeRecoveryCode), findsNothing);
+  });
+
+  testWidgets('recovery and device transfer adopt the key and persist it', (tester) async {
+    final saved = <Uint8List>[];
+    final p = await pumpApp(tester, saveLibraryKey: (key) async => saved.add(key));
+    await tester.tap(find.text(LibraryCommon.settings.en).last);
+    await tester.pumpAndSettle();
+    await tap(tester, 'library-key');
+
+    await tester.enterText(find.byKey(const ValueKey('recovery-input')), FakeCore.fakeRecoveryCode);
+    await tap(tester, 'use-recovery');
+    expect(p.core.keyAdoptions, 1);
+    expect(saved, hasLength(1));
+    expect(find.text(LibraryCommon.recoveryDone.en), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await tapFound(tester, find.text(LibraryCommon.receiveTransfer.en).last);
+    await tester.pumpAndSettle();
+    await tap(tester, 'start-transfer');
+    expect(find.text(FakeCore.fakeInvitation), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('offer-input')), FakeCore.fakeOffer);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('offer-verified')), findsOneWidget);
+    await tap(tester, 'offer-verified');
+    await tap(tester, 'accept-transfer');
+    expect(p.core.keyAdoptions, 2);
+    expect(saved, hasLength(2));
+    expect(find.text(LibraryCommon.transferDone.en), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await tapFound(tester, find.text(LibraryCommon.sendTransfer.en).last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('invitation-input')), FakeCore.fakeInvitation);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('invitation-verified')), findsOneWidget);
+    await tap(tester, 'invitation-verified');
+    await tap(tester, 'make-transfer');
+    expect(find.text(FakeCore.fakeOffer), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('kinds filter the shelf, and a file this device cannot open says so', (tester) async {

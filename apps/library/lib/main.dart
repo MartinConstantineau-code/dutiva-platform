@@ -14,6 +14,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:dutiva_notice/background.dart' show initBackgroundLook;
+import 'package:dutiva_web/web_vault.dart' show replaceWebVaultKey, takeOverVault;
 
 import 'app.dart';
 import 'background_look.dart';
@@ -23,9 +24,10 @@ import 'files.dart';
 import 'web_core.dart';
 import 'workspace.dart';
 
-/// Library's two keys, each under its own name: the products share no
-/// keychain entry (ADR-0002). The store's opens the encrypted database;
-/// the library's opens the items and is never written by the core.
+/// Library's keychain entries stay apart from every other product
+/// (ADR-0002). The store entry is only a migration fallback: the database
+/// key is derived from the library key, so the recovery code opens both
+/// metadata and items after the platform key store is lost.
 const _storeKeyName = 'dutiva.library.db_key.v1';
 const _libraryKeyName = 'dutiva.library.items_key.v1';
 
@@ -64,22 +66,55 @@ Future<void> main() async {
   // The look while the app is closed, scheduled where the member turned it on.
   await initBackgroundLook(backgroundLookDispatcher);
   GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
-  runApp(LibraryApp(boot: _boot(), prefs: prefs, web: kIsWeb));
+  runApp(
+    LibraryApp(
+      boot: _boot(),
+      reboot: _boot,
+      writeLibraryKey: kIsWeb
+          ? (bytes) async {
+              await replaceWebVaultKey('library-items', bytes);
+              // The failed open already holds this window's vault lock. A
+              // reload releases it; the new window takes it cleanly.
+              takeOverVault('library');
+            }
+          : (bytes) => _writeDeviceKey(_libraryKeyName, bytes),
+      prefs: prefs,
+      web: kIsWeb,
+    ),
+  );
+}
+
+Future<void>? _rustInit;
+
+/// The bridge is process-global: opening again after a recovered key must
+/// not initialize it again.
+Future<void> _initRust() async {
+  final running = _rustInit;
+  if (running != null) return running;
+  final starting = RustLibLibrary.init();
+  _rustInit = starting;
+  try {
+    await starting;
+  } on Object {
+    if (identical(_rustInit, starting)) _rustInit = null;
+    rethrow;
+  }
 }
 
 /// Opens the shelf. No project yet (ADR-0028, decision 1): the core opens
 /// with no backend, every item on this device.
 Future<Workspace> _boot() async {
-  await RustLibLibrary.init();
+  await _initRust();
   final LibraryCore core;
   if (kIsWeb) {
-    // The browser keeps the store and both keys its own way (ADR-0008).
+    // The browser keeps the store snapshot and its keys its own way
+    // (ADR-0008); the store key itself is only migration input now.
     core = await openWebCore();
   } else {
     final dir = await getApplicationSupportDirectory();
     core = await LibraryCore.openLibrary(
       dbPath: '${dir.path}/library.db',
-      key: await _deviceKey(_storeKeyName),
+      key: await _legacyStoreKey(),
       libraryKey: await _deviceKey(_libraryKeyName),
     );
   }
@@ -89,23 +124,48 @@ Future<Workspace> _boot() async {
     plainOut(),
     kept: storageKept,
     device: platformDevice(),
+    saveLibraryKey: kIsWeb
+        ? (bytes) => replaceWebVaultKey('library-items', bytes)
+        : (bytes) => _writeDeviceKey(_libraryKeyName, bytes),
   );
   await workspace.load();
   workspace.startRecompaction();
   return workspace;
 }
 
+/// Writes a recovered or transferred 32-byte key to the platform's secure
+/// store, in the same form `_deviceKey` reads.
+Future<void> _writeDeviceKey(String name, Uint8List bytes) async {
+  if (bytes.length != 32) throw ArgumentError.value(bytes.length, 'bytes', 'key_length');
+  const storage = FlutterSecureStorage();
+  final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  await storage.write(key: name, value: hex);
+}
+
+/// A platform-store key's bytes, or null when its text is not 32 bytes of hex.
+Uint8List? _keyFromHex(String? hex) {
+  if (hex == null || !RegExp('^[0-9a-fA-F]{64}\$').hasMatch(hex)) return null;
+  return Uint8List.fromList(
+    List.generate(32, (i) => int.parse(hex.substring(i * 2, i * 2 + 2), radix: 16)),
+  );
+}
+
+/// The pre-migration store key if this device already has one. Absent or
+/// corrupt bytes are not rewritten: a migrated vault does not need them,
+/// and a random stand-in cannot open a legacy vault either.
+Future<Uint8List> _legacyStoreKey() async {
+  final key = _keyFromHex(await const FlutterSecureStorage().read(key: _storeKeyName));
+  return key ?? Uint8List(32);
+}
+
 /// A 32-byte key made once per install, kept only in the platform's
 /// secure store.
 Future<Uint8List> _deviceKey(String name) async {
   const storage = FlutterSecureStorage();
-  var hex = await storage.read(key: name);
-  if (hex == null || hex.length != 64) {
-    final rng = Random.secure();
-    hex = List.generate(32, (_) => rng.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
-    await storage.write(key: name, value: hex);
-  }
-  return Uint8List.fromList(
-    List.generate(32, (i) => int.parse(hex!.substring(i * 2, i * 2 + 2), radix: 16)),
-  );
+  final kept = _keyFromHex(await storage.read(key: name));
+  if (kept != null) return kept;
+  final rng = Random.secure();
+  final hex = List.generate(32, (_) => rng.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+  await storage.write(key: name, value: hex);
+  return _keyFromHex(hex)!;
 }

@@ -38,6 +38,11 @@ class AddResult {
 }
 
 Future<bool?> _deviceKept() async => null;
+Future<void> _keepNoLibraryKey(Uint8List key) async {}
+
+/// Writes the library key into the platform's key store after recovery or
+/// device transfer.
+typedef LibraryKeyWriter = Future<void> Function(Uint8List key);
 
 class Workspace extends ChangeNotifier implements AssistantHost {
   /// The one kind Library lets run without asking: tidying.
@@ -48,6 +53,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     this.files,
     this.out, {
     this.kept = _deviceKept,
+    this.saveLibraryKey = _keepNoLibraryKey,
     this.device = const UnknownDevice(),
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now {
@@ -71,6 +77,9 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   /// Whether the platform keeps the library (`storageKept`).
   final Future<bool?> Function() kept;
+
+  /// Persists an adopted library key in the platform's key store.
+  final LibraryKeyWriter saveLibraryKey;
 
   List<ShelfItem> items = const [];
   List<ShelfCollection> collections = const [];
@@ -124,6 +133,39 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     agent = await core.agentSettings();
     proposals = await core.agentProposals();
     notifyListeners();
+  }
+
+  // ── the library key ───────────────────────────────────────────────
+
+  /// The recovery code for the person's own key. It is shown only when
+  /// they ask; nothing writes it down for them.
+  Future<String> recoveryCode() => core.recoveryCode();
+
+  /// Adopts a recovery code in this empty library and persists it for
+  /// later opens. Decoding is the core's rule; the platform only stores
+  /// the bytes it already trusts itself with at open time.
+  Future<void> adoptRecoveryCode(String code) async {
+    final bytes = await core.recoveryKeyBytes(code);
+    // The platform key is replaced only after the core accepts the vault:
+    // a valid code for another library must never strand this one's key.
+    await core.adoptRecoveryCode(code);
+    await saveLibraryKey(bytes);
+    await refresh();
+  }
+
+  /// Starts this empty library receiving its key from another device.
+  Future<String> transferBegin() => core.transferBegin();
+
+  /// Wraps this library's key for another device's invitation.
+  Future<String> transferOffer(String invitation) => core.transferOffer(invitation);
+
+  /// Accepts the transfer reply, then persists the adopted key by decoding
+  /// the core's own recovery encoding of it.
+  Future<void> transferAccept(String offer) async {
+    await core.transferAccept(offer);
+    final code = await core.recoveryCode();
+    await saveLibraryKey(await core.recoveryKeyBytes(code));
+    await refresh();
   }
 
   /// Records the person's answer to keeping PNGs as their pixels.

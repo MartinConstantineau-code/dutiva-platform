@@ -197,6 +197,38 @@ impl LibraryCore {
             .map(Self)
             .map_err(Into::into)
     }
+    /// The library key encoded as the person's recovery code.
+    pub fn shelf_recovery_code(&self) -> Result<String, Failure> {
+        Ok(self.0.shelf_recovery_code()?)
+    }
+
+    /// Decodes a recovery code for the platform's key store before opening
+    /// a vault whose key was lost.
+    pub fn shelf_recovery_key_bytes(code: String) -> Result<Vec<u8>, Failure> {
+        Ok(DutivaLibraryCore::shelf_recovery_key_bytes(&code)?.to_vec())
+    }
+
+    /// Adopts a recovery code's key in this empty vault.
+    pub fn shelf_adopt_recovery_code(&self, code: String) -> Result<(), Failure> {
+        Ok(self.0.shelf_adopt_recovery_code(&code)?)
+    }
+
+    /// Starts receiving the library key on this device; the code is the
+    /// receiving device's one-time invitation.
+    pub fn shelf_transfer_begin(&self) -> Result<String, Failure> {
+        Ok(self.0.shelf_transfer_begin()?)
+    }
+
+    /// Wraps this device's library key for a receiving device's invitation.
+    pub fn shelf_transfer_offer(&self, invitation: String) -> Result<String, Failure> {
+        Ok(self.0.shelf_transfer_offer(&invitation)?)
+    }
+
+    /// Opens a transfer reply on the receiving device and adopts its key.
+    pub fn shelf_transfer_accept(&self, offer: String) -> Result<(), Failure> {
+        Ok(self.0.shelf_transfer_accept(&offer)?)
+    }
+
     /// The vault's bytes at rest, still encrypted, every change in them,
     /// for the browser to keep between visits (ADR-0008).
     pub fn vault_snapshot(&self) -> Result<Vec<u8>, Failure> {

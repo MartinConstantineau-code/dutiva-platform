@@ -23,15 +23,47 @@ It starts empty; no app ships a demo in any build.
 
 ## The keys, and where the bytes are
 
-- **Two keys of its own**, made once per install: the store's (it opens
-  `library.db`, as every app's store key does) and the library's (it
-  opens the items). On a device both live in the platform's secure store
-  (`dutiva.library.db_key.v1`, `dutiva.library.items_key.v1`); in a
-  browser both are 32 random bytes wrapped by a non-extractable WebCrypto
-  key (`dutiva_web`'s `openWebVault` for the store, `webVaultKey('library-items')`
-  for the library's). The core holds the library key in memory and never
-  writes it; a different key is refused (`wrong_key`) before anything is
-  read.
+- **The library key is the root key**, made once per install. It opens
+  the items, and the SQLCipher store key is derived from it with
+  `BLAKE3.derive_key("dutiva library store v1", library key)`, so the
+  recovery code below really is enough for both metadata and items. On a
+  device it lives in the platform's secure store
+  (`dutiva.library.items_key.v1`); in a browser it is 32 random bytes
+  wrapped by a non-extractable WebCrypto key as
+  `webVaultKey('library-items')`. `dutiva.library.db_key.v1` on a device,
+  and the browser vault's own wrapped key, are only migration fallbacks
+  for vaults written before derivation; `Store::rekey` moves such a vault
+  once the library key proves itself, then the fallback is no longer
+  needed. The core holds the library key in memory and never writes it; a
+  different key is refused (`wrong_key`) before anything is read.
+- **Recovery and a second device** (ADR-0028, decision 3; the core's
+  `shelf_key.rs`, the app's `key.dart`): agreeing to the first-use key
+  notice shows the recovery code once, and Settings can show it again.
+  The code is the library key itself in grouped, versioned base32 with a
+  checksum (`DLR1`), so anyone who reads it can open the library. It can
+  be adopted only in an entirely empty vault: the core never rewrites
+  files another key made. When the platform key no longer opens the
+  vault, the opening error offers the recovery code, validates its form
+  in the core, writes it back to the platform key store and opens again (a
+  browser reloads so the failed window's vault lock is released).
+  **Add a device** is a two-device ceremony with no server: the new,
+  empty device makes a ten-minute one-time X25519 invitation (`DLT1`),
+  the device holding the library wraps the library key to it in a
+  transfer code (`DLT2`), and the new device opens and adopts it. QR
+  scanning uses `mobile_scanner` on Android, iOS and browsers with their
+  own BarcodeDetector (camera permission declared on Android and
+  localized on iOS). A browser never loads the plugin's third-party
+  scanner script; Linux and browsers without the native detector use
+  paste, as every platform also can. Because either copied code can be
+  substituted — a copied invitation can steal the wrapping destination,
+  and a copied reply can carry an attacker-chosen key — both sides show
+  short invitation and transfer checks. The sending device cannot make
+  the transfer, and the receiving device cannot accept it, until the
+  person confirms that they match. A mistyped or wrong reply does not
+  consume the invitation; a successful adoption does. `Workspace` writes
+  the adopted key back to the platform store;
+  on the web that is `replaceWebVaultKey`, the shared vault store's
+  explicit key replacement, which refuses a passkey-wrapped record.
 - **The core seals and opens; the app keeps files by name** (`files.dart`).
   A new item is `shelf@2`: each 1 MiB slice of the picked file goes to the
   core, which hands back the chunks new to the library (`<id>.chunk`); the
@@ -99,9 +131,10 @@ On a computer each place has an address and a tab title
   each card with its thumbnail or its kind's icon and a bar for how far
   through it is. Before anything is added, the key's notice says what
   end-to-end encryption costs (decision 3): Dutiva can't open the files or
-  reset the key, and losing this device or its key loses them; in a
-  browser, its storage limits and clearing the site's data. Read once
-  (`library.key_notice`), it moves to Settings. **Add files** picks any
+  reset the key, and losing every device and the recovery code loses them;
+  in a browser, its storage limits and clearing the site's data. Read once
+  (`library.key_notice`), it moves to Settings, and the recovery code is
+  shown for keeping. **Add files** picks any
   number; each is encrypted chunk by chunk with its progress shown, and a
   file that fails leaves nothing behind, and a file no item owns (an
   import the app was closed during) is removed when the app opens. In a
@@ -136,7 +169,8 @@ On a computer each place has an address and a tab title
 - **Settings** (`settings.dart`): what the device holds ("5 items ·
   6.6 MB", "5 éléments · 6,6 Mo"), Recently deleted (restore, or delete
   for good after one question), Your own storage (the setup and manage
-  screen above), the key's notice, theme, language, and the
+  screen above), the key's notice and the key screen (recovery and
+  adding a device), theme, language, and the
   sensory and access settings every app has. Under what the device holds
   it says what that takes after compression and duplicates kept once
   (`ShelfUsage.stored`, the core's count). Where the build repacks
@@ -244,14 +278,17 @@ from the whole decrypted copy).
 
 ## Tests
 
-53 tests (`apps/library/test/app_test.dart`) over `FakeCore` (an
-in-memory `CorePort` whose sealing is the identity) and `MemoryFiles`:
+62 widget tests (`apps/library/test`, the matrix-expanded cases
+included) over `FakeCore` (an in-memory `CorePort` whose sealing is the
+identity) and `MemoryFiles`:
 every place at phone and laptop sizes, in English and French, light and
 dark; a file kept, opened, edited, saved as a copy, deleted and brought
 back; kinds; a file this device can't open; a book by chapter; collections
 and their names; search; Recently deleted; settings; sizes and times in
 each language; the warning when the browser hasn't promised to keep
-the library; a file no item owns removed on open; the PNG switch only
+the library; the key screen at each size, language and theme, the first-use
+recovery code, and recovery/transfer adoption persisting the platform key;
+a file no item owns removed on open; the PNG switch only
 where the build repacks, in each language; a JPEG kept as JPEG XL read
 whole through the core; recompaction waiting for charging, an unmetered
 network and two idle minutes, writing and reporting what the core hands
@@ -270,7 +307,9 @@ ignored `live_round_trip`) and from Kotlin and Swift through UniFFI.
 `android/` (store ID `ca.dutiva.library`, permanent once published; the
 build file follows Invest's: the NDK the Rust core is built with, Android
 8.0 and up, the upload key from `android/key.properties` or
-`DUTIVA_UPLOAD_*`, nothing backed up). The app's shared
+`DUTIVA_UPLOAD_*`, nothing backed up). Android declares the camera only for
+scanning transfer codes (the feature optional); iOS's purpose string is
+localized in English and French through `InfoPlist.strings`. The app's shared
 `cargokit.properties` passes `--no-default-features --features
 library` to the Android bridge in every build type, the same
 typed-stub product build as the web

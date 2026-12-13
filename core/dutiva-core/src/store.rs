@@ -224,6 +224,22 @@ impl Store {
         Ok(())
     }
 
+    /// Changes the key this database is encrypted under. `SQLCipher` rewrites
+    /// the file; the connection then uses the new key.
+    ///
+    /// # Errors
+    /// Any SQLite failure.
+    pub fn rekey(&self, key: &[u8; 32]) -> Result<()> {
+        self.conn
+            .execute_batch(&format!("PRAGMA rekey = \"x'{}'\";", hex(key)))?;
+        self.conn
+            .query_row("SELECT count(*) FROM sqlite_master", [], |r| {
+                r.get::<_, i64>(0)
+            })
+            .map_err(|_| CoreError::StoreLocked)?;
+        Ok(())
+    }
+
     /// Reads a meta value.
     ///
     /// # Errors
@@ -557,6 +573,53 @@ mod tests {
         assert!(!raw.windows(5).any(|w| w == b"hello"));
         assert!(!raw.starts_with(b"SQLite format 3"));
         drop(s);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn rekey_moves_the_file_to_the_new_key() {
+        let dir = std::env::temp_dir().join(format!("dutiva-core-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("rekey.db");
+        let old = [3; 32];
+        let new = [4; 32];
+        {
+            let store = Store::open(&path, &old).unwrap();
+            store
+                .conn
+                .execute_batch("CREATE TABLE t (v TEXT); INSERT INTO t VALUES ('kept');")
+                .unwrap();
+            store.rekey(&new).unwrap();
+
+            // A crash immediately after rekeying can leave the live WAL
+            // beside the database. That state, copied before the closing
+            // checkpoint, must still open under only the new key.
+            let crash = dir.join("crash.db");
+            std::fs::copy(&path, &crash).unwrap();
+            for ext in ["wal", "shm"] {
+                let from = dir.join(format!("rekey.db-{ext}"));
+                if from.exists() {
+                    std::fs::copy(&from, dir.join(format!("crash.db-{ext}"))).unwrap();
+                }
+            }
+            let copied = Store::open(&crash, &new).unwrap();
+            let v: String = copied
+                .conn
+                .query_row("SELECT v FROM t", [], |r| r.get(0))
+                .unwrap();
+            assert_eq!(v, "kept");
+        }
+        assert!(matches!(
+            Store::open(&path, &old),
+            Err(CoreError::StoreLocked)
+        ));
+        let back = Store::open(&path, &new).unwrap();
+        let v: String = back
+            .conn
+            .query_row("SELECT v FROM t", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(v, "kept");
+        drop(back);
         let _ = std::fs::remove_dir_all(dir);
     }
 

@@ -785,6 +785,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_install_memory_embedding_model(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_library_recovery_key_bytes(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_lipsync_line_key(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_lipsync_spoken_form(
@@ -1501,6 +1503,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_agent_unmute(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_adopt_recovery_code(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_book_chapters(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_collections(
@@ -1559,6 +1563,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_recompact_kept(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_recovery_code(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_restore(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_save_collection(
@@ -1584,6 +1590,12 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_sweep(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_thumbnail(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_transfer_accept(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_transfer_begin(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_transfer_offer(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_update(
     ): Int
@@ -3554,6 +3566,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_agent_unmute(`ptr`: Long,`action`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_adopt_recovery_code(`ptr`: Long,`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_book_chapters(`ptr`: Long,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_collections(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
@@ -3612,6 +3626,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_recompact_kept(`ptr`: Long,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_recovery_code(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_restore(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_save_collection(`ptr`: Long,`id`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -3637,6 +3653,12 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_sweep(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_thumbnail(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_transfer_accept(`ptr`: Long,`offer`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_transfer_begin(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_transfer_offer(`ptr`: Long,`invitation`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_update(`ptr`: Long,`id`: RustBuffer.ByValue,`edit`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
@@ -4956,6 +4978,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_install_memory_embedding_model(`tokenizerBytes`: RustBuffer.ByValue,`modelBytes`: RustBuffer.ByValue,`configBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_func_library_recovery_key_bytes(`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_lipsync_line_key(`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_lipsync_spoken_form(`caption`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -5181,6 +5205,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_install_memory_embedding_model() and 0xFFFF) != 56144) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_library_recovery_key_bytes() and 0xFFFF) != 38733) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_lipsync_line_key() and 0xFFFF) != 41736) {
@@ -6257,6 +6284,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_agent_unmute() and 0xFFFF) != 20562) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_adopt_recovery_code() and 0xFFFF) != 3605) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_book_chapters() and 0xFFFF) != 61950) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -6344,6 +6374,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_recompact_kept() and 0xFFFF) != 38456) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_recovery_code() and 0xFFFF) != 28447) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_restore() and 0xFFFF) != 31438) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -6381,6 +6414,15 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_thumbnail() and 0xFFFF) != 41939) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_transfer_accept() and 0xFFFF) != 65104) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_transfer_begin() and 0xFFFF) != 39387) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_transfer_offer() and 0xFFFF) != 55621) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_update() and 0xFFFF) != 38810) {
@@ -8207,7 +8249,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_investcore_preview() and 0xFFFF) != 39410) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_librarycore_open() and 0xFFFF) != 7121) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_librarycore_open() and 0xFFFF) != 38799) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_device() and 0xFFFF) != 22297) {
@@ -18365,6 +18407,11 @@ public interface LibraryCoreInterface {
     fun `agentUnmute`(`action`: kotlin.String): AgentSettings
 
     /**
+     * Adopts a recovery code's key in this empty vault.
+     */
+    fun `shelfAdoptRecoveryCode`(`code`: kotlin.String)
+
+    /**
      * A book's chapters, from its whole file.
      */
     fun `shelfBookChapters`(`bytes`: kotlin.ByteArray): List<ShelfChapter>
@@ -18529,6 +18576,11 @@ public interface LibraryCoreInterface {
     fun `shelfRecompactKept`(`name`: kotlin.String)
 
     /**
+     * The library key encoded as the person's recovery code.
+     */
+    fun `shelfRecoveryCode`(): kotlin.String
+
+    /**
      * Brings an item back from Recently deleted.
      */
     fun `shelfRestore`(`id`: kotlin.String)
@@ -18595,6 +18647,22 @@ public interface LibraryCoreInterface {
      * An item's thumbnail (a JPEG), if it has one.
      */
     fun `shelfThumbnail`(`id`: kotlin.String): kotlin.ByteArray?
+
+    /**
+     * Opens a transfer reply on the receiving device and adopts its key.
+     */
+    fun `shelfTransferAccept`(`offer`: kotlin.String)
+
+    /**
+     * Starts receiving the library key on this device; the code is the
+     * receiving device's one-time invitation.
+     */
+    fun `shelfTransferBegin`(): kotlin.String
+
+    /**
+     * Wraps this device's library key for a receiving device's invitation.
+     */
+    fun `shelfTransferOffer`(`invitation`: kotlin.String): kotlin.String
 
     /**
      * Changes an item's title, tags, notes and author.
@@ -19030,6 +19098,23 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
     }
     )
     }
+
+
+
+    /**
+     * Adopts a recovery code's key in this empty vault.
+     */
+    @Throws(DutivaException::class)override fun `shelfAdoptRecoveryCode`(`code`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_adopt_recovery_code(
+        it,
+
+        FfiConverterString.lower(`code`),_status)
+}
+    }
+
 
 
 
@@ -19577,6 +19662,23 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
 
 
     /**
+     * The library key encoded as the person's recovery code.
+     */
+    @Throws(DutivaException::class)override fun `shelfRecoveryCode`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_recovery_code(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
      * Brings an item back from Recently deleted.
      */
     @Throws(DutivaException::class)override fun `shelfRestore`(`id`: kotlin.String)
@@ -19815,6 +19917,59 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
 
 
     /**
+     * Opens a transfer reply on the receiving device and adopts its key.
+     */
+    @Throws(DutivaException::class)override fun `shelfTransferAccept`(`offer`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_transfer_accept(
+        it,
+
+        FfiConverterString.lower(`offer`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Starts receiving the library key on this device; the code is the
+     * receiving device's one-time invitation.
+     */
+    @Throws(DutivaException::class)override fun `shelfTransferBegin`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_transfer_begin(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Wraps this device's library key for a receiving device's invitation.
+     */
+    @Throws(DutivaException::class)override fun `shelfTransferOffer`(`invitation`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_shelf_transfer_offer(
+        it,
+
+        FfiConverterString.lower(`invitation`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
      * Changes an item's title, tags, notes and author.
      */
     @Throws(DutivaException::class)override fun `shelfUpdate`(`id`: kotlin.String, `edit`: ShelfEdit): ShelfItem {
@@ -19858,10 +20013,13 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
     companion object {
 
     /**
-     * Opens Dutiva Library with its store key and item key.
+     * Opens Dutiva Library. `key` is the legacy random store key used only
+     * to migrate a pre-derivation vault; its SQLCipher key is derived from
+     * `library_key` after that.
      *
      * # Errors
-     * `StoreLocked` for a wrong or malformed key.
+     * `StoreLocked` for a malformed key or a legacy store key that does not
+     * open its vault; `InvalidShelf` `wrong_key` for the wrong library key.
      */
     @Throws(DutivaException::class) fun `open`(`dbPath`: kotlin.String, `key`: kotlin.ByteArray, `libraryKey`: kotlin.ByteArray): LibraryCore {
             return FfiConverterTypeLibraryCore.lift(
@@ -82614,6 +82772,25 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
         FfiConverterByteArray.lower(`configBytes`),_status)
 }
 
+
+
+        /**
+         * Decodes a Library recovery code for the platform's key store before
+         * opening a vault whose key was lost.
+         *
+         * # Errors
+         * `InvalidShelf` `bad_code` when the code is malformed or mistyped.
+         */
+    @Throws(DutivaException::class) fun `libraryRecoveryKeyBytes`(`code`: kotlin.String): kotlin.ByteArray {
+            return FfiConverterByteArray.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_library_recovery_key_bytes(
+
+
+        FfiConverterString.lower(`code`),_status)
+}
+    )
+    }
 
 
         /**

@@ -41,6 +41,13 @@ dependencies:
   path_provider: ^2.1.6
   # Language, theme and access, kept between visits.
   shared_preferences: ^2.5.6
+  # Shows device-transfer codes and scans them on the other device; both
+  # are how the wrapped library key moves without a server (ADR-0028,
+  # decision 3). `mobile_scanner` (current stable) scans on Android, iOS
+  # and browsers with their own barcode detector; `qr_flutter` (current
+  # stable) renders the codes. Linux and other browsers keep the paste path.
+  mobile_scanner: ^7.5.1
+  qr_flutter: ^4.1.0
   # Plays video and audio (ADR-0028, decision 6): the platform's own
   # player, from a decrypted copy (a Blob in a browser).
   video_player: ^2.11.1
