@@ -10,6 +10,7 @@ import { liveDeps } from '../_shared/deps.ts'
 import { checkTier } from '../_shared/engine.ts'
 import { fail, isUuid, json } from '../_shared/http.ts'
 import { gate, type GateAsset, type Proof } from '../_shared/probe.ts'
+import { finishProbe, reserveProbe } from '../_shared/probeAudit.ts'
 import { secretEquals } from '../_shared/secretEqual.ts'
 
 Deno.serve(async (req) => {
@@ -41,29 +42,26 @@ Deno.serve(async (req) => {
     a.id,
   )
   const tier = checkTier(String(body.check_kind))
-  const { data: budget } = await deps.admin.rpc('sentinel_probe_budget', {
-    p_org: a.organization_id,
-    p_asset: a.id,
-    p_tier: tier,
-  })
-  const b = (budget ?? {}) as Record<string, number>
-  const reason = gate({
-    asset: a as unknown as GateAsset,
-    ceiling: Number((org as Record<string, unknown>)?.scan_max_tier ?? 0),
-    tier,
-    proofs: (proofs ?? []) as unknown as Proof[],
-    budget: { assetHour: b.asset_hour ?? 0, orgDay: b.org_day ?? 0 },
-    now: new Date(),
-  })
-  await deps.admin.from('sentinel_probe_runs').insert({
+  const reservation = await reserveProbe(deps.admin, {
     organization_id: a.organization_id,
     asset_id: a.id,
     tier,
     target: a.identifier,
     actor: 'sweep',
-    status: reason ? 'refused' : 'ok',
+  })
+  if ('error' in reservation) return withCors(req, fail('write_failed', 500))
+  const reason = gate({
+    asset: a as unknown as GateAsset,
+    ceiling: Number((org as Record<string, unknown>)?.scan_max_tier ?? 0),
+    tier,
+    proofs: (proofs ?? []) as unknown as Proof[],
+    budget: reservation.reservation.budget,
+    now: new Date(),
+  })
+  await finishProbe(deps.admin, reservation.reservation.id, {
+    status: reason ? 'refused' : 'failed',
     reason,
-    detail: { smoke: true },
+    detail: { smoke: true, contacted: false },
     duration_ms: 0,
   })
   return withCors(req, json({ allowed: reason === null, reason }))

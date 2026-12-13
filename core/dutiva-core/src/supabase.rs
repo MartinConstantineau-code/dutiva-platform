@@ -393,9 +393,21 @@ impl Remote for Supabase {
         feature = "careers_core"
     ))]
     fn patch_rows(&self, access_token: &str, path: &str, fields: &Value) -> Result<()> {
-        let (status, body) =
-            self.write(true, path, access_token, fields, Some("return=minimal"))?;
-        write_status_any(status, &body)
+        // Sentinel treats a zero-row patch as a refusal, not success: without
+        // representation PostgREST answers 200 whether RLS hid the row or the
+        // update landed, which would silently drop an estate change.
+        let sentinel = self.domain == "sentinel";
+        let prefer = if sentinel {
+            "return=representation"
+        } else {
+            "return=minimal"
+        };
+        let (status, body) = self.write(true, path, access_token, fields, Some(prefer))?;
+        write_status_any(status, &body)?;
+        if sentinel && body.as_array().is_some_and(Vec::is_empty) {
+            return Err(CoreError::Rejected("not_found".into()));
+        }
+        Ok(())
     }
 
     #[cfg(any(
@@ -460,6 +472,7 @@ impl Remote for Supabase {
         let path = match self.domain {
             "invest" => "/auth/v1/otp?redirect_to=https%3A%2F%2Finvest.dutiva.ca%2Fapp",
             "careers" => "/auth/v1/otp?redirect_to=https%3A%2F%2Fcareers.dutiva.ca%2Fapp",
+            "sentinel" => "/auth/v1/otp?redirect_to=https%3A%2F%2Fsentinel.dutiva.ca%2Fapp",
             _ => "/auth/v1/otp",
         };
         let mut body = json!({ "email": email, "create_user": self.open_signup() });
@@ -2756,7 +2769,7 @@ fn query_value(v: &str) -> String {
 mod tests {
     use super::*;
 
-    #[cfg(feature = "memory")]
+    #[cfg(any(feature = "memory", feature = "sentinel_workspace"))]
     fn serve_once(
         status: u16,
         response: &Value,
@@ -2803,6 +2816,21 @@ mod tests {
             tx.send((request, body)).unwrap();
         });
         (url, rx)
+    }
+
+    #[cfg(feature = "sentinel_workspace")]
+    #[test]
+    fn a_sentinel_sign_in_email_lands_in_the_sentinel_app() {
+        let (url, rx) = serve_once(200, &json!({}));
+        let remote = Supabase::sentinel(&url, "anon");
+        crate::remote::Remote::request_code(&remote, "ada@maple.ca").unwrap();
+        let (request, _) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert!(
+            request.starts_with(
+                "POST /auth/v1/otp?redirect_to=https%3A%2F%2Fsentinel.dutiva.ca%2Fapp HTTP/1.1"
+            ),
+            "{request}"
+        );
     }
 
     #[cfg(feature = "memory")]
@@ -2918,6 +2946,21 @@ mod tests {
                 "select list is not one URI-safe query part: {select}"
             );
         }
+    }
+
+    #[cfg(feature = "sentinel_workspace")]
+    #[test]
+    fn a_sentinel_patch_that_touches_no_row_is_refused() {
+        let (url, _rx) = serve_once(200, &json!([]));
+        let remote = Supabase::sentinel(&url, "anon");
+        let err = remote
+            .patch_rows(
+                "token",
+                "/rest/v1/sentinel_assets?id=eq.gone",
+                &json!({ "note": "x" }),
+            )
+            .unwrap_err();
+        assert!(matches!(err, CoreError::Rejected(code) if code == "not_found"));
     }
 
     #[test]

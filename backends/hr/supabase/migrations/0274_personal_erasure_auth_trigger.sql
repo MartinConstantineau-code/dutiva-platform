@@ -10,9 +10,11 @@
 --
 -- Rollback:
 --   drop trigger if exists personal_account_erasure_rows on auth.users;
---   drop function if exists auth.delete_personal_account_rows_trigger();
+--   drop function if exists public.delete_personal_account_rows_trigger();
 
-create or replace function auth.delete_personal_account_rows_trigger()
+-- Hosted Supabase reserves the auth schema: triggers may be attached to
+-- auth.users, but user-defined functions must live outside it.
+create or replace function public.delete_personal_account_rows_trigger()
 returns trigger
 language plpgsql
 security definer
@@ -24,10 +26,10 @@ begin
 end;
 $$;
 
-revoke all on function auth.delete_personal_account_rows_trigger()
+revoke all on function public.delete_personal_account_rows_trigger()
   from public, anon, authenticated, service_role;
 
 drop trigger if exists personal_account_erasure_rows on auth.users;
 create trigger personal_account_erasure_rows
   before delete on auth.users
-  for each row execute function auth.delete_personal_account_rows_trigger();
+  for each row execute function public.delete_personal_account_rows_trigger();

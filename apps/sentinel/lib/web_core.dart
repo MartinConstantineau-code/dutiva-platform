@@ -8,17 +8,21 @@ import 'package:dutiva_web/web_vault.dart';
 export 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
 
 /// Opens Sentinel's core in the browser.
-Future<SentinelCore> openWebCore({required String supabaseUrl, required String anonKey}) =>
-    openProductWebVault<SentinelCore>(
-      name: 'sentinel',
-      dbPath: '/sentinel.db',
-      open: (dbPath, key) => SentinelCore.openSentinel(
-        dbPath: dbPath,
-        key: key,
-        supabaseUrl: supabaseUrl,
-        anonKey: anonKey,
-      ),
-      restore: (path, bytes) => SentinelCore.restoreVaultSnapshot(dbPath: path, bytes: bytes),
-      snapshot: (core) => core.vaultSnapshot(),
-      changes: (core) => core.vaultChanges(),
-    );
+Future<SentinelCore> openWebCore({
+  required String supabaseUrl,
+  required String anonKey,
+  bool takeOver = false,
+}) => openProductWebVault<SentinelCore>(
+  name: 'sentinel',
+  dbPath: '/sentinel.db',
+  takeOver: takeOver,
+  open: (dbPath, key) => SentinelCore.openSentinel(
+    dbPath: dbPath,
+    key: key,
+    supabaseUrl: supabaseUrl,
+    anonKey: anonKey,
+  ),
+  restore: (path, bytes) => SentinelCore.restoreVaultSnapshot(dbPath: path, bytes: bytes),
+  snapshot: (core) => core.vaultSnapshot(),
+  changes: (core) => core.vaultChanges(),
+);

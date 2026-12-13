@@ -61,6 +61,7 @@ abstract interface class CorePort {
   Future<String?> signedInEmail();
   Future<void> requestCode(String email);
   Future<void> verifyCode(String email, String code);
+  Future<void> acceptLink(String url);
 
   /// Erases this device's copy of the estate.
   Future<void> signOut();
@@ -205,6 +206,8 @@ class BridgeCore implements CorePort {
   Future<void> requestCode(String email) => _core.requestCode(email: email);
   @override
   Future<void> verifyCode(String email, String code) => _core.verifyCode(email: email, code: code);
+  @override
+  Future<void> acceptLink(String url) => _core.acceptLink(url: url);
   @override
   Future<void> signOut() => _core.signOut();
   @override

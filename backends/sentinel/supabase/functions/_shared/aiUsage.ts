@@ -51,6 +51,26 @@ export interface ClaimInput {
   operation: string
   routeKey: string
   policy?: Policy
+  reserveTokens?: number
+}
+
+/** A conservative reservation for the prompt and completion before the
+    provider reports usage. Images cost a fixed vision allowance here rather
+    than treating their base64 bytes as text. */
+export function estimateReservedTokens(messages: UpstreamMessage[], maxTokens: number): number {
+  let chars = 0
+  let images = 0
+  for (const message of messages) {
+    if (typeof message.content === 'string') {
+      chars += message.content.length
+      continue
+    }
+    for (const part of message.content) {
+      if (part.type === 'text') chars += part.text.length
+      if (part.type === 'image_url') images += 1
+    }
+  }
+  return Math.ceil(chars / 4) + images * 1024 + Math.max(0, Math.trunc(maxTokens)) + 256
 }
 
 export async function claimUsage(deps: Deps, input: ClaimInput): Promise<Claim> {
@@ -66,6 +86,7 @@ export async function claimUsage(deps: Deps, input: ClaimInput): Promise<Claim> 
       p_daily_limit: envInt(deps, 'SENTINEL_AI_DAILY_REQUEST_LIMIT', 200),
       p_daily_token_limit: envInt(deps, 'SENTINEL_AI_DAILY_TOKEN_LIMIT', 400_000),
       p_platform_daily_limit: envInt(deps, 'SENTINEL_AI_PLATFORM_DAILY_LIMIT', 5_000),
+      p_reserved_tokens: Math.max(0, Math.trunc(input.reserveTokens ?? 0)),
     })
     if (error) return { kind: 'unavailable' }
     const v = (data ?? {}) as Record<string, unknown>

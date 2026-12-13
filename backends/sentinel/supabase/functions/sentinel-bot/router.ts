@@ -312,7 +312,9 @@ async function deleteAccount(deps: Deps, userId: string): Promise<Response> {
       .eq('organization_id', m.organization_id).eq('role', 'owner')
     if (((owners ?? []) as Row[]).length <= 1) return fail('last_owner', 409)
   }
-  const { error } = await deps.admin.auth.admin.deleteUser(userId)
+  const { data, error } = await deps.admin.rpc('sentinel_delete_account', { p_user: userId })
   if (error) return fail('delete_failed', 500)
+  const code = (data as Row | null)?.error
+  if (code) return fail(String(code), code === 'last_owner' ? 409 : 404)
   return json({ deleted: true })
 }

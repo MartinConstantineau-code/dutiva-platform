@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from datetime import date
 try:
     import tomllib
 except ModuleNotFoundError:  # Python < 3.11 on a developer machine; CI uses 3.13.
@@ -21,6 +22,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+ACCEPTANCES = ROOT / "tool/osv-unmaintained-acceptances.json"
 
 
 def add(packages: set[tuple[str, str, str]], ecosystem: str, name: str, version: str) -> None:
@@ -133,12 +135,25 @@ def vulnerability_details(vulnerability_id: str) -> dict:
         return {}
 
 
+def accepted_unmaintained() -> set[tuple[str, str, str]]:
+    if not ACCEPTANCES.exists():
+        return set()
+    today = date.today().isoformat()
+    accepted = set()
+    for item in json.loads(ACCEPTANCES.read_text()).get("acceptances", []):
+        if item.get("review_after", "") >= today:
+            accepted.add((item.get("id", ""), item.get("package", ""), item.get("version", "")))
+    return accepted
+
+
 def main() -> int:
     packages = sorted(collect())
     if not packages:
         print("osv: no locked packages found", file=sys.stderr)
         return 2
 
+    accepted = accepted_unmaintained()
+    accepted_seen: list[str] = []
     findings: list[str] = []
     informational: list[str] = []
     for start in range(0, len(packages), 400):
@@ -159,12 +174,20 @@ def main() -> int:
                     (item.get("database_specific") or {}).get("informational") == "unmaintained"
                     for item in affected
                 )
-                if informational_only:
+                key = (vulnerability.get("id", ""), package[1], package[2])
+                if informational_only and key in accepted:
+                    accepted_seen.append(line)
+                elif informational_only:
                     informational.append(line)
                 else:
                     findings.append(line)
 
     print(f"osv: scanned {len(packages)} locked packages")
+    if accepted_seen:
+        print(
+            "osv: accepted unmaintained advisories: "
+            f"{len(accepted_seen)} (tool/osv-unmaintained-acceptances.json)"
+        )
     for line in informational:
         print(f"osv: informational, not release-blocking: {line}")
     if findings:

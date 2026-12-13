@@ -1,0 +1,18 @@
+{
+  "acceptances": [
+    {
+      "id": "RUSTSEC-2026-0374",
+      "package": "basic-toml",
+      "version": "0.1.10",
+      "review_after": "2027-03-12",
+      "reason": "Compile-time-only host dependency reached through uniffi_bindgen -> askama -> askama_derive. It is used by the UniFFI code generator, is not linked into or shipped with a product artifact, and no current stable upstream release in that dependency chain removes it."
+    },
+    {
+      "id": "RUSTSEC-2024-0436",
+      "package": "paste",
+      "version": "1.0.15",
+      "review_after": "2027-03-12",
+      "reason": "Compile-time-only proc macro reached through tokenizers/model2vec-rs and xn-gemm/pulp. It expands tokens while compiling and is not linked into or shipped with a product artifact; the current stable upstream dependency chain still requires it."
+    }
+  ]
+}

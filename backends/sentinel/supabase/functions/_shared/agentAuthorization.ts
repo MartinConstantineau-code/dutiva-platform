@@ -79,15 +79,12 @@ export async function orgAuthority(m: Member): Promise<OrgAuthority | null> {
   }
 }
 
-export function suggestionActionKind(kind: string, payload: unknown): ActionKind {
+export function suggestionActionKind(kind: string, _payload: unknown): ActionKind {
   if (kind === 'memory') return 'draft'
   if (kind === 'risk_accept') return 'verdict'
-  if (
-    kind === 'vigil_action' && payload && typeof payload === 'object' &&
-    (payload as Record<string, unknown>).type === 'request_probe'
-  ) {
-    return 'read'
-  }
+  // Every estate mutation Sentinel reviews is a record the organization
+  // sees, including a probe request: it is read-only at the target, but it
+  // originates traffic and writes the probe audit.
   return 'record'
 }
 

@@ -133,12 +133,62 @@ Deno.test('import-report: open ports on a registered host land in the probe’s 
   assertEquals(h.db.rows('sentinel_assets').length, 1, 'an unregistered host is never added')
 })
 
+Deno.test('delete-account refuses a last owner and deletes once another owner remains', async () => {
+  const h = estateHarness()
+  let res = await handle(post({ action: 'delete-account' }), h.deps, net(), NOW)
+  assertEquals(res.status, 409)
+  assertEquals((await res.json()).error, 'last_owner')
+  assertEquals(h.db.deletedUsers, [])
+
+  h.db.seed('organization_members', { organization_id: ORG, user_id: 'boss', role: 'owner' })
+  res = await handle(post({ action: 'delete-account' }), h.deps, net(), NOW)
+  assertEquals(res.status, 200)
+  assertEquals((await res.json()).deleted, true)
+  assertEquals(h.db.deletedUsers, [
+    '33333333-3333-4333-8333-333333333333',
+  ])
+})
+
 Deno.test('a run is rate-limited per member', async () => {
   const h = estateHarness()
   h.db.rpcs['sentinel_claim_run'] = () => ({ allowed: false, scope: 'member' })
   const res = await handle(post({ action: 'run', organization_id: ORG }), h.deps, net(), NOW)
   assertEquals(res.status, 429)
   assert(true)
+})
+
+Deno.test('the sweep expires a proposal by its own expiry', async () => {
+  const { runOrg } = await import('./sweep.ts')
+  const h = estateHarness()
+  h.db.seed('sentinel_suggestions', {
+    organization_id: ORG,
+    kind: 'check_add',
+    title_en: 'Old',
+    title_fr: 'Ancien',
+    payload: {},
+    dedupe_key: 'expired-suggestion',
+    filed_by: 'sweep',
+    status: 'pending',
+    expires_at: '2026-11-23T11:59:59Z',
+  })
+  h.db.seed('sentinel_suggestions', {
+    organization_id: ORG,
+    kind: 'check_add',
+    title_en: 'Current',
+    title_fr: 'Courant',
+    payload: {},
+    dedupe_key: 'current-suggestion',
+    filed_by: 'sweep',
+    status: 'pending',
+    expires_at: '2026-11-23T12:00:01Z',
+  })
+  await runOrg({ deps: h.deps, net: net(), now: NOW() }, h.db.rows('organizations')[0], {
+    forced: false,
+    trigger: 'schedule',
+  })
+  const rows = h.db.rows('sentinel_suggestions')
+  assertEquals(rows.find((r) => r.dedupe_key === 'expired-suggestion')?.status, 'expired')
+  assertEquals(rows.find((r) => r.dedupe_key === 'current-suggestion')?.status, 'pending')
 })
 
 Deno.test('the sweep files a miss, resolves it once the check passes, and marks the day', async () => {
