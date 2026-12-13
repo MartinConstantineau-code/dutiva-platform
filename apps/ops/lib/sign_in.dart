@@ -81,6 +81,16 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   void initState() {
     super.initState();
+    final f = widget.workspace.linkFailure;
+    if (f != null) {
+      _error = switch ((f.kind, f.code)) {
+        (FailureKind.rejected, 'link_expired') => OpsCommon.linkExpired,
+        (FailureKind.rejected, 'bad_link') || (FailureKind.signedOut, _) => OpsCommon.badLink,
+        (FailureKind.offline, _) => OpsCommon.offline,
+        _ => OpsCommon.serverError,
+      };
+      widget.workspace.linkFailure = null;
+    }
   }
 
   @override

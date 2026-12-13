@@ -33,6 +33,7 @@ alter default privileges in schema public grant all on functions to anon, authen
 \ir ../migrations/0008_advisor_function_boundary.sql
 \ir ../migrations/0009_ai_spend_caps.sql
 \ir ../migrations/0010_agent_proposal_authorization.sql
+\ir ../migrations/0011_ops_audit_hardening.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -555,9 +556,9 @@ select pg_temp.eq(pg_temp.refused(format(
   '23514'), 'refused', 'overdue is derived, never stored');
 select pg_temp.eq(pg_temp.refused('update public.gov_filings set status = ''filed''', '23514'), 'refused', 'filed needs its date');
 update public.gov_filings set status = 'filed', filed_at = current_date;
-select pg_temp.eq(pg_temp.refused(format(
-  'insert into public.plans (organization_id, title, status) values (%L, ''x'', ''active'')', :'maple'),
-  '23514'), 'refused', 'an active plan was activated');
+select pg_temp.eq(pg_temp.code_of(format(
+  'insert into public.plans (organization_id, title, status) values (%L, ''x'', ''active'')', :'maple')),
+  'bad_status', 'an active plan was activated');
 -- A draft's recipient is one address, or none.
 insert into public.comms_drafts (organization_id, subject, to_address) values (:'maple', 'Renewal', 'zoe@birch.ca');
 select pg_temp.eq((select to_address from public.comms_drafts where subject = 'Renewal'), 'zoe@birch.ca'::text, 'a draft keeps its recipient');
@@ -748,14 +749,23 @@ reset role;
 select id as v1 from public.document_versions where document_id = :'doc' \gset
 select id as lease_v1 from public.document_versions where document_id = :'lease' \gset
 set role authenticated;
-update public.documents set status = 'active', current_version_id = :'v1' where id = :'doc';
-select pg_temp.eq(pg_temp.refused(format('update public.documents set current_version_id = %L where id = %L', :'lease_v1', :'doc'), '23503'),
-  'refused', 'the current version is the document''s own');
+select pg_temp.eq((select current_version_id = :'v1'::uuid and status = 'draft' and content_hash = repeat('a', 64)
+   from public.documents where id = :'doc'), true,
+  'inserting the first version files it as current in the same transaction');
+update public.documents set current_version_id = :'lease_v1', content_hash = null where id = :'doc';
+select pg_temp.eq((select current_version_id = :'v1'::uuid and content_hash = repeat('a', 64)
+   from public.documents where id = :'doc'), true,
+  'a client never writes the current version or its hash');
 select pg_temp.eq(pg_temp.refused(format('update public.document_versions set storage_path = ''x'' where id = %L', :'v1'), '42501'),
   'refused', 'a version is immutable');
-select pg_temp.eq(pg_temp.refused(format(
-  'insert into public.document_versions (organization_id, document_id, version_no, storage_path) values (%L, %L, 1, ''again'')', :'maple', :'doc'),
-  '23505'), 'refused', 'one version per number');
+insert into public.document_versions (organization_id, document_id, version_no, storage_path)
+  values (:'maple', :'doc', 1, 'again');
+select pg_temp.eq((select version_no from public.document_versions where document_id = :'doc' and storage_path = 'again'),
+  2, 'a colliding client number is serialized to the next one');
+select pg_temp.eq((select current_version_id = v.id from public.documents d
+   join lateral (select id from public.document_versions where document_id = d.id and storage_path = 'again') v on true
+  where d.id = :'doc'), true, 'and the server''s version becomes current');
+update public.documents set status = 'active' where id = :'doc';
 select pg_temp.eq(pg_temp.code_of(format('update public.documents set status = ''draft'' where id = %L', :'doc')),
   'back_to_draft', 'an active document never returns to draft');
 -- A version's text, kept with its hash (the SHA-256 of its UTF-8 bytes).
@@ -801,20 +811,25 @@ select pg_temp.eq((select count(*) from public.crm_contacts), 1::bigint, 'the sa
 
 select pg_temp.as_user(:'pat');
 insert into public.approvals (organization_id, subject_type, subject_id, requested_by_member_id)
-  values (:'maple', 'finance_deals', gen_random_uuid(), null);
+  values (:'maple', 'documents', :'doc', null);
+select pg_temp.eq(pg_temp.code_of(format(
+  'insert into public.approvals (organization_id, subject_type, subject_id) values (%L, ''finance_deals'', gen_random_uuid())', :'maple')),
+  'bad_subject', 'an approval subject exists');
 reset role;
 select id as approval from public.approvals where organization_id = :'maple' \gset
 select id as pat_member from public.organization_members where user_id = :'pat' \gset
 select id as mia_member from public.organization_members where user_id = :'mia' \gset
+select id as approval_task from public.tasks where title = 'Reconcile' order by created_at limit 1 \gset
 set role authenticated;
 select pg_temp.eq((select requested_by_member_id from public.approvals), :'pat_member'::uuid, 'the requester is the caller');
 select pg_temp.eq(pg_temp.code_of(format('update public.approvals set status = ''approved'' where id = %L', :'approval')),
   'approval_needs_manager', 'a professional does not decide');
 select pg_temp.eq(pg_temp.code_of(format(
-  'insert into public.approvals (organization_id, subject_type, subject_id, status) values (%L, ''tasks'', gen_random_uuid(), ''approved'')', :'maple')),
+  'insert into public.approvals (organization_id, subject_type, subject_id, status) values (%L, ''tasks'', %L, ''approved'')', :'maple', :'approval_task')),
   'approval_starts_pending', 'an approval starts pending');
 select pg_temp.as_user(:'mia');
-insert into public.approvals (organization_id, subject_type, subject_id) values (:'maple', 'tasks', gen_random_uuid());
+insert into public.approvals (organization_id, subject_type, subject_id)
+  values (:'maple', 'tasks', :'approval_task');
 select pg_temp.eq(pg_temp.code_of('update public.approvals set status = ''approved'' where subject_type = ''tasks'''),
   'approval_not_own', 'no one approves their own request');
 update public.approvals set status = 'approved', note = 'Fine' where id = :'approval';
@@ -855,8 +870,91 @@ insert into public.crm_companies (id, organization_id, name, kind) values (:'map
 update public.crm_companies set name = 'Spruce Ltd', kind = 'customer', domain = '', notes_en = '', notes_fr = '' where id = :'maple_co';
 select pg_temp.eq((select name || ' ' || kind from public.crm_companies where id = :'maple_co'), 'Spruce Ltd customer'::text, 'a company upserted twice, then patched');
 
+-- ── Audit-hardened server writes (0011) ────────────────────────────────────
+
+select (public.ops_helm_draft_plan(:'maple', 'Close the year', '[
+  {"title":"Reconcile", "offset_days":0}, {"title":"File", "offset_days":5}]'::jsonb) ->> 'plan_id')::uuid as helm_plan_id \gset
+select pg_temp.eq((select status || ' ' || origin from public.plans where id = :'helm_plan_id'),
+  'proposed helm'::text, 'Helm''s drafted plan is proposed');
+select pg_temp.eq((select count(*) from public.plan_steps where plan_id = :'helm_plan_id'),
+  2::bigint, 'with every step in the same write');
+select (public.ops_helm_draft_document(:'maple', 'Expense policy', 'Receipts within 30 days.', 'policy', '/policies') ->> 'document_id')::uuid as helm_doc_id \gset
+select pg_temp.eq((select d.current_version_id = v.id and d.content_hash = v.content_hash and d.status = 'draft'
+     from public.documents d join public.document_versions v on v.document_id = d.id
+    where d.id = :'helm_doc_id'), true, 'Helm''s drafted document stays a draft with its first version');
+
+insert into public.plans (organization_id, title, status, activated_at) values (:'maple', 'Activate atomically', 'draft', '2000-01-01T00:00:00Z');
+select id as activation_plan from public.plans where title = 'Activate atomically' \gset
+select pg_temp.eq((select activated_at is null from public.plans where id = :'activation_plan'), true,
+  'a draft never carries a typed activation time');
+insert into public.plan_steps (organization_id, plan_id, position, title, offset_days)
+  values (:'maple', :'activation_plan', 1, 'First', 0), (:'maple', :'activation_plan', 2, 'Second', 2);
+select id as activation_step from public.plan_steps where plan_id = :'activation_plan' and position = 1 \gset
+-- An offline client may already have sent this step's task before the plan's
+-- activation patch. The trigger fills only what is missing, never a duplicate.
+insert into public.tasks (organization_id, title, due_at, source_type, source_id)
+  values (:'maple', 'First', '2026-12-01T12:00:00Z', 'plan_step', :'activation_step');
+update public.plans set status = 'active', activation_start = '2026-12-01' where id = :'activation_plan';
+select pg_temp.eq((select count(*) from public.tasks t join public.plan_steps st on st.id = t.source_id
+   where st.plan_id = :'activation_plan' and t.source_type = 'plan_step'), 2::bigint,
+  'activation derives every missing task atomically');
+select pg_temp.eq((select count(*) from public.tasks where source_type = 'plan_step' and source_id = :'activation_step'),
+  1::bigint, 'and never duplicates one the client already wrote');
+select pg_temp.eq((select due_at from public.tasks t join public.plan_steps st on st.id = t.source_id
+   where st.plan_id = :'activation_plan' and st.position = 2), '2026-12-03 12:00:00+00'::timestamptz,
+  'a derived task keeps the step''s activation date and offset');
+select pg_temp.eq((select activated_at is not null and activated_at > '2026-01-01'::timestamptz
+     from public.plans where id = :'activation_plan'), true, 'the server stamps activation');
+update public.plans set activated_at = '2000-01-01T00:00:00Z' where id = :'activation_plan';
+select pg_temp.eq((select activated_at > '2026-01-01'::timestamptz from public.plans where id = :'activation_plan'),
+  true, 'and no client rewrites that fact');
+select pg_temp.eq(pg_temp.code_of(format('update public.plans set status = ''draft'' where id = %L', :'activation_plan')),
+  'bad_status', 'an active plan never returns to draft');
+insert into public.plans (organization_id, title, status) values (:'maple', 'No steps', 'draft');
+select pg_temp.eq(pg_temp.code_of('update public.plans set status = ''active'' where title = ''No steps'''),
+  'no_steps', 'activation needs a step');
+
+reset role;
+select (public.ops_claim_ai_usage(:'mia', :'maple', 'chat', 'helm_chat', 300, 100, 1000, 400000, 5000, 60000) ->> 'claim_id')::uuid as ai_claim \gset
+select pg_temp.eq((select reserved_tokens from public.ai_usage_claims where id = :'ai_claim'),
+  60000, 'an in-flight model call reserves tokens');
+select pg_temp.eq((public.ops_claim_ai_usage(:'mia', :'maple', 'chat', 'helm_chat', 300, 100, 1000, 400000, 5000, 50000) ->> 'scope'),
+  'org_daily_tokens'::text, 'a concurrent call cannot spend the same organization budget');
+update public.ai_usage_claims set status = 'finalized', total_tokens = 1000, finalized_at = now() where id = :'ai_claim';
+
+set role authenticated;
+select pg_temp.as_user(:'mia');
+insert into public.comms_drafts (organization_id, subject, author_member_id)
+  values (:'maple', 'Attribution', :'pat_member');
+select pg_temp.eq((select author_member_id from public.comms_drafts where subject = 'Attribution'),
+  :'mia_member'::uuid, 'a draft''s author is the caller, never typed');
+update public.comms_drafts set author_member_id = null where subject = 'Attribution';
+select pg_temp.eq((select author_member_id from public.comms_drafts where subject = 'Attribution'),
+  :'mia_member'::uuid, 'nor cleared by hand');
+insert into public.comms_log (organization_id, direction, logged_by_member_id)
+  values (:'maple', 'outbound', :'pat_member');
+select pg_temp.eq((select logged_by_member_id from public.comms_log where direction = 'outbound'),
+  :'mia_member'::uuid, 'a log''s writer is the caller, never typed');
+select pg_temp.eq(pg_temp.code_of(format(
+  'insert into public.tasks (organization_id, title, recurrence_of) values (%L, ''Forged lineage'', %L)',
+  :'maple', :'approval_task')), 'recurrence_by_server', 'a member never types a recurring task''s lineage');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.knowledge_entries (organization_id, title, body_en) values (%L, ''Too long'', repeat(''x'', 100001))',
+  :'maple'), '23514'), 'refused', 'a knowledge entry keeps the core''s length');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.comms_drafts (organization_id, body_en) values (%L, repeat(''x'', 50001))',
+  :'maple'), '23514'), 'refused', 'a comms draft keeps the core''s length');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.crm_companies (organization_id, name, notes_en) values (%L, ''Long notes'', repeat(''x'', 20001))',
+  :'maple'), '23514'), 'refused', 'company notes keep the core''s length');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.gov_decisions (organization_id, entity_id, title, resolution_en) values (%L, %L, ''Long resolution'', repeat(''x'', 50001))',
+  :'maple', :'entity'), '23514'), 'refused', 'a decision keeps the core''s length');
+reset role;
+
 -- ── The audit trail ─────────────────────────────────────────────────────────
 
+set role authenticated;
 select pg_temp.as_user(:'mo');
 insert into public.crm_companies (organization_id, name, kind) values (:'maple', 'Cedar Co', 'prospect');
 update public.crm_companies set kind = 'customer' where name = 'Cedar Co';
@@ -1061,6 +1159,7 @@ select pg_temp.eq((select string_agg(p.oid::regprocedure::text, ', ' order by p.
   ('agent_ceiling_valid(jsonb), can_delete_module(uuid,text), can_reach_module(uuid,text), can_write_module(uuid,text), '
    'is_ops_admin(uuid), is_ops_member(uuid), ops_cancel_close(uuid), ops_claim_invitations(), '
    'ops_close_org(uuid,text), ops_create_org(text), '
+   'ops_helm_draft_document(uuid,text,text,text,text), ops_helm_draft_plan(uuid,text,jsonb), '
    'ops_invite(uuid,text,text,text[],timestamp with time zone), ops_is_day(jsonb), '
    'ops_leave_org(uuid), ops_member_id(uuid), ops_memberships(), ops_move_plan_step(uuid,integer), '
    'ops_position_ok(jsonb), ops_record_export(uuid), ops_recurrence_ok(jsonb), '

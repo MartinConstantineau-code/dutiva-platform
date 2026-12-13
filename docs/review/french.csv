@@ -3944,6 +3944,8 @@ Les publications qui enfreignent les règles peuvent être retenues, retirées o
 "Dutiva Ops","OpsCommon.verify","Sign in","Se connecter","",,
 "Dutiva Ops","OpsCommon.otherEmail","Use another email","Utiliser un autre courriel","",,
 "Dutiva Ops","OpsCommon.badEmail","Enter a valid email.","Entrez un courriel valide.","",,
+"Dutiva Ops","OpsCommon.linkExpired","That sign-in link was already used or ran out. Ask for a new code.","Ce lien de connexion a déjà été utilisé ou a expiré. Demandez un nouveau code.","",,
+"Dutiva Ops","OpsCommon.badLink","That sign-in link could not be used. Ask for a new code.","Ce lien de connexion n’a pas pu être utilisé. Demandez un nouveau code.","",,
 "Dutiva Ops","OpsCommon.badCode","That code didn’t work. Check it, or ask for a new one.","Ce code n’a pas fonctionné. Vérifiez-le ou demandez-en un nouveau.","",,
 "Dutiva Ops","OpsCommon.tooMany","Too many tries. Wait a minute, then try again.","Trop d’essais. Attendez une minute, puis réessayez.","",,
 "Dutiva Ops","OpsCommon.offline","You’re offline. Connect, then try again.","Vous êtes hors ligne. Connectez-vous, puis réessayez.","",,

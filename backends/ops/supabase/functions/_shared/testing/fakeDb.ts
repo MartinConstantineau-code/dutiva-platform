@@ -1,7 +1,7 @@
 /* An in-memory stand-in for the supabase-js client, covering exactly the
    query surface the Ops functions use (from/select/insert/update/delete,
    eq/neq/is/in/ilike/not/lt/lte/gt/gte, order, limit, range, single, maybeSingle,
-   count, rpc, auth.getUser, auth.admin.deleteUser, storage list/remove,
+   count, rpc, auth.getUser, auth.admin.getUserById/deleteUser, storage list/remove,
    listBuckets). Press's fake, with one addition: every client knows whose
    it is (`userDb(token)` is a view stamped with the token, `admin` has
    none), and every write records it, so a test can assert that a module
@@ -87,6 +87,10 @@ export class FakeDb {
       )
     },
     admin: {
+      getUserById: (id: string) => {
+        const u = Object.values(this.users).find((x) => x.id === id)
+        return Promise.resolve({ data: { user: u ?? null }, error: null })
+      },
       deleteUser: (id: string) => {
         this.deletedUsers.push(id)
         return Promise.resolve({ data: {}, error: null })
@@ -533,6 +537,70 @@ export function opsHarness(env: Record<string, string> = {}) {
     }))
   let n = 0
   db.rpcs['ops_claim_ai_usage'] = () => ({ allowed: true, claim_id: `claim-${++n}` })
+  db.rpcs['ops_helm_draft_plan'] = (args) => {
+    const [plan] = db.seed('plans', {
+      organization_id: args.p_org,
+      title: args.p_title,
+      status: 'proposed',
+      origin: 'helm',
+    })
+    const steps = Array.isArray(args.p_steps) ? args.p_steps as Row[] : []
+    steps.forEach((st, i) =>
+      db.seed('plan_steps', {
+        organization_id: args.p_org,
+        plan_id: plan.id,
+        position: i + 1,
+        title: st.title,
+        offset_days: st.offset_days,
+      })
+    )
+    return { plan_id: plan.id }
+  }
+  db.rpcs['ops_helm_draft_document'] = (args) => {
+    const text = String(args.p_text ?? '')
+    const hash = text.length.toString(16).padStart(64, '0')
+    const [doc] = db.seed('documents', {
+      organization_id: args.p_org,
+      title: args.p_title,
+      folder_path: args.p_folder_path,
+      kind: args.p_kind,
+      status: 'draft',
+    })
+    const [version] = db.seed('document_versions', {
+      organization_id: args.p_org,
+      document_id: doc.id,
+      version_no: 1,
+      storage_path: `${args.p_org}/${doc.id}/v1`,
+      content: text,
+      content_hash: hash,
+    })
+    doc.current_version_id = version.id
+    doc.content_hash = hash
+    return { document_id: doc.id, version_id: version.id }
+  }
+  db.rpcs['ops_fire_workflow'] = (args) => {
+    const wf = db.rows('workflows').find((w) => w.id === args.p_workflow)
+    if (!wf) return { error: 'not_found' }
+    const steps = Array.isArray(wf.steps) ? wf.steps as Row[] : []
+    const [run] = db.seed('workflow_runs', {
+      organization_id: wf.organization_id,
+      workflow_id: wf.id,
+      fired_at: new Date().toISOString(),
+      status: steps.length === 0 ? 'failed' : 'done',
+      ops_sweep_run_id: args.p_sweep_run,
+      error: steps.length === 0 ? 'no_steps' : null,
+    })
+    for (const st of steps) {
+      db.seed('tasks', {
+        organization_id: wf.organization_id,
+        title: st.title,
+        status: 'open',
+        source_type: 'workflow_run',
+        source_id: run.id,
+      })
+    }
+    return steps.length === 0 ? { error: 'no_steps', id: run.id } : { id: run.id }
+  }
   db.defaults['helm_proposals'] = { status: 'proposed', result: {}, decided_at: null }
   db.defaults['helm_memories'] = { confirmed_at: null }
   db.defaults['tasks'] = { status: 'open', priority: 'normal', links: [], recurrence: null }

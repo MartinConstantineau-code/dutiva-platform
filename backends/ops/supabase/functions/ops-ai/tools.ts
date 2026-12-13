@@ -396,21 +396,16 @@ export const TOOLS: Tool[] = [
     }),
     run: async (ctx, p) => {
       const wrote = { title: p.title, status: 'proposed', origin: 'helm' }
-      const id = await insertOne(ctx, 'plans', wrote)
-      if (typeof id !== 'string') return { ok: false, error: id.error }
-      const steps = (p.steps as { title: string; offset_days: number }[]).map((st, i) => ({
-        organization_id: ctx.m.orgId,
-        plan_id: id,
-        position: i + 1,
-        title: st.title,
-        offset_days: st.offset_days,
-      }))
-      const { error } = await ctx.m.db.from('plan_steps').insert(steps)
-      if (error) {
-        // Never a half plan left looking whole: it is archived, not deleted.
-        await ctx.m.db.from('plans').update({ status: 'archived' }).eq('id', id)
-        return { ok: false, error: dbErrorCode(error) }
-      }
+      const { data, error } = await ctx.m.db.rpc('ops_helm_draft_plan', {
+        p_org: ctx.m.orgId,
+        p_title: p.title,
+        p_steps: p.steps,
+      })
+      if (error) return { ok: false, error: dbErrorCode(error) }
+      const out = (data ?? {}) as Row
+      if (typeof out.error === 'string') return { ok: false, error: out.error }
+      const id = s(out.plan_id)
+      if (!id) return { ok: false, error: 'write_failed' }
       return { ok: true, ref: { table: 'plans', id, wrote }, result: { plan_id: id } }
     },
   },
@@ -883,26 +878,19 @@ async function draftDocument(ctx: ToolCtx, p: Params): Promise<ToolResult> {
   const text = s(p.text)
   if (new TextEncoder().encode(text).length > 1_048_576) return { ok: false, error: 'too_long' }
   const wrote = { title: p.title, folder_path: folder, kind: s(p.kind) || 'other', status: 'draft' }
-  const id = await insertOne(ctx, 'documents', wrote)
-  if (typeof id !== 'string') return { ok: false, error: id.error }
-  const hash = await contentHash(text)
-  const version = await insertOne(ctx, 'document_versions', {
-    document_id: id,
-    version_no: 1,
-    storage_path: `${ctx.m.orgId}/${id}/v1`,
-    content: text,
-    content_hash: hash,
-    author_member_id: ctx.m.memberId,
+  const { data, error } = await ctx.m.db.rpc('ops_helm_draft_document', {
+    p_org: ctx.m.orgId,
+    p_title: p.title,
+    p_text: text,
+    p_kind: s(p.kind) || 'other',
+    p_folder_path: folder,
   })
-  if (typeof version !== 'string') {
-    await ctx.m.db.from('documents').update({ status: 'archived' }).eq('id', id)
-    return { ok: false, error: version.error }
-  }
-  const { error } = await ctx.m.db.from('documents').update({
-    current_version_id: version,
-    content_hash: hash,
-  }).eq('id', id)
   if (error) return { ok: false, error: dbErrorCode(error) }
+  const out = (data ?? {}) as Row
+  if (typeof out.error === 'string') return { ok: false, error: out.error }
+  const id = s(out.document_id)
+  const version = s(out.version_id)
+  if (!id || !version) return { ok: false, error: 'write_failed' }
   return {
     ok: true,
     ref: { table: 'documents', id, wrote },
@@ -955,24 +943,15 @@ async function activatePlan(ctx: ToolCtx, planId: string): Promise<ToolResult> {
   if (se) return { ok: false, error: 'read_failed' }
   const list = (steps ?? []) as Row[]
   if (list.length === 0) return { ok: false, error: 'no_steps' }
+  // The database trigger derives the tasks in the same transaction as the
+  // activation (0011): no active plan can be left without its steps' tasks.
   const moved = await updateOne(ctx, 'plans', planId, {
     status: 'active',
     activated_at: ctx.now.toISOString(),
+    activation_start: ctx.now.toISOString().slice(0, 10),
   })
   if (!moved.ok) return moved
-  const tasks = list.map((st) => ({
-    organization_id: ctx.m.orgId,
-    title: st.title,
-    status: 'open',
-    due_at: days(ctx.now, Number(st.offset_days) || 0),
-    assignee_member_id: st.default_assignee_member_id ?? null,
-    source_type: 'plan_step',
-    source_id: st.id,
-    links: [{ entity_type: 'plans', entity_id: planId }],
-  }))
-  const { error } = await ctx.m.db.from('tasks').insert(tasks)
-  if (error) return { ok: false, error: dbErrorCode(error) }
-  return { ok: true, result: { plan_id: planId, tasks: tasks.length } }
+  return { ok: true, result: { plan_id: planId, tasks: list.length } }
 }
 
 export const TOOL_BY_ID = new Map(TOOLS.map((t) => [t.id, t]))

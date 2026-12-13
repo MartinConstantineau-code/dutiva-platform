@@ -8,13 +8,17 @@ import 'package:dutiva_web/web_vault.dart';
 export 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
 
 /// Opens Ops's core in the browser.
-Future<OpsCore> openWebCore({required String supabaseUrl, required String anonKey}) =>
-    openProductWebVault<OpsCore>(
-      name: 'ops',
-      dbPath: '/ops.db',
-      open: (dbPath, key) =>
-          OpsCore.openOps(dbPath: dbPath, key: key, supabaseUrl: supabaseUrl, anonKey: anonKey),
-      restore: (path, bytes) => OpsCore.restoreVaultSnapshot(dbPath: path, bytes: bytes),
-      snapshot: (core) => core.vaultSnapshot(),
-      changes: (core) => core.vaultChanges(),
-    );
+Future<OpsCore> openWebCore({
+  required String supabaseUrl,
+  required String anonKey,
+  bool takeOver = false,
+}) => openProductWebVault<OpsCore>(
+  name: 'ops',
+  dbPath: '/ops.db',
+  open: (dbPath, key) =>
+      OpsCore.openOps(dbPath: dbPath, key: key, supabaseUrl: supabaseUrl, anonKey: anonKey),
+  restore: (path, bytes) => OpsCore.restoreVaultSnapshot(dbPath: path, bytes: bytes),
+  snapshot: (core) => core.vaultSnapshot(),
+  changes: (core) => core.vaultChanges(),
+  takeOver: takeOver,
+);

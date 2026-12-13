@@ -445,7 +445,7 @@ async function answer(
       user_message_id: ids.user,
       thread_id: ids.thread,
     })
-  })
+  }, { reserveTokens: vision ? 85_000 : 80_000 })
 }
 
 /** Both turns, or neither: a half pair would orphan the question. A turn
@@ -460,10 +460,15 @@ async function persistPair(
   outcomes: Outcome[],
 ): Promise<{ user: string | null; assistant: string | null; thread: string | null }> {
   let thread = threadId
+  let opened = false
   if (!thread) {
     const t = await newThread(m, message.split('\n').pop()!.slice(0, 80))
     if (!t) return { user: null, assistant: null, thread: null }
     thread = String(t.id)
+    opened = true
+  }
+  const abandon = async () => {
+    if (opened) await deps.admin.from('helm_threads').delete().eq('id', thread)
   }
   const at = Date.now()
   const row = (role: string, content: string, extra: Row, offset: number) => ({
@@ -478,14 +483,18 @@ async function persistPair(
   const { data: u, error: ue } = await deps.admin.from('helm_messages').insert(
     row('user', message, {}, 0),
   ).select('id').single()
-  if (ue || !u) return { user: null, assistant: null, thread }
+  if (ue || !u) {
+    await abandon()
+    return { user: null, assistant: null, thread: opened ? null : thread }
+  }
   const userId = String((u as Row).id)
   const { data: a, error: ae } = await deps.admin.from('helm_messages').insert(
     row('assistant', reply, { chat_sources: sources, proposals: outcomes }, 1),
   ).select('id').single()
   if (ae || !a) {
     await deps.admin.from('helm_messages').delete().eq('id', userId)
-    return { user: null, assistant: null, thread }
+    await abandon()
+    return { user: null, assistant: null, thread: opened ? null : thread }
   }
   return { user: userId, assistant: String((a as Row).id), thread }
 }

@@ -121,6 +121,9 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   /// Each account's exact balance (text), as the core summed it.
   Map<String, String> balances = const {};
 
+  /// Why an emailed sign-in link was refused, shown by sign-in once.
+  Failure? linkFailure;
+
   /// The last sync's problem, shown quietly; null when it went through.
   Msg? notice;
   bool syncing = false;
@@ -380,6 +383,14 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   String? companyName(String? id) => companies.where((c) => c.id == id).firstOrNull?.name;
   String? partyName(String? id) => parties.where((p) => p.id == id).firstOrNull?.name;
   String? entityName(String? id) => entities.where((e) => e.id == id).firstOrNull?.legalName;
+
+  /// Signs in from the emailed link, then reads and syncs as a code does.
+  Future<void> acceptLink(String url) async {
+    await core.acceptLink(url);
+    final signedInEmail = await core.signedInEmail();
+    if (signedInEmail == null) throw const Failure(kind: FailureKind.signedOut, code: '');
+    await signedIn(signedInEmail);
+  }
 
   /// After the code is accepted: the door, then the records.
   Future<void> signedIn(String signedInEmail) async {

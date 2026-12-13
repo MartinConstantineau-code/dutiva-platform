@@ -200,43 +200,21 @@ export async function passRecurrence(s: Scope): Promise<PassResult> {
 
 async function fireRun(s: Scope, w: Row, out: PassResult): Promise<void> {
   const steps = Array.isArray(w.steps) ? (w.steps as Row[]) : []
-  const base = {
-    organization_id: w.organization_id,
-    workflow_id: w.id,
-    fired_at: s.now.toISOString(),
-    ops_sweep_run_id: s.runId,
-  }
   if (steps.length === 0) {
     // A failed run is a failed row with its error, never a silent skip.
-    await s.admin.from('workflow_runs').insert({ ...base, status: 'failed', error: 'no_steps' })
+    await s.admin.rpc('ops_fire_workflow', { p_workflow: w.id, p_sweep_run: s.runId })
     out.warnings.push({ id: str(w.id), error: 'no_steps' })
     return
   }
-  const { data: run, error } = await s.admin.from('workflow_runs').insert({
-    ...base,
-    status: 'running',
-  }).select('id').single()
-  if (error || !run) {
-    out.warnings.push({ id: str(w.id), error: 'insert_failed' })
+  const { data, error } = await s.admin.rpc('ops_fire_workflow', {
+    p_workflow: w.id,
+    p_sweep_run: s.runId,
+  })
+  const answer = (data ?? {}) as Row
+  if (error || typeof answer.error === 'string') {
+    out.warnings.push({ id: str(w.id), error: str(answer.error) || 'insert_failed' })
     return
   }
-  const runId = str((run as Row).id)
-  const { error: te } = await s.admin.from('tasks').insert(steps.map((st) => ({
-    organization_id: w.organization_id,
-    title: str(st.title),
-    status: 'open',
-    source_type: 'workflow_run',
-    source_id: runId,
-  })))
-  if (te) {
-    await s.admin.from('workflow_runs').update({ status: 'failed', error: 'tasks_failed' }).eq(
-      'id',
-      runId,
-    )
-    out.warnings.push({ id: str(w.id), error: 'tasks_failed' })
-    return
-  }
-  await s.admin.from('workflow_runs').update({ status: 'done' }).eq('id', runId)
   out.counts.workflow_runs++
 }
 

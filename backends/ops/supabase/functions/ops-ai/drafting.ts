@@ -155,6 +155,7 @@ export async function draftComms(deps: Deps, m: Member, body: Body, lang: Lang) 
         mailto: mailto(to, str(raw.subject), bodyText),
       })
     },
+    { reserveTokens: 5_000 },
   )
 }
 
@@ -206,6 +207,7 @@ export async function draftDocument(deps: Deps, m: Member, body: Body, lang: Lan
         },
       })
     },
+    { reserveTokens: 7_000 },
   )
 }
 
@@ -249,6 +251,7 @@ export async function draftPlan(deps: Deps, m: Member, body: Body, lang: Lang) {
       if (!r.ok) return fail(r.error, r.error === 'unparseable' ? 502 : 409)
       return json({ plan: { id: r.result?.plan_id ?? null, title, status: 'proposed', steps } })
     },
+    { reserveTokens: 5_000 },
   )
 }
 
@@ -329,7 +332,7 @@ export async function computeStats(m: Member, modules: Module[], now: Date): Pro
         knowledge_unreviewed_180_days: never + stale,
       }
     } else if (mod === 'finance') {
-      const [entities, deals, calls, commitments] = await Promise.all([
+      const [entities, deals, calls] = await Promise.all([
         count(m, 'finance_entities'),
         count(m, 'finance_deals', (q) => q.not('stage', 'in', '(closed,passed)')),
         count(
@@ -337,13 +340,17 @@ export async function computeStats(m: Member, modules: Module[], now: Date): Pro
           'finance_capital_calls',
           (q) => q.in('status', ['scheduled', 'notified']).lte('due_date', plus(30).slice(0, 10)),
         ),
-        m.db.from('finance_commitments').select('committed::text, called::text, currency').eq(
-          'organization_id',
-          m.orgId,
-        ).limit(1000),
       ])
-      if (commitments.error) throw new Error('read_failed:finance_commitments')
-      const rows = (commitments.data ?? []) as Row[]
+      const rows: Row[] = []
+      for (let from = 0;; from += 1000) {
+        const { data, error } = await m.db.from('finance_commitments').select(
+          'id, committed::text, called::text, currency',
+        ).eq('organization_id', m.orgId).order('id').range(from, from + 999)
+        if (error) throw new Error('read_failed:finance_commitments')
+        const page = (data ?? []) as Row[]
+        rows.push(...page)
+        if (page.length < 1000) break
+      }
       out.finance = {
         entities,
         open_deals: deals,
@@ -476,6 +483,7 @@ export async function summary(deps: Deps, m: Member, body: Body, lang: Lang): Pr
       if (!intro || verifyClaims(intro, grounding, now).length > 0) return null
       return json({ scope, stats, intro, source: 'model' })
     },
+    { reserveTokens: 3_000 },
   )
   return out instanceof Response && out.status < 400 ? out : lines()
 }
@@ -545,5 +553,6 @@ export async function reviewMemories(deps: Deps, m: Member, body: Body, lang: La
       }
       return json({ memories: filed })
     },
+    { reserveTokens: 10_000 },
   )
 }

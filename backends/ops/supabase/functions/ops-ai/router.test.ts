@@ -753,6 +753,21 @@ describe('ops-ai: drafting ops', () => {
     const ok = await call(h, { kind: 'summary', scope: 'overview' }, 'owner')
     expect(ok.body.source).toBe('model')
   })
+  it('summary counts commitments past one PostgREST page', async () => {
+    const h = opsHarness()
+    h.db.seed(
+      'finance_commitments',
+      ...Array.from({ length: 1001 }, () => ({
+        organization_id: ORG,
+        committed: '1.00',
+        called: '0.00',
+        currency: 'CAD',
+      })),
+    )
+    h.model.reply(JSON.stringify({ intro: 'x' }))
+    const r = await call(h, { kind: 'summary', scope: 'finance' }, 'owner')
+    expect((r.body.stats as Row).finance).toMatchObject({ commitments: 1001 })
+  })
   it('summary still talks with no model at all (the Lines tier)', async () => {
     const h = opsHarness()
     h.db.rows('ai_model_routes').length = 0
@@ -779,11 +794,17 @@ describe('ops-ai: delete-account', () => {
       storage_path: `${ORG}/att/1.png`,
     })
     h.db.seed('profiles', { id: me.userId })
+    h.db.seed('org_invites', {
+      organization_id: ORG,
+      email: 'member@maple.example',
+      accepted_at: '2026-11-01T00:00:00Z',
+    })
     const r = await call(h, { kind: 'delete-account' }, 'member')
     expect(r.body).toEqual({ deleted: true, closing_org_ids: [] })
     expect(h.db.rows('helm_threads')).toHaveLength(0)
     expect(h.db.rows('organization_members').some((m) => m.user_id === me.userId)).toBe(false)
     expect(h.db.rows('profiles')).toHaveLength(0)
+    expect(h.db.rows('org_invites')).toHaveLength(0)
     expect(h.db.deletedUsers).toEqual([me.userId])
     expect(h.db.removedObjects).toEqual([`helm-chat-attachments/${ORG}/att/1.png`])
   })

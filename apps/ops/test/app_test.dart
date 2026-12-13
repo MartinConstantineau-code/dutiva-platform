@@ -280,6 +280,20 @@ void main() {
       expect(text(OpsCommon.badCode, french: true), findsOneWidget);
     });
 
+    testWidgets('a refused emailed sign-in link says so, in French', (tester) async {
+      final workspace = Workspace(FakeCore())
+        ..linkFailure = const Failure(kind: FailureKind.rejected, code: 'link_expired');
+      await workspace.load();
+      await tester.pumpWidget(
+        OpsApp(
+          boot: Future.value(workspace),
+          prefs: Prefs(locale: supportedLocales.last),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(text(OpsCommon.linkExpired, french: true), findsOneWidget);
+    });
+
     testWidgets('an expired consultant is told so, with the day, and can leave', (tester) async {
       final core = FakeCore(
         signedIn: 'kim@advisors.ca',
