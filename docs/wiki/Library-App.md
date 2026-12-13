@@ -74,11 +74,13 @@ It starts empty; no app ships a demo in any build.
   there by default", and Forget (what the server holds stays; the site
   is dropped). On an item's screen the kept line says which place it is
   in and a button moves it: to the server (its chunks upload sealed, its
-  record after) or back to this device. Sync runs after each import and
-  quietly on a timer; sealed records merge last-writer-wins on
+  record after) or back to this device. Sync runs when the app opens and
+  after each change; sealed records merge last-writer-wins on
   `updated_at`, tombs carry forgets. A piece the device doesn't hold is
-  fetched sealed and opened by the core (`shelf_fetch`) when the item
-  opens. The words for the server's refusals are `LibraryRules.rejected`
+  fetched sealed (`shelf_fetch`), opened and validated by the core, then
+  kept as this device's sealed copy when the item opens. Moving back to
+  this device downloads any missing pieces before the server is told to
+  forget the item. The words for the server's refusals are `LibraryRules.rejected`
   (a bad address, a wrong key, no such bucket, no room, slow down).
 
 ## Places
@@ -193,7 +195,10 @@ dart run tool/web_shell.dart library      # from the repo root
 what `deploy/vercel.dart` gives the other apps: `connect-src` (a picked
 file is read through its `blob:` address by `file_selector`), `media-src`
 (the player) and `frame-src` (the PDF frame). Under the other apps' policy
-every file fails to add ("That didn't work") and nothing plays.
+every file fails to add ("That didn't work") and nothing plays. Library's
+`connect-src` also carries the scheme-wide `https:` because the person's
+own storage endpoint cannot be known when the policy is written; scripts
+stay first-party, and everything sent that way is already sealed.
 `deploy/vercel.dart` gives Library's page all three (and HR's and
 Careers' the first), and `tool/deploy_web.sh --build library` ships it
 at `library.dutiva.ca/app` (live since 2026-11-25: a CNAME to
@@ -239,7 +244,7 @@ from the whole decrypted copy).
 
 ## Tests
 
-39 tests (`apps/library/test/app_test.dart`) over `FakeCore` (an
+53 tests (`apps/library/test/app_test.dart`) over `FakeCore` (an
 in-memory `CorePort` whose sealing is the identity) and `MemoryFiles`:
 every place at phone and laptop sizes, in English and French, light and
 dark; a file kept, opened, edited, saved as a copy, deleted and brought
@@ -252,12 +257,13 @@ whole through the core; recompaction waiting for charging, an unmetered
 network and two idle minutes, writing and reporting what the core hands
 back, and never running where the device can't tell; your own storage:
 set up, tested, forgotten, in French too, an item moved to the server
-and back (a remote-only piece read back through the core), new items
-going there by default, and the server's refusals in words. The real
-rules are tested in Rust (`shelf.rs`, `shelf_crypt.rs`, `shelf_own.rs`
-— nine tests over an in-memory `S3` fake simulating two devices, plus a
-live SigV4 round-trip against a real server, `shelf_s3.rs`'s ignored
-`live_round_trip`) and from Kotlin and Swift through UniFFI.
+and back (a remote-only piece fetched, validated, cached and downloaded
+before the server forgets it), new items going there by default, and the
+server's refusals in words. The real rules are tested in Rust
+(`shelf.rs`, `shelf_crypt.rs`, `shelf_own.rs` — 28 own-sync tests over an
+in-memory `S3` fake simulating two devices, including version-1 records,
+plus a live SigV4 round-trip against a real server, `shelf_s3.rs`'s
+ignored `live_round_trip`) and from Kotlin and Swift through UniFFI.
 
 ## Android and iOS
 

@@ -67,11 +67,16 @@ Future<Pumped> pumpApp(
 
 String w(Msg m, {bool french = false}) => french ? m.fr : m.en;
 
+/// The visible screen's outermost list; every `TextField` has a small
+/// inner one, so a bare `.last` can scroll the wrong thing.
+Finder screenScrollable() =>
+    find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Scrollable)).first;
+
 /// Taps what [f] finds, scrolled into view first (a lazy list builds
 /// only what it shows).
 Future<void> tapFound(WidgetTester tester, Finder f) async {
   if (f.evaluate().isEmpty) {
-    await tester.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(f, 200, scrollable: screenScrollable());
   }
   await tester.ensureVisible(f.first);
   await tester.pumpAndSettle();
@@ -133,7 +138,7 @@ void main() {
           expect(p.files.files.keys, ['item-1-0.piece', 'item-1-1.piece']);
           await tap(tester, 'item-item-1');
           final kept = find.text(w(LibraryShelf.keptDevice, french: french));
-          await tester.scrollUntilVisible(kept, 200, scrollable: find.byType(Scrollable).last);
+          await tester.scrollUntilVisible(kept, 200, scrollable: screenScrollable());
           expect(kept, findsOneWidget);
           expect(find.text(formatBytes(32, french: french)), findsOneWidget);
           await tap(tester, 'open');
@@ -262,6 +267,35 @@ void main() {
     expect(find.text(LibraryShelf.noMatches.fr), findsOneWidget);
   });
 
+  testWidgets('search results follow a deletion instead of reopening it', (tester) async {
+    await pumpApp(tester, files: [('a.txt', text('zebra'))]);
+    await tester.tap(find.text(LibraryCommon.search.en).last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('search-field')), 'zebra');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('row-item-1')), findsOneWidget);
+    await tap(tester, 'row-item-1');
+    await tap(tester, 'delete');
+    // Back on search, the mutation listener has run the same search again:
+    // Recently deleted is not a normal shelf result.
+    expect(find.byKey(const ValueKey('row-item-1')), findsNothing);
+    expect(find.text(LibraryShelf.noMatches.en), findsOneWidget);
+  });
+
+  testWidgets('an item deleted elsewhere offers restore, not ordinary actions', (tester) async {
+    final p = await pumpApp(tester, files: [('a.txt', text('zebra'))]);
+    await tap(tester, 'item-item-1');
+    expect(find.byKey(const ValueKey('open')), findsOneWidget);
+    await p.workspace.delete((await p.core.item('item-1'))!);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('restore-deleted')), findsOneWidget);
+    expect(find.byKey(const ValueKey('open')), findsNothing);
+    expect(find.byKey(const ValueKey('delete')), findsNothing);
+    await tap(tester, 'restore-deleted');
+    expect(find.byKey(const ValueKey('open')), findsOneWidget);
+  });
+
   testWidgets('recently deleted restores, and deletes for good once asked', (tester) async {
     final p = await pumpApp(
       tester,
@@ -292,7 +326,7 @@ void main() {
     await tapFound(tester, find.text('Français'));
     expect(p.prefs.locale?.languageCode, 'fr');
     final usage = find.text('1 élément · 5 o');
-    await tester.scrollUntilVisible(usage, -200, scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(usage, -200, scrollable: screenScrollable());
     expect(usage, findsOneWidget);
     await tapFound(tester, find.text(LibraryCommon.themeDark.fr));
     expect(p.prefs.themeMode, ThemeMode.dark);
@@ -375,6 +409,15 @@ void main() {
       core.tried.clear();
       w.touch();
       expect(await w.recompactNow(), 0);
+    });
+
+    test('a missing remote-only piece does not block the pieces this device holds', () async {
+      final w = make(const FakeDevice(true, true));
+      now = now.add(const Duration(minutes: 3));
+      final pieces = await core.files();
+      files.files.remove(pieces.first);
+      expect(await w.recompactNow(), pieces.length - 1);
+      expect(core.keptAfterRecompaction, pieces.skip(1));
     });
 
     test('a device that can\'t tell never recompacts', () async {
@@ -528,7 +571,11 @@ void main() {
       await p.workspace.ownSave('https://minio.example.com', 'shelf', '', '', 'K', 's', false);
       await tester.pumpAndSettle();
       await tap(tester, 'item-item-1');
-      expect(find.text(LibraryShelf.keptDevice.en), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text(LibraryShelf.keptDevice.en),
+        200,
+        scrollable: screenScrollable(),
+      );
       // No move until a server is set up — but it is, so it offers.
       await tap(tester, 'move-place');
       expect(find.text(LibraryShelf.keptOwn.en), findsOneWidget);
@@ -539,9 +586,14 @@ void main() {
       await tap(tester, 'open');
       expect(find.text('hello'), findsOneWidget);
       await back(tester);
-      // And back to this device only.
+      // Even with the copy dropped again after reading, taking the item
+      // back downloads it before the server is told to forget it.
+      p.files.files.remove('item-1-0.piece');
       await tap(tester, 'move-place');
       expect(find.text(LibraryShelf.keptDevice.en), findsOneWidget);
+      // Taking it back first brought the sealed piece home: the server
+      // forgetting it can never strand the only copy.
+      expect(p.files.files.keys, contains('item-1-0.piece'));
     });
 
     testWidgets('new files go to your server once it asks for that', (tester) async {
@@ -638,7 +690,7 @@ void main() {
       await tester.scrollUntilVisible(
         find.byKey(const ValueKey('agent-log')),
         200,
-        scrollable: find.byType(Scrollable).last,
+        scrollable: screenScrollable(),
       );
       expect(find.byKey(const ValueKey('agent-act')), findsNothing);
       expect(find.byKey(const ValueKey('agent-look')), findsNothing);

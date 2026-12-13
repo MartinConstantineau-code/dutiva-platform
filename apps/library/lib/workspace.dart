@@ -64,6 +64,10 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   late DateTime _lastInput;
   Timer? _recompacting;
   bool _recompactBusy = false;
+  final _recompactUnreadable = <String>{};
+  Future<void> _ownTurn = Future<void>.value();
+  var _ownWanted = 0;
+  var _ownLooping = false;
 
   /// Whether the platform keeps the library (`storageKept`).
   final Future<bool?> Function() kept;
@@ -98,13 +102,17 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     for (final name in await core.sweep()) {
       await files.delete(name);
     }
+    await _sweepFiles();
+    await _ownQuiet();
+    await _agentQuiet();
+    await refresh();
+  }
+
+  Future<void> _sweepFiles() async {
     final known = (await core.files()).toSet();
     for (final name in await files.names()) {
       if (!known.contains(name)) await files.delete(name);
     }
-    await _ownQuiet();
-    await _agentQuiet();
-    await refresh();
   }
 
   Future<void> refresh() async {
@@ -132,8 +140,16 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   Future<Uint8List?> thumbnail(ShelfItem item) async {
     if (!item.hasThumbnail) return null;
-    if (_thumbs.containsKey(item.id)) return _thumbs[item.id];
-    return _thumbs[item.id] = await core.thumbnail(item.id);
+    if (_thumbs.containsKey(item.id)) {
+      final kept = _thumbs.remove(item.id);
+      return _thumbs[item.id] = kept;
+    }
+    final bytes = await core.thumbnail(item.id);
+    _thumbs[item.id] = bytes;
+    while (_thumbs.length > 200) {
+      _thumbs.remove(_thumbs.keys.first);
+    }
+    return bytes;
   }
 
   // ── recompaction ──────────────────────────────────────────────────
@@ -166,10 +182,21 @@ class Workspace extends ChangeNotifier implements AssistantHost {
           await device.unmetered(),
           _idleSecs,
         );
-        if (due.isEmpty) break;
-        for (final name in due) {
+        final names = due.where((n) => !_recompactUnreadable.contains(n)).toList();
+        if (names.isEmpty) break;
+        for (final name in names) {
           if (_lastInput != since) return rewritten;
-          final better = await core.recompactChunk(name, await files.read(name, 0, 0));
+          final Uint8List sealed;
+          try {
+            sealed = await files.read(name, 0, 0);
+          } on Object {
+            // A chunk pulled down only when it opens has no local file.
+            // It takes no space here, so it must not block every chunk
+            // after it; try it again on a later launch.
+            _recompactUnreadable.add(name);
+            continue;
+          }
+          final better = await core.recompactChunk(name, sealed);
           if (better == null) continue;
           await files.put(better.name, better.bytes);
           await core.recompactKept(better.name);
@@ -184,6 +211,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
       if (rewritten > 0) {
         usage = await core.usage();
         notifyListeners();
+        unawaited(_ownQuiet());
       }
     }
     return rewritten;
@@ -197,10 +225,27 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   // ── adding ────────────────────────────────────────────────────────
 
+  Future<void> _addTurn = Future<void>.value();
+
   /// Keeps each file: its kind judged from its first bytes, every slice
   /// handed over in order and the chunks new to the library kept, then
   /// flushed and finished. A file that fails leaves nothing behind.
   Future<AddResult> add(List<XFile> picked) async {
+    // Imports cut the same plaintext to the same chunk names. One at a
+    // time, a duplicate is committed before the next import cuts it, so
+    // cancel cleanup can never delete a chunk another import still needs.
+    final before = _addTurn;
+    final turn = Completer<void>();
+    _addTurn = turn.future;
+    await before;
+    try {
+      return await _addBatch(picked);
+    } finally {
+      turn.complete();
+    }
+  }
+
+  Future<AddResult> _addBatch(List<XFile> picked) async {
     var added = 0;
     final failed = <(String, Object)>[];
     for (final f in picked) {
@@ -242,9 +287,14 @@ class Workspace extends ChangeNotifier implements AssistantHost {
       await core.importFinish(im.id);
       // An `own` import queues its chunks for the server; the quiet pass
       // sends what it can now.
-      await _ownQuiet();
+      unawaited(_ownQuiet());
     } on Object {
-      await core.importCancel(im.id);
+      try {
+        await core.importCancel(im.id);
+      } on Object {
+        // A failure at finish may already have dropped the import state;
+        // cleanup of the files it wrote must still run.
+      }
       // Only chunks new to the library were handed out: none is shared.
       for (final name in written) {
         await files.delete(name);
@@ -281,12 +331,61 @@ class Workspace extends ChangeNotifier implements AssistantHost {
         return await core.openPiece(item.id, i, sealed);
       } on Object {
         // The piece isn't on this device (it came from another through
-        // the person's server): the core fetches and opens it.
-        return core.fetch(item.id, i);
+        // the person's server): fetch it sealed, prove it opens, then
+        // keep that copy. Offline use and moving it back depend on the
+        // copy being here, not only on having read it once.
+        return _fetchPiece(item, p, i, mustCache: false);
       }
     }
     final sealed = await files.read(p.file, p.offset.toInt(), p.length);
     return core.openPiece(item.id, i, sealed);
+  }
+
+  /// Fetches one remote piece, validates it before it is trusted, and
+  /// caches the sealed object. A cache failure doesn't keep the person
+  /// from reading while the server answers, but [mustCache] makes it a
+  /// failure when the bytes are needed on this device for good.
+  Future<Uint8List> _fetchPiece(
+    ShelfItem item,
+    ShelfPiece p,
+    int i, {
+    required bool mustCache,
+  }) async {
+    final sealed = await core.fetch(item.id, i);
+    final plain = await core.openPiece(item.id, i, sealed);
+    try {
+      // shelf@2 names the whole chunk; shelf@1 never moves to `own`, so
+      // a ranged legacy piece cannot arrive here.
+      if (p.offset == 0) {
+        await files.put(p.file, sealed);
+        _recompactUnreadable.remove(p.file);
+      } else if (mustCache) {
+        throw StateError('ranged piece');
+      }
+    } on Object {
+      if (mustCache) rethrow;
+    }
+    return plain;
+  }
+
+  /// Every piece present and valid on this device, downloading what came
+  /// only from the server. Moving an item back must never leave a
+  /// `device` item whose bytes exist nowhere once the server forgets.
+  Future<void> _download(ShelfItem item) async {
+    final pieces = await core.pieces(item.id);
+    for (var i = 0; i < pieces.length; i++) {
+      final p = pieces[i];
+      var here = false;
+      try {
+        final sealed = await files.read(p.file, p.offset.toInt(), p.length);
+        await core.openPiece(item.id, i, sealed);
+        here = true;
+      } on Object {
+        // Missing or corrupt: the server copy is the one to trust after
+        // the core proves it.
+      }
+      if (!here) await _fetchPiece(item, p, i, mustCache: true);
+    }
   }
 
   /// An item's bytes, opened piece by piece, in order. A transformed item
@@ -418,25 +517,27 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   Future<void> leftOff(ShelfItem item, String locator, double fraction) async {
     await core.setLeftOff(item.id, locator, fraction);
+    unawaited(_ownQuiet());
   }
 
   // ── changing ──────────────────────────────────────────────────────
 
   Future<ShelfItem> update(ShelfItem item, ShelfEdit edit) async {
     final done = await core.update(item.id, edit);
+    unawaited(_ownQuiet());
     await refresh();
     return done;
   }
 
   Future<void> delete(ShelfItem item) async {
     await core.delete(item.id);
-    await _ownQuiet();
+    unawaited(_ownQuiet());
     await refresh();
   }
 
   Future<void> restore(String id) async {
     await core.restore(id);
-    await _ownQuiet();
+    unawaited(_ownQuiet());
     await refresh();
   }
 
@@ -446,23 +547,26 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     }
     _pieces.remove(id);
     _thumbs.remove(id);
-    await _ownQuiet();
+    unawaited(_ownQuiet());
     await refresh();
   }
 
   Future<ShelfCollection> saveCollection(String? id, String name) async {
     final c = await core.saveCollection(id, name);
+    unawaited(_ownQuiet());
     await refresh();
     return c;
   }
 
   Future<void> deleteCollection(String id) async {
     await core.deleteCollection(id);
+    unawaited(_ownQuiet());
     await refresh();
   }
 
   Future<void> setInCollection(ShelfItem item, String collection, bool member) async {
     await core.setInCollection(item.id, collection, member);
+    unawaited(_ownQuiet());
     await refresh();
   }
 
@@ -473,32 +577,113 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   /// records both ways. The core signs; the app only carries bytes it
   /// can't read. Failures travel in the returned error for the caller.
   Future<OwnSync> ownSync() async {
-    for (final name in await core.ownUploads()) {
-      await core.ownPut(name, await files.read(name, 0, 0));
+    // Uploads, merges and garbage collection assume the mirror moves in
+    // one order. A button press and a quiet pass must queue behind each
+    // other, not interleave their network calls.
+    final before = _ownTurn;
+    final turn = Completer<void>();
+    _ownTurn = turn.future;
+    await before;
+    try {
+      return await _ownSyncOnce();
+    } finally {
+      turn.complete();
     }
-    final s = await core.ownSync();
+  }
+
+  Future<OwnSync> _ownSyncOnce() async {
+    Object? unreadableUpload;
+    Future<int> upload() async {
+      var sent = 0;
+      for (final name in await core.ownUploads()) {
+        final Uint8List bytes;
+        try {
+          bytes = await files.read(name, 0, 0);
+        } on Object {
+          // A piece pulled from another device need not be held here. It
+          // stays queued for the device that holds it; its absence must not
+          // stop every record after it from syncing.
+          continue;
+        }
+        try {
+          await core.ownPut(name, bytes);
+          sent++;
+        } on Failure catch (e) {
+          // A corrupt local chunk must not stop unrelated uploads. It
+          // stays queued; a valid mirror copy (or a repaired local one)
+          // can still prove the chunk later.
+          if (e.kind != FailureKind.invalidShelf || e.code != 'unreadable') rethrow;
+          unreadableUpload ??= e;
+        }
+      }
+      return sent;
+    }
+
+    await upload();
+    var s = await core.ownSync();
+    // The sweep can discover that the mirror lost a chunk this device still
+    // references; those become uploads only then. Once repaired, the records
+    // waiting on them may arrive, so run the core's merge once more.
+    if (await upload() > 0) {
+      final again = await core.ownSync();
+      s = OwnSync(
+        pushed: s.pushed + again.pushed,
+        pulled: s.pulled + again.pulled,
+        removed: s.removed + again.removed,
+      );
+    }
+    // A forget that arrived here can make rows leave the core. Their sealed
+    // files are no longer part of the library, even when this device first
+    // wrote them.
+    await _sweepFiles();
     await refresh();
+    if (unreadableUpload case final e?) throw e;
     return s;
   }
 
-  /// [ownSync] where a failure only means the next pass tries again —
-  /// opening the app, adding a file, moving an item. The settings
-  /// screen's own button surfaces the error instead.
-  Future<void> _ownQuiet() async {
-    if (await core.ownSite() == null) return;
-    try {
-      await ownSync();
-    } on Object {
-      // Can't reach it right now: tombs, uploads and pulls keep.
-    }
+  /// [ownSync] in the background, coalesced: a failure only means the
+  /// next pass tries again — opening the app, adding a file, moving an
+  /// item. The settings screen's own button surfaces the error instead.
+  Future<void> _ownQuiet() {
+    _ownWanted++;
+    if (_ownLooping) return Future<void>.value();
+    _ownLooping = true;
+    unawaited(() async {
+      try {
+        while (_ownWanted > 0) {
+          // Every pass starts after the latest mutation: one pass covers
+          // every change that asked while an earlier one was running.
+          _ownWanted = 0;
+          var enabled = false;
+          try {
+            enabled = await core.ownSite() != null;
+          } on Object {
+            // A store error is retried when the next change asks.
+          }
+          if (!enabled) continue;
+          try {
+            await ownSync();
+          } on Object {
+            // Can't reach it right now: tombs, uploads and pulls keep.
+          }
+        }
+      } finally {
+        _ownLooping = false;
+        // A change can land after the loop's last check but before the
+        // flag drops. Don't erase that signal: run one more pass.
+        if (_ownWanted > 0) unawaited(_ownQuiet());
+      }
+    }());
+    return Future<void>.value();
   }
 
   /// Where an item is kept: `device` or `own`. Moving to `own` queues
-  /// its chunks for the server; taking it back tells the server to
-  /// forget it — both on the next pass.
+  /// its chunks for the server; taking it back first brings every piece
+  /// home, then tells the server to forget it — both on the next pass.
   Future<ShelfItem> setPlace(ShelfItem item, String place) async {
+    if (place == 'device' && item.place == 'own') await _download(item);
     final done = await core.setPlace(item.id, place);
-    await _ownQuiet();
+    unawaited(_ownQuiet());
     await refresh();
     return done;
   }
@@ -515,7 +700,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   ) async {
     own = await core.ownSet(url, bucket, prefix, region, keyId, secret, byDefault);
     notifyListeners();
-    await _ownQuiet();
+    unawaited(_ownQuiet());
   }
 
   /// "Test the connection": the core's own check, its plain refusal
@@ -537,6 +722,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   Future<void> _agentQuiet() async {
     try {
       await core.agentRun();
+      unawaited(_ownQuiet());
     } on Object {
       // Kept for the next time the shelf is read.
     }
@@ -575,6 +761,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   @override
   Future<AgentProposal> approve(String id) async {
     final p = await core.agentApprove(id);
+    unawaited(_ownQuiet());
     await refresh();
     return p;
   }
@@ -612,6 +799,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   @override
   Future<AgentProposal> undo(String id) async {
     final p = await core.agentUndo(id);
+    unawaited(_ownQuiet());
     await refresh();
     return p;
   }

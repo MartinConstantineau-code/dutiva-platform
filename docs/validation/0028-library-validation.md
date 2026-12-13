@@ -59,7 +59,45 @@ the device doesn't hold). Item and collection records sync
 last-writer-wins on sealed `rec-`/`tomb-` keys; sealed chunks upload
 by name under `chunks/`. `synced` and `shelf@1` items are refused for
 `own` (`not_supported`): the former has no backend, the latter no
-remote upload path. Verified by 9 core tests over an in-memory `S3`
+remote upload path. First verified by core tests over an in-memory `S3`
 fake simulating two devices; a live SigV4 round-trip against a real
 S3 server (`rclone serve s3`) checked the signing — the ignored test
 `shelf_s3::tests::live_round_trip`, run with `DUTIVA_OWN_E2E` set.
+
+Audit hardening of 2026-12-12: item records are version 2 and
+compressed before sealing (version 1 remains readable); Library's S3
+transport alone is bounded at 64 MiB because a worst-case 16 GiB item's
+chunk-id entropy cannot fit the ordinary 16 MiB member-endpoint ceiling;
+an item record is written only after every chunk its manifest names is
+present. Timestamps
+compare by their fixed-width digit stamp, collection records pull before
+item memberships, copied records/tombs are rejected by their sealed object
+id and timestamp, a tomb is written before the records it replaces are
+removed, and one unreadable object is skipped without stopping or being
+trusted against the rest. Missing mirror chunks are requeued, an upload is certified only after
+its bytes prove the chunk name they are written under, a remote-only
+piece is validated and cached when read, and moving an item back to
+`device` downloads every missing piece before the forget is queued. Zip
+directory scans are bounded (8,192 central entries, read once through an
+index rather than once per chapter, beside the existing per-entry and
+cumulative inflation caps), and untrusted MP4 indexes are validated before
+allocation with one open stream and a 64 MiB index ceiling. Collection
+records push before the item records whose memberships they must precede;
+a forget is stamped one nanosecond after the visible row it replaces when
+another device's clock was ahead, and older remote collection state cannot
+overwrite a newer local row merely because mirror bookkeeping was lost;
+a tomb already carried locally is not pulled back as another device's
+delete, so moving an item back to `device` survives its own mirror forget;
+remote garbage collection is authorized only by the chunks a tomb captured
+when its forget was made, so chunks of an upload whose record has not
+landed are preserved; upgraded pre-`own` collections keep a truthful sync
+stamp; an unmirrored deletion never expires before it is sent; a remote
+record missing after the tomb horizon is uploaded again; and the sweep is
+skipped when any newest object was unreadable. The own-sync fake now carries 28 tests.
+Library's page also permits scheme-wide HTTPS in `connect-src`, because a
+member-owned endpoint cannot be named in the deployed policy; scripts
+remain first-party. On 2026-12-13 the Linux desktop build was exercised in
+English and French, light and dark, against disposable files and a local
+rclone S3 service: encrypted import/open, collections, search refresh after
+delete/restore, persistence across restart, encrypted upload to `own`, and
+moving back to `device` with the item and bytes preserved all passed.

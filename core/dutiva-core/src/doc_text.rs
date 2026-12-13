@@ -37,36 +37,65 @@ fn u32_at(b: &[u8], at: usize) -> Option<usize> {
         .and_then(|s| usize::try_from(u32::from_le_bytes([s[0], s[1], s[2], s[3]])).ok())
 }
 
-/// One entry of a zip (a Word or Excel file), stored or deflated.
-pub(crate) fn unzip(zip: &[u8], want: &str) -> Option<Vec<u8>> {
-    let end = (0..zip.len().saturating_sub(21))
-        .rev()
-        .find(|&i| zip[i..].starts_with(&[0x50, 0x4B, 0x05, 0x06]))?;
-    let count = u16_at(zip, end + 10)?;
-    let mut at = u32_at(zip, end + 16)?;
-    for _ in 0..count {
-        if !zip.get(at..)?.starts_with(&[0x50, 0x4B, 0x01, 0x02]) {
+/// A zip's central directory read once. EPUBs name every chapter through
+/// it; looking each one up by rescanning the directory makes a hostile
+/// directory quadratic work even when every entry is small.
+pub(crate) struct ZipIndex<'a> {
+    zip: &'a [u8],
+    entries: std::collections::HashMap<&'a [u8], (u16, usize, usize)>,
+}
+
+impl<'a> ZipIndex<'a> {
+    pub(crate) fn open(zip: &'a [u8]) -> Option<Self> {
+        let end = (0..zip.len().saturating_sub(21))
+            .rev()
+            .find(|&i| zip[i..].starts_with(&[0x50, 0x4B, 0x05, 0x06]))?;
+        // An untrusted zip can name 65,535 central entries. Refuse
+        // directory sizes far past a real document or book before paying
+        // for their names.
+        let count = u16_at(zip, end + 10)?;
+        if count > 8192 {
             return None;
         }
-        let method = u16_at(zip, at + 10)?;
-        let size = u32_at(zip, at + 20)?;
-        let name_len = u16_at(zip, at + 28)?;
-        let skip = name_len + u16_at(zip, at + 30)? + u16_at(zip, at + 32)?;
-        let local = u32_at(zip, at + 42)?;
-        let name = zip.get(at + 46..at + 46 + name_len)?;
-        at += 46 + skip;
-        if name != want.as_bytes() {
-            continue;
+        let mut entries = std::collections::HashMap::with_capacity(count);
+        let mut at = u32_at(zip, end + 16)?;
+        for _ in 0..count {
+            if !zip.get(at..)?.starts_with(&[0x50, 0x4B, 0x01, 0x02]) {
+                return None;
+            }
+            let method = u16_at(zip, at + 10)?;
+            let size = u32_at(zip, at + 20)?;
+            let name_len = u16_at(zip, at + 28)?;
+            let skip = name_len + u16_at(zip, at + 30)? + u16_at(zip, at + 32)?;
+            let local = u32_at(zip, at + 42)?;
+            let name = zip.get(at + 46..at.checked_add(46)?.checked_add(name_len)?)?;
+            at = at.checked_add(46 + skip)?;
+            let start = local
+                .checked_add(30)?
+                .checked_add(u16_at(zip, local + 26)?)?
+                .checked_add(u16_at(zip, local + 28)?)?;
+            entries
+                .entry(name)
+                .or_insert((u16::try_from(method).ok()?, start, size));
         }
-        let start = local + 30 + u16_at(zip, local + 26)? + u16_at(zip, local + 28)?;
-        let data = zip.get(start..start.checked_add(size)?)?;
-        return match method {
+        Some(Self { zip, entries })
+    }
+
+    /// One entry, stored or deflated.
+    pub(crate) fn read(&self, want: &str) -> Option<Vec<u8>> {
+        let &(method, start, size) = self.entries.get(want.as_bytes())?;
+        let data = self.zip.get(start..start.checked_add(size)?)?;
+        match method {
             0 => Some(data.to_vec()),
             8 => decompress_to_vec_with_limit(data, INFLATE_MAX).ok(),
             _ => None,
-        };
+        }
     }
-    None
+}
+
+/// One entry of a zip (a Word or Excel file), stored or deflated.
+pub(crate) fn unzip(zip: &[u8], want: &str) -> Option<Vec<u8>> {
+    ZipIndex::open(zip)?.read(want)
 }
 
 // ---------------------------------------------------------------- XML
@@ -261,4 +290,16 @@ pub(crate) fn pdf_with_pages(bytes: &[u8]) -> Option<(String, usize)> {
         .filter_map(std::result::Result::ok)
         .collect();
     Some((text.join(""), pages.len()))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn an_oversized_zip_directory_is_refused_before_scanning_it() {
+        let mut zip = vec![0; 22];
+        zip[0..4].copy_from_slice(&[0x50, 0x4b, 0x05, 0x06]);
+        zip[8..10].copy_from_slice(&8193u16.to_le_bytes());
+        zip[10..12].copy_from_slice(&8193u16.to_le_bytes());
+        assert!(super::unzip(&zip, "word/document.xml").is_none());
+    }
 }

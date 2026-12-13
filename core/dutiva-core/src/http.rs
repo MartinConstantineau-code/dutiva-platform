@@ -135,9 +135,14 @@ impl Response {
     }
 }
 
-const MAX_OWN_REQUEST_BYTES: u32 = 16 * 1024 * 1024;
-#[cfg(target_arch = "wasm32")]
-const MAX_OWN_RESPONSE_BYTES: u32 = 16 * 1024 * 1024;
+// Member endpoints ordinarily stay small. Library's S3 client widens its
+// own client because a compressed record for a worst-case 16 GiB import is
+// inherently past 16 MiB: its content-defined chunks can be as small as
+// 16 KiB, and the chunk ids alone are 32 MiB of entropy at that extreme.
+const DEFAULT_OWN_REQUEST_BYTES: u32 = 16 * 1024 * 1024;
+const DEFAULT_OWN_RESPONSE_BYTES: u32 = 16 * 1024 * 1024;
+#[allow(dead_code)] // Library composes this only with `shelf_own`
+pub(crate) const MAX_OWN_ENDPOINT_BYTES: u32 = 64 * 1024 * 1024;
 #[cfg(target_arch = "wasm32")]
 const MAX_OWN_HEADER_BYTES: u32 = 32 * 1024;
 
@@ -396,6 +401,8 @@ pub(crate) struct Client {
     #[cfg(not(target_arch = "wasm32"))]
     agent: ureq::Agent,
     own_endpoint: bool,
+    own_request_bytes: u32,
+    own_response_bytes: u32,
     timeout: Duration,
 }
 
@@ -410,6 +417,8 @@ impl Client {
                 .build()
                 .into(),
             own_endpoint: false,
+            own_request_bytes: DEFAULT_OWN_REQUEST_BYTES,
+            own_response_bytes: DEFAULT_OWN_RESPONSE_BYTES,
             timeout,
         }
     }
@@ -431,8 +440,20 @@ impl Client {
                 .build()
                 .into(),
             own_endpoint: true,
+            own_request_bytes: DEFAULT_OWN_REQUEST_BYTES,
+            own_response_bytes: DEFAULT_OWN_RESPONSE_BYTES,
             timeout,
         }
+    }
+
+    /// This member-endpoint client's byte ceilings, for a caller whose
+    /// protocol legitimately exceeds the ordinary ones. The browser worker
+    /// still bounds every stream at `MAX_OWN_ENDPOINT_BYTES`.
+    #[allow(dead_code)] // Library composes this only with `shelf_own`
+    pub(crate) fn with_own_limits(mut self, request_bytes: u32, response_bytes: u32) -> Self {
+        self.own_request_bytes = request_bytes.min(MAX_OWN_ENDPOINT_BYTES);
+        self.own_response_bytes = response_bytes.min(MAX_OWN_ENDPOINT_BYTES);
+        self
     }
 
     /// Sends `req`. `Err(())` is a transport failure (see the module docs).
@@ -440,7 +461,7 @@ impl Client {
     pub(crate) fn send(&self, req: Request) -> Result<Response, ()> {
         let _ = self.timeout;
         if self.own_endpoint
-            && req.body.as_ref().map_or(0, Vec::len) > MAX_OWN_REQUEST_BYTES as usize
+            && req.body.as_ref().map_or(0, Vec::len) > self.own_request_bytes as usize
         {
             return Err(());
         }
@@ -496,7 +517,7 @@ impl Client {
     fn send_own_worker(&self, req: Request) -> Result<Response, ()> {
         use wasm_bindgen::JsValue;
 
-        if req.body.as_ref().map_or(0, Vec::len) > MAX_OWN_REQUEST_BYTES as usize {
+        if req.body.as_ref().map_or(0, Vec::len) > self.own_request_bytes as usize {
             return Err(());
         }
         let worker = OWN_TRANSPORT.with(|slot| {
@@ -512,7 +533,7 @@ impl Client {
         };
 
         let control_buffer = js_sys::SharedArrayBuffer::new(12 * 4);
-        let out_size = MAX_OWN_HEADER_BYTES + MAX_OWN_RESPONSE_BYTES;
+        let out_size = MAX_OWN_HEADER_BYTES + self.own_response_bytes;
         let out_buffer = js_sys::SharedArrayBuffer::new(out_size);
         let control = js_sys::Int32Array::new(&control_buffer);
         js_sys::Atomics::store(&control, 0, 0).map_err(|_| ())?;
@@ -539,11 +560,11 @@ impl Client {
         )?;
         set(
             "requestLimit",
-            &JsValue::from_f64(f64::from(MAX_OWN_REQUEST_BYTES)),
+            &JsValue::from_f64(f64::from(self.own_request_bytes)),
         )?;
         set(
             "limit",
-            &JsValue::from_f64(f64::from(MAX_OWN_RESPONSE_BYTES)),
+            &JsValue::from_f64(f64::from(self.own_response_bytes)),
         )?;
         let timeout_ms = u32::try_from(self.timeout.as_millis().min(180_000)).map_err(|_| ())?;
         set("timeout", &JsValue::from_f64(f64::from(timeout_ms)))?;
@@ -617,7 +638,7 @@ impl Client {
             || (300..400).contains(&status)
             || body_written < 0
             || headers_len <= 0
-            || body_written > MAX_OWN_RESPONSE_BYTES.cast_signed()
+            || body_written > self.own_response_bytes.cast_signed()
             || headers_len > MAX_OWN_HEADER_BYTES.cast_signed()
             || !matches!(state, 2 | 3)
         {
@@ -709,7 +730,7 @@ impl Client {
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod own_redirect_tests {
-    use super::{Client, MAX_OWN_REQUEST_BYTES, Method, Request};
+    use super::{Client, DEFAULT_OWN_REQUEST_BYTES, Method, Request};
     use std::io::{Read, Write};
     use std::net::TcpListener;
     use std::time::Duration;
@@ -782,10 +803,21 @@ mod own_redirect_tests {
     }
 
     #[test]
+    fn own_byte_limits_are_per_client_and_ceiled() {
+        let ordinary = Client::new_own(Duration::from_secs(1));
+        assert_eq!(ordinary.own_request_bytes, 16 * 1024 * 1024);
+        let wide = Client::new_own(Duration::from_secs(1))
+            .with_own_limits(48 * 1024 * 1024, 128 * 1024 * 1024);
+        assert_eq!(wide.own_request_bytes, 48 * 1024 * 1024);
+        assert_eq!(wide.own_response_bytes, 64 * 1024 * 1024);
+        assert_eq!(ordinary.own_request_bytes, 16 * 1024 * 1024);
+    }
+
+    #[test]
     fn own_oversized_request_is_refused_before_connecting() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         listener.set_nonblocking(true).unwrap();
-        let body = vec![0; MAX_OWN_REQUEST_BYTES as usize + 1];
+        let body = vec![0; DEFAULT_OWN_REQUEST_BYTES as usize + 1];
         let req = Request::new(
             Method::Post,
             format!("http://{}/", listener.local_addr().unwrap()),

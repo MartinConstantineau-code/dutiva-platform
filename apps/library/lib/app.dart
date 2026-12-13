@@ -1,8 +1,9 @@
 // Dutiva Library (ADR-0028): a private vault for a person's own files, on
 // the shared look (ADR-0017) with its own mark, in both languages and both
 // themes. Until its project exists every build is a testing build: no
-// sign-in, items kept on this device only, and a notice that says so on
-// every screen. It starts empty; no app ships a demo in any build.
+// sign-in, items encrypted on this device unless the person sets up their
+// own storage server, and a notice that says so on every screen. It starts
+// empty; no app ships a demo in any build.
 
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/places.dart';

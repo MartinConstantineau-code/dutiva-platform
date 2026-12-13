@@ -95,8 +95,8 @@ abstract final class LibraryRules {
   /// words: what it answered, plainly.
   static const rejected = <String, Msg>{
     'bad_address': Msg(
-      'That isn’t a server address — it needs https:// or http://.',
-      'Ce n’est pas une adresse de serveur — il faut https:// ou http://.',
+      'That server setup isn’t valid — check the address, bucket and folder.',
+      'Cette configuration de serveur n’est pas valide — vérifiez l’adresse, le compartiment et le dossier.',
     ), // [FR self-authored]
     'not_private': Msg(
       'http:// only reaches a server on your own network. Use https:// anywhere else.',

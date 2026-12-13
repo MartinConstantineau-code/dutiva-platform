@@ -67,7 +67,9 @@ struct Child<'a> {
 fn children(b: &[u8]) -> Vec<Child<'_>> {
     let mut out = Vec::new();
     let mut at = 0usize;
-    while at + 8 <= b.len() {
+    // A real index has dozens of boxes, not thousands. A hostile small
+    // index is otherwise a memory attack one eight-byte box at a time.
+    while at + 8 <= b.len() && out.len() < 4096 {
         let Some(head) = box_at(&b[at..]) else { break };
         let size = if head.size == 0 {
             b.len() - at
@@ -229,11 +231,23 @@ fn mp4a(esds: &[u8]) -> String {
     read().unwrap_or_else(|| "mp4a.40.2".into())
 }
 
+// A hostile index can name billions of samples in a small file. One
+// million already covers nine hours of ordinary video; beyond that the
+// file is not streamable here rather than an allocation attack.
+const MAX_SAMPLES: usize = 1_000_000;
+
 /// Every sample of a track, from its sample tables.
+#[allow(clippy::too_many_lines)] // one pass over the MP4 sample tables, in file order
 fn samples(stbl: &[u8]) -> Option<Vec<Sample>> {
     let stsz = child(stbl, *b"stsz")?.body;
     let fixed = u32_at(stsz, 4)?;
     let count = u32_at(stsz, 8)? as usize;
+    if count == 0
+        || count > MAX_SAMPLES
+        || (fixed == 0 && count > (stsz.len().saturating_sub(12)) / 4)
+    {
+        return None;
+    }
     let size = |i: usize| -> Option<u32> {
         if fixed == 0 {
             u32_at(stsz, 12 + 4 * i)
@@ -244,12 +258,18 @@ fn samples(stbl: &[u8]) -> Option<Vec<Sample>> {
     // Chunk offsets.
     let chunks: Vec<u64> = if let Some(stco) = child(stbl, *b"stco") {
         let n = u32_at(stco.body, 4)? as usize;
+        if n == 0 || n > MAX_SAMPLES || n > (stco.body.len().saturating_sub(8)) / 4 {
+            return None;
+        }
         (0..n)
             .map(|i| u32_at(stco.body, 8 + 4 * i).map(u64::from))
             .collect::<Option<_>>()?
     } else {
         let co64 = child(stbl, *b"co64")?.body;
         let n = u32_at(co64, 4)? as usize;
+        if n == 0 || n > MAX_SAMPLES || n > (co64.len().saturating_sub(8)) / 8 {
+            return None;
+        }
         (0..n)
             .map(|i| u64_at(co64, 8 + 8 * i))
             .collect::<Option<_>>()?
@@ -257,7 +277,11 @@ fn samples(stbl: &[u8]) -> Option<Vec<Sample>> {
     // Samples per chunk, as runs.
     let runs_of = child(stbl, *b"stsc")?.body;
     let runs = u32_at(runs_of, 4)? as usize;
+    if runs > (runs_of.len().saturating_sub(8)) / 12 {
+        return None;
+    }
     let mut per_chunk = vec![0u32; chunks.len()];
+    let mut before = 0usize;
     for r in 0..runs {
         let first = u32_at(runs_of, 8 + 12 * r)? as usize;
         let n = u32_at(runs_of, 12 + 12 * r)?;
@@ -266,40 +290,66 @@ fn samples(stbl: &[u8]) -> Option<Vec<Sample>> {
         } else {
             chunks.len() + 1
         };
-        for c in first.max(1)..next.min(chunks.len() + 1) {
+        // Runs are one-based and strictly increasing in MP4. Enforcing
+        // that keeps every chunk in one run; overlapping hostile runs are
+        // otherwise quadratic assignments in a small index.
+        if first == 0 || first > chunks.len() || first <= before || next <= first {
+            return None;
+        }
+        before = first;
+        for c in first..next.min(chunks.len() + 1) {
             per_chunk[c - 1] = n;
         }
     }
     // Decoding times.
     let stts = child(stbl, *b"stts")?.body;
+    let entries = u32_at(stts, 4)? as usize;
+    if entries > (stts.len().saturating_sub(8)) / 8 {
+        return None;
+    }
     let mut durations = Vec::with_capacity(count);
-    for e in 0..u32_at(stts, 4)? as usize {
+    for e in 0..entries {
         let n = u32_at(stts, 8 + 8 * e)?;
         let d = u32_at(stts, 12 + 8 * e)?;
-        durations.extend(std::iter::repeat_n(d, n as usize));
+        for _ in 0..n {
+            if durations.len() >= count {
+                break;
+            }
+            durations.push(d);
+        }
     }
     // Composition offsets (B-frames).
     let mut cts = vec![0i32; count];
     if let Some(ctts) = child(stbl, *b"ctts") {
+        let entries = u32_at(ctts.body, 4)? as usize;
+        if entries > (ctts.body.len().saturating_sub(8)) / 8 {
+            return None;
+        }
         let mut i = 0usize;
-        for e in 0..u32_at(ctts.body, 4)? as usize {
+        for e in 0..entries {
             let n = u32_at(ctts.body, 8 + 8 * e)?;
             let raw = u32_at(ctts.body, 12 + 8 * e)?;
             // Read as signed either way: version 0 offsets are small.
             let off = i32::from_be_bytes(raw.to_be_bytes());
             for _ in 0..n {
-                if let Some(c) = cts.get_mut(i) {
-                    *c = off;
+                if i >= count {
+                    break;
                 }
+                cts[i] = off;
                 i += 1;
             }
         }
     }
     // Keyframes; with no table, every sample is one.
-    let sync: Option<Vec<u32>> = child(stbl, *b"stss").map(|s| {
-        let n = u32_at(s.body, 4).unwrap_or(0) as usize;
-        (0..n).filter_map(|i| u32_at(s.body, 8 + 4 * i)).collect()
-    });
+    let sync: Option<Vec<u32>> = if let Some(s) = child(stbl, *b"stss") {
+        let n = u32_at(s.body, 4)? as usize;
+        if n > MAX_SAMPLES || n > (s.body.len().saturating_sub(8)) / 4 {
+            return None;
+        }
+        Some((0..n).filter_map(|i| u32_at(s.body, 8 + 4 * i)).collect())
+    } else {
+        None
+    };
     let mut out = Vec::with_capacity(count);
     let mut dts = 0u64;
     let mut i = 0usize;
@@ -322,8 +372,8 @@ fn samples(stbl: &[u8]) -> Option<Vec<Sample>> {
                         .is_ok()
                 }),
             });
-            offset += u64::from(s);
-            dts += u64::from(duration);
+            offset = offset.checked_add(u64::from(s))?;
+            dts = dts.checked_add(u64::from(duration))?;
             i += 1;
         }
     }
@@ -732,6 +782,28 @@ mod tests {
         assert_eq!(bytes, all);
         assert_eq!(seen_video, 30);
         assert!(p.fragment(p.segments.len()).is_none());
+    }
+
+    #[test]
+    fn hostile_sample_and_box_counts_are_refused_or_bounded() {
+        let mut bomb = moov().to_vec();
+        let positions: Vec<usize> = bomb
+            .windows(4)
+            .enumerate()
+            .filter_map(|(i, w)| (w == b"stsz").then_some(i))
+            .collect();
+        assert!(positions.len() >= 2);
+        for at in positions {
+            bomb[at + 12..at + 16].copy_from_slice(&u32::MAX.to_be_bytes());
+        }
+        assert!(plan(&bomb).is_none());
+
+        let mut many = Vec::new();
+        for _ in 0..5000 {
+            many.extend_from_slice(&8u32.to_be_bytes());
+            many.extend_from_slice(b"free");
+        }
+        assert_eq!(children(&many).len(), 4096);
     }
 
     #[test]

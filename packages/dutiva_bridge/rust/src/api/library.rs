@@ -444,7 +444,7 @@ impl LibraryCore {
         Ok(self.0.shelf_own_put(&name, &bytes)?)
     }
     /// Reads one piece of an `own` item: the sealed bytes fetched from
-    /// the person's server, opened to the plaintext.
+    /// the person's server, still sealed for the app to validate and cache.
     /// `InvalidShelf` (`not_found`, `not_own`).
     pub fn shelf_fetch(&self, id: String, index: u32) -> Result<Vec<u8>, Failure> {
         Ok(self.0.shelf_fetch(&id, index)?)

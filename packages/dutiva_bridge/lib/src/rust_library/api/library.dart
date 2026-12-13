@@ -112,7 +112,7 @@ abstract class LibraryCore implements RustOpaqueInterface {
   Future<List<ShelfItem>> shelfDeleted();
 
   /// Reads one piece of an `own` item: the sealed bytes fetched from
-  /// the person's server, opened to the plaintext.
+  /// the person's server, still sealed for the app to validate and cache.
   /// `InvalidShelf` (`not_found`, `not_own`).
   Future<Uint8List> shelfFetch({required String id, required int index});
 

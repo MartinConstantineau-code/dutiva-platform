@@ -106,8 +106,10 @@ the file length. The 33-byte header: `"DSH1"`, version 1, chunk size
 
 ### Limits
 
-- One item is at most 64 GiB in `shelf@2` (about a million chunk entries
-  at the average size; a manifest of about 40 MB at that extreme).
+- The format holds one item up to 64 GiB (about a million chunk entries
+  at the average size; a manifest of about 40 MB at that extreme); the
+  product import gate is lower, 16 GiB a file as the founder accepted
+  (the validation record, 2026-11-25).
 - A chunk is at most 256 KiB of plaintext; a sealed chunk at most
   256 KiB + 42 bytes, plus zstd's worst-case overhead for raw-stored
   data being impossible (raw is stored as raw).
@@ -159,7 +161,9 @@ Built (2026-11-25), on the device only (nothing is uploaded yet):
 
 An item can be kept on an S3-compatible server the person runs
 (`shelf_own.rs`, feature `shelf_own`, a minimal path-style SigV4 client
-in `shelf_s3.rs` — no SDK). Everything that lands there is already
+in `shelf_s3.rs` — no SDK). The client signs the exact authority the URL
+serializer will send (an explicit default port is dropped) and the exact
+sorted, percent-encoded query. Everything that lands there is already
 sealed; the server is transport, not a party. Layout under
 `{person prefix}libraries/<library>/`, where `<library>` is BLAKE3 of
 the library key (any device holding the key computes it; it names
@@ -168,21 +172,75 @@ nothing readable):
 - `chunks/<chunk id>.chunk` — a `shelf@2` sealed chunk, the file name
   the device already uses;
 - `items/<item>/rec-<stamp>` — the item's sealed record: every column
-  `shelf_items` and `shelf_text` hold, its sealed manifest, its chunk
-  list and its collections; `<stamp>` is the row's `updated_at`;
+  `shelf_items` and `shelf_text` hold, its sealed manifest, the sealed
+  length of each manifest chunk in manifest order, and its collections;
 - `items/<item>/tomb-<stamp>` — a forget, stamped strictly later than
   the record it replaces; kept 30 days, then swept;
 - `colls/<collection>/rec-<stamp>` and `…/tomb-<stamp>` — the same for
   a collection.
 
+`<stamp>` is the row's `updated_at` as its digits, with the fractional
+second padded to nine digits. That fixed-width digit form is the key and
+comparison order; RFC 3339 text does not order chronologically when
+fraction widths differ. A stamp written before nanosecond ordering reads
+as `.0`.
+
+A record or tomb's plaintext is JSON. A record JSON may be zstd-compressed
+before sealing, marked by a first byte `1`; without that byte it is the
+JSON itself. Compression matters because the manifest's binary bytes are
+hex in JSON. At the product's 16 GiB ceiling a worst-case import made of
+minimum-size chunks carries over 32 MiB of chunk-id entropy even after
+compression, so Library's S3 transport is the member endpoint allowed up
+to 64 MiB; ordinary member endpoints keep their 16 MiB ceiling. Item
+record version 1 carried
+`(chunk id, sealed length)` pairs; version 2 carries only the lengths
+because the manifest already carries the ids. Version 1 remains readable.
+Collection records are version 1. Every record and tomb payload repeats
+its object id and timestamp; a copied sealed object does not apply under
+another key or at another time.
+
 Merge is last writer wins on `updated_at`, mirrored per device in
-`shelf_own_items` / `shelf_own_tombs` (migration 32): a device pushes a
-record newer than what it mirrored, pulls a key newer than its row, and
-a tomb wins a tie with a record. A device away past the tomb sweep that
-still holds a forgotten item re-uploads it — "kept on that device"
-means it. Remote chunks no manifest of the library references are swept
-only after every record is mirrored. `shelf@1` and `synced` items are
-refused `own` (`not_supported`).
+`shelf_own_items` / `shelf_own_tombs` (migrations 32, 44, 45 and 46): a device
+pushes a record newer than what it mirrored, and only once every chunk the
+item's manifest names is present in the mirror. Collection records are
+pushed before item records because item records carry memberships, and
+pulled in that same order so the collections exist when memberships apply.
+It pulls a key newer than its row, and a tomb wins a tie with a record. A
+tomb is written before the record keys it replaces are removed, so a
+network break cannot leave neither. One object whose seal or embedded key
+fields do not prove it is left unread; it does not stop unrelated objects,
+and it is never trusted to remove or replace local state. Tomb rows are
+both the outgoing queue and the expiry memory: they stay after the tomb is
+mirrored, but are removed when a newer record applies or is already
+present. Migration 46 marks whether a tomb has reached the mirror. Only a
+mirrored tomb expires; one still queued never does, so a deletion made
+while offline cannot resurrect when the device comes back after Recently
+deleted's retention has ended. Migration 44 adds the chunks a tomb's manifest named when the
+forget was made; those names are the sweep's only deletion authority.
+Migration 45 gives a collection made before `own` its creation stamp as
+its sync stamp, so it is not invisible to the first push. A
+device away past the tomb sweep that still holds a forgotten item
+re-uploads it — "kept on that device" means it.
+
+The remote sweep runs only when every newest object it pulled was
+readable; an unreadable object means visible state is not authoritative.
+It compares the objects present with the chunks manifests of `own` items
+reference. A referenced chunk absent from the mirror is marked
+`remote = 0` so the device holding it uploads it again. A record absent
+from the mirror has its mirrored-stamp row removed, so the ordinary push
+rule uploads it again in the same sync; this is how a device that was
+away past the tomb horizon keeps what it still holds. Only an
+unreferenced object named by a live tomb's captured chunk list is
+deleted: chunks uploaded before their record lands must never look like
+garbage to another device. When a device-only item shares a removed
+chunk, its local row and file stay and only the mirror bit clears. Rows
+for chunks no local or active-import manifest lists are removed, which
+lets the app remove local files after a remote forget without racing an
+import. `shelf@1` and `synced` items are refused `own` (`not_supported`).
+
+The app validates a fetched sealed piece with `shelf_open_piece` before
+keeping it. Moving an item back to `device` first downloads every
+missing piece; only then may the server forget it.
 
 ## Tests the core keeps
 

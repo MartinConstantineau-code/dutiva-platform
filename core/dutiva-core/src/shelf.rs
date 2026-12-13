@@ -32,8 +32,9 @@
 //!   on an unmetered network and idle, [`LibraryCore::shelf_recompact_due`] names
 //!   chunks to try; each is rewritten at zstd's high level when that saves
 //!   2% (checked before it is handed out), the app replaces the file, and
-//!   [`LibraryCore::shelf_recompact_kept`] records the new size. The app only
-//!   reports the device's state; the core decides.
+//!   [`LibraryCore::shelf_recompact_kept`] records the new size and, for `own`,
+//!   makes the rewritten object an upload again. The app only reports the
+//!   device's state; the core decides.
 //! - **Search** runs on the device: an FTS5 index in the encrypted store.
 
 use std::collections::{HashMap, HashSet};
@@ -326,15 +327,16 @@ struct Epub {
 }
 
 fn epub(bytes: &[u8]) -> Option<Epub> {
-    use crate::doc_text::{Ev, attr, events, unescape, unzip};
-    let container = String::from_utf8(unzip(bytes, "META-INF/container.xml")?).ok()?;
+    use crate::doc_text::{Ev, ZipIndex, attr, events, unescape};
+    let zip = ZipIndex::open(bytes)?;
+    let container = String::from_utf8(zip.read("META-INF/container.xml")?).ok()?;
     let opf_path = events(&container).into_iter().find_map(|e| match e {
         Ev::Open(name, attrs, _) if name.ends_with("rootfile") => {
             attr(attrs, "full-path").map(str::to_owned)
         }
         _ => None,
     })?;
-    let opf = String::from_utf8(unzip(bytes, &opf_path)?).ok()?;
+    let opf = String::from_utf8(zip.read(&opf_path)?).ok()?;
     let base = opf_path.rsplit_once('/').map_or("", |(dir, _)| dir);
     let mut manifest = HashMap::new();
     let mut spine = Vec::new();
@@ -367,6 +369,11 @@ fn epub(bytes: &[u8]) -> Option<Epub> {
         }
     }
     let mut chapters = Vec::new();
+    // One compressed file can name a long series of entries, each small
+    // enough alone. The book is still read whole, but the total expansion
+    // is bounded so a bomb cannot take the phone's memory chapter by
+    // chapter.
+    let mut inflated = 0usize;
     for id in spine {
         let Some(href) = manifest.get(&id) else {
             continue;
@@ -376,9 +383,13 @@ fn epub(bytes: &[u8]) -> Option<Epub> {
         } else {
             format!("{base}/{href}")
         };
-        let Some(raw) = unzip(bytes, &url_decode(&path)) else {
+        let Some(raw) = zip.read(&url_decode(&path)) else {
             continue;
         };
+        inflated = inflated.saturating_add(raw.len());
+        if inflated > 128 * 1024 * 1024 {
+            return None;
+        }
         let chapter = xhtml_text(&String::from_utf8_lossy(&raw));
         if !chapter.text.trim().is_empty() {
             chapters.push(chapter);
@@ -559,7 +570,16 @@ fn cut(s: &str, max: usize) -> &str {
 /// An image's thumbnail: a JPEG at most [`THUMB_SIDE`] on its longest
 /// side, with no metadata.
 fn thumbnail(bytes: &[u8]) -> Option<Vec<u8>> {
-    let img = image::load_from_memory(bytes).ok()?;
+    // A tiny compressed image can decode to hundreds of megabytes. The
+    // library keeps that file, but making it a thumbnail must never be
+    // what exhausts a phone: bounded dimensions and memory, or no preview.
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(16_384);
+    limits.max_image_height = Some(16_384);
+    limits.max_alloc = Some(64 << 20);
+    let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes));
+    reader.limits(limits);
+    let img = reader.with_guessed_format().ok()?.decode().ok()?;
     let img = if img.width().max(img.height()) > THUMB_SIDE {
         img.thumbnail(THUMB_SIDE, THUMB_SIDE)
     } else {
@@ -592,9 +612,14 @@ pub(crate) struct Shelf {
     /// Chunks recompaction handed out, by id, with their new sealed sizes,
     /// until the app says it kept them.
     recompacted: Mutex<HashMap<ChunkId, u32>>,
-    /// The `own` place's storage client, built once (`shelf_own.rs`).
+    /// The `own` place's storage client, built once (`shelf_own.rs`), and
+    /// the one sync allowed to run at a time. Push/pull/garbage collection
+    /// is a sequence, not independent operations: two overlapping runs can
+    /// make remote state visible in an order neither run wrote.
     #[cfg(feature = "shelf_own")]
     pub(crate) own_s3: Mutex<Option<std::sync::Arc<dyn crate::shelf_s3::S3>>>,
+    #[cfg(feature = "shelf_own")]
+    pub(crate) own_sync: Mutex<()>,
 }
 
 /// An item's format, `shelf@1` header, wrapped file key and sealed
@@ -703,9 +728,10 @@ fn clean_tags(tags: Vec<String>) -> Result<Vec<String>> {
     Ok(out)
 }
 
-/// The next `updated_at` for a row: now, or a second past its own time
-/// when two writes land in the same second — `own` syncs on it, so the
-/// domain's last-writer-wins needs it strictly increasing.
+/// The next `updated_at` for a row: now, or one nanosecond past its own
+/// time when the clock has gone backwards — `own` syncs on it, so the
+/// domain's last-writer-wins needs it strictly increasing without borrowing
+/// a future second that would scramble causal order between devices.
 pub(crate) fn next_at(conn: &rusqlite::Connection, table: &str, id: &str) -> String {
     let now = OffsetDateTime::now_utc();
     let prev: Option<String> = conn
@@ -717,7 +743,9 @@ pub(crate) fn next_at(conn: &rusqlite::Connection, table: &str, id: &str) -> Str
         .ok();
     let at = prev
         .and_then(|p| OffsetDateTime::parse(&p, &Rfc3339).ok())
-        .map_or(now, |p| std::cmp::max(now, p + time::Duration::seconds(1)));
+        .map_or(now, |p| {
+            std::cmp::max(now, p + time::Duration::nanoseconds(1))
+        });
     at.format(&Rfc3339).unwrap_or_default()
 }
 
@@ -1503,19 +1531,22 @@ impl LibraryCore {
     }
 
     /// Sends one chunk file to the person's server (the bytes the app
-    /// read from its own copy) and marks it held there.
+    /// read from its own copy), after proving they open under the chunk's
+    /// name, and marks it held there.
     ///
     /// # Errors
-    /// `Rejected` `not_set`, `bad_name`; the `S3` error contract.
+    /// `Rejected` `not_set`, `bad_name`; `InvalidShelf` `unreadable` for
+    /// bytes that do not prove their chunk; the `S3` error contract.
     #[cfg(feature = "shelf_own")]
     pub fn shelf_own_put(&self, name: &str, bytes: &[u8]) -> Result<()> {
         self.borrow().shelf_own_put(name, bytes)
     }
 
     /// Reads one piece of an `own` item: the sealed bytes fetched from
-    /// the person's server, opened to the plaintext. For a `shelf@2`
-    /// piece it is the whole chunk object; for a `shelf@1` item, the
-    /// byte range of its `.shelf` object.
+    /// the person's server, still sealed. For a `shelf@2` piece it is
+    /// the whole chunk object; for a `shelf@1` item, the byte range of
+    /// its `.shelf` object. The app validates it with `shelf_open_piece`
+    /// before keeping it as its local copy.
     ///
     /// # Errors
     /// `InvalidShelf`: `not_found`, `not_own`. `Rejected` `not_found`
@@ -1525,11 +1556,10 @@ impl LibraryCore {
         self.borrow().shelf_fetch(id, index)
     }
 
-    /// The `own` half of sync: pushes queued forgets, changed records
-    /// and collection records; pulls what other devices changed; then
-    /// sweeps remote chunks no manifest of the library references —
-    /// which is only safe once every record is mirrored here, which the
-    /// pull just did.
+    /// The `own` half of sync: pushes queued forgets, collection records
+    /// then changed item records; pulls what other devices changed; then,
+    /// only when every newest object it pulled read cleanly, sweeps remote
+    /// chunks a tomb captured for its forget and tombs past their expiry.
     ///
     /// # Errors
     /// The `S3` error contract; `InvalidShelf` `not_library`; a store
@@ -1807,7 +1837,7 @@ impl LibraryCoreRef<'_> {
         row.ok_or_else(|| invalid("not_found"))
     }
 
-    fn file_key(&self, id: &str, wrapped: &[u8]) -> Result<SecretKey> {
+    pub(crate) fn file_key(&self, id: &str, wrapped: &[u8]) -> Result<SecretKey> {
         shelf_crypt::unwrap_file_key(&self.library_key()?, &parse_id(id)?, wrapped)
             .map_err(|_| invalid("unreadable"))
     }
@@ -2079,18 +2109,27 @@ impl LibraryCoreRef<'_> {
                 return Err(invalid("not_supported"));
             }
         }
+        #[cfg(feature = "shelf_own")]
+        let mirror = place == "device" && self.shelf_own()?.is_some();
+        #[cfg(feature = "shelf_own")]
+        let own_chunks = (place == "device").then(|| self.own_chunks_json(id));
         let at = next_at(&self.db().conn, "shelf_items", id);
-        let n = self.db().conn.execute(
-            "UPDATE shelf_items SET place = ?2, updated_at = ?3 WHERE id = ?1",
-            params![id, place, at],
-        )?;
-        if n == 0 {
-            return Err(invalid("not_found"));
-        }
-        if place == "device" {
-            // The forget is queued; the record and tomb rules are
-            // shelf_own.rs's.
-            self.own_forget(id)?;
+        {
+            let db = self.db();
+            let tx = db.conn.unchecked_transaction()?;
+            let n = tx.execute(
+                "UPDATE shelf_items SET place = ?2, updated_at = ?3 WHERE id = ?1",
+                params![id, place, at],
+            )?;
+            if n == 0 {
+                return Err(invalid("not_found"));
+            }
+            #[cfg(feature = "shelf_own")]
+            if mirror {
+                // Moving back and telling the server to forget are one write.
+                crate::shelf_own::queue_forget(&tx, id, own_chunks.as_deref().unwrap_or("[]"))?;
+            }
+            tx.commit()?;
         }
         self.shelf_item(id)?.ok_or_else(|| invalid("not_found"))
     }
@@ -2198,11 +2237,42 @@ impl LibraryCoreRef<'_> {
                 files.push(chunk_file(&id));
             }
         }
+        drop(stmt);
+        drop(db);
+        // An import under way owns the chunks it has handed out although no
+        // row references them yet; orphan cleanup runs while syncs and
+        // imports overlap, so those files are known too.
+        for im in lock(&self.shelf_state().imports).values() {
+            files.extend(im.sealed.iter().map(|c| chunk_file(&c.0)));
+            if let Some(p) = &im.packer {
+                files.extend(p.listed().iter().map(|c| chunk_file(&c.0)));
+            }
+            if let Some(m) = &im.manifest {
+                files.extend(m.chunks.iter().map(|c| chunk_file(&c.0)));
+            }
+        }
+        files.sort();
+        files.dedup();
         Ok(files)
     }
 
     fn remove_items(&self, ids: &[String]) -> Result<Vec<String>> {
         let mut files = Vec::new();
+        // Capture what each forgotten item's manifest names before its row
+        // leaves. An `own` sweep may remove only chunks a tomb names; an
+        // upload whose record has not reached this device must never look
+        // like garbage to it.
+        #[cfg(feature = "shelf_own")]
+        let own_chunks: HashMap<String, String> = ids
+            .iter()
+            .filter_map(|id| {
+                self.manifest(id).ok().map(|m| {
+                    let chunks: Vec<String> =
+                        m.chunks.iter().map(|(chunk, _)| hex(chunk)).collect();
+                    (id.clone(), serde_json::json!(chunks).to_string())
+                })
+            })
+            .collect();
         {
             let db = self.db();
             let tx = db.conn.unchecked_transaction()?;
@@ -2216,14 +2286,18 @@ impl LibraryCoreRef<'_> {
                     files.push(item_file(id));
                 }
                 // An `own` item leaving is a forget the server hears next.
-                // The tomb's stamp must pass the record's: `updated_at`
-                // may already sit a second ahead of now (next_at).
+                // Its stamp is causal: strictly after the visible record it
+                // replaces, even when another device's clock was ahead.
                 #[cfg(feature = "shelf_own")]
                 tx.execute(
-                    "INSERT OR REPLACE INTO shelf_own_tombs (id, at) \
-                     SELECT ?1, ?2 WHERE EXISTS \
+                    "INSERT OR REPLACE INTO shelf_own_tombs (id, at, chunks) \
+                     SELECT ?1, ?2, ?3 WHERE EXISTS \
                      (SELECT 1 FROM shelf_items WHERE id = ?1 AND place = 'own')",
-                    params![id, next_at(&tx, "shelf_items", id)],
+                    params![
+                        id,
+                        crate::shelf_own::forget_at(&tx, id),
+                        own_chunks.get(id).map_or("[]", String::as_str),
+                    ],
                 )?;
                 tx.execute("DELETE FROM shelf_text WHERE item_id = ?1", [id])?;
                 tx.execute("DELETE FROM shelf_items WHERE id = ?1", [id])?;
@@ -2240,7 +2314,7 @@ impl LibraryCoreRef<'_> {
         Ok(files)
     }
 
-    fn unlisted_chunks(&self) -> Result<Vec<String>> {
+    pub(crate) fn unlisted_chunks(&self) -> Result<Vec<String>> {
         let ids: Vec<String> = {
             let db = self.db();
             let mut stmt = db
@@ -2263,24 +2337,24 @@ impl LibraryCoreRef<'_> {
             }
         }
         let db = self.db();
-        let held: Vec<(Vec<u8>, i64)> = {
-            let mut stmt = db.conn.prepare("SELECT id, remote FROM shelf_chunks")?;
-            stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+        let held: Vec<Vec<u8>> = {
+            let mut stmt = db.conn.prepare("SELECT id FROM shelf_chunks")?;
+            stmt.query_map([], |r| r.get(0))?
                 .collect::<rusqlite::Result<_>>()?
         };
         let tx = db.conn.unchecked_transaction()?;
         let mut gone = Vec::new();
-        for (id, remote) in held {
+        for id in held {
             let Ok(chunk) = <ChunkId>::try_from(id.as_slice()) else {
                 continue;
             };
             if !listed.contains(&chunk) {
                 tx.execute("DELETE FROM shelf_chunks WHERE id = ?1", [&id])?;
-                // A remote-held chunk has no local file: `own`'s sweep
-                // removes its object.
-                if remote == 0 {
-                    gone.push(chunk_file(&chunk));
-                }
+                // `remote` says the mirror has a copy, not that this device
+                // lacks one: uploads are made from the local file and the
+                // copy usually stays here. Deleting a missing file is safe,
+                // so every dropped row is named for the app.
+                gone.push(chunk_file(&chunk));
             }
         }
         tx.commit()?;
@@ -2402,14 +2476,23 @@ impl LibraryCoreRef<'_> {
     pub(crate) fn shelf_delete_collection(&self, id: &str) -> Result<()> {
         self.shelf_product()?;
         #[cfg(feature = "shelf_own")]
-        self.own_forget(&format!("coll:{id}"))?;
-        let n = self
-            .db()
-            .conn
-            .execute("DELETE FROM shelf_collections WHERE id = ?1", [id])?;
-        if n == 0 {
+        let mirror = self.shelf_own()?.is_some();
+        let db = self.db();
+        let tx = db.conn.unchecked_transaction()?;
+        let exists: bool = tx.query_row(
+            "SELECT EXISTS (SELECT 1 FROM shelf_collections WHERE id = ?1)",
+            [id],
+            |r| r.get(0),
+        )?;
+        if !exists {
             return Err(invalid("not_found"));
         }
+        #[cfg(feature = "shelf_own")]
+        if mirror {
+            crate::shelf_own::queue_forget(&tx, &format!("coll:{id}"), "[]")?;
+        }
+        tx.execute("DELETE FROM shelf_collections WHERE id = ?1", [id])?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -2461,6 +2544,11 @@ impl LibraryCoreRef<'_> {
         if item.mime != "video/mp4" && item.mime != "audio/mp4" {
             return Err(invalid("not_streamable"));
         }
+        // The app already reads no larger index; enforce the same ceiling
+        // here because an open stream keeps it in memory.
+        if moov.len() > 64 << 20 {
+            return Err(invalid("not_streamable"));
+        }
         let plan = crate::shelf_media::plan(moov).ok_or_else(|| invalid("not_streamable"))?;
         if plan.end_offset() > item.size {
             return Err(invalid("not_streamable"));
@@ -2472,10 +2560,10 @@ impl LibraryCoreRef<'_> {
             starts_ms: plan.segments.iter().map(|s| s.0).collect(),
         };
         let mut streams = lock(&self.shelf_state().streams);
-        // One film plays at a time; a few kept is plenty.
-        if streams.len() >= 4 {
-            streams.clear();
-        }
+        // One film plays at a time. A stream keeps its index in memory, so
+        // keeping several would multiply a large index for no player that
+        // can use it.
+        streams.clear();
         streams.insert(id.to_owned(), plan);
         Ok(stream)
     }
@@ -2559,7 +2647,7 @@ impl LibraryCoreRef<'_> {
             .remove(&id)
             .ok_or_else(|| invalid("not_found"))?;
         self.db().conn.execute(
-            "UPDATE shelf_chunks SET packed = 1, sealed_len = ?2 WHERE id = ?1",
+            "UPDATE shelf_chunks SET packed = 1, sealed_len = ?2, remote = 0 WHERE id = ?1",
             params![&id[..], i64::from(len)],
         )?;
         Ok(())
@@ -2752,7 +2840,11 @@ impl LibraryCoreRef<'_> {
                     return Err(agent_rejected("changed"));
                 }
                 self.shelf_delete(&trash)?;
-                Ok(json!({ "restore": trash }))
+                let deleted = self
+                    .shelf_item(&trash)?
+                    .and_then(|i| i.deleted_at)
+                    .ok_or_else(|| agent_rejected("gone"))?;
+                Ok(json!({ "restore": trash, "deleted_at": deleted }))
             }
             SHELF_COLLECT_AUTHOR => {
                 let name = s("name");
@@ -2777,7 +2869,7 @@ impl LibraryCoreRef<'_> {
                 for id in &live {
                     self.shelf_set_in_collection(id, &c.id, true)?;
                 }
-                Ok(json!({ "collection": c.id }))
+                Ok(json!({ "collection": c.id, "name": c.name, "items": live }))
             }
             _ => Err(agent_rejected("unknown_action")),
         }
@@ -2786,12 +2878,39 @@ impl LibraryCoreRef<'_> {
     pub(crate) fn shelf_agent_can_undo(&self, action: &str, undo: &Value) -> Result<bool> {
         let s = |k: &str| undo[k].as_str().unwrap_or_default().to_owned();
         Ok(match action {
-            SHELF_TRASH_DUPLICATE => self
-                .shelf_item(&s("restore"))?
-                .is_some_and(|i| i.deleted_at.is_some()),
+            SHELF_TRASH_DUPLICATE => self.shelf_item(&s("restore"))?.is_some_and(|i| {
+                !s("deleted_at").is_empty()
+                    && i.deleted_at.as_deref() == Some(s("deleted_at").as_str())
+            }),
             SHELF_COLLECT_AUTHOR => {
                 let id = s("collection");
-                self.shelf_collections()?.iter().any(|c| c.id == id)
+                let name = s("name");
+                let wanted: Vec<String> = undo["items"].as_array().map_or_default(|a| {
+                    a.iter()
+                        .filter_map(|v| v.as_str().map(str::to_owned))
+                        .collect()
+                });
+                if wanted.is_empty() {
+                    return Ok(false);
+                }
+                let Some(c) = self.shelf_collections()?.into_iter().find(|c| c.id == id) else {
+                    return Ok(false);
+                };
+                if c.name != name {
+                    return Ok(false);
+                }
+                let mut members: Vec<String> = {
+                    let db = self.db();
+                    let mut stmt = db
+                        .conn
+                        .prepare("SELECT item_id FROM shelf_members WHERE collection_id = ?1")?;
+                    stmt.query_map([&id], |r| r.get(0))?
+                        .collect::<rusqlite::Result<_>>()?
+                };
+                let mut wanted = wanted;
+                members.sort();
+                wanted.sort();
+                members == wanted
             }
             _ => false,
         })
@@ -2800,8 +2919,18 @@ impl LibraryCoreRef<'_> {
     pub(crate) fn shelf_agent_undo(&self, action: &str, undo: &Value) -> Result<()> {
         let s = |k: &str| undo[k].as_str().unwrap_or_default().to_owned();
         match action {
-            SHELF_TRASH_DUPLICATE => self.shelf_restore(&s("restore")),
-            SHELF_COLLECT_AUTHOR => self.shelf_delete_collection(&s("collection")),
+            SHELF_TRASH_DUPLICATE => {
+                if !self.shelf_agent_can_undo(action, undo)? {
+                    return Err(agent_rejected("cannot_undo"));
+                }
+                self.shelf_restore(&s("restore"))
+            }
+            SHELF_COLLECT_AUTHOR => {
+                if !self.shelf_agent_can_undo(action, undo)? {
+                    return Err(agent_rejected("cannot_undo"));
+                }
+                self.shelf_delete_collection(&s("collection"))
+            }
             _ => Err(agent_rejected("cannot_undo")),
         }
     }
@@ -3425,6 +3554,83 @@ mod tests {
             "undo brings the copy back"
         );
         assert!(shelf.shelf_item(&first.id).unwrap().is_some());
+        // A later delete is the person's own act, even when it is the same
+        // item: the old proposal must not resurrect it.
+        core.shelf_delete(&copy.id).unwrap();
+        assert!(
+            !shelf
+                .shelf_agent_can_undo(SHELF_TRASH_DUPLICATE, &undo)
+                .unwrap()
+        );
+        assert!(
+            shelf
+                .shelf_agent_undo(SHELF_TRASH_DUPLICATE, &undo)
+                .is_err()
+        );
+    }
+
+    #[cfg(feature = "agent")]
+    #[test]
+    fn alma_collection_undo_stops_once_the_person_changes_it() {
+        let core = library();
+        let mut ids = Vec::new();
+        for n in 0..AUTHOR_MIN {
+            let (item, _) = keep(&core, &format!("b{n}.txt"), format!("book {n}").as_bytes());
+            core.shelf_update(
+                &item.id,
+                ShelfEdit {
+                    title: item.title.clone(),
+                    tags: Vec::new(),
+                    notes: String::new(),
+                    author: Some("Odile Bever".into()),
+                },
+            )
+            .unwrap();
+            ids.push(item.id);
+        }
+        let shelf = core.borrow();
+        let candidate = shelf
+            .shelf_candidates()
+            .unwrap()
+            .into_iter()
+            .find(|c| c.action == SHELF_COLLECT_AUTHOR)
+            .unwrap();
+        let undo = shelf
+            .shelf_agent_do(SHELF_COLLECT_AUTHOR, &candidate.payload)
+            .unwrap();
+        assert!(
+            shelf
+                .shelf_agent_can_undo(SHELF_COLLECT_AUTHOR, &undo)
+                .unwrap()
+        );
+        // One membership the person added afterwards is theirs, not Alma's:
+        // undoing must not carry it away with the collection.
+        let (extra, _) = keep(&core, "extra.txt", b"extra");
+        core.shelf_set_in_collection(&extra.id, undo["collection"].as_str().unwrap(), true)
+            .unwrap();
+        assert!(
+            !shelf
+                .shelf_agent_can_undo(SHELF_COLLECT_AUTHOR, &undo)
+                .unwrap()
+        );
+        assert!(shelf.shelf_agent_undo(SHELF_COLLECT_AUTHOR, &undo).is_err());
+        assert!(
+            shelf
+                .shelf_collections()
+                .unwrap()
+                .iter()
+                .any(|c| c.id == undo["collection"].as_str().unwrap())
+        );
+        // Take the person's addition back out and the action is exactly as
+        // Alma left it, so undo still works.
+        core.shelf_set_in_collection(&extra.id, undo["collection"].as_str().unwrap(), false)
+            .unwrap();
+        shelf.shelf_agent_undo(SHELF_COLLECT_AUTHOR, &undo).unwrap();
+        assert_eq!(
+            shelf.shelf_collections().unwrap(),
+            Vec::<crate::shelf::ShelfCollection>::new()
+        );
+        assert_eq!(ids.len(), AUTHOR_MIN);
     }
 
     #[test]

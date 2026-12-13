@@ -6275,7 +6275,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_deleted() and 0xFFFF) != 8706) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_fetch() and 0xFFFF) != 23542) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_fetch() and 0xFFFF) != 34588) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_files() and 0xFFFF) != 51634) {
@@ -18396,7 +18396,7 @@ public interface LibraryCoreInterface {
 
     /**
      * Reads one piece of an `own` item: the sealed bytes fetched from
-     * the person's server, opened to the plaintext.
+     * the person's server, still sealed for the app to validate and cache.
      * `invalid_shelf` (`not_found`, `not_own`).
      */
     fun `shelfFetch`(`id`: kotlin.String, `index`: kotlin.UInt): kotlin.ByteArray
@@ -19139,7 +19139,7 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
 
     /**
      * Reads one piece of an `own` item: the sealed bytes fetched from
-     * the person's server, opened to the plaintext.
+     * the person's server, still sealed for the app to validate and cache.
      * `invalid_shelf` (`not_found`, `not_own`).
      */
     @Throws(DutivaException::class)override fun `shelfFetch`(`id`: kotlin.String, `index`: kotlin.UInt): kotlin.ByteArray {

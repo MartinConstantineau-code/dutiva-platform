@@ -18,7 +18,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::error::{CoreError, Result};
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 43;
+const SCHEMA_VERSION: i64 = 46;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -152,6 +152,12 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0042_memory_consent_v2.sql"),
     // 43 — the journey switches sync with the server (account.rs)
     include_str!("migrations/0043_journey_privacy_sync.sql"),
+    // 44 — the chunks an `own` tomb is allowed to sweep (shelf_own.rs)
+    include_str!("migrations/0044_shelf_own_tomb_chunks.sql"),
+    // 45 — a pre-`own` collection's creation stamp is its sync stamp
+    include_str!("migrations/0045_shelf_collection_stamps.sql"),
+    // 46 — whether an `own` tomb has reached the mirror
+    include_str!("migrations/0046_shelf_own_tomb_pushed.sql"),
 ];
 
 /// An open, unlocked database.
@@ -565,6 +571,42 @@ mod tests {
         // No OpenSSL anywhere: the provider is the bundled libtomcrypt.
         assert_eq!(pragma("cipher_provider"), "libtomcrypt");
         assert!(pragma("cipher_version").starts_with("4."));
+    }
+
+    #[test]
+    fn migration_45_stamps_a_pre_own_collection_from_its_creation() {
+        let s = migrated_from(
+            32,
+            "INSERT INTO shelf_collections (id, name, created_at) \
+             VALUES ('c', 'Books', '2026-11-01T10:00:00Z')",
+        );
+        let at: String = s
+            .conn
+            .query_row(
+                "SELECT updated_at FROM shelf_collections WHERE id = 'c'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(at, "2026-11-01T10:00:00Z");
+    }
+
+    #[test]
+    fn migration_46_makes_an_existing_tomb_unsent_until_proven() {
+        let s = migrated_from(
+            45,
+            "INSERT INTO shelf_own_tombs (id, at, chunks) \
+             VALUES ('t', '2026-11-01T10:00:00Z', '[]')",
+        );
+        let pushed: i64 = s
+            .conn
+            .query_row(
+                "SELECT pushed FROM shelf_own_tombs WHERE id = 't'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(pushed, 0);
     }
 
     #[test]

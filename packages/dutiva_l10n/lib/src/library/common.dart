@@ -16,12 +16,13 @@ abstract final class LibraryCommon {
   static const search = Msg('Search', 'Recherche'); // [FR self-authored]
   static const settings = Msg('Settings', 'Paramètres'); // [FR self-authored]
 
-  // The testing build (ADR-0028, decision 1): no project yet, so every
-  // item is kept on this device only. Never dismissed.
+  // The testing build (ADR-0028, decision 1): no Dutiva account or copy
+  // yet. `own` storage is the person's server, and the notice must not
+  // pretend otherwise. Never dismissed.
   static const testingNotice = Msg(
     // [FR self-authored]
-    'Testing build: there’s no account yet, so what you keep stays on this device only, encrypted. Nothing is sent anywhere.',
-    'Version d’essai : il n’y a pas encore de compte, donc ce que vous gardez reste sur cet appareil seulement, chiffré. Rien n’est envoyé nulle part.',
+    'Testing build: there’s no account yet. What you keep is encrypted on this device and isn’t sent to Dutiva; it leaves this device only if you set up your own storage server.',
+    'Version d’essai : il n’y a pas encore de compte. Ce que vous gardez est chiffré sur cet appareil et n’est pas envoyé à Dutiva; il ne quitte cet appareil que si vous configurez votre propre serveur de stockage.',
   );
 
   // Opening.
@@ -77,12 +78,13 @@ abstract final class LibraryCommon {
   static const themeDark = Msg('Dark', 'Sombre'); // [FR self-authored]
   static const language = Msg('Language', 'Langue'); // [FR self-authored]
   static const languageSystem = Msg('Device', 'Appareil'); // [FR self-authored]
-  static const storage = Msg('On this device', 'Sur cet appareil'); // [FR self-authored]
+  static const storage = Msg('Storage', 'Stockage'); // [FR self-authored]
   static const storageLine = Msg('{items} · {size}', '{items} · {size}'); // [FR self-authored]
-  // What shelf@2 stores for the library, as the core counts it.
+  // What shelf@2 stores for the library, as the core counts it. It may be
+  // on this device, the person's own server, or both.
   static const storedLine = Msg(
-    'Takes {stored} here (compressed; duplicates stored once)',
-    'Occupe {stored} ici (compressé; doublons gardés une seule fois)',
+    'Takes up {stored} after compression; duplicates stored once',
+    'Occupe {stored} après compression; doublons gardés une seule fois',
   ); // [FR self-authored]
   // The person's agreement, once, to keep a PNG as its pixels (ADR-0029,
   // decision 4): shown only where the device repacks images.
@@ -119,6 +121,10 @@ abstract final class LibraryCommon {
   static const ownUrlHint = Msg(
     'https://… or http:// on your own network',
     'https://… ou http:// sur votre propre réseau',
+  ); // [FR self-authored]
+  static const ownUrlHintWeb = Msg(
+    'https://… — a browser cannot use http://',
+    'https://… — un navigateur ne peut pas utiliser http://',
   ); // [FR self-authored]
   static const ownBucket = Msg('Bucket', 'Compartiment'); // [FR self-authored]
   static const ownPrefix = Msg('Folder', 'Dossier'); // [FR self-authored]

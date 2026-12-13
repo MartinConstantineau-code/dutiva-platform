@@ -82,6 +82,16 @@ class _ItemScreenState extends State<ItemScreen> {
     }
   }
 
+  Future<void> _restore(ShelfItem item) async {
+    try {
+      await widget.workspace.restore(item.id);
+      Feel.commit();
+      if (mounted) say(context, context.t(LibraryShelf.restored));
+    } on Object catch (e) {
+      if (mounted) say(context, context.t(failureWords(e)));
+    }
+  }
+
   Future<void> _delete(ShelfItem item) async {
     final w = widget.workspace;
     try {
@@ -131,6 +141,32 @@ class _ItemScreenState extends State<ItemScreen> {
         ],
       ),
     );
+    if (item.deletedAt != null) {
+      return LibraryScreen(
+        title: item.title,
+        children: [
+          Container(
+            decoration: card(context),
+            padding: const EdgeInsets.all(Space.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(context.t(LibraryShelf.recentlyDeleted), style: text.titleMedium),
+                const SizedBox(height: Space.xs),
+                Quiet(context.t(LibraryShelf.deleted)),
+                const SizedBox(height: Space.md),
+                FilledButton.icon(
+                  key: const ValueKey('restore-deleted'),
+                  onPressed: () => _restore(item),
+                  icon: const Icon(LucideIcons.rotateCcw),
+                  label: Text(context.t(LibraryShelf.restore)),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
     return LibraryScreen(
       title: item.title,
       actions: [

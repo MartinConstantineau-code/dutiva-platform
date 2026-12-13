@@ -136,7 +136,16 @@ pub fn plain_png(png: &[u8]) -> bool {
 #[must_use]
 pub fn png_pixels(png: &[u8]) -> Option<(PngLayout, Vec<u8>)> {
     use image::DynamicImage as D;
-    let img = image::load_from_memory_with_format(png, image::ImageFormat::Png).ok()?;
+    // As for thumbnails (`shelf.rs`): a compressed bomb stays a file, but
+    // decoding it must not exhaust the device just to try a transform.
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(16_384);
+    limits.max_image_height = Some(16_384);
+    limits.max_alloc = Some(64 << 20);
+    let mut reader =
+        image::ImageReader::with_format(std::io::Cursor::new(png), image::ImageFormat::Png);
+    reader.limits(limits);
+    let img = reader.decode().ok()?;
     let (w, h) = (img.width(), img.height());
     let layout = |channels, bytes| PngLayout {
         width: w,

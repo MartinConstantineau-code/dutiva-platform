@@ -8168,7 +8168,7 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
 
     /**
      * Reads one piece of an `own` item: the sealed bytes fetched from
-     * the person's server, opened to the plaintext.
+     * the person's server, still sealed for the app to validate and cache.
      * `invalid_shelf` (`not_found`, `not_own`).
      */
     func shelfFetch(id: String, index: UInt32) throws  -> Data
@@ -8762,7 +8762,7 @@ open func shelfDeleted()throws  -> [ShelfItem]  {
 
     /**
      * Reads one piece of an `own` item: the sealed bytes fetched from
-     * the person's server, opened to the plaintext.
+     * the person's server, still sealed for the app to validate and cache.
      * `invalid_shelf` (`not_found`, `not_own`).
      */
 open func shelfFetch(id: String, index: UInt32)throws  -> Data  {
@@ -79434,7 +79434,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_deleted() != 8706) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_fetch() != 23542) {
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_fetch() != 34588) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_files() != 51634) {

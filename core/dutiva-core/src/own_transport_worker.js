@@ -2,8 +2,8 @@ const controllers = new Map();
 // Keep the worker's boundary independently bounded; the Rust caller uses
 // these same ceilings, but message fields cannot enlarge them.
 const MAX_HEADER_BYTES = 32 * 1024;
-const MAX_BODY_BYTES = 16 * 1024 * 1024;
-const MAX_REQUEST_BYTES = 16 * 1024 * 1024;
+const MAX_BODY_BYTES = 64 * 1024 * 1024;
+const MAX_REQUEST_BYTES = 64 * 1024 * 1024;
 const boundedInt = (value, max) => Number.isSafeInteger(value) && value > 0 && value <= max;
 const cancelBroadcast = typeof BroadcastChannel === 'function'
   ? new BroadcastChannel('dutiva-own-transport-cancel')
@@ -58,12 +58,17 @@ self.onmessage = async ({data}) => {
     const out = new Uint8Array(data.out);
     const endpoint = new URL(data.url);
     const headerNames = Object.keys(data.headers || {});
+    // Model and speech endpoints carry no query. Library's S3 `request`
+    // kind does: listing is itself a signed query (`list-type`, `prefix`,
+    // a continuation token), so rejecting every search part made browser
+    // `own` storage impossible before its first sync.
     const validEndpoint = ['http:', 'https:'].includes(endpoint.protocol) &&
         endpoint.username === '' && endpoint.password === '' &&
-        endpoint.search === '' && endpoint.hash === '';
+        (data.kind === 'request' || endpoint.search === '') && endpoint.hash === '';
     const validMethod = ['GET', 'POST', 'PATCH', 'DELETE', 'PUT'].includes(data.method);
     const validHeaders = headerNames.every((name) =>
-      ['authorization', 'content-type', 'accept'].includes(name) &&
+      ['authorization', 'content-type', 'accept', 'range',
+       'x-amz-date', 'x-amz-content-sha256'].includes(name) &&
       String(data.headers[name]).length <= 8192);
     if (!validEndpoint || !validMethod || !validHeaders ||
         !Number.isSafeInteger(data.requestId) || data.requestId < 1 ||

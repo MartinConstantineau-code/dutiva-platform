@@ -43,6 +43,18 @@ class _OwnScreenState extends State<OwnScreen> {
   OwnSync? _last;
 
   @override
+  void initState() {
+    super.initState();
+    for (final c in [_url, _bucket, _prefix, _region, _keyId, _secret]) {
+      c.addListener(_edited);
+    }
+  }
+
+  void _edited() {
+    if (_testOk) setState(() => _testOk = false);
+  }
+
+  @override
   void dispose() {
     for (final c in [_url, _bucket, _prefix, _region, _keyId, _secret]) {
       c.dispose();
@@ -78,7 +90,8 @@ class _OwnScreenState extends State<OwnScreen> {
       _secret.text,
       _byDefault,
     );
-    if (mounted) setState(() => _testOk = true);
+    _secret.clear();
+    if (mounted) say(context, context.t(LibraryCommon.saved));
   });
 
   /// "Test the connection" against the form as typed: it saves first,
@@ -99,6 +112,7 @@ class _OwnScreenState extends State<OwnScreen> {
         _secret.text,
         _byDefault,
       );
+      _secret.clear();
       await widget.workspace.ownCheck();
       if (mounted) setState(() => _testOk = true);
     } on Object catch (e) {
@@ -139,7 +153,10 @@ class _OwnScreenState extends State<OwnScreen> {
         TextField(
           key: const ValueKey('own-url'),
           controller: _url,
-          decoration: label(LibraryCommon.ownUrl, LibraryCommon.ownUrlHint),
+          decoration: label(
+            LibraryCommon.ownUrl,
+            widget.web ? LibraryCommon.ownUrlHintWeb : LibraryCommon.ownUrlHint,
+          ),
           keyboardType: TextInputType.url,
           textInputAction: TextInputAction.next,
         ),
@@ -241,7 +258,7 @@ class _OwnScreenState extends State<OwnScreen> {
           const SizedBox(height: Space.md),
           OutlinedButton.icon(
             key: const ValueKey('own-sync-now'),
-            onPressed: _busy ? null : _sync,
+            onPressed: _busy || _testing ? null : _sync,
             icon: const Icon(LucideIcons.refreshCw),
             label: Text(context.t(LibraryCommon.ownSyncNow)),
           ),
@@ -259,7 +276,7 @@ class _OwnScreenState extends State<OwnScreen> {
           TextButton.icon(
             key: const ValueKey('own-forget'),
             style: TextButton.styleFrom(foregroundColor: t.neg),
-            onPressed: _busy ? null : _forget,
+            onPressed: _busy || _testing ? null : _forget,
             icon: const Icon(LucideIcons.unlink),
             label: Text(context.t(LibraryCommon.ownForget)),
           ),
