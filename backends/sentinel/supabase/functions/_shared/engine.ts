@@ -132,9 +132,12 @@ export interface AssetRow {
 
 /** The assets a check's scope reaches: by id, kind or tag, none archived. */
 export function scopeAssets<T extends AssetRow>(scope: Scope, assets: T[]): T[] {
-  const ids = new Set(scope.assetIds ?? [])
-  const kinds = new Set(scope.kinds ?? [])
-  const tags = new Set(scope.tags ?? [])
+  const list = (v: unknown): string[] =>
+    Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+  const row = scope && typeof scope === 'object' ? scope as Record<string, unknown> : {}
+  const ids = new Set(list(row.assetIds))
+  const kinds = new Set(list(row.kinds))
+  const tags = new Set(list(row.tags))
   return assets.filter((a) =>
     !a.archived_at &&
     (ids.has(a.id) || kinds.has(a.kind) || (a.tags ?? []).some((t) => tags.has(t)))

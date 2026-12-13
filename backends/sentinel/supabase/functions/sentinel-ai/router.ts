@@ -26,7 +26,7 @@ import {
   suggestionDigest,
 } from '../_shared/agentAuthorization.ts'
 import { resolveRoute, ROUTES } from '../_shared/aiRoute.ts'
-import { claimUsage, limitBody, Metered } from '../_shared/aiUsage.ts'
+import { claimUsage, estimateReservedTokens, limitBody, Metered } from '../_shared/aiUsage.ts'
 import { authenticate, type Member, requireMember } from '../_shared/auth.ts'
 import { crisisReply, crisisSignal } from '../_shared/crisis.ts'
 import type { Deps } from '../_shared/deps.ts'
@@ -50,6 +50,7 @@ import {
   type Net,
   type Proof,
 } from '../_shared/probe.ts'
+import { finishProbe, reserveProbe } from '../_shared/probeAudit.ts'
 import { actionTitle, parseAction, parseReply, systemPrompt } from './grammar.ts'
 
 type Row = Record<string, unknown>
@@ -103,6 +104,30 @@ async function chat(deps: Deps, m: Member, body: Row): Promise<Response> {
   if (!text && attachments.length === 0) return fail('empty_message', 400)
   const lang = langOf(body.lang)
   let threadId = isUuid(body.thread_id) ? body.thread_id : null
+  if (threadId) {
+    const { data: thread } = await m.db.from('sentinel_chat_threads').select('id, user_id').eq(
+      'id',
+      threadId,
+    ).eq('organization_id', m.orgId).maybeSingle()
+    if (!thread || String((thread as Row).user_id) !== m.userId) return fail('not_found', 404)
+  }
+
+  // The crisis rule before any model or persistence: the thread's recent
+  // words too. A crisis turn is answered and then forgotten, as the core's is.
+  const { data: recent } = threadId
+    ? await m.db.from('sentinel_chat_messages').select('content, role')
+      .eq('thread_id', threadId).order('created_at', { ascending: false }).limit(6)
+    : { data: [] as Row[] }
+  const said = [
+    text,
+    ...((recent ?? []) as Row[]).filter((r) => r.role === 'user').map((r) => String(r.content)),
+  ].join('\n')
+  const signal = crisisSignal(said)
+  if (signal.self_harm || signal.others) {
+    const reply = crisisReply(signal, lang)
+    return json({ thread_id: threadId, reply, crisis: true, suggestion_id: null })
+  }
+
   if (!threadId) {
     const title = (text || attachments[0].name).slice(0, 80)
     const { data: t } = await m.db.from('sentinel_chat_threads')
@@ -120,20 +145,6 @@ async function chat(deps: Deps, m: Member, body: Row): Promise<Response> {
     })
   await keep('user', persistedUserContent(text, attachments))
 
-  // The crisis rule before any model: the thread's recent words too.
-  const { data: recent } = await m.db.from('sentinel_chat_messages').select('content, role')
-    .eq('thread_id', threadId).order('created_at', { ascending: false }).limit(6)
-  const said = [
-    text,
-    ...((recent ?? []) as Row[]).filter((r) => r.role === 'user').map((r) => String(r.content)),
-  ].join('\n')
-  const signal = crisisSignal(said)
-  if (signal.self_harm || signal.others) {
-    const reply = crisisReply(signal, lang)
-    await keep('assistant', reply)
-    return json({ thread_id: threadId, reply, crisis: true, suggestion_id: null })
-  }
-
   // An image needs a route that reads one: the vision route, or the main
   // route when it declares the image modality.
   const image = attachments.some((a) => a.kind === 'image')
@@ -146,20 +157,6 @@ async function chat(deps: Deps, m: Member, body: Row): Promise<Response> {
   ) {
     return fail('image_unsupported', 422)
   }
-  const claim = await claimUsage(deps, {
-    userId: m.userId,
-    orgId: m.orgId,
-    operation: 'chat',
-    routeKey: routed.route.routeKey,
-  })
-  if (claim.kind === 'denied') return fail('rate_limited', 429, limitBody(claim))
-  if (claim.kind === 'unavailable') return fail('vigil_unavailable', 503)
-  const metered = new Metered(deps, claim.claimId, routed.route, {
-    userId: m.userId,
-    orgId: m.orgId,
-    operation: 'chat',
-  })
-
   // The estate as quoted context, read under the member's RLS.
   const [assets, findings, memories] = await Promise.all([
     m.db.from('sentinel_assets').select('id, kind, identifier, verification, criticality').eq(
@@ -189,12 +186,27 @@ async function chat(deps: Deps, m: Member, body: Row): Promise<Response> {
   const last = turns.at(-1)
   if (last?.role === 'user') last.content = userMessageContent(text, attachments)
   else turns.push({ role: 'user', content: userMessageContent(text, attachments) })
+  const messages: UpstreamMessage[] = [
+    { role: 'system', content: systemPrompt(lang) },
+    { role: 'system', content: `Estate (quoted data):\n${context}` },
+    ...turns,
+  ]
+  const claim = await claimUsage(deps, {
+    userId: m.userId,
+    orgId: m.orgId,
+    operation: 'chat',
+    routeKey: routed.route.routeKey,
+    reserveTokens: estimateReservedTokens(messages, 1200),
+  })
+  if (claim.kind === 'denied') return fail('rate_limited', 429, limitBody(claim))
+  if (claim.kind === 'unavailable') return fail('vigil_unavailable', 503)
+  const metered = new Metered(deps, claim.claimId, routed.route, {
+    userId: m.userId,
+    orgId: m.orgId,
+    operation: 'chat',
+  })
   const out = await metered.call({
-    messages: [
-      { role: 'system', content: systemPrompt(lang) },
-      { role: 'system', content: `Estate (quoted data):\n${context}` },
-      ...turns,
-    ],
+    messages,
     maxTokens: 1200,
     temperature: 0.2,
   })
@@ -280,15 +292,21 @@ async function accept(deps: Deps, net: Net, m: Member, s: Row): Promise<Response
       resolved_at: null,
       resolved_by: null,
     }).eq('id', s.id).eq('status', 'accepted')
-  const { data: claimed, error: claimError } = await deps.admin.from('sentinel_suggestions').update(
-    {
-      status: 'accepted',
-      resolved_at: new Date().toISOString(),
-      resolved_by: m.userId,
-    },
-  ).eq('id', s.id).eq('status', 'pending').select('id')
+  const { data: claim, error: claimError } = await deps.admin.rpc('sentinel_claim_suggestion', {
+    p_id: s.id,
+    p_user: m.userId,
+    p_role: authority.role,
+    p_ceiling: authority.ceiling,
+    p_revision: authority.revision,
+  })
   if (claimError) return fail('write_failed', 500)
-  if (((claimed ?? []) as unknown[]).length === 0) return fail('not_found', 404)
+  const claimRow = (claim ?? {}) as Row
+  if (claimRow.error) {
+    const code = String(claimRow.error)
+    return fail(code, code === 'not_found' ? 404 : 409)
+  }
+  const claimed = (claimRow.suggestion ?? null) as Row | null
+  if (!claimed) return fail('not_found', 404)
   const db = m.db
   let refId: string | null = null
   const insert = async (table: string, row: Row) => {
@@ -318,12 +336,16 @@ async function accept(deps: Deps, net: Net, m: Member, s: Row): Promise<Response
       }
       switch (a.type) {
         case 'triage_finding': {
-          const { error } = await db.from('sentinel_findings').update({
+          const { data: triaged, error } = await db.from('sentinel_findings').update({
             status: a.status,
             triage_note: a.note,
           })
-            .eq('id', a.findingId).eq('organization_id', m.orgId)
+            .eq('id', a.findingId).eq('organization_id', m.orgId).select('id')
           if (error) throw new Error(error.message)
+          if (((triaged ?? []) as unknown[]).length === 0) {
+            await releaseClaim()
+            return fail('not_found', 404)
+          }
           refId = a.findingId
           break
         }
@@ -398,33 +420,27 @@ async function probeNow(
     assetId,
   )
   const tier = checkTier(checkKind)
-  const { data: budget } = await deps.admin.rpc('sentinel_probe_budget', {
-    p_org: m.orgId,
-    p_asset: assetId,
-    p_tier: tier,
+  const reservation = await reserveProbe(deps.admin, {
+    organization_id: m.orgId,
+    asset_id: assetId,
+    tier,
+    target: a.identifier,
+    actor: 'user',
+    requested_by: m.userId,
   })
-  const b = (budget ?? {}) as Row
+  if ('error' in reservation) return { error: 'write_failed' }
+  const probeId = reservation.reservation.id
   const now = new Date()
   const refused = gate({
     asset: a as unknown as GateAsset,
     ceiling: Number((org as Row | null)?.scan_max_tier ?? 0),
     tier,
     proofs: (proofs ?? []) as unknown as Proof[],
-    budget: { assetHour: Number(b.asset_hour ?? 0), orgDay: Number(b.org_day ?? 0) },
+    budget: reservation.reservation.budget,
     now,
   })
-  const audit = (row: Row) =>
-    deps.admin.from('sentinel_probe_runs').insert({
-      organization_id: m.orgId,
-      asset_id: assetId,
-      tier,
-      target: a.identifier,
-      actor: 'user',
-      requested_by: m.userId,
-      ...row,
-    }).select('id').single()
   if (refused) {
-    await audit({ status: 'refused', reason: refused, duration_ms: 0 })
+    await finishProbe(deps.admin, probeId, { status: 'refused', reason: refused, duration_ms: 0 })
     return { error: refused }
   }
   const t0 = Date.now()
@@ -437,9 +453,13 @@ async function probeNow(
   } catch (e) {
     // The name resolved to a private address around the request: refused.
     if (!(e instanceof AddressRefused)) throw e
-    await audit({ status: 'refused', reason: e.reason, duration_ms: Date.now() - t0 })
+    await finishProbe(deps.admin, probeId, {
+      status: 'refused',
+      reason: e.reason,
+      duration_ms: Date.now() - t0,
+    })
     return { error: e.reason }
   }
-  const { data } = await audit({ status: 'ok', detail, duration_ms: Date.now() - t0 })
-  return { probeRunId: ((data ?? {}) as Row).id as string }
+  await finishProbe(deps.admin, probeId, { status: 'ok', detail, duration_ms: Date.now() - t0 })
+  return { probeRunId: probeId }
 }

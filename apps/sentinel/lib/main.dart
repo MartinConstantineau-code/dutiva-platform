@@ -19,6 +19,7 @@ import 'package:dutiva_notice/background.dart' show initBackgroundLook;
 import 'app.dart';
 import 'background_look.dart';
 import 'core_port.dart';
+import 'sign_in_link.dart';
 import 'web_core.dart';
 import 'workspace.dart';
 
@@ -32,6 +33,9 @@ const _anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 const _keyName = 'dutiva.sentinel.db_key.v1';
 
 Future<void> main() async {
+  // An emailed sign-in link's fragment is read before the router rewrites
+  // the address; the core consumes it, then it leaves the address bar.
+  final link = signInLink();
   GlideBinding.ensureInitialized();
   // Each page its own address under /app, and the page's text readable by
   // the browser from the first frame (the desktop audit, 2026-11-30).
@@ -68,19 +72,19 @@ Future<void> main() async {
     task: 'sentinel.look',
   );
   GlideBinding.appReducedMotion = () => prefs.access.reduceMotion;
-  runApp(SentinelApp(boot: _boot(), prefs: prefs));
+  runApp(SentinelApp(boot: _boot(link), prefs: prefs));
 }
 
 /// Opens the encrypted copy of the estate. The 32-byte key is made once per
 /// install and lives only in the platform's secure store; losing it means a
 /// fresh sync, never lost estate data.
-Future<Workspace> _boot() async {
+Future<Workspace> _boot(String? link) async {
   await RustLibSentinel.init();
   if (_supabaseUrl.isEmpty || _anonKey.isEmpty) throw const NotConfigured();
   final SentinelCore core;
   if (kIsWeb) {
     // The browser keeps the copy and its key its own way (ADR-0008).
-    core = await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey);
+    core = await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey, takeOver: link != null);
   } else {
     const storage = FlutterSecureStorage();
     var hex = await storage.read(key: _keyName);
@@ -101,6 +105,16 @@ Future<Workspace> _boot() async {
     );
   }
   final workspace = Workspace(BridgeCore(core));
+  if (link != null) {
+    try {
+      await workspace.acceptLink(link);
+    } on Failure catch (f) {
+      workspace.linkFailure = f;
+    } on Object catch (e) {
+      debugPrint('sentinel: sign-in link not accepted: ${e.runtimeType}');
+    }
+    dropSignInLink();
+  }
   await workspace.load();
   return workspace;
 }

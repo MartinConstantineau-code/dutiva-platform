@@ -177,8 +177,10 @@ table, not this page, when a version moves.
   Dependency and secret review are ordinary merge checks: `osv-scan`
   scans the committed Cargo, Pub, npm and Deno locks through OSV (known
   vulnerabilities fail; unmaintained-package advisories print as
-  supply-chain warnings), and GitLab's secret-detection template scans
-  the patch.
+  supply-chain warnings unless their exact package, version and advisory
+  carry a dated, reasoned acceptance in
+  `tool/osv-unmaintained-acceptances.json`), and GitLab's
+  secret-detection template scans the patch.
   Web rollback uses Vercel's immutable deployment file sets:
   `VERCEL_TOKEN=... python3 tool/vercel_redeploy.py <known-good-dpl>
   --production` creates a production deployment with `deploymentId`
