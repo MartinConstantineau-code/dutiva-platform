@@ -151,8 +151,8 @@ and the log.
   every so many days, weeks, months or years until a day), approvals
   (pending first; a manager or above who didn't ask decides, once; the
   core's `approval_not_own` and `approval_needs_manager` in words),
-  plans with ordered steps (moved up and down, `ops_move_plan_step`)
-  and Activate on a start day (each step a task; "no steps" refused),
+  plans with ordered steps (numbered by their visible order, never sync's parking value; moved up and down, `ops_move_plan_step`)
+  and Activate on a start day (the open form shows the act at once; each step a task; "no steps" refused),
   workflows (steps one per line, a schedule, paused or running), **Start
   it now** on a running one (`ops_start_workflow`, online), about one
   record or none (a kind, then the record), and their runs as the server
@@ -230,7 +230,7 @@ emailed link, the door, an expired consultant, Home's picture and hide counts, t
 path, companies, contacts with the duplicate and the merge, the
 pipeline with money both ways, activities, a draft from mail to
 recorded sent, the log, tasks and their moves, plans with steps and
-activation, workflows and runs, approvals (one's own refused, a
+activation (the open form included) and step numbering, workflows and runs, approvals (one's own refused, a
 manager decides, a member can't), documents with versions, the
 duplicate and links, knowledge reviewed, the entity tree and its cycle,
 an account's exact balance in both languages, commitments and calls
