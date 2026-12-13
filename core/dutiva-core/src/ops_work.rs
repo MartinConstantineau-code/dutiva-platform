@@ -921,6 +921,65 @@ mod tests {
     }
 
     #[test]
+    fn a_refused_step_holds_activation_until_it_is_corrected() {
+        let fake = Fake::default();
+        let (core, _) = org(&fake);
+        let plan = core
+            .ops()
+            .ops_save_plan(&OpsPlan {
+                title: "Year end".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let step = core
+            .ops()
+            .ops_save_plan_step(&OpsPlanStep {
+                plan_id: plan.clone(),
+                title: "Close the books".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.ops().ops_activate_plan(&plan, "2026-12-01").unwrap();
+        fake.0.lock().unwrap().refuse = Some(("plan_steps".into(), "23514".into()));
+        core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            assert_eq!(s.tables["plans"][&plan]["status"], json!("draft"));
+        }
+        assert_eq!(
+            core.ops().ops_plan_steps(&plan).unwrap()[0]
+                .sync
+                .error
+                .as_deref(),
+            Some("bad_value")
+        );
+        assert!(
+            core.ops().ops_plans().unwrap()[0].sync.pending,
+            "the activation itself waits rather than half-landing"
+        );
+        fake.0.lock().unwrap().refuse = None;
+        core.ops()
+            .ops_save_plan_step(&OpsPlanStep {
+                id: step.clone(),
+                plan_id: plan.clone(),
+                title: "Close the books".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert_eq!(s.tables["plans"][&plan]["status"], json!("active"));
+        assert_eq!(
+            s.tables["tasks"]
+                .values()
+                .filter(|t| t["source_id"] == json!(step))
+                .count(),
+            1,
+            "once every step lands, activation derives its tasks"
+        );
+    }
+
+    #[test]
     #[allow(clippy::too_many_lines)]
     fn a_plan_activates_into_dated_tasks_and_its_steps_keep_their_places() {
         let fake = Fake::default();

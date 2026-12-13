@@ -1245,6 +1245,18 @@ impl Store {
         Ok(())
     }
 
+    /// Puts one just-attempted revision back on the outbox. The base row may
+    /// already be on the server; sending it again is idempotent, while its
+    /// deferred fields are not known to have landed.
+    fn ops_requeue(&self, kind: Kind, id: &str, revision: i64) -> Result<()> {
+        self.conn.execute(
+            "UPDATE ops_records SET sent = max(0, ?3 - 1), error = NULL
+             WHERE kind = ?1 AND id = ?2",
+            params![kind.code(), id, revision],
+        )?;
+        Ok(())
+    }
+
     fn ops_refused(&self, kind: Kind, id: &str, error: &str) -> Result<()> {
         self.conn.execute(
             "UPDATE ops_records SET error = ?3 WHERE kind = ?1 AND id = ?2",
@@ -2384,7 +2396,7 @@ impl OpsCoreRef<'_> {
                 plans_ordered.push(plan.to_owned());
             }
         }
-        let mut later: Vec<(Kind, String, Value)> = Vec::new();
+        let mut later: Vec<(Kind, String, i64, Value)> = Vec::new();
         for (kind, id, revision, body, on_server) in queued {
             if kind.access() == Access::ReadOnly {
                 continue;
@@ -2451,7 +2463,7 @@ impl OpsCoreRef<'_> {
                     }
                 }
                 if !deferred.is_empty() {
-                    later.push((kind, id.clone(), Value::Object(deferred)));
+                    later.push((kind, id.clone(), revision, Value::Object(deferred)));
                 }
             }
             let sent = self.ops_call(session, |t| {
@@ -2482,7 +2494,7 @@ impl OpsCoreRef<'_> {
                 Err(e) => return Err(e),
             };
             if refused.is_some() {
-                later.retain(|(k, i, _)| !(*k == kind && *i == id));
+                later.retain(|(k, i, ..)| !(*k == kind && *i == id));
             }
             self.db()
                 .ops_sent(kind, &id, revision, refused.as_deref())?;
@@ -2490,7 +2502,26 @@ impl OpsCoreRef<'_> {
                 pushed += 1;
             }
         }
-        for (kind, id, fields) in later {
+        for (kind, id, revision, fields) in later {
+            if kind == Kind::Plan
+                && fields.get("status") == Some(&json!("active"))
+                && self
+                    .db()
+                    .ops_records(Kind::PlanStep, &org)?
+                    .into_iter()
+                    .any(|(step, sync)| {
+                        step.get("plan_id").and_then(Value::as_str) == Some(id.as_str())
+                            && !is_deleted(&step)
+                            && sync.error.is_some()
+                    })
+            {
+                // The server derives activation tasks from the steps it
+                // holds. Activating while one of those steps is still
+                // refused would silently make a smaller plan active; leave
+                // the act queued until the step is corrected or removed.
+                self.db().ops_requeue(kind, &id, revision)?;
+                continue;
+            }
             let path = format!(
                 "/rest/v1/{}?id=eq.{id}&organization_id=eq.{org_id}",
                 kind.table()
@@ -2500,7 +2531,10 @@ impl OpsCoreRef<'_> {
                 Err(CoreError::Rejected(code)) => {
                     self.db().ops_refused(kind, &id, &refusal_code(&code))?;
                 }
-                Err(e) => return Err(e),
+                Err(e) => {
+                    self.db().ops_requeue(kind, &id, revision)?;
+                    return Err(e);
+                }
             }
         }
         for plan in plans_ordered {
