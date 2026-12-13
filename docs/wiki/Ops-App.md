@@ -22,7 +22,7 @@ Built as Press is ([Press app](Press-App.md)): `core_port.dart`
 (`CorePort` and `BridgeCore`, one method per core call), `workspace.dart`
 (the `Stage`, the lists as the core last gave them, `load`, `sync`,
 `changed`), `ui.dart` (the building blocks), `app.dart`, `main.dart` and
-`web_core.dart` (the vault `ops`). What Ops adds:
+`web_core.dart` (the vault `ops`). In the browser an emailed sign-in link's fragment is read before the router rewrites the address, handed to the core once (`accept_link`) when nobody is signed in, then removed from the address bar; a refusal is shown on the sign-in card. What Ops adds:
 
 - **One record form** (`OpsForm`): the fields, Save for a member who
   writes the record's kind, Delete for one who deletes it (asked first;
@@ -151,15 +151,15 @@ and the log.
   every so many days, weeks, months or years until a day), approvals
   (pending first; a manager or above who didn't ask decides, once; the
   core's `approval_not_own` and `approval_needs_manager` in words),
-  plans with ordered steps (moved up and down, `ops_move_plan_step`)
-  and Activate on a start day (each step a task; "no steps" refused),
+  plans with ordered steps (numbered by their visible order, never sync's parking value; moved up and down, `ops_move_plan_step`)
+  and Activate on a start day (the open form shows the act at once; each step a task; "no steps" refused),
   workflows (steps one per line, a schedule, paused or running), **Start
   it now** on a running one (`ops_start_workflow`, online), about one
   record or none (a kind, then the record), and their runs as the server
   wrote them, read only, with who started one and what it was about.
 - **Records**: documents (folder, tags, kind; in force only with a
   version), their versions added as text (kept with the version, never
-  changed; the current one marked), a possible-duplicate warning when
+  changed; the server serializes the number and marks the current one), a possible-duplicate warning when
   another document has the same text's hash (never merged), links to any
   linkable record (the core's `linkable` kinds the member reads), and
   knowledge entries
@@ -225,12 +225,12 @@ no carry). Its colours are the shared base's (`tokens/dutiva.json`).
 
 `apps/ops/test/app_test.dart` drives the whole app over the fake at
 phone and laptop sizes, in English and French, light and dark: the
-shell (bar, rail, iOS), the build with no server, signing in and the
-door, an expired consultant, Home's picture and hide counts, the setup
+shell (bar, rail, iOS), the build with no server, signing in and a refused
+emailed link, the door, an expired consultant, Home's picture and hide counts, the setup
 path, companies, contacts with the duplicate and the merge, the
 pipeline with money both ways, activities, a draft from mail to
 recorded sent, the log, tasks and their moves, plans with steps and
-activation, workflows and runs, approvals (one's own refused, a
+activation (the open form included) and step numbering, workflows and runs, approvals (one's own refused, a
 manager decides, a member can't), documents with versions, the
 duplicate and links, knowledge reviewed, the entity tree and its cycle,
 an account's exact balance in both languages, commitments and calls

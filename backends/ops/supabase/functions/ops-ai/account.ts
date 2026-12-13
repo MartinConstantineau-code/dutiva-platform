@@ -45,6 +45,21 @@ export async function deleteAccount(deps: Deps, caller: Caller): Promise<Respons
   }
   if (blocked.length > 0) return fail('last_owner', 409, { org_ids: blocked })
 
+  // The service role reads the account being erased: the caller token may
+  // expire between authentication and this point, and erasure must not
+  // silently leave an invitation's address behind.
+  const { data: authUser, error: authUserError } = await admin.auth.admin.getUserById(uid)
+  if (authUserError) return fail('read_failed', 500, { table: 'auth.users' })
+  const email = String(authUser?.user?.email ?? '').trim().toLowerCase()
+  if (email) {
+    // An invitation carries the account's address whether or not it was
+    // claimed. Erasure cannot leave that address behind in an organization's
+    // door log; the membership and authored organization records are already
+    // governed by their own retention rules.
+    const { error: inviteError } = await admin.from('org_invites').delete().eq('email', email)
+    if (inviteError) return fail('delete_failed', 500, { table: 'org_invites' })
+  }
+
   const memberIds = memberships.map((a) => String(a.id))
   if (memberIds.length > 0) {
     const { data: files } = await admin.from('helm_chat_attachments').select('storage_path').in(

@@ -431,6 +431,7 @@ class _PlanFormState extends State<PlanForm> {
       made = (await w.core.activatePlan(id, start)).length;
     });
     if (!ok || !mounted) return;
+    setState(() => _status = 'active');
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -505,7 +506,7 @@ class _PlanFormState extends State<PlanForm> {
               ListTile(
                 key: ValueKey('step-${s.id}'),
                 contentPadding: EdgeInsets.zero,
-                leading: Text('${s.position}', style: Theme.of(context).textTheme.titleMedium),
+                leading: Text('${i + 1}', style: Theme.of(context).textTheme.titleMedium),
                 title: Text(s.title),
                 subtitle: Text(
                   [
@@ -522,15 +523,13 @@ class _PlanFormState extends State<PlanForm> {
                             key: ValueKey('step-up-${s.id}'),
                             tooltip: context.t(OpsPlans.moveUp),
                             icon: const Icon(LucideIcons.arrowUp),
-                            onPressed: i == 0 ? null : () => _moveStep(s, s.position - 1),
+                            onPressed: i == 0 ? null : () => _moveStep(s, i),
                           ),
                           IconButton(
                             key: ValueKey('step-down-${s.id}'),
                             tooltip: context.t(OpsPlans.moveDown),
                             icon: const Icon(LucideIcons.arrowDown),
-                            onPressed: i == _steps.length - 1
-                                ? null
-                                : () => _moveStep(s, s.position + 1),
+                            onPressed: i == _steps.length - 1 ? null : () => _moveStep(s, i + 2),
                           ),
                         ],
                       )

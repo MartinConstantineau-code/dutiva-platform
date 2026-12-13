@@ -400,19 +400,43 @@ impl OpsCoreRef<'_> {
         self.ops_save(
             Kind::Plan,
             &plan.id,
-            json!({ "status": "active", "activated_at": now_rfc3339() }),
+            json!({
+                "status": "active",
+                "activated_at": now_rfc3339(),
+                "activation_start": crate::ops::day_text(start),
+            }),
         )?;
+        let org = self.ops_active()?.organization_id;
         let mut tasks = Vec::new();
         for s in steps {
+            // These rows are only the offline preview of activation. The
+            // server's plan trigger derives the authoritative tasks in the
+            // same transaction as the status move; sending client copies
+            // first could expose half of an activation or duplicate it.
+            let id = uuid::Uuid::new_v4().to_string();
             let due = start + time::Duration::days(i64::from(s.offset_days));
-            tasks.push(self.ops_save_task(&OpsTask {
-                title: s.title,
-                assignee_member_id: s.default_assignee_member_id,
-                due_at: Some(crate::ops::day_text(due)),
-                source_type: Some("plan_step".into()),
-                source_id: Some(s.id),
-                ..OpsTask::default()
-            })?);
+            let now = now_rfc3339();
+            self.db().ops_put_quiet(
+                Kind::Task,
+                &org,
+                &id,
+                &json!({
+                    "id": id,
+                    "organization_id": org,
+                    "title": s.title,
+                    "assignee_member_id": s.default_assignee_member_id,
+                    "due_at": instant(Some(&crate::ops::day_text(due)))?,
+                    "status": "open",
+                    "priority": "normal",
+                    "source_type": "plan_step",
+                    "source_id": s.id,
+                    "recurrence": Value::Null,
+                    "links": [],
+                    "created_at": now,
+                    "updated_at": now,
+                }),
+            )?;
+            tasks.push(id);
         }
         Ok(tasks)
     }
@@ -639,10 +663,11 @@ impl OpsCoreRef<'_> {
         let Value::String(subject) = subject else {
             return Err(invalid("not_found"));
         };
-        if let Some(kind) = Kind::ALL.into_iter().find(|k| k.table() == subject_type)
-            && self.ops_reaches(kind)?
-            && !self.ops_exists(kind, &subject)?
-        {
+        let kind = Kind::ALL
+            .into_iter()
+            .find(|k| k.table() == subject_type)
+            .ok_or_else(|| invalid("bad_subject"))?;
+        if !self.ops_reaches(kind)? || !self.ops_exists(kind, &subject)? {
             return Err(invalid("not_found"));
         }
         self.ops_save(
@@ -896,6 +921,65 @@ mod tests {
     }
 
     #[test]
+    fn a_refused_step_holds_activation_until_it_is_corrected() {
+        let fake = Fake::default();
+        let (core, _) = org(&fake);
+        let plan = core
+            .ops()
+            .ops_save_plan(&OpsPlan {
+                title: "Year end".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let step = core
+            .ops()
+            .ops_save_plan_step(&OpsPlanStep {
+                plan_id: plan.clone(),
+                title: "Close the books".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.ops().ops_activate_plan(&plan, "2026-12-01").unwrap();
+        fake.0.lock().unwrap().refuse = Some(("plan_steps".into(), "23514".into()));
+        core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            assert_eq!(s.tables["plans"][&plan]["status"], json!("draft"));
+        }
+        assert_eq!(
+            core.ops().ops_plan_steps(&plan).unwrap()[0]
+                .sync
+                .error
+                .as_deref(),
+            Some("bad_value")
+        );
+        assert!(
+            core.ops().ops_plans().unwrap()[0].sync.pending,
+            "the activation itself waits rather than half-landing"
+        );
+        fake.0.lock().unwrap().refuse = None;
+        core.ops()
+            .ops_save_plan_step(&OpsPlanStep {
+                id: step.clone(),
+                plan_id: plan.clone(),
+                title: "Close the books".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert_eq!(s.tables["plans"][&plan]["status"], json!("active"));
+        assert_eq!(
+            s.tables["tasks"]
+                .values()
+                .filter(|t| t["source_id"] == json!(step))
+                .count(),
+            1,
+            "once every step lands, activation derives its tasks"
+        );
+    }
+
+    #[test]
     #[allow(clippy::too_many_lines)]
     fn a_plan_activates_into_dated_tasks_and_its_steps_keep_their_places() {
         let fake = Fake::default();
@@ -994,7 +1078,22 @@ mod tests {
             assert_eq!(steps[&review_step]["position"], json!(1));
             assert_eq!(steps[&kick]["position"], json!(2));
             assert_eq!(steps[&collect]["position"], json!(3));
+            assert!(
+                !s.sent
+                    .iter()
+                    .any(|(t, r)| t == "tasks" && r["source_type"] == json!("plan_step")),
+                "activation tasks are derived by the server, never queued client copies"
+            );
+            assert_eq!(
+                s.tables["tasks"]
+                    .values()
+                    .filter(|t| t["source_type"] == json!("plan_step"))
+                    .count(),
+                3,
+                "the server's activation transaction derives them"
+            );
         }
+        assert_eq!(core.ops().ops_tasks().unwrap().len(), 3);
         core.ops().ops_move_plan_step(&kick, 1).unwrap();
         // A new step at the end, offline, while the others move.
         let wrap = core.ops().ops_save_plan_step(&step("Wrap up", 40)).unwrap();

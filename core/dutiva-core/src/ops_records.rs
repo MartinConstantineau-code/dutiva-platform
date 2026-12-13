@@ -316,14 +316,17 @@ impl OpsCoreRef<'_> {
             json!({
                 "document_id": doc.id, "version_no": n, "storage_path": path,
                 "content": (!content.is_empty()).then_some(content),
-                "content_hash": hash, "author_member_id": self.ops_my_member_id()?,
+                "content_hash": hash.clone(), "author_member_id": self.ops_my_member_id()?,
             }),
         )?;
-        self.ops_save(
-            Kind::Document,
-            &doc.id,
-            json!({ "current_version_id": id, "content_hash": hash }),
-        )?;
+        // Only the offline preview of what the server's document trigger
+        // derives when this version lands: the pointer and hash are never
+        // queued as client writes (migration 0011).
+        let mut body = self.ops_body(Kind::Document, &doc.id)?;
+        body["current_version_id"] = json!(id);
+        body["content_hash"] = hash.map_or(Value::Null, Value::String);
+        self.db()
+            .ops_put_quiet(Kind::Document, &org, &doc.id, &body)?;
         Ok(id)
     }
 
@@ -545,6 +548,62 @@ mod tests {
         assert!(!s.log.contains(&"upsert document_versions".to_owned()));
         assert_eq!(s.tables["documents"][&doc]["current_version_id"], json!(v2));
         assert_eq!(s.tables["documents"][&doc]["status"], json!("active"));
+    }
+
+    #[test]
+    fn the_server_numbers_a_version_minted_past_another_device() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let doc = core
+            .ops()
+            .ops_save_document(&OpsDocument {
+                title: "Lease".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.ops()
+            .ops_add_document_version(&doc, "", "First text")
+            .unwrap();
+        core.sync().unwrap();
+
+        // Another device minted its own second version while this one was
+        // away. This device still calculates 2; the server serializes the
+        // immutable row to 3 and files it as current in the same transaction.
+        let elsewhere = uuid::Uuid::new_v4().to_string();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .get_mut("document_versions")
+            .unwrap()
+            .insert(
+                elsewhere.clone(),
+                json!({
+                    "id": elsewhere, "organization_id": org, "document_id": doc,
+                    "version_no": 2, "storage_path": format!("{org}/{doc}/v2"),
+                    "content": "Elsewhere", "content_hash": ops_content_hash("Elsewhere"),
+                    "created_at": "2026-11-23T12:00:00Z"
+                }),
+            );
+        let mine = core
+            .ops()
+            .ops_add_document_version(&doc, "", "Mine")
+            .unwrap();
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert_eq!(s.tables["document_versions"][&mine]["version_no"], json!(3));
+        assert_eq!(
+            s.tables["document_versions"][&mine]["storage_path"],
+            json!(format!("{org}/{doc}/v3"))
+        );
+        assert_eq!(
+            s.tables["documents"][&doc]["current_version_id"],
+            json!(mine)
+        );
+        assert_eq!(s.tables["documents"][&doc]["status"], json!("draft"));
+        drop(s);
+        let mine = core.ops().ops_document_versions(&doc).unwrap().remove(2);
+        assert_eq!(mine.version_no, 3);
     }
 
     #[test]

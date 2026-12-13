@@ -55,6 +55,7 @@ export async function claimUsage(
   operation: string,
   routeKey: string,
   policy?: Policy,
+  reserveTokens = 0,
 ): Promise<Claim> {
   const p = policy ?? defaultPolicy(deps)
   try {
@@ -68,6 +69,7 @@ export async function claimUsage(
       p_daily_limit: envInt(deps, 'OPS_AI_DAILY_REQUEST_LIMIT', 200),
       p_daily_token_limit: envInt(deps, 'OPS_AI_DAILY_TOKEN_LIMIT', 400_000),
       p_platform_daily_limit: envInt(deps, 'OPS_AI_PLATFORM_DAILY_LIMIT', 5_000),
+      p_reserved_tokens: Math.max(0, Math.trunc(reserveTokens)),
     })
     if (error) return { kind: 'unavailable' }
     const v = (data ?? {}) as Record<string, unknown>
@@ -202,11 +204,18 @@ export async function withModel<T>(
   routeKeys: readonly string[],
   operation: string,
   run: (mt: Metered) => Promise<T | Response>,
-  policy?: Policy,
+  options: { policy?: Policy; reserveTokens?: number } = {},
 ): Promise<T | Response> {
   const found = await resolveRoute(deps.admin, routeKeys, deps.env)
   if ('error' in found) return fail(found.error, found.error === 'route_lookup' ? 500 : 503)
-  const claim = await claimUsage(deps, who, operation, found.route.routeKey, policy)
+  const claim = await claimUsage(
+    deps,
+    who,
+    operation,
+    found.route.routeKey,
+    options.policy,
+    options.reserveTokens ?? 0,
+  )
   if (claim.kind === 'denied') {
     const code = claim.scope === 'org_daily_tokens' ? 'cap_reached' : 'ai_usage_limit'
     return fail(code, 429, {

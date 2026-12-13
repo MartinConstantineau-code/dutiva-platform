@@ -289,6 +289,8 @@ class LocalCore implements CorePort {
   Future<void> requestCode(String email) async => throw notInThisBuild;
   @override
   Future<void> verifyCode(String email, String code) async => throw notInThisBuild;
+  @override
+  Future<void> acceptLink(String url) async => throw notInThisBuild;
 
   @override
   Future<void> signOut() async {
