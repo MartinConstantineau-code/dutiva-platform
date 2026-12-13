@@ -16,7 +16,8 @@
      the same transitions, and activation derives the steps' tasks in the
      same transaction as the transition.
    - Helm's drafted plan/document and the sweep's workflow firing were
-     multi-request writes. RPCs make each one transaction.
+     multi-request writes. RPCs make each one transaction, behind one-use
+     service-filed capabilities so a member cannot mint Helm provenance.
    - A document version's number came from the client, so two devices could
      collide permanently at the immutable row's unique constraint, and its
      document's current-version pointer was a client write. The server now
@@ -290,12 +291,35 @@ drop trigger if exists plans_lifecycle_activation on public.plans;
 create trigger plans_lifecycle_activation before insert or update on public.plans
   for each row execute function ops_private.ops_plan_guard();
 
+-- ── Helm draft capabilities ─────────────────────────────────────────────
+
+-- A model draft is still written with the member's own JWT, so the database
+-- proves the member may write the module. `helm` provenance, though, is not
+-- the member's to mint: ops-ai first files this one-use capability with the
+-- service role, and the draft RPC consumes it in the same transaction. The
+-- row expires unused; a used one is deleted, so the table does not become a
+-- log of the organization's writing.
+create table if not exists public.helm_write_tokens (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  kind text not null check (kind in ('plan', 'document')),
+  expires_at timestamptz not null default (now() + interval '2 minutes'),
+  created_at timestamptz not null default now()
+);
+alter table public.helm_write_tokens enable row level security;
+revoke all on public.helm_write_tokens from anon, authenticated;
+grant select, insert on public.helm_write_tokens to service_role;
+create policy "The service reads write capabilities" on public.helm_write_tokens
+  for select to service_role using (true);
+
 -- ── Helm's atomic draft writes ───────────────────────────────────────────
 
 create or replace function ops_private.ops_helm_draft_plan(
   p_org uuid,
   p_title text,
-  p_steps jsonb
+  p_steps jsonb,
+  p_token uuid
 )
 returns jsonb
 language plpgsql
@@ -305,8 +329,19 @@ as $$
 declare
   v_plan uuid;
   v_step jsonb;
+  v_token uuid;
 begin
   if not public.can_write_module(p_org, 'work') then
+    return jsonb_build_object('error', 'not_allowed');
+  end if;
+  delete from public.helm_write_tokens
+   where id = p_token
+     and organization_id = p_org
+     and user_id = auth.uid()
+     and kind = 'plan'
+     and expires_at > now()
+  returning id into v_token;
+  if v_token is null then
     return jsonb_build_object('error', 'not_allowed');
   end if;
   if length(btrim(coalesce(p_title, ''))) not between 1 and 300 then
@@ -341,28 +376,29 @@ begin
 end;
 $$;
 
-create or replace function public.ops_helm_draft_plan(p_org uuid, p_title text, p_steps jsonb)
+create or replace function public.ops_helm_draft_plan(p_org uuid, p_title text, p_steps jsonb, p_token uuid)
 returns jsonb
 language plpgsql
 security invoker
 set search_path = ''
 as $$
 begin
-  return ops_private.ops_helm_draft_plan(p_org, p_title, p_steps);
+  return ops_private.ops_helm_draft_plan(p_org, p_title, p_steps, p_token);
 end;
 $$;
 
-revoke all on function ops_private.ops_helm_draft_plan(uuid, text, jsonb) from public, anon, authenticated, service_role;
-grant execute on function ops_private.ops_helm_draft_plan(uuid, text, jsonb) to authenticated, service_role;
-revoke all on function public.ops_helm_draft_plan(uuid, text, jsonb) from public, anon;
-grant execute on function public.ops_helm_draft_plan(uuid, text, jsonb) to authenticated, service_role;
+revoke all on function ops_private.ops_helm_draft_plan(uuid, text, jsonb, uuid) from public, anon, authenticated, service_role;
+grant execute on function ops_private.ops_helm_draft_plan(uuid, text, jsonb, uuid) to authenticated, service_role;
+revoke all on function public.ops_helm_draft_plan(uuid, text, jsonb, uuid) from public, anon;
+grant execute on function public.ops_helm_draft_plan(uuid, text, jsonb, uuid) to authenticated, service_role;
 
 create or replace function ops_private.ops_helm_draft_document(
   p_org uuid,
   p_title text,
   p_text text,
   p_kind text,
-  p_folder_path text
+  p_folder_path text,
+  p_token uuid
 )
 returns jsonb
 language plpgsql
@@ -373,10 +409,21 @@ declare
   v_document uuid;
   v_version uuid;
   v_hash text;
+  v_token uuid;
   v_folder text := coalesce(nullif(btrim(p_folder_path), ''), '/');
   v_kind text := coalesce(nullif(btrim(p_kind), ''), 'other');
 begin
   if not public.can_write_module(p_org, 'records') then
+    return jsonb_build_object('error', 'not_allowed');
+  end if;
+  delete from public.helm_write_tokens
+   where id = p_token
+     and organization_id = p_org
+     and user_id = auth.uid()
+     and kind = 'document'
+     and expires_at > now()
+  returning id into v_token;
+  if v_token is null then
     return jsonb_build_object('error', 'not_allowed');
   end if;
   if length(btrim(coalesce(p_title, ''))) not between 1 and 300 then
@@ -413,7 +460,8 @@ create or replace function public.ops_helm_draft_document(
   p_title text,
   p_text text,
   p_kind text,
-  p_folder_path text
+  p_folder_path text,
+  p_token uuid
 )
 returns jsonb
 language plpgsql
@@ -421,14 +469,14 @@ security invoker
 set search_path = ''
 as $$
 begin
-  return ops_private.ops_helm_draft_document(p_org, p_title, p_text, p_kind, p_folder_path);
+  return ops_private.ops_helm_draft_document(p_org, p_title, p_text, p_kind, p_folder_path, p_token);
 end;
 $$;
 
-revoke all on function ops_private.ops_helm_draft_document(uuid, text, text, text, text) from public, anon, authenticated, service_role;
-grant execute on function ops_private.ops_helm_draft_document(uuid, text, text, text, text) to authenticated, service_role;
-revoke all on function public.ops_helm_draft_document(uuid, text, text, text, text) from public, anon;
-grant execute on function public.ops_helm_draft_document(uuid, text, text, text, text) to authenticated, service_role;
+revoke all on function ops_private.ops_helm_draft_document(uuid, text, text, text, text, uuid) from public, anon, authenticated, service_role;
+grant execute on function ops_private.ops_helm_draft_document(uuid, text, text, text, text, uuid) to authenticated, service_role;
+revoke all on function public.ops_helm_draft_document(uuid, text, text, text, text, uuid) from public, anon;
+grant execute on function public.ops_helm_draft_document(uuid, text, text, text, text, uuid) to authenticated, service_role;
 
 -- ── Long text carries the core's length bounds ───────────────────────────
 

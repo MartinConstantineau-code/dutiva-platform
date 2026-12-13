@@ -874,13 +874,24 @@ select pg_temp.eq((select name || ' ' || kind from public.crm_companies where id
 
 -- ── Audit-hardened server writes (0011) ────────────────────────────────────
 
+select pg_temp.eq(public.ops_helm_draft_plan(:'maple', 'Forged', '[]'::jsonb, gen_random_uuid()) ->> 'error',
+  'not_allowed', 'a member never mints Helm''s provenance');
+set role service_role;
+insert into public.helm_write_tokens (organization_id, user_id, kind)
+  values (:'maple', :'mia', 'plan') returning id as helm_plan_token \gset
+insert into public.helm_write_tokens (organization_id, user_id, kind)
+  values (:'maple', :'mia', 'document') returning id as helm_doc_token \gset
+set role authenticated;
 select (public.ops_helm_draft_plan(:'maple', 'Close the year', '[
-  {"title":"Reconcile", "offset_days":0}, {"title":"File", "offset_days":5}]'::jsonb) ->> 'plan_id')::uuid as helm_plan_id \gset
+  {"title":"Reconcile", "offset_days":0}, {"title":"File", "offset_days":5}]'::jsonb, :'helm_plan_token') ->> 'plan_id')::uuid as helm_plan_id \gset
+select pg_temp.eq(public.ops_helm_draft_plan(:'maple', 'Replay', '[
+  {"title":"Again", "offset_days":0}]'::jsonb, :'helm_plan_token') ->> 'error',
+  'not_allowed', 'the draft consumes its one-use capability');
 select pg_temp.eq((select status || ' ' || origin from public.plans where id = :'helm_plan_id'),
   'proposed helm'::text, 'Helm''s drafted plan is proposed');
 select pg_temp.eq((select count(*) from public.plan_steps where plan_id = :'helm_plan_id'),
   2::bigint, 'with every step in the same write');
-select (public.ops_helm_draft_document(:'maple', 'Expense policy', 'Receipts within 30 days.', 'policy', '/policies') ->> 'document_id')::uuid as helm_doc_id \gset
+select (public.ops_helm_draft_document(:'maple', 'Expense policy', 'Receipts within 30 days.', 'policy', '/policies', :'helm_doc_token') ->> 'document_id')::uuid as helm_doc_id \gset
 select pg_temp.eq((select d.current_version_id = v.id and d.content_hash = v.content_hash and d.status = 'draft'
      from public.documents d join public.document_versions v on v.document_id = d.id
     where d.id = :'helm_doc_id'), true, 'Helm''s drafted document stays a draft with its first version');
@@ -1167,7 +1178,7 @@ select pg_temp.eq((select string_agg(p.oid::regprocedure::text, ', ' order by p.
   ('agent_ceiling_valid(jsonb), can_delete_module(uuid,text), can_reach_module(uuid,text), can_write_module(uuid,text), '
    'is_ops_admin(uuid), is_ops_member(uuid), ops_cancel_close(uuid), ops_claim_invitations(), '
    'ops_close_org(uuid,text), ops_create_org(text), '
-   'ops_helm_draft_document(uuid,text,text,text,text), ops_helm_draft_plan(uuid,text,jsonb), '
+   'ops_helm_draft_document(uuid,text,text,text,text,uuid), ops_helm_draft_plan(uuid,text,jsonb,uuid), '
    'ops_invite(uuid,text,text,text[],timestamp with time zone), ops_is_day(jsonb), '
    'ops_leave_org(uuid), ops_member_id(uuid), ops_memberships(), ops_move_plan_step(uuid,integer), '
    'ops_position_ok(jsonb), ops_record_export(uuid), ops_recurrence_ok(jsonb), '

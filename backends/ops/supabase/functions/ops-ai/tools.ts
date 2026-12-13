@@ -42,6 +42,19 @@ export type ToolResult =
   | { ok: true; rows?: Row[]; result?: Row; ref?: Ref }
   | { ok: false; error: string }
 
+/** One-use proof that this draft came through ops-ai, filed by the service
+    role and consumed by the database in the draft's transaction. The write
+    itself still goes through the member's own JWT. */
+async function helmWriteToken(ctx: ToolCtx, kind: 'plan' | 'document'): Promise<string | null> {
+  const { data, error } = await ctx.admin.from('helm_write_tokens').insert({
+    organization_id: ctx.m.orgId,
+    user_id: ctx.m.userId,
+    kind,
+  }).select('id').single()
+  if (error) return null
+  return s((data as Row | null)?.id) || null
+}
+
 export interface Tool {
   id: string
   risk: Risk
@@ -396,10 +409,13 @@ export const TOOLS: Tool[] = [
     }),
     run: async (ctx, p) => {
       const wrote = { title: p.title, status: 'proposed', origin: 'helm' }
+      const token = await helmWriteToken(ctx, 'plan')
+      if (!token) return { ok: false, error: 'write_failed' }
       const { data, error } = await ctx.m.db.rpc('ops_helm_draft_plan', {
         p_org: ctx.m.orgId,
         p_title: p.title,
         p_steps: p.steps,
+        p_token: token,
       })
       if (error) return { ok: false, error: dbErrorCode(error) }
       const out = (data ?? {}) as Row
@@ -878,12 +894,15 @@ async function draftDocument(ctx: ToolCtx, p: Params): Promise<ToolResult> {
   const text = s(p.text)
   if (new TextEncoder().encode(text).length > 1_048_576) return { ok: false, error: 'too_long' }
   const wrote = { title: p.title, folder_path: folder, kind: s(p.kind) || 'other', status: 'draft' }
+  const token = await helmWriteToken(ctx, 'document')
+  if (!token) return { ok: false, error: 'write_failed' }
   const { data, error } = await ctx.m.db.rpc('ops_helm_draft_document', {
     p_org: ctx.m.orgId,
     p_title: p.title,
     p_text: text,
     p_kind: s(p.kind) || 'other',
     p_folder_path: folder,
+    p_token: token,
   })
   if (error) return { ok: false, error: dbErrorCode(error) }
   const out = (data ?? {}) as Row

@@ -537,7 +537,19 @@ export function opsHarness(env: Record<string, string> = {}) {
     }))
   let n = 0
   db.rpcs['ops_claim_ai_usage'] = () => ({ allowed: true, claim_id: `claim-${++n}` })
-  db.rpcs['ops_helm_draft_plan'] = (args) => {
+  const useWriteToken = (args: Row, kind: string, as: string | null): boolean => {
+    const userId = as == null ? null : db.users[as]?.id
+    const tokens = db.rows('helm_write_tokens')
+    const token = tokens.find((t) =>
+      t.id === args.p_token && t.organization_id === args.p_org && t.kind === kind &&
+      t.user_id === userId
+    )
+    if (!token) return false
+    db.tables.helm_write_tokens = tokens.filter((t) => t !== token)
+    return true
+  }
+  db.rpcs['ops_helm_draft_plan'] = (args, as) => {
+    if (!useWriteToken(args, 'plan', as)) return { error: 'not_allowed' }
     const [plan] = db.seed('plans', {
       organization_id: args.p_org,
       title: args.p_title,
@@ -556,7 +568,8 @@ export function opsHarness(env: Record<string, string> = {}) {
     )
     return { plan_id: plan.id }
   }
-  db.rpcs['ops_helm_draft_document'] = (args) => {
+  db.rpcs['ops_helm_draft_document'] = (args, as) => {
+    if (!useWriteToken(args, 'document', as)) return { error: 'not_allowed' }
     const text = String(args.p_text ?? '')
     const hash = text.length.toString(16).padStart(64, '0')
     const [doc] = db.seed('documents', {

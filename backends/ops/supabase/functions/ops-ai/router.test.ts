@@ -704,6 +704,8 @@ describe('ops-ai: drafting ops', () => {
     })
     expect(String(v.content_hash)).toMatch(/^[0-9a-f]{64}$/)
     expect(h.db.rows('documents')[0]).toMatchObject({ status: 'draft', current_version_id: v.id })
+    expect(h.db.rows('helm_write_tokens')).toHaveLength(0)
+    expect(h.db.writes.find((w) => w.table === 'helm_write_tokens')?.as).toBeNull()
   })
   it('draft-document takes the document kind as document_kind (kind is the action)', async () => {
     const h = opsHarness()
@@ -731,6 +733,8 @@ describe('ops-ai: drafting ops', () => {
     const r = await call(h, { kind: 'draft-plan', goal: 'Onboard a hire' })
     expect((r.body.plan as Row).status).toBe('proposed')
     expect(h.db.rows('plan_steps')).toHaveLength(2)
+    expect(h.db.rows('helm_write_tokens')).toHaveLength(0)
+    expect(h.db.writes.find((w) => w.table === 'helm_write_tokens')?.as).toBeNull()
   })
   it('summary: the server counts, the model words, an invented figure falls back to the line', async () => {
     const h = opsHarness()
