@@ -135,7 +135,10 @@ export async function complete(
         reasoning: typeof msg.reasoning_content === 'string' ? msg.reasoning_content : '',
         promptTokens: num(payload.usage?.prompt_tokens),
         completionTokens: num(payload.usage?.completion_tokens),
-        totalTokens: num(payload.usage?.total_tokens),
+        totalTokens: num(payload.usage?.total_tokens) ??
+      ((num(payload.usage?.prompt_tokens) ?? 0) + (num(payload.usage?.completion_tokens) ?? 0) > 0
+        ? (num(payload.usage?.prompt_tokens) ?? 0) + (num(payload.usage?.completion_tokens) ?? 0)
+        : null),
       },
     }
   } catch {

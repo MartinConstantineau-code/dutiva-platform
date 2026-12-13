@@ -452,7 +452,9 @@ describe('ops-ai: drafts land as drafts, and undo takes them back', () => {
     expect(o).toMatchObject({ kind: 'draft', tool_id: 'comms.draft', ok: true })
     const [d] = h.db.rows('comms_drafts')
     expect(d).toMatchObject({ status: 'draft', origin: 'helm', to_address: 'jo@birch.example' })
-    expect(h.db.writesTo('comms_drafts')[0].as).toBe('jwt-member')
+    expect(h.db.rpcCalls.find((c) => c.fn === 'ops_helm_draft_comms')?.as).toBe('jwt-member')
+    expect(h.db.writes.find((w) => w.table === 'helm_write_tokens')?.as).toBeNull()
+    expect(h.db.rows('helm_write_tokens')).toHaveLength(0)
     expect(h.db.rows('comms_log')).toHaveLength(0)
     expect(h.fetched.every((u) => u === `${MODEL_BASE}/chat/completions`)).toBe(true)
 
@@ -704,6 +706,8 @@ describe('ops-ai: drafting ops', () => {
     })
     expect(String(v.content_hash)).toMatch(/^[0-9a-f]{64}$/)
     expect(h.db.rows('documents')[0]).toMatchObject({ status: 'draft', current_version_id: v.id })
+    expect(h.db.rows('helm_write_tokens')).toHaveLength(0)
+    expect(h.db.writes.find((w) => w.table === 'helm_write_tokens')?.as).toBeNull()
   })
   it('draft-document takes the document kind as document_kind (kind is the action)', async () => {
     const h = opsHarness()
@@ -731,6 +735,8 @@ describe('ops-ai: drafting ops', () => {
     const r = await call(h, { kind: 'draft-plan', goal: 'Onboard a hire' })
     expect((r.body.plan as Row).status).toBe('proposed')
     expect(h.db.rows('plan_steps')).toHaveLength(2)
+    expect(h.db.rows('helm_write_tokens')).toHaveLength(0)
+    expect(h.db.writes.find((w) => w.table === 'helm_write_tokens')?.as).toBeNull()
   })
   it('summary: the server counts, the model words, an invented figure falls back to the line', async () => {
     const h = opsHarness()
@@ -752,6 +758,21 @@ describe('ops-ai: drafting ops', () => {
     h.model.reply(JSON.stringify({ intro: 'There is 1 open task and 1000000.10 CAD committed.' }))
     const ok = await call(h, { kind: 'summary', scope: 'overview' }, 'owner')
     expect(ok.body.source).toBe('model')
+  })
+  it('summary counts commitments past one PostgREST page', async () => {
+    const h = opsHarness()
+    h.db.seed(
+      'finance_commitments',
+      ...Array.from({ length: 1001 }, () => ({
+        organization_id: ORG,
+        committed: '1.00',
+        called: '0.00',
+        currency: 'CAD',
+      })),
+    )
+    h.model.reply(JSON.stringify({ intro: 'x' }))
+    const r = await call(h, { kind: 'summary', scope: 'finance' }, 'owner')
+    expect((r.body.stats as Row).finance).toMatchObject({ commitments: 1001 })
   })
   it('summary still talks with no model at all (the Lines tier)', async () => {
     const h = opsHarness()
@@ -779,11 +800,17 @@ describe('ops-ai: delete-account', () => {
       storage_path: `${ORG}/att/1.png`,
     })
     h.db.seed('profiles', { id: me.userId })
+    h.db.seed('org_invites', {
+      organization_id: ORG,
+      email: 'member@maple.example',
+      accepted_at: '2026-11-01T00:00:00Z',
+    })
     const r = await call(h, { kind: 'delete-account' }, 'member')
     expect(r.body).toEqual({ deleted: true, closing_org_ids: [] })
     expect(h.db.rows('helm_threads')).toHaveLength(0)
     expect(h.db.rows('organization_members').some((m) => m.user_id === me.userId)).toBe(false)
     expect(h.db.rows('profiles')).toHaveLength(0)
+    expect(h.db.rows('org_invites')).toHaveLength(0)
     expect(h.db.deletedUsers).toEqual([me.userId])
     expect(h.db.removedObjects).toEqual([`helm-chat-attachments/${ORG}/att/1.png`])
   })

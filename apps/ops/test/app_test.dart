@@ -280,6 +280,20 @@ void main() {
       expect(text(OpsCommon.badCode, french: true), findsOneWidget);
     });
 
+    testWidgets('a refused emailed sign-in link says so, in French', (tester) async {
+      final workspace = Workspace(FakeCore())
+        ..linkFailure = const Failure(kind: FailureKind.rejected, code: 'link_expired');
+      await workspace.load();
+      await tester.pumpWidget(
+        OpsApp(
+          boot: Future.value(workspace),
+          prefs: Prefs(locale: supportedLocales.last),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(text(OpsCommon.linkExpired, french: true), findsOneWidget);
+    });
+
     testWidgets('an expired consultant is told so, with the day, and can leave', (tester) async {
       final core = FakeCore(
         signedIn: 'kim@advisors.ca',
@@ -631,9 +645,57 @@ void main() {
       await tap(tester, 'activate-confirm');
       expect(find.text('Activated: 2 tasks made.'), findsOneWidget);
       expect(core.planList.single.status, 'active');
+      expect(
+        find.descendant(
+          of: key('plan-status'),
+          matching: find.text(w(OpsPlans.statuses['active']!)),
+        ),
+        findsOneWidget,
+        reason: 'the form already open shows the act that just happened',
+      );
       expect(core.taskList.map((t) => t.sourceType).toSet(), {'plan_step'});
       expect(core.taskList.length, 2);
       expect(p.id, core.planList.single.id);
+    });
+
+    testWidgets("a step line shows its place, never sync's parking number", (tester) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Works');
+      final plan = await core.savePlan(
+        OpsPlan(
+          id: '',
+          title: 'Open the office',
+          status: 'draft',
+          origin: 'manual',
+          pendingSync: false,
+        ),
+      );
+      final step = await core.savePlanStep(
+        OpsPlanStep(
+          id: '',
+          planId: plan,
+          position: 0,
+          title: 'Sign the lease',
+          offsetDays: 0,
+          pendingSync: false,
+        ),
+      );
+      final held = core.stepList.single;
+      core.stepList[0] = OpsPlanStep(
+        id: step,
+        planId: plan,
+        position: 100001,
+        title: held.title,
+        offsetDays: held.offsetDays,
+        defaultAssigneeMemberId: held.defaultAssigneeMemberId,
+        createdAt: held.createdAt,
+        pendingSync: false,
+      );
+      await pumpApp(tester, core: core);
+      await goTo(tester, OpsCommon.work);
+      await tap(tester, 'plan-$plan');
+      final tile = key('step-$step');
+      expect(find.descendant(of: tile, matching: find.text('1')), findsOneWidget);
+      expect(find.descendant(of: tile, matching: find.text('100001')), findsNothing);
     });
 
     testWidgets('a workflow is saved with its steps; its runs are read, never written', (

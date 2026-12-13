@@ -588,6 +588,39 @@ impl Kind {
                 "decided_by_member_id",
                 "decided_at",
             ],
+            // The current version follows the version row, written by the
+            // server's document trigger in the same transaction.
+            Self::Document => &[
+                "created_by",
+                "created_at",
+                "updated_at",
+                "current_version_id",
+                "content_hash",
+            ],
+            // The writer is the caller's membership, stamped by migration
+            // 0011's attribution triggers.
+            Self::Activity | Self::CommsDraft | Self::DocumentVersion | Self::FinanceDecision => {
+                &["created_by", "created_at", "updated_at", "author_member_id"]
+            }
+            Self::CommsLog => &[
+                "created_by",
+                "created_at",
+                "updated_at",
+                "logged_by_member_id",
+            ],
+            // The server stamps when activation happened; the member chooses
+            // only the start day.
+            Self::Plan => &["created_by", "created_at", "updated_at", "activated_at"],
+            // Task provenance and recurrence lineage come from the server's
+            // activation, workflow and sweep transactions.
+            Self::Task => &[
+                "created_by",
+                "created_at",
+                "updated_at",
+                "source_type",
+                "source_id",
+                "recurrence_of",
+            ],
             _ => &["created_by", "created_at", "updated_at"],
         }
     }
@@ -601,16 +634,17 @@ impl Kind {
         }
     }
 
-    /// Columns that point at rows the same sync may only just send (the
-    /// document's current version, a parent entity, a merged contact, a
-    /// holding's deal): sent after everything else, the insert carrying
-    /// the value given here.
+    /// Columns constrained by rows the same sync may only just send (a
+    /// parent entity, a merged contact, a holding's deal, a document whose
+    /// first version is not there yet): sent after everything else, the
+    /// insert carrying the value given here.
     fn deferred(self) -> &'static [(&'static str, &'static str)] {
         match self {
             Self::Contact => &[("merged_into_id", "")],
             Self::Entity => &[("parent_entity_id", "")],
             Self::Holding => &[("source_deal_id", "")],
-            Self::Document => &[("current_version_id", ""), ("status", "draft")],
+            Self::Document => &[("status", "draft")],
+            Self::Plan => &[("status", "draft"), ("activation_start", "")],
             _ => &[],
         }
     }
@@ -622,15 +656,6 @@ impl Kind {
             let _ = write!(s, ",{c}_text:{c}::text");
         }
         s
-    }
-
-    fn read_filter(self) -> &'static str {
-        match self {
-            Self::Notification | Self::AuditEvent => "&order=created_at.desc&limit=200",
-            Self::HelmProposal => "&order=created_at.desc&limit=100",
-            Self::WorkflowRun => "&order=fired_at.desc&limit=200",
-            _ => "",
-        }
     }
 
     /// Rows the server deletes with this one (`on delete cascade`): the
@@ -1216,6 +1241,18 @@ impl Store {
                on_server = on_server OR ?4 IS NULL
              WHERE kind = ?1 AND id = ?2",
             params![kind.code(), id, revision, error],
+        )?;
+        Ok(())
+    }
+
+    /// Puts one just-attempted revision back on the outbox. The base row may
+    /// already be on the server; sending it again is idempotent, while its
+    /// deferred fields are not known to have landed.
+    fn ops_requeue(&self, kind: Kind, id: &str, revision: i64) -> Result<()> {
+        self.conn.execute(
+            "UPDATE ops_records SET sent = max(0, ?3 - 1), error = NULL
+             WHERE kind = ?1 AND id = ?2",
+            params![kind.code(), id, revision],
         )?;
         Ok(())
     }
@@ -2173,8 +2210,8 @@ impl OpsCoreRef<'_> {
         .map(|_| ())
     }
 
-    /// The organization's audit trail, newest first (owners and admins; the
-    /// latest 200 as the last sync read them).
+    /// The organization's audit trail, newest first (owners and admins), as
+    /// the last sync read it.
     ///
     /// # Errors
     /// A store failure.
@@ -2359,7 +2396,7 @@ impl OpsCoreRef<'_> {
                 plans_ordered.push(plan.to_owned());
             }
         }
-        let mut later: Vec<(Kind, String, Value)> = Vec::new();
+        let mut later: Vec<(Kind, String, i64, Value)> = Vec::new();
         for (kind, id, revision, body, on_server) in queued {
             if kind.access() == Access::ReadOnly {
                 continue;
@@ -2426,7 +2463,7 @@ impl OpsCoreRef<'_> {
                     }
                 }
                 if !deferred.is_empty() {
-                    later.push((kind, id.clone(), Value::Object(deferred)));
+                    later.push((kind, id.clone(), revision, Value::Object(deferred)));
                 }
             }
             let sent = self.ops_call(session, |t| {
@@ -2457,7 +2494,7 @@ impl OpsCoreRef<'_> {
                 Err(e) => return Err(e),
             };
             if refused.is_some() {
-                later.retain(|(k, i, _)| !(*k == kind && *i == id));
+                later.retain(|(k, i, ..)| !(*k == kind && *i == id));
             }
             self.db()
                 .ops_sent(kind, &id, revision, refused.as_deref())?;
@@ -2465,7 +2502,26 @@ impl OpsCoreRef<'_> {
                 pushed += 1;
             }
         }
-        for (kind, id, fields) in later {
+        for (kind, id, revision, fields) in later {
+            if kind == Kind::Plan
+                && fields.get("status") == Some(&json!("active"))
+                && self
+                    .db()
+                    .ops_records(Kind::PlanStep, &org)?
+                    .into_iter()
+                    .any(|(step, sync)| {
+                        step.get("plan_id").and_then(Value::as_str) == Some(id.as_str())
+                            && !is_deleted(&step)
+                            && sync.error.is_some()
+                    })
+            {
+                // The server derives activation tasks from the steps it
+                // holds. Activating while one of those steps is still
+                // refused would silently make a smaller plan active; leave
+                // the act queued until the step is corrected or removed.
+                self.db().ops_requeue(kind, &id, revision)?;
+                continue;
+            }
             let path = format!(
                 "/rest/v1/{}?id=eq.{id}&organization_id=eq.{org_id}",
                 kind.table()
@@ -2475,7 +2531,10 @@ impl OpsCoreRef<'_> {
                 Err(CoreError::Rejected(code)) => {
                     self.db().ops_refused(kind, &id, &refusal_code(&code))?;
                 }
-                Err(e) => return Err(e),
+                Err(e) => {
+                    self.db().ops_requeue(kind, &id, revision)?;
+                    return Err(e);
+                }
             }
         }
         for plan in plans_ordered {
@@ -2505,14 +2564,7 @@ impl OpsCoreRef<'_> {
                 self.db().ops_apply(kind, &org, &[])?;
                 continue;
             }
-            let path = format!(
-                "/rest/v1/{}?select={}&organization_id=eq.{org_id}{}",
-                kind.table(),
-                kind.select(),
-                kind.read_filter()
-            );
-            let rows = self.ops_call(session, |t| self.remote.get_rows(t, &path))?;
-            let rows = rows.as_array().cloned().unwrap_or_default();
+            let rows = self.ops_read_rows(session, kind, &org_id)?;
             self.db().ops_apply(kind, &org, &rows)?;
         }
         Ok(pushed)
@@ -2548,6 +2600,49 @@ impl OpsCoreRef<'_> {
         Ok(())
     }
 
+    /// Every row of `kind` the member may read, a keyset page at a time.
+    /// `PostgREST` caps one answer (`max-rows`); without paging the cache
+    /// would replace the organization's copy with a silent prefix, and an
+    /// export would no longer be everything the member reaches.
+    fn ops_read_rows(
+        &self,
+        session: &mut Session,
+        kind: Kind,
+        org_id: &Uuid,
+    ) -> Result<Vec<Value>> {
+        const PAGE: usize = 1000;
+        let mut out = Vec::new();
+        let mut after = String::new();
+        loop {
+            let mut path = format!(
+                "/rest/v1/{}?select={}&organization_id=eq.{org_id}&order=id.asc&limit={PAGE}",
+                kind.table(),
+                kind.select()
+            );
+            if !after.is_empty() {
+                let _ = write!(path, "&id=gt.{after}");
+            }
+            let rows = self.ops_call(session, |t| self.remote.get_rows(t, &path))?;
+            let rows = rows.as_array().cloned().unwrap_or_default();
+            let count = rows.len();
+            if let Some(id) = rows
+                .last()
+                .and_then(|r| r.get("id"))
+                .and_then(Value::as_str)
+            {
+                id.clone_into(&mut after);
+            } else {
+                // Every table carries `id`; a malformed page must never loop
+                // forever asking for the same first page again.
+                return Ok(out);
+            }
+            out.extend(rows);
+            if count < PAGE {
+                return Ok(out);
+            }
+        }
+    }
+
     /// Reads `kinds` of the active organization again from the server.
     pub(crate) fn ops_pull(&self, session: &mut Session, kinds: &[Kind]) -> Result<()> {
         let m = self.ops_active()?;
@@ -2557,14 +2652,7 @@ impl OpsCoreRef<'_> {
             if !kind_reads(&m, *kind) {
                 continue;
             }
-            let path = format!(
-                "/rest/v1/{}?select={}&organization_id=eq.{org_id}{}",
-                kind.table(),
-                kind.select(),
-                kind.read_filter()
-            );
-            let rows = self.ops_call(session, |t| self.remote.get_rows(t, &path))?;
-            let rows = rows.as_array().cloned().unwrap_or_default();
+            let rows = self.ops_read_rows(session, *kind, &org_id)?;
             self.db().ops_apply(*kind, &m.organization_id, &rows)?;
         }
         Ok(())
@@ -2886,11 +2974,15 @@ fn csv_of(rows: &[Value]) -> String {
         let line = cols
             .iter()
             .map(|c| {
-                csv_field(&match r.get(c) {
-                    None | Some(Value::Null) => String::new(),
-                    Some(Value::String(s)) => s.clone(),
-                    Some(other) => other.to_string(),
-                })
+                match r.get(c) {
+                    None | Some(Value::Null) => csv_field(""),
+                    // A spreadsheet reads an unprotected `=`, `+`, `-` or `@`
+                    // as a formula even inside CSV quotes. Text a member typed
+                    // is neutralized for that use; numbers, booleans and JSON
+                    // values keep their exact characters, as does the JSON export.
+                    Some(Value::String(s)) => csv_field(&csv_text(s)),
+                    Some(other) => csv_field(&other.to_string()),
+                }
             })
             .collect::<Vec<_>>()
             .join(",");
@@ -2898,6 +2990,22 @@ fn csv_of(rows: &[Value]) -> String {
         out.push_str("\r\n");
     }
     out
+}
+
+/// Exported text made safe to open as a spreadsheet cell. The apostrophe is
+/// the spreadsheet's own text marker; the JSON export keeps the exact text.
+fn csv_text(s: &str) -> String {
+    let starts = s.trim_start().chars().next();
+    let negative_decimal = s.strip_prefix('-').is_some_and(|n| {
+        n.chars().filter(|c| *c == '.').count() <= 1
+            && n.chars().any(|c| c.is_ascii_digit())
+            && n.chars().all(|c| c.is_ascii_digit() || c == '.')
+    });
+    if matches!(starts, Some('=' | '+' | '-' | '@')) && !negative_decimal {
+        format!("'{s}")
+    } else {
+        s.to_owned()
+    }
 }
 
 /// One CSV field, quoted when it must be.
@@ -3743,13 +3851,30 @@ pub(crate) mod testkit {
                 return Ok(Value::Array(ids));
             }
             let org = param(path, "organization_id").unwrap().to_owned();
+            let after = path
+                .split(['?', '&'])
+                .find_map(|p| p.strip_prefix("id=gt."))
+                .unwrap_or_default()
+                .to_owned();
+            let limit = path
+                .split(['?', '&'])
+                .find_map(|p| p.strip_prefix("limit="))
+                .and_then(|n| n.parse::<usize>().ok())
+                .unwrap_or(usize::MAX);
             Ok(Value::Array(s.tables.get(&table).map_or_else(
                 Vec::new,
                 |rows| {
-                    rows.values()
+                    let mut page: Vec<Value> = rows
+                        .values()
                         .filter(|r| r["organization_id"] == json!(org))
+                        .filter(|r| {
+                            after.is_empty()
+                                || r["id"].as_str().unwrap_or_default() > after.as_str()
+                        })
                         .cloned()
-                        .collect()
+                        .collect();
+                    page.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));
+                    page.into_iter().take(limit).collect()
                 },
             )))
         }
@@ -3791,6 +3916,60 @@ pub(crate) mod testkit {
                     row.insert(k.clone(), v.clone());
                 }
             }
+            if table == "plans" && fields.get("status") == Some(&json!("active")) {
+                if let Some(row) = s.tables.get_mut("plans").and_then(|rows| rows.get_mut(&id)) {
+                    row["activated_at"] = json!("2026-11-23T12:00:00Z");
+                }
+                // Migration 0011's trigger: activation and its derived tasks
+                // are one database transaction; missing steps only.
+                let Some(plan) = s
+                    .tables
+                    .get("plans")
+                    .and_then(|rows| rows.get(&id))
+                    .cloned()
+                else {
+                    return Ok(());
+                };
+                let org = plan["organization_id"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_owned();
+                let start = plan["activation_start"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_owned();
+                let steps: Vec<Value> = s.tables.get("plan_steps").map_or_default(|rows| {
+                    rows.values()
+                        .filter(|st| st["plan_id"] == json!(id))
+                        .cloned()
+                        .collect()
+                });
+                for step in steps {
+                    let step_id = step["id"].as_str().unwrap_or_default().to_owned();
+                    let exists = s.tables.get("tasks").is_some_and(|rows| {
+                        rows.values().any(|t| {
+                            t["source_type"] == json!("plan_step")
+                                && t["source_id"] == json!(step_id)
+                        })
+                    });
+                    if exists {
+                        continue;
+                    }
+                    let due = day(Some(&start)).unwrap().unwrap()
+                        + time::Duration::days(step["offset_days"].as_i64().unwrap_or_default());
+                    let task = Uuid::new_v4().to_string();
+                    s.tables.entry("tasks".into()).or_default().insert(
+                        task.clone(),
+                        json!({"id": task, "organization_id": org, "title": step["title"],
+                               "assignee_member_id": step["default_assignee_member_id"],
+                               "due_at": instant(Some(&day_text(due))).unwrap(),
+                               "status": "open", "priority": "normal",
+                               "source_type": "plan_step", "source_id": step_id,
+                               "recurrence": null, "links": [],
+                               "created_at": "2026-11-23T12:00:00Z"}),
+                    );
+                }
+            }
             Ok(())
         }
     }
@@ -3807,11 +3986,42 @@ pub(crate) mod testkit {
             for c in ["created_by", "created_at", "updated_at"] {
                 assert!(row.get(c).is_none(), "{c} is the server's ({table})");
             }
+            if table == "documents" {
+                for c in ["current_version_id", "content_hash"] {
+                    assert!(row.get(c).is_none(), "{c} follows the version trigger");
+                }
+            }
             s.sent.push((table.to_owned(), row.clone()));
             let id = row["id"]
                 .as_str()
                 .map_or_else(|| Uuid::new_v4().to_string(), str::to_owned);
             let mut row = row.clone();
+            if table == "document_versions" {
+                // Migration 0011's numbering trigger: the server gives the
+                // next number, never trusting the client's collision-prone one.
+                let org = row["organization_id"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_owned();
+                let document = row["document_id"].as_str().unwrap_or_default().to_owned();
+                let given = row["version_no"].as_i64().unwrap_or(1);
+                let next = s.tables.get("document_versions").map_or(1, |rows| {
+                    rows.values()
+                        .filter(|v| {
+                            v["organization_id"] == json!(org)
+                                && v["document_id"] == json!(document)
+                        })
+                        .filter_map(|v| v["version_no"].as_i64())
+                        .max()
+                        .unwrap_or(0)
+                        + 1
+                });
+                row["version_no"] = json!(next);
+                let default_path = format!("{org}/{document}/v{given}");
+                if row["storage_path"] == json!(default_path) {
+                    row["storage_path"] = json!(format!("{org}/{document}/v{next}"));
+                }
+            }
             if table == "approvals" {
                 // `ops_approvals_guard`: the requester is the caller.
                 let org = row["organization_id"]
@@ -3825,7 +4035,23 @@ pub(crate) mod testkit {
             row["id"] = json!(id);
             row["created_by"] = json!(USER);
             row["created_at"] = json!("2026-11-23T12:00:00Z");
+            let version_derives = table == "document_versions";
+            let document = row["document_id"].as_str().unwrap_or_default().to_owned();
+            let version_id = id.clone();
+            let version_hash = row.get("content_hash").cloned().unwrap_or(Value::Null);
             s.tables.entry(table.into()).or_default().insert(id, row);
+            if version_derives {
+                // The same transaction files the new immutable version as the
+                // document's current one.
+                if let Some(d) = s
+                    .tables
+                    .get_mut("documents")
+                    .and_then(|rows| rows.get_mut(&document))
+                {
+                    d["current_version_id"] = json!(version_id);
+                    d["content_hash"] = version_hash;
+                }
+            }
             Ok(())
         }
     }
@@ -4450,8 +4676,8 @@ mod tests {
         core.ops()
             .ops_save_movement(&OpsMovement {
                 account_id: account.clone(),
-                amount: "0.10".into(),
-                memo: "Fee \"A\"".into(),
+                amount: "-0.10".into(),
+                memo: "=Fee \"A\"".into(),
                 ..Default::default()
             })
             .unwrap();
@@ -4487,7 +4713,7 @@ mod tests {
         let m = &doc["modules"]["finance"]["finance_movements"][0];
         assert_eq!(
             (m["amount"].clone(), m["currency"].clone()),
-            (json!("0.10"), json!("CAD"))
+            (json!("-0.10"), json!("CAD"))
         );
         assert!(doc["modules"]["entities"]["finance_entities"].is_array());
         assert!(!doc.to_string().contains("Not ours"));
@@ -4505,8 +4731,11 @@ mod tests {
         let header: Vec<&str> = lines.next().unwrap().split(',').collect();
         assert_eq!(header[0], "id");
         assert!(header.contains(&"amount") && header.contains(&"currency"));
-        assert!(csv.contains("\"Fee \"\"A\"\"\""));
-        assert!(csv.contains(",0.10,"));
+        assert!(
+            csv.contains("\"'=Fee \"\"A\"\"\""),
+            "a typed formula never opens as one"
+        );
+        assert!(csv.contains(",-0.10,"), "a signed amount stays numeric");
         // Each export goes to the trail on the next sync, once.
         assert_eq!(fake.0.lock().unwrap().exports, 0);
         core.sync().unwrap();
@@ -4955,6 +5184,34 @@ mod tests {
         );
         core.ops().ops_delete_record("notification", &n).unwrap();
         assert_eq!(core.ops().ops_notifications().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn a_large_server_collection_is_read_page_by_page() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let me = core.ops().ops_my_member_id().unwrap().unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let rows = s.tables.entry("notifications".into()).or_default();
+            for i in 0..1005usize {
+                let id = format!("00000000-0000-0000-0000-{i:012x}");
+                rows.insert(
+                    id.clone(),
+                    json!({"id": id, "organization_id": org, "member_id": me, "kind": "task_due",
+                           "title_en": "A task is due", "title_fr": "Une tâche est due",
+                           "body_en": "", "body_fr": "", "route_link": "/work", "read_at": null,
+                           "created_at": "2026-11-23T09:00:00Z"}),
+                );
+            }
+        }
+        core.sync().unwrap();
+        assert_eq!(core.ops().ops_notifications().unwrap().len(), 1005);
+        let s = fake.0.lock().unwrap();
+        assert!(
+            s.log.iter().filter(|l| *l == "get notifications").count() > 1,
+            "one PostgREST answer cannot hold the collection"
+        );
     }
 
     #[test]

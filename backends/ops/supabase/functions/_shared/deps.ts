@@ -5,7 +5,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
    - `admin`: the service-role client. Used only where the function is the
      table's only writer or the work is the server's (Helm's messages,
-     proposals, the agent's trail and Helm's own memories; the sweep's
+     proposals, the agent's trail, Helm's own memories and one-use draft capabilities; the sweep's
      passes and run records; usage claims and telemetry; route lookup; the
      auth user's deletion) — never for a module write on a member's behalf.
    - `userDb(token)`: a client carrying the caller's JWT, so every read and
