@@ -14,8 +14,7 @@ import 'frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_io.dart';
 
-abstract class RustLibCareersApiImplPlatform
-    extends BaseApiImpl<RustLibCareersWire> {
+abstract class RustLibCareersApiImplPlatform extends BaseApiImpl<RustLibCareersWire> {
   RustLibCareersApiImplPlatform({
     required super.handler,
     required super.wire,
@@ -23,8 +22,7 @@ abstract class RustLibCareersApiImplPlatform
     required super.portManager,
   });
 
-  CrossPlatformFinalizerArg
-  get rust_arc_decrement_strong_count_CareersCorePtr => wire
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_CareersCorePtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCorePtr;
 
   @protected
@@ -43,8 +41,7 @@ abstract class RustLibCareersApiImplPlatform
   int dco_decode_CastedPrimitive_u_64(dynamic raw);
 
   @protected
-  CareersCore
-  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCore(
+  CareersCore dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCore(
     dynamic raw,
   );
 
@@ -70,9 +67,7 @@ abstract class RustLibCareersApiImplPlatform
   bool dco_decode_bool(dynamic raw);
 
   @protected
-  CareersAgentSettings dco_decode_box_autoadd_careers_agent_settings(
-    dynamic raw,
-  );
+  CareersAgentSettings dco_decode_box_autoadd_careers_agent_settings(dynamic raw);
 
   @protected
   CareersBoardFilter dco_decode_box_autoadd_careers_board_filter(dynamic raw);
@@ -165,9 +160,7 @@ abstract class RustLibCareersApiImplPlatform
   List<AgentStep> dco_decode_list_agent_step(dynamic raw);
 
   @protected
-  List<CareersAgentApplication> dco_decode_list_careers_agent_application(
-    dynamic raw,
-  );
+  List<CareersAgentApplication> dco_decode_list_careers_agent_application(dynamic raw);
 
   @protected
   List<CareersApplication> dco_decode_list_careers_application(dynamic raw);
@@ -176,9 +169,7 @@ abstract class RustLibCareersApiImplPlatform
   List<CareersChatLine> dco_decode_list_careers_chat_line(dynamic raw);
 
   @protected
-  List<CareersClaireMessage> dco_decode_list_careers_claire_message(
-    dynamic raw,
-  );
+  List<CareersClaireMessage> dco_decode_list_careers_claire_message(dynamic raw);
 
   @protected
   List<CareersClaireSource> dco_decode_list_careers_claire_source(dynamic raw);
@@ -247,8 +238,7 @@ abstract class RustLibCareersApiImplPlatform
   int sse_decode_CastedPrimitive_u_64(SseDeserializer deserializer);
 
   @protected
-  CareersCore
-  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCore(
+  CareersCore sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCore(
     SseDeserializer deserializer,
   );
 
@@ -274,88 +264,58 @@ abstract class RustLibCareersApiImplPlatform
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
-  CareersAgentSettings sse_decode_box_autoadd_careers_agent_settings(
-    SseDeserializer deserializer,
-  );
+  CareersAgentSettings sse_decode_box_autoadd_careers_agent_settings(SseDeserializer deserializer);
 
   @protected
-  CareersBoardFilter sse_decode_box_autoadd_careers_board_filter(
-    SseDeserializer deserializer,
-  );
+  CareersBoardFilter sse_decode_box_autoadd_careers_board_filter(SseDeserializer deserializer);
 
   @protected
-  CareersOwnModel sse_decode_box_autoadd_careers_own_model(
-    SseDeserializer deserializer,
-  );
+  CareersOwnModel sse_decode_box_autoadd_careers_own_model(SseDeserializer deserializer);
 
   @protected
-  CareersPosting sse_decode_box_autoadd_careers_posting(
-    SseDeserializer deserializer,
-  );
+  CareersPosting sse_decode_box_autoadd_careers_posting(SseDeserializer deserializer);
 
   @protected
-  CareersProfile sse_decode_box_autoadd_careers_profile(
-    SseDeserializer deserializer,
-  );
+  CareersProfile sse_decode_box_autoadd_careers_profile(SseDeserializer deserializer);
 
   @protected
-  CareersResumeFields sse_decode_box_autoadd_careers_resume_fields(
-    SseDeserializer deserializer,
-  );
+  CareersResumeFields sse_decode_box_autoadd_careers_resume_fields(SseDeserializer deserializer);
 
   @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
-  CareersAgentApplication sse_decode_careers_agent_application(
-    SseDeserializer deserializer,
-  );
+  CareersAgentApplication sse_decode_careers_agent_application(SseDeserializer deserializer);
 
   @protected
   CareersAgentScan sse_decode_careers_agent_scan(SseDeserializer deserializer);
 
   @protected
-  CareersAgentSettings sse_decode_careers_agent_settings(
-    SseDeserializer deserializer,
-  );
+  CareersAgentSettings sse_decode_careers_agent_settings(SseDeserializer deserializer);
 
   @protected
-  CareersApplication sse_decode_careers_application(
-    SseDeserializer deserializer,
-  );
+  CareersApplication sse_decode_careers_application(SseDeserializer deserializer);
 
   @protected
-  CareersBoardFilter sse_decode_careers_board_filter(
-    SseDeserializer deserializer,
-  );
+  CareersBoardFilter sse_decode_careers_board_filter(SseDeserializer deserializer);
 
   @protected
   CareersChatLine sse_decode_careers_chat_line(SseDeserializer deserializer);
 
   @protected
-  CareersClaireMessage sse_decode_careers_claire_message(
-    SseDeserializer deserializer,
-  );
+  CareersClaireMessage sse_decode_careers_claire_message(SseDeserializer deserializer);
 
   @protected
-  CareersClaireReply sse_decode_careers_claire_reply(
-    SseDeserializer deserializer,
-  );
+  CareersClaireReply sse_decode_careers_claire_reply(SseDeserializer deserializer);
 
   @protected
-  CareersClaireSource sse_decode_careers_claire_source(
-    SseDeserializer deserializer,
-  );
+  CareersClaireSource sse_decode_careers_claire_source(SseDeserializer deserializer);
 
   @protected
-  CareersClaireThread sse_decode_careers_claire_thread(
-    SseDeserializer deserializer,
-  );
+  CareersClaireThread sse_decode_careers_claire_thread(SseDeserializer deserializer);
 
   @protected
-  CareersClaireTurn sse_decode_careers_claire_turn(
-    SseDeserializer deserializer,
-  );
+  CareersClaireTurn sse_decode_careers_claire_turn(SseDeserializer deserializer);
 
   @protected
   CareersFacets sse_decode_careers_facets(SseDeserializer deserializer);
@@ -370,14 +330,10 @@ abstract class RustLibCareersApiImplPlatform
   CareersProfile sse_decode_careers_profile(SseDeserializer deserializer);
 
   @protected
-  CareersResumeFields sse_decode_careers_resume_fields(
-    SseDeserializer deserializer,
-  );
+  CareersResumeFields sse_decode_careers_resume_fields(SseDeserializer deserializer);
 
   @protected
-  CareersToolResult sse_decode_careers_tool_result(
-    SseDeserializer deserializer,
-  );
+  CareersToolResult sse_decode_careers_tool_result(SseDeserializer deserializer);
 
   @protected
   Failure sse_decode_failure(SseDeserializer deserializer);
@@ -395,9 +351,7 @@ abstract class RustLibCareersApiImplPlatform
   List<AgentCap> sse_decode_list_agent_cap(SseDeserializer deserializer);
 
   @protected
-  List<AgentProposal> sse_decode_list_agent_proposal(
-    SseDeserializer deserializer,
-  );
+  List<AgentProposal> sse_decode_list_agent_proposal(SseDeserializer deserializer);
 
   @protected
   List<AgentStep> sse_decode_list_agent_step(SseDeserializer deserializer);
@@ -408,34 +362,22 @@ abstract class RustLibCareersApiImplPlatform
   );
 
   @protected
-  List<CareersApplication> sse_decode_list_careers_application(
-    SseDeserializer deserializer,
-  );
+  List<CareersApplication> sse_decode_list_careers_application(SseDeserializer deserializer);
 
   @protected
-  List<CareersChatLine> sse_decode_list_careers_chat_line(
-    SseDeserializer deserializer,
-  );
+  List<CareersChatLine> sse_decode_list_careers_chat_line(SseDeserializer deserializer);
 
   @protected
-  List<CareersClaireMessage> sse_decode_list_careers_claire_message(
-    SseDeserializer deserializer,
-  );
+  List<CareersClaireMessage> sse_decode_list_careers_claire_message(SseDeserializer deserializer);
 
   @protected
-  List<CareersClaireSource> sse_decode_list_careers_claire_source(
-    SseDeserializer deserializer,
-  );
+  List<CareersClaireSource> sse_decode_list_careers_claire_source(SseDeserializer deserializer);
 
   @protected
-  List<CareersClaireThread> sse_decode_list_careers_claire_thread(
-    SseDeserializer deserializer,
-  );
+  List<CareersClaireThread> sse_decode_list_careers_claire_thread(SseDeserializer deserializer);
 
   @protected
-  List<CareersPosting> sse_decode_list_careers_posting(
-    SseDeserializer deserializer,
-  );
+  List<CareersPosting> sse_decode_list_careers_posting(SseDeserializer deserializer);
 
   @protected
   Uint32List sse_decode_list_prim_u_32_strict(SseDeserializer deserializer);
@@ -450,19 +392,13 @@ abstract class RustLibCareersApiImplPlatform
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
-  CareersOwnModel? sse_decode_opt_box_autoadd_careers_own_model(
-    SseDeserializer deserializer,
-  );
+  CareersOwnModel? sse_decode_opt_box_autoadd_careers_own_model(SseDeserializer deserializer);
 
   @protected
-  CareersPosting? sse_decode_opt_box_autoadd_careers_posting(
-    SseDeserializer deserializer,
-  );
+  CareersPosting? sse_decode_opt_box_autoadd_careers_posting(SseDeserializer deserializer);
 
   @protected
-  CareersProfile? sse_decode_opt_box_autoadd_careers_profile(
-    SseDeserializer deserializer,
-  );
+  CareersProfile? sse_decode_opt_box_autoadd_careers_profile(SseDeserializer deserializer);
 
   @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
@@ -503,8 +439,7 @@ abstract class RustLibCareersApiImplPlatform
   void sse_encode_CastedPrimitive_u_64(int self, SseSerializer serializer);
 
   @protected
-  void
-  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCore(
+  void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCore(
     CareersCore self,
     SseSerializer serializer,
   );
@@ -543,22 +478,13 @@ abstract class RustLibCareersApiImplPlatform
   );
 
   @protected
-  void sse_encode_box_autoadd_careers_own_model(
-    CareersOwnModel self,
-    SseSerializer serializer,
-  );
+  void sse_encode_box_autoadd_careers_own_model(CareersOwnModel self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_careers_posting(
-    CareersPosting self,
-    SseSerializer serializer,
-  );
+  void sse_encode_box_autoadd_careers_posting(CareersPosting self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_careers_profile(
-    CareersProfile self,
-    SseSerializer serializer,
-  );
+  void sse_encode_box_autoadd_careers_profile(CareersProfile self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_careers_resume_fields(
@@ -570,103 +496,55 @@ abstract class RustLibCareersApiImplPlatform
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
 
   @protected
-  void sse_encode_careers_agent_application(
-    CareersAgentApplication self,
-    SseSerializer serializer,
-  );
+  void sse_encode_careers_agent_application(CareersAgentApplication self, SseSerializer serializer);
 
   @protected
-  void sse_encode_careers_agent_scan(
-    CareersAgentScan self,
-    SseSerializer serializer,
-  );
+  void sse_encode_careers_agent_scan(CareersAgentScan self, SseSerializer serializer);
 
   @protected
-  void sse_encode_careers_agent_settings(
-    CareersAgentSettings self,
-    SseSerializer serializer,
-  );
+  void sse_encode_careers_agent_settings(CareersAgentSettings self, SseSerializer serializer);
 
   @protected
-  void sse_encode_careers_application(
-    CareersApplication self,
-    SseSerializer serializer,
-  );
+  void sse_encode_careers_application(CareersApplication self, SseSerializer serializer);
 
   @protected
-  void sse_encode_careers_board_filter(
-    CareersBoardFilter self,
-    SseSerializer serializer,
-  );
+  void sse_encode_careers_board_filter(CareersBoardFilter self, SseSerializer serializer);
 
   @protected
-  void sse_encode_careers_chat_line(
-    CareersChatLine self,
-    SseSerializer serializer,
-  );
+  void sse_encode_careers_chat_line(CareersChatLine self, SseSerializer serializer);
 
   @protected
-  void sse_encode_careers_claire_message(
-    CareersClaireMessage self,
-    SseSerializer serializer,
-  );
+  void sse_encode_careers_claire_message(CareersClaireMessage self, SseSerializer serializer);
 
   @protected
-  void sse_encode_careers_claire_reply(
-    CareersClaireReply self,
-    SseSerializer serializer,
-  );
+  void sse_encode_careers_claire_reply(CareersClaireReply self, SseSerializer serializer);
 
   @protected
-  void sse_encode_careers_claire_source(
-    CareersClaireSource self,
-    SseSerializer serializer,
-  );
+  void sse_encode_careers_claire_source(CareersClaireSource self, SseSerializer serializer);
 
   @protected
-  void sse_encode_careers_claire_thread(
-    CareersClaireThread self,
-    SseSerializer serializer,
-  );
+  void sse_encode_careers_claire_thread(CareersClaireThread self, SseSerializer serializer);
 
   @protected
-  void sse_encode_careers_claire_turn(
-    CareersClaireTurn self,
-    SseSerializer serializer,
-  );
+  void sse_encode_careers_claire_turn(CareersClaireTurn self, SseSerializer serializer);
 
   @protected
   void sse_encode_careers_facets(CareersFacets self, SseSerializer serializer);
 
   @protected
-  void sse_encode_careers_own_model(
-    CareersOwnModel self,
-    SseSerializer serializer,
-  );
+  void sse_encode_careers_own_model(CareersOwnModel self, SseSerializer serializer);
 
   @protected
-  void sse_encode_careers_posting(
-    CareersPosting self,
-    SseSerializer serializer,
-  );
+  void sse_encode_careers_posting(CareersPosting self, SseSerializer serializer);
 
   @protected
-  void sse_encode_careers_profile(
-    CareersProfile self,
-    SseSerializer serializer,
-  );
+  void sse_encode_careers_profile(CareersProfile self, SseSerializer serializer);
 
   @protected
-  void sse_encode_careers_resume_fields(
-    CareersResumeFields self,
-    SseSerializer serializer,
-  );
+  void sse_encode_careers_resume_fields(CareersResumeFields self, SseSerializer serializer);
 
   @protected
-  void sse_encode_careers_tool_result(
-    CareersToolResult self,
-    SseSerializer serializer,
-  );
+  void sse_encode_careers_tool_result(CareersToolResult self, SseSerializer serializer);
 
   @protected
   void sse_encode_failure(Failure self, SseSerializer serializer);
@@ -684,16 +562,10 @@ abstract class RustLibCareersApiImplPlatform
   void sse_encode_list_agent_cap(List<AgentCap> self, SseSerializer serializer);
 
   @protected
-  void sse_encode_list_agent_proposal(
-    List<AgentProposal> self,
-    SseSerializer serializer,
-  );
+  void sse_encode_list_agent_proposal(List<AgentProposal> self, SseSerializer serializer);
 
   @protected
-  void sse_encode_list_agent_step(
-    List<AgentStep> self,
-    SseSerializer serializer,
-  );
+  void sse_encode_list_agent_step(List<AgentStep> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_careers_agent_application(
@@ -702,16 +574,10 @@ abstract class RustLibCareersApiImplPlatform
   );
 
   @protected
-  void sse_encode_list_careers_application(
-    List<CareersApplication> self,
-    SseSerializer serializer,
-  );
+  void sse_encode_list_careers_application(List<CareersApplication> self, SseSerializer serializer);
 
   @protected
-  void sse_encode_list_careers_chat_line(
-    List<CareersChatLine> self,
-    SseSerializer serializer,
-  );
+  void sse_encode_list_careers_chat_line(List<CareersChatLine> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_careers_claire_message(
@@ -732,25 +598,16 @@ abstract class RustLibCareersApiImplPlatform
   );
 
   @protected
-  void sse_encode_list_careers_posting(
-    List<CareersPosting> self,
-    SseSerializer serializer,
-  );
+  void sse_encode_list_careers_posting(List<CareersPosting> self, SseSerializer serializer);
 
   @protected
-  void sse_encode_list_prim_u_32_strict(
-    Uint32List self,
-    SseSerializer serializer,
-  );
+  void sse_encode_list_prim_u_32_strict(Uint32List self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
 
   @protected
-  void sse_encode_list_prim_u_8_strict(
-    Uint8List self,
-    SseSerializer serializer,
-  );
+  void sse_encode_list_prim_u_8_strict(Uint8List self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
@@ -762,16 +619,10 @@ abstract class RustLibCareersApiImplPlatform
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_careers_posting(
-    CareersPosting? self,
-    SseSerializer serializer,
-  );
+  void sse_encode_opt_box_autoadd_careers_posting(CareersPosting? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_careers_profile(
-    CareersProfile? self,
-    SseSerializer serializer,
-  );
+  void sse_encode_opt_box_autoadd_careers_profile(CareersProfile? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
@@ -802,12 +653,10 @@ class RustLibCareersWire implements BaseWire {
       RustLibCareersWire(lib.ffiDynamicLibrary);
 
   /// Holds the symbol lookup function.
-  final ffi.Pointer<T> Function<T extends ffi.NativeType>(String symbolName)
-  _lookup;
+  final ffi.Pointer<T> Function<T extends ffi.NativeType>(String symbolName) _lookup;
 
   /// The symbols are looked up in [dynamicLibrary].
-  RustLibCareersWire(ffi.DynamicLibrary dynamicLibrary)
-    : _lookup = dynamicLibrary.lookup;
+  RustLibCareersWire(ffi.DynamicLibrary dynamicLibrary) : _lookup = dynamicLibrary.lookup;
 
   void
   rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerCareersCore(

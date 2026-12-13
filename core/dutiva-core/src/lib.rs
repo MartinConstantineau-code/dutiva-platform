@@ -240,6 +240,8 @@ pub mod shelf;
 #[cfg(feature = "shelf")]
 pub mod shelf_crypt;
 #[cfg(feature = "shelf")]
+pub(crate) mod shelf_key;
+#[cfg(feature = "shelf")]
 pub mod shelf_media;
 #[cfg(feature = "shelf_own")]
 pub mod shelf_own;

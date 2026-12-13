@@ -10,6 +10,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:dutiva_web/install_card.dart';
 import 'package:dutiva_notice/background.dart' show BackgroundLookSwitches;
 
+import 'key.dart';
+
 import 'app.dart';
 import 'assistant.dart';
 import 'deleted.dart';
@@ -60,15 +62,13 @@ class SettingsScreen extends StatelessWidget {
                     'size': formatBytes(u?.bytes.toInt() ?? 0, french: fr),
                   }),
                 ),
-                subtitle: Text(
-                  [
-                    context.t(LibraryShelf.keptDevice),
-                    if (u != null && u.items > 0)
-                      context.tf(LibraryCommon.storedLine, {
-                        'stored': formatBytes(u.stored.toInt(), french: fr),
-                      }),
-                  ].join('\n'),
-                ),
+                subtitle: u == null || u.items == 0
+                    ? null
+                    : Text(
+                        context.tf(LibraryCommon.storedLine, {
+                          'stored': formatBytes(u.stored.toInt(), french: fr),
+                        }),
+                      ),
               ),
               FutureBuilder<bool?>(
                 future: workspace.kept(),
@@ -130,6 +130,15 @@ class SettingsScreen extends StatelessWidget {
               AgentSettingsSection(host: workspace, look: libraryLook, logScreen: libraryLogFrame),
               BackgroundLookSwitches(app: 'library', assistant: libraryLook.name, syncs: false),
               heading(LibraryCommon.aboutKey),
+              ListTile(
+                key: const ValueKey('library-key'),
+                leading: const Icon(LucideIcons.keyRound),
+                title: Text(context.t(LibraryCommon.keyActions)),
+                trailing: const Icon(LucideIcons.chevronRight),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => LibraryKeyScreen(workspace: workspace)),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Space.lg),
                 child: Column(

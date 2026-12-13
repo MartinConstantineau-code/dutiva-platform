@@ -256,9 +256,9 @@ const library = Product(
   mark: 'marks/library.webp',
   app: 'https://library.dutiva.ca/app',
   previewNote: Msg(
-    'There’s no sign-in yet, and your files stay on this device.',
+    'There’s no sign-in yet. Files stay on this device unless you choose your own storage server.',
     // [FR self-authored]
-    'Pas encore de connexion, et vos fichiers restent sur cet appareil.',
+    'Pas encore de connexion. Les fichiers restent sur cet appareil, sauf si vous choisissez votre propre serveur de stockage.',
   ),
 );
 

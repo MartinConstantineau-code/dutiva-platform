@@ -23,16 +23,25 @@ class DeletedScreen extends StatefulWidget {
 
 class _DeletedScreenState extends State<DeletedScreen> {
   List<ShelfItem>? _items;
+  var _loadSerial = 0;
 
   @override
   void initState() {
     super.initState();
+    widget.workspace.addListener(_load);
     _load();
   }
 
+  @override
+  void dispose() {
+    widget.workspace.removeListener(_load);
+    super.dispose();
+  }
+
   Future<void> _load() async {
+    final serial = ++_loadSerial;
     final items = await widget.workspace.core.deleted();
-    if (mounted) setState(() => _items = items);
+    if (mounted && serial == _loadSerial) setState(() => _items = items);
   }
 
   @override
@@ -65,10 +74,13 @@ class _DeletedScreenState extends State<DeletedScreen> {
                     tooltip: context.t(LibraryShelf.restore),
                     icon: const Icon(LucideIcons.rotateCcw),
                     onPressed: () async {
-                      await w.restore(item.id);
-                      Feel.commit();
-                      if (context.mounted) say(context, context.t(LibraryShelf.restored));
-                      await _load();
+                      try {
+                        await w.restore(item.id);
+                        Feel.commit();
+                        if (context.mounted) say(context, context.t(LibraryShelf.restored));
+                      } on Object catch (e) {
+                        if (context.mounted) say(context, context.t(failureWords(e)));
+                      }
                     },
                   ),
                   IconButton(
@@ -85,9 +97,12 @@ class _DeletedScreenState extends State<DeletedScreen> {
                         destructive: true,
                       );
                       if (!yes) return;
-                      await w.deleteForever(item.id);
-                      Feel.commit();
-                      await _load();
+                      try {
+                        await w.deleteForever(item.id);
+                        Feel.commit();
+                      } on Object catch (e) {
+                        if (context.mounted) say(context, context.t(failureWords(e)));
+                      }
                     },
                   ),
                 ],

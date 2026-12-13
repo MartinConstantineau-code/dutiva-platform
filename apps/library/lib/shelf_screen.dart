@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app.dart';
 import 'assistant.dart';
 import 'item_tile.dart';
+import 'key.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
@@ -39,7 +40,7 @@ class ShelfScreen extends StatelessWidget {
         slivers: [
           if (!prefs.keyNoticeRead)
             SliverToBoxAdapter(
-              child: KeyNotice(prefs: prefs, web: web),
+              child: KeyNotice(prefs: prefs, workspace: w, web: web),
             ),
           // Library's help (ADR-0034): asked once, after the key's notice
           // and the first file; then what it suggests, waiting for the person.
@@ -89,6 +90,9 @@ Future<void> addFiles(BuildContext context, Workspace w, Prefs prefs, {bool web 
     );
     if (!ok) return;
     await prefs.readKeyNotice();
+    if (!context.mounted) return;
+    await showRecoveryCode(context, w);
+    if (!context.mounted) return;
   }
   final picked = await openFiles();
   if (picked.isEmpty) return;
@@ -109,8 +113,9 @@ Future<void> addFiles(BuildContext context, Workspace w, Prefs prefs, {bool web 
 
 /// What the key means, said once before anything is added.
 class KeyNotice extends StatelessWidget {
-  const KeyNotice({super.key, required this.prefs, this.web = false});
+  const KeyNotice({super.key, required this.prefs, required this.workspace, this.web = false});
   final Prefs prefs;
+  final Workspace workspace;
   final bool web;
 
   @override
@@ -145,9 +150,10 @@ class KeyNotice extends StatelessWidget {
               alignment: AlignmentDirectional.centerEnd,
               child: FilledButton.tonal(
                 key: const ValueKey('key-agree'),
-                onPressed: () {
+                onPressed: () async {
                   Feel.commit();
-                  prefs.readKeyNotice();
+                  await prefs.readKeyNotice();
+                  if (context.mounted) await showRecoveryCode(context, workspace);
                 },
                 child: Text(context.t(LibraryCommon.keyAgree)),
               ),

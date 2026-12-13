@@ -18,7 +18,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::error::{CoreError, Result};
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 43;
+const SCHEMA_VERSION: i64 = 46;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -152,6 +152,12 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0042_memory_consent_v2.sql"),
     // 43 — the journey switches sync with the server (account.rs)
     include_str!("migrations/0043_journey_privacy_sync.sql"),
+    // 44 — the chunks an `own` tomb is allowed to sweep (shelf_own.rs)
+    include_str!("migrations/0044_shelf_own_tomb_chunks.sql"),
+    // 45 — a pre-`own` collection's creation stamp is its sync stamp
+    include_str!("migrations/0045_shelf_collection_stamps.sql"),
+    // 46 — whether an `own` tomb has reached the mirror
+    include_str!("migrations/0046_shelf_own_tomb_pushed.sql"),
 ];
 
 /// An open, unlocked database.
@@ -215,6 +221,22 @@ impl Store {
             )?;
         }
         tx.commit()?;
+        Ok(())
+    }
+
+    /// Changes the key this database is encrypted under. `SQLCipher` rewrites
+    /// the file; the connection then uses the new key.
+    ///
+    /// # Errors
+    /// Any SQLite failure.
+    pub fn rekey(&self, key: &[u8; 32]) -> Result<()> {
+        self.conn
+            .execute_batch(&format!("PRAGMA rekey = \"x'{}'\";", hex(key)))?;
+        self.conn
+            .query_row("SELECT count(*) FROM sqlite_master", [], |r| {
+                r.get::<_, i64>(0)
+            })
+            .map_err(|_| CoreError::StoreLocked)?;
         Ok(())
     }
 
@@ -555,6 +577,53 @@ mod tests {
     }
 
     #[test]
+    fn rekey_moves_the_file_to_the_new_key() {
+        let dir = std::env::temp_dir().join(format!("dutiva-core-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("rekey.db");
+        let old = [3; 32];
+        let new = [4; 32];
+        {
+            let store = Store::open(&path, &old).unwrap();
+            store
+                .conn
+                .execute_batch("CREATE TABLE t (v TEXT); INSERT INTO t VALUES ('kept');")
+                .unwrap();
+            store.rekey(&new).unwrap();
+
+            // A crash immediately after rekeying can leave the live WAL
+            // beside the database. That state, copied before the closing
+            // checkpoint, must still open under only the new key.
+            let crash = dir.join("crash.db");
+            std::fs::copy(&path, &crash).unwrap();
+            for ext in ["wal", "shm"] {
+                let from = dir.join(format!("rekey.db-{ext}"));
+                if from.exists() {
+                    std::fs::copy(&from, dir.join(format!("crash.db-{ext}"))).unwrap();
+                }
+            }
+            let copied = Store::open(&crash, &new).unwrap();
+            let v: String = copied
+                .conn
+                .query_row("SELECT v FROM t", [], |r| r.get(0))
+                .unwrap();
+            assert_eq!(v, "kept");
+        }
+        assert!(matches!(
+            Store::open(&path, &old),
+            Err(CoreError::StoreLocked)
+        ));
+        let back = Store::open(&path, &new).unwrap();
+        let v: String = back
+            .conn
+            .query_row("SELECT v FROM t", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(v, "kept");
+        drop(back);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
     fn the_cipher_is_sqlcipher_with_libtomcrypt() {
         let s = Store::open_in_memory(&[2; 32]).unwrap();
         let pragma = |p: &str| -> String {
@@ -565,6 +634,42 @@ mod tests {
         // No OpenSSL anywhere: the provider is the bundled libtomcrypt.
         assert_eq!(pragma("cipher_provider"), "libtomcrypt");
         assert!(pragma("cipher_version").starts_with("4."));
+    }
+
+    #[test]
+    fn migration_45_stamps_a_pre_own_collection_from_its_creation() {
+        let s = migrated_from(
+            32,
+            "INSERT INTO shelf_collections (id, name, created_at) \
+             VALUES ('c', 'Books', '2026-11-01T10:00:00Z')",
+        );
+        let at: String = s
+            .conn
+            .query_row(
+                "SELECT updated_at FROM shelf_collections WHERE id = 'c'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(at, "2026-11-01T10:00:00Z");
+    }
+
+    #[test]
+    fn migration_46_makes_an_existing_tomb_unsent_until_proven() {
+        let s = migrated_from(
+            45,
+            "INSERT INTO shelf_own_tombs (id, at, chunks) \
+             VALUES ('t', '2026-11-01T10:00:00Z', '[]')",
+        );
+        let pushed: i64 = s
+            .conn
+            .query_row(
+                "SELECT pushed FROM shelf_own_tombs WHERE id = 't'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(pushed, 0);
     }
 
     #[test]

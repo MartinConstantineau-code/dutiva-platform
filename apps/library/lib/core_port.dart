@@ -71,6 +71,16 @@ abstract interface class CorePort {
   Future<ShelfFragment> streamFragment(String id, int index);
   Future<void> streamClose(String id);
 
+  // The library key's recovery and device transfer (ADR-0028, decision
+  // 3). The core seals every transfer; the app only carries the codes and
+  // persists an adopted key in the platform key store.
+  Future<String> recoveryCode();
+  Future<Uint8List> recoveryKeyBytes(String code);
+  Future<void> adoptRecoveryCode(String code);
+  Future<String> transferBegin();
+  Future<String> transferOffer(String invitation);
+  Future<void> transferAccept(String offer);
+
   // The shelf.
   Future<List<ShelfItem>> items(ShelfFilter filter);
   Future<ShelfItem?> item(String id);
@@ -198,6 +208,25 @@ class BridgeCore implements CorePort {
 
   @override
   Future<void> streamClose(String id) => _core.shelfStreamClose(id: id);
+
+  @override
+  Future<String> recoveryCode() => _core.shelfRecoveryCode();
+
+  @override
+  Future<Uint8List> recoveryKeyBytes(String code) => LibraryCore.shelfRecoveryKeyBytes(code: code);
+
+  @override
+  Future<void> adoptRecoveryCode(String code) => _core.shelfAdoptRecoveryCode(code: code);
+
+  @override
+  Future<String> transferBegin() => _core.shelfTransferBegin();
+
+  @override
+  Future<String> transferOffer(String invitation) =>
+      _core.shelfTransferOffer(invitation: invitation);
+
+  @override
+  Future<void> transferAccept(String offer) => _core.shelfTransferAccept(offer: offer);
 
   @override
   Future<List<ShelfItem>> items(ShelfFilter filter) => _core.shelfItems(filter: filter);

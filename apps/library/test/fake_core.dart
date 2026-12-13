@@ -126,6 +126,51 @@ class FakeCore implements CorePort {
 
   Never _refuse(String code) => throw Failure(kind: FailureKind.invalidShelf, code: code);
 
+  // The key flow's shape only; its cryptography is the core's. These codes
+  // are deliberately unlike the real prefixes so tests never mistake the fake
+  // for a proof of the format.
+  static const fakeRecoveryCode = 'FAKE-RECOVERY';
+  static const fakeInvitation = 'FAKE-INVITATION';
+  static const fakeOffer = 'FAKE-OFFER';
+  var keyAdoptions = 0;
+
+  bool get _libraryEmpty => _items.isEmpty && _collections.isEmpty;
+
+  @override
+  Future<String> recoveryCode() async => fakeRecoveryCode;
+
+  @override
+  Future<Uint8List> recoveryKeyBytes(String code) async {
+    if (code != fakeRecoveryCode) _refuse('bad_code');
+    return Uint8List(32)..fillRange(0, 32, 9);
+  }
+
+  @override
+  Future<void> adoptRecoveryCode(String code) async {
+    await recoveryKeyBytes(code);
+    if (!_libraryEmpty) _refuse('not_empty');
+    keyAdoptions++;
+  }
+
+  @override
+  Future<String> transferBegin() async {
+    if (!_libraryEmpty) _refuse('not_empty');
+    return fakeInvitation;
+  }
+
+  @override
+  Future<String> transferOffer(String invitation) async {
+    if (invitation != fakeInvitation) _refuse('bad_code');
+    return fakeOffer;
+  }
+
+  @override
+  Future<void> transferAccept(String offer) async {
+    if (offer != fakeOffer) _refuse('bad_transfer');
+    if (!_libraryEmpty) _refuse('not_empty');
+    keyAdoptions++;
+  }
+
   @override
   Future<ShelfImport> importBegin(String fileName, int size, Uint8List head) async {
     if (size == 0) _refuse('empty_file');

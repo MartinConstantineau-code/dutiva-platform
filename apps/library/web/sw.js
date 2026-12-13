@@ -1,5 +1,5 @@
 // The web app's offline shell (ADR-0008, decision 2): the app opens with
-// no network, as the phone app does: the statutory estimates are the
+// no network, as the phone app does: the shelf and its rules are the
 // core's, in the page.
 //
 // - VERSION, RENDERER_VERSION and PRECACHE are filled in after each build

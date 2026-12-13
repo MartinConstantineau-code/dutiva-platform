@@ -46,7 +46,14 @@ The store test `the_cipher_is_sqlcipher_with_libtomcrypt` checks
 
 - **32 random bytes per install, held by the platform's secure store:**
   Keychain on iOS and macOS, Android Keystore, libsecret on Linux. The
-  core receives the key on `open` and never writes it anywhere.
+  core receives the key on `open` and never writes it anywhere. Library is
+  the deliberate exception after its key-recovery implementation: its
+  database key is `BLAKE3.derive_key("dutiva library store v1", library
+  key)`, so the library recovery code opens both metadata and items; a
+  platform-held random Library store key is read only to migrate a vault
+  written before that change, then `Store::rekey` moves the file to the
+  derived key. Losing that migration key before it has migrated still
+  cannot be repaired.
 - **Raw key, no passphrase step.** The store sets `PRAGMA key =
   "x'…'"`, which skips SQLCipher's passphrase key derivation because the
   key is already 256 random bits.
@@ -54,7 +61,9 @@ The store test `the_cipher_is_sqlcipher_with_libtomcrypt` checks
   proves the key; a wrong one returns `StoreLocked`.
 - **Losing the key** (an app reinstall, a wiped keystore) means a fresh
   sign-in and a fresh sync, never lost server data. Entries that had not
-  synced are lost with the old file.
+  synced are lost with the old file. Library instead derives its store key
+  as above precisely because there is no server-side recovery for a
+  private library.
 
 In the Invest app, `flutter_secure_storage` holds the key as 64 hex
 characters under `dutiva.invest.db_key.v1`. On Android it stores the
@@ -62,7 +71,7 @@ value wrapped by a key from the Android Keystore; the on-device check
 of 2026-11-10 confirmed the database has no readable SQLite header and
 the key is never stored raw ([Roadmap](Roadmap.md)).
 
-## Schema (version 43)
+## Schema (version 46)
 
 Two kinds of rows live here and never mix:
 

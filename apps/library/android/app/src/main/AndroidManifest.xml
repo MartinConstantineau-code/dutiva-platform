@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- The core syncs with the server. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Scanning another device's transfer code; asked only in that flow. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <!-- "Tell me when a suggestion waits" (ADR-0034): Android 13+ asks for
          it, only when the member turns that on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>

@@ -89,14 +89,34 @@ abstract final class LibraryRules {
       'This item’s older format can’t be kept on your own server.',
       'L’ancien format de cet élément ne peut pas être gardé sur votre serveur.',
     ), // [FR self-authored]
+    'bad_code': Msg(
+      'That code doesn’t check out. Check every group and try again.',
+      'Ce code ne correspond pas. Vérifiez chaque groupe et réessayez.',
+    ), // [FR self-authored]
+    'bad_transfer': Msg(
+      'That transfer code doesn’t open for this device. Check it against the invitation and try again.',
+      'Ce code de transfert ne s’ouvre pas pour cet appareil. Vérifiez-le avec l’invitation et réessayez.',
+    ), // [FR self-authored]
+    'no_transfer': Msg(
+      'This device’s invitation expired. Show a new one and use it again.',
+      'L’invitation de cet appareil a expiré. Affichez-en une nouvelle et utilisez-la de nouveau.',
+    ), // [FR self-authored]
+    'not_empty': Msg(
+      'This device already holds a library. Its key can’t be replaced here.',
+      'Cet appareil contient déjà une bibliothèque. Sa clé ne peut pas être remplacée ici.',
+    ), // [FR self-authored]
+    'busy': Msg(
+      'Library is finishing other work. Try again in a moment.',
+      'La bibliothèque termine un autre travail. Réessayez dans un instant.',
+    ), // [FR self-authored]
   };
 
   /// The person's own server's refusals (`Rejected`, `shelf_s3.rs`) in
   /// words: what it answered, plainly.
   static const rejected = <String, Msg>{
     'bad_address': Msg(
-      'That isn’t a server address — it needs https:// or http://.',
-      'Ce n’est pas une adresse de serveur — il faut https:// ou http://.',
+      'That server setup isn’t valid — check the address, bucket and folder.',
+      'Cette configuration de serveur n’est pas valide — vérifiez l’adresse, le compartiment et le dossier.',
     ), // [FR self-authored]
     'not_private': Msg(
       'http:// only reaches a server on your own network. Use https:// anywhere else.',

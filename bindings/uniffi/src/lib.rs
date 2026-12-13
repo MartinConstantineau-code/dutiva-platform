@@ -19037,6 +19037,17 @@ impl HrCore {
     }
 }
 
+/// Decodes a Library recovery code for the platform's key store before
+/// opening a vault whose key was lost.
+///
+/// # Errors
+/// `InvalidShelf` `bad_code` when the code is malformed or mistyped.
+#[cfg(feature = "library")]
+#[uniffi::export]
+pub fn library_recovery_key_bytes(code: String) -> Result<Vec<u8>> {
+    Ok(dutiva_core::LibraryCore::shelf_recovery_key_bytes(&code)?.to_vec())
+}
+
 /// Library's product core (ADR-0031). Thread-safe; hold one for the app's
 /// lifetime.
 #[cfg(feature = "library")]
@@ -19046,10 +19057,13 @@ pub struct LibraryCore(dutiva_core::LibraryCore);
 #[cfg(feature = "library")]
 #[uniffi::export]
 impl LibraryCore {
-    /// Opens Dutiva Library with its store key and item key.
+    /// Opens Dutiva Library. `key` is the legacy random store key used only
+    /// to migrate a pre-derivation vault; its SQLCipher key is derived from
+    /// `library_key` after that.
     ///
     /// # Errors
-    /// `StoreLocked` for a wrong or malformed key.
+    /// `StoreLocked` for a malformed key or a legacy store key that does not
+    /// open its vault; `InvalidShelf` `wrong_key` for the wrong library key.
     #[uniffi::constructor]
     pub fn open(db_path: String, key: Vec<u8>, library_key: Vec<u8>) -> Result<Arc<Self>> {
         let key: [u8; 32] = key.try_into().map_err(|_| DutivaError::StoreLocked)?;
@@ -19058,6 +19072,32 @@ impl LibraryCore {
             .map_err(|_| DutivaError::StoreLocked)?;
         let core = dutiva_core::LibraryCore::open(Path::new(&db_path), &key, &library_key)?;
         Ok(Arc::new(Self(core)))
+    }
+
+    /// The library key encoded as the person's recovery code.
+    pub fn shelf_recovery_code(&self) -> Result<String> {
+        Ok(self.0.shelf_recovery_code()?)
+    }
+
+    /// Adopts a recovery code's key in this empty vault.
+    pub fn shelf_adopt_recovery_code(&self, code: String) -> Result<()> {
+        Ok(self.0.shelf_adopt_recovery_code(&code)?)
+    }
+
+    /// Starts receiving the library key on this device; the code is the
+    /// receiving device's one-time invitation.
+    pub fn shelf_transfer_begin(&self) -> Result<String> {
+        Ok(self.0.shelf_transfer_begin()?)
+    }
+
+    /// Wraps this device's library key for a receiving device's invitation.
+    pub fn shelf_transfer_offer(&self, invitation: String) -> Result<String> {
+        Ok(self.0.shelf_transfer_offer(&invitation)?)
+    }
+
+    /// Opens a transfer reply on the receiving device and adopts its key.
+    pub fn shelf_transfer_accept(&self, offer: String) -> Result<()> {
+        Ok(self.0.shelf_transfer_accept(&offer)?)
     }
 
     /// Begins keeping a file from its name, size and first bytes.
@@ -19287,7 +19327,7 @@ impl LibraryCore {
         Ok(self.0.shelf_own_put(&name, &bytes)?)
     }
     /// Reads one piece of an `own` item: the sealed bytes fetched from
-    /// the person's server, opened to the plaintext.
+    /// the person's server, still sealed for the app to validate and cache.
     /// `invalid_shelf` (`not_found`, `not_own`).
     pub fn shelf_fetch(&self, id: String, index: u32) -> Result<Vec<u8>> {
         Ok(self.0.shelf_fetch(&id, index)?)

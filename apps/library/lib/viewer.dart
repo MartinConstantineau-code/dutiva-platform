@@ -369,6 +369,7 @@ class _PlayerState extends State<_Player> {
   }
 
   Future<void> _open() async {
+    VideoPlayerController? player;
     try {
       // A stream where the browser takes one; else the whole copy.
       final stream = await widget.workspace.stream(widget.item);
@@ -385,21 +386,31 @@ class _PlayerState extends State<_Player> {
         await _close();
         return;
       }
-      final player = VideoPlayerController.networkUrl(uri);
-      stream?.watch(() => player.value.position);
-      await player.initialize();
+      final controller = VideoPlayerController.networkUrl(uri);
+      player = controller;
+      stream?.watch(() => controller.value.position);
+      await controller.initialize();
       final left = widget.item.leftOff?.locator ?? '';
       final ms = left.startsWith('ms:') ? int.tryParse(left.substring(3)) : null;
-      if (ms != null && ms < player.value.duration.inMilliseconds - 5000) {
-        await player.seekTo(Duration(milliseconds: ms));
+      if (ms != null && ms < controller.value.duration.inMilliseconds - 5000) {
+        await controller.seekTo(Duration(milliseconds: ms));
       }
-      player.addListener(_tick);
+      controller.addListener(_tick);
       if (!mounted) {
-        await player.dispose();
+        await controller.dispose();
+        await _close();
         return;
       }
-      setState(() => _player = player);
+      setState(() => _player = controller);
     } on Object {
+      if (player != null) {
+        try {
+          await player.dispose();
+        } on Object {
+          // The platform player is already gone.
+        }
+      }
+      await _close();
       if (mounted) setState(() => _failed = true);
       return;
     }
@@ -442,10 +453,19 @@ class _PlayerState extends State<_Player> {
   }
 
   Future<void> _close() async {
-    await _source?.dispose();
-    if (_stream case final s?) {
-      await s.dispose();
-      await widget.workspace.core.streamClose(widget.item.id);
+    final source = _source;
+    _source = null;
+    final stream = _stream;
+    _stream = null;
+    try {
+      await source?.dispose();
+      if (stream != null) {
+        await stream.dispose();
+        await widget.workspace.core.streamClose(widget.item.id);
+      }
+    } on Object {
+      // Closing is best effort: never keep the screen closed only because
+      // the platform could not drop a copy it will drop with the cache.
     }
   }
 

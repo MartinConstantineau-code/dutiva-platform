@@ -83,7 +83,49 @@ impl HttpS3 {
             return Err(rejected("bad_address"));
         }
         let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
-        if authority.is_empty() || authority.contains('@') {
+        let tail = &rest[authority.len()..];
+        if authority.is_empty()
+            || authority.contains('@')
+            || !authority.is_ascii()
+            || authority
+                .chars()
+                .any(|c| !c.is_ascii_graphic() || matches!(c, '\\' | '%' | '<' | '>' | '"' | '`'))
+            || !matches!(tail, "" | "/")
+        {
+            return Err(rejected("bad_address"));
+        }
+        // Internationalized and percent-encoded names canonicalize
+        // differently in URL serializers. Until the core owns that
+        // canonicalization it refuses them rather than signing one host
+        // while the transport contacts another spelling of it.
+        let well_formed = if let Some(v6) = authority.strip_prefix('[') {
+            v6.split_once(']').is_some_and(|(host, rest)| {
+                !host.is_empty()
+                    && host.parse::<std::net::Ipv6Addr>().is_ok()
+                    && (rest.is_empty()
+                        || rest.strip_prefix(':').is_some_and(|port| {
+                            !port.is_empty()
+                                && port.bytes().all(|b| b.is_ascii_digit())
+                                && port.parse::<u16>().is_ok()
+                        }))
+            })
+        } else if authority.matches(':').count() > 1 {
+            false
+        } else {
+            let (host, port) = authority
+                .split_once(':')
+                .map_or((authority, None), |(host, port)| (host, Some(port)));
+            !host.is_empty()
+                && host
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '.' | '_'))
+                && port.is_none_or(|port| {
+                    !port.is_empty()
+                        && port.bytes().all(|b| b.is_ascii_digit())
+                        && port.parse::<u16>().is_ok()
+                })
+        };
+        if !well_formed {
             return Err(rejected("bad_address"));
         }
         let host = host_of(authority);
@@ -91,14 +133,32 @@ impl HttpS3 {
             return Err(rejected("not_private"));
         }
         let bucket = bucket.trim();
-        if bucket.is_empty() || bucket.contains('/') {
+        if bucket.is_empty()
+            || bucket.contains('/')
+            || bucket == "."
+            || bucket == ".."
+            || bucket.chars().any(char::is_control)
+        {
             return Err(rejected("bad_address"));
         }
-        if key_id.trim().is_empty() || secret.is_empty() {
+        let credential_part = |s: &str| {
+            !s.is_empty()
+                && s.is_ascii()
+                && s.chars()
+                    .all(|c| c.is_ascii_graphic() && c != ',' && c != ';')
+        };
+        if !credential_part(key_id.trim())
+            || !(region.trim().is_empty() || credential_part(region.trim()))
+            || secret.is_empty()
+        {
             return Err(rejected("empty_key"));
         }
+        // URL serializers drop the scheme's default port, and the actual
+        // `Host` header is what SigV4 must sign. Keep it absent here too;
+        // otherwise `https://host:443` signs a host the transport does not send.
+        let authority = normalize_authority(&scheme, authority);
         Ok(Self {
-            endpoint: format!("{scheme}://{}", authority.to_ascii_lowercase()),
+            endpoint: format!("{scheme}://{authority}"),
             bucket: bucket.to_owned(),
             region: if region.trim().is_empty() {
                 "us-east-1".to_owned()
@@ -107,7 +167,10 @@ impl HttpS3 {
             },
             key_id: key_id.trim().to_owned(),
             secret: secret.to_owned(),
-            http: Client::new(std::time::Duration::from_secs(60)),
+            http: Client::new_own(std::time::Duration::from_secs(60)).with_own_limits(
+                crate::http::MAX_OWN_ENDPOINT_BYTES,
+                crate::http::MAX_OWN_ENDPOINT_BYTES,
+            ),
         })
     }
 
@@ -142,11 +205,7 @@ impl HttpS3 {
                 .map(encode)
                 .fold(String::new(), |p, s| p + "/" + &s)
         );
-        let query_str = query
-            .iter()
-            .map(|(k, v)| format!("{}={}", encode(k), encode(v)))
-            .collect::<Vec<_>>()
-            .join("&");
+        let query_str = canonical_query(query);
         let mut signed: Vec<(String, String)> = vec![
             ("host".into(), self.authority().to_owned()),
             ("x-amz-content-sha256".into(), payload.clone()),
@@ -216,7 +275,7 @@ impl HttpS3 {
         let status = resp.status;
         let mut bytes = Vec::new();
         resp.into_reader()
-            .take(70 * 1024 * 1024)
+            .take((u64::from(crate::http::MAX_OWN_ENDPOINT_BYTES)) + 1)
             .read_to_end(&mut bytes)
             .map_err(|_| CoreError::Offline)?;
         Ok(Reply { status, bytes })
@@ -278,7 +337,16 @@ impl S3 for HttpS3 {
                 .nth(1)
                 .and_then(|s| s.split("</NextContinuationToken>").next())
             {
-                Some(t) => token = decode_xml(t),
+                Some(t) => {
+                    let next = decode_xml(t);
+                    // A broken or hostile server that answers the same
+                    // token forever must not keep the sync looping forever.
+                    // Empty is the end form some compatible servers emit.
+                    if next.is_empty() || next == token {
+                        break;
+                    }
+                    token = next;
+                }
                 None => break,
             }
         }
@@ -286,14 +354,22 @@ impl S3 for HttpS3 {
     }
 
     fn delete(&self, key: &str) -> Result<()> {
-        map_status(self.call(Method::Delete, key, &[], None, &[])?.status)
+        let status = self.call(Method::Delete, key, &[], None, &[])?.status;
+        // Deleting is a forget, not a lookup: already gone is the end
+        // state asked for (the trait's contract), not a failure that
+        // would keep every later sync retrying it.
+        if status == 404 {
+            Ok(())
+        } else {
+            map_status(status)
+        }
     }
 }
 
 /// Maps a status to the codes the app words plainly.
 fn map_status(status: u16) -> Result<()> {
     match status {
-        200..=299 | 416 => Ok(()),
+        200..=299 => Ok(()),
         401 | 403 => Err(rejected("wrong_key")),
         404 => Err(rejected("not_found")),
         429 => Err(rejected("rate_limited")),
@@ -304,6 +380,23 @@ fn map_status(status: u16) -> Result<()> {
 
 fn rejected(code: &str) -> CoreError {
     CoreError::Rejected(code.to_owned())
+}
+
+/// The authority as a URL serializer writes it: lower case, without the
+/// scheme's default port.
+fn normalize_authority(scheme: &str, authority: &str) -> String {
+    let lower = authority.to_ascii_lowercase();
+    let default = match scheme {
+        "http" => 80,
+        "https" => 443,
+        _ => 0,
+    };
+    if let Some((host, port)) = lower.rsplit_once(':')
+        && port.parse::<u16>() == Ok(default)
+    {
+        return host.to_owned();
+    }
+    lower
 }
 
 /// The host part of an authority (`host`, `host:port` or `[v6]:port`).
@@ -325,6 +418,22 @@ fn host_of(authority: &str) -> String {
             })
             .to_ascii_lowercase()
     }
+}
+
+/// Signature Version 4's canonical query string: percent-encoded, then
+/// sorted by name and value. S3 paging adds `continuation-token`, which
+/// sorts before `list-type` however the caller listed them.
+fn canonical_query(query: &[(&str, &str)]) -> String {
+    let mut encoded = query
+        .iter()
+        .map(|(k, v)| (encode(k), encode(v)))
+        .collect::<Vec<_>>();
+    encoded.sort();
+    encoded
+        .iter()
+        .map(|(k, v)| format!("{k}={v}"))
+        .collect::<Vec<_>>()
+        .join("&")
 }
 
 /// RFC 3986 encoding for one path segment or a query name or value.
@@ -395,11 +504,12 @@ fn signing_key(secret: &str, day: &str, region: &str) -> Vec<u8> {
 
 /// The entities an S3 XML reply can carry, decoded.
 fn decode_xml(s: &str) -> String {
-    s.replace("&amp;", "&")
-        .replace("&lt;", "<")
+    // `amp` last: `&amp;lt;` is the four characters `&lt;`, not `<`.
+    s.replace("&lt;", "<")
         .replace("&gt;", ">")
         .replace("&quot;", "\"")
         .replace("&#39;", "'")
+        .replace("&amp;", "&")
 }
 
 // ---------------------------------------------------------------- tests
@@ -439,8 +549,38 @@ mod tests {
     }
 
     #[test]
+    fn an_endpoint_the_transports_would_spell_differently_is_refused() {
+        for url in [
+            "https://exa mple.com",
+            "https://%65xample.com",
+            "https://éxample.com",
+            "https://example.com:abc",
+            "https://example.com:99999",
+            "https://2001:db8::1",
+            "https://[2001:db8::1]:99999",
+            "https://[2001:db8::1",
+        ] {
+            assert!(
+                matches!(
+                    HttpS3::new(url, "vault", "", "key", "secret"),
+                    Err(CoreError::Rejected(ref c)) if c == "bad_address"
+                ),
+                "{url} was accepted"
+            );
+        }
+        for url in ["https://example.com:443", "https://[2001:db8::1]:443"] {
+            assert!(
+                HttpS3::new(url, "vault", "", "key", "secret").is_ok(),
+                "{url}"
+            );
+        }
+    }
+
+    #[test]
     fn http_only_at_a_private_address() {
         assert!(HttpS3::new("http://192.168.1.10:9000", "b", "", "k", "s").is_ok());
+        assert!(HttpS3::new("http://192.168.1.10:9000", "..", "", "k", "s").is_err());
+        assert!(HttpS3::new("http://192.168.1.10:9000", "b", "", "bad,key", "s").is_err());
         assert!(HttpS3::new("http://minio.local", "b", "", "k", "s").is_ok());
         assert!(HttpS3::new("http://[fd00::1]:9000", "b", "", "k", "s").is_ok());
         let err = HttpS3::new("http://minio.example.com", "b", "", "k", "s")
@@ -451,9 +591,45 @@ mod tests {
     }
 
     #[test]
+    fn default_ports_leave_the_signed_host() {
+        assert_eq!(
+            normalize_authority("https", "EXAMPLE.com:443"),
+            "example.com"
+        );
+        assert_eq!(normalize_authority("http", "[fd00::1]:80"), "[fd00::1]");
+        assert_eq!(
+            normalize_authority("https", "example.com:444"),
+            "example.com:444"
+        );
+        assert_eq!(
+            normalize_authority("http", "example.com:443"),
+            "example.com:443"
+        );
+    }
+
+    #[test]
     fn encoding_is_rfc3986() {
         assert_eq!(encode("a b/c~d"), "a%20b%2Fc~d");
         assert_eq!(encode("x+1"), "x%2B1");
+    }
+
+    #[test]
+    fn xml_entities_do_not_decode_twice() {
+        assert_eq!(decode_xml("&lt;"), "<");
+        assert_eq!(decode_xml("&amp;lt;"), "&lt;");
+        assert_eq!(decode_xml("a &amp; b"), "a & b");
+    }
+
+    #[test]
+    fn the_canonical_query_sorts_after_encoding() {
+        assert_eq!(
+            canonical_query(&[
+                ("list-type", "2"),
+                ("prefix", "libraries/x/"),
+                ("continuation-token", "a b"),
+            ]),
+            "continuation-token=a%20b&list-type=2&prefix=libraries%2Fx%2F"
+        );
     }
 
     /// The live signature check the fake can't prove: a real S3 server

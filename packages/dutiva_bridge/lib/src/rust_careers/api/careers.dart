@@ -13,23 +13,16 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 /// A résumé file's words, read into the profile's fields (PDF, Word or
 /// plain text, on the device).
-CareersResumeFields careersReadResume({
-  required String name,
-  required List<int> bytes,
-}) => RustLibCareers.instance.api.crateApiCareersCareersReadResume(
-  name: name,
-  bytes: bytes,
-);
+CareersResumeFields careersReadResume({required String name, required List<int> bytes}) =>
+    RustLibCareers.instance.api.crateApiCareersCareersReadResume(name: name, bytes: bytes);
 
 /// The profile with what a résumé says: its text replaces the résumé;
 /// every other field fills only where the candidate left it empty.
 CareersProfile careersPrefillProfile({
   required CareersProfile profile,
   required CareersResumeFields read,
-}) => RustLibCareers.instance.api.crateApiCareersCareersPrefillProfile(
-  profile: profile,
-  read: read,
-);
+}) =>
+    RustLibCareers.instance.api.crateApiCareersCareersPrefillProfile(profile: profile, read: read);
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CareersCore>>
 abstract class CareersCore implements RustOpaqueInterface {
@@ -134,18 +127,13 @@ abstract class CareersCore implements RustOpaqueInterface {
   });
 
   /// One conversation's messages, oldest first.
-  Future<List<CareersClaireMessage>> careersClaireMessages({
-    required String threadId,
-  });
+  Future<List<CareersClaireMessage>> careersClaireMessages({required String threadId});
 
   /// The candidate's own model, if one is kept.
   Future<CareersOwnModel?> careersClaireOwnModel();
 
   /// The models an address serves.
-  Future<List<String>> careersClaireOwnProbe({
-    required String url,
-    String? key,
-  });
+  Future<List<String>> careersClaireOwnProbe({required String url, String? key});
 
   /// Reads Claire's conversations on Dutiva's server again (online).
   Future<void> careersClaireRefresh();
@@ -164,10 +152,7 @@ abstract class CareersCore implements RustOpaqueInterface {
   Future<List<CareersClaireThread>> careersClaireThreads();
 
   /// applications sent on their behalf, up to `daily_cap` a day.
-  Future<void> careersConsentAutoSubmit({
-    required String version,
-    required int dailyCap,
-  });
+  Future<void> careersConsentAutoSubmit({required String version, required int dailyCap});
 
   /// Deletes the candidate's own HR/Careers account (online), then wipes
   /// this device. Organization-owned records stay with their organizations.
@@ -186,9 +171,7 @@ abstract class CareersCore implements RustOpaqueInterface {
   Future<CareersProfile?> careersProfile();
 
   /// Saves the agent's settings, queued.
-  Future<void> careersSaveAgentSettings({
-    required CareersAgentSettings settings,
-  });
+  Future<void> careersSaveAgentSettings({required CareersAgentSettings settings});
 
   /// Saves the candidate's profile, queued; its id.
   Future<String> careersSaveProfile({required CareersProfile profile});
@@ -232,11 +215,8 @@ abstract class CareersCore implements RustOpaqueInterface {
   Future<void> requestCode({required String email});
 
   /// Puts a vault's saved bytes back before it is opened (the browser).
-  static Future<void> restoreVaultSnapshot({
-    required String dbPath,
-    required List<int> bytes,
-  }) => RustLibCareers.instance.api
-      .crateApiCareersCareersCoreRestoreVaultSnapshot(
+  static Future<void> restoreVaultSnapshot({required String dbPath, required List<int> bytes}) =>
+      RustLibCareers.instance.api.crateApiCareersCareersCoreRestoreVaultSnapshot(
         dbPath: dbPath,
         bytes: bytes,
       );
@@ -245,11 +225,7 @@ abstract class CareersCore implements RustOpaqueInterface {
   Future<void> setCareersClaireBrain({required String brain});
 
   /// Keeps the candidate's own model and, if given, their key.
-  Future<void> setCareersClaireOwnModel({
-    required String url,
-    required String model,
-    String? key,
-  });
+  Future<void> setCareersClaireOwnModel({required String url, required String model, String? key});
 
   /// Turns sharing the profile with a local model on or off.
   Future<void> setCareersClaireSharesProfile({required bool on_});
@@ -701,11 +677,7 @@ class CareersClaireMessage {
   /// When (RFC 3339), if known.
   final String? at;
 
-  const CareersClaireMessage({
-    required this.role,
-    required this.content,
-    this.at,
-  });
+  const CareersClaireMessage({required this.role, required this.content, this.at});
 
   @override
   int get hashCode => role.hashCode ^ content.hashCode ^ at.hashCode;
@@ -815,8 +787,7 @@ class CareersClaireThread {
   });
 
   @override
-  int get hashCode =>
-      id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
+  int get hashCode => id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -852,8 +823,7 @@ class CareersClaireTurn {
   });
 
   @override
-  int get hashCode =>
-      kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
+  int get hashCode => kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -934,8 +904,7 @@ class CareersOwnModel {
   });
 
   @override
-  int get hashCode =>
-      url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
 
   @override
   bool operator ==(Object other) =>

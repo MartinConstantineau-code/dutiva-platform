@@ -53,15 +53,28 @@ class _MseStreamer implements Streamer {
   Future<void> _settled() async {
     final b = _buffer!;
     if (!b.updating) return;
-    final done = Completer<void>();
+    final done = Completer<bool>();
     void end(web.Event _) {
-      if (!done.isCompleted) done.complete();
+      if (!done.isCompleted) done.complete(true);
     }
 
-    final f = end.toJS;
-    b.addEventListener('updateend', f);
-    await done.future;
-    b.removeEventListener('updateend', f);
+    void failed(web.Event _) {
+      if (!done.isCompleted) done.complete(false);
+    }
+
+    final ok = end.toJS;
+    final bad = failed.toJS;
+    b.addEventListener('updateend', ok);
+    b.addEventListener('error', bad);
+    // An abort is the seek below interrupting its own append, not a
+    // media failure; treating it as one would cost every seek a second.
+    b.addEventListener('abort', ok);
+    if (!b.updating && !done.isCompleted) done.complete(true);
+    final settled = await done.future;
+    b.removeEventListener('updateend', ok);
+    b.removeEventListener('error', bad);
+    b.removeEventListener('abort', ok);
+    if (!settled) throw StateError('media append failed');
   }
 
   Future<void> _append(Uint8List bytes) async {
@@ -91,41 +104,55 @@ class _MseStreamer implements Streamer {
   }
 
   Future<void> _feed() async {
-    await _append(plan.init);
+    var initSent = false;
     while (!_disposed) {
-      final t = (_position?.call() ?? Duration.zero).inMicroseconds / 1e6;
-      final here = _around(t);
-      if (here == null) {
-        // Nothing buffered where the player is: a seek, or the start.
-        final want = _segmentFor(t);
-        if (want != _next) {
-          _gen++;
-          if (_buffer!.updating) _buffer!.abort();
-          _next = want;
-          _ended = false;
+      try {
+        if (!initSent) {
+          await _append(plan.init);
+          initSent = true;
         }
-      }
-      final ahead = here == null ? 0.0 : here.$2 - t;
-      if (_next >= plan.startsMs.length || ahead > _ahead) {
-        if (_next >= plan.startsMs.length && !_ended && !_buffer!.updating) {
-          _ended = true;
-          if (_source.readyState == 'open') _source.endOfStream();
+        while (!_disposed) {
+          final t = (_position?.call() ?? Duration.zero).inMicroseconds / 1e6;
+          final here = _around(t);
+          if (here == null) {
+            // Nothing buffered where the player is: a seek, or the start.
+            final want = _segmentFor(t);
+            if (want != _next) {
+              _gen++;
+              if (_buffer!.updating) _buffer!.abort();
+              _next = want;
+              _ended = false;
+            }
+          }
+          final ahead = here == null ? 0.0 : here.$2 - t;
+          if (_next >= plan.startsMs.length || ahead > _ahead) {
+            if (_next >= plan.startsMs.length && !_ended && !_buffer!.updating) {
+              _ended = true;
+              if (_source.readyState == 'open') _source.endOfStream();
+            }
+            await Future<void>.delayed(const Duration(milliseconds: 200));
+            continue;
+          }
+          final gen = _gen;
+          final n = _next;
+          final bytes = await plan.fragment(n);
+          if (_disposed || gen != _gen) continue;
+          await _append(bytes);
+          if (gen == _gen) _next = n + 1;
+          // Let go of what is long behind.
+          final r = _buffer!.buffered;
+          if (r.length > 0 && r.start(0) < t - _behind) {
+            await _settled();
+            _buffer!.remove(r.start(0), t - _behind / 2);
+            await _settled();
+          }
         }
-        await Future<void>.delayed(const Duration(milliseconds: 200));
-        continue;
-      }
-      final gen = _gen;
-      final n = _next;
-      final bytes = await plan.fragment(n);
-      if (_disposed || gen != _gen) continue;
-      await _append(bytes);
-      if (gen == _gen) _next = n + 1;
-      // Let go of what is long behind.
-      final r = _buffer!.buffered;
-      if (r.length > 0 && r.start(0) < t - _behind) {
-        await _settled();
-        _buffer!.remove(r.start(0), t - _behind / 2);
-        await _settled();
+      } on Object {
+        // A server going away, a seek racing an append, or a browser's
+        // media error must not end the feed silently: wait and try the
+        // same place again while the player is open.
+        if (_disposed) return;
+        await Future<void>.delayed(const Duration(seconds: 1));
       }
     }
   }

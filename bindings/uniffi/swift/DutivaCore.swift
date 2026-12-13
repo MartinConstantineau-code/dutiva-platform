@@ -8137,6 +8137,11 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     func agentUnmute(action: String) throws  -> AgentSettings
 
     /**
+     * Adopts a recovery code's key in this empty vault.
+     */
+    func shelfAdoptRecoveryCode(code: String) throws
+
+    /**
      * A book's chapters, from its whole file.
      */
     func shelfBookChapters(bytes: Data) throws  -> [ShelfChapter]
@@ -8168,7 +8173,7 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
 
     /**
      * Reads one piece of an `own` item: the sealed bytes fetched from
-     * the person's server, opened to the plaintext.
+     * the person's server, still sealed for the app to validate and cache.
      * `invalid_shelf` (`not_found`, `not_own`).
      */
     func shelfFetch(id: String, index: UInt32) throws  -> Data
@@ -8301,6 +8306,11 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     func shelfRecompactKept(name: String) throws
 
     /**
+     * The library key encoded as the person's recovery code.
+     */
+    func shelfRecoveryCode() throws  -> String
+
+    /**
      * Brings an item back from Recently deleted.
      */
     func shelfRestore(id: String) throws
@@ -8369,6 +8379,22 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     func shelfThumbnail(id: String) throws  -> Data?
 
     /**
+     * Opens a transfer reply on the receiving device and adopts its key.
+     */
+    func shelfTransferAccept(offer: String) throws
+
+    /**
+     * Starts receiving the library key on this device; the code is the
+     * receiving device's one-time invitation.
+     */
+    func shelfTransferBegin() throws  -> String
+
+    /**
+     * Wraps this device's library key for a receiving device's invitation.
+     */
+    func shelfTransferOffer(invitation: String) throws  -> String
+
+    /**
      * Changes an item's title, tags, notes and author.
      */
     func shelfUpdate(id: String, edit: ShelfEdit) throws  -> ShelfItem
@@ -8435,10 +8461,13 @@ open class LibraryCore: LibraryCoreProtocol, @unchecked Sendable {
 
 
     /**
-     * Opens Dutiva Library with its store key and item key.
+     * Opens Dutiva Library. `key` is the legacy random store key used only
+     * to migrate a pre-derivation vault; its SQLCipher key is derived from
+     * `library_key` after that.
      *
      * # Errors
-     * `StoreLocked` for a wrong or malformed key.
+     * `StoreLocked` for a malformed key or a legacy store key that does not
+     * open its vault; `InvalidShelf` `wrong_key` for the wrong library key.
      */
 public static func `open`(dbPath: String, key: Data, libraryKey: Data)throws  -> LibraryCore  {
     return try  FfiConverterTypeLibraryCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
@@ -8687,6 +8716,18 @@ open func agentUnmute(action: String)throws  -> AgentSettings  {
 }
 
     /**
+     * Adopts a recovery code's key in this empty vault.
+     */
+open func shelfAdoptRecoveryCode(code: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_adopt_recovery_code(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(code),uniffiCallStatus
+    )
+}
+}
+
+    /**
      * A book's chapters, from its whole file.
      */
 open func shelfBookChapters(bytes: Data)throws  -> [ShelfChapter]  {
@@ -8762,7 +8803,7 @@ open func shelfDeleted()throws  -> [ShelfItem]  {
 
     /**
      * Reads one piece of an `own` item: the sealed bytes fetched from
-     * the person's server, opened to the plaintext.
+     * the person's server, still sealed for the app to validate and cache.
      * `invalid_shelf` (`not_found`, `not_own`).
      */
 open func shelfFetch(id: String, index: UInt32)throws  -> Data  {
@@ -9086,6 +9127,18 @@ open func shelfRecompactKept(name: String)throws   {try rustCallWithError(FfiCon
 }
 
     /**
+     * The library key encoded as the person's recovery code.
+     */
+open func shelfRecoveryCode()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_recovery_code(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
      * Brings an item back from Recently deleted.
      */
 open func shelfRestore(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
@@ -9255,6 +9308,44 @@ open func shelfThumbnail(id: String)throws  -> Data?  {
     uniffi_dutiva_uniffi_fn_method_librarycore_shelf_thumbnail(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Opens a transfer reply on the receiving device and adopts its key.
+     */
+open func shelfTransferAccept(offer: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_transfer_accept(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(offer),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Starts receiving the library key on this device; the code is the
+     * receiving device's one-time invitation.
+     */
+open func shelfTransferBegin()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_transfer_begin(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Wraps this device's library key for a receiving device's invitation.
+     */
+open func shelfTransferOffer(invitation: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_shelf_transfer_offer(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(invitation),uniffiCallStatus
     )
 })
 }
@@ -78008,6 +78099,21 @@ public func installMemoryEmbeddingModel(tokenizerBytes: Data, modelBytes: Data, 
 }
 }
 /**
+ * Decodes a Library recovery code for the platform's key store before
+ * opening a vault whose key was lost.
+ *
+ * # Errors
+ * `InvalidShelf` `bad_code` when the code is malformed or mistyped.
+ */
+public func libraryRecoveryKeyBytes(code: String)throws  -> Data  {
+    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_library_recovery_key_bytes(
+        FfiConverterString.lower(code),uniffiCallStatus
+    )
+})
+}
+/**
  * A line's key in a recorded pack: its words, whatever its spacing (how
  * the core matches a caption to a pack line).
  */
@@ -78340,6 +78446,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_install_memory_embedding_model() != 56144) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_library_recovery_key_bytes() != 38733) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_lipsync_line_key() != 41736) {
@@ -79416,6 +79525,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_agent_unmute() != 20562) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_adopt_recovery_code() != 3605) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_book_chapters() != 61950) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -79434,7 +79546,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_deleted() != 8706) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_fetch() != 23542) {
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_fetch() != 34588) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_files() != 51634) {
@@ -79503,6 +79615,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_recompact_kept() != 38456) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_recovery_code() != 28447) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_restore() != 31438) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -79540,6 +79655,15 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_thumbnail() != 41939) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_transfer_accept() != 65104) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_transfer_begin() != 39387) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_transfer_offer() != 55621) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_update() != 38810) {
@@ -81366,7 +81490,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_constructor_investcore_preview() != 39410) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_constructor_librarycore_open() != 7121) {
+    if (uniffi_dutiva_uniffi_checksum_constructor_librarycore_open() != 38799) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_device() != 22297) {

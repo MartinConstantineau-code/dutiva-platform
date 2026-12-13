@@ -160,26 +160,83 @@
 
     /** The database key: made once, kept wrapped. */
     async function key() {
+      async function openKey(kept) {
+        if (kept.passkey) {
+          var open = passkeyOpeners.get(name);
+          if (!open) throw new Error('vault_passkey_required');
+          return await open(kept);
+        }
+        var raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: kept.iv }, kept.wrap, kept.data);
+        return new Uint8Array(raw);
+      }
+
       var db = await idb(name);
       try {
         var kept = await request(db, 'readonly', function (s) { return s.get('db'); });
-        if (kept) {
-          if (kept.passkey) {
-            var open = passkeyOpeners.get(name);
-            if (!open) throw new Error('vault_passkey_required');
-            return await open(kept);
-          }
-          var raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: kept.iv }, kept.wrap, kept.data);
-          return new Uint8Array(raw);
-        }
+        if (kept) return await openKey(kept);
         var wrap = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
         var fresh = crypto.getRandomValues(new Uint8Array(32));
         var iv = crypto.getRandomValues(new Uint8Array(12));
         var data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, wrap, fresh);
-        await request(db, 'readwrite', function (s) {
-          return s.put({ wrap: wrap, iv: iv, data: data }, 'db');
+        var record = { wrap: wrap, iv: iv, data: data };
+        // Two windows opening a first vault together must not overwrite
+        // the key under which one has already encrypted. The read and the
+        // put stay in this one transaction, so the first record wins.
+        var chosen = await new Promise(function (resolve, reject) {
+          var tx = db.transaction('keys', 'readwrite');
+          var store = tx.objectStore('keys');
+          var read = store.get('db');
+          var winner = null;
+          read.onsuccess = function () {
+            if (read.result) {
+              winner = read.result;
+              return;
+            }
+            var put = store.put(record, 'db');
+            put.onsuccess = function () { winner = record; };
+          };
+          tx.oncomplete = function () { resolve(winner); };
+          tx.onerror = function () { reject(tx.error); };
+          tx.onabort = function () { reject(tx.error); };
         });
-        return fresh;
+        if (!chosen) throw new Error('vault_key_unwritten');
+        return await openKey(chosen);
+      } finally {
+        db.close();
+      }
+    }
+
+    /** Replaces the vault key after a confirmed recovery or device transfer. */
+    async function replaceKey(bytes) {
+      if (!(bytes instanceof Uint8Array) || bytes.length !== 32) {
+        throw new Error('vault_key_length');
+      }
+      var wrap = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+      var iv = crypto.getRandomValues(new Uint8Array(12));
+      var data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, wrap, bytes);
+      var db = await idb(name);
+      try {
+        // The passkey check and replacement stay in one transaction: a
+        // passkey ceremony in another window cannot slip between them.
+        // Library does not use passkeys today, so refuse rather than
+        // weaken the record.
+        await new Promise(function (resolve, reject) {
+          var failure = null;
+          var tx = db.transaction('keys', 'readwrite');
+          var store = tx.objectStore('keys');
+          var read = store.get('db');
+          read.onsuccess = function () {
+            if (read.result && read.result.passkey) {
+              failure = new Error('vault_passkey_required');
+              tx.abort();
+              return;
+            }
+            store.put({ wrap: wrap, iv: iv, data: data }, 'db');
+          };
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { reject(tx.error); };
+          tx.onabort = function () { reject(failure || tx.error); };
+        });
       } finally {
         db.close();
       }
@@ -330,6 +387,7 @@
       claim: claim,
       takeOver: takeOver,
       key: key,
+      replaceKey: replaceKey,
       load: load,
       save: save,
       forget: forget,

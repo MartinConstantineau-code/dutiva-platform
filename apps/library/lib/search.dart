@@ -29,10 +29,22 @@ class _SearchScreenState extends State<SearchScreen> {
   int _asked = 0;
 
   @override
+  void initState() {
+    super.initState();
+    widget.workspace.addListener(_refreshHits);
+  }
+
+  @override
   void dispose() {
+    widget.workspace.removeListener(_refreshHits);
     _wait?.cancel();
     _query.dispose();
     super.dispose();
+  }
+
+  void _refreshHits() {
+    final q = _query.text;
+    if (q.trim().isNotEmpty) unawaited(_search(q));
   }
 
   void _changed(String q) {

@@ -32,8 +32,9 @@
 //!   on an unmetered network and idle, [`LibraryCore::shelf_recompact_due`] names
 //!   chunks to try; each is rewritten at zstd's high level when that saves
 //!   2% (checked before it is handed out), the app replaces the file, and
-//!   [`LibraryCore::shelf_recompact_kept`] records the new size. The app only
-//!   reports the device's state; the core decides.
+//!   [`LibraryCore::shelf_recompact_kept`] records the new size and, for `own`,
+//!   makes the rewritten object an upload again. The app only reports the
+//!   device's state; the core decides.
 //! - **Search** runs on the device: an FTS5 index in the encrypted store.
 
 use std::collections::{HashMap, HashSet};
@@ -47,6 +48,7 @@ use uuid::Uuid;
 use crate::api::{Core, now_rfc3339};
 use crate::error::{CoreError, Result};
 use crate::shelf_crypt::{self, CHUNK, Header, SecretKey, TAG};
+use crate::shelf_key::KeyProblem;
 #[cfg(feature = "shelf_own")]
 use crate::shelf_own::{OwnSite, OwnSync};
 use crate::shelf_pack::{self, Keys, Manifest, Packer, Transform};
@@ -96,6 +98,14 @@ pub const THUMB_SIDE: u32 = 320;
 
 fn invalid(code: &str) -> CoreError {
     CoreError::InvalidShelf(code.into())
+}
+
+fn key_problem(p: KeyProblem) -> CoreError {
+    match p {
+        KeyProblem::Random => CoreError::Store("random".into()),
+        KeyProblem::BadCode => invalid("bad_code"),
+        KeyProblem::BadTransfer => invalid("bad_transfer"),
+    }
 }
 
 // ---------------------------------------------------------------- kinds
@@ -326,15 +336,16 @@ struct Epub {
 }
 
 fn epub(bytes: &[u8]) -> Option<Epub> {
-    use crate::doc_text::{Ev, attr, events, unescape, unzip};
-    let container = String::from_utf8(unzip(bytes, "META-INF/container.xml")?).ok()?;
+    use crate::doc_text::{Ev, ZipIndex, attr, events, unescape};
+    let zip = ZipIndex::open(bytes)?;
+    let container = String::from_utf8(zip.read("META-INF/container.xml")?).ok()?;
     let opf_path = events(&container).into_iter().find_map(|e| match e {
         Ev::Open(name, attrs, _) if name.ends_with("rootfile") => {
             attr(attrs, "full-path").map(str::to_owned)
         }
         _ => None,
     })?;
-    let opf = String::from_utf8(unzip(bytes, &opf_path)?).ok()?;
+    let opf = String::from_utf8(zip.read(&opf_path)?).ok()?;
     let base = opf_path.rsplit_once('/').map_or("", |(dir, _)| dir);
     let mut manifest = HashMap::new();
     let mut spine = Vec::new();
@@ -367,6 +378,11 @@ fn epub(bytes: &[u8]) -> Option<Epub> {
         }
     }
     let mut chapters = Vec::new();
+    // One compressed file can name a long series of entries, each small
+    // enough alone. The book is still read whole, but the total expansion
+    // is bounded so a bomb cannot take the phone's memory chapter by
+    // chapter.
+    let mut inflated = 0usize;
     for id in spine {
         let Some(href) = manifest.get(&id) else {
             continue;
@@ -376,9 +392,13 @@ fn epub(bytes: &[u8]) -> Option<Epub> {
         } else {
             format!("{base}/{href}")
         };
-        let Some(raw) = unzip(bytes, &url_decode(&path)) else {
+        let Some(raw) = zip.read(&url_decode(&path)) else {
             continue;
         };
+        inflated = inflated.saturating_add(raw.len());
+        if inflated > 128 * 1024 * 1024 {
+            return None;
+        }
         let chapter = xhtml_text(&String::from_utf8_lossy(&raw));
         if !chapter.text.trim().is_empty() {
             chapters.push(chapter);
@@ -559,7 +579,16 @@ fn cut(s: &str, max: usize) -> &str {
 /// An image's thumbnail: a JPEG at most [`THUMB_SIDE`] on its longest
 /// side, with no metadata.
 fn thumbnail(bytes: &[u8]) -> Option<Vec<u8>> {
-    let img = image::load_from_memory(bytes).ok()?;
+    // A tiny compressed image can decode to hundreds of megabytes. The
+    // library keeps that file, but making it a thumbnail must never be
+    // what exhausts a phone: bounded dimensions and memory, or no preview.
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(16_384);
+    limits.max_image_height = Some(16_384);
+    limits.max_alloc = Some(64 << 20);
+    let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes));
+    reader.limits(limits);
+    let img = reader.with_guessed_format().ok()?.decode().ok()?;
     let img = if img.width().max(img.height()) > THUMB_SIDE {
         img.thumbnail(THUMB_SIDE, THUMB_SIDE)
     } else {
@@ -592,9 +621,20 @@ pub(crate) struct Shelf {
     /// Chunks recompaction handed out, by id, with their new sealed sizes,
     /// until the app says it kept them.
     recompacted: Mutex<HashMap<ChunkId, u32>>,
-    /// The `own` place's storage client, built once (`shelf_own.rs`).
+    /// A receiving device's one-time transfer secret and when it expires.
+    transfer: Mutex<Option<(x25519_dalek::StaticSecret, web_time::Instant)>>,
+    /// Key adoption against import starts. An import is registered before
+    /// this guard is released, so adoption either refuses it as busy or the
+    /// import starts under the adopted key.
+    key_lifecycle: Mutex<()>,
+    /// The `own` place's storage client, built once (`shelf_own.rs`), and
+    /// the one sync allowed to run at a time. Push/pull/garbage collection
+    /// is a sequence, not independent operations: two overlapping runs can
+    /// make remote state visible in an order neither run wrote.
     #[cfg(feature = "shelf_own")]
     pub(crate) own_s3: Mutex<Option<std::sync::Arc<dyn crate::shelf_s3::S3>>>,
+    #[cfg(feature = "shelf_own")]
+    pub(crate) own_sync: Mutex<()>,
 }
 
 /// An item's format, `shelf@1` header, wrapped file key and sealed
@@ -638,6 +678,9 @@ pub(crate) fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 /// The meta row that proves the library key is the one items were
 /// sealed under.
 const KEY_CHECK: &str = "shelf_key_check";
+/// The probe staged before the store is re-encrypted during adoption. It
+/// lets either side of that rekey open the still-empty vault exactly once.
+const KEY_CHECK_PENDING: &str = "shelf_key_check_pending";
 
 /// The meta row that says the person agreed to keep PNGs as pixels.
 const PNG_PIXELS: &str = "shelf_png_pixels";
@@ -703,9 +746,10 @@ fn clean_tags(tags: Vec<String>) -> Result<Vec<String>> {
     Ok(out)
 }
 
-/// The next `updated_at` for a row: now, or a second past its own time
-/// when two writes land in the same second — `own` syncs on it, so the
-/// domain's last-writer-wins needs it strictly increasing.
+/// The next `updated_at` for a row: now, or one nanosecond past its own
+/// time when the clock has gone backwards — `own` syncs on it, so the
+/// domain's last-writer-wins needs it strictly increasing without borrowing
+/// a future second that would scramble causal order between devices.
 pub(crate) fn next_at(conn: &rusqlite::Connection, table: &str, id: &str) -> String {
     let now = OffsetDateTime::now_utc();
     let prev: Option<String> = conn
@@ -717,7 +761,9 @@ pub(crate) fn next_at(conn: &rusqlite::Connection, table: &str, id: &str) -> Str
         .ok();
     let at = prev
         .and_then(|p| OffsetDateTime::parse(&p, &Rfc3339).ok())
-        .map_or(now, |p| std::cmp::max(now, p + time::Duration::seconds(1)));
+        .map_or(now, |p| {
+            std::cmp::max(now, p + time::Duration::nanoseconds(1))
+        });
     at.format(&Rfc3339).unwrap_or_default()
 }
 
@@ -850,35 +896,93 @@ pub struct LibraryCore {
 }
 
 impl LibraryCore {
-    /// Opens Dutiva Library with its store key and item key. There is no
-    /// project backend yet: every item is kept on this device or in the
-    /// person's own storage. `library_key` is held in memory and never written.
+    /// Opens Dutiva Library. `key` is the legacy platform store key used
+    /// only to migrate a vault written before the store key was derived
+    /// from `library_key`; new vaults derive it, so the recovery code is
+    /// enough for both metadata and items. `library_key` is held in memory
+    /// and never written.
     ///
     /// # Errors
     /// As [`Core::open`]; `InvalidShelf("wrong_key")` when the library key
     /// is not the one this library's items were sealed under.
     pub fn open(db_path: &std::path::Path, key: &[u8; 32], library_key: &[u8; 32]) -> Result<Self> {
-        let store = crate::store::Store::open(db_path, key)?;
-        Self::with_store(store, library_key)
+        let library_key = SecretKey::from_bytes(*library_key);
+        let derived = crate::shelf_key::store_key(&library_key);
+        let store = match crate::store::Store::open(db_path, &derived) {
+            Ok(store) => store,
+            Err(CoreError::StoreLocked) => {
+                let legacy = match crate::store::Store::open(db_path, key) {
+                    Ok(store) => store,
+                    Err(CoreError::StoreLocked) => return Err(invalid("wrong_key")),
+                    Err(e) => return Err(e),
+                };
+                // Validate before re-encrypting: a wrong recovery key must
+                // never move the vault onto its own derived store key.
+                Self::validate_library_key(&legacy, &library_key)?;
+                legacy.rekey(&derived)?;
+                drop(legacy);
+                crate::store::Store::open(db_path, &derived)?
+            }
+            Err(e) => return Err(e),
+        };
+        Self::with_store(store, library_key.expose())
+    }
+
+    fn probe_matches(key: &SecretKey, check: &str) -> bool {
+        let check_id = Uuid::nil();
+        let Some(wrapped) = unhex(check) else {
+            return false;
+        };
+        shelf_crypt::unwrap_file_key(key, &check_id, &wrapped).is_ok()
+    }
+
+    fn write_probe(store: &crate::store::Store, key: &SecretKey, row: &str) -> Result<String> {
+        let probe = SecretKey::from_bytes([0; 32]);
+        let wrapped = shelf_crypt::wrap_file_key(key, &Uuid::nil(), &probe)
+            .map_err(|_| CoreError::Store("random".into()))?;
+        let wrapped = hex(&wrapped);
+        store.meta_set(row, Some(&wrapped))?;
+        Ok(wrapped)
+    }
+
+    fn validate_library_key(store: &crate::store::Store, key: &SecretKey) -> Result<()> {
+        if let Some(check) = store.meta_get(KEY_CHECK)? {
+            if Self::probe_matches(key, &check) {
+                return Ok(());
+            }
+        } else {
+            // A vault written before the probe existed can still prove the
+            // library key when it holds an item: every item row carries a
+            // file key wrapped under it. Never write a first probe for a
+            // wrong key when such proof is available.
+            let row = store
+                .conn
+                .query_row("SELECT id, wrapped_key FROM shelf_items LIMIT 1", [], |r| {
+                    Ok((r.get::<_, String>(0)?, r.get::<_, Vec<u8>>(1)?))
+                })
+                .optional()?;
+            if let Some((id, wrapped)) = row {
+                let id = parse_id(&id)?;
+                shelf_crypt::unwrap_file_key(key, &id, &wrapped)
+                    .map_err(|_| invalid("wrong_key"))?;
+            }
+            Self::write_probe(store, key, KEY_CHECK)?;
+            return Ok(());
+        }
+        if let Some(pending) = store.meta_get(KEY_CHECK_PENDING)?
+            && Self::probe_matches(key, &pending)
+        {
+            store.meta_set(KEY_CHECK, Some(&pending))?;
+            store.meta_set(KEY_CHECK_PENDING, None)?;
+            return Ok(());
+        }
+        Err(invalid("wrong_key"))
     }
 
     pub(crate) fn with_store(store: crate::store::Store, library_key: &[u8; 32]) -> Result<Self> {
-        let core = Core::with_store(store, Box::new(crate::offline::Offline("library")));
         let key = SecretKey::from_bytes(*library_key);
-        {
-            let db = core.db();
-            let check_id = Uuid::nil();
-            if let Some(check) = db.meta_get(KEY_CHECK)? {
-                let wrapped = unhex(&check).ok_or_else(|| invalid("wrong_key"))?;
-                shelf_crypt::unwrap_file_key(&key, &check_id, &wrapped)
-                    .map_err(|_| invalid("wrong_key"))?;
-            } else {
-                let probe = SecretKey::from_bytes([0; 32]);
-                let wrapped = shelf_crypt::wrap_file_key(&key, &check_id, &probe)
-                    .map_err(|_| CoreError::Store("random".into()))?;
-                db.meta_set(KEY_CHECK, Some(&hex(&wrapped)))?;
-            }
-        }
+        Self::validate_library_key(&store, &key)?;
+        let core = Core::with_store(store, Box::new(crate::offline::Offline("library")));
         *lock(&core.shelf.pack) = Some(Keys::derive(&key));
         *lock(&core.shelf.key) = Some(key);
         Ok(Self { core })
@@ -1067,6 +1171,70 @@ impl LibraryCore {
     #[cfg(feature = "agent")]
     pub fn agent_set_weekly(&self, day: Option<u32>) -> Result<crate::agent::AgentSettings> {
         self.core.agent_set_weekly(day)
+    }
+
+    // ── recovery and device transfer ─────────────────────────────────
+
+    /// The library key encoded as the recovery code the person may print
+    /// or keep in a password manager.
+    ///
+    /// # Errors
+    /// `InvalidShelf` `not_library`.
+    pub fn shelf_recovery_code(&self) -> Result<String> {
+        self.borrow().shelf_recovery_code()
+    }
+
+    /// Decodes a recovery code for the platform's key store, before a
+    /// vault can be opened. The core never keeps the result; the platform
+    /// writes it exactly as it writes a generated library key.
+    ///
+    /// # Errors
+    /// `InvalidShelf` `bad_code` when the code is malformed or mistyped.
+    pub fn shelf_recovery_key_bytes(code: &str) -> Result<[u8; 32]> {
+        Ok(*crate::shelf_key::recovery_key(code)
+            .map_err(key_problem)?
+            .expose())
+    }
+
+    /// Adopts the library key in a recovery code on this open vault. Only
+    /// an empty vault may adopt one: adoption rekeys that empty store but
+    /// does not rewrap items another key made.
+    ///
+    /// # Errors
+    /// `InvalidShelf` `bad_code`, `not_empty`, `busy` or `not_library`.
+    pub fn shelf_adopt_recovery_code(&self, code: &str) -> Result<()> {
+        self.borrow().shelf_adopt_recovery_code(code)
+    }
+
+    /// Starts receiving the library key on this device and returns its
+    /// one-time invitation code. The invitation is public; the secret
+    /// stays in memory for ten minutes.
+    ///
+    /// # Errors
+    /// `InvalidShelf` `not_empty` or `not_library`; `Store` `random`.
+    pub fn shelf_transfer_begin(&self) -> Result<String> {
+        self.borrow().shelf_transfer_begin()
+    }
+
+    /// Wraps this device's library key for a receiving device's
+    /// invitation code. The reply can be shown or copied: the key inside
+    /// is sealed and never travels unwrapped.
+    ///
+    /// # Errors
+    /// `InvalidShelf` `bad_code`, `bad_transfer` or `not_library`; `Store` `random`.
+    pub fn shelf_transfer_offer(&self, invitation: &str) -> Result<String> {
+        self.borrow().shelf_transfer_offer(invitation)
+    }
+
+    /// Opens a transfer reply on the receiving device and adopts its key.
+    /// A mistyped reply may be tried again; successful adoption consumes
+    /// the invitation.
+    ///
+    /// # Errors
+    /// `InvalidShelf` `bad_code`, `bad_transfer`, `no_transfer`, `not_empty`,
+    /// `busy` or `not_library`.
+    pub fn shelf_transfer_accept(&self, offer: &str) -> Result<()> {
+        self.borrow().shelf_transfer_accept(offer)
     }
 
     // ── importing ─────────────────────────────────────────────────────
@@ -1503,19 +1671,22 @@ impl LibraryCore {
     }
 
     /// Sends one chunk file to the person's server (the bytes the app
-    /// read from its own copy) and marks it held there.
+    /// read from its own copy), after proving they open under the chunk's
+    /// name, and marks it held there.
     ///
     /// # Errors
-    /// `Rejected` `not_set`, `bad_name`; the `S3` error contract.
+    /// `Rejected` `not_set`, `bad_name`; `InvalidShelf` `unreadable` for
+    /// bytes that do not prove their chunk; the `S3` error contract.
     #[cfg(feature = "shelf_own")]
     pub fn shelf_own_put(&self, name: &str, bytes: &[u8]) -> Result<()> {
         self.borrow().shelf_own_put(name, bytes)
     }
 
     /// Reads one piece of an `own` item: the sealed bytes fetched from
-    /// the person's server, opened to the plaintext. For a `shelf@2`
-    /// piece it is the whole chunk object; for a `shelf@1` item, the
-    /// byte range of its `.shelf` object.
+    /// the person's server, still sealed. For a `shelf@2` piece it is
+    /// the whole chunk object; for a `shelf@1` item, the byte range of
+    /// its `.shelf` object. The app validates it with `shelf_open_piece`
+    /// before keeping it as its local copy.
     ///
     /// # Errors
     /// `InvalidShelf`: `not_found`, `not_own`. `Rejected` `not_found`
@@ -1525,11 +1696,10 @@ impl LibraryCore {
         self.borrow().shelf_fetch(id, index)
     }
 
-    /// The `own` half of sync: pushes queued forgets, changed records
-    /// and collection records; pulls what other devices changed; then
-    /// sweeps remote chunks no manifest of the library references —
-    /// which is only safe once every record is mirrored here, which the
-    /// pull just did.
+    /// The `own` half of sync: pushes queued forgets, collection records
+    /// then changed item records; pulls what other devices changed; then,
+    /// only when every newest object it pulled read cleanly, sweeps remote
+    /// chunks a tomb captured for its forget and tombs past their expiry.
     ///
     /// # Errors
     /// The `S3` error contract; `InvalidShelf` `not_library`; a store
@@ -1563,6 +1733,113 @@ impl LibraryCoreRef<'_> {
             .ok_or_else(|| invalid("not_library"))
     }
 
+    // ── recovery and device transfer ─────────────────────────────────
+
+    fn shelf_empty(&self) -> Result<bool> {
+        let db = self.db();
+        for table in [
+            "shelf_items",
+            "shelf_collections",
+            "shelf_members",
+            "shelf_chunks",
+            "shelf_own_items",
+            "shelf_own_tombs",
+        ] {
+            let rows: i64 = db.conn.query_row(
+                &format!("SELECT EXISTS(SELECT 1 FROM {table} LIMIT 1)"),
+                [],
+                |r| r.get(0),
+            )?;
+            if rows != 0 {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    fn shelf_adopt_key(&self, key: SecretKey) -> Result<()> {
+        self.shelf_product()?;
+        #[cfg(feature = "shelf_own")]
+        let _own_sync = match self.shelf_state().own_sync.try_lock() {
+            Ok(guard) => guard,
+            Err(std::sync::TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
+            Err(std::sync::TryLockError::WouldBlock) => return Err(invalid("busy")),
+        };
+        let _key_lifecycle = lock(&self.shelf_state().key_lifecycle);
+        if !lock(&self.shelf_state().imports).is_empty()
+            || !lock(&self.shelf_state().streams).is_empty()
+        {
+            return Err(invalid("busy"));
+        }
+        if !self.shelf_empty()? {
+            return Err(invalid("not_empty"));
+        }
+        // The vault is empty, so moving its SQLCipher key under the newly
+        // adopted library key rewrites no item metadata. Stage the probe
+        // first: if the rekey lands and the promotion cannot, the next
+        // opening can still prove this key and finish the promotion.
+        let staged = LibraryCore::write_probe(&self.db(), &key, KEY_CHECK_PENDING)?;
+        self.db().rekey(&crate::shelf_key::store_key(&key))?;
+        // Only retire the pending probe after its promotion lands. If the
+        // promotion itself cannot write, that pending copy is the next
+        // opening's one chance to finish the adoption.
+        if self.db().meta_set(KEY_CHECK, Some(&staged)).is_ok() {
+            let _ = self.db().meta_set(KEY_CHECK_PENDING, None);
+        }
+        *lock(&self.shelf_state().pack) = Some(Keys::derive(&key));
+        *lock(&self.shelf_state().key) = Some(key);
+        Ok(())
+    }
+
+    pub(crate) fn shelf_recovery_code(&self) -> Result<String> {
+        self.shelf_product()?;
+        let _key_lifecycle = lock(&self.shelf_state().key_lifecycle);
+        Ok(crate::shelf_key::recovery_code(&self.library_key()?))
+    }
+
+    pub(crate) fn shelf_adopt_recovery_code(&self, code: &str) -> Result<()> {
+        let key = crate::shelf_key::recovery_key(code).map_err(key_problem)?;
+        self.shelf_adopt_key(key)
+    }
+
+    pub(crate) fn shelf_transfer_begin(&self) -> Result<String> {
+        self.shelf_product()?;
+        if !self.shelf_empty()? {
+            return Err(invalid("not_empty"));
+        }
+        let invite = crate::shelf_key::transfer_invite().map_err(key_problem)?;
+        let expires = web_time::Instant::now() + std::time::Duration::from_mins(10);
+        *lock(&self.shelf_state().transfer) = Some((invite.secret, expires));
+        Ok(invite.code)
+    }
+
+    pub(crate) fn shelf_transfer_offer(&self, invitation: &str) -> Result<String> {
+        self.shelf_product()?;
+        let _key_lifecycle = lock(&self.shelf_state().key_lifecycle);
+        crate::shelf_key::transfer_offer(&self.library_key()?, invitation).map_err(key_problem)
+    }
+
+    pub(crate) fn shelf_transfer_accept(&self, offer: &str) -> Result<()> {
+        self.shelf_product()?;
+        if !self.shelf_empty()? {
+            return Err(invalid("not_empty"));
+        }
+        let mut waiting = lock(&self.shelf_state().transfer);
+        let Some((secret, expires)) = waiting.as_ref() else {
+            return Err(invalid("no_transfer"));
+        };
+        if web_time::Instant::now() >= *expires {
+            *waiting = None;
+            return Err(invalid("no_transfer"));
+        }
+        // A mistyped or corrupt reply is not the invitation's one use: the
+        // person can scan it again. Only successful adoption consumes it.
+        let key = crate::shelf_key::transfer_accept(secret, offer).map_err(key_problem)?;
+        self.shelf_adopt_key(key)?;
+        *waiting = None;
+        Ok(())
+    }
+
     // ── importing ─────────────────────────────────────────────────────
 
     pub(crate) fn pack_keys(&self) -> Result<Keys> {
@@ -1578,6 +1855,7 @@ impl LibraryCoreRef<'_> {
         head: &[u8],
     ) -> Result<ShelfImport> {
         self.shelf_product()?;
+        let _key_lifecycle = lock(&self.shelf_state().key_lifecycle);
         let keys = self.pack_keys()?;
         if size == 0 {
             return Err(invalid("empty_file"));
@@ -1807,7 +2085,7 @@ impl LibraryCoreRef<'_> {
         row.ok_or_else(|| invalid("not_found"))
     }
 
-    fn file_key(&self, id: &str, wrapped: &[u8]) -> Result<SecretKey> {
+    pub(crate) fn file_key(&self, id: &str, wrapped: &[u8]) -> Result<SecretKey> {
         shelf_crypt::unwrap_file_key(&self.library_key()?, &parse_id(id)?, wrapped)
             .map_err(|_| invalid("unreadable"))
     }
@@ -2079,18 +2357,27 @@ impl LibraryCoreRef<'_> {
                 return Err(invalid("not_supported"));
             }
         }
+        #[cfg(feature = "shelf_own")]
+        let mirror = place == "device" && self.shelf_own()?.is_some();
+        #[cfg(feature = "shelf_own")]
+        let own_chunks = (place == "device").then(|| self.own_chunks_json(id));
         let at = next_at(&self.db().conn, "shelf_items", id);
-        let n = self.db().conn.execute(
-            "UPDATE shelf_items SET place = ?2, updated_at = ?3 WHERE id = ?1",
-            params![id, place, at],
-        )?;
-        if n == 0 {
-            return Err(invalid("not_found"));
-        }
-        if place == "device" {
-            // The forget is queued; the record and tomb rules are
-            // shelf_own.rs's.
-            self.own_forget(id)?;
+        {
+            let db = self.db();
+            let tx = db.conn.unchecked_transaction()?;
+            let n = tx.execute(
+                "UPDATE shelf_items SET place = ?2, updated_at = ?3 WHERE id = ?1",
+                params![id, place, at],
+            )?;
+            if n == 0 {
+                return Err(invalid("not_found"));
+            }
+            #[cfg(feature = "shelf_own")]
+            if mirror {
+                // Moving back and telling the server to forget are one write.
+                crate::shelf_own::queue_forget(&tx, id, own_chunks.as_deref().unwrap_or("[]"))?;
+            }
+            tx.commit()?;
         }
         self.shelf_item(id)?.ok_or_else(|| invalid("not_found"))
     }
@@ -2198,11 +2485,42 @@ impl LibraryCoreRef<'_> {
                 files.push(chunk_file(&id));
             }
         }
+        drop(stmt);
+        drop(db);
+        // An import under way owns the chunks it has handed out although no
+        // row references them yet; orphan cleanup runs while syncs and
+        // imports overlap, so those files are known too.
+        for im in lock(&self.shelf_state().imports).values() {
+            files.extend(im.sealed.iter().map(|c| chunk_file(&c.0)));
+            if let Some(p) = &im.packer {
+                files.extend(p.listed().iter().map(|c| chunk_file(&c.0)));
+            }
+            if let Some(m) = &im.manifest {
+                files.extend(m.chunks.iter().map(|c| chunk_file(&c.0)));
+            }
+        }
+        files.sort();
+        files.dedup();
         Ok(files)
     }
 
     fn remove_items(&self, ids: &[String]) -> Result<Vec<String>> {
         let mut files = Vec::new();
+        // Capture what each forgotten item's manifest names before its row
+        // leaves. An `own` sweep may remove only chunks a tomb names; an
+        // upload whose record has not reached this device must never look
+        // like garbage to it.
+        #[cfg(feature = "shelf_own")]
+        let own_chunks: HashMap<String, String> = ids
+            .iter()
+            .filter_map(|id| {
+                self.manifest(id).ok().map(|m| {
+                    let chunks: Vec<String> =
+                        m.chunks.iter().map(|(chunk, _)| hex(chunk)).collect();
+                    (id.clone(), serde_json::json!(chunks).to_string())
+                })
+            })
+            .collect();
         {
             let db = self.db();
             let tx = db.conn.unchecked_transaction()?;
@@ -2216,14 +2534,18 @@ impl LibraryCoreRef<'_> {
                     files.push(item_file(id));
                 }
                 // An `own` item leaving is a forget the server hears next.
-                // The tomb's stamp must pass the record's: `updated_at`
-                // may already sit a second ahead of now (next_at).
+                // Its stamp is causal: strictly after the visible record it
+                // replaces, even when another device's clock was ahead.
                 #[cfg(feature = "shelf_own")]
                 tx.execute(
-                    "INSERT OR REPLACE INTO shelf_own_tombs (id, at) \
-                     SELECT ?1, ?2 WHERE EXISTS \
+                    "INSERT OR REPLACE INTO shelf_own_tombs (id, at, chunks) \
+                     SELECT ?1, ?2, ?3 WHERE EXISTS \
                      (SELECT 1 FROM shelf_items WHERE id = ?1 AND place = 'own')",
-                    params![id, next_at(&tx, "shelf_items", id)],
+                    params![
+                        id,
+                        crate::shelf_own::forget_at(&tx, id),
+                        own_chunks.get(id).map_or("[]", String::as_str),
+                    ],
                 )?;
                 tx.execute("DELETE FROM shelf_text WHERE item_id = ?1", [id])?;
                 tx.execute("DELETE FROM shelf_items WHERE id = ?1", [id])?;
@@ -2240,7 +2562,7 @@ impl LibraryCoreRef<'_> {
         Ok(files)
     }
 
-    fn unlisted_chunks(&self) -> Result<Vec<String>> {
+    pub(crate) fn unlisted_chunks(&self) -> Result<Vec<String>> {
         let ids: Vec<String> = {
             let db = self.db();
             let mut stmt = db
@@ -2263,24 +2585,24 @@ impl LibraryCoreRef<'_> {
             }
         }
         let db = self.db();
-        let held: Vec<(Vec<u8>, i64)> = {
-            let mut stmt = db.conn.prepare("SELECT id, remote FROM shelf_chunks")?;
-            stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+        let held: Vec<Vec<u8>> = {
+            let mut stmt = db.conn.prepare("SELECT id FROM shelf_chunks")?;
+            stmt.query_map([], |r| r.get(0))?
                 .collect::<rusqlite::Result<_>>()?
         };
         let tx = db.conn.unchecked_transaction()?;
         let mut gone = Vec::new();
-        for (id, remote) in held {
+        for id in held {
             let Ok(chunk) = <ChunkId>::try_from(id.as_slice()) else {
                 continue;
             };
             if !listed.contains(&chunk) {
                 tx.execute("DELETE FROM shelf_chunks WHERE id = ?1", [&id])?;
-                // A remote-held chunk has no local file: `own`'s sweep
-                // removes its object.
-                if remote == 0 {
-                    gone.push(chunk_file(&chunk));
-                }
+                // `remote` says the mirror has a copy, not that this device
+                // lacks one: uploads are made from the local file and the
+                // copy usually stays here. Deleting a missing file is safe,
+                // so every dropped row is named for the app.
+                gone.push(chunk_file(&chunk));
             }
         }
         tx.commit()?;
@@ -2402,14 +2724,23 @@ impl LibraryCoreRef<'_> {
     pub(crate) fn shelf_delete_collection(&self, id: &str) -> Result<()> {
         self.shelf_product()?;
         #[cfg(feature = "shelf_own")]
-        self.own_forget(&format!("coll:{id}"))?;
-        let n = self
-            .db()
-            .conn
-            .execute("DELETE FROM shelf_collections WHERE id = ?1", [id])?;
-        if n == 0 {
+        let mirror = self.shelf_own()?.is_some();
+        let db = self.db();
+        let tx = db.conn.unchecked_transaction()?;
+        let exists: bool = tx.query_row(
+            "SELECT EXISTS (SELECT 1 FROM shelf_collections WHERE id = ?1)",
+            [id],
+            |r| r.get(0),
+        )?;
+        if !exists {
             return Err(invalid("not_found"));
         }
+        #[cfg(feature = "shelf_own")]
+        if mirror {
+            crate::shelf_own::queue_forget(&tx, &format!("coll:{id}"), "[]")?;
+        }
+        tx.execute("DELETE FROM shelf_collections WHERE id = ?1", [id])?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -2461,6 +2792,11 @@ impl LibraryCoreRef<'_> {
         if item.mime != "video/mp4" && item.mime != "audio/mp4" {
             return Err(invalid("not_streamable"));
         }
+        // The app already reads no larger index; enforce the same ceiling
+        // here because an open stream keeps it in memory.
+        if moov.len() > 64 << 20 {
+            return Err(invalid("not_streamable"));
+        }
         let plan = crate::shelf_media::plan(moov).ok_or_else(|| invalid("not_streamable"))?;
         if plan.end_offset() > item.size {
             return Err(invalid("not_streamable"));
@@ -2472,10 +2808,10 @@ impl LibraryCoreRef<'_> {
             starts_ms: plan.segments.iter().map(|s| s.0).collect(),
         };
         let mut streams = lock(&self.shelf_state().streams);
-        // One film plays at a time; a few kept is plenty.
-        if streams.len() >= 4 {
-            streams.clear();
-        }
+        // One film plays at a time. A stream keeps its index in memory, so
+        // keeping several would multiply a large index for no player that
+        // can use it.
+        streams.clear();
         streams.insert(id.to_owned(), plan);
         Ok(stream)
     }
@@ -2559,7 +2895,7 @@ impl LibraryCoreRef<'_> {
             .remove(&id)
             .ok_or_else(|| invalid("not_found"))?;
         self.db().conn.execute(
-            "UPDATE shelf_chunks SET packed = 1, sealed_len = ?2 WHERE id = ?1",
+            "UPDATE shelf_chunks SET packed = 1, sealed_len = ?2, remote = 0 WHERE id = ?1",
             params![&id[..], i64::from(len)],
         )?;
         Ok(())
@@ -2752,7 +3088,11 @@ impl LibraryCoreRef<'_> {
                     return Err(agent_rejected("changed"));
                 }
                 self.shelf_delete(&trash)?;
-                Ok(json!({ "restore": trash }))
+                let deleted = self
+                    .shelf_item(&trash)?
+                    .and_then(|i| i.deleted_at)
+                    .ok_or_else(|| agent_rejected("gone"))?;
+                Ok(json!({ "restore": trash, "deleted_at": deleted }))
             }
             SHELF_COLLECT_AUTHOR => {
                 let name = s("name");
@@ -2777,7 +3117,7 @@ impl LibraryCoreRef<'_> {
                 for id in &live {
                     self.shelf_set_in_collection(id, &c.id, true)?;
                 }
-                Ok(json!({ "collection": c.id }))
+                Ok(json!({ "collection": c.id, "name": c.name, "items": live }))
             }
             _ => Err(agent_rejected("unknown_action")),
         }
@@ -2786,12 +3126,39 @@ impl LibraryCoreRef<'_> {
     pub(crate) fn shelf_agent_can_undo(&self, action: &str, undo: &Value) -> Result<bool> {
         let s = |k: &str| undo[k].as_str().unwrap_or_default().to_owned();
         Ok(match action {
-            SHELF_TRASH_DUPLICATE => self
-                .shelf_item(&s("restore"))?
-                .is_some_and(|i| i.deleted_at.is_some()),
+            SHELF_TRASH_DUPLICATE => self.shelf_item(&s("restore"))?.is_some_and(|i| {
+                !s("deleted_at").is_empty()
+                    && i.deleted_at.as_deref() == Some(s("deleted_at").as_str())
+            }),
             SHELF_COLLECT_AUTHOR => {
                 let id = s("collection");
-                self.shelf_collections()?.iter().any(|c| c.id == id)
+                let name = s("name");
+                let wanted: Vec<String> = undo["items"].as_array().map_or_default(|a| {
+                    a.iter()
+                        .filter_map(|v| v.as_str().map(str::to_owned))
+                        .collect()
+                });
+                if wanted.is_empty() {
+                    return Ok(false);
+                }
+                let Some(c) = self.shelf_collections()?.into_iter().find(|c| c.id == id) else {
+                    return Ok(false);
+                };
+                if c.name != name {
+                    return Ok(false);
+                }
+                let mut members: Vec<String> = {
+                    let db = self.db();
+                    let mut stmt = db
+                        .conn
+                        .prepare("SELECT item_id FROM shelf_members WHERE collection_id = ?1")?;
+                    stmt.query_map([&id], |r| r.get(0))?
+                        .collect::<rusqlite::Result<_>>()?
+                };
+                let mut wanted = wanted;
+                members.sort();
+                wanted.sort();
+                members == wanted
             }
             _ => false,
         })
@@ -2800,8 +3167,18 @@ impl LibraryCoreRef<'_> {
     pub(crate) fn shelf_agent_undo(&self, action: &str, undo: &Value) -> Result<()> {
         let s = |k: &str| undo[k].as_str().unwrap_or_default().to_owned();
         match action {
-            SHELF_TRASH_DUPLICATE => self.shelf_restore(&s("restore")),
-            SHELF_COLLECT_AUTHOR => self.shelf_delete_collection(&s("collection")),
+            SHELF_TRASH_DUPLICATE => {
+                if !self.shelf_agent_can_undo(action, undo)? {
+                    return Err(agent_rejected("cannot_undo"));
+                }
+                self.shelf_restore(&s("restore"))
+            }
+            SHELF_COLLECT_AUTHOR => {
+                if !self.shelf_agent_can_undo(action, undo)? {
+                    return Err(agent_rejected("cannot_undo"));
+                }
+                self.shelf_delete_collection(&s("collection"))
+            }
             _ => Err(agent_rejected("cannot_undo")),
         }
     }
@@ -3221,6 +3598,187 @@ mod tests {
     }
 
     #[test]
+    fn a_recovery_code_restores_an_empty_vaults_key() {
+        let source = library();
+        let recovery = source.shelf_recovery_code().unwrap();
+        assert_eq!(
+            LibraryCore::shelf_recovery_key_bytes(&recovery).unwrap(),
+            LIB
+        );
+        assert_eq!(
+            code(LibraryCore::shelf_recovery_key_bytes("DLR1-AAAA").unwrap_err()),
+            "bad_code"
+        );
+
+        let restored =
+            LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
+        restored.shelf_adopt_recovery_code(&recovery).unwrap();
+        assert_eq!(restored.shelf_recovery_code().unwrap(), recovery);
+        let (item, files) = keep(&restored, "restored.txt", b"restored bytes");
+        assert_eq!(read_back(&restored, &item, &files), b"restored bytes");
+    }
+
+    #[test]
+    fn a_device_transfer_moves_the_key_without_exposing_it() {
+        let source = library();
+        let target =
+            LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
+        let invitation = target.shelf_transfer_begin().unwrap();
+        let offer = source.shelf_transfer_offer(&invitation).unwrap();
+        assert_ne!(offer, source.shelf_recovery_code().unwrap());
+        assert_eq!(
+            code(target.shelf_transfer_accept("DLT2-AAAA").unwrap_err()),
+            "bad_code"
+        );
+        // A well-formed reply sealed for someone else may be tried again:
+        // only successful adoption is the invitation's one use.
+        let other_target =
+            LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
+        let other_invitation = other_target.shelf_transfer_begin().unwrap();
+        let wrong_offer = source.shelf_transfer_offer(&other_invitation).unwrap();
+        assert_eq!(
+            code(target.shelf_transfer_accept(&wrong_offer).unwrap_err()),
+            "bad_transfer"
+        );
+        target.shelf_transfer_accept(&offer).unwrap();
+        assert_eq!(
+            target.shelf_recovery_code().unwrap(),
+            source.shelf_recovery_code().unwrap()
+        );
+        assert_eq!(
+            code(target.shelf_transfer_accept(&offer).unwrap_err()),
+            "no_transfer"
+        );
+    }
+
+    fn file_path(name: &str) -> (std::path::PathBuf, std::path::PathBuf) {
+        let dir = std::env::temp_dir().join(format!("dutiva-shelf-{}", Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        (dir.join(name), dir)
+    }
+
+    #[test]
+    fn a_legacy_store_key_migrates_without_letting_a_wrong_library_key_rekey() {
+        let (path, dir) = file_path("library.db");
+        let legacy = [7; 32];
+        let wrong = [3; 32];
+        {
+            let store = Store::open(&path, &legacy).unwrap();
+            let core = LibraryCore::with_store(store, &LIB).unwrap();
+            keep(&core, "legacy.txt", b"legacy words");
+            // Simulate a vault written before key-check probes existed.
+            core.core.db().meta_set(KEY_CHECK, None).unwrap();
+        }
+
+        assert_eq!(
+            code(LibraryCore::open(&path, &legacy, &wrong).err().unwrap()),
+            "wrong_key"
+        );
+        // The failed opening validated first: the vault is still under its
+        // legacy store key, not the wrong key's derived one.
+        assert!(Store::open(&path, &legacy).is_ok());
+
+        let migrated = LibraryCore::open(&path, &legacy, &LIB).unwrap();
+        assert_eq!(
+            migrated.shelf_items(&ShelfFilter::default()).unwrap()[0].title,
+            "legacy"
+        );
+        assert!(matches!(
+            Store::open(&path, &legacy),
+            Err(CoreError::StoreLocked)
+        ));
+        Store::open(
+            &path,
+            &crate::shelf_key::store_key(&SecretKey::from_bytes(LIB)),
+        )
+        .unwrap();
+        // Once migrated, the platform's old random store key is no longer
+        // needed: the recovery library key alone derives the metadata key.
+        LibraryCore::open(&path, &[8; 32], &LIB).unwrap();
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn adoption_rekeys_an_empty_vault_to_the_adopted_library_key() {
+        let (path, dir) = file_path("library.db");
+        let first = [4; 32];
+        let adopted = [5; 32];
+        let recovery = crate::shelf_key::recovery_code(&SecretKey::from_bytes(adopted));
+        {
+            let core = LibraryCore::open(&path, &[7; 32], &first).unwrap();
+            core.shelf_adopt_recovery_code(&recovery).unwrap();
+        }
+        assert_eq!(
+            code(LibraryCore::open(&path, &[7; 32], &first).err().unwrap()),
+            "wrong_key"
+        );
+        let core = LibraryCore::open(&path, &[8; 32], &adopted).unwrap();
+        assert_eq!(core.shelf_recovery_code().unwrap(), recovery);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_probe_staged_before_rekey_finishes_an_interrupted_adoption() {
+        let (path, dir) = file_path("library.db");
+        let first = [4; 32];
+        let adopted = [5; 32];
+        {
+            let core = LibraryCore::open(&path, &[7; 32], &first).unwrap();
+            let adopted_key = SecretKey::from_bytes(adopted);
+            LibraryCore::write_probe(&core.core.db(), &adopted_key, KEY_CHECK_PENDING).unwrap();
+            core.core
+                .db()
+                .rekey(&crate::shelf_key::store_key(&adopted_key))
+                .unwrap();
+            // Drop here, before the pending probe is promoted: the process
+            // was interrupted in the one window rekey cannot make atomic.
+        }
+        let core = LibraryCore::open(&path, &[8; 32], &adopted).unwrap();
+        assert_eq!(core.core.db().meta_get(KEY_CHECK_PENDING).unwrap(), None);
+        assert!(LibraryCore::probe_matches(
+            &SecretKey::from_bytes(adopted),
+            &core.core.db().meta_get(KEY_CHECK).unwrap().unwrap()
+        ));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[cfg(feature = "shelf_own")]
+    #[test]
+    fn key_adoption_refuses_to_wait_behind_own_sync() {
+        let source = library();
+        let recovery = source.shelf_recovery_code().unwrap();
+        let target =
+            LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
+        let _syncing = lock(&target.core.shelf.own_sync);
+        assert_eq!(
+            code(target.shelf_adopt_recovery_code(&recovery).unwrap_err()),
+            "busy"
+        );
+    }
+
+    #[test]
+    fn transfer_never_replaces_a_library_that_holds_anything() {
+        let source = library();
+        let target =
+            LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
+        assert_eq!(
+            code(target.shelf_transfer_offer("DLT1-AAAA").unwrap_err()),
+            "bad_code"
+        );
+        let invitation = target.shelf_transfer_begin().unwrap();
+        keep(&target, "already-here.txt", b"already here");
+        let offer = source.shelf_transfer_offer(&invitation).unwrap();
+        assert_eq!(
+            code(target.shelf_transfer_accept(&offer).unwrap_err()),
+            "not_empty"
+        );
+        assert_eq!(
+            code(target.shelf_transfer_begin().unwrap_err()),
+            "not_empty"
+        );
+    }
+
+    #[test]
     fn only_its_own_library_key_opens_it() {
         let path = std::env::temp_dir().join(format!("dutiva-shelf-{}.db", Uuid::new_v4()));
         {
@@ -3425,6 +3983,83 @@ mod tests {
             "undo brings the copy back"
         );
         assert!(shelf.shelf_item(&first.id).unwrap().is_some());
+        // A later delete is the person's own act, even when it is the same
+        // item: the old proposal must not resurrect it.
+        core.shelf_delete(&copy.id).unwrap();
+        assert!(
+            !shelf
+                .shelf_agent_can_undo(SHELF_TRASH_DUPLICATE, &undo)
+                .unwrap()
+        );
+        assert!(
+            shelf
+                .shelf_agent_undo(SHELF_TRASH_DUPLICATE, &undo)
+                .is_err()
+        );
+    }
+
+    #[cfg(feature = "agent")]
+    #[test]
+    fn alma_collection_undo_stops_once_the_person_changes_it() {
+        let core = library();
+        let mut ids = Vec::new();
+        for n in 0..AUTHOR_MIN {
+            let (item, _) = keep(&core, &format!("b{n}.txt"), format!("book {n}").as_bytes());
+            core.shelf_update(
+                &item.id,
+                ShelfEdit {
+                    title: item.title.clone(),
+                    tags: Vec::new(),
+                    notes: String::new(),
+                    author: Some("Odile Bever".into()),
+                },
+            )
+            .unwrap();
+            ids.push(item.id);
+        }
+        let shelf = core.borrow();
+        let candidate = shelf
+            .shelf_candidates()
+            .unwrap()
+            .into_iter()
+            .find(|c| c.action == SHELF_COLLECT_AUTHOR)
+            .unwrap();
+        let undo = shelf
+            .shelf_agent_do(SHELF_COLLECT_AUTHOR, &candidate.payload)
+            .unwrap();
+        assert!(
+            shelf
+                .shelf_agent_can_undo(SHELF_COLLECT_AUTHOR, &undo)
+                .unwrap()
+        );
+        // One membership the person added afterwards is theirs, not Alma's:
+        // undoing must not carry it away with the collection.
+        let (extra, _) = keep(&core, "extra.txt", b"extra");
+        core.shelf_set_in_collection(&extra.id, undo["collection"].as_str().unwrap(), true)
+            .unwrap();
+        assert!(
+            !shelf
+                .shelf_agent_can_undo(SHELF_COLLECT_AUTHOR, &undo)
+                .unwrap()
+        );
+        assert!(shelf.shelf_agent_undo(SHELF_COLLECT_AUTHOR, &undo).is_err());
+        assert!(
+            shelf
+                .shelf_collections()
+                .unwrap()
+                .iter()
+                .any(|c| c.id == undo["collection"].as_str().unwrap())
+        );
+        // Take the person's addition back out and the action is exactly as
+        // Alma left it, so undo still works.
+        core.shelf_set_in_collection(&extra.id, undo["collection"].as_str().unwrap(), false)
+            .unwrap();
+        shelf.shelf_agent_undo(SHELF_COLLECT_AUTHOR, &undo).unwrap();
+        assert_eq!(
+            shelf.shelf_collections().unwrap(),
+            Vec::<crate::shelf::ShelfCollection>::new()
+        );
+        assert_eq!(ids.len(), AUTHOR_MIN);
     }
 
     #[test]

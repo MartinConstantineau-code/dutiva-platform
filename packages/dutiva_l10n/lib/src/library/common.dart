@@ -16,12 +16,13 @@ abstract final class LibraryCommon {
   static const search = Msg('Search', 'Recherche'); // [FR self-authored]
   static const settings = Msg('Settings', 'Paramètres'); // [FR self-authored]
 
-  // The testing build (ADR-0028, decision 1): no project yet, so every
-  // item is kept on this device only. Never dismissed.
+  // The testing build (ADR-0028, decision 1): no Dutiva account or copy
+  // yet. `own` storage is the person's server, and the notice must not
+  // pretend otherwise. Never dismissed.
   static const testingNotice = Msg(
     // [FR self-authored]
-    'Testing build: there’s no account yet, so what you keep stays on this device only, encrypted. Nothing is sent anywhere.',
-    'Version d’essai : il n’y a pas encore de compte, donc ce que vous gardez reste sur cet appareil seulement, chiffré. Rien n’est envoyé nulle part.',
+    'Testing build: there’s no account yet. What you keep is encrypted on this device and isn’t sent to Dutiva; it leaves this device only if you set up your own storage server.',
+    'Version d’essai : il n’y a pas encore de compte. Ce que vous gardez est chiffré sur cet appareil et n’est pas envoyé à Dutiva; il ne quitte cet appareil que si vous configurez votre propre serveur de stockage.',
   );
 
   // Opening.
@@ -49,8 +50,8 @@ abstract final class LibraryCommon {
   ); // [FR self-authored]
   static const keyBody = Msg(
     // [FR self-authored]
-    'Every file is encrypted on this device with a key that never leaves it. Dutiva can’t open your files and can’t reset that key. If this device or its key is lost, so are the files kept here.',
-    'Chaque fichier est chiffré sur cet appareil avec une clé qui ne le quitte jamais. Dutiva ne peut pas ouvrir vos fichiers ni réinitialiser cette clé. Si cet appareil ou sa clé est perdu, les fichiers gardés ici le sont aussi.',
+    'Every file is encrypted on this device with your library key. Dutiva can’t open your files or reset that key. Keep the recovery code: if every device and the code are lost, the files kept here are lost.',
+    'Chaque fichier est chiffré ici avec votre clé de bibliothèque. Dutiva ne peut ni ouvrir vos fichiers ni la réinitialiser. Gardez le code de récupération : si tous les appareils et ce code sont perdus, vos fichiers le sont aussi.',
   );
   static const keyWeb = Msg(
     // [FR self-authored]
@@ -70,6 +71,101 @@ abstract final class LibraryCommon {
   );
   static const keyAgree = Msg('I understand', 'Je comprends'); // [FR self-authored]
 
+  // Recovery and device transfer (ADR-0028, decision 3).
+  static const recoveryCode = Msg('Recovery code', 'Code de récupération'); // [FR self-authored]
+  static const recoveryIntro = Msg(
+    'Anyone who reads it can open your library. Print it or keep it in a password manager; never send it to Dutiva or keep it in a file here.',
+    'Toute personne qui peut le lire peut ouvrir votre bibliothèque. Imprimez-le ou gardez-le dans un gestionnaire de mots de passe; ne l’envoyez jamais à Dutiva et ne le gardez pas dans un fichier ici.',
+  ); // [FR self-authored]
+  static const showRecovery = Msg(
+    'Show recovery code',
+    'Afficher le code de récupération',
+  ); // [FR self-authored]
+  static const useRecovery = Msg(
+    'Use a recovery code',
+    'Utiliser un code de récupération',
+  ); // [FR self-authored]
+  static const useRecoveryBody = Msg(
+    'Use this in an empty library, or when opening after this device lost its key. It replaces the empty library’s key; it never rewraps files another key made.',
+    'Utilisez-le dans une bibliothèque vide, ou à l’ouverture après que cet appareil a perdu sa clé. Il remplace la clé de la bibliothèque vide; il ne rechiffre jamais les fichiers créés avec une autre clé.',
+  ); // [FR self-authored]
+  static const recover = Msg('Recover', 'Récupérer'); // [FR self-authored]
+  static const recoveryDone = Msg(
+    'This device now uses the recovery key.',
+    'Cet appareil utilise maintenant la clé de récupération.',
+  ); // [FR self-authored]
+  static const copy = Msg('Copy', 'Copier'); // [FR self-authored]
+  static const copied = Msg('Copied', 'Copié'); // [FR self-authored]
+  static const keyActions = Msg(
+    'Recovery code and adding a device',
+    'Code de récupération et ajout d’un appareil',
+  ); // [FR self-authored]
+  static const addDevice = Msg('Add a device', 'Ajouter un appareil'); // [FR self-authored]
+  static const transferIntro = Msg(
+    'The key moves wrapped for the new device only. Scan or paste the codes with the two devices; nothing goes through Dutiva, and neither transfer code carries the key unwrapped. Compare the invitation check before making the transfer code, and the transfer check before accepting it. The device being set up starts empty: transfer never rewraps files already on it.',
+    'La clé est transférée sous forme scellée pour le nouvel appareil seulement. Numérisez ou collez les codes avec les deux appareils; rien ne passe par Dutiva et aucun code de transfert ne transporte la clé en clair. Comparez la vérification de l’invitation avant de créer le code de transfert, puis celle du transfert avant de l’accepter. L’appareil à configurer commence vide : le transfert ne rechiffre jamais les fichiers qui s’y trouvent déjà.',
+  ); // [FR self-authored]
+  static const sendTransfer = Msg('This device has it', 'Cet appareil l’a'); // [FR self-authored]
+  static const receiveTransfer = Msg(
+    'Set up this device',
+    'Configurer cet appareil',
+  ); // [FR self-authored]
+  static const startTransfer = Msg(
+    'Show this device’s invitation',
+    'Afficher l’invitation de cet appareil',
+  ); // [FR self-authored]
+  static const newInvitation = Msg(
+    'Show a new invitation',
+    'Afficher une nouvelle invitation',
+  ); // [FR self-authored]
+  static const scanInvitation = Msg(
+    'Scan or paste the new device’s invitation',
+    'Numérisez ou collez l’invitation du nouvel appareil',
+  ); // [FR self-authored]
+  static const invitationLabel = Msg('Invitation code', 'Code d’invitation'); // [FR self-authored]
+  static const replyLabel = Msg('Transfer code', 'Code de transfert'); // [FR self-authored]
+  static const makeTransfer = Msg(
+    'Make the transfer code',
+    'Créer le code de transfert',
+  ); // [FR self-authored]
+  static const acceptTransfer = Msg(
+    'Accept the transfer',
+    'Accepter le transfert',
+  ); // [FR self-authored]
+  static const transferReady = Msg(
+    'Let the other device scan or copy this code, then compare the transfer check on both devices.',
+    'Laissez l’autre appareil numériser ou copier ce code, puis comparez la vérification du transfert sur les deux appareils.',
+  ); // [FR self-authored]
+  static const invitationReady = Msg(
+    'Let the device that already has your library scan this invitation. If it is copied, compare the invitation check on both devices before continuing.',
+    'Laissez l’appareil qui a déjà votre bibliothèque numériser cette invitation. Si elle est copiée, comparez la vérification de l’invitation sur les deux appareils avant de continuer.',
+  ); // [FR self-authored]
+  static const invitationCheck = Msg(
+    'Invitation check: {code}',
+    'Vérification de l’invitation : {code}',
+  ); // [FR self-authored]
+  static const invitationMatches = Msg(
+    'The invitation check matches on both devices',
+    'La vérification de l’invitation correspond sur les deux appareils',
+  ); // [FR self-authored]
+  static const transferCheck = Msg(
+    'Transfer check: {code}',
+    'Vérification du transfert : {code}',
+  ); // [FR self-authored]
+  static const transferMatches = Msg(
+    'The transfer check matches on both devices',
+    'La vérification du transfert correspond sur les deux appareils',
+  ); // [FR self-authored]
+  static const scanCode = Msg('Scan a code', 'Numériser un code'); // [FR self-authored]
+  static const cameraUnavailable = Msg(
+    'The camera couldn’t be opened. Paste the code instead.',
+    'La caméra n’a pas pu être ouverte. Collez plutôt le code.',
+  ); // [FR self-authored]
+  static const transferDone = Msg(
+    'This device now uses the same library key.',
+    'Cet appareil utilise maintenant la même clé de bibliothèque.',
+  ); // [FR self-authored]
+
   // Settings.
   static const appearance = Msg('Appearance', 'Apparence'); // [FR self-authored]
   static const themeSystem = Msg('Device', 'Appareil'); // [FR self-authored]
@@ -77,12 +173,13 @@ abstract final class LibraryCommon {
   static const themeDark = Msg('Dark', 'Sombre'); // [FR self-authored]
   static const language = Msg('Language', 'Langue'); // [FR self-authored]
   static const languageSystem = Msg('Device', 'Appareil'); // [FR self-authored]
-  static const storage = Msg('On this device', 'Sur cet appareil'); // [FR self-authored]
+  static const storage = Msg('Storage', 'Stockage'); // [FR self-authored]
   static const storageLine = Msg('{items} · {size}', '{items} · {size}'); // [FR self-authored]
-  // What shelf@2 stores for the library, as the core counts it.
+  // What shelf@2 stores for the library, as the core counts it. It may be
+  // on this device, the person's own server, or both.
   static const storedLine = Msg(
-    'Takes {stored} here (compressed; duplicates stored once)',
-    'Occupe {stored} ici (compressé; doublons gardés une seule fois)',
+    'Takes up {stored} after compression; duplicates stored once',
+    'Occupe {stored} après compression; doublons gardés une seule fois',
   ); // [FR self-authored]
   // The person's agreement, once, to keep a PNG as its pixels (ADR-0029,
   // decision 4): shown only where the device repacks images.
@@ -119,6 +216,10 @@ abstract final class LibraryCommon {
   static const ownUrlHint = Msg(
     'https://… or http:// on your own network',
     'https://… ou http:// sur votre propre réseau',
+  ); // [FR self-authored]
+  static const ownUrlHintWeb = Msg(
+    'https://… — a browser cannot use http://',
+    'https://… — un navigateur ne peut pas utiliser http://',
   ); // [FR self-authored]
   static const ownBucket = Msg('Bucket', 'Compartiment'); // [FR self-authored]
   static const ownPrefix = Msg('Folder', 'Dossier'); // [FR self-authored]

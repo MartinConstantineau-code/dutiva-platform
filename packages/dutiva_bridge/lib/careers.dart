@@ -5,12 +5,5 @@ library;
 
 export 'src/rust_careers/api/careers.dart';
 export 'src/rust_careers/api/core.dart'
-    show
-        AgentProposal,
-        AgentRun,
-        AgentSettings,
-        AgentStep,
-        Failure,
-        FailureKind,
-        SyncResult;
+    show AgentProposal, AgentRun, AgentSettings, AgentStep, Failure, FailureKind, SyncResult;
 export 'src/rust_careers/frb_generated.dart' show RustLibCareers;

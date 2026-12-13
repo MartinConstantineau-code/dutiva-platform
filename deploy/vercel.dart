@@ -175,6 +175,11 @@ Map<String, String> appHeaders(String app, {required bool page}) {
   // frames come along (ADR-0028, decision 6).
   final frames = "frame-src https://$modelHost.dutiva.ca${app == 'library' ? ' blob:' : ''}; ";
   final models = modelApps.contains(app) ? ' $modelHosts' : '';
+  // Library's `own` storage is the person's chosen HTTPS server, so no
+  // fixed host list can name it (ADR-0028, decision 14). Script sources
+  // stay first-party; this widens only where the already encrypted sealed
+  // objects may be sent or fetched.
+  final ownStorage = app == 'library' ? ' https:' : '';
   final eval = coreApps.contains(app) ? " 'unsafe-eval'" : '';
   return {
     'Content-Security-Policy':
@@ -186,7 +191,7 @@ Map<String, String> appHeaders(String app, {required bool page}) {
         "form-action 'self'; script-src 'self' 'wasm-unsafe-eval'$eval; "
         "worker-src 'self' blob:; manifest-src 'self'; style-src 'self' 'unsafe-inline'; "
         "font-src 'self' data:; img-src 'self' data: blob:; $frames$plays"
-        "connect-src 'self'$readsFiles$supabase$models; upgrade-insecure-requests",
+        "connect-src 'self'$readsFiles$supabase$models$ownStorage; upgrade-insecure-requests",
     'Cross-Origin-Opener-Policy': 'same-origin',
     'Cross-Origin-Embedder-Policy': 'require-corp',
     'Cross-Origin-Resource-Policy': 'same-origin',
@@ -249,10 +254,7 @@ Object? readJson(String path) {
   return f.existsSync() ? jsonDecode(f.readAsStringSync()) : null;
 }
 
-final bracketedIpv6Source = RegExp(
-  r'(?:^|\s)[a-z][a-z0-9+.-]*://\[',
-  caseSensitive: false,
-);
+final bracketedIpv6Source = RegExp(r'(?:^|\s)[a-z][a-z0-9+.-]*://\[', caseSensitive: false);
 
 /// CSP's host-source grammar cannot express an IPv6 literal; browsers
 /// ignore that one source. Keep a copied hosted policy from carrying one

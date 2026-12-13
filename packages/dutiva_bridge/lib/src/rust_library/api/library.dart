@@ -93,6 +93,9 @@ abstract class LibraryCore implements RustOpaqueInterface {
         bytes: bytes,
       );
 
+  /// Adopts a recovery code's key in this empty vault.
+  Future<void> shelfAdoptRecoveryCode({required String code});
+
   /// A book's chapters, from its whole file.
   Future<List<ShelfChapter>> shelfBookChapters({required List<int> bytes});
 
@@ -112,7 +115,7 @@ abstract class LibraryCore implements RustOpaqueInterface {
   Future<List<ShelfItem>> shelfDeleted();
 
   /// Reads one piece of an `own` item: the sealed bytes fetched from
-  /// the person's server, opened to the plaintext.
+  /// the person's server, still sealed for the app to validate and cache.
   /// `InvalidShelf` (`not_found`, `not_own`).
   Future<Uint8List> shelfFetch({required String id, required int index});
 
@@ -223,6 +226,14 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// Records that a recompacted chunk was written over its file.
   Future<void> shelfRecompactKept({required String name});
 
+  /// The library key encoded as the person's recovery code.
+  Future<String> shelfRecoveryCode();
+
+  /// Decodes a recovery code for the platform's key store before opening
+  /// a vault whose key was lost.
+  static Future<Uint8List> shelfRecoveryKeyBytes({required String code}) =>
+      RustLibLibrary.instance.api.crateApiLibraryLibraryCoreShelfRecoveryKeyBytes(code: code);
+
   /// Brings an item back from Recently deleted.
   Future<void> shelfRestore({required String id});
 
@@ -272,6 +283,16 @@ abstract class LibraryCore implements RustOpaqueInterface {
 
   /// An item's thumbnail (a JPEG), if it has one.
   Future<Uint8List?> shelfThumbnail({required String id});
+
+  /// Opens a transfer reply on the receiving device and adopts its key.
+  Future<void> shelfTransferAccept({required String offer});
+
+  /// Starts receiving the library key on this device; the code is the
+  /// receiving device's one-time invitation.
+  Future<String> shelfTransferBegin();
+
+  /// Wraps this device's library key for a receiving device's invitation.
+  Future<String> shelfTransferOffer({required String invitation});
 
   /// Changes an item's title, tags, notes and author.
   Future<ShelfItem> shelfUpdate({required String id, required ShelfEdit edit});

@@ -86,6 +86,15 @@ class Handler(BaseHTTPRequestHandler):
                 'referer': self.headers.get('Referer'),
             }
             self.send(200, b'ok')
+        elif self.path.startswith('/s3'):
+            self.server.s3_seen = {
+                'authorization': self.headers.get('authorization'),
+                'x_amz_date': self.headers.get('x-amz-date'),
+                'x_amz_content_sha256': self.headers.get('x-amz-content-sha256'),
+                'range': self.headers.get('range'),
+                'path': self.path,
+            }
+            self.send(200, b'abc', Access_Control_Allow_Origin='*')
         elif self.path == '/no-cors':
             self.send(200, b'no cors', Cross_Origin_Resource_Policy='cross-origin')
         elif self.path == '/large':
@@ -172,9 +181,10 @@ def evaluate(page, source_port):
       timeout: extras.timeout ?? 1000,
       requestId: thisRequestId,
       url,
-      method: 'POST',
-      headers: {authorization: 'Bearer fixture-only', 'content-type': 'text/plain'},
-      body,
+      method: extras.method ?? 'POST',
+      headers: extras.headers ?? {authorization: 'Bearer fixture-only', 'content-type': 'text/plain'},
+      body: extras.body === null ? undefined : (extras.body ?? body),
+      kind: extras.kind,
     });
     const poll = () => {
       if (Atomics.load(control, 0) !== 3) {
@@ -204,6 +214,16 @@ def evaluate(page, source_port):
   results.push(['response-limit', (await call(`${sourceUrl}/large`, {limit: 128})).failed === 1]);
   results.push(['timeout', (await call(`${sourceUrl}/slow`, {timeout: 20})).failed === 1]);
   results.push(['query-refused', (await call(`${sourceUrl}/direct?x=1`)).failed === 1]);
+  const s3 = await call(`${sourceUrl}/s3?list-type=2&prefix=x`, {
+    kind: 'request', method: 'GET', body: null,
+    headers: {
+      authorization: 'AWS4-HMAC-SHA256 Credential=fixture',
+      'x-amz-date': '20261212T000000Z',
+      'x-amz-content-sha256': '0'.repeat(64),
+      range: 'bytes=0-',
+    },
+  });
+  results.push(['s3-query-and-headers', s3.failed === 0 && s3.status === 200 && s3.body === 'abc', s3]);
   results.push(['fragment-refused', (await call(`${sourceUrl}/direct#x`)).failed === 1]);
   results.push(['userinfo-refused', (await call(`http://user@127.0.0.1:${sourceUrl.split(':').pop()}/direct`)).failed === 1]);
   results.push(['cors-refusal', (await call(`${otherUrl}/direct`)).failed === 1]);
@@ -286,6 +306,15 @@ def run(browser_name, executable=None):
             failures.append('redirect-target-contact')
         if any(name == 'cancel-transport' for name, ok, *raw in results if ok) and not source.cancel_aborted:
             failures.append('cancel-server-still-writeable')
+        s3_seen = getattr(source, 's3_seen', {})
+        if not (
+            s3_seen.get('path') == '/s3?list-type=2&prefix=x'
+            and s3_seen.get('authorization') == 'AWS4-HMAC-SHA256 Credential=fixture'
+            and s3_seen.get('x_amz_date') == '20261212T000000Z'
+            and s3_seen.get('x_amz_content_sha256') == '0' * 64
+            and s3_seen.get('range') == 'bytes=0-'
+        ):
+            failures.append('s3-headers-not-carried')
         print(json.dumps({'browser': browser_name, 'cases': len(results) + 1, 'failures': failures, 'raw': results[:1], 'targetContacts': len(contacts) + raw_contacts['count']}))
         return not failures
     finally:

@@ -107,7 +107,7 @@ class _NameDialogState extends State<_NameDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => AlertDialog.adaptive(
     title: Text(
       context.t(widget.current == null ? LibraryShelf.newCollection : LibraryShelf.rename),
     ),
@@ -146,6 +146,7 @@ class CollectionScreen extends StatefulWidget {
 
 class _CollectionScreenState extends State<CollectionScreen> {
   List<ShelfItem> _items = const [];
+  var _loadSerial = 0;
 
   @override
   void initState() {
@@ -161,8 +162,9 @@ class _CollectionScreenState extends State<CollectionScreen> {
   }
 
   Future<void> _load() async {
+    final serial = ++_loadSerial;
     final items = await widget.workspace.core.items(ShelfFilter(collection: widget.collectionId));
-    if (mounted) setState(() => _items = items);
+    if (mounted && serial == _loadSerial) setState(() => _items = items);
   }
 
   @override
@@ -193,8 +195,12 @@ class _CollectionScreenState extends State<CollectionScreen> {
                 destructive: true,
               );
               if (!yes || !context.mounted) return;
-              await w.deleteCollection(c.id);
-              if (context.mounted) Navigator.of(context).pop();
+              try {
+                await w.deleteCollection(c.id);
+                if (context.mounted) Navigator.of(context).pop();
+              } on Object catch (e) {
+                if (context.mounted) say(context, context.t(failureWords(e)));
+              }
             },
           ),
         ],

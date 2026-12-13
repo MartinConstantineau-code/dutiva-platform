@@ -19,5 +19,8 @@ Future<LibraryCore> openWebCore() async {
     restore: (dbPath, bytes) => LibraryCore.restoreVaultSnapshot(dbPath: dbPath, bytes: bytes),
     snapshot: (core) => core.vaultSnapshot(),
     changes: (core) => core.vaultChanges(),
+    // Library has no server-side escape for a mistaken reset: even an
+    // unreadable device copy is preserved for recovery, never forgotten.
+    preserveDeviceCopy: true,
   );
 }
