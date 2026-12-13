@@ -548,9 +548,11 @@ insert into public.comms_drafts (organization_id, subject, body_en) values (:'ma
 select pg_temp.eq(pg_temp.refused('update public.comms_drafts set status = ''sent_recorded''', '23514'), 'refused', 'recorded as sent needs its time');
 update public.comms_drafts set status = 'sent_recorded', recorded_at = now();
 select pg_temp.eq(pg_temp.code_of('update public.comms_drafts set status = ''draft'', recorded_at = null'), 'terminal_stage', 'a recorded draft stays recorded');
+set role service_role;
 select pg_temp.eq(pg_temp.refused(format(
   'insert into public.tasks (organization_id, title, source_type) values (%L, ''x'', ''filing'')', :'maple'),
   '23514'), 'refused', 'a task''s source is a type and an id');
+set role authenticated;
 select pg_temp.eq(pg_temp.refused(format(
   'insert into public.tasks (organization_id, title, status) values (%L, ''x'', ''overdue'')', :'maple'),
   '23514'), 'refused', 'overdue is derived, never stored');
@@ -890,16 +892,17 @@ select pg_temp.eq((select activated_at is null from public.plans where id = :'ac
 insert into public.plan_steps (organization_id, plan_id, position, title, offset_days)
   values (:'maple', :'activation_plan', 1, 'First', 0), (:'maple', :'activation_plan', 2, 'Second', 2);
 select id as activation_step from public.plan_steps where plan_id = :'activation_plan' and position = 1 \gset
--- An offline client may already have sent this step's task before the plan's
--- activation patch. The trigger fills only what is missing, never a duplicate.
-insert into public.tasks (organization_id, title, due_at, source_type, source_id)
-  values (:'maple', 'First', '2026-12-01T12:00:00Z', 'plan_step', :'activation_step');
+-- A member never writes the lineage themselves, even to help an offline
+-- activation along: the activation transaction derives every missing task.
+select pg_temp.eq(pg_temp.code_of(format(
+  'insert into public.tasks (organization_id, title, due_at, source_type, source_id) values (%L, ''First'', ''2026-12-01T12:00:00Z'', ''plan_step'', %L)',
+  :'maple', :'activation_step')), 'source_by_server', 'a member never types a task''s source');
 update public.plans set status = 'active', activation_start = '2026-12-01' where id = :'activation_plan';
 select pg_temp.eq((select count(*) from public.tasks t join public.plan_steps st on st.id = t.source_id
    where st.plan_id = :'activation_plan' and t.source_type = 'plan_step'), 2::bigint,
   'activation derives every missing task atomically');
 select pg_temp.eq((select count(*) from public.tasks where source_type = 'plan_step' and source_id = :'activation_step'),
-  1::bigint, 'and never duplicates one the client already wrote');
+  1::bigint, 'exactly once for its step');
 select pg_temp.eq((select due_at from public.tasks t join public.plan_steps st on st.id = t.source_id
    where st.plan_id = :'activation_plan' and st.position = 2), '2026-12-03 12:00:00+00'::timestamptz,
   'a derived task keeps the step''s activation date and offset');
@@ -931,6 +934,11 @@ select pg_temp.eq((select author_member_id from public.comms_drafts where subjec
 update public.comms_drafts set author_member_id = null where subject = 'Attribution';
 select pg_temp.eq((select author_member_id from public.comms_drafts where subject = 'Attribution'),
   :'mia_member'::uuid, 'nor cleared by hand');
+select pg_temp.eq(pg_temp.code_of(format(
+  'insert into public.comms_drafts (organization_id, subject, origin) values (%L, ''Forged Helm'', ''helm'')',
+  :'maple')), 'origin_by_server', 'a member never types Helm''s provenance');
+select pg_temp.eq(pg_temp.code_of('update public.comms_drafts set origin = ''helm'' where subject = ''Attribution'''),
+  'origin_by_server', 'nor takes it on later');
 insert into public.comms_log (organization_id, direction, logged_by_member_id)
   values (:'maple', 'outbound', :'pat_member');
 select pg_temp.eq((select logged_by_member_id from public.comms_log where direction = 'outbound'),

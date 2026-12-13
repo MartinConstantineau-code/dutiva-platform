@@ -21,8 +21,8 @@
      collide permanently at the immutable row's unique constraint, and its
      document's current-version pointer was a client write. The server now
      serializes numbering and derives the pointer in the insert transaction.
-   - Member-written attribution, a recurring task's lineage and a plan's
-     activation time were client-writable facts. They are server-derived or
+   - Member-written attribution, assistant and task provenance, a recurring task's
+     lineage and a plan's activation time were client-writable facts. They are server-derived or
      immutable to members now.
    - Long text and document/knowledge tags carried their bounds in the core
      alone. The database now carries the same ceilings. */
@@ -246,8 +246,7 @@ begin
     new.activated_at := now();
     new.activation_start := coalesce(new.activation_start, (timezone('utc', now()))::date);
 
-    -- Tasks already queued by an offline client satisfy their step; the
-    -- trigger fills every missing one. Either way the transition and the
+    -- The trigger fills every missing step's task. The transition and the
     -- derivation commit or roll back together.
     insert into public.tasks (
       organization_id, title, status, due_at, assignee_member_id,
@@ -512,6 +511,61 @@ create trigger tasks_recurrence_guard before insert or update of recurrence_of o
 
 revoke all on function ops_private.ops_task_recurrence_guard() from public, anon, authenticated, service_role;
 grant execute on function ops_private.ops_task_recurrence_guard() to authenticated, service_role;
+
+-- A task's source (`plan_step`, `workflow_run`, `filing`) is likewise the
+-- server's provenance. The activation and workflow RPCs write it inside
+-- their transactions; a member may carry it unchanged, never forge it.
+create or replace function ops_private.ops_task_source_guard()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if current_role = 'authenticated'
+     and ((tg_op = 'INSERT' and (new.source_type is not null or new.source_id is not null))
+          or (tg_op = 'UPDATE' and (new.source_type is distinct from old.source_type
+                                    or new.source_id is distinct from old.source_id))) then
+    raise exception 'source_by_server' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists tasks_source_guard on public.tasks;
+create trigger tasks_source_guard before insert or update of source_type, source_id on public.tasks
+  for each row execute function ops_private.ops_task_source_guard();
+
+revoke all on function ops_private.ops_task_source_guard() from public, anon, authenticated, service_role;
+grant execute on function ops_private.ops_task_source_guard() to authenticated, service_role;
+
+-- ── Assistant provenance is server-derived ───────────────────────────────
+
+-- `helm` means the server's assistant wrote the draft. A member may edit
+-- that draft, but may not mint or remove the provenance itself.
+create or replace function ops_private.ops_origin_guard()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if current_role = 'authenticated'
+     and ((tg_op = 'INSERT' and new.origin = 'helm')
+          or (tg_op = 'UPDATE' and new.origin is distinct from old.origin)) then
+    raise exception 'origin_by_server' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists plans_origin_guard on public.plans;
+create trigger plans_origin_guard before insert or update of origin on public.plans
+  for each row execute function ops_private.ops_origin_guard();
+drop trigger if exists comms_drafts_origin_guard on public.comms_drafts;
+create trigger comms_drafts_origin_guard before insert or update of origin on public.comms_drafts
+  for each row execute function ops_private.ops_origin_guard();
+
+revoke all on function ops_private.ops_origin_guard() from public, anon, authenticated, service_role;
+grant execute on function ops_private.ops_origin_guard() to authenticated, service_role;
 
 -- ── Member attribution is server-derived ─────────────────────────────────
 

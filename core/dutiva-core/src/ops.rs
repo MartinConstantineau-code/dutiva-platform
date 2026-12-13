@@ -611,6 +611,16 @@ impl Kind {
             // The server stamps when activation happened; the member chooses
             // only the start day.
             Self::Plan => &["created_by", "created_at", "updated_at", "activated_at"],
+            // Task provenance and recurrence lineage come from the server's
+            // activation, workflow and sweep transactions.
+            Self::Task => &[
+                "created_by",
+                "created_at",
+                "updated_at",
+                "source_type",
+                "source_id",
+                "recurrence_of",
+            ],
             _ => &["created_by", "created_at", "updated_at"],
         }
     }

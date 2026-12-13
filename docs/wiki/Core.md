@@ -1552,7 +1552,7 @@ children. Columns the server sets are never sent (`created_by`,
 `created_at`, `updated_at`; a commitment's `called`; an approval's
 requester, decider and time; a plan's activation time; an activity,
 draft, document version or decision journal entry's member attribution;
-a comms log's writer; a task's recurrence lineage). References to rows the same sync may only
+a comms log's writer; a task's source and recurrence lineage). References to rows the same sync may only
 just send (a document's current version, an entity's parent, a merged
 contact, a holding's deal) go in a second pass. A held row's patch keeps
 its nulls, so a field cleared here is cleared there. A plan step's place
