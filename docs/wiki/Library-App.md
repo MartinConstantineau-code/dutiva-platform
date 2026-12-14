@@ -36,6 +36,12 @@ It starts empty; no app ships a demo in any build.
   once the library key proves itself, then the fallback is no longer
   needed. The core holds the library key in memory and never writes it; a
   different key is refused (`wrong_key`) before anything is read.
+  Browser “start fresh” resets the vault snapshot and its store key but keeps
+  this same install's library key, so the recovery code the member was already
+  shown still matches the install. The sealed payload files do not survive as
+  readable library content: their metadata is gone with the vault, the fresh
+  shelf's orphan sweep removes their OPFS files before it finishes loading,
+  and a failed removal remains visible in Settings until it is cleaned up.
 - **Recovery and a second device** (ADR-0028, decision 3; the core's
   `shelf_key.rs`, the app's `key.dart`): agreeing to the first-use key
   notice shows the recovery code once, and Settings can show it again.
