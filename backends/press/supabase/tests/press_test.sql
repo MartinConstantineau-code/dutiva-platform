@@ -50,6 +50,7 @@ grant select, insert, update, delete on storage.buckets to anon, authenticated, 
 \ir ../migrations/0015_atomic_account_erasure.sql
 \ir ../migrations/0016_erasure_operation_receipts.sql
 \ir ../migrations/0017_chat_attachment_key_guard.sql
+\ir ../migrations/0018_external_processor_routes_off.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -746,5 +747,40 @@ drop table public.erasure_gap_probe;
 select public.press_erase_account('00000000-0000-0000-0000-000000000101', 'schema-gap@example.ca') ->> 'ok' as second_erasure \gset
 select pg_temp.eq(:'second_erasure', 'true'::text, 'erasure proceeds after the schema gap is removed');
 select pg_temp.eq((select count(*) from auth.users where id = '00000000-0000-0000-0000-000000000101'), 0::bigint, 'second erasure removes auth');
+
+
+-- External hosted/custom model processors stay impossible while consent is
+-- undefined; first-party local/self-hosted rows remain available.
+begin;
+set constraints all immediate;
+insert into public.ai_model_providers (id, provider_key, display_name, provider_type, status, base_url)
+values ('00000000-0000-0000-0000-00000000e101', 'press-guard-openai', 'guard openai', 'openai', 'active', 'https://example.invalid');
+select pg_temp.eq(pg_temp.refused(
+  $$insert into public.ai_model_routes (route_key, operation, provider_id, model_name, status)
+    values ('press_ai', 'chat', '00000000-0000-0000-0000-00000000e101', 'guard-model', 'active')$$,
+  'P0001'), 'refused'::text, 'Press: an active hosted model route is refused');
+insert into public.ai_model_routes (route_key, operation, provider_id, model_name, status)
+values ('press_ai', 'chat', '00000000-0000-0000-0000-00000000e101', 'guard-model', 'inactive');
+select pg_temp.eq(pg_temp.refused(
+  $$update public.ai_model_routes set status = 'active'
+     where provider_id = '00000000-0000-0000-0000-00000000e101'$$,
+  'P0001'), 'refused'::text, 'Press: enabling a hosted model route is refused');
+insert into public.ai_model_providers (id, provider_key, display_name, provider_type, status, base_url)
+values ('00000000-0000-0000-0000-00000000e102', 'press-guard-custom', 'guard custom', 'custom', 'active', 'https://example.invalid');
+select pg_temp.eq(pg_temp.refused(
+  $$insert into public.ai_model_routes (route_key, operation, provider_id, model_name, status)
+    values ('press_ai', 'chat', '00000000-0000-0000-0000-00000000e102', 'guard-model', 'active')$$,
+  'P0001'), 'refused'::text, 'Press: custom is not a first-party classification');
+insert into public.ai_model_providers (id, provider_key, display_name, provider_type, status, base_url)
+values ('00000000-0000-0000-0000-00000000e103', 'press-guard-selfhost', 'guard selfhost', 'self_hosted', 'active', 'https://example.invalid');
+insert into public.ai_model_routes (route_key, operation, provider_id, model_name, status)
+values ('press_ai', 'chat', '00000000-0000-0000-0000-00000000e103', 'guard-model', 'active');
+select pg_temp.eq(1, 1, 'Press: a first-party self-hosted route may be active');
+select pg_temp.eq(pg_temp.refused(
+  $$update public.ai_model_providers set provider_type = 'huggingface'
+     where id = '00000000-0000-0000-0000-00000000e103'$$,
+  'P0001'), 'refused'::text, 'Press: reclassifying an active first-party route as hosted is refused');
+select pg_temp.eq((select count(*) from public.ai_model_routes r join public.ai_model_providers p on p.id = r.provider_id where r.status = 'active' and p.status = 'active' and p.provider_type not in ('local','self_hosted')), 0::bigint, 'Press: no active external-processor route exists');
+rollback;
 
 \echo PRESS PASSED

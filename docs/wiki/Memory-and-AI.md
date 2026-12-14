@@ -198,6 +198,15 @@ those items.
   disclosure and consent copy before any activation, including whether a
   distinct Canadian-processor consent exception is ever permissible; until
   that is decided and written, the technical rule stays conservative.
+  Ops, Press and Sentinel also fail closed in the database while that
+  decision is unresolved: only providers explicitly classified `local` or
+  `self_hosted` may back an active Dutiva-managed route, and `custom` is
+  treated as external because those schemas already offer the explicit
+  `self_hosted` classification. HR does not yet have that unambiguous
+  provider-boundary schema: its `local`/`custom` rows are documented as
+  tenant-controlled OpenAI-compatible endpoints, so the exact first-party
+  versus external-processor boundary there remains the founder/legal
+  decision above. No hosted provider is activated by this rule.
 - **Cost control:** a model tier per route, prompt budgets, per-member
   and global spend caps that fail to a clear "try later" state, and
   token and cost telemetry per route, never message bodies. The Wellness

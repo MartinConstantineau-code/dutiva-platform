@@ -50,6 +50,7 @@ alter default privileges in schema public grant all on functions to anon, authen
 \ir ../migrations/0019_managed_plan_approval_authority.sql
 \ir ../migrations/0020_managed_erasure.sql
 \ir ../migrations/0021_risk_accept_operation_admission.sql
+\ir ../migrations/0022_external_processor_routes_off.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -852,3 +853,37 @@ select pg_temp.eq((select string_agg(p.proname, ' ' order by p.proname)
 -- ADR-0037 inert managed-authority schema, final migration state.
 \ir managed_protection_test.sql
 \ir managed_erasure_test.sql
+
+-- External hosted/custom model processors stay impossible while consent is
+-- undefined; first-party local/self-hosted rows remain available.
+begin;
+set constraints all immediate;
+insert into public.ai_model_providers (id, provider_key, display_name, provider_type, status, base_url)
+values ('00000000-0000-0000-0000-00000000e101', 'sentinel-guard-openai', 'guard openai', 'openai', 'active', 'https://example.invalid');
+select pg_temp.eq(pg_temp.refused(
+  $$insert into public.ai_model_routes (route_key, operation, provider_id, model_name, status)
+    values ('sentinel_ai', 'chat', '00000000-0000-0000-0000-00000000e101', 'guard-model', 'active')$$,
+  'P0001'), 'refused'::text, 'Sentinel: an active hosted model route is refused');
+insert into public.ai_model_routes (route_key, operation, provider_id, model_name, status)
+values ('sentinel_ai', 'chat', '00000000-0000-0000-0000-00000000e101', 'guard-model', 'inactive');
+select pg_temp.eq(pg_temp.refused(
+  $$update public.ai_model_routes set status = 'active'
+     where provider_id = '00000000-0000-0000-0000-00000000e101'$$,
+  'P0001'), 'refused'::text, 'Sentinel: enabling a hosted model route is refused');
+insert into public.ai_model_providers (id, provider_key, display_name, provider_type, status, base_url)
+values ('00000000-0000-0000-0000-00000000e102', 'sentinel-guard-custom', 'guard custom', 'custom', 'active', 'https://example.invalid');
+select pg_temp.eq(pg_temp.refused(
+  $$insert into public.ai_model_routes (route_key, operation, provider_id, model_name, status)
+    values ('sentinel_ai', 'chat', '00000000-0000-0000-0000-00000000e102', 'guard-model', 'active')$$,
+  'P0001'), 'refused'::text, 'Sentinel: custom is not a first-party classification');
+insert into public.ai_model_providers (id, provider_key, display_name, provider_type, status, base_url)
+values ('00000000-0000-0000-0000-00000000e103', 'sentinel-guard-selfhost', 'guard selfhost', 'self_hosted', 'active', 'https://example.invalid');
+insert into public.ai_model_routes (route_key, operation, provider_id, model_name, status)
+values ('sentinel_ai', 'chat', '00000000-0000-0000-0000-00000000e103', 'guard-model', 'active');
+select pg_temp.eq(1, 1, 'Sentinel: a first-party self-hosted route may be active');
+select pg_temp.eq(pg_temp.refused(
+  $$update public.ai_model_providers set provider_type = 'huggingface'
+     where id = '00000000-0000-0000-0000-00000000e103'$$,
+  'P0001'), 'refused'::text, 'Sentinel: reclassifying an active first-party route as hosted is refused');
+select pg_temp.eq((select count(*) from public.ai_model_routes r join public.ai_model_providers p on p.id = r.provider_id where r.status = 'active' and p.status = 'active' and p.provider_type not in ('local','self_hosted')), 0::bigint, 'Sentinel: no active external-processor route exists');
+rollback;
