@@ -847,6 +847,12 @@ mod tests {
         /// Next `push_checkin` outcomes; `None` = behave normally.
         #[cfg(feature = "checkin")]
         checkin_script: Mutex<VecDeque<Option<CoreError>>>,
+        /// Apply the next check-in write, then drop its response.
+        #[cfg(feature = "checkin")]
+        checkin_drop_response: Mutex<bool>,
+        /// Durable check-in content/mode operation receipts.
+        #[cfg(feature = "checkin")]
+        checkin_ops: Mutex<std::collections::BTreeSet<String>>,
         /// Mira's side: the stored messages (id, role, content, meta), and
         /// what the next reply streams (raw SSE text) or how it fails.
         #[cfg(feature = "mira")]
@@ -1834,31 +1840,52 @@ mod tests {
         }
 
         #[cfg(feature = "guide")]
-        fn push_day_mode(&self, _: &str, day: &str, mode: Option<&str>) -> Result<()> {
+        fn push_day_mode(
+            &self,
+            _: &str,
+            day: &str,
+            mode: Option<&str>,
+            operation_id: &str,
+        ) -> Result<()> {
+            if self.0.checkin_ops.lock().unwrap().contains(operation_id) {
+                return Ok(());
+            }
             let at = self.0.tick();
             let mut rows = self.0.checkins.lock().unwrap();
-            let row = rows
-                .entry(day.into())
-                .or_insert(crate::checkin::ServerCheckin {
-                    day: day.into(),
-                    mood: None,
-                    energy: None,
-                    sensory_load: None,
-                    mira_reads: None,
-                    note: None,
-                    day_mode: None,
-                    updated_at: at.clone(),
-                });
-            if mode.is_none()
-                && row.mood.is_none()
-                && row.energy.is_none()
-                && row.sensory_load.is_none()
-                && row.note.is_none()
-            {
-                return Err(CoreError::Rejected("check_violation".into()));
+            if mode.is_none() {
+                if let Some(row) = rows.get_mut(day) {
+                    let has_content = row.mood.is_some()
+                        || row.energy.is_some()
+                        || row.sensory_load.is_some()
+                        || row.note.is_some();
+                    if has_content {
+                        row.day_mode = None;
+                        row.updated_at = at;
+                    } else {
+                        rows.remove(day);
+                    }
+                }
+            } else {
+                let row = rows
+                    .entry(day.into())
+                    .or_insert(crate::checkin::ServerCheckin {
+                        day: day.into(),
+                        mood: None,
+                        energy: None,
+                        sensory_load: None,
+                        mira_reads: None,
+                        note: None,
+                        day_mode: None,
+                        updated_at: at.clone(),
+                    });
+                row.day_mode = mode.map(Into::into);
+                row.updated_at = at;
             }
-            row.day_mode = mode.map(Into::into);
-            row.updated_at = at;
+            self.0
+                .checkin_ops
+                .lock()
+                .unwrap()
+                .insert(operation_id.to_owned());
             Ok(())
         }
 
@@ -2552,44 +2579,63 @@ mod tests {
             if let Some(Some(e)) = self.0.checkin_script.lock().unwrap().pop_front() {
                 return Err(e);
             }
+            let drop_response =
+                std::mem::replace(&mut *self.0.checkin_drop_response.lock().unwrap(), false);
             let at = self.0.tick();
             let mut rows = self.0.checkins.lock().unwrap();
-            let mode = rows.get(&c.day).and_then(|r| r.day_mode.clone());
-            // The table's check: something must be logged.
-            if c.mood.is_none()
-                && c.energy.is_none()
-                && c.sensory_load.is_none()
-                && c.note.is_none()
-                && mode.is_none()
-            {
-                return Err(CoreError::Rejected("check_violation".into()));
+            let applied =
+                (|rows: &mut std::collections::BTreeMap<String, crate::checkin::ServerCheckin>| {
+                    if self.0.checkin_ops.lock().unwrap().contains(&c.operation_id) {
+                        return Ok(());
+                    }
+                    let mode = rows.get(&c.day).and_then(|r| r.day_mode.clone());
+                    // The table's check: something must be logged.
+                    if c.mood.is_none()
+                        && c.energy.is_none()
+                        && c.sensory_load.is_none()
+                        && c.note.is_none()
+                        && mode.is_none()
+                    {
+                        return Err(CoreError::Rejected("check_violation".into()));
+                    }
+                    rows.insert(
+                        c.day.clone(),
+                        crate::checkin::ServerCheckin {
+                            day: c.day.clone(),
+                            mood: c.mood,
+                            energy: c.energy,
+                            sensory_load: c.sensory_load,
+                            mira_reads: Some(c.mira_reads),
+                            note: c.note.clone(),
+                            day_mode: mode,
+                            updated_at: at,
+                        },
+                    );
+                    self.0
+                        .checkin_ops
+                        .lock()
+                        .unwrap()
+                        .insert(c.operation_id.clone());
+                    Ok(())
+                })(&mut rows);
+            if applied.is_ok() {
+                // As the real push: the row keeps the member's choice, and
+                // portal-embed is asked what Mira may read now (the day
+                // stands in for the server's row id).
+                #[cfg(feature = "journal")]
+                self.0.embeds.lock().unwrap().push((
+                    if c.mira_may_read {
+                        "index".into()
+                    } else {
+                        "revoke".into()
+                    },
+                    c.day.clone(),
+                ));
+                if drop_response {
+                    return Err(CoreError::Offline);
+                }
             }
-            rows.insert(
-                c.day.clone(),
-                crate::checkin::ServerCheckin {
-                    day: c.day.clone(),
-                    mood: c.mood,
-                    energy: c.energy,
-                    sensory_load: c.sensory_load,
-                    mira_reads: Some(c.mira_reads),
-                    note: c.note.clone(),
-                    day_mode: mode,
-                    updated_at: at,
-                },
-            );
-            // As the real push: the row keeps the member's choice, and
-            // portal-embed is asked what Mira may read now (the day
-            // stands in for the server's row id).
-            #[cfg(feature = "journal")]
-            self.0.embeds.lock().unwrap().push((
-                if c.mira_may_read {
-                    "index".into()
-                } else {
-                    "revoke".into()
-                },
-                c.day.clone(),
-            ));
-            Ok(())
+            applied
         }
 
         #[cfg(feature = "checkin")]
@@ -4036,6 +4082,73 @@ mod tests {
 
     #[cfg(feature = "guide")]
     #[test]
+    fn a_lost_checkin_response_does_not_overwrite_a_later_day_save() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .save_checkin("2026-11-11", None, None, Some("First"), None, true)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .save_checkin(
+                "2026-11-11",
+                None,
+                None,
+                Some("Before the drop"),
+                None,
+                true,
+            )
+            .unwrap();
+        *fake.checkin_drop_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        assert_eq!(
+            fake.checkins.lock().unwrap()["2026-11-11"].note.as_deref(),
+            Some("Before the drop")
+        );
+        *fake.checkin_drop_response.lock().unwrap() = false;
+
+        laptop.sync().unwrap();
+        laptop
+            .wellness()
+            .save_checkin("2026-11-11", None, None, Some("Later words"), None, true)
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.checkins.lock().unwrap()["2026-11-11"].note.as_deref(),
+            Some("Later words"),
+            "the retried earlier check-in admission must not overwrite the later one"
+        );
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn clearing_a_mode_only_day_removes_the_empty_server_row() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        phone
+            .wellness()
+            .set_day_mode("2026-11-12", Some("full"))
+            .unwrap();
+        phone.sync().unwrap();
+        assert!(fake.checkins.lock().unwrap().contains_key("2026-11-12"));
+
+        phone.wellness().set_day_mode("2026-11-12", None).unwrap();
+        phone.sync().unwrap();
+        assert!(
+            !fake.checkins.lock().unwrap().contains_key("2026-11-12"),
+            "clearing the only thing on the day must not leave or resurrect a mode"
+        );
+        assert!(phone.wellness().checkin("2026-11-12").unwrap().is_none());
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
     fn the_days_mode_goes_out_alone_and_keeps_the_words() {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
@@ -4069,8 +4182,8 @@ mod tests {
         );
         assert!(!here.pending_sync);
 
-        // A mode alone is a check-in; clearing it is refused by the table
-        // when nothing else was said, and the pull brings back the server's.
+        // A mode alone is a check-in. When clearing it leaves nothing
+        // else on the day, the server row goes too.
         phone
             .wellness()
             .set_day_mode("2026-11-12", Some("full"))
@@ -4078,16 +4191,7 @@ mod tests {
         phone.sync().unwrap();
         phone.wellness().set_day_mode("2026-11-12", None).unwrap();
         phone.sync().unwrap();
-        assert_eq!(
-            phone
-                .wellness()
-                .checkin("2026-11-12")
-                .unwrap()
-                .unwrap()
-                .day_mode
-                .as_deref(),
-            Some("full")
-        );
+        assert!(phone.wellness().checkin("2026-11-12").unwrap().is_none());
         assert!(matches!(
             phone.wellness().set_day_mode("2026-11-12", Some("manic")),
             Err(CoreError::InvalidCheckin)

@@ -523,7 +523,11 @@ impl Core {
                 // sync carries the gate, and portal-embed indexes or
                 // withdraws it. The per-entry choice stays as set.
                 db.conn.execute(
-                    "UPDATE checkins SET revision = revision + 1 WHERE mira_reads = 1",
+                    &format!(
+                        "UPDATE checkins SET revision = revision + 1,
+                           sync_op_id = {SQLITE_NEW_UUID}
+                         WHERE mira_reads = 1"
+                    ),
                     [],
                 )?;
             }

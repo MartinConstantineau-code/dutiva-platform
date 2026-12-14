@@ -679,8 +679,14 @@ pub trait Remote: Send + Sync {
     /// # Errors
     /// See the trait's error contract.
     #[cfg(feature = "guide")]
-    fn push_day_mode(&self, access_token: &str, day: &str, mode: Option<&str>) -> Result<()> {
-        let _ = (access_token, day, mode);
+    fn push_day_mode(
+        &self,
+        access_token: &str,
+        day: &str,
+        mode: Option<&str>,
+        operation_id: &str,
+    ) -> Result<()> {
+        let _ = (access_token, day, mode, operation_id);
         Err(crate::CoreError::Offline)
     }
 

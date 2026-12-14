@@ -288,13 +288,14 @@ before it touches the memory queue
 ([Core](Core.md#check-ins)): `portal_checkins` is live on Wellness's
 project, and a memory failure must not hold a check-in back.
 
-- **Push:** one PostgREST upsert per day on `portal_checkins`
-  (`on_conflict=user_id,day`, `Prefer: resolution=merge-duplicates`),
-  with `day`, `mood`, `energy`, `sensory_load`, `mira_reads` and `note`;
-  `user_id` defaults to the caller on the server. A merge writes only the columns sent, so the
-  day's mode stays as the member picked it. One row per day makes a
-  resend safe. The queue stops at the first day that cannot be
-  delivered; a refusal is kept and the queue moves on.
+- **Push:** `portal_checkin_sync_write` admits one day's `mood`,
+  `energy`, `sensory_load`, `mira_reads` and `note` with a durable
+  operation UUID. The server assigns `updated_at` and `sync_revision`;
+  device clocks are never compared. The day's mode stays as the member
+  picked it. If the response is lost, retrying the operation returns its
+  receipt rather than overwriting a later admission for the same day.
+  The queue stops at the first day that cannot be delivered; a refusal
+  is kept and the queue moves on.
 - **Mira's index:** after a save the core asks `portal-embed` to index
   the row, as the web does, so Mira can find the note (an empty note
   withdraws it) — or to withdraw it when the check-in is "Just me", as
@@ -310,9 +311,12 @@ After check-ins, a Wellness sync sends the queued day modes, then the
 field guide's lines and section switches, then pulls the guide
 ([Core](Core.md#the-field-guide)).
 
-- **Day modes:** one upsert on `portal_checkins` with only `day` and
-  `day_mode`, so the day's words are never resent with it. A refusal is
-  dropped and the pull brings back the server's mode.
+- **Day modes:** `portal_checkin_mode_write` admits only `day`,
+  `day_mode` and the mode queue's own durable operation UUID, so the
+  day's words are never resent with it. Clearing a mode on a day that
+  has content preserves the content; clearing a mode-only day removes
+  that otherwise empty row, and retrying the clear cannot remove a later
+  content row. Other member hard deletes of check-ins are refused.
 - **Lines:** an upsert by the device's id on `portal_guide_lines`
   (`on_conflict=id`, merge), with only the columns the app edits.
   Removing a line sends `archived_at`.

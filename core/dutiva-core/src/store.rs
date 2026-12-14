@@ -30,7 +30,7 @@ pub(crate) const SQLITE_NEW_UUID: &str = "lower(
 )";
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 53;
+const SCHEMA_VERSION: i64 = 54;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -184,6 +184,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0052_record_sync_operation_ids.sql"),
     // 53 — durable client operation identities for habit and tick sync
     include_str!("migrations/0053_habit_sync_operation_ids.sql"),
+    // 54 — durable client operation identities for check-in content and modes
+    include_str!("migrations/0054_checkin_sync_operation_ids.sql"),
 ];
 
 /// An open, unlocked database.

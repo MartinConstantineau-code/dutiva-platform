@@ -28,9 +28,10 @@ use rusqlite::{OptionalExtension, params};
 use serde::Deserialize;
 use time::format_description::well_known::Rfc3339;
 use time::{Date, OffsetDateTime};
+use uuid::Uuid;
 
 use crate::error::{CoreError, Result};
-use crate::store::Store;
+use crate::store::{SQLITE_NEW_UUID, Store};
 use crate::wellness_work::WellnessCoreRef;
 
 /// Check-ins the device keeps (twelve weeks, what the mood chart reads).
@@ -86,6 +87,8 @@ pub struct CheckinPush {
     pub mira_may_read: bool,
     /// Trimmed; none when empty.
     pub note: Option<String>,
+    /// Durable idempotence identity for this exact content revision.
+    pub operation_id: String,
 }
 
 /// One row of the server's `portal_checkins`, as read.
@@ -115,6 +118,14 @@ pub struct ServerCheckin {
 pub(crate) struct Queued {
     pub(crate) revision: i64,
     pub(crate) push: CheckinPush,
+}
+
+#[cfg(feature = "guide")]
+struct QueuedMode {
+    day: String,
+    revision: i64,
+    mode: Option<String>,
+    operation_id: String,
 }
 
 /// `YYYY-MM-DD`, and a real date.
@@ -186,14 +197,17 @@ impl Store {
     }
 
     fn save_checkin(&self, push: &CheckinPush) -> Result<()> {
+        let operation_id = Uuid::new_v4().to_string();
         self.conn.execute(
-            "INSERT INTO checkins (day, mood, energy, sensory_load, mira_reads, note, updated_at, revision)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 1)
+            "INSERT INTO checkins
+               (day, mood, energy, sensory_load, mira_reads, note, updated_at, revision, sync_op_id)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 1, ?8)
              ON CONFLICT (day) DO UPDATE SET
                mood = excluded.mood, energy = excluded.energy,
                sensory_load = excluded.sensory_load, mira_reads = excluded.mira_reads,
                note = excluded.note,
-               updated_at = excluded.updated_at, revision = revision + 1, error = NULL",
+               updated_at = excluded.updated_at, revision = revision + 1, error = NULL,
+               sync_op_id = excluded.sync_op_id",
             params![
                 push.day,
                 push.mood,
@@ -201,7 +215,8 @@ impl Store {
                 push.sensory_load,
                 push.mira_reads,
                 push.note,
-                now()
+                now(),
+                operation_id
             ],
         )?;
         Ok(())
@@ -209,9 +224,18 @@ impl Store {
 
     pub(crate) fn queued_checkins(&self) -> Result<Vec<Queued>> {
         let may_read = self.journey_allowed("mood_chart")?;
+        // Rows pulled from the server have no operation identity until the
+        // member changes them. Assign and persist one before the first send.
+        self.conn.execute(
+            &format!(
+                "UPDATE checkins SET sync_op_id = {SQLITE_NEW_UUID}
+                 WHERE revision > sent AND error IS NULL AND sync_op_id IS NULL"
+            ),
+            [],
+        )?;
         self.conn
             .prepare(
-                "SELECT revision, day, mood, energy, sensory_load, mira_reads, note FROM checkins
+                "SELECT revision, day, mood, energy, sensory_load, mira_reads, note, sync_op_id FROM checkins
                  WHERE revision > sent AND error IS NULL ORDER BY day",
             )?
             .query_map([], |r| {
@@ -226,6 +250,7 @@ impl Store {
                         mira_reads: reads,
                         mira_may_read: reads && may_read,
                         note: r.get(6)?,
+                        operation_id: r.get(7)?,
                     },
                 })
             })?
@@ -259,24 +284,39 @@ impl Store {
 
     #[cfg(feature = "guide")]
     fn set_day_mode(&self, day: &str, mode: Option<&str>) -> Result<()> {
+        let operation_id = Uuid::new_v4().to_string();
         self.conn.execute(
-            "INSERT INTO checkins (day, day_mode, updated_at, mode_revision)
-             VALUES (?1, ?2, ?3, 1)
+            "INSERT INTO checkins (day, day_mode, updated_at, mode_revision, mode_sync_op_id)
+             VALUES (?1, ?2, ?3, 1, ?4)
              ON CONFLICT (day) DO UPDATE SET day_mode = excluded.day_mode,
-               mode_revision = mode_revision + 1",
-            params![day, mode, now()],
+               mode_revision = mode_revision + 1, mode_sync_op_id = excluded.mode_sync_op_id",
+            params![day, mode, now(), operation_id],
         )?;
         Ok(())
     }
 
     #[cfg(feature = "guide")]
-    fn queued_modes(&self) -> Result<Vec<(String, i64, Option<String>)>> {
+    fn queued_modes(&self) -> Result<Vec<QueuedMode>> {
+        self.conn.execute(
+            &format!(
+                "UPDATE checkins SET mode_sync_op_id = {SQLITE_NEW_UUID}
+                 WHERE mode_revision > mode_sent AND mode_sync_op_id IS NULL"
+            ),
+            [],
+        )?;
         self.conn
             .prepare(
-                "SELECT day, mode_revision, day_mode FROM checkins
+                "SELECT day, mode_revision, day_mode, mode_sync_op_id FROM checkins
                  WHERE mode_revision > mode_sent ORDER BY day",
             )?
-            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+            .query_map([], |r| {
+                Ok(QueuedMode {
+                    day: r.get(0)?,
+                    revision: r.get(1)?,
+                    mode: r.get(2)?,
+                    operation_id: r.get(3)?,
+                })
+            })?
             .collect::<std::result::Result<_, _>>()
             .map_err(Into::into)
     }
@@ -412,6 +452,8 @@ impl WellnessCoreRef<'_> {
             // decided where the save is queued, under the journey switch.
             mira_may_read: mira_reads,
             note: note.map(str::to_owned),
+            // The store assigns the durable identity with the revision.
+            operation_id: String::new(),
         })?;
         db.checkin(day)?
             .ok_or_else(|| CoreError::Store("checkin_missing".into()))
@@ -465,20 +507,26 @@ impl WellnessCoreRef<'_> {
         #[cfg(feature = "guide")]
         let modes = self.db().queued_modes()?;
         #[cfg(feature = "guide")]
-        for (day, revision, mode) in modes {
-            let sent = match self
-                .remote
-                .push_day_mode(&session.access_token, &day, mode.as_deref())
-            {
+        for q in modes {
+            let sent = match self.remote.push_day_mode(
+                &session.access_token,
+                &q.day,
+                q.mode.as_deref(),
+                &q.operation_id,
+            ) {
                 Err(CoreError::SignedOut) => {
                     *session = self.renew(session)?;
-                    self.remote
-                        .push_day_mode(&session.access_token, &day, mode.as_deref())
+                    self.remote.push_day_mode(
+                        &session.access_token,
+                        &q.day,
+                        q.mode.as_deref(),
+                        &q.operation_id,
+                    )
                 }
                 other => other,
             };
             match sent {
-                Ok(()) | Err(CoreError::Rejected(_)) => self.db().mode_sent(&day, revision)?,
+                Ok(()) | Err(CoreError::Rejected(_)) => self.db().mode_sent(&q.day, q.revision)?,
                 Err(e) => return Err(e),
             }
         }
@@ -511,6 +559,7 @@ mod tests {
             mira_reads: true,
             mira_may_read: true,
             note: note.map(Into::into),
+            operation_id: "test-operation".into(),
         }
     }
 
@@ -602,6 +651,7 @@ mod tests {
             mira_reads: true,
             mira_may_read: true,
             note: None,
+            operation_id: String::new(),
         })
         .unwrap();
         db.save_checkin(&push("2026-11-10", Some(2), None)).unwrap();
@@ -621,6 +671,7 @@ mod tests {
             mira_reads: true,
             mira_may_read: true,
             note: None,
+            operation_id: String::new(),
         })
         .unwrap();
         assert_eq!(
@@ -650,6 +701,7 @@ mod tests {
             mira_reads: true,
             mira_may_read: true,
             note: None,
+            operation_id: String::new(),
         })
         .unwrap();
         let queued = db.queued_checkins().unwrap();
@@ -670,6 +722,7 @@ mod tests {
             mira_reads: false,
             mira_may_read: false,
             note: Some("mine only".into()),
+            operation_id: String::new(),
         })
         .unwrap();
         let c = db.checkin("2026-11-11").unwrap().unwrap();
@@ -685,6 +738,7 @@ mod tests {
             mira_reads: true,
             mira_may_read: true,
             note: Some("mine only".into()),
+            operation_id: String::new(),
         })
         .unwrap();
         let c = db.checkin("2026-11-11").unwrap().unwrap();
@@ -718,6 +772,7 @@ mod tests {
             mira_reads: false,
             mira_may_read: false,
             note: None,
+            operation_id: String::new(),
         })
         .unwrap();
         let mut again = server("2026-11-10", Some(3), None);
@@ -757,6 +812,7 @@ mod tests {
             mira_reads: true,
             mira_may_read: true,
             note: Some("mine".into()),
+            operation_id: String::new(),
         })
         .unwrap();
         let mut server_today = server("2026-11-11", Some(2), Some("low"));

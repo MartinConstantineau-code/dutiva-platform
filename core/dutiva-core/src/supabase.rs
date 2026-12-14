@@ -1467,17 +1467,18 @@ impl Remote for Supabase {
     ) -> Result<()> {
         let (status, body) = self.write(
             false,
-            "/rest/v1/portal_checkins?on_conflict=user_id,day&select=id",
+            "/rest/v1/rpc/portal_checkin_sync_write",
             access_token,
             &json!({
-                "day": checkin.day,
-                "mood": checkin.mood,
-                "energy": checkin.energy,
-                "sensory_load": checkin.sensory_load,
-                "mira_reads": checkin.mira_reads,
-                "note": checkin.note,
+                "p_operation_id": checkin.operation_id,
+                "p_day": checkin.day,
+                "p_mood": checkin.mood,
+                "p_energy": checkin.energy,
+                "p_sensory_load": checkin.sensory_load,
+                "p_mira_reads": checkin.mira_reads,
+                "p_note": checkin.note,
             }),
-            Some("resolution=merge-duplicates,return=representation"),
+            None,
         )?;
         match status {
             200..=299 => {
@@ -1491,7 +1492,7 @@ impl Remote for Supabase {
                 // (`mira_may_read`: the choice, and the mood chart's
                 // journey switch), so closing the chart withdraws the
                 // check-in without rewriting the choice.
-                if let Some(id) = body.get(0).and_then(|r| r["id"].as_str()) {
+                if let Some(id) = body["checkin_id"].as_str() {
                     let _ = self.write(
                         false,
                         "/functions/v1/portal-embed",
@@ -1513,13 +1514,23 @@ impl Remote for Supabase {
     // on `portal_checkins`, alone.
 
     #[cfg(feature = "guide")]
-    fn push_day_mode(&self, access_token: &str, day: &str, mode: Option<&str>) -> Result<()> {
+    fn push_day_mode(
+        &self,
+        access_token: &str,
+        day: &str,
+        mode: Option<&str>,
+        operation_id: &str,
+    ) -> Result<()> {
         let (status, body) = self.write(
             false,
-            "/rest/v1/portal_checkins?on_conflict=user_id,day",
+            "/rest/v1/rpc/portal_checkin_mode_write",
             access_token,
-            &json!({ "day": day, "day_mode": mode }),
-            Some("resolution=merge-duplicates,return=minimal"),
+            &json!({
+                "p_operation_id": operation_id,
+                "p_day": day,
+                "p_mode": mode,
+            }),
+            None,
         )?;
         write_status(status, &body)
     }
