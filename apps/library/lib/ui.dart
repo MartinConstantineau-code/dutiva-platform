@@ -15,6 +15,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
+import 'files.dart';
 
 /// True on Apple platforms, where Cupertino controls are the native ones.
 bool isCupertino(BuildContext context) =>
@@ -39,6 +40,7 @@ Msg failureWords(Object e) => switch (e) {
     LibraryRules.rejected[code] ??
         (code.startsWith('remote_') ? LibraryRules.rejectedRemote : LibraryCommon.failed),
   Failure(kind: FailureKind.offline) => LibraryCommon.offline,
+  ShelfFileDeleteFailure() => LibraryCommon.fileCleanupFailedBody,
   _ => LibraryCommon.failed,
 };
 

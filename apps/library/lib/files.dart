@@ -57,6 +57,12 @@ abstract interface class PlainOut {
   Future<bool> saveCopy(Stream<Uint8List> chunks, String mime, String name);
 }
 
+/// Sealed file deletion was attempted and retried, but at least one file
+/// still could not be removed. Library's orphan-file maintenance retries it.
+class ShelfFileDeleteFailure implements Exception {
+  const ShelfFileDeleteFailure();
+}
+
 /// This platform's sealed files.
 ShelfFiles shelfFiles() => platform.shelfFiles();
 
@@ -72,6 +78,12 @@ Future<bool?> storageKept() => platform.storageKept();
 class MemoryFiles implements ShelfFiles {
   final files = <String, Uint8List>{};
 
+  /// The test's one transient storage failure.
+  bool failNextDelete = false;
+
+  /// Files the test keeps failing to delete.
+  final blockedDeletes = <String>{};
+
   @override
   Future<void> put(String name, Uint8List bytes) async => files[name] = bytes;
 
@@ -85,7 +97,14 @@ class MemoryFiles implements ShelfFiles {
   }
 
   @override
-  Future<void> delete(String name) async => files.remove(name);
+  Future<void> delete(String name) async {
+    if (failNextDelete) {
+      failNextDelete = false;
+      throw StateError('delete failed');
+    }
+    if (blockedDeletes.contains(name)) throw StateError('delete blocked');
+    files.remove(name);
+  }
 
   @override
   Future<List<String>> names() async => files.keys.toList();

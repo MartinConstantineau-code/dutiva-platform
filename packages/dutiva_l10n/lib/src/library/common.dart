@@ -69,6 +69,16 @@ abstract final class LibraryCommon {
     'Install the app from the browser’s menu so the browser keeps it, and save a copy of anything you can’t lose.',
     'Installez l’application depuis le menu du navigateur pour qu’il la garde, et enregistrez une copie de ce que vous ne pouvez pas perdre.',
   );
+  static const fileCleanupFailed = Msg(
+    // [FR self-authored]
+    'Some encrypted files could not be removed yet',
+    'Certains fichiers chiffrés n’ont pas encore pu être supprimés',
+  );
+  static const fileCleanupFailedBody = Msg(
+    // [FR self-authored]
+    'The item is no longer in your library. Library will try to remove its encrypted files again when it maintains its files; you do not need to delete it again.',
+    'L’élément ne se trouve plus dans votre bibliothèque. La bibliothèque essaiera de supprimer ses fichiers chiffrés de nouveau lors de l’entretien de ses fichiers; vous n’avez pas à le supprimer de nouveau.',
+  );
   static const keyAgree = Msg('I understand', 'Je comprends'); // [FR self-authored]
 
   // Recovery and device transfer (ADR-0028, decision 3).

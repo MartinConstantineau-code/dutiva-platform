@@ -407,6 +407,20 @@ void main() {
     expect(find.text(LibraryCommon.notKept.en), findsOneWidget);
   });
 
+  testWidgets('unfinished sealed-file cleanup stays visible in settings', (tester) async {
+    final p = await pumpApp(tester, files: [('a.txt', text('secret'))]);
+    final item = p.workspace.items.single;
+    await p.workspace.delete(item);
+    p.files.blockedDeletes.addAll(p.files.files.keys);
+    await expectLater(p.workspace.deleteForever(item.id), throwsA(isA<ShelfFileDeleteFailure>()));
+    await tester.tap(find.text(LibraryCommon.settings.en).last);
+    await tester.pumpAndSettle();
+    final tile = find.byKey(const ValueKey('file-cleanup-failed'));
+    await tester.scrollUntilVisible(tile, -200, scrollable: screenScrollable());
+    expect(tile, findsOneWidget);
+    expect(find.text(LibraryCommon.fileCleanupFailed.en), findsOneWidget);
+  });
+
   testWidgets('keeping PNGs as pixels waits for the person, where the device repacks', (
     tester,
   ) async {
@@ -511,6 +525,45 @@ void main() {
     await tester.tap(find.text(LibraryCommon.settings.en).last);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('not-kept')), findsNothing);
+  });
+
+  test('a transient sealed-file delete failure is retried before deletion completes', () async {
+    final core = FakeCore();
+    final files = MemoryFiles();
+    final w = Workspace(core, files, FakeOut());
+    await w.add([XFile.fromData(Uint8List.fromList(text('secret')), name: 'a.txt', path: 'a.txt')]);
+    await w.refresh();
+    final item = w.items.single;
+    await w.delete(item);
+    files.failNextDelete = true;
+
+    await w.deleteForever(item.id);
+
+    expect(files.files, isEmpty);
+  });
+
+  test('a lasting sealed-file delete failure is honest and maintenance recovers it', () async {
+    final core = FakeCore();
+    final files = MemoryFiles();
+    final w = Workspace(core, files, FakeOut());
+    await w.add([XFile.fromData(Uint8List.fromList(text('secret')), name: 'a.txt', path: 'a.txt')]);
+    await w.refresh();
+    final item = w.items.single;
+    await w.delete(item);
+    files.blockedDeletes.addAll(files.files.keys);
+
+    await expectLater(w.deleteForever(item.id), throwsA(isA<ShelfFileDeleteFailure>()));
+    expect(files.files, isNotEmpty);
+    expect(w.fileCleanupFailed, isTrue);
+
+    await w.load();
+    expect(files.files, isNotEmpty);
+    expect(w.fileCleanupFailed, isTrue);
+
+    files.blockedDeletes.clear();
+    await w.load();
+    expect(files.files, isEmpty);
+    expect(w.fileCleanupFailed, isFalse);
   });
 
   test('a file no item owns is removed on open, and a kept one stays', () async {

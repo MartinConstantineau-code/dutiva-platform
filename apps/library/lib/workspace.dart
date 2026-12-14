@@ -105,13 +105,22 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   final _thumbs = <String, Uint8List?>{};
 
+  /// An orphan sealed file survived its deletion and its immediate retry.
+  /// Maintenance retries it whenever the shelf is opened or synced.
+  bool fileCleanupFailed = false;
+
   /// Removes what waited out Recently deleted, and any file no item needs
   /// (an import the app was closed in the middle of), then reads the shelf.
   Future<void> load() async {
-    for (final name in await core.sweep()) {
-      await files.delete(name);
+    // Expired trash is metadata-first too: once `core.sweep` removes those
+    // rows, its files are ordinary orphans for the same retryable sweep.
+    await core.sweep();
+    try {
+      await _sweepFiles();
+    } on ShelfFileDeleteFailure {
+      // Cleanup is still owed, but it must not lock the person out of the
+      // encrypted library. Settings carries the honest incomplete state.
     }
-    await _sweepFiles();
     await _ownQuiet();
     await _agentQuiet();
     await refresh();
@@ -119,9 +128,27 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   Future<void> _sweepFiles() async {
     final known = (await core.files()).toSet();
+    final failed = <String>[];
     for (final name in await files.names()) {
-      if (!known.contains(name)) await files.delete(name);
+      if (known.contains(name)) continue;
+      try {
+        await files.delete(name);
+      } on Object {
+        // Storage failures are often transient (a locked file, an OPFS
+        // interruption): try once more before telling the person.
+        try {
+          await files.delete(name);
+        } on Object {
+          failed.add(name);
+        }
+      }
     }
+    final stillFailed = failed.isNotEmpty;
+    if (fileCleanupFailed != stillFailed) {
+      fileCleanupFailed = stillFailed;
+      notifyListeners();
+    }
+    if (stillFailed) throw const ShelfFileDeleteFailure();
   }
 
   Future<void> refresh() async {
@@ -584,13 +611,21 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   }
 
   Future<void> deleteForever(String id) async {
-    for (final name in await core.deleteForever(id)) {
-      await files.delete(name);
+    await core.deleteForever(id);
+    // The core's rows are already gone, so every byte it named is now an
+    // orphan. The sweep is the retryable cleanup boundary; if it fails the
+    // file's presence remains the durable signal that cleanup is still owed.
+    Object? cleanupFailure;
+    try {
+      await _sweepFiles();
+    } on Object catch (e) {
+      cleanupFailure = e;
     }
     _pieces.remove(id);
     _thumbs.remove(id);
     unawaited(_ownQuiet());
     await refresh();
+    if (cleanupFailure != null) throw cleanupFailure;
   }
 
   Future<ShelfCollection> saveCollection(String? id, String name) async {

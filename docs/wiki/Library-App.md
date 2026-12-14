@@ -77,7 +77,14 @@ It starts empty; no app ships a demo in any build.
   build's JPEG or agreed PNG) is read whole and handed back by the core as
   the original file (`original`). A chunk is read as its whole file
   (recompaction may change its size). The browser's store is snapshotted whole every second
-  (`dutiva_web`), so file bytes never go in it.
+  (`dutiva_web`), so file bytes never go in it. Deleting for good is
+  metadata-first in the core, so a file that remains is the durable sign
+  that cleanup is still owed: the app retries a failed removal once at
+  once, again whenever it opens or syncs, never claims success while a
+  file remains, keeps the library openable, and carries a Settings
+  warning until the orphan sweep is clean. A browser removal failure is
+  propagated unless OPFS says the file is already absent; it is never
+  hidden as "already gone".
 - **Recompaction** (`Workspace.recompactNow`, every minute while the app
   is open): the app reports whether the device is charging and on an
   unmetered network (`device_state.dart`) and how long since the last
@@ -180,7 +187,10 @@ On a computer each place has an address and a tab title
   off until turned on. In a browser that hasn't
   promised to keep the site's storage (`navigator.storage.persisted()`,
   asked for on open), a warning says the browser may remove the library
-  when space runs low, and to install the app and save copies.
+  when space runs low, and to install the app and save copies. If sealed
+  file cleanup is incomplete, a second warning says the item is already
+  gone from the library, that its encrypted files will be retried by
+  maintenance, and that the person need not delete it again.
 
 Words are `package:dutiva_l10n/library.dart` (`LibraryCommon`,
 `LibraryShelf`, `LibraryRules`), all French marked `[FR self-authored]`
@@ -278,7 +288,7 @@ from the whole decrypted copy).
 
 ## Tests
 
-62 widget tests (`apps/library/test`, the matrix-expanded cases
+65 widget tests (`apps/library/test`, the matrix-expanded cases
 included) over `FakeCore` (an in-memory `CorePort` whose sealing is the
 identity) and `MemoryFiles`:
 every place at phone and laptop sizes, in English and French, light and
@@ -288,7 +298,10 @@ and their names; search; Recently deleted; settings; sizes and times in
 each language; the warning when the browser hasn't promised to keep
 the library; the key screen at each size, language and theme, the first-use
 recovery code, and recovery/transfer adoption persisting the platform key;
-a file no item owns removed on open; the PNG switch only
+a file no item owns removed on open; a transient final-delete file
+failure retried before completion, a lasting one reported without
+locking the library out and recovered by maintenance, with its Settings
+warning; the PNG switch only
 where the build repacks, in each language; a JPEG kept as JPEG XL read
 whole through the core; recompaction waiting for charging, an unmetered
 network and two idle minutes, writing and reporting what the core hands

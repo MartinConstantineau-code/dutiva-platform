@@ -84,6 +84,16 @@ class SettingsScreen extends StatelessWidget {
                       )
                     : const SizedBox.shrink(),
               ),
+              if (workspace.fileCleanupFailed)
+                ListTile(
+                  key: const ValueKey('file-cleanup-failed'),
+                  leading: Icon(
+                    LucideIcons.triangleAlert,
+                    color: DutivaTokens.of(context).status('partial'),
+                  ),
+                  title: Text(context.t(LibraryCommon.fileCleanupFailed)),
+                  subtitle: Text(context.t(LibraryCommon.fileCleanupFailedBody)),
+                ),
               if (workspace.settings?.canTransform ?? false)
                 SwitchListTile.adaptive(
                   key: const ValueKey('png-pixels'),
