@@ -19,7 +19,7 @@
  */
 import { execFile, execFileSync } from 'node:child_process'
 import { promisify } from 'node:util'
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -149,8 +149,18 @@ try {
   for (const f of readdirSync(dir)
     .filter((f) => f.endsWith('.sql') && !f.endsWith('.test.sql'))
     .sort()) {
+    const cutoverFixture = join(testsDir, 'memory_consent_cutover_fixture.sql')
+    const cutoverVerify = join(testsDir, 'memory_consent_cutover_verify.sql')
+    if (f === '20261207000000_portal_memory_consent_v2.sql' && existsSync(cutoverFixture)) {
+      process.stdout.write('loading memory consent cutover fixture\n')
+      psql(cutoverFixture)
+    }
     process.stdout.write(`applying ${f}\n`)
     psql(join(dir, f))
+    if (f === '20261207000000_portal_memory_consent_v2.sql' && existsSync(cutoverVerify)) {
+      process.stdout.write('running memory consent cutover verification\n')
+      psql(cutoverVerify)
+    }
   }
 
   for (const f of readdirSync(testDir)

@@ -12,7 +12,7 @@
  * Nothing here touches a real project.
  */
 import { execFile, execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -125,12 +125,23 @@ try {
     psql(join(testsDir, "local_shims.sql"));
   }
 
-  // 4. Every migration, in order.
+  // 4. Every migration, in order. Memory consent v2 is also verified
+  // against rows that existed before that migration, not only an empty schema.
   for (const f of readdirSync(migrationsDir)
     .filter((f) => f.endsWith(".sql"))
     .sort()) {
+    const cutoverFixture = join(testsDir, "memory_consent_cutover_fixture.sql");
+    const cutoverVerify = join(testsDir, "memory_consent_cutover_verify.sql");
+    if (f === "0041_memory_consent_v2.sql" && existsSync(cutoverFixture)) {
+      process.stdout.write("loading memory consent cutover fixture\n");
+      psql(cutoverFixture);
+    }
     process.stdout.write(`applying ${f}\n`);
     psql(join(migrationsDir, f));
+    if (f === "0041_memory_consent_v2.sql" && existsSync(cutoverVerify)) {
+      process.stdout.write("running memory consent cutover verification\n");
+      psql(cutoverVerify);
+    }
   }
 
   // 5. The enumeration suite.

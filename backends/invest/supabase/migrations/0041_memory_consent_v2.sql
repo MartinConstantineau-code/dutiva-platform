@@ -33,7 +33,19 @@ alter table public.invest_memory_items
 
 create sequence public.invest_memory_items_change_seq;
 alter table public.invest_memory_items
-  add column change_seq bigint not null default nextval('public.invest_memory_items_change_seq');
+  add column change_seq bigint;
+
+-- PostgreSQL rewrites a table for a volatile ADD COLUMN default such as
+-- nextval(). Add the column first, backfill existing rows as rows, then make
+-- the sequence the default. This keeps the production cutover from rewriting
+-- the whole memory table in one AccessExclusive operation; large-table timing
+-- still belongs in the deployment runbook because the backfill updates rows.
+update public.invest_memory_items
+   set change_seq = nextval('public.invest_memory_items_change_seq')
+ where change_seq is null;
+alter table public.invest_memory_items
+  alter column change_seq set default nextval('public.invest_memory_items_change_seq'),
+  alter column change_seq set not null;
 alter sequence public.invest_memory_items_change_seq
   owned by public.invest_memory_items.change_seq;
 create index invest_memory_items_change_seq_idx

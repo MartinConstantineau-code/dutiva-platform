@@ -260,10 +260,14 @@ memory changes after refreshing the cash ledger
     then `<prefix>_memory_v2_changes` after the cursor.
 
   Both backend repositories implement this shape in their memory consent
-  v2 migrations. Live deployment is not verified from this repo. A
-  database rule's `raise exception` arrives as code `P0001`; the core
-  reads the real code from its message. **The native path has not run
-  against a real project yet.**
+  v2 migrations. The migrations add `change_seq` without PostgreSQL's
+  volatile-default whole-table rewrite, backfill pre-v2 rows, and are
+  tested against rows that existed before the migration. Disposable
+  PostgREST evidence covers exact replay, altered-operation conflicts,
+  legacy positive consent failing closed and withdrawal. Live deployment
+  is not verified from this repo. A database rule's `raise exception`
+  arrives as code `P0001`; the core reads the real code from its message.
+  **The native path has not run against a real project yet.**
 - **A project without its vault yet:** PostgREST answers a missing
   table (`PGRST205`) or function (`PGRST202`) with a 404. The core reads
   that as `Server("vault_absent")` (`remote::VAULT_ABSENT`), never as a

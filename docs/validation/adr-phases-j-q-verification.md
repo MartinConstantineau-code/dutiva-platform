@@ -55,11 +55,24 @@ tombstone, stale positive operation rejection and current snapshot on
 receipt replay present in the apply RPC. Invest additionally gates
 positive operations on access entitlement. Legacy positive routes and
 direct insert/delete restrictions appear in each migration.
-No PostgreSQL/real client execution here. Required tests remain:
-old grant after newer withdrawal, exact vs changed receipt replay,
-delete/recreate, cross-owner denial, concurrent grant/withdraw/revoke-all,
-lost acknowledgement and client offline/rejected outbox reconciliation,
-retention/erasure and retrieval eligibility. No status promoted.
+
+2026-12-14 update: both migrations now avoid PostgreSQL's volatile-default
+table rewrite for `change_seq` (the column is added, existing rows are
+backfilled as rows, then the sequence default and NOT NULL constraint are
+installed). Disposable PostgreSQL 18 cutover fixtures now insert legacy
+mirrored memory rows before the v2 migration and verify after it that the
+founder-approved positive consent state remains retrieval-eligible, each
+old row gains a unique sequence at revision 0, a wrong observed revision
+is stale, and a correct versioned operation continues from the migrated
+revision. Full Invest (`264` RLS checks, `0` failed) and Wellness suites
+pass with that verification in the migration path. Live disposable
+PostgREST 14.1 RPC evidence in both products shows exact creation replay,
+altered-operation key conflict, legacy positive consent failing closed,
+and unconditional withdrawal clearing consent. Concurrent
+grant/withdraw/revoke-all races, erasure and client reconciliation remain
+covered by the existing suites. Production row counts, migration timing,
+production application and a real invited-member sync remain operational
+gates; no production migration or member data access was performed.
 
 ## L — inference and voice
 
