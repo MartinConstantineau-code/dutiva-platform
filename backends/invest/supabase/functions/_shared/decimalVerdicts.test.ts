@@ -137,3 +137,27 @@ Deno.test("goal achievement does not collapse distinct fixed-decimal values", ()
     "achieved",
   );
 });
+
+Deno.test("goal pace warnings do not collapse precise progress to zero", () => {
+  const baseline = "1000000000000000";
+  const target = "1000000000000000.000000000000000001";
+  assertEquals(Number(target) === Number(baseline), true);
+  const goal: InvestGoal = {
+    id: "g-pace",
+    userId: "u",
+    title: "Precise pace",
+    metric: "book_value",
+    op: "gte",
+    target,
+    baseline,
+    deadline: "2026-05-01T00:00:00Z",
+    status: "on_track",
+    evalDetail: null,
+    lastEvaluatedAt: "2026-01-01T12:00:00Z",
+    createdAt: "2026-01-01T00:00:00Z",
+  };
+  assertEquals(
+    evaluateGoal(goal, baseline, new Date("2026-01-31T00:00:00Z")).status,
+    "behind",
+  );
+});

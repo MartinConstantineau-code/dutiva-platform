@@ -107,28 +107,32 @@ export function evaluateGoal(goal: InvestGoal, observed: string | null, now: Dat
       } else {
         const daysLeft = (cutoff - now.getTime()) / 86_400_000;
         let behind = daysLeft <= GOAL_BEHIND_DAYS;
-        if (!behind && goal.lastEvaluatedAt !== null) {
+        if (!behind && goal.lastEvaluatedAt !== null && baseline !== null) {
           // materially behind pace: ≥25% of window gone, <50% expected progress
-          const baselineNum = baseline === null ? null : Number(baseline);
-          const targetNum = Number(goal.target);
-          const windowStart =
-            baselineNum !== null && Number.isFinite(baselineNum) && Number.isFinite(targetNum)
-              ? new Date(goal.createdAt)
-              : null;
-          if (windowStart && baselineNum !== null) {
-            const total = deadline.getTime() - windowStart.getTime();
-            const elapsed = now.getTime() - windowStart.getTime();
-            if (total > 0 && elapsed / total >= GOAL_BEHIND_PACE_FRACTION) {
+          const windowStart = new Date(goal.createdAt);
+          const total = deadline.getTime() - windowStart.getTime();
+          const elapsed = now.getTime() - windowStart.getTime();
+          try {
+            const pace = decDiv(String(elapsed), String(total));
+            if (
+              total > 0 &&
+              decCmp(pace, String(GOAL_BEHIND_PACE_FRACTION)) >= 0
+            ) {
               /* Pace is a heuristic warning, not the achievement verdict; the
-                 exact target comparison above is the verdict. */
-              const expected = baselineNum + (targetNum - baselineNum) * (elapsed / total);
-              const observedNum = Number(observed);
-              if (Number.isFinite(observedNum)) {
-                const progress = goal.op === "gte" ? observedNum - baselineNum : baselineNum - observedNum;
-                const needed = goal.op === "gte" ? expected - baselineNum : baselineNum - expected;
-                behind = needed > 0 && progress < needed * GOAL_BEHIND_PROGRESS_FRACTION;
-              }
+                 exact target comparison above is the verdict. Its arithmetic
+                 still uses fixed decimal digits because even that warning is
+                 a server-written state. */
+              const change = decMul(decSub(goal.target, baseline), pace);
+              const needed = goal.op === "gte" ? change : decMul(change, "-1");
+              const progress = goal.op === "gte"
+                ? decSub(observed, baseline)
+                : decSub(baseline, observed);
+              behind = decCmp(needed, "0") > 0 &&
+                decCmp(progress, decMul(needed, String(GOAL_BEHIND_PROGRESS_FRACTION))) < 0;
             }
+          } catch {
+            /* Malformed persisted decimals leave the pace warning unknown,
+               never evidence of being behind. */
           }
         }
         status = behind ? "behind" : "on_track";

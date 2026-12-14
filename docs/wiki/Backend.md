@@ -195,7 +195,9 @@ and price columns. Rule and goal verdicts compare those decimal strings
 exactly; a price, weight, cash value or target differing only below binary
 floating-point resolution still compares as a different number. Verdict
 `eval_detail` keeps the observed decimal as text, while display formatting
-may round it for the member. Rule sanitization and goal acceptance preserve
+may round it for the member. Goal pace warnings use the same fixed-decimal
+arithmetic even though they are heuristic warnings rather than achievement
+verdicts. Rule sanitization and goal acceptance preserve
 canonical decimal text and reject precision outside the representation.
 Whole-number JSONB criteria stay numeric because exact integers in the
 safe range survive both JSON and JavaScript without reinterpretation,
