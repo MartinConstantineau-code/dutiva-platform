@@ -313,7 +313,7 @@ class _HrAppState extends State<HrApp> {
             onAction: _useHere,
           ),
           WebVaultOpenFailure(:final vaultName) => _Message(
-            HrAccess.storeError,
+            FrameText.browserCopyNotOpened,
             recovery: VaultRecoveryButton(vaultName: vaultName),
           ),
           _ => const _Message(HrAccess.storeError),

@@ -727,10 +727,6 @@ abstract final class S {
     'This device’s copy couldn’t be opened. If reloading doesn’t open it, start fresh on this device.',
     'La copie de cet appareil n’a pas pu être ouverte. Si le rechargement ne l’ouvre pas, repartez à neuf sur cet appareil.',
   ); // [FR self-authored]
-  static const startFresh = Msg(
-    'Start fresh on this device',
-    'Repartir à neuf sur cet appareil',
-  ); // [FR self-authored]
   static const vaultPasskeyConfirm = Msg(
     'Your browser will ask you to save a passkey. After two unlocks, a compatible passkey can protect this browser’s saved copy of your portfolio. If you lose that passkey, you can recover only what has synced.',
     'Votre navigateur vous demandera d’enregistrer une clé d’accès. Après deux déverrouillages, une clé compatible peut protéger la copie de votre portefeuille enregistrée dans ce navigateur. Si vous perdez cette clé, seules les données synchronisées pourront être récupérées.',
@@ -746,10 +742,6 @@ abstract final class S {
   static const vaultPasskeyStillOn = Msg(
     'The lock is still on. Unlock with the passkey to turn it off.',
     'Le verrou est toujours activé. Déverrouillez avec la clé d’accès pour le désactiver.',
-  ); // [FR self-authored]
-  static const startFreshBody = Msg(
-    'Starting fresh erases only this device’s copy. Entries not yet synced will not reach the server; everything already synced returns after you sign in again.',
-    'Repartir à neuf efface seulement la copie sur cet appareil. Les mouvements pas encore synchronisés n’atteindront pas le serveur; tout ce qui est déjà synchronisé revient après la reconnexion.',
   ); // [FR self-authored]
   static const opening = Msg(
     'Waiting for this device’s key store. If your system asks to unlock it, do so to open your portfolio.',

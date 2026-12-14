@@ -226,7 +226,7 @@ class _OpsAppState extends State<OpsApp> {
             onAction: _useHere,
           ),
           WebVaultOpenFailure(:final vaultName) => _Message(
-            OpsCommon.storeError,
+            FrameText.browserCopyNotOpened,
             recovery: VaultRecoveryButton(vaultName: vaultName),
           ),
           _ => const _Message(OpsCommon.storeError),

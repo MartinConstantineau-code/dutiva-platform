@@ -614,6 +614,7 @@ class _BootError extends StatelessWidget {
     final msg = switch (error) {
       _NotConfigured() => S.errConfig,
       VaultOpenElsewhere() => S.errOpenElsewhere,
+      WebVaultOpenFailure() => FrameText.browserCopyNotOpened,
       Failure f => failureMessage(f),
       _ => S.errStore,
     };

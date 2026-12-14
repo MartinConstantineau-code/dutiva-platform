@@ -252,7 +252,7 @@ class _LibraryAppState extends State<LibraryApp> {
               onAction: widget.writeLibraryKey == null ? null : () => _recoverKey(context),
             ),
             WebVaultOpenFailure(:final vaultName) => _Message(
-              LibraryCommon.storeError,
+              FrameText.browserCopyNotOpened,
               recovery: VaultRecoveryButton(vaultName: vaultName),
             ),
             _ => const _Message(LibraryCommon.storeError),

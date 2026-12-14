@@ -5,7 +5,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dutiva_assistant/dutiva_assistant.dart';
 import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
-import 'package:dutiva_l10n/dutiva_l10n.dart' show CarryText;
+import 'package:dutiva_l10n/dutiva_l10n.dart' show CarryText, FrameText;
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_mira/dutiva_mira.dart';
@@ -223,7 +223,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text(S.errStore.en), findsOneWidget);
+    expect(find.text(FrameText.browserCopyNotOpened.en), findsOneWidget);
     expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
   });
 

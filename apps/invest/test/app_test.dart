@@ -15,6 +15,7 @@ import 'package:dutiva_invest/settings.dart';
 import 'package:dutiva_invest/plan_screen.dart';
 import 'package:dutiva_invest/today_screen.dart';
 import 'package:dutiva_invest/strings.dart';
+import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure;
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -1221,7 +1222,7 @@ void main() {
     expect(find.byKey(const ValueKey('app-locked')), findsNothing);
   });
 
-  testWidgets('an unopened device copy offers a confirmed fresh start', (tester) async {
+  testWidgets('an unopened browser copy offers a confirmed fresh start', (tester) async {
     tester.view.physicalSize = phone;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -1232,14 +1233,14 @@ void main() {
       InvestApp(boot: boot.future, prefs: prefs, resetDeviceCopy: () async => resets++),
     );
     await tester.pump();
-    boot.completeError(StateError('store did not open'));
+    boot.completeError(WebVaultOpenFailure(vaultName: 'invest', cause: 'store did not open'));
     await tester.pumpAndSettle();
-    expect(find.text(S.errStore.en), findsOneWidget);
+    expect(find.text(FrameText.browserCopyNotOpened.en), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('start-fresh')));
     await tester.pumpAndSettle();
-    expect(find.text(S.startFreshBody.en), findsOneWidget);
+    expect(find.textContaining('erases only this browser’s encrypted copy'), findsOneWidget);
     expect(resets, 0);
-    await tester.tap(find.widgetWithText(FilledButton, S.startFresh.en).last);
+    await tester.tap(find.text('Start fresh on this browser').last);
     await tester.pumpAndSettle();
     expect(resets, 1);
   });

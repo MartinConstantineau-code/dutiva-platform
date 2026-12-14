@@ -455,7 +455,7 @@ void main() {
     )..ignore();
     await tester.pumpWidget(LibraryApp(boot: boot, prefs: Prefs()));
     await tester.pumpAndSettle();
-    expect(find.text(LibraryCommon.storeError.en), findsOneWidget);
+    expect(find.text(FrameText.browserCopyNotOpened.en), findsOneWidget);
     expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
   });
 

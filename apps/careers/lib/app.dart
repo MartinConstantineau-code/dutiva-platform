@@ -271,7 +271,7 @@ class _CareersAppState extends State<CareersApp> {
             onAction: _useHere,
           ),
           WebVaultOpenFailure(:final vaultName) => _Message(
-            CareersCommon.storeError,
+            FrameText.browserCopyNotOpened,
             recovery: VaultRecoveryButton(vaultName: vaultName),
           ),
           _ => const _Message(CareersCommon.storeError),

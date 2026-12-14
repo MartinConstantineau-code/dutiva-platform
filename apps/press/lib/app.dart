@@ -226,7 +226,7 @@ class _PressAppState extends State<PressApp> {
             onAction: _useHere,
           ),
           WebVaultOpenFailure(:final vaultName) => _Message(
-            PressCommon.storeError,
+            FrameText.browserCopyNotOpened,
             recovery: VaultRecoveryButton(vaultName: vaultName),
           ),
           _ => const _Message(PressCommon.storeError),

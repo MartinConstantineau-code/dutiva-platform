@@ -225,7 +225,7 @@ class _SentinelAppState extends State<SentinelApp> {
             onAction: _useHere,
           ),
           WebVaultOpenFailure(:final vaultName) => _Message(
-            SentinelCommon.storeError,
+            FrameText.browserCopyNotOpened,
             recovery: VaultRecoveryButton(vaultName: vaultName),
           ),
           _ => const _Message(SentinelCommon.storeError),

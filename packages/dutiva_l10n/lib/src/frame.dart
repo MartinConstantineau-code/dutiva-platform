@@ -28,6 +28,13 @@ abstract final class FrameText {
   // [FR self-authored]
   static const settings = Msg('Settings', 'Paramètres');
 
+  /// The browser's encrypted copy could not open; recovery is a choice.
+  // [FR self-authored]
+  static const browserCopyNotOpened = Msg(
+    'This browser’s encrypted copy couldn’t be opened. If reloading doesn’t open it, you can start fresh. Anything not yet sent to the server, or kept only on this device, will be lost.',
+    'La copie chiffrée de ce navigateur n’a pas pu être ouverte. Si le rechargement ne l’ouvre pas, vous pouvez repartir à neuf. Tout ce qui n’a pas encore été envoyé au serveur, ou qui est conservé seulement sur cet appareil, sera perdu.',
+  );
+
   /// Confirmed recovery when the browser's encrypted copy cannot open.
   // [FR self-authored]
   static const startFreshBrowser = Msg(

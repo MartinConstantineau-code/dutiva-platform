@@ -21,7 +21,13 @@ import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_web/browser_bar.dart';
 import 'package:dutiva_web/web_vault.dart'
-    show VaultOpenElsewhere, VaultSaveWarning, WebVaultOpenFailure, resetWebVault, takeOverVault;
+    show
+        VaultOpenElsewhere,
+        VaultRecoveryButton,
+        VaultSaveWarning,
+        WebVaultOpenFailure,
+        resetWebVault,
+        takeOverVault;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -29,7 +35,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'adaptive.dart';
 import 'book.dart';
 import 'core_port.dart';
 import 'failures.dart';
@@ -367,12 +372,20 @@ class _InvestAppState extends State<InvestApp> {
         if (snap.hasError) {
           // The failure's type and message only: never keys or book data.
           debugPrint('invest: startup failed: ${snap.error.runtimeType}: ${snap.error}');
+          final recoveryVault = switch (snap.error) {
+            WebVaultOpenFailure(:final vaultName) => vaultName,
+            _ => null,
+          };
           final recovery = switch (snap.error) {
             WebVaultOpenFailure(:final vaultName) =>
               widget.resetDeviceCopy ?? () => resetWebVault(vaultName),
             _ => widget.resetDeviceCopy,
           };
-          return _BootError(error: snap.error!, resetDeviceCopy: recovery);
+          return _BootError(
+            error: snap.error!,
+            resetDeviceCopy: recovery,
+            vaultName: recovery == null ? null : recoveryVault ?? webVaultName,
+          );
         }
         if (!snap.hasData) return const _Opening();
         return _Root(
@@ -524,7 +537,11 @@ class _VaultUnlockState extends State<_VaultUnlock> {
               child: Text(context.t(S.unlock)),
             ),
             if (!_asking && widget.resetDeviceCopy != null)
-              _ResetDeviceCopyButton(reset: widget.resetDeviceCopy!),
+              VaultRecoveryButton(
+                vaultName: webVaultName,
+                primary: false,
+                reset: (_) => widget.resetDeviceCopy!(),
+              ),
           ],
         ),
       ),
@@ -573,15 +590,17 @@ class _OpeningState extends State<_Opening> {
 }
 
 class _BootError extends StatelessWidget {
-  const _BootError({required this.error, this.resetDeviceCopy});
+  const _BootError({required this.error, this.resetDeviceCopy, this.vaultName});
   final Object error;
   final Future<void> Function()? resetDeviceCopy;
+  final String? vaultName;
 
   @override
   Widget build(BuildContext context) {
     final msg = switch (error) {
       _NotConfigured() => S.errConfig,
       VaultOpenElsewhere() => S.errOpenElsewhere,
+      WebVaultOpenFailure() => FrameText.browserCopyNotOpened,
       Failure f => failureMessage(f),
       _ => S.errStore,
     };
@@ -602,52 +621,16 @@ class _BootError extends StatelessWidget {
                 ),
               ],
               if (resetDeviceCopy != null &&
+                  vaultName != null &&
                   error is! _NotConfigured &&
                   error is! VaultOpenElsewhere) ...[
                 const SizedBox(height: Space.lg),
-                _ResetDeviceCopyButton(reset: resetDeviceCopy!, primary: true),
+                VaultRecoveryButton(vaultName: vaultName!, reset: (_) => resetDeviceCopy!()),
               ],
             ],
           ),
         ),
       ),
     );
-  }
-}
-
-class _ResetDeviceCopyButton extends StatelessWidget {
-  const _ResetDeviceCopyButton({required this.reset, this.primary = false});
-
-  final Future<void> Function() reset;
-  final bool primary;
-
-  @override
-  Widget build(BuildContext context) {
-    const key = ValueKey('start-fresh');
-    final label = Text(context.t(S.startFresh));
-    Future<void> ask() async {
-      final ok = await confirm(
-        context,
-        title: context.t(S.startFresh),
-        body: context.t(S.startFreshBody),
-        confirmLabel: context.t(S.startFresh),
-        cancelLabel: context.t(S.cancel),
-        destructive: true,
-      );
-      if (!context.mounted || !ok) return;
-      Feel.warning();
-      try {
-        await reset();
-      } on VaultOpenElsewhere {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(context.t(S.errOpenElsewhere))));
-        }
-      }
-    }
-
-    return primary
-        ? FilledButton(key: key, onPressed: ask, child: label)
-        : TextButton(key: key, onPressed: ask, child: label);
   }
 }
