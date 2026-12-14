@@ -277,9 +277,13 @@ memory changes after refreshing the cash ledger
 ## Journey privacy
 
 For Wellness, `Core::sync` first reconciles the four journey-privacy
-switches on `portal_members`: a local change is pushed whole, otherwise
-the server's state is applied locally so every device and Mira's
-server-side context enforce the same consent.
+switches on `portal_members`. Each changed switch is admitted on its own
+through `portal_journey_privacy_write` with a durable operation UUID;
+the server assigns `journey_updated_at` and `journey_sync_revision`, so
+device clocks are never compared. If the response is lost, retrying the
+operation returns its receipt rather than reversing a later consent
+choice. Otherwise the server's state is applied locally so every device
+and Mira's server-side context enforce the same consent.
 
 ## Check-ins
 
@@ -363,8 +367,9 @@ After the guide, a Wellness sync sends and pulls, in order
 
 Each is queued by revision; a refusal is kept on the device, and what the
 device still holds is never overwritten by the pull. Journal pages, record
-items, habits, ticks, check-ins, day modes, guide lines and guide section
-switches also carry the operation UUID for the revision currently waiting,
+items, habits, ticks, check-ins, day modes, guide lines, guide section
+switches and journey-consent switches also carry the operation UUID for
+the revision currently waiting,
 while the server keeps those receipts in the shared
 `portal_member_sync_operations` ledger. During the client cutover, legacy
 direct PostgREST writes remain possible; server-side triggers replace

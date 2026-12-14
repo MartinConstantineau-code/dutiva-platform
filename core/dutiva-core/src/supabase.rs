@@ -1438,21 +1438,22 @@ impl Remote for Supabase {
     fn push_journey_privacy(
         &self,
         access_token: &str,
-        privacy: &crate::account::JourneyPrivacy,
+        part: &str,
+        allowed: bool,
+        operation_id: &str,
     ) -> Result<()> {
         let (status, body) = self.write(
-            true,
-            "/rest/v1/portal_members",
+            false,
+            "/rest/v1/rpc/portal_journey_privacy_write",
             access_token,
             &json!({
-                "journey_mood_chart": privacy.mood_chart,
-                "journey_milestones": privacy.milestones,
-                "journey_journal": privacy.journal,
-                "journey_patterns": privacy.patterns,
+                "p_operation_id": operation_id,
+                "p_part": part,
+                "p_allowed": allowed,
             }),
-            Some("return=minimal"),
+            None,
         )?;
-        write_status_any(status, &body)
+        write_status(status, &body)
     }
 
     // Check-ins: Wellness's `portal_checkins`, unique on (user_id, day);

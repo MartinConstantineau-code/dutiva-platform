@@ -841,6 +841,12 @@ mod tests {
         /// The server's journey switches on the member row.
         #[cfg(feature = "journal")]
         journey_privacy: Mutex<Option<crate::account::JourneyPrivacy>>,
+        /// Apply the next journey-consent write, then drop its response.
+        #[cfg(feature = "journal")]
+        journey_drop_response: Mutex<bool>,
+        /// Durable journey-consent operation receipts.
+        #[cfg(feature = "journal")]
+        journey_ops: Mutex<std::collections::BTreeSet<String>>,
         /// The server's `portal_checkins`, by day.
         #[cfg(feature = "checkin")]
         checkins: Mutex<std::collections::BTreeMap<String, crate::checkin::ServerCheckin>>,
@@ -2606,12 +2612,40 @@ mod tests {
         fn push_journey_privacy(
             &self,
             token: &str,
-            privacy: &crate::account::JourneyPrivacy,
+            part: &str,
+            allowed: bool,
+            operation_id: &str,
         ) -> Result<()> {
             if token != *self.0.token.lock().unwrap() {
                 return Err(CoreError::SignedOut);
             }
-            *self.0.journey_privacy.lock().unwrap() = Some(privacy.clone());
+            if !matches!(part, "mood_chart" | "milestones" | "journal" | "patterns") {
+                return Err(CoreError::InvalidCheckin);
+            }
+            if !self
+                .0
+                .journey_ops
+                .lock()
+                .unwrap()
+                .insert(operation_id.to_owned())
+            {
+                return Ok(());
+            }
+            let mut privacy = self.0.journey_privacy.lock().unwrap();
+            let mut state = privacy
+                .clone()
+                .unwrap_or_else(crate::account::JourneyPrivacy::all_allowed);
+            match part {
+                "mood_chart" => state.mood_chart = allowed,
+                "milestones" => state.milestones = allowed,
+                "journal" => state.journal = allowed,
+                "patterns" => state.patterns = allowed,
+                _ => return Err(CoreError::InvalidCheckin),
+            }
+            *privacy = Some(state);
+            if std::mem::replace(&mut *self.0.journey_drop_response.lock().unwrap(), false) {
+                return Err(CoreError::Offline);
+            }
             Ok(())
         }
 
@@ -7688,6 +7722,50 @@ mod tests {
                 .unwrap()
                 .values()
                 .all(|e| e.shared_at.is_none())
+        );
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_lost_journey_consent_response_does_not_reverse_a_later_choice() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone.set_journey_privacy("mood_chart", false).unwrap();
+        *fake.journey_drop_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        assert!(
+            !fake
+                .journey_privacy
+                .lock()
+                .unwrap()
+                .as_ref()
+                .unwrap()
+                .mood_chart
+        );
+        *fake.journey_drop_response.lock().unwrap() = false;
+
+        laptop.sync().unwrap();
+        laptop.set_journey_privacy("mood_chart", true).unwrap();
+        laptop.sync().unwrap();
+        assert!(
+            fake.journey_privacy
+                .lock()
+                .unwrap()
+                .as_ref()
+                .unwrap()
+                .mood_chart
+        );
+
+        phone.sync().unwrap();
+        assert!(
+            fake.journey_privacy
+                .lock()
+                .unwrap()
+                .as_ref()
+                .unwrap()
+                .mood_chart,
+            "the retried original withdrawal must not reverse the later consent choice"
         );
     }
 

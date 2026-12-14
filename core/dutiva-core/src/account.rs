@@ -41,6 +41,8 @@ use crate::remote::Session;
 #[cfg(feature = "journal")]
 use crate::store::SQLITE_NEW_UUID;
 use crate::store::Store;
+#[cfg(feature = "journal")]
+use uuid::Uuid;
 
 /// What "everything the member owns" means, table by table: the owner
 /// column(s) and the columns to take (the web's `EXPORT_PLAN`).
@@ -190,6 +192,18 @@ pub struct JourneyPrivacy {
     pub patterns: bool,
 }
 
+/// One queued journey-consent admission.
+pub(crate) struct QueuedJourneyPrivacy {
+    /// The switch (`mood_chart`, `milestones`, `journal`, or `patterns`).
+    pub part: String,
+    /// Whether Mira may read that part.
+    pub allowed: bool,
+    /// This device's revision of the switch.
+    pub revision: i64,
+    /// Durable idempotence identity for this exact revision.
+    pub operation_id: String,
+}
+
 impl JourneyPrivacy {
     /// Everything open, as before these switches existed.
     #[must_use]
@@ -229,12 +243,15 @@ impl Store {
         })
     }
 
-    /// Writes one switch, dirty until the server carries the same state.
+    /// Writes one switch, dirty until the server admits this exact revision.
     pub(crate) fn set_journey_gate(&self, part: &str, allowed: bool) -> Result<()> {
+        let operation_id = Uuid::new_v4().to_string();
         self.conn.execute(
-            "INSERT INTO journey_privacy (part, allowed, synced) VALUES (?1, ?2, 0)
-             ON CONFLICT (part) DO UPDATE SET allowed = excluded.allowed, synced = 0",
-            params![part, i64::from(allowed)],
+            "INSERT INTO journey_privacy (part, allowed, synced, revision, sync_op_id)
+             VALUES (?1, ?2, 0, 1, ?3)
+             ON CONFLICT (part) DO UPDATE SET allowed = excluded.allowed, synced = 0,
+               revision = revision + 1, sync_op_id = excluded.sync_op_id",
+            params![part, i64::from(allowed), operation_id],
         )?;
         Ok(())
     }
@@ -255,6 +272,42 @@ impl Store {
     pub(crate) fn mark_journey_privacy_synced(&self) -> Result<()> {
         self.conn
             .execute("UPDATE journey_privacy SET synced = 1", [])?;
+        Ok(())
+    }
+
+    /// One queued switch revision and its durable operation identity.
+    pub(crate) fn queued_journey_privacy(&self) -> Result<Vec<QueuedJourneyPrivacy>> {
+        self.conn.execute(
+            &format!(
+                "UPDATE journey_privacy SET sync_op_id = {SQLITE_NEW_UUID}
+                 WHERE synced = 0 AND sync_op_id IS NULL"
+            ),
+            [],
+        )?;
+        self.conn
+            .prepare(
+                "SELECT part, allowed, revision, sync_op_id FROM journey_privacy
+                 WHERE synced = 0 ORDER BY part",
+            )?
+            .query_map([], |r| {
+                Ok(QueuedJourneyPrivacy {
+                    part: r.get(0)?,
+                    allowed: r.get::<_, i64>(1)? == 1,
+                    revision: r.get(2)?,
+                    operation_id: r.get(3)?,
+                })
+            })?
+            .collect::<std::result::Result<_, _>>()
+            .map_err(Into::into)
+    }
+
+    /// Marks one revision admitted unless the member changed it again while
+    /// its network call was in flight.
+    pub(crate) fn journey_part_synced(&self, part: &str, revision: i64) -> Result<()> {
+        self.conn.execute(
+            "UPDATE journey_privacy SET synced = 1 WHERE part = ?1 AND revision = ?2",
+            params![part, revision],
+        )?;
         Ok(())
     }
 }
@@ -370,26 +423,30 @@ impl Core {
     #[cfg(feature = "journal")]
     pub(crate) fn sync_journey_privacy(&self, session: &mut Session) -> Result<()> {
         wellness(self)?;
-        let (dirty, privacy) = {
-            let db = self.db();
-            (db.journey_privacy_dirty()?, db.journey_privacy()?)
-        };
+        let dirty = self.db().journey_privacy_dirty()?;
         if dirty {
-            let pushed = self
-                .remote
-                .push_journey_privacy(&session.access_token, &privacy);
-            match pushed {
-                Err(CoreError::SignedOut) => {
-                    *session = self.renew(session)?;
-                    self.remote
-                        .push_journey_privacy(&session.access_token, &privacy)?;
+            let queued = self.db().queued_journey_privacy()?;
+            for queued_part in queued {
+                let pushed = self.remote.push_journey_privacy(
+                    &session.access_token,
+                    &queued_part.part,
+                    queued_part.allowed,
+                    &queued_part.operation_id,
+                );
+                match pushed {
+                    Err(CoreError::SignedOut) => {
+                        *session = self.renew(session)?;
+                        self.remote.push_journey_privacy(
+                            &session.access_token,
+                            &queued_part.part,
+                            queued_part.allowed,
+                            &queued_part.operation_id,
+                        )?;
+                    }
+                    other => other?,
                 }
-                other => other?,
-            }
-            // A tap during the push stays dirty for the next sync; only
-            // the state the server actually acknowledged is marked sent.
-            if self.db().journey_privacy()? == privacy {
-                self.db().mark_journey_privacy_synced()?;
+                self.db()
+                    .journey_part_synced(&queued_part.part, queued_part.revision)?;
             }
             return Ok(());
         }

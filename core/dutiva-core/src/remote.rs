@@ -453,9 +453,8 @@ pub trait Remote: Send + Sync {
         Ok(None)
     }
 
-    /// Writes the four journey-privacy switches together (Wellness).
-    /// They are one consent state: sending only one could reopen another
-    /// on a server whose writer is behind.
+    /// Admits one journey-privacy switch revision (Wellness) under its
+    /// durable operation identity.
     ///
     /// # Errors
     /// See the trait's error contract.
@@ -463,9 +462,11 @@ pub trait Remote: Send + Sync {
     fn push_journey_privacy(
         &self,
         access_token: &str,
-        privacy: &crate::account::JourneyPrivacy,
+        part: &str,
+        allowed: bool,
+        operation_id: &str,
     ) -> Result<()> {
-        let _ = (access_token, privacy);
+        let _ = (access_token, part, allowed, operation_id);
         Ok(())
     }
 
