@@ -27,19 +27,57 @@ pub fn parse_cash_amount(input: &str) -> Result<Decimal> {
         .unwrap_or(input)
         .trim();
     let cleaned = normalize_member_number(input, false).ok_or(CoreError::InvalidAmount)?;
-    let value = Decimal::from_str(&cleaned).map_err(|_| CoreError::InvalidAmount)?;
+    let value = parse_decimal_exact(&cleaned).ok_or(CoreError::InvalidAmount)?;
     if value <= Decimal::ZERO || value.scale() > 2 || value > MAX_CASH_ENTRY {
         return Err(CoreError::InvalidAmount);
     }
     Ok(value.normalize())
 }
 
-/// Parses a decimal the server sent (`numeric` cast to text). Exact; any scale.
+fn canonical_decimal_input(input: &str) -> Option<String> {
+    let (negative, unsigned) = input
+        .strip_prefix('-')
+        .or_else(|| input.strip_prefix('\u{2212}'))
+        .map_or((false, input), |rest| (true, rest));
+    let (whole, fraction) = unsigned
+        .split_once('.')
+        .map_or((unsigned, None), |(w, f)| (w, Some(f)));
+    if whole.is_empty()
+        || !whole.bytes().all(|b| b.is_ascii_digit())
+        || fraction.is_some_and(|f| f.is_empty() || !f.bytes().all(|b| b.is_ascii_digit()))
+        || unsigned.matches('.').count() > 1
+    {
+        return None;
+    }
+    let whole = whole.trim_start_matches('0');
+    let whole = if whole.is_empty() { "0" } else { whole };
+    let unsigned = fraction.map_or_else(|| whole.to_owned(), |f| format!("{whole}.{f}"));
+    Some(if negative {
+        format!("-{unsigned}")
+    } else {
+        unsigned
+    })
+}
+
+/// Parses exact fixed-precision decimal text. `rust_decimal` carries a
+/// 96-bit coefficient with at most 28 fractional places; text outside that
+/// representation is malformed for Dutiva, never rounded into a nearby
+/// number.
+fn parse_decimal_exact(input: &str) -> Option<Decimal> {
+    let input = input.trim();
+    let canonical = canonical_decimal_input(input)?;
+    let parsed = Decimal::from_str(input).ok()?;
+    (parsed.to_string() == canonical).then_some(parsed)
+}
+
+/// Parses a decimal the server sent (`numeric` cast to text). Exact, within
+/// the fixed-precision representation; anything else is rejected.
 ///
 /// # Errors
-/// [`CoreError::Server`] when the server sent something that is not a number.
+/// [`CoreError::Server`] when the server sent something that is not a number
+/// the fixed-precision contract can represent exactly.
 pub fn parse_server_decimal(input: &str) -> Result<Decimal> {
-    Decimal::from_str(input.trim()).map_err(|_| CoreError::Server("bad_decimal".into()))
+    parse_decimal_exact(input).ok_or_else(|| CoreError::Server("bad_decimal".into()))
 }
 
 /// Formats an amount for storage and the wire: plain decimal, two places.
@@ -128,7 +166,7 @@ pub(crate) fn normalize_member_number(input: &str, fractional: bool) -> Option<S
     feature = "press_workspace"
 ))]
 pub(crate) fn parse_member_decimal(input: &str) -> Option<Decimal> {
-    Decimal::from_str(&normalize_member_number(input, true)?).ok()
+    parse_decimal_exact(&normalize_member_number(input, true)?)
 }
 
 #[cfg(test)]
@@ -200,5 +238,29 @@ mod tests {
         let d = parse_server_decimal("1234.567890123456789").unwrap();
         assert_eq!(d.to_string(), "1234.567890123456789");
         assert_eq!(to_wire(parse_server_decimal("10").unwrap()), "10.00");
+        assert_eq!(
+            parse_server_decimal("001234.5000").unwrap().to_string(),
+            "1234.5000"
+        );
+        assert_eq!(
+            parse_server_decimal("79228162514264337593543950335")
+                .unwrap()
+                .to_string(),
+            "79228162514264337593543950335"
+        );
+    }
+
+    #[test]
+    fn decimals_beyond_fixed_precision_are_rejected_not_rounded() {
+        for bad in [
+            "150.123456789012345678901234567",
+            "79228162514264337593543950336",
+            "0.12345678901234567890123456789",
+            "1e3",
+            "1.",
+            ".1",
+        ] {
+            assert!(parse_server_decimal(bad).is_err(), "accepted {bad:?}");
+        }
     }
 }

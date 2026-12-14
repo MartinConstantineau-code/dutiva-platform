@@ -13,7 +13,6 @@
 use std::sync::LazyLock;
 
 use regex::Regex;
-use rust_decimal::prelude::ToPrimitive;
 use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 
@@ -523,12 +522,11 @@ pub(crate) fn check_json(
     }
     o.insert("bucket".into(), json!(c.bucket));
     o.insert("question".into(), json!(question));
-    // A level that reads as a number is kept as one.
+    // A level that reads as a number is decimal text on the wire; words
+    // stay words exactly as the member wrote them.
     let level = level.map(|l| {
         crate::money::parse_member_decimal(&l)
-            .and_then(|d| d.to_f64())
-            .filter(|f| f.is_finite())
-            .map_or_else(|| json!(l), crate::checkups::number_json)
+            .map_or_else(|| json!(l), crate::checkups::decimal_json)
     });
     for (k, v) in [
         ("label", label.map(Value::from)),
@@ -774,7 +772,7 @@ mod tests {
             json!({
                 "id": "c1", "bucket": "drift", "question": "Margin holds?", "questionFr": "Marge?",
                 "addedAt": "2026-01-01T00:00:00Z", "checkOn": "monthly", "driverId": "d1",
-                "metric": "Gross margin", "operator": "<", "threshold": 47.5,
+                "metric": "Gross margin", "operator": "<", "threshold": "47.5",
                 "persistence": "2_consecutive_quarters", "source": "earnings_release",
             })
         );

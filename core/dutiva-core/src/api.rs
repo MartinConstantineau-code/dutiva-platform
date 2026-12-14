@@ -1430,7 +1430,9 @@ mod tests {
                 #[cfg(feature = "checkups")]
                 "invest_goals" => {
                     let mut s = self.0.checkups.lock().unwrap();
-                    let target = row["target"].to_string();
+                    let target = row["target"]
+                        .as_str()
+                        .map_or_else(|| row["target"].to_string(), str::to_owned);
                     let deadline = row["deadline"].as_str().map(str::to_owned);
                     let g = if let Some(id) = id {
                         let g = s
@@ -6507,6 +6509,8 @@ mod tests {
             "invalid_date",
         );
         let g = core.invest().save_goal(&goal).unwrap();
+        let (_, sent_goal) = fake.own_writes.lock().unwrap().last().cloned().unwrap();
+        assert_eq!(sent_goal["target"], "50000");
         let v = core.invest().checkups("en", now).unwrap();
         let made = v.goals.iter().find(|x| x.id == g).unwrap();
         assert_eq!(
@@ -6912,8 +6916,8 @@ mod tests {
         let (_, sent) = fake.own_writes.lock().unwrap().last().cloned().unwrap();
         assert_eq!(sent["rules"][0]["type"], "signal");
         assert_eq!(sent["rules"][0]["severity"], "alert");
-        assert_eq!(sent["rules"][0]["value"], -5);
-        assert_eq!(sent["rules"][1]["value2"], 200.5);
+        assert_eq!(sent["rules"][0]["value"], "-5");
+        assert_eq!(sent["rules"][1]["value2"], "200.5");
         assert!(sent["rules"][0].get("value2").is_none());
         assert_eq!(
             sent["scope"],

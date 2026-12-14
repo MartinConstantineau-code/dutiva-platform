@@ -440,8 +440,13 @@ strings everywhere else.
   exponents, and misplaced separators (`"1,23,4"`).
 
 `parse_server_decimal` reads what the server sends (`numeric` cast to
-text) exactly, at any scale. `to_wire` writes a plain decimal with at
-least two places: storage and the wire use it.
+text) exactly within the core's fixed-precision representation (a 96-bit
+coefficient and at most 28 fractional places). Text outside that
+representation is rejected, never rounded into a nearby number. Signed
+member-typed decimals (prices, quantities, ratios and thresholds) follow
+the same exactness rule after their grouping and decimal-mark validation.
+`to_wire` writes a plain decimal with at least two places: storage and
+the wire use it.
 
 ## Errors
 
@@ -1115,8 +1120,9 @@ and the row the server kept is what lands on the device:
   one or a change, through `save-checks` as a question is: the
   question, deal-breaker or early warning, the driver it tests (one of
   the check-up's, `check_driver`), what it measures (120 characters),
-  the direction, the level (kept as a number when it reads as one) and
-  its unit, how long it must last, where it's reported, and the
+  the direction, the level (written as exact decimal text when it reads
+  as one; legacy JSON numbers still read) and its unit, how long it must
+  last, where it's reported, and the
   holder's own words for it. A cleared field goes; a changed question
   or label drops its French. Loosening a reached one needs a reason
   (`rewrite_reason_required`).
@@ -1128,8 +1134,8 @@ and the row the server kept is what lands on the device:
   question, a status's move, and which entries are marked.
 - **A goal** (`save_goal`, `delete_goal`; `invest_goals`): a title (200
   characters), one of six measures, at least or at most a target typed
-  either way, and an optional deadline. New criteria set it back to
-  `unscanned` until the daily check.
+  either way and written as exact decimal text, and an optional deadline.
+  New criteria set it back to `unscanned` until the daily check.
 - **A topic** (`save_topic`, `review_topic`, `delete_topic`;
   `invest_scan_items`): its theme, its effect, the tickers it touches
   (none: the whole portfolio; 50 at most) and a note (200 characters).
@@ -1139,7 +1145,8 @@ and the row the server kept is what lands on the device:
   watches (`{watchlist, symbols}`) and one to six conditions, each the
   server's rule model (`src/data/rules.ts`): one of seven measures,
   `lt`, `gt` or `between`, a number typed either way (`5,5`, `−3`,
-  `12 %`), and what the alert says (120 characters). A new condition is
+  `12 %`) and written as exact decimal text (legacy JSON numbers still
+  read), and what the alert says (120 characters). A new condition is
   a `signal` of severity `alert`, so it reaches Alerts, with its own id
   (`withRuleId`); a changed one keeps its id, so it doesn't fire again.
   Watching nothing is refused (`rule_scope`), unless every condition is
