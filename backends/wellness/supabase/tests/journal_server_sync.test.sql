@@ -57,9 +57,10 @@ select pg_temp.ok(
     where id = '00000000-0000-4000-8000-0000000000e1'),
   'a retried operation does not write a second time');
 select pg_temp.ok(
-  (select count(*) = 1 from public.portal_journal_sync_operations
+  (select count(*) = 1 from public.portal_member_sync_operations
     where user_id = '00000000-0000-4000-8000-0000000000d1'
-      and operation_id = '10000000-0000-4000-8000-000000000001'),
+      and operation_id = '10000000-0000-4000-8000-000000000001'
+      and coll = 'portal_journal_entries'),
   'the admission has one durable receipt');
 
 -- Another admission deletes the page.
@@ -193,7 +194,7 @@ select public.erase_member(
   '10000000-0000-4000-8000-0000000000e5'
 );
 select pg_temp.ok(
-  (select count(*) = 0 from public.portal_journal_sync_operations
+  (select count(*) = 0 from public.portal_member_sync_operations
     where user_id = '00000000-0000-4000-8000-0000000000d1'),
   'erasure removes journal operation receipts');
 select pg_temp.ok(

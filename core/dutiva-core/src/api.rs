@@ -885,6 +885,14 @@ mod tests {
         journal_ops: Mutex<std::collections::BTreeSet<String>>,
         #[cfg(feature = "journal")]
         journal_tombs: Mutex<std::collections::BTreeSet<String>>,
+        /// Apply the next record write, then drop its response.
+        #[cfg(feature = "journal")]
+        record_drop_response: Mutex<bool>,
+        /// Durable record operation receipts and delete-final tombstones.
+        #[cfg(feature = "journal")]
+        record_ops: Mutex<std::collections::BTreeSet<String>>,
+        #[cfg(feature = "journal")]
+        record_tombs: Mutex<std::collections::BTreeSet<String>>,
         #[cfg(feature = "journal")]
         record: Mutex<std::collections::BTreeMap<String, crate::record::RecordPush>>,
         #[cfg(feature = "journal")]
@@ -2009,12 +2017,33 @@ mod tests {
         #[cfg(feature = "journal")]
         fn push_record_item(&self, _: &str, i: &crate::record::RecordPush) -> Result<()> {
             let mut rows = self.0.record.lock().unwrap();
-            if i.deleted {
-                rows.remove(&i.id);
-            } else {
-                rows.insert(i.id.clone(), i.clone());
+            let drop_response =
+                std::mem::replace(&mut *self.0.record_drop_response.lock().unwrap(), false);
+            let applied =
+                (|rows: &mut std::collections::BTreeMap<String, crate::record::RecordPush>| {
+                    if self.0.record_ops.lock().unwrap().contains(&i.operation_id) {
+                        return Ok(());
+                    }
+                    if i.deleted {
+                        rows.remove(&i.id);
+                        self.0.record_tombs.lock().unwrap().insert(i.id.clone());
+                    } else {
+                        if self.0.record_tombs.lock().unwrap().contains(&i.id) {
+                            return Err(CoreError::Rejected("member_row_deleted".into()));
+                        }
+                        rows.insert(i.id.clone(), i.clone());
+                    }
+                    self.0
+                        .record_ops
+                        .lock()
+                        .unwrap()
+                        .insert(i.operation_id.clone());
+                    Ok(())
+                })(&mut rows);
+            if applied.is_ok() && drop_response {
+                return Err(CoreError::Offline);
             }
-            Ok(())
+            applied
         }
 
         #[cfg(feature = "journal")]
@@ -4714,6 +4743,35 @@ mod tests {
             "the retried original admission must not apply again after the delete"
         );
         assert_eq!(phone.wellness().journal_entries().unwrap(), Vec::new());
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_lost_record_write_response_does_not_resurrect_after_a_delete() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let item = phone
+            .wellness()
+            .add_record_item("medication", "Vitamin D", None, None)
+            .unwrap();
+
+        *fake.record_drop_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        assert!(fake.record.lock().unwrap().contains_key(&item));
+        *fake.record_drop_response.lock().unwrap() = false;
+
+        laptop.sync().unwrap();
+        laptop.wellness().remove_record_item(&item).unwrap();
+        laptop.sync().unwrap();
+        assert!(!fake.record.lock().unwrap().contains_key(&item));
+
+        phone.sync().unwrap();
+        assert!(
+            !fake.record.lock().unwrap().contains_key(&item),
+            "the retried original record admission must not apply again after the delete"
+        );
+        assert_eq!(phone.wellness().record_items().unwrap(), Vec::new());
     }
 
     #[cfg(feature = "journal")]

@@ -20,7 +20,7 @@ use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::error::{CoreError, Result};
-use crate::store::Store;
+use crate::store::{SQLITE_NEW_UUID, Store};
 use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::RecordItem;
@@ -49,6 +49,8 @@ pub struct RecordPush {
     pub mira_shared: bool,
     /// RFC 3339.
     pub created_at: String,
+    /// Durable idempotence identity for this exact revision.
+    pub operation_id: String,
     /// Removed: the server drops it.
     pub deleted: bool,
 }
@@ -116,12 +118,14 @@ impl Store {
     }
 
     fn change_item(&self, id: &str, set: &str, value: bool) -> Result<()> {
+        let operation_id = Uuid::new_v4().to_string();
         let n = self.conn.execute(
             &format!(
-                "UPDATE record_items SET {set} = ?2, revision = revision + 1, error = NULL
+                "UPDATE record_items SET {set} = ?2, revision = revision + 1, error = NULL,
+                   sync_op_id = ?3
                  WHERE id = ?1 AND deleted = 0"
             ),
-            params![id, value],
+            params![id, value, operation_id],
         )?;
         if n == 0 {
             return Err(CoreError::InvalidCheckin);
@@ -130,6 +134,15 @@ impl Store {
     }
 
     fn queued_items(&self) -> Result<Vec<Queued<RecordPush>>> {
+        // Rows pulled from the server have no operation identity until the
+        // member changes them. Assign and persist one before the first send.
+        self.conn.execute(
+            &format!(
+                "UPDATE record_items SET sync_op_id = {SQLITE_NEW_UUID}
+                 WHERE revision > sent AND error IS NULL AND sync_op_id IS NULL"
+            ),
+            [],
+        )?;
         // The milestones switch gates record events: what Mira may read
         // is the member's choice for the item, and the switch when the
         // item is an event. Other kinds keep their own switch alone.
@@ -137,7 +150,7 @@ impl Store {
         self.conn
             .prepare(
                 "SELECT revision, id, kind, title, note, occurred_on, mira_shared, created_at,
-                        deleted
+                        sync_op_id, deleted
                  FROM record_items WHERE revision > sent AND error IS NULL
                  ORDER BY created_at, id",
             )?
@@ -154,7 +167,8 @@ impl Store {
                         occurred_on: r.get(5)?,
                         mira_shared: shared && (kind != "event" || milestones),
                         created_at: r.get(7)?,
-                        deleted: r.get(8)?,
+                        operation_id: r.get(8)?,
+                        deleted: r.get(9)?,
                     },
                 })
             })?
@@ -268,13 +282,15 @@ impl WellnessCoreRef<'_> {
             return Err(CoreError::InvalidCheckin);
         }
         let id = Uuid::new_v4().to_string();
+        let operation_id = Uuid::new_v4().to_string();
         let now = OffsetDateTime::now_utc()
             .format(&time::format_description::well_known::Rfc3339)
             .unwrap_or_default();
         self.db().conn.execute(
-            "INSERT INTO record_items (id, kind, title, note, occurred_on, created_at, revision)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1)",
-            params![id, kind, title, note, day, now],
+            "INSERT INTO record_items
+               (id, kind, title, note, occurred_on, created_at, revision, sync_op_id)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1, ?7)",
+            params![id, kind, title, note, day, now, operation_id],
         )?;
         Ok(id)
     }

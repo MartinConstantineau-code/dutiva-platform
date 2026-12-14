@@ -18,8 +18,19 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::error::{CoreError, Result};
 
+/// SQL generating one UUID-shaped unique identity per row. Sync callers
+/// evaluate it once and store the result before the first server call;
+/// retries never generate it again.
+pub(crate) const SQLITE_NEW_UUID: &str = "lower(
+  substr(hex(randomblob(4)), 1, 8) || '-' ||
+  substr(hex(randomblob(2)), 1, 4) || '-' ||
+  substr(hex(randomblob(2)), 1, 4) || '-' ||
+  substr(hex(randomblob(2)), 1, 4) || '-' ||
+  substr(hex(randomblob(6)), 1, 12)
+)";
+
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 51;
+const SCHEMA_VERSION: i64 = 52;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -169,6 +180,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0050_journal_local_days.sql"),
     // 51 — durable client operation identities for journal sync
     include_str!("migrations/0051_journal_sync_operation_ids.sql"),
+    // 52 — durable client operation identities for Your record sync
+    include_str!("migrations/0052_record_sync_operation_ids.sql"),
 ];
 
 /// An open, unlocked database.

@@ -38,6 +38,8 @@ use crate::api::Core;
 use crate::error::{CoreError, Result};
 #[cfg(feature = "journal")]
 use crate::remote::Session;
+#[cfg(feature = "journal")]
+use crate::store::SQLITE_NEW_UUID;
 use crate::store::Store;
 
 /// What "everything the member owns" means, table by table: the owner
@@ -527,15 +529,21 @@ impl Core {
             }
             "journal" => {
                 db.conn.execute(
-                    "UPDATE journal_entries SET embed = 1, revision = revision + 1
-                     WHERE deleted = 0 AND shared_at IS NOT NULL",
+                    &format!(
+                        "UPDATE journal_entries SET embed = 1, revision = revision + 1,
+                           sync_op_id = {SQLITE_NEW_UUID}
+                         WHERE deleted = 0 AND shared_at IS NOT NULL"
+                    ),
                     [],
                 )?;
             }
             "milestones" => {
                 db.conn.execute(
-                    "UPDATE record_items SET revision = revision + 1
-                     WHERE deleted = 0 AND kind = 'event' AND mira_shared = 1",
+                    &format!(
+                        "UPDATE record_items SET revision = revision + 1,
+                           sync_op_id = {SQLITE_NEW_UUID}
+                         WHERE deleted = 0 AND kind = 'event' AND mira_shared = 1"
+                    ),
                     [],
                 )?;
             }
@@ -603,14 +611,20 @@ impl Core {
         let db = self.db();
         let tx = db.conn.unchecked_transaction()?;
         let pages = tx.execute(
-            "UPDATE journal_entries SET shared_at = NULL, embed = 1,
-               revision = revision + 1, error = NULL
-             WHERE deleted = 0 AND shared_at IS NOT NULL",
+            &format!(
+                "UPDATE journal_entries SET shared_at = NULL, embed = 1,
+                   revision = revision + 1, error = NULL,
+                   sync_op_id = {SQLITE_NEW_UUID}
+                 WHERE deleted = 0 AND shared_at IS NOT NULL"
+            ),
             [],
         )?;
         let items = tx.execute(
-            "UPDATE record_items SET mira_shared = 0, revision = revision + 1, error = NULL
-             WHERE deleted = 0 AND mira_shared = 1",
+            &format!(
+                "UPDATE record_items SET mira_shared = 0, revision = revision + 1, error = NULL,
+                   sync_op_id = {SQLITE_NEW_UUID}
+                 WHERE deleted = 0 AND mira_shared = 1"
+            ),
             [],
         )?;
         let checkins = tx.execute(

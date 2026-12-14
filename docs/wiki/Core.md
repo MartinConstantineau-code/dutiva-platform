@@ -143,7 +143,7 @@ the crate carries no domain rules and no binding-generator dependency.
 | `member_zone.rs` | `journal` or `trades` | The device's IANA time zone and calendar conversions through `jiff`: today's member-local day for a new journal page, and correct DST-aware year boundaries and fill years for Invest's realized-gains export. |
 | `journal.rs` | `journal` (with `habits`, `mira`) | Its exact-shape Sunday-letter record is re-exported from `dutiva-types`. Wellness's journal (private pages, each shared with Mira only when the member says, indexed or withdrawn through `portal-embed` with the next push; every waiting revision carries a durable sync-operation UUID for server admission) and the Sunday letter (one per ISO week, written by Mira on the server on a Sunday). Store migrations 8 and 51. See [The journal, the letter and Your record](#the-journal-the-letter-and-your-record). |
 | `account.rs` | `journal` | Your data: how many pages and record items Mira may read and stopping it all at once (on the device, withdrawn with the next sync), consent to services outside Canada (`cloud_ai_consent_at`, online), a copy of everything the member owns (the web's export plan, filtered by owner and read page by page past the server's 1,000-row ceiling, plus device-only memories, the device's own copy of their records, `on_this_device`, and whether the last sync went through), and erasing the account through `portal-account`. See [Your data](#your-data). |
-| `record.rs` | `journal` | Your record: conditions, medications, providers, treatments and events, each with its own switch for Mira; saved on the device, synced, listed whole in the provider notes. |
+| `record.rs` | `journal` | Your record: conditions, medications, providers, treatments and events, each with its own switch for Mira; saved on the device, synced with a durable operation UUID, listed whole in the provider notes. Store migrations 8 and 52. |
 | `reminders.rs` | `reminders` (with `journal`) | Reminders: the member's rhythm for one quiet daily push, as the web has it (`portal_notification_prefs`: check-in and habits switches, an `HH:MM` time, a weekday bitmask, a quiet week), where to reach a browser (`portal_push_subscriptions`: an `https` endpoint and its two keys), and where to reach a native device (`portal_device_tokens`: an `apns` or `fcm` token). The push carries no words; `portal-notify` sends only when something is still open. Online only; a malformed value is refused as `Rejected("invalid_reminder")` before anything is sent. |
 
 ## The `Core` API
@@ -738,8 +738,10 @@ caught up, and any failure is quiet.
 `record.rs` keeps Your record (`portal_health_items`): five kinds, a
 name, an optional note (the web's `detail.note`) and date. Its switch is
 for Mira only; the provider notes list every item, by kind, because they
-are the member's own document. Removing is final. Pages and items use
-`InvalidCheckin` for their refusals, as the day's other entries do.
+are the member's own document. Removing is final. Each waiting revision
+carries a durable operation UUID, and the server's admission receipt makes
+a retried lost response idempotent. Pages and items use `InvalidCheckin`
+for their refusals, as the day's other entries do.
 
 ## Your data
 

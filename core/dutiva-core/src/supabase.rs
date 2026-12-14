@@ -1766,23 +1766,22 @@ impl Remote for Supabase {
 
     #[cfg(feature = "journal")]
     fn push_record_item(&self, access_token: &str, i: &crate::record::RecordPush) -> Result<()> {
-        if i.deleted {
-            return self.delete_where(
-                access_token,
-                &format!("/rest/v1/portal_health_items?id=eq.{}", query_value(&i.id)),
-            );
-        }
         let (status, body) = self.write(
             false,
-            "/rest/v1/portal_health_items?on_conflict=id",
+            "/rest/v1/rpc/portal_record_sync_write",
             access_token,
             &json!({
-                "id": i.id, "kind": i.kind, "title": i.title,
-                "detail": i.note.as_ref().map(|n| json!({ "note": n })),
-                "occurred_on": i.occurred_on, "mira_shared": i.mira_shared,
-                "created_at": i.created_at,
+                "p_operation_id": i.operation_id,
+                "p_item_id": i.id,
+                "p_kind": i.kind,
+                "p_title": i.title,
+                "p_note": i.note,
+                "p_occurred_on": i.occurred_on,
+                "p_mira_shared": i.mira_shared,
+                "p_created_at": i.created_at,
+                "p_deleted": i.deleted,
             }),
-            Some("resolution=merge-duplicates,return=minimal"),
+            None,
         )?;
         write_status_any(status, &body)
     }

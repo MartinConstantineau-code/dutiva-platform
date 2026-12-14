@@ -27,7 +27,7 @@ use uuid::Uuid;
 
 use crate::days::JournalEntry;
 use crate::error::{CoreError, Result};
-use crate::store::Store;
+use crate::store::{SQLITE_NEW_UUID, Store};
 use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::Letter;
@@ -126,17 +126,6 @@ pub fn letter_week_key(day: Date) -> String {
     let (year, week, _) = sunday.to_iso_week_date();
     format!("{year}-W{week:02}")
 }
-
-/// SQL generating one UUID-shaped unique identity per row, for queued rows
-/// pulled before local operation identities existed. It is evaluated once and stored before
-/// the first server call; retries never generate it again.
-const SQLITE_NEW_UUID: &str = "lower(
-  substr(hex(randomblob(4)), 1, 8) || '-' ||
-  substr(hex(randomblob(2)), 1, 4) || '-' ||
-  substr(hex(randomblob(2)), 1, 4) || '-' ||
-  substr(hex(randomblob(2)), 1, 4) || '-' ||
-  substr(hex(randomblob(6)), 1, 12)
-)";
 
 impl Store {
     fn add_entry(&self, body: &str) -> Result<String> {

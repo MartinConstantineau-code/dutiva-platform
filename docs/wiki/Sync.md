@@ -341,17 +341,22 @@ After the guide, a Wellness sync sends and pulls, in order
   was edited) the push then calls `portal-embed` to index or revoke it. A
   delete revokes before admission. Pull: every page. Rows written before
   `local_day` existed keep it null rather than inventing a date.
-- **Record items:** an upsert by id on `portal_health_items` (the note as
-  `detail.note`); a removal deletes the row. Pull: every item.
+- **Record items:** `portal_record_sync_write` admits the kind, name, note
+  (stored as `detail.note`), optional date and Mira switch with a durable
+  operation UUID. The server assigns `updated_at` and `sync_revision`; a
+  delete is final and late retries return only their original receipt.
+  Pull: every item.
 
 Each is queued by revision; a refusal is kept on the device, and what the
-device still holds is never overwritten by the pull. Journal rows also carry
-the operation UUID for the revision currently waiting. During the journal
-client cutover, legacy direct PostgREST writes remain possible; server-side
-triggers replace caller-supplied stamps/revisions and write delete
-tombstones, but older clients do not provide the lost-response guarantee
-until they run the release containing the server-ordered operation. The
-Sunday letter is not queued: it is read, and on a Sunday written, online
+device still holds is never overwritten by the pull. Journal pages and
+record items also carry the operation UUID for the revision currently
+waiting, while the server keeps their receipts in the shared
+`portal_member_sync_operations` ledger. During the client cutover, legacy
+direct PostgREST writes remain possible; server-side triggers replace
+caller-supplied stamps/revisions and write delete tombstones, but older
+clients do not provide the lost-response guarantee until they run the
+release containing the server-ordered operations. The Sunday letter is not
+queued: it is read, and on a Sunday written, online
 (`portal_mira_letters`), and kept on the device once seen.
 
 Mira's conversation, the exercises and paths, and the community are not
