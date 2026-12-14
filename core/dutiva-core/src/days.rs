@@ -196,9 +196,29 @@ impl WellnessCoreRef<'_> {
         }
         let db = self.db();
         let mut entries: Vec<(String, JournalEntry)> = db
-            .journal_entries()?
+            .conn
+            .prepare(
+                "SELECT id, body, shared_at IS NOT NULL, created_at,
+                        revision > sent AND error IS NULL, local_day
+                 FROM journal_entries WHERE deleted = 0 ORDER BY created_at DESC, id",
+            )?
+            .query_map([], |r| {
+                let created_at: String = r.get(3)?;
+                let captured: Option<String> = r.get(5)?;
+                Ok((
+                    captured.or_else(|| local_day(&created_at, offset_minutes)),
+                    JournalEntry {
+                        id: r.get(0)?,
+                        body: r.get(1)?,
+                        shared_with_mira: r.get(2)?,
+                        created_at,
+                        pending_sync: r.get(4)?,
+                    },
+                ))
+            })?
+            .collect::<std::result::Result<Vec<_>, _>>()?
             .into_iter()
-            .filter_map(|e| local_day(&e.created_at, offset_minutes).map(|d| (d, e)))
+            .filter_map(|(day, e)| day.map(|d| (d, e)))
             .filter(|(d, _)| d.as_str() <= today)
             .collect();
         let mut days: Vec<String> = db

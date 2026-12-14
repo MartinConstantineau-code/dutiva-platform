@@ -1,0 +1,85 @@
+//! Member-local calendar rules, through the device's IANA time zone.
+//!
+//! A fixed current offset is not a calendar rule: it cannot represent a
+//! daylight-saving transition, and applying today's offset to an old instant
+//! rewrites the day the member saw then. The zone is resolved by the platform
+//! on devices and by `Intl` in the browser.
+
+use jiff::Timestamp;
+#[cfg(feature = "trades")]
+use jiff::civil::date;
+use jiff::tz::TimeZone;
+
+/// The device's IANA time zone, when the platform can identify it.
+pub(crate) fn system_zone() -> Option<TimeZone> {
+    TimeZone::try_system().ok()
+}
+
+/// Today's member-local calendar date in the device's zone.
+#[cfg(feature = "journal")]
+pub(crate) fn local_day_now() -> Option<String> {
+    Some(
+        Timestamp::now()
+            .to_zoned_datetime(system_zone()?)
+            .date()
+            .to_string(),
+    )
+}
+
+/// Midnight at the start of `year` and of the next year, in `zone`, as
+/// RFC 3339 timestamps. The zone's own rules decide the UTC instant; DST
+/// gaps do not occur at midnight in current IANA data, and compatible
+/// disambiguation is the documented behaviour if one ever does.
+#[cfg(feature = "trades")]
+pub(crate) fn year_bounds(year: i32, zone: &TimeZone) -> Option<(String, String)> {
+    let y = i16::try_from(year).ok()?;
+    let next = y.checked_add(1)?;
+    let start = zone
+        .to_zoned_datetime(date(y, 1, 1).at(0, 0, 0, 0))
+        .ok()?
+        .timestamp();
+    let end = zone
+        .to_zoned_datetime(date(next, 1, 1).at(0, 0, 0, 0))
+        .ok()?
+        .timestamp();
+    Some((start.to_string(), end.to_string()))
+}
+
+/// The member-local calendar year of a Unix timestamp in `zone`.
+#[cfg(feature = "trades")]
+pub(crate) fn year_at_unix_nanos(unix_nanos: i128, zone: &TimeZone) -> Option<i32> {
+    let zoned = Timestamp::from_nanosecond(unix_nanos)
+        .ok()?
+        .to_zoned_datetime(zone.clone());
+    Some(i32::from(zoned.year()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[cfg(feature = "trades")]
+    #[test]
+    fn year_bounds_follow_southern_dst() {
+        let zone = TimeZone::get("Australia/Sydney").unwrap();
+        let (start, end) = year_bounds(2026, &zone).unwrap();
+        assert_eq!(start, "2025-12-31T13:00:00Z");
+        assert_eq!(end, "2026-12-31T13:00:00Z");
+    }
+
+    #[cfg(feature = "trades")]
+    #[test]
+    fn year_at_unix_uses_the_date_in_the_zone() {
+        let zone = TimeZone::get("America/Toronto").unwrap();
+        // 2026-01-01T01:00Z is still New Year's Eve in Toronto.
+        let at = time::OffsetDateTime::parse(
+            "2026-01-01T01:00:00Z",
+            &time::format_description::well_known::Rfc3339,
+        )
+        .unwrap();
+        assert_eq!(
+            year_at_unix_nanos(at.unix_timestamp_nanos(), &zone),
+            Some(2025)
+        );
+    }
+}

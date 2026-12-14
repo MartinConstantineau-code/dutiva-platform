@@ -1921,6 +1921,7 @@ mod tests {
                     body: e.body.clone(),
                     shared_with_mira_at: e.shared_at.clone(),
                     created_at: e.created_at.clone(),
+                    local_day: e.local_day.clone(),
                     updated_at: e.updated_at.clone(),
                 })
                 .collect())
@@ -4543,13 +4544,33 @@ mod tests {
             ("A long week.", false, true)
         );
         phone.sync().unwrap();
-        // Written private: nothing asked of portal-embed.
+        // Written private: nothing asked of portal-embed. The write carries
+        // the member-local day captured when the page was written.
         assert_eq!(fake.embeds.lock().unwrap().clone(), Vec::new());
+        assert!(
+            fake.journal.lock().unwrap()[&page]
+                .local_day
+                .as_deref()
+                .is_some_and(|d| d.len() == 10)
+        );
         assert!(!phone.wellness().journal_entries().unwrap()[0].pending_sync);
         phone.wellness().share_journal_entry(&page, true).unwrap();
         phone.sync().unwrap();
         laptop.sync().unwrap();
         assert!(laptop.wellness().journal_entries().unwrap()[0].shared_with_mira);
+        let captured = fake.journal.lock().unwrap()[&page].local_day.clone();
+        let carried: Option<String> = {
+            let store = laptop.store.lock().unwrap();
+            store
+                .conn
+                .query_row(
+                    "SELECT local_day FROM journal_entries WHERE id = ?1",
+                    [&page],
+                    |r| r.get(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(carried, captured);
         // A shared entry edited is indexed again; unshared, withdrawn.
         laptop
             .wellness()
@@ -4609,6 +4630,42 @@ mod tests {
         let ahead = phone.wellness().your_days(&today, 7, 14 * 60).unwrap();
         assert!(ahead.iter().all(|d| d.day <= today));
         assert!(phone.wellness().your_days(&today, 7, 19 * 60).is_err());
+
+        // A captured day is immutable history: at UTC 02:30 a legacy row is
+        // November 11 at offset zero, while a row captured in the member's
+        // zone can remain November 10 after travel or a clock change.
+        let page = &phone.wellness().journal_entries().unwrap()[0].id.clone();
+        {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .execute(
+                    "UPDATE journal_entries SET created_at = '2026-11-11T02:30:00Z',
+                       local_day = '2026-11-10' WHERE id = ?1",
+                    [page],
+                )
+                .unwrap();
+        }
+        let days = phone.wellness().your_days("2026-11-11", 7, 0).unwrap();
+        assert!(
+            days.iter()
+                .any(|d| d.day == "2026-11-10" && d.entries.iter().any(|e| &e.id == page))
+        );
+        {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .execute(
+                    "UPDATE journal_entries SET local_day = NULL WHERE id = ?1",
+                    [page],
+                )
+                .unwrap();
+        }
+        let days = phone.wellness().your_days("2026-11-11", 7, 0).unwrap();
+        assert!(
+            days.iter()
+                .any(|d| d.day == "2026-11-11" && d.entries.iter().any(|e| &e.id == page))
+        );
     }
 
     #[cfg(feature = "journal")]

@@ -1739,7 +1739,8 @@ impl Remote for Supabase {
             access_token,
             &json!({
                 "id": e.id, "body": e.body, "shared_with_mira_at": e.shared_at,
-                "created_at": e.created_at, "updated_at": e.updated_at,
+                "created_at": e.created_at, "local_day": e.local_day,
+                "updated_at": e.updated_at,
             }),
             Some("resolution=merge-duplicates,return=minimal"),
         )?;
@@ -1758,7 +1759,7 @@ impl Remote for Supabase {
     fn fetch_journal(&self, access_token: &str) -> Result<Vec<crate::journal::ServerJournalEntry>> {
         self.get(
             "/rest/v1/portal_journal_entries?select=id,body,shared_with_mira_at,created_at,\
-             updated_at&order=created_at.desc",
+             local_day,updated_at&order=created_at.desc",
             access_token,
         )
     }

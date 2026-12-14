@@ -2945,7 +2945,8 @@ impl InvestCoreRef<'_> {
         let body = Body::read(&raw).ok_or_else(|| bad("unknown_field"))?;
         let total = self.portfolio()?.total.and_then(|t| t.parse::<f64>().ok());
         // Quiet hours keep the zone they were set in (A8.3): the device's.
-        let zone = iana_time_zone::get_timezone().ok();
+        let zone = crate::member_zone::system_zone()
+            .and_then(|z| z.iana_name().map(std::borrow::ToOwned::to_owned));
         let next = apply_edit(&body, op, path, value, at.date(), total, zone.as_deref())?;
         if next != body {
             let db = self.db();

@@ -33,6 +33,8 @@ mod error;
 pub(crate) mod host;
 #[cfg(feature = "lipsync")]
 pub mod lipsync;
+#[cfg(any(feature = "journal", feature = "trades"))]
+pub(crate) mod member_zone;
 pub mod money;
 
 /// Whether Dutiva's cloud AI answers. Off since 2026-11-28 (the founder);

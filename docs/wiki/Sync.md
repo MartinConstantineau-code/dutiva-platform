@@ -332,9 +332,11 @@ After the guide, a Wellness sync sends and pulls, in order
   another device needs the archived row to keep a past day's habit name —
   and the last 14 days of ticks.
 - **Journal pages:** an upsert by id on `portal_journal_entries` with the
-  words and `shared_with_mira_at`; when the sharing changed (or a shared
-  page was edited) the push then calls `portal-embed` to index or revoke
-  it. A delete revokes, then deletes the row. Pull: every page.
+  words, `shared_with_mira_at` and the immutable `local_day` captured when
+  the page was written; when the sharing changed (or a shared page was
+  edited) the push then calls `portal-embed` to index or revoke it. A
+  delete revokes, then deletes the row. Pull: every page. Rows written
+  before `local_day` existed keep it null rather than inventing a date.
 - **Record items:** an upsert by id on `portal_health_items` (the note as
   `detail.note`); a removal deletes the row. Pull: every item.
 

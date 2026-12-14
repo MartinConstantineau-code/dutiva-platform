@@ -46,6 +46,9 @@ pub struct JournalPush {
     pub shared_at: Option<String>,
     /// RFC 3339.
     pub created_at: String,
+    /// The member-local calendar day captured when the entry was written.
+    /// Null only for rows written before this contract existed.
+    pub local_day: Option<String>,
     /// RFC 3339.
     pub updated_at: String,
     /// Deleted: the server drops it.
@@ -71,6 +74,9 @@ pub struct ServerJournalEntry {
     pub shared_with_mira_at: Option<String>,
     /// RFC 3339.
     pub created_at: String,
+    /// The member-local calendar day captured when the entry was written.
+    #[serde(default)]
+    pub local_day: Option<String>,
     /// RFC 3339.
     pub updated_at: String,
 }
@@ -123,10 +129,11 @@ impl Store {
     fn add_entry(&self, body: &str) -> Result<String> {
         let id = Uuid::new_v4().to_string();
         let now = stamp(OffsetDateTime::now_utc());
+        let local_day = crate::member_zone::local_day_now();
         self.conn.execute(
-            "INSERT INTO journal_entries (id, body, created_at, updated_at, revision)
-             VALUES (?1, ?2, ?3, ?3, 1)",
-            params![id, body, now],
+            "INSERT INTO journal_entries (id, body, created_at, local_day, updated_at, revision)
+             VALUES (?1, ?2, ?3, ?4, ?3, 1)",
+            params![id, body, now, local_day],
         )?;
         Ok(id)
     }
@@ -149,7 +156,7 @@ impl Store {
         let may_read = self.journey_allowed("journal")?;
         self.conn
             .prepare(
-                "SELECT revision, id, body, shared_at, created_at, updated_at, deleted, embed
+                "SELECT revision, id, body, shared_at, created_at, local_day, updated_at, deleted, embed
                  FROM journal_entries WHERE revision > sent AND error IS NULL
                  ORDER BY created_at, id",
             )?
@@ -162,10 +169,11 @@ impl Store {
                         body: r.get(2)?,
                         shared_at: shared_at.clone(),
                         created_at: r.get(4)?,
-                        updated_at: r.get(5)?,
-                        deleted: r.get(6)?,
+                        local_day: r.get(5)?,
+                        updated_at: r.get(6)?,
+                        deleted: r.get(7)?,
                         mira_may_read: shared_at.is_some() && may_read,
-                        embed: r.get(7)?,
+                        embed: r.get(8)?,
                     },
                 })
             })?
@@ -199,13 +207,14 @@ impl Store {
                 continue;
             }
             tx.execute(
-                "INSERT INTO journal_entries (id, body, shared_at, created_at, updated_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT (id) DO NOTHING",
+                "INSERT INTO journal_entries (id, body, shared_at, created_at, local_day, updated_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (id) DO NOTHING",
                 params![
                     e.id,
                     e.body,
                     e.shared_with_mira_at,
                     e.created_at,
+                    e.local_day,
                     e.updated_at
                 ],
             )?;

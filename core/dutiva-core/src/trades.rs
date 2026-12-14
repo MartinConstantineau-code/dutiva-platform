@@ -609,16 +609,17 @@ fn refusal(body: &Value) -> CoreError {
 
 /// The year's realized gains on sales as the web's CSV
 /// (`PortfolioTools.tsx`, `exportCsv`): sells only, each against what a
-/// unit had cost before it, in the holder's calendar year (`now`'s
-/// offset).
-fn realized_csv(fills: &[ServerFill], now: OffsetDateTime) -> String {
+/// unit had cost before it, in the holder's IANA calendar year.
+fn realized_csv(fills: &[ServerFill], year: i32, zone: &jiff::tz::TimeZone) -> String {
     let mut rows =
         vec!["order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at".to_string()];
     let mut sells: Vec<&ServerFill> = fills
         .iter()
         .filter(|f| f.side.as_deref() == Some("sell") && f.avg_cost_at_fill.is_some())
         .filter(|f| {
-            instant(&f.filled_at).is_some_and(|t| t.to_offset(now.offset()).year() == now.year())
+            instant(&f.filled_at).is_some_and(|t| {
+                crate::member_zone::year_at_unix_nanos(t.unix_timestamp_nanos(), zone) == Some(year)
+            })
         })
         .collect();
     sells.sort_by(|a, b| a.filled_at.cmp(&b.filled_at).then_with(|| a.id.cmp(&b.id)));
@@ -1886,11 +1887,13 @@ impl InvestCoreRef<'_> {
     }
 
     /// This year's realized gains on sales as CSV text (the web's
-    /// `realized-pnl-<year>.csv`), in the holder's calendar year: `now`
-    /// with its offset (the device's clock, UTC, when empty).
+    /// `realized-pnl-<year>.csv`), in the holder's IANA calendar year. The
+    /// device's zone supplies the calendar rules; refusing to guess is safer
+    /// than silently exporting the wrong tax year.
     ///
     /// # Errors
-    /// [`CoreError::InvalidMessage`] for a bad time; a store failure.
+    /// [`CoreError::InvalidMessage`] for a bad time or unavailable time zone;
+    /// a store failure.
     pub(crate) fn realized_csv(&self, now: &str) -> Result<String> {
         self.trades_only()?;
         let now = if now.is_empty() {
@@ -1898,24 +1901,16 @@ impl InvestCoreRef<'_> {
         } else {
             OffsetDateTime::parse(now.trim(), &Rfc3339).map_err(|_| CoreError::InvalidMessage)?
         };
+        let zone = crate::member_zone::system_zone().ok_or(CoreError::InvalidMessage)?;
+        let year = crate::member_zone::year_at_unix_nanos(now.unix_timestamp_nanos(), &zone)
+            .ok_or(CoreError::InvalidMessage)?;
         // Only the explicitly seeded preview may export local sample rows.
         #[cfg(feature = "preview")]
         if self.db().meta_get("invest.preview")?.as_deref() == Some("1") {
-            return Ok(realized_csv(&self.db().fills()?, now));
+            return Ok(realized_csv(&self.db().fills()?, year, &zone));
         }
-        let start = Date::from_calendar_date(now.year(), time::Month::January, 1)
-            .map_err(|_| CoreError::InvalidMessage)?
-            .midnight()
-            .assume_offset(now.offset());
-        let end = Date::from_calendar_date(now.year() + 1, time::Month::January, 1)
-            .map_err(|_| CoreError::InvalidMessage)?
-            .midnight()
-            .assume_offset(now.offset());
-        let start = iso(start);
-        let end = iso(end);
-        if start.is_empty() || end.is_empty() {
-            return Err(CoreError::InvalidMessage);
-        }
+        let (start, end) =
+            crate::member_zone::year_bounds(year, &zone).ok_or(CoreError::InvalidMessage)?;
         let fills =
             self.trades_online(|token, _| self.remote.fetch_realized_fills(token, &start, &end))?;
         for f in &fills {
@@ -1931,7 +1926,7 @@ impl InvestCoreRef<'_> {
                 return Err(CoreError::Server("bad_realized_fill".into()));
             }
         }
-        Ok(realized_csv(&fills, now))
+        Ok(realized_csv(&fills, year, &zone))
     }
 }
 
@@ -2317,14 +2312,36 @@ mod tests {
             ),
             fill("f4", "o4", "sell", "1", "10", "5", "2025-06-01T10:00:00Z"),
         ];
-        let now = OffsetDateTime::parse("2026-12-31T23:30:00-05:00", &Rfc3339).unwrap();
-        let csv = realized_csv(&fills, now);
+        let zone = jiff::tz::TimeZone::get("America/Toronto").unwrap();
+        let csv = realized_csv(&fills, 2026, &zone);
         assert_eq!(
             csv,
             "order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at\r\n\
              o1,2,40,30,20.00,2026-03-01T10:00:00Z\r\n\
              o3,1,10,12.5,-2.50,2027-01-01T03:00:00Z\r\n"
         );
+    }
+
+    #[test]
+    fn the_csv_year_boundary_follows_iana_dst_rules() {
+        // Sydney is UTC+11 on New Year's Day but UTC+10 in June. A fixed
+        // current winter offset would put this sale in the wrong tax year.
+        let fills = vec![
+            fill("f1", "o1", "sell", "1", "10", "8", "2025-12-31T13:30:00Z"),
+            fill(
+                "f2",
+                "o2",
+                "sell",
+                "1",
+                "10",
+                "8",
+                "2025-12-31T12:59:59.999999999Z",
+            ),
+        ];
+        let zone = jiff::tz::TimeZone::get("Australia/Sydney").unwrap();
+        let csv = realized_csv(&fills, 2026, &zone);
+        assert!(csv.contains("\no1,"), "{csv}");
+        assert!(!csv.contains("\no2,"), "{csv}");
     }
 
     #[test]

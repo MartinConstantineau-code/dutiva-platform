@@ -139,7 +139,8 @@ the crate carries no domain rules and no binding-generator dependency.
 | `calls.rs` | `portfolio` + `tally` | Invest's calls ([ADR-0036](../adr/0036-invest-calls.md)): the server's live stances, reasons, entry and exit levels, sizing and placement, benchmark marks, scorecard rows and research themes, read through `invest-ai` on every sync and kept for offline reading. The core stores and renders them; it never computes one. Store migration 37. Ideas remain in Tally's review inbox; asking for ideas and editing themes go through `invest-ai`. |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
 | `habits.rs` | `habits` (with `sync`) | Its exact-shape habit record is re-exported from `dutiva-types`. Wellness's habits, "small kindnesses": added, ticked on a day, each with a low-battery version, archived on remove; saved on the device, queued by revision, synced (habits before ticks) and pulled for the last fortnight. Store migration 6. See [Habits and your days](#habits-and-your-days). |
-| `days.rs` | `habits` (with `sync`) | Today's glance (the last seven days: check-ins, habits kept, mood and energy averages in tenths, this month's low-battery days) and "Your days" (earlier days with a check-in, a habit kept or a journal entry, and today for its entries, each entry on the member's own day), from the device. |
+| `days.rs` | `habits` (with `sync`) | Today's glance (the last seven days: check-ins, habits kept, mood and energy averages in tenths, this month's low-battery days) and "Your days" (earlier days with a check-in, a habit kept or a journal entry, and today for its entries, each entry on its captured member-local day), from the device. |
+| `member_zone.rs` | `journal` or `trades` | The device's IANA time zone and calendar conversions through `jiff`: today's member-local day for a new journal page, and correct DST-aware year boundaries and fill years for Invest's realized-gains export. |
 | `journal.rs` | `journal` (with `habits`, `mira`) | Its exact-shape Sunday-letter record is re-exported from `dutiva-types`. Wellness's journal (private pages, each shared with Mira only when the member says, indexed or withdrawn through `portal-embed` with the next push) and the Sunday letter (one per ISO week, written by Mira on the server on a Sunday). Store migration 8. See [The journal, the letter and Your record](#the-journal-the-letter-and-your-record). |
 | `account.rs` | `journal` | Your data: how many pages and record items Mira may read and stopping it all at once (on the device, withdrawn with the next sync), consent to services outside Canada (`cloud_ai_consent_at`, online), a copy of everything the member owns (the web's export plan, filtered by owner and read page by page past the server's 1,000-row ceiling, plus device-only memories, the device's own copy of their records, `on_this_device`, and whether the last sync went through), and erasing the account through `portal-account`. See [Your data](#your-data). |
 | `record.rs` | `journal` | Your record: conditions, medications, providers, treatments and events, each with its own switch for Mira; saved on the device, synced, listed whole in the provider notes. |
@@ -340,7 +341,7 @@ Every app and both adapters hold one core object per product per device. Library
 | `save_recurring(input)`, `delete_recurring(id)` | Adds or changes a recurring contribution, local first; a change without a new day never moves it, a new day re-anchors it. | `InvalidAmount`; `Rejected` (`invalid_cadence`, `invalid_date`, `account_not_found`, `recurring_not_found`), `SignedOut`, `Store` |
 | `stress(shocks)` | The book under price or base-currency shocks, beside the book as it is, through the portfolio's own marking; nothing sent or kept. | `Rejected` (`invalid_shock`) |
 | `save_scenario(name, shocks)`, `delete_scenario(id)` | Keeps or forgets a named "what if". | `Rejected` (`scenario_name`, `invalid_shock`), online errors |
-| `realized_csv(now)` | This year's realized gains on sales as the web's CSV, in `now`'s calendar year (its offset); reads date-scoped server pages, never the limited local fill cache, except in the seeded preview. | `InvalidMessage` (a bad time), `Offline`, `SignedOut`, `Server` |
+| `realized_csv(now)` | This year's realized gains on sales as the web's CSV, in the member's IANA calendar year from the device's zone; reads one date-scoped server snapshot, never the limited local fill cache, except in the seeded preview. A missing zone fails rather than silently exporting the wrong year. | `InvalidMessage` (a bad time or unavailable zone), `Offline`, `SignedOut`, `Server` |
 | `answer_check(thesis_id, check_id, answer)` | `yes`, `no` or `unsure` through `answer-check`; the server evaluates again and its status is kept. Never queued. | `Rejected` (`invalid_answer`, `check_not_found`, `thesis_not_found`), online errors |
 | `add_check(thesis_id, question, bucket)` | A new question, `break` or `drift`, through `save-checks`. | `Rejected` (`check_question`, `check_bucket`, `check_max`), online errors |
 | `remove_check(thesis_id, check_id, reason)` | Removes one; a reached one needs `reason`, kept in the check-up's history. | `Rejected` (`rewrite_reason_required`, `check_not_found`), online errors |
@@ -357,7 +358,7 @@ Every app and both adapters hold one core object per product per device. Library
 | `set_habit_small_version(id, text)` | Its low-battery version (200 at most); empty clears it. | `InvalidCheckin` |
 | `remove_habit(id)` | Archives it; its past days stay. | `InvalidCheckin` |
 | `glance(today)` | The seven days ending `today`: the week's moods, check-ins and habits kept, averages in tenths, this month's low-battery days and how many had something kept. | `InvalidCheckin` |
-| `your_days(today, count, offset_minutes)` | "Your days", newest first: earlier days with a check-in, a habit kept or a journal entry, and today for its entries (today's check-in and habits have their own cards). An entry's day is the member's own, `offset_minutes` east of UTC (at most 18 hours). | `InvalidCheckin` |
+| `your_days(today, count, offset_minutes)` | "Your days", newest first: earlier days with a check-in, a habit kept or a journal entry, and today for its entries (today's check-in and habits have their own cards). An entry uses the member-local day captured when it was written; only a legacy row without one falls back to `offset_minutes` east of UTC (at most 18 hours). | `InvalidCheckin` |
 | `journal_entries()` | The journal, newest first. | `Store` |
 | `add_journal_entry(body)` | Writes a private page (trimmed, never empty, 20,000 characters at most); its id. | `InvalidCheckin` |
 | `edit_journal_entry(id, body)` | Replaces its words; a shared page is indexed again. | `InvalidCheckin` |
@@ -716,8 +717,11 @@ Sharing, unsharing, editing a shared page and deleting set the page's
 `embed` flag, and its next push asks `portal-embed` to index or withdraw
 it (best effort, as the web; the function checks the consent again).
 Delete is final, as on the web. A sync sends what is queued, then pulls
-every page; what the device still holds stays. "Your days" places a page
-on the member's own day, from its time and the offset the app passes.
+every page; what the device still holds stays. "Your days" places a page on the
+member-local calendar day captured when it was written (`local_day`, in
+the device's IANA zone). Rows written before that contract keep `null`:
+backfilling them from UTC would invent dates, so only they use the
+current-offset compatibility fallback.
 
 The Sunday letter (`portal_mira_letters`) is one per ISO week of the last
 Sunday (`journal::letter_week_key`). With the letter on (a preference on
@@ -1207,8 +1211,8 @@ the article (`a1` to `a10`): only on Dutiva's server, only with a
 draft, the draft sent first so Tally reads what was typed.
 
 Quiet hours keep the zone they were set in (A8.3): turning them on or
-setting either hour stamps the device's IANA zone, read by
-`iana-time-zone` (the system's on a device, `Intl`'s in the browser).
+setting either hour stamps the device's IANA zone, read through `jiff`
+(the system's on a device, `Intl`'s in the browser).
 The draft view names the articles that differ from the Charter in force
 (`changedArticles`), for the review's "what changes".
 
