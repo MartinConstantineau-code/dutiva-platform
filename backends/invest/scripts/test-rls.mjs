@@ -136,7 +136,15 @@ try {
   // 5. The enumeration suite.
   psql(join(testsDir, "rls_enumeration.sql"));
 
-  // 6. Two independent database sessions race the same positive grant.
+  // 6. The annual export RPC: complete beyond the old page size,
+  // member-scoped under RLS, exact at the client boundary.
+  psql(join(testsDir, "realized_export_test.sql"));
+
+  // 7. Server-ordered row replication: replay, atomic tombstones, caller-clock
+  // rejection, malformed-write atomicity, tenant isolation and access gates.
+  psql(join(testsDir, "row_sync_server_order_test.sql"));
+
+  // 8. Two independent database sessions race the same positive grant.
   // The account/row locks serialize them; the second observes the advanced
   // revision and is recorded stale rather than restoring authorization.
   psql(join(testsDir, "memory_consent_v2_concurrency_setup.sql"));

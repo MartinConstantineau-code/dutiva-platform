@@ -869,28 +869,17 @@ pub enum OpsSign {
 /// The largest amount `numeric(20,2)` holds: 18 digits before the cents.
 const MONEY_LIMIT: Decimal = Decimal::from_parts(2_808_348_672, 232_830_643, 0, false, 0);
 
-/// A typed number, cleaned: spaces (also the no-break ones), a `$` and a
-/// thousands separator gone, a lone comma read as the decimal mark
-/// (`1 234,50`). `None` when it is not a plain decimal.
+/// A typed decimal through the platform's one grouping conversion. An
+/// optional `$` may lead or trail; spaces and commas must form valid
+/// thousands groups, and an ambiguous three-digit comma fraction is refused.
 fn clean_number(input: &str) -> Option<Decimal> {
-    let s: String = input
-        .trim()
-        .chars()
-        .filter(|c| !matches!(c, ' ' | '\u{a0}' | '\u{202f}' | '$'))
-        .collect();
-    let s = if s.contains('.') {
-        s.replace(',', "")
-    } else {
-        s.replace(',', ".")
-    };
-    let digits = s.strip_prefix('-').unwrap_or(&s);
-    if digits.is_empty()
-        || !digits.chars().all(|c| c.is_ascii_digit() || c == '.')
-        || digits.matches('.').count() > 1
-    {
-        return None;
-    }
-    Decimal::from_str(&s).ok()
+    let s = input.trim();
+    let s = s
+        .strip_prefix('$')
+        .or_else(|| s.strip_suffix('$'))
+        .unwrap_or(s)
+        .trim();
+    crate::money::parse_member_decimal(s)
 }
 
 /// Money: an exact decimal, two places at most, 18 digits before them at
@@ -5046,6 +5035,8 @@ mod tests {
             "",
             "abc",
             "1.234",
+            "1,234",
+            "1,23,4",
             "1000000000000000000",
             "1e5",
             "0x10",

@@ -861,35 +861,25 @@ impl Remote for Supabase {
         start: &str,
         end: &str,
     ) -> Result<Vec<crate::trades::ServerFill>> {
-        let start = query_value(start);
-        let end = query_value(end);
-        let mut fills = Vec::new();
-        let mut last: Option<uuid::Uuid> = None;
-        loop {
-            let after = last.map_or_else(String::new, |id| format!("&id=gt.{id}"));
-            let page: Vec<crate::trades::ServerFill> = self.get(
-                &format!(
-                    "/rest/v1/invest_order_fills?{FILLS_SELECT}&side=eq.sell&avg_cost_at_fill=not.is.null&filled_at=gte.{start}&filled_at=lt.{end}&order=id.asc&limit=500{after}"
-                ),
-                access_token,
-            )?;
-            if page.is_empty() {
-                return Ok(fills);
-            }
-            for fill in &page {
-                let id = uuid::Uuid::parse_str(&fill.id)
-                    .map_err(|_| CoreError::Server("bad_realized_fill".into()))?;
-                if last.is_some_and(|previous| id <= previous) {
-                    return Err(CoreError::Server("bad_realized_fill_page".into()));
-                }
-                last = Some(id);
-            }
-            fills.extend(page);
-            // Fail rather than produce a silently incomplete unbounded export.
-            if fills.len() > 100_000 {
-                return Err(CoreError::Server("realized_export_too_large".into()));
-            }
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/rpc/invest_realized_fills_export",
+            access_token,
+            &json!({ "p_start": start, "p_end": end }),
+            None,
+        )?;
+        write_status_any(status, &body)?;
+        let fills: Vec<crate::trades::ServerFill> = serde_json::from_value(body)
+            .map_err(|_| CoreError::Server("bad_realized_fill".into()))?;
+        for fill in &fills {
+            uuid::Uuid::parse_str(&fill.id)
+                .map_err(|_| CoreError::Server("bad_realized_fill".into()))?;
         }
+        // Fail rather than produce a silently incomplete unbounded export.
+        if fills.len() > 100_000 {
+            return Err(CoreError::Server("realized_export_too_large".into()));
+        }
+        Ok(fills)
     }
 
     #[cfg(feature = "trades")]
@@ -963,80 +953,29 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "trades")]
-    fn fetch_sync_rows(&self, access_token: &str, table: &str) -> Result<Vec<Value>> {
-        self.get(
-            &format!("/rest/v1/{table}?select=id,updated_at"),
-            access_token,
-        )
-    }
-
-    #[cfg(feature = "trades")]
-    fn upsert_sync_row(&self, access_token: &str, table: &str, row: &Value) -> Result<()> {
-        let (status, body) = self.write(
-            false,
-            &format!("/rest/v1/{table}?on_conflict=id"),
-            access_token,
-            row,
-            Some("resolution=merge-duplicates,return=minimal"),
-        )?;
-        write_status_any(status, &body)
-    }
-
-    #[cfg(feature = "trades")]
-    fn delete_sync_row(&self, access_token: &str, table: &str, id: &str) -> Result<()> {
-        let resp = self
-            .agent
-            .send(
-                Request::new(
-                    Method::Delete,
-                    format!("{}/rest/v1/{table}?id=eq.{}", self.base, query_value(id)),
-                )
-                .header("apikey", &self.anon_key)
-                .header("Authorization", format!("Bearer {access_token}")),
-            )
-            .map_err(|()| CoreError::Offline)?;
-        let status = resp.status;
-        let body = resp.json_value();
-        write_status_any(status, &body)
-    }
-
-    #[cfg(feature = "trades")]
-    fn fetch_sync_tombstones(
+    fn write_sync_row(
         &self,
         access_token: &str,
-        table: &str,
-    ) -> Result<Vec<crate::row_sync::ServerTombstone>> {
-        self.get(
-            &format!(
-                "/rest/v1/invest_sync_tombstones?select=row_id,deleted_at&coll=eq.{}",
-                query_value(table)
-            ),
-            access_token,
-        )
-    }
-
-    #[cfg(feature = "trades")]
-    fn put_sync_tombstone(
-        &self,
-        access_token: &str,
-        user_id: &str,
+        operation_id: &str,
         table: &str,
         row_id: &str,
-        deleted_at: &str,
+        op: &str,
+        body: &Value,
     ) -> Result<()> {
-        let (status, body) = self.write(
+        let (status, response) = self.write(
             false,
-            "/rest/v1/invest_sync_tombstones?on_conflict=user_id,coll,row_id",
+            "/rest/v1/rpc/invest_row_sync_write",
             access_token,
             &json!({
-                "user_id": user_id,
-                "coll": table,
-                "row_id": row_id,
-                "deleted_at": deleted_at,
+                "p_operation_id": operation_id,
+                "p_table": table,
+                "p_row_id": row_id,
+                "p_op": op,
+                "p_body": body,
             }),
-            Some("resolution=merge-duplicates,return=minimal"),
+            None,
         )?;
-        write_status_any(status, &body)
+        write_status_any(status, &response)
     }
 
     #[cfg(feature = "trades")]
@@ -2818,7 +2757,7 @@ fn query_value(v: &str) -> String {
 mod tests {
     use super::*;
 
-    #[cfg(any(feature = "memory", feature = "sentinel_workspace"))]
+    #[cfg(any(feature = "memory", feature = "sentinel_workspace", feature = "trades"))]
     fn serve_once(
         status: u16,
         response: &Value,
@@ -2879,6 +2818,46 @@ mod tests {
                 "POST /auth/v1/otp?redirect_to=https%3A%2F%2Fsentinel.dutiva.ca%2Fapp HTTP/1.1"
             ),
             "{request}"
+        );
+    }
+
+    #[cfg(feature = "trades")]
+    #[test]
+    fn realized_export_uses_one_snapshot_rpc_and_exact_decimal_text() {
+        let response = json!([{
+            "id": "10000000-0000-4000-8000-000000000001",
+            "order_id": "10000000-0000-4000-8000-000000000002",
+            "account_id": "10000000-0000-4000-8000-000000000003",
+            "asset_class": "etf",
+            "symbol": "XEQT.TO",
+            "side": "sell",
+            "quantity": "2.50000000",
+            "price": "40.125",
+            "avg_cost_at_fill": "30.00",
+            "filled_at": "2026-03-01T10:00:00.000000Z"
+        }]);
+        let (url, rx) = serve_once(200, &response);
+        let remote = Supabase::new(&url, "anon");
+        let fills = crate::remote::Remote::fetch_realized_fills(
+            &remote,
+            "token",
+            "2026-01-01T00:00:00Z",
+            "2027-01-01T00:00:00Z",
+        )
+        .unwrap();
+        assert_eq!(fills[0].quantity, "2.50000000");
+        assert_eq!(fills[0].price, "40.125");
+        let (request, body) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert!(
+            request.starts_with("POST /rest/v1/rpc/invest_realized_fills_export HTTP/1.1"),
+            "{request}"
+        );
+        assert_eq!(
+            body,
+            json!({
+                "p_start": "2026-01-01T00:00:00Z",
+                "p_end": "2027-01-01T00:00:00Z"
+            })
         );
     }
 

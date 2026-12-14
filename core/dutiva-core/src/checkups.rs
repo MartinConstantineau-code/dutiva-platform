@@ -41,6 +41,8 @@
 use std::collections::HashMap;
 
 use rusqlite::{OptionalExtension, params};
+use rust_decimal::Decimal;
+use rust_decimal::prelude::ToPrimitive;
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use time::format_description::well_known::Rfc3339;
@@ -133,7 +135,7 @@ pub const RULE_CONDITIONS_MAX: usize = 6;
 /// The most tickers one rule watches by name.
 pub const RULE_SYMBOLS_MAX: usize = 50;
 /// The largest threshold a condition takes, either way.
-const RULE_VALUE_MAX: f64 = 1e12;
+const RULE_VALUE_MAX: i64 = 1_000_000_000_000;
 /// The longest ticker the device sends.
 pub(crate) const SYMBOL_MAX: usize = 32;
 const ASSET_CLASSES: &[&str] = &["equity", "etf", "crypto", "bond", "cash", "other"];
@@ -1092,24 +1094,11 @@ fn checked_intent(intent: &str) -> Result<&str> {
 /// `,` as the decimal mark, spaces between thousands), but signed (`−3`)
 /// and with a `%` allowed: a finite number within bounds.
 fn typed_threshold(input: &str) -> Option<f64> {
-    let s: String = input
-        .chars()
-        .filter(|c| !c.is_whitespace() && !matches!(c, '\u{a0}' | '\u{202f}' | '%'))
-        .map(|c| if c == '\u{2212}' { '-' } else { c })
-        .collect();
-    let s = if s.contains('.') {
-        s.replace(',', "")
-    } else {
-        s.replace(',', ".")
-    };
-    if s.is_empty() || s.chars().filter(|c| *c == '.').count() > 1 {
+    let decimal = crate::money::parse_member_decimal(input.trim().trim_end_matches('%').trim())?;
+    if decimal.abs() > Decimal::from(RULE_VALUE_MAX) {
         return None;
     }
-    let ok = s
-        .char_indices()
-        .all(|(i, c)| c.is_ascii_digit() || c == '.' || (c == '-' && i == 0));
-    let v: f64 = if ok { s.parse().ok()? } else { return None };
-    (v.is_finite() && v.abs() <= RULE_VALUE_MAX).then_some(v)
+    decimal.to_f64().filter(|v| v.is_finite())
 }
 
 /// A threshold as the web stores it: a whole number stays whole.
@@ -3258,6 +3247,9 @@ mod tests {
         assert_eq!(typed_threshold("1\u{202f}234,5"), Some(1234.5));
         assert_eq!(typed_threshold("12 %"), Some(12.0));
         assert_eq!(typed_threshold("1,234.5"), Some(1234.5));
+        // Three digits after a lone comma may be a fraction or a thousands
+        // group; a rule never guesses which.
+        assert_eq!(typed_threshold("1,234"), None);
         assert_eq!(typed_threshold("$20"), None);
         assert_eq!(typed_threshold("1.2.3"), None);
         assert_eq!(typed_threshold("5-"), None);

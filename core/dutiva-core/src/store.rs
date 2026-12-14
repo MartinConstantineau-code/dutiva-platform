@@ -12,13 +12,14 @@
 //!   uses to apply it exactly once.
 
 use std::path::Path;
+use std::sync::RwLock;
 
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::error::{CoreError, Result};
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 48;
+const SCHEMA_VERSION: i64 = 49;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -162,11 +163,14 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0047_press_org_closing.sql"),
     // 48 — Press's records keyed inside their organization (press.rs)
     include_str!("migrations/0048_press_records_org_key.sql"),
+    // 49 — durable client operation identities for server-ordered row sync
+    include_str!("migrations/0049_row_sync_operation_ids.sql"),
 ];
 
 /// An open, unlocked database.
 pub struct Store {
     pub(crate) conn: Connection,
+    key: RwLock<[u8; 32]>,
 }
 
 impl Store {
@@ -198,7 +202,10 @@ impl Store {
         conn.execute_batch(
             "PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON;",
         )?;
-        let mut store = Self { conn };
+        let mut store = Self {
+            conn,
+            key: RwLock::new(*key),
+        };
         store.migrate()?;
         Ok(store)
     }
@@ -241,7 +248,18 @@ impl Store {
                 r.get::<_, i64>(0)
             })
             .map_err(|_| CoreError::StoreLocked)?;
+        *self
+            .key
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = *key;
         Ok(())
+    }
+
+    pub(crate) fn key_copy(&self) -> [u8; 32] {
+        *self
+            .key
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     /// Reads a meta value.
@@ -307,7 +325,7 @@ impl Store {
     }
 }
 
-fn hex(bytes: &[u8]) -> String {
+pub(crate) fn hex(bytes: &[u8]) -> String {
     use std::fmt::Write;
     bytes
         .iter()
@@ -330,7 +348,10 @@ mod tests {
         conn.pragma_update(None, "user_version", i64::try_from(version).unwrap())
             .unwrap();
         conn.execute_batch(old).unwrap();
-        let mut s = Store { conn };
+        let mut s = Store {
+            conn,
+            key: RwLock::new([0; 32]),
+        };
         s.migrate().unwrap();
         s
     }

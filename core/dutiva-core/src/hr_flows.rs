@@ -334,7 +334,7 @@ pub fn hr_flows(lang: &str) -> Vec<HrFlowSummary> {
 }
 
 fn number(answer: &str) -> Option<Decimal> {
-    answer.trim().replace(',', ".").parse::<Decimal>().ok()
+    crate::money::parse_member_decimal(answer)
 }
 
 fn view_step(f: &Flow, step: &Step, path: &[PathStep], lang: &str) -> HrFlowStep {
@@ -583,6 +583,7 @@ impl HrCoreRef<'_> {
         if step.terminal() {
             return self.hr_flow_run(id, lang);
         }
+        let mut entered_number = None;
         let next = match step.kind.as_str() {
             "task" => step.to.clone(),
             "input" => {
@@ -594,6 +595,7 @@ impl HrCoreRef<'_> {
                 {
                     return Err(invalid("bad_answer"));
                 }
+                entered_number = Some(v.normalize().to_string());
                 step.resolver.as_deref().and_then(|r| resolve(r, v))
             }
             _ => step
@@ -608,7 +610,7 @@ impl HrCoreRef<'_> {
         f.step(&next)?;
         if let Some(last) = path.last_mut() {
             last.option = if step.kind == "input" {
-                answer.map(|a| a.trim().replace(',', "."))
+                entered_number
             } else {
                 answer
             };

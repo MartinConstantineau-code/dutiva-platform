@@ -537,12 +537,12 @@ fn budget(value: Option<&str>) -> Result<Option<String>> {
     let Some(v) = value.map(str::trim).filter(|v| !v.is_empty()) else {
         return Ok(None);
     };
-    let cleaned: String = v
-        .chars()
-        .filter(|c| !matches!(c, ' ' | '\u{a0}' | '\u{202f}' | '$'))
-        .collect::<String>()
-        .replace(',', ".");
-    let d = Decimal::from_str(&cleaned).map_err(|_| invalid("bad_amount"))?;
+    let v = v
+        .strip_prefix('$')
+        .or_else(|| v.strip_suffix('$'))
+        .unwrap_or(v)
+        .trim();
+    let d = crate::money::parse_member_decimal(v).ok_or_else(|| invalid("bad_amount"))?;
     if d.is_sign_negative() || d.scale() > 2 || d > Decimal::from(1_000_000_000) {
         return Err(invalid("bad_amount"));
     }

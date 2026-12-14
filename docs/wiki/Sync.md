@@ -54,20 +54,24 @@ It returns `SyncReport { pushed, rejected, accounts, events }`.
 
 Invest's watchlist, recurring contributions and saved scenarios use the
 generic row outbox (`row_outbox`, `row_sync.rs`), the first tables of
-[generic replication](../specs/generic-replication.md). The shape is the
-proven Wellness one, row-level rather than field-level:
+[generic replication](../specs/generic-replication.md). The shape is
+row-level rather than field-level:
 
 - **The write is local first.** The product row and its outbox operation
-  are written in one SQLite transaction. Creates carry a client-generated
-  UUID, so a retry cannot make a second row.
+  are written in one SQLite transaction. Rows and operations each carry
+  durable client-generated UUIDs.
 - **Whole rows, in order.** Each operation is an upsert with the whole
-  row or a delete. A sync reads the server collection's `(id, updated_at)`
-  stamps and tombstones before pushing a table's queue.
-- **Newest stamp wins; the server wins ties.** A server row or tombstone
-  at least as new as the device's write supersedes it. Otherwise the
-  upsert goes through PostgREST's id merge (`on_conflict=id`); a delete
-  removes the row and upserts `invest_sync_tombstones`. The tombstone is
-  what lets another device retire the same row.
+  row or a delete. A sync sends it to `invest_row_sync_write`; no server
+  collection stamp is read first and no device clock is compared.
+- **The server's admission order wins.** The RPC writes each operation in
+  one database transaction: an upsert retires any older tombstone, while
+  a delete removes the row and writes `invest_sync_tombstones`. The
+  server assigns `updated_at` and a monotonically increasing
+  `sync_revision`. This is a deterministic server order, not a claim
+  about when the member acted while offline.
+- **A lost response is safe.** The operation keeps one `op_id`; the
+  server's durable `invest_sync_operations` receipt makes a retry return
+  the committed result instead of applying the write again.
 - **The pull reconciles.** After the queue, `read_trades` replaces the
   device's copy from the server. This is why the layer does not need a
   change-feed cursor for these small member-owned collections.
@@ -80,9 +84,11 @@ proven Wellness one, row-level rather than field-level:
   its server code and a dismiss act; dismissing removes only that stored
   refusal. Schema-absent answers stay server gaps and retry.
 
-A server-side trigger stamps `updated_at` when a web or server write does
-not provide one. The native write sends the device clock's stamp so the
-conflict rule is the writing device's clock, as ADR-0001 now says.
+During the client cutover, legacy direct PostgREST writes remain possible;
+server-side triggers replace every caller-supplied timestamp and revision.
+Older native clients can still read and write, but they do not provide the
+new conflict-safety guarantee until they run the release containing the
+server-ordered outbox.
 
 ## Cancelling a pending entry
 

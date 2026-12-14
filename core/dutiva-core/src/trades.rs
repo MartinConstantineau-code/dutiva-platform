@@ -47,7 +47,7 @@ use crate::error::{CoreError, Result};
 use crate::ledger::InvestCoreRef;
 use crate::money::{parse_cash_amount, to_wire};
 use crate::portfolio::Shocks;
-use crate::row_sync::{RejectedRowWrite, ServerTombstone, parse_stamp, server_wins};
+use crate::row_sync::RejectedRowWrite;
 use crate::store::Store;
 
 /// Orders the device reads, newest first (the web reads as many).
@@ -411,8 +411,8 @@ fn dec(s: &str) -> Option<Decimal> {
     Decimal::from_str(s.trim()).ok()
 }
 
-/// A number the holder typed: positive, a `.` or a lone `,` as the
-/// decimal mark, spaces as thousands separators.
+/// A number the holder typed: positive, through the shared strict
+/// member-decimal conversion. Ambiguous grouping is never guessed.
 fn typed_number(input: &str) -> Option<Decimal> {
     let s = crate::money::normalize_member_number(input, true)?;
     let v = Decimal::from_str(&s).ok()?;
@@ -506,9 +506,8 @@ fn checked_shocks(shocks: &[Shock]) -> Result<Shocks> {
         } else {
             checked_symbol(&s.symbol).map_err(|_| CoreError::Rejected("invalid_shock".into()))?
         };
-        let raw = s.pct.trim().trim_end_matches('%').replace(',', ".");
-        let pct = Decimal::from_str(raw.trim())
-            .ok()
+        let raw = s.pct.trim().trim_end_matches('%').trim();
+        let pct = crate::money::parse_member_decimal(raw)
             .filter(|p| p.abs() <= Decimal::from(1000))
             .ok_or_else(|| CoreError::Rejected("invalid_shock".into()))?;
         out.push((symbol, pct, s.fx));
@@ -643,7 +642,9 @@ fn realized_csv(fills: &[ServerFill], now: OffsetDateTime) -> String {
             .join(","),
         );
     }
-    rows.join("\n")
+    let mut csv = rows.join("\r\n");
+    csv.push_str("\r\n");
+    csv
 }
 
 fn csv_field(value: &str) -> String {
@@ -1210,28 +1211,6 @@ impl Store {
     }
 }
 
-fn stamp_map(rows: &[Value], key: &str, stamp: &str) -> Result<HashMap<String, String>> {
-    rows.iter()
-        .map(|r| {
-            let id = r.get(key).and_then(Value::as_str)
-                .ok_or_else(|| CoreError::Server("bad_sync_row".into()))?;
-            let stamp = r.get(stamp).and_then(Value::as_str)
-                .ok_or_else(|| CoreError::Server("bad_sync_timestamp".into()))?;
-            parse_stamp(stamp)?;
-            Ok((id.to_owned(), stamp.to_owned()))
-        })
-        .collect()
-}
-
-fn tombstone_map(rows: &[ServerTombstone]) -> Result<HashMap<String, String>> {
-    rows.iter()
-        .map(|t| {
-            parse_stamp(&t.deleted_at)?;
-            Ok((t.row_id.clone(), t.deleted_at.clone()))
-        })
-        .collect()
-}
-
 fn parsed<T: for<'de> Deserialize<'de>>(v: Value) -> Result<T> {
     serde_json::from_value(v).map_err(|_| CoreError::Server("bad_response".into()))
 }
@@ -1285,10 +1264,10 @@ impl InvestCoreRef<'_> {
         }
     }
 
-    /// Pushes member-owned row writes whose conflicts this layer owns,
-    /// newest stamp winning and the server winning ties. Verdict-producing
-    /// operations never use this path. Returns confirmed pushes; rows the
-    /// server's newer state superseded are cleared but not counted.
+    /// Pushes member-owned row writes to the server's atomic admission RPC.
+    /// The server's admission order is the conflict order; no device clock is
+    /// compared. Verdict-producing operations never use this path. Returns
+    /// confirmed pushes and definitive rejections.
     pub(crate) fn push_row_sync(&self, session: &mut crate::remote::Session) -> Result<(u32, u32)> {
         if self.remote.domain() != "invest" {
             return Ok((0, 0));
@@ -1296,60 +1275,14 @@ impl InvestCoreRef<'_> {
         let ops = self.db().pending_row_ops()?;
         let mut pushed = 0;
         let mut rejected = 0;
-        let mut rows: HashMap<String, HashMap<String, String>> = HashMap::new();
-        let mut tombs: HashMap<String, HashMap<String, String>> = HashMap::new();
         for op in ops {
-            parse_stamp(&op.write_at)?;
-            if !rows.contains_key(&op.table) {
-                let fetched = self.row_online(session, |token| {
-                    self.remote.fetch_sync_rows(token, &op.table)
-                })?;
-                rows.insert(op.table.clone(), stamp_map(&fetched, "id", "updated_at")?);
-                let fetched_tombs = self.row_online(session, |token| {
-                    self.remote.fetch_sync_tombstones(token, &op.table)
-                })?;
-                tombs.insert(op.table.clone(), tombstone_map(&fetched_tombs)?);
-            }
-            let row_stamp = rows.get(&op.table).and_then(|m| m.get(&op.row_id)).cloned();
-            let tomb_stamp = tombs
-                .get(&op.table)
-                .and_then(|m| m.get(&op.row_id))
-                .cloned();
-            let server_stamp = match (row_stamp, tomb_stamp) {
-                (Some(row), Some(tomb)) => Some(if server_wins(&tomb, &row)? { tomb } else { row }),
-                (row, tomb) => row.or(tomb),
-            };
-            if let Some(stamp) = server_stamp
-                && server_wins(&stamp, &op.write_at)?
-            {
-                self.db().row_op_done(op.seq)?;
-                continue;
-            }
-
+            let body: Value = serde_json::from_str(&op.body)
+                .map_err(|_| CoreError::Server("bad_row_outbox".into()))?;
             self.db().row_op_attempted(op.seq)?;
-            let sent = if op.op == "upsert" {
-                let body: Value = serde_json::from_str(&op.body)
-                    .map_err(|_| CoreError::Server("bad_row_outbox".into()))?;
-                self.row_online(session, |token| {
-                    self.remote.upsert_sync_row(token, &op.table, &body)
-                })
-            } else {
-                let user_id = session.user_id.clone();
-                self.row_online(session, |token| {
-                    self.remote.delete_sync_row(token, &op.table, &op.row_id)
-                })
-                .and_then(|()| {
-                    self.row_online(session, |token| {
-                        self.remote.put_sync_tombstone(
-                            token,
-                            &user_id,
-                            &op.table,
-                            &op.row_id,
-                            &op.write_at,
-                        )
-                    })
-                })
-            };
+            let sent = self.row_online(session, |token| {
+                self.remote
+                    .write_sync_row(token, &op.op_id, &op.table, &op.row_id, &op.op, &body)
+            });
             match sent {
                 Ok(()) => {
                     self.db().row_op_done(op.seq)?;
@@ -1983,11 +1916,14 @@ impl InvestCoreRef<'_> {
         if start.is_empty() || end.is_empty() {
             return Err(CoreError::InvalidMessage);
         }
-        let fills = self.trades_online(|token, _| {
-            self.remote.fetch_realized_fills(token, &start, &end)
-        })?;
+        let fills =
+            self.trades_online(|token, _| self.remote.fetch_realized_fills(token, &start, &end))?;
         for f in &fills {
-            if dec(&f.quantity).is_none()
+            if Uuid::parse_str(&f.id).is_err()
+                || f.order_id
+                    .as_deref()
+                    .is_some_and(|id| Uuid::parse_str(id).is_err())
+                || dec(&f.quantity).is_none()
                 || dec(&f.price).is_none()
                 || f.avg_cost_at_fill.as_deref().and_then(dec).is_none()
                 || instant(&f.filled_at).is_none()
@@ -2272,6 +2208,28 @@ mod tests {
         }
     }
 
+    #[test]
+    fn ambiguous_shock_commas_are_never_reinterpreted() {
+        for pct in ["1,234", "1,23,4"] {
+            let result = checked_shocks(&[Shock {
+                symbol: "XEQT".into(),
+                pct: pct.into(),
+                fx: false,
+            }]);
+            assert!(
+                matches!(result, Err(CoreError::Rejected(ref code)) if code == "invalid_shock"),
+                "accepted {pct:?}: {result:?}"
+            );
+        }
+        let valid = checked_shocks(&[Shock {
+            symbol: "XEQT".into(),
+            pct: "-12,5%".into(),
+            fx: false,
+        }])
+        .unwrap();
+        assert_eq!(valid.0[0].1.to_string(), "-12.5");
+    }
+
     fn at(s: &str) -> OffsetDateTime {
         instant(s).unwrap()
     }
@@ -2363,9 +2321,9 @@ mod tests {
         let csv = realized_csv(&fills, now);
         assert_eq!(
             csv,
-            "order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at\n\
-             o1,2,40,30,20.00,2026-03-01T10:00:00Z\n\
-             o3,1,10,12.5,-2.50,2027-01-01T03:00:00Z"
+            "order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at\r\n\
+             o1,2,40,30,20.00,2026-03-01T10:00:00Z\r\n\
+             o3,1,10,12.5,-2.50,2027-01-01T03:00:00Z\r\n"
         );
     }
 
@@ -2446,8 +2404,14 @@ mod tests {
         for bad in ["1,234", "1,2.50", "1 2 3", "1,23,456.78"] {
             assert_eq!(typed_number(bad), None, "accepted {bad:?}");
         }
-        assert_eq!(typed_number("1 234").map(|d| d.to_string()), Some("1234".into()));
-        assert_eq!(typed_number("0,123").map(|d| d.to_string()), Some("0.123".into()));
+        assert_eq!(
+            typed_number("1 234").map(|d| d.to_string()),
+            Some("1234".into())
+        );
+        assert_eq!(
+            typed_number("0,123").map(|d| d.to_string()),
+            Some("0.123".into())
+        );
         assert_eq!(typed_number("0"), None);
         assert_eq!(typed_number("-3"), None);
         assert!(checked_symbol("shop.to").is_ok_and(|s| s == "SHOP.TO"));
@@ -2674,15 +2638,20 @@ mod row_sync_tests {
 
     use crate::remote::{AuthUser, Session};
     use crate::store::Store;
+    use std::collections::HashSet;
     use std::sync::{Arc, Mutex};
+
+    const SERVER_STAMP: &str = "server-admission";
 
     #[derive(Clone, Default)]
     struct RowFake {
         rows: Arc<Mutex<HashMap<(String, String), Value>>>,
         tombs: Arc<Mutex<HashMap<(String, String), String>>>,
+        operations: Arc<Mutex<HashSet<String>>>,
         upserts: Arc<Mutex<Vec<(String, String)>>>,
         deletes: Arc<Mutex<Vec<(String, String)>>>,
         fail_next_upsert: Arc<Mutex<Option<CoreError>>>,
+        drop_next_response: Arc<Mutex<bool>>,
     }
 
     impl crate::remote::Remote for RowFake {
@@ -2753,77 +2722,60 @@ mod row_sync_tests {
             Ok(Vec::new())
         }
 
-        fn fetch_sync_rows(&self, _: &str, table: &str) -> Result<Vec<Value>> {
-            Ok(self
-                .rows
-                .lock()
-                .unwrap()
-                .iter()
-                .filter(|((t, _), _)| t == table)
-                .map(|((_, id), row)| {
-                    json!({ "id": id, "updated_at": row.get("updated_at").cloned().unwrap_or_default() })
-                })
-                .collect())
-        }
-
-        fn upsert_sync_row(&self, _: &str, table: &str, row: &Value) -> Result<()> {
-            if let Some(e) = self.fail_next_upsert.lock().unwrap().take() {
-                return Err(e);
-            }
-            let id = row["id"].as_str().unwrap().to_owned();
-            self.upserts
-                .lock()
-                .unwrap()
-                .push((table.to_owned(), id.clone()));
-            self.rows
-                .lock()
-                .unwrap()
-                .insert((table.to_owned(), id), row.clone());
-            Ok(())
-        }
-
-        fn delete_sync_row(&self, _: &str, table: &str, id: &str) -> Result<()> {
-            self.deletes
-                .lock()
-                .unwrap()
-                .push((table.to_owned(), id.to_owned()));
-            self.rows
-                .lock()
-                .unwrap()
-                .remove(&(table.to_owned(), id.to_owned()));
-            Ok(())
-        }
-
-        fn fetch_sync_tombstones(
+        fn write_sync_row(
             &self,
             _: &str,
-            table: &str,
-        ) -> Result<Vec<crate::row_sync::ServerTombstone>> {
-            Ok(self
-                .tombs
-                .lock()
-                .unwrap()
-                .iter()
-                .filter(|((t, _), _)| t == table)
-                .map(|((_, id), deleted_at)| crate::row_sync::ServerTombstone {
-                    row_id: id.clone(),
-                    deleted_at: deleted_at.clone(),
-                })
-                .collect())
-        }
-
-        fn put_sync_tombstone(
-            &self,
-            _: &str,
-            _: &str,
+            operation_id: &str,
             table: &str,
             row_id: &str,
-            deleted_at: &str,
+            op: &str,
+            body: &Value,
         ) -> Result<()> {
-            self.tombs
+            if op == "upsert"
+                && let Some(e) = self.fail_next_upsert.lock().unwrap().take()
+            {
+                return Err(e);
+            }
+            if !self
+                .operations
                 .lock()
                 .unwrap()
-                .insert((table.to_owned(), row_id.to_owned()), deleted_at.to_owned());
+                .insert(operation_id.to_owned())
+            {
+                return Ok(());
+            }
+            if op == "upsert" {
+                self.upserts
+                    .lock()
+                    .unwrap()
+                    .push((table.to_owned(), row_id.to_owned()));
+                let mut stored = body.clone();
+                stored["updated_at"] = json!(SERVER_STAMP);
+                self.rows
+                    .lock()
+                    .unwrap()
+                    .insert((table.to_owned(), row_id.to_owned()), stored);
+                self.tombs
+                    .lock()
+                    .unwrap()
+                    .remove(&(table.to_owned(), row_id.to_owned()));
+            } else {
+                self.deletes
+                    .lock()
+                    .unwrap()
+                    .push((table.to_owned(), row_id.to_owned()));
+                self.rows
+                    .lock()
+                    .unwrap()
+                    .remove(&(table.to_owned(), row_id.to_owned()));
+                self.tombs
+                    .lock()
+                    .unwrap()
+                    .insert((table.to_owned(), row_id.to_owned()), SERVER_STAMP.into());
+            }
+            if std::mem::take(&mut *self.drop_next_response.lock().unwrap()) {
+                return Err(CoreError::Offline);
+            }
             Ok(())
         }
     }
@@ -2874,7 +2826,7 @@ mod row_sync_tests {
             .cloned()
             .unwrap();
         assert_eq!(row["symbol"], "XEQT");
-        assert_eq!(row["updated_at"], op.write_at);
+        assert_eq!(row["updated_at"], SERVER_STAMP);
     }
 
     #[test]
@@ -2904,12 +2856,12 @@ mod row_sync_tests {
                 .unwrap()
                 .get(&("invest_watchlist".into(), id))
                 .cloned(),
-            Some(op.write_at)
+            Some(SERVER_STAMP.into())
         );
     }
 
     #[test]
-    fn a_newer_server_row_wins_without_sending_the_stale_write() {
+    fn server_rows_are_never_compared_with_the_device_clock() {
         let (core, fake, mut session) = row_core();
         core.invest().watch("XEQT", "etf").unwrap();
         let op = only_row_op(&core);
@@ -2924,48 +2876,8 @@ mod row_sync_tests {
         );
 
         let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
-        assert_eq!(pushed, 0);
-        assert_eq!(core.db().pending_row_ops().unwrap(), Vec::new());
-        assert!(fake.upserts.lock().unwrap().is_empty());
-    }
-
-    #[test]
-    fn an_equal_server_stamp_wins_the_tie() {
-        let (core, fake, mut session) = row_core();
-        core.invest().watch("XEQT", "etf").unwrap();
-        let op = only_row_op(&core);
-        fake.rows.lock().unwrap().insert(
-            ("invest_watchlist".into(), op.row_id.clone()),
-            json!({
-                "id": op.row_id,
-                "asset_class": "etf",
-                "symbol": "XEQT",
-                "updated_at": op.write_at,
-            }),
-        );
-
-        let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
-        assert_eq!(pushed, 0);
-        assert!(fake.upserts.lock().unwrap().is_empty());
-    }
-
-    #[test]
-    fn an_older_server_row_loses_to_the_device_write() {
-        let (core, fake, mut session) = row_core();
-        core.invest().watch("XEQT", "etf").unwrap();
-        let op = only_row_op(&core);
-        fake.rows.lock().unwrap().insert(
-            ("invest_watchlist".into(), op.row_id.clone()),
-            json!({
-                "id": op.row_id,
-                "asset_class": "etf",
-                "symbol": "XEQT",
-                "updated_at": "2000-01-01T00:00:00Z",
-            }),
-        );
-
-        let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
         assert_eq!(pushed, 1);
+        assert_eq!(core.db().pending_row_ops().unwrap(), Vec::new());
         assert_eq!(fake.upserts.lock().unwrap().len(), 1);
     }
     #[test]
@@ -3005,7 +2917,7 @@ mod row_sync_tests {
     }
 
     #[test]
-    fn a_newer_server_tombstone_wins_without_recreating_the_row() {
+    fn server_tombstones_are_never_compared_with_the_device_clock() {
         let (core, fake, mut session) = row_core();
         core.invest().watch("XEQT", "etf").unwrap();
         let op = only_row_op(&core);
@@ -3015,8 +2927,27 @@ mod row_sync_tests {
         );
 
         let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
-        assert_eq!(pushed, 0);
-        assert!(fake.upserts.lock().unwrap().is_empty());
+        assert_eq!(pushed, 1);
+        assert_eq!(fake.upserts.lock().unwrap().len(), 1);
+        assert_eq!(core.db().pending_row_ops().unwrap(), Vec::new());
+    }
+
+    #[test]
+    fn a_lost_response_retries_the_same_operation_without_applying_twice() {
+        let (core, fake, mut session) = row_core();
+        core.invest().watch("XEQT", "etf").unwrap();
+        *fake.drop_next_response.lock().unwrap() = true;
+
+        assert!(matches!(
+            core.invest().push_row_sync(&mut session),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(core.db().pending_row_ops().unwrap().len(), 1);
+        assert_eq!(fake.upserts.lock().unwrap().len(), 1);
+
+        let (pushed, _) = core.invest().push_row_sync(&mut session).unwrap();
+        assert_eq!(pushed, 1);
+        assert_eq!(fake.upserts.lock().unwrap().len(), 1);
         assert_eq!(core.db().pending_row_ops().unwrap(), Vec::new());
     }
 

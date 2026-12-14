@@ -218,6 +218,9 @@ pub trait Remote: Send + Sync {
     }
 
     /// Complete date-scoped sales for an annual export; no cached fallback.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
     #[cfg(feature = "trades")]
     fn fetch_realized_fills(
         &self,
@@ -257,69 +260,23 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
-    /// Reads the merge stamps of one replicated table (`id,updated_at`).
+    /// Atomically admits one replicated row operation on the server. The
+    /// operation id makes a retried send idempotent; the server's admission
+    /// order is the conflict order.
     ///
     /// # Errors
     /// See the trait's error contract.
     #[cfg(feature = "trades")]
-    fn fetch_sync_rows(&self, access_token: &str, table: &str) -> Result<Vec<serde_json::Value>> {
-        let _ = (access_token, table);
-        Err(crate::CoreError::Offline)
-    }
-
-    /// Inserts or replaces one replicated row by its stable id.
-    ///
-    /// # Errors
-    /// See the trait's error contract.
-    #[cfg(feature = "trades")]
-    fn upsert_sync_row(
+    fn write_sync_row(
         &self,
         access_token: &str,
-        table: &str,
-        row: &serde_json::Value,
-    ) -> Result<()> {
-        let _ = (access_token, table, row);
-        Err(crate::CoreError::Offline)
-    }
-
-    /// Deletes one replicated row by id.
-    ///
-    /// # Errors
-    /// See the trait's error contract.
-    #[cfg(feature = "trades")]
-    fn delete_sync_row(&self, access_token: &str, table: &str, id: &str) -> Result<()> {
-        let _ = (access_token, table, id);
-        Err(crate::CoreError::Offline)
-    }
-
-    /// Reads one replicated table's tombstones.
-    ///
-    /// # Errors
-    /// See the trait's error contract.
-    #[cfg(feature = "trades")]
-    fn fetch_sync_tombstones(
-        &self,
-        access_token: &str,
-        table: &str,
-    ) -> Result<Vec<crate::row_sync::ServerTombstone>> {
-        let _ = (access_token, table);
-        Err(crate::CoreError::Offline)
-    }
-
-    /// Writes one replicated row's tombstone.
-    ///
-    /// # Errors
-    /// See the trait's error contract.
-    #[cfg(feature = "trades")]
-    fn put_sync_tombstone(
-        &self,
-        access_token: &str,
-        user_id: &str,
+        operation_id: &str,
         table: &str,
         row_id: &str,
-        deleted_at: &str,
+        op: &str,
+        body: &serde_json::Value,
     ) -> Result<()> {
-        let _ = (access_token, user_id, table, row_id, deleted_at);
+        let _ = (access_token, operation_id, table, row_id, op, body);
         Err(crate::CoreError::Offline)
     }
 

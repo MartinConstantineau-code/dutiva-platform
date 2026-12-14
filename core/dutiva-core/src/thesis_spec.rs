@@ -13,6 +13,7 @@
 use std::sync::LazyLock;
 
 use regex::Regex;
+use rust_decimal::prelude::ToPrimitive;
 use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 
@@ -524,10 +525,8 @@ pub(crate) fn check_json(
     o.insert("question".into(), json!(question));
     // A level that reads as a number is kept as one.
     let level = level.map(|l| {
-        let plain = l.replace(',', ".");
-        plain
-            .parse::<f64>()
-            .ok()
+        crate::money::parse_member_decimal(&l)
+            .and_then(|d| d.to_f64())
             .filter(|f| f.is_finite())
             .map_or_else(|| json!(l), crate::checkups::number_json)
     });

@@ -2,18 +2,16 @@
 //! `docs/specs/generic-replication.md`).
 //!
 //! A row write is local first: the product table and this outbox change in
-//! one store transaction. Sync compares the write's stamp with the server's
-//! row and tombstone, pushes only the newer side, then reads the collection
-//! again. Conflicts are row-level last-writer-wins; the server wins ties.
-//! Server-owned verdicts never use this path.
+//! one store transaction. Sync sends each operation to the server's atomic
+//! admission RPC with a durable operation id, then reads the collection
+//! again. The server's admission order is the conflict order; device clocks
+//! are never compared. Server-owned verdicts never use this path.
 
 use rusqlite::{Connection, params};
-use serde::Deserialize;
 use serde_json::Value;
-use time::OffsetDateTime;
-use time::format_description::well_known::Rfc3339;
+use uuid::Uuid;
 
-use crate::error::{CoreError, Result};
+use crate::error::Result;
 use crate::store::Store;
 
 /// One queued row write.
@@ -21,6 +19,8 @@ use crate::store::Store;
 pub(crate) struct RowOp {
     /// Outbox order.
     pub seq: i64,
+    /// Durable idempotence identity for this exact operation.
+    pub op_id: String,
     /// Server table.
     pub table: String,
     /// Stable row id, client-generated for a create.
@@ -47,15 +47,6 @@ pub struct RejectedRowWrite {
     pub error: String,
 }
 
-/// One server tombstone (`invest_sync_tombstones`).
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-pub struct ServerTombstone {
-    /// Row key.
-    pub row_id: String,
-    /// When the delete was written.
-    pub deleted_at: String,
-}
-
 /// Queues one row write on an already-open transaction. The caller writes
 /// the product row in the same transaction.
 pub(crate) fn enqueue(
@@ -67,22 +58,18 @@ pub(crate) fn enqueue(
     write_at: &str,
 ) -> Result<()> {
     conn.execute(
-        "INSERT INTO row_outbox (table_name, row_id, op, body, write_at)
-         VALUES (?1, ?2, ?3, ?4, ?5)",
-        params![table, row_id, op, body.to_string(), write_at],
+        "INSERT INTO row_outbox (op_id, table_name, row_id, op, body, write_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        params![
+            Uuid::new_v4().to_string(),
+            table,
+            row_id,
+            op,
+            body.to_string(),
+            write_at
+        ],
     )?;
     Ok(())
-}
-
-/// Whether the server's stamp beats the device's. Equality is the server's,
-/// as Wellness's sync does.
-pub(crate) fn server_wins(server: &str, device: &str) -> Result<bool> {
-    Ok(parse_stamp(server)? >= parse_stamp(device)?)
-}
-
-pub(crate) fn parse_stamp(s: &str) -> Result<OffsetDateTime> {
-    OffsetDateTime::parse(s, &Rfc3339)
-        .map_err(|_| CoreError::Server("bad_sync_timestamp".into()))
 }
 
 impl Store {
@@ -92,17 +79,18 @@ impl Store {
     /// Any SQLite failure.
     pub(crate) fn pending_row_ops(&self) -> Result<Vec<RowOp>> {
         let mut stmt = self.conn.prepare(
-            "SELECT seq, table_name, row_id, op, body, write_at FROM row_outbox
+            "SELECT seq, op_id, table_name, row_id, op, body, write_at FROM row_outbox
              WHERE state = 'pending' ORDER BY seq",
         )?;
         let rows = stmt.query_map([], |r| {
             Ok(RowOp {
                 seq: r.get(0)?,
-                table: r.get(1)?,
-                row_id: r.get(2)?,
-                op: r.get(3)?,
-                body: r.get(4)?,
-                write_at: r.get(5)?,
+                op_id: r.get(1)?,
+                table: r.get(2)?,
+                row_id: r.get(3)?,
+                op: r.get(4)?,
+                body: r.get(5)?,
+                write_at: r.get(6)?,
             })
         })?;
         rows.collect::<std::result::Result<Vec<_>, _>>()
@@ -164,23 +152,5 @@ impl Store {
             params![seq],
         )?;
         Ok(())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn malformed_stamps_never_discard_a_pending_write() {
-        assert!(server_wins("invalid", "2026-12-06T10:00:00Z").is_err());
-        assert!(server_wins("2026-12-06T10:00:00Z", "invalid").is_err());
-    }
-
-    #[test]
-    fn server_wins_equal_and_newer_stamps() {
-        assert!(server_wins("2026-12-06T10:00:00Z", "2026-12-06T10:00:00Z").unwrap());
-        assert!(server_wins("2026-12-06T10:00:01Z", "2026-12-06T10:00:00Z").unwrap());
-        assert!(!server_wins("2026-12-06T10:00:00Z", "2026-12-06T10:00:01Z").unwrap());
     }
 }

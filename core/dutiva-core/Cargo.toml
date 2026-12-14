@@ -212,7 +212,7 @@ miniz_oxide = { version = "0.9.1", optional = true }
 # The text of a PDF attached to an Advisor message, read on the device
 # (ADR-0020, decision 7). Pure Rust; its clock and threads left out.
 lopdf = { version = "0.47.0", default-features = false, optional = true }
-rusqlite = { version = "0.41.1", features = ["sqlcipher"], optional = true }
+rusqlite = { version = "0.41.1", features = ["sqlcipher", "backup"], optional = true }
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"], optional = true }
 # The stored crisis patterns are ECMA regexes; regex has no lookahead,
 # so safety.rs spells the boundary checks itself (see the module docs).

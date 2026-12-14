@@ -23,7 +23,6 @@
 //! web's plan format ("a plan, not a ledger").
 
 use std::collections::{BTreeMap, HashSet};
-use std::str::FromStr;
 use std::sync::OnceLock;
 
 use regex::{Regex, RegexBuilder};
@@ -1289,14 +1288,10 @@ pub(crate) fn compile_clause(text: &str) -> Clause {
     let word = num
         .get(2)
         .map_or(String::new(), |m| m.as_str().to_lowercase());
-    let mut digits: String = raw
-        .chars()
-        .filter(|c| *c != '$' && !c.is_whitespace())
-        .collect();
-    // A comma before exactly three digits groups thousands; another is the
-    // decimal sign.
-    digits = strip_group_commas(&digits).replacen(',', ".", 1);
-    let finite = digits.parse::<f64>().is_ok_and(f64::is_finite);
+    let digits = raw.trim().trim_start_matches('$').trim();
+    // Validation uses the same strict member-decimal conversion as the
+    // numeric extraction paths; an ambiguous comma is never guessed here.
+    let finite = crate::money::parse_member_decimal(digits).is_some();
     let unit = if word.contains('%') || word.starts_with("percent") || word.starts_with("pour") {
         Some("pct")
     } else if word == "$" || raw.contains('$') {
@@ -1322,22 +1317,6 @@ pub(crate) fn compile_clause(text: &str) -> Clause {
     // (`compileClause`'s `limit`); here it is enough that it compiles.
     let _ = clause_min().is_match(s);
     Clause::Rule
-}
-
-fn strip_group_commas(s: &str) -> String {
-    let chars: Vec<char> = s.chars().collect();
-    let mut out = String::new();
-    for (i, c) in chars.iter().enumerate() {
-        if *c == ','
-            && chars.len() >= i + 4
-            && chars[i + 1..i + 4].iter().all(char::is_ascii_digit)
-            && chars.get(i + 4).is_none_or(|n| !n.is_alphanumeric())
-        {
-            continue;
-        }
-        out.push(*c);
-    }
-    out
 }
 
 // ── the lint (charterLint.ts) ─────────────────────────────────────────
@@ -2459,19 +2438,14 @@ const LISTS: &[&str] = &[
 /// A number the holder typed, read as a decimal: `1 234,50`, `1,234.50`,
 /// `$500`, `12 %`. The one conversion to the body's number.
 pub(crate) fn parse_number(text: &str) -> Option<f64> {
-    let mut s: String = text
-        .chars()
-        .filter(|c| !c.is_whitespace() && !matches!(c, '$' | '%' | '\u{202f}' | '\u{a0}'))
-        .collect();
-    if s.is_empty() {
-        return None;
-    }
-    if s.contains(',') && s.contains('.') {
-        s = s.replace(',', "");
-    } else {
-        s = s.replace(',', ".");
-    }
-    Decimal::from_str(&s).ok()?.to_f64()
+    let s = text.trim();
+    let s = s.strip_suffix('%').unwrap_or(s).trim();
+    let s = s
+        .strip_prefix('$')
+        .or_else(|| s.strip_suffix('$'))
+        .unwrap_or(s)
+        .trim();
+    crate::money::parse_member_decimal(s)?.to_f64()
 }
 
 fn bad(code: &str) -> CoreError {
@@ -3325,6 +3299,8 @@ mod tests {
         assert_eq!(parse_number("1,234.50"), Some(1234.5));
         assert_eq!(parse_number("$500"), Some(500.0));
         assert_eq!(parse_number("12 %"), Some(12.0));
+        assert_eq!(parse_number("1,234"), None);
+        assert_eq!(parse_number("1,23,4"), None);
         assert_eq!(parse_number("x"), None);
         assert_eq!(num(6.600_000_000_1, 1), "6.6");
         assert_eq!(num(65.0, 0), "65");

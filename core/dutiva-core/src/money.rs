@@ -56,8 +56,17 @@ pub fn to_wire(value: Decimal) -> String {
 /// so a valid three-digit comma group can only be a thousands separator.
 pub(crate) fn normalize_member_number(input: &str, fractional: bool) -> Option<String> {
     let s = input.trim().replace(['\u{a0}', '\u{202f}'], " ");
-    let dots = s.matches('.').count();
-    let commas = s.matches(',').count();
+    let (negative, unsigned) =
+        if let Some(rest) = s.strip_prefix('-').or_else(|| s.strip_prefix('\u{2212}')) {
+            (true, rest)
+        } else {
+            (false, s.as_str())
+        };
+    if unsigned.is_empty() || unsigned.starts_with('+') {
+        return None;
+    }
+    let dots = unsigned.matches('.').count();
+    let commas = unsigned.matches(',').count();
     let digits = |part: &str| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit());
     let grouping = |part: &str, separator: char| {
         let mut groups = part.split(separator);
@@ -65,27 +74,24 @@ pub(crate) fn normalize_member_number(input: &str, fractional: bool) -> Option<S
             && groups.all(|g| digits(g) && g.len() == 3)
     };
     let (whole, fraction) = match (dots, commas) {
-        (0, 0) => (s.as_str(), None),
         (1, _) => {
-            let (whole, fraction) = s.split_once('.')?;
+            let (whole, fraction) = unsigned.split_once('.')?;
             (whole, Some(fraction))
         }
         (0, 1) => {
-            let (whole, fraction) = s.split_once(',')?;
-            let ambiguous = digits(whole)
-                && whole.len() <= 3
-                && fraction.len() == 3
-                && !whole.starts_with('0');
+            let (whole, fraction) = unsigned.split_once(',')?;
+            let ambiguous =
+                digits(whole) && whole.len() <= 3 && fraction.len() == 3 && !whole.starts_with('0');
             if ambiguous {
                 if fractional {
                     return None;
                 }
-                (s.as_str(), None)
+                (unsigned, None)
             } else {
                 (whole, Some(fraction))
             }
         }
-        (0, _) => (s.as_str(), None),
+        (0, _) => (unsigned, None),
         _ => return None,
     };
     let normalized = if digits(whole) {
@@ -97,14 +103,26 @@ pub(crate) fn normalize_member_number(input: &str, fractional: bool) -> Option<S
     } else {
         return None;
     };
-    if let Some(fraction) = fraction {
+    let unsigned = if let Some(fraction) = fraction {
         if !digits(fraction) {
             return None;
         }
-        Some(format!("{normalized}.{fraction}"))
+        format!("{normalized}.{fraction}")
     } else {
-        Some(normalized)
+        normalized
+    };
+    if negative {
+        Some(format!("-{unsigned}"))
+    } else {
+        Some(unsigned)
     }
+}
+
+/// Parses a member-typed signed decimal after the shared grouping rules.
+/// Affixes such as `$` and `%` are the caller's domain and must be removed
+/// before this conversion.
+pub(crate) fn parse_member_decimal(input: &str) -> Option<Decimal> {
+    Decimal::from_str(&normalize_member_number(input, true)?).ok()
 }
 
 #[cfg(test)]
@@ -129,12 +147,40 @@ mod tests {
     #[test]
     fn refuses_what_a_ledger_cannot_hold() {
         for bad in [
-            "", "0", "0.00", "-5", "+5", "1.234", "abc", "1.2.3", "1,23,4", "1e5", "1,2.50",
-            "1$2", "1 2 3", "1,23,456.78", "$$40",
+            "",
+            "0",
+            "0.00",
+            "-5",
+            "+5",
+            "1.234",
+            "abc",
+            "1.2.3",
+            "1,23,4",
+            "1e5",
+            "1,2.50",
+            "1$2",
+            "1 2 3",
+            "1,23,456.78",
+            "$$40",
         ] {
             assert!(parse_cash_amount(bad).is_err(), "accepted {bad:?}");
         }
         assert!(parse_cash_amount("1000000001").is_err());
+    }
+
+    #[test]
+    fn member_decimals_are_signed_grouped_and_never_guessed() {
+        assert_eq!(
+            parse_member_decimal("-1\u{202f}234,5").map(|d| d.to_string()),
+            Some("-1234.5".into())
+        );
+        assert_eq!(
+            parse_member_decimal("\u{2212}5").map(|d| d.to_string()),
+            Some("-5".into())
+        );
+        for bad in ["1,234", "1,23,4", "1 2 3", "+5", "1e3", "1.2.3"] {
+            assert_eq!(parse_member_decimal(bad), None, "accepted {bad:?}");
+        }
     }
 
     #[test]

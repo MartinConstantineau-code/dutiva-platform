@@ -14,15 +14,19 @@ explicitly before unifying the two implementations.
   time.
 - A write is applied to the encrypted device store and queued in one
   database transaction. The network is never in the write path.
-- Client-generated UUIDs make creates idempotent. Re-sending an upsert or
-  delete is safe.
-- A sync pushes the outbox in order, then reconciles whole small
-  collections against the server. Server-owned rows and verdicts are not
-  replicated this way; they remain server-authoritative reads or explicit
-  server operations.
-- Every replicated mutable row carries `updated_at`, written when the
-  member changes it. Deletes carry tombstones. The newer timestamp wins;
-  on a tie the server row wins, matching Wellness's `deviceSync.ts`.
+- Client-generated row UUIDs make creates stable. Every outbox operation
+  also carries its own durable UUID, so re-sending the same admission after
+  a lost response is idempotent.
+- A sync pushes the outbox in order through the server's atomic admission
+  RPC, then reconciles whole small collections against the server.
+  Server-owned rows and verdicts are not replicated this way; they remain
+  server-authoritative reads or explicit server operations.
+- The server's admission order is the conflict order. Device clocks are
+  never compared and caller-supplied `updated_at` or revision values are
+  never authority. The server assigns `updated_at` and a monotonically
+  increasing `sync_revision`; deletes carry tombstones in the same atomic
+  admission. This is a total server order, not a claim about when the
+  member acted while offline.
 - Whole-collection reconcile is intentional for the first port: these are
   small member-owned collections, and correctness matters more than
   cursor bookkeeping. A change-feed cursor can be added later without
@@ -34,19 +38,25 @@ Each product project owns its own tables; nothing crosses projects. A
 replicated table needs:
 
 - member-scoped RLS (`auth.uid() = user_id`),
-- `updated_at timestamptz` on mutable rows,
-- insert/update/delete policies for the owner,
-- a per-product sync-tombstone ledger keyed by `(user_id, table, row_id)`.
+- server-stamped `updated_at` and `sync_revision` on mutable rows,
+- insert/update/delete policies for the owner during client cutover, with
+  triggers replacing caller-supplied time/revision authority,
+- a per-product sync-tombstone ledger keyed by `(user_id, table, row_id)`,
+- an atomic admission RPC that writes the row delete and tombstone (or the
+  upsert and tombstone retirement) in one database transaction,
+- a durable per-member operation receipt keyed by `(user_id, operation_id)`;
+  direct receipt writes are not member-writable.
 
 The first Invest migration adds `invest_sync_tombstones` and `updated_at`
-where the member-owned rows lack it. No service key or provider secret is
-involved.
+where the member-owned rows lack it. The server-order migration adds
+`sync_revision`, `invest_sync_operations` and `invest_row_sync_write`.
+No service key or provider secret is involved.
 
 ## First coverage
 
-Start with Invest's simple member-owned rows whose writes are already
-plain row writes and therefore can be made idempotent without a new
-server operation:
+Start with Invest's simple member-owned rows whose writes are plain row
+upserts or deletes and therefore fit the generic server admission
+operation:
 
 - `invest_watchlist`,
 - `invest_recurring_contributions`,
@@ -61,7 +71,7 @@ recompute or write verdicts.
 ## Failure rules
 
 - `Offline` and `Server` leave the operation pending and retry with the
-  same row id.
+  same row id and same operation id.
 - `Rejected(code)` is a definitive server refusal. The operation stays
   visible in the store with its code for product UI treatment; the product
   shows it and the member can dismiss that stored refusal. It does not
