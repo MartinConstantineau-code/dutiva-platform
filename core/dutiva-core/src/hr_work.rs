@@ -37,6 +37,19 @@ pub(crate) fn invalid(code: &str) -> CoreError {
     CoreError::InvalidHr(code.to_owned())
 }
 
+fn compare_write_kind(kind: Kind) -> bool {
+    matches!(
+        kind,
+        Kind::Application
+            | Kind::Task
+            | Kind::Finding
+            | Kind::Policy
+            | Kind::Obligation
+            | Kind::Person
+            | Kind::Case
+    ) || matches!(kind, Kind::More(_)) && kind.spec().is_some_and(|spec| !spec.insert_only)
+}
+
 // ------------------------------------------------------------ memberships
 
 /// One organization the member belongs to.
@@ -1304,16 +1317,7 @@ impl HrCoreRef<'_> {
             body["created_at"] = Value::String(crate::api::now_rfc3339());
         }
         body["id"] = Value::String(id.to_owned());
-        if matches!(
-            kind,
-            Kind::Application
-                | Kind::Task
-                | Kind::Finding
-                | Kind::Policy
-                | Kind::Obligation
-                | Kind::Person
-                | Kind::Case
-        ) {
+        if compare_write_kind(kind) {
             body[HR_OP_ID] = Value::String(Uuid::new_v4().to_string());
         }
         self.db().put_record(kind, org, id, &body)
@@ -1700,16 +1704,7 @@ impl HrCoreRef<'_> {
                 }
             }
             let mut server_revision = None;
-            let compare_write = matches!(
-                kind,
-                Kind::Application
-                    | Kind::Task
-                    | Kind::Finding
-                    | Kind::Policy
-                    | Kind::Obligation
-                    | Kind::Person
-                    | Kind::Case
-            );
+            let compare_write = compare_write_kind(kind);
             let refused = if compare_write {
                 let mut base_revision = row.get("sync_revision").and_then(Value::as_i64);
                 if base_revision.is_none() {
@@ -2195,6 +2190,15 @@ mod tests {
                             | "hr_obligations"
                             | "employees"
                             | "hr_cases"
+                            | "hr_leaves"
+                            | "hr_onboarding_tasks"
+                            | "hr_performance_reviews"
+                            | "hr_expiry_records"
+                            | "hr_compensation_records"
+                            | "hr_job_postings"
+                            | "hr_candidates"
+                            | "hr_wellbeing_initiatives"
+                            | "hr_communications"
                     ) {
                         return Err(CoreError::Rejected("bad_sync_write".into()));
                     }
@@ -3420,6 +3424,71 @@ mod tests {
             .find(|p| p.id == id)
             .unwrap();
         assert_eq!(row.sync.error.as_deref(), Some("sync_conflict"));
+    }
+
+    #[test]
+    fn a_stale_schema_record_write_conflicts_without_overwriting() {
+        use crate::hr_more::HrFieldValue;
+        let v = |key: &str, value: &str| HrFieldValue {
+            key: key.into(),
+            value: value.into(),
+        };
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let employee = core.hr().hr_save_person(person("Ada")).unwrap();
+        core.sync().unwrap();
+        let id = core
+            .hr()
+            .hr_save_record(
+                "leave",
+                "",
+                Some(&employee),
+                &[v("leave_type", "Parental"), v("start_date", "2026-12-01")],
+            )
+            .unwrap();
+        core.sync().unwrap();
+
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("hr_leaves")
+                .and_then(|rows| rows.get_mut(&id))
+                .unwrap();
+            row["expected_return_date"] = json!("2027-01-01");
+            row["sync_revision"] = json!(99);
+        }
+        core.hr()
+            .hr_save_record(
+                "leave",
+                &id,
+                Some(&employee),
+                &[
+                    v("leave_type", "Parental"),
+                    v("start_date", "2026-12-01"),
+                    v("ended_on", "2026-12-15"),
+                ],
+            )
+            .unwrap();
+        core.sync().unwrap();
+
+        let s = fake.0.lock().unwrap();
+        assert_eq!(
+            s.tables["hr_leaves"][&id]["expected_return_date"],
+            json!("2027-01-01")
+        );
+        assert!(s.tables["hr_leaves"][&id]["ended_on"].is_null());
+        assert_eq!(s.tables["hr_leaves"][&id]["sync_revision"], json!(99));
+        drop(s);
+        let row = core
+            .hr()
+            .hr_records("leave", Some(&employee))
+            .unwrap()
+            .into_iter()
+            .find(|r| r.id == id)
+            .unwrap();
+        assert_eq!(row.sync_error.as_deref(), Some("sync_conflict"));
     }
 
     #[test]

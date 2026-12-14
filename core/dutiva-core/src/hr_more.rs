@@ -92,6 +92,9 @@ impl Spec {
                 x.key.to_owned()
             });
         }
+        if !self.insert_only {
+            c.push("sync_revision".into());
+        }
         c.push("created_at".into());
         c.join(",")
     }
