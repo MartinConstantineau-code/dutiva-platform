@@ -35,6 +35,7 @@ alter default privileges in schema public grant all on functions to anon, authen
 \ir ../migrations/0010_agent_proposal_authorization.sql
 \ir ../migrations/0011_ops_audit_hardening.sql
 \ir ../migrations/0012_atomic_account_erasure.sql
+\ir ../migrations/0013_erasure_operation_receipts.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -1425,7 +1426,7 @@ insert into public.org_invites (organization_id, email, role)
   values ('00000000-0000-0000-0000-000000000200', 'ops-erase@example.ca', 'member');
 insert into public.ai_usage_claims (org_id, user_id, operation, route_key)
   values ('00000000-0000-0000-0000-000000000200', '00000000-0000-0000-0000-000000000200', 'chat', 'ops_ai');
-select public.ops_erase_account('00000000-0000-0000-0000-000000000200', null) as ops_erasure_result \gset
+select public.ops_erase_account('00000000-0000-0000-0000-000000000200', null, '00000000-0000-0000-0000-0000000002aa') as ops_erasure_result \gset
 select pg_temp.eq(:'ops_erasure_result'::jsonb ->> 'ok', 'true'::text, 'Ops atomic erasure reports success only after verification');
 select pg_temp.eq(jsonb_array_length((:'ops_erasure_result'::jsonb -> 'storage_keys')), 1, 'Ops exact attachment key commits with the receipt');
 select pg_temp.eq((:'ops_erasure_result'::jsonb -> 'storage_keys') ->> 0, 'legacy/ops-arbitrary.png'::text, 'Ops receipt key is the legacy key');
@@ -1437,6 +1438,7 @@ select pg_temp.eq((select count(*) from public.org_invites where email = 'ops-er
 select pg_temp.eq((select user_id is null from public.ai_usage_claims where org_id = '00000000-0000-0000-0000-000000000200'), true, 'Ops organization usage evidence loses the person key');
 select pg_temp.eq((select closing_requested_at is not null and purge_after is not null from public.organizations where id = '00000000-0000-0000-0000-000000000200'), true, 'the emptied Ops organization is closing');
 select pg_temp.eq((select jsonb_array_length(storage_keys) from public.ops_erasure_cleanups where erased_user_id = '00000000-0000-0000-0000-000000000200'), 1, 'the Ops storage cleanup receipt survives the account commit');
+select pg_temp.eq((select count(*) from public.ops_erasure_operations where operation_id = '00000000-0000-0000-0000-0000000002aa' and status = 'account_deleted'), 1::bigint, 'the Ops operation receipt commits with auth erasure');
 
 -- A future exact user/member key is never silently forgotten: erasure
 -- refuses before touching the account until the migration names its rule.

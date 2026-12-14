@@ -475,6 +475,15 @@ export function deskHarness(env: Record<string, string> = {}): Harness {
       .map((x) => String(x.storage_key ?? ''))
       .filter((x) => x !== '')
       .sort()
+    const operationId = typeof a.p_operation_id === 'string' ? a.p_operation_id : null
+    if (operationId) {
+      db.rows('press_erasure_operations').push({
+        operation_id: operationId,
+        erased_user_id: uid,
+        status: 'account_deleted',
+        created_at: new Date().toISOString(),
+      })
+    }
     db.rows('press_erasure_cleanups').push({
       erased_user_id: uid,
       bucket: 'press-chat-attachments',

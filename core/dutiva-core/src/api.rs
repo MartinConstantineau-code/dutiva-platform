@@ -631,6 +631,40 @@ impl Core {
         }
     }
 
+    /// The stable id one account-erasure attempt carries across retries.
+    /// It is created before the first server call and left in the encrypted
+    /// vault until success or post-commit erasure wipes the vault, so a lost
+    /// response can be reconciled instead of becoming a second operation.
+    pub(crate) fn erasure_operation_id(&self) -> Result<String> {
+        const KEY: &str = "erasure_operation";
+        let db = self.db();
+        if let Some(id) = db.meta_get(KEY)? {
+            return Ok(id);
+        }
+        let id = uuid::Uuid::new_v4().to_string();
+        db.meta_set(KEY, Some(&id))?;
+        Ok(id)
+    }
+
+    /// Calls an account-erasure endpoint, falling back to the operation id
+    /// alone when the session can no longer be renewed. That unauthenticated
+    /// call can only resume the erasure receipt the id names; without the
+    /// receipt the server still answers `SignedOut` and nothing is wiped.
+    pub(crate) fn erasure_call<T>(&self, call: impl Fn(&str) -> Result<T>) -> Result<T> {
+        match self.fresh_session() {
+            Ok(session) => match call(&session.access_token) {
+                Err(CoreError::SignedOut) => match self.renew(&session) {
+                    Ok(next) => call(&next.access_token),
+                    Err(CoreError::SignedOut) => call(""),
+                    Err(e) => Err(e),
+                },
+                other => other,
+            },
+            Err(CoreError::SignedOut) => call(""),
+            Err(e) => Err(e),
+        }
+    }
+
     pub(crate) fn fresh_session(&self) -> Result<Session> {
         let session = load_session(&self.db())?.ok_or(CoreError::SignedOut)?;
         if session.expires_at - REFRESH_MARGIN_S > OffsetDateTime::now_utc().unix_timestamp() {
@@ -780,6 +814,8 @@ mod tests {
         lose_next_response: Mutex<bool>,
         token: Mutex<String>,
         refreshes: Mutex<u32>,
+        /// A member whose refresh token the auth server no longer accepts.
+        refresh_signed_out: Mutex<bool>,
         /// Pause the next `record_cash`: signal `entered`, wait on `resume`.
         pause: Mutex<Option<(mpsc::Sender<()>, mpsc::Receiver<()>)>>,
         /// The server's memory table, tombstones included, under the
@@ -902,6 +938,8 @@ mod tests {
         trade_writes: Mutex<Vec<(String, serde_json::Value)>>,
         #[cfg(feature = "trades")]
         bot_answers: Mutex<Vec<(u16, serde_json::Value)>>,
+        #[cfg(feature = "trades")]
+        bot_tokens: Mutex<Vec<String>>,
         /// Tally as the server holds her, and every `invest-ai` call.
         #[cfg(feature = "tally")]
         tally: Mutex<crate::tally::ServerTally>,
@@ -1080,6 +1118,9 @@ mod tests {
         }
         fn refresh(&self, _: &str) -> Result<Session> {
             *self.0.refreshes.lock().unwrap() += 1;
+            if *self.0.refresh_signed_out.lock().unwrap() {
+                return Err(CoreError::SignedOut);
+            }
             *self.0.token.lock().unwrap() = "t2".into();
             Ok(Session {
                 access_token: "t2".into(),
@@ -1615,10 +1656,11 @@ mod tests {
         #[cfg(feature = "trades")]
         fn invest_bot(
             &self,
-            _: &str,
+            token: &str,
             body: &serde_json::Value,
         ) -> Result<(u16, serde_json::Value)> {
             let action = body["action"].as_str().unwrap_or_default().to_string();
+            self.0.bot_tokens.lock().unwrap().push(token.to_owned());
             self.0
                 .trade_writes
                 .lock()
@@ -1836,7 +1878,7 @@ mod tests {
         #[cfg(feature = "journal")]
         fn call_function(
             &self,
-            _: &str,
+            token: &str,
             name: &str,
             body: &serde_json::Value,
         ) -> Result<serde_json::Value> {
@@ -1852,6 +1894,7 @@ mod tests {
                     *left -= done;
                     Ok(serde_json::json!({ "embedded": done, "failed": 0 }))
                 }
+                "portal-account" if token.is_empty() => Err(CoreError::SignedOut),
                 "portal-account" => Ok(serde_json::json!({ "deleted": true })),
                 _ => Err(CoreError::Rejected("not_found".into())),
             }
@@ -5532,6 +5575,30 @@ mod tests {
         core.delete_account().unwrap();
         let erased = fake.trade_writes.lock().unwrap().last().unwrap().clone();
         assert_eq!(erased.0, "delete-account");
+        assert!(
+            erased.1["operationId"]
+                .as_str()
+                .is_some_and(|id| !id.is_empty())
+        );
+        assert_eq!(core.signed_in_email().unwrap(), None);
+    }
+
+    #[cfg(all(feature = "journal", feature = "trades"))]
+    #[test]
+    fn an_erasure_retry_uses_its_operation_receipt_when_the_session_is_gone() {
+        let (core, fake) = signed_in();
+        let operation = core.erasure_operation_id().unwrap();
+        let mut session = load_session(&core.db()).unwrap().unwrap();
+        session.expires_at = OffsetDateTime::now_utc().unix_timestamp() - 1;
+        save_session(&core.db(), Some(&session)).unwrap();
+        *fake.refresh_signed_out.lock().unwrap() = true;
+
+        core.delete_account().unwrap();
+
+        let calls = fake.trade_writes.lock().unwrap();
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].1["operationId"], serde_json::json!(operation));
+        assert_eq!(fake.bot_tokens.lock().unwrap().as_slice(), [""]);
         assert_eq!(core.signed_in_email().unwrap(), None);
     }
 

@@ -1312,6 +1312,14 @@ impl<'a> OpsCoreRef<'a> {
         self.core.fresh_session()
     }
 
+    pub(crate) fn erasure_operation_id(&self) -> Result<String> {
+        self.core.erasure_operation_id()
+    }
+
+    pub(crate) fn erasure_call<T>(&self, call: impl Fn(&str) -> Result<T>) -> Result<T> {
+        self.core.erasure_call(call)
+    }
+
     pub(crate) fn renew(&self, session: &Session) -> Result<Session> {
         self.core.renew(session)
     }

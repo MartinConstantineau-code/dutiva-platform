@@ -1,0 +1,9 @@
+# Supabase CLI project root for Ops.
+project_id = "gihgqwxcrpvnlabnhfdx"
+
+# ops-ai authenticates every member action itself. JWT verification stays in
+# the function rather than only at the gateway so an expired/deleted member
+# JWT can still present its durable erasure operation receipt after a lost
+# response; that receipt permits only finishing the erasure it names.
+[functions.ops-ai]
+verify_jwt = false

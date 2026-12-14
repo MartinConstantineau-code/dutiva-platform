@@ -101,3 +101,9 @@ verify_jwt = false
 # user JWT; authentication is the Svix signature over the raw body.
 [functions.inbound-email]
 verify_jwt = false
+
+# Member erasure must remain reachable with an expired/deleted member JWT so
+# the durable operation receipt can finish after a lost response. The function
+# still authenticates the member itself for every initial deletion.
+[functions.delete-personal-account]
+verify_jwt = false

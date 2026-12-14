@@ -23,7 +23,76 @@ import {
 
 type R = Record<string, unknown>
 
-export async function deleteAccount(deps: Deps, caller: Caller): Promise<Response> {
+
+const OPERATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+export function pressOperationIdFrom(value: unknown): string | null {
+  const id = typeof value === 'string' ? value.trim() : ''
+  return OPERATION_ID.test(id) ? id : null
+}
+
+export type PressErasureOperation = {
+  operation_id: string
+  erased_user_id: string
+  status: 'account_deleted' | 'complete'
+}
+
+export async function readPressErasureOperation(
+  deps: Deps,
+  operationId: string,
+): Promise<PressErasureOperation | null> {
+  const { data, error } = await deps.admin
+    .from('press_erasure_operations')
+    .select('operation_id,erased_user_id,status')
+    .eq('operation_id', operationId)
+    .maybeSingle()
+  if (error) throw new Error(`erasure_operation_read:${error.message}`)
+  return (data as PressErasureOperation | null) ?? null
+}
+
+const incomplete = () =>
+  json({
+    error: 'delete_incomplete',
+    step: 'storage',
+    accountDeleted: true,
+    recovery: 'server_cleanup_scheduled',
+  }, 502)
+
+async function finishTrackedCleanup(
+  deps: Deps,
+  uid: string,
+  bucket: string,
+  keys: string[],
+  operationId: string | null,
+) {
+  const done = await finishPressErasureCleanup(deps.admin, uid, bucket, keys)
+  if (!done.ok || operationId == null) return done
+  const { error } = await deps.admin
+    .from('press_erasure_operations')
+    .update({ status: 'complete', updated_at: new Date().toISOString() })
+    .eq('operation_id', operationId)
+  return error ? { ok: false, error: 'cleanup_operation_update_failed' } : done
+}
+
+export async function resumePressErasure(
+  deps: Deps,
+  operation: PressErasureOperation,
+): Promise<Response> {
+  const uid = operation.erased_user_id
+  const { data: receipt, error } = await deps.admin
+    .from('press_erasure_cleanups')
+    .select('bucket,storage_keys')
+    .eq('erased_user_id', uid)
+    .maybeSingle()
+  if (error) return incomplete()
+  const bucket = String((receipt as R | null)?.bucket ?? deps.env('PRESS_ATTACHMENTS_BUCKET') ?? 'press-chat-attachments')
+  const keys = Array.isArray((receipt as R | null)?.storage_keys)
+    ? ((receipt as R).storage_keys as unknown[]).map(String)
+    : []
+  const done = await finishTrackedCleanup(deps, uid, bucket, keys, operation.operation_id)
+  return done.ok ? json({ deleted: true, replayed: true }) : incomplete()
+}
+
+export async function deleteAccount(deps: Deps, caller: Caller, operationId: string | null): Promise<Response> {
   const admin = deps.admin
   const uid = caller.userId
   const bucket = deps.env('PRESS_ATTACHMENTS_BUCKET') ?? 'press-chat-attachments'
@@ -49,28 +118,27 @@ export async function deleteAccount(deps: Deps, caller: Caller): Promise<Respons
   const { data: erased, error: eraseError } = await admin.rpc('press_erase_account', {
     p_user: uid,
     p_email: email,
+    p_operation_id: operationId,
   })
   if (eraseError) return fail('delete_failed', 500, { table: 'database' })
   const body = (erased ?? {}) as R
   if (body.error === 'last_owner') {
     return fail('last_owner', 409, { org_ids: body.org_ids ?? [] })
   }
+  if (body.error === 'not_found' && operationId != null) {
+    const operation = await readPressErasureOperation(deps, operationId)
+    if (operation) return await resumePressErasure(deps, operation)
+  }
   if (body.ok !== true) return fail('delete_failed', 500, { table: 'database' })
 
   const keys = Array.isArray(body.storage_keys) ? body.storage_keys.map(String) : []
-  const secondPass = await finishPressErasureCleanup(
-    admin,
+  const secondPass = await finishTrackedCleanup(
+    deps,
     uid,
     String(body.bucket ?? bucket),
     keys,
+    operationId,
   )
-  if (!secondPass.ok) {
-    return json({
-      error: 'delete_incomplete',
-      step: 'storage',
-      accountDeleted: true,
-      recovery: 'server_cleanup_scheduled',
-    }, 502)
-  }
+  if (!secondPass.ok) return incomplete()
   return json({ deleted: true })
 }

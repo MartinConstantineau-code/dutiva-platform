@@ -1642,11 +1642,19 @@ impl SentinelCoreRef<'_> {
     /// # Errors
     /// `InvalidSentinel("last_owner")`; the remote's errors.
     pub(crate) fn sentinel_delete_account(&self) -> Result<()> {
-        self.sentinel_function("sentinel-bot", &json!({ "action": "delete-account" }))
-            .map_err(|e| match e {
-                crate::error::CoreError::Rejected(code) => invalid(&code),
-                other => other,
-            })?;
+        let operation = self.erasure_operation_id()?;
+        self.sentinel_product()?;
+        self.erasure_call(|t| {
+            self.remote.call_function(
+                t,
+                "sentinel-bot",
+                &json!({ "action": "delete-account", "operationId": operation }),
+            )
+        })
+        .map_err(|e| match e {
+            crate::error::CoreError::Rejected(code) => invalid(&code),
+            other => other,
+        })?;
         self.sign_out()
     }
 

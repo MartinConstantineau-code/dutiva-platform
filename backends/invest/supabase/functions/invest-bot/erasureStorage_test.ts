@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert";
-import { finishErasureCleanup, removeStoragePrefix } from "./handler.ts";
+import { finishErasureCleanup, investBotHandler, removeStoragePrefix } from "./handler.ts";
 
 function storageClient(entries: Record<string, { id: string | null; name: string }[]>, failRemove = false) {
   const removed: string[][] = [];
@@ -100,4 +100,68 @@ Deno.test("erasure storage: receipt stays through the token-tail window and reti
     assertEquals(result, { ok: true });
     assertEquals(operations, [expected]);
   }
+});
+
+Deno.test("erasure recovery: a lost-response retry needs only its operation id", async () => {
+  const operationId = "7e1700aa-7e17-47e1-87e1-7e1700aa0001";
+  const userId = "7e170001-7e17-47e1-87e1-7e1700010001";
+  const writes: string[] = [];
+  const client = {
+    auth: {
+      getUser: () => Promise.resolve({ data: { user: null }, error: { message: "user deleted" } }),
+    },
+    storage: {
+      from: () => ({
+        list: () => Promise.resolve({ data: [], error: null }),
+        remove: () => Promise.resolve({ error: null }),
+      }),
+    },
+    from: (table: string) => {
+      if (table === "invest_erasure_operations") {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: () =>
+                Promise.resolve({
+                  data: { operation_id: operationId, erased_user_id: userId, status: "account_deleted" },
+                  error: null,
+                }),
+            }),
+          }),
+          update: (value: Record<string, unknown>) => ({
+            eq: () => {
+              writes.push(`operation:${String(value.status)}`);
+              return Promise.resolve({ error: null });
+            },
+          }),
+        };
+      }
+      if (table === "invest_erasure_cleanups") {
+        return {
+          update: () => ({
+            eq: () => {
+              writes.push("cleanup:update");
+              return Promise.resolve({ error: null });
+            },
+          }),
+          delete: () => ({
+            eq: () => {
+              writes.push("cleanup:delete");
+              return Promise.resolve({ error: null });
+            },
+          }),
+        };
+      }
+      throw new Error(`unexpected table ${table}`);
+    },
+  };
+  const req = new Request("https://functions.example/invest-bot", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer deleted-token" },
+    body: JSON.stringify({ action: "delete-account", operationId }),
+  });
+  const res = await investBotHandler(req, { client: client as never });
+  assertEquals(res.status, 200);
+  assertEquals(await res.json(), { ok: true, replayed: true });
+  assertEquals(writes, ["cleanup:update", "operation:complete"]);
 });

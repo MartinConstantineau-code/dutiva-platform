@@ -561,6 +561,15 @@ export function opsHarness(env: Record<string, string> = {}) {
       .map((x) => String(x.storage_path ?? ''))
       .filter((x) => x !== '')
       .sort()
+    const operationId = typeof args.p_operation_id === 'string' ? args.p_operation_id : null
+    if (operationId) {
+      db.rows('ops_erasure_operations').push({
+        operation_id: operationId,
+        erased_user_id: uid,
+        status: 'account_deleted',
+        created_at: new Date().toISOString(),
+      })
+    }
     db.rows('ops_erasure_cleanups').push({
       erased_user_id: uid,
       bucket: 'helm-chat-attachments',

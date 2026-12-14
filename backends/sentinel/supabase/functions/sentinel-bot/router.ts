@@ -30,6 +30,40 @@ import { runAll, runOrg, type SweepCtx } from './sweep.ts'
 
 type Row = Record<string, unknown>
 
+
+const OPERATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const operationIdFrom = (value: unknown) => {
+  const id = typeof value === 'string' ? value.trim() : ''
+  return OPERATION_ID.test(id) ? id : null
+}
+
+type ErasureOperation = {
+  operation_id: string
+  erased_user_id: string
+  status: 'account_deleted' | 'complete'
+}
+
+async function readErasureOperation(deps: Deps, operationId: string): Promise<ErasureOperation | null> {
+  const { data, error } = await deps.admin
+    .from('sentinel_erasure_operations')
+    .select('operation_id,erased_user_id,status')
+    .eq('operation_id', operationId)
+    .maybeSingle()
+  if (error) throw new Error(`erasure_operation_read:${error.message}`)
+  return (data as ErasureOperation | null) ?? null
+}
+
+async function completeErasureOperation(deps: Deps, operation: ErasureOperation): Promise<Response> {
+  if (operation.status !== 'complete') {
+    const { error } = await deps.admin
+      .from('sentinel_erasure_operations')
+      .update({ status: 'complete', updated_at: new Date().toISOString() })
+      .eq('operation_id', operation.operation_id)
+    if (error) return fail('delete_failed', 500)
+  }
+  return json({ deleted: true, replayed: true })
+}
+
 export async function handle(
   req: Request,
   deps: Deps,
@@ -66,10 +100,24 @@ export async function handle(
     }
   }
 
+  let operationId: string | null = null
+  if (action === 'delete-account' && body.operationId !== undefined) {
+    operationId = operationIdFrom(body.operationId)
+    if (operationId == null) return fail('invalid_operation_id', 400)
+    const operation = await readErasureOperation(deps, operationId)
+    if (operation) {
+      const retrying = await authenticate(req, deps)
+      if (!(retrying instanceof Response) && retrying.userId !== operation.erased_user_id) {
+        return fail('forbidden', 403)
+      }
+      return await completeErasureOperation(deps, operation)
+    }
+  }
+
   const caller = await authenticate(req, deps)
   if (caller instanceof Response) return caller
 
-  if (action === 'delete-account') return deleteAccount(deps, caller.userId)
+  if (action === 'delete-account') return deleteAccount(deps, caller.userId, operationId)
 
   const orgId = body.organization_id ?? (await orgOfAsset(deps, body.asset_id))
   const member = await requireMember(caller, orgId)
@@ -303,7 +351,7 @@ async function importReport(ctx: SweepCtx, m: Member, body: Row): Promise<Respon
   })
 }
 
-async function deleteAccount(deps: Deps, userId: string): Promise<Response> {
+async function deleteAccount(deps: Deps, userId: string, operationId: string | null): Promise<Response> {
   const { data: mine } = await deps.admin.from('organization_members').select(
     'organization_id, role',
   ).eq('user_id', userId)
@@ -312,9 +360,23 @@ async function deleteAccount(deps: Deps, userId: string): Promise<Response> {
       .eq('organization_id', m.organization_id).eq('role', 'owner')
     if (((owners ?? []) as Row[]).length <= 1) return fail('last_owner', 409)
   }
-  const { data, error } = await deps.admin.rpc('sentinel_delete_account', { p_user: userId })
+  const { data, error } = await deps.admin.rpc('sentinel_delete_account', {
+    p_user: userId,
+    p_operation_id: operationId,
+  })
   if (error) return fail('delete_failed', 500)
   const code = (data as Row | null)?.error
+  if (code === 'not_found' && operationId != null) {
+    const operation = await readErasureOperation(deps, operationId)
+    if (operation) return await completeErasureOperation(deps, operation)
+  }
   if (code) return fail(String(code), code === 'last_owner' ? 409 : 404)
+  if (operationId != null) {
+    const { error: operationError } = await deps.admin
+      .from('sentinel_erasure_operations')
+      .update({ status: 'complete', updated_at: new Date().toISOString() })
+      .eq('operation_id', operationId)
+    if (operationError) return fail('delete_failed', 500)
+  }
   return json({ deleted: true })
 }

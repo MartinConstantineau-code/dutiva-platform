@@ -1,1 +1,7 @@
-project_id = "wellness-local"
+project_id = "oxvlggxlovwcdrzfgmcm"
+
+# portal-account authenticates the member itself. It must also accept an
+# expired/deleted member JWT carrying a durable erasure operation receipt;
+# that receipt permits only finishing the erasure it names.
+[functions.portal-account]
+verify_jwt = false

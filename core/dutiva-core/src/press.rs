@@ -984,6 +984,14 @@ impl<'a> PressCoreRef<'a> {
         self.core.fresh_session()
     }
 
+    pub(crate) fn erasure_operation_id(&self) -> Result<String> {
+        self.core.erasure_operation_id()
+    }
+
+    pub(crate) fn erasure_call<T>(&self, call: impl Fn(&str) -> Result<T>) -> Result<T> {
+        self.core.erasure_call(call)
+    }
+
     pub(crate) fn renew(&self, session: &Session) -> Result<Session> {
         self.core.renew(session)
     }
@@ -1532,11 +1540,9 @@ impl PressCoreRef<'_> {
     /// wiped before the error is returned.
     pub(crate) fn press_delete_account(&self) -> Result<()> {
         self.press_product()?;
-        let mut session = self.fresh_session()?;
-        let body = json!({ "kind": "delete-account" });
-        let erased = self.press_call(&mut session, |t| {
-            self.remote.call_function(t, "press-ai", &body)
-        });
+        let operation = self.erasure_operation_id()?;
+        let body = json!({ "kind": "delete-account", "operationId": operation });
+        let erased = self.erasure_call(|t| self.remote.call_function(t, "press-ai", &body));
         match erased {
             Err(CoreError::Rejected(code)) if code == "last_owner" => {
                 return Err(invalid("last_owner"));

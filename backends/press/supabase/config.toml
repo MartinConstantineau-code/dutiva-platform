@@ -8,3 +8,9 @@ project_id = "eaiznmniqpqajmxjipnm"
 
 [functions.press-file]
 verify_jwt = false
+
+# press-ai authenticates every member action itself. It must also accept an
+# expired/deleted member JWT carrying a durable erasure operation receipt;
+# that receipt permits only finishing the erasure it names.
+[functions.press-ai]
+verify_jwt = false

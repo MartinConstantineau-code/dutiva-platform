@@ -28,7 +28,8 @@ declare
 begin
   select public.invest_erase_account(
     '7e170001-7e17-47e1-87e1-7e1700010001',
-    'erase@example.test'
+    'erase@example.test',
+    '7e1700aa-7e17-47e1-87e1-7e1700aa0001'
   ) into v_result;
 
   if coalesce((v_result ->> 'ok')::boolean, false) is not true then
@@ -75,6 +76,14 @@ begin
       and sweep_until > now() + interval '47 hours'
   ) then
     raise exception 'durable storage cleanup receipt missing';
+  end if;
+  if not exists (
+    select 1 from public.invest_erasure_operations
+    where operation_id = '7e1700aa-7e17-47e1-87e1-7e1700aa0001'
+      and erased_user_id = '7e170001-7e17-47e1-87e1-7e1700010001'
+      and status = 'account_deleted'
+  ) then
+    raise exception 'atomic erasure operation receipt missing';
   end if;
 end;
 $$;

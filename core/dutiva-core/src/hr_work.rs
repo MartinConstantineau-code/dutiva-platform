@@ -1022,6 +1022,14 @@ impl<'a> HrCoreRef<'a> {
         self.core.fresh_session()
     }
 
+    pub(crate) fn erasure_operation_id(&self) -> Result<String> {
+        self.core.erasure_operation_id()
+    }
+
+    pub(crate) fn erasure_call<T>(&self, call: impl Fn(&str) -> Result<T>) -> Result<T> {
+        self.core.erasure_call(call)
+    }
+
     pub(crate) fn sync(&self) -> Result<crate::api::SyncReport> {
         self.core.sync()
     }
@@ -2210,7 +2218,11 @@ mod tests {
         #[allow(clippy::too_many_lines)] // one fixture server models the small backend surface
         fn call_function(&self, _: &str, name: &str, body: &Value) -> Result<Value> {
             if name == "delete-personal-account" {
-                assert_eq!(*body, json!({}));
+                assert!(
+                    body["operationId"]
+                        .as_str()
+                        .is_some_and(|id| !id.is_empty())
+                );
                 let mut s = self.0.lock().unwrap();
                 if let Some(code) = s.delete_account_refusal.take() {
                     return Err(CoreError::Rejected(code));

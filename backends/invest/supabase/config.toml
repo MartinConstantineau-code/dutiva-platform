@@ -1,0 +1,9 @@
+# Supabase CLI project root for Invest.
+project_id = "agzqfnalvgzlyhclwllm"
+
+# invest-bot authenticates every member action itself and authenticates the
+# sweep with its in-band secret. It must stay reachable with an expired or
+# deleted member JWT so a durable erasure operation receipt can finish after
+# a lost response; the gateway must not turn that recovery into a generic 401.
+[functions.invest-bot]
+verify_jwt = false

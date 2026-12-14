@@ -2405,10 +2405,73 @@ export async function processErasureCleanups(sb: SupabaseClient): Promise<{
   return { pending: (rows ?? []).length, finished, failed };
 }
 
+const ERASURE_OPERATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function parseErasureOperationId(value: unknown): string | null {
+  const id = typeof value === "string" ? value.trim() : "";
+  return ERASURE_OPERATION_ID.test(id) ? id : null;
+}
+
+type ErasureOperation = {
+  operation_id: string;
+  erased_user_id: string;
+  status: "account_deleted" | "complete";
+};
+
+async function readErasureOperation(
+  sb: SupabaseClient,
+  operationId: string,
+): Promise<ErasureOperation | null> {
+  const { data, error } = await sb
+    .from("invest_erasure_operations")
+    .select("operation_id,erased_user_id,status")
+    .eq("operation_id", operationId)
+    .maybeSingle();
+  if (error) throw new Error(`erasure_operation_read:${error.message}`);
+  return (data as ErasureOperation | null) ?? null;
+}
+
+async function finishTrackedErasureCleanup(
+  sb: SupabaseClient,
+  userId: string,
+  prefix: string,
+  operationId: string | null,
+): Promise<{ ok: boolean; error?: string }> {
+  const done = await finishErasureCleanup(sb, userId, prefix);
+  if (!done.ok) return done;
+  if (operationId == null) return done;
+  const { error } = await sb
+    .from("invest_erasure_operations")
+    .update({ status: "complete", updated_at: new Date().toISOString() })
+    .eq("operation_id", operationId);
+  return error ? { ok: false, error: "cleanup_operation_update_failed" } : done;
+}
+
+function incompleteErasure(): Response {
+  return json({
+    error: "delete_incomplete",
+    step: "storage",
+    accountDeleted: true,
+    recovery: "server_cleanup_scheduled",
+  }, 502);
+}
+
+async function resumeErasure(sb: SupabaseClient, operation: ErasureOperation): Promise<Response> {
+  const userId = operation.erased_user_id;
+  const done = await finishTrackedErasureCleanup(
+    sb,
+    userId,
+    `chat/${userId}`,
+    operation.operation_id,
+  );
+  return done.ok ? json({ ok: true, replayed: true }) : incompleteErasure();
+}
+
 async function deleteAccount(
   sb: SupabaseClient,
   userId: string,
   email: string | null,
+  operationId: string | null,
 ): Promise<Response> {
   const prefix = `chat/${userId}`;
   /* Storage is outside the SQL transaction. Remove the known bytes before
@@ -2424,25 +2487,41 @@ async function deleteAccount(
   const { data: erased, error: eraseError } = await sb.rpc("invest_erase_account", {
     p_user: userId,
     p_email: email?.toLowerCase() ?? null,
+    p_operation_id: operationId,
   });
   if (eraseError) {
     console.error("invest account erasure failed", errorCode(eraseError, "unknown"));
     return json({ error: "delete_failed", step: "database" }, 500);
   }
-  if ((erased as { error?: string } | null)?.error) {
-    return json({ error: "delete_failed", step: String((erased as { error: string }).error) }, 500);
+  const eraseResult = (erased as { error?: string } | null)?.error;
+  if (eraseResult) {
+    if (eraseResult === "not_found") {
+      /* A retry can arrive after the atomic delete committed but before its
+         response did. The operation row is authoritative when this client
+         supplied one; the storage receipt covers an older client. */
+      if (operationId != null) {
+        const operation = await readErasureOperation(sb, operationId);
+        if (operation) return await resumeErasure(sb, operation);
+      }
+      const { data: receipt } = await sb
+        .from("invest_erasure_cleanups")
+        .select("erased_user_id")
+        .eq("erased_user_id", userId)
+        .maybeSingle();
+      if (receipt) {
+        const done = await finishTrackedErasureCleanup(sb, userId, prefix, operationId);
+        return done.ok ? json({ ok: true, replayed: true }) : incompleteErasure();
+      }
+      return json({ ok: true, alreadyDeleted: true });
+    }
+    return json({ error: "delete_failed", step: eraseResult }, 500);
   }
 
-  const secondPass = await finishErasureCleanup(sb, userId, prefix);
+  const secondPass = await finishTrackedErasureCleanup(sb, userId, prefix, operationId);
   if (!secondPass.ok) {
     /* The durable receipt committed with the account purge, and the sweep
        retries it. Never claim success while bytes may remain. */
-    return json({
-      error: "delete_incomplete",
-      step: "storage",
-      accountDeleted: true,
-      recovery: "server_cleanup_scheduled",
-    }, 502);
+    return incompleteErasure();
   }
   return json({ ok: true });
 }
@@ -2889,6 +2968,20 @@ export async function investBotHandler(
   }
 
   const me = await caller(req, sb);
+  if (action === "delete-account" && body.operationId !== undefined) {
+    const operationId = parseErasureOperationId(body.operationId);
+    if (operationId == null) return json({ error: "invalid_operation_id" }, 400);
+    const operation = await readErasureOperation(sb, operationId);
+    if (operation) {
+      /* The random operation id is the retry credential: after auth deletion
+         the member's token may no longer resolve, but this row proves the
+         atomic commit happened. It permits only finishing that erasure. */
+      if (me && me.id !== operation.erased_user_id) return json({ error: "forbidden" }, 403);
+      if (operation.status === "complete") return json({ ok: true, replayed: true });
+      return await resumeErasure(sb, operation);
+    }
+    if (!me) return json({ error: "unauthorized" }, 401);
+  }
   if (!me) return json({ error: "unauthorized" }, 401);
   const access = await requireAccess(sb, me.id);
   if (!access.ok) return json({ error: access.error }, access.status);
@@ -3105,7 +3198,7 @@ export async function investBotHandler(
       case "withdraw-charter":
         return await withdrawCharter(sb, me.id, body);
       case "delete-account":
-        return await deleteAccount(sb, me.id, me.email);
+        return await deleteAccount(sb, me.id, me.email, parseErasureOperationId(body.operationId));
       default:
         return json({ error: "unknown_action" }, 400);
     }

@@ -117,6 +117,8 @@ declare
 begin
   insert into auth.users (id, email) values (v_user, 'erase-by-trigger@example.test');
   insert into public.beta_signups (email) values ('erase-by-trigger@example.test');
+  insert into public.personal_erasure_operations (operation_id, erased_user_id, status)
+  values ('33333333-4444-4555-8666-777777777777', v_user, 'started');
   delete from auth.users where id = v_user;
   assert not exists (
     select 1 from public.beta_signups where email = 'erase-by-trigger@example.test'
@@ -125,6 +127,12 @@ begin
     select count(*) = 2 from public.personal_erasure_cleanups
     where erased_user_id = v_user
   ), 'auth deletion trigger commits both storage cleanup receipts';
+  assert exists (
+    select 1 from public.personal_erasure_operations
+    where operation_id = '33333333-4444-4555-8666-777777777777'
+      and erased_user_id = v_user
+      and status = 'account_deleted'
+  ), 'auth deletion trigger commits the operation receipt transition';
 end $$;
 
 

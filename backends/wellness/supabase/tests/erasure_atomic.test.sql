@@ -36,7 +36,10 @@ insert into auth.users (id, email, raw_user_meta_data) values
 insert into public.portal_journal_entries (user_id, body, local_day)
 values ('00000000-0000-4000-8000-00000000e701', 'erase me', '2026-12-13');
 
-select public.erase_member('00000000-0000-4000-8000-00000000e701');
+select public.erase_member(
+  '00000000-0000-4000-8000-00000000e701',
+  '00000000-0000-4000-8000-00000000e7aa'
+);
 
 select pg_temp.ok(
   (select count(*) = 0 from auth.users
@@ -52,6 +55,12 @@ select pg_temp.ok(
       and storage_prefix = 'member/00000000-0000-4000-8000-00000000e701'
       and sweep_until > now() + interval '47 hours'),
   'erase_member leaves the minimal media-cleanup receipt');
+select pg_temp.ok(
+  (select count(*) = 1 from public.portal_erasure_operations
+    where operation_id = '00000000-0000-4000-8000-00000000e7aa'
+      and erased_user_id = '00000000-0000-4000-8000-00000000e701'
+      and status = 'account_deleted'),
+  'erase_member leaves the atomic operation receipt');
 
 -- A future member-owned user_id table must fail erasure closed until the
 -- boundary is deliberately updated.

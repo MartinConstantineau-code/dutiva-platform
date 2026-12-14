@@ -457,7 +457,12 @@ impl CareersCoreRef<'_> {
     /// error is returned.
     pub(crate) fn careers_delete_account(&self) -> Result<()> {
         self.careers_product()?;
-        if let Err(e) = self.careers_call("delete-personal-account", &json!({})) {
+        let operation = self.erasure_operation_id()?;
+        let body = json!({ "operationId": operation });
+        if let Err(e) = self.erasure_call(|t| {
+            self.remote
+                .call_function(t, "delete-personal-account", &body)
+        }) {
             return match e {
                 CoreError::Rejected(c) if c == "last_owner" => Err(invalid("last_owner")),
                 CoreError::Rejected(c) if c == "delete_incomplete" => {

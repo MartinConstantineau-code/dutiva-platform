@@ -1,0 +1,10 @@
+# Supabase CLI project root for Sentinel.
+project_id = "jtvclevrecfdfsszodyl"
+
+# sentinel-bot authenticates every member action itself and the sweep with
+# its in-band secret. JWT verification stays in the function rather than only
+# at the gateway so an expired/deleted member JWT can still present its
+# durable erasure operation receipt after a lost response; that receipt
+# permits only finishing the erasure it names.
+[functions.sentinel-bot]
+verify_jwt = false

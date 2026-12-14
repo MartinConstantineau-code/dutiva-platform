@@ -11,7 +11,12 @@ import { authenticate, requireMember } from '../_shared/auth.ts'
 import type { Deps } from '../_shared/deps.ts'
 import { fail, json, langOf, readBody } from '../_shared/http.ts'
 import { tierOf } from '../_shared/reach.ts'
-import { deleteAccount } from './account.ts'
+import {
+  deleteAccount,
+  opsOperationIdFrom,
+  readOpsErasureOperation,
+  resumeOpsErasure,
+} from './account.ts'
 import {
   chatClear,
   chatFeedback,
@@ -59,9 +64,24 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     return fail('unknown_kind', 400)
   }
 
+  let operationId: string | null = null
+  if (kind === 'delete-account' && body.operationId !== undefined) {
+    operationId = opsOperationIdFrom(body.operationId)
+    if (operationId == null) return fail('invalid_operation_id', 400)
+    const operation = await readOpsErasureOperation(deps, operationId)
+    if (operation) {
+      const retrying = await authenticate(req, deps)
+      if (!(retrying instanceof Response) && retrying.userId !== operation.erased_user_id) {
+        return fail('forbidden', 403)
+      }
+      if (operation.status === 'complete') return json({ deleted: true, replayed: true })
+      return await resumeOpsErasure(deps, operation)
+    }
+  }
+
   const caller = await authenticate(req, deps)
   if (caller instanceof Response) return caller
-  if (kind === 'delete-account') return await deleteAccount(deps, caller)
+  if (kind === 'delete-account') return await deleteAccount(deps, caller, operationId)
 
   const m = await requireMember(caller, body.org_id)
   if (m instanceof Response) return m

@@ -760,8 +760,9 @@ impl Core {
         if self.remote.domain() == "invest" {
             // invest-bot deletes the stored attachments first, then every
             // row and the account; only then does this device forget.
-            let body = json!({ "action": "delete-account" });
-            let (status, answer) = self.account_call(|t, _| self.remote.invest_bot(t, &body))?;
+            let operation = self.erasure_operation_id()?;
+            let body = json!({ "action": "delete-account", "operationId": operation });
+            let (status, answer) = self.erasure_call(|t| self.remote.invest_bot(t, &body))?;
             if !(200..300).contains(&status) {
                 let code = answer["error"].as_str().unwrap_or("unknown").to_owned();
                 if code == "delete_incomplete" {
@@ -772,8 +773,9 @@ impl Core {
             return self.sign_out();
         }
         wellness(self)?;
-        let erased =
-            self.account_call(|t, _| self.remote.call_function(t, "portal-account", &json!({})));
+        let operation = self.erasure_operation_id()?;
+        let body = json!({ "operationId": operation });
+        let erased = self.erasure_call(|t| self.remote.call_function(t, "portal-account", &body));
         self.finish_server_erasure(erased)?;
         self.sign_out()
     }

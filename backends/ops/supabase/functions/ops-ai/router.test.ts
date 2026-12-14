@@ -805,8 +805,18 @@ describe('ops-ai: delete-account', () => {
       email: 'member@maple.example',
       accepted_at: '2026-11-01T00:00:00Z',
     })
-    const r = await call(h, { kind: 'delete-account' }, 'member')
+    const r = await call(h, {
+      kind: 'delete-account',
+      operationId: '00000000-0000-4000-8000-0000000001aa',
+    }, 'member')
     expect(r.body).toEqual({ deleted: true, closing_org_ids: [] })
+    expect(h.db.rows('ops_erasure_operations')).toEqual([
+      expect.objectContaining({
+        operation_id: '00000000-0000-4000-8000-0000000001aa',
+        erased_user_id: me.userId,
+        status: 'complete',
+      }),
+    ])
     expect(h.db.rows('helm_threads')).toHaveLength(0)
     expect(h.db.rows('organization_members').some((m) => m.user_id === me.userId)).toBe(false)
     expect(h.db.rows('profiles')).toHaveLength(0)
@@ -841,6 +851,34 @@ describe('ops-ai: delete-account', () => {
     expect(h.db.rows('ops_erasure_cleanups')).toHaveLength(1)
     expect(h.db.rows('ops_erasure_cleanups')[0].attempts).toBe(1)
     expect(h.db.rows('ops_erasure_cleanups')[0].last_error).toBe('storage_remove_failed')
+  })
+
+  it('recovers a lost response with only the operation id after auth is gone', async () => {
+    const h = opsHarness()
+    const me = h.people.member
+    h.db.seed('ops_erasure_operations', {
+      operation_id: '00000000-0000-4000-8000-0000000001ab',
+      erased_user_id: me.userId,
+      status: 'account_deleted',
+    })
+    h.db.seed('ops_erasure_cleanups', {
+      erased_user_id: me.userId,
+      bucket: 'helm-chat-attachments',
+      storage_keys: ['legacy/ops-arbitrary.png'],
+      attempts: 0,
+    })
+
+    const r = await call(
+      h,
+      { kind: 'delete-account', operationId: '00000000-0000-4000-8000-0000000001ab' },
+      null,
+    )
+
+    expect(r.status).toBe(200)
+    expect(r.body).toEqual({ deleted: true, replayed: true, closing_org_ids: [] })
+    expect(h.db.removedObjects).toEqual(['helm-chat-attachments/legacy/ops-arbitrary.png'])
+    expect(h.db.rows('ops_erasure_cleanups')).toHaveLength(0)
+    expect(h.db.rows('ops_erasure_operations')[0].status).toBe('complete')
   })
 
   it('an organization left with no member is closed, to be purged in 30 days', async () => {

@@ -922,8 +922,18 @@ describe('press-ai: delete-account', () => {
       route_key: 'press_ai',
     })
     h.db.seed('ai_telemetry_events', { org_id: ORG, user_id: USER, operation: 'chat' })
-    const r = await call(h, { kind: 'delete-account' })
+    const r = await call(h, {
+      kind: 'delete-account',
+      operationId: '00000000-0000-4000-8000-0000000000aa',
+    })
     expect(r.body).toEqual({ deleted: true })
+    expect(h.db.rows('press_erasure_operations')).toEqual([
+      expect.objectContaining({
+        operation_id: '00000000-0000-4000-8000-0000000000aa',
+        erased_user_id: USER,
+        status: 'complete',
+      }),
+    ])
     expect(h.db.deletedUsers).toEqual([USER])
     expect(h.db.removedObjects).toEqual([
       'press-chat-attachments/u/1.png',
@@ -963,6 +973,33 @@ describe('press-ai: delete-account', () => {
     expect(h.db.rows('press_erasure_cleanups')).toHaveLength(1)
     expect(h.db.rows('press_erasure_cleanups')[0].attempts).toBe(1)
     expect(h.db.rows('press_erasure_cleanups')[0].last_error).toBe('storage_remove_failed')
+  })
+
+  it('recovers a lost response with only the operation id after auth is gone', async () => {
+    const h = deskHarness()
+    h.db.seed('press_erasure_operations', {
+      operation_id: '00000000-0000-4000-8000-0000000000ab',
+      erased_user_id: USER,
+      status: 'account_deleted',
+    })
+    h.db.seed('press_erasure_cleanups', {
+      erased_user_id: USER,
+      bucket: 'press-chat-attachments',
+      storage_keys: ['legacy/arbitrary.png'],
+      attempts: 0,
+    })
+
+    const r = await call(
+      h,
+      { kind: 'delete-account', operationId: '00000000-0000-4000-8000-0000000000ab' },
+      null,
+    )
+
+    expect(r.status).toBe(200)
+    expect(r.body).toEqual({ deleted: true, replayed: true })
+    expect(h.db.removedObjects).toEqual(['press-chat-attachments/legacy/arbitrary.png'])
+    expect(h.db.rows('press_erasure_cleanups')).toHaveLength(0)
+    expect(h.db.rows('press_erasure_operations')[0].status).toBe('complete')
   })
 
   it('refuses while the caller is the last owner of a desk with other members, keeping their rows', async () => {

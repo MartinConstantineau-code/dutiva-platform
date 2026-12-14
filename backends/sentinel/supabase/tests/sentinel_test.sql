@@ -41,6 +41,7 @@ alter default privileges in schema public grant all on functions to anon, authen
 \ir ../migrations/0011_agent_suggestion_authorization.sql
 \ir ../migrations/0012_sentinel_audit_hardening.sql
 \ir ../migrations/0013_verified_account_erasure.sql
+\ir ../migrations/0014_erasure_operation_receipts.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -652,7 +653,8 @@ select pg_temp.as_user('');
 select pg_temp.eq(public.sentinel_delete_account(:'ada') ->> 'error', 'last_owner', 'a last owner is never deleted');
 insert into public.ai_usage_claims (org_id, user_id, operation, route_key, status, reserved_tokens, day)
 values (null, :'nob', 'chat', 'sentinel_ai', 'claimed', 1, (timezone('utc', now()))::date);
-select pg_temp.eq(public.sentinel_delete_account(:'nob'), '{}'::jsonb, 'an account outside every organization deletes atomically');
+select pg_temp.eq(public.sentinel_delete_account(:'nob', '00000000-0000-0000-0000-0000000003aa'), '{}'::jsonb, 'an account outside every organization deletes atomically');
+select pg_temp.eq((select count(*) from public.sentinel_erasure_operations where operation_id = '00000000-0000-0000-0000-0000000003aa' and status = 'account_deleted'), 1::bigint, 'the Sentinel operation receipt commits with auth erasure');
 select pg_temp.eq((select count(*) from auth.users where id = :'nob'), 0::bigint, 'verified erasure removes auth');
 select pg_temp.eq((select count(*) from public.org_invites where lower(email) = 'nobody@nowhere.ca'), 0::bigint, 'verified erasure removes the invitation address');
 select pg_temp.eq((select user_id is null from public.ai_usage_claims where user_id = :'nob' or (user_id is null and operation = 'chat' and reserved_tokens = 1) limit 1), true, 'verified erasure unkeys usage evidence');

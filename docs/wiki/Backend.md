@@ -51,8 +51,8 @@ The closing lifecycle columns are not direct table writes: only the close,
 cancel and account-deletion functions may change them.
 
 Press account erasure is the serialized `press_erase_account` RPC, added in
-migration `0015_atomic_account_erasure.sql`. Ownership admission, closing
-or refusal, member-row removal, invitation removal, usage/telemetry
+migration `0015_atomic_account_erasure.sql` (with its 0016 operation receipt).
+Ownership admission, closing or refusal, member-row removal, invitation removal, usage/telemetry
 unkeying and the auth-user delete commit in one database transaction. The
 function locks the mutable personal tables, rejects any future public
 `user_id` table it does not know how to erase, and verifies every expected
@@ -82,8 +82,8 @@ raise their own organization's cost cap through PostgREST.
 ## Ops personal erasure
 
 Ops account erasure is the serialized `ops_erase_account` RPC, added in
-migration `0012_atomic_account_erasure.sql`. Last-owner admission,
-closure of an organization left with no member, invitation-address
+migration `0012_atomic_account_erasure.sql` (with its 0013 operation receipt).
+Last-owner admission, closure of an organization left with no member, invitation-address
 removal, usage/telemetry unkeying, memberships, Helm rows, profile and
 the auth-user delete commit in one database transaction. The function
 locks the mutable boundary, refuses any future exact `user_id` or
@@ -103,7 +103,7 @@ receipt and deletes it only when every exact object is gone.
 
 Sentinel account erasure is the service-only `sentinel_delete_account`
 RPC. Migration `0013_verified_account_erasure.sql` completes the atomic
-boundary begun in 0012: owner admission is serialized with the deletion,
+boundary begun in 0012, and migration 0014 adds its operation receipt: owner admission is serialized with the deletion,
 the caller's invitation addresses are removed, organization AI usage and
 telemetry lose the person key, member rows and the auth identity commit
 together, and every known exact `user_id` table is verified empty of the
@@ -115,6 +115,32 @@ Sentinel currently has no attachment storage bucket or upload surface;
 its chat attachment rows are metadata only and cascade in that same
 transaction. A future byte-storage migration must add its erasure rule in
 that migration rather than treating storage as a best-effort side effect.
+
+## Lost-response erasure operation receipts
+
+The native core creates one random `operationId` in the encrypted vault
+before the first account-erasure call and reuses that exact id on retry.
+The server commits the matching service-role operation receipt in the same
+transaction as the auth-account deletion: Invest
+`invest_erasure_operations` (migration 0055), Wellness
+`portal_erasure_operations` (migration 20261214000200), HR/Careers
+`personal_erasure_operations` (migration 0287, moved from `started` to
+`account_deleted` by the auth-delete trigger), Press
+`press_erasure_operations` (migration 0016), Ops
+`ops_erasure_operations` (migration 0013), and Sentinel
+`sentinel_erasure_operations` (migration 0014). Thus a lost response is
+distinguishable from a pre-commit failure: retrying the bearer operation id
+can only finish or acknowledge the erasure receipt it names; it cannot read
+member data or delete a different account. Once cleanup and verification are
+done the receipt is marked `complete`, and a replay answers success.
+
+Those erasure endpoints are `verify_jwt = false` in their product
+`supabase/config.toml` files so an expired or already-deleted member JWT can
+reach this narrow recovery path instead of being rejected generically at the
+gateway. This does not delegate authentication to the gateway: every initial
+member action still authenticates the bearer inside the function (and sweeps
+use their in-band secrets), while the unauthenticated path is limited to a
+high-entropy operation id whose receipt already exists.
 
 ## Native handling of incomplete erasure
 
@@ -157,7 +183,7 @@ All through `core/dutiva-core/src/supabase.rs`
 | Answer a check | `POST /functions/v1/invest-bot` | `{ action: "answer-check", thesisId, checkId, answer }`; answers `{ ok, status }` |
 | Questions | `POST /functions/v1/invest-bot` | `{ action: "save-checks", thesisId, checks, reason? }`; answers `{ ok, checks, status }`, or 409 `rewrite_reason_required` |
 | Your data | `GET /rest/v1/<table>?select=*&user_id=eq.<me>&order=id.asc&limit=1000&offset=…` | each table of the copy, 1,000 rows a page |
-| Erase the account | `POST /functions/v1/invest-bot` | `{ action: "delete-account" }`; see Invest erasure below |
+| Erase the account | `POST /functions/v1/invest-bot` | `{ action: "delete-account", operationId }`; see Invest erasure below |
 | Charter | `GET /rest/v1/invest_charters` | `id, version, status, body, change_reason, signed_at, signed_name, stress_edit, effective_at, confirmed_at, eval_state, eval_detail, last_evaluated_at`, newest version first |
 | Decisions | `GET /rest/v1/invest_decisions` | `id, kind, what, why, expected, check_at, outcome, outcome_note, created_at`, newest first, limit 200 |
 | Sign, confirm, withdraw, answer | `POST /functions/v1/invest-bot` | `{ action: "sign-charter", draftId, name, reason }`; `{ action: "confirm-charter" \| "withdraw-charter", id }`; `{ action: "answer-decision", id, outcome, note }` |
@@ -198,7 +224,7 @@ Invest erasure is the authenticated `POST /functions/v1/invest-bot`
 the function first removes the caller's deterministic `chat/<uid>` storage
 prefix and stops before touching the account when that fails. Migration
 `0054_atomic_account_erasure.sql` then performs the database erasure in
-one `invest_erase_account` transaction: it locks every member-keyed table,
+one `invest_erase_account` transaction (with its 0055 operation receipt): it locks every member-keyed table,
 refuses any unknown public table carrying `user_id` as a schema gap,
 deletes the rows and the `auth.users` identity together, verifies that no
 member-keyed rows remain, and commits only a minimal
@@ -222,7 +248,7 @@ call. Media bytes are outside Postgres, so the function first removes the
 caller's deterministic `member/<uid>` prefix in `community-media` and stops
 before touching the account when that fails. Migration
 `20261214000100_atomic_member_erasure.sql` makes `erase_member` the whole
-database boundary: it locks the member and community tables, refuses any
+database boundary (with its 20261214000200 operation receipt): it locks the member and community tables, refuses any
 unknown public table carrying `user_id` as a schema gap (the bot-account
 identity column is the recorded exception), deletes member rows and the
 `auth.users` identity together, verifies the member-keyed and community
@@ -255,7 +281,9 @@ covers predecessor references whose auth constraints are absent. Migration
 `0286_personal_erasure_storage_receipts.sql` locks those mutable predecessor
 tables during the transaction, verifies their end state, and commits only
 two minimal `personal_erasure_cleanups` receipts (one per personal bucket)
-with the account deletion.
+with the account deletion. Migration 0287 adds the operation receipt whose
+`started` state is committed before storage/auth work and whose transition
+to `account_deleted` is atomic with the auth-delete trigger.
 
 After the Auth commit the endpoint sweeps both deterministic uid storage
 prefixes again, catching a concurrent upload admitted just before the

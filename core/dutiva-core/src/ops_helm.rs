@@ -1786,7 +1786,17 @@ impl OpsCoreRef<'_> {
     /// device is wiped before the error is returned.
     pub(crate) fn ops_delete_account(&self) -> Result<Vec<String>> {
         self.ops_product()?;
-        let answer = match self.ops_ai_call(&json!({ "kind": "delete-account" })) {
+        let operation = self.erasure_operation_id()?;
+        let body = json!({ "kind": "delete-account", "operationId": operation });
+        let answer = match self
+            .erasure_call(|t| self.remote.call_function(t, "ops-ai", &body))
+            .and_then(|answer| {
+                if let Some(code) = answer.get("error").and_then(Value::as_str) {
+                    Err(CoreError::Rejected(code.to_owned()))
+                } else {
+                    Ok(answer.get("data").cloned().unwrap_or(answer))
+                }
+            }) {
             Err(CoreError::Rejected(c)) if c == "last_owner" => {
                 // The refusal's `org_ids` are the server's reading of the
                 // teams; reading them here makes the blockers the same.
