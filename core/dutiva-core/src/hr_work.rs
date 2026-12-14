@@ -325,13 +325,13 @@ impl Kind {
                 "id,title,description,jurisdiction,category,priority,status,assigned_to,\
                  document_id,due_at,completed_at,metadata,sync_revision,created_at"
             }
-            Self::Policy => "id,name,status,last_reviewed,created_at",
+            Self::Policy => "id,name,status,last_reviewed,sync_revision,created_at",
             Self::Finding => {
                 "id,title,description,recommendation,severity,category,status,document_id,\
                  resolved_at,sync_revision,created_at"
             }
             Self::Obligation => {
-                "id,title,area,jurisdiction,due_on,recurrence,owner_name,status,evidence,created_at"
+                "id,title,area,jurisdiction,due_on,recurrence,owner_name,status,evidence,sync_revision,created_at"
             }
             Self::ScoreSnapshot => "id,month,score,headcount,formula_version,created_at",
             Self::Notification => {
@@ -1302,7 +1302,10 @@ impl HrCoreRef<'_> {
             body["created_at"] = Value::String(crate::api::now_rfc3339());
         }
         body["id"] = Value::String(id.to_owned());
-        if matches!(kind, Kind::Application | Kind::Task | Kind::Finding) {
+        if matches!(
+            kind,
+            Kind::Application | Kind::Task | Kind::Finding | Kind::Policy | Kind::Obligation
+        ) {
             body[HR_OP_ID] = Value::String(Uuid::new_v4().to_string());
         }
         self.db().put_record(kind, org, id, &body)
@@ -1669,7 +1672,10 @@ impl HrCoreRef<'_> {
                 }
             }
             let mut server_revision = None;
-            let compare_write = matches!(kind, Kind::Application | Kind::Task | Kind::Finding);
+            let compare_write = matches!(
+                kind,
+                Kind::Application | Kind::Task | Kind::Finding | Kind::Policy | Kind::Obligation
+            );
             let refused = if compare_write {
                 let mut base_revision = row.get("sync_revision").and_then(Value::as_i64);
                 if base_revision.is_none() {
@@ -2144,7 +2150,13 @@ mod tests {
                 }
                 "hr_row_sync_write" => {
                     let table = args["p_table"].as_str().unwrap_or_default();
-                    if !matches!(table, "compliance_tasks" | "compliance_findings") {
+                    if !matches!(
+                        table,
+                        "compliance_tasks"
+                            | "compliance_findings"
+                            | "hr_policies"
+                            | "hr_obligations"
+                    ) {
                         return Err(CoreError::Rejected("bad_sync_write".into()));
                     }
                     let id = args["p_row_id"].as_str().unwrap_or_default();

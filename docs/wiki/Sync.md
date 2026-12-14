@@ -190,15 +190,17 @@ migration lacked a server revision, so the native core reads the current
 revision once to enter the protocol; that is compatibility reconciliation only
 and cannot reconstruct conflicts that happened before cutover.
 
-## HR compliance tasks and findings
+## HR compliance rows
 
 HR's collaborative compliance tasks and findings use the same
 server-authoritative compare-and-write boundary. The server owns
-`sync_revision` on `compliance_tasks` and `compliance_findings`; inserts and
-updates enter through `hr_row_sync_write`, which verifies workspace-writer
-authorization, locks the operation and row, compares the exact base revision,
+`sync_revision` on `compliance_tasks`, `compliance_findings`, `hr_policies` and
+`hr_obligations`; inserts and updates enter through `hr_row_sync_write`, which
+verifies workspace-writer authorization for tasks/findings or owner/admin
+authorization for policies/obligations, locks the operation and row, compares
+the exact base revision,
 writes only allowlisted mutable columns, and stores the durable exact-facts
-receipt atomically. Direct authenticated INSERT, UPDATE and DELETE are closed.
+receipt atomically. Direct authenticated INSERT, UPDATE and DELETE are closed on all four tables.
 A stale base is `sync_conflict`; a reused operation id with different facts is
 `key_conflict`. Rows cached before this admission migration enter through the
 same one-time current-revision reconciliation as employer application writes.
