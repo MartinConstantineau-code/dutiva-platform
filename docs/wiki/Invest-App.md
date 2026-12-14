@@ -995,5 +995,7 @@ intent explicit. No malformed grouping is silently rewritten.
 
 Annual realized-gains exports require a server read of the requested year's
 sales, bounded by the member's IANA calendar year rather than a fixed current
-offset; offline, unavailable-zone or incomplete reads fail rather than sharing
-the local cache. The seeded preview remains local-only. CSV fields are escaped.
+offset. The RPC returns one JSON array assembled in one SQL snapshot, so a
+PostgREST `max-rows` page cannot silently truncate a year; offline,
+unavailable-zone or incomplete reads fail rather than sharing the local cache.
+The seeded preview remains local-only. CSV fields are escaped.

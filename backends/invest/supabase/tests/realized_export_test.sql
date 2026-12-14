@@ -1,6 +1,6 @@
 -- realized_export_test.sql — the annual export RPC is member-scoped,
--- exact at the client boundary, complete beyond a 500-row page, and not
--- callable with only the anon key. Run after every migration.
+-- exact at the client boundary, complete beyond a server page as one JSON
+-- array, and not callable with only the anon key. Run after every migration.
 --
 -- Fixtures are synthetic and use fixed UUIDs.
 
@@ -15,9 +15,9 @@ values ('55555555-5555-4555-8555-555555555551', 'client', 'test'),
        ('55555555-5555-4555-8555-555555555552', 'client', 'test')
 on conflict (user_id) do nothing;
 
--- More rows than the former REST page size. The id, order and account are
--- generated UUID/null values exactly as production rows may be after an
--- order is deleted; the export contract does not depend on them.
+-- More rows than a configured PostgREST max-rows page. The id, order and
+-- account are generated UUID/null values exactly as production rows may be
+-- after an order is deleted; the export contract does not depend on them.
 insert into public.invest_order_fills (
   user_id, side, quantity, price, avg_cost_at_fill, filled_at
 )
@@ -48,43 +48,42 @@ select set_config('request.jwt.claims',
 
 do $$
 declare
+  export json;
   n integer;
-  first_row record;
+  first_row json;
   ordered boolean;
 begin
-  select count(*) into n
-    from public.invest_realized_fills_export(
-      '2026-01-01T00:00:00Z'::timestamptz,
-      '2027-01-01T00:00:00Z'::timestamptz
-    );
+  export := public.invest_realized_fills_export(
+    '2026-01-01T00:00:00Z'::timestamptz,
+    '2027-01-01T00:00:00Z'::timestamptz
+  );
+  if json_typeof(export) <> 'array' then
+    raise exception 'realized export is not one JSON array: %', json_typeof(export);
+  end if;
+
+  n := json_array_length(export);
   if n <> 1201 then
     raise exception 'realized export expected 1201 member rows, got %', n;
   end if;
 
-  select * into first_row
-    from public.invest_realized_fills_export(
-      '2026-01-01T00:00:00Z'::timestamptz,
-      '2027-01-01T00:00:00Z'::timestamptz
-    )
-    order by filled_at, id
+  select value into first_row
+    from json_array_elements(export)
+    order by value->>'filled_at', value->>'id'
     limit 1;
-  if first_row.quantity <> '1.5'
-     or first_row.price <> '25.125'
-     or first_row.avg_cost_at_fill <> '20.00' then
+  if first_row->>'quantity' <> '1.5'
+     or first_row->>'price' <> '25.125'
+     or first_row->>'avg_cost_at_fill' <> '20.00' then
     raise exception 'realized export did not preserve exact decimal text: %', first_row;
   end if;
-  if first_row.filled_at !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{6}Z$' then
-    raise exception 'realized export timestamp is not RFC 3339 UTC text: %', first_row.filled_at;
+  if first_row->>'filled_at' !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{6}Z$' then
+    raise exception 'realized export timestamp is not RFC 3339 UTC text: %', first_row->>'filled_at';
   end if;
 
   select count(*) = 0 into ordered
     from (
       select row_number() over () as seen,
-             row_number() over (order by filled_at, id) as expected
-        from public.invest_realized_fills_export(
-          '2026-01-01T00:00:00Z'::timestamptz,
-          '2027-01-01T00:00:00Z'::timestamptz
-        )
+             row_number() over (order by value->>'filled_at', value->>'id') as expected
+        from json_array_elements(export)
     ) x
     where seen <> expected;
   if not ordered then
@@ -99,11 +98,10 @@ select set_config('request.jwt.claims',
 do $$
 declare n integer;
 begin
-  select count(*) into n
-    from public.invest_realized_fills_export(
-      '2026-01-01T00:00:00Z'::timestamptz,
-      '2027-01-01T00:00:00Z'::timestamptz
-    );
+  n := json_array_length(public.invest_realized_fills_export(
+    '2026-01-01T00:00:00Z'::timestamptz,
+    '2027-01-01T00:00:00Z'::timestamptz
+  ));
   if n <> 0 then
     raise exception 'ungranted account received % export rows', n;
   end if;
@@ -120,11 +118,10 @@ select set_config('request.jwt.claims',
 do $$
 declare n integer;
 begin
-  select count(*) into n
-    from public.invest_realized_fills_export(
-      '2026-01-01T00:00:00Z'::timestamptz,
-      '2027-01-01T00:00:00Z'::timestamptz
-    );
+  n := json_array_length(public.invest_realized_fills_export(
+    '2026-01-01T00:00:00Z'::timestamptz,
+    '2027-01-01T00:00:00Z'::timestamptz
+  ));
   if n <> 0 then
     raise exception 'withdrawn access received % export rows', n;
   end if;
@@ -138,12 +135,10 @@ do $$
 declare denied boolean := false;
 begin
   begin
-    perform 1
-      from public.invest_realized_fills_export(
-        '2026-01-01T00:00:00Z'::timestamptz,
-        '2027-01-01T00:00:00Z'::timestamptz
-      )
-      limit 1;
+    perform public.invest_realized_fills_export(
+      '2026-01-01T00:00:00Z'::timestamptz,
+      '2027-01-01T00:00:00Z'::timestamptz
+    );
   exception when insufficient_privilege then
     denied := true;
   end;
