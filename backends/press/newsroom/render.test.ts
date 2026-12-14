@@ -47,8 +47,22 @@ const newsroom: Newsroom = {
       bodyFr: 'À propos.',
       storageKey: null,
     },
-    { kind: 'fact_sheet', title: '', bodyEn: 'Facts.', bodyFr: '', storageKey: null },
-    { kind: 'logo', title: 'Logo', bodyEn: '', bodyFr: '', storageKey: 'org/logo.png' },
+    {
+      kind: 'fact_sheet',
+      title: '',
+      bodyEn: 'Facts.',
+      bodyFr: '',
+      storageKey: 'org/facts.pdf',
+      fileUrl: 'https://press-project.supabase.co/functions/v1/press-file?key=facts',
+    },
+    {
+      kind: 'logo',
+      title: 'Logo',
+      bodyEn: '',
+      bodyFr: '',
+      storageKey: 'org/logo.png',
+      fileUrl: 'https://press-project.supabase.co/functions/v1/press-file?key=logo',
+    },
   ],
 }
 
@@ -189,7 +203,7 @@ Deno.test('a release missing the page language says so and links the other, neve
   assertNotMatch(en, /hreflang="fr"/)
 })
 
-Deno.test('the index: releases newest first with dates, the text kit, the contact, no files', () => {
+Deno.test('the index: releases newest first with dates, the kit, the contact, public files', () => {
   const en = renderIndex(newsroom, 'en')
   assertStringIncludes(en, '<title>Érable &#38; Cie newsroom</title>')
   assertStringIncludes(
@@ -208,7 +222,14 @@ Deno.test('the index: releases newest first with dates, the text kit, the contac
   assertStringIncludes(en, '<h2>Press kit</h2>')
   assertStringIncludes(en, '<h3>About</h3>\n<p>About us.</p>')
   assertStringIncludes(en, '<h3>Fact sheet</h3>')
-  assertNotMatch(en, /logo\.png|<img/)
+  assertStringIncludes(
+    en,
+    '<img class="kit-image" src="https://press-project.supabase.co/functions/v1/press-file?key=logo" alt="Logo" loading="lazy">',
+  )
+  assertStringIncludes(
+    en,
+    '<a href="https://press-project.supabase.co/functions/v1/press-file?key=facts">Open the fact sheet (PDF)</a>',
+  )
   assertStringIncludes(en, 'mailto:press@erable.example')
   assertStringIncludes(en, '<meta property="og:type" content="website">')
   assertNotMatch(en, /application\/ld\+json/)
@@ -240,7 +261,16 @@ Deno.test('a contact that is not an address is not rendered', () => {
   assertNotMatch(renderIndex({ ...newsroom, org: { ...org, newsroomEmail: '' } }, 'en'), /mailto:/)
 })
 
-Deno.test('pages load nothing from elsewhere and carry no emoji', () => {
+Deno.test('a percent in a contact address cannot become a mail header', () => {
+  const page = renderIndex(
+    { ...newsroom, org: { ...org, newsroomEmail: 'press%3Fsubject%3Dx@erable.example' } },
+    'en',
+  )
+  assertStringIncludes(page, 'href="mailto:press%253Fsubject%253Dx@erable.example"')
+  assertStringIncludes(page, '>press%3Fsubject%3Dx@erable.example</a>')
+})
+
+Deno.test('pages load no scripts, styles, forms or emoji', () => {
   for (
     const page of [
       renderIndex(newsroom, 'en'),

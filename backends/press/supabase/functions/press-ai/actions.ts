@@ -17,7 +17,7 @@
 import { ceilingAllows, orgAuthority, suggestionActionKind } from '../_shared/agentAuthorization.ts'
 import type { Member } from '../_shared/auth.ts'
 import type { Deps } from '../_shared/deps.ts'
-import { unwrapGoogleRedirect } from '../_shared/feeds.ts'
+import { canonicalizeMentionUrl, unwrapGoogleRedirect } from '../_shared/feeds.ts'
 import { fileSuggestion, textDedupeKey } from '../_shared/suggestions.ts'
 import type { Desk } from './desk.ts'
 import { type ChatAction, resolveNameRef, rowMatchesWrote } from './grammar.ts'
@@ -221,7 +221,7 @@ export async function executeAction(
          URL satisfies the ask, with no refId — undo must never delete a row
          this action didn't make. The tone came from the model, so it lands
          as the machine suggestion, never as the human mark. */
-      const url = action.url ? unwrapGoogleRedirect(action.url) : ''
+      const url = action.url ? canonicalizeMentionUrl(unwrapGoogleRedirect(action.url)) : ''
       if (url !== '') {
         const { data } = await m.db.from('press_mentions').select('id').eq('org_id', m.orgId).eq(
           'url',
@@ -363,6 +363,32 @@ export async function undoAction(m: Member, action: Executed): Promise<boolean> 
     table === 'press_geo_prompts' &&
     ((live.result ?? 'unchecked') !== 'unchecked' || live.checked_at != null)
   ) return false
+  // A row another desk row now points at is the desk's record too: deleting
+  // it would silently null that reference.
+  const references: Record<string, [string, string][]> = {
+    press_campaigns: [
+      ['press_content_items', 'campaign_id'],
+      ['press_releases', 'campaign_id'],
+      ['press_pitches', 'campaign_id'],
+      ['press_mentions', 'campaign_id'],
+    ],
+    press_media_contacts: [
+      ['press_pitches', 'contact_id'],
+      ['press_list_members', 'contact_id'],
+    ],
+    press_outlets: [
+      ['press_media_contacts', 'outlet_id'],
+      ['press_pitches', 'outlet_id'],
+      ['press_mentions', 'outlet_id'],
+    ],
+  }
+  for (const [refTable, column] of references[table] ?? []) {
+    const { data: used } = await m.db.from(refTable).select('id').eq('org_id', m.orgId).eq(
+      column,
+      action.refId,
+    ).limit(1)
+    if (((used as unknown[] | null)?.length ?? 0) > 0) return false
+  }
   const { error: e } = await m.db.from(table).delete().eq('id', action.refId).eq('org_id', m.orgId)
   return !e
 }

@@ -54,7 +54,7 @@ impl Ready {
     }
 }
 
-fn base64(bytes: &[u8]) -> String {
+pub(crate) fn base64(bytes: &[u8]) -> String {
     const A: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
     for chunk in bytes.chunks(3) {
@@ -88,7 +88,7 @@ pub(crate) fn ready(files: &[PressAttachment]) -> Result<Vec<Ready>> {
     files
         .iter()
         .map(|f| {
-            let name: String = f.name.trim().chars().take(200).collect();
+            let name: String = f.name.trim().chars().take(120).collect();
             let ext = name
                 .rsplit('.')
                 .next()
@@ -102,6 +102,9 @@ pub(crate) fn ready(files: &[PressAttachment]) -> Result<Vec<Ready>> {
                 _ => None,
             };
             if let Some(mime) = image {
+                if f.bytes.is_empty() {
+                    return Err(CoreError::Rejected("attach_unsupported".into()));
+                }
                 if f.bytes.len() > IMAGE_MAX {
                     return Err(CoreError::Rejected("attach_too_large".into()));
                 }
@@ -115,6 +118,9 @@ pub(crate) fn ready(files: &[PressAttachment]) -> Result<Vec<Ready>> {
             }
             let text = String::from_utf8(f.bytes.clone())
                 .map_err(|_| CoreError::Rejected("attach_unsupported".into()))?;
+            if text.trim().is_empty() {
+                return Err(CoreError::Rejected("attach_unsupported".into()));
+            }
             let count = text.chars().count();
             if count > TEXT_MAX {
                 return Err(CoreError::Rejected("attach_too_large".into()));
@@ -420,6 +426,8 @@ mod tests {
             _ => panic!(),
         };
         assert_eq!(code(ready(&[f("deck.pptx", b"x")])), "attach_unsupported");
+        assert_eq!(code(ready(&[f("empty.txt", b"")])), "attach_unsupported");
+        assert_eq!(code(ready(&[f("empty.png", b"")])), "attach_unsupported");
         assert_eq!(
             code(ready(&[f("bad.txt", &[0xff, 0xfe])])),
             "attach_unsupported"

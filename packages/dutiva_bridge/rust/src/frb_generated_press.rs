@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 836115800;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 401428864;
 
 // Section: executor
 
@@ -1399,6 +1399,59 @@ fn wire__crate__api__press__PressCore_press_campaigns_impl(
         },
     )
 }
+fn wire__crate__api__press__PressCore_press_cancel_organization_close_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "PressCore_press_cancel_organization_close",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_organization_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::press::PressCore::press_cancel_organization_close(
+                        &*api_that_guard,
+                        api_organization_id,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__press__PressCore_press_check_geo_prompt_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -1504,6 +1557,59 @@ fn wire__crate__api__press__PressCore_press_check_keyword_impl(
                         &*api_that_guard,
                         api_id,
                         api_position,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__PressCore_press_close_organization_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "PressCore_press_close_organization",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_confirm_name = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::press::PressCore::press_close_organization(
+                        &*api_that_guard,
+                        api_confirm_name,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -1656,6 +1762,56 @@ fn wire__crate__api__press__PressCore_press_create_organization_impl(
                         &*api_that_guard,
                         api_name,
                     )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__PressCore_press_delete_account_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "PressCore_press_delete_account",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok =
+                        crate::api::press::PressCore::press_delete_account(&*api_that_guard)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -1928,6 +2084,55 @@ fn wire__crate__api__press__PressCore_press_draft_content_impl(
         },
     )
 }
+fn wire__crate__api__press__PressCore_press_export_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "PressCore_press_export",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::press::PressCore::press_export(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__press__PressCore_press_feeds_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -2072,6 +2277,111 @@ fn wire__crate__api__press__PressCore_press_geo_prompts_impl(
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok =
                         crate::api::press::PressCore::press_geo_prompts(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__PressCore_press_invitations_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "PressCore_press_invitations",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok =
+                        crate::api::press::PressCore::press_invitations(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__PressCore_press_invite_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "PressCore_press_invite",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_email = <String>::sse_decode(&mut deserializer);
+            let api_role = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::press::PressCore::press_invite(
+                        &*api_that_guard,
+                        api_email,
+                        api_role,
+                    )?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -2589,6 +2899,56 @@ fn wire__crate__api__press__PressCore_press_newsroom_url_impl(
                         api_lang,
                         api_release_id,
                     )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__PressCore_press_organization_website_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "PressCore_press_organization_website",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok =
+                        crate::api::press::PressCore::press_organization_website(&*api_that_guard)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -3625,6 +3985,59 @@ fn wire__crate__api__press__PressCore_press_releases_impl(
         },
     )
 }
+fn wire__crate__api__press__PressCore_press_remove_member_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "PressCore_press_remove_member",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_user_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::press::PressCore::press_remove_member(
+                        &*api_that_guard,
+                        api_user_id,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__press__PressCore_press_report_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -4632,6 +5045,114 @@ fn wire__crate__api__press__PressCore_press_set_newsroom_email_impl(
         },
     )
 }
+fn wire__crate__api__press__PressCore_press_set_organization_website_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "PressCore_press_set_organization_website",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_website = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::press::PressCore::press_set_organization_website(
+                        &*api_that_guard,
+                        api_website,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__PressCore_press_set_role_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "PressCore_press_set_role",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_user_id = <String>::sse_decode(&mut deserializer);
+            let api_role = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::press::PressCore::press_set_role(
+                        &*api_that_guard,
+                        api_user_id,
+                        api_role,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__press__PressCore_press_suggest_tone_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -4739,6 +5260,55 @@ fn wire__crate__api__press__PressCore_press_suggestions_impl(
         },
     )
 }
+fn wire__crate__api__press__PressCore_press_team_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "PressCore_press_team",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::press::PressCore::press_team(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__press__PressCore_press_unpublish_release_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -4783,6 +5353,114 @@ fn wire__crate__api__press__PressCore_press_unpublish_release_impl(
                     }
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok = crate::api::press::PressCore::press_unpublish_release(
+                        &*api_that_guard,
+                        api_id,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__PressCore_press_upload_asset_file_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "PressCore_press_upload_asset_file",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            let api_bytes = <Vec<u8>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::press::PressCore::press_upload_asset_file(
+                        &*api_that_guard,
+                        api_id,
+                        api_bytes,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__PressCore_press_withdraw_invitation_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "PressCore_press_withdraw_invitation",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::press::PressCore::press_withdraw_invitation(
                         &*api_that_guard,
                         api_id,
                     )?;
@@ -5625,6 +6303,38 @@ fn wire__crate__api__press__press_geo_prompt_default_impl(
         },
     )
 }
+fn wire__crate__api__press__press_invitation_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "press_invitation_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::press::PressInvitation::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__press__press_keyword_default_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -5843,6 +6553,38 @@ fn wire__crate__api__press__press_release_default_impl(
             move |context| {
                 transform_result_sse::<_, ()>((move || {
                     let output_ok = Ok::<_, ()>(crate::api::press::PressRelease::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__press_team_member_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "press_team_member_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::press::PressTeamMember::default())?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -6438,6 +7180,20 @@ impl SseDecode for Vec<crate::api::press::PressGeoPrompt> {
     }
 }
 
+impl SseDecode for Vec<crate::api::press::PressInvitation> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::press::PressInvitation>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::press::PressKeyword> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -6587,6 +7343,20 @@ impl SseDecode for Vec<crate::api::press::PressSuggestion> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::press::PressSuggestion>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::press::PressTeamMember> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::press::PressTeamMember>::sse_decode(
                 deserializer,
             ));
         }
@@ -6990,6 +7760,22 @@ impl SseDecode for crate::api::press::PressGeoPrompt {
     }
 }
 
+impl SseDecode for crate::api::press::PressInvitation {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_email = <String>::sse_decode(deserializer);
+        let mut var_role = <String>::sse_decode(deserializer);
+        let mut var_createdAt = <Option<String>>::sse_decode(deserializer);
+        return crate::api::press::PressInvitation {
+            id: var_id,
+            email: var_email,
+            role: var_role,
+            created_at: var_createdAt,
+        };
+    }
+}
+
 impl SseDecode for crate::api::press::PressKeyword {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -7076,12 +7862,16 @@ impl SseDecode for crate::api::press::PressMembership {
         let mut var_slug = <String>::sse_decode(deserializer);
         let mut var_role = <String>::sse_decode(deserializer);
         let mut var_manages = <bool>::sse_decode(deserializer);
+        let mut var_closing = <bool>::sse_decode(deserializer);
+        let mut var_purgeAfter = <Option<String>>::sse_decode(deserializer);
         return crate::api::press::PressMembership {
             organization_id: var_organizationId,
             name: var_name,
             slug: var_slug,
             role: var_role,
             manages: var_manages,
+            closing: var_closing,
+            purge_after: var_purgeAfter,
         };
     }
 }
@@ -7409,6 +8199,22 @@ impl SseDecode for crate::api::press::PressSuggestion {
     }
 }
 
+impl SseDecode for crate::api::press::PressTeamMember {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_userId = <String>::sse_decode(deserializer);
+        let mut var_email = <String>::sse_decode(deserializer);
+        let mut var_role = <String>::sse_decode(deserializer);
+        let mut var_joinedAt = <Option<String>>::sse_decode(deserializer);
+        return crate::api::press::PressTeamMember {
+            user_id: var_userId,
+            email: var_email,
+            role: var_role,
+            joined_at: var_joinedAt,
+        };
+    }
+}
+
 impl SseDecode for crate::api::core::SyncResult {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -7565,458 +8371,539 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        27 => wire__crate__api__press__PressCore_press_check_geo_prompt_impl(
+        27 => wire__crate__api__press__PressCore_press_cancel_organization_close_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        28 => wire__crate__api__press__PressCore_press_check_keyword_impl(
+        28 => wire__crate__api__press__PressCore_press_check_geo_prompt_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        29 => wire__crate__api__press__PressCore_press_contacts_impl(
+        29 => wire__crate__api__press__PressCore_press_check_keyword_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        30 => {
+        30 => wire__crate__api__press__PressCore_press_close_organization_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        31 => wire__crate__api__press__PressCore_press_contacts_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        32 => {
             wire__crate__api__press__PressCore_press_content_impl(port, ptr, rust_vec_len, data_len)
         }
-        31 => wire__crate__api__press__PressCore_press_create_organization_impl(
+        33 => wire__crate__api__press__PressCore_press_create_organization_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        32 => wire__crate__api__press__PressCore_press_delete_record_impl(
+        34 => wire__crate__api__press__PressCore_press_delete_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        33 => wire__crate__api__press__PressCore_press_desk_counts_impl(
+        35 => wire__crate__api__press__PressCore_press_delete_record_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        34 => wire__crate__api__press__PressCore_press_desk_runs_impl(
+        36 => wire__crate__api__press__PressCore_press_desk_counts_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        35 => wire__crate__api__press__PressCore_press_door_impl(port, ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__press__PressCore_press_draft_content_impl(
+        37 => wire__crate__api__press__PressCore_press_desk_runs_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        37 => {
+        38 => wire__crate__api__press__PressCore_press_door_impl(port, ptr, rust_vec_len, data_len),
+        39 => wire__crate__api__press__PressCore_press_draft_content_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        40 => {
+            wire__crate__api__press__PressCore_press_export_impl(port, ptr, rust_vec_len, data_len)
+        }
+        41 => {
             wire__crate__api__press__PressCore_press_feeds_impl(port, ptr, rust_vec_len, data_len)
         }
-        38 => wire__crate__api__press__PressCore_press_fetch_meta_impl(
+        42 => wire__crate__api__press__PressCore_press_fetch_meta_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        39 => wire__crate__api__press__PressCore_press_geo_prompts_impl(
+        43 => wire__crate__api__press__PressCore_press_geo_prompts_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        40 => wire__crate__api__press__PressCore_press_keywords_impl(
+        44 => wire__crate__api__press__PressCore_press_invitations_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        41 => wire__crate__api__press__PressCore_press_leave_organization_impl(
+        45 => {
+            wire__crate__api__press__PressCore_press_invite_impl(port, ptr, rust_vec_len, data_len)
+        }
+        46 => wire__crate__api__press__PressCore_press_keywords_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        42 => wire__crate__api__press__PressCore_press_list_members_impl(
+        47 => wire__crate__api__press__PressCore_press_leave_organization_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        43 => {
+        48 => wire__crate__api__press__PressCore_press_list_members_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        49 => {
             wire__crate__api__press__PressCore_press_lists_impl(port, ptr, rust_vec_len, data_len)
         }
-        44 => wire__crate__api__press__PressCore_press_mark_pitch_sent_impl(
+        50 => wire__crate__api__press__PressCore_press_mark_pitch_sent_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        45 => wire__crate__api__press__PressCore_press_memberships_impl(
+        51 => wire__crate__api__press__PressCore_press_memberships_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        46 => wire__crate__api__press__PressCore_press_mentions_impl(
+        52 => wire__crate__api__press__PressCore_press_mentions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        47 => wire__crate__api__press__PressCore_press_month_summary_impl(
+        53 => wire__crate__api__press__PressCore_press_month_summary_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        48 => wire__crate__api__press__PressCore_press_newsroom_email_impl(
+        54 => wire__crate__api__press__PressCore_press_newsroom_email_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        49 => wire__crate__api__press__PressCore_press_newsroom_url_impl(
+        55 => wire__crate__api__press__PressCore_press_newsroom_url_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        50 => {
+        56 => wire__crate__api__press__PressCore_press_organization_website_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        57 => {
             wire__crate__api__press__PressCore_press_outlets_impl(port, ptr, rust_vec_len, data_len)
         }
-        51 => wire__crate__api__press__PressCore_press_paige_brain_impl(
+        58 => wire__crate__api__press__PressCore_press_paige_brain_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        52 => wire__crate__api__press__PressCore_press_paige_local_answer_impl(
+        59 => wire__crate__api__press__PressCore_press_paige_local_answer_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        53 => wire__crate__api__press__PressCore_press_paige_local_turn_impl(
+        60 => wire__crate__api__press__PressCore_press_paige_local_turn_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        54 => wire__crate__api__press__PressCore_press_paige_messages_impl(
+        61 => wire__crate__api__press__PressCore_press_paige_messages_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        55 => wire__crate__api__press__PressCore_press_paige_own_model_impl(
+        62 => wire__crate__api__press__PressCore_press_paige_own_model_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        56 => wire__crate__api__press__PressCore_press_paige_own_probe_impl(
+        63 => wire__crate__api__press__PressCore_press_paige_own_probe_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        57 => wire__crate__api__press__PressCore_press_paige_send_impl(
+        64 => wire__crate__api__press__PressCore_press_paige_send_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        58 => wire__crate__api__press__PressCore_press_paige_threads_impl(
+        65 => wire__crate__api__press__PressCore_press_paige_threads_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        59 => wire__crate__api__press__PressCore_press_paige_undo_impl(
+        66 => wire__crate__api__press__PressCore_press_paige_undo_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        60 => wire__crate__api__press__PressCore_press_pitch_mailto_impl(
+        67 => wire__crate__api__press__PressCore_press_pitch_mailto_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        61 => wire__crate__api__press__PressCore_press_pitch_outcome_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        62 => {
-            wire__crate__api__press__PressCore_press_pitches_impl(port, ptr, rust_vec_len, data_len)
-        }
-        63 => wire__crate__api__press__PressCore_press_propose_brief_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        64 => wire__crate__api__press__PressCore_press_propose_media_list_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        65 => wire__crate__api__press__PressCore_press_propose_pitch_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        66 => wire__crate__api__press__PressCore_press_propose_prompts_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        67 => wire__crate__api__press__PressCore_press_publish_release_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        68 => wire__crate__api__press__PressCore_press_releases_impl(
+        68 => wire__crate__api__press__PressCore_press_pitch_outcome_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
         69 => {
+            wire__crate__api__press__PressCore_press_pitches_impl(port, ptr, rust_vec_len, data_len)
+        }
+        70 => wire__crate__api__press__PressCore_press_propose_brief_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        71 => wire__crate__api__press__PressCore_press_propose_media_list_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        72 => wire__crate__api__press__PressCore_press_propose_pitch_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        73 => wire__crate__api__press__PressCore_press_propose_prompts_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        74 => wire__crate__api__press__PressCore_press_publish_release_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        75 => wire__crate__api__press__PressCore_press_releases_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        76 => wire__crate__api__press__PressCore_press_remove_member_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        77 => {
             wire__crate__api__press__PressCore_press_report_impl(port, ptr, rust_vec_len, data_len)
         }
-        70 => wire__crate__api__press__PressCore_press_resolve_suggestion_impl(
+        78 => wire__crate__api__press__PressCore_press_resolve_suggestion_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        71 => wire__crate__api__press__PressCore_press_run_sweep_impl(
+        79 => wire__crate__api__press__PressCore_press_run_sweep_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        72 => wire__crate__api__press__PressCore_press_save_asset_impl(
+        80 => wire__crate__api__press__PressCore_press_save_asset_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        73 => wire__crate__api__press__PressCore_press_save_brief_impl(
+        81 => wire__crate__api__press__PressCore_press_save_brief_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        74 => wire__crate__api__press__PressCore_press_save_campaign_impl(
+        82 => wire__crate__api__press__PressCore_press_save_campaign_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        75 => wire__crate__api__press__PressCore_press_save_contact_impl(
+        83 => wire__crate__api__press__PressCore_press_save_contact_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        76 => wire__crate__api__press__PressCore_press_save_content_impl(
+        84 => wire__crate__api__press__PressCore_press_save_content_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        77 => wire__crate__api__press__PressCore_press_save_feed_impl(
+        85 => wire__crate__api__press__PressCore_press_save_feed_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        78 => wire__crate__api__press__PressCore_press_save_geo_prompt_impl(
+        86 => wire__crate__api__press__PressCore_press_save_geo_prompt_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        79 => wire__crate__api__press__PressCore_press_save_keyword_impl(
+        87 => wire__crate__api__press__PressCore_press_save_keyword_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        80 => wire__crate__api__press__PressCore_press_save_list_impl(
+        88 => wire__crate__api__press__PressCore_press_save_list_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        81 => wire__crate__api__press__PressCore_press_save_mention_impl(
+        89 => wire__crate__api__press__PressCore_press_save_mention_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        82 => wire__crate__api__press__PressCore_press_save_outlet_impl(
+        90 => wire__crate__api__press__PressCore_press_save_outlet_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        83 => wire__crate__api__press__PressCore_press_save_pitch_impl(
+        91 => wire__crate__api__press__PressCore_press_save_pitch_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        84 => wire__crate__api__press__PressCore_press_save_release_impl(
+        92 => wire__crate__api__press__PressCore_press_save_release_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        85 => wire__crate__api__press__PressCore_press_set_agent_ceiling_impl(
+        93 => wire__crate__api__press__PressCore_press_set_agent_ceiling_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        86 => wire__crate__api__press__PressCore_press_set_asset_visible_impl(
+        94 => wire__crate__api__press__PressCore_press_set_asset_visible_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        87 => wire__crate__api__press__PressCore_press_set_newsroom_email_impl(
+        95 => wire__crate__api__press__PressCore_press_set_newsroom_email_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        88 => wire__crate__api__press__PressCore_press_suggest_tone_impl(
+        96 => wire__crate__api__press__PressCore_press_set_organization_website_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        89 => wire__crate__api__press__PressCore_press_suggestions_impl(
+        97 => wire__crate__api__press__PressCore_press_set_role_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        90 => wire__crate__api__press__PressCore_press_unpublish_release_impl(
+        98 => wire__crate__api__press__PressCore_press_suggest_tone_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        91 => wire__crate__api__press__PressCore_press_write_release_impl(
+        99 => wire__crate__api__press__PressCore_press_suggestions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        92 => {
+        100 => {
+            wire__crate__api__press__PressCore_press_team_impl(port, ptr, rust_vec_len, data_len)
+        }
+        101 => wire__crate__api__press__PressCore_press_unpublish_release_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        102 => wire__crate__api__press__PressCore_press_upload_asset_file_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        103 => wire__crate__api__press__PressCore_press_withdraw_invitation_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        104 => wire__crate__api__press__PressCore_press_write_release_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        105 => {
             wire__crate__api__press__PressCore_request_code_impl(port, ptr, rust_vec_len, data_len)
         }
-        93 => wire__crate__api__press__PressCore_restore_vault_snapshot_impl(
+        106 => wire__crate__api__press__PressCore_restore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        94 => wire__crate__api__press__PressCore_set_press_active_organization_impl(
+        107 => wire__crate__api__press__PressCore_set_press_active_organization_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        95 => wire__crate__api__press__PressCore_set_press_paige_brain_impl(
+        108 => wire__crate__api__press__PressCore_set_press_paige_brain_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        96 => wire__crate__api__press__PressCore_set_press_paige_own_model_impl(
+        109 => wire__crate__api__press__PressCore_set_press_paige_own_model_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        97 => wire__crate__api__press__PressCore_sign_out_impl(port, ptr, rust_vec_len, data_len),
-        98 => wire__crate__api__press__PressCore_signed_in_email_impl(
+        110 => wire__crate__api__press__PressCore_sign_out_impl(port, ptr, rust_vec_len, data_len),
+        111 => wire__crate__api__press__PressCore_signed_in_email_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        99 => wire__crate__api__press__PressCore_sync_impl(port, ptr, rust_vec_len, data_len),
-        100 => {
+        112 => wire__crate__api__press__PressCore_sync_impl(port, ptr, rust_vec_len, data_len),
+        113 => {
             wire__crate__api__press__PressCore_vault_changes_impl(port, ptr, rust_vec_len, data_len)
         }
-        101 => wire__crate__api__press__PressCore_vault_snapshot_impl(
+        114 => wire__crate__api__press__PressCore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        102 => {
+        115 => {
             wire__crate__api__press__PressCore_verify_code_impl(port, ptr, rust_vec_len, data_len)
         }
-        103 => wire__crate__api__press__press_asset_default_impl(port, ptr, rust_vec_len, data_len),
-        104 => wire__crate__api__press__press_brief_default_impl(port, ptr, rust_vec_len, data_len),
-        105 => {
+        116 => wire__crate__api__press__press_asset_default_impl(port, ptr, rust_vec_len, data_len),
+        117 => wire__crate__api__press__press_brief_default_impl(port, ptr, rust_vec_len, data_len),
+        118 => {
             wire__crate__api__press__press_campaign_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        106 => {
+        119 => {
             wire__crate__api__press__press_contact_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        107 => {
+        120 => {
             wire__crate__api__press__press_content_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        108 => wire__crate__api__press__press_feed_default_impl(port, ptr, rust_vec_len, data_len),
-        109 => wire__crate__api__press__press_geo_prompt_default_impl(
+        121 => wire__crate__api__press__press_feed_default_impl(port, ptr, rust_vec_len, data_len),
+        122 => wire__crate__api__press__press_geo_prompt_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        110 => {
+        123 => wire__crate__api__press__press_invitation_default_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        124 => {
             wire__crate__api__press__press_keyword_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        111 => wire__crate__api__press__press_list_default_impl(port, ptr, rust_vec_len, data_len),
-        112 => wire__crate__api__press__press_list_member_default_impl(
+        125 => wire__crate__api__press__press_list_default_impl(port, ptr, rust_vec_len, data_len),
+        126 => wire__crate__api__press__press_list_member_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        113 => {
+        127 => {
             wire__crate__api__press__press_mention_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        114 => {
+        128 => {
             wire__crate__api__press__press_outlet_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        115 => wire__crate__api__press__press_pitch_default_impl(port, ptr, rust_vec_len, data_len),
-        116 => {
+        129 => wire__crate__api__press__press_pitch_default_impl(port, ptr, rust_vec_len, data_len),
+        130 => {
             wire__crate__api__press__press_release_default_impl(port, ptr, rust_vec_len, data_len)
         }
+        131 => wire__crate__api__press__press_team_member_default_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         _ => unreachable!(),
     }
 }
@@ -8587,6 +9474,29 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressGeoPrompt>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::press::PressInvitation {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.email.into_into_dart().into_dart(),
+            self.role.into_into_dart().into_dart(),
+            self.created_at.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::press::PressInvitation
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressInvitation>
+    for crate::api::press::PressInvitation
+{
+    fn into_into_dart(self) -> crate::api::press::PressInvitation {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::press::PressKeyword {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -8691,6 +9601,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::press::PressMembership {
             self.slug.into_into_dart().into_dart(),
             self.role.into_into_dart().into_dart(),
             self.manages.into_into_dart().into_dart(),
+            self.closing.into_into_dart().into_dart(),
+            self.purge_after.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -9059,6 +9971,29 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::press::PressSugges
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::press::PressTeamMember {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.user_id.into_into_dart().into_dart(),
+            self.email.into_into_dart().into_dart(),
+            self.role.into_into_dart().into_dart(),
+            self.joined_at.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::press::PressTeamMember
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::press::PressTeamMember>
+    for crate::api::press::PressTeamMember
+{
+    fn into_into_dart(self) -> crate::api::press::PressTeamMember {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::core::SyncResult {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -9387,6 +10322,16 @@ impl SseEncode for Vec<crate::api::press::PressGeoPrompt> {
     }
 }
 
+impl SseEncode for Vec<crate::api::press::PressInvitation> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::press::PressInvitation>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::press::PressKeyword> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -9503,6 +10448,16 @@ impl SseEncode for Vec<crate::api::press::PressSuggestion> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::press::PressSuggestion>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::press::PressTeamMember> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::press::PressTeamMember>::sse_encode(item, serializer);
         }
     }
 }
@@ -9766,6 +10721,16 @@ impl SseEncode for crate::api::press::PressGeoPrompt {
     }
 }
 
+impl SseEncode for crate::api::press::PressInvitation {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.email, serializer);
+        <String>::sse_encode(self.role, serializer);
+        <Option<String>>::sse_encode(self.created_at, serializer);
+    }
+}
+
 impl SseEncode for crate::api::press::PressKeyword {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -9821,6 +10786,8 @@ impl SseEncode for crate::api::press::PressMembership {
         <String>::sse_encode(self.slug, serializer);
         <String>::sse_encode(self.role, serializer);
         <bool>::sse_encode(self.manages, serializer);
+        <bool>::sse_encode(self.closing, serializer);
+        <Option<String>>::sse_encode(self.purge_after, serializer);
     }
 }
 
@@ -10007,6 +10974,16 @@ impl SseEncode for crate::api::press::PressSuggestion {
         <String>::sse_encode(self.payload, serializer);
         <String>::sse_encode(self.source, serializer);
         <Option<String>>::sse_encode(self.created_at, serializer);
+    }
+}
+
+impl SseEncode for crate::api::press::PressTeamMember {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.user_id, serializer);
+        <String>::sse_encode(self.email, serializer);
+        <String>::sse_encode(self.role, serializer);
+        <Option<String>>::sse_encode(self.joined_at, serializer);
     }
 }
 

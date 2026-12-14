@@ -24,6 +24,8 @@ export 'package:dutiva_bridge/press.dart'
         PressDeskCounts,
         PressDoor,
         PressMembership,
+        PressTeamMember,
+        PressInvitation,
         PressMention,
         PressOutlet,
         PressPitch,
@@ -64,6 +66,30 @@ abstract interface class CorePort {
   Future<PressDoor> door();
   Future<PressDoor> createOrganization(String name);
   Future<PressDoor> leaveOrganization();
+
+  /// Closes the active organization (the owner types its exact name) or
+  /// takes a closing back before its purge day.
+  Future<String> closeOrganization(String confirmName);
+  Future<PressDoor> cancelOrganizationClose(String organizationId);
+
+  /// The active organization's team and its waiting invitations (online).
+  Future<List<PressTeamMember>> team();
+  Future<List<PressInvitation>> invitations();
+  Future<void> invite(String email, String role);
+  Future<void> withdrawInvitation(String id);
+  Future<void> setRole(String userId, String role);
+  Future<void> removeMember(String userId);
+
+  /// The organization's own website, used to tell citations from mentions.
+  Future<String> organizationWebsite();
+  Future<void> setOrganizationWebsite(String website);
+
+  /// Everything the member may read in the active organization, as JSON (offline).
+  Future<String> exportJson();
+
+  /// Deletes the member's Press account online, then wipes this device.
+  Future<void> deleteAccount();
+
   Future<List<PressMembership>> memberships();
   Future<PressMembership?> activeMembership();
   Future<void> setActiveOrganization(String organizationId);
@@ -110,6 +136,7 @@ abstract interface class CorePort {
   Future<String> saveBrief(PressBrief b);
   Future<List<PressAsset>> assets();
   Future<String> saveAsset(PressAsset a);
+  Future<String> uploadAssetFile(String id, List<int> bytes);
   Future<void> setAssetVisible(String id, bool visible);
 
   /// Deletes a record of [kind] (the core's kind codes); what went out stays.
@@ -226,6 +253,34 @@ class BridgeCore implements CorePort {
   @override
   Future<PressDoor> leaveOrganization() => _core.pressLeaveOrganization();
   @override
+  Future<String> closeOrganization(String confirmName) =>
+      _core.pressCloseOrganization(confirmName: confirmName);
+  @override
+  Future<PressDoor> cancelOrganizationClose(String organizationId) =>
+      _core.pressCancelOrganizationClose(organizationId: organizationId);
+  @override
+  Future<List<PressTeamMember>> team() => _core.pressTeam();
+  @override
+  Future<List<PressInvitation>> invitations() => _core.pressInvitations();
+  @override
+  Future<void> invite(String email, String role) => _core.pressInvite(email: email, role: role);
+  @override
+  Future<void> withdrawInvitation(String id) => _core.pressWithdrawInvitation(id: id);
+  @override
+  Future<void> setRole(String userId, String role) =>
+      _core.pressSetRole(userId: userId, role: role);
+  @override
+  Future<void> removeMember(String userId) => _core.pressRemoveMember(userId: userId);
+  @override
+  Future<String> organizationWebsite() => _core.pressOrganizationWebsite();
+  @override
+  Future<void> setOrganizationWebsite(String website) =>
+      _core.pressSetOrganizationWebsite(website: website);
+  @override
+  Future<String> exportJson() => _core.pressExport();
+  @override
+  Future<void> deleteAccount() => _core.pressDeleteAccount();
+  @override
   Future<List<PressMembership>> memberships() => _core.pressMemberships();
   @override
   Future<PressMembership?> activeMembership() => _core.pressActiveMembership();
@@ -314,6 +369,9 @@ class BridgeCore implements CorePort {
   Future<List<PressAsset>> assets() => _core.pressAssets();
   @override
   Future<String> saveAsset(PressAsset a) => _core.pressSaveAsset(asset: a);
+  @override
+  Future<String> uploadAssetFile(String id, List<int> bytes) =>
+      _core.pressUploadAssetFile(id: id, bytes: bytes);
   @override
   Future<void> setAssetVisible(String id, bool visible) =>
       _core.pressSetAssetVisible(id: id, visible: visible);

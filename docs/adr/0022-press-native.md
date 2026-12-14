@@ -4,7 +4,8 @@
 **Date:** 2026-11-23
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** Dutiva Press: `apps/press`, `dutiva-core`'s Press domain,
-and its backend in `dutiva-canada/pr`.
+and its backend in `backends/press` (the historical `dutiva-canada/pr`
+spec repository named below is not the deployed backend source).
 **Builds on:** [ADR-0019](0019-hr-press-ops-sentinel-native.md) (Press
 on the native platform, its own repo and project, no demo, the shared
 look), [ADR-0018](0018-one-ai-pattern.md) (one AI pattern; its

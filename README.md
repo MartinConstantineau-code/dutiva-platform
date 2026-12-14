@@ -24,7 +24,7 @@ apps/hr/                     Dutiva HR (ADR-0019, ADR-0020) — Flutter, phone f
 apps/careers/                Dutiva Careers (ADR-0026): the candidate's app, on HR's project — Flutter, in the browser today
 apps/library/                Dutiva Library (ADR-0028): a private, encrypted vault for a person's own files — a local/testing build with no hosted project yet
 apps/ops/                    Dutiva Ops (ADR-0023) — Flutter; a testing build, backend source staged in backends/ops
-apps/press/                  Dutiva Press (ADR-0022) — Flutter; a testing build, backend source staged in backends/press
+apps/press/                  Dutiva Press (ADR-0022) — Flutter; its backend lives in backends/press
 apps/sentinel/               Dutiva Sentinel (ADR-0024) — Flutter; a testing build, backend source staged in backends/sentinel
 packages/dutiva_access/      Sensory and access settings, the same in every app (ADR-0017)
 packages/dutiva_device_ai/   A model on this device for an app's assistant (ADR-0018), and the shared model store (ADR-0030)

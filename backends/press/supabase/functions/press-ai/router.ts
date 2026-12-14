@@ -1,13 +1,14 @@
 /* press-ai — Paige and the desk's member actions, one function, the action
    by `kind`. Every request is a JSON POST with the caller's JWT; every kind
    but `delete-account` carries `org_id` and is refused `not_a_member`
-   (403) unless the caller belongs to it. The contract (request and answer
-   per kind) is docs/ARCHITECTURE.md, Edge-function contract. */
+   (403) unless the caller belongs to it. The contract is the core's Press
+   facade and the request/answer shapes pinned by this router's tests. */
 
 import { authenticate, requireMember } from '../_shared/auth.ts'
 import type { Deps } from '../_shared/deps.ts'
 import { fail, json, langOf } from '../_shared/http.ts'
 import { deleteAccount } from './account.ts'
+import { uploadAsset } from './assets.ts'
 import {
   chatClear,
   chatFeedback,
@@ -62,6 +63,7 @@ export const KINDS = [
   'accept-suggestion',
   'dismiss-suggestion',
   'forget-memory',
+  'upload-asset',
   'delete-account',
 ] as const
 
@@ -134,6 +136,8 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       return await prompts(deps, m, lang)
     case 'fetch-meta':
       return await fetchMeta(deps, body)
+    case 'upload-asset':
+      return await uploadAsset(deps, m, body)
     case 'accept-suggestion':
       return await acceptSuggestion(deps, m, body, lang)
     case 'dismiss-suggestion':

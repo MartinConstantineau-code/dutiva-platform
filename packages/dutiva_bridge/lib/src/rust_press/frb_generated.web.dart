@@ -183,6 +183,9 @@ abstract class RustLibPressApiImplPlatform extends BaseApiImpl<RustLibPressWire>
   List<PressGeoPrompt> dco_decode_list_press_geo_prompt(dynamic raw);
 
   @protected
+  List<PressInvitation> dco_decode_list_press_invitation(dynamic raw);
+
+  @protected
   List<PressKeyword> dco_decode_list_press_keyword(dynamic raw);
 
   @protected
@@ -217,6 +220,9 @@ abstract class RustLibPressApiImplPlatform extends BaseApiImpl<RustLibPressWire>
 
   @protected
   List<PressSuggestion> dco_decode_list_press_suggestion(dynamic raw);
+
+  @protected
+  List<PressTeamMember> dco_decode_list_press_team_member(dynamic raw);
 
   @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
@@ -288,6 +294,9 @@ abstract class RustLibPressApiImplPlatform extends BaseApiImpl<RustLibPressWire>
   PressGeoPrompt dco_decode_press_geo_prompt(dynamic raw);
 
   @protected
+  PressInvitation dco_decode_press_invitation(dynamic raw);
+
+  @protected
   PressKeyword dco_decode_press_keyword(dynamic raw);
 
   @protected
@@ -340,6 +349,9 @@ abstract class RustLibPressApiImplPlatform extends BaseApiImpl<RustLibPressWire>
 
   @protected
   PressSuggestion dco_decode_press_suggestion(dynamic raw);
+
+  @protected
+  PressTeamMember dco_decode_press_team_member(dynamic raw);
 
   @protected
   SyncResult dco_decode_sync_result(dynamic raw);
@@ -515,6 +527,9 @@ abstract class RustLibPressApiImplPlatform extends BaseApiImpl<RustLibPressWire>
   List<PressGeoPrompt> sse_decode_list_press_geo_prompt(SseDeserializer deserializer);
 
   @protected
+  List<PressInvitation> sse_decode_list_press_invitation(SseDeserializer deserializer);
+
+  @protected
   List<PressKeyword> sse_decode_list_press_keyword(SseDeserializer deserializer);
 
   @protected
@@ -549,6 +564,9 @@ abstract class RustLibPressApiImplPlatform extends BaseApiImpl<RustLibPressWire>
 
   @protected
   List<PressSuggestion> sse_decode_list_press_suggestion(SseDeserializer deserializer);
+
+  @protected
+  List<PressTeamMember> sse_decode_list_press_team_member(SseDeserializer deserializer);
 
   @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
@@ -620,6 +638,9 @@ abstract class RustLibPressApiImplPlatform extends BaseApiImpl<RustLibPressWire>
   PressGeoPrompt sse_decode_press_geo_prompt(SseDeserializer deserializer);
 
   @protected
+  PressInvitation sse_decode_press_invitation(SseDeserializer deserializer);
+
+  @protected
   PressKeyword sse_decode_press_keyword(SseDeserializer deserializer);
 
   @protected
@@ -672,6 +693,9 @@ abstract class RustLibPressApiImplPlatform extends BaseApiImpl<RustLibPressWire>
 
   @protected
   PressSuggestion sse_decode_press_suggestion(SseDeserializer deserializer);
+
+  @protected
+  PressTeamMember sse_decode_press_team_member(SseDeserializer deserializer);
 
   @protected
   SyncResult sse_decode_sync_result(SseDeserializer deserializer);
@@ -849,6 +873,9 @@ abstract class RustLibPressApiImplPlatform extends BaseApiImpl<RustLibPressWire>
   void sse_encode_list_press_geo_prompt(List<PressGeoPrompt> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_press_invitation(List<PressInvitation> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_press_keyword(List<PressKeyword> self, SseSerializer serializer);
 
   @protected
@@ -883,6 +910,9 @@ abstract class RustLibPressApiImplPlatform extends BaseApiImpl<RustLibPressWire>
 
   @protected
   void sse_encode_list_press_suggestion(List<PressSuggestion> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_press_team_member(List<PressTeamMember> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
@@ -957,6 +987,9 @@ abstract class RustLibPressApiImplPlatform extends BaseApiImpl<RustLibPressWire>
   void sse_encode_press_geo_prompt(PressGeoPrompt self, SseSerializer serializer);
 
   @protected
+  void sse_encode_press_invitation(PressInvitation self, SseSerializer serializer);
+
+  @protected
   void sse_encode_press_keyword(PressKeyword self, SseSerializer serializer);
 
   @protected
@@ -1009,6 +1042,9 @@ abstract class RustLibPressApiImplPlatform extends BaseApiImpl<RustLibPressWire>
 
   @protected
   void sse_encode_press_suggestion(PressSuggestion self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_team_member(PressTeamMember self, SseSerializer serializer);
 
   @protected
   void sse_encode_sync_result(SyncResult self, SseSerializer serializer);

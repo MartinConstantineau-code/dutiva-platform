@@ -45,6 +45,7 @@ import {
 
 const HISTORY = 20
 const MAX_MESSAGE = 2000
+const MAX_REPLY = 12_000
 type Body = Record<string, unknown>
 
 const turns = (m: Member) => m.db.from('press_chat_messages')
@@ -121,16 +122,38 @@ export async function chatHistory(m: Member, body: Body): Promise<Response> {
     ? Math.min(Math.max(body.limit, 1), 120)
     : 60
   const before = typeof body.before === 'string' && body.before ? body.before : null
-  let q = turns(m).select(
-    'id, role, content, action, sources, reasoning, feedback, feedback_reason, created_at',
-  )
-    .eq('user_id', m.userId).eq('org_id', m.orgId)
-  q = inThread(q, t)
-  // lte, not lt: two turns of a pair can share a created_at; the client
-  // drops the boundary row it already holds.
-  if (before) q = q.lte('created_at', before)
-  const { data, error } = await q.order('created_at', { ascending: false }).limit(limit)
-  return error ? fail('read_failed', 500) : json({ turns: ((data ?? []) as unknown[]).reverse() })
+  const beforeId = typeof body.before_id === 'string' && isUuid(body.before_id)
+    ? body.before_id
+    : null
+  const scoped = () => {
+    let q = turns(m).select(
+      'id, role, content, action, sources, reasoning, feedback, feedback_reason, created_at',
+    )
+      .eq('user_id', m.userId).eq('org_id', m.orgId)
+    return inThread(q, t)
+  }
+  const ordered = (q: ReturnType<typeof scoped>) =>
+    q.order('created_at', { ascending: false }).order('id', { ascending: false }).limit(limit)
+  let rows: unknown[]
+  if (before && beforeId) {
+    // Keyset pagination over (created_at, id). Two turns of one pair can
+    // share a timestamp; created_at alone either repeats a page or drops the
+    // rows after its boundary when a whole page shares it.
+    const tied = await ordered(scoped().eq('created_at', before).lt('id', beforeId))
+    if (tied.error) return fail('read_failed', 500)
+    const older = await ordered(scoped().lt('created_at', before))
+    if (older.error) return fail('read_failed', 500)
+    rows = [...(tied.data ?? []), ...(older.data ?? [])].slice(0, limit)
+  } else {
+    let q = ordered(scoped())
+    // A client before this keyset extension still pages, as it did. lte kept
+    // a shared-timestamp boundary visible rather than silently dropping it.
+    if (before) q = ordered(scoped().lte('created_at', before))
+    const { data, error } = await q
+    if (error) return fail('read_failed', 500)
+    rows = data ?? []
+  }
+  return json({ turns: rows.reverse() })
 }
 
 export async function chatClear(m: Member, body: Body): Promise<Response> {
@@ -189,10 +212,10 @@ interface TurnOpts {
 }
 
 export async function chatTurn(deps: Deps, m: Member, body: Body, lang: Lang): Promise<Response> {
-  const message = clip(body.message, MAX_MESSAGE)
-  if (!message) return fail('message_required', 400)
   const parsed = parseAttachments(body.attachments)
   if ('error' in parsed) return fail(`attachment_${parsed.error}`, 400)
+  const message = clip(body.message, MAX_MESSAGE)
+  if (!message && parsed.attachments.length === 0) return fail('message_required', 400)
   const thread = await threadOf(m, body)
   if (thread instanceof Response) return thread
   return await answer(deps, m, message, parsed.attachments, lang, thread)
@@ -214,6 +237,12 @@ export async function chatRegenerate(
   if (error) return fail('read_failed', 500)
   const pair = findRegenPair((data ?? []) as { id: string; role: string; content: string }[])
   if (!pair) return fail('nothing_to_regenerate', 409)
+  // Attachment bytes are never persisted. Regenerating a file-backed turn
+  // without them would silently answer a different question, so refuse rather
+  // than degrade it.
+  if (/^\[Attached (image|document): .+\]$/m.test(pair.user.content)) {
+    return fail('attachments_not_kept', 409)
+  }
   // The stale pair leaves only after the fresh one lands.
   return await answer(deps, m, pair.user.content, [], lang, thread, {
     excludeIds: [pair.user.id, pair.reply.id],
@@ -308,6 +337,7 @@ async function answer(
       if (r.reasoning) reasoning += `\n\n${r.reasoning}`
     }
     if (!parsed || parsed.reply === '') return fail('unparseable', 502)
+    parsed.reply = [...parsed.reply].slice(0, MAX_REPLY).join('')
 
     // The boundary screen: one repair round, then the fixed fallback (and
     // the action and chips drop with a drifted reply).
@@ -323,10 +353,13 @@ async function answer(
       ])
       const clean = !(fixed instanceof Response) && fixed.parsed && fixed.parsed.reply !== '' &&
         detectFlags(fixed.parsed.reply, lang).length === 0
+      if (!(fixed instanceof Response) && fixed.reasoning) reasoning += `\n\n${fixed.reasoning}`
       parsed = clean && !(fixed instanceof Response) && fixed.parsed
         ? fixed.parsed
         : { ...draft, reply: FALLBACK[lang], suggests: [], action: null, actionError: undefined }
     }
+    parsed.reply = [...parsed.reply].slice(0, MAX_REPLY).join('')
+    reasoning = [...reasoning].slice(0, 20_000).join('')
 
     const executed: Executed | null = parsed.action
       ? await executeAction(deps, m, desk, parsed.action)
@@ -343,7 +376,8 @@ async function answer(
       reasoning,
       sources,
     )
-    if (ids.assistant && opts.afterPersist) {
+    if (!ids.assistant) return fail('write_failed', 500)
+    if (opts.afterPersist) {
       try {
         await opts.afterPersist()
       } catch { /* the fresh pair stands */ }

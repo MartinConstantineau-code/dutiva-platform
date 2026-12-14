@@ -20,6 +20,18 @@ alter default privileges in schema public grant all on tables to anon, authentic
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 
+create schema storage;
+create table storage.buckets (
+  id text primary key,
+  name text not null,
+  public boolean not null default false,
+  file_size_limit bigint,
+  allowed_mime_types text[],
+  created_at timestamptz not null default now()
+);
+grant usage on schema storage to anon, authenticated, service_role;
+grant select, insert, update, delete on storage.buckets to anon, authenticated, service_role;
+
 \ir ../migrations/0001_shared.sql
 \ir ../migrations/0002_press.sql
 \ir ../migrations/0003_press_self_serve.sql
@@ -30,6 +42,10 @@ alter default privileges in schema public grant all on functions to anon, authen
 \ir ../migrations/0008_advisor_function_boundary.sql
 \ir ../migrations/0009_ai_spend_caps.sql
 \ir ../migrations/0010_agent_suggestion_authorization.sql
+\ir ../migrations/0011_org_integrity_and_usage_caps.sql
+\ir ../migrations/0012_team_directory.sql
+\ir ../migrations/0013_org_closing.sql
+\ir ../migrations/0014_asset_files.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -87,7 +103,7 @@ select id as other from public.press_orgs where slug = 'erable-cie-2' \gset
 -- Ada's desk: a campaign, a release, a mention.
 select pg_temp.as_user('00000000-0000-0000-0000-000000000001', 'ada@maple.ca');
 insert into public.press_campaigns (org_id, created_by, name, budget_cad) values (:'maple', auth.uid(), 'Launch', 1500.50);
-insert into public.press_releases (org_id, created_by, slug, title_en, title_fr) values (:'maple', auth.uid(), 'launch', 'We launch', 'Nous lançons');
+insert into public.press_releases (org_id, created_by, slug, title_en, title_fr, body_en, body_fr) values (:'maple', auth.uid(), 'launch', 'We launch', 'Nous lançons', 'We launched today.', 'Nous avons lancé aujourd’hui.');
 insert into public.press_mentions (org_id, created_by, title, url) values (:'maple', auth.uid(), 'A story', 'https://news.example/a');
 do $$ begin
   insert into public.press_mentions (org_id, created_by, title, url)
@@ -113,9 +129,17 @@ begin
 exception when others then return 'refused ' || sqlstate;
 end $$;
 select pg_temp.eq(left(pg_temp.sneak(:'maple'), 7), 'refused'::text, 'cannot write into another desk');
+select pg_temp.eq(public.press_create_org('!!!') ->> 'slug', 'desk'::text, 'a symbol-only name still gets a valid public slug');
+select pg_temp.eq(public.press_team(:'maple'), '[]'::jsonb, 'the team directory stops at membership');
 
 -- Ada invites Grace as a member; Grace claims it and works the desk.
 select pg_temp.as_user('00000000-0000-0000-0000-000000000001', 'ada@maple.ca');
+select pg_temp.eq(jsonb_array_length(public.press_team(:'maple')), 1, 'the team directory starts with its owner');
+select pg_temp.eq((public.press_team(:'maple') -> 0) ->> 'email', 'ada@maple.ca', 'the directory carries the member email');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.press_invitations (org_id, email, role, invited_by) values (%L, ''ada@maple.ca'', ''member'', %L)',
+  :'maple', auth.uid()), '23514'),
+  'refused', 'an existing member cannot be invited again');
 insert into public.press_invitations (org_id, email, role, invited_by) values (:'maple', 'grace@maple.ca', 'member', auth.uid());
 select pg_temp.as_user('00000000-0000-0000-0000-000000000002', 'grace@maple.ca');
 select pg_temp.eq((select count(*) from public.press_campaigns), 0::bigint, 'not a member before claiming');
@@ -191,8 +215,11 @@ select pg_temp.eq((select count(*) from public.press_campaigns), 0::bigint, 'gon
 -- The newsroom: anon reads no table directly (0005's functions only, below).
 select pg_temp.as_user('00000000-0000-0000-0000-000000000002', 'grace@maple.ca');
 update public.press_releases set state = 'newsroom', published_at = now(), newsroom_state = 'published' where slug = 'launch';
-insert into public.press_releases (org_id, slug, title_en) values (:'maple', 'internal-one', 'Not yet');
-insert into public.press_assets (org_id, kind, title, newsroom_visible) values (:'maple', 'logo', 'Logo', true), (:'maple', 'photo', 'Private', false);
+insert into public.press_releases (org_id, created_by, slug, title_en) values (:'maple', auth.uid(), 'internal-one', 'Not yet');
+insert into public.press_assets (id, org_id, created_by, kind, title, storage_key, newsroom_visible) values
+  ('00000000-0000-0000-0000-0000000000a1', :'maple', auth.uid(), 'logo', 'Logo',
+   :'maple' || '/00000000-0000-0000-0000-0000000000a1/00000000-0000-0000-0000-0000000000f1', true),
+  (gen_random_uuid(), :'maple', auth.uid(), 'photo', 'Private', null, false);
 select pg_temp.as_user('', '');
 set role anon;
 create function pg_temp.anon_reads(t text) returns text language plpgsql as $$
@@ -226,23 +253,23 @@ do $$ begin
 exception when check_violation then raise notice 'ok newsroom_email is an email';
 end $$;
 -- Maple's newsroom: published, older and English-only, scheduled, future-dated, a kit.
-insert into public.press_releases (org_id, slug, title_en, body_en, state, published_at, newsroom_state)
-  values (:'maple', 'older', 'Older news', E'Line one\nLine two', 'newsroom', now() - interval '2 days', 'published'),
-         (:'maple', 'tomorrow', 'Not yet public', '', 'newsroom', now() + interval '1 day', 'published');
-insert into public.press_releases (org_id, slug, title_en, state, scheduled_for)
-  values (:'maple', 'scheduled-one', 'Planned', 'scheduled', now() + interval '3 days');
-insert into public.press_assets (org_id, kind, title, body_en, body_fr, newsroom_visible)
-  values (:'maple', 'boilerplate', 'About', 'About us', 'À propos', true);
+insert into public.press_releases (org_id, created_by, slug, title_en, title_fr, body_en, body_fr, state, published_at, newsroom_state)
+  values (:'maple', auth.uid(), 'older', 'Older news', 'Anciennes nouvelles', E'Line one\nLine two', E'Ligne un\nLigne deux', 'newsroom', now() - interval '2 days', 'published'),
+         (:'maple', auth.uid(), 'tomorrow', 'Not yet public', 'Pas encore public', 'Tomorrow.', 'Demain.', 'newsroom', now() + interval '1 day', 'published');
+insert into public.press_releases (org_id, created_by, slug, title_en, state, scheduled_for)
+  values (:'maple', auth.uid(), 'scheduled-one', 'Planned', 'scheduled', now() + interval '3 days');
+insert into public.press_assets (org_id, created_by, kind, title, body_en, body_fr, newsroom_visible)
+  values (:'maple', auth.uid(), 'boilerplate', 'About', 'About us', 'À propos', true);
 -- Eve's desk publishes too, and Eve makes a desk with nothing public.
 select pg_temp.as_user('00000000-0000-0000-0000-000000000003', 'eve@other.ca');
 select pg_temp.eq(public.press_set_newsroom_email(:'maple', 'eve@other.ca') ->> 'error', 'not_allowed', 'a non-member cannot set the email');
-insert into public.press_releases (org_id, slug, title_en, state, published_at, newsroom_state)
-  values (:'other', 'eve-news', 'Eve news', 'newsroom', now() - interval '1 hour', 'published');
-insert into public.press_assets (org_id, kind, title, body_en, newsroom_visible)
-  values (:'other', 'boilerplate', 'Eve about', 'Eve', true);
+insert into public.press_releases (org_id, created_by, slug, title_en, title_fr, body_en, body_fr, state, published_at, newsroom_state)
+  values (:'other', auth.uid(), 'eve-news', 'Eve news', 'Nouvelles d’Eve', 'Eve news body.', 'Corps des nouvelles d’Eve.', 'newsroom', now() - interval '1 hour', 'published');
+insert into public.press_assets (org_id, created_by, kind, title, body_en, body_fr, newsroom_visible)
+  values (:'other', auth.uid(), 'boilerplate', 'Eve about', 'Eve', 'Ève', true);
 select public.press_create_org('Quiet Desk') ->> 'slug' as quiet \gset
-insert into public.press_releases (org_id, slug, title_en)
-  select id, 'draft-only', 'Draft' from public.press_orgs where slug = :'quiet';
+insert into public.press_releases (org_id, created_by, slug, title_en)
+  select id, auth.uid(), 'draft-only', 'Draft' from public.press_orgs where slug = :'quiet';
 -- Ada left Maple: not an admin there any more.
 select pg_temp.as_user('00000000-0000-0000-0000-000000000001', 'ada@maple.ca');
 select pg_temp.eq(public.press_set_newsroom_email(:'maple', 'ada@maple.ca') ->> 'error', 'not_allowed', 'a former member cannot set the email');
@@ -254,6 +281,195 @@ select pg_temp.eq(public.claim_press_invitations(), 1, 'ada rejoins as a member'
 select pg_temp.eq(public.press_set_newsroom_email(:'maple', 'ada@maple.ca') ->> 'error', 'not_allowed', 'a member cannot set the email');
 select pg_temp.eq((select newsroom_email from public.press_orgs where id = :'maple'), 'press@erable.example'::text, 'email unchanged');
 reset role;
+
+-- 0011: direct table writes meet the same desk boundaries as the core.
+insert into public.press_access (org_id, user_id, role, granted_by)
+  values (:'other', '00000000-0000-0000-0000-000000000002', 'owner', '00000000-0000-0000-0000-000000000003');
+insert into public.press_chat_threads (user_id, org_id)
+  values ('00000000-0000-0000-0000-000000000001', :'maple') returning id as ada_thread \gset
+insert into public.press_chat_threads (user_id, org_id)
+  values ('00000000-0000-0000-0000-000000000002', :'other') returning id as grace_other_thread \gset
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000002', 'grace@maple.ca');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.press_campaigns set org_id = %L where org_id = %L', :'other', :'maple'), '23514'),
+  'refused', 'a member of two organizations cannot move a row between them');
+select pg_temp.eq(pg_temp.refused(
+  'update public.press_orgs set slug = ''moved'' where id = (select id from public.press_orgs where slug = ''erable-cie'')', '23514'),
+  'refused', 'an organization keeps its public address');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.press_campaigns set created_by = %L where org_id = %L', auth.uid(), :'maple'), '23514'),
+  'refused', 'a row keeps its author');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.press_campaigns set created_by = null where org_id = %L', :'maple'), '23514'),
+  'refused', 'a member cannot blank a row''s author');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.press_campaigns (org_id, created_by, name) values (%L, %L, ''Spoofed'')',
+  :'maple', '00000000-0000-0000-0000-000000000001'), '23514'),
+  'refused', 'a member cannot write in another member''s name');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.press_campaigns (org_id, name) values (%L, ''Anonymous'')', :'maple'), '23514'),
+  'refused', 'a member cannot write a desk row without its author');
+insert into public.press_campaigns (id, org_id, created_by, name)
+  select id, org_id, created_by, 'Edited collaboratively' from public.press_campaigns
+   where org_id = :'maple' and name = 'Launch'
+on conflict (id) do update set name = excluded.name;
+select pg_temp.eq((select created_by from public.press_campaigns where org_id = :'maple' and name = 'Edited collaboratively'),
+  '00000000-0000-0000-0000-000000000001'::uuid, 'another member''s edit keeps the row''s first author through upsert');
+insert into public.press_outlets (org_id, created_by, name) values (:'other', auth.uid(), 'Other outlet') returning id as other_outlet \gset
+insert into public.press_media_contacts (org_id, created_by, outlet_id, name, email)
+  values (:'other', auth.uid(), :'other_outlet', 'Other Jo', 'jo@other.example') returning id as other_contact \gset
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.press_pitches (org_id, created_by, contact_id, subject_en) values (%L, %L, %L, ''Cross'')',
+  :'maple', auth.uid(), :'other_contact'), '23514'),
+  'refused', 'a pitch cannot reference another organization''s contact');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.press_chat_messages (user_id, org_id, thread_id, role, content) values (%L, %L, %L, ''user'', ''Cross'')',
+  auth.uid(), :'maple', :'grace_other_thread'), '23514'),
+  'refused', 'a chat message cannot reference another organization''s thread');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.press_chat_messages (user_id, org_id, thread_id, role, content) values (%L, %L, %L, ''user'', ''Cross'')',
+  auth.uid(), :'maple', :'ada_thread'), '23514'),
+  'refused', 'a chat message cannot reference another member''s thread');
+select pg_temp.eq(pg_temp.refused(
+  'update public.press_releases set title_en = ''Rewritten'' where slug = ''launch''', '23514'),
+  'refused', 'a published release does not rewrite its public text');
+select pg_temp.eq(pg_temp.refused(
+  'delete from public.press_releases where slug = ''launch''', '23514'),
+  'refused', 'a published release is not deleted');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.press_releases (org_id, created_by, slug, title_en, title_fr, body_en, state, published_at, newsroom_state) values (%L, %L, ''half'', ''Half'', ''Moitié'', ''English only'', ''newsroom'', now(), ''published'')',
+  :'maple', auth.uid()), '23514'),
+  'refused', 'a published release must carry both languages');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.press_assets set title = ''Rewritten'' where org_id = %L and kind = ''logo''', :'maple'), '23514'),
+  'refused', 'a visible asset does not rewrite its public text');
+select pg_temp.eq(pg_temp.refused(format(
+  'delete from public.press_assets where org_id = %L and kind = ''logo''', :'maple'), '23514'),
+  'refused', 'a visible asset is not deleted');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.press_media_contacts (org_id, created_by, name, email) values (%L, %L, ''Bad Jo'', ''jo@maple.example?cc=attacker.example'')',
+  :'maple', auth.uid()), '23514'),
+  'refused', 'a contact address cannot smuggle a mail header');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.press_outlets (org_id, created_by, name, website) values (%L, %L, ''Bad outlet'', ''javascript:alert(1)'')',
+  :'maple', auth.uid()), '23514'),
+  'refused', 'an outlet address is a web address');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.press_mentions (org_id, created_by, title, url) values (%L, %L, ''Bad mention'', ''javascript:alert(1)'')',
+  :'maple', auth.uid()), '23514'),
+  'refused', 'a mention address is a web address');
+insert into public.press_media_contacts (org_id, created_by, name, email)
+  values (:'maple', auth.uid(), 'Jo', ' Jo@Maple.EXAMPLE ') returning id as maple_contact \gset
+select pg_temp.eq((select email from public.press_media_contacts where id = :'maple_contact'), 'jo@maple.example'::text, 'a contact address is trimmed and lowered');
+insert into public.press_pitches (org_id, created_by, contact_id, subject_en, status, sent_at)
+  values (:'maple', auth.uid(), :'maple_contact', 'Sent pitch', 'sent', now()) returning id as sent_pitch \gset
+select pg_temp.eq(pg_temp.refused(format(
+  'delete from public.press_pitches where id = %L', :'sent_pitch'), '23514'),
+  'refused', 'a sent pitch is kept');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.press_campaigns (org_id, created_by, name, objective) values (%L, %L, ''Long'', repeat(''x'', 4001))',
+  :'maple', auth.uid()), '23514'),
+  'refused', 'a campaign objective cannot bypass the core''s length');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.press_releases (org_id, created_by, slug, title_en) values (%L, %L, repeat(''a'', 81), ''Long'')',
+  :'maple', auth.uid()), '23514'),
+  'refused', 'a release slug keeps its core length');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.press_chat_messages (user_id, org_id, role, content) values (%L, %L, ''user'', repeat(''x'', 12001))',
+  auth.uid(), :'maple'), '23514'),
+  'refused', 'a chat turn cannot bypass the core''s length');
+select pg_temp.eq(pg_temp.refused(format(
+  'insert into public.press_chat_messages (user_id, org_id, role, content, action) values (%L, %L, ''assistant'', ''x'', jsonb_build_object(''x'', repeat(''x'', 100001)))',
+  auth.uid(), :'maple'), '23514'),
+  'refused', 'a chat action blob cannot be oversized through PostgREST');
+select pg_temp.eq(pg_temp.refused(
+  'select public.press_delete_account_access(''00000000-0000-0000-0000-000000000002'')', '42501'),
+  'refused', 'members cannot delete account access directly');
+reset role;
+
+-- Organization closing: the owner types the name; the desk closes to every
+-- member at once, the door still lists it for cancellation, and the purge
+-- cascades it away after its 30 days.
+insert into public.press_orgs (name, slug, created_by) values ('Closing Co', 'closing-co', '00000000-0000-0000-0000-000000000002') returning id as closing_org \gset
+insert into public.press_access (org_id, user_id, role) values (:'closing_org', '00000000-0000-0000-0000-000000000002', 'owner');
+insert into public.press_campaigns (org_id, created_by, name) values (:'closing_org', '00000000-0000-0000-0000-000000000002', 'Closing campaign');
+insert into public.press_assets (org_id, created_by, kind, title, body_en, body_fr, newsroom_visible)
+  values (:'closing_org', '00000000-0000-0000-0000-000000000002', 'boilerplate', 'Closing', 'Closing.', 'Fermeture.', true);
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000002', 'grace@maple.ca');
+select pg_temp.eq(public.press_close_org(:'closing_org', 'wrong') ->> 'error', 'wrong_name', 'closing needs the organization name');
+select pg_temp.eq((public.press_close_org(:'closing_org', ' Closing Co ') ? 'purge_after')::boolean, true, 'the owner closes with the typed name');
+select pg_temp.eq(public.press_newsroom('closing-co'), null::jsonb, 'a closing organization leaves the public newsroom');
+select pg_temp.eq((select count(*) from public.press_campaigns where org_id = :'closing_org'), 0::bigint, 'a closing organization opens to no member');
+select pg_temp.eq((select count(*) from jsonb_array_elements(public.press_memberships()) x
+   where x ->> 'organization_id' = :'closing_org' and (x ->> 'closing')::boolean), 1::bigint,
+  'the door still lists a closing organization');
+select pg_temp.eq(public.press_cancel_close(:'closing_org'), '{}'::jsonb, 'the owner keeps it in time');
+select pg_temp.eq((select count(*) from public.press_campaigns where org_id = :'closing_org'), 1::bigint, 'a kept organization opens again');
+select pg_temp.eq((public.press_newsroom('closing-co') -> 'org' ->> 'slug'), 'closing-co', 'a kept organization returns to the public newsroom');
+select pg_temp.eq((public.press_close_org(:'closing_org', 'Closing Co') ? 'purge_after')::boolean, true, 'closed again for the purge');
+select pg_temp.eq(pg_temp.refused(
+  format('update public.press_orgs set closing_requested_at = now(), closing_requested_by = auth.uid(), purge_after = now() where id = %L', :'maple'), '42501'),
+  'refused', 'the closing lifecycle is not a direct table write');
+reset role;
+select set_config('press.org_closing_write', 'on', false);
+update public.press_orgs set purge_after = now() - interval '1 minute' where id = :'closing_org';
+select set_config('press.org_closing_write', '', false);
+select pg_temp.eq((select count(*) from press_private.press_orgs_due_for_purge() where press_orgs_due_for_purge = :'closing_org'), 1::bigint, 'the due closing organization is listed');
+select pg_temp.eq(press_private.press_purge_org(:'closing_org'), '{}'::jsonb, 'the purge deletes it');
+select pg_temp.eq((select count(*) from public.press_orgs where id = :'closing_org'), 0::bigint, 'the organization is gone');
+select pg_temp.eq((select count(*) from public.press_access where org_id = :'closing_org'), 0::bigint, 'its memberships cascade');
+select pg_temp.eq((select count(*) from public.press_campaigns where org_id = :'closing_org'), 0::bigint, 'its desk cascades');
+select pg_temp.eq((select count(*) from public.press_org_deletions where id = :'closing_org'), 1::bigint, 'only its tombstone stays');
+select pg_temp.eq(press_private.press_purge_org(:'closing_org') ->> 'error', 'not_due', 'a purged organization cannot purge twice');
+
+insert into auth.users values ('00000000-0000-0000-0000-000000000009', 'solo@example.ca');
+select pg_temp.as_user('', '');
+set role service_role;
+select pg_temp.eq(public.press_delete_account_access('00000000-0000-0000-0000-000000000002') ->> 'error',
+  'last_owner', 'account deletion still keeps the last owner with a team');
+select pg_temp.eq((select count(*) from public.press_access where user_id = '00000000-0000-0000-0000-000000000002'), 2::bigint,
+  'a refused account deletion removes no membership');
+insert into public.press_orgs (name, slug) values ('Solo Desk', 'solo-desk') returning id as solo_org \gset
+insert into public.press_access (org_id, user_id, role) values (:'solo_org', '00000000-0000-0000-0000-000000000009', 'owner');
+select pg_temp.eq(public.press_delete_account_access('00000000-0000-0000-0000-000000000009') ->> 'ok',
+  'true', 'a sole owner of an empty desk can delete their access');
+select pg_temp.eq((select count(*) from public.press_access where user_id = '00000000-0000-0000-0000-000000000009'), 0::bigint,
+  'the account-access step deletes every membership');
+select pg_temp.eq((select closing_requested_at is not null and purge_after is not null from public.press_orgs where id = :'solo_org'), true,
+  'an organization left with no member closes for the purge');
+reset role;
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000002', 'grace@maple.ca');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.press_orgs set ai_daily_token_cap = 999999999 where id = %L', :'maple'), '42501'),
+  'refused', 'the organization spend ceiling is not a member write');
+reset role;
+select pg_temp.as_user('', '');
+update public.press_orgs set ai_daily_token_cap = 100000 where id = :'maple';
+insert into public.ai_usage_claims (org_id, user_id, operation, route_key, status, reserved_tokens, day)
+values (:'maple', '00000000-0000-0000-0000-000000000002', 'chat', 'press_ai', 'claimed', 99950, (timezone('utc', now()))::date);
+set role service_role;
+select pg_temp.eq((public.press_claim_ai_usage('00000000-0000-0000-0000-000000000002', :'maple', 'capcheck', 'press_ai', 300, 2, 99, 999999, 9999, 50) ->> 'scope'), 'org_daily_tokens', 'an open claim''s reservation spends the organization cap');
+update public.press_orgs set ai_daily_token_cap = 100000000 where id = :'maple';
+select public.press_claim_ai_usage('00000000-0000-0000-0000-000000000002', :'maple', 'reservecheck', 'press_ai', 300, 2, 99, 999999, 9999, 123) ->> 'allowed' as reserve_allowed \gset
+select pg_temp.eq(:'reserve_allowed'::text, 'true', 'a reserved claim is allowed under the cap');
+reset role;
+select pg_temp.eq((select reserved_tokens from public.ai_usage_claims where operation = 'reservecheck'), 123, 'the claim stores its reservation');
+set role service_role;
+select public.press_claim_ai_usage('00000000-0000-0000-0000-000000000002', :'maple', 'compatop', 'press_ai', 300, 99, 99, 999999, 9999) ->> 'allowed' as compat_allowed \gset
+reset role;
+select pg_temp.eq(:'compat_allowed'::text, 'true', 'the compatibility claim signature still works');
+select pg_temp.eq((select reserved_tokens from public.ai_usage_claims where operation = 'compatop'), 8000, 'the compatibility signature still reserves conservatively');
+insert into public.ai_usage_claims (user_id, operation, route_key) values (null, 'erasedperson', 'press_ai');
+select pg_temp.eq((select count(*) from public.ai_usage_claims where operation = 'erasedperson' and user_id is null), 1::bigint,
+  'an erased person can leave the usage ledger while its organization evidence stays');
+delete from public.ai_usage_claims where operation in ('chat', 'reservecheck', 'compatop', 'erasedperson');
+insert into public.press_assets (id, org_id, created_by, kind, title, storage_key, newsroom_visible) values
+  ('00000000-0000-0000-0000-0000000000a2', :'maple', '00000000-0000-0000-0000-000000000002', 'logo', 'Hidden logo',
+   :'maple' || '/00000000-0000-0000-0000-0000000000a2/00000000-0000-0000-0000-0000000000f2', false);
+select pg_temp.eq(pg_temp.refused($q$update public.press_assets set storage_key = 'maple/logo.png' where id = '00000000-0000-0000-0000-0000000000a2'$q$, '23514'), 'refused', 'an asset key stays inside its org and asset');
 
 select pg_temp.as_user('', '');
 set role anon;
@@ -349,6 +565,7 @@ end $$;
 reset role;
 
 set role service_role;
+select pg_temp.as_user('', '');
 -- The lease: one holder until it expires or is released.
 select pg_temp.eq(public.press_acquire_lock('press-desk', '00000000-0000-0000-0000-0000000000a1', 300), true, 'lock taken');
 select pg_temp.eq(public.press_acquire_lock('press-desk', '00000000-0000-0000-0000-0000000000a2', 300), false, 'lock held');
@@ -441,4 +658,21 @@ do $$ declare c text; begin
   for c in select command from cron.job loop execute c; end loop;
 end $$;
 select pg_temp.eq((select count(*) from net.calls), 0::bigint, 'a removed secret makes the jobs no-ops');
+
+-- Erasure's foreign-key cleanup survives the identity trigger: membership
+-- rows cascade away, while the organization's authored records keep their
+-- row identity and lose only the erased person key.
+select pg_temp.as_user('', '');
+insert into auth.users values ('00000000-0000-0000-0000-000000000099', 'erase@example.ca');
+insert into public.press_orgs (id, name, slug, created_by)
+  values ('00000000-0000-0000-0000-000000000099', 'Erasure Co', 'erasure-co', '00000000-0000-0000-0000-000000000099');
+insert into public.press_access (org_id, user_id, role, granted_by)
+  values ('00000000-0000-0000-0000-000000000099', '00000000-0000-0000-0000-000000000099', 'owner', '00000000-0000-0000-0000-000000000099');
+insert into public.press_campaigns (org_id, created_by, name)
+  values ('00000000-0000-0000-0000-000000000099', '00000000-0000-0000-0000-000000000099', 'Erasure campaign');
+delete from auth.users where id = '00000000-0000-0000-0000-000000000099';
+select pg_temp.eq((select count(*) from public.press_access where user_id = '00000000-0000-0000-0000-000000000099'), 0::bigint,
+  'erasure cascades membership away');
+select pg_temp.eq((select created_by is null from public.press_campaigns where org_id = '00000000-0000-0000-0000-000000000099'), true,
+  'erasure blanks the person key on the organization record');
 \echo PRESS PASSED

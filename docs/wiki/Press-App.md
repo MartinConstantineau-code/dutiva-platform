@@ -9,7 +9,7 @@ It reads and writes the desk through the core's `press_workspace`
 feature (`press.rs` and `press_desk.rs`); every rule is the core's, and the app shows its
 refusal codes in words (`PressRules.codes`).
 
-Its backend (its own Supabase project) lives in the PR repo. Without
+Its backend (its own Supabase project) lives in `backends/press`. Without
 the project's build settings, the app is built and tested over the
 in-memory fake (`apps/press/test/fake_core.dart`); a build with no server
 set says so.
@@ -57,8 +57,12 @@ set says so.
   release. The **press kit** (boilerplate, fact sheets, logos, photos)
   reaches the newsroom the same way, its own act asked for in words,
   with its text in both languages; while shown it is neither edited nor
-  deleted. Adding a logo's or photo's file comes later, so the core
-  refuses to show one without it (`no_file`). **Briefs** (interview
+  deleted. A logo, photo or fact sheet's file is picked in its form; the
+  item is saved and synced first, then the core checks the bytes and the
+  server stores the file privately. The public newsroom draws a logo or
+  photo, and links a fact sheet's PDF, only through `press-file` while
+  the row is visible; the core refuses to show a logo or photo without
+  its file (`no_file`). **Briefs** (interview
   prep, crisis language, coverage summaries) are written EN and FR.
 - **Media**: pitches, contacts, **lists** and outlets. A list is a named
   segment; a contact is on it once, and comes off it one tap at a time. A pitch opens in the
@@ -81,12 +85,16 @@ set says so.
   a list's story, an interview-prep or crisis brief, and prompts to
   track are asked for and wait in the review queue. When she cannot
   help, a snackbar says so; a newer note replaces an older one.
-- **Paige**: her conversations (a `device` or `own` one marked as kept
-  on this device, and forgettable) and a conversation: her reply, what
+- **Paige**: her conversations (a new `dutiva` conversation is its own
+  server thread; a `device` or `own` one is marked as kept on this
+  device; forgetting asks first and removes it here and on the server)
+  and a conversation: her reply, what
   she did on the desk with an undo while the server allows, the desk
-  records she stood on, and suggestions to ask next. Files attach to a
-  message (images and text files, up to four; a model on this device
-  reads text only, said plainly). A crisis message
+  records she stood on, and suggestions to ask next. A `dutiva`
+  conversation comes back with sync after a wipe or on another device.
+  Files attach to a message (images and text files, up to four; a model
+  on this device reads text only, said plainly); their bytes are used
+  for that turn and not kept. A crisis message
   reaches no model anywhere: the core's fixed reply in a card with 988
   (and 911 when someone else is in danger). **Where Paige thinks** is
   Ellis's screen (HR) in Press's words: `dutiva`, this device's model
@@ -98,12 +106,31 @@ set says so.
   in the reader's language with Open, and its press contact email
   (owners and admins set it; others read it). A release in the
   newsroom offers "Open it in the newsroom". The newsroom itself is
-  rendered from Press's repo (ADR-0022, decision 6).
-- **Settings**: switch organization, how far Paige may go for everyone
-  here for owners and admins (`press_agent_ceiling`, `remind`, `record`
-  and `organize`), sync now, leave (refused for the
-  only owner, said why), sign out (which erases the device's copy),
-  language, theme, and the shared sensory and access settings.
+  rendered by `backends/press/newsroom` (ADR-0022, decision 6); its
+  stored press-kit files are served by the public, row-checked
+  `press-file` function, never by a public storage bucket.
+- **Settings**: switch organization; the organization's own website,
+  whose domain tells an AI answer's citation from a bare mention; the
+  **team** and invitations (every member reads the team; owners and
+  admins invite by email, withdraw an invitation, change a role or
+  remove someone, with the server's last-owner rule); how far Paige may
+  go for everyone here for owners and admins (`press_agent_ceiling`,
+  `remind`, `record` and `organize`); sync now; leave (refused for the
+  only owner, said why); **close the organization** as its owner by
+  typing its exact name, after which it opens to no member and leaves
+  the public newsroom at once, its local records stay readable for
+  export but writes and sync stop, and the
+  sweep purges its rows and stored files after 30 days unless an owner
+  keeps it first; sign out (which erases the device's copy);
+  **export** everything the member may read in the active organization
+  as one JSON copy of the device's records; **delete the Press account**
+  online after a plain warning, with the device wiped only after the
+  server succeeds; help by email at support@dutiva.ca, offered but never
+  required; language, theme, and the shared sensory and access settings.
+  The export is the device's copy (sync first); it carries no
+  key or token. Attachment bytes are never kept, so there are none to
+  export. An organization left with no member through account deletion
+  closes for the same 30-day purge.
 
 Every record opens with a Delete action that asks first; what went out
 stays (a release or kit item in the newsroom, a sent pitch), and the
@@ -133,8 +160,9 @@ pause, Look now and the log.
 ## Web
 
 `apps/press/web` is HR's shell with Press's names: an installable,
-offline web app, the vault `press`, and no share target (Press keeps no
-memory yet, so `tool/check_pwa.dart` lists it with HR under no carry).
+offline web app, the vault `press`, and no share target (its memories are
+not carried between products yet, so `tool/check_pwa.dart` lists it with
+HR under no carry).
 Its colours are the shared base's (`tokens/dutiva.json`).
 
 ## Tests
@@ -146,7 +174,11 @@ calendar, publishing a release, a pitch from mail to outcome, logging
 coverage, lists, the press kit and briefs, keyword and AI-answer checks,
 feeds, deleting, the month's report, Paige (Dutiva with undo, the
 crisis card, this device's model seeing only the conversation, no model,
-offline), the review inbox and the sweep, and settings. The device's
+offline), the review inbox and the sweep, and settings (leaving and the
+last owner, signing out, the team's invitation and withdrawal, the
+organization website, the export saved through its swapped-out saver,
+account deletion confirmed and refused for a last owner, organization
+closing by typed name and keeping it before the purge). The device's
 model is a fake (`FakeDeviceModels`). The mail app is swapped out (`media.openLink`).
 
 ## Android and iOS

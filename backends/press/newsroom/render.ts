@@ -31,6 +31,8 @@ export interface NewsroomAsset {
   bodyEn: string
   bodyFr: string
   storageKey: string | null
+  /** The public press-file address the handler builds for a stored file. */
+  fileUrl?: string | null
 }
 
 export interface Newsroom {
@@ -80,6 +82,7 @@ const words = {
     onlyInLink: 'Lire le communiqué en français',
     listOnlyIn: 'In French',
     kitOnlyIn: 'Available in French:',
+    downloadFactSheet: 'Open the fact sheet (PDF)',
     footer: "Published with Dutiva Press. Releases are the organization's own words.",
     kinds: { boilerplate: 'About', fact_sheet: 'Fact sheet', other: 'More' } as Record<
       string,
@@ -103,6 +106,7 @@ const words = {
     onlyInLink: 'Read the release in English',
     listOnlyIn: 'En anglais',
     kitOnlyIn: 'Offert en anglais\u00a0:',
+    downloadFactSheet: 'Ouvrir la fiche d’information (PDF)',
     footer:
       'Publié avec Dutiva Press. Les communiqués sont ceux de l’organisation, dans ses propres mots.',
     kinds: {
@@ -224,6 +228,7 @@ h3{font-size:1.0625rem;margin:1.25rem 0 .25rem}
 ul.releases{list-style:none;margin:0;padding:0}
 ul.releases li{padding:.75rem 0;border-bottom:1px solid var(--line)}
 ul.releases time,.tag{display:block;color:var(--text2);font-size:.875rem;font-variant-numeric:tabular-nums}
+.kit-image{max-width:min(100%,24rem);height:auto;border:1px solid var(--line);border-radius:.5rem;background:#fff}
 footer{margin-top:3rem;padding-top:.75rem;border-top:1px solid var(--line);color:var(--text3);font-size:.875rem}
 `.trim()
 
@@ -296,8 +301,12 @@ function pageHeader(lang: Lang, org: NewsroomOrg, switchHref?: string): string {
 function contactLine(lang: Lang, org: NewsroomOrg): string {
   const email = org.newsroomEmail.trim()
   if (!EMAIL.test(email)) return ''
+  const at = email.indexOf('@')
+  const href = `mailto:${encodeURIComponent(email.slice(0, at))}@${email.slice(at + 1)}`
   const e = escapeHtml(email)
-  return `<p class="meta">${escapeHtml(words[lang].contact)} <a href="mailto:${e}">${e}</a></p>`
+  return `<p class="meta">${escapeHtml(words[lang].contact)} <a href="${
+    escapeHtml(href)
+  }">${e}</a></p>`
 }
 
 // ── The index ────────────────────────────────────────────────────────────────
@@ -319,19 +328,29 @@ function releaseItem(lang: Lang, org: NewsroomOrg, r: NewsroomRelease): string {
 }
 
 function kitItem(lang: Lang, a: NewsroomAsset): string {
-  /* TODO(storage): logos, photos and other files need a public file URL, and
-     no public bucket is defined yet (DATA_MODEL.md: `storage_key` names a
-     file, not where it is served). Until that storage decision is made, the
-     kit shows its text items only and omits files. */
   const mine = (lang === 'en' ? a.bodyEn : a.bodyFr).trim()
   const theirs = (lang === 'en' ? a.bodyFr : a.bodyEn).trim()
-  if (!mine && !theirs) return ''
   const label = a.title.trim() || words[lang].kinds[a.kind] || words[lang].kinds.other
-  if (mine) return `<section><h3>${escapeHtml(label)}</h3>\n${paragraphs(mine)}</section>`
-  const o = other(lang)
-  return `<section><h3>${escapeHtml(label)}</h3>\n<p class="notice">${
-    escapeHtml(words[lang].kitOnlyIn)
-  }</p>\n<div lang="${locale(o)}">${paragraphs(theirs)}</div></section>`
+  const file = a.fileUrl
+    ? a.kind === 'logo' || a.kind === 'photo'
+      ? `<p><img class="kit-image" src="${escapeHtml(a.fileUrl)}" alt="${
+        escapeHtml(label)
+      }" loading="lazy"></p>`
+      : a.kind === 'fact_sheet'
+      ? `<p><a href="${escapeHtml(a.fileUrl)}">${escapeHtml(words[lang].downloadFactSheet)}</a></p>`
+      : ''
+    : ''
+  let text = ''
+  if (mine) {
+    text = paragraphs(mine)
+  } else if (theirs) {
+    const o = other(lang)
+    text = `<p class="notice">${escapeHtml(words[lang].kitOnlyIn)}</p>
+<div lang="${locale(o)}">${paragraphs(theirs)}</div>`
+  }
+  if (!file && !text) return ''
+  return `<section><h3>${escapeHtml(label)}</h3>
+${[file, text].filter((s) => s).join('\n')}</section>`
 }
 
 export function renderIndex(n: Newsroom, lang: Lang): string {

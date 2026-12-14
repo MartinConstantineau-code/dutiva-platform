@@ -23,11 +23,10 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/press.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'core_port.dart';
 import 'device_model.dart';
-import 'media.dart' show openLink;
+import 'media.dart' show openLinkOrTell;
 import 'paige_settings.dart';
 import 'ui.dart';
 import 'workspace.dart';
@@ -316,8 +315,37 @@ class _ConversationScreenState extends State<ConversationScreen> {
     final t = _thread;
     if (t == null) return;
     final navigator = Navigator.of(context);
-    await _core.forgetPaigeThread(t);
-    navigator.pop();
+    final messenger = ScaffoldMessenger.of(context);
+    final words = context.t;
+    final yes = await showAdaptiveDialog<bool>(
+      context: context,
+      animationStyle: motionStyle(context),
+      builder: (c) => AlertDialog.adaptive(
+        title: Text(c.t(PressPaige.forgetAsk)),
+        content: Text(c.t(PressPaige.forgetBody)),
+        actions: [
+          TextButton(
+            key: const ValueKey('forget-cancel'),
+            onPressed: () => Navigator.of(c).pop(false),
+            child: Text(c.t(PressCommon.cancel)),
+          ),
+          TextButton(
+            key: const ValueKey('forget-confirm'),
+            style: TextButton.styleFrom(foregroundColor: DutivaTokens.of(c).neg),
+            onPressed: () => Navigator.of(c).pop(true),
+            child: Text(c.t(PressPaige.forget)),
+          ),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    try {
+      await _core.forgetPaigeThread(t);
+      Feel.commit();
+      navigator.pop();
+    } on Failure catch (f) {
+      messenger.showSnackBar(SnackBar(content: Text(words(paigeTrouble(f)))));
+    }
   }
 
   @override
@@ -328,13 +356,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
     return DutivaPage(
       title: context.t(PressPaige.name),
       actions: [
-        if (local)
-          IconButton(
-            key: const ValueKey('paige-forget'),
-            tooltip: context.t(PressPaige.forget),
-            icon: const Icon(LucideIcons.trash2),
-            onPressed: _forget,
-          ),
+        IconButton(
+          key: const ValueKey('paige-forget'),
+          tooltip: context.t(PressPaige.forget),
+          icon: const Icon(LucideIcons.trash2),
+          onPressed: _forget,
+        ),
       ],
       selectable: false,
       body: Column(
@@ -480,7 +507,7 @@ class _Bubble extends StatelessWidget {
             if (mine)
               SelectableText(message.content)
             else
-              MarkdownText(message.content, onLink: launchUrl),
+              MarkdownText(message.content, onLink: (u) => openLinkOrTell(context, u)),
             if (a != null && a.ok) ...[
               const SizedBox(height: Space.sm),
               Row(
@@ -527,11 +554,11 @@ class CrisisCard extends StatelessWidget {
         children: [
           if (others)
             FilledButton(
-              onPressed: () => openLink(Uri.parse('tel:911')),
+              onPressed: () => openLinkOrTell(context, Uri.parse('tel:911')),
               child: Text(context.t(PressPaige.call911)),
             ),
           FilledButton.tonal(
-            onPressed: () => openLink(Uri.parse('tel:988')),
+            onPressed: () => openLinkOrTell(context, Uri.parse('tel:988')),
             child: Text(context.t(PressPaige.call988)),
           ),
         ],

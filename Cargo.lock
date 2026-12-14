@@ -970,6 +970,7 @@ dependencies = [
  "tungstenite",
  "unicode-normalization",
  "ureq",
+ "url",
  "uuid",
  "wasm-bindgen",
  "wasm-bindgen-test",

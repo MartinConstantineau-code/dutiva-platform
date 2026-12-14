@@ -109,9 +109,10 @@ class _SignInScreenState extends State<SignInScreen> {
     });
     try {
       await widget.workspace.core.requestCode(email);
+      if (!mounted) return;
       setState(() => _sentTo = email);
     } on Failure catch (f) {
-      setState(() => _error = _failure(f));
+      if (mounted) setState(() => _error = _failure(f));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

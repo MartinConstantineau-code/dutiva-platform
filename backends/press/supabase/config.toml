@@ -1,0 +1,10 @@
+# Supabase CLI project root for Press.
+#
+# This file is what `supabase functions deploy` reads for verify_jwt; the
+# inherited config.jsonc is reference material only. press-file is public by
+# design: browsers reading a newsroom carry no Press session, and the function
+# itself serves a file only while its row is visible in that newsroom.
+project_id = "eaiznmniqpqajmxjipnm"
+
+[functions.press-file]
+verify_jwt = false

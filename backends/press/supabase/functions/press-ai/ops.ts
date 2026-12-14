@@ -8,7 +8,7 @@ import type { Member } from '../_shared/auth.ts'
 import { ROUTES } from '../_shared/aiRoute.ts'
 import type { Deps } from '../_shared/deps.ts'
 import { clip, clipList, fail, isUuid, json, type Lang } from '../_shared/http.ts'
-import { unwrapGoogleRedirect } from '../_shared/feeds.ts'
+import { canonicalizeMentionUrl, unwrapGoogleRedirect } from '../_shared/feeds.ts'
 import { fetchPublic } from '../_shared/publicUrl.ts'
 import { fileSuggestion, textDedupeKey } from '../_shared/suggestions.ts'
 import { loadDesk, loadOrg, oneShot, withModel } from './desk.ts'
@@ -412,6 +412,6 @@ export async function fetchMeta(deps: Deps, body: Body): Promise<Response> {
     title: meta.title,
     source: meta.source,
     published_at: meta.publishedAt,
-    url: got.finalUrl,
+    url: canonicalizeMentionUrl(got.finalUrl) || got.finalUrl,
   })
 }

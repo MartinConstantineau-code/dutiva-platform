@@ -33,9 +33,14 @@ export const FEED_MAX_BYTES = 1024 * 1024
 export const MAX_ITEMS_PER_FEED = 25
 export const MAX_PROMPTS_PER_SWEEP = 100
 export const MAX_PROMPTS_MANUAL = 25
+/* The lease and the cron request wait five minutes. Work stops early enough
+   that one in-flight feed or answer cannot carry the sweep past them; what
+   is left waits for the next sweep, oldest first. */
+export const SWEEP_TIME_BUDGET_MS = 220_000
 
 type R = Record<string, unknown>
 const str = (v: unknown) => (typeof v === 'string' ? v : v == null ? '' : String(v))
+const clipChars = (v: string, max: number) => [...v].slice(0, max).join('')
 
 export interface Scope {
   db: Db
@@ -46,6 +51,8 @@ export interface Scope {
   meterUser: string | null
   /** created_by on logged mentions: the caller, or null for the cron. */
   actor: string | null
+  /** Epoch milliseconds after which no further unit of work starts. */
+  deadlineMs?: number
 }
 
 export interface Warning {
@@ -54,21 +61,33 @@ export interface Warning {
   error: string
 }
 
-/** One claim covering a pass's model calls; null when the route, key or
-    claim isn't there (the pass then degrades, it doesn't stop). */
-async function meterFor(
+/** The route for a pass's model calls; null when it or its key isn't there
+    (the pass then degrades, it doesn't stop). */
+async function routeFor(
   deps: Deps,
-  s: Scope,
   keys: readonly string[],
-  operation: string,
   warnings: Warning[],
   pass: Warning['pass'],
-): Promise<Metered | null> {
+): Promise<ResolvedRoute | null> {
   const found = await resolveRoute(deps.admin, keys, deps.env)
   if ('error' in found) {
     warnings.push({ pass, error: found.error })
     return null
   }
+  return found.route as ResolvedRoute
+}
+
+/** One claim for one model call. A pass never opens a second upstream call
+    under the first call's slot: request ceilings would otherwise count a
+    hundred-answer sweep as one call. */
+async function claimMeter(
+  deps: Deps,
+  s: Scope,
+  route: ResolvedRoute,
+  operation: string,
+  warnings: Warning[],
+  pass: Warning['pass'],
+): Promise<Metered | null> {
   if (!s.meterUser) {
     warnings.push({ pass, error: 'no_owner' })
     return null
@@ -77,13 +96,13 @@ async function meterFor(
     userId: s.meterUser,
     orgId: s.orgId,
     operation,
-    routeKey: found.route.routeKey,
+    routeKey: route.routeKey,
   })
   if (claim.kind !== 'allowed') {
     warnings.push({ pass, error: claim.kind === 'denied' ? 'usage_limited' : 'usage_unavailable' })
     return null
   }
-  return new Metered(deps, claim.claimId, found.route as ResolvedRoute, {
+  return new Metered(deps, claim.claimId, route, {
     userId: s.meterUser,
     orgId: s.orgId,
     operation,
@@ -100,6 +119,7 @@ export async function syncFeeds(deps: Deps, s: Scope, feedId?: string): Promise<
   const warnings: Warning[] = []
   let q = s.db.from('press_feeds').select('id, url, label').eq('org_id', s.orgId)
   if (feedId) q = q.eq('id', feedId)
+  else q = q.order('last_synced_at', { ascending: true, nullsFirst: true })
   const { data: feeds, error } = await q
   if (error) {
     return { feedsPolled: 0, itemsAdded: 0, warnings: [{ pass: 'feeds', error: 'read_failed' }] }
@@ -118,11 +138,15 @@ export async function syncFeeds(deps: Deps, s: Scope, feedId?: string): Promise<
     else linklessTitles.add(str(r.title).trim().toLowerCase())
   }
 
-  let meter: Metered | null | undefined
-  let meterOk = false
+  let classifyRoute: ResolvedRoute | null | undefined
+  let classifyOpen = true
   let polled = 0
   let added = 0
   for (const feed of list) {
+    if (s.deadlineMs !== undefined && Date.now() >= s.deadlineMs) {
+      warnings.push({ pass: 'feeds', error: 'time_budget' })
+      break
+    }
     const got = await fetchPublic(str(feed.url), {
       timeoutMs: FEED_TIMEOUT_MS,
       maxBytes: FEED_MAX_BYTES,
@@ -138,24 +162,40 @@ export async function syncFeeds(deps: Deps, s: Scope, feedId?: string): Promise<
       warnings.push({ pass: 'feeds', id: str(feed.id), error: got.error })
       continue
     }
-    const items = parseFeedItems(got.text).slice(0, MAX_ITEMS_PER_FEED)
+    const items = parseFeedItems(got.text).slice(0, MAX_ITEMS_PER_FEED).map((item) => ({
+      ...item,
+      title: clipChars(item.title, 500),
+      source: clipChars(item.source, 200),
+    }))
     const fresh = dedupeFeedItems(items, { urls, linklessTitles })
     let tones: (string | null)[] | null = null
-    if (fresh.length > 0) {
-      if (meter === undefined) {
-        meter = await meterFor(deps, s, ROUTES.ai, 'classify', warnings, 'feeds')
+    if (fresh.length > 0 && classifyOpen) {
+      if (classifyRoute === undefined) {
+        classifyRoute = await routeFor(deps, ROUTES.ai, warnings, 'feeds')
       }
-      if (meter) {
-        const titles = fresh.map((i) => i.title || i.link)
-        const out = await meter.call({
-          messages: [{ role: 'user', content: tonePrompt(s.org.name, titles) }],
-          maxTokens: Math.max(24, titles.length * 8),
-          temperature: 0.2,
-          timeoutMs: 30_000,
-        })
-        if (out.ok) {
-          meterOk = true
-          tones = parseToneList(out.completion.text, titles.length)
+      if (!classifyRoute) {
+        classifyOpen = false
+      } else {
+        const meter = await claimMeter(deps, s, classifyRoute, 'classify', warnings, 'feeds')
+        if (!meter) {
+          classifyOpen = false
+        } else {
+          const titles = fresh.map((i) => clipChars(i.title || i.link, 500))
+          let callOk = false
+          try {
+            const out = await meter.call({
+              messages: [{ role: 'user', content: tonePrompt(s.org.name, titles) }],
+              maxTokens: Math.max(24, titles.length * 8),
+              temperature: 0.2,
+              timeoutMs: 30_000,
+            })
+            if (out.ok) {
+              callOk = true
+              tones = parseToneList(out.completion.text, titles.length)
+            }
+          } finally {
+            await meter.settle(callOk)
+          }
         }
       }
     }
@@ -165,8 +205,8 @@ export async function syncFeeds(deps: Deps, s: Scope, feedId?: string): Promise<
       const { error: e } = await s.db.from('press_mentions').insert({
         org_id: s.orgId,
         created_by: s.actor,
-        source: (item.source || str(feed.label) || 'Feed').slice(0, 200),
-        title: (item.title || item.link).slice(0, 500),
+        source: clipChars(item.source || str(feed.label) || 'Feed', 200),
+        title: clipChars(item.title || item.link, 500),
         url: item.link,
         sentiment: 'neutral',
         sentiment_auto: tones?.[i] ?? null,
@@ -192,7 +232,6 @@ export async function syncFeeds(deps: Deps, s: Scope, feedId?: string): Promise<
         .eq('id', str(feed.id)).eq('org_id', s.orgId)
     }
   }
-  if (meter) await meter.settle(meterOk)
   return { feedsPolled: polled, itemsAdded: added, warnings }
 }
 
@@ -230,20 +269,38 @@ export async function checkPrompts(
   const prompts = (data ?? []) as R[]
   if (prompts.length === 0) return { promptsChecked: 0, results: [], warnings, model: null }
 
-  const meter = await meterFor(deps, s, ROUTES.geo, 'classify', warnings, 'prompts')
-  if (!meter) return { promptsChecked: 0, results: [], warnings, model: null }
+  const route = await routeFor(deps, ROUTES.geo, warnings, 'prompts')
+  if (!route) return { promptsChecked: 0, results: [], warnings, model: null }
   const footprint = brandFootprint(s.org)
   const results: PromptPass['results'] = []
   let checked = 0
   for (const p of prompts) {
+    if (s.deadlineMs !== undefined && Date.now() >= s.deadlineMs) {
+      warnings.push({ pass: 'prompts', error: 'time_budget' })
+      break
+    }
     const id = str(p.id)
+    const meter = await claimMeter(deps, s, route, 'classify', warnings, 'prompts')
+    if (!meter) break
     // The tracked prompt goes in raw: the answer a person asking it would get.
-    const out = await meter.call({
-      messages: [{ role: 'user', content: str(p.prompt) }],
-      maxTokens: 700,
-      temperature: 0.3,
-      timeoutMs: 45_000,
-    })
+    let callOk = false
+    let out: Awaited<ReturnType<typeof meter.call>> | undefined
+    try {
+      out = await meter.call({
+        messages: [{ role: 'user', content: str(p.prompt) }],
+        maxTokens: 700,
+        temperature: 0.3,
+        timeoutMs: 45_000,
+      })
+      callOk = out.ok
+    } finally {
+      await meter.settle(callOk)
+    }
+    if (!out) {
+      warnings.push({ pass: 'prompts', id, error: 'upstream' })
+      results.push({ prompt_id: id, error: 'upstream' })
+      continue
+    }
     if (!out.ok || out.completion.text.trim() === '') {
       const err = out.ok ? 'empty_answer' : out.error
       warnings.push({ pass: 'prompts', id, error: err })
@@ -280,8 +337,7 @@ export async function checkPrompts(
       results.push({ prompt_id: id, error: 'write_failed' })
     }
   }
-  await meter.settle(checked > 0)
-  return { promptsChecked: checked, results, warnings, model: meter.route.modelName }
+  return { promptsChecked: checked, results, warnings, model: route.modelName }
 }
 
 /** One press_desk_runs row, written by the server (members can't). */

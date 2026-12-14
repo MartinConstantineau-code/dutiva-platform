@@ -1029,6 +1029,8 @@ impl Core {
                 CoreError::Rejected(code)
                 | CoreError::InvalidShelf(code)
                 | CoreError::InvalidHr(code)
+                | CoreError::InvalidPress(code)
+                | CoreError::InvalidOps(code)
                 | CoreError::InvalidSentinel(code)
                 | CoreError::InvalidCareers(code),
             ) => ("failed", None, Some(code)),

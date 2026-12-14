@@ -27,3 +27,5 @@ b8188b3365ff797541633e73096321d1bc48418e:core/dutiva-speech/src/approved.rs:gene
 51bbab7bc3c0d6033c458db4cfbcae3a2d868a5c:apps/hr/test/app_test.dart:generic-api-key:169
 51bbab7bc3c0d6033c458db4cfbcae3a2d868a5c:core/dutiva-speech/src/approved.rs:generic-api-key:40
 51bbab7bc3c0d6033c458db4cfbcae3a2d868a5c:core/dutiva-core/src/hr_work.rs:generic-api-key:3014
+040b86030fa5a2eccde8889cb3cac82f004c0e0b:backends/press/supabase/functions/_shared/feeds.test.ts:Password in URL:39
+040b86030fa5a2eccde8889cb3cac82f004c0e0b:core/dutiva-core/src/press.rs:Password in URL:3342

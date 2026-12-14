@@ -180,6 +180,28 @@ describe('press-ai: chat, the direct lane and undo', () => {
     expect(h.db.rows('press_media_contacts')).toHaveLength(1)
   })
 
+  it('an undo never deletes a contact another desk row now uses', async () => {
+    const h = deskHarness()
+    h.model.reply(
+      chatJson({
+        reply: 'Added.',
+        action: { type: 'add_contact', name: 'Marie Tremblay', beat: 'food' },
+      }),
+    )
+    const r = await call(h, { kind: 'chat', org_id: ORG, message: 'add Marie' })
+    const contact = h.db.rows('press_media_contacts')[0]
+    h.db.seed('press_pitches', {
+      org_id: ORG,
+      contact_id: contact.id,
+      subject_en: 'Opening',
+      status: 'drafted',
+    })
+    expect(
+      (await call(h, { kind: 'chat_undo', org_id: ORG, message_id: r.body.message_id })).status,
+    ).toBe(409)
+    expect(h.db.rows('press_media_contacts')).toHaveLength(1)
+  })
+
   it('a verb outside the grammar fails the chip and writes nothing', async () => {
     const h = deskHarness()
     h.model.reply(chatJson({ reply: 'Done.', action: { type: 'mark_sent', pitch: 'Marie' } }))
@@ -205,6 +227,8 @@ describe('press-ai: chat, the direct lane and undo', () => {
     expect(String(r.body.reply)).toContain('their call')
     expect(r.body.action).toBeNull()
     expect(h.db.rows('press_campaigns')).toHaveLength(0)
+    expect(h.db.rpcCalls.filter((c) => c.fn === 'press_claim_ai_usage')).toHaveLength(2)
+    expect(h.db.rows('ai_telemetry_events')).toHaveLength(2)
   })
 
   it('a refused usage claim stops before the model', async () => {
@@ -263,6 +287,150 @@ describe('press-ai: chat, the direct lane and undo', () => {
     expect(JSON.stringify(t)).not.toContain('Bluebird')
     expect(JSON.stringify(t)).not.toContain('campaigns are active')
     expect(h.db.rows('ai_usage_claims')).toHaveLength(0) // the fake's claim rpc keeps no row; finalize targets it by id
+  })
+
+  it('a successful answer without usage keeps the reservation instead of opening the caps', async () => {
+    const h = deskHarness()
+    h.model.reply({ text: chatJson({ reply: 'Two campaigns are active.' }), usage: false })
+    const r = await call(h, { kind: 'chat', org_id: ORG, message: 'where do we stand?' })
+    expect(r.status).toBe(200)
+    const [t] = h.db.rows('ai_telemetry_events')
+    expect(t).toMatchObject({
+      operation: 'chat',
+      prompt_tokens: null,
+      completion_tokens: null,
+      total_tokens: 24000,
+      status: 'completed',
+      estimated_cost_cents: null,
+      cost_state: 'unknown',
+    })
+  })
+
+  it('does not answer as though a turn was kept when its persistence fails', async () => {
+    const h = deskHarness()
+    h.model.reply(chatJson({ reply: 'Two campaigns are active.' }))
+    h.db.failOn = (table, op) => table === 'press_chat_messages' && op === 'insert'
+    const r = await call(h, { kind: 'chat', org_id: ORG, message: 'where do we stand?' })
+    expect([r.status, r.body]).toEqual([500, { error: 'write_failed' }])
+    expect(h.db.rows('press_chat_messages')).toHaveLength(0)
+  })
+
+  it('an upstream failure finalizes at zero rather than spending the reservation', async () => {
+    const h = deskHarness()
+    h.model.reply({ status: 500 })
+    const r = await call(h, { kind: 'chat', org_id: ORG, message: 'where do we stand?' })
+    expect(r.status).toBe(502)
+    const [t] = h.db.rows('ai_telemetry_events')
+    expect(t).toMatchObject({
+      operation: 'chat',
+      total_tokens: 0,
+      status: 'failed',
+      cost_state: 'unknown',
+    })
+  })
+})
+
+describe('press-ai: history pagination', () => {
+  it('pages a long conversation without repeating or dropping turns that share a timestamp', async () => {
+    const h = deskHarness()
+    const ids = []
+    for (let i = 0; i <= 120; i++) {
+      const [row] = h.db.seed('press_chat_messages', {
+        user_id: USER,
+        org_id: ORG,
+        role: 'user',
+        content: `turn ${i}`,
+        created_at: '2026-01-01T00:00:00.000Z',
+      })
+      ids.push(String(row.id))
+    }
+    const seen: string[] = []
+    let before: { at?: string; id?: string } = {}
+    for (;;) {
+      const r = await call(h, {
+        kind: 'chat_history',
+        org_id: ORG,
+        limit: 120,
+        before: before.at,
+        before_id: before.id,
+      })
+      expect(r.status).toBe(200)
+      const turns = r.body.turns as Row[]
+      seen.unshift(...turns.map((t) => String(t.id)))
+      if (turns.length < 120) break
+      before = { at: String(turns[0].created_at), id: String(turns[0].id) }
+    }
+    expect(new Set(seen).size).toBe(121)
+    expect(new Set(seen)).toEqual(new Set(ids))
+  })
+})
+
+describe('press-ai: attachments', () => {
+  it('takes a document alone: its manifest is kept, its text only reaches the model', async () => {
+    const h = deskHarness()
+    h.model.reply(chatJson({ reply: 'The notes say December 1.' }))
+    const r = await call(h, {
+      kind: 'chat',
+      org_id: ORG,
+      message: '',
+      attachments: [{ kind: 'document', name: 'notes.md', text: 'Opens Dec 1' }],
+    })
+    expect(r.status).toBe(200)
+    const content = h.model.calls[0].body.messages as Row[]
+    const user = content[content.length - 1].content as Row[]
+    expect(user.some((p) => p.type === 'text' && String(p.text).includes('Opens Dec 1'))).toBe(true)
+    expect(user.some((p) => p.type === 'text' && p.text === '')).toBe(false)
+    const [turn] = h.db.rows('press_chat_messages')
+    expect(turn.content).toBe('[Attached document: notes.md]')
+  })
+
+  it('still refuses a truly empty turn', async () => {
+    const h = deskHarness()
+    const r = await call(h, { kind: 'chat', org_id: ORG, message: '' })
+    expect([r.status, r.body]).toEqual([400, { error: 'message_required' }])
+    expect(h.model.calls).toHaveLength(0)
+  })
+})
+
+describe('press-ai: regenerate', () => {
+  const seedPair = (h: Harness, content = 'where do we stand?') => {
+    h.db.seed('press_chat_messages', {
+      user_id: USER,
+      org_id: ORG,
+      role: 'user',
+      content,
+      created_at: '2026-01-01T00:00:00Z',
+    })
+    h.db.seed('press_chat_messages', {
+      user_id: USER,
+      org_id: ORG,
+      role: 'assistant',
+      content: 'Two campaigns are active.',
+      created_at: '2026-01-01T00:00:01Z',
+    })
+  }
+
+  it('answers the last turn again, then removes the stale pair only after the fresh one lands', async () => {
+    const h = deskHarness()
+    seedPair(h)
+    h.model.reply(chatJson({ reply: 'Three campaigns are active.' }))
+    const r = await call(h, { kind: 'chat_regenerate', org_id: ORG })
+    expect(r.status).toBe(200)
+    expect(r.body.reply).toBe('Three campaigns are active.')
+    const rows = h.db.rows('press_chat_messages')
+    expect(rows).toHaveLength(2)
+    expect(rows.some((x) => x.content === 'Two campaigns are active.')).toBe(false)
+    expect(rows.some((x) => x.content === 'Three campaigns are active.')).toBe(true)
+  })
+
+  it('refuses a file-backed turn instead of silently answering without its file', async () => {
+    const h = deskHarness()
+    seedPair(h, '[Attached document: notes.md]\nwhere do we stand?')
+    h.model.reply(chatJson({ reply: 'A different answer.' }))
+    const r = await call(h, { kind: 'chat_regenerate', org_id: ORG })
+    expect([r.status, r.body]).toEqual([409, { error: 'attachments_not_kept' }])
+    expect(h.model.calls).toHaveLength(0)
+    expect(h.db.rows('press_chat_messages')).toHaveLength(2)
   })
 })
 
@@ -470,6 +638,28 @@ describe('press-ai: assistant server authority is current and exact', () => {
     return String(id)
   }
 
+  it('a memory proposal is governed by the record ceiling, not the draft one', async () => {
+    const h = deskHarness()
+    h.model.reply(chatJson({
+      reply: 'I can keep that for review.',
+      action: { type: 'remember', textEn: 'The CBC reporter prefers email.' },
+      suggests: [],
+    }))
+    const r = await call(h, { kind: 'chat', org_id: ORG, message: 'Remember this' })
+    const suggestion = h.db.rows('press_suggestions')[0]
+    expect((r.body.action as Row).ok).toBe(true)
+    expect(suggestion.kind).toBe('memory')
+    expect(suggestion.action_kind).toBe('record')
+    h.db.rows('press_orgs')[0].agent_ceiling = { record: 'suggest', draft: 'act' }
+    const a = await call(h, {
+      kind: 'accept-suggestion',
+      org_id: ORG,
+      suggestion_id: suggestion.id,
+    })
+    expect([a.status, a.body]).toEqual([403, { error: 'org_ceiling' }])
+    expect(h.db.rows('press_memories')).toHaveLength(0)
+  })
+
   it('reducing the ceiling after filing refuses approval and leaves the proposal pending', async () => {
     const h = deskHarness()
     const id = await filedPrompt(h)
@@ -644,6 +834,65 @@ describe('press-ai: no op sends, posts or publishes', () => {
   })
 })
 
+describe('press-ai: press-kit files', () => {
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1])
+  const data = btoa(String.fromCharCode(...png))
+  const assetId = '44444444-4444-4444-8444-444444444444'
+
+  it('checks the bytes, writes the private object, and links it to its asset', async () => {
+    const h = deskHarness()
+    h.db.seed('press_assets', {
+      id: assetId,
+      org_id: ORG,
+      kind: 'logo',
+      title: 'Logo',
+      newsroom_visible: false,
+    })
+    const r = await call(h, { kind: 'upload-asset', org_id: ORG, asset_id: assetId, data })
+    expect(r.status).toBe(200)
+    const key = String(r.body.storage_key)
+    expect(key).toMatch(new RegExp(`^${ORG}/${assetId}/[0-9a-f-]{36}$`))
+    expect(h.db.rows('press_assets')[0].storage_key).toBe(key)
+    expect(h.db.objects[`press-assets/${key}`]?.bytes).toEqual(png)
+    expect(h.db.objects[`press-assets/${key}`]?.contentType).toBe('image/png')
+  })
+
+  it('replaces the old object and refuses a type the kind cannot publish', async () => {
+    const h = deskHarness()
+    const old = `${ORG}/${assetId}/55555555-5555-4555-8555-555555555555`
+    h.db.seed('press_assets', {
+      id: assetId,
+      org_id: ORG,
+      kind: 'logo',
+      title: 'Logo',
+      storage_key: old,
+      newsroom_visible: false,
+    })
+    h.db.objects[`press-assets/${old}`] = { bytes: png, contentType: 'image/png' }
+    const r = await call(h, { kind: 'upload-asset', org_id: ORG, asset_id: assetId, data })
+    expect(r.status).toBe(200)
+    expect(h.db.removedObjects).toEqual([`press-assets/${old}`])
+
+    const bad = btoa('not an image')
+    const wrong = await call(h, { kind: 'upload-asset', org_id: ORG, asset_id: assetId, data: bad })
+    expect(wrong.body).toEqual({ error: 'unsupported_file' })
+  })
+
+  it('never changes a file while the asset is shown', async () => {
+    const h = deskHarness()
+    h.db.seed('press_assets', {
+      id: assetId,
+      org_id: ORG,
+      kind: 'logo',
+      title: 'Logo',
+      newsroom_visible: true,
+    })
+    const r = await call(h, { kind: 'upload-asset', org_id: ORG, asset_id: assetId, data })
+    expect([r.status, r.body]).toEqual([409, { error: 'published' }])
+    expect(Object.keys(h.db.objects)).toHaveLength(0)
+  })
+})
+
 describe('press-ai: delete-account', () => {
   it('removes the caller’s own rows and the auth user; the desk records stay', async () => {
     const h = deskHarness()
@@ -658,6 +907,21 @@ describe('press-ai: delete-account', () => {
       size_bytes: 1,
     })
     h.db.seed('press_campaigns', { org_id: ORG, created_by: USER, name: 'Launch' })
+    h.db.seed('press_invitations', {
+      org_id: ORG,
+      email: 'ada@example.ca',
+      role: 'member',
+      claimed_by: USER,
+    })
+    h.db.seed('press_invitations', { org_id: ORG, email: 'ada@example.ca', role: 'member' })
+    h.db.seed('press_invitations', { org_id: ORG, email: 'grace@example.ca', role: 'member' })
+    h.db.seed('ai_usage_claims', {
+      org_id: ORG,
+      user_id: USER,
+      operation: 'chat',
+      route_key: 'press_ai',
+    })
+    h.db.seed('ai_telemetry_events', { org_id: ORG, user_id: USER, operation: 'chat' })
     const r = await call(h, { kind: 'delete-account' })
     expect(r.body).toEqual({ deleted: true })
     expect(h.db.deletedUsers).toEqual([USER])
@@ -666,15 +930,20 @@ describe('press-ai: delete-account', () => {
       expect(h.db.rows(t)).toHaveLength(0)
     }
     expect(h.db.rows('press_access').map((a) => a.user_id)).toEqual(['grace'])
+    expect(h.db.rows('press_invitations').map((x) => x.email)).toEqual(['grace@example.ca'])
     expect(h.db.rows('press_campaigns')).toHaveLength(1)
+    expect(h.db.rows('ai_usage_claims').map((x) => x.user_id)).toEqual([null])
+    expect(h.db.rows('ai_telemetry_events').map((x) => x.user_id)).toEqual([null])
   })
-  it('refuses while the caller is the last owner of a desk with other members', async () => {
+  it('refuses while the caller is the last owner of a desk with other members, keeping their rows', async () => {
     const h = deskHarness()
     h.db.seed('press_access', { org_id: ORG, user_id: 'grace', role: 'member' })
+    h.db.seed('press_memories', { org_id: ORG, user_id: USER, text_en: 'keep me' })
     const r = await call(h, { kind: 'delete-account' })
     expect(r.status).toBe(409)
     expect(r.body).toEqual({ error: 'last_owner', org_ids: [ORG] })
     expect(h.db.deletedUsers).toHaveLength(0)
+    expect(h.db.rows('press_memories')).toHaveLength(1)
   })
 })
 
@@ -711,7 +980,8 @@ describe('press-ai: react', () => {
   it('resolves {reply: null} when throttled, never an error', async () => {
     const h = deskHarness()
     h.db.rpcs['press_claim_ai_usage'] = (a) => {
-      expect([a.p_operation, a.p_burst_window_seconds, a.p_burst_limit]).toEqual(['react', 90, 1])
+      expect([a.p_operation, a.p_burst_window_seconds, a.p_burst_limit, a.p_reserved_tokens])
+        .toEqual(['react', 90, 1, 2000])
       return { allowed: false, scope: 'burst', limit: 1, used: 1, retry_after_seconds: 90 }
     }
     const r = await call(h, {

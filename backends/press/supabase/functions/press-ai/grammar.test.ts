@@ -97,6 +97,13 @@ describe('parseChatReply', () => {
       JSON.stringify({ reply: 'x', action: { type: 'add_contact', name: 'A', email: 'nope' } }),
     )
     expect(r?.action).toMatchObject({ type: 'add_contact', name: 'A', email: undefined })
+    const injected = parseChatReply(
+      JSON.stringify({
+        reply: 'x',
+        action: { type: 'add_contact', name: 'A', email: 'a@example.ca?cc=attacker.example' },
+      }),
+    )
+    expect(injected?.action).toMatchObject({ type: 'add_contact', name: 'A', email: undefined })
   })
   it('refuses a schedule with no real date', () => {
     const r = parseChatReply(

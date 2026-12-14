@@ -46,7 +46,7 @@ export const SECURITY_HEADERS: Record<string, string> = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
 }
 
-export const CACHE_FOUND = 'public, max-age=60, s-maxage=300, stale-while-revalidate=600'
+export const CACHE_FOUND = 'no-store'
 /** Short, so a page published a moment ago shows soon. */
 export const CACHE_NOT_FOUND = 'public, max-age=60, s-maxage=60'
 
@@ -131,23 +131,30 @@ function parseRelease(v: unknown): NewsroomRelease {
   }
 }
 
-function parseAsset(v: unknown): NewsroomAsset {
+const FILE_KEY = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}$/
+
+function parseAsset(v: unknown, supabaseUrl?: string): NewsroomAsset {
   const a = obj(v, 'asset')
+  const key = a.storage_key == null ? null : str(a.storage_key, 'asset.storage_key')
+  const fileUrl = key && supabaseUrl && FILE_KEY.test(key)
+    ? `${supabaseUrl.replace(/\/+$/, '')}/functions/v1/press-file?key=${encodeURIComponent(key)}`
+    : null
   return {
     kind: str(a.kind, 'asset.kind'),
     title: str(a.title, 'asset.title'),
     bodyEn: str(a.body_en, 'asset.body_en'),
     bodyFr: str(a.body_fr, 'asset.body_fr'),
-    storageKey: a.storage_key == null ? null : str(a.storage_key, 'asset.storage_key'),
+    storageKey: key,
+    fileUrl,
   }
 }
 
-export function parseNewsroom(v: unknown): Newsroom {
+export function parseNewsroom(v: unknown, supabaseUrl?: string): Newsroom {
   const n = obj(v, 'newsroom')
   return {
     org: parseOrg(n.org),
     releases: arr(n.releases, 'releases').map(parseRelease),
-    assets: arr(n.assets, 'assets').map(parseAsset),
+    assets: arr(n.assets, 'assets').map((a) => parseAsset(a, supabaseUrl)),
   }
 }
 
@@ -242,7 +249,7 @@ export async function handle(request: Request, env: NewsroomEnv): Promise<Respon
 
   try {
     const page = route.kind === 'index'
-      ? renderIndex(parseNewsroom(read.value), route.lang)
+      ? renderIndex(parseNewsroom(read.value, env.supabaseUrl), route.lang)
       : renderRelease(parseReleasePage(read.value), route.lang)
     return html(200, page, CACHE_FOUND, head)
   } catch (e) {

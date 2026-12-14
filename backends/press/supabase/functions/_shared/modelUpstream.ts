@@ -222,7 +222,8 @@ export function userMessageContent(
   attachments: Attachment[],
 ): string | UpstreamContentPart[] {
   if (attachments.length === 0) return message
-  const parts: UpstreamContentPart[] = [{ type: 'text', text: message }]
+  const parts: UpstreamContentPart[] = []
+  if (message) parts.push({ type: 'text', text: message })
   for (const a of attachments) {
     if (a.kind === 'document' && a.text) {
       parts.push({
@@ -240,5 +241,6 @@ export function userMessageContent(
     attachment — never the bytes. */
 export function persistedUserContent(message: string, attachments: Attachment[]): string {
   if (attachments.length === 0) return message
-  return `${attachments.map((a) => `[Attached ${a.kind}: ${a.name}]`).join('\n')}\n${message}`
+  const manifest = attachments.map((a) => `[Attached ${a.kind}: ${a.name}]`).join('\n')
+  return message ? `${manifest}\n${message}` : manifest
 }
