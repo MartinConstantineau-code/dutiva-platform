@@ -69,6 +69,37 @@ gone from the core and both bindings: nothing asked it.
 Nothing is recorded or kept. The member starts every listening; the
 microphone is asked for the first time they tap a mic, never at launch.
 
+### Generated-speech authorization
+
+`portal-voice`'s speak routes fail closed without a server-issued,
+one-use permit. `mira-chat` first records the exact final non-safety
+text as a service-only trusted digest (`portal_voice_trusted_texts`);
+a persisted chat reply's trusted identity is its message id, while an
+unpersisted greeting, letter or check-in reflection returns a separate
+short-lived `speechTextId`. The member client never supplies text, a
+safety classification or a voice to the permit issuer. It names only
+that trusted identity and route; `mira-chat` chooses the configured
+voice and computes the provider-configuration revision.
+
+The permit (`portal_voice_permits`) binds the member, exact SHA-256
+text digest, language, route (`parts` or legacy audio), voice, provider
+configuration revision, consent generation, expiry and one-use state.
+The tables and RPCs are service-role-only. `portal-voice` recomputes
+the digests from the exact bytes and configuration it would dispatch,
+consumes the permit atomically once, and rechecks expiry, entitlement,
+consent generation and the same exact binding before every sentence of
+multipart speech. A replay, altered text, wrong voice/language/route,
+changed provider configuration, withdrawal or expired permit is
+refused. The digest artifacts never carry text or audio; housekeeping
+and erasure remove their metadata.
+
+This is an authorization boundary, not activation of a June voice
+server. The native core does not yet expose or consume these permits,
+and its compatibility `synthesize` call sends none, so server speech
+fails closed rather than bypassing the boundary. Speech-specific
+consent mapping and any separate member/device-authored-text policy
+remain founder/privacy decisions; transcription is a separate route.
+
 ### June on the device
 
 **How her files reach a member's phone** (since 2026-11-21): two
@@ -257,8 +288,9 @@ emulator. arm64 device numbers remain the real test.
 
 ## Exact speech: the wire format
 
-`portal-voice?action=speak` will answer `application/x-ndjson` (the
-server is not built; the core reads this today, `speech.rs`). One
+`portal-voice?action=speak` answers `application/x-ndjson` for
+`format:"parts"` after the permit check above (the June server itself
+remains reserved; the core reads this format today, `speech.rs`). One
 JSON object per line; each may carry `"v": 1` (another version is
 refused); keys the core does not know are ignored.
 

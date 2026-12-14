@@ -385,7 +385,7 @@ Every app and both adapters hold one core object per product per device. Library
 | `clear_own_voice()` | Forgets it, its key and both switches. | `InvalidMessage` |
 | `voice_server_voice(lang)` | The voice the service speaks a call in: `own@1` while the member's provider speaks, else empty. | `InvalidMessage` |
 | `own_speech(text, lang)` | What Mira says in the member's voice: one (track, WAV) part per sentence, in order. | `Rejected` (`no_own_voice`, `own_voice_key`, `own_voice_limit`), `Offline`, `Server` |
-| `synthesize(text, lang)` | Her words (as said aloud, 2,000 characters at most) to audio through `portal-voice`. Not played by the apps; superseded by streamed speech parts (`speech.rs`) and kept for compatibility. | `InvalidMessage`, `Server("voice_not_configured")`, the online errors |
+| `synthesize(text, lang)` | Her words (as said aloud, 2,000 characters at most) to audio through `portal-voice`. Not played by the apps; superseded by streamed speech parts (`speech.rs`) and kept for compatibility. It carries no generated-speech permit, so the server's current authorization boundary refuses it rather than treating caller-supplied text as trusted. | `InvalidMessage`, `Server("voice_not_configured")` or the server's authorization refusal, the online errors |
 | `delete_account()` | Invest: `invest-bot` `delete-account` with the vault-held `operationId` (attachment bytes first, one verified atomic row/account purge, then the post-commit storage sweep), then this device forgets everything. Wellness: `portal-account` with the same kind of operation id (media, one verified atomic row/account purge, then the post-commit media sweep); then this device forgets everything. If the session is already unrecoverable, the retry presents only the operation id, which can finish that server receipt but nothing else. On failure nothing here is forgotten. | `InvalidCheckin`, the online errors |
 
 Both adapters expose exactly this list ([Bindings](Bindings.md)).
@@ -1050,7 +1050,10 @@ the apps only listen and speak.
   `lipsync_spoken_form`, `lipsync_line_key`; and the `SpeechStream`
   object.
 - **Wellness only;** `portal-voice` answers 503 until its service is
-  configured (`Server("voice_not_configured")`).
+  configured (`Server("voice_not_configured")`). Generated speech also
+  requires the server-issued one-use permit described in
+  [Mira's voice](Voice.md#generated-speech-authorization); the native
+  compatibility path does not yet consume permits and fails closed.
 
 ## Check-ups
 
