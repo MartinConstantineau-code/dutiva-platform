@@ -254,9 +254,18 @@ totals, holding and theme shares, sleeve drift, registered-room use,
 drawdowns, pre-commitments and stress-edit triggers. Server evaluation
 reads the exact marked book and casts daily snapshot values to text before
 comparing them. `eval_detail` still carries legacy JSON-number fields for
-display compatibility, and Charter projection math such as goal funding,
-required-return solving, rehearsal scoring and runway estimation remains
-an approximate planning surface rather than ledger-exact arithmetic.
+display compatibility. Charter projection and signing checks — goal
+funding, required-return solving, rehearsal scoring, runway estimation,
+fee-drag what-ifs and lint thresholds — use the same fixed-decimal
+arithmetic internally, then convert to JSON numbers only at the legacy
+display boundary. The Charter body itself still stores plan amounts as
+JSON numbers; numeric text a draft cannot preserve exactly in that
+representation is refused rather than silently rounded, as is numeric
+text in a holder-written clause. Server gates read the marked book only
+through exact decimal text; the former numeric live-portfolio projection
+adapter is no longer available for that path. Migrating the stored
+Charter representation to decimal text is a separate compatibility
+decision, not assumed here.
 
 ## What the core calls (Invest)
 

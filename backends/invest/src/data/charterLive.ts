@@ -6,20 +6,11 @@
  */
 import type { MarkedPosition } from "./bookkeeping.ts";
 import type { HeldBet } from "./charterLint.ts";
-import type { HeldPosition, LiveBet } from "./charterEval.ts";
+import type { LiveBet } from "./charterEval.ts";
 import type { InvestCharter } from "./charterTypes.ts";
 import { normalizeBody } from "./charterRules.ts";
 import { decAdd, decimalText } from "./fx.ts";
 import type { InvestThesis } from "./types.ts";
-
-export interface CharterLive {
-  positions: HeldPosition[];
-  bets: LiveBet[];
-  /** What's invested, base currency — null when nothing can be priced. */
-  investable: number | null;
-  /** The whole portfolio, cash included — what the rehearsal shows. */
-  portfolioValue: number | null;
-}
 
 export interface CharterLiveExact {
   positions: { symbol: string; valueBase: string | null; costBase: string | null }[];
@@ -28,8 +19,7 @@ export interface CharterLiveExact {
   portfolioValue: string | null;
 }
 
-/** The marked book in exact decimal text. `charterLive` below is the legacy
-    numeric projection surface; gates that move money must use this shape. */
+/** The marked book in exact decimal text; gates that move money use this shape. */
 export function charterLiveExact(
   marked: MarkedPosition[],
   theses: InvestThesis[],
@@ -58,25 +48,7 @@ export function charterLiveExact(
   };
 }
 
-export function charterLive(
-  marked: MarkedPosition[],
-  theses: InvestThesis[],
-  totalValue: string | null = null,
-): CharterLive {
-  const exact = charterLiveExact(marked, theses, totalValue);
-  return {
-    positions: exact.positions.map((p) => ({
-      symbol: p.symbol,
-      valueBase: p.valueBase === null ? null : Number(p.valueBase),
-      costBase: p.costBase === null ? null : Number(p.costBase),
-    })),
-    bets: exact.bets,
-    investable: exact.investable === null ? null : Number(exact.investable),
-    portfolioValue: exact.portfolioValue === null ? null : Number(exact.portfolioValue),
-  };
-}
-
-export const heldBets = (live: CharterLive): HeldBet[] =>
+export const heldBets = (live: CharterLiveExact): HeldBet[] =>
   live.bets.filter((b) =>
     live.positions.some((p) => p.symbol.toUpperCase() === b.symbol.toUpperCase()),
   );

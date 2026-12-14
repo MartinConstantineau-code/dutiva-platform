@@ -131,6 +131,101 @@ export function decPercent(part: string, whole: string): string {
   return fromScaled(divRoundHalfAway(toScaled(part) * 100n * UNIT, toScaled(whole)));
 }
 
+const WORK_EXTRA_DIGITS = 10;
+const WORK_FACTOR = 10n ** BigInt(WORK_EXTRA_DIGITS);
+const WORK_UNIT = UNIT * WORK_FACTOR;
+
+const toWork = (value: string | number): bigint => toScaled(value) * WORK_FACTOR;
+const fromWork = (value: bigint): string => fromScaled(divRoundHalfAway(value, WORK_FACTOR));
+const workMul = (a: bigint, b: bigint): bigint => divRoundHalfAway(a * b, WORK_UNIT);
+const workDiv = (a: bigint, b: bigint): bigint => divRoundHalfAway(a * WORK_UNIT, b);
+
+const WORK_TWO = WORK_UNIT * 2n;
+const LN2_WORK = BigInt("69314718055994530941723212145817656807");
+
+/** Natural logarithm for positive fixed-decimal input, at extra working precision. */
+function workLn(x: bigint): bigint {
+  if (x <= 0n) throw new Error("logarithm of a non-positive decimal");
+  let normalized = x;
+  let powers = 0n;
+  const lower = (WORK_UNIT * 4n) / 5n;
+  const upper = (WORK_UNIT * 5n) / 4n;
+  while (normalized < lower) {
+    normalized = workMul(normalized, WORK_TWO);
+    powers -= 1n;
+  }
+  while (normalized > upper) {
+    normalized = workDiv(normalized, WORK_TWO);
+    powers += 1n;
+  }
+  const z = workDiv(normalized - WORK_UNIT, normalized + WORK_UNIT);
+  const z2 = workMul(z, z);
+  let term = z;
+  let sum = z;
+  for (let k = 1; k < 200; k++) {
+    term = workMul(term, z2);
+    const add = divRoundHalfAway(term, BigInt(2 * k + 1));
+    if (add === 0n) break;
+    sum += add;
+  }
+  return powers * LN2_WORK + sum * 2n;
+}
+
+/** Exponential for the small logarithm magnitudes used in projection powers. */
+function workExp(x: bigint): bigint {
+  let term = WORK_UNIT;
+  let sum = WORK_UNIT;
+  for (let n = 1; n < 200; n++) {
+    term = workMul(term, x);
+    term = divRoundHalfAway(term, BigInt(n));
+    if (term === 0n) break;
+    sum += term;
+  }
+  return sum;
+}
+
+function workPowInteger(base: bigint, exponent: bigint): bigint {
+  let result = WORK_UNIT;
+  let factor = base;
+  let remaining = exponent;
+  while (remaining > 0n) {
+    if (remaining & 1n) result = workMul(result, factor);
+    remaining >>= 1n;
+    if (remaining) factor = workMul(factor, factor);
+  }
+  return result;
+}
+
+/** Fixed-decimal power, including fractional exponents of positive bases and integer exponents of negative bases, rounded at the fixed scale. */
+export function decPow(base: string | number, exponent: string | number): string {
+  const canonicalBase = decimalText(base);
+  const canonicalExponent = decimalText(exponent);
+  if (canonicalBase === null || canonicalExponent === null) {
+    throw new Error(`bad decimal power: ${base}^${exponent}`);
+  }
+  if (decCmp(canonicalExponent, "0") === 0) return "1";
+  const baseW = toWork(canonicalBase);
+  if (baseW === 0n) {
+    if (decCmp(canonicalExponent, "0") < 0) throw new Error("zero to a negative power");
+    return "0";
+  }
+  const exponentW = toWork(canonicalExponent);
+  const negative = exponentW < 0n;
+  const magnitude = negative ? -exponentW : exponentW;
+  const whole = magnitude / WORK_UNIT;
+  const fraction = magnitude % WORK_UNIT;
+  const negativeBase = baseW < 0n;
+  if (negativeBase && fraction !== 0n) throw new Error("fractional power of a negative decimal");
+  const baseMagnitude = negativeBase ? -baseW : baseW;
+  let result = workPowInteger(baseMagnitude, whole);
+  if (fraction !== 0n) {
+    result = workMul(result, workExp(workMul(fraction, workLn(baseMagnitude))));
+  }
+  if (negativeBase && (whole & 1n) === 1n) result = -result;
+  if (negative) result = workDiv(WORK_UNIT, result);
+  return fromWork(result);
+}
+
 /** Floor at a decimal place without passing through binary floating point. */
 export function decFloor(value: string | number, places: number): string {
   if (!Number.isInteger(places) || places < 0 || places > SCALE) {

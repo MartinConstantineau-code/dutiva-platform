@@ -18,11 +18,11 @@ import type {
   Sleeve,
 } from "./charterTypes.ts";
 import {
-  blendedReturn,
+  blendedReturnExact,
   emergencyRunway,
-  fundedRatio,
+  fundedRatioExact,
   goalMix,
-  requiredReturn,
+  requiredReturnExact,
   riskRead,
 } from "./charterMath.ts";
 import { reviewClock } from "./charterLog.ts";
@@ -84,7 +84,7 @@ export function firedPrecommitment(
 ): PreCommitment | null {
   const drawdown = exactText(drawdownPct);
   if (drawdown === null) return null;
-  const ladder = [...body.behaviour.precommitments].sort((a, b) => b.drawdownPct - a.drawdownPct);
+  const ladder = [...body.behaviour.precommitments].sort((a, b) => exactCmp(b.drawdownPct, a.drawdownPct));
   return ladder.find((c) => exactCmp(drawdown, c.drawdownPct) >= 0) ?? null;
 }
 
@@ -159,7 +159,6 @@ export function evaluateCharter(input: EvalInput): CharterEval {
     ? portfolioExact
     : investedExact;
   const shareExact = (symbol: string) => exactPct(valueOfExact(symbol), wholeExact);
-  const invested = Number(investedExact);
   const priced = valued;
   const betOf = (symbol: string) =>
     input.bets.find((b) => b.symbol.toUpperCase() === symbol.toUpperCase()) ?? null;
@@ -376,8 +375,8 @@ export function evaluateCharter(input: EvalInput): CharterEval {
   // Drawdown — the trigger for the holder's own words (A8.1).
   const drawdownExact = drawdownFromHighExact(input.history);
   const drawdownPct = exactNumber(drawdownExact);
-  const risk = riskRead(body, invested || null, now);
-  const ladder = [...body.behaviour.precommitments].sort((a, b) => a.drawdownPct - b.drawdownPct);
+  const risk = riskRead(body, exactCmp(investedExact, 0) > 0 ? investedExact : null, now);
+  const ladder = [...body.behaviour.precommitments].sort((a, b) => exactCmp(a.drawdownPct, b.drawdownPct));
   const firstTrigger = ladder[0]?.drawdownPct ?? risk.bindingPct ?? null;
   if (firstTrigger !== null)
     monitors.push({
@@ -398,7 +397,7 @@ export function evaluateCharter(input: EvalInput): CharterEval {
   const fired = drawdownExact === null
     ? null
     : [...body.behaviour.precommitments]
-      .sort((a, b) => b.drawdownPct - a.drawdownPct)
+      .sort((a, b) => exactCmp(b.drawdownPct, a.drawdownPct))
       .find((c) => exactCmp(drawdownExact, c.drawdownPct) >= 0) ?? null;
 
   // Stale — the snapshot, the review date, the rules pack, the rehearsal.
@@ -425,23 +424,24 @@ export function evaluateCharter(input: EvalInput): CharterEval {
   // only the high case gets there, off track past it (CH7's own test).
   const profile = risk.profile ?? "balanced";
   const goals = body.goals.map((g) => {
-    const r = requiredReturn(g, now);
+    const r = requiredReturnExact(g, now);
     const mix = goalMix(g, profile, now);
-    const basePct = blendedReturn(mix, body.assumptions, "base");
-    const highPct = blendedReturn(mix, body.assumptions, "high");
+    const basePctExact = blendedReturnExact(mix, body.assumptions, "base");
+    const highPctExact = blendedReturnExact(mix, body.assumptions, "high");
     const status: CharterEval["goals"][number]["status"] =
-      r.kind === "unknown"
+      r.kind === "unknown" || basePctExact === null || highPctExact === null
         ? "unscanned"
-        : r.kind === "funded" || (r.kind === "rate" && r.pct <= basePct)
+        : r.kind === "funded" || (r.kind === "rate" && exactCmp(r.pct, basePctExact) <= 0)
           ? "on_track"
-          : r.kind === "rate" && r.pct <= highPct
+          : r.kind === "rate" && exactCmp(r.pct, highPctExact) <= 0
             ? "drifting"
             : "broken";
+    const fundedExact = basePctExact === null ? null : fundedRatioExact(g, basePctExact, now);
     return {
       id: g.id,
-      fundedRatio: fundedRatio(g, basePct, now),
-      requiredPct: r.kind === "rate" ? r.pct : null,
-      basePct,
+      fundedRatio: exactNumber(fundedExact),
+      requiredPct: r.kind === "rate" ? Number(r.pct) : null,
+      basePct: basePctExact === null ? NaN : Number(basePctExact),
       status,
     };
   });

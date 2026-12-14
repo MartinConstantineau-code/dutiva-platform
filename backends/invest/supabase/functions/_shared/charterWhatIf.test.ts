@@ -12,13 +12,14 @@ import { whatIfExecutor, whatIfLevers, whatIfResults } from "./whatIf.ts";
 import { verifyWhatIfFigures } from "./chat.ts";
 import { runWhatIf, type WhatIfResult } from "../../../src/data/charterWhatIf.ts";
 import {
-  blendedReturn,
-  fundedRatio,
-  futureValue,
+  blendedReturnExact,
+  fundedRatioExact,
+  futureValueExact,
   goalMix,
   riskRead,
-  yearsUntil,
+  yearsUntilExact,
 } from "../../../src/data/charterMath.ts";
+import { decAdd, decDiv, decMul, decSub, decimalText } from "../../../src/data/fx.ts";
 import { emptyCharterBody } from "../../../src/data/charterRules.ts";
 import type { CharterBody, CharterGoal } from "../../../src/data/charterTypes.ts";
 
@@ -180,24 +181,32 @@ Deno.test("every result is charterMath's — same functions, same inputs, same n
   const after = { ...GOAL }; // feePct moves no goal field — the drag does
   const profile = riskRead(b, 60_000, NOW).profile ?? "balanced";
   const mix = goalMix(after, profile, NOW);
-  const n = yearsUntil(after.targetDate, NOW) ?? 0;
+  const n = yearsUntilExact(after.targetDate, NOW) ?? "0";
   const cases = ["low", "base", "high"] as const;
   /* The after side moves by the fee change alone — the new 1.5 less
      the measured 0.25 + 0.05; the before side is the Charter's own. */
-  const measured = (b.costsRisks.weightedMerPct as number) + (b.costsRisks.fxCostPct as number);
+  const measured = decAdd(
+    decimalText(b.costsRisks.weightedMerPct) ?? "0",
+    decimalText(b.costsRisks.fxCostPct) ?? "0",
+  );
   for (const [i, sc] of cases.entries()) {
-    const plain = blendedReturn(mix, b.assumptions, sc);
+    const plain = blendedReturnExact(mix, b.assumptions, sc);
+    assert(plain !== null);
     const before = r.before.cases[i];
-    assertEquals(before.returnPct, plain);
-    assertEquals(before.fundedRatio, fundedRatio(after, plain, NOW));
-    const ret = plain - (1.5 - measured);
+    assertEquals(before.returnPct, Number(plain));
+    assertEquals(before.fundedRatio, Number(fundedRatioExact(after, plain, NOW)));
+    const ret = decSub(plain, decSub("1.5", measured));
     const c = r.after.cases[i];
-    assertEquals(c.returnPct, ret);
-    assertEquals(
-      c.projected,
-      futureValue(after.assignedBalance, after.monthlyContribution * 12, ret / 100, n),
+    assertEquals(c.returnPct, Number(ret));
+    const projected = futureValueExact(
+      after.assignedBalance,
+      decMul(decimalText(after.monthlyContribution) ?? "0", "12"),
+      decDiv(ret, "100"),
+      n,
     );
-    assertEquals(c.fundedRatio, fundedRatio(after, ret, NOW));
+    assert(projected !== null);
+    assertEquals(c.projected, Number(projected));
+    assertEquals(c.fundedRatio, Number(fundedRatioExact(after, ret, NOW)));
   }
 });
 

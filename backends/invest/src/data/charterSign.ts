@@ -42,8 +42,8 @@ export interface SignInput {
   name: string;
   reason: string;
   now: Date;
-  investable: number | null;
-  portfolioValue: number | null;
+  investable: number | string | null;
+  portfolioValue: number | string | null;
   bets: HeldBet[];
   drawdownPct: number | string | null;
   /** Out-of-plan trades from the decision log, for CH18. */

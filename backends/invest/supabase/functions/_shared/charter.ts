@@ -12,7 +12,7 @@ import {
   drawdownFromHighExact,
   evaluateCharter,
 } from "../../../src/data/charterEval.ts";
-import { charterLive, charterLiveExact, heldBets, mapCharter } from "../../../src/data/charterLive.ts";
+import { charterLiveExact, heldBets, mapCharter } from "../../../src/data/charterLive.ts";
 import { planConfirm, planSign } from "../../../src/data/charterSign.ts";
 import {
   lastLoggedReview,
@@ -117,7 +117,6 @@ export async function signCharter(
     if (!review.ok) return json({ error: `charter_${review.error}` }, 409);
     draft.body = review.body;
   }
-  const l = charterLive(live.marked, live.theses, live.totalValue);
   const exactL = charterLiveExact(live.marked, live.theses, live.totalValue);
   const history = await bookHistory(sb, userId);
   const overrides = loggedOverrides(await loadDecisions(sb, userId));
@@ -128,9 +127,9 @@ export async function signCharter(
     name: String(body.name ?? ""),
     reason: String(body.reason ?? ""),
     now,
-    investable: l.investable,
-    portfolioValue: l.portfolioValue,
-    bets: heldBets(l),
+    investable: exactL.investable,
+    portfolioValue: exactL.portfolioValue,
+    bets: heldBets(exactL),
     drawdownPct: drawdownFromHighExact(history),
   });
   if (!plan.ok) {

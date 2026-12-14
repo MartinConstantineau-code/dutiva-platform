@@ -6,7 +6,7 @@
  * invest-bot's execute-order and the Trades page, so the flag the holder
  * sees and the gate the server applies never disagree.
  */
-import type { CharterLive, CharterLiveExact } from "./charterLive.ts";
+import type { CharterLiveExact } from "./charterLive.ts";
 import type { CharterBody, CharterOverride, PlanBreak } from "./charterTypes.ts";
 import { firedPrecommitment } from "./charterEval.ts";
 import { sleeveOf, tierOf } from "./charterRules.ts";
@@ -75,7 +75,7 @@ export function planBreaks(input: TradeCheck): PlanBreak[] {
 export function ownWords(
   body: CharterBody,
   breaks: PlanBreak[],
-  live?: CharterLive | CharterLiveExact,
+  live?: CharterLiveExact,
 ): string[] {
   const out: string[] = [];
   for (const b of breaks) {
