@@ -144,6 +144,10 @@ try {
   // rejection, malformed-write atomicity, tenant isolation and access gates.
   psql(join(testsDir, "row_sync_server_order_test.sql"));
 
+  // 7b. External inference cannot be routed without member-facing consent,
+  // whether the provider is cloud or a Canadian Bedrock row.
+  psql(join(testsDir, "external_ai_consent_test.sql"));
+
   // 8. Atomic erasure removes the auth identity and every member-keyed row,
   // leaves a minimal storage-cleanup receipt, and refuses unknown user_id
   // schema drift rather than producing a partial delete.

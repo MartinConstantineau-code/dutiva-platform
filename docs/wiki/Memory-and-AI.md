@@ -189,7 +189,15 @@ those items.
   as the fallback and for moderation. Embedding and ambient routes never
   go to the cloud.
 - **Consent names the provider.** Changing aggregator means updating the
-  consent notice before the route flips.
+  consent notice before the route flips. Wellness and Invest also enforce
+  the boundary in the database, not only in the edge function: an enabled
+  external cloud or Bedrock route must be member-facing and
+  `requires_consent`, ambient/mixed embedding routes are ineligible for
+  external providers, and Canadian residency is not treated as consent.
+  The unresolved founder/legal decision is the exact provider-specific
+  disclosure and consent copy before any activation, including whether a
+  distinct Canadian-processor consent exception is ever permissible; until
+  that is decided and written, the technical rule stays conservative.
 - **Cost control:** a model tier per route, prompt budgets, per-member
   and global spend caps that fail to a clear "try later" state, and
   token and cost telemetry per route, never message bodies. The Wellness
