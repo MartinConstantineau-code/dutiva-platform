@@ -990,6 +990,56 @@ pub(crate) fn refusal_code(code: &str) -> String {
     .to_owned()
 }
 
+/// Whether an immutable document version already on the server is the row
+/// this device tried to file. The server owns the number and can renumber a
+/// collision in its insert transaction; everything else the client sent must
+/// be exact, with the canonical storage path following the server's number.
+fn document_version_replay_matches(sent: &Value, server: &Value) -> bool {
+    let (Some(sent), Some(server)) = (sent.as_object(), server.as_object()) else {
+        return false;
+    };
+    let (Some(given), Some(actual)) = (
+        sent.get("version_no").and_then(Value::as_i64),
+        server.get("version_no").and_then(Value::as_i64),
+    ) else {
+        return false;
+    };
+    if actual < given {
+        return false;
+    }
+    sent.iter().all(|(key, value)| {
+        if key == "version_no" {
+            return true;
+        }
+        if key == "storage_path" {
+            let default_given = format!(
+                "{}/{}/v{given}",
+                sent.get("organization_id")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default(),
+                sent.get("document_id")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+            );
+            let expected = if value.as_str() == Some(default_given.as_str()) {
+                let org = sent
+                    .get("organization_id")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default();
+                let doc = sent
+                    .get("document_id")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default();
+                json!(format!("{org}/{doc}/v{actual}"))
+            } else {
+                value.clone()
+            };
+            return server.get(key) == Some(&expected);
+        }
+        server.get(key) == Some(value)
+    })
+}
+
 /// An online act's error, a refusal in the core's words.
 fn refused_as_ops(e: CoreError) -> CoreError {
     match e {
@@ -2479,7 +2529,26 @@ impl OpsCoreRef<'_> {
                     };
                     self.remote.patch_rows(t, &path, &Value::Object(fields))
                 } else if kind.access() == Access::InsertOnly {
-                    self.remote.insert_member_row(t, kind.table(), &row)
+                    match self.remote.insert_member_row(t, kind.table(), &row) {
+                        Err(CoreError::Rejected(code)) if code == "23505" => {
+                            let replay_path = format!(
+                                "/rest/v1/{}?select=*&id=eq.{}&organization_id=eq.{org_id}",
+                                kind.table(),
+                                Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
+                            );
+                            let rows = self.remote.get_rows(t, &replay_path)?;
+                            let replayed = rows.as_array().is_some_and(|rows| {
+                                rows.iter()
+                                    .any(|server| document_version_replay_matches(&row, server))
+                            });
+                            if replayed {
+                                Ok(())
+                            } else {
+                                Err(CoreError::Rejected("key_conflict".into()))
+                            }
+                        }
+                        other => other,
+                    }
                 } else {
                     self.remote.upsert_member_row(t, kind.table(), "id", &row)
                 }
@@ -3872,6 +3941,7 @@ pub(crate) mod testkit {
                             after.is_empty()
                                 || r["id"].as_str().unwrap_or_default() > after.as_str()
                         })
+                        .filter(|r| param(path, "id").is_none_or(|id| r["id"].as_str() == Some(id)))
                         .cloned()
                         .collect();
                     page.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));
@@ -3897,6 +3967,17 @@ pub(crate) mod testkit {
             self.write("upsert", table, row)
         }
         fn insert_member_row(&self, _: &str, table: &str, row: &Value) -> Result<()> {
+            if let Some(id) = row["id"].as_str()
+                && self
+                    .0
+                    .lock()
+                    .unwrap()
+                    .tables
+                    .get(table)
+                    .is_some_and(|rows| rows.contains_key(id))
+            {
+                return Err(CoreError::Rejected("23505".into()));
+            }
             self.write("insert", table, row)
         }
         fn patch_rows(&self, _: &str, path: &str, fields: &Value) -> Result<()> {

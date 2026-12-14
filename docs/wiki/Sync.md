@@ -118,6 +118,19 @@ narrow compatibility reconciliation for immutable rows, not the general
 durable-receipt mechanism used where later deletion or state changes can
 erase the evidence of an operation.
 
+## Ops document versions
+
+An Ops document version is immutable, and the server owns its number: the
+insert trigger serializes concurrent writers, renumbers the new row when
+needed, rewrites only the canonical storage path to that number, and files
+it as current in the same transaction. The row id remains the retry
+identity. When a duplicate-key answer comes back, the core reads the row by
+id and organization; it accepts the retry only when every client-written
+field matches, allowing exactly the server-owned `version_no` increase and
+its matching canonical path. Anything else is `key_conflict`. This prevents
+both a false refusal after a lost response and a false acceptance of an
+altered row.
+
 ## Cancelling a pending entry
 
 A member can take back an entry only while it has certainly never left

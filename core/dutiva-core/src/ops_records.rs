@@ -551,6 +551,98 @@ mod tests {
     }
 
     #[test]
+    fn a_lost_document_version_response_replays_only_the_row_that_arrived() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let doc = core
+            .ops()
+            .ops_save_document(&OpsDocument {
+                title: "Lease".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.ops()
+            .ops_add_document_version(&doc, "", "First text")
+            .unwrap();
+        core.sync().unwrap();
+
+        // Another device filed version 2 first. This device still proposes 2;
+        // the committed first attempt was serialized by the server to 3 before
+        // its response was lost.
+        let elsewhere = uuid::Uuid::new_v4().to_string();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .get_mut("document_versions")
+            .unwrap()
+            .insert(
+                elsewhere.clone(),
+                json!({
+                    "id": elsewhere, "organization_id": org, "document_id": doc,
+                    "version_no": 2, "storage_path": format!("{org}/{doc}/v2"),
+                    "content": "Elsewhere", "content_hash": ops_content_hash("Elsewhere"),
+                    "created_at": "2026-11-23T12:00:00Z"
+                }),
+            );
+        let mine = core
+            .ops()
+            .ops_add_document_version(&doc, "", "Mine")
+            .unwrap();
+        let mut arrived = core.ops().ops_body(Kind::DocumentVersion, &mine).unwrap();
+        arrived["organization_id"] = json!(org);
+        arrived["version_no"] = json!(3);
+        arrived["storage_path"] = json!(format!("{org}/{doc}/v3"));
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("document_versions".into())
+            .or_default()
+            .insert(mine.clone(), arrived);
+        core.sync().unwrap();
+        let mine_row = core
+            .ops()
+            .ops_document_versions(&doc)
+            .unwrap()
+            .into_iter()
+            .find(|v| v.id == mine)
+            .unwrap();
+        assert_eq!(
+            mine_row.sync.error, None,
+            "the exact arrival is the lost response"
+        );
+        assert_eq!(mine_row.version_no, 3);
+
+        let altered_id = core
+            .ops()
+            .ops_add_document_version(&doc, "", "This device wrote these words")
+            .unwrap();
+        let mut altered = core
+            .ops()
+            .ops_body(Kind::DocumentVersion, &altered_id)
+            .unwrap();
+        altered["organization_id"] = json!(org);
+        altered["content"] = json!("different words already on the server");
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("document_versions".into())
+            .or_default()
+            .insert(altered_id.clone(), altered);
+        core.sync().unwrap();
+        let altered_row = core
+            .ops()
+            .ops_document_versions(&doc)
+            .unwrap()
+            .into_iter()
+            .find(|v| v.id == altered_id)
+            .unwrap();
+        assert_eq!(altered_row.sync.error.as_deref(), Some("key_conflict"));
+    }
+
+    #[test]
     fn the_server_numbers_a_version_minted_past_another_device() {
         let fake = Fake::default();
         let (core, org) = org(&fake);
