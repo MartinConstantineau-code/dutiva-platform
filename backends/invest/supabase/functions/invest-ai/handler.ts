@@ -77,6 +77,7 @@ import { gateClauseActions, interviewOpening } from "../_shared/charterClause.ts
 import { interviewMode, interviewSystemBlock } from "../../../src/data/charterInterview.ts";
 import { loadCharters } from "../_shared/charter.ts";
 import { normalizeBody } from "../../../src/data/charterRules.ts";
+import { decimalText } from "../../../src/data/fx.ts";
 import {
   aiSpendReport,
   type CeilingDeps,
@@ -2040,7 +2041,7 @@ async function fileDraft(
   /* Rules left out because they were already true — kept on the card so
      the reviewer sees which level it was and today's number, not just a
      count. */
-  const droppedRules: (StrategyRule & { bucket: string; observed: number })[] = [];
+  const droppedRules: (StrategyRule & { bucket: string; observed: number | string })[] = [];
   const PCT_MAX: Record<string, number> = {
     day_change_pct: 60,
     vs_ma50: 150,
@@ -2054,21 +2055,21 @@ async function fileDraft(
     const o = (r ?? {}) as Record<string, unknown>;
     const metric = String(o.metric ?? "");
     const op = String(o.op ?? "");
-    const value = Number(o.value);
+    const value = decimalText(o.value);
     const title = String(o.title ?? "")
       .trim()
       .slice(0, 120);
-    if (!RULE_METRICS.has(metric) || !RULE_OPS.has(op) || !Number.isFinite(value) || !title) {
+    if (!RULE_METRICS.has(metric) || !RULE_OPS.has(op) || value === null || !title) {
       return null;
     }
-    const value2 = Number(o.value2);
+    const value2 = decimalText(o.value2);
     return {
       type: "signal",
       severity: "insight",
       metric: metric as StrategyRule["metric"],
       op: op as StrategyRule["op"],
       value,
-      ...(op === "between" && Number.isFinite(value2) ? { value2 } : {}),
+      ...(op === "between" && value2 !== null ? { value2 } : {}),
       /* 'a drop of more than -5%' reads the wrong direction — the rule
          means 'moves below -5%', the words should say 'more than 5%'. */
       title: title
@@ -2101,18 +2102,18 @@ async function fileDraft(
             droppedRules.push({
               ...rule,
               bucket,
-              observed: Number(observed.toFixed(4)),
+              observed,
             });
             continue;
           } else {
             const bound = PCT_MAX[rule.metric];
-            if (bound !== undefined && Math.abs(rule.value) > bound) {
+            if (bound !== undefined && Math.abs(Number(rule.value)) > bound) {
               rulesImplausible++;
             }
-            if (rule.metric === "unrealized_gain_pct" && rule.value < -100) {
+            if (rule.metric === "unrealized_gain_pct" && Number(rule.value) < -100) {
               rulesImplausible++;
             }
-            if (rule.op === "gt" && rule.value > 0 && INVERTED_PCT.has(rule.metric)) {
+            if (rule.op === "gt" && Number(rule.value) > 0 && INVERTED_PCT.has(rule.metric)) {
               rulesInverted++;
             }
           }

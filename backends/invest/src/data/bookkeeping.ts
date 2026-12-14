@@ -39,8 +39,8 @@ export interface MarkedPosition {
   costBase: string | null;
   markSource: "snapshot" | "last_price" | "avg_cost";
   valueBase: string | null; // null when no FX rate
-  weightPct: number | null;
-  unrealizedGainPct: number | null;
+  weightPct: string | null;
+  unrealizedGainPct: string | null;
 }
 
 export interface BookMark {
@@ -122,7 +122,7 @@ export function markBook(
     }
     const unrealizedGainPct =
       valueBase !== null && costBase !== null && decCmp(costBase, "0") > 0
-        ? Number(decMul(decDiv(decSub(valueBase, costBase), costBase), "100"))
+        ? decMul(decDiv(decSub(valueBase, costBase), costBase), "100")
         : null;
     marked.push({
       position: p,
@@ -144,7 +144,7 @@ export function markBook(
   for (const m of marked) {
     m.weightPct =
       m.valueBase !== null && totalValue !== null && decCmp(totalValue, "0") > 0
-        ? Number(decMul(decDiv(m.valueBase, totalValue), "100"))
+        ? decMul(decDiv(m.valueBase, totalValue), "100")
         : null;
   }
   return {

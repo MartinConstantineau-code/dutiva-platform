@@ -18,10 +18,12 @@ const PCT_RULE = new Set(["day_change_pct", "vs_ma50", "weight_pct", "unrealized
 const PCT_GOAL = new Set(["cash_pct", "max_weight_pct", "unrealized_gain_pct", "thesis_coverage"]);
 
 /** A rule's level in its own units — percents to one decimal, others to cents. */
-export function ruleNum(metric: string, n: number, lang: Lang): string {
+export function ruleNum(metric: string, n: number | string, lang: Lang): string {
+  const asNumber = typeof n === "string" ? Number(n) : n;
+  if (!Number.isFinite(asNumber)) return String(n);
   return PCT_RULE.has(metric)
-    ? formatPct(n, lang)
-    : formatNum(n, lang, { maximumFractionDigits: 2 });
+    ? formatPct(asNumber, lang)
+    : formatNum(asNumber, lang, { maximumFractionDigits: 2 });
 }
 
 /** "the price is below 117.62" — the condition a rule watches, as words. */
@@ -186,10 +188,12 @@ function baseThesisReason(x: InvestThesis, lang: Lang, now: Date): string | null
   return `${head}${lang === "fr" ? " : " : ": "}${cap(what)}.${today}${more}`;
 }
 
-export function goalNum(g: InvestGoal, n: number, lang: Lang): string {
+export function goalNum(g: InvestGoal, n: number | string, lang: Lang): string {
+  const asNumber = typeof n === "string" ? Number(n) : n;
+  if (!Number.isFinite(asNumber)) return String(n);
   return PCT_GOAL.has(g.metric)
-    ? formatPct(n, lang)
-    : formatNum(n, lang, { maximumFractionDigits: g.metric === "position_count" ? 0 : 2 });
+    ? formatPct(asNumber, lang)
+    : formatNum(asNumber, lang, { maximumFractionDigits: g.metric === "position_count" ? 0 : 2 });
 }
 
 export function goalReason(g: InvestGoal, lang: Lang): string | null {

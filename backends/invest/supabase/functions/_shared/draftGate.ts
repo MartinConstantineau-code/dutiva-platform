@@ -28,6 +28,7 @@ import {
   stripCitedSourceTail,
 } from "./chat.ts";
 import { compareOp } from "../../../src/data/rules.ts";
+import { decimalText } from "../../../src/data/fx.ts";
 import { lintErrors, lintThesis, type ThesisShape } from "../../../src/data/thesisSpec.ts";
 
 export interface DraftSpec {
@@ -132,28 +133,29 @@ export function draftFlags(spec: DraftSpec, text: string): DraftScore {
     for (const rr of rs as Record<string, unknown>[]) {
       const metric = String(rr?.metric ?? "");
       const op = String(rr?.op ?? "");
-      const value = Number(rr?.value);
-      const value2 = rr?.value2 === undefined ? undefined : Number(rr?.value2);
+      const value = decimalText(rr?.value);
+      const value2 = rr?.value2 === undefined ? undefined : decimalText(rr?.value2);
       if (
         !RULE_METRICS.has(metric) ||
         !RULE_OPS.has(op) ||
-        !Number.isFinite(value) ||
+        value === null ||
         !String(rr?.title ?? "").trim() ||
-        (op === "between" && !Number.isFinite(value2))
+        (op === "between" && (value2 === undefined || value2 === null))
       ) {
         dead++;
         continue;
       }
       const obs = spec.observe?.[metric];
-      if (typeof obs === "number" && compareOp(obs, op as "lt" | "gt" | "between", value, value2)) {
+      if (typeof obs === "number" && compareOp(obs, op as "lt" | "gt" | "between", value, value2 ?? undefined)) {
         tripped++;
         continue;
       }
       priceRules++;
       const bound = PCT_MAX[metric];
-      if (bound !== undefined && Math.abs(value) > bound) implausible++;
-      if (metric === "unrealized_gain_pct" && value < -100) implausible++;
-      if (op === "gt" && value > 0 && INVERTED_PCT.has(metric)) inverted++;
+      const valueNum = Number(value);
+      if (bound !== undefined && Math.abs(valueNum) > bound) implausible++;
+      if (metric === "unrealized_gain_pct" && valueNum < -100) implausible++;
+      if (op === "gt" && valueNum > 0 && INVERTED_PCT.has(metric)) inverted++;
     }
   }
   if (dead + tripped + implausible + inverted > 0) {

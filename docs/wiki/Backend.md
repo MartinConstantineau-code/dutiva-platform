@@ -178,14 +178,25 @@ local records intact.
 ## Invest's exact decimal arithmetic
 
 Invest's TypeScript money path (`backends/invest/src/data/fx.ts`) keeps
-values as scaled `BigInt` integers with 18 fractional decimal places. Text
-needing a nonzero nineteenth fractional digit is rejected as outside the
+values as scaled `BigInt` integers with 28 fractional decimal places, the
+same fractional-digit ceiling as the core's decimal representation. Text
+needing a nonzero twenty-ninth fractional digit is rejected as outside the
 representation; it is never truncated into a nearby amount. Trailing zeroes
 past the scale may be dropped because that does not change the value. A
 multiplication or division whose exact result needs another digit rounds
-half away from zero to the 18-place representation; it never truncates the
+half away from zero to the 28-place representation; it never truncates the
 remainder toward zero. Member-entered grouping and decimal-mark validation
 still happens before this representation is built.
+
+PostgREST numeric columns are read together with text casts so JavaScript's
+binary number parsing is never the authoritative value. That includes goal
+targets and baselines and position target weights, not only cash, quantity
+and price columns. Rule and goal verdicts compare those decimal strings
+exactly; a price, weight, cash value or target differing only below binary
+floating-point resolution still compares as a different number. Verdict
+`eval_detail` keeps the observed decimal as text, while display formatting
+may round it for the member. Rule sanitization and goal acceptance preserve
+canonical decimal text and reject precision outside the representation.
 
 ## What the core calls (Invest)
 

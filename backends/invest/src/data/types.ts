@@ -64,7 +64,7 @@ export interface InvestPosition {
   quantity: string;
   avgCost: string;
   currency: string;
-  targetWeightPct: number | null;
+  targetWeightPct: string | null;
   lastPrice: string | null;
   lastPriceAt: string | null;
   createdAt: string;
@@ -114,8 +114,8 @@ export interface RuleBase {
   id?: string;
   metric: RuleMetric;
   op: RuleOp;
-  value: number;
-  value2?: number;
+  value: number | string;
+  value2?: number | string;
   title: string;
 }
 
@@ -292,7 +292,7 @@ export interface EvalRuleResult {
   ruleIdent: string;
   title: string;
   fired: boolean;
-  observed: number | null;
+  observed: string | number | null;
 }
 
 /**
@@ -485,12 +485,12 @@ export interface InvestGoal {
   title: string;
   metric: GoalMetric;
   op: GoalOp;
-  target: number;
-  baseline: number | null;
+  target: string;
+  baseline: string | null;
   deadline: string | null;
   status: GoalStatus;
   evalDetail: {
-    observed?: number;
+    observed?: string | number;
     lineEn?: string;
     lineFr?: string;
   } | null;

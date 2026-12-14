@@ -8,7 +8,7 @@ const sig = (over: Partial<PlannedSignal> = {}): PlannedSignal => ({
   assetClass: "equity",
   ruleIdent: "r1",
   ruleTitle: "Price floor",
-  observed: 81.23456,
+  observed: "81.23456",
   score: 1,
   dedupeKey: "d1",
   inFeed: true,
@@ -18,7 +18,7 @@ const sig = (over: Partial<PlannedSignal> = {}): PlannedSignal => ({
     metric: "price",
     op: "lt",
     value: 100,
-    observed: 81.23456,
+    observed: "81.23456",
     symbol: "SHOP.TO",
   },
   ...over,
@@ -40,10 +40,10 @@ Deno.test("alertText folds a vacuous percent floor away", () => {
       op: "between",
       value: -9999,
       value2: -5,
-      observed: -26.770307793345008,
+      observed: "-26.770307793345008",
       symbol: "SHOP.TO",
     },
-    observed: -26.770307793345008,
+    observed: "-26.770307793345008",
   }));
   assertEquals(text.en, "SHOP.TO — Today's change is below -5.0%. Today it's -26.8%.");
 });

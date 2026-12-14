@@ -3,14 +3,14 @@
  * shared module (PRINCIPLES §15, ENGINE §Bookkeeping rules).
  *
  * Amounts are decimal strings ("1234.56"). Internally we compute on scaled
- * integers via BigInt; SCALE is fixed at 18 fractional digits, which covers
+ * integers via BigInt; SCALE is fixed at 28 fractional digits, the core's maximum, which covers
  * crypto quantities and FX rates. Input needing more fractional precision is
  * rejected, never truncated. Arithmetic whose exact result needs another
  * digit rounds half away from zero at this scale; display rounding happens
  * at the edge.
  */
 
-export const SCALE = 18;
+export const SCALE = 28;
 const UNIT = 10n ** BigInt(SCALE);
 
 /** String(1e-7) is "1e-7" — expand exponent notation into plain decimals. */
@@ -87,6 +87,17 @@ export function fromScaled(v: bigint): string {
   return neg && a !== 0n ? `-${out}` : out;
 }
 
+/** Canonical decimal text for a numeric-or-string input, or null when it is
+    outside the fixed-precision representation. */
+export function decimalText(value: unknown): string | null {
+  if (typeof value !== "string" && typeof value !== "number") return null;
+  try {
+    return fromScaled(toScaled(value));
+  } catch {
+    return null;
+  }
+}
+
 export function decAdd(a: string, b: string): string {
   return fromScaled(toScaled(a) + toScaled(b));
 }
@@ -115,7 +126,7 @@ export function decDiv(a: string, b: string): string {
   return fromScaled(divRoundHalfAway(toScaled(a) * UNIT, toScaled(b)));
 }
 
-export function decCmp(a: string, b: string): number {
+export function decCmp(a: string | number, b: string | number): number {
   const d = toScaled(a) - toScaled(b);
   return d < 0n ? -1 : d > 0n ? 1 : 0;
 }

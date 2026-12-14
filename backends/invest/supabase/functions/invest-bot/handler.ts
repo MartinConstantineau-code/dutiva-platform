@@ -27,7 +27,7 @@ import {
   markBook,
   planFillSettlement,
 } from "../../../src/data/bookkeeping.ts";
-import { type FxRates, fxRatesFromRows } from "../../../src/data/fx.ts";
+import { decCmp, decimalText, type FxRates, fxRatesFromRows } from "../../../src/data/fx.ts";
 import { connectScan, evaluateGoals } from "../../../src/data/evaluateGoals.ts";
 import { cadenceDue, THESIS_HEAL_EVALS } from "../../../src/data/freshness.ts";
 import {
@@ -368,13 +368,16 @@ const RULE_BIG = 9999;
 function alertCondition(d: PlannedSignal["evalDetail"]) {
   const metric = d.metric as RuleMetric;
   const op = d.op as RuleOp;
-  if ((op === "lt" && d.value >= RULE_BIG) || (op === "gt" && d.value <= -RULE_BIG)) return null;
+  if ((op === "lt" && decCmp(d.value, RULE_BIG) >= 0) || (op === "gt" && decCmp(d.value, -RULE_BIG) <= 0)) {
+    return null;
+  }
   if (op === "between") {
-    const lo = Math.min(d.value, d.value2 ?? d.value);
-    const hi = Math.max(d.value, d.value2 ?? d.value);
-    const pctFloor = metric.endsWith("_pct") && lo <= -100;
-    if (lo <= -RULE_BIG || pctFloor) return { metric, op: "lt" as RuleOp, value: hi };
-    if (hi >= RULE_BIG) return { metric, op: "gt" as RuleOp, value: lo };
+    const second = d.value2 ?? d.value;
+    const lo = decCmp(d.value, second) <= 0 ? d.value : second;
+    const hi = decCmp(d.value, second) <= 0 ? second : d.value;
+    const pctFloor = metric.endsWith("_pct") && decCmp(lo, -100) <= 0;
+    if (decCmp(lo, -RULE_BIG) <= 0 || pctFloor) return { metric, op: "lt" as RuleOp, value: hi };
+    if (decCmp(hi, RULE_BIG) >= 0) return { metric, op: "gt" as RuleOp, value: lo };
     return { metric, op, value: lo, value2: hi };
   }
   return { metric, op, value: d.value, value2: d.value2 };
@@ -1196,7 +1199,7 @@ async function evalThesisRow(
     ruleIdent: string;
     title: string;
     fired: boolean;
-    observed: number | null;
+    observed: string | null;
   }[] = [];
   const fire = (rule: StrategyRule) => {
     const observed = observeMetric(rule, ctx);
@@ -1206,7 +1209,7 @@ async function evalThesisRow(
       ruleIdent: ruleIdent(rule),
       title: rule.title,
       fired,
-      observed: observed === null ? null : Number(observed.toFixed(4)),
+      observed,
     });
     return fired;
   };
@@ -1568,15 +1571,15 @@ function sanitizeRules(rs: unknown): StrategyRule[] | undefined {
     const o = (r ?? {}) as Record<string, unknown>;
     const metric = String(o.metric ?? "");
     const op = String(o.op ?? "");
-    const value = Number(o.value);
+    const value = decimalText(o.value);
     const title = String(o.title ?? "")
       .trim()
       .slice(0, 120)
       .replace(/(\$\d[\d,]*)\.00\b/g, "$1");
-    if (!RULE_METRICS_OK.has(metric) || !RULE_OPS_OK.has(op) || !Number.isFinite(value) || !title) {
+    if (!RULE_METRICS_OK.has(metric) || !RULE_OPS_OK.has(op) || value === null || !title) {
       continue;
     }
-    const value2 = Number(o.value2);
+    const value2 = decimalText(o.value2);
     out.push({
       id: withRuleId(o).id,
       type: "signal",
@@ -1584,7 +1587,7 @@ function sanitizeRules(rs: unknown): StrategyRule[] | undefined {
       metric: metric as RuleMetric,
       op: op as RuleOp,
       value,
-      ...(op === "between" && Number.isFinite(value2) ? { value2 } : {}),
+      ...(op === "between" && value2 !== null ? { value2 } : {}),
       title,
     });
   }
@@ -2060,7 +2063,12 @@ export async function applySuggestion(
       const title = String(payload.title ?? "").slice(0, 200);
       const metric = String(payload.metric ?? "");
       const op = String(payload.op ?? "");
-      if (!title || !METRICS.has(metric) || !["gte", "lte"].includes(op) || !payload.target) {
+      const target = decimalText(payload.target);
+      const baseline = payload.baseline !== undefined ? decimalText(payload.baseline) : null;
+      if (
+        !title || !METRICS.has(metric) || !["gte", "lte"].includes(op) || target === null ||
+        (payload.baseline !== undefined && baseline === null)
+      ) {
         return { ok: false, error: "incomplete_goal" };
       }
       const { error } = await sb.from("invest_goals").insert({
@@ -2068,8 +2076,8 @@ export async function applySuggestion(
         title,
         metric,
         op,
-        target: String(payload.target),
-        baseline: payload.baseline !== undefined ? String(payload.baseline) : null,
+        target,
+        baseline,
         deadline: payload.deadline ? String(payload.deadline) : null,
         ...(opts?.opId ? { id: opts.opId } : {}),
       });
