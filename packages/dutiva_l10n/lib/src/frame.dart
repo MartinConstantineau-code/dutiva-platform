@@ -31,8 +31,8 @@ abstract final class FrameText {
   /// A browser vault write failed; the open tab still holds the changes.
   // [FR self-authored]
   static const browserCopyNotSaved = Msg(
-    'This browser couldn’t save the latest copy. Your changes are still available in this open tab. Keep it open, and export or copy anything you can’t lose before closing.',
-    'Ce navigateur n’a pas pu enregistrer la dernière copie. Vos changements restent disponibles dans cet onglet ouvert. Gardez-le ouvert, puis exportez ou copiez ce que vous ne pouvez pas perdre avant de le fermer.',
+    'This browser couldn’t save the latest copy. Your changes are still available in this open tab. The app keeps trying; keep it open, and export or copy anything you can’t lose before closing.',
+    'Ce navigateur n’a pas pu enregistrer la dernière copie. Vos changements restent disponibles dans cet onglet ouvert. L’application continue d’essayer; gardez-le ouvert, puis exportez ou copiez ce que vous ne pouvez pas perdre avant de le fermer.',
   );
 }
 
