@@ -175,6 +175,12 @@ the member does not need to try again. The core never turns that state into
 success; a pre-commit refusal still leaves the device signed in and its
 local records intact.
 
+## Invest's edge functions
+
+Invest's server-side model calls refuse redirects before a target can
+receive holder context, an image or a configured bearer key; the provider
+authority written in the route row must answer the request itself.
+
 ## Invest's exact decimal arithmetic
 
 Invest's TypeScript money path (`backends/invest/src/data/fx.ts`) keeps

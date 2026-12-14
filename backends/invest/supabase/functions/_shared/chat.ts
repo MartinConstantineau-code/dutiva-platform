@@ -1459,6 +1459,9 @@ export async function postChatCompletion(opts: {
     ? await fetch(`${base}/drivers/call`, {
         method: "POST",
         headers,
+        // The configured provider authority must answer itself: a redirect
+        // must never carry holder context or its bearer key elsewhere.
+        redirect: "error",
         signal: opts.signal,
         body: JSON.stringify({
           interface: "puter-chat-completion",
@@ -1478,6 +1481,7 @@ export async function postChatCompletion(opts: {
     : await fetch(`${base}/v1/chat/completions`, {
         method: "POST",
         headers,
+        redirect: "error",
         signal: opts.signal,
         body: JSON.stringify({
           model: opts.model,

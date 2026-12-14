@@ -239,6 +239,7 @@ async function callVisionModel(
   const key = p.apiKeyEnv ? Deno.env.get(p.apiKeyEnv) : undefined;
   const res = await fetch(`${p.endpoint.replace(/\/$/, "")}/v1/chat/completions`, {
     method: "POST",
+    redirect: "error",
     headers: {
       "content-type": "application/json",
       ...(key ? { authorization: `Bearer ${key}` } : {}),
