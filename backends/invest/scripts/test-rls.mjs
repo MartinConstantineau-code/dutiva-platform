@@ -144,7 +144,35 @@ try {
   // rejection, malformed-write atomicity, tenant isolation and access gates.
   psql(join(testsDir, "row_sync_server_order_test.sql"));
 
-  // 8. Two independent database sessions race the same positive grant.
+  // 8. Atomic erasure removes the auth identity and every member-keyed row,
+  // leaves a minimal storage-cleanup receipt, and refuses unknown user_id
+  // schema drift rather than producing a partial delete.
+  psql(join(testsDir, "erasure_atomic_test.sql"));
+
+  // 9. A writer in another database session commits while erasure is waiting
+  // for the table lock. The purge must include that row: the race is exactly
+  // the gap between a non-atomic row purge and the auth-user delete.
+  psql(join(testsDir, "erasure_race_setup.sql"));
+  const eraseWriter = psqlFileAsync(join(testsDir, "erasure_race_writer.sql"));
+  await wait(150);
+  const eraseResult = psqlFileAsync(join(testsDir, "erasure_race_erase.sql"));
+  const [eraseWriterOut, eraseOut] = await Promise.all([eraseWriter, eraseResult]);
+  if (!eraseOut.stdout.includes('"ok": true')) {
+    throw new Error(`erasure race delete failed: ${eraseOut.stdout}`);
+  }
+  const raceRemaining = psqlQuiet(
+    "select (select count(*) from public.invest_watchlist " +
+      "where user_id = '7e170021-7e17-47e1-87e1-7e1700210001') || '|' || " +
+      "(select count(*) from auth.users where id = '7e170021-7e17-47e1-87e1-7e1700210001')",
+  );
+  if (raceRemaining !== "0|0") {
+    throw new Error(
+      `erasure race left rows behind: ${raceRemaining}; writer=${eraseWriterOut.stdout}`,
+    );
+  }
+  process.stdout.write("atomic erasure concurrency passed\n");
+
+  // 10. Two independent database sessions race the same positive grant.
   // The account/row locks serialize them; the second observes the advanced
   // revision and is recorded stale rather than restoring authorization.
   psql(join(testsDir, "memory_consent_v2_concurrency_setup.sql"));

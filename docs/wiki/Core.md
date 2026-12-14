@@ -386,7 +386,7 @@ Every app and both adapters hold one core object per product per device. Library
 | `voice_server_voice(lang)` | The voice the service speaks a call in: `own@1` while the member's provider speaks, else empty. | `InvalidMessage` |
 | `own_speech(text, lang)` | What Mira says in the member's voice: one (track, WAV) part per sentence, in order. | `Rejected` (`no_own_voice`, `own_voice_key`, `own_voice_limit`), `Offline`, `Server` |
 | `synthesize(text, lang)` | Her words (as said aloud, 2,000 characters at most) to audio through `portal-voice`. Not played by the apps; superseded by streamed speech parts (`speech.rs`) and kept for compatibility. | `InvalidMessage`, `Server("voice_not_configured")`, the online errors |
-| `delete_account()` | Invest: `invest-bot` `delete-account` (stored attachments first, then every row and the account), then this device forgets everything. Wellness: erases the account (`portal-account`: media, every row in one transaction, then the account); then this device forgets everything. On failure nothing here is forgotten. | `InvalidCheckin`, the online errors |
+| `delete_account()` | Invest: `invest-bot` `delete-account` (attachment bytes first, one verified atomic row/account purge, then the post-commit storage sweep), then this device forgets everything. Wellness: erases the account (`portal-account`: media, every row in one transaction, then the account); then this device forgets everything. On failure nothing here is forgotten. | `InvalidCheckin`, the online errors |
 
 Both adapters expose exactly this list ([Bindings](Bindings.md)).
 

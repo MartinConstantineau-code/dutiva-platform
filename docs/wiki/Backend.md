@@ -89,7 +89,7 @@ All through `core/dutiva-core/src/supabase.rs`
 | Answer a check | `POST /functions/v1/invest-bot` | `{ action: "answer-check", thesisId, checkId, answer }`; answers `{ ok, status }` |
 | Questions | `POST /functions/v1/invest-bot` | `{ action: "save-checks", thesisId, checks, reason? }`; answers `{ ok, checks, status }`, or 409 `rewrite_reason_required` |
 | Your data | `GET /rest/v1/<table>?select=*&user_id=eq.<me>&order=id.asc&limit=1000&offset=…` | each table of the copy, 1,000 rows a page |
-| Erase the account | `POST /functions/v1/invest-bot` | `{ action: "delete-account" }` |
+| Erase the account | `POST /functions/v1/invest-bot` | `{ action: "delete-account" }`; see Invest erasure below |
 | Charter | `GET /rest/v1/invest_charters` | `id, version, status, body, change_reason, signed_at, signed_name, stress_edit, effective_at, confirmed_at, eval_state, eval_detail, last_evaluated_at`, newest version first |
 | Decisions | `GET /rest/v1/invest_decisions` | `id, kind, what, why, expected, check_at, outcome, outcome_note, created_at`, newest first, limit 200 |
 | Sign, confirm, withdraw, answer | `POST /functions/v1/invest-bot` | `{ action: "sign-charter", draftId, name, reason }`; `{ action: "confirm-charter" \| "withdraw-charter", id }`; `{ action: "answer-decision", id, outcome, note }` |
@@ -122,6 +122,28 @@ responses are stamped at the `Deno.serve` boundary with `withCors(req, ...)`,
 so the canonical HR and Careers origins receive their own origin rather than
 the marketing fallback.
 
+
+## Invest personal erasure
+
+Invest erasure is the authenticated `POST /functions/v1/invest-bot`
+`{ action: "delete-account" }` call. Chat bytes are outside Postgres, so
+the function first removes the caller's deterministic `chat/<uid>` storage
+prefix and stops before touching the account when that fails. Migration
+`0054_atomic_account_erasure.sql` then performs the database erasure in
+one `invest_erase_account` transaction: it locks every member-keyed table,
+refuses any unknown public table carrying `user_id` as a schema gap,
+deletes the rows and the `auth.users` identity together, verifies that no
+member-keyed rows remain, and commits only a minimal
+`invest_erasure_cleanups` receipt naming the storage prefix.
+
+The post-commit pass sweeps that prefix again, catching a concurrent
+device upload admitted just before the database locks. If storage removal
+still fails the response is `delete_incomplete` with
+`accountDeleted: true`, never success; the durable receipt remains and
+every `run-all` sweep retries it. The receipt is deleted only after the
+storage prefix is empty. A member-facing failure therefore never claims
+that bytes or rows are gone when they are not, while the server retains
+exactly the minimum operational state needed to finish the erasure.
 
 ## HR/Careers personal erasure
 

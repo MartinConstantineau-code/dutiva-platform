@@ -2287,99 +2287,152 @@ export async function applySuggestion(
   return { ok: true, applied: false };
 }
 
+type StorageEntry = {
+  id?: string | null;
+  name?: string;
+};
+
+async function listStorageRecursive(
+  sb: SupabaseClient,
+  bucket: string,
+  prefix: string,
+  depth: number,
+): Promise<{ keys?: string[]; error?: string }> {
+  if (depth > 8) return { error: "storage_prefix_too_deep" };
+  const keys: string[] = [];
+  for (let offset = 0; offset < 100_000; offset += 1000) {
+    const { data, error } = await sb.storage.from(bucket).list(prefix, {
+      limit: 1000,
+      offset,
+      sortBy: { column: "name", order: "asc" },
+    });
+    if (error) return { error: "storage_list_failed" };
+    const entries = (data ?? []) as StorageEntry[];
+    for (const entry of entries) {
+      const name = String(entry.name ?? "");
+      if (!name || name === ".emptyFolderPlaceholder") continue;
+      const path = `${prefix}/${name}`;
+      if (entry.id == null) {
+        const nested = await listStorageRecursive(sb, bucket, path, depth + 1);
+        if (nested.error) return nested;
+        keys.push(...(nested.keys ?? []));
+      } else {
+        keys.push(path);
+      }
+    }
+    if (entries.length < 1000) break;
+  }
+  return { keys };
+}
+
+/* Exported for the Deno unit tests: storage is the one erasure effect SQL
+   cannot roll back, so its prefix walk and failure reporting are exercised
+   directly rather than being trusted as glue. */
+export async function removeStoragePrefix(
+  sb: SupabaseClient,
+  bucket: string,
+  prefix: string,
+): Promise<{ ok: boolean; removed: number; error?: string }> {
+  const listed = await listStorageRecursive(sb, bucket, prefix, 0);
+  if (listed.error) return { ok: false, removed: 0, error: listed.error };
+  const keys = listed.keys ?? [];
+  for (let at = 0; at < keys.length; at += 500) {
+    const { error } = await sb.storage.from(bucket).remove(keys.slice(at, at + 500));
+    if (error) return { ok: false, removed: at, error: "storage_remove_failed" };
+  }
+  return { ok: true, removed: keys.length };
+}
+
+async function finishErasureCleanup(
+  sb: SupabaseClient,
+  userId: string,
+  prefix: string,
+  attempts = 0,
+): Promise<{ ok: boolean; error?: string }> {
+  const removed = await removeStoragePrefix(sb, "invest-chat", prefix);
+  if (removed.ok) {
+    const { error } = await sb
+      .from("invest_erasure_cleanups")
+      .delete()
+      .eq("erased_user_id", userId);
+    if (error) return { ok: false, error: "cleanup_receipt_delete_failed" };
+    return { ok: true };
+  }
+  await sb
+    .from("invest_erasure_cleanups")
+    .update({
+      attempts: attempts + 1,
+      last_error: removed.error ?? "storage_remove_failed",
+      updated_at: new Date().toISOString(),
+    })
+    .eq("erased_user_id", userId);
+  return { ok: false, error: removed.error ?? "storage_remove_failed" };
+}
+
+export async function processErasureCleanups(sb: SupabaseClient): Promise<{
+  pending: number;
+  finished: number;
+  failed: number;
+}> {
+  const { data: rows, error } = await sb
+    .from("invest_erasure_cleanups")
+    .select("erased_user_id,storage_prefix,attempts")
+    .order("created_at", { ascending: true })
+    .limit(100);
+  if (error) return { pending: 0, finished: 0, failed: 1 };
+  let finished = 0;
+  let failed = 0;
+  for (const row of rows ?? []) {
+    const r = row as { erased_user_id?: string; storage_prefix?: string; attempts?: number };
+    const done = await finishErasureCleanup(
+      sb,
+      String(r.erased_user_id),
+      String(r.storage_prefix),
+      Number(r.attempts ?? 0),
+    ).catch(() => ({ ok: false }));
+    if (done.ok) finished++;
+    else failed++;
+  }
+  return { pending: (rows ?? []).length, finished, failed };
+}
+
 async function deleteAccount(
   sb: SupabaseClient,
   userId: string,
   email: string | null,
 ): Promise<Response> {
-  /* Storage objects go first — the attachment rows are about to be deleted,
-     and orphaned bytes in a private bucket outlive every trace of them. */
-  const { data: atts } = await sb
-    .from("invest_chat_attachments")
-    .select("storage_key")
-    .eq("user_id", userId);
-  const keys = (atts ?? [])
-    .map((a) => String((a as { storage_key?: string }).storage_key ?? ""))
-    .filter((k) => k.length > 0);
-  if (keys.length > 0) {
-    const { error } = await sb.storage.from("invest-chat").remove(keys);
-    // Stop before any row goes: rows are the only map to the stored bytes.
-    if (error) return json({ error: "delete_failed", step: "storage" }, 500);
+  const prefix = `chat/${userId}`;
+  /* Storage is outside the SQL transaction. Remove the known bytes before
+     the irreversible account delete, then sweep the deterministic user
+     prefix again afterwards: that post-delete sweep catches an attachment
+     uploaded by a concurrent device while the atomic purge was committing. */
+  const firstPass = await removeStoragePrefix(sb, "invest-chat", prefix);
+  if (!firstPass.ok) return json({ error: "delete_failed", step: "storage" }, 502);
+
+  const { data: erased, error: eraseError } = await sb.rpc("invest_erase_account", {
+    p_user: userId,
+    p_email: email?.toLowerCase() ?? null,
+  });
+  if (eraseError) {
+    console.error("invest account erasure failed", errorCode(eraseError, "unknown"));
+    return json({ error: "delete_failed", step: "database" }, 500);
+  }
+  if ((erased as { error?: string } | null)?.error) {
+    return json({ error: "delete_failed", step: String((erased as { error: string }).error) }, 500);
   }
 
-  // user_id-keyed tables, children first; manual marks then the grant itself.
-  const tables = [
-    "invest_call_scores",
-    "invest_calls",
-    "invest_idea_themes",
-    "invest_chat_attachments",
-    "invest_chat_messages",
-    "invest_chat_threads",
-    "invest_order_fills",
-    "invest_orders",
-    "invest_signals",
-    "agent_suggestions",
-    "invest_positions",
-    "invest_cash_events",
-    "invest_recurring_contributions",
-    "invest_check_answers",
-    "invest_theses",
-    // After the theses: deleting them fires the audit trigger, which logs
-    // a 'deleted' event carrying the thesis text.
-    "invest_thesis_events",
-    "invest_goals",
-    "invest_decisions",
-    "invest_charters",
-    "invest_scan_items",
-    "invest_watchlist",
-    "invest_news_source_mutes",
-    "invest_memories",
-    // After the old table: its mirror trigger leaves tombstones here,
-    // and they go too (0030).
-    "invest_memory_consent_receipts",
-    "invest_memory_consent_epoch",
-    "invest_memory_items",
-    "invest_book_snapshots",
-    "invest_stress_scenarios",
-    "invest_sync_tombstones",
-    "invest_user_profile",
-    "ai_telemetry_events",
-    "ai_usage_claims",
-    "invest_strategies",
-    "invest_accounts",
-    "invest_bot_runs",
-    "profiles",
-    "invest_access",
-  ];
-  const failed: string[] = [];
-  const { error: snapErr } = await sb
-    .from("invest_market_snapshots")
-    .delete()
-    .eq("user_id", userId)
-    .eq("source", "manual");
-  if (snapErr) failed.push("invest_market_snapshots");
-  const deleted: Record<string, number | null> = {};
-  for (const t of tables) {
-    const { count, error } = await sb.from(t).delete({ count: "exact" }).eq("user_id", userId);
-    deleted[t] = error ? null : count;
-    if (error) failed.push(t);
+  const secondPass = await finishErasureCleanup(sb, userId, prefix);
+  if (!secondPass.ok) {
+    /* The durable receipt committed with the account purge, and the sweep
+       retries it. Never claim success while bytes may remain. */
+    return json({
+      error: "delete_incomplete",
+      step: "storage",
+      accountDeleted: true,
+      recovery: "server_cleanup_scheduled",
+    }, 502);
   }
-  /* Invite intake is keyed by email rather than user id. It is still the
-     holder's address in this product's database, so erasure removes it
-     before the login goes. */
-  if (email) {
-    const { error: inviteErr } = await sb
-      .from("invest_invite_requests")
-      .delete()
-      .eq("email", email.toLowerCase());
-    if (inviteErr) failed.push("invest_invite_requests");
-  }
-  /* A partial delete reports loudly and keeps the login, so the holder can
-     retry; only a clean purge removes the auth user (DATA_MODEL). */
-  if (failed.length > 0) return json({ error: "delete_failed", failed }, 500);
-  const { error: authErr } = await sb.auth.admin.deleteUser(userId);
-  if (authErr) return json({ error: "delete_failed", step: "auth_user" }, 500);
-  return json({ ok: true, deleted });
+  return json({ ok: true });
 }
 
 // ---------- shared headline sync (run-all, and Check now) ----------
@@ -2682,6 +2735,12 @@ async function sweepAll(sb: SupabaseClient): Promise<{
   drafts: number;
   news: { feeds: number; stored: number; warnings: number };
 }> {
+  /* Erasure receipts are time-sensitive privacy work. A storage outage must
+     not wait for a member who can no longer sign in; every cron sweep first
+     finishes whatever the delete request could not. */
+  await processErasureCleanups(sb).catch((e) => {
+    console.error("invest erasure cleanup sweep failed", errorCode(e, "unknown"));
+  });
   await tidyInviteRequests(sb);
   const { data: users } = await sb.from("invest_access").select("user_id, role");
   /* listUsers pages — reading one page dropped every holder past the first
