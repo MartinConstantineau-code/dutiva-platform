@@ -203,6 +203,16 @@ letting pre-decimal-text clients continue to edit them. Fractional JSONB
 criteria are text; a client too old to represent that text must leave the
 rule uneditable rather than rewrite it through binary floating point.
 
+The calls pass uses the same fixed-decimal path for position aggregation,
+cash and sleeve room, entry levels, tranche sizes, trim quantities and the
+non-registered gain estimate and the call scorecard. Their JSON payload carries these quantities,
+prices and amounts as decimal text; numeric JSON remains readable for rows
+written before the change. A tranche opens only on the exact decimal
+comparison — there is no floating-point tolerance — and crypto/security
+quantities floor by exact integer division. Tally's citation guard may turn
+the text back into a number only to recognize a quoted figure; it is not
+used to compute the call.
+
 ## What the core calls (Invest)
 
 All through `core/dutiva-core/src/supabase.rs`

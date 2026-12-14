@@ -14,6 +14,16 @@ import type { AssetClass, InvestThesis, MarketSnapshot } from "./types.ts";
 import type { CharterBody, RegisteredAccount, Sleeve, Tier, TierCaps } from "./charterTypes.ts";
 import { DEFAULT_TIERS, sleeveOf, tierOf } from "./charterRules.ts";
 import { estimateCallTax, type CallTaxEstimate } from "./callTax.ts";
+import {
+  decAdd,
+  decCmp,
+  decDiv,
+  decDivFloor,
+  decMul,
+  decRound,
+  decimalText,
+  decSub,
+} from "./fx.ts";
 
 export type CallStance = "buy" | "add" | "hold" | "wait" | "trim" | "exit";
 
@@ -62,25 +72,25 @@ export type TrancheBasis =
 export interface CallTranche {
   n: number;
   /** The price that opens it, in the listing's currency. */
-  level: number;
+  level: string;
   basis: TrancheBasis;
   /** Opens at or below the level, or on a close back above it. */
   when: "at_or_below" | "close_above";
   open: boolean;
   /** Money for this tranche, in the book's base currency. */
-  amountBase: number;
+  amountBase: string;
   /** Units at the level (whole for securities, to 6 places for crypto). */
-  quantity: number;
+  quantity: string;
 }
 
 export interface CallExitPlan {
   /** A close below this (listing currency) makes the call an exit, for review. */
-  trailingLine: number | null;
-  referenceHigh: number | null;
-  normalDropPct: number;
+  trailingLine: string | null;
+  referenceHigh: string | null;
+  normalDropPct: string;
   /** Market weight above which it trims, and the weight it trims to. */
-  trimAbovePct: number;
-  trimToPct: number;
+  trimAbovePct: string;
+  trimToPct: string;
   letRun: boolean;
   reviewDate: string | null;
   /** Non-registered sell context; registered accounts carry no estimate here. */
@@ -89,15 +99,15 @@ export interface CallExitPlan {
 
 export interface CallSize {
   /** New money the call may add, base currency; 0 when none. */
-  budgetBase: number;
+  budgetBase: string;
   bound: "cost_cap" | "sleeve" | "cash" | "none";
   tier: Tier;
-  costCapPct: number;
-  marketCapPct: number;
+  costCapPct: string;
+  marketCapPct: string;
   /** Units to sell on a trim or an exit; null otherwise. */
-  sellQuantity: number | null;
+  sellQuantity: string | null;
   /** Units held when the call was issued, for scoring a partial trim. */
-  positionQuantity: number | null;
+  positionQuantity: string | null;
 }
 
 export type PlacementRule = "PL-1" | "PL-2" | "PL-3" | "PL-4" | "core" | "held" | "only_account";
@@ -129,9 +139,9 @@ export interface Call {
   /** Inputs the call needed and didn't have. */
   missing: string[];
   /** The sleeve benchmark and its close when the call was issued. */
-  benchmark: { sleeve: Sleeve; symbol: string; mark: number | null } | null;
+  benchmark: { sleeve: Sleeve; symbol: string; mark: string | null } | null;
   /** The close the call was made on, listing currency. */
-  mark: number | null;
+  mark: string | null;
   asOf: string | null;
 }
 
@@ -159,30 +169,30 @@ export interface CallAccount {
   kind: "paper" | "live" | "external";
   currency: string;
   /** Cash in the book's base currency; null when it couldn't be converted. */
-  cashBase: number | null;
+  cashBase: string | null;
   active: boolean;
 }
 
 /** One symbol's holding across accounts. */
 export interface CallPosition {
-  quantity: number;
+  quantity: string;
   /** Average cost in the position's currency. */
-  avgCost: number;
+  avgCost: string;
   /** The same cost in the listing's currency; null when no rate. */
-  avgCostListing?: number | null;
+  avgCostListing?: string | null;
   currency: string;
   /** The account holding most of it. */
   accountId: string;
   /** The part held in that account, when the book is spread across accounts. */
-  accountQuantity?: number | null;
-  accountAvgCost?: number | null;
+  accountQuantity?: string | null;
+  accountAvgCost?: string | null;
   /** The same account cost in the listing's currency, when conversion exists. */
-  accountAvgCostListing?: number | null;
-  accountCostBase?: number | null;
+  accountAvgCostListing?: string | null;
+  accountCostBase?: string | null;
   /** The first buy. */
   createdAt: string;
-  valueBase: number | null;
-  costBase: number | null;
+  valueBase: string | null;
+  costBase: string | null;
 }
 
 export interface CallInput {
@@ -191,18 +201,18 @@ export interface CallInput {
   snap: MarketSnapshot | null;
   thesis: InvestThesis | null;
   position: CallPosition | null;
-  bookValueBase: number | null;
+  bookValueBase: string | null;
   /** The book's base currency for tax context; CAD when unspecified. */
   baseCurrency?: string;
   /** Listing currency → base currency; null when no rate. */
-  fxToBase: number | null;
+  fxToBase: string | null;
   accounts: CallAccount[];
   charter: CharterBody | null;
   /** Room left in this holding's sleeve, base currency; null = no Charter or no sleeve. */
-  sleeveRoomBase: number | null;
+  sleeveRoomBase: string | null;
   /** A behaviour-contract wait is open (A8). */
   waitOpen: boolean;
-  benchmark?: { sleeve: Sleeve; symbol: string; mark: number | null } | null;
+  benchmark?: { sleeve: Sleeve; symbol: string; mark: string | null } | null;
   now: Date;
 }
 
@@ -210,12 +220,11 @@ const quotedCurrency = (snap: MarketSnapshot | null): string | null => {
   const c = snap?.fundamentals?.currency;
   return typeof c === "string" && /^[A-Z]{3}$/.test(c) ? c : null;
 };
-const num = (s: string | number | null | undefined): number | null => {
-  if (s === null || s === undefined || s === "") return null;
-  const n = typeof s === "number" ? s : Number(s);
-  return Number.isFinite(n) ? n : null;
-};
-const round = (n: number, dp: number) => Number(n.toFixed(dp));
+const decText = (s: string | number | null | undefined): string | null => decimalText(s);
+const round = (n: string | number, dp: number) => decRound(n, dp);
+const positive = (n: string) => decCmp(n, "0") > 0;
+const minDec = (a: string, b: string) => (decCmp(a, b) <= 0 ? a : b);
+const maxDec = (a: string, b: string) => (decCmp(a, b) >= 0 ? a : b);
 const day = (d: Date) => d.toISOString().slice(0, 10);
 const daysBetween = (fromIso: string, to: Date) =>
   (to.getTime() - new Date(fromIso).getTime()) / 86_400_000;
@@ -241,10 +250,10 @@ export function listingCurrencyOf(
   return /\.(TO|V|NE|CN)$/i.test(symbol) ? "CAD" : "USD";
 }
 
-function normalDrop(thesis: InvestThesis | null, tier: Tier, assetClass: AssetClass): number {
-  const max = thesis?.expectedDrawdown?.maxPct;
-  if (typeof max === "number" && max > 0 && max < 100) return max;
-  return assetClass === "crypto" ? DEFAULT_CRYPTO_DROP_PCT[tier] : DEFAULT_DROP_PCT[tier];
+function normalDrop(thesis: InvestThesis | null, tier: Tier, assetClass: AssetClass): string {
+  const max = decimalText(thesis?.expectedDrawdown?.maxPct);
+  if (max !== null && decCmp(max, "0") > 0 && decCmp(max, "100") < 0) return max;
+  return String(assetClass === "crypto" ? DEFAULT_CRYPTO_DROP_PCT[tier] : DEFAULT_DROP_PCT[tier]);
 }
 
 function tierCaps(charter: CharterBody | null, tier: Tier): TierCaps {
@@ -260,11 +269,13 @@ export function placementOrder(
   listingCurrency: string,
 ): { order: RegisteredAccount[]; rule: PlacementRule } {
   if (assetClass === "crypto") return { order: ["nonreg"], rule: "PL-3" };
-  const yieldPct = num((snap?.fundamentals?.dividendYield as number | string | undefined) ?? null);
+  const yieldPct = decText(
+    (snap?.fundamentals?.dividendYield as number | string | undefined) ?? null,
+  );
   if (
     listingCurrency === "USD" &&
     yieldPct !== null &&
-    yieldPct > 0 &&
+    decCmp(yieldPct, "0") > 0 &&
     (assetClass === "equity" || assetClass === "etf")
   ) {
     return { order: ["rrsp", "tfsa", "nonreg"], rule: "PL-1" };
@@ -312,7 +323,7 @@ function place(input: CallInput, tier: Tier, listingCurrency: string): CallPlace
     listingCurrency,
   );
   const richest = (xs: CallAccount[]) =>
-    [...xs].sort((a, b) => (b.cashBase ?? -1) - (a.cashBase ?? -1))[0];
+    [...xs].sort((a, b) => decCmp(b.cashBase ?? "0", a.cashBase ?? "0"))[0];
   for (const type of order) {
     const of = usable.filter((a) => accountTypeOf(a.name) === type);
     if (of.length) return withCurrency(richest(of), rule, null);
@@ -330,34 +341,34 @@ interface Entry {
 
 /** ADR-0036 decision 3: three tranches by trend. Levels in the listing's currency. */
 export function entryTranches(
-  price: number,
+  price: string,
   snap: MarketSnapshot,
   tier: Tier,
-  dropPct: number,
-  budgetBase: number,
-  fxToBase: number,
+  dropPct: string,
+  budgetBase: string,
+  fxToBase: string,
   crypto: boolean,
 ): Entry {
-  const ma50 = num(snap.ma50);
-  const ma200 = num(snap.ma200);
-  const high = num(snap.week52High) ?? price;
+  const ma50 = decText(snap.ma50);
+  const ma200 = decText(snap.ma200);
+  const high = decText(snap.week52High) ?? price;
   const rsi = snap.rsi14;
   const reasons: CallReason[] = [];
   const legs: Omit<CallTranche, "amountBase" | "quantity" | "n" | "open">[] = [];
   const trendLine = ma200 ?? ma50;
   if (trendLine === null) return { tranches: [], reasons };
-  const below = (level: number, basis: TrancheBasis) =>
+  const below = (level: string, basis: TrancheBasis) =>
     legs.push({ level, basis, when: "at_or_below" });
-  if (price >= trendLine) {
+  if (decCmp(price, trendLine) >= 0) {
     reasons.push({ code: "uptrend", value: round(price, 4), limit: round(trendLine, 4) });
-    const third = high * (1 - dropPct / 300);
-    const twoThirds = high * (1 - (2 * dropPct) / 300);
+    const third = decMul(high, decSub("1", decDiv(dropPct, "300")));
+    const twoThirds = decMul(high, decSub("1", decDiv(decMul(dropPct, "2"), "300")));
     const t2 =
-      ma50 !== null && ma50 < third
+      ma50 !== null && decCmp(ma50, third) < 0
         ? { l: ma50, b: "ma50" as const }
         : { l: third, b: "third_of_drop" as const };
     const t3 =
-      ma200 !== null && ma200 < twoThirds
+      ma200 !== null && decCmp(ma200, twoThirds) < 0
         ? { l: ma200, b: "ma200" as const }
         : { l: twoThirds, b: "two_thirds_of_drop" as const };
     if (rsi !== null && rsi > STRETCHED_RSI) {
@@ -371,8 +382,8 @@ export function entryTranches(
   } else {
     reasons.push({ code: "downtrend", value: round(price, 4), limit: round(trendLine, 4) });
     if (tier === "t1") {
-      below(high * (1 - dropPct / 200), "half_of_drop");
-      below(high * (1 - dropPct / 100), "full_drop");
+      below(decMul(high, decSub("1", decDiv(dropPct, "200"))), "half_of_drop");
+      below(decMul(high, decSub("1", decDiv(dropPct, "100"))), "full_drop");
       if (ma50 !== null) legs.push({ level: ma50, basis: "reclaim_ma50", when: "close_above" });
     } else if (ma50 !== null) {
       /* No tranche until the price reclaims its 50-day average; the
@@ -380,16 +391,22 @@ export function entryTranches(
       legs.push({ level: ma50, basis: "reclaim_ma50", when: "close_above" });
     }
   }
-  const per = budgetBase / TRANCHES;
+  const per = decDiv(budgetBase, String(TRANCHES));
   const tranches = legs.map((leg, i) => {
-    const levelBase = leg.level * fxToBase;
-    const raw = levelBase > 0 ? per / levelBase : 0;
-    const quantity = crypto ? Math.floor(raw * 1e6) / 1e6 : Math.floor(raw);
-    const open = leg.when === "at_or_below" ? price <= leg.level * 1.000001 : price > leg.level;
+    /* The rounded level is the order level: crossing and sizing read the
+       same value the member sees, never the unrounded intermediate. */
+    const level = round(leg.level, 4);
+    const levelBase = decMul(level, fxToBase);
+    const quantity = positive(levelBase)
+      ? decDivFloor(per, levelBase, crypto ? 6 : 0)
+      : "0";
+    const open = leg.when === "at_or_below"
+      ? decCmp(price, level) <= 0
+      : decCmp(price, level) > 0;
     return {
       ...leg,
       n: i + 1,
-      level: round(leg.level, 4),
+      level,
       open,
       amountBase: round(per, 2),
       quantity,
@@ -405,23 +422,25 @@ export function computeCall(input: CallInput): Call {
   const missing: string[] = [];
   const tier = tierOf(thesis?.archetype ?? null, thesis?.intent ?? null);
   const caps = tierCaps(charter, tier);
+  const costCapPct = decimalText(caps.costCapPct) ?? "0";
+  const marketCapPct = decimalText(caps.marketCapPct) ?? "0";
   const dropPct = normalDrop(thesis, tier, input.assetClass);
-  const price = num(snap?.price);
+  const price = decText(snap?.price);
   if (price === null) missing.push("price");
-  const held = position !== null && position.quantity > 0;
+  const held = position !== null && positive(position.quantity);
   const book = input.bookValueBase;
   const weightPct =
-    held && book && position!.valueBase !== null
-      ? (position!.valueBase / book) * 100
+    held && book !== null && positive(book) && position!.valueBase !== null
+      ? decMul(decDiv(position!.valueBase, book), "100")
       : held
         ? null
-        : 0;
+        : "0";
   const costWeightPct =
-    held && book && position!.costBase !== null
-      ? (position!.costBase / book) * 100
+    held && book !== null && positive(book) && position!.costBase !== null
+      ? decMul(decDiv(position!.costBase, book), "100")
       : held
         ? null
-        : 0;
+        : "0";
   const listingCurrency = listingCurrencyOf(input.symbol, input.assetClass, quotedCurrency(snap));
   const placement = place(input, tier, listingCurrency);
   const today = day(now);
@@ -430,27 +449,33 @@ export function computeCall(input: CallInput): Call {
     (l) => l.symbol === input.symbol && (!l.until || l.until >= today),
   );
   const ladder = (charter?.positions?.trimLadders ?? []).find((l) => l.symbol === input.symbol);
+  const ladderAbovePct = decimalText(ladder?.abovePct);
+  const ladderTrimToPct = decimalText(ladder?.trimToPct);
   const reviewDate = thesis?.nextReview?.date ?? null;
 
   let exit: CallExitPlan | null = null;
   if (held) {
-    const closes = snap?.closes30d ?? [];
+    const closes = (snap?.closes30d ?? [])
+      .map((c) => decimalText(c))
+      .filter((c): c is string => c !== null);
     const heldYear = daysBetween(position!.createdAt, now) >= 365;
-    const high52 = num(snap?.week52High);
+    const high52 = decText(snap?.week52High);
     /* The buy price only counts in the listing's currency, and never above
        the year's high: a cost above it is a currency or entry mix-up, not
        a high the holder lived through. */
     const costListing =
-      position!.avgCostListing ?? (position!.currency === listingCurrency ? position!.avgCost : 0);
-    const cost = high52 !== null ? Math.min(costListing, high52) : costListing;
-    const recentHigh = Math.max(cost, ...(closes.length ? closes : [0]), price ?? 0);
+      position!.avgCostListing ?? (position!.currency === listingCurrency ? position!.avgCost : "0");
+    const cost = high52 !== null ? minDec(costListing, high52) : costListing;
+    const recentHigh = [cost, ...closes, price ?? "0"].reduce(maxDec);
     const referenceHigh = heldYear ? (high52 ?? recentHigh) : recentHigh;
     exit = {
-      trailingLine: referenceHigh > 0 ? round(referenceHigh * (1 - dropPct / 100), 4) : null,
-      referenceHigh: referenceHigh > 0 ? round(referenceHigh, 4) : null,
+      trailingLine: positive(referenceHigh)
+        ? round(decMul(referenceHigh, decSub("1", decDiv(dropPct, "100"))), 4)
+        : null,
+      referenceHigh: positive(referenceHigh) ? round(referenceHigh, 4) : null,
       normalDropPct: dropPct,
-      trimAbovePct: ladder?.abovePct ?? caps.marketCapPct,
-      trimToPct: ladder?.trimToPct ?? caps.costCapPct,
+      trimAbovePct: ladderAbovePct ?? marketCapPct,
+      trimToPct: ladderTrimToPct ?? costCapPct,
       letRun,
       reviewDate,
       tax: null,
@@ -458,11 +483,11 @@ export function computeCall(input: CallInput): Call {
   }
 
   const size: CallSize = {
-    budgetBase: 0,
+    budgetBase: "0",
     bound: "none",
     tier,
-    costCapPct: caps.costCapPct,
-    marketCapPct: caps.marketCapPct,
+    costCapPct,
+    marketCapPct,
     sellQuantity: null,
     positionQuantity: position?.quantity ?? null,
   };
@@ -470,9 +495,9 @@ export function computeCall(input: CallInput): Call {
     if (
       size.sellQuantity !== null &&
       position?.accountQuantity != null &&
-      size.sellQuantity > position.accountQuantity
+      decCmp(size.sellQuantity, position.accountQuantity) > 0
     ) {
-      size.sellQuantity = units(Math.min(size.sellQuantity, position.accountQuantity));
+      size.sellQuantity = units(minDec(size.sellQuantity, position.accountQuantity));
     }
     return {
       symbol: input.symbol,
@@ -505,9 +530,9 @@ export function computeCall(input: CallInput): Call {
       asOf: snap?.asOf ?? null,
     };
   };
-  const priceBase = price !== null && input.fxToBase !== null ? price * input.fxToBase : null;
-  const units = (n: number) =>
-    input.assetClass === "crypto" ? Math.floor(n * 1e6) / 1e6 : Math.floor(n);
+  const priceBase = price !== null && input.fxToBase !== null ? decMul(price, input.fxToBase) : null;
+  const quantityPlaces = input.assetClass === "crypto" ? 6 : 0;
+  const units = (n: string) => decDivFloor(n, "1", quantityPlaces);
 
   /* ── Exits first (decision 4), in order ── */
   if (held) {
@@ -516,7 +541,7 @@ export function computeCall(input: CallInput): Call {
       size.sellQuantity = position!.quantity;
       return call("exit");
     }
-    if (price !== null && exit!.trailingLine !== null && price < exit!.trailingLine) {
+    if (price !== null && exit!.trailingLine !== null && decCmp(price, exit!.trailingLine) < 0) {
       reasons.push({
         code: "below_trailing_line",
         value: round(price, 4),
@@ -525,7 +550,7 @@ export function computeCall(input: CallInput): Call {
       size.sellQuantity = position!.quantity;
       return call("exit");
     }
-    if (weightPct !== null && weightPct > exit!.trimAbovePct && !letRun) {
+    if (weightPct !== null && decCmp(weightPct, exit!.trimAbovePct) > 0 && !letRun) {
       reasons.push({
         code: ladder ? "trim_ladder" : "over_market_cap",
         value: round(weightPct, 2),
@@ -538,21 +563,24 @@ export function computeCall(input: CallInput): Call {
         reasons.push({ code: "no_charter" });
         return call("hold");
       }
-      if (book && priceBase) {
-        size.sellQuantity = units((((weightPct - exit!.trimToPct) / 100) * book) / priceBase);
+      if (book !== null && priceBase !== null && positive(priceBase)) {
+        const weightToSell = decDiv(decSub(weightPct, exit!.trimToPct), "100");
+        size.sellQuantity = decDivFloor(decMul(weightToSell, book), priceBase, quantityPlaces);
       }
       return call("trim");
     }
-    const ma200 = num(snap?.ma200);
-    const closes = snap?.closes30d ?? [];
+    const ma200 = decText(snap?.ma200);
+    const closes = (snap?.closes30d ?? [])
+      .map((c) => decimalText(c))
+      .filter((c): c is string => c !== null);
     if (
       thesis?.status === "drifting" &&
       ma200 !== null &&
       closes.length >= TREND_BREAK_CLOSES &&
-      closes.slice(-TREND_BREAK_CLOSES).every((c) => c < ma200)
+      closes.slice(-TREND_BREAK_CLOSES).every((c) => decCmp(c, ma200) < 0)
     ) {
       reasons.push({ code: "trend_break", value: TREND_BREAK_CLOSES, limit: round(ma200, 4) });
-      size.sellQuantity = units(position!.quantity / 2);
+      size.sellQuantity = decDivFloor(position!.quantity, "2", quantityPlaces);
       return call("trim");
     }
     if (reviewDate && reviewDate < today && thesis?.nextReview?.kind !== "earnings") {
@@ -589,31 +617,32 @@ export function computeCall(input: CallInput): Call {
     }
   }
   if (input.waitOpen) return notNow("plan_wait");
-  if (costWeightPct !== null && costWeightPct >= caps.costCapPct) {
-    return notNow("at_cost_cap", round(costWeightPct, 2), caps.costCapPct);
+  if (costWeightPct !== null && decCmp(costWeightPct, costCapPct) >= 0) {
+    return notNow("at_cost_cap", round(costWeightPct, 2), costCapPct);
   }
   if (price === null || !snap || input.fxToBase === null) {
     if (input.fxToBase === null) missing.push("fx");
     return notNow("missing_data");
   }
-  if (num(snap.ma200) === null) missing.push("ma200");
-  if (num(snap.ma50) === null) missing.push("ma50");
+  if (decText(snap.ma200) === null) missing.push("ma200");
+  if (decText(snap.ma50) === null) missing.push("ma50");
 
   /* Size (decision 5): the cost cap, then the sleeve, then the account's cash. */
-  const limits: { bound: CallSize["bound"]; v: number }[] = [];
+  const limits: { bound: CallSize["bound"]; v: string }[] = [];
   if (book !== null) {
-    const costNow = held ? (position!.costBase ?? 0) : 0;
-    limits.push({ bound: "cost_cap", v: Math.max(0, (caps.costCapPct / 100) * book - costNow) });
+    const costNow = held ? (position!.costBase ?? "0") : "0";
+    const capRoom = decSub(decMul(decDiv(costCapPct, "100"), book), costNow);
+    limits.push({ bound: "cost_cap", v: maxDec("0", capRoom) });
   }
   if (input.sleeveRoomBase !== null)
-    limits.push({ bound: "sleeve", v: Math.max(0, input.sleeveRoomBase) });
+    limits.push({ bound: "sleeve", v: maxDec("0", input.sleeveRoomBase) });
   const account = input.accounts.find((a) => a.id === placement.accountId);
   if (!account) return notNow("no_account");
-  if (account.cashBase !== null) limits.push({ bound: "cash", v: Math.max(0, account.cashBase) });
-  const tightest = limits.sort((a, b) => a.v - b.v)[0];
-  size.budgetBase = tightest ? round(tightest.v, 2) : 0;
+  if (account.cashBase !== null) limits.push({ bound: "cash", v: maxDec("0", account.cashBase) });
+  const tightest = limits.sort((a, b) => decCmp(a.v, b.v))[0];
+  size.budgetBase = tightest ? round(tightest.v, 2) : "0";
   size.bound = tightest?.bound ?? "none";
-  if (size.budgetBase <= 0) return notNow("no_budget", size.bound);
+  if (!positive(size.budgetBase)) return notNow("no_budget", size.bound);
 
   const entry = entryTranches(
     price,
@@ -626,7 +655,7 @@ export function computeCall(input: CallInput): Call {
   );
   reasons.push(...entry.reasons);
   if (entry.tranches.length === 0) return notNow("missing_data");
-  if (entry.tranches.some((t) => t.open && t.quantity > 0)) {
+  if (entry.tranches.some((t) => t.open && positive(t.quantity))) {
     reasons.push({ code: "entry_open" });
     return call(held ? "add" : "buy", entry.tranches);
   }
@@ -637,13 +666,13 @@ export function computeCall(input: CallInput): Call {
 export interface CallsBookPosition {
   symbol: string;
   assetClass: AssetClass;
-  quantity: number;
-  avgCost: number;
+  quantity: string;
+  avgCost: string;
   currency: string;
   accountId: string;
   createdAt: string;
-  valueBase: number | null;
-  costBase: number | null;
+  valueBase: string | null;
+  costBase: string | null;
 }
 
 export interface CallsBookInput {
@@ -653,39 +682,39 @@ export interface CallsBookInput {
   findSnapshot: (symbol: string, assetClass: AssetClass) => MarketSnapshot | null;
   theses: InvestThesis[];
   accounts: CallAccount[];
-  totalValueBase: number | null;
+  totalValueBase: string | null;
   /** The book's base currency for tax context. */
   baseCurrency?: string;
   charter: CharterBody | null;
   waitOpen: boolean;
   /** A currency's rate into the book's base; null when there is none. */
-  fxToBase: (ccy: string) => number | null;
+  fxToBase: (ccy: string) => string | null;
   now: Date;
 }
 
 /** Every symbol the holder owns, watches or has a check-up for, one call each. */
 export function computeCalls(input: CallsBookInput): Call[] {
   const key = (s: string, c: string) => `${c}:${s}`;
-  const held = new Map<string, CallsBookPosition & { valueMax: number }>();
+  const held = new Map<string, CallsBookPosition & { valueMax: string }>();
   for (const p of input.positions) {
-    if (!(p.quantity > 0)) continue;
+    if (!positive(p.quantity)) continue;
     const k = key(p.symbol, p.assetClass);
     const prev = held.get(k);
     if (!prev) {
-      held.set(k, { ...p, valueMax: p.valueBase ?? 0 });
+      held.set(k, { ...p, valueMax: p.valueBase ?? "0" });
       continue;
     }
-    const qty = prev.quantity + p.quantity;
-    prev.avgCost =
-      qty > 0 ? (prev.avgCost * prev.quantity + p.avgCost * p.quantity) / qty : prev.avgCost;
+    const qty = decAdd(prev.quantity, p.quantity);
+    const costSum = decAdd(decMul(prev.avgCost, prev.quantity), decMul(p.avgCost, p.quantity));
+    prev.avgCost = positive(qty) ? decDiv(costSum, qty) : prev.avgCost;
     prev.quantity = qty;
     prev.valueBase =
-      prev.valueBase !== null && p.valueBase !== null ? prev.valueBase + p.valueBase : null;
+      prev.valueBase !== null && p.valueBase !== null ? decAdd(prev.valueBase, p.valueBase) : null;
     prev.costBase =
-      prev.costBase !== null && p.costBase !== null ? prev.costBase + p.costBase : null;
+      prev.costBase !== null && p.costBase !== null ? decAdd(prev.costBase, p.costBase) : null;
     if (p.createdAt < prev.createdAt) prev.createdAt = p.createdAt;
-    if ((p.valueBase ?? 0) > prev.valueMax) {
-      prev.valueMax = p.valueBase ?? 0;
+    if (decCmp(p.valueBase ?? "0", prev.valueMax) > 0) {
+      prev.valueMax = p.valueBase ?? "0";
       prev.accountId = p.accountId;
     }
   }
@@ -695,18 +724,23 @@ export function computeCalls(input: CallsBookInput): Call[] {
   for (const t of input.theses) symbols.set(key(t.symbol, t.assetClass), t);
 
   /* Sleeve room (A5): target share of the book less what the sleeve holds. */
-  const sleeveValue = new Map<Sleeve, number>();
+  const sleeveValue = new Map<Sleeve, string>();
   const thesisOf = (s: string, c: string) =>
     input.theses.find((t) => t.symbol === s && t.assetClass === c) ?? null;
   for (const p of held.values()) {
     const sleeve = sleeveOf(thesisOf(p.symbol, p.assetClass)?.intent ?? null);
-    if (sleeve && p.valueBase !== null)
-      sleeveValue.set(sleeve, (sleeveValue.get(sleeve) ?? 0) + p.valueBase);
+    if (sleeve && p.valueBase !== null) {
+      sleeveValue.set(sleeve, decAdd(sleeveValue.get(sleeve) ?? "0", p.valueBase));
+    }
   }
-  const roomOf = (sleeve: Sleeve | null): number | null => {
+  const roomOf = (sleeve: Sleeve | null): string | null => {
     const policy = sleeve ? input.charter?.allocation?.sleeves?.[sleeve] : undefined;
-    if (!policy || input.totalValueBase === null) return null;
-    return (policy.targetPct / 100) * input.totalValueBase - (sleeveValue.get(sleeve!) ?? 0);
+    const targetPct = decimalText(policy?.targetPct);
+    if (!policy || targetPct === null || input.totalValueBase === null) return null;
+    return decSub(
+      decMul(decDiv(targetPct, "100"), input.totalValueBase),
+      sleeveValue.get(sleeve!) ?? "0",
+    );
   };
 
   const out: Call[] = [];
@@ -722,7 +756,9 @@ export function computeCalls(input: CallsBookInput): Call[] {
     const benchSymbol = sleeve ? CALL_BENCHMARKS[sleeve] : null;
     const benchSnap = benchSymbol ? input.findSnapshot(benchSymbol, "etf") : null;
     const benchmark =
-      sleeve && benchSymbol ? { sleeve, symbol: benchSymbol, mark: num(benchSnap?.price) } : null;
+      sleeve && benchSymbol
+        ? { sleeve, symbol: benchSymbol, mark: decText(benchSnap?.price) }
+        : null;
     const listing = listingCurrencyOf(symbol, assetClass, quotedCurrency(snap));
     const toBase = input.fxToBase(listing);
     const costToBase = p ? input.fxToBase(p.currency) : null;
@@ -731,11 +767,18 @@ export function computeCalls(input: CallsBookInput): Call[] {
           (x) => x.symbol === symbol && x.assetClass === assetClass && x.accountId === p.accountId,
         )
       : [];
-    const accountQuantity = accountRows.reduce((sum, x) => sum + x.quantity, 0);
-    const accountCost = accountRows.reduce((sum, x) => sum + x.avgCost * x.quantity, 0);
+    const accountQuantity = accountRows.reduce((sum, x) => decAdd(sum, x.quantity), "0");
+    const accountCost = accountRows.reduce(
+      (sum, x) => decAdd(sum, decMul(x.avgCost, x.quantity)),
+      "0",
+    );
     const accountCostBase = accountRows.every((x) => x.costBase !== null)
-      ? accountRows.reduce((sum, x) => sum + x.costBase!, 0)
+      ? accountRows.reduce((sum, x) => decAdd(sum, x.costBase!), "0")
       : null;
+    const convertCost = (cost: string): string | null =>
+      toBase !== null && positive(toBase) && costToBase !== null
+        ? decDiv(decMul(cost, costToBase), toBase)
+        : null;
     out.push(
       computeCall({
         symbol,
@@ -746,16 +789,16 @@ export function computeCalls(input: CallsBookInput): Call[] {
           ? {
               quantity: p.quantity,
               avgCost: p.avgCost,
-              avgCostListing:
-                toBase && costToBase !== null ? (p.avgCost * costToBase) / toBase : null,
+              avgCostListing: convertCost(p.avgCost),
               currency: p.currency,
               accountId: p.accountId,
               accountQuantity,
-              accountAvgCost: accountQuantity > 0 ? accountCost / accountQuantity : null,
-              accountAvgCostListing:
-                accountQuantity > 0 && toBase && costToBase !== null
-                  ? ((accountCost / accountQuantity) * costToBase) / toBase
-                  : null,
+              accountAvgCost: positive(accountQuantity)
+                ? decDiv(accountCost, accountQuantity)
+                : null,
+              accountAvgCostListing: positive(accountQuantity)
+                ? convertCost(decDiv(accountCost, accountQuantity))
+                : null,
               accountCostBase,
               createdAt: p.createdAt,
               valueBase: p.valueBase,
@@ -782,8 +825,8 @@ export interface CallOrderDraft {
   assetClass: AssetClass;
   symbol: string;
   side: "buy" | "sell";
-  quantity: number;
-  requestedPrice: number | null;
+  quantity: string;
+  requestedPrice: string | null;
   dedupeKey: string;
 }
 
@@ -798,7 +841,7 @@ export function callOrderDrafts(c: Call, now: Date): CallOrderDraft[] {
   const day = now.toISOString().slice(0, 10);
   const base = `call:${c.assetClass}:${c.symbol}`;
   if ((c.stance === "buy" || c.stance === "add") && c.entry.length > 0) {
-    const t = c.entry.find((x) => x.open && x.quantity > 0);
+    const t = c.entry.find((x) => x.open && positive(x.quantity));
     if (!t) return [];
     return [
       {
@@ -815,7 +858,7 @@ export function callOrderDrafts(c: Call, now: Date): CallOrderDraft[] {
   if (
     (c.stance === "trim" || c.stance === "exit") &&
     c.size.sellQuantity !== null &&
-    c.size.sellQuantity > 0
+    positive(c.size.sellQuantity)
   ) {
     return [
       {

@@ -126,6 +126,31 @@ export function decDiv(a: string, b: string): string {
   return fromScaled(divRoundHalfAway(toScaled(a) * UNIT, toScaled(b)));
 }
 
+/** Floor at a decimal place without passing through binary floating point. */
+export function decFloor(value: string | number, places: number): string {
+  if (!Number.isInteger(places) || places < 0 || places > SCALE) {
+    throw new Error(`bad decimal places: ${places}`);
+  }
+  const factor = 10n ** BigInt(SCALE - places);
+  const scaled = toScaled(value);
+  let quotient = scaled / factor;
+  if (scaled < 0n && scaled % factor !== 0n) quotient -= 1n;
+  return fromScaled(quotient * factor);
+}
+
+/** Floor the quotient at a decimal place by exact integer division. */
+export function decDivFloor(a: string | number, b: string | number, places: number): string {
+  if (!Number.isInteger(places) || places < 0 || places > SCALE) {
+    throw new Error(`bad decimal places: ${places}`);
+  }
+  const denominator = toScaled(b);
+  if (denominator === 0n) throw new Error("division by zero");
+  const numerator = toScaled(a) * 10n ** BigInt(places);
+  let quotient = numerator / denominator;
+  if (numerator % denominator !== 0n && (numerator < 0n) !== (denominator < 0n)) quotient -= 1n;
+  return fromScaled(quotient * 10n ** BigInt(SCALE - places));
+}
+
 export function decCmp(a: string | number, b: string | number): number {
   const d = toScaled(a) - toScaled(b);
   return d < 0n ? -1 : d > 0n ? 1 : 0;
@@ -149,7 +174,7 @@ export function decAbs(a: string): string {
 }
 
 /** Round half away from zero to `places` decimals (-1.005 → -1.01); returns a decimal string. */
-export function decRound(a: string, places: number): string {
+export function decRound(a: string | number, places: number): string {
   const v = toScaled(a);
   const factor = 10n ** BigInt(SCALE - places);
   const half = factor / 2n;

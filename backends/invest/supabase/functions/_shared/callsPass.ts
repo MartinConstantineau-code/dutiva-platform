@@ -15,7 +15,7 @@ import {
   computeCalls,
 } from "../../../src/data/calls.ts";
 import { activeCharter } from "../../../src/data/charterEval.ts";
-import { type FxRates, fxRate } from "../../../src/data/fx.ts";
+import { decimalText, decMul, type FxRates, fxRate } from "../../../src/data/fx.ts";
 import type {
   AssetClass,
   InvestAccount,
@@ -36,27 +36,23 @@ export interface CallsPassInput {
   now: Date;
 }
 
-const n = (s: string | null | undefined): number | null => {
-  if (s === null || s === undefined) return null;
-  const v = Number(s);
-  return Number.isFinite(v) ? v : null;
-};
+const exact = (s: string | null | undefined): string | null => decimalText(s);
 
 /** The pure part: the book as the engine reads it, then its calls. */
 export function buildCalls(
   input: CallsPassInput,
   charter: ReturnType<typeof activeCharter>,
 ): Call[] {
-  const rate = (ccy: string): number | null => n(fxRate(ccy, input.base, input.fxRates));
+  const rate = (ccy: string): string | null => exact(fxRate(ccy, input.base, input.fxRates));
   const accounts: CallAccount[] = input.accounts.map((a) => {
     const r = rate(a.baseCurrency);
-    const cash = n(a.cashBalance);
+    const cash = exact(a.cashBalance);
     return {
       id: a.id,
       name: a.name,
       kind: a.kind,
       currency: a.baseCurrency,
-      cashBase: r === null || cash === null ? null : cash * r,
+      cashBase: r === null || cash === null ? null : decMul(cash, r),
       active: a.status === "active",
     };
   });
@@ -64,13 +60,13 @@ export function buildCalls(
     positions: input.marked.positions.map((m) => ({
       symbol: m.position.symbol,
       assetClass: m.position.assetClass,
-      quantity: n(m.position.quantity) ?? 0,
-      avgCost: n(m.position.avgCost) ?? 0,
+      quantity: exact(m.position.quantity) ?? "0",
+      avgCost: exact(m.position.avgCost) ?? "0",
       currency: m.position.currency,
       accountId: m.position.accountId,
       createdAt: m.position.createdAt,
-      valueBase: n(m.valueBase),
-      costBase: n(m.costBase),
+      valueBase: exact(m.valueBase),
+      costBase: exact(m.costBase),
     })),
     watch: [...input.watchSymbols].map(([symbol, cls]) => ({
       symbol,
@@ -80,7 +76,7 @@ export function buildCalls(
     findSnapshot: (s, c) => findSnapshot(input.snapshots, s, c),
     theses: input.theses,
     accounts,
-    totalValueBase: n(input.marked.totalValue),
+    totalValueBase: exact(input.marked.totalValue),
     baseCurrency: input.base,
     charter: charter?.body ?? null,
     /* The drop window (A8, ADR-0013): no new entries while it is open. */

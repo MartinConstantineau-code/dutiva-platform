@@ -8,6 +8,7 @@
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { MarketSnapshot } from "../../../src/data/types.ts";
 import { findSnapshot } from "../../../src/data/types.ts";
+import { decCmp, decDiv, decMul, decimalText, decSub } from "../../../src/data/fx.ts";
 
 export const SCORE_HORIZONS = [1, 3, 6, 12] as const;
 const DAYS: Record<number, number> = { 1: 30, 3: 91, 6: 182, 12: 365 };
@@ -22,16 +23,19 @@ interface ScoreCallRow {
   sleeve: string | null;
   benchmark_symbol: string | null;
   benchmark_mark: number | string | null;
+  benchmark_mark_text?: string | null;
   mark: number | string | null;
+  mark_text?: string | null;
   issued_at: string;
-  size: { sellQuantity?: number | null; positionQuantity?: number | null } | null;
+  size: { sellQuantity?: number | string | null; positionQuantity?: number | string | null } | null;
 }
 
-const num = (x: unknown): number | null => {
-  const n = Number(x);
-  return Number.isFinite(n) && n > 0 ? n : null;
+const exactPositive = (x: unknown): string | null => {
+  const d = decimalText(x);
+  return d !== null && decCmp(d, "0") > 0 ? d : null;
 };
-const pct = (now: number, then: number) => ((now - then) / then) * 100;
+const pct = (now: string, then: string) => decMul(decDiv(decSub(now, then), then), "100");
+const minDec = (a: string, b: string) => (decCmp(a, b) <= 0 ? a : b);
 const reasonCodes = (value: unknown): string[] =>
   Array.isArray(value)
     ? value
@@ -45,26 +49,26 @@ export function scoreShape(
   snapshots: Map<string, MarketSnapshot>,
   now: Date,
 ) {
-  const issued = num(row.mark);
-  const benchIssued = num(row.benchmark_mark);
+  const issued = exactPositive(row.mark_text ?? row.mark);
+  const benchIssued = exactPositive(row.benchmark_mark_text ?? row.benchmark_mark);
   const snap = findSnapshot(snapshots, row.symbol, row.asset_class);
-  const close = num(snap?.price);
+  const close = exactPositive(snap?.price);
   const benchSnap = row.benchmark_symbol
     ? findSnapshot(snapshots, row.benchmark_symbol, "etf")
     : null;
-  const benchClose = num(benchSnap?.price);
+  const benchClose = exactPositive(benchSnap?.price);
   if (!issued || !close) return null;
   const symbolReturn = pct(close, issued);
   const benchmarkReturn = benchIssued && benchClose ? pct(benchClose, benchIssued) : null;
-  let directional: number | null = null;
-  if (row.stance === "buy" || row.stance === "add") directional = 1;
-  if (row.stance === "exit") directional = -1;
+  let directional: string | null = null;
+  if (row.stance === "buy" || row.stance === "add") directional = "1";
+  if (row.stance === "exit") directional = "-1";
   if (row.stance === "trim") {
-    const sold = num(row.size?.sellQuantity);
-    const held = num(row.size?.positionQuantity);
-    directional = -(sold && held ? Math.min(1, sold / held) : 0.5);
+    const sold = exactPositive(row.size?.sellQuantity);
+    const held = exactPositive(row.size?.positionQuantity);
+    directional = decMul("-1", sold && held ? minDec(decDiv(sold, held), "1") : "0.5");
   }
-  const actionReturn = directional === null ? null : directional * symbolReturn;
+  const actionReturn = directional === null ? null : decMul(directional, symbolReturn);
   return {
     call_id: row.id,
     user_id: row.user_id,
@@ -82,7 +86,7 @@ export function scoreShape(
     symbol_return_pct: symbolReturn,
     benchmark_return_pct: benchmarkReturn,
     excess_vs_benchmark_pct:
-      actionReturn !== null && benchmarkReturn !== null ? actionReturn - benchmarkReturn : null,
+      actionReturn !== null && benchmarkReturn !== null ? decSub(actionReturn, benchmarkReturn) : null,
     excess_vs_doing_nothing_pct: actionReturn,
     measured_at: now.toISOString(),
   };
@@ -98,7 +102,7 @@ export async function callScoresPass(
   const { data, error } = await sb
     .from("invest_calls")
     .select(
-      "id,user_id,symbol,asset_class,stance,reasons,sleeve,benchmark_symbol,benchmark_mark,mark,issued_at,size",
+      "id,user_id,symbol,asset_class,stance,reasons,sleeve,benchmark_symbol,benchmark_mark,benchmark_mark_text:benchmark_mark::text,mark,mark_text:mark::text,issued_at,size",
     )
     .eq("user_id", userId)
     .lte("issued_at", firstDue)

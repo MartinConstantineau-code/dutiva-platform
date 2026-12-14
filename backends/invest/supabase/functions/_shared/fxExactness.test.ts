@@ -1,5 +1,15 @@
 import { assertEquals, assertThrows } from "jsr:@std/assert";
-import { decAdd, decDiv, decMul, fromScaled, SCALE, toScaled } from "../../../src/data/fx.ts";
+import {
+  decAdd,
+  decDiv,
+  decDivFloor,
+  decFloor,
+  decMul,
+  decRound,
+  fromScaled,
+  SCALE,
+  toScaled,
+} from "../../../src/data/fx.ts";
 
 Deno.test("fixed decimals reject precision they cannot represent", () => {
   const exactAtScale = `0.${"1".repeat(SCALE)}`;
@@ -21,4 +31,15 @@ Deno.test("fixed decimal arithmetic rounds half away instead of truncating", () 
   assertEquals(decDiv("2", "3"), "0.6666666666666666666666666667");
   assertEquals(decDiv("-2", "3"), "-0.6666666666666666666666666667");
   assertEquals(decMul("0.0000000001", "0.00000001"), "0.000000000000000001");
+});
+
+Deno.test("fixed decimal places round and floor without binary floating point", () => {
+  assertEquals(decRound("1.005", 2), "1.01");
+  assertEquals(decRound("-1.005", 2), "-1.01");
+  assertThrows(() => decRound("0.00000000000000000000000000004", 28), Error, "outside fixed precision");
+  assertEquals(decFloor("1.23456789", 6), "1.234567");
+  assertEquals(decFloor("-1.23456789", 6), "-1.234568");
+  assertEquals(decDivFloor("10", "3", 2), "3.33");
+  assertEquals(decDivFloor("-10", "3", 2), "-3.34");
+  assertEquals(decDivFloor("1", "2000000", 6), "0");
 });
