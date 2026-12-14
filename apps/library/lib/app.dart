@@ -13,7 +13,7 @@ import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
 import 'package:dutiva_web/browser_bar.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, takeOverVault;
+import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, VaultSaveWarning, takeOverVault;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -215,7 +215,9 @@ class _LibraryAppState extends State<LibraryApp> {
               settings: prefs.access,
               child: AnnotatedRegion<SystemUiOverlayStyle>(
                 value: systemBarsFor(Theme.of(context).brightness),
-                child: HighContrastTheme(child: TestingNotice(child: child!)),
+                child: HighContrastTheme(
+                  child: VaultSaveWarning(child: TestingNotice(child: child!)),
+                ),
               ),
             ),
           ),

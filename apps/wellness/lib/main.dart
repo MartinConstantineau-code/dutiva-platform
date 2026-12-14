@@ -9,6 +9,7 @@ import 'bubble_view.dart';
 
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' show PlatformDeviceAi, embeddingModels;
 import 'package:dutiva_web/browser_bar.dart';
+import 'package:dutiva_web/web_vault.dart' show VaultSaveWarning;
 
 import 'dart:math';
 
@@ -356,11 +357,15 @@ class _WellnessAppState extends State<WellnessApp> {
             // the app (a sheet, a dialog, Pause, a call) is covered too.
             // On a computer the key in focus shows a ring.
             child: HighContrastTheme(
-              child: _LockGate(
-                boot: widget.boot,
-                prefs: prefs,
-                unlock: widget.unlock,
-                child: FocusRingLayer(child: child!),
+              child: FocusRingLayer(
+                child: VaultSaveWarning(
+                  child: _LockGate(
+                    boot: widget.boot,
+                    prefs: prefs,
+                    unlock: widget.unlock,
+                    child: child!,
+                  ),
+                ),
               ),
             ),
           ),

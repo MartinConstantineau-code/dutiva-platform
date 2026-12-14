@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 
 /// How a product core opens at [dbPath] with [key].
 typedef ProductVaultOpener<T> = Future<T> Function(String dbPath, Uint8List key);
@@ -17,3 +17,8 @@ typedef VaultChanges<T> = Future<Object> Function(T core);
 class VaultOpenElsewhere implements Exception {
   const VaultOpenElsewhere();
 }
+
+/// Whether the browser's latest vault write has failed and not yet succeeded.
+/// Only the browser keeper changes this; apps listen and show the recovery
+/// warning. On a device it stays false.
+final webVaultSaveFailed = ValueNotifier<bool>(false);

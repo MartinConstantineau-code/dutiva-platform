@@ -14,7 +14,7 @@ import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
 import 'package:dutiva_web/browser_bar.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, takeOverVault;
+import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, VaultSaveWarning, takeOverVault;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -282,9 +282,11 @@ class _HrAppState extends State<HrApp> {
             // included; never the public signing page, which no one signs
             // in to.
             child: HighContrastTheme(
-              child: signToken != null
-                  ? child!
-                  : _LockGate(boot: boot, prefs: prefs, child: child!),
+              child: VaultSaveWarning(
+                child: signToken != null
+                    ? child!
+                    : _LockGate(boot: boot, prefs: prefs, child: child!),
+              ),
             ),
           ),
         ),

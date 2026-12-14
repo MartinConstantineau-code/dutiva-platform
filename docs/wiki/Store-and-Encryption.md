@@ -140,6 +140,10 @@ store test `a_wrong_key_does_not_open_the_file` checks the file has no
 
 A browser vault that cannot be opened is preserved, including unsynced changes;
 a reset must be explicitly confirmed. Native snapshot restore writes to a
-sibling temporary file and publishes without replacing an existing vault.
-Snapshot export refuses incomplete WAL checkpoints. These safeguards require
+sibling temporary file, fsyncs it, publishes it without replacing an existing
+vault, and fsyncs the containing directory. Native snapshot export uses
+SQLite's online backup API so committed transactions stay atomic while WAL
+readers and writers continue; browser snapshot export still refuses an
+incomplete checkpoint. A failed browser save is retried and shown as a
+persistent bilingual warning until a write succeeds. These safeguards require
 native and browser regression execution before release.

@@ -20,7 +20,8 @@ import 'package:dutiva_design/places.dart';
 import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_web/browser_bar.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, resetWebVault, takeOverVault;
+import 'package:dutiva_web/web_vault.dart'
+    show VaultOpenElsewhere, VaultSaveWarning, resetWebVault, takeOverVault;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -336,7 +337,9 @@ class _InvestAppState extends State<InvestApp> {
           child: AnnotatedRegion<SystemUiOverlayStyle>(
             value: systemBarsFor(Theme.of(context).brightness),
             // On a computer the key in focus shows a ring.
-            child: HighContrastTheme(child: FocusRingLayer(child: child!)),
+            child: HighContrastTheme(
+              child: FocusRingLayer(child: VaultSaveWarning(child: child!)),
+            ),
           ),
         ),
       ),

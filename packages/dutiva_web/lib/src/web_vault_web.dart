@@ -160,8 +160,11 @@ class _Keeper<T> {
       // Handed over as it came, without another copy on the page's thread.
       await store.save(bytes.toJS).toDart;
       _saved = changes;
+      webVaultSaveFailed.value = false;
     } on Object catch (e) {
-      // Kept again on the next tick; the vault in memory is whole.
+      // Kept again on the next tick; the vault in memory is whole. The
+      // member sees the warning until a write succeeds.
+      webVaultSaveFailed.value = true;
       debugPrint('dutiva_web: vault not kept yet: ${e.runtimeType}');
     }
   }
