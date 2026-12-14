@@ -50,6 +50,25 @@ that. The purge after 30 days removes its rows and exact stored files.
 The closing lifecycle columns are not direct table writes: only the close,
 cancel and account-deletion functions may change them.
 
+Press account erasure is the serialized `press_erase_account` RPC, added in
+migration `0015_atomic_account_erasure.sql`. Ownership admission, closing
+or refusal, member-row removal, invitation removal, usage/telemetry
+unkeying and the auth-user delete commit in one database transaction. The
+function locks the mutable personal tables, rejects any future public
+`user_id` table it does not know how to erase, and verifies every expected
+personal row is absent before it returns success. Organization-authored
+rows remain organization records with their person keys nulled.
+
+Because storage cannot join that transaction, `press_erase_account` captures
+the exact legacy attachment keys after its locks and commits them in the
+minimal service-role `press_erasure_cleanups` receipt. `press-ai` removes
+the currently mapped objects before the transaction and the exact complete
+set after it. A post-commit storage failure returns `delete_incomplete`
+with `accountDeleted: true`, never success; `press-desk` retries the
+receipts before each sweep and deletes a receipt only after every exact key
+is removed. Current Paige attachment bytes are still never persisted; this
+cleanup covers the legacy rows/files that did persist.
+
 Every model completion is claimed before its provider call and
 finalized after it, including chat's search and repair rounds. Paige
 attachment bytes are used for their turn and never persisted; a message
@@ -171,20 +190,29 @@ HR and Careers share one account in the HR project (ADR-0026). Personal
 erasure is the authenticated `POST /functions/v1/delete-personal-account`
 edge function. It reads the caller from their bearer token, refuses 409
 `last_owner` while they are the only active owner of an organization that
-is not already closing, removes their uid-prefixed personal storage
-objects, then deletes the auth user. Most personal rows cascade with
-`auth.users`; migration `0266_personal_account_erasure.sql` makes
+is not already closing, and removes their uid-prefixed personal storage
+objects before the irreversible account delete. Most personal rows cascade
+with `auth.users`; migration `0266_personal_account_erasure.sql` makes
 organization-owned actor references nullable historical attribution
 (`ON DELETE SET NULL`) so those records remain with their organizations.
 Migration `0274_personal_erasure_auth_trigger.sql` moves the remaining
 public-schema removals into the auth-user delete's own database
 transaction: Auth's refusal or any row-removal failure rolls the account
 delete back together. Migration `0285_personal_erasure_predecessor_rows.sql`
-covers predecessor references whose auth constraints are absent: the account
-admission waitlist is removed, and the admission log and legacy document
-creator keys lose the erased user. Organization-owned operational free text
-follows the separate legal-retention decision. The native core calls it
-through `hr_delete_account`
+covers predecessor references whose auth constraints are absent. Migration
+`0286_personal_erasure_storage_receipts.sql` locks those mutable predecessor
+tables during the transaction, verifies their end state, and commits only
+two minimal `personal_erasure_cleanups` receipts (one per personal bucket)
+with the account deletion.
+
+After the Auth commit the endpoint sweeps both deterministic uid storage
+prefixes again, catching a concurrent upload admitted just before the
+database locks. A failure is `delete_incomplete` with
+`accountDeleted: true`, never success. The receipts remain and the daily
+`purge-organizations` worker retries them; each receipt is deleted only
+when its prefix is empty. Organization-owned operational free text follows
+the separate legal-retention decision. The native core calls it through
+`hr_delete_account`
 or `careers_delete_account`, then signs out and wipes the device only after
 server success.
 

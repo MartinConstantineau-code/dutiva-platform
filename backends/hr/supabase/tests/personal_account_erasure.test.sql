@@ -80,12 +80,17 @@ begin
   ), 'support ticket remains with requester email nulled';
   assert exists (select 1 from public.organizations where id = v_org),
     'organization remains';
-
   -- The auth-user delete is the external final step of the edge function.
   -- Running it here proves every remaining foreign key either cascades a
   -- personal row or nulls organization-owned actor attribution.
   delete from auth.users where id = v_user;
 
+  assert (
+    select count(*) = 2 from public.personal_erasure_cleanups
+    where erased_user_id = v_user
+      and storage_prefix = v_user::text
+      and bucket in ('support-attachments', 'health-journal-images')
+  ), 'both minimal storage cleanup receipts commit with auth erasure';
   assert not exists (
     select 1 from public.support_tickets
     where id = v_ticket and requester_user_id is not null
@@ -115,6 +120,10 @@ begin
   assert not exists (
     select 1 from public.beta_signups where email = 'erase-by-trigger@example.test'
   ), 'auth deletion trigger erases rows outside the auth cascade';
+  assert (
+    select count(*) = 2 from public.personal_erasure_cleanups
+    where erased_user_id = v_user
+  ), 'auth deletion trigger commits both storage cleanup receipts';
 end $$;
 
 

@@ -1,6 +1,7 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { secretEquals } from '../_shared/secretEqual.ts'
+import { processPersonalErasureCleanups } from '../_shared/personalErasureCleanup.ts'
 import { resendSend } from '../_shared/resendSend.ts'
 import {
   deletionLanguage,
@@ -84,6 +85,14 @@ const handler = async (req: Request) => {
   if (!secretEquals(presented, serviceRoleKey)) return json({ error: 'Forbidden' }, 403)
 
   const admin = createClient(supabaseUrl, serviceRoleKey)
+  // Personal erasure receipts are privacy-critical recovery work. Finish
+  // whatever the member-facing delete request could not before the ordinary
+  // organization purge.
+  const personalErasure = await processPersonalErasureCleanups(admin).catch(() => ({
+    pending: 0,
+    finished: 0,
+    failed: 1,
+  }))
   const { data: due, error: dueError } = await admin.rpc('organizations_due_for_purge')
   if (dueError) return json({ error: dueError.message }, 500)
 
@@ -129,7 +138,10 @@ const handler = async (req: Request) => {
       console.error(`[purge-organizations] ${org}: ${message}`)
     }
   }
-  return json({ purged: purged.length, failed }, failed.length > 0 ? 500 : 200)
+  return json(
+    { purged: purged.length, failed, personalErasure },
+    failed.length > 0 || personalErasure.failed > 0 ? 500 : 200,
+  )
 }
 
 Deno.serve(handler)

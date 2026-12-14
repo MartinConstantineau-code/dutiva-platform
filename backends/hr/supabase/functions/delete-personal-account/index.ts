@@ -1,6 +1,10 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
-import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
+import { createClient } from 'npm:@supabase/supabase-js@2'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
+import {
+  finishPersonalErasureCleanup,
+  removePersonalObjects,
+} from '../_shared/personalErasureCleanup.ts'
 
 /**
  * delete-personal-account — the caller leaves HR/Careers without asking
@@ -34,48 +38,6 @@ type Membership = {
 type OwnerRow = {
   user_id: string
   access_expires_at: string | null
-}
-
-// Storage objects are not database rows, so auth.users deletion cannot
-// cascade them. Personal buckets are uid-prefixed; every object under that
-// prefix belongs to the person, not an organization. Organization buckets
-// are org-prefixed and are deliberately untouched.
-async function keysUnder(admin: SupabaseClient, bucket: string, prefix: string): Promise<string[]> {
-  const PAGE = 100
-  const out: string[] = []
-  const walk = async (folder: string) => {
-    for (let offset = 0; ; offset += PAGE) {
-      const { data, error } = await admin.storage.from(bucket).list(folder, { limit: PAGE, offset })
-      if (error) throw new Error(`${bucket}/${folder}: ${error.message}`)
-      for (const item of data ?? []) {
-        if (item.id == null) {
-          await walk(folder ? `${folder}/${item.name}` : item.name)
-        } else {
-          out.push(folder ? `${folder}/${item.name}` : item.name)
-        }
-      }
-      if ((data ?? []).length < PAGE) break
-    }
-  }
-  await walk(prefix)
-  return out
-}
-
-async function removePersonalObjects(admin: SupabaseClient, bucket: string, uid: string) {
-  let keys: string[] = []
-  try {
-    keys = await keysUnder(admin, bucket, uid)
-  } catch (e) {
-    // The legacy health bucket is absent where that wrong-product data was
-    // never migrated. Its absence is not a deletion failure.
-    if (bucket === 'health-journal-images') return
-    throw e
-  }
-  for (let at = 0; at < keys.length; at += 100) {
-    const batch = keys.slice(at, at + 100)
-    const { error } = await admin.storage.from(bucket).remove(batch)
-    if (error) throw new Error(`${bucket}: ${error.message}`)
-  }
 }
 
 const handler = async (req: Request) => {
@@ -140,18 +102,33 @@ const handler = async (req: Request) => {
   // Personal files first: storage does not cascade with auth.users. Support
   // tickets can remain as operational records with their requester identity
   // nulled, but files the person uploaded cannot.
-  try {
-    await removePersonalObjects(admin, 'support-attachments', uid)
-    await removePersonalObjects(admin, 'health-journal-images', uid)
-  } catch (_) {
-    return json({ error: 'delete_failed', table: 'storage.objects' }, 500)
+  for (const bucket of ['support-attachments', 'health-journal-images']) {
+    const firstPass = await removePersonalObjects(admin, bucket, uid)
+    if (!firstPass.ok) return json({ error: 'delete_failed', table: 'storage.objects' }, 500)
   }
 
   // The auth delete's BEFORE DELETE trigger moves every public-schema row
-  // in the same database transaction (migration 0271). If Auth refuses or
-  // any row update fails, the whole account delete rolls back together.
+  // in the same database transaction (migration 0274) and commits the two
+  // minimal storage-cleanup receipts with it (0286). If Auth refuses or any
+  // row update fails, the whole account delete rolls back together.
   const { error: authDeleteError } = await admin.auth.admin.deleteUser(uid)
   if (authDeleteError) return json({ error: 'delete_failed', table: 'auth.users' }, 500)
+
+  // Sweep the deterministic uid prefixes again after the account commit: a
+  // concurrent upload admitted just before the database locks is still
+  // erased. Failure leaves the durable receipts for the daily purge worker
+  // and is honestly reported as incomplete, never as deletion success.
+  for (const bucket of ['support-attachments', 'health-journal-images']) {
+    const secondPass = await finishPersonalErasureCleanup(admin, uid, bucket)
+    if (!secondPass.ok) {
+      return json({
+        error: 'delete_incomplete',
+        step: 'storage',
+        accountDeleted: true,
+        recovery: 'server_cleanup_scheduled',
+      }, 502)
+    }
+  }
   return json({ deleted: true })
 }
 
