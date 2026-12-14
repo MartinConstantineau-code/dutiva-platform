@@ -1836,8 +1836,7 @@ impl InvestCoreRef<'_> {
             .0
             .iter()
             .map(|(m, p, fx)| {
-                let pct = p.to_string().parse::<f64>().unwrap_or(0.0);
-                json!({ "match": m, "pct": pct, "kind": if *fx { "fx" } else { "price" } })
+                json!({ "match": m, "pct": p.to_string(), "kind": if *fx { "fx" } else { "price" } })
             })
             .collect();
         let id = Uuid::new_v4().to_string();
@@ -3027,6 +3026,32 @@ mod row_sync_tests {
         assert_eq!(row["shocks"][0]["match"], "XEG");
         assert_eq!(row["shocks"][0]["kind"], "price");
     }
+    #[test]
+    fn a_scenario_keeps_member_decimal_precision_on_the_wire() {
+        let (core, fake, mut session) = row_core();
+        let pct = "10.123456789012345678901234567";
+        core.invest()
+            .save_scenario(
+                "Exact shock",
+                &[Shock {
+                    symbol: "XEG".into(),
+                    pct: pct.into(),
+                    fx: false,
+                }],
+            )
+            .unwrap();
+        let op = only_row_op(&core);
+        core.invest().push_row_sync(&mut session).unwrap();
+        let row = fake
+            .rows
+            .lock()
+            .unwrap()
+            .get(&("invest_stress_scenarios".into(), op.row_id))
+            .cloned()
+            .unwrap();
+        assert_eq!(row["shocks"][0]["pct"], serde_json::json!(pct));
+    }
+
     #[test]
     fn a_recurring_contribution_is_local_first_and_replays_whole() {
         let (core, fake, mut session) = row_core();

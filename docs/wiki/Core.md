@@ -1359,7 +1359,10 @@ check-ups, reads the trades whole through `Remote::fetch_trades` and
 replaces the device's copy in one transaction (migration 17): up to
 500 orders and 2,000 fills, newest first, the watchlist, recurring
 contributions and saved scenarios. Numbers are read as text; one that
-doesn't parse keeps the last copy. Sign-out wipes it.
+doesn't parse keeps the last copy. A scenario shock percentage is written as
+decimal text so binary floating point cannot reshape the member's input;
+legacy JSON numbers are still accepted when reading older rows. Sign-out
+wipes it.
 
 Only the holder makes a trade, at their broker; every settlement is
 the server's. Recording one (`execute-order`), a past one
