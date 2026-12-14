@@ -5,7 +5,7 @@ const row = (
   callId: string,
   horizon: number,
   reasons: string[],
-  excess: number | null,
+  excess: number | string | null,
 ): CallScoreTuneRow => ({
   call_id: callId,
   horizon_months: horizon,
@@ -21,7 +21,7 @@ Deno.test("rule feedback: repeated losses file one underperforming rule", () => 
     row("c3", 1, ["entry_open"], -1),
   ]);
   assertEquals(out, [
-    { rule: "entry_open", measuredCalls: 3, negativeCalls: 3, averageExcessPct: -2.33 },
+    { rule: "entry_open", measuredCalls: 3, negativeCalls: 3, averageExcessPct: "-2.33" },
   ]);
 });
 
@@ -59,4 +59,22 @@ Deno.test("rule feedback: hold and wait carry no doing-nothing alpha", () => {
     ]),
     [],
   );
+});
+
+Deno.test("rule feedback keeps negative and average tests in exact decimal arithmetic", () => {
+  // Exactly this is negative by four 28th decimal digits: the three losing
+  // thirds are 0.9999999999999999999999999999 against a positive
+  // 0.9999999999999999999999999996. Binary floating point loses the digits
+  // and calls the sum zero.
+  const third = "-0.3333333333333333333333333333";
+  const offset = "0.9999999999999999999999999996";
+  const out = underperformingCallRules([
+    row("c1", 1, ["entry_open"], third),
+    row("c2", 1, ["entry_open"], third),
+    row("c3", 1, ["entry_open"], third),
+    row("c4", 1, ["entry_open"], offset),
+  ]);
+  assertEquals(out.length, 1);
+  assertEquals(out[0].negativeCalls, 3);
+  assertEquals(out[0].averageExcessPct, "0");
 });
