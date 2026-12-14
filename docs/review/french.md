@@ -1457,7 +1457,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 
 | String | English | French | Where it shows |
 |---|---|---|---|
-| `ErasureText.serverFinishing` | Your account is closed. Some files still need to be deleted on the server. Dutiva will keep working on that; you do not need to try again. | Votre compte est fermé. Certains fichiers doivent encore être supprimés du serveur. Dutiva poursuivra ce travail ; vous n’avez pas à réessayer. | HR: close; Invest: Error messages; Wellness: Error messages |
+| `ErasureText.serverFinishing` | Your account is closed. Some files still need to be deleted on the server. Dutiva will keep working on that; you do not need to try again. | Votre compte est fermé. Certains fichiers doivent encore être supprimés du serveur. Dutiva poursuivra ce travail; vous n’avez pas à réessayer. | HR: close; Invest: Error messages; Wellness: Error messages |
 | `ConversationText.copy` | Copy | Copier | _not shown yet_ |
 | `ConversationText.copied` | Copied | Copié | _not shown yet_ |
 | `ConversationText.cutShort` | This answer stopped before it was finished. | Cette réponse s’est arrêtée avant la fin. | _not shown yet_ |
