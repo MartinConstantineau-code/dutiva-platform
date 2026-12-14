@@ -937,7 +937,9 @@ the server's reply and its safety mark still win.
 `voice.rs` and `call.rs` hold the rules of [Mira's voice](Voice.md);
 the apps only listen and speak.
 
-- **The member's own provider** (`own_voice.rs`, ADR-0014). While its
+- **The member's own provider** (`own_voice.rs`, ADR-0014). Its
+  address uses the same authority rule as an own model: no embedded
+  userinfo, empty host, invalid port or unbracketed IPv6 host. While its
   voice switch is on, `voice_caps` says the service speaks and
   `voice_server_voice` names `own@1`, so the plan and the player work
   unchanged; `own_speech` asks the provider for each sentence as 16-bit
@@ -1327,10 +1329,12 @@ this device only (vault meta `assistant_brain`): the product's server, a
 model on this device, or their own model.
 
 - **Their own model** is any server that speaks the `OpenAI` chat API.
-  `chat_base` takes `https` anywhere (a cloud provider: OpenRouter,
-  `OpenAI`, Gemini's `OpenAI`-compatible address) and `http` only at a
-  private address (`private_endpoint`); an address with no path gets
-  `/v1`. Their key (or a home server's token) is typed by them, kept in
+  `chat_base` takes a well-formed `https` authority anywhere (a cloud
+  provider: OpenRouter, `OpenAI`, Gemini's `OpenAI`-compatible address)
+  and `http` only at a private address (`private_endpoint`); userinfo,
+  an empty host, an invalid port and an unbracketed IPv6 host are
+  refused. An address with no path gets `/v1`. Their key (or a home
+  server's token) is typed by them, kept in
   vault meta (`own_model_key`), never synced or returned (`has_key`
   only), and sent only in `Authorization` to that address. A new address
   forgets it. The core calls the model itself (`call_own`), streamed off

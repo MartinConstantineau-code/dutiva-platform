@@ -29,7 +29,7 @@ use std::time::Duration;
 use crate::error::{CoreError, Result};
 use crate::http::{Client, Method, Request};
 use crate::lipsync::{estimate_track, next_sentence, spoken_text, track_json};
-use crate::model_api::private_endpoint;
+use crate::model_api::{authority_host, private_endpoint, valid_authority};
 use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::OwnVoice;
@@ -65,9 +65,10 @@ const MAX_SAY_CHARS: usize = 4_000;
 pub fn own_endpoint(url: &str) -> Result<String> {
     let u = url.trim().trim_end_matches('/');
     let lower = u.to_ascii_lowercase();
-    if let Some(rest) = lower.strip_prefix("https://") {
-        let host = rest.split(['/', '?', '#']).next().unwrap_or("");
-        if host.is_empty() || host.contains(char::is_whitespace) || u.contains(['?', '#']) {
+    if lower.starts_with("https://") {
+        let rest = &u["https://".len()..];
+        let authority = rest.split('/').next().unwrap_or("");
+        if !valid_authority(authority) || u.contains(['?', '#']) {
             return Err(CoreError::Rejected("bad_address".into()));
         }
         return Ok(u.to_owned());
@@ -82,12 +83,13 @@ pub fn own_endpoint(url: &str) -> Result<String> {
 }
 
 fn host_of(url: &str) -> String {
-    url.split_once("://")
+    let authority = url
+        .split_once("://")
         .map_or(url, |(_, r)| r)
-        .split(['/', ':'])
+        .split('/')
         .next()
-        .unwrap_or("")
-        .to_owned()
+        .unwrap_or("");
+    authority_host(authority).to_owned()
 }
 
 /// A provider's answer as a WAV: a WAV as it came, or raw 16-bit PCM read
@@ -435,12 +437,24 @@ mod tests {
             own_endpoint("http://192.168.1.20:8000/v1").unwrap(),
             "http://192.168.1.20:8000/v1"
         );
+        assert_eq!(
+            own_endpoint("https://[2001:db8::1]:8443/v1").unwrap(),
+            "https://[2001:db8::1]:8443/v1"
+        );
         for bad in [
             "ftp://x",
             "openrouter.ai",
             "https://",
             "https://a b",
             "https://x/?k=1",
+            "https://member:secret@example.com/v1",
+            "https://:443/v1",
+            "https://example.com:/v1",
+            "https://example.com:0/v1",
+            "https://example.com:65536/v1",
+            "https://2001:db8::1/v1",
+            "https://[2001:db8::1x/v1",
+            "https://[2001:db8::1]x/v1",
         ] {
             assert!(own_endpoint(bad).is_err(), "{bad}");
         }
@@ -454,6 +468,7 @@ mod tests {
     fn the_host_is_named_for_the_screen() {
         assert_eq!(host_of("https://openrouter.ai/api/v1"), "openrouter.ai");
         assert_eq!(host_of("http://localhost:8880/v1"), "localhost");
+        assert_eq!(host_of("https://[2001:db8::1]:8443/v1"), "2001:db8::1");
     }
 
     #[test]

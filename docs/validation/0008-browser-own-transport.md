@@ -130,3 +130,22 @@ subsequent valid request. All ten subtests passed twice under Node
 the new cases. JS syntax checks passed. Run
 `node --test tool/test_own_transport_lifecycle.mjs`.
 Browser, Rust/Wasm integration and mandatory gates remain outstanding.
+
+### Endpoint authority validation follow-up (2026-12-13)
+
+A boundary review found two malformed-member-endpoint defects before any
+real provider was involved: the voice validator accepted
+`https://member:secret@example.com/v1` even though the browser worker
+refuses userinfo, and the shared chat validator accepted an empty host such
+as `https://:443/v1` plus impossible ports. Focused regressions failed as
+expected before the correction (`https://member:secret@example.com/v1` in
+`own_voice::tests::https_anywhere_http_only_at_home`; `https://:443/v1` in
+`assistant::tests::own_addresses_are_cloud_or_private`).
+
+The shared validator now requires a nonempty host, no userinfo, bracketed
+IPv6, and a numeric port in 1–65535 for member-owned inference and speech
+endpoints. Focused results after the correction: 1/1 chat-address test and
+7/7 voice tests pass. Full evidence on this branch: Rust workspace 893
+passed / 0 failed / 4 ignored, native clippy clean, wasm preview clippy
+clean, product-feature matrix clean, and documentation validation clean.
+This is synthetic validation only; no hosted provider was activated.
