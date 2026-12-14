@@ -16,6 +16,7 @@ export async function findNewUrl(
     const res = await fetch('https://api-inference.huggingface.co/v1/chat/completions', {
       method: 'POST',
       headers: { Authorization: `Bearer ${hfToken}`, 'Content-Type': 'application/json' },
+      redirect: 'error',
       body: JSON.stringify({
         model: 'mistralai/Mistral-7B-Instruct-v0.3',
         messages: [
@@ -64,6 +65,7 @@ export async function summarizeChange(
     const res = await fetch('https://api-inference.huggingface.co/v1/chat/completions', {
       method: 'POST',
       headers: { Authorization: `Bearer ${hfToken}`, 'Content-Type': 'application/json' },
+      redirect: 'error',
       body: JSON.stringify({
         model: 'mistralai/Mistral-7B-Instruct-v0.3',
         messages: [

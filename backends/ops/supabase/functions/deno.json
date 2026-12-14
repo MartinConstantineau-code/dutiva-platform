@@ -23,7 +23,7 @@
   },
   "tasks": {
     "check": "deno check ops-ai/index.ts ops-sweep/index.ts ops-ai/eval/eval.ts",
-    "test": "deno test --allow-env --allow-read=. .",
+    "test": "deno test --allow-env --allow-read=. --allow-net=127.0.0.1 .",
     "eval": "deno run --allow-env --allow-net ops-ai/eval/eval.ts"
   }
 }

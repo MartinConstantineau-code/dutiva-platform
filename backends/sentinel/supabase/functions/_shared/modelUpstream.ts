@@ -107,6 +107,9 @@ export async function complete(
       method: 'POST',
       headers,
       body: JSON.stringify({ ...body, stream: false }),
+      // The configured provider authority must answer itself: a redirect
+      // must never carry organization context or its bearer key elsewhere.
+      redirect: 'error',
       signal: AbortSignal.timeout(timeoutMs),
     })
   } catch (e) {

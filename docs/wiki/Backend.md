@@ -33,6 +33,13 @@ Each product's people live only in its own project. There is no shared
 account, and nothing queries, replicates or keys across projects
 ([ADR-0002](../adr/0002-identity-and-cross-domain-memory.md), accepted).
 
+## Organization assistant upstreams
+
+Press, Ops and Sentinel dispatch server-side model completions through
+their shared `_shared/modelUpstream.ts` shape. Those calls refuse redirects
+before a target can receive organization context or a configured bearer
+key; the provider authority written in the route row must answer itself.
+
 ## Press's edge functions and files
 
 `press-ai` is the member action surface (Paige, exports, account
@@ -403,10 +410,12 @@ check: no new `invest_*`, `health_*` or `pr_*` table may be added to HR.
 
 ## HR/Careers candidate-agent contract and spend rail
 
-Every server-side OpenAI-compatible model completion goes through
+Every routed server-side OpenAI-compatible model completion goes through
 `_shared/modelUpstream.ts`. That upstream call refuses redirects before a
 target can receive member prompt content or a configured bearer key; only
 the provider authority written in the route table may answer the request.
+The law monitor's separate fixed Hugging Face inference calls refuse
+redirects for the same reason.
 
 Careers' candidate-facing writes are narrow. `candidate-ai` is the only
 writer of server Claire threads/messages; migration
