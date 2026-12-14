@@ -317,9 +317,11 @@ impl Kind {
         std::borrow::Cow::Borrowed(match self {
             Self::Person => {
                 "id,name,title,email,phone,department,employment_type,jurisdiction,\
-                 start_date,probation_end_date,termination_date,status,manager_id,created_at"
+                 start_date,probation_end_date,termination_date,status,manager_id,sync_revision,created_at"
             }
-            Self::Case => "id,title,case_type,employee_id,jurisdiction,status,due_date,created_at",
+            Self::Case => {
+                "id,title,case_type,employee_id,jurisdiction,status,due_date,sync_revision,created_at"
+            }
             Self::CaseNote => "id,case_id,body,created_by,created_at",
             Self::Task => {
                 "id,title,description,jurisdiction,category,priority,status,assigned_to,\
@@ -1304,7 +1306,13 @@ impl HrCoreRef<'_> {
         body["id"] = Value::String(id.to_owned());
         if matches!(
             kind,
-            Kind::Application | Kind::Task | Kind::Finding | Kind::Policy | Kind::Obligation
+            Kind::Application
+                | Kind::Task
+                | Kind::Finding
+                | Kind::Policy
+                | Kind::Obligation
+                | Kind::Person
+                | Kind::Case
         ) {
             body[HR_OP_ID] = Value::String(Uuid::new_v4().to_string());
         }
@@ -1451,6 +1459,24 @@ impl HrCoreRef<'_> {
             .collect())
     }
 
+    fn carry_compare_revision(
+        &self,
+        kind: Kind,
+        org: &str,
+        id: &str,
+        body: &mut Value,
+    ) -> Result<()> {
+        if let Some(revision) = self
+            .db()
+            .record(kind, org, id)?
+            .and_then(|before| before.get("sync_revision").cloned())
+        {
+            body["sync_revision"] = revision;
+        }
+        body[HR_OP_ID] = Value::String(Uuid::new_v4().to_string());
+        Ok(())
+    }
+
     /// Adds a person (an empty `id`) or changes one; queued for the server.
     /// Returns the person's id.
     ///
@@ -1469,6 +1495,7 @@ impl HrCoreRef<'_> {
         }
         let mut body = serde_json::to_value(&p)?;
         self.keep_created_at(Kind::Person, &m.organization_id, &p.id, &mut body)?;
+        self.carry_compare_revision(Kind::Person, &m.organization_id, &p.id, &mut body)?;
         self.db()
             .put_record(Kind::Person, &m.organization_id, &p.id, &body)?;
         Ok(p.id)
@@ -1518,6 +1545,7 @@ impl HrCoreRef<'_> {
         c.id = self.hr_id(Kind::Case, &m.organization_id, &c.id)?;
         let mut body = serde_json::to_value(&c)?;
         self.keep_created_at(Kind::Case, &m.organization_id, &c.id, &mut body)?;
+        self.carry_compare_revision(Kind::Case, &m.organization_id, &c.id, &mut body)?;
         self.db()
             .put_record(Kind::Case, &m.organization_id, &c.id, &body)?;
         Ok(c.id)
@@ -1674,7 +1702,13 @@ impl HrCoreRef<'_> {
             let mut server_revision = None;
             let compare_write = matches!(
                 kind,
-                Kind::Application | Kind::Task | Kind::Finding | Kind::Policy | Kind::Obligation
+                Kind::Application
+                    | Kind::Task
+                    | Kind::Finding
+                    | Kind::Policy
+                    | Kind::Obligation
+                    | Kind::Person
+                    | Kind::Case
             );
             let refused = if compare_write {
                 let mut base_revision = row.get("sync_revision").and_then(Value::as_i64);
@@ -2149,6 +2183,9 @@ mod tests {
                     Ok(Value::Null)
                 }
                 "hr_row_sync_write" => {
+                    if let Some(code) = s.refuse.clone() {
+                        return Err(CoreError::Rejected(code));
+                    }
                     let table = args["p_table"].as_str().unwrap_or_default();
                     if !matches!(
                         table,
@@ -2156,6 +2193,8 @@ mod tests {
                             | "compliance_findings"
                             | "hr_policies"
                             | "hr_obligations"
+                            | "employees"
+                            | "hr_cases"
                     ) {
                         return Err(CoreError::Rejected("bad_sync_write".into()));
                     }
@@ -3336,6 +3375,49 @@ mod tests {
             .unwrap()
             .into_iter()
             .find(|t| t.id == id)
+            .unwrap();
+        assert_eq!(row.sync.error.as_deref(), Some("sync_conflict"));
+    }
+
+    #[test]
+    fn a_stale_employee_write_conflicts_without_overwriting() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let id = core.hr().hr_save_person(person("Ada")).unwrap();
+        core.sync().unwrap();
+
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("employees")
+                .and_then(|rows| rows.get_mut(&id))
+                .unwrap();
+            row["status"] = json!("on_leave");
+            row["sync_revision"] = json!(99);
+        }
+        let mut employee = core
+            .hr()
+            .hr_people()
+            .unwrap()
+            .into_iter()
+            .find(|p| p.id == id)
+            .unwrap();
+        employee.status = "terminated".into();
+        core.hr().hr_save_person(employee).unwrap();
+        core.sync().unwrap();
+
+        let s = fake.0.lock().unwrap();
+        assert_eq!(s.tables["employees"][&id]["status"], json!("on_leave"));
+        assert_eq!(s.tables["employees"][&id]["sync_revision"], json!(99));
+        drop(s);
+        let row = core
+            .hr()
+            .hr_people()
+            .unwrap()
+            .into_iter()
+            .find(|p| p.id == id)
             .unwrap();
         assert_eq!(row.sync.error.as_deref(), Some("sync_conflict"));
     }
