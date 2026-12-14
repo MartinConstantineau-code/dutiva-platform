@@ -146,6 +146,30 @@ stale-base conflict, guard preservation, role-specific deletion and memory
 ownership; live disposable PostgREST evidence covers the same RPC path a
 client uses.
 
+## Careers candidate-owned rows
+
+Careers' candidate-owned mutable rows (`candidate_profiles`,
+`candidate_applications`, `candidate_agent_settings` and reviewable
+`candidate_external_applications`) use server-authoritative compare-and-write
+admission. The server owns a monotonic `sync_revision`; a local mutation sends
+the revision it read, and a stale base is `sync_conflict` rather than silent
+whole-row overwrite. Profile and settings writes admit only their mutable
+columns. An application insert is limited to the candidate-owned application
+facts; afterwards the candidate may only withdraw it. A prepared external
+application may only move from `needs_review` to `skipped`. Employer-side
+pipeline writes remain under their separate organization-admin policy and
+advance the same server revision.
+
+Direct candidate mutation policies are closed. Profile deletion also uses the
+same admission RPC, so it cannot be bypassed as a destructive direct write.
+Each local mutation mints a hidden operation UUID; the server writes the row
+and durable receipt atomically and replays it only when the operation id and
+a SHA-256 fingerprint of the exact table, row, base revision, payload and
+delete flag match. Reusing the id with different facts is `key_conflict`.
+Acceptance writes the returned server revision into the local row; a conflict
+stays visible as `sync_conflict` rather than overwriting the newer server row.
+Dedicated bilingual conflict-resolution UX remains a separate workstream.
+
 ## HR insert-only rows
 
 HR's case notes, document versions, document audit lines and memory audit

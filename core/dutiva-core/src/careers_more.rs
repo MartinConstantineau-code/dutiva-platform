@@ -489,11 +489,17 @@ impl CareersCoreRef<'_> {
             .filter(|i| !i.is_empty())
             .ok_or_else(|| invalid("no_profile"))?;
         let id = uuid::Uuid::parse_str(&id).map_err(|_| invalid("no_profile"))?;
+        let base_revision = self.careers_server_revision(Kind::Profile, &id.to_string())?;
         let mut session = self.fresh_session()?;
-        if let Some(code) = self.careers_send(&mut session, |t| {
-            self.remote
-                .delete_rows(t, &format!("/rest/v1/candidate_profiles?id=eq.{id}"))
-        })? {
+        let args = json!({
+            "p_operation_id": uuid::Uuid::new_v4().to_string(),
+            "p_table": Kind::Profile.table(),
+            "p_row_id": id.to_string(),
+            "p_base_revision": base_revision,
+            "p_body": {},
+            "p_deleted": true,
+        });
+        if let Err(code) = self.careers_rpc(&mut session, "candidate_row_sync_write", &args)? {
             return Err(CoreError::Rejected(code));
         }
         self.db().conn.execute(
@@ -556,6 +562,9 @@ impl CareersCoreRef<'_> {
         row["auto_submit_consented_at"] = json!(stored.auto_submit_consented_at);
         row["auto_submit_consent_version"] = json!(version);
         row["auto_submit_consented_cap"] = json!(stored.auto_submit_consented_cap);
+        if let Some(revision) = self.careers_server_revision(Kind::AgentSettings, &user)? {
+            row["sync_revision"] = json!(revision);
+        }
         self.db().careers_put(Kind::AgentSettings, &user, &row)
     }
 
@@ -589,6 +598,9 @@ impl CareersCoreRef<'_> {
         row["auto_submit_consented_at"] = json!(now);
         row["auto_submit_consent_version"] = json!(version);
         row["auto_submit_consented_cap"] = json!(daily_cap);
+        if let Some(revision) = self.careers_server_revision(Kind::AgentSettings, &user)? {
+            row["sync_revision"] = json!(revision);
+        }
         self.db().careers_put(Kind::AgentSettings, &user, &row)?;
         #[cfg(feature = "agent")]
         self.agent_note(
@@ -623,6 +635,9 @@ impl CareersCoreRef<'_> {
         row["auto_submit_consented_at"] = Value::Null;
         row["auto_submit_consent_version"] = Value::Null;
         row["auto_submit_consented_cap"] = Value::Null;
+        if let Some(revision) = self.careers_server_revision(Kind::AgentSettings, &user)? {
+            row["sync_revision"] = json!(revision);
+        }
         self.db().careers_put(Kind::AgentSettings, &user, &row)?;
         #[cfg(feature = "agent")]
         self.agent_note(
