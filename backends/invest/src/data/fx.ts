@@ -4,7 +4,8 @@
  *
  * Amounts are decimal strings ("1234.56"). Internally we compute on scaled
  * integers via BigInt; SCALE is fixed at 18 fractional digits, which covers
- * crypto quantities and FX rates. Display rounding happens at the edge.
+ * crypto quantities and FX rates. Input needing more fractional precision is
+ * rejected, never truncated; display rounding happens at the edge.
  */
 
 export const SCALE = 18;
@@ -66,8 +67,11 @@ export function toScaled(amount: string | number): bigint {
   if (!/^-?\d+(\.\d+)?$/.test(s)) throw new Error(`bad decimal: ${amount}`);
   const neg = s.startsWith("-");
   const [intPart, fracPart = ""] = s.replace(/^-/, "").split(".");
-  const frac = (fracPart + "0".repeat(SCALE)).slice(0, SCALE);
-  // digits beyond SCALE are truncated toward zero (deterministic, no float)
+  const exactFrac = fracPart.replace(/0+$/, "");
+  if (exactFrac.length > SCALE) {
+    throw new Error(`decimal outside fixed precision: ${amount}`);
+  }
+  const frac = (exactFrac + "0".repeat(SCALE)).slice(0, SCALE);
   const v = BigInt(intPart) * UNIT + BigInt(frac || "0");
   return neg ? -v : v;
 }

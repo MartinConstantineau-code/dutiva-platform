@@ -154,6 +154,16 @@ the member does not need to try again. The core never turns that state into
 success; a pre-commit refusal still leaves the device signed in and its
 local records intact.
 
+## Invest's exact decimal arithmetic
+
+Invest's TypeScript money path (`backends/invest/src/data/fx.ts`) keeps
+values as scaled `BigInt` integers with 18 fractional decimal places. Text
+needing a nonzero nineteenth fractional digit is rejected as outside the
+representation; it is never truncated into a nearby amount. Trailing zeroes
+past the scale may be dropped because that does not change the value.
+Member-entered grouping and decimal-mark validation still happens before
+this representation is built.
+
 ## What the core calls (Invest)
 
 All through `core/dutiva-core/src/supabase.rs`
