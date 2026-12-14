@@ -4,6 +4,7 @@
  * a check-back, keeps the calibration record, and plans a review's re-sign.
  * The server and the dev seed both use it.
  */
+import { decimalText } from "./fx.ts";
 import type {
   CharterBody,
   CharterDecision,
@@ -25,6 +26,7 @@ export function mapDecision(r: Record<string, unknown>): CharterDecision {
     results?: unknown;
     trade?: { side?: unknown; quantity?: unknown; symbol?: unknown };
   };
+  const tradeQuantity = decimalText(p.trade?.quantity);
   return {
     id: String(r.id),
     userId: String(r.user_id ?? ""),
@@ -43,10 +45,10 @@ export function mapDecision(r: Record<string, unknown>): CharterDecision {
     guardrail: str(r.guardrail),
     breaks: Array.isArray(p.breaks) ? (p.breaks as PlanBreak[]) : [],
     trade:
-      p.trade && typeof p.trade.symbol === "string" && Number.isFinite(Number(p.trade.quantity))
+      p.trade && typeof p.trade.symbol === "string" && tradeQuantity !== null
         ? {
             side: p.trade.side === "sell" ? "sell" : "buy",
-            quantity: Number(p.trade.quantity),
+            quantity: tradeQuantity,
             symbol: p.trade.symbol,
           }
         : null,

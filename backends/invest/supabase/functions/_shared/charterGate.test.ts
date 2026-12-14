@@ -5,6 +5,7 @@ import type { CharterBody } from "../../../src/data/charterTypes.ts";
 import type { InvestThesis } from "../../../src/data/types.ts";
 import type { FxRates } from "../../../src/data/fx.ts";
 import type { MarkedPosition } from "../../../src/data/bookkeeping.ts";
+import { mapDecision } from "../../../src/data/charterLog.ts";
 import { charterGate } from "./charterGate.ts";
 
 // A chainable stand-in for the PostgREST builder: filters collect on the
@@ -173,10 +174,11 @@ Deno.test("quiet hours refuse with their own reason, then pass on glass", async 
   assertEquals(body1.error, "charter_guardrail_quiet_hours");
   assertEquals(body1.needs, ["quiet_hours"]);
   // The holder's reason goes straight through — no cooling for glass.
+  const preciseQuantity = "0.12345678901234567890123456";
   const pass = await charterGate(
     sb(t),
     "u",
-    order(),
+    order({ quantity: preciseQuantity }),
     { glass: { quiet_hours: REASON } },
     { amount: "0", currency: "CAD" },
     () => inputs(),
@@ -186,6 +188,8 @@ Deno.test("quiet hours refuse with their own reason, then pass on glass", async 
   assertEquals(t.invest_decisions.length, 1);
   assertEquals(t.invest_decisions[0].guardrail, "quiet_hours");
   assertEquals(t.invest_decisions[0].why, REASON);
+  assertEquals(t.invest_decisions[0].payload.trade.quantity, preciseQuantity);
+  assertEquals(mapDecision(t.invest_decisions[0]).trade?.quantity, preciseQuantity);
   assert(t.invest_decisions[0].check_at > NOW.toISOString().slice(0, 10));
 });
 

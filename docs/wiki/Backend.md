@@ -219,7 +219,10 @@ compares exact closes with no epsilon. Server-derived market technicals
 arithmetic, including decimal square-root rounding, and their numeric
 snapshot columns read through exact text aliases. Provider JSON is parsed
 by a decimal-preserving scanner, so the provider's numeric text is not
-collapsed to a binary double before canonicalization. Charter projections
+collapsed to a binary double before canonicalization. The decision log's
+trade evidence writes and reads quantity as canonical decimal text, so the
+server's audit payload does not reshape a precise order quantity either.
+Charter projections
 and monitor scoring still carry legacy JSON-number fields;
 they are not being treated as ledger-exact until that representation is
 migrated.

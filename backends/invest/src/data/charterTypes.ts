@@ -388,7 +388,7 @@ export interface CharterDecision {
   /** The breaks behind an override, or a review's results. */
   breaks: PlanBreak[];
   /** The order an override let through, for a localized title. */
-  trade: { side: "buy" | "sell"; quantity: number; symbol: string } | null;
+  trade: { side: "buy" | "sell"; quantity: string; symbol: string } | null;
   results: ReviewAnswers;
   createdAt: string;
 }

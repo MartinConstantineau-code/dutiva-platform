@@ -206,7 +206,7 @@ export async function charterGate(
          unique, so a retried execute can't log a pass twice. */
       const tradeInfo = {
         side: order.side,
-        quantity: Number(order.quantity),
+        quantity: decimalText(order.quantity),
         symbol: order.symbol,
       };
       /* The reason's "what I expect" was saved at start for out-of-plan
