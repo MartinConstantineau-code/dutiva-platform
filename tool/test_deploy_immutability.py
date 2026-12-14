@@ -229,6 +229,7 @@ def main() -> None:
         'require_source_revision hr-react "$react"',
         'require_source_revision "$app-site" "$repo"',
         'source-revisions.env',
+        'tool/vercel_deploy.py',
     ):
         assert needle in deploy, needle
     assert "resource_group: production-web" in ci

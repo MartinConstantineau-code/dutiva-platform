@@ -175,8 +175,12 @@ table, not this page, when a version moves.
   `SENTINEL_`, `WELLNESS_` and `INVEST_`; `INVEST_SITE_ANON_KEY` may
   override Invest's site form). The job clones those three sibling
   repositories shallowly, builds all eight browser apps and both React
-  sites, assembles one revision-marked deployment and passes the token
-  to the Vercel CLI. Do not connect the monorepo directly to Vercel:
+  sites, assembles one revision-marked deployment and deploys it through
+  `tool/vercel_deploy.py`: a standard-library-only implementation of
+  Vercel's documented REST API that uploads every staged file under its
+  SHA-1, creates the deployment from those exact file references, and waits
+  for a terminal state. No unpinned Vercel CLI or interactive CLI login is
+  deployment input. Do not connect the monorepo directly to Vercel:
   its default build would bypass this assembly, routing and provenance
   validation. A production deploy finishes with `tool/live_smoke.py`, the
   anonymous canonical-host smoke: exact HR/Careers CORS origins, every

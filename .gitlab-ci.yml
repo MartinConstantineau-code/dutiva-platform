@@ -504,6 +504,7 @@ deploy-immutability:
   image: python:3.13.5
   script:
   - python3 tool/test_deploy_immutability.py
+  - python3 -m unittest tool/test_vercel_deploy.py
 
 # Production web deployment from committed source. It stays inert until the
 # project's protected CI/CD variables are set (docs/wiki/Build-and-Toolchain.md):

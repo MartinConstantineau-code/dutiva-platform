@@ -44,11 +44,10 @@
 # runtimes refreshed. A production deploy never ships a build with those
 # runtime files missing; --allow-incomplete-web is for previews only.
 # From Windows PowerShell, run tool\deploy_web.ps1 with the same options: it
-# reports this script's real exit code (PowerShell 5.1 counts the Vercel
-# CLI's progress on stderr as an error).
-# Needs: Flutter, Node (for the React build), the Vercel CLI signed in,
-# and for each server-backed app its public Supabase address and
-# publishable key in <APP>_SUPABASE_URL and <APP>_SUPABASE_ANON_KEY
+# reports this script's real exit code.
+# Needs: Flutter, Node (for the React build), VERCEL_TOKEN for the
+# documented Vercel REST API deployment, and for each server-backed app
+# its public Supabase address and publishable key in <APP>_SUPABASE_URL and <APP>_SUPABASE_ANON_KEY
 # (HR uses HR_*; Press, Ops, Sentinel, Wellness and Invest use their own
 # names). Invest's React site may take its public key in its JWT form,
 # INVEST_SITE_ANON_KEY (it falls back to INVEST_SUPABASE_ANON_KEY). A
@@ -623,11 +622,13 @@ echo "deploy_web: $(du -sh "$pub" | cut -f1) in $stage (apps: ${apps[*]:-none})"
 for app in "${apps[@]}"; do echo "  _$app: $(du -sh "$pub/_$app" | cut -f1)"; done
 
 [[ -n "$deploy" ]] || exit 0
-vercel_args=(deploy --yes)
+vercel_args=()
 [[ -z "$prod" ]] || vercel_args+=(--prod)
-# CI uses VERCEL_TOKEN; an interactive shell may already be signed in.
-[[ -z "${VERCEL_TOKEN:-}" ]] || vercel_args+=(--token "$VERCEL_TOKEN")
-(cd "$stage" && vercel "${vercel_args[@]}")
+# Deployment itself must be reproducible too: no unpinned CLI resolution or
+# interactive local CLI state. The stdlib-only uploader sends every staged
+# file under its SHA-1 through Vercel's documented REST API and waits for a
+# terminal deployment state before the smoke check below may run.
+python3 "$root/tool/vercel_deploy.py" "$stage" "${vercel_args[@]}"
 # Production smoke is part of the deployment, not a separate memory: the
 # anonymous checks prove routing, headers, CORS and app-link metadata on the
 # canonical hosts. Authenticated product journeys still need their own run.
