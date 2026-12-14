@@ -48,6 +48,7 @@ fn compare_write_kind(kind: Kind) -> bool {
             | Kind::Person
             | Kind::Case
             | Kind::MemoryFact
+            | Kind::Organization
     ) || matches!(kind, Kind::More(_)) && kind.spec().is_some_and(|spec| !spec.insert_only)
 }
 
@@ -375,7 +376,7 @@ impl Kind {
             Self::Organization => {
                 "id,name,legal_name,website,industry,default_jurisdiction,default_language,\
                  jurisdictions,enabled_modules,policy_review_days,signing_reminder_days,plan,\
-                 subscription_status,billing_period,agent_ceiling,created_at"
+                 subscription_status,billing_period,agent_ceiling,sync_revision,created_at"
             }
             Self::MemoryFact => {
                 "id,scope,entity_id,category,statement_en,statement_fr,confidence,status,\
@@ -1781,6 +1782,11 @@ impl HrCoreRef<'_> {
                                 obj.remove(key);
                             }
                         }
+                        if kind == Kind::Organization {
+                            for key in ["plan", "subscription_status", "billing_period"] {
+                                obj.remove(key);
+                            }
+                        }
                     }
                     (
                         "hr_row_sync_write",
@@ -2213,6 +2219,7 @@ mod tests {
                             | "hr_wellbeing_initiatives"
                             | "hr_communications"
                             | "hr_advisor_memory_facts"
+                            | "organizations"
                     ) {
                         return Err(CoreError::Rejected("bad_sync_write".into()));
                     }
@@ -2240,10 +2247,13 @@ mod tests {
                         .and_then(Value::as_i64);
                     match current {
                         Some(current) => {
-                            if existing
-                                .as_ref()
-                                .and_then(|row| row["organization_id"].as_str())
-                                != Some(org)
+                            if (if table == "organizations" {
+                                existing.as_ref().and_then(|row| row["id"].as_str())
+                            } else {
+                                existing
+                                    .as_ref()
+                                    .and_then(|row| row["organization_id"].as_str())
+                            }) != Some(org)
                                 || args["p_base_revision"].as_i64() != Some(current)
                             {
                                 return Err(CoreError::Rejected("sync_conflict".into()));
@@ -2268,7 +2278,9 @@ mod tests {
                         }
                     }
                     row["id"] = json!(id);
-                    row["organization_id"] = json!(org);
+                    if table != "organizations" {
+                        row["organization_id"] = json!(org);
+                    }
                     row["sync_revision"] = json!(revision);
                     s.tables
                         .entry(table.into())
@@ -5305,6 +5317,62 @@ Leave: two weeks.
                 .values
                 .iter()
                 .any(|x| x.key == "base_salary" && x.value == "62400.50")
+        );
+    }
+
+    #[test]
+    fn a_stale_organization_write_conflicts_without_overwriting() {
+        use crate::hr_settings::HrOrganization;
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("organizations".into())
+            .or_default()
+            .insert(
+                org.clone(),
+                json!({"id": org, "name": "Maple", "plan": "growth", "subscription_status": "active",
+                       "default_jurisdiction": "Ontario", "default_language": "EN",
+                       "jurisdictions": ["Ontario"], "enabled_modules": {},
+                       "policy_review_days": 90, "signing_reminder_days": 3, "sync_revision": 1}),
+            );
+        core.sync().unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("organizations")
+                .and_then(|rows| rows.get_mut(&org))
+                .unwrap();
+            row["website"] = json!("https://server.example");
+            row["sync_revision"] = json!(99);
+        }
+        let current = core.hr().hr_organization().unwrap();
+        core.hr()
+            .hr_save_organization(HrOrganization {
+                website: Some("https://stale.example".into()),
+                ..current
+            })
+            .unwrap();
+        core.sync().unwrap();
+
+        let s = fake.0.lock().unwrap();
+        assert_eq!(
+            s.tables["organizations"][&org]["website"],
+            json!("https://server.example")
+        );
+        assert_eq!(s.tables["organizations"][&org]["sync_revision"], json!(99));
+        assert!(s.row_sync_ops.values().all(|(facts, _)| {
+            !facts.contains("\"plan\"") && !facts.contains("\"subscription_status\"")
+        }));
+        drop(s);
+        assert_eq!(
+            core.hr().hr_organization().unwrap().sync_error.as_deref(),
+            Some("sync_conflict")
         );
     }
 
