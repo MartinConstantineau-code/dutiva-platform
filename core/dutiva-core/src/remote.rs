@@ -217,6 +217,17 @@ pub trait Remote: Send + Sync {
         Ok(crate::trades::ServerTrades::default())
     }
 
+    /// Complete date-scoped sales for an annual export; no cached fallback.
+    #[cfg(feature = "trades")]
+    fn fetch_realized_fills(
+        &self,
+        _access_token: &str,
+        _start: &str,
+        _end: &str,
+    ) -> Result<Vec<crate::trades::ServerFill>> {
+        Err(CoreError::Offline)
+    }
+
     /// Inserts one of the holder's own rows in a trades table
     /// (`invest_orders`, `invest_watchlist`,
     /// `invest_recurring_contributions`, `invest_stress_scenarios`), or

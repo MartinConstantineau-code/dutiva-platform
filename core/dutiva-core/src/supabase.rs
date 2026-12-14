@@ -855,6 +855,44 @@ impl Remote for Supabase {
     // (0002_invest.sql, 0015, 0024), read as its web app reads them,
     // numerics as text so no digit is lost.
     #[cfg(feature = "trades")]
+    fn fetch_realized_fills(
+        &self,
+        access_token: &str,
+        start: &str,
+        end: &str,
+    ) -> Result<Vec<crate::trades::ServerFill>> {
+        let start = query_value(start);
+        let end = query_value(end);
+        let mut fills = Vec::new();
+        let mut last: Option<uuid::Uuid> = None;
+        loop {
+            let after = last.map_or_else(String::new, |id| format!("&id=gt.{id}"));
+            let page: Vec<crate::trades::ServerFill> = self.get(
+                &format!(
+                    "/rest/v1/invest_order_fills?{FILLS_SELECT}&side=eq.sell&avg_cost_at_fill=not.is.null&filled_at=gte.{start}&filled_at=lt.{end}&order=id.asc&limit=500{after}"
+                ),
+                access_token,
+            )?;
+            if page.is_empty() {
+                return Ok(fills);
+            }
+            for fill in &page {
+                let id = uuid::Uuid::parse_str(&fill.id)
+                    .map_err(|_| CoreError::Server("bad_realized_fill".into()))?;
+                if last.is_some_and(|previous| id <= previous) {
+                    return Err(CoreError::Server("bad_realized_fill_page".into()));
+                }
+                last = Some(id);
+            }
+            fills.extend(page);
+            // Fail rather than produce a silently incomplete unbounded export.
+            if fills.len() > 100_000 {
+                return Err(CoreError::Server("realized_export_too_large".into()));
+            }
+        }
+    }
+
+    #[cfg(feature = "trades")]
     fn fetch_trades(&self, access_token: &str) -> Result<crate::trades::ServerTrades> {
         use crate::trades::{FILLS_KEPT, ORDERS_KEPT, ServerTrades};
         Ok(ServerTrades {

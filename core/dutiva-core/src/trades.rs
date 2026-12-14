@@ -630,17 +630,28 @@ fn realized_csv(fills: &[ServerFill], now: OffsetDateTime) -> String {
             .zip(dec(&f.quantity))
             .and_then(|((p, a), q)| p.checked_sub(a)?.checked_mul(q))
             .map_or_default(money);
-        rows.push(format!(
-            "{},{},{},{},{},{}",
-            f.order_id.as_deref().unwrap_or_default(),
-            f.quantity.trim(),
-            f.price.trim(),
-            avg.trim(),
-            pnl,
-            f.filled_at
-        ));
+        rows.push(
+            [
+                f.order_id.as_deref().unwrap_or_default(),
+                f.quantity.trim(),
+                f.price.trim(),
+                avg.trim(),
+                &pnl,
+                &f.filled_at,
+            ]
+            .map(csv_field)
+            .join(","),
+        );
     }
     rows.join("\n")
+}
+
+fn csv_field(value: &str) -> String {
+    if value.contains([',', '"', '\r', '\n']) {
+        format!("\"{}\"", value.replace('"', "\"\""))
+    } else {
+        value.to_owned()
+    }
 }
 
 // ── the device's copy ─────────────────────────────────────────────────
@@ -1947,7 +1958,37 @@ impl InvestCoreRef<'_> {
         } else {
             OffsetDateTime::parse(now.trim(), &Rfc3339).map_err(|_| CoreError::InvalidMessage)?
         };
-        Ok(realized_csv(&self.db().fills()?, now))
+        // Only the explicitly seeded preview may export local sample rows.
+        #[cfg(feature = "preview")]
+        if self.db().meta_get("invest.preview")?.as_deref() == Some("1") {
+            return Ok(realized_csv(&self.db().fills()?, now));
+        }
+        let start = Date::from_calendar_date(now.year(), time::Month::January, 1)
+            .map_err(|_| CoreError::InvalidMessage)?
+            .midnight()
+            .assume_offset(now.offset());
+        let end = Date::from_calendar_date(now.year() + 1, time::Month::January, 1)
+            .map_err(|_| CoreError::InvalidMessage)?
+            .midnight()
+            .assume_offset(now.offset());
+        let start = iso(start);
+        let end = iso(end);
+        if start.is_empty() || end.is_empty() {
+            return Err(CoreError::InvalidMessage);
+        }
+        let fills = self.trades_online(|token, _| {
+            self.remote.fetch_realized_fills(token, &start, &end)
+        })?;
+        for f in &fills {
+            if dec(&f.quantity).is_none()
+                || dec(&f.price).is_none()
+                || f.avg_cost_at_fill.as_deref().and_then(dec).is_none()
+                || instant(&f.filled_at).is_none()
+            {
+                return Err(CoreError::Server("bad_realized_fill".into()));
+            }
+        }
+        Ok(realized_csv(&fills, now))
     }
 }
 

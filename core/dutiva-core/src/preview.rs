@@ -74,7 +74,10 @@ impl Core {
         #[cfg(feature = "checkups")]
         store.replace_checkups(&preview_checkups())?;
         #[cfg(feature = "trades")]
-        store.replace_trades(&preview_trades())?;
+        {
+            store.replace_trades(&preview_trades())?;
+            store.meta_set("invest.preview", Some("1"))?;
+        }
         #[cfg(feature = "tally")]
         store.replace_tally(&preview_tally())?;
         #[cfg(feature = "charter")]

@@ -1884,13 +1884,17 @@ class _Gains extends StatelessWidget {
   Future<void> _share(BuildContext context) async {
     final box = context.findRenderObject() as RenderBox?;
     final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
-    final csv = await book.realizedCsv();
-    if (!context.mounted) return;
-    if (!csv.contains('\n')) {
-      _say(context, context.t(InvestTrades.gainsNone));
-      return;
+    try {
+      final csv = await book.realizedCsv();
+      if (!context.mounted) return;
+      if (!csv.contains('\n')) {
+        _say(context, context.t(InvestTrades.gainsNone));
+        return;
+      }
+      await carry(csv, origin: origin);
+    } on Failure catch (f) {
+      if (context.mounted) _explain(context, f);
     }
-    await carry(csv, origin: origin);
   }
 
   @override

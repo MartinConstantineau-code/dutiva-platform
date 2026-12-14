@@ -992,3 +992,7 @@ The core validates thousands grouping before removing separators. Cash permits
 only two fractional digits; trade quantities, prices and ratios reject a lone
 ambiguous comma such as `1,234`. Use `1234`, `1 234` or `1.234` to make
 intent explicit. No malformed grouping is silently rewritten.
+
+Annual realized-gains exports require a server read of the requested year's
+sales; offline or incomplete reads fail rather than sharing the local cache.
+The seeded preview remains local-only. CSV fields are escaped.
