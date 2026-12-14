@@ -67,7 +67,10 @@ and reads no reply. Built as Paige is ([Press app](Press-App.md)):
   those on this device marked so), and **a conversation**: the reply, what
   it stood on (the records it names; how many it looked through), what to
   ask next, up to four files from the system's picker (`file_selector`;
-  images to Dutiva only), and each action as what it is: a **draft** (it
+  images to Dutiva only); their bytes are used for that turn and not kept.
+  Legacy server attachment rows are read-only for members, and any future
+  server-written storage path is scoped to its organization, member and
+  attachment. Each action is drawn as what it is: a **draft** (it
   waits for the person, with **Undo** while it is as written), a
   **proposal** with **Confirm** (asked first: it runs as the person, within
   their role) and **Dismiss** right there, then its outcome (done,

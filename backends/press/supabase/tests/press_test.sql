@@ -48,6 +48,7 @@ grant select, insert, update, delete on storage.buckets to anon, authenticated, 
 \ir ../migrations/0014_asset_files.sql
 \ir ../migrations/0015_atomic_account_erasure.sql
 \ir ../migrations/0016_erasure_operation_receipts.sql
+\ir ../migrations/0017_chat_attachment_key_guard.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -691,8 +692,30 @@ insert into public.press_memories (org_id, user_id, text_en)
   values ('00000000-0000-0000-0000-000000000100', '00000000-0000-0000-0000-000000000100', 'private memory');
 insert into public.press_chat_threads (id, org_id, user_id)
   values ('00000000-0000-0000-0000-000000000100', '00000000-0000-0000-0000-000000000100', '00000000-0000-0000-0000-000000000100');
+-- A pre-0017 row may carry a legacy arbitrary key. The migration does not
+-- rewrite or drop that evidence; erasure must still take its exact bytes.
+alter table public.press_chat_attachments disable trigger press_chat_attachments_key_guard;
 insert into public.press_chat_attachments (org_id, user_id, storage_key, mime, size_bytes)
   values ('00000000-0000-0000-0000-000000000100', '00000000-0000-0000-0000-000000000100', 'legacy/arbitrary.png', 'image/png', 1);
+alter table public.press_chat_attachments enable trigger press_chat_attachments_key_guard;
+-- The direct surface that made that arbitrary key possible is closed now:
+-- members cannot insert attachment rows at all, and the trigger is defence
+-- in depth if a future migration ever restores a server-mediated insert.
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000100', 'press-erase@example.ca');
+select pg_temp.eq(pg_temp.refused(
+  'insert into public.press_chat_attachments (org_id, user_id, storage_key, mime, size_bytes) values (''00000000-0000-0000-0000-000000000100'', ''00000000-0000-0000-0000-000000000100'', ''other-tenant/victim.png'', ''image/png'', 1)',
+  '42501'), 'refused'::text, 'a member cannot insert an arbitrary attachment storage key');
+set role service_role;
+select pg_temp.as_user('', '');
+select pg_temp.eq(pg_temp.refused(
+  'insert into public.press_chat_attachments (org_id, user_id, storage_key, mime, size_bytes) values (''00000000-0000-0000-0000-000000000100'', ''00000000-0000-0000-0000-000000000100'', ''other-tenant/victim.png'', ''image/png'', 1)',
+  'P0001'), 'refused'::text, 'even a server write cannot use an unscoped attachment storage key');
+insert into public.press_chat_attachments (id, org_id, user_id, storage_key, mime, size_bytes)
+  values ('00000000-0000-0000-0000-000000000102', '00000000-0000-0000-0000-000000000100', '00000000-0000-0000-0000-000000000100', '00000000-0000-0000-0000-000000000100/00000000-0000-0000-0000-000000000100/00000000-0000-0000-0000-000000000102', 'image/png', 1);
+delete from public.press_chat_attachments where id = '00000000-0000-0000-0000-000000000102';
+reset role;
+select pg_temp.as_user('', '');
 insert into public.press_invitations (org_id, email, role, claimed_by)
   values ('00000000-0000-0000-0000-000000000100', 'press-erase+invite@example.ca', 'member', '00000000-0000-0000-0000-000000000100');
 insert into public.ai_usage_claims (org_id, user_id, operation, route_key)

@@ -66,8 +66,12 @@ the currently mapped objects before the transaction and the exact complete
 set after it. A post-commit storage failure returns `delete_incomplete`
 with `accountDeleted: true`, never success; `press-desk` retries the
 receipts before each sweep and deletes a receipt only after every exact key
-is removed. Current Paige attachment bytes are still never persisted; this
-cleanup covers the legacy rows/files that did persist.
+is removed. Migration `0017_chat_attachment_key_guard.sql` closes the old
+member-write surface and confines every future server-written key to its
+organization/user/attachment path; pre-existing legacy arbitrary keys are
+not rewritten or dropped, so their exact-key cleanup remains necessary.
+Current Paige attachment bytes are still never persisted; this cleanup
+covers the legacy rows/files that did persist.
 
 Every model completion is claimed before its provider call and
 finalized after it, including chat's search and repair rounds. Paige
@@ -91,13 +95,18 @@ locks the mutable boundary, refuses any future exact `user_id` or
 row is absent before returning success. Organization-authored records
 remain organization records with actor/person keys nulled.
 
-Storage cannot join that transaction. Because legacy Helm attachment keys
-are arbitrary, the RPC captures the exact keys after its locks and commits
-them in the service-role `ops_erasure_cleanups` receipt. `ops-ai` removes
-the currently mapped objects before the transaction and the exact complete
-set after it; a post-commit failure is `delete_incomplete` with
-`accountDeleted: true`, never success. The hourly `ops-sweep` retries the
-receipt and deletes it only when every exact object is gone.
+Storage cannot join that transaction. Pre-0014 Helm attachment rows may
+carry arbitrary legacy keys, so the RPC captures the exact keys after its
+locks and commits them in the service-role `ops_erasure_cleanups` receipt.
+`ops-ai` removes the currently mapped objects before the transaction and
+the exact complete set after it; a post-commit failure is
+`delete_incomplete` with `accountDeleted: true`, never success. The hourly
+`ops-sweep` retries the receipt and deletes it only when every exact object
+is gone. Migration `0014_helm_attachment_path_guard.sql` closes the old
+member-write surface and confines every future server-written path to its
+organization/member/attachment path, without rewriting or dropping legacy
+rows. Current Helm attachment bytes are used for their turn and never
+persisted; this exact-key cleanup covers legacy rows/files that did persist.
 
 ## Sentinel personal erasure
 

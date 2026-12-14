@@ -94,7 +94,9 @@ set says so.
   conversation comes back with sync after a wipe or on another device.
   Files attach to a message (images and text files, up to four; a model
   on this device reads text only, said plainly); their bytes are used
-  for that turn and not kept. A crisis message
+  for that turn and not kept. Legacy server attachment rows are read-only
+  for members, and any future server-written storage key is scoped to its
+  organization, member and attachment. A crisis message
   reaches no model anywhere: the core's fixed reply in a card with 988
   (and 911 when someone else is in danger). **Where Paige thinks** is
   Ellis's screen (HR) in Press's words: `dutiva`, this device's model

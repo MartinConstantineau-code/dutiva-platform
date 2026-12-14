@@ -36,6 +36,7 @@ alter default privileges in schema public grant all on functions to anon, authen
 \ir ../migrations/0011_ops_audit_hardening.sql
 \ir ../migrations/0012_atomic_account_erasure.sql
 \ir ../migrations/0013_erasure_operation_receipts.sql
+\ir ../migrations/0014_helm_attachment_path_guard.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -1169,7 +1170,7 @@ select pg_temp.eq((select string_agg(relname || ':' || privs, ' ' order by relna
    'documents:disu finance_accounts:disu finance_capital_calls:disu finance_commitments:disu '
    'finance_deals:disu finance_decisions:disu finance_entities:disu finance_holdings:disu '
    'finance_movements:disu finance_parties:disu gov_decisions:disu gov_filings:disu gov_officers:disu '
-   'gov_records:disu gov_shareholders:disu helm_chat_attachments:dis helm_memories:dis helm_messages:ds '
+   'gov_records:disu gov_shareholders:disu helm_chat_attachments:s helm_memories:dis helm_messages:ds '
    'helm_proposals:s helm_threads:dis knowledge_entries:disu notifications:ds org_invites:ds '
    'organization_members:s organizations:s plan_steps:disu plans:disu profiles:isu tasks:disu '
    'workflow_runs:s workflows:disu')::text,
@@ -1420,8 +1421,30 @@ insert into public.organization_members (id, organization_id, user_id, role)
   values ('00000000-0000-0000-0000-000000000201', '00000000-0000-0000-0000-000000000200', '00000000-0000-0000-0000-000000000200', 'owner');
 insert into public.helm_threads (organization_id, member_id, title)
   values ('00000000-0000-0000-0000-000000000200', '00000000-0000-0000-0000-000000000201', 'private thread');
+-- A pre-0014 row may carry a legacy arbitrary key. The migration does not
+-- rewrite or drop that evidence; erasure must still take its exact bytes.
+alter table public.helm_chat_attachments disable trigger helm_chat_attachments_path_guard;
 insert into public.helm_chat_attachments (organization_id, member_id, storage_path, mime, size_bytes)
   values ('00000000-0000-0000-0000-000000000200', '00000000-0000-0000-0000-000000000201', 'legacy/ops-arbitrary.png', 'image/png', 1);
+alter table public.helm_chat_attachments enable trigger helm_chat_attachments_path_guard;
+-- The direct surface that made that arbitrary key possible is closed now:
+-- members cannot insert attachment rows at all, and the trigger is defence
+-- in depth if a future migration ever restores a server-mediated insert.
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000200');
+select pg_temp.eq(pg_temp.refused(
+  'insert into public.helm_chat_attachments (organization_id, member_id, storage_path, mime, size_bytes) values (''00000000-0000-0000-0000-000000000200'', ''00000000-0000-0000-0000-000000000201'', ''other-tenant/victim.png'', ''image/png'', 1)',
+  '42501'), 'refused'::text, 'a member cannot insert an arbitrary attachment storage key');
+set role service_role;
+select pg_temp.as_user('');
+select pg_temp.eq(pg_temp.refused(
+  'insert into public.helm_chat_attachments (organization_id, member_id, storage_path, mime, size_bytes) values (''00000000-0000-0000-0000-000000000200'', ''00000000-0000-0000-0000-000000000201'', ''other-tenant/victim.png'', ''image/png'', 1)',
+  'P0001'), 'refused'::text, 'even a server write cannot use an unscoped attachment storage key');
+insert into public.helm_chat_attachments (id, organization_id, member_id, storage_path, mime, size_bytes)
+  values ('00000000-0000-0000-0000-000000000202', '00000000-0000-0000-0000-000000000200', '00000000-0000-0000-0000-000000000201', '00000000-0000-0000-0000-000000000200/00000000-0000-0000-0000-000000000201/00000000-0000-0000-0000-000000000202', 'image/png', 1);
+delete from public.helm_chat_attachments where id = '00000000-0000-0000-0000-000000000202';
+reset role;
+select pg_temp.as_user('');
 insert into public.org_invites (organization_id, email, role)
   values ('00000000-0000-0000-0000-000000000200', 'ops-erase@example.ca', 'member');
 insert into public.ai_usage_claims (org_id, user_id, operation, route_key)
