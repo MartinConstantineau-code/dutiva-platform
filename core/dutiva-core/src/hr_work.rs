@@ -49,6 +49,7 @@ fn compare_write_kind(kind: Kind) -> bool {
             | Kind::Case
             | Kind::MemoryFact
             | Kind::Organization
+            | Kind::Document
     ) || matches!(kind, Kind::More(_)) && kind.spec().is_some_and(|spec| !spec.insert_only)
 }
 
@@ -358,7 +359,7 @@ impl Kind {
             Self::Document => {
                 "id,ref,title_en,title_fr,template_tid,template_key,template_version,employee_id,\
                  case_id,jurisdiction,language,status,review_status,risk,answers_json,\
-                 current_version,archived_at,signature_status,created_at,updated_at"
+                 current_version,archived_at,signature_status,sync_revision,created_at,updated_at"
             }
             Self::DocVersion => {
                 "id,document_id,version_number,change_summary_en,change_summary_fr,content_json,\
@@ -1787,6 +1788,9 @@ impl HrCoreRef<'_> {
                                 obj.remove(key);
                             }
                         }
+                        if kind == Kind::Document {
+                            obj.remove("signature_status");
+                        }
                     }
                     (
                         "hr_row_sync_write",
@@ -2220,6 +2224,7 @@ mod tests {
                             | "hr_communications"
                             | "hr_advisor_memory_facts"
                             | "organizations"
+                            | "hr_generated_documents"
                     ) {
                         return Err(CoreError::Rejected("bad_sync_write".into()));
                     }
@@ -2276,6 +2281,9 @@ mod tests {
                         ) {
                             row[key] = value;
                         }
+                    }
+                    if table == "hr_generated_documents" && row.get("signature_status").is_none() {
+                        row["signature_status"] = json!("not_sent");
                     }
                     row["id"] = json!(id);
                     if table != "organizations" {
@@ -3780,6 +3788,78 @@ mod tests {
             state.error.as_deref(),
             Some("key_conflict"),
             "a different row with the same operation id is not a replay"
+        );
+    }
+
+    #[test]
+    fn a_stale_document_write_conflicts_without_overwriting() {
+        use crate::hr_documents::{HrAnswer, HrNewDocument};
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr()
+            .hr_create_organization("Maple Bakery", None)
+            .unwrap();
+        let ada = core.hr().hr_save_person(person("Ada Lovelace")).unwrap();
+        let answers: Vec<HrAnswer> = crate::hr_documents::hr_document_questions("T06", "en")
+            .unwrap()
+            .into_iter()
+            .filter(|q| q.required)
+            .map(|q| HrAnswer {
+                value: q
+                    .options
+                    .first()
+                    .map_or_else(|| "2026-09-15".to_owned(), |o| o.value.clone()),
+                id: q.id,
+            })
+            .collect();
+        let id = core
+            .hr()
+            .hr_create_document(&HrNewDocument {
+                tid: "T06".into(),
+                answers,
+                jurisdiction: "ON".into(),
+                language: "en".into(),
+                employee_id: Some(ada),
+                case_id: None,
+            })
+            .unwrap();
+        core.sync().unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("hr_generated_documents")
+                .and_then(|rows| rows.get_mut(&id))
+                .unwrap();
+            row["status"] = json!("approved");
+            row["sync_revision"] = json!(99);
+        }
+        core.hr().hr_archive_document(&id).unwrap();
+        core.sync().unwrap();
+
+        let s = fake.0.lock().unwrap();
+        assert_eq!(
+            s.tables["hr_generated_documents"][&id]["status"],
+            json!("approved")
+        );
+        assert_eq!(
+            s.tables["hr_generated_documents"][&id]["sync_revision"],
+            json!(99)
+        );
+        assert!(
+            s.row_sync_ops
+                .values()
+                .all(|(facts, _)| !facts.contains("\"signature_status\""))
+        );
+        drop(s);
+        assert_eq!(
+            core.hr()
+                .hr_document(&id, "en")
+                .unwrap()
+                .document
+                .sync_error
+                .as_deref(),
+            Some("sync_conflict")
         );
     }
 

@@ -288,6 +288,7 @@ def main() -> int:
         psql_file(HR / "tests/hr_schema_record_row_sync.test.sql")
         psql_file(HR / "tests/hr_memory_fact_row_sync.test.sql")
         psql_file(HR / "tests/hr_organization_row_sync.test.sql")
+        psql_file(HR / "tests/hr_document_row_sync.test.sql")
     else:
         print(f"unknown mode {mode!r}", file=sys.stderr)
         return 2

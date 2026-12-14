@@ -199,15 +199,16 @@ server-authoritative compare-and-write boundary. The server owns
 schema-driven records (`hr_leaves`, `hr_onboarding_tasks`,
 `hr_performance_reviews`, `hr_expiry_records`, `hr_compensation_records`,
 `hr_job_postings`, `hr_candidates`, `hr_wellbeing_initiatives` and
-`hr_communications`), governed Advisor memory facts and organization settings;
+`hr_communications`), governed Advisor memory facts and organization settings and generated documents;
 inserts and updates enter through `hr_row_sync_write`, which verifies
 workspace-writer authorization for tasks/findings or owner/admin authorization
 for the other rows, locks the operation and row, compares the exact base
 revision, writes only allowlisted mutable columns, and stores the durable
 exact-facts receipt atomically. Direct authenticated INSERT, UPDATE and DELETE
 are closed on every covered table. Organization rows admit updates only to their own
-settings row; creation stays the separate atomic server flow. Advisor memory
-facts are server-authored:
+settings row; creation stays the separate atomic server flow. Generated document
+admission covers drafts/review/archive metadata but never client-controlled
+signature state. Advisor memory facts are server-authored:
 admission updates an existing fact, refuses to create a new one, and refuses
 to forget one under legal hold. A stale base is `sync_conflict`; a reused
 operation id with different facts is `key_conflict`. Rows cached before this
