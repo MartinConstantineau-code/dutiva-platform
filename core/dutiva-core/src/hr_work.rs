@@ -47,6 +47,7 @@ fn compare_write_kind(kind: Kind) -> bool {
             | Kind::Obligation
             | Kind::Person
             | Kind::Case
+            | Kind::MemoryFact
     ) || matches!(kind, Kind::More(_)) && kind.spec().is_some_and(|spec| !spec.insert_only)
 }
 
@@ -378,7 +379,7 @@ impl Kind {
             }
             Self::MemoryFact => {
                 "id,scope,entity_id,category,statement_en,statement_fr,confidence,status,\
-                 source_type,learned_at,sensitive,legal_hold_placed_at,forgotten_at,created_at"
+                 source_type,learned_at,sensitive,advisor_usable,legal_hold_placed_at,forgotten_at,sync_revision,created_at"
             }
             // A candidate's assessments carry no organization column: they
             // are read through their candidate's (`hr_candidates!inner`).
@@ -1768,6 +1769,18 @@ impl HrCoreRef<'_> {
                         obj.remove("sync_revision");
                         obj.remove("created_at");
                         obj.remove("updated_at");
+                        if kind == Kind::MemoryFact {
+                            for key in [
+                                "scope",
+                                "entity_id",
+                                "category",
+                                "source_type",
+                                "learned_at",
+                                "legal_hold_placed_at",
+                            ] {
+                                obj.remove(key);
+                            }
+                        }
                     }
                     (
                         "hr_row_sync_write",
@@ -2199,6 +2212,7 @@ mod tests {
                             | "hr_candidates"
                             | "hr_wellbeing_initiatives"
                             | "hr_communications"
+                            | "hr_advisor_memory_facts"
                     ) {
                         return Err(CoreError::Rejected("bad_sync_write".into()));
                     }
@@ -5455,6 +5469,9 @@ Leave: two weeks.
             assert_eq!(row["confidence"], json!("confirmed"));
             assert_eq!(row["statement_en"], json!("Prefers early shifts"));
             assert_eq!(s.tables["hr_advisor_memory_audit"].len(), 2);
+            assert!(s.row_sync_ops.values().all(|(facts, _)| {
+                !facts.contains("\"source_type\"") && !facts.contains("\"legal_hold_placed_at\"")
+            }));
         }
         core.hr().hr_forget_memory(&f1).unwrap();
         // Gone from the Advisor's view at once, before it is sent.
@@ -5487,6 +5504,66 @@ Leave: two weeks.
             core.hr().hr_support_request("gossip", "x", "y", "en"),
             Err(CoreError::InvalidHr(c)) if c == "bad_category"
         ));
+    }
+
+    #[test]
+    fn a_stale_memory_fact_write_conflicts_without_overwriting() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        let id = Uuid::new_v4().to_string();
+        {
+            let mut s = fake.0.lock().unwrap();
+            s.tables
+                .entry("hr_advisor_memory_facts".into())
+                .or_default()
+                .insert(
+                    id.clone(),
+                    json!({"id": id, "organization_id": org, "scope": "person", "entity_id": "p1",
+                        "category": "employment", "statement_en": "Prefers mornings",
+                        "statement_fr": "Préfère le matin", "confidence": "inferred",
+                        "status": "proposed", "source_type": "chat", "learned_at": "2026-11-20T00:00:00Z",
+                        "sensitive": false, "advisor_usable": true, "forgotten_at": null,
+                        "sync_revision": 1}),
+                );
+        }
+        core.sync().unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("hr_advisor_memory_facts")
+                .and_then(|rows| rows.get_mut(&id))
+                .unwrap();
+            row["statement_en"] = json!("Server correction");
+            row["sync_revision"] = json!(99);
+        }
+        core.hr().hr_confirm_memory(&id).unwrap();
+        core.sync().unwrap();
+
+        let s = fake.0.lock().unwrap();
+        assert_eq!(
+            s.tables["hr_advisor_memory_facts"][&id]["statement_en"],
+            json!("Server correction")
+        );
+        assert_eq!(
+            s.tables["hr_advisor_memory_facts"][&id]["confidence"],
+            json!("inferred")
+        );
+        assert_eq!(
+            s.tables["hr_advisor_memory_facts"][&id]["sync_revision"],
+            json!(99)
+        );
+        drop(s);
+        let row = core
+            .hr()
+            .hr_memory_facts(Some("person"), Some("p1"), "en")
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == id)
+            .unwrap();
+        assert_eq!(row.sync_error.as_deref(), Some("sync_conflict"));
     }
 
     #[test]

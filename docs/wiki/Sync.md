@@ -199,15 +199,18 @@ server-authoritative compare-and-write boundary. The server owns
 schema-driven records (`hr_leaves`, `hr_onboarding_tasks`,
 `hr_performance_reviews`, `hr_expiry_records`, `hr_compensation_records`,
 `hr_job_postings`, `hr_candidates`, `hr_wellbeing_initiatives` and
-`hr_communications`); inserts and
-updates enter through `hr_row_sync_write`, which verifies workspace-writer authorization
-for tasks/findings or owner/admin authorization for the other rows, locks the
-operation and row, compares the exact base revision,
-writes only allowlisted mutable columns, and stores the durable exact-facts
-receipt atomically. Direct authenticated INSERT, UPDATE and DELETE are closed
-on every covered table. A stale base is `sync_conflict`; a reused operation id with different facts is
-`key_conflict`. Rows cached before this admission migration enter through the
-same one-time current-revision reconciliation as employer application writes.
+`hr_communications`) and governed Advisor memory facts;
+inserts and updates enter through `hr_row_sync_write`, which verifies
+workspace-writer authorization for tasks/findings or owner/admin authorization
+for the other rows, locks the operation and row, compares the exact base
+revision, writes only allowlisted mutable columns, and stores the durable
+exact-facts receipt atomically. Direct authenticated INSERT, UPDATE and DELETE
+are closed on every covered table. Advisor memory facts are server-authored:
+admission updates an existing fact, refuses to create a new one, and refuses
+to forget one under legal hold. A stale base is `sync_conflict`; a reused
+operation id with different facts is `key_conflict`. Rows cached before this
+admission migration enter through the same one-time current-revision
+reconciliation as employer application writes.
 
 Other HR organization-owned mutable rows still use the older outbox paths.
 They are part of the remaining DUT-013 inventory rather than covered by this
