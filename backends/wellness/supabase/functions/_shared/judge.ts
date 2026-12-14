@@ -52,6 +52,7 @@ export async function ambientCall(
         {
           method: 'POST',
           headers: providerHeaders(p),
+          redirect: 'error',
           signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
           body: JSON.stringify(
             puter

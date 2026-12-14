@@ -84,6 +84,7 @@ async function callModel(p: Provider, messages: ChatMessage[], tools: unknown[])
     const res = await fetch(`${p.endpoint.replace(/\/$/, '')}/drivers/call`, {
       method: 'POST',
       headers: providerHeaders(p),
+      redirect: 'error',
       signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
       body: JSON.stringify({
         interface: 'puter-chat-completion',
@@ -111,6 +112,7 @@ async function callModel(p: Provider, messages: ChatMessage[], tools: unknown[])
   const res = await fetch(`${p.endpoint.replace(/\/$/, '')}/v1/chat/completions`, {
     method: 'POST',
     headers: providerHeaders(p),
+    redirect: 'error',
     // max_tokens bounds the decode side — uncapped, a long generation
     // at ~6 tok/s eats the entire call budget before the abort lands.
     body: JSON.stringify({
@@ -161,6 +163,7 @@ async function callModelStream(
   const res = await fetch(`${p.endpoint.replace(/\/$/, '')}/v1/chat/completions`, {
     method: 'POST',
     headers: providerHeaders(p),
+    redirect: 'error',
     body: JSON.stringify({
       model: p.model,
       messages,
@@ -360,6 +363,7 @@ async function embedAttempt(
   const res = await fetch(`${p.endpoint.replace(/\/$/, '')}/v1/embeddings`, {
     method: 'POST',
     headers: providerHeaders(p),
+    redirect: 'error',
     body: JSON.stringify({ model: p.model, input: text }),
     signal: AbortSignal.timeout(EMBED_TIMEOUT_MS),
   })

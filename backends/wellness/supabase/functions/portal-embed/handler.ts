@@ -93,6 +93,7 @@ async function embedText(
         const res = await fetch(`${p.endpoint.replace(/\/$/, '')}/v1/embeddings`, {
           method: 'POST',
           headers: providerHeaders(p),
+          redirect: 'error',
           signal: AbortSignal.timeout(EMBED_TIMEOUT_MS),
           body: JSON.stringify({ model: p.model, input: text }),
         })

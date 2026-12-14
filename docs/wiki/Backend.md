@@ -323,6 +323,13 @@ A member-facing failure therefore never claims
 that bytes or rows are gone when they are not, while the server retains
 exactly the minimum operational state needed to finish the erasure.
 
+## Wellness's edge functions
+
+Wellness's server-side inference, embedding, speech and search-provider
+calls refuse redirects before a target can receive member text or audio,
+a search query or a configured bearer key; the configured provider
+authority must answer the request itself.
+
 ## Wellness personal erasure
 
 Wellness erasure is the authenticated `POST /functions/v1/portal-account`

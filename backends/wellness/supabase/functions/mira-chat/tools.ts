@@ -418,6 +418,7 @@ export async function executeTool(
         const res = await fetch(base, {
           method: 'POST',
           headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+          redirect: 'error',
           body: JSON.stringify({ query, max_results: 5 }),
           signal: AbortSignal.timeout(15_000),
         })
@@ -459,6 +460,7 @@ export async function executeTool(
         const res = await fetch(base, {
           method: 'POST',
           headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+          redirect: 'error',
           body: JSON.stringify({ url }),
           signal: AbortSignal.timeout(20_000),
         })

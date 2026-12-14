@@ -139,6 +139,7 @@ export async function handleVoiceRequest(req: Request, deps: VoiceDeps): Promise
     const res = await fetch(`${STT_URL}/audio/transcriptions`, {
       method: 'POST',
       headers: { authorization: `Bearer ${STT_KEY}` },
+      redirect: 'error',
       body: form,
       // Bounded — a hung upstream must 502, not wall-clock-kill the fn.
       signal: AbortSignal.timeout(90_000),
@@ -271,6 +272,7 @@ export async function handleVoiceRequest(req: Request, deps: VoiceDeps): Promise
     const res = await fetch(`${TTS_URL}/audio/speech`, {
       method: 'POST',
       headers: { authorization: `Bearer ${TTS_KEY}`, 'content-type': 'application/json' },
+      redirect: 'error',
       body: JSON.stringify({
         model: TTS_MODEL,
         voice: TTS_VOICE,

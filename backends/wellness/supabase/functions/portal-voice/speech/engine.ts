@@ -198,6 +198,7 @@ export function httpVoiceEngine(config: VoiceConfig, timeoutMs: number): VoiceEn
           authorization: `Bearer ${config.key}`,
         },
         body: JSON.stringify({ text, lang, voice }),
+        redirect: 'error',
         signal: combined,
       })
     } catch (e) {
