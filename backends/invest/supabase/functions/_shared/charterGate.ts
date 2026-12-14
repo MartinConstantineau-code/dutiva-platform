@@ -23,7 +23,7 @@ import {
 } from "../../../src/data/charterTrade.ts";
 import type { CharterBody } from "../../../src/data/charterTypes.ts";
 import type { InvestThesis } from "../../../src/data/types.ts";
-import { convert, type FxRates } from "../../../src/data/fx.ts";
+import { convert, decimalText, type FxRates } from "../../../src/data/fx.ts";
 import { bookHistory, loadCharters, loadDecisions } from "./charter.ts";
 import { json } from "./db.ts";
 
@@ -72,7 +72,7 @@ async function guardrailInputs(
   const snap = (snaps.data ?? [])[0] as
     { closes_30d?: unknown; as_of?: unknown; source?: unknown } | undefined;
   const closes = Array.isArray(snap?.closes_30d)
-    ? (snap!.closes_30d as unknown[]).map(Number).filter(Number.isFinite)
+    ? (snap!.closes_30d as unknown[]).map(decimalText).filter((c): c is string => c !== null)
     : null;
   const published = (news.data ?? [])[0]?.published_at;
   return {

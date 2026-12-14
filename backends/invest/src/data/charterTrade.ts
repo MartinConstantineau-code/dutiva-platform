@@ -12,7 +12,7 @@ import { firedPrecommitment } from "./charterEval.ts";
 import { sleeveOf, tierOf } from "./charterRules.ts";
 import { wordCount } from "./charterSign.ts";
 import { snapshotStale } from "./freshness.ts";
-import { decAdd, decCmp, decDiv, decimalText, decMul } from "./fx.ts";
+import { decAdd, decCmp, decDiv, decimalText, decMul, decRound, decSub } from "./fx.ts";
 
 export { wordCount };
 
@@ -255,7 +255,7 @@ export interface GuardrailContext {
   /** Server-written override rows this calendar month (holder's zone). */
   overridesThisMonth: number;
   /** The symbol's daily closes, oldest first — null when no row stores any. */
-  closes30d: number[] | null;
+  closes30d: (number | string)[] | null;
   snapshotAsOf: string | null;
   snapshotSource: string | null;
   assetClass: string;
@@ -306,19 +306,24 @@ export function guardrailBreaks(input: {
     if (!ctx.closes30d || ctx.closes30d.length < days + 1 || stale || risePct === null) {
       out.push({ key: "momentum_unknown", symbol: sym, days, risePct: risePct ?? 0 });
     } else {
-      const rose =
-        (ctx.closes30d[ctx.closes30d.length - 1] / ctx.closes30d[ctx.closes30d.length - 1 - days] -
-          1) *
-        100;
-      // Exactly the line counts — the epsilon covers float dust only.
-      if (rose + 1e-9 >= risePct)
-        out.push({
-          key: "momentum",
-          symbol: sym,
-          days,
-          risePct,
-          rosePct: Math.round(rose * 100) / 100,
-        });
+      const latest = decimalText(ctx.closes30d[ctx.closes30d.length - 1]);
+      const past = decimalText(ctx.closes30d[ctx.closes30d.length - 1 - days]);
+      if (latest === null || past === null || decCmp(past, "0") <= 0) {
+        out.push({ key: "momentum_unknown", symbol: sym, days, risePct });
+      } else {
+        const rose = decMul(decSub(decDiv(latest, past), "1"), "100");
+        const limit = decimalText(risePct);
+        // Exactly the line counts; nothing below it is dusted across.
+        if (limit !== null && decCmp(rose, limit) >= 0) {
+          out.push({
+            key: "momentum",
+            symbol: sym,
+            days,
+            risePct: limit,
+            rosePct: decRound(rose, 2),
+          });
+        }
+      }
     }
   }
   if (g.headlineHours !== null && ctx.newsAt && !ctx.dealBreaker) {

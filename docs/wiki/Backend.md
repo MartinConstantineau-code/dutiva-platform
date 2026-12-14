@@ -213,7 +213,8 @@ quantities floor by exact integer division. Tally's citation guard may turn
 the text back into a number only to recognize a quoted figure; it is not
 used to compute the call. The out-of-plan trade gate reads the same exact
 marked book: a position at its cost cap stays exactly at it instead of
-crossing through binary floating error. Charter projections and monitor
+crossing through binary floating error; the momentum guardrail likewise
+compares exact closes with no epsilon. Charter projections and monitor
 scoring still carry legacy JSON-number fields; they are not being treated
 as ledger-exact until that representation is migrated.
 

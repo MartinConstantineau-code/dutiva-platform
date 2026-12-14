@@ -352,7 +352,7 @@ export function entryTranches(
   const ma50 = decText(snap.ma50);
   const ma200 = decText(snap.ma200);
   const high = decText(snap.week52High) ?? price;
-  const rsi = snap.rsi14;
+  const rsiText = decimalText(snap.rsi14);
   const reasons: CallReason[] = [];
   const legs: Omit<CallTranche, "amountBase" | "quantity" | "n" | "open">[] = [];
   const trendLine = ma200 ?? ma50;
@@ -371,8 +371,8 @@ export function entryTranches(
       ma200 !== null && decCmp(ma200, twoThirds) < 0
         ? { l: ma200, b: "ma200" as const }
         : { l: twoThirds, b: "two_thirds_of_drop" as const };
-    if (rsi !== null && rsi > STRETCHED_RSI) {
-      reasons.push({ code: "stretched", value: round(rsi, 1), limit: STRETCHED_RSI });
+    if (rsiText !== null && decCmp(rsiText, String(STRETCHED_RSI)) > 0) {
+      reasons.push({ code: "stretched", value: round(rsiText, 1), limit: STRETCHED_RSI });
       below(t2.l, t2.b);
     } else {
       below(price, "last_close");

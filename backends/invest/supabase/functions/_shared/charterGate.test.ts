@@ -445,7 +445,7 @@ Deno.test("momentum fires on the rise exactly and only within its window", async
   body.behaviour.guardrails.maxOutOfPlanPerMonth = null;
   body.behaviour.guardrails.headlineHours = null;
   // days 5, risePct 20 — the Charter's defaults.
-  const snap = (closes: number[]) => ({
+  const snap = (closes: (number | string)[]) => ({
     asset_class: "equity",
     symbol: "NKE",
     closes_30d: closes,
@@ -471,6 +471,31 @@ Deno.test("momentum fires on the rise exactly and only within its window", async
     inputs(),
   );
   assert("log" in g2 && g2.log === null);
+});
+
+Deno.test("momentum never dusts a below-threshold rise over its line", async () => {
+  const body = emptyCharterBody(NOW);
+  body.behaviour.guardrails.maxOutOfPlanPerMonth = null;
+  body.behaviour.guardrails.headlineHours = null;
+  const snap = {
+    asset_class: "equity",
+    symbol: "NKE",
+    // Exactly 19.9999999999...%, just under the 20% line; binary floating
+    // arithmetic plus the old epsilon read it as over the line.
+    closes_30d: ["6.55", "6.55", "6.55", "6.55", "6.55", "7.85999999999345"],
+    as_of: NOW.toISOString(),
+    source: "yahoo",
+  };
+  const gate = await charterGate(
+    sb(tables({ invest_market_snapshots: [snap] }, body)),
+    "u",
+    order(),
+    {},
+    { amount: "0", currency: "CAD" },
+    () => inputs(),
+  );
+  assert("log" in gate);
+  assertEquals(gate.log, null);
 });
 
 Deno.test("a headline in the window refuses; a fired deal-breaker is the exception", async () => {
