@@ -13,6 +13,7 @@ create table if not exists public.portal_erasure_cleanups (
   storage_prefix text not null,
   attempts integer not null default 0 check (attempts >= 0),
   last_error text,
+  sweep_until timestamptz not null default (now() + interval '48 hours'),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -22,7 +23,7 @@ revoke all on public.portal_erasure_cleanups from public, anon, authenticated;
 grant select, insert, update, delete on public.portal_erasure_cleanups to service_role;
 
 comment on table public.portal_erasure_cleanups is
-  'Minimal operational receipts for finishing Wellness media erasure after the atomic account purge; deleted when no bytes remain.';
+  'Minimal operational receipts for finishing Wellness media erasure after the atomic account purge; deleted only after no bytes remain and the post-delete access-token sweep window has closed.';
 
 create or replace function public.erase_member(uid uuid)
 returns void

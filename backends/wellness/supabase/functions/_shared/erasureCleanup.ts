@@ -1,7 +1,8 @@
 /**
  * Wellness media erasure outside Postgres. The database purge commits a
  * minimal portal_erasure_cleanups receipt; these helpers remove the bytes
- * and retire that receipt only when the member prefix is empty.
+ * repeatedly during the post-delete access-token window, then retire the
+ * receipt only when the prefix is empty and that window has closed.
  */
 
 const MEDIA_BUCKET = 'community-media'
@@ -40,14 +41,17 @@ export async function finishWellnessErasureCleanup(
   db: any,
   userId: string,
   attempts = 0,
+  sweepUntil?: string,
 ): Promise<{ ok: boolean; error?: string }> {
   const removed = await removeWellnessMediaPrefix(db, userId)
   if (removed.ok) {
-    const { error } = await db
-      .from('portal_erasure_cleanups')
-      .delete()
-      .eq('erased_user_id', userId)
-    if (error) return { ok: false, error: 'cleanup_receipt_delete_failed' }
+    const windowClosed = sweepUntil != null && Date.parse(sweepUntil) <= Date.now()
+    const query = db.from('portal_erasure_cleanups')
+    const { error } = windowClosed
+      ? await query.delete().eq('erased_user_id', userId)
+      : await query.update({ last_error: null, updated_at: new Date().toISOString() })
+        .eq('erased_user_id', userId)
+    if (error) return { ok: false, error: 'cleanup_receipt_update_failed' }
     return { ok: true }
   }
   await db
@@ -66,7 +70,7 @@ export async function processWellnessErasureCleanups(
 ): Promise<{ pending: number; finished: number; failed: number }> {
   const { data: rows, error } = await db
     .from('portal_erasure_cleanups')
-    .select('erased_user_id,attempts')
+    .select('erased_user_id,attempts,sweep_until')
     .order('created_at', { ascending: true })
     .limit(100)
   if (error) return { pending: 0, finished: 0, failed: 1 }
@@ -77,6 +81,7 @@ export async function processWellnessErasureCleanups(
       db,
       String(row.erased_user_id),
       Number(row.attempts ?? 0),
+      row.sweep_until == null ? undefined : String(row.sweep_until),
     ).catch(() => ({ ok: false }))
     if (done.ok) finished++
     else failed++

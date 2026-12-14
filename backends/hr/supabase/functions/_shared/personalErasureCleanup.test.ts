@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { removePersonalObjects } from './personalErasureCleanup'
+import {
+  finishPersonalErasureCleanup,
+  removePersonalObjects,
+} from './personalErasureCleanup'
 
 function harness({
   buckets = ['support-attachments'],
@@ -61,5 +64,49 @@ describe('personal erasure storage cleanup', () => {
     })
     await expect(removePersonalObjects(h.admin as never, 'support-attachments', 'u1'))
       .resolves.toEqual({ ok: false, removed: 0, error: 'storage_remove_failed' })
+  })
+
+  it('keeps an empty-prefix receipt during the token-tail window and retires it after', async () => {
+    for (const [sweepUntil, expected] of [
+      [new Date(Date.now() + 60_000).toISOString(), 'update'],
+      [new Date(Date.now() - 60_000).toISOString(), 'delete'],
+    ] as const) {
+      const operations: string[] = []
+      const chain = (op: string) => ({
+        eq: () => ({
+          eq: () => {
+            operations.push(op)
+            return Promise.resolve({ error: null })
+          },
+        }),
+      })
+      const admin = {
+        storage: {
+          listBuckets: () =>
+            Promise.resolve({
+              data: [{ id: 'support-attachments', name: 'support-attachments' }],
+              error: null,
+            }),
+          from: () => ({
+            list: () => Promise.resolve({ data: [], error: null }),
+            remove: () => Promise.resolve({ error: null }),
+          }),
+        },
+        from: () => ({
+          update: () => chain('update'),
+          delete: () => chain('delete'),
+        }),
+      }
+      await expect(
+        finishPersonalErasureCleanup(
+          admin as never,
+          'u1',
+          'support-attachments',
+          0,
+          sweepUntil,
+        ),
+      ).resolves.toEqual({ ok: true })
+      expect(operations).toEqual([expected])
+    }
   })
 })

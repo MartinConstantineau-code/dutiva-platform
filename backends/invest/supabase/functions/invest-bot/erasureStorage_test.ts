@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert";
-import { removeStoragePrefix } from "./handler.ts";
+import { finishErasureCleanup, removeStoragePrefix } from "./handler.ts";
 
 function storageClient(entries: Record<string, { id: string | null; name: string }[]>, failRemove = false) {
   const removed: string[][] = [];
@@ -57,4 +57,47 @@ Deno.test("erasure storage: a remove failure is reported as incomplete", async (
   }, true);
   const result = await removeStoragePrefix(harness.client as never, "invest-chat", "chat/u");
   assertEquals(result, { ok: false, removed: 0, error: "storage_remove_failed" });
+});
+
+
+Deno.test("erasure storage: receipt stays through the token-tail window and retires after it", async () => {
+  for (
+    const [sweepUntil, expected] of [
+      [new Date(Date.now() + 60_000).toISOString(), "update"],
+      [new Date(Date.now() - 60_000).toISOString(), "delete"],
+    ] as const
+  ) {
+    const operations: string[] = [];
+    const client = {
+      storage: {
+        from: () => ({
+          list: () => Promise.resolve({ data: [], error: null }),
+          remove: () => Promise.resolve({ error: null }),
+        }),
+      },
+      from: () => ({
+        update: () => ({
+          eq: () => {
+            operations.push("update");
+            return Promise.resolve({ error: null });
+          },
+        }),
+        delete: () => ({
+          eq: () => {
+            operations.push("delete");
+            return Promise.resolve({ error: null });
+          },
+        }),
+      }),
+    };
+    const result = await finishErasureCleanup(
+      client as never,
+      "u",
+      "chat/u",
+      0,
+      sweepUntil,
+    );
+    assertEquals(result, { ok: true });
+    assertEquals(operations, [expected]);
+  }
 });

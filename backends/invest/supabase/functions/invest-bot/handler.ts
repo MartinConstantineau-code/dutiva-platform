@@ -2343,19 +2343,22 @@ export async function removeStoragePrefix(
   return { ok: true, removed: keys.length };
 }
 
-async function finishErasureCleanup(
+export async function finishErasureCleanup(
   sb: SupabaseClient,
   userId: string,
   prefix: string,
   attempts = 0,
+  sweepUntil?: string,
 ): Promise<{ ok: boolean; error?: string }> {
   const removed = await removeStoragePrefix(sb, "invest-chat", prefix);
   if (removed.ok) {
-    const { error } = await sb
-      .from("invest_erasure_cleanups")
-      .delete()
-      .eq("erased_user_id", userId);
-    if (error) return { ok: false, error: "cleanup_receipt_delete_failed" };
+    const windowClosed = sweepUntil != null && Date.parse(sweepUntil) <= Date.now();
+    const query = sb.from("invest_erasure_cleanups");
+    const { error } = windowClosed
+      ? await query.delete().eq("erased_user_id", userId)
+      : await query.update({ last_error: null, updated_at: new Date().toISOString() })
+        .eq("erased_user_id", userId);
+    if (error) return { ok: false, error: "cleanup_receipt_update_failed" };
     return { ok: true };
   }
   await sb
@@ -2376,19 +2379,25 @@ export async function processErasureCleanups(sb: SupabaseClient): Promise<{
 }> {
   const { data: rows, error } = await sb
     .from("invest_erasure_cleanups")
-    .select("erased_user_id,storage_prefix,attempts")
+    .select("erased_user_id,storage_prefix,attempts,sweep_until")
     .order("created_at", { ascending: true })
     .limit(100);
   if (error) return { pending: 0, finished: 0, failed: 1 };
   let finished = 0;
   let failed = 0;
   for (const row of rows ?? []) {
-    const r = row as { erased_user_id?: string; storage_prefix?: string; attempts?: number };
+    const r = row as {
+      erased_user_id?: string;
+      storage_prefix?: string;
+      attempts?: number;
+      sweep_until?: string;
+    };
     const done = await finishErasureCleanup(
       sb,
       String(r.erased_user_id),
       String(r.storage_prefix),
       Number(r.attempts ?? 0),
+      r.sweep_until == null ? undefined : String(r.sweep_until),
     ).catch(() => ({ ok: false }));
     if (done.ok) finished++;
     else failed++;
@@ -2405,7 +2414,10 @@ async function deleteAccount(
   /* Storage is outside the SQL transaction. Remove the known bytes before
      the irreversible account delete, then sweep the deterministic user
      prefix again afterwards: that post-delete sweep catches an attachment
-     uploaded by a concurrent device while the atomic purge was committing. */
+     uploaded by a concurrent device while the atomic purge was committing.
+     The receipt then remains for a 48-hour token-tail window so the sweep
+     can also remove an object written by a still-valid access token after
+     this first successful pass. */
   const firstPass = await removeStoragePrefix(sb, "invest-chat", prefix);
   if (!firstPass.ok) return json({ error: "delete_failed", step: "storage" }, 502);
 

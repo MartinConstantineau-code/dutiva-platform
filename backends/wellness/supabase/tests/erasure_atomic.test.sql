@@ -49,7 +49,8 @@ select pg_temp.ok(
 select pg_temp.ok(
   (select count(*) = 1 from public.portal_erasure_cleanups
     where erased_user_id = '00000000-0000-4000-8000-00000000e701'
-      and storage_prefix = 'member/00000000-0000-4000-8000-00000000e701'),
+      and storage_prefix = 'member/00000000-0000-4000-8000-00000000e701'
+      and sweep_until > now() + interval '47 hours'),
   'erase_member leaves the minimal media-cleanup receipt');
 
 -- A future member-owned user_id table must fail erasure closed until the

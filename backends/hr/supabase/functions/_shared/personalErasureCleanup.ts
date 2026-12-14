@@ -3,7 +3,8 @@ import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 /**
  * Personal storage erasure outside the auth-delete transaction. SQL commits
  * minimal personal_erasure_cleanups receipts; these helpers remove the bytes
- * and retire each receipt only when its uid prefix is empty.
+ * repeatedly during the post-delete access-token window, then retire each
+ * receipt only when its uid prefix is empty and that window has closed.
  */
 
 const PAGE = 100
@@ -66,15 +67,18 @@ export async function finishPersonalErasureCleanup(
   uid: string,
   bucket: string,
   attempts = 0,
+  sweepUntil?: string,
 ): Promise<{ ok: boolean; error?: string }> {
   const removed = await removePersonalObjects(admin, bucket, uid)
   if (removed.ok) {
-    const { error } = await admin
-      .from('personal_erasure_cleanups')
-      .delete()
-      .eq('erased_user_id', uid)
-      .eq('bucket', bucket)
-    if (error) return { ok: false, error: 'cleanup_receipt_delete_failed' }
+    const windowClosed = sweepUntil != null && Date.parse(sweepUntil) <= Date.now()
+    const query = admin.from('personal_erasure_cleanups')
+    const { error } = windowClosed
+      ? await query.delete().eq('erased_user_id', uid).eq('bucket', bucket)
+      : await query.update({ last_error: null, updated_at: new Date().toISOString() })
+        .eq('erased_user_id', uid)
+        .eq('bucket', bucket)
+    if (error) return { ok: false, error: 'cleanup_receipt_update_failed' }
     return { ok: true }
   }
   await admin
@@ -94,7 +98,7 @@ export async function processPersonalErasureCleanups(
 ): Promise<{ pending: number; finished: number; failed: number }> {
   const { data: rows, error } = await admin
     .from('personal_erasure_cleanups')
-    .select('erased_user_id,bucket,attempts')
+    .select('erased_user_id,bucket,attempts,sweep_until')
     .order('created_at', { ascending: true })
     .limit(100)
   if (error) return { pending: 0, finished: 0, failed: 1 }
@@ -106,6 +110,7 @@ export async function processPersonalErasureCleanups(
       String(row.erased_user_id),
       String(row.bucket),
       Number(row.attempts ?? 0),
+      row.sweep_until == null ? undefined : String(row.sweep_until),
     ).catch(() => ({ ok: false }))
     if (done.ok) finished++
     else failed++

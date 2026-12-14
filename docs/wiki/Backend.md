@@ -159,8 +159,10 @@ The post-commit pass sweeps that prefix again, catching a concurrent
 device upload admitted just before the database locks. If storage removal
 still fails the response is `delete_incomplete` with
 `accountDeleted: true`, never success; the durable receipt remains and
-every `run-all` sweep retries it. The receipt is deleted only after the
-storage prefix is empty. A member-facing failure therefore never claims
+every `run-all` sweep retries it for 48 hours after erasure — long enough
+to cover the tail of a still-valid access token on another device — and the
+receipt is deleted only after a final empty sweep once that window closes.
+A member-facing failure therefore never claims
 that bytes or rows are gone when they are not, while the server retains
 exactly the minimum operational state needed to finish the erasure.
 
@@ -182,7 +184,8 @@ The post-commit pass sweeps the media prefix again, catching a concurrent
 device upload admitted just before the database locks. A failure is
 `delete_incomplete` with `accountDeleted: true`, never success; the
 receipt remains and every secret-called `community-moderate` sweep retries
-it. The receipt is deleted only when no bytes remain.
+it. The receipt is likewise kept for the 48-hour post-delete access-token
+window and deleted only after a final empty sweep once it closes.
 
 ## HR/Careers personal erasure
 
@@ -209,8 +212,9 @@ After the Auth commit the endpoint sweeps both deterministic uid storage
 prefixes again, catching a concurrent upload admitted just before the
 database locks. A failure is `delete_incomplete` with
 `accountDeleted: true`, never success. The receipts remain and the daily
-`purge-organizations` worker retries them; each receipt is deleted only
-when its prefix is empty. Organization-owned operational free text follows
+`purge-organizations` worker retries them through the same 48-hour
+post-delete access-token window; each receipt is deleted only after a final
+empty sweep once that window closes. Organization-owned operational free text follows
 the separate legal-retention decision. The native core calls it through
 `hr_delete_account`
 or `careers_delete_account`, then signs out and wipes the device only after

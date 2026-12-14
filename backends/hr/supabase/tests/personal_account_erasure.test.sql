@@ -90,6 +90,7 @@ begin
     where erased_user_id = v_user
       and storage_prefix = v_user::text
       and bucket in ('support-attachments', 'health-journal-images')
+      and sweep_until > now() + interval '47 hours'
   ), 'both minimal storage cleanup receipts commit with auth erasure';
   assert not exists (
     select 1 from public.support_tickets

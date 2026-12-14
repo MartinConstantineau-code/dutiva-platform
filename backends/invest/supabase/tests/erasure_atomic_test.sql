@@ -72,6 +72,7 @@ begin
     select 1 from public.invest_erasure_cleanups
     where erased_user_id = '7e170001-7e17-47e1-87e1-7e1700010001'
       and storage_prefix = 'chat/7e170001-7e17-47e1-87e1-7e1700010001'
+      and sweep_until > now() + interval '47 hours'
   ) then
     raise exception 'durable storage cleanup receipt missing';
   end if;
