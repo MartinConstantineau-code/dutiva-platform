@@ -4459,6 +4459,25 @@ mod tests {
         assert!(phone.wellness().glance("2026-11-20").unwrap().empty);
     }
 
+    #[cfg(feature = "habits")]
+    #[test]
+    fn glance_keeps_distinct_habits_and_excludes_future_days() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let first = phone.wellness().add_habit("Walk").unwrap();
+        let second = phone.wellness().add_habit("Walk").unwrap();
+        for id in [&first, &second] {
+            phone.wellness().set_habit_done(id, "2026-11-11", true).unwrap();
+        }
+        phone.wellness().set_day_mode("2026-11-11", Some("low")).unwrap();
+        phone.wellness().set_day_mode("2026-11-12", Some("low")).unwrap();
+        phone.wellness().set_habit_done(&first, "2026-11-12", true).unwrap();
+        let g = phone.wellness().glance("2026-11-11").unwrap();
+        assert_eq!(g.habit_keeps, vec![("Walk".into(), 1), ("Walk".into(), 1)]);
+        assert_eq!(g.keeps, 2);
+        assert_eq!((g.low_days, g.low_kept), (1, 1));
+    }
+
     #[cfg(feature = "checkin")]
     #[test]
     fn the_glance_still_reads_seven_days_with_twelve_weeks_kept() {

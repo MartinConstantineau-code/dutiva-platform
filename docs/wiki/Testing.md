@@ -362,3 +362,8 @@ dart run tool/gen_pronunciation.dart --check
 dart run tool/gen_crisis.dart --check
 dart run tool/fr_review.dart --check
 ```
+
+The required `core-regressions` job executes the core library tests with
+all product features and the seeded preview when core or Cargo inputs
+change, even when the full local Rust and Flutter runner is not enabled.
+It does not replace the full device, binding and browser release matrix.

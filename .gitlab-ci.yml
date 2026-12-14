@@ -227,6 +227,20 @@ secret-detection-enforce:
     print('secret detection: no findings')
     PY
 
+# Required regression execution for shared core changes, even before a
+# local full-platform runner is provisioned.
+core-regressions:
+  stage: gates
+  image: rust:1.100.1
+  rules:
+  - changes:
+    - .gitlab-ci.yml
+    - Cargo.toml
+    - Cargo.lock
+    - core/**/*
+  script:
+  - cargo test --locked -p dutiva-core --features all-products,preview --lib
+
 # The full gates, on the project's own runner (no CI minutes). The runner
 # is a shell executor on the WSL machine with the README's toolchain, so
 # these jobs use what is installed there rather than an image.

@@ -1319,11 +1319,11 @@ impl InvestCoreRef<'_> {
                 (Some(row), Some(tomb)) => Some(if server_wins(&tomb, &row)? { tomb } else { row }),
                 (row, tomb) => row.or(tomb),
             };
-            if let Some(stamp) = server_stamp {
-                if server_wins(&stamp, &op.write_at)? {
-                    self.db().row_op_done(op.seq)?;
-                    continue;
-                }
+            if let Some(stamp) = server_stamp
+                && server_wins(&stamp, &op.write_at)?
+            {
+                self.db().row_op_done(op.seq)?;
+                continue;
             }
 
             self.db().row_op_attempted(op.seq)?;
@@ -2331,6 +2331,14 @@ mod tests {
         assert!(store.replace_trades(&bad).is_err());
         let v = store.trades_view(at("2026-11-20T10:00:00Z")).unwrap();
         assert_eq!(v.waiting[0].quantity, "10");
+    }
+
+    #[test]
+    fn csv_fields_escape_delimiters_and_quotes() {
+        assert_eq!(csv_field("plain"), "plain");
+        assert_eq!(csv_field("a,b"), "\"a,b\"");
+        assert_eq!(csv_field("a\"b"), "\"a\"\"b\"");
+        assert_eq!(csv_field("a\nb"), "\"a\nb\"");
     }
 
     #[test]

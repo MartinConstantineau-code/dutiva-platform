@@ -176,6 +176,21 @@ mod tests {
     }
 
     #[test]
+    fn a_busy_wal_checkpoint_refuses_the_snapshot() {
+        let path = temp("busy");
+        let writer = Store::open(&path, &KEY).unwrap();
+        writer.conn.execute_batch("CREATE TABLE t (v TEXT); INSERT INTO t VALUES ('a');").unwrap();
+        let reader = Store::open(&path, &KEY).unwrap();
+        reader.conn.execute_batch("BEGIN;").unwrap();
+        let _: String = reader.conn.query_row("SELECT v FROM t", [], |r| r.get(0)).unwrap();
+        writer.conn.execute_batch("INSERT INTO t VALUES ('b');").unwrap();
+        writer.conn.busy_timeout(std::time::Duration::ZERO).unwrap();
+        assert!(writer.at_rest().is_err());
+        reader.conn.execute_batch("ROLLBACK;").unwrap();
+        assert!(writer.at_rest().is_ok());
+    }
+
+    #[test]
     fn a_restore_never_writes_over_a_vault_already_there() {
         let path = temp("there");
         let store = Store::open(&path, &KEY).unwrap();
