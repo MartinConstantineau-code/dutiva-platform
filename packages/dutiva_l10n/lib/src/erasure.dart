@@ -8,6 +8,6 @@ abstract final class ErasureText {
   /// cleanup. Never used before that state is established.
   static const serverFinishing = Msg(
     'Your account is closed. Some files still need to be deleted on the server. Dutiva will keep working on that; you do not need to try again.',
-    'Votre compte est fermé. Certains fichiers doivent encore être supprimés du serveur. Dutiva poursuivra ce travail ; vous n’avez pas à réessayer.',
+    'Votre compte est fermé. Certains fichiers doivent encore être supprimés du serveur. Dutiva poursuivra ce travail; vous n’avez pas à réessayer.',
   ); // [FR self-authored]
 }
