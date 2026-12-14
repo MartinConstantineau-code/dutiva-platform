@@ -1725,26 +1725,26 @@ impl Remote for Supabase {
         };
         if e.deleted {
             embed("revoke");
-            return self.delete_where(
-                access_token,
-                &format!(
-                    "/rest/v1/portal_journal_entries?id=eq.{}",
-                    query_value(&e.id)
-                ),
-            );
         }
         let (status, body) = self.write(
             false,
-            "/rest/v1/portal_journal_entries?on_conflict=id",
+            "/rest/v1/rpc/portal_journal_sync_write",
             access_token,
             &json!({
-                "id": e.id, "body": e.body, "shared_with_mira_at": e.shared_at,
-                "created_at": e.created_at, "local_day": e.local_day,
-                "updated_at": e.updated_at,
+                "p_operation_id": e.operation_id,
+                "p_entry_id": e.id,
+                "p_body": e.body,
+                "p_shared_at": e.shared_at,
+                "p_created_at": e.created_at,
+                "p_local_day": e.local_day,
+                "p_deleted": e.deleted,
             }),
-            Some("resolution=merge-duplicates,return=minimal"),
+            None,
         )?;
         write_status_any(status, &body)?;
+        if e.deleted {
+            return Ok(());
+        }
         if e.embed {
             // The page keeps when it was shared (`shared_at`); the action
             // follows what Mira may read now (the choice, and the

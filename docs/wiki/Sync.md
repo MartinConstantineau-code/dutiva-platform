@@ -331,18 +331,27 @@ After the guide, a Wellness sync sends and pulls, in order
   tick taken back a delete. Pull: every habit, archived ones included —
   another device needs the archived row to keep a past day's habit name —
   and the last 14 days of ticks.
-- **Journal pages:** an upsert by id on `portal_journal_entries` with the
-  words, `shared_with_mira_at` and the immutable `local_day` captured when
-  the page was written; when the sharing changed (or a shared page was
-  edited) the push then calls `portal-embed` to index or revoke it. A
-  delete revokes, then deletes the row. Pull: every page. Rows written
-  before `local_day` existed keep it null rather than inventing a date.
+- **Journal pages:** `portal_journal_sync_write` admits the page's words,
+  `shared_with_mira_at` and immutable `local_day` with a durable operation
+  UUID. The server assigns `updated_at` and `sync_revision`; device clocks
+  are never compared. A delete is final: the same admission writes the
+  server tombstone, and a later upsert is refused. If the first response is
+  lost, retrying the operation returns its durable receipt instead of
+  applying the write a second time. When sharing changed (or a shared page
+  was edited) the push then calls `portal-embed` to index or revoke it. A
+  delete revokes before admission. Pull: every page. Rows written before
+  `local_day` existed keep it null rather than inventing a date.
 - **Record items:** an upsert by id on `portal_health_items` (the note as
   `detail.note`); a removal deletes the row. Pull: every item.
 
 Each is queued by revision; a refusal is kept on the device, and what the
-device still holds is never overwritten by the pull. The Sunday letter is
-not queued: it is read, and on a Sunday written, online
+device still holds is never overwritten by the pull. Journal rows also carry
+the operation UUID for the revision currently waiting. During the journal
+client cutover, legacy direct PostgREST writes remain possible; server-side
+triggers replace caller-supplied stamps/revisions and write delete
+tombstones, but older clients do not provide the lost-response guarantee
+until they run the release containing the server-ordered operation. The
+Sunday letter is not queued: it is read, and on a Sunday written, online
 (`portal_mira_letters`), and kept on the device once seen.
 
 Mira's conversation, the exercises and paths, and the community are not

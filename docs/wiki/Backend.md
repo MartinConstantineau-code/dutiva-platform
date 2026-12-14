@@ -321,9 +321,10 @@ before touching the account when that fails. Migration
 `20261214000100_atomic_member_erasure.sql` makes `erase_member` the whole
 database boundary (with its 20261214000200 operation receipt): it locks the member and community tables, refuses any
 unknown public table carrying `user_id` as a schema gap (the bot-account
-identity column is the recorded exception), deletes member rows and the
-`auth.users` identity together, verifies the member-keyed and community
-relationship rows are gone, and commits only a minimal
+identity column is the recorded exception), deletes member rows and journal
+sync metadata and the `auth.users` identity together, verifies the
+member-keyed and community relationship rows are gone, and commits only a
+minimal
 `portal_erasure_cleanups` receipt naming the media prefix.
 
 The post-commit pass sweeps the media prefix again, catching a concurrent
@@ -531,10 +532,10 @@ As of 2026-12-06:
 
 From ADR-0001, section 3:
 
-- **Generic sync endpoints** for change-feed reads and batched upserts
-  under RLS, with server-side conflict rules for server-owned rows. The
-  general row-level replication model is still not built; current sync is
-  feature-specific.
+- **Generic sync endpoint rollout** beyond the implemented slices. Invest's
+  first member-owned row tables and Wellness journal pages now admit writes
+  through server-ordered idempotent RPCs; the remaining feature-specific
+  sync surfaces still need the same treatment or an explicit replacement.
 - **Native push activation**: founder-set Apple/Firebase secrets, the
   Android client Firebase dart-defines, iOS signing-capability
   verification and a live wake on Android/iOS hardware. Token registration

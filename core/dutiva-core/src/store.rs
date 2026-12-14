@@ -19,7 +19,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::error::{CoreError, Result};
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 50;
+const SCHEMA_VERSION: i64 = 51;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -167,6 +167,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0049_row_sync_operation_ids.sql"),
     // 50 — member-local journal days (journal.rs)
     include_str!("migrations/0050_journal_local_days.sql"),
+    // 51 — durable client operation identities for journal sync
+    include_str!("migrations/0051_journal_sync_operation_ids.sql"),
 ];
 
 /// An open, unlocked database.

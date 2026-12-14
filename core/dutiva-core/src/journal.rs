@@ -51,6 +51,8 @@ pub struct JournalPush {
     pub local_day: Option<String>,
     /// RFC 3339.
     pub updated_at: String,
+    /// Durable idempotence identity for this exact revision.
+    pub operation_id: String,
     /// Deleted: the server drops it.
     pub deleted: bool,
     /// Whether Mira may read it now: the member's choice, and the
@@ -125,26 +127,41 @@ pub fn letter_week_key(day: Date) -> String {
     format!("{year}-W{week:02}")
 }
 
+/// SQL generating one UUID-shaped unique identity per row, for queued rows
+/// pulled before local operation identities existed. It is evaluated once and stored before
+/// the first server call; retries never generate it again.
+const SQLITE_NEW_UUID: &str = "lower(
+  substr(hex(randomblob(4)), 1, 8) || '-' ||
+  substr(hex(randomblob(2)), 1, 4) || '-' ||
+  substr(hex(randomblob(2)), 1, 4) || '-' ||
+  substr(hex(randomblob(2)), 1, 4) || '-' ||
+  substr(hex(randomblob(6)), 1, 12)
+)";
+
 impl Store {
     fn add_entry(&self, body: &str) -> Result<String> {
         let id = Uuid::new_v4().to_string();
+        let operation_id = Uuid::new_v4().to_string();
         let now = stamp(OffsetDateTime::now_utc());
         let local_day = crate::member_zone::local_day_now();
         self.conn.execute(
-            "INSERT INTO journal_entries (id, body, created_at, local_day, updated_at, revision)
-             VALUES (?1, ?2, ?3, ?4, ?3, 1)",
-            params![id, body, now, local_day],
+            "INSERT INTO journal_entries
+               (id, body, created_at, local_day, updated_at, revision, sync_op_id)
+             VALUES (?1, ?2, ?3, ?4, ?3, 1, ?5)",
+            params![id, body, now, local_day, operation_id],
         )?;
         Ok(id)
     }
 
     fn change_entry(&self, id: &str, set: &str, value: &dyn rusqlite::ToSql) -> Result<()> {
+        let operation_id = Uuid::new_v4().to_string();
         let n = self.conn.execute(
             &format!(
-                "UPDATE journal_entries SET {set}, revision = revision + 1, error = NULL
+                "UPDATE journal_entries SET {set}, revision = revision + 1, error = NULL,
+                   sync_op_id = ?3
                  WHERE id = ?1 AND deleted = 0"
             ),
-            params![id, value],
+            params![id, value, operation_id],
         )?;
         if n == 0 {
             return Err(CoreError::InvalidCheckin);
@@ -153,10 +170,21 @@ impl Store {
     }
 
     fn queued_entries(&self) -> Result<Vec<Queued<JournalPush>>> {
+        // Rows pulled from the server have no operation identity until the
+        // member changes them. Assign and persist one before the first send;
+        // a lost response then retries the same admission rather than making
+        // a new one.
+        self.conn.execute(
+            &format!(
+                "UPDATE journal_entries SET sync_op_id = {SQLITE_NEW_UUID}
+                 WHERE revision > sent AND error IS NULL AND sync_op_id IS NULL"
+            ),
+            [],
+        )?;
         let may_read = self.journey_allowed("journal")?;
         self.conn
             .prepare(
-                "SELECT revision, id, body, shared_at, created_at, local_day, updated_at, deleted, embed
+                "SELECT revision, id, body, shared_at, created_at, local_day, updated_at, sync_op_id, deleted, embed
                  FROM journal_entries WHERE revision > sent AND error IS NULL
                  ORDER BY created_at, id",
             )?
@@ -171,9 +199,10 @@ impl Store {
                         created_at: r.get(4)?,
                         local_day: r.get(5)?,
                         updated_at: r.get(6)?,
-                        deleted: r.get(7)?,
+                        operation_id: r.get(7)?,
+                        deleted: r.get(8)?,
                         mira_may_read: shared_at.is_some() && may_read,
-                        embed: r.get(8)?,
+                        embed: r.get(9)?,
                     },
                 })
             })?

@@ -877,6 +877,14 @@ mod tests {
         /// writes next.
         #[cfg(feature = "journal")]
         journal: Mutex<std::collections::BTreeMap<String, crate::journal::JournalPush>>,
+        /// Apply the next journal write, then drop its response.
+        #[cfg(feature = "journal")]
+        journal_drop_response: Mutex<bool>,
+        /// Durable journal operation receipts and delete-final tombstones.
+        #[cfg(feature = "journal")]
+        journal_ops: Mutex<std::collections::BTreeSet<String>>,
+        #[cfg(feature = "journal")]
+        journal_tombs: Mutex<std::collections::BTreeSet<String>>,
         #[cfg(feature = "journal")]
         record: Mutex<std::collections::BTreeMap<String, crate::record::RecordPush>>,
         #[cfg(feature = "journal")]
@@ -1932,25 +1940,51 @@ mod tests {
         #[cfg(feature = "journal")]
         fn push_journal_entry(&self, _: &str, e: &crate::journal::JournalPush) -> Result<()> {
             let mut rows = self.0.journal.lock().unwrap();
-            if e.deleted {
-                self.0
-                    .embeds
-                    .lock()
-                    .unwrap()
-                    .push(("revoke".into(), e.id.clone()));
-                rows.remove(&e.id);
-                return Ok(());
+            let drop_response =
+                std::mem::replace(&mut *self.0.journal_drop_response.lock().unwrap(), false);
+            let applied =
+                (|rows: &mut std::collections::BTreeMap<String, crate::journal::JournalPush>| {
+                    if self.0.journal_ops.lock().unwrap().contains(&e.operation_id) {
+                        return Ok(());
+                    }
+                    if e.deleted {
+                        self.0
+                            .embeds
+                            .lock()
+                            .unwrap()
+                            .push(("revoke".into(), e.id.clone()));
+                        rows.remove(&e.id);
+                        self.0.journal_tombs.lock().unwrap().insert(e.id.clone());
+                        self.0
+                            .journal_ops
+                            .lock()
+                            .unwrap()
+                            .insert(e.operation_id.clone());
+                        return Ok(());
+                    }
+                    if self.0.journal_tombs.lock().unwrap().contains(&e.id) {
+                        return Err(CoreError::Rejected("journal_entry_deleted".into()));
+                    }
+                    rows.insert(e.id.clone(), e.clone());
+                    self.0
+                        .journal_ops
+                        .lock()
+                        .unwrap()
+                        .insert(e.operation_id.clone());
+                    if e.embed {
+                        let action = if e.mira_may_read { "index" } else { "revoke" };
+                        self.0
+                            .embeds
+                            .lock()
+                            .unwrap()
+                            .push((action.into(), e.id.clone()));
+                    }
+                    Ok(())
+                })(&mut rows);
+            if applied.is_ok() && drop_response {
+                return Err(CoreError::Offline);
             }
-            rows.insert(e.id.clone(), e.clone());
-            if e.embed {
-                let action = if e.mira_may_read { "index" } else { "revoke" };
-                self.0
-                    .embeds
-                    .lock()
-                    .unwrap()
-                    .push((action.into(), e.id.clone()));
-            }
-            Ok(())
+            applied
         }
 
         #[cfg(feature = "journal")]
@@ -4655,6 +4689,35 @@ mod tests {
 
     #[cfg(feature = "journal")]
     #[test]
+    fn a_lost_journal_write_response_does_not_resurrect_after_a_delete() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let page = phone
+            .wellness()
+            .add_journal_entry("Before the network dropped")
+            .unwrap();
+
+        *fake.journal_drop_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        assert!(fake.journal.lock().unwrap().contains_key(&page));
+        *fake.journal_drop_response.lock().unwrap() = false;
+
+        laptop.sync().unwrap();
+        laptop.wellness().delete_journal_entry(&page).unwrap();
+        laptop.sync().unwrap();
+        assert!(!fake.journal.lock().unwrap().contains_key(&page));
+
+        phone.sync().unwrap();
+        assert!(
+            !fake.journal.lock().unwrap().contains_key(&page),
+            "the retried original admission must not apply again after the delete"
+        );
+        assert_eq!(phone.wellness().journal_entries().unwrap(), Vec::new());
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
     fn your_days_carry_the_journal_on_the_members_own_day() {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
@@ -6510,7 +6573,7 @@ mod tests {
         );
         let g = core.invest().save_goal(&goal).unwrap();
         let (_, sent_goal) = fake.own_writes.lock().unwrap().last().cloned().unwrap();
-        assert_eq!(sent_goal["target"], "50000");
+        assert_eq!(sent_goal["target"], serde_json::json!(50000));
         let v = core.invest().checkups("en", now).unwrap();
         let made = v.goals.iter().find(|x| x.id == g).unwrap();
         assert_eq!(
@@ -6916,7 +6979,7 @@ mod tests {
         let (_, sent) = fake.own_writes.lock().unwrap().last().cloned().unwrap();
         assert_eq!(sent["rules"][0]["type"], "signal");
         assert_eq!(sent["rules"][0]["severity"], "alert");
-        assert_eq!(sent["rules"][0]["value"], "-5");
+        assert_eq!(sent["rules"][0]["value"], serde_json::json!(-5));
         assert_eq!(sent["rules"][1]["value2"], "200.5");
         assert!(sent["rules"][0].get("value2").is_none());
         assert_eq!(

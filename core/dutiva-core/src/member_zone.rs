@@ -56,6 +56,7 @@ pub(crate) fn year_at_unix_nanos(unix_nanos: i128, zone: &TimeZone) -> Option<i3
 
 #[cfg(test)]
 mod tests {
+    #[cfg(feature = "trades")]
     use super::*;
 
     #[cfg(feature = "trades")]
