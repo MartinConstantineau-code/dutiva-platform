@@ -432,10 +432,11 @@ fn checked(f: &FieldSpec, raw: Option<&str>) -> Result<Value> {
         Field::Date => Value::String(day(Some(v.to_owned()))?.unwrap_or_default()),
         Field::Whole => Value::from(v.parse::<u32>().map_err(|_| invalid("bad_number"))?),
         Field::Money => {
-            let d: Decimal = v
-                .replace([' ', ','], "")
-                .parse()
-                .map_err(|_| invalid("bad_number"))?;
+            let raw = v.strip_prefix('$').unwrap_or(v).trim();
+            let normalized = crate::money::normalize_member_number(raw, false)
+                .ok_or_else(|| invalid("bad_number"))?;
+            let d = crate::money::parse_decimal_exact(&normalized)
+                .ok_or_else(|| invalid("bad_number"))?;
             if d.is_sign_negative() || d.scale() > 2 {
                 return Err(invalid("bad_number"));
             }
@@ -630,6 +631,14 @@ mod tests {
         assert_eq!(
             checked(&money, Some("62 400.5")).unwrap(),
             Value::String("62400.50".into())
+        );
+        assert_eq!(
+            checked(&money, Some("62 400,50")).unwrap(),
+            Value::String("62400.50".into())
+        );
+        assert_eq!(
+            checked(&money, Some("1,23")).unwrap(),
+            Value::String("1.23".into())
         );
         assert!(checked(&money, Some("-1")).is_err());
         assert!(checked(&money, Some("1.234")).is_err());

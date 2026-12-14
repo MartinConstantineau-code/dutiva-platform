@@ -30,7 +30,6 @@
 //! client-generated id. Orders' verdicts remain the server's.
 
 use std::collections::HashMap;
-use std::str::FromStr;
 
 use rusqlite::{Connection, OptionalExtension, params};
 use rust_decimal::{Decimal, RoundingStrategy};
@@ -408,14 +407,14 @@ fn iso(t: OffsetDateTime) -> String {
 }
 
 fn dec(s: &str) -> Option<Decimal> {
-    Decimal::from_str(s.trim()).ok()
+    crate::money::parse_decimal_exact(s.trim())
 }
 
 /// A number the holder typed: positive, through the shared strict
 /// member-decimal conversion. Ambiguous grouping is never guessed.
 fn typed_number(input: &str) -> Option<Decimal> {
     let s = crate::money::normalize_member_number(input, true)?;
-    let v = Decimal::from_str(&s).ok()?;
+    let v = crate::money::parse_decimal_exact(&s)?;
     (v > Decimal::ZERO && v <= Decimal::from(MAX_NUMBER)).then(|| v.normalize())
 }
 
@@ -483,7 +482,7 @@ fn shocks_of(v: &Value) -> Vec<Shock> {
                 let pct = pct
                     .as_str()
                     .and_then(dec)
-                    .or_else(|| Decimal::from_str(&pct.to_string()).ok())?;
+                    .or_else(|| crate::money::parse_decimal_exact(&pct.to_string()))?;
                 let fx = s.get("kind").and_then(Value::as_str) == Some("fx");
                 Some(Shock {
                     symbol,
@@ -535,7 +534,7 @@ fn break_of(v: &Value) -> TradeBreak {
     };
     let pct = |k: &str| {
         v.get(k)
-            .and_then(|x| Decimal::from_str(&x.to_string()).ok())
+            .and_then(|x| crate::money::parse_decimal_exact(&x.to_string()))
             .map(signed_pct)
     };
     TradeBreak {
@@ -2047,9 +2046,9 @@ impl InvestCoreRef<'_> {
                 let Some(symbol) = m.subject.as_deref() else {
                     continue;
                 };
-                let (Some(share), Ok(limit)) = (
-                    m.now.as_deref().and_then(|n| Decimal::from_str(n).ok()),
-                    Decimal::from_str(&m.limit),
+                let (Some(share), Some(limit)) = (
+                    m.now.as_deref().and_then(dec),
+                    crate::money::parse_decimal_exact(&m.limit),
                 ) else {
                     continue;
                 };
@@ -2060,7 +2059,7 @@ impl InvestCoreRef<'_> {
                     .holdings
                     .iter()
                     .filter(|h| h.symbol == symbol)
-                    .filter_map(|h| Some((h, Decimal::from_str(&h.quantity).ok()?)))
+                    .filter_map(|h| Some((h, dec(&h.quantity)?)))
                     .max_by(|a, b| a.1.cmp(&b.1))
                 else {
                     continue;
@@ -2154,6 +2153,7 @@ impl InvestCoreRef<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::str::FromStr;
     fn order(id: &str, status: &str, created: &str) -> ServerOrder {
         ServerOrder {
             id: id.into(),
@@ -2394,6 +2394,12 @@ mod tests {
         // The ceiling is allowed, one cent past it is not.
         assert!(typed_number("1000000000000").is_some());
         assert_eq!(typed_number("1000000000000.01"), None);
+        assert_eq!(typed_number("0.12345678901234567890123456789"), None);
+        assert_eq!(
+            typed_number("0.1234567890123456789012345678").map(|v| v.to_string()),
+            Some("0.1234567890123456789012345678".into())
+        );
+        assert_eq!(dec("150.123456789012345678901234567"), None);
         assert_eq!(typed_number(""), None);
         assert_eq!(typed_number("abc"), None);
         assert!(matches!(

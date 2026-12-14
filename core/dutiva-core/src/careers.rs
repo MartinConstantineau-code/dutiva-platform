@@ -17,8 +17,6 @@
 //! facets, sort and salary floor are the web board's. Salaries stay
 //! decimal text (rule 6).
 
-use std::str::FromStr;
-
 use rusqlite::{OptionalExtension, params};
 use rust_decimal::Decimal;
 use serde_json::{Value, json};
@@ -385,12 +383,12 @@ pub fn clean_profile(p: CareersProfile) -> Result<CareersProfile> {
 
 fn decimal_text(v: &Value) -> Option<String> {
     match v {
-        Value::String(x) => Decimal::from_str(x.trim())
-            .ok()
-            .map(|d| d.normalize().to_string()),
-        Value::Number(n) => Decimal::from_str(&n.to_string())
-            .ok()
-            .map(|d| d.normalize().to_string()),
+        Value::String(x) => {
+            crate::money::parse_decimal_exact(x.trim()).map(|d| d.normalize().to_string())
+        }
+        Value::Number(n) => {
+            crate::money::parse_decimal_exact(&n.to_string()).map(|d| d.normalize().to_string())
+        }
         _ => None,
     }
 }
@@ -462,7 +460,7 @@ pub fn workplace(location: &str, employment: &str) -> &'static str {
 /// maximum, else its minimum, an hourly rate at 2,080 hours.
 fn annual_ceiling(p: &CareersPosting) -> Option<Decimal> {
     let top = p.salary_max.as_ref().or(p.salary_min.as_ref())?;
-    let top = Decimal::from_str(top).ok()?;
+    let top = crate::money::parse_decimal_exact(top)?;
     Some(if p.salary_period == "hour" {
         top * Decimal::from(HOURS_A_YEAR)
     } else {

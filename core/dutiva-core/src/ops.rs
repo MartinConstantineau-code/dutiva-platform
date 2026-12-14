@@ -42,7 +42,6 @@
 //! to the person's own mail as a `mailto:`).
 
 use std::fmt::Write as _;
-use std::str::FromStr;
 
 use rusqlite::{OptionalExtension, params};
 use rust_decimal::Decimal;
@@ -913,7 +912,7 @@ pub(crate) fn money_opt(value: Option<&str>, sign: OpsSign) -> Result<Option<Str
 /// An amount as an exact decimal (a stored one; zero for none or junk).
 pub(crate) fn decimal(value: Option<&str>) -> Decimal {
     value
-        .and_then(|v| Decimal::from_str(v.trim()).ok())
+        .and_then(|v| crate::money::parse_decimal_exact(v.trim()))
         .unwrap_or_default()
 }
 

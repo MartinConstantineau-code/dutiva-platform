@@ -63,7 +63,7 @@ fn canonical_decimal_input(input: &str) -> Option<String> {
 /// 96-bit coefficient with at most 28 fractional places; text outside that
 /// representation is malformed for Dutiva, never rounded into a nearby
 /// number.
-fn parse_decimal_exact(input: &str) -> Option<Decimal> {
+pub(crate) fn parse_decimal_exact(input: &str) -> Option<Decimal> {
     let input = input.trim();
     let canonical = canonical_decimal_input(input)?;
     let parsed = Decimal::from_str(input).ok()?;

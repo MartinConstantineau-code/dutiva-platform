@@ -23,7 +23,6 @@
 //! publishes outside the desk.
 
 use std::fmt::Write as _;
-use std::str::FromStr;
 
 use rusqlite::{OptionalExtension, params};
 use rust_decimal::Decimal;
@@ -146,14 +145,14 @@ where
     match value {
         None | Some(Value::Null) => Ok(None),
         Some(Value::String(s)) if s.trim().is_empty() => Ok(None),
-        Some(Value::String(s)) => Decimal::from_str(s.trim())
+        Some(Value::String(s)) => crate::money::parse_decimal_exact(s.trim())
             .map(crate::money::to_wire)
             .map(Some)
-            .map_err(|_| D::Error::custom("bad_decimal")),
-        Some(Value::Number(n)) => Decimal::from_str(&n.to_string())
+            .ok_or_else(|| D::Error::custom("bad_decimal")),
+        Some(Value::Number(n)) => crate::money::parse_decimal_exact(&n.to_string())
             .map(crate::money::to_wire)
             .map(Some)
-            .map_err(|_| D::Error::custom("bad_decimal")),
+            .ok_or_else(|| D::Error::custom("bad_decimal")),
         Some(_) => Err(D::Error::custom("bad_decimal")),
     }
 }
