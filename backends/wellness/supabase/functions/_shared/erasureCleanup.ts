@@ -42,17 +42,21 @@ export async function finishWellnessErasureCleanup(
   userId: string,
   attempts = 0,
   sweepUntil?: string,
-): Promise<{ ok: boolean; error?: string }> {
+  beforeRetire?: () => Promise<boolean>,
+): Promise<{ ok: boolean; error?: string; retired?: boolean }> {
   const removed = await removeWellnessMediaPrefix(db, userId)
   if (removed.ok) {
     const windowClosed = sweepUntil != null && Date.parse(sweepUntil) <= Date.now()
+    if (windowClosed && beforeRetire != null && !(await beforeRetire())) {
+      return { ok: false, error: 'cleanup_operation_update_failed' }
+    }
     const query = db.from('portal_erasure_cleanups')
     const { error } = windowClosed
       ? await query.delete().eq('erased_user_id', userId)
       : await query.update({ last_error: null, updated_at: new Date().toISOString() })
         .eq('erased_user_id', userId)
     if (error) return { ok: false, error: 'cleanup_receipt_update_failed' }
-    return { ok: true }
+    return { ok: true, retired: windowClosed }
   }
   await db
     .from('portal_erasure_cleanups')
@@ -82,6 +86,13 @@ export async function processWellnessErasureCleanups(
       String(row.erased_user_id),
       Number(row.attempts ?? 0),
       row.sweep_until == null ? undefined : String(row.sweep_until),
+      async () => {
+        const { error: operationError } = await db
+          .from('portal_erasure_operations')
+          .update({ status: 'complete', updated_at: new Date().toISOString() })
+          .eq('erased_user_id', String(row.erased_user_id))
+        return operationError == null
+      },
     ).catch(() => ({ ok: false }))
     if (done.ok) finished++
     else failed++

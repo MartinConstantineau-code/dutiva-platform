@@ -27,9 +27,13 @@ export async function finishOpsErasureCleanup(
   bucket: string,
   keys: string[],
   attempts = 0,
+  beforeRetire?: () => Promise<boolean>,
 ): Promise<{ ok: boolean; error?: string }> {
   const removed = await removeExactStorageKeys(admin, bucket, keys)
   if (removed.ok) {
+    if (beforeRetire != null && !(await beforeRetire())) {
+      return { ok: false, error: 'cleanup_operation_update_failed' }
+    }
     const { error } = await admin
       .from('ops_erasure_cleanups')
       .delete()
@@ -67,6 +71,13 @@ export async function processOpsErasureCleanups(
       String(row.bucket ?? 'helm-chat-attachments'),
       keys,
       Number(row.attempts ?? 0),
+      async () => {
+        const { error: operationError } = await admin
+          .from('ops_erasure_operations')
+          .update({ status: 'complete', updated_at: new Date().toISOString() })
+          .eq('erased_user_id', String(row.erased_user_id))
+        return operationError == null
+      },
     ).catch(() => ({ ok: false }))
     if (done.ok) finished++
     else failed++

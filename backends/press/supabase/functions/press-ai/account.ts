@@ -64,13 +64,14 @@ async function finishTrackedCleanup(
   keys: string[],
   operationId: string | null,
 ) {
-  const done = await finishPressErasureCleanup(deps.admin, uid, bucket, keys)
-  if (!done.ok || operationId == null) return done
-  const { error } = await deps.admin
-    .from('press_erasure_operations')
-    .update({ status: 'complete', updated_at: new Date().toISOString() })
-    .eq('operation_id', operationId)
-  return error ? { ok: false, error: 'cleanup_operation_update_failed' } : done
+  return await finishPressErasureCleanup(deps.admin, uid, bucket, keys, 0, async () => {
+    if (operationId == null) return true
+    const { error } = await deps.admin
+      .from('press_erasure_operations')
+      .update({ status: 'complete', updated_at: new Date().toISOString() })
+      .eq('operation_id', operationId)
+    return error == null
+  })
 }
 
 export async function resumePressErasure(

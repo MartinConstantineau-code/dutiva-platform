@@ -9,7 +9,7 @@ function query(rows: Row[], table: string, updates: Row[]) {
     select: () => q,
     eq: () => q,
     maybeSingle: () =>
-      Promise.resolve({ data: rows.find((r) => r.operation_id != null) ?? null, error: null }),
+      Promise.resolve({ data: rows[0] ?? null, error: null }),
     update: (values: Row) => {
       state.values = values
       updates.push({ table, ...values })
@@ -27,7 +27,11 @@ function query(rows: Row[], table: string, updates: Row[]) {
   return q
 }
 
-Deno.test('portal-account recovers a lost erasure response with only its operation id', async () => {
+async function lostResponseResult(sweepUntil: string): Promise<{
+  status: number
+  body: unknown
+  updates: Row[]
+}> {
   const userId = '00000000-0000-4000-8000-000000000001'
   const operationId = '00000000-0000-4000-8000-0000000000aa'
   const operations = [{ operation_id: operationId, erased_user_id: userId, status: 'account_deleted' }]
@@ -35,7 +39,11 @@ Deno.test('portal-account recovers a lost erasure response with only its operati
   const db = {
     auth: { getUser: () => Promise.resolve({ data: { user: null }, error: { message: 'gone' } }) },
     from: (table: string) => {
-      const rows = table === 'portal_erasure_operations' ? operations : []
+      const rows = table === 'portal_erasure_operations'
+        ? operations
+        : table === 'portal_erasure_cleanups'
+        ? [{ erased_user_id: userId, sweep_until: sweepUntil }]
+        : []
       return query(rows, table, updates)
     },
     rpc: () => Promise.resolve({ data: null, error: null }),
@@ -56,11 +64,25 @@ Deno.test('portal-account recovers a lost erasure response with only its operati
     }),
     createDbClient as never,
   )
+  return { status: res.status, body: await res.json(), updates }
+}
 
-  assertEquals(res.status, 200)
-  assertEquals(await res.json(), { deleted: true, replayed: true })
+Deno.test('portal-account lost-response recovery stays internally incomplete during the token-tail window', async () => {
+  const result = await lostResponseResult(new Date(Date.now() + 60_000).toISOString())
+  assertEquals(result.status, 200)
+  assertEquals(result.body, { deleted: true, replayed: true })
   assertEquals(
-    updates.some((u) => u.table === 'portal_erasure_operations' && u.status === 'complete'),
+    result.updates.some((u) => u.table === 'portal_erasure_operations' && u.status === 'complete'),
+    false,
+  )
+})
+
+Deno.test('portal-account operation completion waits for the closed token-tail window', async () => {
+  const result = await lostResponseResult(new Date(Date.now() - 60_000).toISOString())
+  assertEquals(result.status, 200)
+  assertEquals(result.body, { deleted: true, replayed: true })
+  assertEquals(
+    result.updates.some((u) => u.table === 'portal_erasure_operations' && u.status === 'complete'),
     true,
   )
 })

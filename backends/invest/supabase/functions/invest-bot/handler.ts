@@ -2349,17 +2349,21 @@ export async function finishErasureCleanup(
   prefix: string,
   attempts = 0,
   sweepUntil?: string,
-): Promise<{ ok: boolean; error?: string }> {
+  beforeRetire?: () => Promise<boolean>,
+): Promise<{ ok: boolean; error?: string; retired?: boolean }> {
   const removed = await removeStoragePrefix(sb, "invest-chat", prefix);
   if (removed.ok) {
     const windowClosed = sweepUntil != null && Date.parse(sweepUntil) <= Date.now();
+    if (windowClosed && beforeRetire != null && !(await beforeRetire())) {
+      return { ok: false, error: "cleanup_operation_update_failed" };
+    }
     const query = sb.from("invest_erasure_cleanups");
     const { error } = windowClosed
       ? await query.delete().eq("erased_user_id", userId)
       : await query.update({ last_error: null, updated_at: new Date().toISOString() })
         .eq("erased_user_id", userId);
     if (error) return { ok: false, error: "cleanup_receipt_update_failed" };
-    return { ok: true };
+    return { ok: true, retired: windowClosed };
   }
   await sb
     .from("invest_erasure_cleanups")
@@ -2398,6 +2402,7 @@ export async function processErasureCleanups(sb: SupabaseClient): Promise<{
       String(r.storage_prefix),
       Number(r.attempts ?? 0),
       r.sweep_until == null ? undefined : String(r.sweep_until),
+      async () => await completeErasureOperations(sb, String(r.erased_user_id)),
     ).catch(() => ({ ok: false }));
     if (done.ok) finished++;
     else failed++;
@@ -2431,20 +2436,43 @@ async function readErasureOperation(
   return (data as ErasureOperation | null) ?? null;
 }
 
+async function completeErasureOperations(
+  sb: SupabaseClient,
+  userId: string,
+  operationId?: string,
+): Promise<boolean> {
+  let query = sb
+    .from("invest_erasure_operations")
+    .update({ status: "complete", updated_at: new Date().toISOString() })
+    .eq("erased_user_id", userId);
+  if (operationId != null) query = query.eq("operation_id", operationId);
+  const { error } = await query;
+  return error == null;
+}
+
 async function finishTrackedErasureCleanup(
   sb: SupabaseClient,
   userId: string,
   prefix: string,
   operationId: string | null,
 ): Promise<{ ok: boolean; error?: string }> {
-  const done = await finishErasureCleanup(sb, userId, prefix);
-  if (!done.ok) return done;
-  if (operationId == null) return done;
-  const { error } = await sb
-    .from("invest_erasure_operations")
-    .update({ status: "complete", updated_at: new Date().toISOString() })
-    .eq("operation_id", operationId);
-  return error ? { ok: false, error: "cleanup_operation_update_failed" } : done;
+  const { data: cleanup, error: cleanupError } = await sb
+    .from("invest_erasure_cleanups")
+    .select("sweep_until")
+    .eq("erased_user_id", userId)
+    .maybeSingle();
+  if (cleanupError) return { ok: false, error: "cleanup_receipt_read_failed" };
+  const sweepUntil = (cleanup as { sweep_until?: string } | null)?.sweep_until;
+  return await finishErasureCleanup(
+    sb,
+    userId,
+    prefix,
+    0,
+    sweepUntil,
+    operationId == null
+      ? undefined
+      : async () => await completeErasureOperations(sb, userId, operationId),
+  );
 }
 
 function incompleteErasure(): Response {

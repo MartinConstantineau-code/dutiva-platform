@@ -131,8 +131,20 @@ transaction as the auth-account deletion: Invest
 `sentinel_erasure_operations` (migration 0014). Thus a lost response is
 distinguishable from a pre-commit failure: retrying the bearer operation id
 can only finish or acknowledge the erasure receipt it names; it cannot read
-member data or delete a different account. Once cleanup and verification are
-done the receipt is marked `complete`, and a replay answers success.
+member data or delete a different account. `complete` is not an early
+request-success marker: for deterministic-prefix storage it is written only
+when the final post-token-window sweep is about to retire the cleanup
+receipt, and for exact-key/no-storage products only after their committed
+cleanup or verification work is done. A replay during the live sweep window
+may still answer that the member need not act, but the operation receipt
+remains internally incomplete until that final state exists.
+
+How long a `complete` operation receipt itself may be retained is still an
+unresolved founder privacy/data-retention decision. Deleting it immediately
+would make a very late duplicate indistinguishable from a forged or mistaken
+id; retaining it forever keeps operational metadata longer than erasure
+requires. Until that decision is made, implementations must not silently
+purge or repurpose the receipt.
 
 Those erasure endpoints are `verify_jwt = false` in their product
 `supabase/config.toml` files so an expired or already-deleted member JWT can
@@ -246,7 +258,8 @@ still fails the response is `delete_incomplete` with
 `accountDeleted: true`, never success; the durable receipt remains and
 every `run-all` sweep retries it for 48 hours after erasure — long enough
 to cover the tail of a still-valid access token on another device — and the
-receipt is deleted only after a final empty sweep once that window closes.
+receipt is deleted only after a final empty sweep once that window closes;
+that final sweep is also what marks the operation receipt `complete`.
 A member-facing failure therefore never claims
 that bytes or rows are gone when they are not, while the server retains
 exactly the minimum operational state needed to finish the erasure.
@@ -270,7 +283,8 @@ device upload admitted just before the database locks. A failure is
 `delete_incomplete` with `accountDeleted: true`, never success; the
 receipt remains and every secret-called `community-moderate` sweep retries
 it. The receipt is likewise kept for the 48-hour post-delete access-token
-window and deleted only after a final empty sweep once it closes.
+window and deleted only after a final empty sweep once it closes; that
+final sweep is also what marks the operation receipt `complete`.
 
 ## HR/Careers personal erasure
 
@@ -301,7 +315,9 @@ database locks. A failure is `delete_incomplete` with
 `accountDeleted: true`, never success. The receipts remain and the daily
 `purge-organizations` worker retries them through the same 48-hour
 post-delete access-token window; each receipt is deleted only after a final
-empty sweep once that window closes. Organization-owned operational free text follows
+empty sweep once that window closes. The operation receipt becomes
+`complete` only when the last of the two bucket receipts is being retired.
+Organization-owned operational free text follows
 the separate legal-retention decision. The native core calls it through
 `hr_delete_account` or `careers_delete_account`; on success, and on the
 post-commit `delete_incomplete` state described above, it signs out and

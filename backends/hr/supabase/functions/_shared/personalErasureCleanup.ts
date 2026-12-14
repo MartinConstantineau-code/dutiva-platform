@@ -68,10 +68,14 @@ export async function finishPersonalErasureCleanup(
   bucket: string,
   attempts = 0,
   sweepUntil?: string,
-): Promise<{ ok: boolean; error?: string }> {
+  beforeRetire?: () => Promise<boolean>,
+): Promise<{ ok: boolean; error?: string; retired?: boolean }> {
   const removed = await removePersonalObjects(admin, bucket, uid)
   if (removed.ok) {
     const windowClosed = sweepUntil != null && Date.parse(sweepUntil) <= Date.now()
+    if (windowClosed && beforeRetire != null && !(await beforeRetire())) {
+      return { ok: false, error: 'cleanup_operation_update_failed' }
+    }
     const query = admin.from('personal_erasure_cleanups')
     const { error } = windowClosed
       ? await query.delete().eq('erased_user_id', uid).eq('bucket', bucket)
@@ -79,7 +83,7 @@ export async function finishPersonalErasureCleanup(
         .eq('erased_user_id', uid)
         .eq('bucket', bucket)
     if (error) return { ok: false, error: 'cleanup_receipt_update_failed' }
-    return { ok: true }
+    return { ok: true, retired: windowClosed }
   }
   await admin
     .from('personal_erasure_cleanups')
@@ -91,6 +95,28 @@ export async function finishPersonalErasureCleanup(
     .eq('erased_user_id', uid)
     .eq('bucket', bucket)
   return { ok: false, error: removed.error ?? 'storage_remove_failed' }
+}
+
+export async function completePersonalErasureOperations(
+  admin: SupabaseClient,
+  uid: string,
+  currentBucket: string,
+  operationId?: string,
+): Promise<boolean> {
+  const { data: receipts, error: receiptsError } = await admin
+    .from('personal_erasure_cleanups')
+    .select('bucket')
+    .eq('erased_user_id', uid)
+  if (receiptsError) return false
+  const lastReceipt = (receipts ?? []).every((row) => String(row.bucket) === currentBucket)
+  if (!lastReceipt) return true
+  let query = admin
+    .from('personal_erasure_operations')
+    .update({ status: 'complete', updated_at: new Date().toISOString() })
+    .eq('erased_user_id', uid)
+  if (operationId != null) query = query.eq('operation_id', operationId)
+  const { error } = await query
+  return error == null
 }
 
 export async function processPersonalErasureCleanups(
@@ -111,6 +137,12 @@ export async function processPersonalErasureCleanups(
       String(row.bucket),
       Number(row.attempts ?? 0),
       row.sweep_until == null ? undefined : String(row.sweep_until),
+      async () =>
+        await completePersonalErasureOperations(
+          admin,
+          String(row.erased_user_id),
+          String(row.bucket),
+        ),
     ).catch(() => ({ ok: false }))
     if (done.ok) finished++
     else failed++

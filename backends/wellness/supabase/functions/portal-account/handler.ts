@@ -57,13 +57,28 @@ async function readOperation(db: any, operationId: string): Promise<ErasureOpera
 }
 
 async function finishTrackedCleanup(db: any, userId: string, operationId: string | null) {
-  const done = await finishWellnessErasureCleanup(db, userId)
-  if (!done.ok || operationId == null) return done
-  const { error } = await db
-    .from('portal_erasure_operations')
-    .update({ status: 'complete', updated_at: new Date().toISOString() })
-    .eq('operation_id', operationId)
-  return error ? { ok: false, error: 'cleanup_operation_update_failed' } : done
+  const { data: cleanup, error: cleanupError } = await db
+    .from('portal_erasure_cleanups')
+    .select('sweep_until')
+    .eq('erased_user_id', userId)
+    .maybeSingle()
+  if (cleanupError) return { ok: false, error: 'cleanup_receipt_read_failed' }
+  return await finishWellnessErasureCleanup(
+    db,
+    userId,
+    0,
+    cleanup?.sweep_until == null ? undefined : String(cleanup.sweep_until),
+    operationId == null
+      ? undefined
+      : async () => {
+        const { error } = await db
+          .from('portal_erasure_operations')
+          .update({ status: 'complete', updated_at: new Date().toISOString() })
+          .eq('erased_user_id', userId)
+          .eq('operation_id', operationId)
+        return error == null
+      },
+  )
 }
 
 const incomplete = () =>

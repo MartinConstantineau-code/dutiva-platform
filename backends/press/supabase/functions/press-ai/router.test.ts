@@ -1002,6 +1002,33 @@ describe('press-ai: delete-account', () => {
     expect(h.db.rows('press_erasure_operations')[0].status).toBe('complete')
   })
 
+  it('keeps the cleanup receipt when operation completion cannot be written', async () => {
+    const h = deskHarness()
+    h.db.seed('press_erasure_operations', {
+      operation_id: '00000000-0000-4000-8000-0000000000ac',
+      erased_user_id: USER,
+      status: 'account_deleted',
+    })
+    h.db.seed('press_erasure_cleanups', {
+      erased_user_id: USER,
+      bucket: 'press-chat-attachments',
+      storage_keys: ['legacy/arbitrary.png'],
+      attempts: 0,
+    })
+    h.db.failOn = (table, op) => table === 'press_erasure_operations' && op === 'update'
+
+    const r = await call(
+      h,
+      { kind: 'delete-account', operationId: '00000000-0000-4000-8000-0000000000ac' },
+      null,
+    )
+
+    expect(r.status).toBe(502)
+    expect(r.body.error).toBe('delete_incomplete')
+    expect(h.db.rows('press_erasure_cleanups')).toHaveLength(1)
+    expect(h.db.rows('press_erasure_operations')[0].status).toBe('account_deleted')
+  })
+
   it('refuses while the caller is the last owner of a desk with other members, keeping their rows', async () => {
     const h = deskHarness()
     h.db.seed('press_access', { org_id: ORG, user_id: 'grace', role: 'member' })

@@ -2,6 +2,7 @@ import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 import {
+  completePersonalErasureOperations,
   finishPersonalErasureCleanup,
   removePersonalObjects,
 } from '../_shared/personalErasureCleanup.ts'
@@ -73,15 +74,25 @@ const incomplete = () =>
 
 async function finishTrackedCleanup(admin: any, uid: string, operationId: string | null) {
   for (const bucket of ['support-attachments', 'health-journal-images']) {
-    const done = await finishPersonalErasureCleanup(admin, uid, bucket)
+    const { data: cleanup, error: cleanupError } = await admin
+      .from('personal_erasure_cleanups')
+      .select('sweep_until')
+      .eq('erased_user_id', uid)
+      .eq('bucket', bucket)
+      .maybeSingle()
+    if (cleanupError) return { ok: false, error: 'cleanup_receipt_read_failed' }
+    const done = await finishPersonalErasureCleanup(
+      admin,
+      uid,
+      bucket,
+      0,
+      cleanup?.sweep_until == null ? undefined : String(cleanup.sweep_until),
+      async () =>
+        await completePersonalErasureOperations(admin, uid, bucket, operationId ?? undefined),
+    )
     if (!done.ok) return done
   }
-  if (operationId == null) return { ok: true }
-  const { error } = await admin
-    .from('personal_erasure_operations')
-    .update({ status: 'complete', updated_at: new Date().toISOString() })
-    .eq('operation_id', operationId)
-  return error ? { ok: false, error: 'cleanup_operation_update_failed' } : { ok: true }
+  return { ok: true }
 }
 
 async function resume(admin: any, operation: ErasureOperation) {
@@ -170,13 +181,18 @@ export const deletePersonalAccountHandler = async (
   if (blocked.length > 0) return json({ error: 'last_owner', org_ids: blocked }, 409)
 
   if (operationId != null) {
-    const { error } = await admin.from('personal_erasure_operations').upsert({
+    const { error } = await admin.from('personal_erasure_operations').insert({
       operation_id: operationId,
       erased_user_id: uid,
       status: 'started',
       updated_at: new Date().toISOString(),
-    }, { onConflict: 'operation_id' })
-    if (error) return json({ error: 'operation_receipt_failed' }, 500)
+    })
+    if (error) {
+      /* A pre-commit retry may legitimately meet its own receipt, but a
+         receipt never changes the person it names. */
+      const existing = await readOperation(admin, operationId)
+      if (existing?.erased_user_id !== uid) return json({ error: 'operation_receipt_failed' }, 500)
+    }
   }
 
   // Personal files first: storage does not cascade with auth.users. Support

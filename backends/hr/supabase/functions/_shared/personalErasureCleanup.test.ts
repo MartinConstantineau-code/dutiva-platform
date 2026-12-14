@@ -105,7 +105,7 @@ describe('personal erasure storage cleanup', () => {
           0,
           sweepUntil,
         ),
-      ).resolves.toEqual({ ok: true })
+      ).resolves.toEqual({ ok: true, retired: expected === 'delete' })
       expect(operations).toEqual([expected])
     }
   })

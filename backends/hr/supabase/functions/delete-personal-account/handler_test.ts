@@ -11,29 +11,40 @@ function query(rows: Row[], table: string, updates: Row[]) {
   const q: any = {
     select: () => q,
     eq: () => q,
-    maybeSingle: () =>
-      Promise.resolve({ data: rows.find((r) => r.operation_id != null) ?? null, error: null }),
+    maybeSingle: () => Promise.resolve({ data: rows[0] ?? null, error: null }),
     update: (values: Row) => {
       updates.push({ table, ...values })
       return q
     },
-    upsert: (values: Row) => {
+    insert: (values: Row) => {
       rows.push(values)
       return terminal()
     },
-    delete: () => q,
-    then: (resolve: (value: { data: null; error: null }) => unknown) => terminal().then(resolve),
+    delete: () => {
+      rows.splice(0, 1)
+      return q
+    },
+    then: (resolve: (value: { data: Row[] | null; error: null }) => unknown) =>
+      Promise.resolve({ data: rows, error: null }).then(resolve),
   }
   return q
 }
 
-Deno.test('delete-personal-account recovers a lost response with only its operation id', async () => {
+async function lostResponseResult(sweepUntil: string): Promise<{
+  status: number
+  body: unknown
+  updates: Row[]
+}> {
   Deno.env.set('SUPABASE_URL', 'https://db.example')
   Deno.env.set('SUPABASE_ANON_KEY', 'anon')
   Deno.env.set('SUPABASE_SERVICE_ROLE_KEY', 'service')
   const userId = '00000000-0000-4000-8000-000000000001'
   const operationId = '00000000-0000-4000-8000-0000000000aa'
   const operations = [{ operation_id: operationId, erased_user_id: userId, status: 'account_deleted' }]
+  const cleanups = [
+    { erased_user_id: userId, bucket: 'support-attachments', sweep_until: sweepUntil },
+    { erased_user_id: userId, bucket: 'health-journal-images', sweep_until: sweepUntil },
+  ]
   const updates: Row[] = []
   const db = {
     auth: {
@@ -41,7 +52,11 @@ Deno.test('delete-personal-account recovers a lost response with only its operat
       admin: { deleteUser: () => Promise.resolve({ data: null, error: null }) },
     },
     from: (table: string) => {
-      const rows = table === 'personal_erasure_operations' ? operations : []
+      const rows = table === 'personal_erasure_operations'
+        ? operations
+        : table === 'personal_erasure_cleanups'
+        ? cleanups
+        : []
       return query(rows, table, updates)
     },
     storage: {
@@ -68,11 +83,25 @@ Deno.test('delete-personal-account recovers a lost response with only its operat
     }),
     (() => db) as never,
   )
+  return { status: res.status, body: await res.json(), updates }
+}
 
-  assertEquals(res.status, 200)
-  assertEquals(await res.json(), { deleted: true, replayed: true })
+Deno.test('delete-personal-account lost-response recovery stays incomplete during the token-tail window', async () => {
+  const result = await lostResponseResult(new Date(Date.now() + 60_000).toISOString())
+  assertEquals(result.status, 200)
+  assertEquals(result.body, { deleted: true, replayed: true })
   assertEquals(
-    updates.some((u) => u.table === 'personal_erasure_operations' && u.status === 'complete'),
+    result.updates.some((u) => u.table === 'personal_erasure_operations' && u.status === 'complete'),
+    false,
+  )
+})
+
+Deno.test('delete-personal-account operation completion waits for the closed token-tail window', async () => {
+  const result = await lostResponseResult(new Date(Date.now() - 60_000).toISOString())
+  assertEquals(result.status, 200)
+  assertEquals(result.body, { deleted: true, replayed: true })
+  assertEquals(
+    result.updates.some((u) => u.table === 'personal_erasure_operations' && u.status === 'complete'),
     true,
   )
 })

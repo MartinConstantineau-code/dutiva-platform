@@ -881,6 +881,34 @@ describe('ops-ai: delete-account', () => {
     expect(h.db.rows('ops_erasure_operations')[0].status).toBe('complete')
   })
 
+  it('keeps the cleanup receipt when operation completion cannot be written', async () => {
+    const h = opsHarness()
+    const me = h.people.member
+    h.db.seed('ops_erasure_operations', {
+      operation_id: '00000000-0000-4000-8000-0000000001ac',
+      erased_user_id: me.userId,
+      status: 'account_deleted',
+    })
+    h.db.seed('ops_erasure_cleanups', {
+      erased_user_id: me.userId,
+      bucket: 'helm-chat-attachments',
+      storage_keys: ['legacy/ops-arbitrary.png'],
+      attempts: 0,
+    })
+    h.db.failOn = (table, op) => table === 'ops_erasure_operations' && op === 'update'
+
+    const r = await call(
+      h,
+      { kind: 'delete-account', operationId: '00000000-0000-4000-8000-0000000001ac' },
+      null,
+    )
+
+    expect(r.status).toBe(502)
+    expect(r.body.error).toBe('delete_incomplete')
+    expect(h.db.rows('ops_erasure_cleanups')).toHaveLength(1)
+    expect(h.db.rows('ops_erasure_operations')[0].status).toBe('account_deleted')
+  })
+
   it('an organization left with no member is closed, to be purged in 30 days', async () => {
     const h = opsHarness()
     const owner = h.people.owner

@@ -80,7 +80,7 @@ Deno.test('wellness erasure media: an empty prefix keeps the receipt during the 
     0,
     new Date(Date.now() + 60_000).toISOString(),
   )
-  assertEquals(result, { ok: true })
+  assertEquals(result, { ok: true, retired: false })
   assertEquals(h.operations, ['update'])
 })
 
@@ -92,6 +92,6 @@ Deno.test('wellness erasure media: an empty prefix retires the receipt after the
     0,
     new Date(Date.now() - 60_000).toISOString(),
   )
-  assertEquals(result, { ok: true })
+  assertEquals(result, { ok: true, retired: true })
   assertEquals(h.operations, ['delete'])
 })
