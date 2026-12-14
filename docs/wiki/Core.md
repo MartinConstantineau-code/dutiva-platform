@@ -667,9 +667,11 @@ they work (Wellness `docs/FIELD_GUIDE.md`). The server's tables are
   folded, else a pause it names ("breathe", "ground", "soften", in
   English or French), as the web.
 - **Sync:** lines and section switches are queued by revision, like
-  check-ins, and sent as upserts with the line's link and pair. A refusal
-  is kept. The pull takes every live line, with its link and pair, and
-  every switch; what the device holds stays.
+  check-ins. Each waiting revision carries a durable operation UUID, so a
+  retry after a lost response cannot apply an old line or consent revision
+  over a later admission. A refusal is kept. The pull takes every live
+  line, with its link and pair, and every switch; what the device holds
+  stays.
 - **The day's mode** (`set_day_mode`, in `checkin.rs`) goes out on its
   own queue (`mode_revision`): only `day` and `day_mode`, never the day's
   words, as the web's `setDayMode`. A mode alone is a check-in. Clearing

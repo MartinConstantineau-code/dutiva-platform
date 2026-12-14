@@ -713,10 +713,9 @@ pub trait Remote: Send + Sync {
     fn push_guide_section(
         &self,
         access_token: &str,
-        section: &str,
-        mira_shared_at: Option<&str>,
+        section: &crate::guide::GuideSectionPush,
     ) -> Result<()> {
-        let _ = (access_token, section, mira_shared_at);
+        let _ = (access_token, section);
         Err(crate::CoreError::Offline)
     }
 

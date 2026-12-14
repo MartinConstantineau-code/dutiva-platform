@@ -873,6 +873,12 @@ mod tests {
         guide_lines: Mutex<std::collections::BTreeMap<String, crate::guide::GuideLinePush>>,
         #[cfg(feature = "guide")]
         guide_shared: Mutex<std::collections::BTreeMap<String, Option<String>>>,
+        /// Apply the next guide write, then drop its response.
+        #[cfg(feature = "guide")]
+        guide_drop_response: Mutex<bool>,
+        /// Operations whose durable result was stored before their response.
+        #[cfg(feature = "guide")]
+        guide_ops: Mutex<Vec<String>>,
         /// The server's habits (archived ones kept) and ticks (habit, day).
         #[cfg(feature = "habits")]
         habits: Mutex<std::collections::BTreeMap<String, crate::habits::HabitPush>>,
@@ -2234,24 +2240,62 @@ mod tests {
             if line.section == "s6" && line.source == "mira_proposed" {
                 return Err(CoreError::Rejected("check_violation".into()));
             }
+            if self
+                .0
+                .guide_ops
+                .lock()
+                .unwrap()
+                .contains(&line.operation_id)
+            {
+                return Ok(());
+            }
             self.0
                 .guide_lines
                 .lock()
                 .unwrap()
                 .insert(line.id.clone(), line.clone());
+            self.0
+                .guide_ops
+                .lock()
+                .unwrap()
+                .push(line.operation_id.clone());
+            if std::mem::replace(&mut *self.0.guide_drop_response.lock().unwrap(), false) {
+                return Err(CoreError::Offline);
+            }
             Ok(())
         }
 
         #[cfg(feature = "guide")]
-        fn push_guide_section(&self, _: &str, section: &str, at: Option<&str>) -> Result<()> {
-            if section == "s6" && at.is_some() {
+        fn push_guide_section(
+            &self,
+            _: &str,
+            section: &crate::guide::GuideSectionPush,
+        ) -> Result<()> {
+            if section.section == "s6" && section.mira_shared_at.is_some() {
                 return Err(CoreError::Rejected("check_violation".into()));
+            }
+            if self
+                .0
+                .guide_ops
+                .lock()
+                .unwrap()
+                .contains(&section.operation_id)
+            {
+                return Ok(());
             }
             self.0
                 .guide_shared
                 .lock()
                 .unwrap()
-                .insert(section.into(), at.map(Into::into));
+                .insert(section.section.clone(), section.mira_shared_at.clone());
+            self.0
+                .guide_ops
+                .lock()
+                .unwrap()
+                .push(section.operation_id.clone());
+            if std::mem::replace(&mut *self.0.guide_drop_response.lock().unwrap(), false) {
+                return Err(CoreError::Offline);
+            }
             Ok(())
         }
 
@@ -3959,6 +4003,80 @@ mod tests {
         phone.sync().unwrap();
         let server = fake.memory(&id).unwrap();
         assert_eq!(server.source, "model_proposed");
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn a_lost_guide_line_response_does_not_reopen_after_archive() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let line = phone
+            .wellness()
+            .add_guide_line("s1", None, "A note", None)
+            .unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .edit_guide_line(&line, "Edited", "note")
+            .unwrap();
+        *fake.guide_drop_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        assert!(
+            fake.guide_lines.lock().unwrap()[&line]
+                .archived_at
+                .is_none()
+        );
+        *fake.guide_drop_response.lock().unwrap() = false;
+
+        laptop.sync().unwrap();
+        laptop.wellness().remove_guide_line(&line).unwrap();
+        laptop.sync().unwrap();
+        assert!(
+            fake.guide_lines.lock().unwrap()[&line]
+                .archived_at
+                .is_some()
+        );
+
+        phone.sync().unwrap();
+        assert!(
+            fake.guide_lines.lock().unwrap()[&line]
+                .archived_at
+                .is_some(),
+            "the retried original guide-line write must not reopen the archived line"
+        );
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn a_lost_section_share_response_does_not_overwrite_a_later_revocation() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        phone
+            .wellness()
+            .set_guide_section_shared("s1", true)
+            .unwrap();
+        *fake.guide_drop_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        assert!(fake.guide_shared.lock().unwrap()["s1"].is_some());
+        *fake.guide_drop_response.lock().unwrap() = false;
+
+        laptop.sync().unwrap();
+        laptop
+            .wellness()
+            .set_guide_section_shared("s1", false)
+            .unwrap();
+        laptop.sync().unwrap();
+        assert!(fake.guide_shared.lock().unwrap()["s1"].is_none());
+
+        phone.sync().unwrap();
+        assert!(
+            fake.guide_shared.lock().unwrap()["s1"].is_none(),
+            "the retried original section share must not overwrite the revocation"
+        );
     }
 
     #[cfg(feature = "guide")]

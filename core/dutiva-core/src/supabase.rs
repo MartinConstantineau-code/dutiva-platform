@@ -1539,17 +1539,26 @@ impl Remote for Supabase {
     fn push_guide_line(&self, access_token: &str, l: &crate::guide::GuideLinePush) -> Result<()> {
         let (status, body) = self.write(
             false,
-            "/rest/v1/portal_guide_lines?on_conflict=id",
+            "/rest/v1/rpc/portal_guide_line_write",
             access_token,
             &json!({
-                "id": l.id, "section": l.section, "kind": l.kind, "body": l.body,
-                "mode": l.mode, "sort_order": l.sort_order, "source": l.source,
-                "affirmed_at": l.affirmed_at, "created_at": l.created_at,
-                "updated_at": l.updated_at, "archived_at": l.archived_at,
-                "link_type": l.link_type, "link_ref": l.link_ref, "pair_id": l.pair_id,
-                "provider_include": l.provider_include,
+                "p_operation_id": l.operation_id,
+                "p_line_id": l.id,
+                "p_section": l.section,
+                "p_kind": l.kind,
+                "p_body": l.body,
+                "p_mode": l.mode,
+                "p_sort_order": l.sort_order,
+                "p_source": l.source,
+                "p_affirmed_at": l.affirmed_at,
+                "p_created_at": l.created_at,
+                "p_archived_at": l.archived_at,
+                "p_link_type": l.link_type,
+                "p_link_ref": l.link_ref,
+                "p_pair_id": l.pair_id,
+                "p_provider_include": l.provider_include,
             }),
-            Some("resolution=merge-duplicates,return=minimal"),
+            None,
         )?;
         write_status(status, &body)
     }
@@ -1852,21 +1861,18 @@ impl Remote for Supabase {
     fn push_guide_section(
         &self,
         access_token: &str,
-        section: &str,
-        mira_shared_at: Option<&str>,
+        section: &crate::guide::GuideSectionPush,
     ) -> Result<()> {
         let (status, body) = self.write(
             false,
-            "/rest/v1/portal_guide_sections?on_conflict=user_id,section",
+            "/rest/v1/rpc/portal_guide_section_write",
             access_token,
             &json!({
-                "section": section,
-                "mira_shared_at": mira_shared_at,
-                "updated_at": OffsetDateTime::now_utc()
-                    .format(&time::format_description::well_known::Rfc3339)
-                    .unwrap_or_default(),
+                "p_operation_id": section.operation_id,
+                "p_section": section.section,
+                "p_mira_shared_at": section.mira_shared_at,
             }),
-            Some("resolution=merge-duplicates,return=minimal"),
+            None,
         )?;
         write_status(status, &body)
     }

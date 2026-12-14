@@ -317,11 +317,16 @@ field guide's lines and section switches, then pulls the guide
   has content preserves the content; clearing a mode-only day removes
   that otherwise empty row, and retrying the clear cannot remove a later
   content row. Other member hard deletes of check-ins are refused.
-- **Lines:** an upsert by the device's id on `portal_guide_lines`
-  (`on_conflict=id`, merge), with only the columns the app edits.
-  Removing a line sends `archived_at`.
-- **Sections:** an upsert on `portal_guide_sections`
-  (`on_conflict=user_id,section`) with `mira_shared_at`.
+- **Lines:** `portal_guide_line_write` admits the line's editable columns
+  and `archived_at` with a durable operation UUID. The server assigns
+  `updated_at` and `sync_revision`; device clocks are never compared.
+  Removing a line archives it; a deliberate version restore may bring it
+  back as a new operation. A retry after a lost response returns its receipt
+  rather than applying that old revision again.
+- **Sections:** `portal_guide_section_write` admits `section` and
+  `mira_shared_at` with the consent switch's own durable operation UUID.
+  A retry after a lost response cannot reverse a later revocation or
+  sharing decision. The hard-day section can never be shared.
 - **Pull:** every live line and every switch, in two reads.
 
 ## Habits, the journal and Your record
@@ -358,12 +363,14 @@ After the guide, a Wellness sync sends and pulls, in order
 
 Each is queued by revision; a refusal is kept on the device, and what the
 device still holds is never overwritten by the pull. Journal pages, record
-items, habits and ticks also carry the operation UUID for the revision
-currently waiting, while the server keeps those receipts in the shared
+items, habits, ticks, check-ins, day modes, guide lines and guide section
+switches also carry the operation UUID for the revision currently waiting,
+while the server keeps those receipts in the shared
 `portal_member_sync_operations` ledger. During the client cutover, legacy
 direct PostgREST writes remain possible; server-side triggers replace
 caller-supplied stamps/revisions, write journal/record delete tombstones,
-and refuse direct hard deletes of habit rows, but older clients do not
+and refuse direct hard deletes of habit/check-in/guide rows, but older
+clients do not
 provide the lost-response guarantee until they run the release containing
 the server-ordered operations. The Sunday letter is not
 queued: it is read, and on a Sunday written, online

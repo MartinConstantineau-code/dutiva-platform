@@ -25,7 +25,7 @@ use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
 use crate::error::{CoreError, Result};
-use crate::store::Store;
+use crate::store::{SQLITE_NEW_UUID, Store};
 use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::{GentleChecks, LinkCandidate, RecordLine};
@@ -437,6 +437,8 @@ pub struct GuideLinePush {
     pub pair_id: Option<String>,
     /// In the provider notes.
     pub provider_include: bool,
+    /// Durable idempotence identity for this exact revision.
+    pub operation_id: String,
 }
 
 /// One row of the server's `portal_guide_lines`, as read.
@@ -485,8 +487,16 @@ pub struct ServerGuideSection {
     pub mira_shared_at: Option<String>,
 }
 
-/// A section's switch, as queued: the section and when Mira was let in.
-type SectionShare = (String, Option<String>);
+/// A section's switch, as queued.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GuideSectionPush {
+    /// `s1`..`s9` (never shared for `s6`).
+    pub section: String,
+    /// Set while Mira may read it.
+    pub mira_shared_at: Option<String>,
+    /// Durable idempotence identity for this exact revision.
+    pub operation_id: String,
+}
 
 /// A queued change and the revision being sent.
 struct Queued<T> {
@@ -586,12 +596,23 @@ impl Store {
             )?
         };
         let id = Uuid::new_v4().to_string();
+        let operation_id = Uuid::new_v4().to_string();
         let at = stamp(now());
         self.conn.execute(
             "INSERT INTO guide_lines (id, section, kind, body, mode, sort_order, source,
-               affirmed_at, created_at, updated_at, revision)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, ?8, 1)",
-            params![id, section, kind, body, mode, sort, source, at],
+               affirmed_at, created_at, updated_at, revision, sync_op_id)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, ?8, 1, ?9)",
+            params![
+                id,
+                section,
+                kind,
+                body,
+                mode,
+                sort,
+                source,
+                at,
+                operation_id
+            ],
         )?;
         Ok(id)
     }
@@ -599,12 +620,13 @@ impl Store {
     /// Changes a live line; `affirm` restarts its "Still true?" clock.
     fn change_line(&self, id: &str, set: &str, values: &[&dyn rusqlite::ToSql]) -> Result<()> {
         let at = stamp(now());
-        let mut all: Vec<&dyn rusqlite::ToSql> = vec![&id, &at];
+        let operation_id = Uuid::new_v4().to_string();
+        let mut all: Vec<&dyn rusqlite::ToSql> = vec![&id, &at, &operation_id];
         all.extend_from_slice(values);
         let n = self.conn.execute(
             &format!(
                 "UPDATE guide_lines SET {set}, updated_at = ?2, revision = revision + 1,
-                   error = NULL
+                   error = NULL, sync_op_id = ?3
                  WHERE id = ?1 AND archived_at IS NULL"
             ),
             all.as_slice(),
@@ -617,21 +639,32 @@ impl Store {
 
     fn share_section(&self, section: &str, shared: bool) -> Result<()> {
         let at = shared.then(|| stamp(now()));
+        let operation_id = Uuid::new_v4().to_string();
         self.conn.execute(
-            "INSERT INTO guide_sections (section, mira_shared_at, revision) VALUES (?1, ?2, 1)
+            "INSERT INTO guide_sections (section, mira_shared_at, revision, sync_op_id)
+             VALUES (?1, ?2, 1, ?3)
              ON CONFLICT (section) DO UPDATE SET mira_shared_at = excluded.mira_shared_at,
-               revision = revision + 1, error = NULL",
-            params![section, at],
+               revision = revision + 1, error = NULL, sync_op_id = excluded.sync_op_id",
+            params![section, at, operation_id],
         )?;
         Ok(())
     }
 
     fn queued_lines(&self) -> Result<Vec<Queued<GuideLinePush>>> {
+        // Rows pulled from the server have no operation identity until the
+        // member changes them. Assign and persist one before the first send.
+        self.conn.execute(
+            &format!(
+                "UPDATE guide_lines SET sync_op_id = {SQLITE_NEW_UUID}
+                 WHERE revision > sent AND error IS NULL AND sync_op_id IS NULL"
+            ),
+            [],
+        )?;
         self.conn
             .prepare(
                 "SELECT revision, id, section, kind, body, mode, sort_order, source,
                         affirmed_at, created_at, updated_at, archived_at,
-                        link_type, link_ref, pair_id, provider_include
+                        link_type, link_ref, pair_id, provider_include, sync_op_id
                  FROM guide_lines WHERE revision > sent AND error IS NULL
                  ORDER BY created_at, id",
             )?
@@ -654,6 +687,7 @@ impl Store {
                         link_ref: r.get(13)?,
                         pair_id: r.get(14)?,
                         provider_include: r.get(15)?,
+                        operation_id: r.get(16)?,
                     },
                 })
             })?
@@ -661,16 +695,27 @@ impl Store {
             .map_err(Into::into)
     }
 
-    fn queued_sections(&self) -> Result<Vec<Queued<SectionShare>>> {
+    fn queued_sections(&self) -> Result<Vec<Queued<GuideSectionPush>>> {
+        self.conn.execute(
+            &format!(
+                "UPDATE guide_sections SET sync_op_id = {SQLITE_NEW_UUID}
+                 WHERE revision > sent AND error IS NULL AND sync_op_id IS NULL"
+            ),
+            [],
+        )?;
         self.conn
             .prepare(
-                "SELECT revision, section, mira_shared_at FROM guide_sections
+                "SELECT revision, section, mira_shared_at, sync_op_id FROM guide_sections
                  WHERE revision > sent AND error IS NULL ORDER BY section",
             )?
             .query_map([], |r| {
                 Ok(Queued {
                     revision: r.get(0)?,
-                    item: (r.get(1)?, r.get(2)?),
+                    item: GuideSectionPush {
+                        section: r.get(1)?,
+                        mira_shared_at: r.get(2)?,
+                        operation_id: r.get(3)?,
+                    },
                 })
             })?
             .collect::<std::result::Result<_, _>>()
@@ -734,8 +779,11 @@ impl Store {
             .collect::<std::result::Result<_, _>>()?;
         for id in live.iter().filter(|id| !keep.contains(&id.as_str())) {
             tx.execute(
-                "UPDATE guide_lines SET archived_at = ?2, updated_at = ?2,
-                   revision = revision + 1, error = NULL WHERE id = ?1",
+                &format!(
+                    "UPDATE guide_lines SET archived_at = ?2, updated_at = ?2,
+                       revision = revision + 1, error = NULL,
+                       sync_op_id = {SQLITE_NEW_UUID} WHERE id = ?1"
+                ),
                 params![id, at],
             )?;
         }
@@ -754,7 +802,8 @@ impl Store {
                 (None, None)
             };
             tx.execute(
-                "INSERT INTO guide_lines (id, section, kind, body, mode, sort_order, source,
+                &format!(
+                    "INSERT INTO guide_lines (id, section, kind, body, mode, sort_order, source,
                    affirmed_at, created_at, updated_at, link_type, link_ref, pair_id,
                    provider_include, revision)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, 1)
@@ -763,7 +812,9 @@ impl Store {
                    sort_order = excluded.sort_order, link_type = excluded.link_type,
                    link_ref = excluded.link_ref, pair_id = excluded.pair_id,
                    provider_include = excluded.provider_include, archived_at = NULL,
-                   updated_at = ?10, revision = revision + 1, error = NULL",
+                   updated_at = ?10, revision = revision + 1, error = NULL,
+                   sync_op_id = {SQLITE_NEW_UUID}",
+                ),
                 params![
                     l.id,
                     l.section,
@@ -926,11 +977,11 @@ impl WellnessCoreRef<'_> {
         }
         let body = check_body(body)?;
         if body == old {
-            db.change_line(id, "kind = ?3", &[&kind])
+            db.change_line(id, "kind = ?4", &[&kind])
         } else {
             db.change_line(
                 id,
-                "kind = ?3, body = ?4, affirmed_at = ?2",
+                "kind = ?4, body = ?5, affirmed_at = ?2",
                 &[&kind, &body],
             )
         }
@@ -964,7 +1015,7 @@ impl WellnessCoreRef<'_> {
         }
         self.db().change_line(
             id,
-            "link_type = ?3, link_ref = ?4",
+            "link_type = ?4, link_ref = ?5",
             &[&link_type, &link_ref],
         )
     }
@@ -987,7 +1038,7 @@ impl WellnessCoreRef<'_> {
                 return Err(CoreError::InvalidGuide);
             }
         }
-        db.change_line(id, "pair_id = ?3", &[&sign_id])
+        db.change_line(id, "pair_id = ?4", &[&sign_id])
     }
 
     /// Puts a line in the provider notes, or takes it out (s9, s5, s8).
@@ -1001,7 +1052,7 @@ impl WellnessCoreRef<'_> {
         if !PROVIDER_SECTIONS.contains(&section.as_str()) {
             return Err(CoreError::InvalidGuide);
         }
-        db.change_line(id, "provider_include = ?3", &[&include])
+        db.change_line(id, "provider_include = ?4", &[&include])
     }
 
     /// What the provider notes hold for the `days` days ending `today`
@@ -1243,15 +1294,13 @@ impl WellnessCoreRef<'_> {
         }
         let sections = self.db().queued_sections()?;
         for q in sections {
-            let (section, shared_at) = &q.item;
-            let sent = self.with_renewal(session, |t| {
-                self.remote
-                    .push_guide_section(t, section, shared_at.as_deref())
-            })?;
+            let section = q.item.section.clone();
+            let sent =
+                self.with_renewal(session, |t| self.remote.push_guide_section(t, &q.item))?;
             self.db().guide_sent(
                 "guide_sections",
                 "section",
-                section,
+                &section,
                 q.revision,
                 sent.as_deref(),
             )?;
@@ -1329,6 +1378,60 @@ mod tests {
         assert_eq!(by("m").link_ref.as_deref(), Some("breathe"));
         // Half a link is no link.
         assert_eq!((by("h").link_type, by("h").link_ref), (None, None));
+    }
+
+    #[test]
+    fn a_version_restore_gets_a_new_operation_identity() {
+        let db = store();
+        let id = db
+            .add_line("s1", "note", "Original", None, "member")
+            .unwrap();
+        let first: String = db
+            .conn
+            .query_row(
+                "SELECT sync_op_id FROM guide_lines WHERE id = ?1",
+                [&id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        db.change_line(&id, "archived_at = ?2", &[]).unwrap();
+        let archived: String = db
+            .conn
+            .query_row(
+                "SELECT sync_op_id FROM guide_lines WHERE id = ?1",
+                [&id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_ne!(first, archived);
+
+        db.restore(&[ServerGuideLine {
+            id: id.clone(),
+            section: "s1".into(),
+            kind: "note".into(),
+            body: "Original".into(),
+            mode: None,
+            sort_order: 0,
+            source: "member".into(),
+            affirmed_at: "2026-11-01T00:00:00Z".into(),
+            created_at: "2026-11-01T00:00:00Z".into(),
+            updated_at: "2026-11-01T00:00:00Z".into(),
+            link_type: None,
+            link_ref: None,
+            pair_id: None,
+            provider_include: false,
+        }])
+        .unwrap();
+        let restored: String = db
+            .conn
+            .query_row(
+                "SELECT sync_op_id FROM guide_lines WHERE id = ?1",
+                [&id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_ne!(archived, restored);
+        assert!(db.guide(now()).unwrap().lines.iter().any(|l| l.id == id));
     }
 
     #[test]
