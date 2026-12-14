@@ -203,12 +203,16 @@ impl Store {
                     |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)),
                 )
                 .optional()?;
-            if let Some((body, current_revision)) = current
-                && current_revision == revision
-            {
+            if let Some((body, current_revision)) = current {
                 let mut body: Value = serde_json::from_str(&body)?;
+                // The admitted revision remains the base for a newer local
+                // revision too: that newer edit was made on top of the facts
+                // this write carried. Keep its own operation id; only the
+                // revision whose response just arrived is finished.
                 body["sync_revision"] = json!(server_revision);
-                if let Some(obj) = body.as_object_mut() {
+                if current_revision == revision
+                    && let Some(obj) = body.as_object_mut()
+                {
                     obj.remove(OP_ID);
                 }
                 tx.execute(
@@ -1823,6 +1827,26 @@ mod tests {
                 .sync
                 .pending
         );
+    }
+
+    #[test]
+    fn an_admitted_revision_survives_a_newer_local_revision() {
+        let store = Store::open_in_memory(&[7; 32]).unwrap();
+        let id = Uuid::new_v4().to_string();
+        store
+            .careers_put(Kind::Profile, &id, &json!({"id": id, "headline": "first"}))
+            .unwrap();
+        store
+            .careers_put(Kind::Profile, &id, &json!({"id": id, "headline": "second"}))
+            .unwrap();
+        let newer_operation =
+            store.careers_get(Kind::Profile, &id).unwrap().unwrap()[OP_ID].clone();
+        store
+            .careers_sent(Kind::Profile, &id, 1, None, Some(7))
+            .unwrap();
+        let body = store.careers_get(Kind::Profile, &id).unwrap().unwrap();
+        assert_eq!(body["sync_revision"], json!(7));
+        assert_eq!(body[OP_ID], newer_operation);
     }
 
     #[test]

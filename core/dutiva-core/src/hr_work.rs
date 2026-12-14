@@ -999,12 +999,16 @@ impl Store {
                     |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)),
                 )
                 .optional()?;
-            if let Some((body, current_revision)) = current
-                && current_revision == revision
-            {
+            if let Some((body, current_revision)) = current {
                 let mut body: Value = serde_json::from_str(&body)?;
+                // The admitted revision remains the base for a newer local
+                // revision too: that newer edit was made on top of the facts
+                // this write carried. Keep its own operation id; only the
+                // revision whose response just arrived is finished.
                 body["sync_revision"] = json!(server_revision);
-                if let Some(obj) = body.as_object_mut() {
+                if current_revision == revision
+                    && let Some(obj) = body.as_object_mut()
+                {
                     obj.remove(HR_OP_ID);
                 }
                 tx.execute(
@@ -3356,6 +3360,35 @@ mod tests {
         let stored = core.db().record(Kind::Task, &org, &id).unwrap().unwrap();
         assert_eq!(stored["sync_revision"], json!(committed_revision));
         assert!(!core.hr().hr_tasks().unwrap()[0].sync.pending);
+    }
+
+    #[test]
+    fn an_admitted_revision_survives_a_newer_local_revision() {
+        let store = Store::open_in_memory(&[7; 32]).unwrap();
+        let org = Uuid::new_v4().to_string();
+        let id = Uuid::new_v4().to_string();
+        store
+            .put_record(
+                Kind::Task,
+                &org,
+                &id,
+                &json!({"id": id, "title": "first", HR_OP_ID: "first"}),
+            )
+            .unwrap();
+        store
+            .put_record(
+                Kind::Task,
+                &org,
+                &id,
+                &json!({"id": id, "title": "second", HR_OP_ID: "second"}),
+            )
+            .unwrap();
+        store
+            .record_sent(Kind::Task, &id, 1, None, Some(7))
+            .unwrap();
+        let body = store.record(Kind::Task, &org, &id).unwrap().unwrap();
+        assert_eq!(body["sync_revision"], json!(7));
+        assert_eq!(body[HR_OP_ID], json!("second"));
     }
 
     #[test]

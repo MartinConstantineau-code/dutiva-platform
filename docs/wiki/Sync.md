@@ -104,6 +104,20 @@ cutover a legacy direct insert remains admitted by the existing row
 security, but an insert trigger writes the same receipt, letting an
 updated client reconcile that row exactly.
 
+## Compare-write revision chaining
+
+Press, Sentinel, Careers, HR and Ops keep collaborative rows in a per-row
+outbox rather than Invest's independent operation queue. When an admission
+response races a newer local edit or delete, acceptance still writes the
+returned server revision into the current raw row: that newer mutation was
+made on top of the facts the admitted write carried. The newer mutation
+keeps its own operation UUID; only the revision whose response arrived is
+finished. This preserves the compare-write base chain without treating the
+newer edit as sent. If a response is lost after its mutation has already
+been superseded, exact automatic reconciliation may be impossible and the
+row must fail closed as a conflict rather than guessing the server's current
+revision.
+
 ## Sentinel mutable estate rows
 
 Sentinel's mutable estate tables (assets, checks, watch items, attestations,
