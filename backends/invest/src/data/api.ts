@@ -5,7 +5,7 @@
  */
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { PlanBreak } from "./charterTypes.ts";
-import { fromScaled, toScaled } from "./fx.ts";
+import { decimalText, fromScaled, toScaled } from "./fx.ts";
 import type {
   AccessGrant,
   InviteRequest,
@@ -62,7 +62,18 @@ export const NUMERIC_COLUMNS = {
   invest_accounts: ["cash_balance"],
   invest_positions: ["quantity", "avg_cost", "last_price", "target_weight_pct"],
   invest_goals: ["target", "baseline"],
-  invest_market_snapshots: ["price", "prev_close", "ma50", "ma200", "week_52_high", "week_52_low"],
+  invest_market_snapshots: [
+    "price",
+    "prev_close",
+    "ma50",
+    "ma200",
+    "rsi14",
+    "return_7d",
+    "return_30d",
+    "vol_30d",
+    "week_52_high",
+    "week_52_low",
+  ],
   fx_rates: ["rate"],
   invest_benchmark_marks: ["close"],
   invest_orders: ["quantity", "limit_price", "requested_price", "executed_price"],
@@ -152,14 +163,16 @@ export function mapSnapshot(r: Row): MarketSnapshot {
     prevClose: decCol(r, "prev_close"),
     ma50: decCol(r, "ma50"),
     ma200: decCol(r, "ma200"),
-    rsi14: n(r.rsi14),
-    return7d: n(r.return_7d),
-    return30d: n(r.return_30d),
-    vol30d: n(r.vol_30d),
+    rsi14: decCol(r, "rsi14"),
+    return7d: decCol(r, "return_7d"),
+    return30d: decCol(r, "return_30d"),
+    vol30d: decCol(r, "vol_30d"),
     week52High: decCol(r, "week_52_high"),
     week52Low: decCol(r, "week_52_low"),
     fundamentals: (r.fundamentals as Record<string, unknown> | null) ?? null,
-    closes30d: (r.closes_30d as number[] | null) ?? [],
+    closes30d: Array.isArray(r.closes_30d)
+      ? (r.closes_30d as unknown[]).map(decimalText).filter((c): c is string => c !== null)
+      : [],
     source: String(r.source),
     quoteName: tidyName(s(r.quote_name)),
     userId: s(r.user_id),

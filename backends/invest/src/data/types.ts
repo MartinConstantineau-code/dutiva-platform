@@ -78,14 +78,14 @@ export interface MarketSnapshot {
   prevClose: string | null;
   ma50: string | null;
   ma200: string | null;
-  rsi14: number | null;
-  return7d: number | null;
-  return30d: number | null;
-  vol30d: number | null;
+  rsi14: string | null;
+  return7d: string | null;
+  return30d: string | null;
+  vol30d: string | null;
   week52High: string | null;
   week52Low: string | null;
   fundamentals: Record<string, unknown> | null;
-  closes30d: number[];
+  closes30d: string[];
   source: string; // 'coingecko' | 'yahoo' | 'manual'
   quoteName: string | null;
   userId: string | null; // set on 'manual' rows only

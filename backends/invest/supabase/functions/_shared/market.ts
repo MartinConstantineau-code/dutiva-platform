@@ -2,8 +2,54 @@
  * market.ts — quote fetchers for the sync pass. Fetches are best-effort:
  * a failed feed becomes a warning on the run, never a silent stale mark.
  */
-import { fromScaled, SCALE, toScaled } from "../../../src/data/fx.ts";
+import {
+  decAdd,
+  decCmp,
+  decDiv,
+  decimalText,
+  decMul,
+  decRound,
+  decRoundSignificant,
+  decSqrt,
+  decSub,
+} from "../../../src/data/fx.ts";
 import type { AssetClass } from "../../../src/data/types.ts";
+
+/** JSON.parse erases decimal text before a mapper can see it. Quote feeds are
+    parsed through this scanner: JSON numeric literals become strings while
+    string contents stay byte-for-byte unchanged. Non-financial integer fields
+    (timestamps) can still be read with Number at their use site. */
+export function parseJsonDecimals(text: string): unknown {
+  let out = "";
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      out += ch;
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      out += ch;
+      continue;
+    }
+    if (/[0-9-]/.test(ch)) {
+      const rest = text.slice(i);
+      const m = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(rest);
+      if (m) {
+        out += `"${m[0]}"`;
+        i += m[0].length - 1;
+        continue;
+      }
+    }
+    out += ch;
+  }
+  return JSON.parse(out);
+}
 
 export interface Quote {
   symbol: string;
@@ -27,7 +73,7 @@ export interface Quote {
 
 export interface DailyClose {
   date: string;
-  close: number;
+  close: string;
 }
 
 /* Technicals derived from a year of daily closes — the snapshot columns the
@@ -37,90 +83,94 @@ export interface DailyStats {
   prevClose: string | null;
   ma50: string | null;
   ma200: string | null;
-  rsi14: number | null;
-  return7d: number | null;
-  return30d: number | null;
+  rsi14: string | null;
+  return7d: string | null;
+  return30d: string | null;
   /** Annualized stdev of the last 30 daily returns, in percent. */
-  vol30d: number | null;
+  vol30d: string | null;
   week52High: string | null;
   week52Low: string | null;
-  closes30d: number[];
+  closes30d: string[];
 }
 
-const round = (n: number, dp: number): number => {
-  const f = 10 ** dp;
-  return Math.round(n * f) / f;
-};
+const positiveDecimals = (xs: (number | string)[]): string[] =>
+  xs
+    .map((x) => decimalText(x))
+    .filter((x): x is string => x !== null && decCmp(x, "0") > 0);
 
-const mean = (xs: number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length;
+const meanExact = (xs: string[]): string =>
+  decDiv(xs.reduce((sum, x) => decAdd(sum, x), "0"), String(xs.length));
 
 /**
  * Price-level rounding that keeps `sig` significant figures and never fewer
  * than 4 decimals — a fixed 4dp stored a sub-cent coin's closes as "0".
+ * The rounding itself is decimal exact; it never passes through binary floating point.
  */
-export function roundPrice(n: number, sig = 8): number {
-  if (!Number.isFinite(n) || n === 0) return n;
-  const magnitude = Math.floor(Math.log10(Math.abs(n)));
-  const dp = Math.min(SCALE, Math.max(4, sig - 1 - magnitude));
-  return Number(n.toFixed(dp));
-}
-
-/** roundPrice as a plain decimal string — String(1.2e-7) is "1.2e-7". */
-export function priceString(n: number, sig = 8): string {
-  return fromScaled(toScaled(roundPrice(n, sig)));
+export function priceString(n: number | string, sig = 8): string {
+  return decRoundSignificant(n, sig);
 }
 
 /** Wilder-smoothed RSI over the close series. */
-export function rsi(closes: number[], period = 14): number | null {
+export function rsi(input: (number | string)[], period = 14): string | null {
+  const closes = positiveDecimals(input);
   if (closes.length < period + 1) return null;
-  let avgG = 0;
-  let avgL = 0;
+  let avgG = "0";
+  let avgL = "0";
   for (let i = 1; i <= period; i++) {
-    const d = closes[i] - closes[i - 1];
-    if (d >= 0) avgG += d;
-    else avgL -= d;
+    const d = decSub(closes[i], closes[i - 1]);
+    if (decCmp(d, "0") >= 0) avgG = decAdd(avgG, d);
+    else avgL = decSub(avgL, d);
   }
-  avgG /= period;
-  avgL /= period;
+  avgG = decDiv(avgG, String(period));
+  avgL = decDiv(avgL, String(period));
   for (let i = period + 1; i < closes.length; i++) {
-    const d = closes[i] - closes[i - 1];
-    avgG = (avgG * (period - 1) + Math.max(d, 0)) / period;
-    avgL = (avgL * (period - 1) + Math.max(-d, 0)) / period;
+    const d = decSub(closes[i], closes[i - 1]);
+    const gain = decCmp(d, "0") > 0 ? d : "0";
+    const loss = decCmp(d, "0") < 0 ? decSub("0", d) : "0";
+    avgG = decDiv(decAdd(decMul(avgG, String(period - 1)), gain), String(period));
+    avgL = decDiv(decAdd(decMul(avgL, String(period - 1)), loss), String(period));
   }
-  if (avgL === 0) return avgG === 0 ? 50 : 100;
-  return round(100 - 100 / (1 + avgG / avgL), 1);
+  if (decCmp(avgL, "0") === 0) return decCmp(avgG, "0") === 0 ? "50" : "100";
+  const ratio = decDiv(avgG, avgL);
+  return decRound(decSub("100", decDiv("100", decAdd("1", ratio))), 1);
 }
 
-function pctReturn(closes: number[], days: number): number | null {
+function pctReturn(closes: string[], days: number): string | null {
   if (closes.length < days + 1) return null;
   const past = closes[closes.length - 1 - days];
-  if (!past) return null;
-  return round(((closes[closes.length - 1] - past) / past) * 100, 2);
+  return decRound(decMul(decSub(decDiv(closes[closes.length - 1], past), "1"), "100"), 2);
 }
 
 /** Annualized % volatility of the last `n` daily returns. */
-export function annualizedVol(closes: number[], n = 30): number | null {
+export function annualizedVol(input: (number | string)[], n = 30): string | null {
+  const closes = positiveDecimals(input);
   if (closes.length < n + 1) return null;
   const tail = closes.slice(-(n + 1));
-  const rets = tail.slice(1).map((c, i) => c / tail[i] - 1);
-  const m = mean(rets);
-  const variance = rets.reduce((a, r) => a + (r - m) ** 2, 0) / (rets.length - 1);
-  return round(Math.sqrt(variance * 252) * 100, 1);
+  const rets = tail.slice(1).map((c, i) => decSub(decDiv(c, tail[i]), "1"));
+  const m = meanExact(rets);
+  const variance = decDiv(
+    rets.reduce((sum, r) => decAdd(sum, decMul(decSub(r, m), decSub(r, m))), "0"),
+    String(rets.length - 1),
+  );
+  return decRound(decMul(decSqrt(decMul(variance, "252")), "100"), 1);
 }
 
-export function dailyStats(closes: number[]): DailyStats {
+export function dailyStats(input: (number | string)[]): DailyStats {
+  const closes = positiveDecimals(input);
   const n = closes.length;
+  const highest = n ? closes.reduce((a, b) => (decCmp(a, b) >= 0 ? a : b)) : null;
+  const lowest = n ? closes.reduce((a, b) => (decCmp(a, b) <= 0 ? a : b)) : null;
   return {
     prevClose: n >= 2 ? priceString(closes[n - 2]) : null,
-    ma50: n >= 50 ? priceString(mean(closes.slice(-50))) : null,
-    ma200: n >= 200 ? priceString(mean(closes.slice(-200))) : null,
+    ma50: n >= 50 ? priceString(meanExact(closes.slice(-50))) : null,
+    ma200: n >= 200 ? priceString(meanExact(closes.slice(-200))) : null,
     rsi14: rsi(closes),
     return7d: pctReturn(closes, 7),
     return30d: pctReturn(closes, 30),
     vol30d: annualizedVol(closes),
-    week52High: n ? priceString(Math.max(...closes)) : null,
-    week52Low: n ? priceString(Math.min(...closes)) : null,
-    closes30d: closes.slice(-30).map((c) => roundPrice(c)),
+    week52High: highest === null ? null : priceString(highest),
+    week52Low: lowest === null ? null : priceString(lowest),
+    closes30d: closes.slice(-30).map((c) => priceString(c)),
   };
 }
 
@@ -136,10 +186,11 @@ export function benchmarkBackfillRows(
   history: DailyClose[] | undefined,
   today = new Date(),
 ): { symbol: string; mark_date: string; close: string }[] {
-  const byDate = new Map<string, number>();
+  const byDate = new Map<string, string>();
   for (const h of history ?? []) {
-    if (/^\d{4}-\d{2}-\d{2}$/.test(h.date) && Number.isFinite(h.close) && h.close > 0) {
-      byDate.set(h.date, h.close);
+    const close = decimalText(h.close);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(h.date) && close !== null && decCmp(close, "0") > 0) {
+      byDate.set(h.date, close);
     }
   }
   const days = [...byDate.keys()].sort();
@@ -194,32 +245,40 @@ async function yahooQuote(symbol: string, range: YahooRange = "1y"): Promise<Quo
     signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) return null;
-  return quoteFromChart(symbol, await res.json());
+  return quoteFromChart(symbol, parseJsonDecimals(await res.text()));
 }
 
-const finitePositive = (v: unknown): v is number =>
-  typeof v === "number" && Number.isFinite(v) && v > 0;
+const finitePositive = (v: unknown): v is number | string => {
+  const d = decimalText(v);
+  return d !== null && decCmp(d, "0") > 0;
+};
 
 /** Yahoo chart JSON → Quote; null when there is no usable price. */
 export function quoteFromChart(symbol: string, j: unknown): Quote | null {
   const result = (j as { chart?: { result?: Record<string, unknown>[] } })?.chart?.result?.[0];
   const meta = result?.meta as Record<string, unknown> | undefined;
   const price = meta?.regularMarketPrice;
-  if (!meta || typeof price !== "number" || !Number.isFinite(price)) return null;
+  const priceText = decimalText(price);
+  if (!meta || priceText === null) return null;
   /* The series can carry null bars (holidays/halts) — drop them; the last
      bar is today's partial session, so prevClose is the bar before it. */
-  const indicators = result?.indicators as { quote?: { close?: (number | null)[] }[] } | undefined;
+  const indicators = result?.indicators as
+    | { quote?: { close?: (number | string | null)[] }[] }
+    | undefined;
   const rawCloses = indicators?.quote?.[0]?.close ?? [];
-  const closes = rawCloses.filter(
-    (c): c is number => typeof c === "number" && Number.isFinite(c) && c > 0,
-  );
+  const closes = rawCloses.filter((c): c is number | string => {
+    const d = decimalText(c);
+    return d !== null && decCmp(d, "0") > 0;
+  });
   const rawTimestamps = (result as { timestamp?: unknown }).timestamp;
   const timestamps = Array.isArray(rawTimestamps) ? rawTimestamps : [];
   const history = rawCloses.flatMap((c, i) => {
     const t = timestamps[i];
-    if (typeof c !== "number" || !Number.isFinite(c) || c <= 0) return [];
-    if (typeof t !== "number" || !Number.isFinite(t) || t <= 0) return [];
-    return [{ date: new Date(t * 1000).toISOString().slice(0, 10), close: c }];
+    const closeValue = decimalText(c);
+    if (closeValue === null || decCmp(closeValue, "0") <= 0) return [];
+    const seconds = typeof t === "number" ? t : typeof t === "string" ? Number(t) : NaN;
+    if (!Number.isFinite(seconds) || seconds <= 0) return [];
+    return [{ date: new Date(seconds * 1000).toISOString().slice(0, 10), close: closeValue }];
   });
   /* 252 sessions is the technical year even when the caller asked the
      chart for a longer benchmark history. */
@@ -235,7 +294,7 @@ export function quoteFromChart(symbol: string, j: unknown): Quote | null {
   const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
   return {
     symbol,
-    price: String(price),
+    price: priceText,
     currency: str(meta.currency) ?? "USD",
     /* The quote's own market time, not the fetch time — a halted or
        delisted ticker keeps returning its last price, and stamping that
@@ -254,29 +313,37 @@ async function coingeckoQuote(symbol: string): Promise<Quote | null> {
   const url = `https://api.coingecko.com/api/v3/simple/price?ids=${id}&vs_currencies=usd&include_last_updated_at=true&include_24hr_change=true`;
   const res = await fetch(url);
   if (!res.ok) return null;
-  const j = await res.json();
+  const j = parseJsonDecimals(await res.text()) as
+    | Record<string, Record<string, unknown>>
+    | null;
   const price = j?.[id]?.usd;
-  if (typeof price !== "number") return null;
+  const priceText = decimalText(price);
+  if (priceText === null) return null;
   // 24/7 tape has no session close — the 24h-ago price stands in for it.
-  const change = j?.[id]?.usd_24h_change;
+  const change = decimalText(j?.[id]?.usd_24h_change);
   const prev =
-    typeof change === "number" && Number.isFinite(change) && change > -100
-      ? price / (1 + change / 100)
+    change !== null && decCmp(change, "-100") > 0
+      ? decDiv(priceText, decAdd("1", decDiv(change, "100")))
       : null;
   return {
     symbol,
-    price: String(price),
+    price: priceText,
     currency: "USD",
     fetchedAt: quoteTime(j?.[id]?.last_updated_at),
     name: id,
-    prevClose: prev !== null && prev > 0 ? priceString(prev) : undefined,
+    prevClose: prev !== null && decCmp(prev, "0") > 0 ? priceString(prev) : undefined,
   };
 }
 
 /** A provider's unix-seconds timestamp as ISO; fetch time only when absent. */
 export function quoteTime(unixSeconds: unknown, now: Date = new Date()): string {
-  if (typeof unixSeconds === "number" && Number.isFinite(unixSeconds) && unixSeconds > 0) {
-    const t = new Date(unixSeconds * 1000);
+  const seconds = typeof unixSeconds === "number"
+    ? unixSeconds
+    : typeof unixSeconds === "string"
+      ? Number(unixSeconds)
+      : NaN;
+  if (Number.isFinite(seconds) && seconds > 0) {
+    const t = new Date(seconds * 1000);
     if (t.getTime() <= now.getTime() + 60_000) return t.toISOString();
   }
   return now.toISOString();

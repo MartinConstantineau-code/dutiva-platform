@@ -214,9 +214,15 @@ the text back into a number only to recognize a quoted figure; it is not
 used to compute the call. The out-of-plan trade gate reads the same exact
 marked book: a position at its cost cap stays exactly at it instead of
 crossing through binary floating error; the momentum guardrail likewise
-compares exact closes with no epsilon. Charter projections and monitor
-scoring still carry legacy JSON-number fields; they are not being treated
-as ledger-exact until that representation is migrated.
+compares exact closes with no epsilon. Server-derived market technicals
+(moving averages, returns, RSI and volatility) use the same scaled-decimal
+arithmetic, including decimal square-root rounding, and their numeric
+snapshot columns read through exact text aliases. Provider JSON is parsed
+by a decimal-preserving scanner, so the provider's numeric text is not
+collapsed to a binary double before canonicalization. Charter projections
+and monitor scoring still carry legacy JSON-number fields;
+they are not being treated as ledger-exact until that representation is
+migrated.
 
 ## What the core calls (Invest)
 

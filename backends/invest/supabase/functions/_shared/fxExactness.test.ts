@@ -6,6 +6,8 @@ import {
   decFloor,
   decMul,
   decRound,
+  decRoundSignificant,
+  decSqrt,
   fromScaled,
   SCALE,
   toScaled,
@@ -42,4 +44,14 @@ Deno.test("fixed decimal places round and floor without binary floating point", 
   assertEquals(decDivFloor("10", "3", 2), "3.33");
   assertEquals(decDivFloor("-10", "3", 2), "-3.34");
   assertEquals(decDivFloor("1", "2000000", 6), "0");
+});
+
+Deno.test("significant-figure and square-root rounding stay decimal exact", () => {
+  assertEquals(decRoundSignificant("133614.69665"), "133614.6967");
+  assertEquals(decRoundSignificant("-133614.69665"), "-133614.6967");
+  assertEquals(decRoundSignificant("0.0000123456789"), "0.000012345679");
+  assertEquals(decSqrt("4"), "2");
+  assertEquals(decSqrt("0.01"), "0.1");
+  assertEquals(decSqrt("2"), "1.4142135623730950488016887242");
+  assertThrows(() => decSqrt("-1"), Error, "negative");
 });

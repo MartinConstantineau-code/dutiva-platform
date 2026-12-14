@@ -77,7 +77,7 @@ import { gateClauseActions, interviewOpening } from "../_shared/charterClause.ts
 import { interviewMode, interviewSystemBlock } from "../../../src/data/charterInterview.ts";
 import { loadCharters } from "../_shared/charter.ts";
 import { normalizeBody } from "../../../src/data/charterRules.ts";
-import { decimalText } from "../../../src/data/fx.ts";
+import { decDiv, decimalText, decMul, decRound, decSub } from "../../../src/data/fx.ts";
 import {
   aiSpendReport,
   type CeilingDeps,
@@ -1796,10 +1796,12 @@ async function fileDraft(
       /* The day's own move is the metric every drift rule reaches for —
          compute it so a day_change_pct rule or prose figure traces to a
          supplied number instead of the model's arithmetic. */
-      const px = ctxNum(snap.price);
-      const pc = ctxNum(snap.prevClose);
-      if (px !== null && pc !== null && pc !== 0) {
-        context.dayChangePct = Number((((px - pc) / pc) * 100).toFixed(4));
+      const px = decimalText(snap.price);
+      const pc = decimalText(snap.prevClose);
+      if (px !== null && pc !== null && pc !== "0") {
+        context.dayChangePct = Number(
+          decRound(decMul(decSub(decDiv(px, pc), "1"), "100"), 4),
+        );
       }
       /* price rules compare against the quote as-is — label its currency
          so a CAD avgCost is never filed as a threshold on a USD quote. */

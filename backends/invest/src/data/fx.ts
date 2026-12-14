@@ -151,6 +151,52 @@ export function decDivFloor(a: string | number, b: string | number, places: numb
   return fromScaled(quotient * 10n ** BigInt(SCALE - places));
 }
 
+/** Decimal places needed to keep `sig` significant figures, never fewer than four. */
+export function significantPlaces(value: string | number, sig = 8): number {
+  const d = decimalText(value);
+  if (d === null) throw new Error(`bad decimal: ${value}`);
+  const plain = d.replace(/^-/, "");
+  const [intPart, fracPart = ""] = plain.split(".");
+  let exponent: number;
+  if (intPart !== "0") {
+    exponent = intPart.length - 1;
+  } else {
+    const zeros = fracPart.match(/^0*/)?.[0].length ?? 0;
+    if (zeros === fracPart.length) return Math.max(4, sig - 1);
+    exponent = -(zeros + 1);
+  }
+  return Math.min(SCALE, Math.max(4, sig - 1 - exponent));
+}
+
+/** Round half away from zero to significant figures, with the price path's four-decimal floor. */
+export function decRoundSignificant(value: string | number, sig = 8): string {
+  return decRound(value, significantPlaces(value, sig));
+}
+
+function integerSqrt(n: bigint): bigint {
+  if (n < 0n) throw new Error("square root of a negative");
+  if (n === 0n) return 0n;
+  let x = n;
+  let y = (x + 1n) / 2n;
+  while (y < x) {
+    x = y;
+    y = (x + n / x) / 2n;
+  }
+  return x;
+}
+
+/** Square root rounded to nearest at the fixed decimal representation. */
+export function decSqrt(value: string | number): string {
+  const scaled = toScaled(value);
+  if (scaled < 0n) throw new Error("square root of a negative");
+  if (scaled === 0n) return "0";
+  const target = scaled * UNIT;
+  const root = integerSqrt(target);
+  const low = target - root * root;
+  const high = (root + 1n) * (root + 1n) - target;
+  return fromScaled(low >= high ? root + 1n : root);
+}
+
 export function decCmp(a: string | number, b: string | number): number {
   const d = toScaled(a) - toScaled(b);
   return d < 0n ? -1 : d > 0n ? 1 : 0;
