@@ -225,7 +225,7 @@ pub trait Remote: Send + Sync {
         _start: &str,
         _end: &str,
     ) -> Result<Vec<crate::trades::ServerFill>> {
-        Err(CoreError::Offline)
+        Err(crate::error::CoreError::Offline)
     }
 
     /// Inserts one of the holder's own rows in a trades table

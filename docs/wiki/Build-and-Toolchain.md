@@ -407,3 +407,10 @@ as the change that needs it:
 | `packages/dutiva_mira/lib/src/art.g.dart`, `packages/dutiva_mira/art/room.svg`, `art/figure.svg` | `tool/mira/*.dart` (the port of the prototype's generators) and `packages/dutiva_design/tokens/mira.json` | `dart run tool/gen_mira.dart` (`--check` verifies) |
 | `core/dutiva-core/export/pronunciation.json` (read by Wellness's `portal-voice`) | `core/dutiva-core/src/data/pronunciation.json` | `dart run tool/gen_pronunciation.dart` (`--check` verifies; [Mira's voice](Voice.md#how-she-says-words)) |
 | `packages/dutiva_l10n/native/android/invest/`, `native/apple/invest/Localizable.xcstrings` | `packages/dutiva_l10n/lib` (the entries named in `tool/gen_strings.dart`) | `dart run tool/gen_strings.dart` ([Internationalization](Internationalization.md#native-clients)) |
+
+The manual production deployment also requires `DUTIVA_LOCAL_RUNNER=1`
+so the Rust and Dart gates run before deployment. Set protected
+`DUTIVA_DEPLOY_HR_SHA`, `DUTIVA_DEPLOY_WELLNESS_SHA` and
+`DUTIVA_DEPLOY_INVEST_SHA` to reviewed full commit hashes for the release;
+missing or mismatched pins refuse deployment. No moving sibling branch is
+used. Confirm the runner and merge-success project setting separately.

@@ -484,7 +484,8 @@ backend-hr-authority:
 
 # Production web deployment from committed source. It stays inert until the
 # project's protected CI/CD variables are set (docs/wiki/Build-and-Toolchain.md):
-# DUTIVA_WEB_DEPLOY=1 enables it on main, DUTIVA_DEPLOY_GIT_TOKEN reads the
+# DUTIVA_WEB_DEPLOY=1 and DUTIVA_LOCAL_RUNNER=1 enable it on main;
+# DUTIVA_DEPLOY_GIT_TOKEN reads the
 # three sibling React repositories, VERCEL_TOKEN deploys the one Vercel
 # project, and every product's public SUPABASE_URL/ANON_KEY pair builds its
 # browser app. The local runner has Flutter, Rust, Node and the model-fetch
@@ -495,14 +496,26 @@ deploy-web-production:
   stage: deploy
   tags: [dutiva-local]
   rules:
-  - if: '$CI_COMMIT_BRANCH == "main" && $DUTIVA_WEB_DEPLOY == "1"'
+  - if: '$CI_COMMIT_BRANCH == "main" && $DUTIVA_WEB_DEPLOY == "1" && $DUTIVA_LOCAL_RUNNER == "1"'
     when: manual
   # A shell runner can reuse its build directory; the sibling-source clones
   # are generated inputs, so start them fresh.
   script:
   - rm -rf .deploy-src
   - mkdir -p .deploy-src
-  - git clone --depth 1 "https://oauth2:${DUTIVA_DEPLOY_GIT_TOKEN}@gitlab.com/dutiva-canada/hr.git" .deploy-src/hr
-  - git clone --depth 1 "https://oauth2:${DUTIVA_DEPLOY_GIT_TOKEN}@gitlab.com/dutiva-canada/wellness.git" .deploy-src/wellness
-  - git clone --depth 1 "https://oauth2:${DUTIVA_DEPLOY_GIT_TOKEN}@gitlab.com/dutiva-canada/invest.git" .deploy-src/invest
+  - |
+    checkout_pinned() {
+      local repo="$1" sha="$2" dir=".deploy-src/$1"
+      if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+        echo "Missing or invalid pinned commit for $repo" >&2
+        return 1
+      fi
+      git init -q "$dir"
+      git -C "$dir" fetch --depth 1 "https://oauth2:${DUTIVA_DEPLOY_GIT_TOKEN}@gitlab.com/dutiva-canada/$repo.git" "$sha"
+      git -C "$dir" checkout --detach FETCH_HEAD
+      test "$(git -C "$dir" rev-parse HEAD)" = "$sha"
+    }
+    checkout_pinned hr "${DUTIVA_DEPLOY_HR_SHA:-}"
+    checkout_pinned wellness "${DUTIVA_DEPLOY_WELLNESS_SHA:-}"
+    checkout_pinned invest "${DUTIVA_DEPLOY_INVEST_SHA:-}"
   - tool/deploy_web.sh --build all --sites all --react .deploy-src/hr --wellness-site .deploy-src/wellness --invest-site .deploy-src/invest --prod

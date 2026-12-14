@@ -47,7 +47,7 @@ use crate::error::{CoreError, Result};
 use crate::ledger::InvestCoreRef;
 use crate::money::{parse_cash_amount, to_wire};
 use crate::portfolio::Shocks;
-use crate::row_sync::{RejectedRowWrite, ServerTombstone, server_wins};
+use crate::row_sync::{RejectedRowWrite, ServerTombstone, parse_stamp, server_wins};
 use crate::store::Store;
 
 /// Orders the device reads, newest first (the web reads as many).
@@ -1210,20 +1210,25 @@ impl Store {
     }
 }
 
-fn stamp_map(rows: &[Value], key: &str, stamp: &str) -> HashMap<String, String> {
+fn stamp_map(rows: &[Value], key: &str, stamp: &str) -> Result<HashMap<String, String>> {
     rows.iter()
-        .filter_map(|r| {
-            Some((
-                r.get(key)?.as_str()?.to_owned(),
-                r.get(stamp)?.as_str()?.to_owned(),
-            ))
+        .map(|r| {
+            let id = r.get(key).and_then(Value::as_str)
+                .ok_or_else(|| CoreError::Server("bad_sync_row".into()))?;
+            let stamp = r.get(stamp).and_then(Value::as_str)
+                .ok_or_else(|| CoreError::Server("bad_sync_timestamp".into()))?;
+            parse_stamp(stamp)?;
+            Ok((id.to_owned(), stamp.to_owned()))
         })
         .collect()
 }
 
-fn tombstone_map(rows: &[ServerTombstone]) -> HashMap<String, String> {
+fn tombstone_map(rows: &[ServerTombstone]) -> Result<HashMap<String, String>> {
     rows.iter()
-        .map(|t| (t.row_id.clone(), t.deleted_at.clone()))
+        .map(|t| {
+            parse_stamp(&t.deleted_at)?;
+            Ok((t.row_id.clone(), t.deleted_at.clone()))
+        })
         .collect()
 }
 
@@ -1294,29 +1299,31 @@ impl InvestCoreRef<'_> {
         let mut rows: HashMap<String, HashMap<String, String>> = HashMap::new();
         let mut tombs: HashMap<String, HashMap<String, String>> = HashMap::new();
         for op in ops {
+            parse_stamp(&op.write_at)?;
             if !rows.contains_key(&op.table) {
                 let fetched = self.row_online(session, |token| {
                     self.remote.fetch_sync_rows(token, &op.table)
                 })?;
-                rows.insert(op.table.clone(), stamp_map(&fetched, "id", "updated_at"));
+                rows.insert(op.table.clone(), stamp_map(&fetched, "id", "updated_at")?);
                 let fetched_tombs = self.row_online(session, |token| {
                     self.remote.fetch_sync_tombstones(token, &op.table)
                 })?;
-                tombs.insert(op.table.clone(), tombstone_map(&fetched_tombs));
+                tombs.insert(op.table.clone(), tombstone_map(&fetched_tombs)?);
             }
             let row_stamp = rows.get(&op.table).and_then(|m| m.get(&op.row_id)).cloned();
             let tomb_stamp = tombs
                 .get(&op.table)
                 .and_then(|m| m.get(&op.row_id))
                 .cloned();
-            let server_stamp = [row_stamp, tomb_stamp]
-                .into_iter()
-                .flatten()
-                .reduce(|a, b| if server_wins(&b, &a) { b } else { a })
-                .unwrap_or_default();
-            if !server_stamp.is_empty() && server_wins(&server_stamp, &op.write_at) {
-                self.db().row_op_done(op.seq)?;
-                continue;
+            let server_stamp = match (row_stamp, tomb_stamp) {
+                (Some(row), Some(tomb)) => Some(if server_wins(&tomb, &row)? { tomb } else { row }),
+                (row, tomb) => row.or(tomb),
+            };
+            if let Some(stamp) = server_stamp {
+                if server_wins(&stamp, &op.write_at)? {
+                    self.db().row_op_done(op.seq)?;
+                    continue;
+                }
             }
 
             self.db().row_op_attempted(op.seq)?;

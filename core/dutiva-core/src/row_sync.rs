@@ -13,7 +13,7 @@ use serde_json::Value;
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 
-use crate::error::Result;
+use crate::error::{CoreError, Result};
 use crate::store::Store;
 
 /// One queued row write.
@@ -76,15 +76,13 @@ pub(crate) fn enqueue(
 
 /// Whether the server's stamp beats the device's. Equality is the server's,
 /// as Wellness's sync does.
-pub(crate) fn server_wins(server: &str, device: &str) -> bool {
-    match (parse(server), parse(device)) {
-        (Some(s), Some(d)) => s >= d,
-        _ => server >= device,
-    }
+pub(crate) fn server_wins(server: &str, device: &str) -> Result<bool> {
+    Ok(parse_stamp(server)? >= parse_stamp(device)?)
 }
 
-fn parse(s: &str) -> Option<OffsetDateTime> {
-    OffsetDateTime::parse(s, &Rfc3339).ok()
+pub(crate) fn parse_stamp(s: &str) -> Result<OffsetDateTime> {
+    OffsetDateTime::parse(s, &Rfc3339)
+        .map_err(|_| CoreError::Server("bad_sync_timestamp".into()))
 }
 
 impl Store {
@@ -174,9 +172,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn malformed_stamps_never_discard_a_pending_write() {
+        assert!(server_wins("invalid", "2026-12-06T10:00:00Z").is_err());
+        assert!(server_wins("2026-12-06T10:00:00Z", "invalid").is_err());
+    }
+
+    #[test]
     fn server_wins_equal_and_newer_stamps() {
-        assert!(server_wins("2026-12-06T10:00:00Z", "2026-12-06T10:00:00Z"));
-        assert!(server_wins("2026-12-06T10:00:01Z", "2026-12-06T10:00:00Z"));
-        assert!(!server_wins("2026-12-06T10:00:00Z", "2026-12-06T10:00:01Z"));
+        assert!(server_wins("2026-12-06T10:00:00Z", "2026-12-06T10:00:00Z").unwrap());
+        assert!(server_wins("2026-12-06T10:00:01Z", "2026-12-06T10:00:00Z").unwrap());
+        assert!(!server_wins("2026-12-06T10:00:00Z", "2026-12-06T10:00:01Z").unwrap());
     }
 }

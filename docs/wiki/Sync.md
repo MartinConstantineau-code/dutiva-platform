@@ -363,3 +363,8 @@ part of the sync: they are online only, held by the server
   hardware. The iOS wiring has compiled for every app, but the system has
   not yet been observed starting a closed task, even in a simulator.
 - **Watch sync through the paired phone** ([Wear OS](Wear-OS.md)).
+
+Generic Invest row replication refuses invalid local or remote RFC 3339
+stamps rather than falling back to string ordering. The pending outbox
+is retained on such an error. Valid but skewed clocks still require a
+server-authoritative versioning design and concurrency validation.
