@@ -51,6 +51,7 @@ alter default privileges in schema public grant all on functions to anon, authen
 \ir ../migrations/0020_managed_erasure.sql
 \ir ../migrations/0021_risk_accept_operation_admission.sql
 \ir ../migrations/0022_external_processor_routes_off.sql
+\ir ../migrations/0023_row_sync_concurrency.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -81,6 +82,38 @@ create function pg_temp.refused(q text, want text) returns text language plpgsql
 begin
   begin
     execute q;
+  exception when others then
+    if sqlerrm = want or sqlstate = want then return 'refused'; end if;
+    return 'other ' || sqlstate || ': ' || sqlerrm;
+  end;
+  return 'FAIL ran';
+end $$;
+
+-- Ordinary post-cutover estate writes go through compare-and-write admission.
+-- This helper uses a fresh operation id for a semantic edit; the concurrency
+-- regression below uses fixed ids to prove exact retry and stale-base refusal.
+create function pg_temp.sync_edit(p_table text, p_row uuid, p_org uuid, p_base bigint, p_body jsonb)
+returns jsonb language sql as $$
+  select public.sentinel_row_sync_write(gen_random_uuid(), p_table, p_row, p_org, p_base, p_body, false)
+$$;
+
+create function pg_temp.sync_refused(p_table text, p_row uuid, p_org uuid, p_base bigint, p_body jsonb, p_deleted boolean, want text)
+returns text language plpgsql as $$
+begin
+  begin
+    perform public.sentinel_row_sync_write(gen_random_uuid(), p_table, p_row, p_org, p_base, p_body, p_deleted);
+  exception when others then
+    if sqlerrm = want or sqlstate = want then return 'refused'; end if;
+    return 'other ' || sqlstate || ': ' || sqlerrm;
+  end;
+  return 'FAIL ran';
+end $$;
+
+create function pg_temp.sync_refused_op(p_op uuid, p_table text, p_row uuid, p_org uuid, p_base bigint, p_body jsonb, p_deleted boolean, want text)
+returns text language plpgsql as $$
+begin
+  begin
+    perform public.sentinel_row_sync_write(p_op, p_table, p_row, p_org, p_base, p_body, p_deleted);
   exception when others then
     if sqlerrm = want or sqlstate = want then return 'refused'; end if;
     return 'other ' || sqlstate || ': ' || sqlerrm;
@@ -207,7 +240,7 @@ select pg_temp.eq(pg_temp.attempt(format(
   'update public.sentinel_assets set verification = ''verified'' where id = %L', :'dom'), 'u'), '-',
   'a member does not write verification');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_assets set identifier = ''victim.ca'' where id = %L', :'dom'), 'identifier_fixed'),
+  'update public.sentinel_assets set identifier = ''victim.ca'' where id = %L', :'dom'), '42501'),
   'refused', 'an identifier is fixed once written');
 select pg_temp.eq(pg_temp.refused(format(
   'insert into public.sentinel_assets (organization_id, kind, identifier, probe_max_tier) values (%L, ''host'', ''203.0.113.7'', 2)', :'maple'),
@@ -225,15 +258,19 @@ select pg_temp.eq(pg_temp.refused(format(
   'insert into public.sentinel_assets (organization_id, kind, identifier, internal, probe_max_tier) values (%L, ''host'', ''10.0.0.4'', true, 1)', :'maple'),
   '23514'), 'refused', 'an internal asset is never probed');
 select pg_temp.as_user(:'mia');
-update public.sentinel_assets set probe_ports = '{443}' where id = :'host';
+select pg_temp.eq(pg_temp.sync_edit('sentinel_assets', :'host', :'maple',
+  (select sync_revision from public.sentinel_assets where id = :'host'),
+  jsonb_build_object('probe_ports', '{443}'::integer[])) ->> 'result', 'ok', 'member port narrowing is admitted');
 select pg_temp.eq((select probe_ports from public.sentinel_assets where id = :'host'), '{443}'::integer[], 'a member narrows the ports');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_assets set probe_ports = ''{22,443}'' where id = %L', :'host'), 'admin_only'),
+  'update public.sentinel_assets set probe_ports = ''{22,443}'' where id = %L', :'host'), '42501'),
   'refused', 'a member does not widen them');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_assets set probe_max_tier = 2 where id = %L', :'dom'), 'admin_only'),
+  'update public.sentinel_assets set probe_max_tier = 2 where id = %L', :'dom'), '42501'),
   'refused', 'or raise the tier');
-update public.sentinel_assets set probe_max_tier = 1 where id = :'host';
+select pg_temp.eq(pg_temp.sync_edit('sentinel_assets', :'host', :'maple',
+  (select sync_revision from public.sentinel_assets where id = :'host'),
+  jsonb_build_object('probe_max_tier', 1)) ->> 'result', 'ok', 'member tier lowering is admitted');
 select pg_temp.eq((select probe_max_tier from public.sentinel_assets where id = :'host'), 1::smallint, 'a member lowers the tier');
 
 -- Verification: a challenge minted on the server; only the server verifies.
@@ -270,7 +307,9 @@ set role authenticated;
 select pg_temp.as_user(:'mia');
 select pg_temp.eq(public.sentinel_start_verification(:'dom', 'dns_txt') ->> 'error', 'verified', 'a verified domain stays verified');
 select pg_temp.eq(public.sentinel_start_verification(:'host', 'file_challenge') ? 'token', true, 'a host re-proves its addresses');
-update public.sentinel_assets set note = 'apex' where id = :'dom';
+select pg_temp.eq(pg_temp.sync_edit('sentinel_assets', :'dom', :'maple',
+  (select sync_revision from public.sentinel_assets where id = :'dom'),
+  jsonb_build_object('note', 'apex')) ->> 'result', 'ok', 'member note edit is admitted');
 select pg_temp.eq((select verification from public.sentinel_assets where id = :'dom'), 'verified'::text, 'an edit keeps verification');
 
 -- Checks: a probing one arrives disabled unless an admin enables it.
@@ -281,19 +320,23 @@ select pg_temp.eq(pg_temp.refused(format(
   'admin_only'), 'refused', 'a member enables no probing check');
 insert into public.sentinel_checks (organization_id, kind, title, params) values (:'maple', 'port_surface', 'Ports', '{"allowedPorts":[]}'::jsonb) returning id as pchk \gset
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_checks set enabled = true where id = %L', :'pchk'), 'admin_only'),
+  'update public.sentinel_checks set enabled = true where id = %L', :'pchk'), '42501'),
   'refused', 'nor turns one on');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_checks set kind = ''port_surface'' where id = %L', :'chk'), 'kind_fixed'),
+  'update public.sentinel_checks set kind = ''port_surface'' where id = %L', :'chk'), '42501'),
   'refused', 'a check keeps its kind');
 select pg_temp.eq(pg_temp.attempt(format(
   'update public.sentinel_checks set last_evaluated_at = now() where id = %L', :'chk'), 'u'),
   '-', 'the sweep keeps the clock');
 select pg_temp.as_user(:'adam');
-update public.sentinel_checks set enabled = true where id = :'pchk';
+select pg_temp.eq(pg_temp.sync_edit('sentinel_checks', :'pchk', :'maple',
+  (select sync_revision from public.sentinel_checks where id = :'pchk'),
+  jsonb_build_object('enabled', true)) ->> 'result', 'ok', 'admin probing-check enablement is admitted');
 select pg_temp.eq((select enabled from public.sentinel_checks where id = :'pchk'), true, 'an admin enables it');
 select pg_temp.as_user(:'mia');
-update public.sentinel_checks set enabled = false where id = :'pchk';
+select pg_temp.eq(pg_temp.sync_edit('sentinel_checks', :'pchk', :'maple',
+  (select sync_revision from public.sentinel_checks where id = :'pchk'),
+  jsonb_build_object('enabled', false)) ->> 'result', 'ok', 'member probing-check disablement is admitted');
 select pg_temp.eq((select enabled from public.sentinel_checks where id = :'pchk'), false, 'anyone turns one off');
 
 -- Findings: the server files; a member triages, never resolves.
@@ -316,17 +359,21 @@ select pg_temp.eq(pg_temp.attempt(format(
   'insert into public.sentinel_findings (organization_id, kind, severity, signature, dedupe_key, title_en, title_fr) values (%L, ''insight'', ''info'', ''s'', ''k'', ''x'', ''x'')', :'maple'), 'w'),
   '-', 'a member files no finding');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_findings set status = ''resolved'' where id = %L', :'f1'), 'bad_status'),
+  'update public.sentinel_findings set status = ''resolved'' where id = %L', :'f1'), '42501'),
   'refused', 'a member never resolves');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_findings set status = ''reopened'' where id = %L', :'f1'), 'bad_status'),
+  'update public.sentinel_findings set status = ''reopened'' where id = %L', :'f1'), '42501'),
   'refused', 'nor reopens');
 select pg_temp.eq(pg_temp.attempt(format(
   'update public.sentinel_findings set severity = ''info'' where id = %L', :'f1'), 'u'),
   '-', 'nor writes a severity');
-update public.sentinel_findings set status = 'acknowledged', triage_note = 'On it' where id = :'f1';
+select pg_temp.eq(pg_temp.sync_edit('sentinel_findings', :'f1', :'maple',
+  (select sync_revision from public.sentinel_findings where id = :'f1'),
+  jsonb_build_object('status', 'acknowledged', 'triage_note', 'On it')) ->> 'result', 'ok', 'member triage acknowledgement is admitted');
 select pg_temp.eq((select triaged_by from public.sentinel_findings where id = :'f1'), :'mia'::uuid, 'triage is stamped');
-update public.sentinel_findings set status = 'dismissed', triage_note = 'Staging box' where id = :'f1';
+select pg_temp.eq(pg_temp.sync_edit('sentinel_findings', :'f1', :'maple',
+  (select sync_revision from public.sentinel_findings where id = :'f1'),
+  jsonb_build_object('status', 'dismissed', 'triage_note', 'Staging box')) ->> 'result', 'ok', 'member triage dismissal is admitted');
 select pg_temp.eq((select dismissed_at is not null from public.sentinel_findings where id = :'f1'), true, 'a dismissal is dated');
 select pg_temp.eq((select string_agg(coalesce(from_status, '·') || '>' || to_status || ':' || actor, ' ' order by at, to_status)
                      from public.sentinel_finding_events where finding_id = :'f1'),
@@ -343,7 +390,7 @@ update public.sentinel_findings set status = 'resolved', resolved_at = now() whe
 set role authenticated;
 select pg_temp.as_user(:'mia');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_findings set status = ''acknowledged'' where id = %L', :'f1'), 'resolved'),
+  'update public.sentinel_findings set status = ''acknowledged'' where id = %L', :'f1'), '42501'),
   'refused', 'a resolved finding is the check''s');
 
 -- Risk-accepts: admins, within a year, on an open finding; it dismisses it.
@@ -468,12 +515,14 @@ insert into public.sentinel_suggestions (organization_id, kind, title_en, title_
 set role authenticated;
 select pg_temp.as_user(:'mia');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_suggestions set status = ''accepted'' where id = %L', :'sg'), 'bad_status'),
+  'update public.sentinel_suggestions set status = ''accepted'' where id = %L', :'sg'), '42501'),
   'refused', 'a member does not accept by hand');
-update public.sentinel_suggestions set status = 'dismissed' where id = :'sg2';
+select pg_temp.eq(pg_temp.sync_edit('sentinel_suggestions', :'sg2', :'maple',
+  (select sync_revision from public.sentinel_suggestions where id = :'sg2'),
+  jsonb_build_object('status', 'dismissed')) ->> 'result', 'ok', 'member suggestion dismissal is admitted');
 select pg_temp.eq((select resolved_by from public.sentinel_suggestions where id = :'sg2'), :'mia'::uuid, 'a dismissal is stamped');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.sentinel_suggestions set status = ''dismissed'' where id = %L', :'sg2'), 'bad_status'),
+  'update public.sentinel_suggestions set status = ''dismissed'' where id = %L', :'sg2'), '42501'),
   'refused', 'once');
 
 -- The audit hardening rules hold server-side, under the caller's own role.
@@ -520,6 +569,203 @@ insert into public.sentinel_watch (organization_id, kind, value) values (:'maple
 select pg_temp.eq(pg_temp.refused(
   'insert into public.sentinel_watch (organization_id, kind, value) values (' || quote_literal(:'maple') || ', ''product'', ''NGINX'')',
   '23505'), 'refused', 'a watch value is unique without regard to case');
+
+-- ── Server-authoritative row synchronization ───────────────────────────────
+-- A mutable estate row carries the server revision it was read at. Exact
+-- retry replays its receipt; a stale base or direct mutation cannot overwrite
+-- a newer server row. The same admission path still runs the estate guards as
+-- a member write, even though the private receipt writer is security-definer.
+insert into public.sentinel_suggestions (organization_id, kind, title_en, title_fr, dedupe_key)
+  values (:'maple', 'watch_add', 'Watch caddy', 'Surveiller caddy', 'watch_add:product:caddy')
+  returning id as sg3, sync_revision as sg3_rev \gset
+set role authenticated;
+select pg_temp.as_user(:'mia');
+insert into public.sentinel_watch (organization_id, kind, value)
+  values (:'maple', 'keyword', 'row sync probe')
+  returning id as syncw, sync_revision as syncw_rev \gset
+select public.sentinel_row_sync_write(
+  '00000000-0000-0000-0000-000000000501', 'sentinel_watch', :'syncw', :'maple',
+  :'syncw_rev'::bigint, jsonb_build_object('min_severity', 'high'), false) as sync_first \gset
+select pg_temp.eq(:'sync_first'::jsonb ->> 'result', 'ok', 'compare-and-write admits a current row');
+select public.sentinel_row_sync_write(
+  '00000000-0000-0000-0000-000000000501', 'sentinel_watch', :'syncw', :'maple',
+  :'syncw_rev'::bigint, jsonb_build_object('min_severity', 'high'), false) as sync_retry \gset
+select pg_temp.eq((:'sync_retry'::jsonb ->> 'revision')::bigint,
+  (:'sync_first'::jsonb ->> 'revision')::bigint, 'exact retry replays the same revision');
+select pg_temp.eq(pg_temp.sync_refused_op('00000000-0000-0000-0000-000000000501',
+  'sentinel_watch', :'syncw', :'maple', :'syncw_rev'::bigint,
+  jsonb_build_object('min_severity', 'low'), false, 'key_conflict'),
+  'refused', 'the same operation id with different facts conflicts');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select count(*)::int from public.sentinel_row_sync_operations
+                    where operation_id = '00000000-0000-0000-0000-000000000501'),
+  1, 'one durable receipt serves the retry');
+set role authenticated;
+select pg_temp.as_user(:'mia');
+select sync_revision as syncw_rev2 from public.sentinel_watch where id = :'syncw' \gset
+select public.sentinel_row_sync_write(
+  '00000000-0000-0000-0000-000000000502', 'sentinel_watch', :'syncw', :'maple',
+  :'syncw_rev2'::bigint, jsonb_build_object('min_severity', 'critical'), false) as sync_second \gset
+select pg_temp.eq((select min_severity from public.sentinel_watch where id = :'syncw'),
+  'critical'::text, 'a correct base advances the row');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_watch', :'syncw', :'maple',
+  :'syncw_rev'::bigint, jsonb_build_object('min_severity', 'info'), false, 'sync_conflict'),
+  'refused', 'a stale base conflicts instead of overwriting');
+select pg_temp.eq((select min_severity from public.sentinel_watch where id = :'syncw'),
+  'critical'::text, 'the newer server row survives');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.sentinel_watch set min_severity = ''info'' where id = %L', :'syncw'), '42501'),
+  'refused', 'direct member mutation is closed');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_watch', :'syncw', :'maple',
+  (select sync_revision from public.sentinel_watch where id = :'syncw'),
+  jsonb_build_object('verification', 'verified'), false, 'bad_sync_write'),
+  'refused', 'an unknown or server-only field is refused');
+select sync_revision as syncw_rev3 from public.sentinel_watch where id = :'syncw' \gset
+select public.sentinel_row_sync_write(
+  '00000000-0000-0000-0000-000000000504', 'sentinel_watch', :'syncw', :'maple',
+  :'syncw_rev3'::bigint, '{}'::jsonb, true) as sync_delete \gset
+select pg_temp.eq((select count(*)::int from public.sentinel_watch where id = :'syncw'),
+  0, 'compare-and-write deletes the row');
+select public.sentinel_row_sync_write(
+  '00000000-0000-0000-0000-000000000504', 'sentinel_watch', :'syncw', :'maple',
+  :'syncw_rev3'::bigint, '{}'::jsonb, true) as sync_delete_retry \gset
+select pg_temp.eq((:'sync_delete_retry'::jsonb ->> 'revision')::bigint,
+  (:'sync_delete'::jsonb ->> 'revision')::bigint, 'delete retry replays its receipt');
+
+-- Estate invariants are enforced inside admission, not bypassed by its
+-- private security-definer receipt writer.
+select pg_temp.eq(pg_temp.sync_refused('sentinel_assets', :'dom', :'maple',
+  (select sync_revision from public.sentinel_assets where id = :'dom'),
+  jsonb_build_object('verification', 'verified'), false, 'bad_sync_write'),
+  'refused', 'admission does not write verification');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_assets', :'dom', :'maple',
+  (select sync_revision from public.sentinel_assets where id = :'dom'),
+  jsonb_build_object('identifier', 'victim.ca'), false, 'identifier_fixed'),
+  'refused', 'admission keeps an identifier fixed');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_assets', :'host', :'maple',
+  (select sync_revision from public.sentinel_assets where id = :'host'),
+  jsonb_build_object('probe_ports', '{22,443}'::integer[]), false, 'admin_only'),
+  'refused', 'a member does not widen probe ports through admission');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_checks', :'chk', :'maple',
+  (select sync_revision from public.sentinel_checks where id = :'chk'),
+  jsonb_build_object('kind', 'port_surface'), false, 'kind_fixed'),
+  'refused', 'admission keeps a check kind fixed');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_checks', :'pchk', :'maple',
+  (select sync_revision from public.sentinel_checks where id = :'pchk'),
+  jsonb_build_object('enabled', true), false, 'admin_only'),
+  'refused', 'a member enables no probing check through admission');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_findings', :'f3', :'maple',
+  (select sync_revision from public.sentinel_findings where id = :'f3'),
+  jsonb_build_object('status', 'resolved'), false, 'bad_status'),
+  'refused', 'admission never resolves a finding');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_findings', :'f3', :'maple',
+  (select sync_revision from public.sentinel_findings where id = :'f3'),
+  jsonb_build_object('severity', 'info'), false, 'bad_sync_write'),
+  'refused', 'admission writes no finding severity');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_control_states', :'ctl', :'maple',
+  (select sync_revision from public.sentinel_control_states where control_id = :'ctl'),
+  jsonb_build_object('note', 'member override'), false, 'access_denied'),
+  'refused', 'a member assesses no control through admission');
+select pg_temp.as_user(:'adam');
+select pg_temp.eq(pg_temp.sync_edit('sentinel_control_states', :'ctl', :'maple',
+  (select sync_revision from public.sentinel_control_states where control_id = :'ctl'),
+  jsonb_build_object('note', 'MFA everywhere, reviewed')) ->> 'result', 'ok', 'an admin assessment is admitted');
+select pg_temp.eq((select assessor = :'adam' from public.sentinel_control_states where control_id = :'ctl'),
+  true, 'the assessment remains person-stamped');
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_suggestions', :'sg3', :'maple',
+  :'sg3_rev'::bigint, jsonb_build_object('status', 'accepted'), false, 'bad_status'),
+  'refused', 'a member accepts no suggestion through admission');
+select pg_temp.eq(pg_temp.sync_edit('sentinel_suggestions', :'sg3', :'maple',
+  :'sg3_rev'::bigint, jsonb_build_object('status', 'dismissed')) ->> 'result', 'ok', 'a member dismisses it');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_suggestions', :'sg3', :'maple',
+  (select sync_revision from public.sentinel_suggestions where id = :'sg3'),
+  jsonb_build_object('status', 'dismissed'), false, 'bad_status'),
+  'refused', 'and never dismisses it twice');
+
+-- Insert admission uses the same RPC and applies each table's defaults and
+-- guards; the client never has to invent server fields for a new row.
+select public.sentinel_row_sync_write(gen_random_uuid(), 'sentinel_assets',
+  '00000000-0000-0000-0000-000000000601', :'maple', null,
+  jsonb_build_object('kind', 'host', 'identifier', '198.51.100.21'), false) as sync_insert_asset \gset
+select pg_temp.eq(:'sync_insert_asset'::jsonb ->> 'result', 'ok', 'asset insert is admitted');
+select pg_temp.eq((select verification || ':' || (created_by = :'mia')::text from public.sentinel_assets
+                    where id = '00000000-0000-0000-0000-000000000601'),
+  'unverified:true', 'its server fields and writer are correct');
+select public.sentinel_row_sync_write(gen_random_uuid(), 'sentinel_checks',
+  '00000000-0000-0000-0000-000000000602', :'maple', null,
+  jsonb_build_object('kind', 'dns_record', 'title', 'Inserted check'), false) as sync_insert_check \gset
+select pg_temp.eq(:'sync_insert_check'::jsonb ->> 'result', 'ok', 'check insert is admitted');
+select public.sentinel_row_sync_write(gen_random_uuid(), 'sentinel_attestations',
+  '00000000-0000-0000-0000-000000000603', :'maple', null,
+  jsonb_build_object('subject', 'Inserted provider', 'claim', 'backup_tested'), false) as sync_insert_att \gset
+select pg_temp.eq(:'sync_insert_att'::jsonb ->> 'result', 'ok', 'attestation insert is admitted');
+select public.sentinel_row_sync_write(gen_random_uuid(), 'sentinel_memories',
+  '00000000-0000-0000-0000-000000000604', :'maple', null,
+  jsonb_build_object('kind', 'context', 'text', 'Inserted memory'), false) as sync_insert_mem \gset
+select pg_temp.eq(:'sync_insert_mem'::jsonb ->> 'result', 'ok', 'memory insert is admitted');
+select pg_temp.eq((select user_id from public.sentinel_memories where id = '00000000-0000-0000-0000-000000000604'),
+  :'mia'::uuid, 'memory ownership is server-written');
+select pg_temp.as_user(:'adam');
+select id as ctl_sync from public.sentinel_controls where framework = 'cybersecure_ca' and code = 'BC.8' \gset
+select public.sentinel_row_sync_write(gen_random_uuid(), 'sentinel_control_states',
+  :'ctl_sync', :'maple', null,
+  jsonb_build_object('status', 'gap', 'note', 'Inserted assessment'), false) as sync_insert_state \gset
+select pg_temp.eq(:'sync_insert_state'::jsonb ->> 'result', 'ok', 'control-state insert is admitted');
+select pg_temp.eq((select status || ':' || (assessor = :'adam')::text from public.sentinel_control_states
+                    where organization_id = :'maple' and control_id = :'ctl_sync'),
+  'gap:true', 'its key and person stamp are correct');
+select pg_temp.eq(public.sentinel_row_sync_write(gen_random_uuid(), 'sentinel_assets',
+  '00000000-0000-0000-0000-000000000601', :'maple',
+  (:'sync_insert_asset'::jsonb ->> 'revision')::bigint, '{}'::jsonb, true) ->> 'result',
+  'ok', 'the insert-fixture asset leaves again');
+select pg_temp.as_user(:'mia');
+
+-- Deletion keeps its table-specific authority; memories stay member-owned.
+select pg_temp.as_user(:'adam');
+insert into public.sentinel_assets (organization_id, kind, identifier)
+  values (:'maple', 'host', '198.51.100.20')
+  returning id as syncasset, sync_revision as syncasset_rev \gset
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_assets', :'syncasset', :'maple',
+  :'syncasset_rev'::bigint, '{}'::jsonb, true, 'access_denied'),
+  'refused', 'a member deletes no asset');
+select pg_temp.as_user(:'adam');
+select pg_temp.eq(pg_temp.sync_edit('sentinel_assets', :'syncasset', :'maple',
+  :'syncasset_rev'::bigint, jsonb_build_object('note', 'admin note')) ->> 'result', 'ok', 'an admin asset edit is admitted');
+select sync_revision as syncasset_rev2 from public.sentinel_assets where id = :'syncasset' \gset
+select pg_temp.eq(public.sentinel_row_sync_write(gen_random_uuid(), 'sentinel_assets', :'syncasset', :'maple',
+  :'syncasset_rev2'::bigint, '{}'::jsonb, true) ->> 'result', 'ok', 'an admin deletes the asset');
+select pg_temp.eq((select count(*)::int from public.sentinel_assets where id = :'syncasset'),
+  0, 'and it is gone');
+select pg_temp.as_user(:'mia');
+insert into public.sentinel_memories (organization_id, user_id, kind, text)
+  values (:'maple', :'mia', 'context', 'Mia row-sync memory')
+  returning id as syncmem, sync_revision as syncmem_rev \gset
+select pg_temp.eq(pg_temp.sync_edit('sentinel_memories', :'syncmem', :'maple',
+  :'syncmem_rev'::bigint, jsonb_build_object('text', 'Mia row-sync memory, updated')) ->> 'result', 'ok', 'the writer updates her memory');
+select sync_revision as syncmem_rev2 from public.sentinel_memories where id = :'syncmem' \gset
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_memories', :'syncmem', :'maple',
+  :'syncmem_rev2'::bigint,
+  jsonb_build_object('text', 'not mine'), false, 'access_denied'),
+  'refused', 'an org-mate does not rewrite it');
+select pg_temp.as_user(:'eve');
+select pg_temp.eq(pg_temp.sync_refused('sentinel_memories', :'syncmem', :'maple',
+  :'syncmem_rev2'::bigint,
+  jsonb_build_object('text', 'cross tenant'), false, 'access_denied'),
+  'refused', 'a stranger does not write through admission');
+select pg_temp.as_user(:'mia');
+insert into public.sentinel_attestations (organization_id, subject, claim)
+  values (:'maple', 'Row sync provider', 'backup_tested')
+  returning id as syncatt, sync_revision as syncatt_rev \gset
+select pg_temp.eq(public.sentinel_row_sync_write(gen_random_uuid(), 'sentinel_attestations', :'syncatt', :'maple',
+  :'syncatt_rev'::bigint, '{}'::jsonb, true) ->> 'result', 'ok', 'the maker deletes her attestation');
+select pg_temp.eq((select count(*)::int from public.sentinel_attestations where id = :'syncatt'),
+  0, 'and it is gone');
+reset role;
+select pg_temp.as_user('');
 insert into public.sentinel_posture_marks (organization_id, mark_date, score, band) values (:'maple', current_date, 80, 'guarded');
 insert into public.sentinel_sweep_runs (organization_id) values (:'maple');
 insert into public.sentinel_sweep_runs (organization_id, summary) values (null, 'sweep — nothing due');
@@ -607,15 +853,15 @@ set role authenticated;
 
 select pg_temp.as_user(:'ada');
 select pg_temp.eq(pg_temp.reach(:'maple', :'dom', :'f3', :'ctl2'),
-  'assets:rwud checks:rwud findings:r-u- events:r--- accepts:rwu- watch:rwud states:rwu- attest:rwud verif:r--- proofs:r--- marks:r--- runs:r--- probes:r--- imports:r--- suggest:r-u- org:r-u- members:r--- invites:rw-d',
+  'assets:rw-- checks:rw-- findings:r--- events:r--- accepts:rwu- watch:rw-- states:rw-- attest:rw-- verif:r--- proofs:r--- marks:r--- runs:r--- probes:r--- imports:r--- suggest:r--- org:r-u- members:r--- invites:rw-d',
   'an owner''s reach');
 select pg_temp.as_user(:'adam');
 select pg_temp.eq(pg_temp.reach(:'maple', :'dom', :'f3', :'ctl2'),
-  'assets:rwud checks:rwud findings:r-u- events:r--- accepts:rwu- watch:rwud states:rwu- attest:rwud verif:r--- proofs:r--- marks:r--- runs:r--- probes:r--- imports:r--- suggest:r-u- org:r-u- members:r--- invites:rw-d',
+  'assets:rw-- checks:rw-- findings:r--- events:r--- accepts:rwu- watch:rw-- states:rw-- attest:rw-- verif:r--- proofs:r--- marks:r--- runs:r--- probes:r--- imports:r--- suggest:r--- org:r-u- members:r--- invites:rw-d',
   'an admin''s reach');
 select pg_temp.as_user(:'mia');
 select pg_temp.eq(pg_temp.reach(:'maple', :'dom', :'f3', :'ctl2'),
-  'assets:rwu- checks:rwu- findings:r-u- events:r--- accepts:r--- watch:rwud states:r--- attest:rwud verif:r--- proofs:r--- marks:r--- runs:r--- probes:r--- imports:r--- suggest:r-u- org:r--- members:r--- invites:----',
+  'assets:rw-- checks:rw-- findings:r--- events:r--- accepts:r--- watch:rw-- states:r--- attest:rw-- verif:r--- proofs:r--- marks:r--- runs:r--- probes:r--- imports:r--- suggest:r--- org:r--- members:r--- invites:----',
   'a member''s reach');
 select pg_temp.as_user(:'eve');
 select pg_temp.eq(pg_temp.reach(:'maple', :'dom', :'f3', :'ctl2'),
@@ -703,20 +949,20 @@ select pg_temp.eq((select string_agg(t.relname || ':' ||
                       and (has_table_privilege('authenticated', t.oid, 'insert')
                         or has_table_privilege('authenticated', t.oid, 'update')
                         or has_table_privilege('authenticated', t.oid, 'delete'))),
-  'org_invites:w-d profiles:wu- sentinel_assets:--d sentinel_attestations:--d sentinel_chat_attachments:wud sentinel_chat_messages:wud sentinel_chat_threads:wud sentinel_checks:--d sentinel_memories:wud sentinel_watch:wud',
+  'org_invites:w-d profiles:wu- sentinel_chat_attachments:wud sentinel_chat_messages:wud sentinel_chat_threads:wud sentinel_memories:w-- sentinel_watch:w--',
   'the tables a member writes whole (column grants aside)');
 select pg_temp.eq((select string_agg(table_name || '.' || privilege_type, ' ' order by table_name, privilege_type)
                      from (select distinct table_name, privilege_type from information_schema.column_privileges
                             where grantee = 'authenticated' and table_schema = 'public'
                               and privilege_type in ('INSERT','UPDATE')
                               and not has_table_privilege('authenticated', format('%I.%I', table_schema, table_name)::regclass, privilege_type)) x),
-  'organizations.UPDATE sentinel_assets.INSERT sentinel_assets.UPDATE sentinel_attestations.INSERT sentinel_attestations.UPDATE sentinel_checks.INSERT sentinel_checks.UPDATE sentinel_control_states.INSERT sentinel_control_states.UPDATE sentinel_findings.UPDATE sentinel_risk_accepts.INSERT sentinel_risk_accepts.UPDATE sentinel_suggestions.UPDATE',
+  'organizations.UPDATE sentinel_assets.INSERT sentinel_attestations.INSERT sentinel_checks.INSERT sentinel_control_states.INSERT sentinel_risk_accepts.INSERT sentinel_risk_accepts.UPDATE',
   'and the ones it writes column by column');
 select pg_temp.eq((select string_agg(column_name, ' ' order by column_name)
                      from information_schema.column_privileges
                     where grantee = 'authenticated' and table_schema = 'public'
                       and table_name = 'sentinel_findings' and privilege_type = 'UPDATE'),
-  'status triage_note', 'a finding''s member columns: its triage');
+  null::text, 'a finding has no direct member columns; triage enters through admission');
 
 -- ── The server's functions (0005) ───────────────────────────────────────────
 
@@ -787,7 +1033,7 @@ select pg_temp.eq(pg_temp.attempt(
   'update public.sentinel_suggestions set requested_by = null where dedupe_key = ''authority-fixture''', 'u'),
   '-', 'nor rewrite its actor');
 select pg_temp.eq(pg_temp.refused(
-  'update public.sentinel_suggestions set status = ''accepted'' where dedupe_key = ''authority-fixture''', 'bad_status'),
+  'update public.sentinel_suggestions set status = ''accepted'' where dedupe_key = ''authority-fixture''', '42501'),
   'refused', 'a member cannot accept it directly');
 update public.organizations set agent_ceiling = '{}'::jsonb where id = :'maple';
 update public.organizations set agent_ceiling = '{"record":"off"}'::jsonb where id = :'maple';

@@ -65,6 +65,8 @@ pub(crate) fn invalid(code: &str) -> CoreError {
 
 /// A row deleted on this device, waiting for the server to delete it too.
 pub(crate) const DELETED: &str = "_deleted";
+/// Durable identity of this exact local mutation, never sent as row data.
+const OP_ID: &str = "_op_id";
 
 pub(crate) fn is_deleted(v: &Value) -> bool {
     v.get(DELETED).and_then(Value::as_bool) == Some(true)
@@ -417,10 +419,10 @@ pub(crate) enum Kind {
     VigilLocal,
 }
 
-/// How a queued change leaves the device: an upsert on a conflict key, an
-/// insert, or a patch of its own row, each with the only columns a member
-/// may write (the server grants no others).
-#[derive(Clone, Copy)]
+/// Which member-writable columns a queued change may carry. The sync sends
+/// them through server compare-and-write admission; the names only record the
+/// row's legacy write shape.
+#[derive(Clone, Copy, PartialEq, Eq)]
 enum Push {
     Upsert(&'static str, &'static [&'static str]),
     Insert(&'static [&'static str]),
@@ -1088,6 +1090,8 @@ impl Store {
     }
 
     pub(crate) fn sentinel_put(&self, kind: Kind, org: &str, id: &str, body: &Value) -> Result<()> {
+        let mut body = body.clone();
+        body[OP_ID] = Value::String(Uuid::new_v4().to_string());
         self.conn.execute(
             "INSERT INTO sentinel_records (kind, id, organization_id, body, revision, sent, error)
              VALUES (?1, ?2, ?3, ?4, 1, 0, NULL)
@@ -1194,12 +1198,39 @@ impl Store {
         id: &str,
         revision: i64,
         error: Option<&str>,
+        server_revision: Option<i64>,
     ) -> Result<()> {
-        self.conn.execute(
+        let tx = self.conn.unchecked_transaction()?;
+        if error.is_none() && server_revision.is_some() {
+            let current = tx
+                .query_row(
+                    "SELECT body, revision FROM sentinel_records
+                     WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                    params![kind.code(), org, id],
+                    |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)),
+                )
+                .optional()?;
+            if let Some((body, current_revision)) = current
+                && current_revision == revision
+            {
+                let mut body: Value = serde_json::from_str(&body)?;
+                body["sync_revision"] = json!(server_revision);
+                if let Some(obj) = body.as_object_mut() {
+                    obj.remove(OP_ID);
+                }
+                tx.execute(
+                    "UPDATE sentinel_records SET body = ?4
+                     WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                    params![kind.code(), org, id, body.to_string()],
+                )?;
+            }
+        }
+        tx.execute(
             "UPDATE sentinel_records SET sent = max(sent, ?4), error = ?5
              WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
             params![kind.code(), org, id, revision, error],
         )?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -1564,31 +1595,31 @@ impl SentinelCoreRef<'_> {
             return Ok(0);
         };
         let org = m.organization_id.clone();
-        let org_id = Uuid::parse_str(&org).map_err(|_| invalid("bad_organization"))?;
+        let pushed = self.push_sentinel_rows(session, &org)?;
+        self.sentinel_read_estate(session, &org, &Kind::ALL)?;
+        Ok(pushed)
+    }
+
+    fn push_sentinel_rows(&self, session: &mut Session, org: &str) -> Result<u32> {
         let mut pushed = 0;
         // Read first: the store's guard must not live across the loop.
-        let queued = self.db().sentinel_queued(&org)?;
+        let queued = self.db().sentinel_queued(org)?;
         for (kind, id, revision, body) in queued {
-            if is_deleted(&body) {
-                let path = format!(
-                    "/rest/v1/{}?id=eq.{id}&organization_id=eq.{org_id}",
-                    kind.table()
-                );
-                match self.sentinel_call(session, |t| self.remote.delete_rows(t, &path)) {
-                    Ok(()) => {
-                        self.db().sentinel_forget(kind, &org, &id)?;
-                        pushed += 1;
-                    }
-                    Err(CoreError::Rejected(code)) => {
-                        self.db()
-                            .sentinel_sent(kind, &org, &id, revision, Some(&code))?;
-                    }
-                    Err(e) => return Err(e),
-                }
-                continue;
-            }
-            let mut row = body;
-            row["organization_id"] = Value::String(org.clone());
+            let base_revision = body.get("sync_revision").and_then(Value::as_i64);
+            let operation_id = body.get(OP_ID).and_then(Value::as_str).map_or_else(
+                || {
+                    Uuid::new_v5(
+                        &Uuid::NAMESPACE_URL,
+                        format!("sentinel|{org}|{}|{id}|{revision}|{body}", kind.table())
+                            .as_bytes(),
+                    )
+                    .to_string()
+                },
+                str::to_owned,
+            );
+            let deleted = is_deleted(&body);
+            let mut row = body.clone();
+            row["organization_id"] = Value::String(org.to_owned());
             let only = |cols: &[&str]| -> Value {
                 Value::Object(
                     cols.iter()
@@ -1596,7 +1627,7 @@ impl SentinelCoreRef<'_> {
                         .collect(),
                 )
             };
-            let sent = if kind == Kind::RiskAccept {
+            let sent: Result<Value> = if kind == Kind::RiskAccept {
                 let args = json!({
                     "p_org": org,
                     "p_operation_id": id,
@@ -1609,44 +1640,61 @@ impl SentinelCoreRef<'_> {
                 }) {
                     Ok(out) => match out.get("error").and_then(Value::as_str) {
                         Some(code) => Err(CoreError::Rejected(code.into())),
-                        None => Ok(()),
+                        None => Ok(out),
                     },
                     Err(e) => Err(e),
                 }
+            } else if kind.push() == Push::Never {
+                Ok(Value::Null)
             } else {
-                match kind.push() {
-                    Push::Upsert(conflict, cols) => self.sentinel_call(session, |t| {
-                        self.remote
-                            .upsert_member_row(t, kind.table(), conflict, &only(cols))
-                    }),
-                    Push::Insert(cols) => self.sentinel_call(session, |t| {
-                        self.remote.insert_member_row(t, kind.table(), &only(cols))
-                    }),
-                    Push::Patch(cols) => {
-                        let path = format!(
-                            "/rest/v1/{}?id=eq.{}&organization_id=eq.{org_id}",
-                            kind.table(),
-                            Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
-                        );
-                        self.sentinel_call(session, |t| {
-                            self.remote.patch_rows(t, &path, &only(cols))
-                        })
+                let payload = if deleted {
+                    json!({})
+                } else {
+                    match kind.push() {
+                        Push::Upsert(_, cols) | Push::Insert(cols) | Push::Patch(cols) => {
+                            only(cols)
+                        }
+                        Push::Never => unreachable!(),
                     }
-                    Push::Never => Ok(()),
-                }
+                };
+                let args = json!({
+                    "p_operation_id": operation_id,
+                    "p_table": kind.table(),
+                    "p_row_id": id,
+                    "p_org_id": org,
+                    "p_base_revision": base_revision,
+                    "p_body": payload,
+                    "p_deleted": deleted,
+                });
+                self.sentinel_call(session, |t| {
+                    self.remote.rpc(t, "sentinel_row_sync_write", &args)
+                })
             };
+            let mut server_revision = None;
             let refused = match sent {
-                Ok(()) => None,
+                Ok(result) => {
+                    server_revision = result.get("revision").and_then(Value::as_i64);
+                    None
+                }
                 Err(CoreError::Rejected(code)) => Some(code),
                 Err(e) => return Err(e),
             };
-            self.db()
-                .sentinel_sent(kind, &org, &id, revision, refused.as_deref())?;
+            if deleted && refused.is_none() {
+                self.db().sentinel_forget(kind, org, &id)?;
+            } else {
+                self.db().sentinel_sent(
+                    kind,
+                    org,
+                    &id,
+                    revision,
+                    refused.as_deref(),
+                    server_revision,
+                )?;
+            }
             if refused.is_none() {
                 pushed += 1;
             }
         }
-        self.sentinel_read_estate(session, &org, &Kind::ALL)?;
         Ok(pushed)
     }
 

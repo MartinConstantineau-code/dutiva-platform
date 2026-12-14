@@ -31,6 +31,12 @@ struct Server {
     calls: Vec<(String, Value)>,
     /// Admit a risk accept, then lose its response once.
     drop_risk_accept_response: bool,
+    /// Admit one row-sync write, then lose its response once.
+    drop_row_sync_response: bool,
+    /// Operation receipts keyed by organization and operation id: exact facts and result.
+    sync_ops: BTreeMap<String, (String, Value)>,
+    /// The fake server's monotonic row revision.
+    next_sync_revision: i64,
 }
 
 #[derive(Clone, Default)]
@@ -47,6 +53,133 @@ fn table_of(path: &str) -> String {
 fn param<'a>(path: &'a str, key: &str) -> Option<&'a str> {
     path.split(['?', '&'])
         .find_map(|p| p.strip_prefix(&format!("{key}=eq.")))
+}
+
+#[allow(clippy::too_many_lines)] // the fake server mirrors admission explicitly
+fn row_sync_write(s: &mut Server, args: &Value) -> Result<Value> {
+    let table = args["p_table"].as_str().unwrap_or_default().to_owned();
+    let row_id = args["p_row_id"].as_str().unwrap_or_default().to_owned();
+    let org = args["p_org_id"].as_str().unwrap_or_default().to_owned();
+    let op = args["p_operation_id"]
+        .as_str()
+        .unwrap_or_default()
+        .to_owned();
+    let receipt_key = format!("{org}:{op}");
+    let fingerprint = json!({
+        "table": table,
+        "row_id": row_id,
+        "base_revision": args["p_base_revision"],
+        "body": args["p_body"],
+        "deleted": args["p_deleted"],
+    })
+    .to_string();
+    if let Some((facts, result)) = s.sync_ops.get(&receipt_key) {
+        if facts != &fingerprint {
+            return Err(CoreError::Rejected("key_conflict".into()));
+        }
+        return Ok(result.clone());
+    }
+    if let Some((t, code)) = &s.refuse
+        && t == &table
+    {
+        return Err(CoreError::Rejected(code.clone()));
+    }
+    let role = s
+        .orgs
+        .iter()
+        .find(|o| o.0 == org)
+        .map_or("member", |o| o.2.as_str());
+    let admin = matches!(role, "owner" | "admin");
+    let deleted = args["p_deleted"].as_bool().unwrap_or(false);
+    if deleted && matches!(table.as_str(), "sentinel_assets" | "sentinel_checks") && !admin {
+        return Err(CoreError::Rejected("access_denied".into()));
+    }
+    if table == "sentinel_control_states" && !admin {
+        return Err(CoreError::Rejected("access_denied".into()));
+    }
+    s.next_sync_revision += 1;
+    let next_revision = s.next_sync_revision;
+    let rows = s.tables.entry(table.clone()).or_default();
+    let existing = rows.get(&row_id).cloned();
+    let base = args["p_base_revision"].as_i64();
+    if deleted {
+        if let Some(old) = existing {
+            let current = old
+                .get("sync_revision")
+                .and_then(Value::as_i64)
+                .unwrap_or(0);
+            if base != Some(current) {
+                return Err(CoreError::Rejected("sync_conflict".into()));
+            }
+            rows.remove(&row_id);
+        }
+        s.writes
+            .push(("delete".into(), table.clone(), json!(row_id)));
+    } else {
+        let payload = args["p_body"].clone();
+        if let Some(old) = &existing {
+            let current = old
+                .get("sync_revision")
+                .and_then(Value::as_i64)
+                .unwrap_or(0);
+            if base != Some(current) {
+                return Err(CoreError::Rejected("sync_conflict".into()));
+            }
+        } else if base.is_some()
+            || matches!(table.as_str(), "sentinel_findings" | "sentinel_suggestions")
+        {
+            return Err(CoreError::Rejected("sync_conflict".into()));
+        }
+        let mut row = existing.unwrap_or_else(|| json!({}));
+        if let (Some(obj), Some(patch)) = (row.as_object_mut(), payload.as_object()) {
+            for (k, v) in patch {
+                obj.insert(k.clone(), v.clone());
+            }
+        }
+        if row.get("id").is_none() && table != "sentinel_control_states" {
+            row["id"] = json!(row_id);
+        }
+        row["organization_id"] = json!(org);
+        if table == "sentinel_assets" {
+            row["verification"] = row
+                .get("verification")
+                .cloned()
+                .unwrap_or(json!("unverified"));
+            row["source"] = row.get("source").cloned().unwrap_or(json!("manual"));
+        }
+        if matches!(
+            table.as_str(),
+            "sentinel_assets" | "sentinel_checks" | "sentinel_watch" | "sentinel_attestations"
+        ) {
+            row["created_by"] = row.get("created_by").cloned().unwrap_or(json!(USER));
+        }
+        if table == "sentinel_memories" {
+            row["user_id"] = json!(USER);
+        }
+        if table == "sentinel_control_states" {
+            row["control_id"] = json!(row_id);
+            row["evidence"] = row.get("evidence").cloned().unwrap_or(json!([]));
+        }
+        row["sync_revision"] = json!(next_revision);
+        rows.insert(row_id.clone(), row);
+        if matches!(table.as_str(), "sentinel_findings" | "sentinel_suggestions") {
+            let path = format!("/rest/v1/{table}?id=eq.{row_id}&organization_id=eq.{org}");
+            s.writes.push(("patch".into(), path, payload));
+        } else {
+            let conflict = if table == "sentinel_control_states" {
+                "organization_id,control_id"
+            } else {
+                "id"
+            };
+            s.writes
+                .push((format!("upsert:{conflict}"), table.clone(), payload));
+        }
+    }
+    let result = json!({"result": "ok", "revision": next_revision, "table": table,
+                        "row_id": row_id, "deleted": deleted});
+    s.sync_ops
+        .insert(receipt_key, (fingerprint, result.clone()));
+    Ok(result)
 }
 
 impl Remote for Fake {
@@ -125,6 +258,14 @@ impl Remote for Fake {
                 let name = args["p_name"].as_str().unwrap().to_owned();
                 s.orgs.push((id.clone(), name, "owner".into(), 1));
                 Ok(json!({"id": id}))
+            }
+            "sentinel_row_sync_write" => {
+                let out = row_sync_write(&mut s, args)?;
+                if s.drop_row_sync_response {
+                    s.drop_row_sync_response = false;
+                    return Err(CoreError::Offline);
+                }
+                Ok(out)
             }
             "sentinel_admit_risk_accept" => {
                 let org = args["p_org"].as_str().unwrap_or_default();
@@ -352,13 +493,15 @@ fn server_row(fake: &Fake, core: &Core, table: &str, row: Value) {
         .or_else(|| row["control_id"].as_str())
         .unwrap()
         .to_owned();
-    fake.0
-        .lock()
-        .unwrap()
-        .tables
-        .entry(table.into())
-        .or_default()
-        .insert(id, row);
+    let mut row = row;
+    {
+        let mut s = fake.0.lock().unwrap();
+        if row.get("sync_revision").is_none() {
+            s.next_sync_revision += 1;
+            row["sync_revision"] = json!(s.next_sync_revision);
+        }
+        s.tables.entry(table.into()).or_default().insert(id, row);
+    }
     core.sync().unwrap();
 }
 
@@ -1164,6 +1307,112 @@ fn a_refusal_stays_on_its_row_and_is_not_sent_again() {
                 })
         ),
         "bad_kind"
+    );
+}
+
+#[test]
+fn a_lost_row_sync_response_replays_the_same_admission() {
+    let (fake, core, _) = member("member");
+    let id = core
+        .sentinel()
+        .sentinel_save_watch_item(&SentinelWatchItem {
+            kind: "keyword".into(),
+            value: "lost-response".into(),
+            ..SentinelWatchItem::default()
+        })
+        .unwrap();
+    fake.0.lock().unwrap().drop_row_sync_response = true;
+
+    assert!(matches!(core.sync(), Err(CoreError::Offline)));
+    let first_revision =
+        fake.0.lock().unwrap().tables["sentinel_watch"][&id]["sync_revision"].as_i64();
+    assert!(
+        core.sentinel()
+            .sentinel_watch_items()
+            .unwrap()
+            .iter()
+            .find(|w| w.id == id)
+            .unwrap()
+            .sync
+            .pending
+    );
+    core.sync().unwrap();
+
+    let calls = fake.0.lock().unwrap().calls.clone();
+    assert_eq!(
+        calls
+            .iter()
+            .filter(|(name, _)| name == "sentinel_row_sync_write")
+            .count(),
+        2
+    );
+    let s = fake.0.lock().unwrap();
+    let rows = &s.tables["sentinel_watch"];
+    assert_eq!(rows.values().filter(|r| r["id"] == json!(id)).count(), 1);
+    assert_eq!(rows[&id]["sync_revision"].as_i64(), first_revision);
+    let item = core
+        .sentinel()
+        .sentinel_watch_items()
+        .unwrap()
+        .into_iter()
+        .find(|w| w.id == id)
+        .unwrap();
+    assert!(!item.sync.pending);
+    assert_eq!(item.sync.error, None);
+}
+
+#[test]
+fn a_stale_mutable_row_write_conflicts_without_overwriting_the_server() {
+    let (fake, core, org) = member("member");
+    let id = "22222222-2222-4222-8222-222222222222";
+    server_row(
+        &fake,
+        &core,
+        "sentinel_watch",
+        json!({
+            "id": id,
+            "organization_id": org,
+            "kind": "product",
+            "value": "nginx",
+            "min_severity": "low",
+            "created_by": USER
+        }),
+    );
+    core.sentinel()
+        .sentinel_save_watch_item(&SentinelWatchItem {
+            id: id.into(),
+            kind: "product".into(),
+            value: "nginx".into(),
+            min_severity: "high".into(),
+            ..SentinelWatchItem::default()
+        })
+        .unwrap();
+    {
+        let mut s = fake.0.lock().unwrap();
+        let row = s
+            .tables
+            .get_mut("sentinel_watch")
+            .unwrap()
+            .get_mut(id)
+            .unwrap();
+        let revision = row["sync_revision"].as_i64().unwrap() + 1;
+        row["min_severity"] = json!("medium");
+        row["sync_revision"] = json!(revision);
+    }
+    core.sync().unwrap();
+    let item = core
+        .sentinel()
+        .sentinel_watch_items()
+        .unwrap()
+        .into_iter()
+        .find(|w| w.id == id)
+        .unwrap();
+    assert_eq!(item.sync.error.as_deref(), Some("sync_conflict"));
+    assert!(!item.sync.pending);
+    let s = fake.0.lock().unwrap();
+    assert_eq!(
+        s.tables["sentinel_watch"][id]["min_severity"],
+        json!("medium")
     );
 }
 
