@@ -1100,11 +1100,20 @@ fn typed_threshold(input: &str) -> Option<Decimal> {
     Some(decimal)
 }
 
-/// A member-entered threshold on the wire. JSON numbers cross binary
-/// floating point and cannot carry the member's exact decimal, so the
-/// value is decimal text; numeric JSON remains readable for old rows.
+/// A member-entered threshold on the wire. Whole values inside the exact
+/// integer range stay numeric JSON so pre-decimal-text native clients can
+/// still read and edit them without any precision loss. Any fraction is
+/// decimal text because binary floating point cannot carry every decimal;
+/// numeric JSON remains readable for old rows.
 pub(crate) fn decimal_json(v: Decimal) -> Value {
-    json!(v.normalize().to_string())
+    let v = v.normalize();
+    if v.scale() == 0
+        && let Ok(i) = v.to_string().parse::<i64>()
+        && i.unsigned_abs() <= 9_007_199_254_740_991
+    {
+        return json!(i);
+    }
+    json!(v.to_string())
 }
 
 /// A stored threshold as plain canonical decimal text (`150`, `5.5`, `-3`).
@@ -3277,7 +3286,7 @@ mod tests {
         assert_eq!(typed_threshold("1e3"), None);
         assert_eq!(typed_threshold("2000000000000"), None);
         // Stored as the web stores them, shown back plainly.
-        assert_eq!(decimal_json(Decimal::new(150, 0)), json!("150"));
+        assert_eq!(decimal_json(Decimal::new(150, 0)), json!(150));
         assert_eq!(decimal_json(Decimal::new(55, 1)), json!("5.5"));
         assert_eq!(number_text(&json!(150)), Some("150".into()));
         assert_eq!(number_text(&json!(5.5)), Some("5.5".into()));

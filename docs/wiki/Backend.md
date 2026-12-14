@@ -197,6 +197,11 @@ floating-point resolution still compares as a different number. Verdict
 `eval_detail` keeps the observed decimal as text, while display formatting
 may round it for the member. Rule sanitization and goal acceptance preserve
 canonical decimal text and reject precision outside the representation.
+Whole-number JSONB criteria stay numeric because exact integers in the
+safe range survive both JSON and JavaScript without reinterpretation,
+letting pre-decimal-text clients continue to edit them. Fractional JSONB
+criteria are text; a client too old to represent that text must leave the
+rule uneditable rather than rewrite it through binary floating point.
 
 ## What the core calls (Invest)
 
