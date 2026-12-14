@@ -129,7 +129,16 @@ table, not this page, when a version moves.
   git) with the checked-out revision and a hash of the required browser
   files; assembly refuses an app whose marker is absent, whose revision
   or files no longer match, or whose required runtime files are missing.
-  Production also refuses a build made from a dirty worktree.
+  Production also refuses a build made from a dirty worktree. Every
+  source input is checked as one immutable committed revision: the
+  platform repository, HR's React repository and each product site
+  repository must be clean git worktrees, and the script records their
+  exact 40-character revisions in `build/deploy/source-revisions.env`
+  after assembly. React and product-site builds carry source markers in
+  the ignored `build/deploy-inputs/` tree: assembly refuses a missing
+  marker, a dirty-source production build, a revision mismatch, or files
+  changed after the build. If an input moves or becomes dirty during the
+  build, production stops rather than deploying unverifiable source.
   `--allow-incomplete-web` is a preview-only escape hatch and can never
   be used with `--prod`. `--vault-passkey-preview` is preview-only too:
   it builds Invest with ADR-0032's passkey-wrapped vault flag, requires
@@ -156,7 +165,9 @@ table, not this page, when a version moves.
 
   The GitLab `deploy-web-production` job runs the same script on the
   `dutiva-local` runner and is manual on `main`: merging prepares the
-  cutover, while the operator chooses when production moves. It is
+  cutover, while the operator chooses when production moves. GitLab's
+  `production-web` resource group serializes manual runs so an older
+  assembly cannot finish after a newer one. It is
   inert until protected CI/CD variables set `DUTIVA_WEB_DEPLOY=1`,
   `DUTIVA_DEPLOY_GIT_TOKEN` (read access to the HR, Wellness and Invest
   React repositories), `VERCEL_TOKEN`, and every product's public

@@ -496,6 +496,15 @@ backend-hr-authority:
   script:
   - env -i PATH="$PATH" HOME="$HOME" node --experimental-strip-types --test backends/hr/scripts/test-advisor-validation.mjs backends/hr/scripts/test-candidate-submission-outcome.mjs
 
+# Deployment-input immutability: executable evidence that dirty or
+# unversioned sibling source cannot be treated as a production revision.
+deploy-immutability:
+  rules: *branch-or-merge-request
+  stage: test
+  image: python:3.13.5
+  script:
+  - python3 tool/test_deploy_immutability.py
+
 # Production web deployment from committed source. It stays inert until the
 # project's protected CI/CD variables are set (docs/wiki/Build-and-Toolchain.md):
 # DUTIVA_WEB_DEPLOY=1 and DUTIVA_LOCAL_RUNNER=1 enable it on main;
@@ -508,6 +517,9 @@ backend-hr-authority:
 # the assembled output first.
 deploy-web-production:
   stage: deploy
+  # One production web deployment at a time: two manual runs may never race
+  # and let the older assembled output finish last.
+  resource_group: production-web
   tags: [dutiva-local]
   rules:
   - if: '$CI_COMMIT_BRANCH == "main" && $DUTIVA_WEB_DEPLOY == "1" && $DUTIVA_LOCAL_RUNNER == "1"'

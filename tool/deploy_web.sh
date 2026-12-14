@@ -107,6 +107,33 @@ fi
 [[ -f "$site/public/index.html" && -f "$site/vercel.json" ]] || {
   echo "deploy_web: $site has no public/index.html and vercel.json" >&2; exit 1; }
 
+# Production inputs are exact committed revisions, never whatever mutable
+# worktree happened to be beside this one. The helper is separate so the
+# contract is executable evidence rather than a comment.
+require_source_revision() {
+  bash "$root/tool/verify_source_revision.sh" "$1" "$2"
+}
+
+input_revision_status() {
+  local path="$1" head dirty
+  if [[ -d "$path" ]] && git -C "$path" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    head="$(git -C "$path" rev-parse HEAD)"
+    dirty=0
+    [[ -z "$(git -C "$path" status --porcelain)" ]] || dirty=1
+    printf '%s %s\n' "$head" "$dirty"
+  else
+    printf 'unversioned 1\n'
+  fi
+}
+
+platform_revision="$(git -C "$root" rev-parse HEAD)"
+if [[ -n "$prod" ]]; then
+  require_source_revision dutiva-platform "$root" >/dev/null
+fi
+react_revision=not-included
+wellness_site_revision=not-included
+invest_site_revision=not-included
+
 needs_project() {
   local prefix="$1"
   local url_var="${prefix}_SUPABASE_URL" key_var="${prefix}_SUPABASE_ANON_KEY"
@@ -335,6 +362,66 @@ validate_web_deploy_marker() {
   fi
 }
 
+source_tree_sha256() {
+  local base="$1"
+  (
+    cd "$base"
+    find . -type f -print | LC_ALL=C sort | while IFS= read -r f; do sha256sum "$f"; done
+  ) | sha256sum | awk '{print $1}'
+}
+
+source_marker_path() {
+  local label="$1" repo="$2" key
+  key="$(printf '%s' "$repo" | sha256sum | awk '{print $1}')"
+  echo "$root/build/deploy-inputs/$label-$key.env"
+}
+
+write_source_build_marker() {
+  local label="$1" repo="$2" dist="$2/dist" marker clean
+  marker="$(source_marker_path "$label" "$repo")"
+  mkdir -p "$(dirname "$marker")"
+  clean=1
+  [[ -z "$(git -C "$repo" status --porcelain)" ]] || clean=0
+  {
+    printf 'head=%s
+' "$(git -C "$repo" rev-parse HEAD)"
+    printf 'worktree_clean=%s
+' "$clean"
+    printf 'asset_sha256=%s
+' "$(source_tree_sha256 "$dist")"
+    printf 'built_utc=%s
+' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  } >"$marker"
+}
+
+validate_source_build_marker() {
+  local label="$1" repo="$2" marker recorded_head recorded_clean recorded_sha actual_sha
+  marker="$(source_marker_path "$label" "$repo")"
+  [[ -f "$marker" ]] || {
+    echo "deploy_web: $label has no hardened source-build marker; build it in this run" >&2
+    exit 1
+  }
+  recorded_head="$(marker_value "$marker" head)"
+  [[ "$recorded_head" == "$(git -C "$repo" rev-parse HEAD)" ]] || {
+    echo "deploy_web: $label's build is from $recorded_head, not the checked-out revision; rebuild it" >&2
+    exit 1
+  }
+  recorded_clean="$(marker_value "$marker" worktree_clean)"
+  if [[ "$recorded_clean" != 1 && -n "$prod" ]]; then
+    echo "deploy_web: $label's build came from a dirty worktree; production deploys committed source only" >&2
+    exit 1
+  fi
+  recorded_sha="$(marker_value "$marker" asset_sha256)"
+  actual_sha="$(source_tree_sha256 "$repo/dist")"
+  [[ "$recorded_sha" == "$actual_sha" ]] || {
+    echo "deploy_web: $label's files changed after the hardened build; rebuild it" >&2
+    exit 1
+  }
+  if [[ -n "$prod" ]]; then
+    require_source_revision "$label" "$repo" >/dev/null
+  fi
+}
+
 prepare_web_assets() {
   local app="$1"
   bash "$root/tool/build_web_core.sh" "$app"
@@ -380,11 +467,16 @@ done
 if [[ -n "$react" ]]; then
   [[ -f "$react/vercel.json" && -f "$react/package.json" ]] || {
     echo "deploy_web: $react is not HR's React repo" >&2; exit 1; }
+  react_revision="$(input_revision_status "$react")"
+  if [[ -n "$prod" ]]; then
+    react_revision="$(require_source_revision hr-react "$react") 0"
+  fi
   if [[ -n "$react_build" ]]; then
     needs_hr_project
     (cd "$react" && VITE_SUPABASE_URL="$HR_SUPABASE_URL" VITE_SUPABASE_ANON_KEY="$HR_SUPABASE_ANON_KEY" \
       npm run build)
     rm -rf "$react/dist-ssr" # the prerender's own input; never served
+    write_source_build_marker hr-react "$react"
   fi
   [[ -f "$react/dist/index.html" ]] || { echo "deploy_web: no React build in $react/dist" >&2; exit 1; }
 fi
@@ -395,6 +487,10 @@ for app in "${sites[@]}"; do
   [[ " ${hosted_apps[*]} " == *" $app "* ]] || { echo "deploy_web: $app has no React site here" >&2; exit 64; }
   repo="$(site_repo "$app")"
   [[ -f "$repo/package.json" ]] || { echo "deploy_web: $repo is not $app's repo" >&2; exit 1; }
+  revision="$(input_revision_status "$repo")"
+  if [[ -n "$prod" ]]; then
+    revision="$(require_source_revision "$app-site" "$repo") 0"
+  fi
   case "$app" in
     wellness)
       needs_project WELLNESS
@@ -405,6 +501,11 @@ for app in "${sites[@]}"; do
       needs_project INVEST
       (cd "$repo" && VITE_SUPABASE_URL="$INVEST_SUPABASE_URL" \
         VITE_SUPABASE_ANON_KEY="${INVEST_SITE_ANON_KEY:-$INVEST_SUPABASE_ANON_KEY}" npm run build) ;;
+  esac
+  write_source_build_marker "$app-site" "$repo"
+  case "$app" in
+    wellness) wellness_site_revision="$revision" ;;
+    invest) invest_site_revision="$revision" ;;
   esac
 done
 
@@ -417,6 +518,7 @@ printf '{"projectId":"prj_0hIKwqAVVhrI5CLaEJG7xfbl3NTk","orgId":"team_afBTqkBrwm
 pub="$stage/public"
 
 if [[ -n "$react" ]]; then
+  validate_source_build_marker hr-react "$react"
   d="$react/dist"
   cp -r "$d/assets" "$d/brand" "$pub/"
   for f in bootstrap-auth.js bootstrap-theme.js favicon.ico site.webmanifest; do
@@ -447,15 +549,59 @@ for app in "${all_apps[@]}"; do
   # Never shipped: source maps and type declarations.
   rm -f "$pub/_$app/flutter.js.map" "$pub/_$app/pkg/"*.d.ts
   if [[ " ${hosted_apps[*]} " == *" $app "* ]]; then
-    d="$(site_repo "$app")/dist"
+    site_path="$(site_repo "$app")"
+    d="$site_path/dist"
     [[ -f "$d/index.html" ]] || {
       echo "deploy_web: no React site for $app in $d; build it (--sites $app)" >&2; exit 1; }
+    validate_source_build_marker "$app-site" "$site_path"
+    revision="$(input_revision_status "$site_path")"
+    [[ -z "$prod" ]] || revision="$(require_source_revision "$app-site" "$site_path") 0"
+    case "$app" in
+      wellness)
+        [[ "$wellness_site_revision" != not-included ]] || wellness_site_revision="$revision" ;;
+      invest)
+        [[ "$invest_site_revision" != not-included ]] || invest_site_revision="$revision" ;;
+    esac
     cp -r "$d" "$pub/_${app}_site"
     rm -rf "$pub/_${app}_site/app" # the app's old copy; /app is the build above
     [[ "$app" != invest ]] || validate_invest_app_links "$pub/_${app}_site"
   fi
   apps+=("$app")
 done
+
+# The staged output must still mean the revisions recorded here. A source
+# tree changed or dirtied during a long build is not immutable input.
+production_input_stable() {
+  local label="$1" path="$2" recorded="$3" expected actual
+  [[ -n "$prod" && "$recorded" != not-included ]] || return 0
+  expected="${recorded%% *}"
+  actual="$(require_source_revision "$label" "$path")"
+  [[ "$actual" == "$expected" ]] || {
+    echo "deploy_web: $label changed from $expected to $actual while assembling; start again" >&2
+    exit 1
+  }
+}
+
+if [[ -n "$prod" ]]; then
+  actual_platform="$(require_source_revision dutiva-platform "$root")"
+  [[ "$actual_platform" == "$platform_revision" ]] || {
+    echo "deploy_web: dutiva-platform changed from $platform_revision to $actual_platform while assembling; start again" >&2
+    exit 1
+  }
+  [[ -z "$react" ]] || production_input_stable hr-react "$react" "$react_revision"
+  [[ "$wellness_site_revision" == not-included ]] ||
+    production_input_stable wellness-site "$wellness_site" "$wellness_site_revision"
+  [[ "$invest_site_revision" == not-included ]] ||
+    production_input_stable invest-site "$invest_site" "$invest_site_revision"
+fi
+
+{
+  printf 'dutiva_platform=%s\n' "$platform_revision"
+  printf 'hr_react=%s\n' "${react_revision%% *}"
+  printf 'wellness_site=%s\n' "${wellness_site_revision%% *}"
+  printf 'invest_site=%s\n' "${invest_site_revision%% *}"
+  printf 'assembled_utc=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+} >"$stage/source-revisions.env"
 
 cp "$root/deploy/middleware.js" "$stage/middleware.js"
 # The project's functions: Invest's daily sweep (its cron is in vercel.json).

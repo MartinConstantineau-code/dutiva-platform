@@ -41,6 +41,9 @@ google-services.json
 Thumbs.db
 .vscode/
 
+# Production deployment's shallow sibling-source clones (generated input)
+/.deploy-src/
+
 # Local build logs
 *.log
 
