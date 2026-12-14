@@ -390,6 +390,11 @@ check: no new `invest_*`, `health_*` or `pr_*` table may be added to HR.
 
 ## HR/Careers candidate-agent contract and spend rail
 
+Every server-side OpenAI-compatible model completion goes through
+`_shared/modelUpstream.ts`. That upstream call refuses redirects before a
+target can receive member prompt content or a configured bearer key; only
+the provider authority written in the route table may answer the request.
+
 Careers' candidate-facing writes are narrow. `candidate-ai` is the only
 writer of server Claire threads/messages; migration
 `0271_candidate_server_write_truth.sql` leaves authenticated candidates

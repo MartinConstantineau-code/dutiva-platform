@@ -1,3 +1,5 @@
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { describe, expect, it } from 'vitest'
 import {
   MAX_ATTACHMENTS,
@@ -14,6 +16,7 @@ import {
   routeBodyExtras,
   routeMaxTokens,
   routeModalities,
+  postChatCompletion,
   upstreamHeaders,
   userMessageContent,
 } from './modelUpstream'
@@ -183,6 +186,50 @@ describe('userMessageContent / persistedUserContent', () => {
     expect(stored).toContain('[Attached document: d.pdf]')
     expect(stored).toContain('check this')
     expect(stored).not.toContain('base64')
+  })
+})
+
+
+describe('postChatCompletion redirects', () => {
+  it('refuses a redirect before the target sees the prompt or credential', async () => {
+    let targetHits = 0
+    let targetAuthorization: string | undefined
+    let targetBody = ''
+    const target = createServer((req, res) => {
+      targetHits += 1
+      targetAuthorization = req.headers.authorization
+      req.on('data', (chunk) => {
+        targetBody += chunk
+      })
+      req.on('end', () => {
+        res.writeHead(200, { 'content-type': 'application/json' })
+        res.end('{"choices":[]}')
+      })
+    })
+    await new Promise<void>((resolve) => target.listen(0, '127.0.0.1', resolve))
+    const targetPort = (target.address() as AddressInfo).port
+    const source = createServer((_req, res) => {
+      res.writeHead(302, { location: `http://127.0.0.1:${targetPort}/chat/completions` })
+      res.end()
+    })
+    await new Promise<void>((resolve) => source.listen(0, '127.0.0.1', resolve))
+    const sourcePort = (source.address() as AddressInfo).port
+    try {
+      await expect(
+        postChatCompletion(
+          { base_url: `http://127.0.0.1:${sourcePort}/v1`, secret_ref: 'SYNTHETIC_KEY' },
+          'sk-synthetic-fixture',
+          { model: 'fixture', messages: [{ role: 'user', content: 'synthetic prompt' }] },
+          2_000,
+        ),
+      ).rejects.toThrow()
+      expect(targetHits).toBe(0)
+      expect(targetAuthorization).toBeUndefined()
+      expect(targetBody).not.toContain('synthetic prompt')
+    } finally {
+      source.close()
+      target.close()
+    }
   })
 })
 

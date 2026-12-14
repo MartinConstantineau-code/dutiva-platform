@@ -39,7 +39,7 @@ case "$mode" in
       cd backends/hr/supabase/functions
       mapfile -t entrypoints < <(find . -mindepth 2 -maxdepth 2 -name index.ts | sort)
       deno check "${entrypoints[@]}"
-      deno test --allow-env --allow-read=. _shared/cloudOff_test.ts
+      deno test --allow-env --allow-read=. --allow-net=127.0.0.1 _shared/cloudOff_test.ts _shared/modelUpstreamRedirect_test.ts
     )
     ;;
   invest-deno)

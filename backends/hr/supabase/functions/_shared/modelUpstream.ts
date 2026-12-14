@@ -150,6 +150,10 @@ export async function postChatCompletion(
     method: 'POST',
     headers: upstreamHeaders(apiKey),
     body: JSON.stringify(body),
+    // A provider answer must come from the configured authority itself. A
+    // redirected POST could otherwise carry member prompt content — and a
+    // bearer key where one is configured — to a host no route selected.
+    redirect: 'error',
     signal: AbortSignal.timeout(timeoutMs),
   })
 }
