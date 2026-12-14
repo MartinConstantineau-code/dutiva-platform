@@ -75,6 +75,7 @@ create table if not exists public.press_row_sync_operations (
   operation_id uuid not null,
   table_name text not null,
   row_id uuid not null,
+  request_fingerprint text not null,
   result jsonb not null,
   created_at timestamptz not null default now(),
   primary key (org_id, operation_id)
@@ -125,6 +126,8 @@ declare
   v_values text;
   v_assignments text;
   v_result jsonb;
+  v_request_fingerprint text;
+  v_receipt_fingerprint text;
 begin
   if auth.uid() is null or not public.is_press_member(p_org_id) then
     raise exception 'access_denied' using errcode = '42501';
@@ -135,10 +138,25 @@ begin
   end if;
 
   perform pg_advisory_xact_lock(hashtext(p_org_id::text || ':' || p_operation_id::text));
-  select result into v_existing
+  -- The id belongs to one exact mutation. A re-used id with different facts
+  -- is a conflict, never evidence that the different mutation was applied.
+  v_request_fingerprint := pg_catalog.encode(extensions.digest(
+    jsonb_build_object(
+      'table', p_table,
+      'row_id', p_row_id,
+      'base_revision', p_base_revision,
+      'body', p_body,
+      'deleted', p_deleted
+    )::text,
+    'sha256'
+  ), 'hex');
+  select result, request_fingerprint into v_existing, v_receipt_fingerprint
     from public.press_row_sync_operations
    where org_id = p_org_id and operation_id = p_operation_id;
   if found then
+    if v_receipt_fingerprint is distinct from v_request_fingerprint then
+      raise exception 'key_conflict';
+    end if;
     return v_existing;
   end if;
 
@@ -229,8 +247,8 @@ begin
     'row_id', p_row_id,
     'deleted', p_deleted
   );
-  insert into public.press_row_sync_operations (org_id, operation_id, table_name, row_id, result)
-  values (p_org_id, p_operation_id, p_table, p_row_id, v_result);
+  insert into public.press_row_sync_operations (org_id, operation_id, table_name, row_id, request_fingerprint, result)
+  values (p_org_id, p_operation_id, p_table, p_row_id, v_request_fingerprint, v_result);
   return v_result;
 end;
 $$;

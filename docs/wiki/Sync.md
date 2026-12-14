@@ -194,9 +194,10 @@ server-authoritative admission rather than silent whole-row overwrite:
   overwrite a different row because the primary key remains protected.
 - **A lost response retries exactly.** Each local mutation mints a hidden
   operation UUID. The RPC locks that operation, writes the row and its
-  durable receipt in one transaction, and replays the receipt for the same
-  operation id. The UUID is stripped before row storage; it is never row
-  data.
+  durable receipt in one transaction, and replays the receipt only when the
+  operation id and a SHA-256 fingerprint of its exact mutation facts match;
+  reusing the id with different facts is `key_conflict`. The UUID is stripped
+  before row storage; it is never row data.
 - **The device keeps conflict evidence.** After acceptance, the core
   records the returned server revision with the row. A conflicted local
   version stays visible with `sync_conflict` rather than being silently

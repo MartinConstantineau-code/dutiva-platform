@@ -2513,8 +2513,8 @@ mod tests {
         delete_account_refusal: Option<String>,
         /// Closing state and purge day, by organization.
         closing: BTreeMap<String, Option<String>>,
-        /// Operation receipts keyed by organization and operation id.
-        sync_ops: BTreeMap<String, Value>,
+        /// Operation receipts keyed by organization and operation id: exact facts and result.
+        sync_ops: BTreeMap<String, (String, Value)>,
         /// The fake server's monotonic row revision.
         next_sync_revision: i64,
     }
@@ -2596,7 +2596,18 @@ mod tests {
                     let org = args["p_org_id"].as_str().unwrap_or_default().to_owned();
                     let op = args["p_operation_id"].as_str().unwrap_or_default().to_owned();
                     let receipt_key = format!("{org}:{op}");
-                    if let Some(result) = s.sync_ops.get(&receipt_key) {
+                    let fingerprint = json!({
+                        "table": table,
+                        "row_id": row_id,
+                        "base_revision": args["p_base_revision"],
+                        "body": args["p_body"],
+                        "deleted": args["p_deleted"],
+                    })
+                    .to_string();
+                    if let Some((facts, result)) = s.sync_ops.get(&receipt_key) {
+                        if facts != &fingerprint {
+                            return Err(CoreError::Rejected("key_conflict".into()));
+                        }
                         return Ok(result.clone());
                     }
                     if let Some((t, code)) = &s.refuse
@@ -2661,7 +2672,7 @@ mod tests {
                     }
                     let result = json!({"result": "ok", "revision": revision, "table": table,
                                         "row_id": row_id, "deleted": deleted});
-                    s.sync_ops.insert(receipt_key, result.clone());
+                    s.sync_ops.insert(receipt_key, (fingerprint, result.clone()));
                     Ok(result)
                 }
                 "press_create_org" => {

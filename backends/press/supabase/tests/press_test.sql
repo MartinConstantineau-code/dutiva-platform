@@ -10,13 +10,16 @@ do $$ begin create role authenticated nologin; exception when others then null; 
 do $$ begin create role service_role nologin bypassrls; exception when others then null; end $$;
 alter role service_role bypassrls;
 create schema auth;
+create schema extensions;
+create extension pgcrypto with schema extensions;
 create table auth.users (id uuid primary key, email text);
 create function auth.jwt_claims() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $$;
 create function auth.uid() returns uuid language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''), nullif(auth.jwt_claims() ->> 'sub', ''))::uuid $$;
 create function auth.role() returns text language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), nullif(auth.jwt_claims() ->> 'role', ''), 'anon') $$;
 create function auth.jwt() returns jsonb language sql stable as $$ select auth.jwt_claims() || jsonb_strip_nulls(jsonb_build_object('sub', current_setting('request.jwt.claim.sub', true), 'role', current_setting('request.jwt.claim.role', true))) $$;
-grant usage on schema public, auth to anon, authenticated, service_role;
+grant usage on schema public, auth, extensions to anon, authenticated, service_role;
 grant execute on all functions in schema auth to anon, authenticated;
+grant execute on all functions in schema extensions to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
@@ -69,7 +72,7 @@ begin
   begin
     execute q;
   exception when others then
-    if sqlstate = state then return 'refused'; end if;
+    if sqlstate = state or sqlerrm = state then return 'refused'; end if;
     return 'other ' || sqlstate || ': ' || sqlerrm;
   end;
   return 'FAIL ran';
@@ -807,6 +810,9 @@ select public.press_row_sync_write(
   '{"name":"Concurrent campaign","channel":"press"}'::jsonb, false) as sync_replayed \gset
 select pg_temp.eq((:'sync_replayed'::jsonb ->> 'revision'), :'sync_rev_one'::text, 'Press: exact retry replays the same revision');
 select pg_temp.eq((select count(*) from public.press_campaigns where id = '00000000-0000-0000-0000-00000000c101'), 1::bigint, 'Press: retry writes the row once');
+select pg_temp.eq(pg_temp.refused(
+  'select public.press_row_sync_write(''00000000-0000-0000-0000-00000000c001'', ''press_campaigns'', ''00000000-0000-0000-0000-00000000c101'', ' || quote_literal(:'maple') || ', null, ''{"name":"Different facts"}''::jsonb, false)',
+  'key_conflict'), 'refused'::text, 'Press: reusing an operation id with different facts conflicts');
 select public.press_row_sync_write(
   '00000000-0000-0000-0000-00000000c002', 'press_campaigns',
   '00000000-0000-0000-0000-00000000c101', :'maple', :'sync_rev_one'::bigint,
