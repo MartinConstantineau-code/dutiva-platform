@@ -323,12 +323,12 @@ impl Kind {
             Self::CaseNote => "id,case_id,body,created_by,created_at",
             Self::Task => {
                 "id,title,description,jurisdiction,category,priority,status,assigned_to,\
-                 document_id,due_at,completed_at,metadata,created_at"
+                 document_id,due_at,completed_at,metadata,sync_revision,created_at"
             }
             Self::Policy => "id,name,status,last_reviewed,created_at",
             Self::Finding => {
                 "id,title,description,recommendation,severity,category,status,document_id,\
-                 resolved_at,created_at"
+                 resolved_at,sync_revision,created_at"
             }
             Self::Obligation => {
                 "id,title,area,jurisdiction,due_on,recurrence,owner_name,status,evidence,created_at"
@@ -1302,7 +1302,7 @@ impl HrCoreRef<'_> {
             body["created_at"] = Value::String(crate::api::now_rfc3339());
         }
         body["id"] = Value::String(id.to_owned());
-        if kind == Kind::Application {
+        if matches!(kind, Kind::Application | Kind::Task | Kind::Finding) {
             body[HR_OP_ID] = Value::String(Uuid::new_v4().to_string());
         }
         self.db().put_record(kind, org, id, &body)
@@ -1669,16 +1669,24 @@ impl HrCoreRef<'_> {
                 }
             }
             let mut server_revision = None;
-            let refused = if kind == Kind::Application {
+            let compare_write = matches!(kind, Kind::Application | Kind::Task | Kind::Finding);
+            let refused = if compare_write {
                 let mut base_revision = row.get("sync_revision").and_then(Value::as_i64);
                 if base_revision.is_none() {
                     // Rows cached before the admission migration carry no server
                     // revision. Read the current revision once so the legacy row
                     // can enter the compare-and-write protocol instead of looping.
-                    let path = format!(
-                        "/rest/v1/candidate_applications?select=id,sync_revision&id=eq.{}",
-                        Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
-                    );
+                    let row_id = Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?;
+                    let path = if kind == Kind::Application {
+                        format!(
+                            "/rest/v1/candidate_applications?select=id,sync_revision&id=eq.{row_id}"
+                        )
+                    } else {
+                        format!(
+                            "/rest/v1/{}?select=id,sync_revision&id=eq.{row_id}&organization_id=eq.{org}",
+                            kind.table()
+                        )
+                    };
                     base_revision = self
                         .hr_get_rows(session, &path)?
                         .as_array()
@@ -1694,23 +1702,51 @@ impl HrCoreRef<'_> {
                     || {
                         Uuid::new_v5(
                             &Uuid::NAMESPACE_URL,
-                            format!(
-                                "hr-application|{id}|{revision}|{}",
-                                row["status"].as_str().unwrap_or_default()
-                            )
+                            if kind == Kind::Application {
+                                format!(
+                                    "hr-application|{id}|{revision}|{}",
+                                    row["status"].as_str().unwrap_or_default()
+                                )
+                            } else {
+                                format!("hr-row|{}|{id}|{revision}|{row}", kind.table())
+                            }
                             .as_bytes(),
                         )
                         .to_string()
                     },
                     str::to_owned,
                 );
-                let args = json!({
-                    "p_operation_id": operation_id,
-                    "p_application_id": id,
-                    "p_base_revision": base_revision,
-                    "p_status": row["status"],
-                });
-                match self.hr_rpc(session, "hr_application_status_write", &args)? {
+                let (rpc, args) = if kind == Kind::Application {
+                    (
+                        "hr_application_status_write",
+                        json!({
+                            "p_operation_id": operation_id,
+                            "p_application_id": id,
+                            "p_base_revision": base_revision,
+                            "p_status": row["status"],
+                        }),
+                    )
+                } else {
+                    let mut write = row.clone();
+                    if let Some(obj) = write.as_object_mut() {
+                        obj.remove(HR_OP_ID);
+                        obj.remove("sync_revision");
+                        obj.remove("created_at");
+                        obj.remove("updated_at");
+                    }
+                    (
+                        "hr_row_sync_write",
+                        json!({
+                            "p_operation_id": operation_id,
+                            "p_table": kind.table(),
+                            "p_row_id": id,
+                            "p_organization_id": org,
+                            "p_base_revision": base_revision,
+                            "p_body": write,
+                        }),
+                    )
+                };
+                match self.hr_rpc(session, rpc, &args)? {
                     Ok(result) => {
                         server_revision = result.get("revision").and_then(Value::as_i64);
                         None
@@ -1899,6 +1935,12 @@ mod tests {
         next_status_sync_revision: i64,
         /// Simulate a cache written before server revisions existed.
         omit_app_revision: bool,
+        /// Durable collaborative-row receipts: operation -> exact facts and result.
+        row_sync_ops: BTreeMap<String, (String, Value)>,
+        /// Drop the next admitted collaborative-row response after committing it.
+        drop_row_sync_response: bool,
+        /// The fake collaborative-row revision counter.
+        next_row_sync_revision: i64,
     }
 
     #[derive(Clone, Default)]
@@ -2099,6 +2141,79 @@ mod tests {
                         .or_default();
                     rows.get_mut(&id).unwrap()["read_at"] = json!("2026-11-22T12:00:00Z");
                     Ok(Value::Null)
+                }
+                "hr_row_sync_write" => {
+                    let table = args["p_table"].as_str().unwrap_or_default();
+                    if !matches!(table, "compliance_tasks" | "compliance_findings") {
+                        return Err(CoreError::Rejected("bad_sync_write".into()));
+                    }
+                    let id = args["p_row_id"].as_str().unwrap_or_default();
+                    let org = args["p_organization_id"].as_str().unwrap_or_default();
+                    let op = args["p_operation_id"].as_str().unwrap_or_default();
+                    let fingerprint = json!({
+                        "table": table,
+                        "row_id": id,
+                        "organization_id": org,
+                        "base_revision": args["p_base_revision"],
+                        "body": args["p_body"],
+                    })
+                    .to_string();
+                    if let Some((facts, result)) = s.row_sync_ops.get(op) {
+                        if facts != &fingerprint {
+                            return Err(CoreError::Rejected("key_conflict".into()));
+                        }
+                        return Ok(result.clone());
+                    }
+                    let existing = s.tables.get(table).and_then(|rows| rows.get(id)).cloned();
+                    let current = existing
+                        .as_ref()
+                        .and_then(|row| row.get("sync_revision"))
+                        .and_then(Value::as_i64);
+                    match current {
+                        Some(current) => {
+                            if existing
+                                .as_ref()
+                                .and_then(|row| row["organization_id"].as_str())
+                                != Some(org)
+                                || args["p_base_revision"].as_i64() != Some(current)
+                            {
+                                return Err(CoreError::Rejected("sync_conflict".into()));
+                            }
+                        }
+                        None if args["p_base_revision"].is_null() => {}
+                        None => return Err(CoreError::Rejected("sync_conflict".into())),
+                    }
+                    s.next_row_sync_revision =
+                        s.next_row_sync_revision.max(current.unwrap_or(0)) + 1;
+                    let revision = s.next_row_sync_revision;
+                    let mut row = existing.unwrap_or_else(|| json!({}));
+                    for (key, value) in args["p_body"].as_object().cloned().unwrap_or_default() {
+                        if !matches!(
+                            key.as_str(),
+                            "id" | "organization_id"
+                                | "sync_revision"
+                                | "created_at"
+                                | "updated_at"
+                        ) {
+                            row[key] = value;
+                        }
+                    }
+                    row["id"] = json!(id);
+                    row["organization_id"] = json!(org);
+                    row["sync_revision"] = json!(revision);
+                    s.tables
+                        .entry(table.into())
+                        .or_default()
+                        .insert(id.to_owned(), row);
+                    let result = json!({"result": "ok", "revision": revision, "table": table,
+                                        "row_id": id, "organization_id": org});
+                    s.row_sync_ops
+                        .insert(op.to_owned(), (fingerprint, result.clone()));
+                    if s.drop_row_sync_response {
+                        s.drop_row_sync_response = false;
+                        return Err(CoreError::Offline);
+                    }
+                    Ok(result)
                 }
                 "hr_application_status_write" => {
                     let id = args["p_application_id"].as_str().unwrap_or_default();
@@ -3094,6 +3209,123 @@ mod tests {
         assert_eq!(row["status"], json!("completed"));
         assert!(row["completed_at"].is_string());
         assert_eq!(row["due_at"], json!("2026-12-01"));
+    }
+
+    #[test]
+    fn a_compliance_task_receipt_replays_after_a_lost_response() {
+        use crate::hr_compliance::HrTask;
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let id = core
+            .hr()
+            .hr_save_task(HrTask {
+                title: "Review policy".into(),
+                category: "policy".into(),
+                priority: "high".into(),
+                status: "open".into(),
+                ..HrTask::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        let first_revision =
+            fake.0.lock().unwrap().tables["compliance_tasks"][&id]["sync_revision"]
+                .as_i64()
+                .unwrap();
+
+        let mut task = core
+            .hr()
+            .hr_tasks()
+            .unwrap()
+            .into_iter()
+            .find(|t| t.id == id)
+            .unwrap();
+        task.status = "in_progress".into();
+        core.hr().hr_save_task(task).unwrap();
+        fake.0.lock().unwrap().drop_row_sync_response = true;
+        assert!(matches!(core.sync(), Err(CoreError::Offline)));
+        let committed_revision =
+            fake.0.lock().unwrap().tables["compliance_tasks"][&id]["sync_revision"]
+                .as_i64()
+                .unwrap();
+        assert!(committed_revision > first_revision);
+
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert_eq!(
+            s.tables["compliance_tasks"][&id]["sync_revision"],
+            json!(committed_revision)
+        );
+        assert_eq!(
+            s.tables["compliance_tasks"][&id]["status"],
+            json!("in_progress")
+        );
+        assert_eq!(s.tables["compliance_tasks"].len(), 1);
+        assert_eq!(s.row_sync_ops.len(), 2);
+        drop(s);
+        let stored = core.db().record(Kind::Task, &org, &id).unwrap().unwrap();
+        assert_eq!(stored["sync_revision"], json!(committed_revision));
+        assert!(!core.hr().hr_tasks().unwrap()[0].sync.pending);
+    }
+
+    #[test]
+    fn a_stale_compliance_task_write_conflicts_without_overwriting() {
+        use crate::hr_compliance::HrTask;
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let id = core
+            .hr()
+            .hr_save_task(HrTask {
+                title: "Review policy".into(),
+                category: "policy".into(),
+                priority: "high".into(),
+                status: "open".into(),
+                ..HrTask::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("compliance_tasks")
+                .and_then(|rows| rows.get_mut(&id))
+                .unwrap();
+            row["status"] = json!("blocked");
+            row["sync_revision"] = json!(99);
+        }
+        let mut task = core
+            .hr()
+            .hr_tasks()
+            .unwrap()
+            .into_iter()
+            .find(|t| t.id == id)
+            .unwrap();
+        task.status = "completed".into();
+        core.hr().hr_save_task(task).unwrap();
+        core.sync().unwrap();
+
+        let s = fake.0.lock().unwrap();
+        assert_eq!(
+            s.tables["compliance_tasks"][&id]["status"],
+            json!("blocked")
+        );
+        assert_eq!(
+            s.tables["compliance_tasks"][&id]["sync_revision"],
+            json!(99)
+        );
+        drop(s);
+        let row = core
+            .hr()
+            .hr_tasks()
+            .unwrap()
+            .into_iter()
+            .find(|t| t.id == id)
+            .unwrap();
+        assert_eq!(row.sync.error.as_deref(), Some("sync_conflict"));
     }
 
     #[test]

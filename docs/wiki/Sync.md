@@ -190,6 +190,19 @@ migration lacked a server revision, so the native core reads the current
 revision once to enter the protocol; that is compatibility reconciliation only
 and cannot reconstruct conflicts that happened before cutover.
 
+## HR compliance tasks and findings
+
+HR's collaborative compliance tasks and findings use the same
+server-authoritative compare-and-write boundary. The server owns
+`sync_revision` on `compliance_tasks` and `compliance_findings`; inserts and
+updates enter through `hr_row_sync_write`, which verifies workspace-writer
+authorization, locks the operation and row, compares the exact base revision,
+writes only allowlisted mutable columns, and stores the durable exact-facts
+receipt atomically. Direct authenticated INSERT, UPDATE and DELETE are closed.
+A stale base is `sync_conflict`; a reused operation id with different facts is
+`key_conflict`. Rows cached before this admission migration enter through the
+same one-time current-revision reconciliation as employer application writes.
+
 Other HR organization-owned mutable rows still use the older outbox paths.
 They are part of the remaining DUT-013 inventory rather than covered by this
 boundary.
