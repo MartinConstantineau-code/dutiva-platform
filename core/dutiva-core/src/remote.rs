@@ -914,6 +914,7 @@ pub trait Remote: Send + Sync {
     #[cfg(any(
         feature = "practice",
         feature = "community",
+        feature = "trades",
         feature = "hr_workspace",
         feature = "press_workspace",
         feature = "ops_workspace",

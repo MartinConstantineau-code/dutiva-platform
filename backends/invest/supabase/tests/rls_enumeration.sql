@@ -748,16 +748,11 @@ begin
    where id = 'aaaaaaaa-1111-4111-8111-111111111111' returning cash_balance into ep;
   perform rlstest.expect('client cannot write cash_balance', ep = 1000, ep::text);
 
-  -- Charters: client files and edits drafts; a signed version is a record.
-  insert into public.invest_charters (user_id, version, status, body)
-  values ('11111111-1111-4111-8111-111111111111', 9, 'signed', '{"forged":true}'::jsonb)
-  returning status, version into st, v;
-  perform rlstest.expect('client charter insert is forced to draft v0',
-    st = 'draft' and v = 0, format('status=%s version=%s', st, v));
-  perform rlstest.expect_err('a second draft charter is refused',
+  -- Charters: direct draft writes are closed; admission is the compare-write
+  -- RPC (covered in charter_draft_sync_test.sql). A signed version is a record.
+  perform rlstest.expect_err('client charter insert is closed',
     $t$insert into public.invest_charters (user_id, version, status, body)
-     values ('11111111-1111-4111-8111-111111111111', 9, 'signed', '{"forged":true}'::jsonb)$t$,
-    '23505');
+     values ('11111111-1111-4111-8111-111111111111', 9, 'signed', '{"forged":true}'::jsonb)$t$);
   update public.invest_charters set body = '{"forged":true}'::jsonb
    where id = 'ffffffff-1111-4111-8111-111111111111';
   get diagnostics n = row_count;

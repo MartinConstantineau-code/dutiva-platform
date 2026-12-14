@@ -991,6 +991,14 @@ mod tests {
         /// Draft writes fail as if offline.
         #[cfg(feature = "charter")]
         charter_writes_fail: Mutex<bool>,
+        /// Apply the next draft write, then drop its response.
+        #[cfg(feature = "charter")]
+        lose_next_charter_response: Mutex<bool>,
+        /// Server-owned draft revision and durable write receipts.
+        #[cfg(feature = "charter")]
+        charter_revision: Mutex<i64>,
+        #[cfg(feature = "charter")]
+        charter_operations: Mutex<HashMap<String, (serde_json::Value, serde_json::Value)>>,
         /// The headlines and mutes the server holds, the symbols the last
         /// read asked for, and how the next mute write fails.
         #[cfg(feature = "news")]
@@ -1623,6 +1631,7 @@ mod tests {
                         eval_state: None,
                         eval_detail: None,
                         last_evaluated_at: None,
+                        sync_revision: Some(1),
                     });
                 }
                 return Ok(row);
@@ -1929,10 +1938,101 @@ mod tests {
             Ok(serde_json::json!(rows))
         }
 
-        fn rpc(&self, _: &str, name: &str, _: &serde_json::Value) -> Result<serde_json::Value> {
+        fn rpc(&self, _: &str, name: &str, args: &serde_json::Value) -> Result<serde_json::Value> {
             match name {
                 "knowledge_index_pending" => {
                     Ok(serde_json::json!(*self.0.knowledge_pending.lock().unwrap()))
+                }
+                #[cfg(feature = "charter")]
+                "invest_charter_draft_sync_write" => {
+                    if *self.0.charter_writes_fail.lock().unwrap() {
+                        return Err(CoreError::Offline);
+                    }
+                    let op = args["p_operation_id"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .to_owned();
+                    let request = serde_json::json!({
+                        "draft_id": args.get("p_draft_id").cloned().unwrap_or(serde_json::Value::Null),
+                        "base_revision": args.get("p_base_revision").cloned().unwrap_or(serde_json::Value::Null),
+                        "body": args.get("p_body").cloned().unwrap_or(serde_json::Value::Null),
+                        "op": args.get("p_op").cloned().unwrap_or(serde_json::Value::Null),
+                    });
+                    if let Some((old_request, old_result)) =
+                        self.0.charter_operations.lock().unwrap().get(&op)
+                    {
+                        if old_request != &request {
+                            return Err(CoreError::Rejected("key_conflict".into()));
+                        }
+                        return Ok(old_result.clone());
+                    }
+                    let write_op = args["p_op"].as_str().unwrap_or_default();
+                    let draft_id = args["p_draft_id"].as_str().map(str::to_owned);
+                    let base = args["p_base_revision"].as_i64();
+                    let mut revision_counter = self.0.charter_revision.lock().unwrap();
+                    let mut charters = self.0.charters.lock().unwrap();
+                    let result = if write_op == "upsert" && draft_id.is_none() {
+                        if charters.charters.iter().any(|c| c.status == "draft") {
+                            return Err(CoreError::Rejected("sync_conflict".into()));
+                        }
+                        *revision_counter += 1;
+                        let revision = *revision_counter;
+                        let id = format!("draft-{revision}");
+                        let body = args["p_body"].clone();
+                        charters.charters.push(crate::charter::ServerCharter {
+                            id: id.clone(),
+                            version: 0,
+                            status: "draft".into(),
+                            body,
+                            change_reason: None,
+                            signed_at: None,
+                            signed_name: None,
+                            stress_edit: false,
+                            effective_at: None,
+                            confirmed_at: None,
+                            eval_state: None,
+                            eval_detail: None,
+                            last_evaluated_at: None,
+                            sync_revision: Some(revision),
+                        });
+                        serde_json::json!({"result":"ok","id":id,"revision":revision,"deleted":false})
+                    } else if let Some(id) = draft_id.clone() {
+                        let Some(index) = charters
+                            .charters
+                            .iter()
+                            .position(|c| c.id == id && c.status == "draft")
+                        else {
+                            return Err(CoreError::Rejected("sync_conflict".into()));
+                        };
+                        if charters.charters[index].sync_revision != base {
+                            return Err(CoreError::Rejected("sync_conflict".into()));
+                        }
+                        *revision_counter += 1;
+                        let revision = *revision_counter;
+                        if write_op == "upsert" {
+                            charters.charters[index].body = args["p_body"].clone();
+                            charters.charters[index].sync_revision = Some(revision);
+                            serde_json::json!({"result":"ok","id":id,"revision":revision,"deleted":false})
+                        } else {
+                            charters.charters.remove(index);
+                            serde_json::json!({"result":"ok","id":id,"revision":revision,"deleted":true})
+                        }
+                    } else {
+                        return Err(CoreError::Rejected("bad_sync_write".into()));
+                    };
+                    drop(charters);
+                    drop(revision_counter);
+                    self.0
+                        .charter_operations
+                        .lock()
+                        .unwrap()
+                        .insert(op, (request, result.clone()));
+                    let mut lose = self.0.lose_next_charter_response.lock().unwrap();
+                    if *lose {
+                        *lose = false;
+                        return Err(CoreError::Offline);
+                    }
+                    Ok(result)
                 }
                 _ => Err(CoreError::Offline),
             }
@@ -6157,6 +6257,7 @@ mod tests {
             eval_state: (version > 0).then(|| "stress".into()),
             eval_detail: Some(serde_json::json!({ "precommitmentId": "p1", "drawdownPct": 21 })),
             last_evaluated_at: None,
+            sync_revision: Some(1),
         };
         *fake.charters.lock().unwrap() = ServerCharters {
             charters: vec![signed("c1", 1), signed("d", 0)],
@@ -6350,6 +6451,7 @@ mod tests {
                     "goals": [{ "id": "g1", "fundedRatio": 0.82, "requiredPct": 5.4, "basePct": 4.6, "status": "drifting" }],
                 })),
                 last_evaluated_at: None,
+                sync_revision: Some(1),
             }],
             decisions: vec![ServerDecision {
                 id: "r0".into(),
@@ -6478,6 +6580,159 @@ mod tests {
         core.invest().discard_charter_draft().unwrap();
         assert!(core.invest().charter_draft(now).unwrap().is_none());
         assert_eq!(fake.charters.lock().unwrap().charters.len(), 0);
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn a_lost_charter_creation_response_replays_the_exact_operation() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        *fake.lose_next_charter_response.lock().unwrap() = true;
+        assert!(matches!(
+            core.invest().start_charter_draft(now),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(fake.charters.lock().unwrap().charters.len(), 1);
+        assert_eq!(fake.charter_operations.lock().unwrap().len(), 1);
+
+        core.invest().start_charter_draft(now).unwrap();
+        assert_eq!(fake.charters.lock().unwrap().charters.len(), 1);
+        assert_eq!(fake.charter_operations.lock().unwrap().len(), 1);
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn a_lost_charter_draft_response_replays_the_exact_operation() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        core.invest().start_charter_draft(now).unwrap();
+        core.invest()
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+
+        // The server admits the write but the answer never reaches the
+        // device. Retrying must use the receipt, not write the draft twice.
+        *fake.lose_next_charter_response.lock().unwrap() = true;
+        assert!(matches!(
+            core.invest().save_charter_draft(),
+            Err(CoreError::Offline)
+        ));
+        let first_revision = fake.charters.lock().unwrap().charters[0].sync_revision;
+        assert_eq!(fake.charter_operations.lock().unwrap().len(), 2);
+        core.invest().save_charter_draft().unwrap();
+        assert_eq!(fake.charter_operations.lock().unwrap().len(), 2);
+        assert_eq!(
+            fake.charters.lock().unwrap().charters[0].sync_revision,
+            first_revision
+        );
+        assert_eq!(
+            fake.charters.lock().unwrap().charters[0].body["position"]["takeHomeMonthly"],
+            5000.0
+        );
+        assert!(!core.invest().charter_draft(now).unwrap().unwrap().unsent);
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn a_newer_server_charter_draft_is_not_overwritten() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        core.invest().start_charter_draft(now).unwrap();
+        core.invest()
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+
+        // Another device saves first. This device's body was made from the
+        // older revision, so admission refuses it rather than replacing the
+        // newer facts.
+        {
+            let mut charters = fake.charters.lock().unwrap();
+            charters.charters[0].body["position"]["takeHomeMonthly"] = serde_json::json!(7000.0);
+            charters.charters[0].sync_revision = Some(99);
+        }
+        assert!(matches!(
+            core.invest().save_charter_draft(),
+            Err(CoreError::Rejected(c)) if c == "sync_conflict"
+        ));
+        assert_eq!(
+            fake.charters.lock().unwrap().charters[0].body["position"]["takeHomeMonthly"],
+            7000.0
+        );
+        // The local edit is still held explicitly as unsent conflicted work;
+        // it is neither dropped nor silently given overwrite authority.
+        let draft = core.invest().charter_draft(now).unwrap().unwrap();
+        assert!(draft.unsent);
+        assert!(draft.body.contains("\"takeHomeMonthly\":5000"));
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn a_synced_newer_server_charter_draft_does_not_become_overwrite_authority() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        core.invest().start_charter_draft(now).unwrap();
+        core.invest()
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+        {
+            let mut charters = fake.charters.lock().unwrap();
+            charters.charters[0].body["position"]["takeHomeMonthly"] = serde_json::json!(7000.0);
+            charters.charters[0].sync_revision = Some(99);
+        }
+
+        // Sync reads the newer server row underneath the local edit. The edit
+        // must keep the old base it was made from; otherwise the next save
+        // would silently overwrite the newer server facts.
+        core.sync().unwrap();
+        assert!(matches!(
+            core.invest().save_charter_draft(),
+            Err(CoreError::Rejected(c)) if c == "sync_conflict"
+        ));
+        assert_eq!(
+            fake.charters.lock().unwrap().charters[0].body["position"]["takeHomeMonthly"],
+            7000.0
+        );
+        assert!(core.invest().charter_draft(now).unwrap().unwrap().unsent);
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn a_pre_revision_cached_charter_draft_cannot_write_blindly() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        core.invest().start_charter_draft(now).unwrap();
+        core.invest()
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+        core.store
+            .lock()
+            .unwrap()
+            .conn
+            .execute("UPDATE charters SET sync_revision = NULL", [])
+            .unwrap();
+        assert!(matches!(
+            core.invest().save_charter_draft(),
+            Err(CoreError::Rejected(c)) if c == "sync_conflict"
+        ));
+        assert_ne!(
+            fake.charters.lock().unwrap().charters[0].body["position"]["takeHomeMonthly"],
+            5000.0
+        );
     }
 
     #[cfg(feature = "trades")]

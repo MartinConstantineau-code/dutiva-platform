@@ -160,6 +160,36 @@ stale-base conflict, guard preservation, role-specific deletion and memory
 ownership; live disposable PostgREST evidence covers the same RPC path a
 client uses.
 
+## Invest Charter drafts
+
+Invest's one mutable Charter draft uses the same server-authoritative
+compare-and-write boundary rather than generic whole-row replication. The
+server owns `sync_revision` on `invest_charters`; a trigger assigns it on
+every insert or update, including the server's signing and evaluation
+transitions. Direct member INSERT, UPDATE and DELETE policies for drafts are
+closed. Creation, editing and discarding go through
+`invest_charter_draft_sync_write` with a hidden operation UUID, the draft id
+when one exists, the base revision, exact body and operation kind. The server
+serializes the holder's draft lifecycle, compares the base, writes the row
+and durable receipt atomically, and returns the new revision. Exact uncertain
+retries replay the receipt; the same operation id with different facts is
+`key_conflict`; a stale or missing base is `sync_conflict`. Older clients
+that still PATCH or insert the row directly fail closed after this migration,
+so the backend migration is a release prerequisite for the revised client.
+
+The native core stores the server revision with the local draft. While an
+edit is unsent, that revision remains the base the edit was made from even if
+a sync reads a newer server row underneath it. Acceptance writes the returned
+revision into the local row, including when a newer local edit is already
+waiting, because that edit was made on top of the facts the admitted operation
+carried. A pre-cutover cached draft without a revision fails closed rather
+than guessing overwrite authority. Revision conflicts preserve the local edit
+as unsent work, but the lifecycle case where the draft itself is signed or
+discarded elsewhere still needs the dedicated bilingual conflict-resolution UX
+workstream; that member-choice flow is not complete. Receipt rows are server-internal state
+and are erased with the account; their broader retention/data-minimization
+period remains the recorded founder privacy decision for sync receipts.
+
 ## Careers candidate-owned rows
 
 Careers' candidate-owned mutable rows (`candidate_profiles`,

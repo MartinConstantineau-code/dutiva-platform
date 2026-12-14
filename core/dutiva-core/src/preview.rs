@@ -196,6 +196,7 @@ fn preview_charter() -> crate::charter::ServerCharters {
                 ],
             })),
             last_evaluated_at: Some("2026-11-20T06:00:00Z".into()),
+            sync_revision: Some(1),
         }],
         decisions: vec![ServerDecision {
             id: "preview-dec".into(),

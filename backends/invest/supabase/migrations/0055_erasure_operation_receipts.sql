@@ -32,7 +32,7 @@ declare
   -- Deletion order matters where rows reference one another. The lock order
   -- below is alphabetical; this order is children before parents, as the
   -- edge function previously spelled it.
-  v_delete_order constant text[] := array[
+  v_delete_order text[] := array[
     'invest_call_scores',
     'invest_calls',
     'invest_idea_themes',
@@ -81,6 +81,13 @@ declare
 begin
   if p_user is null then
     return jsonb_build_object('error', 'not_signed_in');
+  end if;
+
+  -- Charter draft-sync receipts are introduced by 0058. Include them when
+  -- that migration has landed without making this earlier migration depend
+  -- on a table that does not exist yet at its own point in the series.
+  if to_regclass('public.invest_charter_draft_operations') is not null then
+    v_delete_order := array_append(v_delete_order, 'invest_charter_draft_operations');
   end if;
 
   -- Serialize with any concurrent erase attempt for this account. Personal

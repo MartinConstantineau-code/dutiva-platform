@@ -297,7 +297,8 @@ All through `core/dutiva-core/src/supabase.rs`
 | Questions | `POST /functions/v1/invest-bot` | `{ action: "save-checks", thesisId, checks, reason? }`; answers `{ ok, checks, status }`, or 409 `rewrite_reason_required` |
 | Your data | `GET /rest/v1/<table>?select=*&user_id=eq.<me>&order=id.asc&limit=1000&offset=…` | each table of the copy, 1,000 rows a page |
 | Erase the account | `POST /functions/v1/invest-bot` | `{ action: "delete-account", operationId }`; see Invest erasure below |
-| Charter | `GET /rest/v1/invest_charters` | `id, version, status, body, change_reason, signed_at, signed_name, stress_edit, effective_at, confirmed_at, eval_state, eval_detail, last_evaluated_at`, newest version first |
+| Charter | `GET /rest/v1/invest_charters` | `id, version, status, body, change_reason, signed_at, signed_name, stress_edit, effective_at, confirmed_at, eval_state, eval_detail, last_evaluated_at, sync_revision`, newest version first |
+| Write the Charter draft | `POST /rest/v1/rpc/invest_charter_draft_sync_write` | `{ p_operation_id, p_draft_id, p_base_revision, p_body, p_op }`; compare-writes or compare-deletes the member's one draft and exactly replays the durable receipt; direct member draft writes are closed |
 | Decisions | `GET /rest/v1/invest_decisions` | `id, kind, what, why, expected, check_at, outcome, outcome_note, created_at`, newest first, limit 200 |
 | Sign, confirm, withdraw, answer | `POST /functions/v1/invest-bot` | `{ action: "sign-charter", draftId, name, reason }`; `{ action: "confirm-charter" \| "withdraw-charter", id }`; `{ action: "answer-decision", id, outcome, note }` |
 | Conversations | `GET /rest/v1/invest_chat_threads` | `id, title, closed_at, updated_at`, most recent first, limit 50 |

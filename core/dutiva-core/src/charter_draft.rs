@@ -35,12 +35,16 @@ use serde_json::{Value, json};
 use time::format_description::well_known::Rfc3339;
 use time::macros::format_description;
 use time::{Date, OffsetDateTime};
+use uuid::Uuid;
 
 use crate::error::{CoreError, Result};
 use crate::ledger::InvestCoreRef;
 use crate::store::Store;
 
 const DIRTY: &str = "charter.draft_dirty";
+const DIRTY_OP: &str = "charter.draft_op";
+const DISCARD_OP: &str = "charter.discard_op";
+const START_REQUEST: &str = "charter.start_request";
 
 /// The ten articles, in order.
 pub const ARTICLES: [&str; 10] = ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10"];
@@ -2751,14 +2755,14 @@ pub(crate) fn apply_edit(
 // ── the store and the server ──────────────────────────────────────────
 
 impl Store {
-    fn draft_row(&self) -> Result<Option<(String, Value)>> {
+    fn draft_row(&self) -> Result<Option<(String, Value, Option<i64>)>> {
         Ok(self
             .stored_charters()?
             .charters
             .into_iter()
             .filter(|c| c.status == "draft")
             .max_by_key(|c| c.version)
-            .map(|c| (c.id, c.body)))
+            .map(|c| (c.id, c.body, c.sync_revision)))
     }
 
     fn put_draft_body(&self, id: &str, body: &Value) -> Result<()> {
@@ -2769,11 +2773,33 @@ impl Store {
         Ok(())
     }
 
-    fn insert_draft(&self, id: &str, body: &Value) -> Result<()> {
+    fn put_draft_revision(&self, id: &str, revision: Option<i64>) -> Result<()> {
         self.conn.execute(
-            "INSERT OR REPLACE INTO charters (id, version, status, body, stress_edit)
-             VALUES (?1, 0, 'draft', ?2, 0)",
-            rusqlite::params![id, body.to_string()],
+            "UPDATE charters SET sync_revision = ?1 WHERE id = ?2 AND status = 'draft'",
+            rusqlite::params![revision, id],
+        )?;
+        Ok(())
+    }
+
+    fn put_draft_body_and_revision(
+        &self,
+        id: &str,
+        body: &Value,
+        revision: Option<i64>,
+    ) -> Result<()> {
+        self.conn.execute(
+            "UPDATE charters SET body = ?1, sync_revision = ?2
+             WHERE id = ?3 AND status = 'draft'",
+            rusqlite::params![body.to_string(), revision, id],
+        )?;
+        Ok(())
+    }
+
+    fn insert_draft(&self, id: &str, body: &Value, revision: Option<i64>) -> Result<()> {
+        self.conn.execute(
+            "INSERT OR REPLACE INTO charters (id, version, status, body, stress_edit, sync_revision)
+             VALUES (?1, 0, 'draft', ?2, 0, ?3)",
+            rusqlite::params![id, body.to_string(), revision],
         )?;
         Ok(())
     }
@@ -2870,7 +2896,7 @@ impl InvestCoreRef<'_> {
     pub(crate) fn charter_draft(&self, now: &str) -> Result<Option<CharterDraftView>> {
         self.draft_only()?;
         let now = Self::when(now)?;
-        let Some((id, raw)) = self.db().draft_row()? else {
+        let Some((id, raw, _)) = self.db().draft_row()? else {
             return Ok(None);
         };
         if let Some(b) = Body::read(&raw) {
@@ -2904,20 +2930,53 @@ impl InvestCoreRef<'_> {
         if let Some(v) = self.charter_draft(now)? {
             return Ok(v);
         }
-        let body = self
-            .in_force_body()?
-            .unwrap_or_else(|| Body::empty(at.date()));
-        let row = self.charter_online(|token, user| {
-            self.remote.put_trade_row(
-                token,
-                "invest_charters",
-                &json!({ "user_id": user, "status": "draft", "body": body.to_value() }),
-            )
+        // Creation is a durable operation too: if its response is lost, the
+        // retry must carry the same id and the same starting body, not mint a
+        // second mutation or reshape the first one from newer state.
+        let stored_request = self.db().meta_get(START_REQUEST)?;
+        let request = if let Some(raw) = stored_request {
+            serde_json::from_str::<Value>(&raw)
+                .map_err(|_| CoreError::Store("bad_start_request".into()))?
+        } else {
+            let body = self
+                .in_force_body()?
+                .unwrap_or_else(|| Body::empty(at.date()));
+            let request = json!({
+                "operation_id": Uuid::new_v4().to_string(),
+                "body": body.to_value(),
+            });
+            self.db()
+                .meta_set(START_REQUEST, Some(&request.to_string()))?;
+            request
+        };
+        let operation_id = request["operation_id"]
+            .as_str()
+            .ok_or_else(|| CoreError::Store("bad_start_request".into()))?
+            .to_owned();
+        let value = request
+            .get("body")
+            .cloned()
+            .ok_or_else(|| CoreError::Store("bad_start_request".into()))?;
+        let body =
+            Body::read(&value).ok_or_else(|| CoreError::Store("bad_start_request".into()))?;
+        let args = json!({
+            "p_operation_id": operation_id,
+            "p_draft_id": Value::Null,
+            "p_base_revision": Value::Null,
+            "p_body": value,
+            "p_op": "upsert",
+        });
+        let row = self.charter_online(|token, _| {
+            self.remote
+                .rpc(token, "invest_charter_draft_sync_write", &args)
         });
         let row = match row {
             Ok(r) => r,
-            // One draft per holder: one written elsewhere wins; read it.
-            Err(CoreError::Rejected(_)) => {
+            // One draft per holder: one written elsewhere wins; read it. A
+            // committed copy of this operation would have replayed exactly,
+            // so this conflict means it was never admitted.
+            Err(CoreError::Rejected(code)) if code == "sync_conflict" => {
+                self.db().meta_set(START_REQUEST, None)?;
                 self.sync()?;
                 return self
                     .charter_draft(now)?
@@ -2930,7 +2989,14 @@ impl InvestCoreRef<'_> {
             .and_then(Value::as_str)
             .ok_or_else(|| CoreError::Server("bad_response".into()))?
             .to_owned();
-        self.db().insert_draft(&id, &body.to_value())?;
+        let revision = row
+            .get("revision")
+            .and_then(Value::as_i64)
+            .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+        let db = self.db();
+        db.meta_set(START_REQUEST, None)?;
+        db.insert_draft(&id, &body.to_value(), Some(revision))?;
+        drop(db);
         self.view_of(&id, &body, at)
     }
 
@@ -2951,7 +3017,7 @@ impl InvestCoreRef<'_> {
     ) -> Result<CharterDraftView> {
         self.draft_only()?;
         let at = Self::when(now)?;
-        let (id, raw) = self.db().draft_row()?.ok_or_else(|| bad("no_draft"))?;
+        let (id, raw, _) = self.db().draft_row()?.ok_or_else(|| bad("no_draft"))?;
         let body = Body::read(&raw).ok_or_else(|| bad("unknown_field"))?;
         let total = self.portfolio()?.total.and_then(|t| t.parse::<f64>().ok());
         // Quiet hours keep the zone they were set in (A8.3): the device's.
@@ -2962,6 +3028,10 @@ impl InvestCoreRef<'_> {
             let db = self.db();
             db.put_draft_body(&id, &next.to_value())?;
             db.meta_set(DIRTY, Some(&id))?;
+            // A further local edit is a new exact mutation. The id is durable
+            // across uncertain sends, but never reused after the facts change.
+            db.meta_set(DIRTY_OP, Some(&Uuid::new_v4().to_string()))?;
+            db.meta_set(DISCARD_OP, None)?;
         }
         self.view_of(&id, &next, at)
     }
@@ -2978,20 +3048,58 @@ impl InvestCoreRef<'_> {
         let Some(id) = dirty else {
             return Ok(());
         };
-        let Some((draft_id, raw)) = self.db().draft_row()? else {
-            self.db().meta_set(DIRTY, None)?;
+        let Some((draft_id, raw, base_revision)) = self.db().draft_row()? else {
+            let db = self.db();
+            db.meta_set(DIRTY, None)?;
+            db.meta_set(DIRTY_OP, None)?;
             return Ok(());
         };
         if draft_id != id {
-            self.db().meta_set(DIRTY, None)?;
+            let db = self.db();
+            db.meta_set(DIRTY, None)?;
+            db.meta_set(DIRTY_OP, None)?;
             return Ok(());
         }
-        self.charter_online(|token, _| {
+        let Some(base_revision) = base_revision else {
+            // A pre-cutover cached row has no server ordering fact. Guessing
+            // it would turn the first save into overwrite authority.
+            return Err(bad("sync_conflict"));
+        };
+        let existing_op = self.db().meta_get(DIRTY_OP)?;
+        let operation_id = if let Some(op) = existing_op {
+            op
+        } else {
+            let op = Uuid::new_v4().to_string();
+            self.db().meta_set(DIRTY_OP, Some(&op))?;
+            op
+        };
+        let args = json!({
+            "p_operation_id": operation_id,
+            "p_draft_id": id,
+            "p_base_revision": base_revision,
+            "p_body": raw,
+            "p_op": "upsert",
+        });
+        let result = self.charter_online(|token, _| {
             self.remote
-                .put_trade_row(token, "invest_charters", &json!({ "id": id, "body": raw }))
-                .map(|_| ())
+                .rpc(token, "invest_charter_draft_sync_write", &args)
         })?;
-        self.db().meta_set(DIRTY, None)
+        if result.get("id").and_then(Value::as_str) != Some(id.as_str()) {
+            return Err(CoreError::Server("bad_response".into()));
+        }
+        let server_revision = result
+            .get("revision")
+            .and_then(Value::as_i64)
+            .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+        let db = self.db();
+        // The admitted revision is also the base of any newer local edit:
+        // that edit was made on top of the facts this operation carried.
+        db.put_draft_revision(&id, Some(server_revision))?;
+        if db.meta_get(DIRTY_OP)?.as_deref() == Some(operation_id.as_str()) {
+            db.meta_set(DIRTY, None)?;
+            db.meta_set(DIRTY_OP, None)?;
+        }
+        Ok(())
     }
 
     /// Deletes the draft on the server; the Charter in force stays.
@@ -3000,35 +3108,64 @@ impl InvestCoreRef<'_> {
     /// `Rejected("no_draft")`; the online errors.
     pub(crate) fn discard_charter_draft(&self) -> Result<()> {
         self.draft_only()?;
-        let (id, _) = self.db().draft_row()?.ok_or_else(|| bad("no_draft"))?;
+        let (id, _, base_revision) = self.db().draft_row()?.ok_or_else(|| bad("no_draft"))?;
+        let Some(base_revision) = base_revision else {
+            return Err(bad("sync_conflict"));
+        };
+        let existing_op = self.db().meta_get(DISCARD_OP)?;
+        let operation_id = if let Some(op) = existing_op {
+            op
+        } else {
+            let op = Uuid::new_v4().to_string();
+            self.db().meta_set(DISCARD_OP, Some(&op))?;
+            op
+        };
+        let args = json!({
+            "p_operation_id": operation_id,
+            "p_draft_id": id,
+            "p_base_revision": base_revision,
+            "p_body": json!({}),
+            "p_op": "delete",
+        });
         self.charter_online(|token, _| {
-            self.remote.delete_trade_row(token, "invest_charters", &id)
+            self.remote
+                .rpc(token, "invest_charter_draft_sync_write", &args)
+                .map(|_| ())
         })?;
         let db = self.db();
         db.drop_draft(&id)?;
-        db.meta_set(DIRTY, None)
+        db.meta_set(DIRTY, None)?;
+        db.meta_set(DIRTY_OP, None)?;
+        db.meta_set(DISCARD_OP, None)
     }
 
     /// The draft's unsent body, kept across a sync that read the server's
     /// copy over it (an edit made offline is never lost).
-    pub(crate) fn unsent_draft(&self) -> Result<Option<(String, Value)>> {
+    pub(crate) fn unsent_draft(&self) -> Result<Option<(String, Value, Option<i64>)>> {
         let Some(id) = self.db().meta_get(DIRTY)? else {
             return Ok(None);
         };
-        Ok(self.db().draft_row()?.filter(|(d, _)| *d == id))
+        Ok(self.db().draft_row()?.filter(|(d, _, _)| *d == id))
     }
 
-    pub(crate) fn keep_unsent_draft(&self, unsent: Option<(String, Value)>) -> Result<()> {
-        let Some((id, body)) = unsent else {
+    pub(crate) fn keep_unsent_draft(
+        &self,
+        unsent: Option<(String, Value, Option<i64>)>,
+    ) -> Result<()> {
+        let Some((id, body, base_revision)) = unsent else {
             return Ok(());
         };
         let db = self.db();
-        if db.draft_row()?.is_some_and(|(d, _)| d == id) {
-            db.put_draft_body(&id, &body)
+        if db.draft_row()?.is_some_and(|(d, _, _)| d == id) {
+            // The server's newer row may have been read underneath this edit,
+            // but it is not overwrite authority: keep the revision the edit
+            // was actually made from. Admission decides the conflict.
+            db.put_draft_body_and_revision(&id, &body, base_revision)
         } else {
             // The draft is gone on the server (signed or discarded
             // elsewhere): there is nothing left to send to.
-            db.meta_set(DIRTY, None)
+            db.meta_set(DIRTY, None)?;
+            db.meta_set(DIRTY_OP, None)
         }
     }
 

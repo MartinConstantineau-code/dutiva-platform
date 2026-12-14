@@ -76,6 +76,10 @@ pub struct ServerCharter {
     pub eval_detail: Option<Value>,
     /// When the server last read it.
     pub last_evaluated_at: Option<String>,
+    /// Server-owned admission revision. Older cached rows and hand-written
+    /// fixtures may predate it; a draft without one cannot be compare-written.
+    #[serde(default)]
+    pub sync_revision: Option<i64>,
 }
 
 /// One entry in the decision log (`invest_decisions`).
@@ -546,8 +550,8 @@ impl Store {
             tx.execute(
                 "INSERT INTO charters (id, version, status, body, change_reason, signed_at,
                    signed_name, stress_edit, effective_at, confirmed_at, eval_state,
-                   eval_detail, last_evaluated_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+                   eval_detail, last_evaluated_at, sync_revision)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
                 params![
                     r.id,
                     r.version,
@@ -561,7 +565,8 @@ impl Store {
                     r.confirmed_at,
                     r.eval_state,
                     r.eval_detail.as_ref().map(Value::to_string),
-                    r.last_evaluated_at
+                    r.last_evaluated_at,
+                    r.sync_revision
                 ],
             )?;
         }
@@ -612,7 +617,7 @@ impl Store {
             .prepare(
                 "SELECT id, version, status, body, change_reason, signed_at, signed_name,
                    stress_edit, effective_at, confirmed_at, eval_state, eval_detail,
-                   last_evaluated_at FROM charters ORDER BY version DESC, id",
+                   last_evaluated_at, sync_revision FROM charters ORDER BY version DESC, id",
             )?
             .query_map([], |r| {
                 Ok(ServerCharter {
@@ -631,6 +636,7 @@ impl Store {
                         .get::<_, Option<String>>(11)?
                         .and_then(|s| serde_json::from_str(&s).ok()),
                     last_evaluated_at: r.get(12)?,
+                    sync_revision: r.get(13)?,
                 })
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?;
@@ -942,6 +948,7 @@ mod tests {
                 ],
             })),
             last_evaluated_at: Some("2026-11-20T06:00:00Z".into()),
+            sync_revision: Some(1),
         }
     }
 

@@ -132,7 +132,7 @@ the crate carries no domain rules and no binding-generator dependency.
 | `trades.rs` | `trades` | Its exact-shape stress/trade input and outcome records are re-exported from `dutiva-types`. Invest's trades: every order from draft to done with its fills, the watchlist, recurring contributions and saved "what if" scenarios, read whole on every sync; which group each order sits in, a draft ending soon, where it came from, its average price; drafts, approvals and cancels written straight to the server because they move verdict-bearing orders; the watchlist, recurring contributions and scenarios local-first through generic row replication; recording a trade, a past one, a dividend or a split through `invest-bot`, which settles the book and keeps the Charter's out-of-plan gate (D34); "what if prices moved?" replayed on the device's copy; the year's realized gains as the web's CSV. Store migration 17. See [Trades](#trades). |
 | `charter.rs` | `charter` | Invest's Charter: every version with the server's read of it (`eval_state`) and the decision log, read on every sync; which version is in force and which risk edit waits (`activeCharter`, `waitingCharter`), drop mode (`stress`: the crossed drop line and the holder's words for it), the rules as the server last read them, the annual review, decisions due; signing a draft, confirming or withdrawing a waiting edit and answering a decision through `invest-bot`. Store migration 19. See [The Charter](#the-charter). |
 | `news.rs` | `news` (with `charter`, `steady`) | Invest's headlines: the shared feed for what the holder holds and watches plus the general market, and their muted sources, read on every sync; the web's `newsDedupe` ported (one copy per canonical link, junk and muted sources dropped, same-day clusters with the free copy winning, a symbol recovered from a ticker or the company's name, the day sort), the hard-paywall list, and when Today hides them (an anxious day, drop mode). See [Headlines](#headlines). |
-| `charter_draft.rs` | `charter` | Writing the Charter: the draft's body with the spec's defaults, each edit through its field's rule, the web's math, lint and clause compiler ported, what each answer becomes, and the draft's save path (on the device at once, sent after). See [Writing the Charter](#writing-the-charter). |
+| `charter_draft.rs` | `charter` | Writing the Charter: the draft's body with the spec's defaults, each edit through its field's rule, the web's math, lint and clause compiler ported, what each answer becomes, and the draft's server-authoritative compare-write path (on the device at once, admitted after). Store migration 57 holds the server revision. See [Writing the Charter](#writing-the-charter). |
 | `checkups.rs` | `checkups` | Its exact-shape reason, held-state, goal, topic and rule records are re-exported from `dutiva-types`. Invest's check-ups: each holding's reason and business checks, their answers, goals, topics, alerts not dismissed and the holder's alert rules with their runs, read whole on every sync; the web app's scheduling of each question (`checkResult`), which status to show (`shownThesisStatus`) and the reason behind it, as parts; answers, questions and alert triage written straight to the server, and the holder's own check-ups (with their structure and business checks), goals, topics and alert rules written to their tables; each check-up's history (`invest_thesis_events`) as the web merges it. Store migrations 16, 35 and 36. See [Check-ups](#check-ups). |
 | `thesis_spec.rs` | `checkups` | Its exact-shape driver/check input records are re-exported from `dutiva-types`. A check-up's structure as the investment thesis principles ask for it (the web's `thesisSpec.ts`, D17): the kinds of bet with their usual normal drop and role, what a driver is about, how a check is measured, the drivers, normal drop, next review and check as the server keeps them, and the lint (`L1`…`L19`, ids and counts; the app says them) that makes a check-up Not ready. See [Check-ups](#check-ups). |
 | `portfolio.rs` | `portfolio` | Its exact-shape trend/overnight records are re-exported from `dutiva-types`. Invest's portfolio: holdings, prices, exchange rates, the whole book's daily values, the market index's closes and the overnight insights, read whole on every sync and kept for offline reading; the book marked the web app's way (`markBook`), the trend and its changes in words. Store migration 15. See [The portfolio](#the-portfolio). |
@@ -310,9 +310,9 @@ Every app and both adapters hold one core object per product per device. Library
 | `confirm_charter(id)`, `withdraw_charter(id)` | A risk edit signed under stress: confirmed once its wait is over, or dropped. | `Rejected` (`nothing_waiting`, `still_waiting`), online errors |
 | `answer_decision(id, outcome, note)` | How a logged decision went: `as_expected`, `partly`, `not_as_expected`. | `Rejected` (`bad_outcome`, `decision_not_due`, `decision_answered`, `decision_not_found`), online errors |
 | `charter_draft(now)` | The draft: its body (JSON), whether it has unsent edits, what is left (errors first) and whether it is ready, each article's counts and what it becomes, and the figures under the fields. None without a draft. | `InvalidMessage`, `Store` |
-| `start_charter_draft(now)` | Starts the draft on the server, from the Charter in force or blank; an existing draft is returned. | online errors |
+| `start_charter_draft(now)` | Starts the draft through `invest_charter_draft_sync_write`, from the Charter in force or blank; an existing draft is returned. | online errors; `Rejected` (`sync_conflict`) |
 | `edit_charter_draft(op, path, value, now)` | One edit on the device: `set`, `add`, `remove`, `up`, `down`, each field through its rule. | `Rejected` (`no_draft`, `unknown_field`, `unknown_list`, `unknown_edit`, `bad_number`, `bad_date`, `bad_time`, `bad_choice`) |
-| `save_charter_draft()`, `discard_charter_draft()` | Sends the unsent edits; deletes the draft. | online errors; `Rejected` (`no_draft`) |
+| `save_charter_draft()`, `discard_charter_draft()` | Compare-writes the unsent edits from the server revision they were made on; compare-deletes the draft. Exact uncertain retries use the durable operation id. | online errors; `Rejected` (`no_draft`, `sync_conflict`, `key_conflict`) |
 | `sign_charter_review(draft_id, name, reason, answers)` | Signs the draft as the annual review, every written test answered `held`, `failed` or `unclear`. | `Rejected` (`review_incomplete`, `name_required`, `reason_required`, the server's own), online errors |
 | `tally_interview(thread_id, text, lang, article)` | A chat turn in interview mode on one article; Tally's clauses wait in the review inbox. | `Rejected` (`unknown_article`, `interview_on_server`, `no_draft`), `tally_send`'s |
 | `news(symbol, now, expanded)` | Headlines for Today (`symbol` empty: about what the holder owns, else the general market; five at most; none on an anxious day or in drop mode, `hidden` says which) or one holding (five, twelve once `expanded`, its price stories apart), a day at a time in the holder's own day, with what is hidden behind the paywall and the muted sources. | `InvalidMessage` (another product, a bad time), `Store` |
@@ -1213,10 +1213,17 @@ against the live portfolio; the port is so the holder sees what it
 will say.
 
 A draft is the `invest_charters` row with `status = 'draft'` (one per
-holder, owner RLS). `start_charter_draft` inserts it, from the Charter
-in force or blank; a draft written elsewhere wins and is read. Each
-edit (`edit_charter_draft`: `set` a field by path, `add` to or `remove`
-from one of eight lists, move a waterfall step `up` or `down`) goes
+holder, owner RLS). Direct member writes are closed: admission is
+`invest_charter_draft_sync_write`, which compares the server-owned
+`sync_revision` the edit was made from, writes the row and a durable
+operation receipt in one transaction, and returns the new revision. An
+exact uncertain retry replays its receipt; the same operation id with
+different facts is `key_conflict`, and a stale base is `sync_conflict`
+rather than overwrite authority. `start_charter_draft` creates through
+that RPC, from the Charter in force or blank; a draft written elsewhere
+wins and is read. Each edit (`edit_charter_draft`: `set` a field by
+path, `add` to or `remove` from one of eight lists, move a waterfall
+step `up` or `down`) goes
 through the field's own rule, as the web's article code applies it:
 numbers read as decimals (`1 234,50`, `$500`) and converted once to the
 body's legacy JSON number, with a decimal that representation cannot
@@ -1228,11 +1235,19 @@ rehearsal answer stamping the day and the value it was shown with, a
 new pre-commitment taking the next level and, first, the rehearsal's
 words. An unknown path, list, choice, date or time is refused. Edits
 land in the store at once and mark the draft unsent (meta
-`charter.draft_dirty`); `save_charter_draft` sends the body, and a sync
-sends it first and keeps it over the server's copy when it can't, so an
-edit made offline is never lost. Signing sends it too.
-`discard_charter_draft` deletes it. A stored body that doesn't read
-shows as CH0 and is never read as clean.
+`charter.draft_dirty`) with a durable operation id (`charter.draft_op`);
+`save_charter_draft` compare-writes the body, and a sync sends it first
+and keeps it over the server's copy when the send is offline. The
+revision kept with an unsent edit stays the revision it was made from
+even when sync reads a newer server row, so the newer row is not silently
+turned into overwrite authority. Signing sends it too.
+`discard_charter_draft` compare-deletes it with its own durable operation
+id. A pre-cutover cached draft without a server revision fails closed as
+`sync_conflict`; a stored body that doesn't read shows as CH0 and is never
+read as clean. If the draft itself is signed or discarded elsewhere while
+local edits are unsent, the current lifecycle reconciliation is still part
+of the unresolved conflict-resolution UX workstream rather than a completed
+member choice.
 
 `Core::tally_interview` sends a chat turn with `mode: "interview"` and
 the article (`a1` to `a10`): only on Dutiva's server, only with a

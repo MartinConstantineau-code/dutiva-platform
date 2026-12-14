@@ -1110,7 +1110,7 @@ impl Remote for Supabase {
             charters: self.get(
                 "/rest/v1/invest_charters?select=id,version,status,body,change_reason,signed_at,\
                  signed_name,stress_edit,effective_at,confirmed_at,eval_state,eval_detail,\
-                 last_evaluated_at&order=version.desc",
+                 last_evaluated_at,sync_revision&order=version.desc",
                 access_token,
             )?,
             decisions: self.get(
@@ -2152,6 +2152,7 @@ impl Remote for Supabase {
     #[cfg(any(
         feature = "practice",
         feature = "community",
+        feature = "trades",
         feature = "hr_workspace",
         feature = "press_workspace",
         feature = "ops_workspace",

@@ -71,7 +71,7 @@ value wrapped by a key from the Android Keystore; the on-device check
 of 2026-11-10 confirmed the database has no readable SQLite header and
 the key is never stored raw ([Roadmap](Roadmap.md)).
 
-## Schema (version 46)
+## Schema (version 57)
 
 Two kinds of rows live here and never mix:
 
@@ -99,6 +99,7 @@ Two kinds of rows live here and never mix:
 | `journey_privacy`, `journey_privacy_withdrawn` | A part, whether Mira may read it, whether the server knows that state, the queued revision and durable `sync_op_id`, and what a closed part withdrew | Migration 12 (`src/migrations/0012_journey_privacy.sql`); migration 43 (`0043_journey_privacy_sync.sql`) adds the sync state, and migration 56 (`0056_journey_sync_operation_ids.sql`) the revision's durable operation UUID. Wellness's four master consent switches. A part with no row reads as shared; a local change is dirty until sync admits it. See [Core](Core.md#the-core-api). |
 | `money_feelings` | `day`, `feeling`, `amounts_shown`, `updated_at` | Migration 14 (`src/migrations/0014_steady.sql`). Invest's money check-in, one row a day (a `NULL` feeling is a day shown anyway before answering); local only, never synced. See [Core](Core.md#steadying). |
 | `positions`, `price_marks`, `fx_rates`, `book_marks`, `index_marks`, `overnight` | Holdings; prices per instrument and source; exchange rates; the whole book's daily values; the market index's closes; the overnight insights in both languages | Migration 15 (`src/migrations/0015_portfolio.sql`). Invest's portfolio as the device last read it: a copy of the server's rows, amounts as decimal text, replaced whole on every sync, never written by the holder. See [Core](Core.md#the-portfolio). |
+| `charters`, `decisions` | Charter versions and the decision log; a draft also carries `sync_revision` | Migration 19 (`src/migrations/0019_charter.sql`); migration 57 (`0057_charter_sync_revisions.sql`) adds the server-owned revision used for draft compare-writes. Server rows are replaced on sync, except an unsent draft's body and base revision are held over the copy. See [Core](Core.md#writing-the-charter). |
 | `shelf_items`, `shelf_collections`, `shelf_members`, `shelf_text` | An item's kind, type, title, size, header and wrapped file key, its own fields and where it was left off; collections and who is in them; the FTS5 index of titles, tags, notes and file words | Migration 28 (`src/migrations/0028_shelf.sql`). Dutiva Library's shelf; an item's bytes are never here: the app keeps them sealed, a file per item. See [Core](Core.md#library). |
 | `shelf_chunks` | `id`, `sealed_len` | Migration 29 (`src/migrations/0029_shelf_pack.sql`), with `shelf_items.format` and `manifest`; migration 30 (`0030_shelf_transform.sql`) adds `shelf_items.transform` (0 none, 1 `jpeg_jxl`, 2 `png_jxl_pixels`); migration 31 (`0031_shelf_recompact.sql`) adds `shelf_chunks.packed` (recompaction has tried the chunk). The `shelf@2` chunks this device holds for the library, each once however many items list it; the bytes are the app's files. See [Core](Core.md#library). |
 | `mira_unsent` | `thread_id`, `text`, `lang`, `self_harm`, `others`, `held_at` | Migration 9 (`src/migrations/0009_mira_unsent.sql`). A crisis turn held unsent, one per thread (`thread_id` the key, a new hold replacing the old); local only, never synced. See [Core](Core.md#mira). |

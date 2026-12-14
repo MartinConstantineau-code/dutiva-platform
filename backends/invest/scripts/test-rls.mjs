@@ -159,6 +159,10 @@ try {
   // whether the provider is cloud or a Canadian Bedrock row.
   psql(join(testsDir, "external_ai_consent_test.sql"));
 
+  // 7c. The one Charter draft is compare-written, exactly replayed and
+  // closed to direct member mutation.
+  psql(join(testsDir, "charter_draft_sync_test.sql"));
+
   // 8. Atomic erasure removes the auth identity and every member-keyed row,
   // leaves a minimal storage-cleanup receipt, and refuses unknown user_id
   // schema drift rather than producing a partial delete.
