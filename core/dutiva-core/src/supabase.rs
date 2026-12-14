@@ -1547,14 +1547,18 @@ impl Remote for Supabase {
     fn push_habit(&self, access_token: &str, h: &crate::habits::HabitPush) -> Result<()> {
         let (status, body) = self.write(
             false,
-            "/rest/v1/portal_habits?on_conflict=id",
+            "/rest/v1/rpc/portal_habit_sync_write",
             access_token,
             &json!({
-                "id": h.id, "name": h.name, "small_version": h.small_version,
-                "sort_order": h.sort_order, "created_at": h.created_at,
-                "archived_at": h.archived_at,
+                "p_operation_id": h.operation_id,
+                "p_habit_id": h.id,
+                "p_name": h.name,
+                "p_small_version": h.small_version,
+                "p_sort_order": h.sort_order,
+                "p_created_at": h.created_at,
+                "p_archived_at": h.archived_at,
             }),
-            Some("resolution=merge-duplicates,return=minimal"),
+            None,
         )?;
         write_status(status, &body)
     }
@@ -1563,29 +1567,21 @@ impl Remote for Supabase {
     fn push_habit_tick(
         &self,
         access_token: &str,
-        habit_id: &str,
-        day: &str,
-        done: bool,
+        tick: &crate::habits::HabitTickPush,
     ) -> Result<()> {
-        if done {
-            let (status, body) = self.write(
-                false,
-                "/rest/v1/portal_habit_logs?on_conflict=habit_id,day",
-                access_token,
-                &json!({ "habit_id": habit_id, "day": day }),
-                Some("resolution=ignore-duplicates,return=minimal"),
-            )?;
-            write_status(status, &body)
-        } else {
-            self.delete_where(
-                access_token,
-                &format!(
-                    "/rest/v1/portal_habit_logs?habit_id=eq.{}&day=eq.{}",
-                    query_value(habit_id),
-                    query_value(day)
-                ),
-            )
-        }
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/rpc/portal_habit_tick_write",
+            access_token,
+            &json!({
+                "p_operation_id": tick.operation_id,
+                "p_habit_id": tick.habit_id,
+                "p_day": tick.day,
+                "p_done": tick.done,
+            }),
+            None,
+        )?;
+        write_status(status, &body)
     }
 
     #[cfg(feature = "habits")]

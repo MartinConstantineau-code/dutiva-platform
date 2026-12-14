@@ -872,6 +872,12 @@ mod tests {
         habits: Mutex<std::collections::BTreeMap<String, crate::habits::HabitPush>>,
         #[cfg(feature = "habits")]
         habit_ticks: Mutex<std::collections::BTreeSet<(String, String)>>,
+        /// Apply the next habit or tick write, then drop its response.
+        #[cfg(feature = "habits")]
+        habit_drop_response: Mutex<bool>,
+        /// Durable habit/tick operation receipts.
+        #[cfg(feature = "habits")]
+        habit_ops: Mutex<std::collections::BTreeSet<String>>,
         /// The server's journal and record, by id; the letters by week;
         /// what `portal-embed` was asked (action, id); the letter Mira
         /// writes next.
@@ -2091,26 +2097,70 @@ mod tests {
 
         #[cfg(feature = "habits")]
         fn push_habit(&self, _: &str, h: &crate::habits::HabitPush) -> Result<()> {
-            self.0
-                .habits
-                .lock()
-                .unwrap()
-                .insert(h.id.clone(), h.clone());
-            Ok(())
+            let drop_response =
+                std::mem::replace(&mut *self.0.habit_drop_response.lock().unwrap(), false);
+            let mut rows = self.0.habits.lock().unwrap();
+            let applied =
+                (|rows: &mut std::collections::BTreeMap<String, crate::habits::HabitPush>| {
+                    if self.0.habit_ops.lock().unwrap().contains(&h.operation_id) {
+                        return Ok(());
+                    }
+                    if rows
+                        .get(&h.id)
+                        .and_then(|old| old.archived_at.as_ref())
+                        .is_some()
+                        && h.archived_at.is_none()
+                    {
+                        return Err(CoreError::Rejected("habit_archived".into()));
+                    }
+                    rows.insert(h.id.clone(), h.clone());
+                    self.0
+                        .habit_ops
+                        .lock()
+                        .unwrap()
+                        .insert(h.operation_id.clone());
+                    Ok(())
+                })(&mut rows);
+            if applied.is_ok() && drop_response {
+                return Err(CoreError::Offline);
+            }
+            applied
         }
 
         #[cfg(feature = "habits")]
-        fn push_habit_tick(&self, _: &str, id: &str, day: &str, done: bool) -> Result<()> {
-            if !self.0.habits.lock().unwrap().contains_key(id) {
-                return Err(CoreError::Rejected("habit_not_found".into()));
-            }
+        fn push_habit_tick(&self, _: &str, tick: &crate::habits::HabitTickPush) -> Result<()> {
+            let drop_response =
+                std::mem::replace(&mut *self.0.habit_drop_response.lock().unwrap(), false);
             let mut ticks = self.0.habit_ticks.lock().unwrap();
-            if done {
-                ticks.insert((id.to_owned(), day.to_owned()));
-            } else {
-                ticks.remove(&(id.to_owned(), day.to_owned()));
+            let applied = (|ticks: &mut std::collections::BTreeSet<(String, String)>| {
+                if self
+                    .0
+                    .habit_ops
+                    .lock()
+                    .unwrap()
+                    .contains(&tick.operation_id)
+                {
+                    return Ok(());
+                }
+                if !self.0.habits.lock().unwrap().contains_key(&tick.habit_id) {
+                    return Err(CoreError::Rejected("habit_not_found".into()));
+                }
+                if tick.done {
+                    ticks.insert((tick.habit_id.clone(), tick.day.clone()));
+                } else {
+                    ticks.remove(&(tick.habit_id.clone(), tick.day.clone()));
+                }
+                self.0
+                    .habit_ops
+                    .lock()
+                    .unwrap()
+                    .insert(tick.operation_id.clone());
+                Ok(())
+            })(&mut ticks);
+            if applied.is_ok() && drop_response {
+                return Err(CoreError::Offline);
             }
-            Ok(())
+            applied
         }
 
         #[cfg(feature = "habits")]
@@ -4468,6 +4518,90 @@ mod tests {
         phone.wellness().remove_guide_line(&sign).unwrap();
         let g = phone.wellness().guide().unwrap();
         assert_eq!(g.lines.iter().find(|l| l.id == mv).unwrap().pair_id, None);
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn a_lost_tick_response_does_not_resurrect_after_an_untick() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone.wellness().add_habit("Stretch").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        let today = time::OffsetDateTime::now_utc().date().to_string();
+
+        phone
+            .wellness()
+            .set_habit_done(&habit, &today, true)
+            .unwrap();
+        *fake.habit_drop_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        assert!(
+            fake.habit_ticks
+                .lock()
+                .unwrap()
+                .contains(&(habit.clone(), today.clone()))
+        );
+        *fake.habit_drop_response.lock().unwrap() = false;
+
+        laptop.sync().unwrap();
+        laptop
+            .wellness()
+            .set_habit_done(&habit, &today, false)
+            .unwrap();
+        laptop.sync().unwrap();
+        assert!(
+            !fake
+                .habit_ticks
+                .lock()
+                .unwrap()
+                .contains(&(habit.clone(), today.clone()))
+        );
+
+        phone.sync().unwrap();
+        assert!(
+            !fake
+                .habit_ticks
+                .lock()
+                .unwrap()
+                .contains(&(habit.clone(), today.clone())),
+            "the retried original tick must not apply again after the untick"
+        );
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn a_lost_habit_response_does_not_reopen_after_archive() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let habit = phone.wellness().add_habit("Stretch").unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+
+        phone
+            .wellness()
+            .set_habit_small_version(&habit, "Stand up")
+            .unwrap();
+        *fake.habit_drop_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        assert_eq!(
+            fake.habits.lock().unwrap()[&habit].small_version.as_deref(),
+            Some("Stand up")
+        );
+        *fake.habit_drop_response.lock().unwrap() = false;
+
+        laptop.sync().unwrap();
+        laptop.wellness().remove_habit(&habit).unwrap();
+        laptop.sync().unwrap();
+        assert!(fake.habits.lock().unwrap()[&habit].archived_at.is_some());
+
+        phone.sync().unwrap();
+        assert!(
+            fake.habits.lock().unwrap()[&habit].archived_at.is_some(),
+            "the retried original habit write must not reopen the archived habit"
+        );
     }
 
     #[cfg(feature = "habits")]

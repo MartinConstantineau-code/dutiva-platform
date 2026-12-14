@@ -138,7 +138,7 @@ the crate carries no domain rules and no binding-generator dependency.
 | `portfolio.rs` | `portfolio` | Its exact-shape trend/overnight records are re-exported from `dutiva-types`. Invest's portfolio: holdings, prices, exchange rates, the whole book's daily values, the market index's closes and the overnight insights, read whole on every sync and kept for offline reading; the book marked the web app's way (`markBook`), the trend and its changes in words. Store migration 15. See [The portfolio](#the-portfolio). |
 | `calls.rs` | `portfolio` + `tally` | Invest's calls ([ADR-0036](../adr/0036-invest-calls.md)): the server's live stances, reasons, entry and exit levels, sizing and placement, benchmark marks, scorecard rows and research themes, read through `invest-ai` on every sync and kept for offline reading. The core stores and renders them; it never computes one. Store migration 37. Ideas remain in Tally's review inbox; asking for ideas and editing themes go through `invest-ai`. |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
-| `habits.rs` | `habits` (with `sync`) | Its exact-shape habit record is re-exported from `dutiva-types`. Wellness's habits, "small kindnesses": added, ticked on a day, each with a low-battery version, archived on remove; saved on the device, queued by revision, synced (habits before ticks) and pulled for the last fortnight. Store migration 6. See [Habits and your days](#habits-and-your-days). |
+| `habits.rs` | `habits` (with `sync`) | Its exact-shape habit record is re-exported from `dutiva-types`. Wellness's habits, "small kindnesses": added, ticked on a day, each with a low-battery version, archived on remove; saved on the device, queued by revision with durable operation UUIDs, synced (habits before ticks) and pulled for the last fortnight. Store migrations 6 and 53. See [Habits and your days](#habits-and-your-days). |
 | `days.rs` | `habits` (with `sync`) | Today's glance (the last seven days: check-ins, habits kept, mood and energy averages in tenths, this month's low-battery days) and "Your days" (earlier days with a check-in, a habit kept or a journal entry, and today for its entries, each entry on its captured member-local day), from the device. |
 | `member_zone.rs` | `journal` or `trades` | The device's IANA time zone and calendar conversions through `jiff`: today's member-local day for a new journal page, and correct DST-aware year boundaries and fill years for Invest's realized-gains export. |
 | `journal.rs` | `journal` (with `habits`, `mira`) | Its exact-shape Sunday-letter record is re-exported from `dutiva-types`. Wellness's journal (private pages, each shared with Mira only when the member says, indexed or withdrawn through `portal-embed` with the next push; every waiting revision carries a durable sync-operation UUID for server admission) and the Sunday letter (one per ISO week, written by Mira on the server on a Sunday). Store migrations 8 and 51. See [The journal, the letter and Your record](#the-journal-the-letter-and-your-record). |
@@ -706,8 +706,10 @@ streaks and nothing missed. A habit may carry a low-battery version: on a
 low-battery day it leads, and keeping it keeps the habit. Everything lands
 on the device first; a sync sends habits, then ticks (a tick taken back
 is a delete on the server), then pulls the live habits and the last
-fortnight of ticks. Habits and ticks use `InvalidCheckin` for their
-refusals, as the day's other entries do.
+fortnight of ticks. Every waiting habit or tick revision carries a durable
+operation UUID, so a retried lost response cannot undo a later archive or
+untick. Habits and ticks use `InvalidCheckin` for their refusals, as the
+day's other entries do.
 
 `days.rs` reads the device for Today's glance and "Your days". It counts
 only what was done; averages are tenths (34 is 3.4) and are shown behind

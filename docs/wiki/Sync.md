@@ -326,11 +326,16 @@ After the guide, a Wellness sync sends and pulls, in order
 ([Core](Core.md#habits-and-your-days),
 [Core](Core.md#the-journal-the-letter-and-your-record)):
 
-- **Habits, then ticks:** an upsert by id on `portal_habits` (removing
-  sends `archived_at`); a tick is an insert on `portal_habit_logs`, a
-  tick taken back a delete. Pull: every habit, archived ones included —
-  another device needs the archived row to keep a past day's habit name —
-  and the last 14 days of ticks.
+- **Habits, then ticks:** `portal_habit_sync_write` admits a habit's
+  name, low-battery version, place and `archived_at` with a durable
+  operation UUID; `portal_habit_tick_write` admits one day tick or untick
+  the same way. The server assigns `updated_at` and `sync_revision`; device
+  clocks are never compared. A retry after a lost response returns its
+  receipt rather than undoing a later archive or untick. Archive is not
+  silently reversible, while a genuinely new tick after an untick remains
+  possible. Pull: every habit, archived ones included — another device
+  needs the archived row to keep a past day's habit name — and the last
+  14 days of ticks.
 - **Journal pages:** `portal_journal_sync_write` admits the page's words,
   `shared_with_mira_at` and immutable `local_day` with a durable operation
   UUID. The server assigns `updated_at` and `sync_revision`; device clocks
@@ -348,14 +353,15 @@ After the guide, a Wellness sync sends and pulls, in order
   Pull: every item.
 
 Each is queued by revision; a refusal is kept on the device, and what the
-device still holds is never overwritten by the pull. Journal pages and
-record items also carry the operation UUID for the revision currently
-waiting, while the server keeps their receipts in the shared
+device still holds is never overwritten by the pull. Journal pages, record
+items, habits and ticks also carry the operation UUID for the revision
+currently waiting, while the server keeps those receipts in the shared
 `portal_member_sync_operations` ledger. During the client cutover, legacy
 direct PostgREST writes remain possible; server-side triggers replace
-caller-supplied stamps/revisions and write delete tombstones, but older
-clients do not provide the lost-response guarantee until they run the
-release containing the server-ordered operations. The Sunday letter is not
+caller-supplied stamps/revisions, write journal/record delete tombstones,
+and refuse direct hard deletes of habit rows, but older clients do not
+provide the lost-response guarantee until they run the release containing
+the server-ordered operations. The Sunday letter is not
 queued: it is read, and on a Sunday written, online
 (`portal_mira_letters`), and kept on the device once seen.
 

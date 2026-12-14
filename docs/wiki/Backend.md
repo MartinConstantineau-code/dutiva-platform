@@ -321,7 +321,7 @@ before touching the account when that fails. Migration
 `20261214000100_atomic_member_erasure.sql` makes `erase_member` the whole
 database boundary (with its 20261214000200 operation receipt): it locks the member and community tables, refuses any
 unknown public table carrying `user_id` as a schema gap (the bot-account
-identity column is the recorded exception), deletes member rows and journal/record
+identity column is the recorded exception), deletes member rows and product
 sync metadata and the `auth.users` identity together, verifies the
 member-keyed and community relationship rows are gone, and commits only a
 minimal

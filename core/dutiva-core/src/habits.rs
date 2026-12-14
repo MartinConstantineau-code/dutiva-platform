@@ -22,7 +22,7 @@ use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::error::{CoreError, Result};
-use crate::store::Store;
+use crate::store::{SQLITE_NEW_UUID, Store};
 use crate::wellness_work::WellnessCoreRef;
 
 pub use dutiva_types::wellness::Habit;
@@ -49,6 +49,21 @@ pub struct HabitPush {
     pub created_at: String,
     /// Set when the member removed it.
     pub archived_at: Option<String>,
+    /// Durable idempotence identity for this exact revision.
+    pub operation_id: String,
+}
+
+/// What the server receives for one tick revision.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HabitTickPush {
+    /// The habit.
+    pub habit_id: String,
+    /// `YYYY-MM-DD`.
+    pub day: String,
+    /// Ticked (`true`) or taken back (`false`).
+    pub done: bool,
+    /// Durable idempotence identity for this exact revision.
+    pub operation_id: String,
 }
 
 /// One row of the server's `portal_habits`, as read.
@@ -160,21 +175,30 @@ impl Store {
             |r| r.get(0),
         )?;
         let id = Uuid::new_v4().to_string();
+        let operation_id = Uuid::new_v4().to_string();
         self.conn.execute(
-            "INSERT INTO habits (id, name, sort_order, created_at, revision)
-             VALUES (?1, ?2, ?3, ?4, 1)",
-            params![id, name, sort, stamp(OffsetDateTime::now_utc())],
+            "INSERT INTO habits (id, name, sort_order, created_at, revision, sync_op_id)
+             VALUES (?1, ?2, ?3, ?4, 1, ?5)",
+            params![
+                id,
+                name,
+                sort,
+                stamp(OffsetDateTime::now_utc()),
+                operation_id
+            ],
         )?;
         Ok(id)
     }
 
     fn change_habit(&self, id: &str, set: &str, value: &dyn rusqlite::ToSql) -> Result<()> {
+        let operation_id = Uuid::new_v4().to_string();
         let n = self.conn.execute(
             &format!(
-                "UPDATE habits SET {set}, revision = revision + 1, error = NULL
+                "UPDATE habits SET {set}, revision = revision + 1, error = NULL,
+                   sync_op_id = ?3
                  WHERE id = ?1 AND archived_at IS NULL"
             ),
-            params![id, value],
+            params![id, value, operation_id],
         )?;
         if n == 0 {
             return Err(CoreError::InvalidCheckin);
@@ -184,19 +208,31 @@ impl Store {
 
     fn tick(&self, id: &str, day: &str, done: bool) -> Result<()> {
         self.live_habit(id)?;
+        let operation_id = Uuid::new_v4().to_string();
         self.conn.execute(
-            "INSERT INTO habit_logs (habit_id, day, done, revision) VALUES (?1, ?2, ?3, 1)
+            "INSERT INTO habit_logs (habit_id, day, done, revision, sync_op_id)
+             VALUES (?1, ?2, ?3, 1, ?4)
              ON CONFLICT (habit_id, day) DO UPDATE SET done = excluded.done,
-               revision = revision + 1, error = NULL",
-            params![id, day, done],
+               revision = revision + 1, error = NULL, sync_op_id = excluded.sync_op_id",
+            params![id, day, done, operation_id],
         )?;
         Ok(())
     }
 
     fn queued_habits(&self) -> Result<Vec<Queued<HabitPush>>> {
+        // Rows pulled from the server have no operation identity until the
+        // member changes them. Assign and persist one before the first send.
+        self.conn.execute(
+            &format!(
+                "UPDATE habits SET sync_op_id = {SQLITE_NEW_UUID}
+                 WHERE revision > sent AND error IS NULL AND sync_op_id IS NULL"
+            ),
+            [],
+        )?;
         self.conn
             .prepare(
-                "SELECT revision, id, name, small_version, sort_order, created_at, archived_at
+                "SELECT revision, id, name, small_version, sort_order, created_at, archived_at,
+                        sync_op_id
                  FROM habits WHERE revision > sent AND error IS NULL ORDER BY created_at, id",
             )?
             .query_map([], |r| {
@@ -209,6 +245,7 @@ impl Store {
                         sort_order: r.get(4)?,
                         created_at: r.get(5)?,
                         archived_at: r.get(6)?,
+                        operation_id: r.get(7)?,
                     },
                 })
             })?
@@ -216,16 +253,28 @@ impl Store {
             .map_err(Into::into)
     }
 
-    fn queued_ticks(&self) -> Result<Vec<Queued<(String, String, bool)>>> {
+    fn queued_ticks(&self) -> Result<Vec<Queued<HabitTickPush>>> {
+        self.conn.execute(
+            &format!(
+                "UPDATE habit_logs SET sync_op_id = {SQLITE_NEW_UUID}
+                 WHERE revision > sent AND error IS NULL AND sync_op_id IS NULL"
+            ),
+            [],
+        )?;
         self.conn
             .prepare(
-                "SELECT revision, habit_id, day, done FROM habit_logs
+                "SELECT revision, habit_id, day, done, sync_op_id FROM habit_logs
                  WHERE revision > sent AND error IS NULL ORDER BY day, habit_id",
             )?
             .query_map([], |r| {
                 Ok(Queued {
                     revision: r.get(0)?,
-                    item: (r.get(1)?, r.get(2)?, r.get(3)?),
+                    item: HabitTickPush {
+                        habit_id: r.get(1)?,
+                        day: r.get(2)?,
+                        done: r.get(3)?,
+                        operation_id: r.get(4)?,
+                    },
                 })
             })?
             .collect::<std::result::Result<_, _>>()
@@ -375,10 +424,9 @@ impl WellnessCoreRef<'_> {
         }
         let ticks = self.db().queued_ticks()?;
         for q in ticks {
-            let (id, day, done) = &q.item;
-            let sent =
-                self.with_renewal(session, |t| self.remote.push_habit_tick(t, id, day, *done))?;
-            self.db().tick_sent(id, day, q.revision, sent.as_deref())?;
+            let sent = self.with_renewal(session, |t| self.remote.push_habit_tick(t, &q.item))?;
+            self.db()
+                .tick_sent(&q.item.habit_id, &q.item.day, q.revision, sent.as_deref())?;
         }
         let since = (OffsetDateTime::now_utc() - time::Duration::days(i64::from(DAYS_PULLED)))
             .date()

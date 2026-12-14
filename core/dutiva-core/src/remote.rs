@@ -500,7 +500,8 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
-    /// Ticks a habit on a day, or takes the tick back. A resend is safe.
+    /// Admits one habit tick revision, or takes it back. The server must
+    /// recognize the durable operation identity before a resend is safe.
     ///
     /// # Errors
     /// See the trait's error contract.
@@ -508,11 +509,9 @@ pub trait Remote: Send + Sync {
     fn push_habit_tick(
         &self,
         access_token: &str,
-        habit_id: &str,
-        day: &str,
-        done: bool,
+        tick: &crate::habits::HabitTickPush,
     ) -> Result<()> {
-        let _ = (access_token, habit_id, day, done);
+        let _ = (access_token, tick);
         Err(crate::CoreError::Offline)
     }
 
