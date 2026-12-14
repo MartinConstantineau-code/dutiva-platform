@@ -18,6 +18,7 @@ import { authenticate, requireMember } from '../_shared/auth.ts'
 import type { Deps } from '../_shared/deps.ts'
 import { fail, isUuid, json } from '../_shared/http.ts'
 import { secretEquals } from '../_shared/secretEqual.ts'
+import { processPressErasureCleanups } from '../_shared/erasureCleanup.ts'
 import {
   checkPrompts,
   MAX_PROMPTS_MANUAL,
@@ -220,6 +221,13 @@ async function runAll(req: Request, deps: Deps, body: R): Promise<Response> {
   if (lockError) return fail('lock_unavailable', 503)
   if (got !== true) return json({ skipped: 'locked' })
   try {
+    // Erasure receipts are time-sensitive privacy work. Finish any exact-key
+    // attachment cleanup the member-facing delete request could not.
+    const erasure = await processPressErasureCleanups(deps.admin).catch(() => ({
+      pending: 0,
+      finished: 0,
+      failed: 1,
+    }))
     const purge = await purgeDueOrgs(deps)
     const { data: access } = await deps.admin.from('press_access').select(
       'org_id, user_id, role, granted_at',
@@ -309,6 +317,7 @@ async function runAll(req: Request, deps: Deps, body: R): Promise<Response> {
       kind,
       orgs: runs.length,
       runs,
+      erasure,
       purged: purge.purged,
       purge_files: purge.files,
       purge_warnings: purge.warnings,

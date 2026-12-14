@@ -1,11 +1,11 @@
 /* delete-account: the caller leaves Press entirely, without asking anyone
    (self-serve). Their own rows go — memories, chats, chat attachments (and
    the stored files), invitations carrying their address, memberships,
-   profile — then the auth user, through the service role (the only client
-   that may delete an auth user or a membership outside 0003's functions).
-   Usage and cost ledgers keep their organization evidence with the person
-   key blanked. The organizations' desk records stay: they are the
-   organization's book, and `created_by` falls to null.
+   profile — with the auth user in one verified `press_erase_account`
+   transaction. Usage and cost ledgers keep their organization evidence with
+   the person key blanked. The organizations' desk records stay: they are the
+   organization's book, and `created_by` falls to null. Exact attachment keys
+   commit in a minimal cleanup receipt because storage is outside SQL.
 
    Refused with `last_owner` while the caller is the only owner of an
    organization that still has other members (0003's rule: the last owner
@@ -16,68 +16,61 @@
 import type { Caller } from '../_shared/auth.ts'
 import type { Deps } from '../_shared/deps.ts'
 import { fail, json } from '../_shared/http.ts'
+import {
+  finishPressErasureCleanup,
+  removeExactStorageKeys,
+} from '../_shared/erasureCleanup.ts'
 
 type R = Record<string, unknown>
 
 export async function deleteAccount(deps: Deps, caller: Caller): Promise<Response> {
   const admin = deps.admin
   const uid = caller.userId
+  const bucket = deps.env('PRESS_ATTACHMENTS_BUCKET') ?? 'press-chat-attachments'
 
-  // The serialized ownership decision comes first: a refusal costs none of
-  // the person's rows, and a race cannot turn it back into a refusal after
-  // something personal has already been destroyed. delete-account itself is
-  // authenticated but not membership-gated, so a later failure still leaves
-  // the person able to finish the deletion they asked for.
-  const { data: access, error: accessError } = await admin.rpc('press_delete_account_access', {
-    p_user: uid,
-  })
-  if (accessError) return fail('delete_failed', 500, { table: 'press_access' })
-  const accessBody = (access ?? {}) as R
-  if (accessBody.error === 'last_owner') {
-    return fail('last_owner', 409, { org_ids: accessBody.org_ids ?? [] })
-  }
-  if (accessBody.ok !== true) return fail('delete_failed', 500, { table: 'press_access' })
+  // Storage cannot join the SQL transaction. Remove the currently mapped
+  // bytes first; the RPC captures the complete key set again after its table
+  // locks, so a concurrent write committed during the race is still erased.
+  const { data: files, error: filesError } = await admin
+    .from('press_chat_attachments')
+    .select('storage_key')
+    .eq('user_id', uid)
+  if (filesError) return fail('delete_failed', 500, { table: 'press_chat_attachments' })
+  const firstKeys = ((files ?? []) as R[])
+    .map((f) => String(f.storage_key ?? ''))
+    .filter((k) => k !== '')
+  const firstPass = await removeExactStorageKeys(admin, bucket, firstKeys)
+  if (!firstPass.ok) return fail('delete_failed', 500, { table: 'storage.objects' })
 
-  // An invitation is the person's address, whether still waiting or already
-  // claimed; it is not part of the organization's desk record.
+  // Ownership admission, member rows and the auth identity are one database
+  // transaction. The exact attachment keys committed in its cleanup receipt
+  // are the authoritative post-commit storage list.
   const email = caller.email.trim().toLowerCase()
-  const byClaim = await admin.from('press_invitations').delete().eq('claimed_by', uid)
-  if (byClaim.error) return fail('delete_failed', 500, { table: 'press_invitations' })
-  if (email !== '') {
-    const byAddress = await admin.from('press_invitations').delete().eq('email', email)
-    if (byAddress.error) return fail('delete_failed', 500, { table: 'press_invitations' })
+  const { data: erased, error: eraseError } = await admin.rpc('press_erase_account', {
+    p_user: uid,
+    p_email: email,
+  })
+  if (eraseError) return fail('delete_failed', 500, { table: 'database' })
+  const body = (erased ?? {}) as R
+  if (body.error === 'last_owner') {
+    return fail('last_owner', 409, { org_ids: body.org_ids ?? [] })
   }
+  if (body.ok !== true) return fail('delete_failed', 500, { table: 'database' })
 
-  const { data: files } = await admin.from('press_chat_attachments').select('storage_key').eq(
-    'user_id',
+  const keys = Array.isArray(body.storage_keys) ? body.storage_keys.map(String) : []
+  const secondPass = await finishPressErasureCleanup(
+    admin,
     uid,
+    String(body.bucket ?? bucket),
+    keys,
   )
-  const keys = ((files ?? []) as R[]).map((f) => String(f.storage_key)).filter((k) => k !== '')
-  if (keys.length > 0) {
-    try {
-      await admin.storage.from(deps.env('PRESS_ATTACHMENTS_BUCKET') ?? 'press-chat-attachments')
-        .remove(keys)
-    } catch { /* best-effort; the rows go regardless */ }
+  if (!secondPass.ok) {
+    return json({
+      error: 'delete_incomplete',
+      step: 'storage',
+      accountDeleted: true,
+      recovery: 'server_cleanup_scheduled',
+    }, 502)
   }
-  for (
-    const table of [
-      'press_chat_attachments',
-      'press_chat_messages',
-      'press_chat_threads',
-      'press_memories',
-    ]
-  ) {
-    const { error: e } = await admin.from(table).delete().eq('user_id', uid)
-    if (e) return fail('delete_failed', 500, { table })
-  }
-  // Usage evidence stays for the organization's aggregate caps and costs,
-  // without the erased person key on it.
-  for (const table of ['ai_usage_claims', 'ai_telemetry_events']) {
-    const { error: e } = await admin.from(table).update({ user_id: null }).eq('user_id', uid)
-    if (e) return fail('delete_failed', 500, { table })
-  }
-  await admin.from('profiles').delete().eq('id', uid)
-  const { error: authError } = await admin.auth.admin.deleteUser(uid)
-  if (authError) return fail('delete_failed', 500, { table: 'auth.users' })
   return json({ deleted: true })
 }

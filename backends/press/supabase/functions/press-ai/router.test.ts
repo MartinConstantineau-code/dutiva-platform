@@ -925,7 +925,11 @@ describe('press-ai: delete-account', () => {
     const r = await call(h, { kind: 'delete-account' })
     expect(r.body).toEqual({ deleted: true })
     expect(h.db.deletedUsers).toEqual([USER])
-    expect(h.db.removedObjects).toEqual(['press-chat-attachments/u/1.png'])
+    expect(h.db.removedObjects).toEqual([
+      'press-chat-attachments/u/1.png',
+      'press-chat-attachments/u/1.png',
+    ])
+    expect(h.db.rows('press_erasure_cleanups')).toHaveLength(0)
     for (const t of ['press_memories', 'press_chat_messages', 'press_chat_attachments']) {
       expect(h.db.rows(t)).toHaveLength(0)
     }
@@ -935,6 +939,32 @@ describe('press-ai: delete-account', () => {
     expect(h.db.rows('ai_usage_claims').map((x) => x.user_id)).toEqual([null])
     expect(h.db.rows('ai_telemetry_events').map((x) => x.user_id)).toEqual([null])
   })
+  it('reports post-commit storage failure without claiming successful deletion', async () => {
+    const h = deskHarness()
+    h.db.seed('press_chat_attachments', {
+      org_id: ORG,
+      user_id: USER,
+      storage_key: 'u/1.png',
+      mime: 'image/png',
+      size_bytes: 1,
+    })
+    // First pre-commit pass succeeds; the exact post-commit pass fails.
+    h.db.failStorageRemoveOnCalls = new Set([2])
+    const r = await call(h, { kind: 'delete-account' })
+    expect(r.status).toBe(502)
+    expect(r.body).toEqual({
+      error: 'delete_incomplete',
+      step: 'storage',
+      accountDeleted: true,
+      recovery: 'server_cleanup_scheduled',
+    })
+    expect(h.db.deletedUsers).toEqual([USER])
+    expect(h.db.rows('press_chat_attachments')).toHaveLength(0)
+    expect(h.db.rows('press_erasure_cleanups')).toHaveLength(1)
+    expect(h.db.rows('press_erasure_cleanups')[0].attempts).toBe(1)
+    expect(h.db.rows('press_erasure_cleanups')[0].last_error).toBe('storage_remove_failed')
+  })
+
   it('refuses while the caller is the last owner of a desk with other members, keeping their rows', async () => {
     const h = deskHarness()
     h.db.seed('press_access', { org_id: ORG, user_id: 'grace', role: 'member' })
