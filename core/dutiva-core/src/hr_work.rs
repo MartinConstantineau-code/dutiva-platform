@@ -6,8 +6,8 @@
 //! project's row-level security, not one person's (decision 4). The core
 //! keeps the records the member may read, per organization, in the
 //! encrypted store, so the app opens and reads offline. A change is
-//! drafted on the device and sent through the per-row revision outbox
-//! (the client's id is the idempotency key); the server decides, and a
+//! drafted on the device and sent through the per-row revision outbox;
+//! server compare-and-write admission decides mutable shared rows, and a
 //! refusal comes back to the row. Signing out wipes it all.
 //!
 //! Every record kind is one row shape in `hr_records` (kind, id,
@@ -30,6 +30,8 @@ const ACTIVE_ORG: &str = "hr_active_organization";
 /// Rows read per page. The sync pages until the server answers short;
 /// this is a request size, never a cap on what the organization can hold.
 const SYNC_PAGE: u32 = 1000;
+/// Durable identity of one exact application-status mutation, never row data.
+const HR_OP_ID: &str = "_op_id";
 
 pub(crate) fn invalid(code: &str) -> CoreError {
     CoreError::InvalidHr(code.to_owned())
@@ -386,7 +388,7 @@ impl Kind {
             // An application carries no organization column either: it is
             // read through its posting's, with the applicant's profile.
             Self::Application => {
-                "id,candidate_id,job_posting_id,status,cover_letter,submitted_resume,ai_match_score,ai_suggestions,applied_at,updated_at,hr_job_postings!inner(organization_id,title),candidate_profiles(name,email,headline,location)"
+                "id,candidate_id,job_posting_id,status,cover_letter,submitted_resume,ai_match_score,ai_suggestions,applied_at,updated_at,sync_revision,hr_job_postings!inner(organization_id,title),candidate_profiles(name,email,headline,location)"
             }
             Self::FlowRun | Self::MemoryAudit | Self::ExportTrail | Self::More(_) => "",
         })
@@ -962,12 +964,74 @@ impl Store {
             .collect()
     }
 
-    fn record_sent(&self, kind: Kind, id: &str, revision: i64, error: Option<&str>) -> Result<()> {
-        self.conn.execute(
+    fn record_sent(
+        &self,
+        kind: Kind,
+        id: &str,
+        revision: i64,
+        error: Option<&str>,
+        server_revision: Option<i64>,
+    ) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        if error.is_none() && server_revision.is_some() {
+            let current = tx
+                .query_row(
+                    "SELECT body, revision FROM hr_records WHERE kind = ?1 AND id = ?2",
+                    params![kind.code(), id],
+                    |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)),
+                )
+                .optional()?;
+            if let Some((body, current_revision)) = current
+                && current_revision == revision
+            {
+                let mut body: Value = serde_json::from_str(&body)?;
+                body["sync_revision"] = json!(server_revision);
+                if let Some(obj) = body.as_object_mut() {
+                    obj.remove(HR_OP_ID);
+                }
+                tx.execute(
+                    "UPDATE hr_records SET body = ?3 WHERE kind = ?1 AND id = ?2",
+                    params![kind.code(), id, body.to_string()],
+                )?;
+            }
+        }
+        tx.execute(
             "UPDATE hr_records SET sent = max(sent, ?3), error = ?4
              WHERE kind = ?1 AND id = ?2",
             params![kind.code(), id, revision, error],
         )?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Records the server revision a legacy cached row's pending mutation is
+    /// based on, without marking anything sent. This keeps a retry exact when
+    /// the response is lost before the first admission result returns.
+    fn record_base_revision(
+        &self,
+        kind: Kind,
+        id: &str,
+        revision: i64,
+        base_revision: i64,
+    ) -> Result<()> {
+        let current = self
+            .conn
+            .query_row(
+                "SELECT body, revision FROM hr_records WHERE kind = ?1 AND id = ?2",
+                params![kind.code(), id],
+                |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)),
+            )
+            .optional()?;
+        if let Some((body, current_revision)) = current
+            && current_revision == revision
+        {
+            let mut body: Value = serde_json::from_str(&body)?;
+            body["sync_revision"] = json!(base_revision);
+            self.conn.execute(
+                "UPDATE hr_records SET body = ?3 WHERE kind = ?1 AND id = ?2",
+                params![kind.code(), id, body.to_string()],
+            )?;
+        }
         Ok(())
     }
 
@@ -1238,6 +1302,9 @@ impl HrCoreRef<'_> {
             body["created_at"] = Value::String(crate::api::now_rfc3339());
         }
         body["id"] = Value::String(id.to_owned());
+        if kind == Kind::Application {
+            body[HR_OP_ID] = Value::String(Uuid::new_v4().to_string());
+        }
         self.db().put_record(kind, org, id, &body)
     }
 
@@ -1544,6 +1611,38 @@ impl HrCoreRef<'_> {
         Ok(())
     }
 
+    fn hr_get_rows(&self, session: &mut Session, path: &str) -> Result<Value> {
+        match self.remote.get_rows(&session.access_token, path) {
+            Err(CoreError::SignedOut) => {
+                *session = self.renew(session)?;
+                self.remote.get_rows(&session.access_token, path)
+            }
+            other => other,
+        }
+    }
+
+    /// Calls an HR RPC, renewing once. `Err` inside the inner result is the
+    /// server's refusal code, not a transport failure.
+    fn hr_rpc(
+        &self,
+        session: &mut Session,
+        name: &str,
+        args: &Value,
+    ) -> Result<std::result::Result<Value, String>> {
+        let outcome = match self.remote.rpc(&session.access_token, name, args) {
+            Err(CoreError::SignedOut) => {
+                *session = self.renew(session)?;
+                self.remote.rpc(&session.access_token, name, args)
+            }
+            other => other,
+        };
+        match outcome {
+            Ok(result) => Ok(Ok(result)),
+            Err(CoreError::Rejected(code)) => Ok(Err(code)),
+            Err(e) => Err(e),
+        }
+    }
+
     /// HR's step of a sync: the member's organizations, then the active
     /// organization's queued changes (oldest first) and its records.
     #[allow(clippy::too_many_lines)] // each table's page loop stays beside its sync ordering
@@ -1569,50 +1668,101 @@ impl HrCoreRef<'_> {
                     obj.remove("created_by");
                 }
             }
-            let refused = self.with_renewal(session, |t| {
-                if let Some(keys) = kind.patch_fields() {
-                    let fields: serde_json::Map<String, Value> = keys
-                        .iter()
-                        .filter_map(|k| row.get(*k).map(|v| ((*k).to_owned(), v.clone())))
-                        .collect();
+            let mut server_revision = None;
+            let refused = if kind == Kind::Application {
+                let mut base_revision = row.get("sync_revision").and_then(Value::as_i64);
+                if base_revision.is_none() {
+                    // Rows cached before the admission migration carry no server
+                    // revision. Read the current revision once so the legacy row
+                    // can enter the compare-and-write protocol instead of looping.
                     let path = format!(
-                        "/rest/v1/{}?id=eq.{}",
-                        kind.table(),
+                        "/rest/v1/candidate_applications?select=id,sync_revision&id=eq.{}",
                         Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
                     );
-                    self.remote.patch_rows(t, &path, &Value::Object(fields))
-                } else if kind.insert_only() {
-                    match self.remote.insert_member_row(t, kind.table(), &row) {
-                        Err(CoreError::Rejected(code)) if code == "23505" => {
-                            let path = format!(
-                                "/rest/v1/{}?select=*&id=eq.{}&organization_id=eq.{org}",
-                                kind.table(),
-                                Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
-                            );
-                            let rows = self.remote.get_rows(t, &path)?;
-                            let exact = rows.as_array().is_some_and(|rows| {
-                                rows.iter().any(|server| {
-                                    row.as_object().is_some_and(|sent| {
-                                        sent.iter().all(|(key, value)| {
-                                            same_server_value(value, server.get(key))
+                    base_revision = self
+                        .hr_get_rows(session, &path)?
+                        .as_array()
+                        .and_then(|rows| rows.first())
+                        .and_then(|server| server.get("sync_revision"))
+                        .and_then(Value::as_i64);
+                    if let Some(base) = base_revision {
+                        self.db().record_base_revision(kind, &id, revision, base)?;
+                        row["sync_revision"] = json!(base);
+                    }
+                }
+                let operation_id = row.get(HR_OP_ID).and_then(Value::as_str).map_or_else(
+                    || {
+                        Uuid::new_v5(
+                            &Uuid::NAMESPACE_URL,
+                            format!(
+                                "hr-application|{id}|{revision}|{}",
+                                row["status"].as_str().unwrap_or_default()
+                            )
+                            .as_bytes(),
+                        )
+                        .to_string()
+                    },
+                    str::to_owned,
+                );
+                let args = json!({
+                    "p_operation_id": operation_id,
+                    "p_application_id": id,
+                    "p_base_revision": base_revision,
+                    "p_status": row["status"],
+                });
+                match self.hr_rpc(session, "hr_application_status_write", &args)? {
+                    Ok(result) => {
+                        server_revision = result.get("revision").and_then(Value::as_i64);
+                        None
+                    }
+                    Err(code) => Some(code),
+                }
+            } else {
+                self.with_renewal(session, |t| {
+                    if let Some(keys) = kind.patch_fields() {
+                        let fields: serde_json::Map<String, Value> = keys
+                            .iter()
+                            .filter_map(|k| row.get(*k).map(|v| ((*k).to_owned(), v.clone())))
+                            .collect();
+                        let path = format!(
+                            "/rest/v1/{}?id=eq.{}",
+                            kind.table(),
+                            Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
+                        );
+                        self.remote.patch_rows(t, &path, &Value::Object(fields))
+                    } else if kind.insert_only() {
+                        match self.remote.insert_member_row(t, kind.table(), &row) {
+                            Err(CoreError::Rejected(code)) if code == "23505" => {
+                                let path = format!(
+                                    "/rest/v1/{}?select=*&id=eq.{}&organization_id=eq.{org}",
+                                    kind.table(),
+                                    Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
+                                );
+                                let rows = self.remote.get_rows(t, &path)?;
+                                let exact = rows.as_array().is_some_and(|rows| {
+                                    rows.iter().any(|server| {
+                                        row.as_object().is_some_and(|sent| {
+                                            sent.iter().all(|(key, value)| {
+                                                same_server_value(value, server.get(key))
+                                            })
                                         })
                                     })
-                                })
-                            });
-                            if exact {
-                                Ok(())
-                            } else {
-                                Err(CoreError::Rejected("key_conflict".into()))
+                                });
+                                if exact {
+                                    Ok(())
+                                } else {
+                                    Err(CoreError::Rejected("key_conflict".into()))
+                                }
                             }
+                            other => other,
                         }
-                        other => other,
+                    } else {
+                        self.remote.upsert_member_row(t, kind.table(), "id", &row)
                     }
-                } else {
-                    self.remote.upsert_member_row(t, kind.table(), "id", &row)
-                }
-            })?;
+                })?
+            };
             self.db()
-                .record_sent(kind, &id, revision, refused.as_deref())?;
+                .record_sent(kind, &id, revision, refused.as_deref(), server_revision)?;
             if refused.is_none() {
                 pushed += 1;
             }
@@ -1702,6 +1852,7 @@ mod tests {
 
     /// HR's project, as far as the door and sync reach it.
     #[derive(Default)]
+    #[allow(clippy::struct_excessive_bools)] // independent fake-server switches mirror independent server failures
     struct Server {
         orgs: Vec<(String, String)>,
         role: String,
@@ -1740,6 +1891,14 @@ mod tests {
         agent_withdrawals: Vec<String>,
         /// The immutable organization behind each server-filed proposal.
         agent_action_orgs: BTreeMap<String, String>,
+        /// Durable application-status receipts: operation -> exact facts and result.
+        status_sync_ops: BTreeMap<String, (String, Value)>,
+        /// Drop the next admitted application-status response after committing it.
+        drop_status_sync_response: bool,
+        /// The fake server-owned revision counter.
+        next_status_sync_revision: i64,
+        /// Simulate a cache written before server revisions existed.
+        omit_app_revision: bool,
     }
 
     #[derive(Clone, Default)]
@@ -1941,6 +2100,66 @@ mod tests {
                     rows.get_mut(&id).unwrap()["read_at"] = json!("2026-11-22T12:00:00Z");
                     Ok(Value::Null)
                 }
+                "hr_application_status_write" => {
+                    let id = args["p_application_id"].as_str().unwrap_or_default();
+                    let op = args["p_operation_id"].as_str().unwrap_or_default();
+                    let status = args["p_status"].as_str().unwrap_or_default();
+                    let fingerprint = json!({
+                        "row_id": id,
+                        "base_revision": args["p_base_revision"],
+                        "status": status,
+                    })
+                    .to_string();
+                    if let Some((facts, result)) = s.status_sync_ops.get(op) {
+                        if facts != &fingerprint {
+                            return Err(CoreError::Rejected("key_conflict".into()));
+                        }
+                        return Ok(result.clone());
+                    }
+                    if status == "withdrawn" {
+                        return Err(CoreError::Rejected("bad_sync_write".into()));
+                    }
+                    let Some((current_status, current)) = s
+                        .tables
+                        .get("candidate_applications")
+                        .and_then(|rows| rows.get(id))
+                        .map(|row| {
+                            (
+                                row["status"].as_str().unwrap_or_default().to_owned(),
+                                row.get("sync_revision")
+                                    .and_then(Value::as_i64)
+                                    .unwrap_or(0),
+                            )
+                        })
+                    else {
+                        return Err(CoreError::Rejected("not_found".into()));
+                    };
+                    if current_status == "withdrawn" {
+                        return Err(CoreError::Rejected("application_closed".into()));
+                    }
+                    if args["p_base_revision"].as_i64() != Some(current) {
+                        return Err(CoreError::Rejected("sync_conflict".into()));
+                    }
+                    s.next_status_sync_revision = s.next_status_sync_revision.max(current) + 1;
+                    let revision = s.next_status_sync_revision;
+                    let row = s
+                        .tables
+                        .get_mut("candidate_applications")
+                        .and_then(|rows| rows.get_mut(id))
+                        .expect("the row was present above");
+                    row["status"] = json!(status);
+                    row["sync_revision"] = json!(revision);
+                    let result = json!({"result": "ok", "revision": revision,
+                                        "table": "candidate_applications", "row_id": id,
+                                        "status": status});
+                    s.status_sync_ops
+                        .insert(op.to_owned(), (fingerprint, result.clone()));
+                    if s.drop_status_sync_response {
+                        s.drop_status_sync_response = false;
+                        return Err(CoreError::Offline);
+                    }
+                    Ok(result)
+                }
                 "send_hr_document_for_signature" => {
                     if s.refuse_table.as_deref() == Some("hr_document_recipients") {
                         return Err(CoreError::Rejected("write_failed".into()));
@@ -2073,6 +2292,7 @@ mod tests {
                 _ => Err(CoreError::Rejected("unknown".into())),
             }
         }
+        #[allow(clippy::too_many_lines)] // the fake server mirrors each table's read shape explicitly
         fn get_rows(&self, _: &str, path: &str) -> Result<Value> {
             let mut s = self.0.lock().unwrap();
             s.reads.push(path.to_owned());
@@ -2135,6 +2355,22 @@ mod tests {
                         .map_or_else(Vec::new, |r| r.values().cloned().collect()),
                 ));
             }
+            if table == "candidate_applications" && !path.contains("organization_id=eq.") {
+                let id = path
+                    .split("?id=eq.")
+                    .nth(1)
+                    .or_else(|| path.split("&id=eq.").nth(1))
+                    .map(|id| id.split('&').next().unwrap_or_default().to_owned());
+                return Ok(Value::Array(s.tables.get(table).map_or_else(
+                    Vec::new,
+                    |rows| {
+                        rows.values()
+                            .filter(|row| id.as_deref().is_none_or(|id| row["id"] == json!(id)))
+                            .cloned()
+                            .collect()
+                    },
+                )));
+            }
             let org = path
                 .split("organization_id=eq.")
                 .nth(1)
@@ -2154,6 +2390,15 @@ mod tests {
                             })
                     })
                     .cloned()
+                    .map(|mut row| {
+                        if table == "candidate_applications"
+                            && s.omit_app_revision
+                            && let Some(obj) = row.as_object_mut()
+                        {
+                            obj.remove("sync_revision");
+                        }
+                        row
+                    })
                     .collect()
             });
             let number = |key: &str| {
@@ -4264,6 +4509,7 @@ Leave: two weeks.
                            "status": status, "cover_letter": "Dear Maple",
                            "submitted_resume": "Ten years of bread", "ai_match_score": 82,
                            "ai_suggestions": ["Name the ovens"], "applied_at": at,
+                           "sync_revision": 10,
                            "organization_id": o,
                            "hr_job_postings": {"organization_id": o, "title": "Baker"},
                            "candidate_profiles": {"name": "Ada", "email": "ada@example.ca",
@@ -4330,6 +4576,168 @@ Leave: two weeks.
             core.hr().hr_set_application_status(&a1, "hired"),
             Err(CoreError::InvalidHr(c)) if c == "not_allowed"
         ));
+    }
+
+    #[test]
+    fn an_application_status_receipt_replays_after_a_lost_response() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        let application = Uuid::new_v4().to_string();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("candidate_applications".into())
+            .or_default()
+            .insert(
+                application.clone(),
+                json!({"id": application, "candidate_id": "c1", "job_posting_id": "p1",
+                       "status": "submitted", "submitted_resume": "Ten years",
+                       "applied_at": "2026-11-20T10:00:00Z", "sync_revision": 10,
+                       "organization_id": org,
+                       "hr_job_postings": {"organization_id": org, "title": "Baker"},
+                       "candidate_profiles": {"name": "Ada"}}),
+            );
+        core.sync().unwrap();
+        core.hr()
+            .hr_set_application_status(&application, "interview")
+            .unwrap();
+
+        fake.0.lock().unwrap().drop_status_sync_response = true;
+        assert!(matches!(core.sync(), Err(CoreError::Offline)));
+        assert_eq!(
+            fake.0.lock().unwrap().tables["candidate_applications"][&application]["status"],
+            json!("interview")
+        );
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        let row = &s.tables["candidate_applications"][&application];
+        assert_eq!(row["sync_revision"], json!(11));
+        assert_eq!(s.status_sync_ops.len(), 1);
+        drop(s);
+        let stored = core
+            .db()
+            .record(Kind::Application, &org, &application)
+            .unwrap()
+            .unwrap();
+        assert_eq!(stored["sync_revision"], json!(11));
+        assert!(!core.hr().hr_applications().unwrap()[0].sync.pending);
+    }
+
+    #[test]
+    fn a_legacy_application_cache_keeps_one_exact_retry_identity() {
+        let fake = Fake::default();
+        fake.0.lock().unwrap().omit_app_revision = true;
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        let application = Uuid::new_v4().to_string();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("candidate_applications".into())
+            .or_default()
+            .insert(
+                application.clone(),
+                json!({"id": application, "candidate_id": "c1", "job_posting_id": "p1",
+                       "status": "submitted", "submitted_resume": "Ten years",
+                       "applied_at": "2026-11-20T10:00:00Z", "sync_revision": 10,
+                       "organization_id": org,
+                       "hr_job_postings": {"organization_id": org, "title": "Baker"},
+                       "candidate_profiles": {"name": "Ada"}}),
+            );
+        core.sync().unwrap();
+        assert!(
+            core.db()
+                .record(Kind::Application, &org, &application)
+                .unwrap()
+                .unwrap()
+                .get("sync_revision")
+                .is_none()
+        );
+        fake.0.lock().unwrap().omit_app_revision = false;
+        core.hr()
+            .hr_set_application_status(&application, "interview")
+            .unwrap();
+        fake.0.lock().unwrap().drop_status_sync_response = true;
+        assert!(matches!(core.sync(), Err(CoreError::Offline)));
+        let based = core
+            .db()
+            .record(Kind::Application, &org, &application)
+            .unwrap()
+            .unwrap();
+        assert_eq!(based["sync_revision"], json!(10));
+
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert_eq!(s.status_sync_ops.len(), 1);
+        assert_eq!(
+            s.tables["candidate_applications"][&application]["sync_revision"],
+            json!(11)
+        );
+        drop(s);
+        let stored = core
+            .db()
+            .record(Kind::Application, &org, &application)
+            .unwrap()
+            .unwrap();
+        assert_eq!(stored["sync_revision"], json!(11));
+    }
+
+    #[test]
+    fn a_stale_application_status_write_conflicts_without_overwriting() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        let application = Uuid::new_v4().to_string();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("candidate_applications".into())
+            .or_default()
+            .insert(
+                application.clone(),
+                json!({"id": application, "candidate_id": "c1", "job_posting_id": "p1",
+                       "status": "submitted", "submitted_resume": "Ten years",
+                       "applied_at": "2026-11-20T10:00:00Z", "sync_revision": 10,
+                       "organization_id": org,
+                       "hr_job_postings": {"organization_id": org, "title": "Baker"},
+                       "candidate_profiles": {"name": "Ada"}}),
+            );
+        core.sync().unwrap();
+        core.hr()
+            .hr_set_application_status(&application, "interview")
+            .unwrap();
+        core.sync().unwrap();
+
+        // Another employer admits a newer decision before this device's next edit.
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("candidate_applications")
+                .and_then(|rows| rows.get_mut(&application))
+                .unwrap();
+            row["status"] = json!("offered");
+            row["sync_revision"] = json!(12);
+        }
+        core.hr()
+            .hr_set_application_status(&application, "hired")
+            .unwrap();
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        let row = &s.tables["candidate_applications"][&application];
+        assert_eq!(row["status"], json!("offered"));
+        assert_eq!(row["sync_revision"], json!(12));
+        drop(s);
+        let local = core.hr().hr_applications().unwrap();
+        let row = local.iter().find(|a| a.id == application).unwrap();
+        assert_eq!(row.sync.error.as_deref(), Some("sync_conflict"));
     }
 
     #[test]

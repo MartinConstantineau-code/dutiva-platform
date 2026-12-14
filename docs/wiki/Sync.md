@@ -157,8 +157,8 @@ whole-row overwrite. Profile and settings writes admit only their mutable
 columns. An application insert is limited to the candidate-owned application
 facts; afterwards the candidate may only withdraw it. A prepared external
 application may only move from `needs_review` to `skipped`. Employer-side
-pipeline writes remain under their separate organization-admin policy and
-advance the same server revision.
+pipeline writes use their own compare-and-write admission RPC and advance
+the same server revision.
 
 Direct candidate mutation policies are closed. Profile deletion also uses the
 same admission RPC, so it cannot be bypassed as a destructive direct write.
@@ -169,6 +169,30 @@ delete flag match. Reusing the id with different facts is `key_conflict`.
 Acceptance writes the returned server revision into the local row; a conflict
 stays visible as `sync_conflict` rather than overwriting the newer server row.
 Dedicated bilingual conflict-resolution UX remains a separate workstream.
+
+## HR employer application-status writes
+
+Employer-side movement of a candidate application uses
+`hr_application_status_write`. The operation carries the `sync_revision` the
+member read; the server locks the operation and application, verifies the
+caller is an owner or admin of the posting's organization, compares that base,
+updates only the status, writes a durable receipt, and returns the new server
+revision in one transaction. Exact retries replay the original admission; a
+reused operation id with different facts is `key_conflict`, and a stale base is
+`sync_conflict`. The employer cannot set `withdrawn`, and a withdrawn
+application is closed.
+
+Direct authenticated UPDATE on `candidate_applications` is closed, so neither
+an old employer client nor a hand-written PATCH can bypass the comparison.
+Candidate withdrawal uses the separate candidate-owned admission RPC described
+above; service-role server writers remain unaffected. Rows cached before the
+migration lacked a server revision, so the native core reads the current
+revision once to enter the protocol; that is compatibility reconciliation only
+and cannot reconstruct conflicts that happened before cutover.
+
+Other HR organization-owned mutable rows still use the older outbox paths.
+They are part of the remaining DUT-013 inventory rather than covered by this
+boundary.
 
 ## HR insert-only rows
 

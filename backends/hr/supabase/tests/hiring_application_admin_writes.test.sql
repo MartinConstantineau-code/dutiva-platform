@@ -1,18 +1,17 @@
--- Employer-side application status writes are owner/admin only; workspace
--- members keep their scoped read.
+-- Employer-side application status writes are owner/admin only and enter
+-- through compare-and-write admission; direct table mutation is closed.
 begin;
 set local request.jwt.claim.role = 'authenticated';
 
-create or replace function pg_temp.expect_no_update(stmt text)
+create or replace function pg_temp.refused(stmt text, want text)
 returns void language plpgsql as $$
-declare
-  v_count integer;
 begin
-  execute stmt;
-  get diagnostics v_count = row_count;
-  if v_count <> 0 then
-    raise exception 'unauthorized write changed % rows: %', v_count, stmt;
-  end if;
+  begin execute stmt;
+  exception when others then
+    if sqlstate = want or sqlerrm = want then return; end if;
+    raise exception 'FAIL refusal: got % % want %', sqlstate, sqlerrm, want;
+  end;
+  raise exception 'FAIL refusal ran';
 end $$;
 
 do $$
@@ -58,18 +57,26 @@ begin
   select count(*) into n from public.candidate_applications;
   if n <> 1 then raise exception 'workspace member cannot read the application'; end if;
 end $$;
-select pg_temp.expect_no_update($q$update public.candidate_applications set status = 'interview'$q$);
+select pg_temp.refused($q$update public.candidate_applications set status = 'interview'$q$, '42501');
 
 select set_config('request.jwt.claim.sub', 'eeeeeeee-0000-4000-8000-000000000303', true);
-select pg_temp.expect_no_update($q$update public.candidate_applications set status = 'interview'$q$);
+select pg_temp.refused($q$update public.candidate_applications set status = 'interview'$q$, '42501');
 
 select set_config('request.jwt.claim.sub', 'eeeeeeee-0000-4000-8000-000000000301', true);
-update public.candidate_applications set status = 'interview';
+select pg_temp.refused($q$update public.candidate_applications set status = 'interview'$q$, '42501');
+
+select sync_revision as base_rev from public.candidate_applications \gset
+select public.hr_application_status_write(
+  'eeeeeeee-0000-4000-8000-000000000308',
+  (select id from public.candidate_applications),
+  :'base_rev'::bigint,
+  'interview'
+) as admitted \gset
 do $$
 declare n integer;
 begin
   select count(*) into n from public.candidate_applications where status = 'interview';
-  if n <> 1 then raise exception 'admin status write did not apply'; end if;
+  if n <> 1 then raise exception 'admin admission did not apply'; end if;
 end $$;
 
 rollback;
