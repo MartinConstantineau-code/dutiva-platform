@@ -1,10 +1,11 @@
 # ADR-0037 integration handoff — managed protection
 
-**Status:** Engineering reference contracts and backend candidates, not a
-released managed-protection capability. Platform MR !146; canonical
-decision [ADR-0037](../adr/0037-sentinel-managed-protection.md).
-See the [validation history](0037-sentinel-management-foundation.md).
-Do not merge unvalidated candidates as active backend migrations.
+**Status:** Engineering reference contracts plus an inert backend authority
+boundary, not a released managed-protection capability. Platform MR !146 was
+the original foundation; canonical decision
+[ADR-0037](../adr/0037-sentinel-managed-protection.md). See the
+[validation history](0037-sentinel-management-foundation.md). Do not enable
+managed execution from this boundary.
 
 ## Evidence at consolidation
 
@@ -15,14 +16,35 @@ Do not merge unvalidated candidates as active backend migrations.
   actual isolated namespace tests passed locally (113 total).
 - Strict native gate failed as intended: one actual nftables test was
   skipped for missing tooling. Twelve Rust tests are unexecuted.
-- Four PostgreSQL migration candidates and four SQL test scripts are
-  unexecuted. No Deno endpoint or real device service has been run.
+- At consolidation, four PostgreSQL migration candidates and four SQL test
+  scripts were unexecuted. No Deno endpoint or real device service has been run.
 - GitLab shared CI reports ci_quota_exceeded; backend connector has no
   write permission. No backend changes, native protections, production
   device enrollment or deployment were performed.
 - The backend AGENTS and product specs still retain the old detection-only
   wording; update only the managed protection path in accordance with
   ADR-0037. Preserve existing probe and Vigil autonomy restrictions.
+
+
+## 2026-12-14 implementation update
+
+The inert SQL candidates have been reconciled into this repository's
+`backends/sentinel` chain as migrations 0015–0020. Migration 0015's corrupted
+key-binding alteration was repaired; public RPCs now follow Sentinel's
+security-invoker wrapper/private implementation boundary; authenticated
+owners/admins issue/revoke grants, the grantee creates exact digest-bound
+plans, and authenticated owners/admins approve/withdraw them. The broad
+service role cannot directly insert or rewrite managed authority records or
+consume proof-bearing invitations. Disposable PostgreSQL 18 validation passed the full Sentinel suite, including
+`managed_protection_test.sql`, and `managed_race.sh` passed an eight-session
+one-use invitation race plus concurrent grant revocation/plan creation.
+
+This is still not a managed-protection capability. There is no trusted
+enrollment endpoint, TLS/rate-limit boundary, dedicated scoped database
+principal, typed immutable policy registry, actual operation parameters,
+atomic signed command admission, signer registry, dispatch/execution recheck,
+protected audit, device agent or native adapter. The remaining gates below
+continue to apply and are narrowed only where this update says so.
 
 ## Gate A — repositories and runners
 
@@ -49,33 +71,22 @@ A green fixture run does not permit native release.
 
 ## Gate B — backend transfer and validation
 
-Create a review branch from the current backend main. Compare against
-the recorded baseline and reconcile any migration-number or schema drift.
-Copy only the four numbered SQL candidates to supabase/migrations and
-the four corresponding SQL test files to supabase/tests. Do not copy
-the platform reference fixtures into backend runtime code. Follow the
-candidate README in tool/sentinel_backend_candidate. On a fresh,
-disposable local database execute the existing suite and all candidate
-tests in a single psql session:
+The candidate transfer is complete in `backends/sentinel` as migrations
+0015–0020; no separate candidate SQL copy remains the source of truth. The
+complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
+included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
+`sentinel-sql` backend check. Keep validating on a fresh disposable database
+with the product's normal `sentinel-sql` check. Do not apply any migration to
+production.
 
-```sh
-createdb sentinel_managed_test
-psql -X -v ON_ERROR_STOP=1 -d sentinel_managed_test \
-  -f supabase/tests/sentinel_test.sql \
-  -f supabase/tests/managed_protection_test.sql \
-  -f supabase/tests/managed_review_reservation_test.sql \
-  -f supabase/tests/managed_grant_authority_test.sql \
-  -f supabase/tests/managed_enrollment_test.sql
-```
-
-These candidate tests intentionally roll back their migrations. Add a
-separate test applying the complete candidate chain once, then exercising
-all final permissions and migration upgrades together; add it to backend
-CI. Review pgcrypto schema, role inheritance, security-definer ownership,
-privileges, FK lock behavior and Supabase API exposure. Concurrent
-multi-session tests must cover invitation consumption versus replacement,
-grant revocation versus admission, role removal, withdrawal, organization
-deletion and asset archival. Do not apply any migration to production.
+Still required before dispatch design is considered backend-complete: review
+pgcrypto schema, role inheritance, security-definer ownership, privileges,
+foreign-key lock behavior and Supabase API exposure; add concurrent
+multi-session coverage for invitation consumption versus replacement,
+revocation versus actual command admission, role removal, withdrawal,
+organization deletion and asset archival; and test migration/rollback
+failure behavior. Existing enrollment rows must never be silently migrated
+across incompatible key or proof formats.
 
 ## Gate C — close authorization gaps before dispatch
 
@@ -84,16 +95,17 @@ The following are blockers, not future optional polish:
 1. Implement bounded enrollment HTTP parsing, TLS, rate limits, verified
    client/asset ownership, proof-of-possession and a dedicated database
    principal. Wire the V2 proof/service candidate into actual Deno
-   dependencies and test against PostgreSQL. Remove the broad service
-   role's ability to call proof-trusting consumption or insert fabricated
-   plans/approvals/revocations. Keep private keys on the device; support
-   renewal, rotation, cancellation and offboarding.
+   dependencies and test against PostgreSQL. The broad service role already
+   has no proof-trusting consumption grant; keep it that way and grant only
+   the dedicated principal. Keep private keys on the device; support renewal,
+   rotation, cancellation and offboarding.
 2. Persist immutable policy versions and actual typed operation
    parameters. Derive policy authority from current server state rather
    than a caller-supplied number or digest. Check administrator or
    expressly delegated authority, tenant pause, device binding, grant
-   bounds and expiry. Individual approvals must come from authenticated
-   client actors, not a generic service insert.
+   bounds and expiry. The authenticated individual approval boundary is
+   implemented inertly; delegated semantics and typed policy authority are
+   not.
 3. Build atomic command admission with unique command/approval identities,
    stable asset-level locking across re-enrollment, rollout budgets and
    protected audit of accepted/refused actions. Reservation for review

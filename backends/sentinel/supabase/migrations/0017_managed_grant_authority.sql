@@ -1,5 +1,5 @@
--- ADR-0037 candidate 0014: authenticated individual management grants.
--- Requires 0012 and 0013. No enrollment, command admission or execution.
+-- ADR-0037 migration 0017: authenticated individual management grants.
+-- Requires 0015 and 0016. No enrollment, command admission or execution.
 -- Validate in disposable PostgreSQL before any backend integration.
 
 -- Authenticated callers use these explicit definer-owned functions; neither
@@ -7,7 +7,7 @@
 revoke insert on public.sentinel_managed_grants,
   public.sentinel_managed_grant_revocations from service_role;
 
-create function public.sentinel_managed_issue_grant(
+create function sentinel_private.sentinel_managed_issue_grant(
   p_org uuid, p_asset uuid, p_enrollment uuid, p_actor uuid,
   p_capability text, p_policy_version bigint, p_expires_at timestamptz
 ) returns uuid
@@ -81,7 +81,7 @@ begin
 end;
 $$;
 
-create function public.sentinel_managed_revoke_grant(
+create function sentinel_private.sentinel_managed_revoke_grant(
   p_org uuid, p_grant uuid
 ) returns boolean
 language plpgsql
@@ -127,6 +127,37 @@ begin
     on conflict (organization_id,grant_id) do nothing;
   -- Idempotent: already revoked is also a success, not a second event.
   return true;
+end;
+$$;
+
+revoke all on function sentinel_private.sentinel_managed_issue_grant(uuid,uuid,uuid,uuid,text,bigint,timestamptz),
+  sentinel_private.sentinel_managed_revoke_grant(uuid,uuid) from public, anon, authenticated, service_role;
+grant execute on function sentinel_private.sentinel_managed_issue_grant(uuid,uuid,uuid,uuid,text,bigint,timestamptz),
+  sentinel_private.sentinel_managed_revoke_grant(uuid,uuid) to authenticated;
+
+create function public.sentinel_managed_issue_grant(
+  p_org uuid, p_asset uuid, p_enrollment uuid, p_actor uuid,
+  p_capability text, p_policy_version bigint, p_expires_at timestamptz
+) returns uuid
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  return sentinel_private.sentinel_managed_issue_grant(p_org,p_asset,p_enrollment,p_actor,
+    p_capability,p_policy_version,p_expires_at);
+end;
+$$;
+
+create function public.sentinel_managed_revoke_grant(
+  p_org uuid, p_grant uuid
+) returns boolean
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  return sentinel_private.sentinel_managed_revoke_grant(p_org,p_grant);
 end;
 $$;
 

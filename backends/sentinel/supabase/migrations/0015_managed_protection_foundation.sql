@@ -1,6 +1,6 @@
--- Candidate migration for dutiva-canada/cyber-security, ADR-0037.
--- Storage only. No authorization endpoint, client writes or execution path.
--- Apply only after PostgreSQL migration review and negative isolation tests.
+-- ADR-0037 migration 0015: inert managed-protection authority storage.
+-- This migration alone has no authorization endpoint, authenticated writes or
+-- execution path; the following migrations define the narrow RPC boundary.
 
 create table public.sentinel_managed_enrollments (
   id uuid primary key default gen_random_uuid(),

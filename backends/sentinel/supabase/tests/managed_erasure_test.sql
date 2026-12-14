@@ -1,0 +1,98 @@
+-- Account erasure across the inert managed-authority boundary. Uses its own
+-- disposable organization so the main Maple fixtures remain untouched.
+\set ON_ERROR_STOP on
+reset role;
+select pg_temp.as_user('');
+
+\set mg_u1 '00000000-0000-0000-0000-000000000101'
+\set mg_u2 '00000000-0000-0000-0000-000000000102'
+insert into auth.users(id,email) values
+  (:'mg_u1','managed-erasure-one@example.test'),
+  (:'mg_u2','managed-erasure-two@example.test');
+insert into public.profiles(id) values (:'mg_u1'),(:'mg_u2');
+insert into public.organizations(name,created_by)
+  values ('Managed erasure fixture',:'mg_u1') returning id as mg_org \gset
+insert into public.organization_members(organization_id,user_id,role,invited_by) values
+  (:'mg_org',:'mg_u1','owner',:'mg_u1'),
+  (:'mg_org',:'mg_u2','owner',:'mg_u1');
+insert into public.sentinel_assets(organization_id,kind,identifier,created_by)
+  values (:'mg_org','host','198.51.100.88',:'mg_u1') returning id as mg_host \gset
+
+-- u1 issues the invitation; the SQL-side consumption fixture stores only the
+-- public key and binds the enrollment to the inviting member.
+set role authenticated;
+select pg_temp.as_user(:'mg_u1');
+select (i->>'invitation') as mg_invitation,
+  encode(extensions.digest(convert_to(i->>'token','UTF8'),'sha256'),'hex') as mg_digest
+  from (select public.sentinel_managed_invite(:'mg_org',:'mg_host') i) s \gset
+reset role;
+select pg_temp.as_user('');
+select public.sentinel_managed_consume_invite(:'mg_org',:'mg_host',:'mg_invitation',
+  :'mg_digest',repeat('ab',32)) as mg_enrollment \gset
+
+-- A persistent chain where u1 is the issuer/approver/withdrawer but u2 is
+-- the structural grantee and plan actor.
+set role authenticated;
+select pg_temp.as_user(:'mg_u1');
+select public.sentinel_managed_issue_grant(:'mg_org',:'mg_host',:'mg_enrollment',
+  :'mg_u2','host_firewall',1,now()+interval '1 hour') as mg_keep_grant \gset
+select public.sentinel_managed_issue_grant(:'mg_org',:'mg_host',:'mg_enrollment',
+  :'mg_u2','host_firewall',1,now()+interval '1 hour') as mg_revoked_grant \gset
+select public.sentinel_managed_issue_grant(:'mg_org',:'mg_host',:'mg_enrollment',
+  :'mg_u1','host_firewall',1,now()+interval '1 hour') as mg_erase_grant \gset
+
+select pg_temp.as_user(:'mg_u2');
+select public.sentinel_managed_create_plan(:'mg_org',:'mg_host',:'mg_enrollment',:'mg_keep_grant',
+  repeat('1',64),now()+interval '20 minutes') as mg_keep_plan \gset
+select public.sentinel_managed_approve_plan(:'mg_org',:'mg_keep_plan',repeat('1',64),
+  now()+interval '10 minutes') as mg_keep_approval \gset
+select pg_temp.as_user(:'mg_u1');
+select pg_temp.eq(public.sentinel_managed_withdraw_approval(:'mg_org',:'mg_keep_plan'),
+  true, 'fixture withdrawal is recorded before erasure');
+select pg_temp.eq(public.sentinel_managed_revoke_grant(:'mg_org',:'mg_revoked_grant'),
+  true, 'fixture revocation is recorded before erasure');
+
+select pg_temp.as_user(:'mg_u1');
+select public.sentinel_managed_create_plan(:'mg_org',:'mg_host',:'mg_enrollment',:'mg_erase_grant',
+  repeat('2',64),now()+interval '20 minutes') as mg_erase_plan \gset
+select public.sentinel_managed_approve_plan(:'mg_org',:'mg_erase_plan',repeat('2',64),
+  now()+interval '10 minutes') as mg_erase_approval \gset
+
+set role service_role;
+select pg_temp.as_user('');
+select pg_temp.eq(public.sentinel_delete_account(:'mg_u1'), '{}'::jsonb,
+  'managed authority does not block verified account erasure');
+select pg_temp.eq((select count(*)::int from auth.users where id=:'mg_u1'),0,
+  'the managed member''s auth identity is gone');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_grants where id=:'mg_erase_grant'),0,
+  'the erased grantee''s grant is deleted');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_plans where id=:'mg_erase_plan'),0,
+  'and its inert plan cascades');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_grants where id=:'mg_keep_grant'),1,
+  'another member''s grant is preserved');
+select pg_temp.eq((select enrolled_by from public.sentinel_managed_enrollments where id=:'mg_enrollment'),
+  '00000000-0000-0000-0000-000000000000'::uuid,'the inviter is pseudonymized');
+select pg_temp.eq((select granted_by from public.sentinel_managed_grants where id=:'mg_keep_grant'),
+  '00000000-0000-0000-0000-000000000000'::uuid,'the grant issuer is pseudonymized');
+select pg_temp.eq((select withdrawn_by from public.sentinel_managed_approval_withdrawals
+  where organization_id=:'mg_org' and plan_id=:'mg_keep_plan'),
+  '00000000-0000-0000-0000-000000000000'::uuid,'the withdrawer is pseudonymized');
+select pg_temp.eq((select revoked_by from public.sentinel_managed_grant_revocations
+  where organization_id=:'mg_org' and grant_id=:'mg_revoked_grant'),
+  '00000000-0000-0000-0000-000000000000'::uuid,'the revoker is pseudonymized');
+reset role;
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_invitations where issued_by=:'mg_u1'),0,
+  'no invitation still names the erased member');
+select pg_temp.eq((select count(*)::int from (
+  select enrolled_by as person from public.sentinel_managed_enrollments where organization_id=:'mg_org'
+  union select actor_id from public.sentinel_managed_grants where organization_id=:'mg_org'
+  union select granted_by from public.sentinel_managed_grants where organization_id=:'mg_org'
+  union select actor_id from public.sentinel_managed_plans where organization_id=:'mg_org'
+  union select approved_by from public.sentinel_managed_approvals where organization_id=:'mg_org'
+  union select revoked_by from public.sentinel_managed_enrollment_revocations where organization_id=:'mg_org'
+  union select revoked_by from public.sentinel_managed_grant_revocations where organization_id=:'mg_org'
+  union select withdrawn_by from public.sentinel_managed_approval_withdrawals where organization_id=:'mg_org'
+  union select actor_id from public.sentinel_managed_review_reservations where organization_id=:'mg_org'
+  union select issued_by from public.sentinel_managed_invitations where organization_id=:'mg_org'
+) people where person=:'mg_u1'),0,'no managed authority field still names the erased member');
+select pg_temp.as_user('');

@@ -555,3 +555,49 @@ remaining dependency-ordered work and release acceptance gates.
 
 See the [integration handoff](0037-sentinel-integration-handoff.md) for
 consolidated evidence, exact commands and remaining release gates.
+
+## Twenty-fourth tranche: inert backend authority chain validated
+
+The candidate SQL was reconciled with the consolidated Sentinel backend and
+integrated as migrations 0015–0020. Validation first reproduced a real
+candidate defect: migration 0015 could not apply because its public-key
+alteration was split into an invalid fragment and a duplicated trailing
+constraint. The migration was repaired before integration. The public RPC
+surface was also corrected to Sentinel's established boundary: privileged
+implementations live in `sentinel_private`; public entry points are narrow
+security-invoker wrappers. Without that correction the existing Sentinel
+invariant rejected four security-definer functions callable through the
+exposed schema.
+
+Migration 0019 closes the generic-service fabrication gap for the inert
+authority records: plans, approvals and approval withdrawals are now created
+only through authenticated RPCs that derive the actor from `auth.uid()`, bind
+the exact enrollment/grant/plan/digest, lock parent-to-child, enforce current
+owner/admin membership, expiry, revocation and ambiguous-enrollment checks,
+and keep withdrawal/revocation idempotent. The broad service role retains no
+direct insert/update/delete privilege on managed authority tables and no
+proof-bearing invitation consumption grant. Clients have no direct table
+privilege.
+
+Disposable PostgreSQL 18 evidence: the complete `sentinel_test.sql` migration
+and regression chain passed, including the new final-state managed-authority
+tests. `managed_race.sh` then passed in the same disposable database: eight
+concurrent sessions racing one invitation produced exactly one enrollment,
+and concurrent grant revocation/plan creation committed one revocation while
+no resulting plan could subsequently be reserved for review. This is real
+PostgreSQL concurrency evidence, not a mock. Migration 0020 and
+`managed_erasure_test.sql` also passed: verified account erasure removes the
+erased grantee's inert grant chain, pseudonymizes other managed-authority
+personnel fields with a non-member nil marker, preserves another member's
+grant, and verifies that no managed authority field still names the erased
+member. Active audit retention and offboarding/rotation semantics remain
+unresolved release blockers.
+
+The boundary remains inert. There is no trusted enrollment HTTP endpoint,
+TLS/rate-limit enforcement, dedicated scoped database principal, actual
+proof-of-possession wiring, typed immutable policy registry, operation
+parameters, signed command admission, signer trust, rollout budget,
+protected audit, dispatch/execution recheck, reconciliation, device agent or
+native adapter. SQL cannot verify Ed25519; the JavaScript proof service is
+still an injected-RPC fixture. No production migration, endpoint deployment,
+client security change or managed execution occurred.

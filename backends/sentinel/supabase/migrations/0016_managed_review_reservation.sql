@@ -1,6 +1,6 @@
--- ADR-0037 candidate: reserve an immutable approved plan for review once.
+-- ADR-0037 migration: reserve an immutable approved plan for review once.
 -- This is NOT command authorization, signature verification or dispatch.
--- Requires 0012. Review and test against the real PostgreSQL backend first.
+-- Requires 0015. Review and test against the real PostgreSQL backend first.
 
 create table public.sentinel_managed_approval_withdrawals (
   organization_id uuid not null,
@@ -34,7 +34,7 @@ grant select on public.sentinel_managed_review_reservations to service_role;
 -- possession must be authenticated by that service before calling.
 -- The return value is intentionally a review reservation, not permission
 -- to execute. There is no command envelope, signer or agent in this path.
-create function public.sentinel_managed_reserve_review(
+create function sentinel_private.sentinel_managed_reserve_review(
   p_org uuid, p_plan uuid, p_actor uuid, p_digest text
 ) returns text
 language plpgsql
@@ -96,7 +96,7 @@ begin
       and enrollment_id=v_plan.enrollment_id and plan_id=p_plan for update;
   if not found then return 'refused'; end if;
 
-  -- Conservative initial candidate: every named actor must remain an
+  -- Conservative initial migration: every named actor must remain an
   -- owner/admin. Future delegated grant semantics are a separate change.
   v_people := array[p_actor,v_enrollment.enrolled_by,v_grant.granted_by,v_approval.approved_by];
   perform 1 from public.organization_members
@@ -136,10 +136,27 @@ begin
 end;
 $$;
 
+revoke all on function sentinel_private.sentinel_managed_reserve_review(uuid,uuid,uuid,text)
+  from public, anon, authenticated, service_role;
+grant execute on function sentinel_private.sentinel_managed_reserve_review(uuid,uuid,uuid,text)
+  to service_role;
+
+create function public.sentinel_managed_reserve_review(
+  p_org uuid, p_plan uuid, p_actor uuid, p_digest text
+) returns text
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+begin
+  return sentinel_private.sentinel_managed_reserve_review(p_org,p_plan,p_actor,p_digest);
+end;
+$$;
+
 revoke all on function public.sentinel_managed_reserve_review(uuid,uuid,uuid,text)
   from public, anon, authenticated, service_role;
 grant execute on function public.sentinel_managed_reserve_review(uuid,uuid,uuid,text)
   to service_role;
 
 comment on function public.sentinel_managed_reserve_review(uuid,uuid,uuid,text) is
-  'ADR-0037 candidate: one review reservation only, never permission to execute.';
+  'ADR-0037: one review reservation only, never permission to execute.';

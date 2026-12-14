@@ -42,6 +42,12 @@ alter default privileges in schema public grant all on functions to anon, authen
 \ir ../migrations/0012_sentinel_audit_hardening.sql
 \ir ../migrations/0013_verified_account_erasure.sql
 \ir ../migrations/0014_erasure_operation_receipts.sql
+\ir ../migrations/0015_managed_protection_foundation.sql
+\ir ../migrations/0016_managed_review_reservation.sql
+\ir ../migrations/0017_managed_grant_authority.sql
+\ir ../migrations/0018_managed_enrollment.sql
+\ir ../migrations/0019_managed_plan_approval_authority.sql
+\ir ../migrations/0020_managed_erasure.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -777,3 +783,7 @@ select pg_temp.eq((select string_agg(p.proname, ' ' order by p.proname)
                       'sentinel_purge_deleted_orgs', 'sentinel_acquire_lock', 'sentinel_claim_ai_usage')
                       and has_function_privilege('authenticated', p.oid, 'execute')), null::text,
   'no member executes the server''s functions');
+
+-- ADR-0037 inert managed-authority schema, final migration state.
+\ir managed_protection_test.sql
+\ir managed_erasure_test.sql

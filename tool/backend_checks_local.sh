@@ -83,6 +83,11 @@ case "$mode" in
       hr-proposal) scratch createdb backend_test; scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f backends/hr/supabase/tests/advisor_agent_proposals.test.sql ;;
       hr-full) scratch createdb backend_test; scratch env PGDATABASE=backend_test python3 tool/backend_hr_apply_sql.py verify ;;
       hr-candidate) scratch createdb backend_test; scratch env PGDATABASE=backend_test python3 tool/backend_hr_apply_sql.py candidate-reservations ;;
+      sentinel)
+        scratch createdb backend_test
+        scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f backends/sentinel/supabase/tests/sentinel_test.sql
+        scratch env PGDATABASE=backend_test bash backends/sentinel/supabase/tests/managed_race.sh
+        ;;
       *) scratch createdb backend_test; scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f "backends/$product/supabase/tests/${product}_test.sql" ;;
     esac
     ;;

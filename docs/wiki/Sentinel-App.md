@@ -24,6 +24,20 @@ installation, security configuration, maintenance and bounded automated
 enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
+The backend now carries the first inert managed-authority boundary
+(migrations 0015–0020): one-use enrollment invitations, device public-key
+binding, authenticated individual grants, exact digest-bound plans,
+authenticated approval and withdrawal, revocation records and a review-only
+reservation. Verified account erasure removes the erased grantee's inert
+grant chain and pseudonymizes other managed-authority personnel references
+so they fail closed. Public RPCs are narrow security-invoker wrappers over
+private implementations; neither clients nor the broad service role can
+directly write those authority tables, and the broad service role cannot
+consume proof-bearing invitations. There is still no trusted enrollment
+endpoint, production-scoped database principal, typed policy registry,
+signed command admission, dispatch service, device executor or native
+adapter. These tables and RPCs do not authorize or perform any client change.
+
 ## What it shows
 
 - **Sign-in with an emailed code or, in the browser, its link back to
