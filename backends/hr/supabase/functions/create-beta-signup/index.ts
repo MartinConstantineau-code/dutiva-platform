@@ -121,6 +121,7 @@ async function verifyCaptcha(token: string, remoteIp: string): Promise<CaptchaRe
   try {
     const response = await fetch(CAPTCHA_VERIFY_ENDPOINTS[CAPTCHA_PROVIDER]!, {
       method: 'POST',
+      redirect: 'error',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: form.toString(),
     })

@@ -24,6 +24,7 @@ async function stripePost(path: string, params: Record<string, string>, secretKe
   const body = new URLSearchParams(params).toString()
   const res = await fetch(`https://api.stripe.com/v1${path}`, {
     method: 'POST',
+    redirect: 'error',
     headers: {
       Authorization: `Bearer ${secretKey}`,
       'Content-Type': 'application/x-www-form-urlencoded',

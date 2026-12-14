@@ -192,6 +192,7 @@ const handler = async (req: Request) => {
         const timer = setTimeout(() => controller.abort(), SCAN_TIMEOUT_MS)
         const response = await fetch(scanUrl, {
           method: 'POST',
+          redirect: 'error',
           headers: {
             'Content-Type': 'application/json',
             ...(scanKey ? { Authorization: `Bearer ${scanKey}` } : {}),

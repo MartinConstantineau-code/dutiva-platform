@@ -33,6 +33,18 @@ Each product's people live only in its own project. There is no shared
 account, and nothing queries, replicates or keys across projects
 ([ADR-0002](../adr/0002-identity-and-cross-domain-memory.md), accepted).
 
+## Outbound redirect boundary
+
+Server-side outbound calls name their redirect behaviour. Credentialed,
+mutating, inference, speech and external-processor calls refuse redirects:
+a redirect must not carry member or organization content, a signed URL,
+an access token or a provider key to a host the route did not select.
+Canonical public market, threat-intelligence, DNS and certificate feeds
+also fail rather than silently accepting an unselected host. The law
+monitor deliberately follows public legislation-page moves and records the
+final address; Press's member-chosen public URL reader follows redirects
+manually, revalidating every hop as public HTTP(S) before contact.
+
 ## Organization assistant upstreams
 
 Press, Ops and Sentinel dispatch server-side model completions through

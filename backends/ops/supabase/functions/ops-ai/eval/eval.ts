@@ -43,6 +43,7 @@ async function call(cfg: Config, body: R): Promise<Answer> {
   try {
     const res = await fetch(cfg.url, {
       method: 'POST',
+      redirect: 'error',
       headers,
       body: JSON.stringify({ org_id: cfg.orgId, ...body }),
       signal: AbortSignal.timeout(TIMEOUT_MS),

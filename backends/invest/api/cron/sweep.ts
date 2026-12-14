@@ -51,6 +51,7 @@ export default async function handler(req: Request, ctx?: EdgeCtx): Promise<Resp
      runs the sweep to completion; smoke asserts the rows it writes. */
   const dispatch = fetch(`${supabaseUrl}/functions/v1/invest-bot`, {
     method: "POST",
+    redirect: "error",
     headers: {
       "content-type": "application/json",
       authorization: `Bearer ${serviceKey}`,

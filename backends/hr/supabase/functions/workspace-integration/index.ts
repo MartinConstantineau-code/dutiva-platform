@@ -103,6 +103,7 @@ async function probeProvider(
   try {
     if (provider === 'github') {
       const res = await fetch('https://api.github.com/user', {
+        redirect: 'error',
         headers: {
           ...headers,
           Authorization: `Bearer ${secret}`,
@@ -119,6 +120,7 @@ async function probeProvider(
       const base = raw.replace(/\/+$/, '')
       if (!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(base)) return { ok: false, providerStatus: 0 }
       const res = await fetch(`${base}/api/v4/user`, {
+        redirect: 'error',
         headers: { ...headers, 'PRIVATE-TOKEN': secret },
       })
       if (!res.ok) return { ok: false, providerStatus: res.status }

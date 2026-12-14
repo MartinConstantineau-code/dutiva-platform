@@ -235,6 +235,7 @@ async function doh(
   type: string,
 ): Promise<{ data: string[]; ad: boolean }> {
   const r = await fetch(`${DOH}?name=${encodeURIComponent(name)}&type=${type}&do=1`, {
+    redirect: 'error',
     headers: { accept: 'application/dns-json' },
     signal: AbortSignal.timeout(6000),
   })
@@ -293,6 +294,7 @@ export async function ctCertificates(fetch: FetchImpl, domain: string): Promise<
   const r = await fetch(
     `https://crt.sh/?q=${encodeURIComponent(domain)}&output=json&exclude=expired`,
     {
+      redirect: 'error',
       signal: AbortSignal.timeout(15000),
     },
   )

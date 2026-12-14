@@ -74,6 +74,7 @@ export function readToolExecutors(opts: {
     search_news: async (a) => {
       const query = String(a.query);
       const res = await fetch(googleNewsUrl(query), {
+        redirect: "error",
         headers: { "user-agent": "dutiva-invest/1.0" },
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       });
@@ -101,6 +102,7 @@ export function readToolExecutors(opts: {
       const res = await fetch(
         `https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(query)}&count=5&safesearch=strict`,
         {
+          redirect: "error",
           headers: { accept: "application/json", "x-subscription-token": key },
           signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
         },

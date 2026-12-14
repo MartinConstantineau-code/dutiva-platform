@@ -96,6 +96,7 @@ async function getAccessToken(key: ServiceAccountKey, scope: string): Promise<st
 
   const res = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
+    redirect: 'error',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
@@ -156,6 +157,7 @@ export async function createCalendarEvent(
     '?conferenceDataVersion=1&sendUpdates=all'
   const res = await fetch(url, {
     method: 'POST',
+    redirect: 'error',
     headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })

@@ -173,7 +173,7 @@ const handler = async (req: Request) => {
     try {
       const res = await fetch(
         `https://api.resend.com/emails/receiving/${encodeURIComponent(data.email_id)}`,
-        { headers: { Authorization: `Bearer ${apiKey}` } },
+        { redirect: 'error', headers: { Authorization: `Bearer ${apiKey}` } },
       )
       if (res.ok) {
         const body = (await res.json()) as { text?: string; html?: string }

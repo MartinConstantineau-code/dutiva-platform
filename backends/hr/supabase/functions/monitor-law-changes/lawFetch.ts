@@ -82,7 +82,7 @@ export async function headContentLength(url: string): Promise<number | null> {
   try {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 12000)
-    const res = await fetch(url, { method: 'HEAD', signal: controller.signal })
+    const res = await fetch(url, { method: 'HEAD', redirect: 'follow', signal: controller.signal })
     clearTimeout(timer)
     if (!res.ok) return null
     const len = Number(res.headers.get('content-length'))
@@ -100,6 +100,7 @@ export async function headContentLength(url: string): Promise<number | null> {
 export function zipRangeFetcher(url: string): RangeFetcher {
   return async (start: number, end: number) => {
     const res = await fetch(url, {
+      redirect: 'follow',
       headers: { Range: `bytes=${start}-${end}`, 'User-Agent': LAW_MONITOR_UA },
     })
     if (!res.ok && res.status !== 206) throw new Error(`range fetch failed: HTTP ${res.status}`)

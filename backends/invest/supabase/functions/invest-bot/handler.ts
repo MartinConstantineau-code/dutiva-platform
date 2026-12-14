@@ -130,7 +130,7 @@ function pause(ms: number) {
 
 async function fetchText(url: string): Promise<string | null> {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+    const res = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(15_000) });
     if (!res.ok) return null;
     return await res.text();
   } catch {
@@ -365,7 +365,14 @@ async function syncFx(
    Vacuous bounds fold away the way the web's alertText does. */
 const RULE_BIG = 9999;
 
-function alertCondition(d: PlannedSignal["evalDetail"]) {
+type AlertEvalDetail = {
+  metric: string;
+  op: string;
+  value: number | string;
+  value2?: number | string;
+};
+
+function alertCondition(d: AlertEvalDetail) {
   const metric = d.metric as RuleMetric;
   const op = d.op as RuleOp;
   if ((op === "lt" && decCmp(d.value, RULE_BIG) >= 0) || (op === "gt" && decCmp(d.value, -RULE_BIG) <= 0)) {
@@ -383,7 +390,9 @@ function alertCondition(d: PlannedSignal["evalDetail"]) {
   return { metric, op, value: d.value, value2: d.value2 };
 }
 
-export function alertText(sig: PlannedSignal): { en: string; fr: string } {
+export function alertText(
+  sig: { symbol: string | null; observed: number | string; evalDetail: AlertEvalDetail },
+): { en: string; fr: string } {
   const cond = alertCondition(sig.evalDetail);
   const one = (lang: "en" | "fr"): string => {
     const seen = ruleNum(sig.evalDetail.metric, sig.observed, lang);
@@ -2839,6 +2848,7 @@ async function maybeRequestIdeas(
   try {
     const res = await fetch(`${base}/functions/v1/invest-ai`, {
       method: "POST",
+      redirect: "error",
       headers: {
         "content-type": "application/json",
         authorization: `Bearer ${key}`,

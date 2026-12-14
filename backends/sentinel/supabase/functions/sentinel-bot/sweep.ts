@@ -112,7 +112,7 @@ export async function ingest(ctx: SweepCtx): Promise<{ code: string; detail?: st
   ]
   for (const [name, url, init, normalize] of feeds) {
     try {
-      const r = await ctx.deps.fetch(url, { ...init, signal: AbortSignal.timeout(30000) })
+      const r = await ctx.deps.fetch(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(30000) })
       if (!r.ok) throw new Error(`http_${r.status}`)
       const items = normalize(await r.json())
       // KEV is a catalogue of thousands: only what was added lately is fresh.

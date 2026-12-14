@@ -98,6 +98,7 @@ async function yahooSession(): Promise<{ cookie: string; crumb: string } | null>
     .join("; ");
   if (!cookie) return null;
   const res = await fetch("https://query2.finance.yahoo.com/v1/test/getcrumb", {
+    redirect: "error",
     headers: { "user-agent": UA, cookie },
     signal: AbortSignal.timeout(10_000),
   });
@@ -128,6 +129,7 @@ export async function fetchEarningsDates(
     try {
       const url = `https://query2.finance.yahoo.com/v10/finance/quoteSummary/${encodeURIComponent(symbol)}?modules=calendarEvents&crumb=${encodeURIComponent(session.crumb)}`;
       const res = await fetch(url, {
+        redirect: "error",
         headers: { "user-agent": UA, cookie: session.cookie },
         signal: AbortSignal.timeout(10_000),
       });

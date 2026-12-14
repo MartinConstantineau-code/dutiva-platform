@@ -97,6 +97,7 @@ async function push(endpoint: string): Promise<number> {
     const jwt = await vapidJwt(endpoint)
     const res = await fetch(endpoint, {
       method: 'POST',
+      redirect: 'error',
       headers: {
         authorization: `vapid t=${jwt}, k=${VAPID_PUBLIC_KEY}`,
         ttl: '0',
@@ -158,6 +159,7 @@ async function pushApns(token: string, locale: string | null | undefined): Promi
     const host = APNS_SANDBOX ? 'api.sandbox.push.apple.com' : 'api.push.apple.com'
     const res = await fetch(`https://${host}/3/device/${token}`, {
       method: 'POST',
+      redirect: 'error',
       headers: {
         authorization: `bearer ${await apnsJwt()}`,
         'apns-topic': APNS_BUNDLE_ID,
@@ -210,6 +212,7 @@ async function fcmAccessToken(): Promise<string> {
   )
   const res = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
+    redirect: 'error',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: `grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=${input}.${b64u(sig)}`,
   })
@@ -227,6 +230,7 @@ async function pushFcm(token: string, locale: string | null | undefined): Promis
       `https://fcm.googleapis.com/v1/projects/${FCM_PROJECT_ID}/messages:send`,
       {
         method: 'POST',
+        redirect: 'error',
         headers: {
           authorization: `Bearer ${await fcmAccessToken()}`,
           'content-type': 'application/json',

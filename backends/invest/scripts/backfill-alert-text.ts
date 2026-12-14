@@ -10,7 +10,6 @@
  * rows already in words rewrite to the same text.
  */
 import { alertText } from "../supabase/functions/invest-bot/handler.ts";
-import type { PlannedSignal } from "../src/data/planRun.ts";
 
 const url = Deno.env.get("SUPABASE_URL");
 const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -32,9 +31,9 @@ interface Row {
   eval_detail: {
     metric: string;
     op: string;
-    value: number;
-    value2?: number;
-    observed: number;
+    value: number | string;
+    value2?: number | string;
+    observed: number | string;
     symbol: string | null;
   } | null;
 }
@@ -42,7 +41,7 @@ interface Row {
 const res = await fetch(
   `${url}/rest/v1/invest_signals?select=id,symbol,body,eval_detail` +
     `&kind=eq.alert&status=neq.dismissed&eval_detail=not.is.null`,
-  { headers },
+  { headers, redirect: "error" },
 );
 if (!res.ok) {
   console.error(`select failed: ${res.status} ${await res.text()}`);
@@ -62,7 +61,7 @@ for (const row of rows) {
     symbol: row.symbol,
     observed: d.observed,
     evalDetail: d,
-  } as PlannedSignal;
+  };
   const text = alertText(sig);
   if (row.body === text.en) {
     skipped++;
@@ -70,6 +69,7 @@ for (const row of rows) {
   }
   const up = await fetch(`${url}/rest/v1/invest_signals?id=eq.${row.id}`, {
     method: "PATCH",
+    redirect: "error",
     headers,
     body: JSON.stringify({
       title: text.en,

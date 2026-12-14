@@ -394,6 +394,7 @@ const handler = async (req: Request) => {
         `${supabaseUrl.replace(/\/+$/, '')}/functions/v1/send-signing-invite`,
         {
           method: 'POST',
+          redirect: 'error',
           headers: { 'content-type': 'application/json', authorization: authHeader },
           body: JSON.stringify({
             ...inviteBody,

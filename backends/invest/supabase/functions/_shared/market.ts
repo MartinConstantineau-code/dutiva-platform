@@ -241,6 +241,7 @@ async function yahooQuote(symbol: string, range: YahooRange = "1y"): Promise<Quo
      newest 252 sessions. */
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=${range}`;
   const res = await fetch(url, {
+    redirect: "error",
     headers: { "user-agent": "dutiva-invest/1.0" },
     signal: AbortSignal.timeout(15_000),
   });
@@ -311,7 +312,7 @@ async function coingeckoQuote(symbol: string): Promise<Quote | null> {
   const id = COINGECKO_IDS[symbol.toUpperCase()];
   if (!id) return null;
   const url = `https://api.coingecko.com/api/v3/simple/price?ids=${id}&vs_currencies=usd&include_last_updated_at=true&include_24hr_change=true`;
-  const res = await fetch(url);
+  const res = await fetch(url, { redirect: "error" });
   if (!res.ok) return null;
   const j = parseJsonDecimals(await res.text()) as
     | Record<string, Record<string, unknown>>
