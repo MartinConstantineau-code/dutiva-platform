@@ -348,7 +348,7 @@ export type PlanBreak =
       afterPct: number | string;
     }
   | { key: "unchecked"; symbol: string }
-  | { key: "drawdown_sell"; precommitmentId: string; drawdownPct: number }
+  | { key: "drawdown_sell"; precommitmentId: string; drawdownPct: number | string }
   | { key: "monthly_limit"; limit: number; used: number }
   | { key: "momentum"; symbol: string; days: number; risePct: number | string; rosePct: number | string }
   | { key: "momentum_unknown"; symbol: string; days: number; risePct: number | string }

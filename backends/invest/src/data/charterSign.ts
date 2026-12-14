@@ -45,7 +45,7 @@ export interface SignInput {
   investable: number | null;
   portfolioValue: number | null;
   bets: HeldBet[];
-  drawdownPct: number | null;
+  drawdownPct: number | string | null;
   /** Out-of-plan trades from the decision log, for CH18. */
   overrides?: CharterOverride[];
 }

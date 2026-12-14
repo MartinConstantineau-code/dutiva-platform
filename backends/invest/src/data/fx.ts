@@ -126,6 +126,11 @@ export function decDiv(a: string, b: string): string {
   return fromScaled(divRoundHalfAway(toScaled(a) * UNIT, toScaled(b)));
 }
 
+/** `part / whole * 100` as one fixed-decimal division, with no rounded ratio in between. */
+export function decPercent(part: string, whole: string): string {
+  return fromScaled(divRoundHalfAway(toScaled(part) * 100n * UNIT, toScaled(whole)));
+}
+
 /** Floor at a decimal place without passing through binary floating point. */
 export function decFloor(value: string | number, places: number): string {
   if (!Number.isInteger(places) || places < 0 || places > SCALE) {

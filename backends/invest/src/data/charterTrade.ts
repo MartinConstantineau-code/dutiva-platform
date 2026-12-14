@@ -30,7 +30,7 @@ export interface TradeCheck {
   /** What the trade moves, base currency — null when it can't be priced. */
   valueBase: string | null;
   live: CharterLiveExact;
-  drawdownPct: number | null;
+  drawdownPct: number | string | null;
 }
 
 /** The rules this trade breaks — empty when it's part of the plan. */
@@ -72,7 +72,11 @@ export function planBreaks(input: TradeCheck): PlanBreak[] {
 
 /** The holder's own words for these breaks, deepest first: the
     pre-commitment that fired, the sleeve's reason, the rehearsal's reason. */
-export function ownWords(body: CharterBody, breaks: PlanBreak[], live?: CharterLive): string[] {
+export function ownWords(
+  body: CharterBody,
+  breaks: PlanBreak[],
+  live?: CharterLive | CharterLiveExact,
+): string[] {
   const out: string[] = [];
   for (const b of breaks) {
     if (b.key === "drawdown_sell") {

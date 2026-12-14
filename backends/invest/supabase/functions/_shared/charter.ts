@@ -7,8 +7,12 @@
  */
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { MarkedPosition } from "../../../src/data/bookkeeping.ts";
-import { activeCharter, drawdownFromHigh, evaluateCharter } from "../../../src/data/charterEval.ts";
-import { charterLive, heldBets, mapCharter } from "../../../src/data/charterLive.ts";
+import {
+  activeCharter,
+  drawdownFromHighExact,
+  evaluateCharter,
+} from "../../../src/data/charterEval.ts";
+import { charterLive, charterLiveExact, heldBets, mapCharter } from "../../../src/data/charterLive.ts";
 import { planConfirm, planSign } from "../../../src/data/charterSign.ts";
 import {
   lastLoggedReview,
@@ -50,16 +54,16 @@ export async function loadDecisions(
 }
 
 /** The book-level daily marks, oldest first. */
-export async function bookHistory(sb: SupabaseClient, userId: string): Promise<number[]> {
+export async function bookHistory(sb: SupabaseClient, userId: string): Promise<string[]> {
   const { data, error } = await sb
     .from("invest_book_snapshots")
-    .select("value, mark_date")
+    .select("value_text:value::text, mark_date")
     .eq("user_id", userId)
     .is("account_id", null)
     .order("mark_date", { ascending: false })
     .limit(HISTORY_DAYS);
   if (error) throw new Error(`invest_book_snapshots:${error.message}`);
-  return (data ?? []).map((r) => Number(r.value)).reverse();
+  return (data ?? []).map((r) => String(r.value_text)).reverse();
 }
 
 /** The daily check's Charter pass — writes the plan state on the version in force. */
@@ -74,7 +78,7 @@ export async function charterPass(
   const rows = await loadCharters(sb, userId);
   const active = activeCharter(rows);
   if (!active) return false;
-  const live = charterLive(marked, theses, totalValue);
+  const live = charterLiveExact(marked, theses, totalValue);
   const [history, log] = await Promise.all([bookHistory(sb, userId), loadDecisions(sb, userId)]);
   const e = evaluateCharter({
     body: active.body,
@@ -114,6 +118,7 @@ export async function signCharter(
     draft.body = review.body;
   }
   const l = charterLive(live.marked, live.theses, live.totalValue);
+  const exactL = charterLiveExact(live.marked, live.theses, live.totalValue);
   const history = await bookHistory(sb, userId);
   const overrides = loggedOverrides(await loadDecisions(sb, userId));
   const plan = planSign({
@@ -126,7 +131,7 @@ export async function signCharter(
     investable: l.investable,
     portfolioValue: l.portfolioValue,
     bets: heldBets(l),
-    drawdownPct: drawdownFromHigh(history),
+    drawdownPct: drawdownFromHighExact(history),
   });
   if (!plan.ok) {
     return json(
@@ -144,11 +149,11 @@ export async function signCharter(
   }
   const e = evaluateCharter({
     body: draft.body,
-    positions: l.positions,
-    bets: l.bets,
+    positions: exactL.positions,
+    bets: exactL.bets,
     history,
     signedAt: now.toISOString(),
-    portfolioValue: l.portfolioValue,
+    portfolioValue: exactL.portfolioValue,
     overrides,
     now,
   });

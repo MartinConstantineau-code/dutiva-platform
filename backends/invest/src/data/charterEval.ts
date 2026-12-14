@@ -29,6 +29,7 @@ import { reviewClock } from "./charterLog.ts";
 import { compileClause, sleeveOf, tierOf, SLEEVES } from "./charterRules.ts";
 import { RULES_PACK, rulesPackStale, type RulesPack } from "./rulesPack.ts";
 import type { Archetype, ThesisIntent, ThesisStatus } from "./types.ts";
+import { decAdd, decCmp, decDiv, decMul, decPercent, decSub, decimalText } from "./fx.ts";
 
 /** A band or cap counts as close once this share of it is used (§3 Drifting). */
 export const NEAR_SHARE = 0.8;
@@ -43,9 +44,9 @@ const DAY = 86_400_000;
 export interface HeldPosition {
   symbol: string;
   /** Market value in the base currency; null when it can't be priced. */
-  valueBase: number | null;
+  valueBase: number | string | null;
   /** What was paid for it, base currency — the cost cap reads this (A6). */
-  costBase?: number | null;
+  costBase?: number | string | null;
 }
 
 export interface LiveBet {
@@ -60,12 +61,12 @@ export interface EvalInput {
   positions: HeldPosition[];
   bets: LiveBet[];
   /** Daily portfolio values, oldest first. */
-  history: number[];
+  history: (number | string)[];
   /** When this version was signed — the review clock starts here. */
   signedAt: string | null;
   /** The whole portfolio, cash included. Holding and theme shares read
       against it — the same "share of your portfolio" every page shows. */
-  portfolioValue?: number | null;
+  portfolioValue?: number | string | null;
   now?: Date;
   pack?: RulesPack;
   /** Out-of-plan trades logged to the decision log (A8.2) — they count
@@ -79,56 +80,87 @@ export interface EvalInput {
     trigger, and what an out-of-plan sell is checked against (A8.1, A8.2). */
 export function firedPrecommitment(
   body: CharterBody,
-  drawdownPct: number | null,
+  drawdownPct: number | string | null,
 ): PreCommitment | null {
-  if (drawdownPct === null) return null;
+  const drawdown = exactText(drawdownPct);
+  if (drawdown === null) return null;
   const ladder = [...body.behaviour.precommitments].sort((a, b) => b.drawdownPct - a.drawdownPct);
-  return ladder.find((c) => drawdownPct >= c.drawdownPct) ?? null;
+  return ladder.find((c) => exactCmp(drawdown, c.drawdownPct) >= 0) ?? null;
 }
 
-/** Percent below the highest value seen. */
-export function drawdownFromHigh(history: number[]): number | null {
-  const vals = history.filter((v) => Number.isFinite(v) && v > 0);
+const exactText = (v: number | string | null | undefined): string | null =>
+  v === null || v === undefined ? null : decimalText(v);
+const exactNumber = (v: string | null): number | null => v === null ? null : Number(v);
+const exactCmp = (a: string | number, b: string | number): number => decCmp(a, b);
+
+export function drawdownFromHighExact(history: (number | string)[]): string | null {
+  const vals = history
+    .map((v) => exactText(v))
+    .filter((v): v is string => v !== null && exactCmp(v, 0) > 0);
   if (vals.length < 2) return null;
-  const high = Math.max(...vals);
+  const high = vals.reduce((a, b) => exactCmp(a, b) >= 0 ? a : b);
   const last = vals[vals.length - 1];
-  return high > 0 ? Math.max(0, ((high - last) / high) * 100) : null;
+  const down = decPercent(decSub(high, last), high);
+  return exactCmp(down, 0) < 0 ? "0" : down;
+}
+
+/** Percent below the highest value seen, compared in fixed decimal. */
+export function drawdownFromHigh(history: (number | string)[]): number | null {
+  return exactNumber(drawdownFromHighExact(history));
 }
 
 /** A sleeve's band edges, percent of what's invested. */
 export function bandEdges(body: CharterBody, s: Sleeve): [number, number] {
   const p = body.allocation.sleeves[s];
-  const half = p.band.type === "abs" ? p.band.width : (p.targetPct * p.band.width) / 100;
-  return [Math.max(0, p.targetPct - half), Math.min(100, p.targetPct + half)];
+  const target = String(p.targetPct);
+  const half = p.band.type === "abs"
+    ? String(p.band.width)
+    : decDiv(decMul(target, String(p.band.width)), "100");
+  return [
+    Number(exactCmp(decSub(target, half), 0) < 0 ? "0" : decSub(target, half)),
+    Number(exactCmp(decAdd(target, half), 100) > 0 ? "100" : decAdd(target, half)),
+  ];
 }
 
-const upper = (now: number | null, limit: number): CharterMonitor["status"] =>
+const upperExact = (now: string | null, limit: number): CharterMonitor["status"] =>
   now === null
     ? "unscanned"
-    : now > limit
+    : exactCmp(now, limit) > 0
       ? "broken"
-      : now >= limit * NEAR_SHARE
+      : exactCmp(now, decMul(String(limit), String(NEAR_SHARE))) >= 0
         ? "drifting"
         : "on_track";
-const lower = (now: number | null, limit: number): CharterMonitor["status"] =>
-  now === null ? "unscanned" : now < limit ? "broken" : "on_track";
+const lowerExact = (now: string | null, limit: number): CharterMonitor["status"] =>
+  now === null ? "unscanned" : exactCmp(now, limit) < 0 ? "broken" : "on_track";
+const exactPct = (part: string, whole: string): string | null =>
+  exactCmp(whole, 0) > 0 ? decPercent(part, whole) : null;
+const exactMax0 = (v: string) => exactCmp(v, 0) < 0 ? "0" : v;
+const exactMin100 = (v: string) => exactCmp(v, 100) > 0 ? "100" : v;
 
 export function evaluateCharter(input: EvalInput): CharterEval {
   const now = input.now ?? new Date();
   const pack = input.pack ?? RULES_PACK;
   const { body } = input;
   const monitors: CharterMonitor[] = [];
-  const priced = input.positions.filter((p) => p.valueBase !== null && p.valueBase > 0);
-  const invested = priced.reduce((s, p) => s + (p.valueBase as number), 0);
-  const valueOf = (symbol: string) =>
-    priced
+  const valued = input.positions.map((p) => ({
+    ...p,
+    exactValue: exactText(p.valueBase),
+  })).filter((p) => p.exactValue !== null && exactCmp(p.exactValue, 0) > 0);
+  const investedExact = valued.reduce((sum, p) => decAdd(sum, p.exactValue!), "0");
+  const valueOfExact = (symbol: string) =>
+    valued
       .filter((p) => p.symbol.toUpperCase() === symbol.toUpperCase())
-      .reduce((s, p) => s + (p.valueBase as number), 0);
+      .reduce((sum, p) => decAdd(sum, p.exactValue!), "0");
   /** Share of what's invested — the sleeves add up to 100% of it. */
-  const weight = (symbol: string) => (invested > 0 ? (valueOf(symbol) / invested) * 100 : null);
+  const weightExact = (symbol: string) => exactPct(valueOfExact(symbol), investedExact);
   /** Share of the whole portfolio — what holdings and themes are capped on. */
-  const whole = input.portfolioValue && input.portfolioValue > 0 ? input.portfolioValue : invested;
-  const share = (symbol: string) => (whole > 0 ? (valueOf(symbol) / whole) * 100 : null);
+  const portfolioExact = exactText(input.portfolioValue);
+  const wholeExact = portfolioExact !== null && exactCmp(portfolioExact, 0) > 0
+    ? portfolioExact
+    : investedExact;
+  const shareExact = (symbol: string) => exactPct(valueOfExact(symbol), wholeExact);
+  const invested = Number(investedExact);
+  const priced = valued;
   const betOf = (symbol: string) =>
     input.bets.find((b) => b.symbol.toUpperCase() === symbol.toUpperCase()) ?? null;
   // One entry per holding, as the holder spelled it; matching ignores case.
@@ -137,17 +169,40 @@ export function evaluateCharter(input: EvalInput): CharterEval {
   ];
 
   // Sleeves — the check-up's role puts each holding in one (A5.1).
-  const sleeves: CharterEval["sleeves"] = { core: 0, conviction: 0, speculation: 0, unassigned: 0 };
+  const sleevesExact: Record<Sleeve | "unassigned", string> = {
+    core: "0",
+    conviction: "0",
+    speculation: "0",
+    unassigned: "0",
+  };
   for (const sym of held) {
-    const w = weight(sym) ?? 0;
-    const s = sleeveOf(betOf(sym)?.role);
-    sleeves[s ?? "unassigned"] += w;
+    const w = weightExact(sym) ?? "0";
+    const sleeve = sleeveOf(betOf(sym)?.role);
+    const key = sleeve ?? "unassigned";
+    sleevesExact[key] = decAdd(sleevesExact[key], w);
   }
+  const sleeves: CharterEval["sleeves"] = {
+    core: Number(sleevesExact.core),
+    conviction: Number(sleevesExact.conviction),
+    speculation: Number(sleevesExact.speculation),
+    unassigned: Number(sleevesExact.unassigned),
+  };
   for (const s of SLEEVES) {
-    const [lo, hi] = bandEdges(body, s);
-    const nowPct = invested > 0 ? sleeves[s] : null;
-    const half = (hi - lo) / 2 || 1;
-    const dev = nowPct === null ? 0 : Math.abs(nowPct - body.allocation.sleeves[s].targetPct);
+    const policy = body.allocation.sleeves[s];
+    const target = String(policy.targetPct);
+    const width = String(policy.band.width);
+    const halfWidth = policy.band.type === "abs" ? width : decDiv(decMul(target, width), "100");
+    const loExact = exactMax0(decSub(target, halfWidth));
+    const hiExact = exactMin100(decAdd(target, halfWidth));
+    const lo = Number(loExact);
+    const hi = Number(hiExact);
+    const nowExact = exactCmp(investedExact, 0) > 0 ? sleevesExact[s] : null;
+    const half = decCmp(hiExact, loExact) === 0 ? "1" : decDiv(decSub(hiExact, loExact), "2");
+    const dev = nowExact === null
+      ? "0"
+      : exactCmp(nowExact, target) >= 0
+        ? decSub(nowExact, target)
+        : decSub(target, nowExact);
     monitors.push({
       id: `sleeve:${s}`,
       key: "sleeve",
@@ -155,13 +210,13 @@ export function evaluateCharter(input: EvalInput): CharterEval {
       op: "outside",
       limit: lo,
       limit2: hi,
-      now: nowPct,
+      now: exactNumber(nowExact),
       status:
-        nowPct === null
+        nowExact === null
           ? "unscanned"
-          : nowPct < lo || nowPct > hi
+          : exactCmp(nowExact, loExact) < 0 || exactCmp(nowExact, hiExact) > 0
             ? "broken"
-            : dev >= half * NEAR_SHARE
+            : exactCmp(dev, decMul(half, String(NEAR_SHARE))) >= 0
               ? "drifting"
               : "on_track",
     });
@@ -169,17 +224,20 @@ export function evaluateCharter(input: EvalInput): CharterEval {
 
   // Themes — measured by bet, not by ticker; partial weights are the look-through (A5.3).
   for (const t of body.allocation.themes) {
-    let exposure = 0;
-    for (const sym of t.symbols) exposure += share(sym) ?? 0;
-    for (const [sym, part] of Object.entries(t.partial)) exposure += (share(sym) ?? 0) * part;
+    let exposure = "0";
+    for (const sym of t.symbols) exposure = decAdd(exposure, shareExact(sym) ?? "0");
+    for (const [sym, part] of Object.entries(t.partial)) {
+      exposure = decAdd(exposure, decMul(shareExact(sym) ?? "0", String(part)));
+    }
+    const nowExact = exactCmp(investedExact, 0) > 0 ? exposure : null;
     monitors.push({
       id: `theme:${t.id}`,
       key: "theme",
       ref: t.name,
       op: "above",
       limit: t.capPct,
-      now: invested > 0 ? exposure : null,
-      status: upper(invested > 0 ? exposure : null, t.capPct),
+      now: exactNumber(nowExact),
+      status: upperExact(nowExact, t.capPct),
     });
   }
 
@@ -194,7 +252,7 @@ export function evaluateCharter(input: EvalInput): CharterEval {
         l.reason.trim() &&
         (!l.until || Date.parse(l.until) > now.getTime()),
     );
-    const w = share(sym);
+    const w = shareExact(sym);
     if (run) continue; // a written decision to let it run, not drift nobody chose
     monitors.push({
       id: `position:${sym.toUpperCase()}`,
@@ -203,8 +261,8 @@ export function evaluateCharter(input: EvalInput): CharterEval {
       tier,
       op: "above",
       limit: cap,
-      now: w,
-      status: upper(w, cap),
+      now: exactNumber(w),
+      status: upperExact(w, cap),
     });
   }
 
@@ -213,11 +271,13 @@ export function evaluateCharter(input: EvalInput): CharterEval {
     const r = compileClause(c.text);
     if (r.kind !== "rule") continue;
     let nowVal: number | null = null;
-    if (r.subject === "position")
-      nowVal = held.length ? Math.max(...held.map((s) => share(s) ?? 0)) : null;
-    else if (r.subject.startsWith("sleeve:"))
-      nowVal = invested > 0 ? sleeves[r.subject.slice(7) as Sleeve] : null;
-    else if (r.subject === "runway") nowVal = emergencyRunway(body.position);
+    if (r.subject === "position") {
+      const shares = held.map((s) => shareExact(s)).filter((v): v is string => v !== null);
+      nowVal = shares.length ? Number(shares.reduce((a, b) => exactCmp(a, b) >= 0 ? a : b)) : null;
+    } else if (r.subject.startsWith("sleeve:")) {
+      const key = r.subject.slice(7) as Sleeve;
+      nowVal = exactCmp(investedExact, 0) > 0 ? Number(sleevesExact[key]) : null;
+    } else if (r.subject === "runway") nowVal = emergencyRunway(body.position);
     else continue;
     monitors.push({
       id: `own:${c.id}`,
@@ -226,7 +286,7 @@ export function evaluateCharter(input: EvalInput): CharterEval {
       op: r.limit === "max" ? "above" : "below",
       limit: r.value,
       now: nowVal,
-      status: r.limit === "max" ? upper(nowVal, r.value) : lower(nowVal, r.value),
+      status: r.limit === "max" ? upperExact(exactText(nowVal), r.value) : lowerExact(exactText(nowVal), r.value),
     });
   }
 
@@ -240,7 +300,7 @@ export function evaluateCharter(input: EvalInput): CharterEval {
       op: "below",
       limit: floor,
       now: runway,
-      status: lower(runway, floor),
+      status: lowerExact(exactText(runway), floor),
     });
   }
 
@@ -248,8 +308,10 @@ export function evaluateCharter(input: EvalInput): CharterEval {
   for (const a of body.accounts) {
     if (!a.held || a.type === "nonreg" || a.roomAvailable === null || a.roomAvailable <= 0)
       continue;
-    const used =
-      a.contributedThisYear === null ? null : (a.contributedThisYear / a.roomAvailable) * 100;
+    const contributed = exactText(a.contributedThisYear);
+    const room = exactText(a.roomAvailable);
+    const usedExact = contributed === null || room === null ? null : exactPct(contributed, room);
+    const used = exactNumber(usedExact);
     monitors.push({
       id: `room:${a.type}`,
       key: "room",
@@ -258,7 +320,13 @@ export function evaluateCharter(input: EvalInput): CharterEval {
       limit: 100,
       now: used,
       status:
-        used === null ? "unscanned" : used > 100 ? "broken" : used >= 90 ? "drifting" : "on_track",
+        usedExact === null
+          ? "unscanned"
+          : exactCmp(usedExact, 100) > 0
+            ? "broken"
+            : exactCmp(usedExact, 90) >= 0
+              ? "drifting"
+              : "on_track",
     });
   }
 
@@ -306,7 +374,8 @@ export function evaluateCharter(input: EvalInput): CharterEval {
   });
 
   // Drawdown — the trigger for the holder's own words (A8.1).
-  const drawdownPct = drawdownFromHigh(input.history);
+  const drawdownExact = drawdownFromHighExact(input.history);
+  const drawdownPct = exactNumber(drawdownExact);
   const risk = riskRead(body, invested || null, now);
   const ladder = [...body.behaviour.precommitments].sort((a, b) => a.drawdownPct - b.drawdownPct);
   const firstTrigger = ladder[0]?.drawdownPct ?? risk.bindingPct ?? null;
@@ -320,13 +389,17 @@ export function evaluateCharter(input: EvalInput): CharterEval {
       status:
         drawdownPct === null
           ? "unscanned"
-          : drawdownPct >= firstTrigger
+          : exactCmp(drawdownExact!, firstTrigger) >= 0
             ? "broken"
-            : drawdownPct >= firstTrigger * NEAR_SHARE
+            : exactCmp(drawdownExact!, decMul(String(firstTrigger), String(NEAR_SHARE))) >= 0
               ? "drifting"
               : "on_track",
     });
-  const fired = firedPrecommitment(body, drawdownPct);
+  const fired = drawdownExact === null
+    ? null
+    : [...body.behaviour.precommitments]
+      .sort((a, b) => b.drawdownPct - a.drawdownPct)
+      .find((c) => exactCmp(drawdownExact, c.drawdownPct) >= 0) ?? null;
 
   // Stale — the snapshot, the review date, the rules pack, the rehearsal.
   let stale: CharterEval["stale"];
@@ -410,11 +483,14 @@ export const waitOver = (r: InvestCharter, now: Date = new Date()) =>
 export function isStressEdit(
   before: CharterBody | null,
   after: CharterBody,
-  drawdownPct: number | null,
-  dayDropPct: number | null = null,
+  drawdownPct: number | string | null,
+  dayDropPct: number | string | null = null,
 ): boolean {
   if (!before) return false;
-  const underStress = (drawdownPct ?? 0) > STRESS_EDIT_DRAWDOWN_PCT || (dayDropPct ?? 0) >= 5;
+  const drawdown = exactText(drawdownPct);
+  const dayDrop = exactText(dayDropPct);
+  const underStress = (drawdown !== null && exactCmp(drawdown, STRESS_EDIT_DRAWDOWN_PCT) > 0) ||
+    (dayDrop !== null && exactCmp(dayDrop, 5) >= 0);
   if (!underStress) return false;
   return riskChanged(before, after);
 }

@@ -249,10 +249,14 @@ by a decimal-preserving scanner, so the provider's numeric text is not
 collapsed to a binary double before canonicalization. The decision log's
 trade evidence writes and reads quantity as canonical decimal text, so the
 server's audit payload does not reshape a precise order quantity either.
-Charter projections
-and monitor scoring still carry legacy JSON-number fields;
-they are not being treated as ledger-exact until that representation is
-migrated.
+Charter monitor verdicts use the same fixed-decimal path for invested
+totals, holding and theme shares, sleeve drift, registered-room use,
+drawdowns, pre-commitments and stress-edit triggers. Server evaluation
+reads the exact marked book and casts daily snapshot values to text before
+comparing them. `eval_detail` still carries legacy JSON-number fields for
+display compatibility, and Charter projection math such as goal funding,
+required-return solving, rehearsal scoring and runway estimation remains
+an approximate planning surface rather than ledger-exact arithmetic.
 
 ## What the core calls (Invest)
 
