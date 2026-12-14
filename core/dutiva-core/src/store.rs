@@ -21,6 +21,12 @@ use crate::error::{CoreError, Result};
 /// SQL generating one UUID-shaped unique identity per row. Sync callers
 /// evaluate it once and store the result before the first server call;
 /// retries never generate it again.
+#[cfg(any(
+    feature = "checkin",
+    feature = "guide",
+    feature = "habits",
+    feature = "journal"
+))]
 pub(crate) const SQLITE_NEW_UUID: &str = "lower(
   substr(hex(randomblob(4)), 1, 8) || '-' ||
   substr(hex(randomblob(2)), 1, 4) || '-' ||
