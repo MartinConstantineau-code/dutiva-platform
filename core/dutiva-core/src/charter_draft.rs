@@ -20,9 +20,11 @@
 //! calls a moment after the last change; a sync and signing send it too,
 //! so an edit made offline is never lost. Every number the holder types
 //! is read as a decimal and converted once to the body's JSON number, the
-//! web's plan format ("a plan, not a ledger").
+//! web's plan format ("a plan, not a ledger"). A decimal that representation
+//! cannot round-trip is refused rather than silently reshaped.
 
 use std::collections::{BTreeMap, HashSet};
+use std::str::FromStr;
 use std::sync::OnceLock;
 
 use regex::{Regex, RegexBuilder};
@@ -2445,7 +2447,15 @@ pub(crate) fn parse_number(text: &str) -> Option<f64> {
         .or_else(|| s.strip_suffix('$'))
         .unwrap_or(s)
         .trim();
-    crate::money::parse_member_decimal(s)?.to_f64()
+    let exact = crate::money::parse_member_decimal(s)?;
+    let n = exact.to_f64()?;
+    // The Charter's legacy plan representation is a JSON number. Keep that
+    // compatibility boundary fail-closed: a decimal binary JSON cannot carry
+    // exactly is refused rather than silently reshaped.
+    if !n.is_finite() || Decimal::from_str(&n.to_string()).ok()? != exact {
+        return None;
+    }
+    Some(n)
 }
 
 fn bad(code: &str) -> CoreError {
@@ -3303,6 +3313,9 @@ mod tests {
         assert_eq!(parse_number("1,234"), None);
         assert_eq!(parse_number("1,23,4"), None);
         assert_eq!(parse_number("x"), None);
+        assert_eq!(parse_number("150.123456789012"), Some(150.123_456_789_012));
+        assert_eq!(parse_number("150.12345678901234567890123456"), None);
+        assert!(parse_number("0.0000000000000000000000000001").is_some());
         assert_eq!(num(6.600_000_000_1, 1), "6.6");
         assert_eq!(num(65.0, 0), "65");
     }

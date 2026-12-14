@@ -1216,7 +1216,9 @@ edit (`edit_charter_draft`: `set` a field by path, `add` to or `remove`
 from one of eight lists, move a waterfall step `up` or `down`) goes
 through the field's own rule, as the web's article code applies it:
 numbers read as decimals (`1 234,50`, `$500`) and converted once to the
-body's JSON number, empty meaning the field's default or nothing,
+body's legacy JSON number, with a decimal that representation cannot
+round-trip refused rather than reshaped; empty meaning the field's default
+or nothing,
 cooling-off kept between 24 and 72 hours, the momentum window at 30
 days at most (CH24), dependants whole, tier caps only positive, a
 rehearsal answer stamping the day and the value it was shown with, a
