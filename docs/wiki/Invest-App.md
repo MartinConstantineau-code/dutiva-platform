@@ -985,3 +985,10 @@ on Android 12's system splash, a layer list before, and iOS.
 
 Icons in the UI come from `lucide_icons_flutter` only. There is no emoji in the UI
 or the copy.
+
+### Typed financial numbers
+
+The core validates thousands grouping before removing separators. Cash permits
+only two fractional digits; trade quantities, prices and ratios reject a lone
+ambiguous comma such as `1,234`. Use `1234`, `1 234` or `1.234` to make
+intent explicit. No malformed grouping is silently rewritten.

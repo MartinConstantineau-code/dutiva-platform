@@ -111,21 +111,21 @@ impl WellnessCoreRef<'_> {
             .conn
             .prepare(
                 "SELECT day, mood, energy, day_mode FROM checkins
-                 WHERE (day >= ?1 AND day <= ?2) OR day LIKE ?3 || '%'",
+                 WHERE day <= ?2 AND (day >= ?1 OR day LIKE ?3 || '%')",
             )?
             .query_map(rusqlite::params![start, today, month], |r| {
                 Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))
             })?
             .collect::<std::result::Result<_, _>>()?;
-        let ticks: Vec<(String, String)> = db
+        let ticks: Vec<(String, String, String)> = db
             .conn
             .prepare(
-                "SELECT h.name, l.day FROM habit_logs l JOIN habits h ON h.id = l.habit_id
-                 WHERE l.done = 1 AND ((l.day >= ?1 AND l.day <= ?2) OR l.day LIKE ?3 || '%')
+                "SELECT h.id, h.name, l.day FROM habit_logs l JOIN habits h ON h.id = l.habit_id
+                 WHERE l.done = 1 AND l.day <= ?2 AND (l.day >= ?1 OR l.day LIKE ?3 || '%')
                  ORDER BY h.sort_order, h.created_at",
             )?
             .query_map(rusqlite::params![start, today, month], |r| {
-                Ok((r.get(0)?, r.get(1)?))
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?))
             })?
             .collect::<std::result::Result<_, _>>()?;
         drop(db);
@@ -140,16 +140,19 @@ impl WellnessCoreRef<'_> {
             .collect();
         let moods: Vec<u8> = week_rows.iter().filter_map(|r| r.1).collect();
         let energies: Vec<u8> = week_rows.iter().filter_map(|r| r.2).collect();
-        let mut habit_keeps: Vec<(String, u32)> = Vec::new();
+        let mut by_habit: Vec<(&str, &str, u32)> = Vec::new();
         let mut keeps = 0;
-        for (name, day) in ticks.iter().filter(|t| in_week(&t.1)) {
+        for (id, name, _) in ticks.iter().filter(|t| in_week(&t.2)) {
             keeps += 1;
-            match habit_keeps.iter_mut().find(|h| &h.0 == name) {
-                Some(h) => h.1 += 1,
-                None => habit_keeps.push((name.clone(), 1)),
+            match by_habit.iter_mut().find(|h| h.0 == id.as_str()) {
+                Some(h) => h.2 += 1,
+                None => by_habit.push((id.as_str(), name.as_str(), 1)),
             }
-            let _ = day;
         }
+        let habit_keeps = by_habit
+            .into_iter()
+            .map(|(_, name, count)| (name.to_owned(), count))
+            .collect();
         let low: Vec<&String> = rows
             .iter()
             .filter(|r| r.0.starts_with(month) && r.3.as_deref() == Some("low"))
@@ -157,7 +160,7 @@ impl WellnessCoreRef<'_> {
             .collect();
         let low_kept = low
             .iter()
-            .filter(|d| ticks.iter().any(|t| &t.1 == **d))
+            .filter(|d| ticks.iter().any(|t| &t.2 == **d))
             .count();
         let checkins = u32::try_from(week_rows.len()).unwrap_or(u32::MAX);
         Ok(Glance {

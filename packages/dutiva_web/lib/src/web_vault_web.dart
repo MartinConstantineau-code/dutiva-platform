@@ -8,8 +8,8 @@
 // - Keeping: whenever the core's change count moves (checked every
 //   second) and whenever the tab is hidden, the bytes are saved again.
 //   They are still encrypted; nothing here reads them.
-// - By default a saved vault the key doesn't open starts fresh. A caller
-//   can preserve the copy and require a confirmed reset instead.
+// - A saved vault the key doesn't open is always preserved; only an
+//   explicit confirmed reset may remove it.
 // - One window at a time (a Web Lock, `claim`): a second tab would keep
 //   its own copy in memory and save it over the first's, or bring back a
 //   vault the first signed out of. It says the app is open elsewhere
@@ -26,7 +26,6 @@ import 'dart:async';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
-import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:flutter/foundation.dart';
 
 import 'web_vault_common.dart';
@@ -63,8 +62,8 @@ extension type _Location(JSObject _) implements JSObject {
 
 /// Opens a product core in the browser, with its vault as the member left
 /// it. The product passes its own open, restore, snapshot and change-count
-/// calls (ADR-0031). With [preserveDeviceCopy], a refused key leaves the
-/// saved vault for the caller to recover.
+/// calls (ADR-0031). A refused key always leaves the saved vault for
+/// recovery. [preserveDeviceCopy] is retained for source compatibility.
 Future<T> openProductWebVault<T>({
   required String name,
   required String dbPath,
@@ -82,16 +81,7 @@ Future<T> openProductWebVault<T>({
   if (saved != null && saved.isNotEmpty) {
     await restore(dbPath, saved);
   }
-  final T core;
-  try {
-    core = await open(dbPath, key);
-  } on Failure catch (f) {
-    if (preserveDeviceCopy || f.kind != FailureKind.storeLocked || saved == null) rethrow;
-    // The key no longer opens what was saved: start fresh.
-    await store.forget().toDart;
-    _location.reload();
-    rethrow;
-  }
+  final core = await open(dbPath, key);
   unawaited(store.persist().toDart);
   _Keeper(core, store, snapshot, changes).start();
   return core;

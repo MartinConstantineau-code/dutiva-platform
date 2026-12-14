@@ -414,15 +414,7 @@ fn dec(s: &str) -> Option<Decimal> {
 /// A number the holder typed: positive, a `.` or a lone `,` as the
 /// decimal mark, spaces as thousands separators.
 fn typed_number(input: &str) -> Option<Decimal> {
-    let s: String = input
-        .chars()
-        .filter(|c| !c.is_whitespace() && *c != '\u{202f}')
-        .collect();
-    let s = if s.contains('.') {
-        s.replace(',', "")
-    } else {
-        s.replace(',', ".")
-    };
+    let s = crate::money::normalize_member_number(input, true)?;
     let v = Decimal::from_str(&s).ok()?;
     (v > Decimal::ZERO && v <= Decimal::from(MAX_NUMBER)).then(|| v.normalize())
 }
@@ -2395,6 +2387,11 @@ mod tests {
             typed_number("1,234.50").map(|d| d.to_string()),
             Some("1234.5".into())
         );
+        for bad in ["1,234", "1,2.50", "1 2 3", "1,23,456.78"] {
+            assert_eq!(typed_number(bad), None, "accepted {bad:?}");
+        }
+        assert_eq!(typed_number("1 234").map(|d| d.to_string()), Some("1234".into()));
+        assert_eq!(typed_number("0,123").map(|d| d.to_string()), Some("0.123".into()));
         assert_eq!(typed_number("0"), None);
         assert_eq!(typed_number("-3"), None);
         assert!(checked_symbol("shop.to").is_ok_and(|s| s == "SHOP.TO"));

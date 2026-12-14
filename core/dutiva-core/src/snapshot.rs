@@ -29,8 +29,14 @@ impl Store {
             .filter(|p| !p.is_empty())
             .ok_or_else(|| CoreError::Store("no_file".into()))?
             .to_owned();
-        self.conn
-            .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?;
+        let (busy, frames, checkpointed): (i64, i64, i64) = self.conn.query_row(
+            "PRAGMA wal_checkpoint(TRUNCATE)",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )?;
+        if busy != 0 || frames != checkpointed {
+            return Err(CoreError::Store("snapshot_checkpoint_busy".into()));
+        }
         read_file(&path)
     }
 }
@@ -70,18 +76,25 @@ fn read_file(path: &str) -> Result<Vec<u8>> {
 #[cfg(not(target_arch = "wasm32"))]
 fn write_file_once(path: &Path, bytes: &[u8]) -> Result<()> {
     use std::io::Write;
-    let mut file = match std::fs::OpenOptions::new()
+    if path.try_exists().map_err(|e| CoreError::Store(e.kind().to_string()))? {
+        return Ok(());
+    }
+    // Write beside the target, then publish with an atomic no-replace link.
+    // A filesystem without hard-link support fails safely, without a partial vault.
+    let temp = path.with_extension(format!("restore-{}.tmp", uuid::Uuid::new_v4()));
+    let mut file = std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
-        .open(path)
-    {
-        Ok(f) => f,
-        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => return Ok(()),
-        Err(e) => return Err(CoreError::Store(e.kind().to_string())),
-    };
-    file.write_all(bytes)
-        .and_then(|()| file.sync_all())
-        .map_err(|e| CoreError::Store(e.kind().to_string()))
+        .open(&temp)
+        .map_err(|e| CoreError::Store(e.kind().to_string()))?;
+    let written = file.write_all(bytes).and_then(|()| file.sync_all());
+    drop(file);
+    let result = written.and_then(|()| match std::fs::hard_link(&temp, path) {
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Ok(()),
+        other => other,
+    });
+    let _ = std::fs::remove_file(&temp);
+    result.map_err(|e| CoreError::Store(e.kind().to_string()))
 }
 
 /// The browser's database files live in the memory VFS, which every

@@ -991,3 +991,6 @@ before memories, so a memory failure does not hold them back.
   the contrast floor in both themes.
 - `strings_test.dart`: the native strings keep Wellness's copy rule, the
   typographic apostrophe, and claim nothing the web does not.
+
+Weekly habit counts group by habit identity, not the display name. Monthly
+low-battery summaries exclude days after the requested local date.

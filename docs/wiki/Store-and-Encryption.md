@@ -135,3 +135,11 @@ application-support directory, with `-wal` and `-shm` beside it, all
 readable only by the app. The plaintext never reaches the disk: the
 store test `a_wrong_key_does_not_open_the_file` checks the file has no
 `SQLite format 3` header and does not contain a value written into it.
+
+### Snapshot and recovery safeguards
+
+A browser vault that cannot be opened is preserved, including unsynced changes;
+a reset must be explicitly confirmed. Native snapshot restore writes to a
+sibling temporary file and publishes without replacing an existing vault.
+Snapshot export refuses incomplete WAL checkpoints. These safeguards require
+native and browser regression execution before release.
