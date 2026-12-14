@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dutiva_bridge/wellness.dart';
 import 'package:dutiva_wellness/native_push.dart';
 import 'package:dutiva_wellness/vault.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -126,6 +127,23 @@ void main() {
 
     final second = Vault(FakeCore(), now: () => DateTime(2026, 11, 10, 9), nativePush: push);
     await second.deleteAccount();
+    expect(push.forgets, 1);
+  });
+
+  test('incomplete erasure still forgets the device and stays an error', () async {
+    final core = FakeCore()..deleteIncomplete = true;
+    final push = _NativePush();
+    final vault = Vault(core, now: () => DateTime(2026, 11, 10, 9), nativePush: push);
+    await vault.load();
+
+    Object? failure;
+    try {
+      await vault.deleteAccount();
+    } on Failure catch (f) {
+      failure = f;
+    }
+    expect((failure as Failure?)?.code, 'delete_incomplete');
+    expect(vault.signedIn, isFalse);
     expect(push.forgets, 1);
   });
 

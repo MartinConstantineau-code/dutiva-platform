@@ -1562,10 +1562,15 @@ class FakeCore implements CorePort {
   Future<void> setCloudAiConsent(bool on) async => cloud = on;
   @override
   Future<String> exportData() async => exportJson;
+  bool deleteIncomplete = false;
+
   @override
   Future<void> deleteAccount() async {
     deleted = true;
     email = null;
+    if (deleteIncomplete) {
+      throw const Failure(kind: FailureKind.rejected, code: 'delete_incomplete');
+    }
   }
 
   @override

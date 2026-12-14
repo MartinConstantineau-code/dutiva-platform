@@ -2656,11 +2656,17 @@ fn function_status(status: u16, answer: Value) -> Result<Value> {
                 _ => error_code(&answer),
             },
         ))),
-        s => Err(CoreError::Server(
-            answer["error"]
-                .as_str()
-                .map_or_else(|| format!("http_{s}"), str::to_owned),
-        )),
+        s => match function_code(&answer) {
+            // Account erasure uses 502 for a post-commit storage failure:
+            // exceptional, but a stable domain state the client must
+            // recognize rather than treating as an opaque server fault.
+            Some(code) if code == "delete_incomplete" => Err(CoreError::Rejected(code)),
+            _ => Err(CoreError::Server(
+                answer["error"]
+                    .as_str()
+                    .map_or_else(|| format!("http_{s}"), str::to_owned),
+            )),
+        },
     }
 }
 
@@ -3074,6 +3080,10 @@ mod tests {
         assert!(
             matches!(function_status(503, json!({ "error": "no_route" })), Err(CoreError::Server(c)) if c == "no_route")
         );
+        assert!(matches!(
+            function_status(502, json!({ "error": "delete_incomplete", "accountDeleted": true })),
+            Err(CoreError::Rejected(c)) if c == "delete_incomplete"
+        ));
         assert_eq!(
             function_status(200, json!({ "ok": true })).unwrap(),
             json!({ "ok": true })

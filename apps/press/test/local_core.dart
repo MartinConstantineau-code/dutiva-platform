@@ -258,10 +258,15 @@ class LocalCore implements CorePort {
     });
   }
 
+  bool deleteIncomplete = false;
+
   @override
   Future<void> deleteAccount() async {
     if (onlyOwner) throw no('last_owner');
     await signOut();
+    if (deleteIncomplete) {
+      throw const Failure(kind: FailureKind.rejected, code: 'delete_incomplete');
+    }
   }
 
   @override

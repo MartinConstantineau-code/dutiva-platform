@@ -4561,6 +4561,21 @@ Leave: two weeks.
     }
 
     #[test]
+    fn an_incomplete_personal_erasure_wipes_the_device_without_claiming_success() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        core.hr().hr_save_person(person("Ada")).unwrap();
+        fake.0.lock().unwrap().delete_account_refusal = Some("delete_incomplete".into());
+        assert!(matches!(
+            core.hr().hr_delete_account(),
+            Err(CoreError::Rejected(why)) if why == "delete_incomplete"
+        ));
+        assert_eq!(core.signed_in_email().unwrap(), None);
+        assert_eq!(core.hr().hr_people().unwrap().len(), 0);
+    }
+
+    #[test]
     fn signing_out_wipes_the_organizations_records() {
         let fake = Fake::default();
         let core = core(&fake);

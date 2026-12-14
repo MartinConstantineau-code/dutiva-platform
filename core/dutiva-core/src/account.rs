@@ -730,13 +730,31 @@ impl Core {
             .map_err(|_| CoreError::Store("export".into()))
     }
 
+    /// A post-commit `delete_incomplete` means the auth account is already
+    /// gone and the server owns recovery. Keeping this device signed in
+    /// would leave a copy the member cannot use or retry, so wipe it before
+    /// returning the honest error. If the wipe itself fails, that failure is
+    /// what the caller sees instead.
+    pub(crate) fn finish_server_erasure<T>(&self, result: Result<T>) -> Result<T> {
+        match result {
+            Err(CoreError::Rejected(code)) if code == "delete_incomplete" => {
+                self.sign_out()?;
+                Err(CoreError::Rejected(code))
+            }
+            other => other,
+        }
+    }
+
     /// Erases the account: the server removes the member's media, every
     /// row and the account itself (`portal-account`); then this device
     /// forgets everything, as signing out does. Cannot be undone.
     ///
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for another product; the online
-    /// errors, and then nothing here is forgotten.
+    /// errors; except for `Rejected("delete_incomplete")`, nothing here is
+    /// forgotten. That code is post-commit: the account is already gone,
+    /// server recovery owns the remaining storage, and this device is
+    /// wiped before the error is returned.
     pub(crate) fn delete_account(&self) -> Result<()> {
         #[cfg(feature = "trades")]
         if self.remote.domain() == "invest" {
@@ -745,14 +763,18 @@ impl Core {
             let body = json!({ "action": "delete-account" });
             let (status, answer) = self.account_call(|t, _| self.remote.invest_bot(t, &body))?;
             if !(200..300).contains(&status) {
-                return Err(CoreError::Rejected(
-                    answer["error"].as_str().unwrap_or("unknown").to_owned(),
-                ));
+                let code = answer["error"].as_str().unwrap_or("unknown").to_owned();
+                if code == "delete_incomplete" {
+                    self.sign_out()?;
+                }
+                return Err(CoreError::Rejected(code));
             }
             return self.sign_out();
         }
         wellness(self)?;
-        self.account_call(|t, _| self.remote.call_function(t, "portal-account", &json!({})))?;
+        let erased =
+            self.account_call(|t, _| self.remote.call_function(t, "portal-account", &json!({})));
+        self.finish_server_erasure(erased)?;
         self.sign_out()
     }
 }

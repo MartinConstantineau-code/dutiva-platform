@@ -1524,6 +1524,19 @@ void main() {
       expect(text(OpsCommon.signInTitle), findsOneWidget);
     });
 
+    testWidgets('incomplete account deletion signs out and says the server is finishing', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester, size: laptop);
+      core.deleteIncomplete = true;
+      await tap(tester, 'open-settings');
+      await tap(tester, 'delete-account');
+      await tap(tester, 'delete-account-confirm');
+      expect(core.accountDeleted, isTrue);
+      expect(text(OpsCommon.signInTitle), findsOneWidget);
+      expect(find.text(ErasureText.serverFinishing.en), findsOneWidget);
+    });
+
     testWidgets('language and theme change at once and are kept', (tester) async {
       final kept = <String, String?>{};
       final prefs = Prefs(write: (k, v) async => kept[k] = v);
@@ -1537,6 +1550,23 @@ void main() {
       await tester.pumpAndSettle();
       expect(kept, {'ops.language': 'fr', 'ops.theme': 'dark'});
     });
+  });
+
+  test('incomplete account deletion signs the workspace out and stays an error', () async {
+    final core = FakeCore(signedIn: 'ada@maple.ca', organization: 'Maple Works')
+      ..deleteIncomplete = true;
+    final workspace = Workspace(core);
+    await workspace.load();
+
+    Object? failure;
+    try {
+      await workspace.deleteAccount();
+    } on Failure catch (f) {
+      failure = f;
+    }
+    expect((failure as Failure?)?.code, 'delete_incomplete');
+    expect(workspace.email, isNull);
+    expect(workspace.stage, Stage.signedOut);
   });
 
   group('the catalogue', () {

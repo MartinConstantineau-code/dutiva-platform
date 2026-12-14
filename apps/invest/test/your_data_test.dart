@@ -2,6 +2,7 @@
 // erasing the account after the platform's question, then sign-in again.
 
 import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_invest/book.dart';
 import 'package:dutiva_invest/strings.dart';
 import 'package:dutiva_invest/your_data.dart';
@@ -37,6 +38,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(saved.single.$1, contains('invest_orders'));
     expect(saved.single.$2, matches(RegExp(r'^dutiva-invest-export-\d{4}-\d{2}-\d{2}\.json$')));
+  });
+
+  testWidgets('incomplete erasure signs out and says the server is finishing', (tester) async {
+    final core = FakeCore()..deleteIncomplete = true;
+    await pumpApp(tester, core: core);
+    await openYou(tester);
+    await tap(tester, find.byKey(const ValueKey('erase')));
+    await tester.tap(find.text(S.eraseConfirm.en));
+    await tester.pumpAndSettle();
+    expect(core.erased, isTrue);
+    expect(find.byKey(const ValueKey('erase')), findsNothing);
+    expect(find.text(ErasureText.serverFinishing.en), findsOneWidget);
   });
 
   testWidgets('erasing asks first, then the app returns to sign-in (French)', (tester) async {

@@ -1630,6 +1630,20 @@ mod tests {
     }
 
     #[test]
+    fn an_incomplete_candidate_erasure_wipes_the_device_without_claiming_success() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.careers().careers_save_profile(me()).unwrap();
+        fake.0.lock().unwrap().delete_account_refusal = Some("delete_incomplete".into());
+        assert!(matches!(
+            core.careers().careers_delete_account(),
+            Err(CoreError::Rejected(why)) if why == "delete_incomplete"
+        ));
+        assert_eq!(core.signed_in_email().unwrap(), None);
+        assert_eq!(core.db().careers_all(Kind::Profile).unwrap().len(), 0);
+    }
+
+    #[test]
     fn a_refused_application_keeps_its_reason() {
         let fake = Fake::default();
         seed_postings(&fake);

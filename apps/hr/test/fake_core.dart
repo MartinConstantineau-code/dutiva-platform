@@ -1021,6 +1021,8 @@ class FakeCore implements CorePort {
     );
   }
 
+  bool deleteIncomplete = false;
+
   @override
   Future<void> deleteAccount() async {
     asked.add('delete account');
@@ -1029,6 +1031,9 @@ class FakeCore implements CorePort {
     _people.clear();
     _cases.clear();
     _notes.clear();
+    if (deleteIncomplete) {
+      throw const Failure(kind: FailureKind.rejected, code: 'delete_incomplete');
+    }
   }
 
   @override

@@ -26,6 +26,7 @@ abstract final class Feel {
 /// The words for a failure: the core's rule by its code, else plainly.
 Msg failureWords(Failure f) => switch (f.kind) {
   FailureKind.invalidPress => PressRules.codes[f.code] ?? PressCommon.failed,
+  FailureKind.rejected when f.code == 'delete_incomplete' => ErasureText.serverFinishing,
   FailureKind.offline => PressCommon.offline,
   _ => PressCommon.failed,
 };

@@ -1780,7 +1780,10 @@ impl OpsCoreRef<'_> {
     ///
     /// # Errors
     /// `InvalidOps("last_owner")`; `InvalidOps("not_ops")`; `Offline`,
-    /// `SignedOut`, `Rejected`, and then nothing here is forgotten.
+    /// `SignedOut`, `Rejected`; except for `Rejected("delete_incomplete")`,
+    /// nothing here is forgotten. That code is post-commit: the account is
+    /// already gone, server recovery owns the remaining storage, and this
+    /// device is wiped before the error is returned.
     pub(crate) fn ops_delete_account(&self) -> Result<Vec<String>> {
         self.ops_product()?;
         let answer = match self.ops_ai_call(&json!({ "kind": "delete-account" })) {
@@ -1789,6 +1792,10 @@ impl OpsCoreRef<'_> {
                 // teams; reading them here makes the blockers the same.
                 let _ = self.ops_door();
                 return Err(invalid("last_owner"));
+            }
+            Err(CoreError::Rejected(c)) if c == "delete_incomplete" => {
+                self.sign_out()?;
+                return Err(CoreError::Rejected(c));
             }
             other => other?,
         };
@@ -2515,6 +2522,18 @@ mod tests {
         let body = s.ai.last().unwrap();
         assert_eq!(body["kind"], json!("delete-account"));
         assert!(body.get("org_id").is_none(), "no organization is named");
+    }
+
+    #[test]
+    fn an_incomplete_ops_erasure_wipes_the_device_without_claiming_success() {
+        let fake = Fake::default();
+        let (core, _) = org(&fake);
+        fake.0.lock().unwrap().delete_account_refusal = Some("delete_incomplete".into());
+        assert!(matches!(
+            core.ops().ops_delete_account(),
+            Err(CoreError::Rejected(why)) if why == "delete_incomplete"
+        ));
+        assert_eq!(core.signed_in_email().unwrap(), None);
     }
 
     #[test]

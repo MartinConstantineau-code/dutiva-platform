@@ -3098,6 +3098,8 @@ pub(crate) mod testkit {
         pub helm_messages: Vec<Value>,
         /// A confirm that fails with this database code.
         pub helm_fail: Option<String>,
+        /// The next account deletion's refusal.
+        pub delete_account_refusal: Option<String>,
         /// Closing organizations and their purge time.
         pub closing: BTreeMap<String, String>,
     }
@@ -3178,6 +3180,9 @@ pub(crate) mod testkit {
             self.ai.push(body.clone());
             let kind = body["kind"].as_str().unwrap_or_default().to_owned();
             if kind == "delete-account" {
+                if let Some(code) = self.delete_account_refusal.take() {
+                    return Err(CoreError::Rejected(code));
+                }
                 let mine: Vec<Value> = self
                     .tables
                     .get("organization_members")

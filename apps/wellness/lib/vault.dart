@@ -146,7 +146,16 @@ class Vault extends ChangeNotifier {
 
   /// Erases the account on the server; then this device forgets it all.
   Future<void> deleteAccount() async {
-    await _core.deleteAccount();
+    try {
+      await _core.deleteAccount();
+    } on Failure catch (f) {
+      if (f.code == 'delete_incomplete') await _afterAccountErasure();
+      rethrow;
+    }
+    await _afterAccountErasure();
+  }
+
+  Future<void> _afterAccountErasure() async {
     try {
       await nativePush?.forgetLocal();
     } finally {

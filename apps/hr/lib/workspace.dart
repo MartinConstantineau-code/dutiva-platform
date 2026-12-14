@@ -336,9 +336,15 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   /// Deletes the member's account online, then wipes this device. Throws
   /// the core's [Failure] (`last_owner` while one open organization has no
-  /// other active owner).
+  /// other active owner); post-commit `delete_incomplete` wipes too because
+  /// the account is already closed.
   Future<void> deleteAccount() async {
-    await core.deleteAccount();
+    try {
+      await core.deleteAccount();
+    } on Failure catch (f) {
+      if (f.code == 'delete_incomplete') _signedOut();
+      rethrow;
+    }
     _signedOut();
   }
 

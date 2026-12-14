@@ -12,7 +12,8 @@
 // - the words every app shares for carrying a memory (`CarryText`), for
 //   how much an assistant may do (`AgentText`, ADR-0034), for a window
 //   of any size (`FrameText`, `LockText`) and for installing an app from
-//   the browser (`InstallText`);
+//   the browser (`InstallText`), and for server-owned erasure recovery
+//   (`ErasureText`);
 // - Wellness's own `strings.dart`;
 // - all of HR's catalogue (`HrCommon`, `HrEstimates`, `HrAccess`,
 //   `HrRecords`, `HrCompliance`): it mixes strings
@@ -55,6 +56,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/memory_model.dart',
   'packages/dutiva_l10n/lib/src/quick_reply.dart',
   'packages/dutiva_l10n/lib/src/access.dart',
+  'packages/dutiva_l10n/lib/src/erasure.dart',
   'packages/dutiva_l10n/lib/src/conversation.dart',
   'packages/dutiva_l10n/lib/src/frame.dart',
   'packages/dutiva_l10n/lib/src/install.dart',

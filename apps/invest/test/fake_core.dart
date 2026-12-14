@@ -2418,6 +2418,7 @@ class FakeCore implements CorePort {
   // ── your data ────────────────────────────────────────────────────────
 
   bool erased = false;
+  bool deleteIncomplete = false;
 
   @override
   Future<String> exportData() async => '{"sync":"complete","invest_orders":[]}';
@@ -2427,6 +2428,9 @@ class FakeCore implements CorePort {
     await _online();
     erased = true;
     email = null;
+    if (deleteIncomplete) {
+      throw const Failure(kind: FailureKind.rejected, code: 'delete_incomplete');
+    }
   }
 
   // ── Tally's suggestions (ADR-0034): the queue is the shared stand-in;

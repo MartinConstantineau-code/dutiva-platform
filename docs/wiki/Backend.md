@@ -116,6 +116,18 @@ its chat attachment rows are metadata only and cascade in that same
 transaction. A future byte-storage migration must add its erasure rule in
 that migration rather than treating storage as a best-effort side effect.
 
+## Native handling of incomplete erasure
+
+The products above use `delete_incomplete` only after the auth-account
+transaction has committed. The core therefore treats that code as terminal
+account closure, not as a retryable refusal: it wipes the device first and
+then returns `Rejected("delete_incomplete")` so the app can say what is
+still unfinished. The apps show the shared bilingual `ErasureText.serverFinishing`
+message: the account is closed, some server files still need deletion, and
+the member does not need to try again. The core never turns that state into
+success; a pre-commit refusal still leaves the device signed in and its
+local records intact.
+
 ## What the core calls (Invest)
 
 All through `core/dutiva-core/src/supabase.rs`
@@ -253,9 +265,9 @@ database locks. A failure is `delete_incomplete` with
 post-delete access-token window; each receipt is deleted only after a final
 empty sweep once that window closes. Organization-owned operational free text follows
 the separate legal-retention decision. The native core calls it through
-`hr_delete_account`
-or `careers_delete_account`, then signs out and wipes the device only after
-server success.
+`hr_delete_account` or `careers_delete_account`; on success, and on the
+post-commit `delete_incomplete` state described above, it signs out and
+wipes the device.
 
 The 44 legacy Invest/Wellness/PR tables retired by migration 0263 remain
 residue, not product storage. Migration `0278_retired_portal_boundary.sql`

@@ -267,12 +267,17 @@ class FakeCore implements CorePort {
 
   @override
   Future<String> exportJson() async => '{"product": "Dutiva Careers"}';
+  bool deleteIncomplete = false;
+
   @override
   Future<void> deleteAccount() async {
     asked.add('delete account');
     signedIn = null;
     me = null;
     apps.clear();
+    if (deleteIncomplete) {
+      throw const Failure(kind: FailureKind.rejected, code: 'delete_incomplete');
+    }
   }
 
   @override

@@ -501,6 +501,19 @@ void main() {
       expect(find.text(PressCommon.signInTitle.en), findsOneWidget);
     });
 
+    testWidgets('incomplete account deletion signs out and says the server is finishing', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester);
+      core.deleteIncomplete = true;
+      await tap(tester, 'open-settings');
+      await tap(tester, 'delete-account');
+      await tap(tester, 'delete-account-confirm');
+      expect(core.signedIn, isNull);
+      expect(find.text(PressCommon.signInTitle.en), findsOneWidget);
+      expect(find.text(ErasureText.serverFinishing.en), findsOneWidget);
+    });
+
     testWidgets('the owner closes the organization by typed name, then keeps it', (tester) async {
       final core = await pumpApp(tester);
       await tap(tester, 'open-settings');

@@ -5535,6 +5535,25 @@ mod tests {
         assert_eq!(core.signed_in_email().unwrap(), None);
     }
 
+    #[cfg(all(feature = "journal", feature = "trades"))]
+    #[test]
+    fn an_incomplete_invest_erasure_wipes_the_device_without_claiming_success() {
+        let (core, fake) = signed_in();
+        fake.bot_answers.lock().unwrap().push((
+            502,
+            serde_json::json!({
+                "error": "delete_incomplete",
+                "accountDeleted": true,
+                "recovery": "server_cleanup_scheduled"
+            }),
+        ));
+        assert!(matches!(
+            core.delete_account(),
+            Err(CoreError::Rejected(why)) if why == "delete_incomplete"
+        ));
+        assert_eq!(core.signed_in_email().unwrap(), None);
+    }
+
     #[cfg(feature = "charter")]
     #[test]
     fn the_charter_is_read_on_sync_and_its_writes_go_through_the_server() {

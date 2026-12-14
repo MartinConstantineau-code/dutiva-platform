@@ -450,13 +450,20 @@ impl CareersCoreRef<'_> {
     ///
     /// # Errors
     /// `InvalidCareers` (`last_owner`); `InvalidCareers("not_careers")`;
-    /// `Offline`, `SignedOut`, `Rejected`, and then nothing here is
-    /// forgotten.
+    /// `Offline`, `SignedOut`, `Rejected`; except for
+    /// `Rejected("delete_incomplete")`, nothing here is forgotten. That
+    /// code is post-commit: the account is already gone, server recovery
+    /// owns the remaining storage, and this device is wiped before the
+    /// error is returned.
     pub(crate) fn careers_delete_account(&self) -> Result<()> {
         self.careers_product()?;
         if let Err(e) = self.careers_call("delete-personal-account", &json!({})) {
             return match e {
                 CoreError::Rejected(c) if c == "last_owner" => Err(invalid("last_owner")),
+                CoreError::Rejected(c) if c == "delete_incomplete" => {
+                    self.sign_out()?;
+                    Err(CoreError::Rejected(c))
+                }
                 other => Err(other),
             };
         }

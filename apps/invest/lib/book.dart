@@ -471,7 +471,16 @@ class Book extends ChangeNotifier implements AssistantHost {
 
   /// Erases the account on the server, then this device forgets it all.
   Future<void> deleteAccount() async {
-    await _core.deleteAccount();
+    try {
+      await _core.deleteAccount();
+    } on Failure catch (f) {
+      if (f.code == 'delete_incomplete') await _forgetAccount();
+      rethrow;
+    }
+    await _forgetAccount();
+  }
+
+  Future<void> _forgetAccount() async {
     email = null;
     syncFailure = null;
     await _reload();

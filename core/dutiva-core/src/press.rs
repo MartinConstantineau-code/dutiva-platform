@@ -1525,19 +1525,29 @@ impl PressCoreRef<'_> {
     /// organization that still has other members.
     ///
     /// # Errors
-    /// `InvalidPress` (`last_owner`); `Offline`, `SignedOut`, `Rejected`,
-    /// and then nothing here is forgotten.
+    /// `InvalidPress` (`last_owner`); `Offline`, `SignedOut`, `Rejected`;
+    /// except for `Rejected("delete_incomplete")`, nothing here is
+    /// forgotten. That code is post-commit: the account is already gone,
+    /// server recovery owns the remaining storage, and this device is
+    /// wiped before the error is returned.
     pub(crate) fn press_delete_account(&self) -> Result<()> {
         self.press_product()?;
         let mut session = self.fresh_session()?;
         let body = json!({ "kind": "delete-account" });
-        self.press_call(&mut session, |t| {
+        let erased = self.press_call(&mut session, |t| {
             self.remote.call_function(t, "press-ai", &body)
-        })
-        .map_err(|e| match e {
-            CoreError::Rejected(code) if code == "last_owner" => invalid("last_owner"),
-            other => other,
-        })?;
+        });
+        match erased {
+            Err(CoreError::Rejected(code)) if code == "last_owner" => {
+                return Err(invalid("last_owner"));
+            }
+            Err(CoreError::Rejected(why)) if why == "delete_incomplete" => {
+                self.core.sign_out()?;
+                return Err(CoreError::Rejected(why));
+            }
+            Err(other) => return Err(other),
+            Ok(_) => {}
+        }
         self.core.sign_out()
     }
 
@@ -4195,6 +4205,18 @@ mod tests {
         ));
         assert!(core.signed_in_email().unwrap().is_some());
         core.press().press_delete_account().unwrap();
+        assert_eq!(core.signed_in_email().unwrap(), None);
+    }
+
+    #[test]
+    fn an_incomplete_press_erasure_wipes_the_device_without_claiming_success() {
+        let fake = Fake::default();
+        let (core, _) = desk(&fake);
+        fake.0.lock().unwrap().delete_account_refusal = Some("delete_incomplete".into());
+        assert!(matches!(
+            core.press().press_delete_account(),
+            Err(CoreError::Rejected(why)) if why == "delete_incomplete"
+        ));
         assert_eq!(core.signed_in_email().unwrap(), None);
     }
 

@@ -50,6 +50,7 @@ abstract final class Feel {
 /// The words for a failure: the core's rule by its code, else plainly.
 Msg failureWords(Failure f) => switch (f.kind) {
   FailureKind.invalidOps => OpsRules.codes[f.code] ?? OpsCommon.failed,
+  FailureKind.rejected when f.code == 'delete_incomplete' => ErasureText.serverFinishing,
   FailureKind.offline => OpsCommon.offline,
   _ => OpsCommon.failed,
 };

@@ -35,6 +35,7 @@ Uri? safeHttpsUri(String raw) {
 Msg failureWords(Failure f) => switch (f.kind) {
   FailureKind.invalidCareers => CareersRules.codes[f.code] ?? CareersCommon.failed,
   FailureKind.rejected when f.code == 'daily_limit' => CareersClaire.errLimit,
+  FailureKind.rejected when f.code == 'delete_incomplete' => ErasureText.serverFinishing,
   FailureKind.rejected => CareersRules.codes[f.code] ?? CareersCommon.failed,
   FailureKind.offline => CareersCommon.offline,
   _ => CareersCommon.failed,

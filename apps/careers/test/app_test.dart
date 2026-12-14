@@ -621,6 +621,21 @@ void main() {
     expect(find.text(CareersCommon.signInTitle.en), findsOneWidget);
   });
 
+  testWidgets('incomplete account deletion signs out and says the server is finishing', (
+    tester,
+  ) async {
+    final c = FakeCore(signedIn: 'jane@example.com')..deleteIncomplete = true;
+    withProfile(c);
+    await pumpApp(tester, core: c);
+    await goTo(tester, CareersCommon.profile);
+    await tap(tester, 'open-settings');
+    await tap(tester, 'delete-account');
+    await tap(tester, 'confirm-yes');
+    expect(c.asked, contains('delete account'));
+    expect(find.text(CareersCommon.signInTitle.en), findsOneWidget);
+    expect(find.text(ErasureText.serverFinishing.en), findsOneWidget);
+  });
+
   testWidgets('offline, the board still opens from the device, quietly said (fr, dark)', (
     tester,
   ) async {
