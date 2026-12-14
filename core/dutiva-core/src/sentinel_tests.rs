@@ -29,6 +29,8 @@ struct Server {
     writes: Vec<(String, String, Value)>,
     /// Every function called: its name and body.
     calls: Vec<(String, Value)>,
+    /// Admit a risk accept, then lose its response once.
+    drop_risk_accept_response: bool,
 }
 
 #[derive(Clone, Default)]
@@ -123,6 +125,34 @@ impl Remote for Fake {
                 let name = args["p_name"].as_str().unwrap().to_owned();
                 s.orgs.push((id.clone(), name, "owner".into(), 1));
                 Ok(json!({"id": id}))
+            }
+            "sentinel_admit_risk_accept" => {
+                let org = args["p_org"].as_str().unwrap_or_default();
+                let op = args["p_operation_id"].as_str().unwrap_or_default();
+                let role = s.orgs.iter().find(|o| o.0 == org).map(|o| o.2.as_str());
+                if !matches!(role, Some("owner" | "admin")) {
+                    return Ok(json!({"error": "admin_only"}));
+                }
+                let row = json!({
+                    "id": op,
+                    "organization_id": org,
+                    "finding_id": args["p_finding_id"],
+                    "reason": args["p_reason"],
+                    "expires_at": args["p_expires_at"],
+                });
+                let rows = s.tables.entry("sentinel_risk_accepts".into()).or_default();
+                if let Some(existing) = rows.get(op) {
+                    if existing == &row {
+                        return Ok(json!({"ok": true, "replayed": true}));
+                    }
+                    return Ok(json!({"error": "key_conflict"}));
+                }
+                rows.insert(op.to_owned(), row);
+                if s.drop_risk_accept_response {
+                    s.drop_risk_accept_response = false;
+                    return Err(CoreError::Offline);
+                }
+                Ok(json!({"ok": true, "replayed": false}))
             }
             "sentinel_leave_org" => {
                 let id = args["p_org"].as_str().unwrap();
@@ -946,11 +976,11 @@ fn a_risk_accept_is_an_admins_within_a_year_and_dismisses_its_finding() {
     writes(&fake);
     core.sync().unwrap();
     let w = writes(&fake);
-    let (method, table, row) = w.iter().find(|w| w.1 == "sentinel_risk_accepts").unwrap();
-    assert_eq!(
-        (method.as_str(), table.as_str()),
-        ("insert", "sentinel_risk_accepts")
-    );
+    let calls = fake.0.lock().unwrap().calls.clone();
+    let (_, row) = calls
+        .iter()
+        .find(|(name, _)| name == "sentinel_admit_risk_accept")
+        .unwrap();
     let mut keys: Vec<&str> = row
         .as_object()
         .unwrap()
@@ -961,11 +991,11 @@ fn a_risk_accept_is_an_admins_within_a_year_and_dismisses_its_finding() {
     assert_eq!(
         keys,
         [
-            "expires_at",
-            "finding_id",
-            "id",
-            "organization_id",
-            "reason"
+            "p_expires_at",
+            "p_finding_id",
+            "p_operation_id",
+            "p_org",
+            "p_reason"
         ]
     );
     assert!(
@@ -977,6 +1007,35 @@ fn a_risk_accept_is_an_admins_within_a_year_and_dismisses_its_finding() {
         refused(core.sentinel().sentinel_revoke_risk_accept(&ra)),
         "revoked"
     );
+}
+
+#[test]
+fn a_lost_risk_accept_response_replays_the_same_admission() {
+    let (fake, core, org) = member("owner");
+    let f = finding(&fake, &core, &org, "new", "high");
+    let expires = rfc3339(OffsetDateTime::now_utc() + Duration::days(30));
+    let ra = core
+        .sentinel()
+        .sentinel_accept_risk(&f, "Legacy device, isolated VLAN", &expires)
+        .unwrap();
+    fake.0.lock().unwrap().drop_risk_accept_response = true;
+
+    assert!(matches!(core.sync(), Err(CoreError::Offline)));
+    let state = core.sentinel().sentinel_risk_accepts().unwrap();
+    assert!(state.iter().find(|r| r.id == ra).unwrap().sync.pending);
+    core.sync().unwrap();
+
+    let calls = fake.0.lock().unwrap().calls.clone();
+    let admissions: Vec<_> = calls
+        .iter()
+        .filter(|(name, _)| name == "sentinel_admit_risk_accept")
+        .collect();
+    assert_eq!(admissions.len(), 2);
+    let rows = &fake.0.lock().unwrap().tables["sentinel_risk_accepts"];
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[&ra]["reason"], json!("Legacy device, isolated VLAN"));
+    let state = core.sentinel().sentinel_risk_accepts().unwrap();
+    assert!(!state.iter().find(|r| r.id == ra).unwrap().sync.pending);
 }
 
 #[test]

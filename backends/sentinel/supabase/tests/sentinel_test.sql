@@ -17,9 +17,10 @@ create schema auth;
 create schema extensions;
 create extension pgcrypto with schema extensions;
 create table auth.users (id uuid primary key, email text);
-create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-create function auth.role() returns text language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), 'anon') $$;
-create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+create function auth.jwt_claims() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $$;
+create function auth.uid() returns uuid language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''), nullif(auth.jwt_claims() ->> 'sub', ''))::uuid $$;
+create function auth.role() returns text language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.role', true), ''), nullif(auth.jwt_claims() ->> 'role', ''), 'anon') $$;
+create function auth.jwt() returns jsonb language sql stable as $$ select auth.jwt_claims() || jsonb_strip_nulls(jsonb_build_object('sub', current_setting('request.jwt.claim.sub', true), 'role', current_setting('request.jwt.claim.role', true))) $$;
 grant usage on schema public, auth, extensions to anon, authenticated, service_role;
 grant execute on all functions in schema auth to anon, authenticated, service_role;
 grant execute on all functions in schema extensions to anon, authenticated, service_role;
@@ -48,6 +49,7 @@ alter default privileges in schema public grant all on functions to anon, authen
 \ir ../migrations/0018_managed_enrollment.sql
 \ir ../migrations/0019_managed_plan_approval_authority.sql
 \ir ../migrations/0020_managed_erasure.sql
+\ir ../migrations/0021_risk_accept_operation_admission.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -350,14 +352,77 @@ select pg_temp.eq(pg_temp.attempt(format(
 select pg_temp.as_user(:'adam');
 select pg_temp.eq(pg_temp.refused(format(
   'insert into public.sentinel_risk_accepts (organization_id, finding_id, reason, expires_at) values (%L, %L, ''x'', now() + interval ''400 days'')', :'maple', :'f2'),
-  'bad_expiry'), 'refused', 'a risk-accept lasts a year at most');
+  'bad_expiry'), 'refused', 'a direct legacy risk-accept still lasts a year at most');
 select pg_temp.eq(pg_temp.refused(format(
   'insert into public.sentinel_risk_accepts (organization_id, finding_id, reason, expires_at) values (%L, %L, ''x'', now() + interval ''30 days'')', :'maple', :'f1'),
-  'resolved'), 'refused', 'not on a resolved finding');
-insert into public.sentinel_risk_accepts (organization_id, finding_id, reason, expires_at)
-  values (:'maple', :'f2', 'Legacy device, isolated VLAN', now() + interval '90 days') returning id as ra \gset
+  'resolved'), 'refused', 'nor lands on a resolved finding');
+select pg_temp.eq(public.sentinel_admit_risk_accept(
+    :'maple', '66666666-6666-4666-8666-666666666660', :'f2', 'x', now() + interval '400 days') ->> 'error',
+  'bad_expiry', 'a risk-accept lasts a year at most');
+select pg_temp.eq(public.sentinel_admit_risk_accept(
+    :'maple', '66666666-6666-4666-8666-666666666661', :'f1', 'x', now() + interval '30 days') ->> 'error',
+  'resolved', 'not on a resolved finding');
+create temp table risk_admission_input as
+select '66666666-6666-4666-8666-666666666662'::uuid as operation_id,
+       clock_timestamp() + interval '90 days' as expires_at;
+create temp table risk_admission_result as
+select public.sentinel_admit_risk_accept(
+  :'maple', (select operation_id from risk_admission_input), :'f2',
+  'Legacy device, isolated VLAN', (select expires_at from risk_admission_input)) as result;
+select pg_temp.eq((select result ->> 'error' from risk_admission_result), null::text,
+  'the admission is accepted');
+select (result ->> 'risk_accept_id')::uuid as ra from risk_admission_result \gset
 select pg_temp.eq((select status || ':' || (risk_accept_id = :'ra')::text from public.sentinel_findings where id = :'f2'),
   'dismissed:true', 'the accept dismisses the finding');
+create temp table risk_admission_replay as
+select public.sentinel_admit_risk_accept(
+  :'maple', (select operation_id from risk_admission_input), :'f2',
+  'Legacy device, isolated VLAN', (select expires_at from risk_admission_input)) as result;
+select pg_temp.eq((select (result ->> 'replayed')::boolean from risk_admission_replay), true,
+  'an exact retry replays without a second mutation');
+select pg_temp.eq((select count(*)::int from public.sentinel_risk_accepts where id = :'ra'), 1,
+  'and the row exists once');
+reset role;
+select pg_temp.eq((select count(*)::int from public.sentinel_risk_accept_operations where operation_id = :'ra'), 1,
+  'with one durable receipt');
+set role authenticated;
+select pg_temp.as_user(:'adam');
+select pg_temp.eq(public.sentinel_admit_risk_accept(
+    :'maple', (select operation_id from risk_admission_input), :'f2',
+    'Different words', (select expires_at from risk_admission_input)) ->> 'error',
+  'key_conflict', 'the same operation cannot carry different facts');
+reset role;
+select pg_temp.as_user('');
+update public.sentinel_findings set status = 'resolved', resolved_at = now() where id = :'f2';
+set role authenticated;
+select pg_temp.as_user(:'adam');
+create temp table risk_replay_after_resolution as
+select public.sentinel_admit_risk_accept(
+  :'maple', (select operation_id from risk_admission_input), :'f2',
+  'Legacy device, isolated VLAN', (select expires_at from risk_admission_input)) as result;
+select pg_temp.eq((select (result ->> 'replayed')::boolean from risk_replay_after_resolution), true,
+  'a later resolution does not erase an already admitted operation');
+drop table risk_replay_after_resolution;
+drop table risk_admission_replay;
+drop table risk_admission_result;
+drop table risk_admission_input;
+
+-- A pre-RPC client row is receipted too, so an updated client can reconcile
+-- its exact retry instead of treating the first write as lost forever.
+create temp table legacy_risk_input as
+select '66666666-6666-4666-8666-666666666663'::uuid as operation_id,
+       clock_timestamp() + interval '30 days' as expires_at;
+insert into public.sentinel_risk_accepts (id, organization_id, finding_id, reason, expires_at)
+select (select operation_id from legacy_risk_input), :'maple', :'f3',
+       'Legacy direct insert', (select expires_at from legacy_risk_input);
+create temp table legacy_risk_replay as
+select public.sentinel_admit_risk_accept(
+  :'maple', (select operation_id from legacy_risk_input), :'f3',
+  'Legacy direct insert', (select expires_at from legacy_risk_input)) as result;
+select pg_temp.eq((select (result ->> 'replayed')::boolean from legacy_risk_replay), true,
+  'a legacy direct insert replays through the admission receipt');
+drop table legacy_risk_replay;
+drop table legacy_risk_input;
 select pg_temp.eq((select note || ':' || actor from public.sentinel_finding_events where finding_id = :'f2' and to_status = 'dismissed'),
   'risk_accepted:user', 'and says so in its history');
 select pg_temp.eq(pg_temp.refused(format(

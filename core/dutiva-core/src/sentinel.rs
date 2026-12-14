@@ -1596,23 +1596,44 @@ impl SentinelCoreRef<'_> {
                         .collect(),
                 )
             };
-            let sent = match kind.push() {
-                Push::Upsert(conflict, cols) => self.sentinel_call(session, |t| {
-                    self.remote
-                        .upsert_member_row(t, kind.table(), conflict, &only(cols))
-                }),
-                Push::Insert(cols) => self.sentinel_call(session, |t| {
-                    self.remote.insert_member_row(t, kind.table(), &only(cols))
-                }),
-                Push::Patch(cols) => {
-                    let path = format!(
-                        "/rest/v1/{}?id=eq.{}&organization_id=eq.{org_id}",
-                        kind.table(),
-                        Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
-                    );
-                    self.sentinel_call(session, |t| self.remote.patch_rows(t, &path, &only(cols)))
+            let sent = if kind == Kind::RiskAccept {
+                let args = json!({
+                    "p_org": org,
+                    "p_operation_id": id,
+                    "p_finding_id": row["finding_id"],
+                    "p_reason": row["reason"],
+                    "p_expires_at": row["expires_at"],
+                });
+                match self.sentinel_call(session, |t| {
+                    self.remote.rpc(t, "sentinel_admit_risk_accept", &args)
+                }) {
+                    Ok(out) => match out.get("error").and_then(Value::as_str) {
+                        Some(code) => Err(CoreError::Rejected(code.into())),
+                        None => Ok(()),
+                    },
+                    Err(e) => Err(e),
                 }
-                Push::Never => Ok(()),
+            } else {
+                match kind.push() {
+                    Push::Upsert(conflict, cols) => self.sentinel_call(session, |t| {
+                        self.remote
+                            .upsert_member_row(t, kind.table(), conflict, &only(cols))
+                    }),
+                    Push::Insert(cols) => self.sentinel_call(session, |t| {
+                        self.remote.insert_member_row(t, kind.table(), &only(cols))
+                    }),
+                    Push::Patch(cols) => {
+                        let path = format!(
+                            "/rest/v1/{}?id=eq.{}&organization_id=eq.{org_id}",
+                            kind.table(),
+                            Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
+                        );
+                        self.sentinel_call(session, |t| {
+                            self.remote.patch_rows(t, &path, &only(cols))
+                        })
+                    }
+                    Push::Never => Ok(()),
+                }
             };
             let refused = match sent {
                 Ok(()) => None,

@@ -90,6 +90,20 @@ Older native clients can still read and write, but they do not provide the
 new conflict-safety guarantee until they run the release containing the
 server-ordered outbox.
 
+## Sentinel risk accepts
+
+A formal Sentinel risk accept is immutable once filed, so its locally
+minted row id is also its exact operation identity. The core sends it to
+`sentinel_admit_risk_accept`; the server checks owner/admin authority,
+locks the operation, writes the risk accept, its finding dismissal and a
+durable receipt in one transaction, and returns the existing receipt for
+an exact retry. Reusing the id with different facts is `key_conflict`.
+Receipt lookup happens before expiry or resolution checks, so a late
+retry still learns that the original operation succeeded. During client
+cutover a legacy direct insert remains admitted by the existing row
+security, but an insert trigger writes the same receipt, letting an
+updated client reconcile that row exactly.
+
 ## Cancelling a pending entry
 
 A member can take back an entry only while it has certainly never left
