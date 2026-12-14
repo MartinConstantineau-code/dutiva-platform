@@ -75,16 +75,22 @@ Future<T> openProductWebVault<T>({
   bool preserveDeviceCopy = false,
 }) async {
   final store = _vault(name);
-  if (!(await store.claim(takeOver).toDart).toDart) throw const VaultOpenElsewhere();
-  final key = (await store.key().toDart).toDart;
-  final saved = (await store.load().toDart)?.toDart;
-  if (saved != null && saved.isNotEmpty) {
-    await restore(dbPath, saved);
+  try {
+    if (!(await store.claim(takeOver).toDart).toDart) throw const VaultOpenElsewhere();
+    final key = (await store.key().toDart).toDart;
+    final saved = (await store.load().toDart)?.toDart;
+    if (saved != null && saved.isNotEmpty) {
+      await restore(dbPath, saved);
+    }
+    final core = await open(dbPath, key);
+    unawaited(store.persist().toDart);
+    _Keeper(core, store, snapshot, changes).start();
+    return core;
+  } on VaultOpenElsewhere {
+    rethrow;
+  } on Object catch (e) {
+    throw WebVaultOpenFailure(vaultName: name, cause: e);
   }
-  final core = await open(dbPath, key);
-  unawaited(store.persist().toDart);
-  _Keeper(core, store, snapshot, changes).start();
-  return core;
 }
 
 /// Opens the app in this window after [VaultOpenElsewhere]: the page

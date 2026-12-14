@@ -28,6 +28,20 @@ abstract final class FrameText {
   // [FR self-authored]
   static const settings = Msg('Settings', 'Paramètres');
 
+  /// Confirmed recovery when the browser's encrypted copy cannot open.
+  // [FR self-authored]
+  static const startFreshBrowser = Msg(
+    'Start fresh on this browser',
+    'Repartir à neuf sur ce navigateur',
+  );
+  // [FR self-authored]
+  static const startFreshBrowserBody = Msg(
+    'Starting fresh erases only this browser’s encrypted copy. Anything that has not reached the product’s server, or is kept only on this device, will be lost. You can then sign in or use the app again.',
+    'Repartir à neuf efface seulement la copie chiffrée de ce navigateur. Tout ce qui n’a pas atteint le serveur du produit, ou qui est conservé seulement sur cet appareil, sera perdu. Vous pourrez ensuite vous reconnecter ou utiliser l’application de nouveau.',
+  );
+  // [FR self-authored]
+  static const cancel = Msg('Cancel', 'Annuler');
+
   /// A browser vault write failed; the open tab still holds the changes.
   // [FR self-authored]
   static const browserCopyNotSaved = Msg(

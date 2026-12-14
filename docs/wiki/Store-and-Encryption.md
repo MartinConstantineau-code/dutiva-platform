@@ -139,11 +139,16 @@ store test `a_wrong_key_does_not_open_the_file` checks the file has no
 ### Snapshot and recovery safeguards
 
 A browser vault that cannot be opened is preserved, including unsynced changes;
-a reset must be explicitly confirmed. Native snapshot restore writes to a
-sibling temporary file, fsyncs it, publishes it without replacing an existing
-vault, and fsyncs the containing directory. Native snapshot export uses
-SQLite's online backup API so committed transactions stay atomic while WAL
-readers and writers continue; browser snapshot export still refuses an
-incomplete checkpoint. A failed browser save is retried and shown as a
-persistent bilingual warning until a write succeeds. These safeguards require
-native and browser regression execution before release.
+the shared browser opener marks that failure as a `WebVaultOpenFailure`
+carrying only the product vault name and diagnostic cause type. Each app then
+offers the shared bilingual "start fresh" recovery action, which erases only
+that browser's encrypted copy after explicit confirmation; it never resets
+automatically and never treats an unrelated startup failure as permission to
+erase. Native snapshot restore writes to a sibling temporary file, fsyncs it,
+publishes it without replacing an existing vault, and fsyncs the containing
+directory. Native snapshot export uses SQLite's online backup API so committed
+transactions stay atomic while WAL readers and writers continue; browser
+snapshot export still refuses an incomplete checkpoint. A failed browser save
+is retried and shown as a persistent bilingual warning until a write succeeds.
+These safeguards require native and browser regression execution before
+release.

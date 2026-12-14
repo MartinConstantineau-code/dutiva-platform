@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dutiva_careers/app.dart';
+import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure;
 import 'package:dutiva_careers/core_port.dart';
 import 'package:dutiva_careers/profile.dart' show resumePicker;
 import 'package:dutiva_careers/settings.dart' show saveExport;
@@ -207,6 +208,16 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('brand')), findsOneWidget);
+  });
+
+  testWidgets('an unreadable browser copy offers a confirmed fresh start', (tester) async {
+    final boot = Future<Workspace>.error(
+      WebVaultOpenFailure(vaultName: 'careers', cause: 'unreadable'),
+    )..ignore();
+    await tester.pumpWidget(CareersApp(boot: boot, prefs: Prefs()));
+    await tester.pumpAndSettle();
+    expect(find.text(CareersCommon.storeError.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
   });
 
   group('signing in', () {

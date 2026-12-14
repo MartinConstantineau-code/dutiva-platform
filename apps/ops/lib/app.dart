@@ -15,7 +15,13 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/ops.dart';
 import 'package:flutter/services.dart';
 import 'package:dutiva_web/browser_bar.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, VaultSaveWarning, takeOverVault;
+import 'package:dutiva_web/web_vault.dart'
+    show
+        VaultOpenElsewhere,
+        VaultRecoveryButton,
+        WebVaultOpenFailure,
+        VaultSaveWarning,
+        takeOverVault;
 import 'package:material_ui/material_ui.dart';
 
 import 'shell.dart';
@@ -219,6 +225,10 @@ class _OpsAppState extends State<OpsApp> {
             action: OpsCommon.useHere,
             onAction: _useHere,
           ),
+          WebVaultOpenFailure(:final vaultName) => _Message(
+            OpsCommon.storeError,
+            recovery: VaultRecoveryButton(vaultName: vaultName),
+          ),
           _ => const _Message(OpsCommon.storeError),
         };
       }
@@ -246,10 +256,11 @@ class _OpsAppState extends State<OpsApp> {
 void _useHere() => takeOverVault('ops');
 
 class _Message extends StatelessWidget {
-  const _Message(this.text, {this.action, this.onAction});
+  const _Message(this.text, {this.action, this.onAction, this.recovery});
   final Msg text;
   final Msg? action;
   final VoidCallback? onAction;
+  final Widget? recovery;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -269,6 +280,7 @@ class _Message extends StatelessWidget {
                   child: Text(context.t(a)),
                 ),
               ],
+              if (recovery case final r?) ...[const SizedBox(height: Space.lg), r],
             ],
           ),
         ),

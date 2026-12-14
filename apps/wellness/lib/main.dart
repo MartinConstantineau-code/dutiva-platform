@@ -9,7 +9,8 @@ import 'bubble_view.dart';
 
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' show PlatformDeviceAi, embeddingModels;
 import 'package:dutiva_web/browser_bar.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultSaveWarning;
+import 'package:dutiva_web/web_vault.dart'
+    show VaultRecoveryButton, VaultSaveWarning, WebVaultOpenFailure;
 
 import 'dart:math';
 
@@ -603,6 +604,11 @@ class _BootError extends StatelessWidget {
   const _BootError({required this.error});
   final Object error;
 
+  String? get vaultName => switch (error) {
+    WebVaultOpenFailure(:final vaultName) => vaultName,
+    _ => null,
+  };
+
   @override
   Widget build(BuildContext context) {
     final msg = switch (error) {
@@ -617,7 +623,18 @@ class _BootError extends StatelessWidget {
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(WellnessSpace.xl),
-            child: Text(context.t(msg), textAlign: TextAlign.center),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(context.t(msg), textAlign: TextAlign.center),
+                if (vaultName != null &&
+                    error is! _NotConfigured &&
+                    error is! VaultOpenElsewhere) ...[
+                  const SizedBox(height: WellnessSpace.xl),
+                  VaultRecoveryButton(vaultName: vaultName!),
+                ],
+              ],
+            ),
           ),
         ),
       ),

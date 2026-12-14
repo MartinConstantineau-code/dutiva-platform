@@ -16,6 +16,7 @@ import 'package:dutiva_wellness/hard_day_screen.dart';
 import 'package:dutiva_wellness/library_screen.dart';
 import 'package:dutiva_wellness/mira_bubble.dart';
 import 'package:dutiva_wellness/main.dart';
+import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure;
 import 'package:dutiva_wellness/mira_screen.dart';
 import 'package:dutiva_wellness/record_screen.dart';
 import 'package:dutiva_wellness/review_desk.dart';
@@ -211,6 +212,21 @@ Future<void> scrollCircles(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  testWidgets('an unreadable browser copy offers a confirmed fresh start', (tester) async {
+    final boot = Future<Vault>.error(
+      WebVaultOpenFailure(vaultName: 'wellness', cause: 'unreadable'),
+    )..ignore();
+    await tester.pumpWidget(
+      WellnessApp(
+        boot: boot,
+        prefs: Prefs(themeMode: ThemeMode.light, language: 'en', write: (_, _) async {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(S.errStore.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
+
   group('sign-in', () {
     testWidgets('back from the mail app with a stale keyboard height, the card still shows', (
       tester,

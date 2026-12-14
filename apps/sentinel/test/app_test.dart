@@ -7,7 +7,7 @@ import 'package:dutiva_sentinel/app.dart';
 import 'package:dutiva_sentinel/core_port.dart';
 import 'package:dutiva_sentinel/vigil.dart' show pickVigilFiles, vigilFilePicker;
 import 'package:dutiva_sentinel/workspace.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
+import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, WebVaultOpenFailure;
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -257,6 +257,16 @@ void main() {
       expect(find.text(SentinelCommon.openElsewhere.en), findsOneWidget);
       expect(find.byKey(const ValueKey('use-here')), findsOneWidget);
     });
+  });
+
+  testWidgets('an unreadable browser copy offers a confirmed fresh start', (tester) async {
+    final boot = Future<Workspace>.error(
+      WebVaultOpenFailure(vaultName: 'sentinel', cause: 'unreadable'),
+    )..ignore();
+    await tester.pumpWidget(SentinelApp(boot: boot, prefs: Prefs()));
+    await tester.pumpAndSettle();
+    expect(find.text(SentinelCommon.storeError.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
   });
 
   group('signing in and the door', () {

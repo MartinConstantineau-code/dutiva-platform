@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
 import 'package:dutiva_library/app.dart';
+import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure;
 import 'package:dutiva_library/device_state.dart';
 import 'package:dutiva_library/files.dart';
 import 'package:dutiva_library/ui.dart' show formatBytes, formatClock;
@@ -447,6 +448,16 @@ void main() {
       expect(p.core.pngPixels, isFalse);
     });
   }
+
+  testWidgets('an unreadable browser copy offers a confirmed fresh start', (tester) async {
+    final boot = Future<Workspace>.error(
+      WebVaultOpenFailure(vaultName: 'library', cause: 'unreadable'),
+    )..ignore();
+    await tester.pumpWidget(LibraryApp(boot: boot, prefs: Prefs()));
+    await tester.pumpAndSettle();
+    expect(find.text(LibraryCommon.storeError.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
+  });
 
   group('recompaction', () {
     late DateTime now;

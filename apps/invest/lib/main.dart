@@ -21,7 +21,7 @@ import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_web/browser_bar.dart';
 import 'package:dutiva_web/web_vault.dart'
-    show VaultOpenElsewhere, VaultSaveWarning, resetWebVault, takeOverVault;
+    show VaultOpenElsewhere, VaultSaveWarning, WebVaultOpenFailure, resetWebVault, takeOverVault;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -367,11 +367,12 @@ class _InvestAppState extends State<InvestApp> {
         if (snap.hasError) {
           // The failure's type and message only: never keys or book data.
           debugPrint('invest: startup failed: ${snap.error.runtimeType}: ${snap.error}');
-          return _BootError(
-            error: snap.error!,
-            resetDeviceCopy:
-                widget.resetDeviceCopy ?? (kIsWeb ? () => resetWebVault(webVaultName) : null),
-          );
+          final recovery = switch (snap.error) {
+            WebVaultOpenFailure(:final vaultName) =>
+              widget.resetDeviceCopy ?? () => resetWebVault(vaultName),
+            _ => widget.resetDeviceCopy,
+          };
+          return _BootError(error: snap.error!, resetDeviceCopy: recovery);
         }
         if (!snap.hasData) return const _Opening();
         return _Root(

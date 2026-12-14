@@ -8,7 +8,7 @@ import 'package:dutiva_ops/app.dart';
 import 'package:dutiva_ops/core_port.dart';
 import 'package:dutiva_ops/ui.dart' as ui;
 import 'package:dutiva_ops/workspace.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
+import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, WebVaultOpenFailure;
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -231,6 +231,15 @@ void main() {
       expect(text(OpsCommon.openElsewhere, french: true), findsOneWidget);
       expect(text(OpsCommon.useHere, french: true), findsOneWidget);
     });
+  });
+
+  testWidgets('an unreadable browser copy offers a confirmed fresh start', (tester) async {
+    final boot = Future<Workspace>.error(WebVaultOpenFailure(vaultName: 'ops', cause: 'unreadable'))
+      ..ignore();
+    await tester.pumpWidget(OpsApp(boot: boot, prefs: Prefs()));
+    await tester.pumpAndSettle();
+    expect(find.text(OpsCommon.storeError.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
   });
 
   group('signing in and the door', () {

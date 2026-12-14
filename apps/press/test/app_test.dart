@@ -11,7 +11,7 @@ import 'package:dutiva_press/paige.dart' as paige;
 import 'package:dutiva_press/settings.dart' as settings;
 import 'package:dutiva_press/workspace.dart';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
+import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, WebVaultOpenFailure;
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -156,6 +156,16 @@ void main() {
       expect(find.text(PressCommon.useHere.fr), findsOneWidget);
       expect(find.text(PressCommon.storeError.fr), findsNothing);
     });
+  });
+
+  testWidgets('an unreadable browser copy offers a confirmed fresh start', (tester) async {
+    final boot = Future<Workspace>.error(
+      WebVaultOpenFailure(vaultName: 'press', cause: 'unreadable'),
+    )..ignore();
+    await tester.pumpWidget(PressApp(boot: boot, prefs: Prefs()));
+    await tester.pumpAndSettle();
+    expect(find.text(PressCommon.storeError.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('start-fresh')), findsOneWidget);
   });
 
   group('signing in and the door', () {
