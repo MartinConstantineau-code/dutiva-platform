@@ -6,6 +6,8 @@
  *      another pass (crash/timeout recovery).
  *   2. Expiry sweep — held posts past holdExpireHours resolve 'expired'
  *      with a kind reason. Unreviewed never auto-publishes.
+ *   3. Erasure recovery — durable media cleanup receipts are retired
+ *      only after the member prefix is empty.
  *
  * Returns run stats; not member-callable.
  */
@@ -14,6 +16,7 @@ import { mergeThresholds, POLICY_VERSION } from '../_shared/policy.ts'
 import { judgeCheckin, judgeNote, judgePost, logEvent, crisisHeld } from '../_shared/moderate.ts'
 import { runBotSweep } from '../_shared/botSweep.ts'
 import { secretEquals } from '../_shared/secretEqual.ts'
+import { processWellnessErasureCleanups } from '../_shared/erasureCleanup.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
@@ -38,6 +41,14 @@ Deno.serve(async (req) => {
   }
 
   const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+  // Erasure receipts are time-sensitive privacy work. Finish any media
+  // cleanup the member-facing delete request could not, before the ordinary
+  // moderation sweep.
+  const erasure = await processWellnessErasureCleanups(db).catch(() => ({
+    pending: 0,
+    finished: 0,
+    failed: 1,
+  }))
   const { data: policyRow } = await db
     .from('moderation_policies')
     .select('thresholds')
@@ -320,5 +331,5 @@ Deno.serve(async (req) => {
   // — same screen+judge pipeline, logged as actor 'bot'.
   const bots = await runBotSweep(db)
 
-  return json({ ok: true, ...stats, bots, policyVersion: POLICY_VERSION })
+  return json({ ok: true, ...stats, erasure, bots, policyVersion: POLICY_VERSION })
 })

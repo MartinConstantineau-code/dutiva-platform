@@ -159,6 +159,25 @@ try {
     process.stdout.write(`running ${f}\n`)
     psql(join(testDir, f))
   }
+  // A writer in another database session commits while erasure is waiting
+  // for the journal table lock. The purge must include that row: the race
+  // is exactly the old gap between the row purge and the auth-user delete.
+  psql(join(testsDir, 'erasure_race_setup.sql'))
+  const eraseWriter = psqlFileAsync(join(testsDir, 'erasure_race_writer.sql'))
+  await wait(150)
+  const eraseResult = psqlFileAsync(join(testsDir, 'erasure_race_erase.sql'))
+  await Promise.all([eraseWriter, eraseResult])
+  const eraseRemaining = psqlQuiet(
+    "select (select count(*) from public.portal_journal_entries " +
+      "where user_id = '00000000-0000-4000-8000-00000000e711') || '|' || " +
+      "(select count(*) from auth.users where id = '00000000-0000-4000-8000-00000000e711') || '|' || " +
+      "(select count(*) from public.portal_erasure_cleanups where erased_user_id = '00000000-0000-4000-8000-00000000e711')",
+  )
+  if (eraseRemaining !== '0|0|1') {
+    throw new Error(`atomic erasure race failed: ${eraseRemaining}`)
+  }
+  process.stdout.write('atomic erasure concurrency passed\n')
+
   // Two independent database sessions race the same positive grant. The
   // account/row locks serialize them; the second observes the advanced
   // revision and is recorded stale rather than restoring authorization.
