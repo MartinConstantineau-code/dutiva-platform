@@ -121,6 +121,12 @@ pub(crate) fn normalize_member_number(input: &str, fractional: bool) -> Option<S
 /// Parses a member-typed signed decimal after the shared grouping rules.
 /// Affixes such as `$` and `%` are the caller's domain and must be removed
 /// before this conversion.
+#[cfg(any(
+    feature = "checkups",
+    feature = "hr_workspace",
+    feature = "ops_workspace",
+    feature = "press_workspace"
+))]
 pub(crate) fn parse_member_decimal(input: &str) -> Option<Decimal> {
     Decimal::from_str(&normalize_member_number(input, true)?).ok()
 }
@@ -168,6 +174,12 @@ mod tests {
         assert!(parse_cash_amount("1000000001").is_err());
     }
 
+    #[cfg(any(
+        feature = "checkups",
+        feature = "hr_workspace",
+        feature = "ops_workspace",
+        feature = "press_workspace"
+    ))]
     #[test]
     fn member_decimals_are_signed_grouped_and_never_guessed() {
         assert_eq!(

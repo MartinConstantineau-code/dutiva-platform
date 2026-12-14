@@ -19,7 +19,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::error::{CoreError, Result};
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 49;
+const SCHEMA_VERSION: i64 = 50;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -165,6 +165,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0048_press_records_org_key.sql"),
     // 49 — durable client operation identities for server-ordered row sync
     include_str!("migrations/0049_row_sync_operation_ids.sql"),
+    // 50 — member-local journal days (journal.rs)
+    include_str!("migrations/0050_journal_local_days.sql"),
 ];
 
 /// An open, unlocked database.
@@ -255,6 +257,7 @@ impl Store {
         Ok(())
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn key_copy(&self) -> [u8; 32] {
         *self
             .key
