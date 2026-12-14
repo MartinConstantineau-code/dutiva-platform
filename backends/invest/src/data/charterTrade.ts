@@ -6,12 +6,13 @@
  * invest-bot's execute-order and the Trades page, so the flag the holder
  * sees and the gate the server applies never disagree.
  */
-import type { CharterLive } from "./charterLive.ts";
+import type { CharterLive, CharterLiveExact } from "./charterLive.ts";
 import type { CharterBody, CharterOverride, PlanBreak } from "./charterTypes.ts";
 import { firedPrecommitment } from "./charterEval.ts";
 import { sleeveOf, tierOf } from "./charterRules.ts";
 import { wordCount } from "./charterSign.ts";
 import { snapshotStale } from "./freshness.ts";
+import { decAdd, decCmp, decDiv, decimalText, decMul } from "./fx.ts";
 
 export { wordCount };
 
@@ -27,8 +28,8 @@ export interface TradeCheck {
   side: "buy" | "sell";
   symbol: string;
   /** What the trade moves, base currency — null when it can't be priced. */
-  valueBase: number | null;
-  live: CharterLive;
+  valueBase: string | null;
+  live: CharterLiveExact;
   drawdownPct: number | null;
 }
 
@@ -50,13 +51,17 @@ export function planBreaks(input: TradeCheck): PlanBreak[] {
   const held = live.positions
     .filter((p) => p.symbol.toUpperCase() === sym)
     // At cost: what was paid, not what it's worth now — drift is the market cap's job.
-    .reduce((s, p) => s + (p.costBase ?? p.valueBase ?? 0), 0);
-  if (input.valueBase !== null && input.valueBase > 0) {
+    .reduce((s, p) => decAdd(s, p.costBase ?? p.valueBase ?? "0"), "0");
+  if (input.valueBase !== null && decCmp(input.valueBase, "0") > 0) {
     // Cash is in the portfolio already, so a buy moves value, it doesn't add it.
-    const whole = live.portfolioValue ?? (live.investable ?? 0) + input.valueBase;
-    if (whole > 0) {
-      const afterPct = ((held + input.valueBase) / whole) * 100;
-      if (afterPct > limitPct) out.push({ key: "tier_cap", symbol: sym, tier, limitPct, afterPct });
+    const whole = live.portfolioValue ?? decAdd(live.investable ?? "0", input.valueBase);
+    if (decCmp(whole, "0") > 0) {
+      const after = decAdd(held, input.valueBase);
+      const afterPct = decMul(decDiv(after, whole), "100");
+      const limit = decimalText(limitPct);
+      if (limit !== null && decCmp(afterPct, limit) > 0) {
+        out.push({ key: "tier_cap", symbol: sym, tier, limitPct: limit, afterPct });
+      }
     }
   }
   const sleeve = sleeveOf(bet?.role);

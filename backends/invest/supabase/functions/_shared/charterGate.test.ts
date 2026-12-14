@@ -4,6 +4,7 @@ import { emptyCharterBody } from "../../../src/data/charterRules.ts";
 import type { CharterBody } from "../../../src/data/charterTypes.ts";
 import type { InvestThesis } from "../../../src/data/types.ts";
 import type { FxRates } from "../../../src/data/fx.ts";
+import type { MarkedPosition } from "../../../src/data/bookkeeping.ts";
 import { charterGate } from "./charterGate.ts";
 
 // A chainable stand-in for the PostgREST builder: filters collect on the
@@ -323,6 +324,37 @@ Deno.test("the monthly cap counts the log's overrides, at and over the line", as
   const j3 = await (t3 as { response: Response }).response.json();
   assertEquals(j3.error, "charter_out_of_plan");
   assert(!j3.glass.some((b: Row) => b.key === "monthly_limit"));
+});
+
+Deno.test("a trade exactly at its cost cap is not pushed over it by binary floating point", async () => {
+  const body = emptyCharterBody(NOW);
+  body.positions.tiers.t2.costCapPct = 10;
+  body.behaviour.guardrails.momentum.on = false;
+  body.behaviour.guardrails.headlineHours = null;
+  const marked = [
+    {
+      position: { symbol: "NKE" },
+      valueBase: "0.09",
+      costBase: "0.09",
+    },
+  ] as unknown as MarkedPosition[];
+  const gate = await charterGate(
+    sb(tables({}, body)),
+    "u",
+    order(),
+    {},
+    { amount: "1.12", currency: "CAD" },
+    () =>
+      Promise.resolve({
+        marked,
+        theses: [thesis("NKE")],
+        totalValue: "12.10",
+        baseCurrency: "CAD",
+        fxRates: new Map() as FxRates,
+      }),
+  );
+  assert("log" in gate);
+  assertEquals(gate.log, null);
 });
 
 Deno.test("out of plan and breaking a guardrail needs both, and logs both", async () => {

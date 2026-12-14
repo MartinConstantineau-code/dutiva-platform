@@ -340,7 +340,13 @@ export type DecisionOutcome = "as_expected" | "partly" | "not_as_expected";
     (tier_cap, unchecked, drawdown_sell) trigger the cooling-off; the
     guardrail keys are passable at once with a reason (A8.4). */
 export type PlanBreak =
-  | { key: "tier_cap"; symbol: string; tier: Tier; limitPct: number; afterPct: number }
+  | {
+      key: "tier_cap";
+      symbol: string;
+      tier: Tier;
+      limitPct: number | string;
+      afterPct: number | string;
+    }
   | { key: "unchecked"; symbol: string }
   | { key: "drawdown_sell"; precommitmentId: string; drawdownPct: number }
   | { key: "monthly_limit"; limit: number; used: number }

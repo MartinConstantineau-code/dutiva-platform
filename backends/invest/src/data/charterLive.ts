@@ -9,6 +9,7 @@ import type { HeldBet } from "./charterLint.ts";
 import type { HeldPosition, LiveBet } from "./charterEval.ts";
 import type { InvestCharter } from "./charterTypes.ts";
 import { normalizeBody } from "./charterRules.ts";
+import { decAdd, decimalText } from "./fx.ts";
 import type { InvestThesis } from "./types.ts";
 
 export interface CharterLive {
@@ -20,18 +21,29 @@ export interface CharterLive {
   portfolioValue: number | null;
 }
 
-export function charterLive(
+export interface CharterLiveExact {
+  positions: { symbol: string; valueBase: string | null; costBase: string | null }[];
+  bets: LiveBet[];
+  investable: string | null;
+  portfolioValue: string | null;
+}
+
+/** The marked book in exact decimal text. `charterLive` below is the legacy
+    numeric projection surface; gates that move money must use this shape. */
+export function charterLiveExact(
   marked: MarkedPosition[],
   theses: InvestThesis[],
   totalValue: string | null = null,
-): CharterLive {
+): CharterLiveExact {
   const positions = marked.map((mp) => ({
     symbol: mp.position.symbol,
-    valueBase: mp.valueBase === null ? null : Number(mp.valueBase),
-    costBase: mp.costBase === null ? null : Number(mp.costBase),
+    valueBase: decimalText(mp.valueBase),
+    costBase: decimalText(mp.costBase),
   }));
   const priced = positions.filter((p) => p.valueBase !== null);
-  const investable = priced.length ? priced.reduce((s, p) => s + (p.valueBase as number), 0) : null;
+  const investable = priced.length
+    ? priced.reduce((s, p) => decAdd(s, p.valueBase!), "0")
+    : null;
   const bets = theses.map((x) => ({
     symbol: x.symbol,
     role: x.intent ?? null,
@@ -42,7 +54,25 @@ export function charterLive(
     positions,
     bets,
     investable,
-    portfolioValue: totalValue === null ? investable : Number(totalValue),
+    portfolioValue: decimalText(totalValue) ?? investable,
+  };
+}
+
+export function charterLive(
+  marked: MarkedPosition[],
+  theses: InvestThesis[],
+  totalValue: string | null = null,
+): CharterLive {
+  const exact = charterLiveExact(marked, theses, totalValue);
+  return {
+    positions: exact.positions.map((p) => ({
+      symbol: p.symbol,
+      valueBase: p.valueBase === null ? null : Number(p.valueBase),
+      costBase: p.costBase === null ? null : Number(p.costBase),
+    })),
+    bets: exact.bets,
+    investable: exact.investable === null ? null : Number(exact.investable),
+    portfolioValue: exact.portfolioValue === null ? null : Number(exact.portfolioValue),
   };
 }
 

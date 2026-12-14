@@ -10,7 +10,7 @@
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { MarkedPosition } from "../../../src/data/bookkeeping.ts";
 import { activeCharter, drawdownFromHigh } from "../../../src/data/charterEval.ts";
-import { charterLive } from "../../../src/data/charterLive.ts";
+import { charterLive, charterLiveExact } from "../../../src/data/charterLive.ts";
 import {
   guardrailBreaks,
   guardrailTz,
@@ -111,15 +111,16 @@ export async function charterGate(
     guardrailInputs(sb, userId, assetClass, symbol, now, active.body),
   ]);
   const live = charterLive(i.marked, i.theses, i.totalValue);
+  const exactLive = charterLiveExact(i.marked, i.theses, i.totalValue);
   // The one FX path: the trade in the book's currency, like every holding.
   const restated = convert(trade.amount, trade.currency, i.baseCurrency, i.fxRates);
-  const valueBase = restated === null ? null : Number(restated);
+  const valueBase = restated;
   const breaks = planBreaks({
     body: active.body,
     side,
     symbol,
     valueBase,
-    live,
+    live: exactLive,
     drawdownPct: drawdownFromHigh(history),
   });
   const thesis = i.theses.find((t) => t.symbol.toUpperCase() === sym);
