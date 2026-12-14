@@ -538,6 +538,37 @@ impl Kind {
     }
 }
 
+/// A timestamp at PostgreSQL's microsecond resolution. PostgreSQL rounds
+/// a `timestamptz` input to microseconds and `PostgREST` prints it in its own
+/// offset form, so a replayed row cannot be compared as raw JSON text.
+fn postgres_timestamp_microseconds(value: &str) -> Option<i128> {
+    let time =
+        time::OffsetDateTime::parse(value, &time::format_description::well_known::Rfc3339).ok()?;
+    let nanos = time.unix_timestamp_nanos();
+    let micros = nanos.div_euclid(1_000);
+    let remainder = nanos.rem_euclid(1_000);
+    Some(micros + i128::from(remainder > 500 || (remainder == 500 && micros % 2 != 0)))
+}
+
+fn same_server_value(sent: &Value, server: Option<&Value>) -> bool {
+    let Some(server) = server else {
+        return false;
+    };
+    if sent == server {
+        return true;
+    }
+    match (sent.as_str(), server.as_str()) {
+        (Some(sent), Some(server)) => match (
+            postgres_timestamp_microseconds(sent),
+            postgres_timestamp_microseconds(server),
+        ) {
+            (Some(sent), Some(server)) => sent == server,
+            _ => false,
+        },
+        _ => false,
+    }
+}
+
 /// Whether a member may open records of `kind`.
 fn kind_visible(m: &HrMembership, kind: Kind) -> bool {
     kind.module()
@@ -1538,27 +1569,48 @@ impl HrCoreRef<'_> {
                     obj.remove("created_by");
                 }
             }
-            let refused = self
-                .with_renewal(session, |t| {
-                    if let Some(keys) = kind.patch_fields() {
-                        let fields: serde_json::Map<String, Value> = keys
-                            .iter()
-                            .filter_map(|k| row.get(*k).map(|v| ((*k).to_owned(), v.clone())))
-                            .collect();
-                        let path = format!(
-                            "/rest/v1/{}?id=eq.{}",
-                            kind.table(),
-                            Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
-                        );
-                        self.remote.patch_rows(t, &path, &Value::Object(fields))
-                    } else if kind.insert_only() {
-                        self.remote.insert_member_row(t, kind.table(), &row)
-                    } else {
-                        self.remote.upsert_member_row(t, kind.table(), "id", &row)
+            let refused = self.with_renewal(session, |t| {
+                if let Some(keys) = kind.patch_fields() {
+                    let fields: serde_json::Map<String, Value> = keys
+                        .iter()
+                        .filter_map(|k| row.get(*k).map(|v| ((*k).to_owned(), v.clone())))
+                        .collect();
+                    let path = format!(
+                        "/rest/v1/{}?id=eq.{}",
+                        kind.table(),
+                        Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
+                    );
+                    self.remote.patch_rows(t, &path, &Value::Object(fields))
+                } else if kind.insert_only() {
+                    match self.remote.insert_member_row(t, kind.table(), &row) {
+                        Err(CoreError::Rejected(code)) if code == "23505" => {
+                            let path = format!(
+                                "/rest/v1/{}?select=*&id=eq.{}&organization_id=eq.{org}",
+                                kind.table(),
+                                Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
+                            );
+                            let rows = self.remote.get_rows(t, &path)?;
+                            let exact = rows.as_array().is_some_and(|rows| {
+                                rows.iter().any(|server| {
+                                    row.as_object().is_some_and(|sent| {
+                                        sent.iter().all(|(key, value)| {
+                                            same_server_value(value, server.get(key))
+                                        })
+                                    })
+                                })
+                            });
+                            if exact {
+                                Ok(())
+                            } else {
+                                Err(CoreError::Rejected("key_conflict".into()))
+                            }
+                        }
+                        other => other,
                     }
-                })?
-                // Already there: an earlier send arrived and its answer was lost.
-                .filter(|code| !(kind.insert_only() && code == "23505"));
+                } else {
+                    self.remote.upsert_member_row(t, kind.table(), "id", &row)
+                }
+            })?;
             self.db()
                 .record_sent(kind, &id, revision, refused.as_deref())?;
             if refused.is_none() {
@@ -2093,6 +2145,14 @@ mod tests {
             let rows: Vec<Value> = s.tables.get(table).map_or_else(Vec::new, |rows| {
                 rows.values()
                     .filter(|r| r["organization_id"].as_str() == Some(org))
+                    .filter(|r| {
+                        path.split("&id=eq.")
+                            .nth(1)
+                            .or_else(|| path.split("?id=eq.").nth(1))
+                            .is_none_or(|id| {
+                                r["id"].as_str() == Some(id.split('&').next().unwrap_or_default())
+                            })
+                    })
                     .cloned()
                     .collect()
             });
@@ -2982,6 +3042,79 @@ mod tests {
             .unwrap();
         let own = core.hr().hr_advisor_own_model().unwrap().unwrap();
         assert!(own.cloud && own.has_key);
+    }
+
+    #[test]
+    fn an_insert_only_duplicate_is_replayed_only_when_the_server_row_is_exact() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        let vid = Uuid::new_v4().to_string();
+        let body = json!({
+            "id": vid,
+            "document_id": Uuid::new_v4().to_string(),
+            "version_number": 1,
+            "content_json": {"blocks": []},
+            "created_at": "2026-12-14T00:00:00.123456789Z"
+        });
+        let mut server_row = body.clone();
+        server_row["organization_id"] = json!(org);
+        // PostgREST returns the same instant rounded to PostgreSQL's
+        // microsecond resolution and in its offset form, not the client's
+        // original nanosecond text.
+        server_row["created_at"] = json!("2026-12-14T00:00:00.123457+00:00");
+
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("hr_document_versions".into())
+            .or_default()
+            .insert(vid.clone(), server_row);
+        core.db()
+            .put_record(Kind::DocVersion, &org, &vid, &body)
+            .unwrap();
+        core.sync().unwrap();
+        let (_, state) = core
+            .db()
+            .records(Kind::DocVersion, &org)
+            .unwrap()
+            .into_iter()
+            .find(|(v, _)| v["id"] == json!(vid))
+            .unwrap();
+        assert_eq!(state.error, None, "an exact duplicate is the lost response");
+
+        let vid2 = Uuid::new_v4().to_string();
+        let mut body2 = body.clone();
+        body2["id"] = json!(vid2);
+        let mut altered = body2.clone();
+        altered["organization_id"] = json!(org);
+        altered["document_id"] = json!(Uuid::new_v4().to_string());
+        altered["content_json"] = json!({"blocks": [{"text": "different"}]});
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("hr_document_versions".into())
+            .or_default()
+            .insert(vid2.clone(), altered);
+        core.db()
+            .put_record(Kind::DocVersion, &org, &vid2, &body2)
+            .unwrap();
+        core.sync().unwrap();
+        let (_, state) = core
+            .db()
+            .records(Kind::DocVersion, &org)
+            .unwrap()
+            .into_iter()
+            .find(|(v, _)| v["id"] == json!(vid2))
+            .unwrap();
+        assert_eq!(
+            state.error.as_deref(),
+            Some("key_conflict"),
+            "a different row with the same operation id is not a replay"
+        );
     }
 
     #[test]
@@ -3928,16 +4061,19 @@ Leave: two weeks.
         let note = core.hr().hr_add_case_note(&case, "Met today.").unwrap();
         // The note reached the server, but its answer was lost.
         let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        let mut arrived = core
+            .db()
+            .record(Kind::CaseNote, &org, &note)
+            .unwrap()
+            .unwrap();
+        arrived["organization_id"] = json!(org);
         fake.0
             .lock()
             .unwrap()
             .tables
             .entry("hr_case_notes".into())
             .or_default()
-            .insert(
-                note.clone(),
-                json!({"id": note, "organization_id": org, "case_id": case, "body": "Met today."}),
-            );
+            .insert(note.clone(), arrived);
         core.sync().unwrap();
         let n = core.hr().hr_case_notes(&case).unwrap();
         assert_eq!(n.len(), 1);

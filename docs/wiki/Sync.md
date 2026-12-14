@@ -104,6 +104,20 @@ cutover a legacy direct insert remains admitted by the existing row
 security, but an insert trigger writes the same receipt, letting an
 updated client reconcile that row exactly.
 
+## HR insert-only rows
+
+HR's case notes, document versions, document audit lines and memory audit
+lines are immutable once filed. Their client-generated row id is the retry
+identity. When an insert answers PostgreSQL's duplicate-key code, the core
+reads that id in the same organization before accepting it: every field it
+sent must match the server row, with timestamps compared at PostgreSQL's
+microsecond resolution rather than as text. An exact match is the lost
+response; a mismatch or absent row is `key_conflict`. This also prevents a
+unique-version collision from being mistaken for a successful insert. It is
+narrow compatibility reconciliation for immutable rows, not the general
+durable-receipt mechanism used where later deletion or state changes can
+erase the evidence of an operation.
+
 ## Cancelling a pending entry
 
 A member can take back an entry only while it has certainly never left
