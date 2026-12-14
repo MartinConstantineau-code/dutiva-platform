@@ -84,14 +84,16 @@ table, not this page, when a version moves.
   and precache list into `build/web/sw.js`, and the version into
   `build/web/index.html` (so each build changes the page). The shared
   `web/boot.js` also nudges Flutter's web engine to measure the restored
-  viewport when a mobile browser brings the page back from another app:
-  Android can otherwise keep the keyboard-height viewport it measured
-  while the keyboard was closing, collapsing a form under its fixed bar.
-  Sign-in pages deliberately do not unfocus a field just because the page
-  hides: Flutter's web engine treats that backgrounding blur as transient
-  and keeps the editing connection open, which preserves the full page as
-  its physical size. Forcing the blur makes the smaller keyboard viewport
-  eligible to become the page size instead.
+  viewport when a mobile browser brings the page back from another app,
+  when focus leaves or enters a field, and through each same-document
+  navigation: Android can otherwise keep the keyboard-height viewport it
+  measured while the keyboard was closing, collapsing a page under its
+  fixed bar or leaving its bottom navigation where the small viewport's
+  bottom had been. Sign-in pages deliberately do not unfocus a field just
+  because the page hides: Flutter's web engine treats that backgrounding
+  blur as transient and keeps the editing connection open, which preserves
+  the full page as its physical size. Forcing the blur makes the smaller
+  keyboard viewport eligible to become the page size instead.
   Every app is a per-product bridge build ([ADR-0031](../adr/0031-per-product-cores.md)):
   `tool/build_web_core.sh <app>` passes `--no-default-features --features
   <product>`. Each app imports only its generated product surface

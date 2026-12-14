@@ -17,7 +17,8 @@
 //   bytes as HR's;
 // - the offline shell: `boot.js` registers `sw.js` and nudges the web
 //   engine to measure the restored viewport when a mobile browser brings
-//   the page back; `sw.js` is still the
+//   the page back, when the keyboard's focus changes, and through a
+//   same-document navigation; `sw.js` is still the
 //   unstamped source (`tool/web_shell.dart` stamps a build, never this),
 //   keeps the app's own files, takes a share in a POST, and never touches
 //   another origin;
@@ -313,6 +314,17 @@ Future<void> main() async {
       _read('$web/boot.js').contains("visualViewport.dispatchEvent(new Event('resize'))"),
       app,
       'boot.js does not make the web engine measure the restored mobile viewport',
+    );
+    _must(
+      _read('$web/boot.js')
+          .contains("document.addEventListener('focusout', measureViewportSoon, true)"),
+      app,
+      'boot.js does not measure the mobile viewport when the keyboard closes',
+    );
+    _must(
+      _read('$web/boot.js').contains("history[method] = function ()"),
+      app,
+      'boot.js does not measure the mobile viewport through a same-document navigation',
     );
     // The page is `/app`, outside the worker's folder: the worker must take
     // the page as its scope, or nothing opens offline (2026-11-28).

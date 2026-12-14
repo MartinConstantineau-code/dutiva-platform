@@ -14,10 +14,12 @@
   // keyboard closed; the form under a fixed bar can then collapse to
   // nothing. The engine measures again on visualViewport's resize event,
   // but the browser does not always fire that event for the restoration
-  // that happened while the page was hidden. Nudge it when the page
-  // returns: the event changes nothing itself, it only makes the engine
-  // measure the viewport already there. Repeat while the browser finishes
-  // bringing the keyboard and its own bars back.
+  // that happened while the page was hidden. The restoration can also be
+  // missed while the page stays visible: the keyboard closes, the browser's
+  // own bars move, or a same-document navigation replaces the page. Nudge
+  // the engine through each: the event changes nothing itself, it only
+  // makes the engine measure the viewport already there. Repeat while the
+  // browser finishes bringing the keyboard and its own bars back.
   function measureViewportAgain() {
     try {
       if (self.visualViewport) {
@@ -29,7 +31,7 @@
       // A browser that refuses the synthetic event simply keeps its own.
     }
   }
-  function watchViewportReturn() {
+  function measureViewportSoon() {
     if (document.hidden) return;
     measureViewportAgain();
     [100, 400, 1000].forEach(function (ms) {
@@ -38,8 +40,27 @@
       }, ms);
     });
   }
-  document.addEventListener('visibilitychange', watchViewportReturn);
-  addEventListener('pageshow', watchViewportReturn);
+  document.addEventListener('visibilitychange', measureViewportSoon);
+  document.addEventListener('focusin', measureViewportSoon, true);
+  document.addEventListener('focusout', measureViewportSoon, true);
+  addEventListener('pageshow', measureViewportSoon);
+  addEventListener('flutter-first-frame', measureViewportSoon);
+  addEventListener('popstate', measureViewportSoon);
+  addEventListener('resize', function (event) {
+    if (event.isTrusted && self.visualViewport) measureViewportAgain();
+  });
+  try {
+    ['pushState', 'replaceState'].forEach(function (method) {
+      var original = history[method];
+      history[method] = function () {
+        var result = original.apply(this, arguments);
+        measureViewportSoon();
+        return result;
+      };
+    });
+  } catch (e) {
+    // A browser whose History object cannot be patched keeps the other nudges.
+  }
 
   // The offline shell (web/sw.js, stamped by tool/web_shell.dart). The
   // page is its base href without the last slash (`/app`: the site drops
