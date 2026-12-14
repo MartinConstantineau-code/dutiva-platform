@@ -812,8 +812,37 @@ describe('ops-ai: delete-account', () => {
     expect(h.db.rows('profiles')).toHaveLength(0)
     expect(h.db.rows('org_invites')).toHaveLength(0)
     expect(h.db.deletedUsers).toEqual([me.userId])
-    expect(h.db.removedObjects).toEqual([`helm-chat-attachments/${ORG}/att/1.png`])
+    expect(h.db.removedObjects).toEqual([
+      `helm-chat-attachments/${ORG}/att/1.png`,
+      `helm-chat-attachments/${ORG}/att/1.png`,
+    ])
+    expect(h.db.rows('ops_erasure_cleanups')).toHaveLength(0)
   })
+  it('reports post-commit storage failure without claiming successful deletion', async () => {
+    const h = opsHarness()
+    const me = h.people.member
+    h.db.seed('helm_chat_attachments', {
+      organization_id: ORG,
+      member_id: me.memberId,
+      storage_path: `${ORG}/att/1.png`,
+    })
+    // First pre-commit pass succeeds; the exact post-commit pass fails.
+    h.db.failStorageRemoveOnCalls = new Set([2])
+    const r = await call(h, { kind: 'delete-account' }, 'member')
+    expect(r.status).toBe(502)
+    expect(r.body).toEqual({
+      error: 'delete_incomplete',
+      step: 'storage',
+      accountDeleted: true,
+      recovery: 'server_cleanup_scheduled',
+    })
+    expect(h.db.deletedUsers).toEqual([me.userId])
+    expect(h.db.rows('helm_chat_attachments')).toHaveLength(0)
+    expect(h.db.rows('ops_erasure_cleanups')).toHaveLength(1)
+    expect(h.db.rows('ops_erasure_cleanups')[0].attempts).toBe(1)
+    expect(h.db.rows('ops_erasure_cleanups')[0].last_error).toBe('storage_remove_failed')
+  })
+
   it('an organization left with no member is closed, to be purged in 30 days', async () => {
     const h = opsHarness()
     const owner = h.people.owner

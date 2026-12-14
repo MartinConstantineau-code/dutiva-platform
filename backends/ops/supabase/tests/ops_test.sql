@@ -34,6 +34,7 @@ alter default privileges in schema public grant all on functions to anon, authen
 \ir ../migrations/0009_ai_spend_caps.sql
 \ir ../migrations/0010_agent_proposal_authorization.sql
 \ir ../migrations/0011_ops_audit_hardening.sql
+\ir ../migrations/0012_atomic_account_erasure.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -1406,4 +1407,49 @@ do $$ declare r record; n bigint; v_left text := ''; begin
   raise notice 'ok no organization''s row is left';
 end $$;
 select pg_temp.eq((select count(*) from public.organizations), 0::bigint, 'both organizations gone');
+
+-- Account erasure is one verified transaction: ownership/closure admission,
+-- personal cascades, the auth identity, invitation email and exact storage
+-- keys. The cleanup receipt is the durable map for bytes outside Postgres.
+insert into auth.users values ('00000000-0000-0000-0000-000000000200', 'ops-erase@example.ca');
+insert into public.profiles (id) values ('00000000-0000-0000-0000-000000000200');
+insert into public.organizations (id, name, created_by)
+  values ('00000000-0000-0000-0000-000000000200', 'Ops Erasure Co', '00000000-0000-0000-0000-000000000200');
+insert into public.organization_members (id, organization_id, user_id, role)
+  values ('00000000-0000-0000-0000-000000000201', '00000000-0000-0000-0000-000000000200', '00000000-0000-0000-0000-000000000200', 'owner');
+insert into public.helm_threads (organization_id, member_id, title)
+  values ('00000000-0000-0000-0000-000000000200', '00000000-0000-0000-0000-000000000201', 'private thread');
+insert into public.helm_chat_attachments (organization_id, member_id, storage_path, mime, size_bytes)
+  values ('00000000-0000-0000-0000-000000000200', '00000000-0000-0000-0000-000000000201', 'legacy/ops-arbitrary.png', 'image/png', 1);
+insert into public.org_invites (organization_id, email, role)
+  values ('00000000-0000-0000-0000-000000000200', 'ops-erase@example.ca', 'member');
+insert into public.ai_usage_claims (org_id, user_id, operation, route_key)
+  values ('00000000-0000-0000-0000-000000000200', '00000000-0000-0000-0000-000000000200', 'chat', 'ops_ai');
+select public.ops_erase_account('00000000-0000-0000-0000-000000000200', null) as ops_erasure_result \gset
+select pg_temp.eq(:'ops_erasure_result'::jsonb ->> 'ok', 'true'::text, 'Ops atomic erasure reports success only after verification');
+select pg_temp.eq(jsonb_array_length((:'ops_erasure_result'::jsonb -> 'storage_keys')), 1, 'Ops exact attachment key commits with the receipt');
+select pg_temp.eq((:'ops_erasure_result'::jsonb -> 'storage_keys') ->> 0, 'legacy/ops-arbitrary.png'::text, 'Ops receipt key is the legacy key');
+select pg_temp.eq((:'ops_erasure_result'::jsonb -> 'closing_org_ids') ->> 0, '00000000-0000-0000-0000-000000000200'::text, 'the emptied organization closes in the same transaction');
+select pg_temp.eq((select count(*) from auth.users where id = '00000000-0000-0000-0000-000000000200'), 0::bigint, 'Ops atomic erasure removes auth');
+select pg_temp.eq((select count(*) from public.organization_members where user_id = '00000000-0000-0000-0000-000000000200'), 0::bigint, 'Ops atomic erasure removes memberships');
+select pg_temp.eq((select count(*) from public.helm_chat_attachments where member_id = '00000000-0000-0000-0000-000000000201'), 0::bigint, 'Ops atomic erasure removes attachment rows');
+select pg_temp.eq((select count(*) from public.org_invites where email = 'ops-erase@example.ca'), 0::bigint, 'Ops atomic erasure removes invitation email');
+select pg_temp.eq((select user_id is null from public.ai_usage_claims where org_id = '00000000-0000-0000-0000-000000000200'), true, 'Ops organization usage evidence loses the person key');
+select pg_temp.eq((select closing_requested_at is not null and purge_after is not null from public.organizations where id = '00000000-0000-0000-0000-000000000200'), true, 'the emptied Ops organization is closing');
+select pg_temp.eq((select jsonb_array_length(storage_keys) from public.ops_erasure_cleanups where erased_user_id = '00000000-0000-0000-0000-000000000200'), 1, 'the Ops storage cleanup receipt survives the account commit');
+
+-- A future exact user/member key is never silently forgotten: erasure
+-- refuses before touching the account until the migration names its rule.
+insert into auth.users values ('00000000-0000-0000-0000-000000000201', 'ops-gap@example.ca');
+create table public.erasure_gap_probe (user_id uuid);
+insert into public.erasure_gap_probe values ('00000000-0000-0000-0000-000000000201');
+select pg_temp.eq(pg_temp.refused(
+  'select public.ops_erase_account(''00000000-0000-0000-0000-000000000201'', null)',
+  'P0001'), 'refused'::text, 'unknown Ops erasure key schema gap refuses erasure');
+select pg_temp.eq((select count(*) from auth.users where id = '00000000-0000-0000-0000-000000000201'), 1::bigint, 'Ops schema-gap refusal preserves the account');
+drop table public.erasure_gap_probe;
+select public.ops_erase_account('00000000-0000-0000-0000-000000000201', null) ->> 'ok' as ops_second_erasure \gset
+select pg_temp.eq(:'ops_second_erasure', 'true'::text, 'Ops erasure proceeds after the schema gap is removed');
+select pg_temp.eq((select count(*) from auth.users where id = '00000000-0000-0000-0000-000000000201'), 0::bigint, 'Ops second erasure removes auth');
+
 \echo OPS PASSED

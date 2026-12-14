@@ -106,6 +106,22 @@ describe('ops-sweep: who may run it', () => {
     expect(r.status).toBe(200)
     expect(h.holder()).toBeNull()
   })
+  it('finishes an orphaned personal attachment cleanup before the passes', async () => {
+    const h = sweepHarness()
+    h.db.buckets['helm-chat-attachments'] = ['orphan.png']
+    h.db.seed('ops_erasure_cleanups', {
+      erased_user_id: '00000000-0000-0000-0000-000000000099',
+      bucket: 'helm-chat-attachments',
+      storage_keys: ['orphan.png'],
+      attempts: 0,
+    })
+    const r = await run(h)
+    expect(r.body.erasure).toEqual({ pending: 1, finished: 1, failed: 0 })
+    expect(h.db.removedObjects).toEqual(['helm-chat-attachments/orphan.png'])
+    expect(h.db.rows('ops_erasure_cleanups')).toHaveLength(0)
+    expect(h.db.buckets['helm-chat-attachments']).toEqual([])
+  })
+
   it('writes one run row: running, then finished with each pass and the status', async () => {
     const h = sweepHarness()
     const r = await run(h)

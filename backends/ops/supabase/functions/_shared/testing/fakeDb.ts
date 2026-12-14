@@ -45,6 +45,8 @@ export class FakeDb {
   deletedUsers: string[] = []
   buckets: Record<string, string[]> = {}
   removedObjects: string[] = []
+  storageRemoveCalls = 0
+  failStorageRemoveOnCalls = new Set<number>()
   failOn: ((table: string, op: string) => boolean) | null = null
 
   rows(table: string): Row[] {
@@ -123,6 +125,10 @@ export class FakeDb {
         })
       },
       remove: (keys: string[]) => {
+        this.storageRemoveCalls += 1
+        if (this.failStorageRemoveOnCalls.has(this.storageRemoveCalls)) {
+          return Promise.resolve({ data: null, error: { message: 'storage unavailable' } })
+        }
         this.removedObjects.push(...keys.map((k) => `${bucket}/${k}`))
         this.buckets[bucket] = (this.buckets[bucket] ?? []).filter((k) => !keys.includes(k))
         return Promise.resolve({ data: [], error: null })
@@ -528,6 +534,80 @@ export function opsHarness(env: Record<string, string> = {}) {
     status: 'active',
     config: {},
   })
+  db.rpcs['ops_erase_account'] = (args) => {
+    const uid = String(args.p_user)
+    const memberships = db.rows('organization_members').filter((m) => m.user_id === uid)
+    const blocked: string[] = []
+    const emptied: string[] = []
+    for (const membership of memberships) {
+      const orgId = String(membership.organization_id)
+      const org = db.rows('organizations').find((o) => o.id === orgId) ?? {}
+      const others = db.rows('organization_members').filter((m) =>
+        m.organization_id === orgId && m.user_id !== uid
+      )
+      if (others.length === 0) {
+        if (org.closing_requested_at == null) emptied.push(orgId)
+      } else if (
+        membership.role === 'owner' && org.closing_requested_at == null &&
+        !others.some((m) => m.role === 'owner')
+      ) {
+        blocked.push(orgId)
+      }
+    }
+    if (blocked.length > 0) return { error: 'last_owner', org_ids: blocked }
+    const memberIds = memberships.map((m) => String(m.id))
+    const keys = db.rows('helm_chat_attachments')
+      .filter((x) => memberIds.includes(String(x.member_id)))
+      .map((x) => String(x.storage_path ?? ''))
+      .filter((x) => x !== '')
+      .sort()
+    db.rows('ops_erasure_cleanups').push({
+      erased_user_id: uid,
+      bucket: 'helm-chat-attachments',
+      storage_keys: keys,
+      attempts: 0,
+      created_at: new Date().toISOString(),
+    })
+    const user = Object.values(db.users).find((u) => u.id === uid)
+    const email = String(user?.email ?? '').toLowerCase()
+    db.tables['org_invites'] = db.rows('org_invites').filter((x) =>
+      String(x.email ?? '').toLowerCase() !== email
+    )
+    for (const orgId of emptied) {
+      const org = db.rows('organizations').find((o) => o.id === orgId)
+      if (org) {
+        org.closing_requested_at = h.clock.now.toISOString()
+        org.closing_requested_by = null
+        org.purge_after = new Date(h.clock.now.getTime() + 30 * 86_400_000).toISOString()
+      }
+    }
+    for (const table of [
+      'helm_chat_attachments',
+      'helm_memories',
+      'helm_messages',
+      'helm_proposals',
+      'helm_threads',
+      'notifications',
+    ]) {
+      db.tables[table] = db.rows(table).filter((x) => !memberIds.includes(String(x.member_id)))
+    }
+    db.tables['organization_members'] = db.rows('organization_members').filter((x) =>
+      x.user_id !== uid
+    )
+    db.tables['profiles'] = db.rows('profiles').filter((x) => x.id !== uid)
+    for (const table of ['ai_usage_claims', 'ai_telemetry_events']) {
+      for (const row of db.rows(table)) {
+        if (row.user_id === uid) row.user_id = null
+      }
+    }
+    db.deletedUsers.push(uid)
+    return {
+      ok: true,
+      bucket: 'helm-chat-attachments',
+      storage_keys: keys,
+      closing_org_ids: emptied,
+    }
+  }
   db.rpcs['ops_team'] = () =>
     db.rows('organization_members').filter((m) => m.organization_id === ORG).map((m) => ({
       member_id: m.id,

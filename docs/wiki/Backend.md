@@ -79,6 +79,43 @@ than silently losing the file's context. History pages keyset over
 organization's daily token ceiling is operations-only; a member cannot
 raise their own organization's cost cap through PostgREST.
 
+## Ops personal erasure
+
+Ops account erasure is the serialized `ops_erase_account` RPC, added in
+migration `0012_atomic_account_erasure.sql`. Last-owner admission,
+closure of an organization left with no member, invitation-address
+removal, usage/telemetry unkeying, memberships, Helm rows, profile and
+the auth-user delete commit in one database transaction. The function
+locks the mutable boundary, refuses any future exact `user_id` or
+`member_id` table it does not know, and verifies every expected personal
+row is absent before returning success. Organization-authored records
+remain organization records with actor/person keys nulled.
+
+Storage cannot join that transaction. Because legacy Helm attachment keys
+are arbitrary, the RPC captures the exact keys after its locks and commits
+them in the service-role `ops_erasure_cleanups` receipt. `ops-ai` removes
+the currently mapped objects before the transaction and the exact complete
+set after it; a post-commit failure is `delete_incomplete` with
+`accountDeleted: true`, never success. The hourly `ops-sweep` retries the
+receipt and deletes it only when every exact object is gone.
+
+## Sentinel personal erasure
+
+Sentinel account erasure is the service-only `sentinel_delete_account`
+RPC. Migration `0013_verified_account_erasure.sql` completes the atomic
+boundary begun in 0012: owner admission is serialized with the deletion,
+the caller's invitation addresses are removed, organization AI usage and
+telemetry lose the person key, member rows and the auth identity commit
+together, and every known exact `user_id` table is verified empty of the
+person before the established empty-object success response. A future
+`user_id` table is a schema gap and refuses erasure closed until its rule
+is added.
+
+Sentinel currently has no attachment storage bucket or upload surface;
+its chat attachment rows are metadata only and cascade in that same
+transaction. A future byte-storage migration must add its erasure rule in
+that migration rather than treating storage as a best-effort side effect.
+
 ## What the core calls (Invest)
 
 All through `core/dutiva-core/src/supabase.rs`

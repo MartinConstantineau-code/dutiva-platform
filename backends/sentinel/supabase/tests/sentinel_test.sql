@@ -40,6 +40,7 @@ alter default privileges in schema public grant all on functions to anon, authen
 \ir ../migrations/0010_ai_spend_caps.sql
 \ir ../migrations/0011_agent_suggestion_authorization.sql
 \ir ../migrations/0012_sentinel_audit_hardening.sql
+\ir ../migrations/0013_verified_account_erasure.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -649,7 +650,21 @@ select pg_temp.eq((select string_agg(column_name, ' ' order by column_name)
 reset role;
 select pg_temp.as_user('');
 select pg_temp.eq(public.sentinel_delete_account(:'ada') ->> 'error', 'last_owner', 'a last owner is never deleted');
+insert into public.ai_usage_claims (org_id, user_id, operation, route_key, status, reserved_tokens, day)
+values (null, :'nob', 'chat', 'sentinel_ai', 'claimed', 1, (timezone('utc', now()))::date);
 select pg_temp.eq(public.sentinel_delete_account(:'nob'), '{}'::jsonb, 'an account outside every organization deletes atomically');
+select pg_temp.eq((select count(*) from auth.users where id = :'nob'), 0::bigint, 'verified erasure removes auth');
+select pg_temp.eq((select count(*) from public.org_invites where lower(email) = 'nobody@nowhere.ca'), 0::bigint, 'verified erasure removes the invitation address');
+select pg_temp.eq((select user_id is null from public.ai_usage_claims where user_id = :'nob' or (user_id is null and operation = 'chat' and reserved_tokens = 1) limit 1), true, 'verified erasure unkeys usage evidence');
+insert into auth.users values ('00000000-0000-0000-0000-000000000011', 'sentinel-gap@example.ca');
+create table public.erasure_gap_probe (user_id uuid);
+insert into public.erasure_gap_probe values ('00000000-0000-0000-0000-000000000011');
+select pg_temp.eq(pg_temp.refused(
+  'select public.sentinel_delete_account(''00000000-0000-0000-0000-000000000011'')',
+  'P0001'), 'refused'::text, 'unknown Sentinel user_id schema gap refuses erasure');
+select pg_temp.eq((select count(*) from auth.users where id = '00000000-0000-0000-0000-000000000011'), 1::bigint, 'Sentinel schema-gap refusal preserves the account');
+drop table public.erasure_gap_probe;
+select pg_temp.eq(public.sentinel_delete_account('00000000-0000-0000-0000-000000000011'), '{}'::jsonb, 'Sentinel erasure proceeds after the schema gap is removed');
 select pg_temp.eq((public.sentinel_claim_run(:'maple', :'ada') ->> 'allowed'), 'true', 'a run is claimed');
 select pg_temp.eq((public.sentinel_claim_run(:'maple', :'ada') ->> 'scope'), 'member', 'one run in ten minutes per member');
 select pg_temp.eq((public.sentinel_probe_budget(:'maple', :'dom', 1::smallint) ->> 'asset_hour'), '0', 'a refusal spends no probe budget');

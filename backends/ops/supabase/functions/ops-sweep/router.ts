@@ -17,6 +17,7 @@
 import type { Deps } from '../_shared/deps.ts'
 import { fail, json, readBody } from '../_shared/http.ts'
 import { secretEquals } from '../_shared/secretEqual.ts'
+import { processOpsErasureCleanups } from '../_shared/erasureCleanup.ts'
 import { runPasses } from './sweep.ts'
 
 export const LOCK_JOB = 'ops-sweep'
@@ -49,6 +50,13 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     }).select('id').single()
     if (error || !run) return fail('run_record_failed', 500)
     const runId = String((run as Record<string, unknown>).id)
+    // Erasure receipts are time-sensitive privacy work. Finish exact-key
+    // attachment cleanup the member-facing delete request could not.
+    const erasure = await processOpsErasureCleanups(deps.admin).catch(() => ({
+      pending: 0,
+      finished: 0,
+      failed: 1,
+    }))
     const { status, passes } = await runPasses(deps, runId)
     const finished = deps.now().toISOString()
     const { error: fe } = await deps.admin.from('ops_sweep_runs').update({
@@ -57,7 +65,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       passes,
     }).eq('id', runId)
     if (fe) return fail('run_record_failed', 500, { run_id: runId })
-    return json({ run_id: runId, status, passes })
+    return json({ run_id: runId, status, passes, erasure })
   } finally {
     await deps.admin.rpc('ops_release_lock', { p_job: LOCK_JOB, p_instance: instance })
   }
