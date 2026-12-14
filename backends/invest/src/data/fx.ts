@@ -5,7 +5,9 @@
  * Amounts are decimal strings ("1234.56"). Internally we compute on scaled
  * integers via BigInt; SCALE is fixed at 18 fractional digits, which covers
  * crypto quantities and FX rates. Input needing more fractional precision is
- * rejected, never truncated; display rounding happens at the edge.
+ * rejected, never truncated. Arithmetic whose exact result needs another
+ * digit rounds half away from zero at this scale; display rounding happens
+ * at the edge.
  */
 
 export const SCALE = 18;
@@ -93,14 +95,24 @@ export function decSub(a: string, b: string): string {
   return fromScaled(toScaled(a) - toScaled(b));
 }
 
+/** Divide with the fixed decimal representation's one rounding rule: half away from zero. */
+function divRoundHalfAway(numerator: bigint, denominator: bigint): bigint {
+  if (denominator === 0n) throw new Error("division by zero");
+  const quotient = numerator / denominator;
+  const remainder = numerator % denominator;
+  const absRemainder = remainder < 0n ? -remainder : remainder;
+  const absDenominator = denominator < 0n ? -denominator : denominator;
+  if (absRemainder * 2n < absDenominator) return quotient;
+  const positive = (numerator < 0n) === (denominator < 0n);
+  return quotient + (positive ? 1n : -1n);
+}
+
 export function decMul(a: string, b: string): string {
-  return fromScaled((toScaled(a) * toScaled(b)) / UNIT);
+  return fromScaled(divRoundHalfAway(toScaled(a) * toScaled(b), UNIT));
 }
 
 export function decDiv(a: string, b: string): string {
-  const denom = toScaled(b);
-  if (denom === 0n) throw new Error("division by zero");
-  return fromScaled((toScaled(a) * UNIT) / denom);
+  return fromScaled(divRoundHalfAway(toScaled(a) * UNIT, toScaled(b)));
 }
 
 export function decCmp(a: string, b: string): number {
