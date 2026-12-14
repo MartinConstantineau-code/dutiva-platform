@@ -201,7 +201,7 @@ thiserror = "2.0.21"
 time = { version = "0.3.55", features = ["formatting", "parsing", "macros"] }
 # WHATWG URL parsing for Press's canonical mention addresses.
 url = { version = "2.5.9", optional = true }
-uuid = { version = "1.29.2", features = ["v4", "serde"] }
+uuid = { version = "1.29.2", features = ["v4", "v5", "serde"] }
 # The content hash kept on every HR signature envelope (ADR-0020, decision 8).
 sha2 = { version = "0.11.1", optional = true }
 # HR's document export draws its own PDF (ADR-0020): `png` reads a drawn

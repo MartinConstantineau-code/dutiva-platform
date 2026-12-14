@@ -51,6 +51,7 @@ grant select, insert, update, delete on storage.buckets to anon, authenticated, 
 \ir ../migrations/0016_erasure_operation_receipts.sql
 \ir ../migrations/0017_chat_attachment_key_guard.sql
 \ir ../migrations/0018_external_processor_routes_off.sql
+\ir ../migrations/0019_row_sync_concurrency.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -117,11 +118,14 @@ do $$ begin
 exception when unique_violation then raise notice 'ok mention deduped per org';
 end $$;
 -- Published without the human act: refused.
+reset role;
 do $$ begin
   update public.press_releases set newsroom_state = 'published' where slug = 'launch';
   raise exception 'FAIL published without the act';
 exception when check_violation then raise notice 'ok published only with the act';
 end $$;
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000001', 'ada@maple.ca');
 
 -- Eve sees nothing of Ada's desk, and can't write into it.
 select pg_temp.as_user('00000000-0000-0000-0000-000000000003', 'eve@other.ca');
@@ -219,7 +223,13 @@ select pg_temp.eq((select count(*) from public.press_campaigns), 0::bigint, 'gon
 
 -- The newsroom: anon reads no table directly (0005's functions only, below).
 select pg_temp.as_user('00000000-0000-0000-0000-000000000002', 'grace@maple.ca');
-update public.press_releases set state = 'newsroom', published_at = now(), newsroom_state = 'published' where slug = 'launch';
+select id as launch_release_id, sync_revision as launch_release_rev from public.press_releases where slug = 'launch' \gset
+select public.press_row_sync_write(
+  '00000000-0000-0000-0000-00000000c007', 'press_releases', :'launch_release_id', :'maple',
+  :'launch_release_rev'::bigint,
+  jsonb_build_object('state', 'newsroom', 'published_at', now(), 'newsroom_state', 'published'),
+  false) ->> 'result' as publish_result \gset
+select pg_temp.eq(:'publish_result', 'ok'::text, 'a member publishes through compare-and-write admission');
 insert into public.press_releases (org_id, created_by, slug, title_en) values (:'maple', auth.uid(), 'internal-one', 'Not yet');
 insert into public.press_assets (id, org_id, created_by, kind, title, storage_key, newsroom_visible) values
   ('00000000-0000-0000-0000-0000000000a1', :'maple', auth.uid(), 'logo', 'Logo',
@@ -297,16 +307,16 @@ insert into public.press_chat_threads (user_id, org_id)
 set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-000000000002', 'grace@maple.ca');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.press_campaigns set org_id = %L where org_id = %L', :'other', :'maple'), '23514'),
-  'refused', 'a member of two organizations cannot move a row between them');
+  'update public.press_campaigns set org_id = %L where org_id = %L', :'other', :'maple'), '42501'),
+  'refused', 'direct mutation cannot move a row between organizations');
 select pg_temp.eq(pg_temp.refused(
   'update public.press_orgs set slug = ''moved'' where id = (select id from public.press_orgs where slug = ''erable-cie'')', '23514'),
   'refused', 'an organization keeps its public address');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.press_campaigns set created_by = %L where org_id = %L', auth.uid(), :'maple'), '23514'),
+  'update public.press_campaigns set created_by = %L where org_id = %L', auth.uid(), :'maple'), '42501'),
   'refused', 'a row keeps its author');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.press_campaigns set created_by = null where org_id = %L', :'maple'), '23514'),
+  'update public.press_campaigns set created_by = null where org_id = %L', :'maple'), '42501'),
   'refused', 'a member cannot blank a row''s author');
 select pg_temp.eq(pg_temp.refused(format(
   'insert into public.press_campaigns (org_id, created_by, name) values (%L, %L, ''Spoofed'')',
@@ -315,12 +325,14 @@ select pg_temp.eq(pg_temp.refused(format(
 select pg_temp.eq(pg_temp.refused(format(
   'insert into public.press_campaigns (org_id, name) values (%L, ''Anonymous'')', :'maple'), '23514'),
   'refused', 'a member cannot write a desk row without its author');
-insert into public.press_campaigns (id, org_id, created_by, name)
-  select id, org_id, created_by, 'Edited collaboratively' from public.press_campaigns
-   where org_id = :'maple' and name = 'Launch'
-on conflict (id) do update set name = excluded.name;
+select id as collaborative_campaign, sync_revision as collaborative_rev
+  from public.press_campaigns where org_id = :'maple' and name = 'Launch' \gset
+select public.press_row_sync_write(
+  '00000000-0000-0000-0000-00000000c008', 'press_campaigns', :'collaborative_campaign', :'maple',
+  :'collaborative_rev'::bigint, '{"name":"Edited collaboratively"}'::jsonb, false) ->> 'result' as collaborative_result \gset
+select pg_temp.eq(:'collaborative_result', 'ok'::text, 'another member edits through admission');
 select pg_temp.eq((select created_by from public.press_campaigns where org_id = :'maple' and name = 'Edited collaboratively'),
-  '00000000-0000-0000-0000-000000000001'::uuid, 'another member''s edit keeps the row''s first author through upsert');
+  '00000000-0000-0000-0000-000000000001'::uuid, 'another member''s edit keeps the row''s first author');
 insert into public.press_outlets (org_id, created_by, name) values (:'other', auth.uid(), 'Other outlet') returning id as other_outlet \gset
 insert into public.press_media_contacts (org_id, created_by, outlet_id, name, email)
   values (:'other', auth.uid(), :'other_outlet', 'Other Jo', 'jo@other.example') returning id as other_contact \gset
@@ -337,20 +349,20 @@ select pg_temp.eq(pg_temp.refused(format(
   auth.uid(), :'maple', :'ada_thread'), '23514'),
   'refused', 'a chat message cannot reference another member''s thread');
 select pg_temp.eq(pg_temp.refused(
-  'update public.press_releases set title_en = ''Rewritten'' where slug = ''launch''', '23514'),
+  'update public.press_releases set title_en = ''Rewritten'' where slug = ''launch''', '42501'),
   'refused', 'a published release does not rewrite its public text');
 select pg_temp.eq(pg_temp.refused(
-  'delete from public.press_releases where slug = ''launch''', '23514'),
+  'delete from public.press_releases where slug = ''launch''', '42501'),
   'refused', 'a published release is not deleted');
 select pg_temp.eq(pg_temp.refused(format(
   'insert into public.press_releases (org_id, created_by, slug, title_en, title_fr, body_en, state, published_at, newsroom_state) values (%L, %L, ''half'', ''Half'', ''Moitié'', ''English only'', ''newsroom'', now(), ''published'')',
   :'maple', auth.uid()), '23514'),
   'refused', 'a published release must carry both languages');
 select pg_temp.eq(pg_temp.refused(format(
-  'update public.press_assets set title = ''Rewritten'' where org_id = %L and kind = ''logo''', :'maple'), '23514'),
+  'update public.press_assets set title = ''Rewritten'' where org_id = %L and kind = ''logo''', :'maple'), '42501'),
   'refused', 'a visible asset does not rewrite its public text');
 select pg_temp.eq(pg_temp.refused(format(
-  'delete from public.press_assets where org_id = %L and kind = ''logo''', :'maple'), '23514'),
+  'delete from public.press_assets where org_id = %L and kind = ''logo''', :'maple'), '42501'),
   'refused', 'a visible asset is not deleted');
 select pg_temp.eq(pg_temp.refused(format(
   'insert into public.press_media_contacts (org_id, created_by, name, email) values (%L, %L, ''Bad Jo'', ''jo@maple.example?cc=attacker.example'')',
@@ -370,8 +382,37 @@ select pg_temp.eq((select email from public.press_media_contacts where id = :'ma
 insert into public.press_pitches (org_id, created_by, contact_id, subject_en, status, sent_at)
   values (:'maple', auth.uid(), :'maple_contact', 'Sent pitch', 'sent', now()) returning id as sent_pitch \gset
 select pg_temp.eq(pg_temp.refused(format(
-  'delete from public.press_pitches where id = %L', :'sent_pitch'), '23514'),
+  'delete from public.press_pitches where id = %L', :'sent_pitch'), '42501'),
   'refused', 'a sent pitch is kept');
+-- The admission RPC is now the only member mutation path; the public-record
+-- invariants still bind it. Direct writes above fail earlier at privilege,
+-- so these cases exercise the triggers themselves.
+select id as public_release_id, sync_revision as public_release_rev
+  from public.press_releases where slug = 'launch' \gset
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.press_row_sync_write(''00000000-0000-0000-0000-00000000c009'', ''press_releases'', %L, %L, %s, ''{"title_en":"Rewritten"}''::jsonb, false)',
+  :'public_release_id', :'maple', :'public_release_rev'), '23514'),
+  'refused', 'the admission RPC cannot rewrite a published release');
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.press_row_sync_write(''00000000-0000-0000-0000-00000000c010'', ''press_releases'', %L, %L, %s, ''{}''::jsonb, true)',
+  :'public_release_id', :'maple', :'public_release_rev'), '23514'),
+  'refused', 'the admission RPC cannot delete a published release');
+select id as visible_asset_id, sync_revision as visible_asset_rev
+  from public.press_assets where org_id = :'maple' and kind = 'logo' and newsroom_visible limit 1 \gset
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.press_row_sync_write(''00000000-0000-0000-0000-00000000c011'', ''press_assets'', %L, %L, %s, ''{"title":"Rewritten"}''::jsonb, false)',
+  :'visible_asset_id', :'maple', :'visible_asset_rev'), '23514'),
+  'refused', 'the admission RPC cannot rewrite a visible asset');
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.press_row_sync_write(''00000000-0000-0000-0000-00000000c012'', ''press_assets'', %L, %L, %s, ''{}''::jsonb, true)',
+  :'visible_asset_id', :'maple', :'visible_asset_rev'), '23514'),
+  'refused', 'the admission RPC cannot delete a visible asset');
+select sync_revision as sent_pitch_rev from public.press_pitches where id = :'sent_pitch' \gset
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.press_row_sync_write(''00000000-0000-0000-0000-00000000c013'', ''press_pitches'', %L, %L, %s, ''{}''::jsonb, true)',
+  :'sent_pitch', :'maple', :'sent_pitch_rev'), '23514'),
+  'refused', 'the admission RPC cannot delete a sent pitch');
+
 select pg_temp.eq(pg_temp.refused(format(
   'insert into public.press_campaigns (org_id, created_by, name, objective) values (%L, %L, ''Long'', repeat(''x'', 4001))',
   :'maple', auth.uid()), '23514'),
@@ -748,6 +789,76 @@ select public.press_erase_account('00000000-0000-0000-0000-000000000101', 'schem
 select pg_temp.eq(:'second_erasure', 'true'::text, 'erasure proceeds after the schema gap is removed');
 select pg_temp.eq((select count(*) from auth.users where id = '00000000-0000-0000-0000-000000000101'), 0::bigint, 'second erasure removes auth');
 
+
+
+-- Mutable desk rows are server-authoritative compare-and-writes. A stale
+-- whole-row base conflicts, while an exact operation retry replays its receipt.
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000001', 'ada@maple.ca');
+select public.press_row_sync_write(
+  '00000000-0000-0000-0000-00000000c001', 'press_campaigns',
+  '00000000-0000-0000-0000-00000000c101', :'maple', null,
+  '{"name":"Concurrent campaign","channel":"press"}'::jsonb, false) as sync_admitted \gset
+select pg_temp.eq((:'sync_admitted'::jsonb ->> 'result'), 'ok'::text, 'Press: RPC admits a new mutable row');
+select (:'sync_admitted'::jsonb ->> 'revision')::bigint as sync_rev_one \gset
+select public.press_row_sync_write(
+  '00000000-0000-0000-0000-00000000c001', 'press_campaigns',
+  '00000000-0000-0000-0000-00000000c101', :'maple', null,
+  '{"name":"Concurrent campaign","channel":"press"}'::jsonb, false) as sync_replayed \gset
+select pg_temp.eq((:'sync_replayed'::jsonb ->> 'revision'), :'sync_rev_one'::text, 'Press: exact retry replays the same revision');
+select pg_temp.eq((select count(*) from public.press_campaigns where id = '00000000-0000-0000-0000-00000000c101'), 1::bigint, 'Press: retry writes the row once');
+select public.press_row_sync_write(
+  '00000000-0000-0000-0000-00000000c002', 'press_campaigns',
+  '00000000-0000-0000-0000-00000000c101', :'maple', :'sync_rev_one'::bigint,
+  '{"name":"Accepted update","channel":"press"}'::jsonb, false) as sync_updated \gset
+select (:'sync_updated'::jsonb ->> 'revision')::bigint as sync_rev_two \gset
+select pg_temp.eq((:'sync_rev_two'::bigint > :'sync_rev_one'::bigint), true, 'Press: accepted update advances the server revision');
+select pg_temp.eq((select name from public.press_campaigns where id = '00000000-0000-0000-0000-00000000c101'), 'Accepted update'::text, 'Press: accepted update is stored');
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.press_row_sync_write(''00000000-0000-0000-0000-00000000c003'', ''press_campaigns'', ''00000000-0000-0000-0000-00000000c101'', %L, %s, ''{"name":"Stale update"}''::jsonb, false)',
+  :'maple', :'sync_rev_one'), 'P0001'), 'refused'::text, 'Press: stale RPC base conflicts');
+select pg_temp.eq((select name from public.press_campaigns where id = '00000000-0000-0000-0000-00000000c101'), 'Accepted update'::text, 'Press: stale RPC writes nothing');
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.press_row_sync_write(''00000000-0000-0000-0000-00000000c004'', ''press_campaigns'', ''00000000-0000-0000-0000-00000000c102'', %L, null, ''{"name":"Bad","not_a_column":1}''::jsonb, false)',
+  :'maple'), '22023'), 'refused'::text, 'Press: unknown row fields are refused');
+
+-- A legacy whole-row upsert carries the base it read. After another write
+-- advances the server revision, replaying that old full row cannot overwrite it.
+select sync_revision as legacy_base from public.press_campaigns where id = '00000000-0000-0000-0000-00000000c101' \gset
+select pg_temp.eq(pg_temp.refused(
+  'update public.press_campaigns set objective = ''direct patch'' where id = ''00000000-0000-0000-0000-00000000c101''',
+  '42501'), 'refused'::text, 'Press: direct member mutation is closed');
+set role service_role;
+update public.press_campaigns
+   set name = 'Newer whole row', sync_revision = :'legacy_base'::bigint
+ where id = '00000000-0000-0000-0000-00000000c101';
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.press_campaigns set name = ''Stale whole row'', sync_revision = %s where id = ''00000000-0000-0000-0000-00000000c101''',
+  :'legacy_base'), 'P0001'), 'refused'::text, 'Press: stale whole-row upsert conflicts');
+select pg_temp.eq((select name from public.press_campaigns where id = '00000000-0000-0000-0000-00000000c101'), 'Newer whole row'::text, 'Press: stale whole-row upsert writes nothing');
+update public.press_campaigns set objective = 'narrow server patch' where id = '00000000-0000-0000-0000-00000000c101';
+select pg_temp.eq((select objective from public.press_campaigns where id = '00000000-0000-0000-0000-00000000c101'), 'narrow server patch'::text, 'Press: a narrow server patch still advances the row');
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000001', 'ada@maple.ca');
+
+select sync_revision as sync_delete_base from public.press_campaigns where id = '00000000-0000-0000-0000-00000000c101' \gset
+select public.press_row_sync_write(
+  '00000000-0000-0000-0000-00000000c005', 'press_campaigns',
+  '00000000-0000-0000-0000-00000000c101', :'maple', :'sync_delete_base'::bigint,
+  '{}'::jsonb, true) as sync_deleted \gset
+select public.press_row_sync_write(
+  '00000000-0000-0000-0000-00000000c005', 'press_campaigns',
+  '00000000-0000-0000-0000-00000000c101', :'maple', :'sync_delete_base'::bigint,
+  '{}'::jsonb, true) as sync_delete_replayed \gset
+select pg_temp.eq((:'sync_deleted'::jsonb), (:'sync_delete_replayed'::jsonb), 'Press: delete retry replays its receipt');
+select pg_temp.eq((select count(*) from public.press_campaigns where id = '00000000-0000-0000-0000-00000000c101'), 0::bigint, 'Press: delete is stored once');
+
+select pg_temp.as_user('00000000-0000-0000-0000-000000000003', 'eve@other.ca');
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.press_row_sync_write(''00000000-0000-0000-0000-00000000c006'', ''press_campaigns'', ''00000000-0000-0000-0000-00000000c103'', %L, null, ''{"name":"Cross tenant"}''::jsonb, false)',
+  :'maple'), '42501'), 'refused'::text, 'Press: another organization cannot use the admission RPC');
+reset role;
+select pg_temp.as_user('', '');
 
 -- External hosted/custom model processors stay impossible while consent is
 -- undefined; first-party local/self-hosted rows remain available.
