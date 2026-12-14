@@ -94,6 +94,27 @@ pub(crate) fn invalid(code: &str) -> CoreError {
 
 /// A row deleted on this device, waiting for the server to delete it too.
 const DELETED: &str = "_deleted";
+/// The durable operation identity minted for one deliberate row mutation.
+const OPS_OP_ID: &str = "_op_id";
+/// The server revision of an admitted first phase whose deferred phase is
+/// still outstanding. This is device-local continuation state, never wire data.
+const OPS_MAIN_REVISION: &str = "_main_revision";
+
+fn compare_write_kind(kind: Kind) -> bool {
+    matches!(kind.access(), Access::Write | Access::Own)
+}
+
+/// The wire operation for one phase of one deliberate mutation. If the
+/// device's knowledge changes the action or base it must present, that phase
+/// gets its own receipt key; a retry in the same local state derives the same
+/// identity exactly.
+fn mutation_operation_id(operation_id: &str, action: &str, base_revision: Option<i64>) -> String {
+    Uuid::new_v5(
+        &Uuid::NAMESPACE_URL,
+        format!("ops-row|{operation_id}|{action}|{base_revision:?}").as_bytes(),
+    )
+    .to_string()
+}
 
 fn is_deleted(v: &Value) -> bool {
     v.get(DELETED).and_then(Value::as_bool) == Some(true)
@@ -1273,19 +1294,121 @@ impl Store {
         Ok(())
     }
 
-    fn ops_sent(&self, kind: Kind, id: &str, revision: i64, error: Option<&str>) -> Result<()> {
-        self.conn.execute(
+    fn ops_sent(
+        &self,
+        kind: Kind,
+        id: &str,
+        revision: i64,
+        error: Option<&str>,
+        server_revision: Option<i64>,
+    ) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        if error.is_none() && server_revision.is_some() {
+            let current = tx
+                .query_row(
+                    "SELECT body, revision FROM ops_records WHERE kind = ?1 AND id = ?2",
+                    params![kind.code(), id],
+                    |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)),
+                )
+                .optional()?;
+            if let Some((body, current_revision)) = current {
+                let mut body: Value = serde_json::from_str(&body)?;
+                // The admitted revision remains the base for a newer local
+                // revision too: that newer edit was made on top of the facts
+                // this write carried. Keep its own operation id; only the
+                // revision whose response just arrived is finished.
+                body["sync_revision"] = json!(server_revision);
+                if let Some(obj) = body.as_object_mut() {
+                    obj.remove(OPS_MAIN_REVISION);
+                    if current_revision == revision {
+                        obj.remove(OPS_OP_ID);
+                    }
+                }
+                tx.execute(
+                    "UPDATE ops_records SET body = ?3 WHERE kind = ?1 AND id = ?2",
+                    params![kind.code(), id, body.to_string()],
+                )?;
+            }
+        }
+        tx.execute(
             "UPDATE ops_records SET sent = max(sent, ?3), error = ?4,
                on_server = on_server OR ?4 IS NULL
              WHERE kind = ?1 AND id = ?2",
             params![kind.code(), id, revision, error],
         )?;
+        tx.commit()?;
         Ok(())
     }
 
-    /// Puts one just-attempted revision back on the outbox. The base row may
-    /// already be on the server; sending it again is idempotent, while its
-    /// deferred fields are not known to have landed.
+    /// Records that the first compare-write phase is on the server without
+    /// marking the mutation sent: its deferred phase is still outstanding.
+    /// The revision is kept even when the member has already edited or
+    /// deleted the row again, because that newer mutation was made on top of
+    /// the facts the first phase carried.
+    fn ops_note_server_revision(
+        &self,
+        kind: Kind,
+        id: &str,
+        revision: i64,
+        server_revision: i64,
+    ) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        let current = tx
+            .query_row(
+                "SELECT body, revision FROM ops_records WHERE kind = ?1 AND id = ?2",
+                params![kind.code(), id],
+                |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)),
+            )
+            .optional()?;
+        if let Some((body, current_revision)) = current {
+            let mut body: Value = serde_json::from_str(&body)?;
+            body["sync_revision"] = json!(server_revision);
+            if current_revision == revision {
+                body[OPS_MAIN_REVISION] = json!(server_revision);
+            }
+            tx.execute(
+                "UPDATE ops_records SET body = ?3, on_server = 1 WHERE kind = ?1 AND id = ?2",
+                params![kind.code(), id, body.to_string()],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Records one fact in the queued mutation only while it is still the
+    /// same local revision, so a retry after a lost response is exact.
+    fn ops_record_mutation_fact(
+        &self,
+        kind: Kind,
+        id: &str,
+        revision: i64,
+        key: &str,
+        value: Value,
+    ) -> Result<()> {
+        let current = self
+            .conn
+            .query_row(
+                "SELECT body, revision FROM ops_records WHERE kind = ?1 AND id = ?2",
+                params![kind.code(), id],
+                |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)),
+            )
+            .optional()?;
+        if let Some((body, current_revision)) = current
+            && current_revision == revision
+        {
+            let mut body: Value = serde_json::from_str(&body)?;
+            body[key] = value;
+            self.conn.execute(
+                "UPDATE ops_records SET body = ?3 WHERE kind = ?1 AND id = ?2",
+                params![kind.code(), id, body.to_string()],
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Puts one just-attempted revision back on the outbox. An unacknowledged
+    /// write is retried through its exact receipt; when its first phase is
+    /// durably marked admitted, the retry resumes only the deferred phase.
     fn ops_requeue(&self, kind: Kind, id: &str, revision: i64) -> Result<()> {
         self.conn.execute(
             "UPDATE ops_records SET sent = max(0, ?3 - 1), error = NULL
@@ -2161,6 +2284,12 @@ impl OpsCoreRef<'_> {
         }
         body["updated_at"] = Value::String(now_rfc3339());
         body["id"] = Value::String(id.clone());
+        if compare_write_kind(kind) {
+            body[OPS_OP_ID] = Value::String(Uuid::new_v4().to_string());
+            if let Some(obj) = body.as_object_mut() {
+                obj.remove(OPS_MAIN_REVISION);
+            }
+        }
         self.db().ops_put(kind, &org, &id, &body)?;
         Ok(id)
     }
@@ -2186,6 +2315,10 @@ impl OpsCoreRef<'_> {
         let mut body = self.ops_body(kind, id)?;
         let id = body["id"].as_str().unwrap_or_default().to_owned();
         body[DELETED] = Value::Bool(true);
+        body[OPS_OP_ID] = Value::String(Uuid::new_v4().to_string());
+        if let Some(obj) = body.as_object_mut() {
+            obj.remove(OPS_MAIN_REVISION);
+        }
         self.db().ops_put(kind, &m.organization_id, &id, &body)?;
         self.ops_cascade(&m.organization_id, kind, &id)
     }
@@ -2443,9 +2576,62 @@ impl OpsCoreRef<'_> {
             }
         }
         let mut later: Vec<(Kind, String, i64, Value)> = Vec::new();
-        for (kind, id, revision, body, on_server) in queued {
+        let mut compare_revisions: std::collections::BTreeMap<String, (i64, String)> =
+            std::collections::BTreeMap::new();
+        for (kind, id, revision, mut body, on_server) in queued {
             if kind.access() == Access::ReadOnly {
                 continue;
+            }
+            let compare_write = compare_write_kind(kind);
+            let mut base_revision = None;
+            let mut operation_id = None;
+            if compare_write {
+                base_revision = body.get("sync_revision").and_then(Value::as_i64);
+                if on_server && base_revision.is_none() {
+                    // Rows cached before the admission migration carry no server
+                    // revision. Read and keep it once so a retry after a lost
+                    // response still presents the same compare-and-write facts.
+                    // Post-cutover admission writes the revision and on-server
+                    // state in one local transaction, so this path is the
+                    // legacy compatibility path rather than a guess at current
+                    // server ordering.
+                    let row_id = Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?;
+                    let path = format!(
+                        "/rest/v1/{}?select=id,sync_revision&id=eq.{row_id}&organization_id=eq.{org_id}",
+                        kind.table()
+                    );
+                    base_revision = self
+                        .ops_call(session, |t| self.remote.get_rows(t, &path))?
+                        .as_array()
+                        .and_then(|rows| rows.first())
+                        .and_then(|server| server.get("sync_revision"))
+                        .and_then(Value::as_i64);
+                    if let Some(base) = base_revision {
+                        self.db().ops_record_mutation_fact(
+                            kind,
+                            &id,
+                            revision,
+                            "sync_revision",
+                            json!(base),
+                        )?;
+                        body["sync_revision"] = json!(base);
+                    }
+                }
+                if body.get(OPS_OP_ID).and_then(Value::as_str).is_none() {
+                    let minted = Uuid::new_v4().to_string();
+                    self.db().ops_record_mutation_fact(
+                        kind,
+                        &id,
+                        revision,
+                        OPS_OP_ID,
+                        json!(minted),
+                    )?;
+                    body[OPS_OP_ID] = json!(minted);
+                }
+                operation_id = body
+                    .get(OPS_OP_ID)
+                    .and_then(Value::as_str)
+                    .map(str::to_owned);
             }
             let path = format!(
                 "/rest/v1/{}?id=eq.{id}&organization_id=eq.{org_id}",
@@ -2456,19 +2642,60 @@ impl OpsCoreRef<'_> {
                     self.db().ops_forget(kind, &id)?;
                     continue;
                 }
-                match self.ops_call(session, |t| self.remote.delete_rows(t, &path)) {
-                    Ok(()) => {
-                        self.db().ops_forget(kind, &id)?;
-                        pushed += 1;
+                if compare_write {
+                    let wire_operation = operation_id
+                        .as_deref()
+                        .map(|operation| mutation_operation_id(operation, "delete", base_revision));
+                    let args = json!({
+                        "p_operation_id": wire_operation,
+                        "p_table": kind.table(),
+                        "p_row_id": id,
+                        "p_organization_id": org,
+                        "p_base_revision": base_revision,
+                        "p_action": "delete",
+                        "p_body": {},
+                    });
+                    match self.ops_rpc_in(session, "ops_row_sync_write", &args) {
+                        Ok(_) => {
+                            self.db().ops_forget(kind, &id)?;
+                            pushed += 1;
+                        }
+                        Err(CoreError::InvalidOps(code)) => {
+                            self.db().ops_sent(
+                                kind,
+                                &id,
+                                revision,
+                                Some(&refusal_code(&code)),
+                                None,
+                            )?;
+                        }
+                        Err(e) => return Err(e),
                     }
-                    Err(CoreError::Rejected(code)) => {
-                        self.db()
-                            .ops_sent(kind, &id, revision, Some(&refusal_code(&code)))?;
+                } else {
+                    match self.ops_call(session, |t| self.remote.delete_rows(t, &path)) {
+                        Ok(()) => {
+                            self.db().ops_forget(kind, &id)?;
+                            pushed += 1;
+                        }
+                        Err(CoreError::Rejected(code)) => {
+                            self.db().ops_sent(
+                                kind,
+                                &id,
+                                revision,
+                                Some(&refusal_code(&code)),
+                                None,
+                            )?;
+                        }
+                        Err(e) => return Err(e),
                     }
-                    Err(e) => return Err(e),
                 }
                 continue;
             }
+            let admitted_first_revision = if compare_write && !is_deleted(&body) {
+                body.get(OPS_MAIN_REVISION).and_then(Value::as_i64)
+            } else {
+                None
+            };
             // A held row's patch keeps its nulls, so a field cleared here is
             // cleared there too; a new row leaves them to the defaults.
             let mut row = if on_server {
@@ -2476,10 +2703,14 @@ impl OpsCoreRef<'_> {
             } else {
                 prepared(kind, body)
             };
+            let mut has_deferred = false;
             if let Some(obj) = row.as_object_mut() {
                 for c in kind.server_set() {
                     obj.remove(*c);
                 }
+                obj.remove(OPS_OP_ID);
+                obj.remove(OPS_MAIN_REVISION);
+                obj.remove("sync_revision");
                 if kind == Kind::PlanStep {
                     // A held step's place moves only through the RPC; a new
                     // one lands past every other and is moved there too.
@@ -2509,11 +2740,19 @@ impl OpsCoreRef<'_> {
                     }
                 }
                 if !deferred.is_empty() {
+                    has_deferred = true;
                     later.push((kind, id.clone(), revision, Value::Object(deferred)));
                 }
             }
-            let sent = self.ops_call(session, |t| {
-                if on_server {
+            let mut server_revision = admitted_first_revision;
+            let sent = if admitted_first_revision.is_some() {
+                // The first phase is durably known to be on the server. Do
+                // not write it again; resume the exact deferred phase. This
+                // is what makes a response lost after that first commit
+                // indistinguishable from one lost before it.
+                Ok(())
+            } else if compare_write {
+                let write_row = if on_server {
                     let fields: serde_json::Map<String, Value> = match kind.patch_fields() {
                         Some(keys) => keys
                             .iter()
@@ -2527,32 +2766,80 @@ impl OpsCoreRef<'_> {
                             .map(|(k, v)| (k.clone(), v.clone()))
                             .collect(),
                     };
-                    self.remote.patch_rows(t, &path, &Value::Object(fields))
-                } else if kind.access() == Access::InsertOnly {
-                    match self.remote.insert_member_row(t, kind.table(), &row) {
-                        Err(CoreError::Rejected(code)) if code == "23505" => {
-                            let replay_path = format!(
-                                "/rest/v1/{}?select=*&id=eq.{}&organization_id=eq.{org_id}",
-                                kind.table(),
-                                Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
-                            );
-                            let rows = self.remote.get_rows(t, &replay_path)?;
-                            let replayed = rows.as_array().is_some_and(|rows| {
-                                rows.iter()
-                                    .any(|server| document_version_replay_matches(&row, server))
-                            });
-                            if replayed {
-                                Ok(())
-                            } else {
-                                Err(CoreError::Rejected("key_conflict".into()))
-                            }
-                        }
-                        other => other,
-                    }
+                    Value::Object(fields)
                 } else {
-                    self.remote.upsert_member_row(t, kind.table(), "id", &row)
+                    row.clone()
+                };
+                let action = if on_server { "update" } else { "insert" };
+                let wire_operation = operation_id
+                    .as_deref()
+                    .map(|operation| mutation_operation_id(operation, action, base_revision));
+                let args = json!({
+                    "p_operation_id": wire_operation,
+                    "p_table": kind.table(),
+                    "p_row_id": id,
+                    "p_organization_id": org,
+                    "p_base_revision": base_revision,
+                    "p_action": action,
+                    "p_body": write_row,
+                });
+                match self.ops_rpc_in(session, "ops_row_sync_write", &args) {
+                    Ok(result) => {
+                        server_revision = result.get("revision").and_then(Value::as_i64);
+                        if server_revision.is_some() {
+                            Ok(())
+                        } else {
+                            Err(CoreError::Server("row_sync_revision_missing".into()))
+                        }
+                    }
+                    Err(CoreError::InvalidOps(code)) => Err(CoreError::Rejected(code)),
+                    Err(e) => Err(e),
                 }
-            });
+            } else {
+                self.ops_call(session, |t| {
+                    if on_server {
+                        let fields: serde_json::Map<String, Value> = match kind.patch_fields() {
+                            Some(keys) => keys
+                                .iter()
+                                .filter_map(|k| row.get(*k).map(|v| ((*k).to_owned(), v.clone())))
+                                .collect(),
+                            None => row
+                                .as_object()
+                                .into_iter()
+                                .flatten()
+                                .filter(|(k, _)| {
+                                    k.as_str() != "id" && k.as_str() != "organization_id"
+                                })
+                                .map(|(k, v)| (k.clone(), v.clone()))
+                                .collect(),
+                        };
+                        self.remote.patch_rows(t, &path, &Value::Object(fields))
+                    } else if kind.access() == Access::InsertOnly {
+                        match self.remote.insert_member_row(t, kind.table(), &row) {
+                            Err(CoreError::Rejected(code)) if code == "23505" => {
+                                let replay_path = format!(
+                                    "/rest/v1/{}?select=*&id=eq.{}&organization_id=eq.{org_id}",
+                                    kind.table(),
+                                    Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
+                                );
+                                let rows = self.remote.get_rows(t, &replay_path)?;
+                                let replayed = rows.as_array().is_some_and(|rows| {
+                                    rows.iter()
+                                        .any(|server| document_version_replay_matches(&row, server))
+                                });
+                                if replayed {
+                                    Ok(())
+                                } else {
+                                    Err(CoreError::Rejected("key_conflict".into()))
+                                }
+                            }
+                            other => other,
+                        }
+                    } else {
+                        self.remote.upsert_member_row(t, kind.table(), "id", &row)
+                    }
+                })
+            };
             let refused = match sent {
                 Ok(()) => None,
                 Err(CoreError::Rejected(code)) => Some(refusal_code(&code)),
@@ -2561,8 +2848,25 @@ impl OpsCoreRef<'_> {
             if refused.is_some() {
                 later.retain(|(k, i, ..)| !(*k == kind && *i == id));
             }
-            self.db()
-                .ops_sent(kind, &id, revision, refused.as_deref())?;
+            if refused.is_none() && has_deferred {
+                let revision_key = format!("{}:{id}", kind.code());
+                match (server_revision, operation_id) {
+                    (Some(main_revision), Some(main_operation)) => {
+                        // Keep the mutation queued until its deferred phase
+                        // lands, but durably note the admitted base first. A
+                        // newer edit or a restart then compares from what is
+                        // known to be on the server instead of guessing the
+                        // current revision.
+                        self.db()
+                            .ops_note_server_revision(kind, &id, revision, main_revision)?;
+                        compare_revisions.insert(revision_key, (main_revision, main_operation));
+                    }
+                    _ => return Err(CoreError::Server("row_sync_revision_missing".into())),
+                }
+            } else {
+                self.db()
+                    .ops_sent(kind, &id, revision, refused.as_deref(), server_revision)?;
+            }
             if refused.is_none() {
                 pushed += 1;
             }
@@ -2587,13 +2891,36 @@ impl OpsCoreRef<'_> {
                 self.db().ops_requeue(kind, &id, revision)?;
                 continue;
             }
-            let path = format!(
-                "/rest/v1/{}?id=eq.{id}&organization_id=eq.{org_id}",
-                kind.table()
-            );
-            match self.ops_call(session, |t| self.remote.patch_rows(t, &path, &fields)) {
-                Ok(()) => {}
-                Err(CoreError::Rejected(code)) => {
+            let revision_key = format!("{}:{id}", kind.code());
+            let Some((base_revision, main_operation)) = compare_revisions.get(&revision_key) else {
+                self.db().ops_requeue(kind, &id, revision)?;
+                return Err(CoreError::Server("row_sync_revision_missing".into()));
+            };
+            let deferred_operation = Uuid::new_v5(
+                &Uuid::NAMESPACE_URL,
+                format!("ops-row-deferred|{main_operation}|{fields}").as_bytes(),
+            )
+            .to_string();
+            let args = json!({
+                "p_operation_id": deferred_operation,
+                "p_table": kind.table(),
+                "p_row_id": id,
+                "p_organization_id": org,
+                "p_base_revision": base_revision,
+                "p_action": "update",
+                "p_body": fields,
+            });
+            match self.ops_rpc_in(session, "ops_row_sync_write", &args) {
+                Ok(result) => {
+                    let Some(server_revision) = result.get("revision").and_then(Value::as_i64)
+                    else {
+                        self.db().ops_requeue(kind, &id, revision)?;
+                        return Err(CoreError::Server("row_sync_revision_missing".into()));
+                    };
+                    self.db()
+                        .ops_sent(kind, &id, revision, None, Some(server_revision))?;
+                }
+                Err(CoreError::InvalidOps(code)) => {
                     self.db().ops_refused(kind, &id, &refusal_code(&code))?;
                 }
                 Err(e) => {
@@ -3178,6 +3505,17 @@ pub(crate) mod testkit {
         pub delete_account_refusal: Option<String>,
         /// Closing organizations and their purge time.
         pub closing: BTreeMap<String, String>,
+        /// Durable compare-and-write receipts by operation id.
+        pub row_ops: BTreeMap<String, Value>,
+        /// Delete-final row keys (`table:id`).
+        pub row_tombstones: std::collections::BTreeSet<String>,
+        /// The fake server's monotonically increasing row admission revision.
+        pub next_row_sync_revision: i64,
+        /// Compare-write RPC count and a one-call transport failure injection.
+        pub row_sync_calls: usize,
+        pub row_sync_fail_call: Option<usize>,
+        /// Whether the injected failure happens after the write committed.
+        pub row_sync_fail_after: bool,
     }
 
     #[derive(Clone, Default)]
@@ -3239,6 +3577,294 @@ pub(crate) mod testkit {
                        "joined_at": "2026-11-20T10:00:00Z"}),
                 );
             id
+        }
+
+        fn compare_table(table: &str) -> bool {
+            matches!(
+                table,
+                "crm_companies"
+                    | "crm_contacts"
+                    | "crm_opportunities"
+                    | "crm_activities"
+                    | "comms_drafts"
+                    | "comms_log"
+                    | "tasks"
+                    | "plans"
+                    | "plan_steps"
+                    | "workflows"
+                    | "approvals"
+                    | "documents"
+                    | "document_links"
+                    | "knowledge_entries"
+                    | "finance_entities"
+                    | "finance_parties"
+                    | "finance_accounts"
+                    | "finance_movements"
+                    | "finance_deals"
+                    | "finance_commitments"
+                    | "finance_capital_calls"
+                    | "finance_holdings"
+                    | "finance_decisions"
+                    | "gov_records"
+                    | "gov_decisions"
+                    | "gov_officers"
+                    | "gov_shareholders"
+                    | "gov_filings"
+                    | "notifications"
+            )
+        }
+
+        fn backfill_row_sync(&mut self, table: &str) {
+            if !Self::compare_table(table) {
+                return;
+            }
+            let Some(rows) = self.tables.get_mut(table) else {
+                return;
+            };
+            let mut next = rows
+                .values()
+                .filter_map(|row| row.get("sync_revision").and_then(Value::as_i64))
+                .max()
+                .unwrap_or(0)
+                .max(self.next_row_sync_revision);
+            for row in rows.values_mut() {
+                if row.get("sync_revision").and_then(Value::as_i64).is_none() {
+                    next += 1;
+                    row["sync_revision"] = json!(next);
+                }
+            }
+            self.next_row_sync_revision = next;
+        }
+
+        fn stamp_row_sync(&mut self, table: &str, id: &str) -> i64 {
+            let current = self
+                .tables
+                .get(table)
+                .and_then(|rows| rows.get(id))
+                .and_then(|row| row.get("sync_revision"))
+                .and_then(Value::as_i64)
+                .unwrap_or(0);
+            self.next_row_sync_revision = self.next_row_sync_revision.max(current) + 1;
+            let revision = self.next_row_sync_revision;
+            if let Some(row) = self.tables.get_mut(table).and_then(|rows| rows.get_mut(id)) {
+                row["sync_revision"] = json!(revision);
+            }
+            revision
+        }
+
+        /// Migration 0011's plan trigger: activation and its derived tasks
+        /// are one server transaction.
+        fn derive_plan_tasks(&mut self, plan_id: &str) {
+            if let Some(row) = self
+                .tables
+                .get_mut("plans")
+                .and_then(|rows| rows.get_mut(plan_id))
+            {
+                row["activated_at"] = json!("2026-11-23T12:00:00Z");
+            }
+            let Some(plan) = self
+                .tables
+                .get("plans")
+                .and_then(|rows| rows.get(plan_id))
+                .cloned()
+            else {
+                return;
+            };
+            let org = plan["organization_id"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned();
+            let start = plan["activation_start"]
+                .as_str()
+                .filter(|day| !day.is_empty())
+                .unwrap_or("2026-11-23")
+                .to_owned();
+            let steps: Vec<Value> = self.tables.get("plan_steps").map_or_default(|rows| {
+                rows.values()
+                    .filter(|st| st["plan_id"] == json!(plan_id))
+                    .cloned()
+                    .collect()
+            });
+            for step in steps {
+                let step_id = step["id"].as_str().unwrap_or_default().to_owned();
+                let exists = self.tables.get("tasks").is_some_and(|rows| {
+                    rows.values().any(|t| {
+                        t["source_type"] == json!("plan_step") && t["source_id"] == json!(step_id)
+                    })
+                });
+                if exists {
+                    continue;
+                }
+                let due = day(Some(&start)).unwrap().unwrap()
+                    + time::Duration::days(step["offset_days"].as_i64().unwrap_or_default());
+                let task = Uuid::new_v4().to_string();
+                self.tables.entry("tasks".into()).or_default().insert(
+                    task.clone(),
+                    json!({"id": task, "organization_id": org, "title": step["title"],
+                           "assignee_member_id": step["default_assignee_member_id"],
+                           "due_at": instant(Some(&day_text(due))).unwrap(),
+                           "status": "open", "priority": "normal",
+                           "source_type": "plan_step", "source_id": step_id,
+                           "recurrence": null, "links": [],
+                           "created_at": "2026-11-23T12:00:00Z"}),
+                );
+                self.stamp_row_sync("tasks", &task);
+            }
+        }
+
+        /// Migration 0016's exact receipt, base-revision compare and
+        /// delete-final tombstone, as far as core sync depends on them.
+        #[allow(clippy::too_many_lines)]
+        fn row_sync_write(&mut self, args: &Value) -> Result<Value> {
+            let operation = args["p_operation_id"].as_str().unwrap_or_default();
+            let table = args["p_table"].as_str().unwrap_or_default();
+            let id = args["p_row_id"].as_str().unwrap_or_default();
+            let org = args["p_organization_id"].as_str().unwrap_or_default();
+            let action = args["p_action"].as_str().unwrap_or_default();
+            let base = args.get("p_base_revision").and_then(Value::as_i64);
+            if operation.is_empty()
+                || !Self::compare_table(table)
+                || id.is_empty()
+                || org.is_empty()
+            {
+                return Err(CoreError::Rejected("bad_sync_write".into()));
+            }
+            if let Some(receipt) = self.row_ops.get(operation) {
+                if receipt["args"] == *args {
+                    return Ok(receipt["result"].clone());
+                }
+                return Err(CoreError::Rejected("key_conflict".into()));
+            }
+            if let Some((refuse_table, code)) = &self.refuse
+                && refuse_table == table
+            {
+                return Err(CoreError::Rejected(code.clone()));
+            }
+            let tombstone = format!("{table}:{id}");
+            let exists = self
+                .tables
+                .get(table)
+                .is_some_and(|rows| rows.contains_key(id));
+            match action {
+                "insert" => {
+                    if exists || self.row_tombstones.contains(&tombstone) {
+                        return Err(CoreError::Rejected("key_conflict".into()));
+                    }
+                    if base.is_some() {
+                        return Err(CoreError::Rejected("sync_conflict".into()));
+                    }
+                    let Some(body) = args.get("p_body").and_then(Value::as_object) else {
+                        return Err(CoreError::Rejected("bad_sync_write".into()));
+                    };
+                    self.sent
+                        .push((table.to_owned(), Value::Object(body.clone())));
+                    let mut row = Value::Object(body.clone());
+                    for key in [
+                        "sync_revision",
+                        "created_by",
+                        "created_at",
+                        "updated_at",
+                        OPS_OP_ID,
+                    ] {
+                        if body.contains_key(key) {
+                            return Err(CoreError::Rejected("bad_sync_write".into()));
+                        }
+                    }
+                    row["id"] = json!(id);
+                    row["organization_id"] = json!(org);
+                    row["created_by"] = json!(USER);
+                    row["created_at"] = json!("2026-11-23T12:00:00Z");
+                    row["updated_at"] = json!("2026-11-23T12:00:00Z");
+                    if table == "approvals" {
+                        row["requested_by_member_id"] = self
+                            .member(org, USER)
+                            .map_or(Value::Null, |m| m["id"].clone());
+                    }
+                    self.tables
+                        .entry(table.to_owned())
+                        .or_default()
+                        .insert(id.to_owned(), row);
+                }
+                "update" | "delete" => {
+                    if !exists {
+                        return Err(CoreError::Rejected("sync_conflict".into()));
+                    }
+                    let current = self
+                        .tables
+                        .get(table)
+                        .and_then(|rows| rows.get(id))
+                        .and_then(|row| row.get("sync_revision"))
+                        .and_then(Value::as_i64)
+                        .unwrap_or(0);
+                    if base != Some(current) {
+                        return Err(CoreError::Rejected("sync_conflict".into()));
+                    }
+                    if action == "delete" {
+                        self.tables.get_mut(table).and_then(|rows| rows.remove(id));
+                        self.row_tombstones.insert(tombstone);
+                    } else {
+                        let Some(body) = args.get("p_body").and_then(Value::as_object) else {
+                            return Err(CoreError::Rejected("bad_sync_write".into()));
+                        };
+                        for key in [
+                            "sync_revision",
+                            "created_by",
+                            "created_at",
+                            "updated_at",
+                            OPS_OP_ID,
+                        ] {
+                            if body.contains_key(key) {
+                                return Err(CoreError::Rejected("bad_sync_write".into()));
+                            }
+                        }
+                        if table == "approvals"
+                            && body.keys().any(|key| key != "status" && key != "note")
+                        {
+                            return Err(CoreError::Rejected("bad_sync_write".into()));
+                        }
+                        if table == "notifications" && body.keys().any(|key| key != "read_at") {
+                            return Err(CoreError::Rejected("bad_sync_write".into()));
+                        }
+                        self.patches
+                            .push((table.to_owned(), Value::Object(body.clone())));
+                        self.sent
+                            .push((table.to_owned(), Value::Object(body.clone())));
+                        let activates =
+                            table == "plans" && body.get("status") == Some(&json!("active"));
+                        if let Some(row) =
+                            self.tables.get_mut(table).and_then(|rows| rows.get_mut(id))
+                        {
+                            if let Some(out) = row.as_object_mut() {
+                                for (key, value) in body {
+                                    if key != "id" && key != "organization_id" {
+                                        out.insert(key.clone(), value.clone());
+                                    }
+                                }
+                            }
+                            row["updated_at"] = json!("2026-11-23T12:00:00Z");
+                        }
+                        if activates {
+                            self.derive_plan_tasks(id);
+                        }
+                    }
+                }
+                _ => return Err(CoreError::Rejected("bad_sync_write".into())),
+            }
+            let revision = if action == "delete" {
+                self.next_row_sync_revision += 1;
+                self.next_row_sync_revision
+            } else {
+                self.stamp_row_sync(table, id)
+            };
+            let result = json!({
+                "result": "ok", "revision": revision, "table": table, "row_id": id,
+                "organization_id": org, "action": action,
+            });
+            self.row_ops.insert(
+                operation.to_owned(),
+                json!({"args": args, "result": result}),
+            );
+            Ok(result)
         }
 
         fn email_of(&self, user: &str) -> String {
@@ -3630,6 +4256,20 @@ pub(crate) mod testkit {
             let my_role = s
                 .member(&org, USER)
                 .and_then(|m| m["role"].as_str().map(str::to_owned));
+            if name == "ops_row_sync_write" {
+                s.row_sync_calls += 1;
+                let fail = s.row_sync_fail_call == Some(s.row_sync_calls);
+                if fail && !s.row_sync_fail_after {
+                    s.row_sync_fail_call = None;
+                    return Err(CoreError::Offline);
+                }
+                let out = s.row_sync_write(args);
+                if fail && out.is_ok() {
+                    s.row_sync_fail_call = None;
+                    return Err(CoreError::Offline);
+                }
+                return out;
+            }
             match name {
                 "ops_claim_invitations" => {
                     s.claimed += 1;
@@ -3921,6 +4561,7 @@ pub(crate) mod testkit {
                 return Ok(Value::Array(ids));
             }
             let org = param(path, "organization_id").unwrap().to_owned();
+            s.backfill_row_sync(&table);
             let after = path
                 .split(['?', '&'])
                 .find_map(|p| p.strip_prefix("id=gt."))
@@ -4121,7 +4762,13 @@ pub(crate) mod testkit {
             let document = row["document_id"].as_str().unwrap_or_default().to_owned();
             let version_id = id.clone();
             let version_hash = row.get("content_hash").cloned().unwrap_or(Value::Null);
-            s.tables.entry(table.into()).or_default().insert(id, row);
+            s.tables
+                .entry(table.into())
+                .or_default()
+                .insert(id.clone(), row);
+            if Server::compare_table(table) {
+                s.stamp_row_sync(table, &id);
+            }
             if version_derives {
                 // The same transaction files the new immutable version as the
                 // document's current one.
@@ -5025,7 +5672,7 @@ mod tests {
             let s = fake.0.lock().unwrap();
             let row = &s.tables["crm_companies"][&birch];
             assert_eq!(row["organization_id"], json!(org));
-            assert!(s.log.contains(&"upsert crm_companies".to_owned()));
+            assert!(s.log.contains(&"rpc ops_row_sync_write".to_owned()));
         }
         assert!(!ops.ops_companies().unwrap()[0].sync.pending);
         // A change to a held row is an update, without the server's columns.
@@ -5109,10 +5756,204 @@ mod tests {
         assert_eq!(
             s.log
                 .iter()
-                .filter(|l| *l == "delete crm_companies")
+                .filter(|l| *l == "rpc ops_row_sync_write")
                 .count(),
             1
         );
+    }
+
+    #[test]
+    fn a_pre_migration_row_enters_compare_write_by_reading_its_revision_once() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let id = Uuid::new_v4().to_string();
+        {
+            let mut s = fake.0.lock().unwrap();
+            s.tables.entry("crm_companies".into()).or_default().insert(
+                id.clone(),
+                json!({
+                    "id": id,
+                    "organization_id": org,
+                    "name": "Birch before",
+                    "domain": "",
+                    "kind": "prospect",
+                    "notes_en": "",
+                    "notes_fr": "",
+                    "created_by": USER,
+                    "created_at": "2026-11-23T12:00:00Z",
+                    "updated_at": "2026-11-23T12:00:00Z",
+                }),
+            );
+            s.tables
+                .get_mut("crm_companies")
+                .unwrap()
+                .get_mut(&id)
+                .unwrap()["sync_revision"] = json!(1);
+            s.next_row_sync_revision = 1;
+        }
+        core.db()
+            .ops_apply(
+                Kind::Company,
+                &org,
+                &[json!({
+                    "id": id,
+                    "organization_id": org,
+                    "name": "Birch before",
+                    "domain": "",
+                    "kind": "prospect",
+                    "notes_en": "",
+                    "notes_fr": "",
+                })],
+            )
+            .unwrap();
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                id: id.clone(),
+                name: "Birch after".into(),
+                kind: "customer".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert_eq!(s.tables["crm_companies"][&id]["name"], json!("Birch after"));
+        assert_eq!(s.tables["crm_companies"][&id]["sync_revision"], json!(2));
+        drop(s);
+        assert_eq!(
+            core.ops().ops_body(Kind::Company, &id).unwrap()["sync_revision"],
+            json!(2)
+        );
+    }
+
+    #[test]
+    fn an_admitted_revision_survives_a_newer_local_revision() {
+        let store = Store::open_in_memory(&[7; 32]).unwrap();
+        let kind = Kind::Company;
+        let org = Uuid::new_v4().to_string();
+        let id = Uuid::new_v4().to_string();
+        store
+            .ops_put(
+                kind,
+                &org,
+                &id,
+                &json!({"id": id, "name": "first", OPS_OP_ID: "first"}),
+            )
+            .unwrap();
+        store
+            .ops_put(
+                kind,
+                &org,
+                &id,
+                &json!({"id": id, "name": "second", OPS_OP_ID: "second"}),
+            )
+            .unwrap();
+        store.ops_sent(kind, &id, 1, None, Some(7)).unwrap();
+        let body = store.ops_record(kind, &org, &id).unwrap().unwrap();
+        assert_eq!(body["sync_revision"], json!(7));
+        assert_eq!(body[OPS_OP_ID], json!("second"));
+        store.ops_note_server_revision(kind, &id, 1, 8).unwrap();
+        let body = store.ops_record(kind, &org, &id).unwrap().unwrap();
+        assert_eq!(body["sync_revision"], json!(8));
+        assert!(body.get(OPS_MAIN_REVISION).is_none());
+        store.ops_note_server_revision(kind, &id, 2, 8).unwrap();
+        assert_eq!(
+            store.ops_record(kind, &org, &id).unwrap().unwrap()[OPS_MAIN_REVISION],
+            json!(8)
+        );
+        store.ops_sent(kind, &id, 1, None, Some(9)).unwrap();
+        let body = store.ops_record(kind, &org, &id).unwrap().unwrap();
+        assert_eq!(body["sync_revision"], json!(9));
+        assert_eq!(body[OPS_OP_ID], json!("second"));
+        assert!(body.get(OPS_MAIN_REVISION).is_none());
+    }
+
+    #[test]
+    fn a_lost_compare_write_response_retries_exactly_and_delete_stays_final() {
+        let fake = Fake::default();
+        let (core, _) = org(&fake);
+        let id = core
+            .ops()
+            .ops_save_company(&OpsCompany {
+                name: "Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            s.row_sync_fail_call = Some(1);
+            s.row_sync_fail_after = true;
+        }
+        assert!(matches!(core.sync(), Err(CoreError::Offline)));
+        assert!(core.ops().ops_companies().unwrap()[0].sync.pending);
+        core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            assert_eq!(
+                s.row_sync_calls, 2,
+                "the second sync replays the same wire operation"
+            );
+            assert_eq!(s.row_ops.len(), 1, "and the server keeps one receipt");
+            assert_eq!(s.tables["crm_companies"][&id]["sync_revision"], json!(1));
+        }
+        assert!(!core.ops().ops_companies().unwrap()[0].sync.pending);
+        core.ops().ops_delete_record("company", &id).unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            s.row_sync_fail_call = Some(3);
+            s.row_sync_fail_after = true;
+        }
+        assert!(matches!(core.sync(), Err(CoreError::Offline)));
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert_eq!(s.row_sync_calls, 4, "the delete retry is exact too");
+        assert_eq!(s.row_ops.len(), 2);
+        assert!(!s.tables["crm_companies"].contains_key(&id));
+        assert!(s.row_tombstones.contains(&format!("crm_companies:{id}")));
+    }
+
+    #[test]
+    fn a_stale_collaborative_write_conflicts_without_overwriting() {
+        let fake = Fake::default();
+        let (core, _) = org(&fake);
+        let id = core
+            .ops()
+            .ops_save_company(&OpsCompany {
+                name: "Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("crm_companies")
+                .unwrap()
+                .get_mut(&id)
+                .unwrap();
+            row["name"] = json!("Another member's Birch");
+            row["sync_revision"] = json!(99);
+        }
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                id: id.clone(),
+                name: "Stale local Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let company = core
+            .ops()
+            .ops_companies()
+            .unwrap()
+            .into_iter()
+            .find(|company| company.id == id)
+            .unwrap();
+        assert_eq!(company.sync.error.as_deref(), Some("sync_conflict"));
+        let s = fake.0.lock().unwrap();
+        let row = &s.tables["crm_companies"][&id];
+        assert_eq!(row["name"], json!("Another member's Birch"));
+        assert_eq!(row["sync_revision"], json!(99));
     }
 
     #[test]

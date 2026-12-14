@@ -589,10 +589,12 @@ As of 2026-12-06:
 
 From ADR-0001, section 3:
 
-- **Generic sync endpoint rollout** beyond the implemented slices. Invest's
-  first member-owned row tables and Wellness journal pages now admit writes
-  through server-ordered idempotent RPCs; the remaining feature-specific
-  sync surfaces still need the same treatment or an explicit replacement.
+- **Generic sync endpoint consolidation** beyond the implemented
+  product-specific compare-and-write RPCs. The inventoried mutable-row
+  surfaces now use server-ordered idempotent admission; remaining work is
+  architectural consolidation, migration/deployment verification, legacy
+  direct-write cutover decisions and any newly discovered feature-specific
+  surface.
 - **Native push activation**: founder-set Apple/Firebase secrets, the
   Android client Firebase dart-defines, iOS signing-capability
   verification and a live wake on Android/iOS hardware. Token registration

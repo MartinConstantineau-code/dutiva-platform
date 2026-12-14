@@ -980,6 +980,60 @@ mod tests {
     }
 
     #[test]
+    fn a_deferred_activation_retries_exactly_after_a_lost_response() {
+        for fail_after in [false, true] {
+            let fake = Fake::default();
+            let (core, _) = org(&fake);
+            let plan = core
+                .ops()
+                .ops_save_plan(&OpsPlan {
+                    title: "Year end".into(),
+                    ..Default::default()
+                })
+                .unwrap();
+            let step = core
+                .ops()
+                .ops_save_plan_step(&OpsPlanStep {
+                    plan_id: plan.clone(),
+                    title: "Close the books".into(),
+                    ..Default::default()
+                })
+                .unwrap();
+            core.ops().ops_activate_plan(&plan, "2026-12-01").unwrap();
+            {
+                let mut s = fake.0.lock().unwrap();
+                s.row_sync_fail_call = Some(3); // plan insert, step insert, activation update
+                s.row_sync_fail_after = fail_after;
+            }
+            assert!(matches!(core.sync(), Err(crate::error::CoreError::Offline)));
+            assert!(
+                core.ops().ops_plans().unwrap()[0].sync.pending,
+                "the activation stays queued until its deferred phase is known"
+            );
+            {
+                let s = fake.0.lock().unwrap();
+                assert_eq!(
+                    s.tables["plans"][&plan]["status"],
+                    json!(if fail_after { "active" } else { "draft" })
+                );
+            }
+            core.sync().unwrap();
+            let s = fake.0.lock().unwrap();
+            assert_eq!(s.tables["plans"][&plan]["status"], json!("active"));
+            assert_eq!(
+                s.tables["tasks"]
+                    .values()
+                    .filter(|t| t["source_id"] == json!(step))
+                    .count(),
+                1,
+                "the exact retry never derives the activation twice"
+            );
+            drop(s);
+            assert!(!core.ops().ops_plans().unwrap()[0].sync.pending);
+        }
+    }
+
+    #[test]
     #[allow(clippy::too_many_lines)]
     fn a_plan_activates_into_dated_tasks_and_its_steps_keep_their_places() {
         let fake = Fake::default();
