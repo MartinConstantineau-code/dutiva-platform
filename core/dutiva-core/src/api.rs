@@ -6534,6 +6534,7 @@ mod tests {
             .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
             .unwrap();
         assert!(v.unsent);
+        assert!(!v.conflicted);
         assert!(v.body.contains("\"takeHomeMonthly\":5000"));
         // A sync sends it first.
         core.sync().unwrap();
@@ -6555,12 +6556,16 @@ mod tests {
         *fake.charter_writes_fail.lock().unwrap() = false;
         let mid = core.invest().charter_draft(now).unwrap().unwrap();
         assert!(mid.unsent);
+        assert!(!mid.conflicted);
         assert!(mid.body.contains("\"dependants\":2"));
         core.invest().save_charter_draft().unwrap();
         assert_eq!(
             fake.charters.lock().unwrap().charters[0].body["position"]["dependants"],
             2.0
         );
+        let saved = core.invest().charter_draft(now).unwrap().unwrap();
+        assert!(!saved.unsent);
+        assert!(saved.body.contains("\"dependants\":2"));
 
         // Tally's interview carries the article; the server writes the
         // clauses she proposes.
@@ -6640,6 +6645,74 @@ mod tests {
 
     #[cfg(feature = "charter")]
     #[test]
+    fn a_stale_charter_save_response_never_rolls_back_a_newer_server_row() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        core.invest().start_charter_draft(now).unwrap();
+        core.invest()
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+
+        // The first write is admitted, then its response is lost. Before the
+        // exact retry finishes, another write wins and a sync has already put
+        // that newer server truth on this device.
+        *fake.lose_next_charter_response.lock().unwrap() = true;
+        assert!(matches!(
+            core.invest().save_charter_draft(),
+            Err(CoreError::Offline)
+        ));
+        let admitted_revision = fake.charters.lock().unwrap().charters[0]
+            .sync_revision
+            .unwrap();
+        let newer_revision = admitted_revision + 1;
+        let newer_body = {
+            let mut revision_counter = fake.charter_revision.lock().unwrap();
+            *revision_counter = newer_revision;
+            let mut charters = fake.charters.lock().unwrap();
+            charters.charters[0].body["position"]["takeHomeMonthly"] = serde_json::json!(7000.0);
+            charters.charters[0].sync_revision = Some(newer_revision);
+            charters.charters[0].body.clone()
+        };
+        {
+            let db = core.store.lock().unwrap();
+            db.conn
+                .execute(
+                    "UPDATE charters SET body = ?1, sync_revision = ?2",
+                    rusqlite::params![newer_body.to_string(), newer_revision],
+                )
+                .unwrap();
+        }
+
+        // The exact receipt is for the older admitted revision. It is proof
+        // the operation happened, not authority to move the device's newer
+        // server truth backwards or discard the conflicted local copy.
+        assert!(matches!(
+            core.invest().save_charter_draft(),
+            Err(CoreError::Rejected(c)) if c == "sync_conflict"
+        ));
+        let draft = core.invest().charter_draft(now).unwrap().unwrap();
+        assert!(draft.unsent);
+        assert!(draft.conflicted);
+        assert!(draft.body.contains("\"takeHomeMonthly\":5000"));
+        let (row_body, row_revision): (String, i64) = core
+            .store
+            .lock()
+            .unwrap()
+            .conn
+            .query_row("SELECT body, sync_revision FROM charters", [], |r| {
+                Ok((r.get(0)?, r.get(1)?))
+            })
+            .unwrap();
+        let row_body: serde_json::Value = serde_json::from_str(&row_body).unwrap();
+        assert_eq!(row_body["position"]["takeHomeMonthly"], 7000.0);
+        assert_eq!(row_revision, newer_revision);
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
     fn a_newer_server_charter_draft_is_not_overwritten() {
         let fake = Fake::new();
         let core = Core::in_memory(Box::new(Shared(fake.clone())));
@@ -6658,6 +6731,7 @@ mod tests {
             let mut charters = fake.charters.lock().unwrap();
             charters.charters[0].body["position"]["takeHomeMonthly"] = serde_json::json!(7000.0);
             charters.charters[0].sync_revision = Some(99);
+            *fake.charter_revision.lock().unwrap() = 99;
         }
         assert!(matches!(
             core.invest().save_charter_draft(),
@@ -6690,6 +6764,7 @@ mod tests {
             let mut charters = fake.charters.lock().unwrap();
             charters.charters[0].body["position"]["takeHomeMonthly"] = serde_json::json!(7000.0);
             charters.charters[0].sync_revision = Some(99);
+            *fake.charter_revision.lock().unwrap() = 99;
         }
 
         // Sync reads the newer server row underneath the local edit. The edit
@@ -6709,6 +6784,218 @@ mod tests {
 
     #[cfg(feature = "charter")]
     #[test]
+    fn a_charter_draft_gone_elsewhere_keeps_unsent_work_until_it_is_discarded() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        core.invest().start_charter_draft(now).unwrap();
+        core.invest()
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+
+        // Another device can sign or discard the same server draft before
+        // this offline edit is admitted. The edit is conflicted work, not
+        // noise to erase merely because its destination is gone.
+        fake.charters.lock().unwrap().charters.clear();
+        core.sync().unwrap();
+        let draft = core.invest().charter_draft(now).unwrap().unwrap();
+        assert!(draft.unsent);
+        assert!(draft.conflicted);
+        assert!(draft.body.contains("\"takeHomeMonthly\":5000"));
+        assert!(matches!(
+            core.invest().save_charter_draft(),
+            Err(CoreError::Rejected(c)) if c == "sync_conflict"
+        ));
+
+        // Discarding is the safe explicit resolution once the server draft is
+        // already gone: it drops only this device's unsent copy.
+        core.invest().discard_charter_draft().unwrap();
+        assert!(core.invest().charter_draft(now).unwrap().is_none());
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn a_charter_draft_signed_elsewhere_keeps_the_server_version_and_unsent_copy_separate() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        core.invest().start_charter_draft(now).unwrap();
+        core.invest()
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+        let base = fake.charters.lock().unwrap().charters[0].sync_revision;
+
+        // Signing elsewhere moves the same server row forward. The device's
+        // Charter copy must remain that signed server truth while the older
+        // offline edit stays a separate unsent working copy.
+        {
+            let mut charters = fake.charters.lock().unwrap();
+            charters.charters[0].status = "signed".into();
+            charters.charters[0].version = 1;
+        }
+        core.sync().unwrap();
+        let status: String = core
+            .store
+            .lock()
+            .unwrap()
+            .conn
+            .query_row("SELECT status FROM charters", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(status, "signed");
+        let draft = core.invest().charter_draft(now).unwrap().unwrap();
+        assert!(draft.unsent);
+        assert!(draft.conflicted);
+        assert!(draft.body.contains("\"takeHomeMonthly\":5000"));
+
+        // Refining the conflicted copy must not lose the base it was made
+        // from merely because the server row is no longer a draft.
+        core.invest()
+            .edit_charter_draft("set", "position.dependants", "2", now)
+            .unwrap();
+        let sidecar: String = core
+            .store
+            .lock()
+            .unwrap()
+            .conn
+            .query_row(
+                "SELECT value FROM meta WHERE key = 'charter.unsent_draft'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        let sidecar: serde_json::Value = serde_json::from_str(&sidecar).unwrap();
+        assert_eq!(sidecar["base_revision"].as_i64(), base);
+        assert!(
+            sidecar["body"]["position"]["takeHomeMonthly"]
+                .as_f64()
+                .is_some()
+        );
+
+        core.invest().discard_charter_draft().unwrap();
+        assert!(core.invest().charter_draft(now).unwrap().is_none());
+        let status: String = core
+            .store
+            .lock()
+            .unwrap()
+            .conn
+            .query_row("SELECT status FROM charters", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(status, "signed");
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn accepting_the_server_charter_draft_discards_only_the_conflicted_local_copy() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        core.invest().start_charter_draft(now).unwrap();
+        core.invest()
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+        {
+            let mut charters = fake.charters.lock().unwrap();
+            charters.charters[0].body["position"]["takeHomeMonthly"] = serde_json::json!(7000.0);
+            charters.charters[0].sync_revision = Some(99);
+            *fake.charter_revision.lock().unwrap() = 99;
+        }
+        core.sync().unwrap();
+        assert!(
+            core.invest()
+                .charter_draft(now)
+                .unwrap()
+                .unwrap()
+                .conflicted
+        );
+        assert!(matches!(
+            core.invest().save_charter_draft(),
+            Err(CoreError::Rejected(c)) if c == "sync_conflict"
+        ));
+
+        // Further work on the conflicted copy never rewrites the newer
+        // server draft held in the row underneath it.
+        core.invest()
+            .edit_charter_draft("set", "position.dependants", "2", now)
+            .unwrap();
+        let row_body: String = core
+            .store
+            .lock()
+            .unwrap()
+            .conn
+            .query_row("SELECT body FROM charters", [], |r| r.get(0))
+            .unwrap();
+        let row_body: serde_json::Value = serde_json::from_str(&row_body).unwrap();
+        assert_eq!(row_body["position"]["takeHomeMonthly"], 7000.0);
+        assert_ne!(row_body["position"]["dependants"], 2.0);
+
+        core.invest().accept_server_charter_draft().unwrap();
+        let draft = core.invest().charter_draft(now).unwrap().unwrap();
+        assert!(!draft.unsent);
+        assert!(!draft.conflicted);
+        assert!(draft.body.contains("\"takeHomeMonthly\":7000"));
+        assert!(!draft.body.contains("\"takeHomeMonthly\":5000"));
+
+        // The accepted server row is writable again from its current base.
+        core.invest()
+            .edit_charter_draft("set", "position.dependants", "2", now)
+            .unwrap();
+        core.invest().save_charter_draft().unwrap();
+        assert_eq!(
+            fake.charters.lock().unwrap().charters[0].body["position"]["dependants"],
+            2.0
+        );
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn a_pre_sidecar_unsent_charter_edit_survives_the_upgrade_sync() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-22T12:00:00-05:00";
+        core.invest().start_charter_draft(now).unwrap();
+        core.invest()
+            .edit_charter_draft("set", "position.takeHomeMonthly", "5 000", now)
+            .unwrap();
+
+        // Before the sidecar representation, that edit lived in the draft row
+        // itself. Simulate the upgraded cache exactly: dirty state remains,
+        // the row carries the edit, and no sidecar exists yet.
+        {
+            let db = core.store.lock().unwrap();
+            db.conn
+                .execute(
+                    "UPDATE charters SET body = json_set(body, '$.position.takeHomeMonthly', 5000.0)",
+                    [],
+                )
+                .unwrap();
+            db.conn
+                .execute("DELETE FROM meta WHERE key = 'charter.unsent_draft'", [])
+                .unwrap();
+        }
+        *fake.charter_writes_fail.lock().unwrap() = true;
+        core.sync().unwrap();
+        let draft = core.invest().charter_draft(now).unwrap().unwrap();
+        assert!(draft.unsent);
+        assert!(draft.body.contains("\"takeHomeMonthly\":5000"));
+
+        *fake.charter_writes_fail.lock().unwrap() = false;
+        core.invest().save_charter_draft().unwrap();
+        assert_eq!(
+            fake.charters.lock().unwrap().charters[0].body["position"]["takeHomeMonthly"],
+            5000.0
+        );
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
     fn a_pre_revision_cached_charter_draft_cannot_write_blindly() {
         let fake = Fake::new();
         let core = Core::in_memory(Box::new(Shared(fake.clone())));
@@ -6723,7 +7010,16 @@ mod tests {
             .lock()
             .unwrap()
             .conn
-            .execute("UPDATE charters SET sync_revision = NULL", [])
+            .execute(
+                "UPDATE charters SET body = json_set(body, '$.position.takeHomeMonthly', 5000.0), sync_revision = NULL",
+                [],
+            )
+            .unwrap();
+        core.store
+            .lock()
+            .unwrap()
+            .conn
+            .execute("DELETE FROM meta WHERE key = 'charter.unsent_draft'", [])
             .unwrap();
         assert!(matches!(
             core.invest().save_charter_draft(),

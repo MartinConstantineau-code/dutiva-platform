@@ -1199,6 +1199,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_accept_link(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_investcore_accept_server_charter_draft(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_accept_suggestion(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_accounts(
@@ -3281,6 +3283,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_constructor_investcore_preview(uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_method_investcore_accept_link(`ptr`: Long,`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_investcore_accept_server_charter_draft(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_investcore_accept_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -5878,6 +5882,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_accept_link() and 0xFFFF) != 10042) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_accept_server_charter_draft() and 0xFFFF) != 65315) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_accept_suggestion() and 0xFFFF) != 7436) {
@@ -14147,6 +14154,16 @@ public interface InvestCoreInterface {
     fun `acceptLink`(`url`: kotlin.String)
     
     /**
+     * Accepts the server's current draft state, dropping this device's
+     * unsent working copy only after the server has been read.
+     *
+     * # Errors
+     * The online errors; a store failure; `Rejected("sync_conflict")` when
+     * a newer local edit arrived while the server was being read.
+     */
+    fun `acceptServerCharterDraft`()
+    
+    /**
      * Accepts a proposal from the review inbox.
      *
      * # Errors
@@ -15372,6 +15389,27 @@ open class InvestCore: Disposable, AutoCloseable, InvestCoreInterface
         it,
         
         FfiConverterString.lower(`url`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Accepts the server's current draft state, dropping this device's
+     * unsent working copy only after the server has been read.
+     *
+     * # Errors
+     * The online errors; a store failure; `Rejected("sync_conflict")` when
+     * a newer local edit arrived while the server was being read.
+     */
+    @Throws(DutivaException::class)override fun `acceptServerCharterDraft`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_investcore_accept_server_charter_draft(
+        it,
+        _status)
 }
     }
     
@@ -41282,6 +41320,12 @@ data class CharterDraft (
     , 
     var `unsent`: kotlin.Boolean
     , 
+    /**
+     * The unsent copy can no longer be compare-written from the server's
+     * current draft state.
+     */
+    var `conflicted`: kotlin.Boolean
+    , 
     var `currency`: kotlin.String
     , 
     var `findings`: List<CharterFinding>
@@ -41315,6 +41359,7 @@ public object FfiConverterTypeCharterDraft: FfiConverterRustBuffer<CharterDraft>
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
             FfiConverterString.read(buf),
             FfiConverterSequenceTypeCharterFinding.read(buf),
             FfiConverterBoolean.read(buf),
@@ -41328,6 +41373,7 @@ public object FfiConverterTypeCharterDraft: FfiConverterRustBuffer<CharterDraft>
             FfiConverterString.allocationSize(value.`id`) +
             FfiConverterString.allocationSize(value.`body`) +
             FfiConverterBoolean.allocationSize(value.`unsent`) +
+            FfiConverterBoolean.allocationSize(value.`conflicted`) +
             FfiConverterString.allocationSize(value.`currency`) +
             FfiConverterSequenceTypeCharterFinding.allocationSize(value.`findings`) +
             FfiConverterBoolean.allocationSize(value.`ready`) +
@@ -41340,6 +41386,7 @@ public object FfiConverterTypeCharterDraft: FfiConverterRustBuffer<CharterDraft>
             FfiConverterString.write(value.`id`, buf)
             FfiConverterString.write(value.`body`, buf)
             FfiConverterBoolean.write(value.`unsent`, buf)
+            FfiConverterBoolean.write(value.`conflicted`, buf)
             FfiConverterString.write(value.`currency`, buf)
             FfiConverterSequenceTypeCharterFinding.write(value.`findings`, buf)
             FfiConverterBoolean.write(value.`ready`, buf)

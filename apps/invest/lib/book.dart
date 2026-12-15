@@ -551,6 +551,15 @@ class Book extends ChangeNotifier implements AssistantHost {
     await _online(_core.discardCharterDraft);
   }
 
+  /// Uses the server's current draft version, dropping only this device's
+  /// unsent working copy after the server has been read.
+  Future<void> acceptServerCharterDraft() async {
+    _draftSave?.cancel();
+    await _online(_core.acceptServerCharterDraft);
+    draftSaveFailure = null;
+    notifyListeners();
+  }
+
   /// Conversations that are interviews on a Charter article: every turn
   /// carries the article (the server decides the mode from it). Kept for
   /// this session.

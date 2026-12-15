@@ -247,6 +247,12 @@ const investErrors = <String, Msg>{
     'This email has no invitation. Access is invite-only.',
     'Ce courriel n’a pas d’invitation. L’accès est sur invitation seulement.',
   ),
+  // Native sync conflict resolution is native-only; its French is
+  // [FR self-authored].
+  'sync_conflict': Msg(
+    'Another change reached the server first. Your unsent change is still on this device.',
+    'Un autre changement est arrivé au serveur avant. Votre modification non envoyée est encore sur cet appareil.',
+  ),
 };
 
 /// When no code matches.

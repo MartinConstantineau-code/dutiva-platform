@@ -2800,6 +2800,9 @@ pub struct CharterDraft {
     pub id: String,
     pub body: String,
     pub unsent: bool,
+    /// The unsent copy can no longer be compare-written from the server's
+    /// current draft state.
+    pub conflicted: bool,
     pub currency: String,
     pub findings: Vec<CharterFinding>,
     pub ready: bool,
@@ -2935,6 +2938,7 @@ fn draft_charter_draft(v: dutiva_core::CharterDraftView) -> CharterDraft {
         id: v.id,
         body: v.body,
         unsent: v.unsent,
+        conflicted: v.conflicted,
         currency: v.currency,
         findings: v.findings.into_iter().map(draft_charter_finding).collect(),
         ready: v.ready,
@@ -15967,6 +15971,15 @@ impl InvestCore {
     /// `Rejected` (`no_draft`), the online errors.
     pub fn discard_charter_draft(&self) -> Result<()> {
         Ok(self.0.discard_charter_draft()?)
+    }
+    /// Accepts the server's current draft state, dropping this device's
+    /// unsent working copy only after the server has been read.
+    ///
+    /// # Errors
+    /// The online errors; a store failure; `Rejected("sync_conflict")` when
+    /// a newer local edit arrived while the server was being read.
+    pub fn accept_server_charter_draft(&self) -> Result<()> {
+        Ok(self.0.accept_server_charter_draft()?)
     }
     /// Tally interviews the holder on one article of the draft.
     ///

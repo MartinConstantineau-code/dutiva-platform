@@ -852,6 +852,13 @@ delegate_product! {
     /// # Errors
     /// `Rejected("no_draft")`; the online errors.
     pub fn discard_charter_draft(&self) -> Result<()>;
+    /// Accepts the server's current draft state, dropping this device's
+    /// unsent working copy only after the server has been read.
+    ///
+    /// # Errors
+    /// The online errors; a store failure; `Rejected("sync_conflict")` when
+    /// a newer local edit arrived while the server was being read.
+    pub fn accept_server_charter_draft(&self) -> Result<()>;
 }
 
 delegate_product! {

@@ -53,6 +53,14 @@ abstract class InvestCore implements RustOpaqueInterface {
   /// Accepts the emailed sign-in link's landing URL.
   Future<void> acceptLink({required String url});
 
+  /// Accepts the server's current draft state, dropping this device's
+  /// unsent working copy only after the server has been read.
+  ///
+  /// # Errors
+  /// The online errors; a store failure; `Rejected("sync_conflict")` when
+  /// a newer local edit arrived while the server was being read.
+  Future<void> acceptServerCharterDraft();
+
   /// Accepts a proposal from the review inbox.
   ///
   /// # Errors
@@ -1527,6 +1535,10 @@ class CharterDraft {
   final String id;
   final String body;
   final bool unsent;
+
+  /// The unsent copy can no longer be compare-written from the server's
+  /// current draft state.
+  final bool conflicted;
   final String currency;
   final List<CharterFinding> findings;
   final bool ready;
@@ -1540,6 +1552,7 @@ class CharterDraft {
     required this.id,
     required this.body,
     required this.unsent,
+    required this.conflicted,
     required this.currency,
     required this.findings,
     required this.ready,
@@ -1553,6 +1566,7 @@ class CharterDraft {
       id.hashCode ^
       body.hashCode ^
       unsent.hashCode ^
+      conflicted.hashCode ^
       currency.hashCode ^
       findings.hashCode ^
       ready.hashCode ^
@@ -1568,6 +1582,7 @@ class CharterDraft {
           id == other.id &&
           body == other.body &&
           unsent == other.unsent &&
+          conflicted == other.conflicted &&
           currency == other.currency &&
           findings == other.findings &&
           ready == other.ready &&

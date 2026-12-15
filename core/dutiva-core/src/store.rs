@@ -36,7 +36,7 @@ pub(crate) const SQLITE_NEW_UUID: &str = "lower(
 )";
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 57;
+const SCHEMA_VERSION: i64 = 58;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -198,6 +198,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0056_journey_sync_operation_ids.sql"),
     // 57 — server-owned revisions for Charter draft compare-writes
     include_str!("migrations/0057_charter_sync_revisions.sql"),
+    // 58 — Charter unsent working copies are a meta sidecar, not row edits
+    include_str!("migrations/0058_charter_unsent_sidecar.sql"),
 ];
 
 /// An open, unlocked database.

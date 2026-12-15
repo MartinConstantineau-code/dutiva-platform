@@ -73,9 +73,8 @@ void main() {
   test('the Charter builder strings pass the same checks', () {
     final pairs = msgPairsIn(File('lib/src/invest/charter_builder.dart').readAsStringSync());
     // The web's articles (290), lint lines (54), the builder's and the
-    // review's own (48)
-    // and what each answer becomes (31).
-    expect(pairs, hasLength(290 + 54 + 48 + 31));
+    // review's own (54), and what each answer becomes (31).
+    expect(pairs, hasLength(290 + 54 + 54 + 31));
     for (final (en, fr) in pairs) {
       expect(placeholders(fr), placeholders(en), reason: en);
       expect(bannedIn(en, french: false), isEmpty, reason: en);

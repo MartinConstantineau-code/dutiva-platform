@@ -182,11 +182,21 @@ edit is unsent, that revision remains the base the edit was made from even if
 a sync reads a newer server row underneath it. Acceptance writes the returned
 revision into the local row, including when a newer local edit is already
 waiting, because that edit was made on top of the facts the admitted operation
-carried. A pre-cutover cached draft without a revision fails closed rather
-than guessing overwrite authority. Revision conflicts preserve the local edit
-as unsent work, but the lifecycle case where the draft itself is signed or
-discarded elsewhere still needs the dedicated bilingual conflict-resolution UX
-workstream; that member-choice flow is not complete. Receipt rows are server-internal state
+carried. If the device has already read a newer server draft state when that
+response arrives, the response is stale: the row is never moved backwards and
+the unsent copy stays conflicted. A pre-cutover cached draft without a
+revision fails closed rather than guessing overwrite authority. The device's
+unsent working copy is the
+`charter.unsent_draft` sidecar, separate from the `charters` row so the row
+can stay server truth even when the server signs or discards that same draft
+id elsewhere. Revision and lifecycle conflicts preserve that sidecar, and
+the draft view computes the conflict from durable base/server revisions
+rather than relying on a write error having reached the app. The app's
+explicit bilingual **Use the server version** choice reads the server
+first, replaces the server rows and clears only the local sidecar; it never
+uses uncertainty as permission to discard local work. This safe resolution is
+destructive rather than a merge: comparing or reapplying the local edits is
+still unresolved. Receipt rows are server-internal state
 and are erased with the account; their broader retention/data-minimization
 period remains the recorded founder privacy decision for sync receipts.
 

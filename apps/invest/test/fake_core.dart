@@ -2102,6 +2102,8 @@ class FakeCore implements CorePort {
   /// The articles the draft changed from the Charter in force.
   List<String> draftChanged = const [];
   bool draftUnsent = false;
+  bool draftConflicted = false;
+  Failure? saveDraftFailure;
   final draftCalls = <(String, Object?)>[];
 
   static Map<String, dynamic> blankBody() => {
@@ -2247,6 +2249,7 @@ class FakeCore implements CorePort {
       id: 'draft-1',
       body: jsonEncode(b),
       unsent: draftUnsent,
+      conflicted: draftConflicted,
       currency: 'CAD',
       findings: findings,
       ready: !findings.any((f) => f.severity == 'error'),
@@ -2392,7 +2395,12 @@ class FakeCore implements CorePort {
     if (!draftUnsent) return;
     await _online();
     draftCalls.add(('save', null));
+    if (saveDraftFailure case final failure?) {
+      if (failure.code == 'sync_conflict') draftConflicted = true;
+      throw failure;
+    }
     draftUnsent = false;
+    draftConflicted = false;
   }
 
   @override
@@ -2401,6 +2409,15 @@ class FakeCore implements CorePort {
     draftCalls.add(('discard', null));
     draftBody = null;
     draftUnsent = false;
+    draftConflicted = false;
+  }
+
+  @override
+  Future<void> acceptServerCharterDraft() async {
+    await _online();
+    draftCalls.add(('acceptServer', null));
+    draftUnsent = false;
+    draftConflicted = false;
   }
 
   @override

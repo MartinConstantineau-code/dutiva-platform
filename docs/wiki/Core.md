@@ -309,10 +309,11 @@ Every app and both adapters hold one core object per product per device. Library
 | `sign_charter(draft_id, name, reason)` | Signs the draft (`sign-charter`); a reason of twenty words once a Charter is in force. | `Rejected` (`draft_not_found`, `name_required`, `reason_required`, the server's own), online errors |
 | `confirm_charter(id)`, `withdraw_charter(id)` | A risk edit signed under stress: confirmed once its wait is over, or dropped. | `Rejected` (`nothing_waiting`, `still_waiting`), online errors |
 | `answer_decision(id, outcome, note)` | How a logged decision went: `as_expected`, `partly`, `not_as_expected`. | `Rejected` (`bad_outcome`, `decision_not_due`, `decision_answered`, `decision_not_found`), online errors |
-| `charter_draft(now)` | The draft: its body (JSON), whether it has unsent edits, what is left (errors first) and whether it is ready, each article's counts and what it becomes, and the figures under the fields. None without a draft. | `InvalidMessage`, `Store` |
+| `charter_draft(now)` | The draft: its body (JSON), whether it has unsent edits, whether those edits conflict with the server's current draft state, what is left (errors first) and whether it is ready, each article's counts and what it becomes, and the figures under the fields. None without a draft. | `InvalidMessage`, `Store` |
 | `start_charter_draft(now)` | Starts the draft through `invest_charter_draft_sync_write`, from the Charter in force or blank; an existing draft is returned. | online errors; `Rejected` (`sync_conflict`) |
 | `edit_charter_draft(op, path, value, now)` | One edit on the device: `set`, `add`, `remove`, `up`, `down`, each field through its rule. | `Rejected` (`no_draft`, `unknown_field`, `unknown_list`, `unknown_edit`, `bad_number`, `bad_date`, `bad_time`, `bad_choice`) |
 | `save_charter_draft()`, `discard_charter_draft()` | Compare-writes the unsent edits from the server revision they were made on; compare-deletes the draft. Exact uncertain retries use the durable operation id. | online errors; `Rejected` (`no_draft`, `sync_conflict`, `key_conflict`) |
+| `accept_server_charter_draft()` | Reads the server's current Charter rows, replaces the device's server copies, then clears only this device's unsent working copy. It never discards that copy when the server read is uncertain, nor when a newer local edit arrived during the read. | online errors; `Store`; `Rejected` (`sync_conflict`) |
 | `sign_charter_review(draft_id, name, reason, answers)` | Signs the draft as the annual review, every written test answered `held`, `failed` or `unclear`. | `Rejected` (`review_incomplete`, `name_required`, `reason_required`, the server's own), online errors |
 | `tally_interview(thread_id, text, lang, article)` | A chat turn in interview mode on one article; Tally's clauses wait in the review inbox. | `Rejected` (`unknown_article`, `interview_on_server`, `no_draft`), `tally_send`'s |
 | `news(symbol, now, expanded)` | Headlines for Today (`symbol` empty: about what the holder owns, else the general market; five at most; none on an anxious day or in drop mode, `hidden` says which) or one holding (five, twelve once `expanded`, its price stories apart), a day at a time in the holder's own day, with what is hidden behind the paywall and the muted sources. | `InvalidMessage` (another product, a bad time), `Store` |
@@ -1236,18 +1237,31 @@ new pre-commitment taking the next level and, first, the rehearsal's
 words. An unknown path, list, choice, date or time is refused. Edits
 land in the store at once and mark the draft unsent (meta
 `charter.draft_dirty`) with a durable operation id (`charter.draft_op`);
-`save_charter_draft` compare-writes the body, and a sync sends it first
-and keeps it over the server's copy when the send is offline. The
+the working copy is also written to meta `charter.unsent_draft` with its
+id, body and base revision. The `charters` rows remain the server's copy:
+the server can sign or discard the same draft row id, so one row cannot
+represent both server truth and the member's unsent work.
+`save_charter_draft` compare-writes the sidecar body, and a sync sends it
+first; server rows are then replaced without overwriting the sidecar. The
 revision kept with an unsent edit stays the revision it was made from
 even when sync reads a newer server row, so the newer row is not silently
 turned into overwrite authority. Signing sends it too.
 `discard_charter_draft` compare-deletes it with its own durable operation
-id. A pre-cutover cached draft without a server revision fails closed as
-`sync_conflict`; a stored body that doesn't read shows as CH0 and is never
-read as clean. If the draft itself is signed or discarded elsewhere while
-local edits are unsent, the current lifecycle reconciliation is still part
-of the unresolved conflict-resolution UX workstream rather than a completed
-member choice.
+id, first reading the server when a conflict means the draft may already
+be gone. A pre-cutover cached draft without a server revision fails
+closed as `sync_conflict`; a stored body that doesn't read shows as CH0
+and is never read as clean. A revision or lifecycle conflict preserves
+the unsent sidecar. A save response that arrives after the device has read
+newer server truth is stale and never rolls that truth back. The draft view
+computes that conflict from the held base revision and the current
+server-truth row, so it stays visible even when the failed write happened
+inside a background sync. The app's
+explicit **Use the server version** choice
+calls `accept_server_charter_draft`, which reads the server before
+replacing the server rows and clearing only this device's sidecar; it is
+not a merge and does not reapply the discarded edits. Comparing or
+reapplying those edits remains the unresolved conflict-resolution
+workstream.
 
 `Core::tally_interview` sends a chat turn with `mode: "interview"` and
 the article (`a1` to `a10`): only on Dutiva's server, only with a

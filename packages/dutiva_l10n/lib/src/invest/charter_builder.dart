@@ -902,6 +902,22 @@ abstract final class InvestCharterBuilder {
     'Your changes since the last signed version are lost. Signed versions stay.',
     'Vos changements depuis la dernière version signée seront perdus. Les versions signées restent.',
   );
+  // Conflict resolution is native-only; its French is [FR self-authored].
+  static const conflictTitle = Msg(
+    'This draft changed somewhere else.',
+    'Ce brouillon a changé ailleurs.',
+  );
+  static const conflictBody = Msg(
+    'Your unsent changes are still on this device. Keep them while you decide, or use the server version and discard those changes.',
+    'Vos modifications non envoyées sont encore sur cet appareil. Gardez-les le temps de décider, ou utilisez la version du serveur et supprimez-les.',
+  );
+  static const useServer = Msg('Use the server version', 'Utiliser la version du serveur');
+  static const useServerTitle = Msg('Use the server version?', 'Utiliser la version du serveur?');
+  static const useServerBody = Msg(
+    'The unsent changes on this device will be discarded. The current server version replaces them.',
+    'Les modifications non envoyées sur cet appareil seront supprimées. La version actuelle du serveur les remplacera.',
+  );
+  static const serverVersionUsed = Msg('Server version used.', 'Version du serveur utilisée.');
   static const saved = Msg('Draft saved', 'Brouillon enregistré');
   static const discarded = Msg('Draft discarded.', 'Brouillon supprimé.');
   static const saving = Msg('Saving…', 'Enregistrement…');

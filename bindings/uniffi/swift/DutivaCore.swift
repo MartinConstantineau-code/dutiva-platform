@@ -4604,6 +4604,16 @@ public protocol InvestCoreProtocol: AnyObject, Sendable {
     func acceptLink(url: String) throws 
     
     /**
+     * Accepts the server's current draft state, dropping this device's
+     * unsent working copy only after the server has been read.
+     *
+     * # Errors
+     * The online errors; a store failure; `Rejected("sync_conflict")` when
+     * a newer local edit arrived while the server was being read.
+     */
+    func acceptServerCharterDraft() throws 
+    
+    /**
      * Accepts a proposal from the review inbox.
      *
      * # Errors
@@ -5807,6 +5817,22 @@ open func acceptLink(url: String)throws   {try rustCallWithError(FfiConverterTyp
     uniffi_dutiva_uniffi_fn_method_investcore_accept_link(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(url),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Accepts the server's current draft state, dropping this device's
+     * unsent working copy only after the server has been read.
+     *
+     * # Errors
+     * The online errors; a store failure; `Rejected("sync_conflict")` when
+     * a newer local edit arrived while the server was being read.
+     */
+open func acceptServerCharterDraft()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_investcore_accept_server_charter_draft(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 }
 }
@@ -27240,6 +27266,11 @@ public struct CharterDraft: Equatable, Hashable {
     public var id: String
     public var body: String
     public var unsent: Bool
+    /**
+     * The unsent copy can no longer be compare-written from the server's
+     * current draft state.
+     */
+    public var conflicted: Bool
     public var currency: String
     public var findings: [CharterFinding]
     public var ready: Bool
@@ -27252,13 +27283,18 @@ public struct CharterDraft: Equatable, Hashable {
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, body: String, unsent: Bool, currency: String, findings: [CharterFinding], ready: Bool, articles: [CharterArticle], math: CharterMath, 
+    public init(id: String, body: String, unsent: Bool, 
+        /**
+         * The unsent copy can no longer be compare-written from the server's
+         * current draft state.
+         */conflicted: Bool, currency: String, findings: [CharterFinding], ready: Bool, articles: [CharterArticle], math: CharterMath, 
         /**
          * The articles that differ from the Charter in force.
          */changed: [String]) {
         self.id = id
         self.body = body
         self.unsent = unsent
+        self.conflicted = conflicted
         self.currency = currency
         self.findings = findings
         self.ready = ready
@@ -27286,6 +27322,7 @@ public struct FfiConverterTypeCharterDraft: FfiConverterRustBuffer {
                 id: FfiConverterString.read(from: &buf), 
                 body: FfiConverterString.read(from: &buf), 
                 unsent: FfiConverterBool.read(from: &buf), 
+                conflicted: FfiConverterBool.read(from: &buf), 
                 currency: FfiConverterString.read(from: &buf), 
                 findings: FfiConverterSequenceTypeCharterFinding.read(from: &buf), 
                 ready: FfiConverterBool.read(from: &buf), 
@@ -27299,6 +27336,7 @@ public struct FfiConverterTypeCharterDraft: FfiConverterRustBuffer {
         FfiConverterString.write(value.id, into: &buf)
         FfiConverterString.write(value.body, into: &buf)
         FfiConverterBool.write(value.unsent, into: &buf)
+        FfiConverterBool.write(value.conflicted, into: &buf)
         FfiConverterString.write(value.currency, into: &buf)
         FfiConverterSequenceTypeCharterFinding.write(value.findings, into: &buf)
         FfiConverterBool.write(value.ready, into: &buf)
@@ -79463,6 +79501,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_investcore_accept_link() != 10042) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_investcore_accept_server_charter_draft() != 65315) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_investcore_accept_suggestion() != 7436) {

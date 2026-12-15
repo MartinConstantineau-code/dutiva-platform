@@ -692,10 +692,12 @@ impl InvestCoreRef<'_> {
         // The draft's unsent edits go first; offline they stay on the
         // device, kept over the server's copy.
         let _ = self.save_charter_draft();
-        let unsent = self.unsent_draft()?;
+        // Persist the unsent working copy before the server rows replace
+        // this table. The rows remain server truth; the sidecar is the
+        // member's conflicted work.
+        let _ = self.unsent_draft()?;
         let c = self.remote.fetch_charters(&session.access_token)?;
-        self.db().replace_charters(&c)?;
-        self.keep_unsent_draft(unsent)
+        self.db().replace_charters(&c)
     }
 
     /// The Charter as of `now` (RFC 3339; the device's clock when empty).

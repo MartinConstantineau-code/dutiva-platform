@@ -558,7 +558,12 @@ went.
   this**, which opens an interview conversation on that article (every
   turn carries it; Tally's clauses wait in the review inbox). Each
   change goes through the core and is sent 700 ms after the last one,
-  and on leaving; the status line says saving, saved or why not.
+  and on leaving; the status line says saving, saved or why not. When the
+  server reports a newer or changed draft, the unsent local copy stays on
+  the device and the draft is marked conflicted even when the failed write
+  happened inside a background sync; the member may explicitly choose
+  **Use the server version**. That confirmed choice discards the unsent
+  local copy, it does not merge it.
 - **A draft** is signed here with the holder's name and, once a Charter
   is in force, what changed and why in twenty words at least; until
   nothing blocks it, the screen says to finish the items marked To
