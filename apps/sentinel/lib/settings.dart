@@ -339,6 +339,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ].join(' · '),
                   pending: m.pendingSync,
                   error: m.syncError,
+                  workspace: w,
+                  kind: 'memory',
+                  id: m.id,
                   trailing: DeleteButton(
                     onDelete: () => attempt(context, w, () => w.core.deleteMemory(m.id)),
                   ),

@@ -67,6 +67,13 @@ pub(crate) fn invalid(code: &str) -> CoreError {
 pub(crate) const DELETED: &str = "_deleted";
 /// Durable identity of this exact local mutation, never sent as row data.
 const OP_ID: &str = "_op_id";
+/// The authoritative row last read beside a conflicted local copy. It stays
+/// device-local and is removed once the conflict is resolved.
+pub(crate) const SERVER_BODY: &str = "_server_body";
+/// Whether the conflicted local mutation was a delete. The visible row is
+/// restored while the conflict waits, so this bit preserves the member's
+/// intent without sending it as row data.
+pub(crate) const CONFLICT_DELETE: &str = "_conflict_delete";
 
 pub(crate) fn is_deleted(v: &Value) -> bool {
     v.get(DELETED).and_then(Value::as_bool) == Some(true)
@@ -1217,10 +1224,36 @@ impl Store {
                 // this write carried. Keep its own operation id; only the
                 // revision whose response just arrived is finished.
                 body["sync_revision"] = json!(server_revision);
+                if let Some(obj) = body.as_object_mut() {
+                    obj.remove(SERVER_BODY);
+                    obj.remove(CONFLICT_DELETE);
+                }
                 if current_revision == revision
                     && let Some(obj) = body.as_object_mut()
                 {
                     obj.remove(OP_ID);
+                }
+                tx.execute(
+                    "UPDATE sentinel_records SET body = ?4
+                     WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                    params![kind.code(), org, id, body.to_string()],
+                )?;
+            }
+        }
+        if error.is_some_and(|code| !matches!(code, "sync_conflict" | "key_conflict")) {
+            let current = tx
+                .query_row(
+                    "SELECT body FROM sentinel_records
+                     WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                    params![kind.code(), org, id],
+                    |r| r.get::<_, String>(0),
+                )
+                .optional()?;
+            if let Some(body) = current {
+                let mut body: Value = serde_json::from_str(&body)?;
+                if let Some(obj) = body.as_object_mut() {
+                    obj.remove(SERVER_BODY);
+                    obj.remove(CONFLICT_DELETE);
                 }
                 tx.execute(
                     "UPDATE sentinel_records SET body = ?4
@@ -1235,6 +1268,35 @@ impl Store {
             params![kind.code(), org, id, revision, error],
         )?;
         tx.commit()?;
+        Ok(())
+    }
+
+    /// Restores a refused delete as the visible row. A conflict keeps the
+    /// delete as intent; any other refusal is an ordinary failed delete.
+    fn sentinel_restore_deleted(
+        &self,
+        kind: Kind,
+        org: &str,
+        id: &str,
+        revision: i64,
+        body: &Value,
+        error: &str,
+    ) -> Result<()> {
+        let mut restored = body.clone();
+        if let Some(obj) = restored.as_object_mut() {
+            obj.remove(DELETED);
+            if matches!(error, "sync_conflict" | "key_conflict") {
+                obj.insert(CONFLICT_DELETE.into(), Value::Bool(true));
+            } else {
+                obj.remove(CONFLICT_DELETE);
+                obj.remove(SERVER_BODY);
+            }
+        }
+        self.conn.execute(
+            "UPDATE sentinel_records SET body = ?5, sent = max(sent, ?4), error = ?6
+             WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![kind.code(), org, id, revision, restored.to_string(), error],
+        )?;
         Ok(())
     }
 
@@ -1258,8 +1320,128 @@ impl Store {
                 params![kind.code(), id, org, row.to_string()],
             )?;
         }
+
+        // A refused compare-write keeps the member's local row as the visible
+        // copy. Keep the authoritative row beside it, device-local only, so an
+        // explicit resolution can either rebase the local facts or accept the
+        // server's row without another network read.
+        let conflicted: Vec<(String, String)> = tx
+            .prepare(
+                "SELECT id, body FROM sentinel_records
+                 WHERE kind = ?1 AND organization_id = ?2
+                   AND error IN ('sync_conflict', 'key_conflict')",
+            )?
+            .query_map(params![kind.code(), org], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<std::result::Result<_, _>>()?;
+        for (id, body) in conflicted {
+            let mut local: Value = serde_json::from_str(&body)?;
+            let server = rows
+                .iter()
+                .filter_map(|row| kind.key(row).map(|key| (key, row)))
+                .find(|(key, _)| key == &id)
+                .map_or(Value::Null, |(_, row)| row.clone());
+            if let Some(obj) = local.as_object_mut() {
+                obj.insert(SERVER_BODY.into(), server);
+            }
+            tx.execute(
+                "UPDATE sentinel_records SET body = ?4
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id, local.to_string()],
+            )?;
+        }
         tx.commit()?;
         Ok(())
+    }
+
+    /// Replaces a conflicted local row with the authoritative copy last read.
+    /// Returns false when the row is missing, not conflicted, or the server
+    /// state has not been read since the refusal.
+    pub(crate) fn sentinel_use_server_row(&self, kind: Kind, org: &str, id: &str) -> Result<bool> {
+        let current = self
+            .conn
+            .query_row(
+                "SELECT body, error FROM sentinel_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+                |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?)),
+            )
+            .optional()?;
+        let Some((body, error)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) {
+            return Ok(false);
+        }
+        let body: Value = serde_json::from_str(&body)?;
+        let Some(server) = body.get(SERVER_BODY) else {
+            return Ok(false);
+        };
+        if server.is_object() {
+            self.conn.execute(
+                "UPDATE sentinel_records SET body = ?4, revision = 0, sent = 0, error = NULL
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id, server.to_string()],
+            )?;
+        } else {
+            self.conn.execute(
+                "DELETE FROM sentinel_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+            )?;
+        }
+        Ok(true)
+    }
+
+    /// Requeues the conflicted local mutation as a new deliberate mutation on
+    /// top of the authoritative revision last read. A conflicted delete stays
+    /// a delete; a conflicted write stays a write.
+    pub(crate) fn sentinel_keep_local_row(&self, kind: Kind, org: &str, id: &str) -> Result<bool> {
+        let current = self
+            .conn
+            .query_row(
+                "SELECT body, revision, error FROM sentinel_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+                |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<String>>(2)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((body, revision, error)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) {
+            return Ok(false);
+        }
+        let mut body: Value = serde_json::from_str(&body)?;
+        let Some(server) = body.get(SERVER_BODY).cloned() else {
+            return Ok(false);
+        };
+        if let Some(obj) = body.as_object_mut() {
+            let base = server.get("sync_revision").and_then(Value::as_i64);
+            if let Some(base) = base {
+                obj.insert("sync_revision".into(), json!(base));
+            } else {
+                obj.remove("sync_revision");
+            }
+            let was_delete = obj
+                .remove(CONFLICT_DELETE)
+                .is_some_and(|v| v.as_bool() == Some(true));
+            if was_delete {
+                obj.insert(DELETED.into(), Value::Bool(true));
+            }
+            obj.insert(OP_ID.into(), json!(Uuid::new_v4().to_string()));
+        }
+        self.conn.execute(
+            "UPDATE sentinel_records SET body = ?4, revision = ?5, error = NULL
+             WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![kind.code(), org, id, body.to_string(), revision + 1],
+        )?;
+        Ok(true)
     }
 }
 
@@ -1604,6 +1786,52 @@ impl SentinelCoreRef<'_> {
         Ok(pushed)
     }
 
+    /// The fallback operation identity of a legacy row with no stored id.
+    /// Conflict shadows are evidence about the server, not mutation facts;
+    /// `_deleted` is a fact and stays.
+    pub(crate) fn sentinel_fallback_operation_id(
+        org: &str,
+        kind: Kind,
+        id: &str,
+        revision: i64,
+        body: &Value,
+    ) -> String {
+        let mut facts = body.clone();
+        if let Some(obj) = facts.as_object_mut() {
+            obj.retain(|key, _| key == DELETED || !key.starts_with('_'));
+        }
+        Uuid::new_v5(
+            &Uuid::NAMESPACE_URL,
+            format!("sentinel|{org}|{}|{id}|{revision}|{facts}", kind.table()).as_bytes(),
+        )
+        .to_string()
+    }
+
+    fn push_sentinel_risk_accept(
+        &self,
+        session: &mut Session,
+        org: &str,
+        id: &str,
+        row: &Value,
+    ) -> Result<Value> {
+        let args = json!({
+            "p_org": org,
+            "p_operation_id": id,
+            "p_finding_id": row["finding_id"],
+            "p_reason": row["reason"],
+            "p_expires_at": row["expires_at"],
+        });
+        match self.sentinel_call(session, |t| {
+            self.remote.rpc(t, "sentinel_admit_risk_accept", &args)
+        }) {
+            Ok(out) => match out.get("error").and_then(Value::as_str) {
+                Some(code) => Err(CoreError::Rejected(code.into())),
+                None => Ok(out),
+            },
+            Err(e) => Err(e),
+        }
+    }
+
     fn push_sentinel_rows(&self, session: &mut Session, org: &str) -> Result<u32> {
         let mut pushed = 0;
         // Read first: the store's guard must not live across the loop.
@@ -1611,18 +1839,16 @@ impl SentinelCoreRef<'_> {
         for (kind, id, revision, body) in queued {
             let base_revision = body.get("sync_revision").and_then(Value::as_i64);
             let operation_id = body.get(OP_ID).and_then(Value::as_str).map_or_else(
-                || {
-                    Uuid::new_v5(
-                        &Uuid::NAMESPACE_URL,
-                        format!("sentinel|{org}|{}|{id}|{revision}|{body}", kind.table())
-                            .as_bytes(),
-                    )
-                    .to_string()
-                },
+                || Self::sentinel_fallback_operation_id(org, kind, &id, revision, &body),
                 str::to_owned,
             );
             let deleted = is_deleted(&body);
             let mut row = body.clone();
+            if let Some(obj) = row.as_object_mut() {
+                obj.retain(|key, _| {
+                    !key.starts_with('_') && key != "sync_revision" && key != "updated_at"
+                });
+            }
             row["organization_id"] = Value::String(org.to_owned());
             let only = |cols: &[&str]| -> Value {
                 Value::Object(
@@ -1632,22 +1858,7 @@ impl SentinelCoreRef<'_> {
                 )
             };
             let sent: Result<Value> = if kind == Kind::RiskAccept {
-                let args = json!({
-                    "p_org": org,
-                    "p_operation_id": id,
-                    "p_finding_id": row["finding_id"],
-                    "p_reason": row["reason"],
-                    "p_expires_at": row["expires_at"],
-                });
-                match self.sentinel_call(session, |t| {
-                    self.remote.rpc(t, "sentinel_admit_risk_accept", &args)
-                }) {
-                    Ok(out) => match out.get("error").and_then(Value::as_str) {
-                        Some(code) => Err(CoreError::Rejected(code.into())),
-                        None => Ok(out),
-                    },
-                    Err(e) => Err(e),
-                }
+                self.push_sentinel_risk_accept(session, org, &id, &row)
             } else if kind.push() == Push::Never {
                 Ok(Value::Null)
             } else {
@@ -1685,6 +1896,15 @@ impl SentinelCoreRef<'_> {
             };
             if deleted && refused.is_none() {
                 self.db().sentinel_forget(kind, org, &id)?;
+            } else if deleted {
+                self.db().sentinel_restore_deleted(
+                    kind,
+                    org,
+                    &id,
+                    revision,
+                    &body,
+                    refused.as_deref().unwrap_or("sync_failed"),
+                )?;
             } else {
                 self.db().sentinel_sent(
                     kind,

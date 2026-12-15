@@ -1416,6 +1416,305 @@ fn a_stale_mutable_row_write_conflicts_without_overwriting_the_server() {
     );
 }
 
+fn conflicted_watch(fake: &Fake, core: &Core, org: &str) -> String {
+    let id = "22222222-2222-4222-8222-222222222222";
+    server_row(
+        fake,
+        core,
+        "sentinel_watch",
+        json!({
+            "id": id,
+            "organization_id": org,
+            "kind": "product",
+            "value": "nginx",
+            "min_severity": "low",
+            "created_by": USER
+        }),
+    );
+    core.sentinel()
+        .sentinel_save_watch_item(&SentinelWatchItem {
+            id: id.into(),
+            kind: "product".into(),
+            value: "nginx".into(),
+            min_severity: "high".into(),
+            ..SentinelWatchItem::default()
+        })
+        .unwrap();
+    {
+        let mut s = fake.0.lock().unwrap();
+        let row = s
+            .tables
+            .get_mut("sentinel_watch")
+            .unwrap()
+            .get_mut(id)
+            .unwrap();
+        let revision = row["sync_revision"].as_i64().unwrap() + 1;
+        row["min_severity"] = json!("medium");
+        row["sync_revision"] = json!(revision);
+    }
+    core.sync().unwrap();
+    id.into()
+}
+
+#[test]
+fn a_conflicted_sentinel_row_can_be_reapplied_over_the_read_server_revision() {
+    let (fake, core, org) = member("member");
+    let id = conflicted_watch(&fake, &core, &org);
+    let row = core
+        .db()
+        .sentinel_record(Kind::Watch, &org, &id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(row[SERVER_BODY]["min_severity"], json!("medium"));
+
+    core.sentinel()
+        .sentinel_keep_local_row("watch", &id)
+        .unwrap();
+    let item = core
+        .sentinel()
+        .sentinel_watch_items()
+        .unwrap()
+        .into_iter()
+        .find(|w| w.id == id)
+        .unwrap();
+    assert!(item.sync.pending);
+    assert_eq!(item.sync.error, None);
+    core.sync().unwrap();
+    assert_eq!(
+        fake.0.lock().unwrap().tables["sentinel_watch"][&id]["min_severity"],
+        json!("high")
+    );
+    let row = core
+        .db()
+        .sentinel_record(Kind::Watch, &org, &id)
+        .unwrap()
+        .unwrap();
+    assert!(row.get(SERVER_BODY).is_none());
+    assert!(row.get(CONFLICT_DELETE).is_none());
+}
+
+#[test]
+fn a_conflicted_sentinel_row_can_be_replaced_with_the_read_server_row() {
+    let (fake, core, org) = member("member");
+    let id = conflicted_watch(&fake, &core, &org);
+    let export = core.sentinel().sentinel_export_json().unwrap();
+    assert!(!export.contains(SERVER_BODY));
+    assert!(!export.contains(CONFLICT_DELETE));
+
+    core.sentinel()
+        .sentinel_use_server_row("watch", &id)
+        .unwrap();
+    let item = core
+        .sentinel()
+        .sentinel_watch_items()
+        .unwrap()
+        .into_iter()
+        .find(|w| w.id == id)
+        .unwrap();
+    assert_eq!(item.min_severity, "medium");
+    assert!(!item.sync.pending);
+    assert_eq!(item.sync.error, None);
+    assert_eq!(
+        fake.0.lock().unwrap().tables["sentinel_watch"][&id]["min_severity"],
+        json!("medium")
+    );
+}
+
+#[test]
+fn a_conflicted_sentinel_delete_is_reapplied_as_a_delete() {
+    let (fake, core, org) = member("member");
+    let id = "33333333-3333-4333-8333-333333333333";
+    server_row(
+        &fake,
+        &core,
+        "sentinel_watch",
+        json!({
+            "id": id,
+            "organization_id": org,
+            "kind": "product",
+            "value": "nginx",
+            "min_severity": "low",
+            "created_by": USER
+        }),
+    );
+    {
+        let mut s = fake.0.lock().unwrap();
+        let row = s
+            .tables
+            .get_mut("sentinel_watch")
+            .unwrap()
+            .get_mut(id)
+            .unwrap();
+        let revision = row["sync_revision"].as_i64().unwrap() + 1;
+        row["min_severity"] = json!("medium");
+        row["sync_revision"] = json!(revision);
+    }
+    core.sentinel().sentinel_delete_watch_item(id).unwrap();
+    core.sync().unwrap();
+    let row = core
+        .db()
+        .sentinel_record(Kind::Watch, &org, id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(row[CONFLICT_DELETE], json!(true));
+    assert!(
+        core.sentinel()
+            .sentinel_watch_items()
+            .unwrap()
+            .iter()
+            .any(|w| w.id == id),
+        "the conflicted row is visible while the member chooses"
+    );
+
+    core.sentinel()
+        .sentinel_keep_local_row("watch", id)
+        .unwrap();
+    assert!(
+        !core
+            .sentinel()
+            .sentinel_watch_items()
+            .unwrap()
+            .iter()
+            .any(|w| w.id == id)
+    );
+    core.sync().unwrap();
+    {
+        let s = fake.0.lock().unwrap();
+        assert!(
+            !s.tables["sentinel_watch"].contains_key(id),
+            "the reapplied delete reaches the server"
+        );
+        let operations: Vec<&str> = s
+            .calls
+            .iter()
+            .filter(|(name, _)| name == "sentinel_row_sync_write")
+            .filter_map(|(_, args)| args["p_operation_id"].as_str())
+            .collect();
+        assert!(operations.len() >= 2);
+        assert_ne!(
+            operations[operations.len() - 2],
+            operations[operations.len() - 1],
+            "reapplication is a new deliberate mutation"
+        );
+    }
+}
+
+#[test]
+fn accepting_a_sentinel_server_delete_removes_the_conflicted_local_row() {
+    let (fake, core, org) = member("member");
+    let id = "44444444-4444-4444-8444-444444444444";
+    server_row(
+        &fake,
+        &core,
+        "sentinel_watch",
+        json!({
+            "id": id,
+            "organization_id": org,
+            "kind": "product",
+            "value": "nginx",
+            "min_severity": "low",
+            "created_by": USER
+        }),
+    );
+    core.sentinel()
+        .sentinel_save_watch_item(&SentinelWatchItem {
+            id: id.into(),
+            kind: "product".into(),
+            value: "nginx".into(),
+            min_severity: "high".into(),
+            ..SentinelWatchItem::default()
+        })
+        .unwrap();
+    fake.0
+        .lock()
+        .unwrap()
+        .tables
+        .get_mut("sentinel_watch")
+        .unwrap()
+        .remove(id);
+    core.sync().unwrap();
+    let row = core
+        .db()
+        .sentinel_record(Kind::Watch, &org, id)
+        .unwrap()
+        .unwrap();
+    assert_eq!(row[SERVER_BODY], Value::Null);
+
+    core.sentinel()
+        .sentinel_use_server_row("watch", id)
+        .unwrap();
+    assert!(
+        core.db()
+            .sentinel_record(Kind::Watch, &org, id)
+            .unwrap()
+            .is_none()
+    );
+}
+
+#[test]
+fn a_legacy_sentinel_operation_id_ignores_conflict_evidence_but_keeps_delete_intent() {
+    let body = json!({"id": "r", "value": "nginx", "sync_revision": 4});
+    let base = SentinelCoreRef::sentinel_fallback_operation_id("org", Kind::Watch, "r", 1, &body);
+    let mut shadowed = body.clone();
+    shadowed[SERVER_BODY] = json!({"id": "r", "value": "server"});
+    shadowed[CONFLICT_DELETE] = json!(true);
+    assert_eq!(
+        base,
+        SentinelCoreRef::sentinel_fallback_operation_id("org", Kind::Watch, "r", 1, &shadowed)
+    );
+    shadowed[DELETED] = json!(true);
+    assert_ne!(
+        base,
+        SentinelCoreRef::sentinel_fallback_operation_id("org", Kind::Watch, "r", 1, &shadowed)
+    );
+}
+
+#[test]
+fn a_control_state_conflict_reads_its_shadow_by_control_id() {
+    let (fake, core, org) = member("admin");
+    let ctl = Uuid::new_v4().to_string();
+    server_row(
+        &fake,
+        &core,
+        "sentinel_controls",
+        json!({"id": ctl, "framework": "cybersecure_ca", "code": "BC.5", "title_en": "x",
+               "title_fr": "x", "sort": 50}),
+    );
+    core.sentinel()
+        .sentinel_assess_control(&ctl, "met", "first")
+        .unwrap();
+    core.sync().unwrap();
+    {
+        let mut s = fake.0.lock().unwrap();
+        let row = s
+            .tables
+            .get_mut("sentinel_control_states")
+            .unwrap()
+            .get_mut(&ctl)
+            .unwrap();
+        let revision = row["sync_revision"].as_i64().unwrap() + 1;
+        row["status"] = json!("partial");
+        row["sync_revision"] = json!(revision);
+    }
+    core.sentinel()
+        .sentinel_assess_control(&ctl, "gap", "device")
+        .unwrap();
+    core.sync().unwrap();
+    let row = core
+        .db()
+        .sentinel_record(Kind::ControlState, &org, &ctl)
+        .unwrap()
+        .unwrap();
+    assert_eq!(row[SERVER_BODY]["status"], json!("partial"));
+
+    core.sentinel()
+        .sentinel_use_server_row("control_state", &ctl)
+        .unwrap();
+    let control = &core.sentinel().sentinel_controls("cybersecure_ca").unwrap()[0];
+    assert_eq!(control.status, "partial");
+    assert_eq!(control.sync.error, None);
+}
+
 #[test]
 fn watch_counts_from_the_stored_rows_and_the_heartbeat_tells_a_late_sweep() {
     let (fake, core, org) = member("member");

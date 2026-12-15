@@ -162,6 +162,12 @@ abstract interface class CorePort {
   Future<String> saveMemory(SentinelMemory m);
   Future<void> deleteMemory(String id);
 
+  /// Accepts the authoritative server copy for one conflicted record.
+  Future<void> useServerRow(String kind, String id);
+
+  /// Reapplies this device's conflicting change over the server's revision.
+  Future<void> keepLocalRow(String kind, String id);
+
   /// Deletes the member's own account (online), then this device's copy.
   Future<void> deleteAccount();
 
@@ -387,6 +393,12 @@ class BridgeCore implements CorePort {
   Future<String> saveMemory(SentinelMemory m) => _core.sentinelSaveMemory(m: m);
   @override
   Future<void> deleteMemory(String id) => _core.sentinelDeleteMemory(id: id);
+  @override
+  Future<void> useServerRow(String kind, String id) =>
+      _core.sentinelUseServerRow(kind: kind, id: id);
+  @override
+  Future<void> keepLocalRow(String kind, String id) =>
+      _core.sentinelKeepLocalRow(kind: kind, id: id);
   @override
   Future<void> deleteAccount() => _core.sentinelDeleteAccount();
 

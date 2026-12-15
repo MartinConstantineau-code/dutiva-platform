@@ -781,6 +781,51 @@ void main() {
     });
   });
 
+  group('sync conflicts', () {
+    SentinelWatchItem conflictedWatch(String id) => SentinelWatchItem(
+      id: id,
+      kind: 'product',
+      value: 'nginx',
+      minSeverity: 'high',
+      pendingSync: false,
+      syncError: 'sync_conflict',
+    );
+
+    testWidgets('a phone accepts Dutiva’s version only after confirmation', (tester) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery')
+        ..watchList.add(conflictedWatch('watch-1'));
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.estate);
+      expect(find.text(SentinelCommon.conflict.en), findsOneWidget);
+
+      await tap(tester, 'use-server-watch-watch-1');
+      expect(find.text(SentinelCommon.useServerVersionBody.en), findsOneWidget);
+      await tap(tester, 'confirm-cancel');
+      expect(core.resolutions, isEmpty);
+      expect(find.text(SentinelCommon.conflict.en), findsOneWidget);
+
+      await tap(tester, 'use-server-watch-watch-1');
+      await tap(tester, 'confirm-yes');
+      expect(core.resolutions, ['use server watch watch-1']);
+      expect(find.text(SentinelCommon.conflict.en), findsNothing);
+    });
+
+    testWidgets('a French laptop asks before trying this device’s change again', (tester) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery')
+        ..watchList.add(conflictedWatch('watch-2'));
+      await pumpApp(tester, core: core, size: laptop, french: true, theme: ThemeMode.dark);
+      await goTo(tester, SentinelCommon.estate, french: true);
+      expect(find.text(SentinelCommon.conflict.fr), findsOneWidget);
+
+      await tap(tester, 'try-device-watch-watch-2');
+      expect(find.text(SentinelCommon.tryDeviceChangeBody.fr), findsOneWidget);
+      await tap(tester, 'confirm-yes');
+      expect(core.resolutions, ['keep local watch watch-2']);
+      expect(find.text(SentinelCommon.conflict.fr), findsNothing);
+      expect(find.text(SentinelCommon.pending.fr), findsOneWidget);
+    });
+  });
+
   testWidgets('an owner lowers Vigil for the organization', (tester) async {
     final core = await pumpApp(tester, french: true, theme: ThemeMode.dark, size: laptop);
     await tap(tester, 'open-settings');

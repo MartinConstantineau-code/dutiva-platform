@@ -15511,6 +15511,11 @@ public protocol SentinelCoreProtocol: AnyObject, Sendable {
     func sentinelInvites() throws  -> [SentinelInvite]
     
     /**
+     * Reapplies one conflicted local change over the authoritative revision last read; a conflicted delete is reapplied as a delete.
+     */
+    func sentinelKeepLocalRow(kind: String, id: String) throws 
+    
+    /**
      * Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
      */
     func sentinelLeaveOrganization() throws  -> SentinelDoor
@@ -15630,6 +15635,11 @@ public protocol SentinelCoreProtocol: AnyObject, Sendable {
      * The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
      */
     func sentinelTriageQueue() throws  -> [SentinelFinding]
+    
+    /**
+     * Accepts the authoritative server row for one conflicted estate record.
+     */
+    func sentinelUseServerRow(kind: String, id: String) throws 
     
     /**
      * An asset's verification challenges, newest first (offline).
@@ -16503,6 +16513,19 @@ open func sentinelInvites()throws  -> [SentinelInvite]  {
 }
     
     /**
+     * Reapplies one conflicted local change over the authoritative revision last read; a conflicted delete is reapplied as a delete.
+     */
+open func sentinelKeepLocalRow(kind: String, id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_keep_local_row(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
      */
 open func sentinelLeaveOrganization()throws  -> SentinelDoor  {
@@ -16801,6 +16824,19 @@ open func sentinelTriageQueue()throws  -> [SentinelFinding]  {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Accepts the authoritative server row for one conflicted estate record.
+     */
+open func sentinelUseServerRow(kind: String, id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_use_server_row(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -81200,6 +81236,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_invites() != 32865) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_keep_local_row() != 12138) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_leave_organization() != 18813) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -81270,6 +81309,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_triage_queue() != 31871) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_use_server_row() != 60109) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_verifications() != 15800) {

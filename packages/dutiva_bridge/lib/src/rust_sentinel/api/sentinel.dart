@@ -222,6 +222,9 @@ abstract class SentinelCore implements RustOpaqueInterface {
   /// The invitations waiting to be claimed (online): an owner's or admin's view.
   Future<List<SentinelInvite>> sentinelInvites();
 
+  /// Reapplies one conflicted local change over the authoritative revision last read; a conflicted delete is reapplied as a delete.
+  Future<void> sentinelKeepLocalRow({required String kind, required String id});
+
   /// Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
   Future<SentinelDoor> sentinelLeaveOrganization();
 
@@ -296,6 +299,9 @@ abstract class SentinelCore implements RustOpaqueInterface {
 
   /// The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
   Future<List<SentinelFinding>> sentinelTriageQueue();
+
+  /// Accepts the authoritative server row for one conflicted estate record.
+  Future<void> sentinelUseServerRow({required String kind, required String id});
 
   /// An asset's verification challenges, newest first (offline).
   Future<List<SentinelVerification>> sentinelVerifications({required String assetId});

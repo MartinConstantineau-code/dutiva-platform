@@ -125,6 +125,10 @@ abstract final class SentinelRules {
       'Une organisation garde au moins un propriétaire. Nommez-en d’abord un autre.',
     ), // [FR self-authored]
     'not_found': Msg('That’s no longer here.', 'Cela n’est plus ici.'), // [FR self-authored]
+    'not_conflicted': Msg(
+      'That conflict was already resolved.',
+      'Ce conflit a déjà été résolu.',
+    ), // [FR self-authored]
     'no_organization': Msg(
       'Name your organization first.',
       'Nommez d’abord votre organisation.',

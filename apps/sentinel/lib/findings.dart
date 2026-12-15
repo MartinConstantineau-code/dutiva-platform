@@ -87,6 +87,9 @@ class FindingTile extends StatelessWidget {
       ),
       pending: f.pendingSync,
       error: f.syncError,
+      workspace: workspace,
+      kind: 'finding',
+      id: f.id,
       onTap: () => open(context, FindingScreen(workspace: workspace, id: f.id)),
     );
   }
@@ -175,7 +178,18 @@ class _FindingScreenState extends State<FindingScreen> {
                 ? context.t(SentinelFindings.orgWide)
                 : context.tf(SentinelFindings.onAsset, {'asset': asset.identifier}),
           ),
-          SyncLine(pending: f.pendingSync, error: f.syncError),
+          SyncLine(
+            pending: f.pendingSync,
+            error: f.syncError,
+            useServerKey: ValueKey('use-server-finding-${f.id}'),
+            tryDeviceKey: ValueKey('try-device-finding-${f.id}'),
+            onUseServer: () async {
+              await attempt(context, w, () => w.core.useServerRow('finding', f.id));
+            },
+            onTryDevice: () async {
+              await attempt(context, w, () => w.core.keepLocalRow('finding', f.id));
+            },
+          ),
           const SizedBox(height: Space.md),
           SentinelCard(
             children: [

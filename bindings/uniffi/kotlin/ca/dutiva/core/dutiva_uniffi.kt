@@ -2289,6 +2289,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_invites(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_keep_local_row(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_leave_organization(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_memberships(
@@ -2336,6 +2338,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_triage(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_triage_queue(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_use_server_row(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_verifications(
     ): Int
@@ -4434,6 +4438,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_invites(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_keep_local_row(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_leave_organization(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_memberships(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -4482,6 +4488,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_triage_queue(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_use_server_row(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_verifications(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_vigil_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -7535,6 +7543,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_invites() and 0xFFFF) != 32865) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_keep_local_row() and 0xFFFF) != 12138) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_leave_organization() and 0xFFFF) != 18813) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -7605,6 +7616,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_triage_queue() and 0xFFFF) != 31871) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_use_server_row() and 0xFFFF) != 60109) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_verifications() and 0xFFFF) != 15800) {
@@ -28580,6 +28594,11 @@ public interface SentinelCoreInterface {
     fun `sentinelInvites`(): List<SentinelInvite>
     
     /**
+     * Reapplies one conflicted local change over the authoritative revision last read; a conflicted delete is reapplied as a delete.
+     */
+    fun `sentinelKeepLocalRow`(`kind`: kotlin.String, `id`: kotlin.String)
+    
+    /**
      * Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
      */
     fun `sentinelLeaveOrganization`(): SentinelDoor
@@ -28699,6 +28718,11 @@ public interface SentinelCoreInterface {
      * The triage queue Watch shows: open findings not yet acknowledged (reopened, then new), worst first (offline).
      */
     fun `sentinelTriageQueue`(): List<SentinelFinding>
+    
+    /**
+     * Accepts the authoritative server row for one conflicted estate record.
+     */
+    fun `sentinelUseServerRow`(`kind`: kotlin.String, `id`: kotlin.String)
     
     /**
      * An asset's verification challenges, newest first (offline).
@@ -29870,6 +29894,24 @@ open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
 
     
     /**
+     * Reapplies one conflicted local change over the authoritative revision last read; a conflicted delete is reapplied as a delete.
+     */
+    @Throws(DutivaException::class)override fun `sentinelKeepLocalRow`(`kind`: kotlin.String, `id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_keep_local_row(
+        it,
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
      */
     @Throws(DutivaException::class)override fun `sentinelLeaveOrganization`(): SentinelDoor {
@@ -30287,6 +30329,24 @@ open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Accepts the authoritative server row for one conflicted estate record.
+     */
+    @Throws(DutivaException::class)override fun `sentinelUseServerRow`(`kind`: kotlin.String, `id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_use_server_row(
+        it,
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
     
 
     

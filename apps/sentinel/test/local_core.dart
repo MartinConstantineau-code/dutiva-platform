@@ -300,6 +300,36 @@ class LocalCore implements CorePort {
     return id;
   }
 
+  /// The conflict resolutions the tests saw, as `use server kind id` or
+  /// `keep local kind id`.
+  final resolutions = <String>[];
+
+  void resolve(String kind, String id, bool keepLocal) {
+    if (kind != 'watch') return;
+    final at = watchList.indexWhere((x) => x.id == id);
+    if (at < 0) return;
+    final x = watchList[at];
+    watchList[at] = SentinelWatchItem(
+      id: x.id,
+      kind: x.kind,
+      value: x.value,
+      minSeverity: x.minSeverity,
+      pendingSync: keepLocal,
+    );
+  }
+
+  @override
+  Future<void> useServerRow(String kind, String id) async {
+    resolutions.add('use server $kind $id');
+    resolve(kind, id, false);
+  }
+
+  @override
+  Future<void> keepLocalRow(String kind, String id) async {
+    resolutions.add('keep local $kind $id');
+    resolve(kind, id, true);
+  }
+
   @override
   Future<void> deleteWatchItem(String id) async => watchList.removeWhere((w) => w.id == id);
 

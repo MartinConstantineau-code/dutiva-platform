@@ -13724,6 +13724,14 @@ impl SentinelCore {
     pub fn sentinel_delete_memory(&self, id: String) -> Result<()> {
         Ok(self.0.sentinel_delete_memory(&id)?)
     }
+    /// Accepts the authoritative server row for one conflicted estate record.
+    pub fn sentinel_use_server_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.sentinel_use_server_row(&kind, &id)?)
+    }
+    /// Reapplies one conflicted local change over the authoritative revision last read; a conflicted delete is reapplied as a delete.
+    pub fn sentinel_keep_local_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.sentinel_keep_local_row(&kind, &id)?)
+    }
     /// Deletes the member's own account (online, `sentinel-bot`'s `delete-account`), then wipes this device. Their memberships and conversations go with it; each organization's estate stays with the organization. Refused while they are an organization's last owner.
     pub fn sentinel_delete_account(&self) -> Result<()> {
         Ok(self.0.sentinel_delete_account()?)

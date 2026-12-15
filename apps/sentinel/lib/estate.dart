@@ -140,6 +140,9 @@ class _EstateScreenState extends State<EstateScreen> {
                   ].join(' · '),
                   pending: c.pendingSync,
                   error: c.syncError,
+                  workspace: w,
+                  kind: 'check',
+                  id: c.id,
                   onTap: () => open(context, CheckForm(workspace: w, check: c)),
                 ),
             ],
@@ -161,6 +164,9 @@ class _EstateScreenState extends State<EstateScreen> {
                   subtitle: context.t(SentinelEstate.watchKinds[i.kind] ?? SentinelCommon.none),
                   pending: i.pendingSync,
                   error: i.syncError,
+                  workspace: w,
+                  kind: 'watch',
+                  id: i.id,
                   trailing: DeleteButton(
                     onDelete: () => attempt(context, w, () => w.core.deleteWatchItem(i.id)),
                   ),
@@ -224,6 +230,9 @@ class _AssetTile extends StatelessWidget {
           : StatusChip(a.verification, SentinelEstate.verification[a.verification]!),
       pending: a.pendingSync,
       error: a.syncError,
+      workspace: workspace,
+      kind: 'asset',
+      id: a.id,
       onTap: () => open(context, AssetScreen(workspace: workspace, id: a.id)),
     );
   }
@@ -365,7 +374,18 @@ class _AssetScreenState extends State<AssetScreen> {
         ],
         children: [
           Quiet(context.t(SentinelEstate.kinds[a.kind] ?? SentinelCommon.none)),
-          SyncLine(pending: a.pendingSync, error: a.syncError),
+          SyncLine(
+            pending: a.pendingSync,
+            error: a.syncError,
+            useServerKey: ValueKey('use-server-asset-${a.id}'),
+            tryDeviceKey: ValueKey('try-device-asset-${a.id}'),
+            onUseServer: () async {
+              await attempt(context, w, () => w.core.useServerRow('asset', a.id));
+            },
+            onTryDevice: () async {
+              await attempt(context, w, () => w.core.keepLocalRow('asset', a.id));
+            },
+          ),
           const SizedBox(height: Space.md),
           SentinelCard(
             title: context.t(SentinelEstate.prove),

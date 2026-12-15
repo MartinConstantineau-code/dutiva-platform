@@ -151,9 +151,14 @@ same optimistic server-authoritative admission shape as Press:
   never row data.
 - **The device keeps conflict evidence.** Acceptance writes the returned
   server revision into the raw local row. A conflict stays visible with
-  `sync_conflict` rather than silently overwriting the server row. Dedicated
-  bilingual conflict-resolution UX remains a separate accessibility/product
-  workstream.
+  `sync_conflict` rather than silently overwriting the server row. The next
+  server read keeps the authoritative row beside the local copy as hidden,
+  device-local evidence. The member then chooses explicitly: use the server
+  copy (which may remove a row the server no longer has) or try this device's
+  change again as a new operation over the revision last read. A conflicted
+  delete is reapplied as a delete. The hidden evidence never becomes row
+  data, is not part of a legacy operation identity, and is stripped from
+  exports.
 
 Disposable PostgreSQL evidence covers exact replay, revision advancement,
 stale-base conflict, guard preservation, role-specific deletion and memory

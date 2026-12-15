@@ -88,6 +88,13 @@ adapter. These tables and RPCs do not authorize or perform any client change.
   list (products, vendors, keywords; a lookalike-domain watch waits for a
   source of newly seen names), and importing an nmap XML report the
   organization ran itself.
+- **A sync conflict**: the changed row stays visible and offers two
+  confirmed choices in the member's language: use Dutiva's version, or try
+  this device's change again over the server's revision last read. This is
+  the same rule on an asset, check, watch item, finding triage, suggestion,
+  control assessment, attestation or Vigil memory; a conflicted deletion is
+  tried again as a deletion. The server copy kept for the choice stays on
+  the device and is left out of sync writes and exports.
 - **Findings**: open and closed, worst first; a finding's evidence
   (observed, expected, the bilingual line), first and last seen, its
   history, and triage (acknowledge or dismiss, with a note). A resolved
@@ -166,7 +173,8 @@ the ledger and assessments; attestations; settings, the team, the scan
 ceiling, the last owner and deleting the organization; Vigil on every
 page, a crisis message reaching no model, a proposal waiting on Watch, a
 conversation kept on this device, and where Vigil thinks.
-`packages/dutiva_l10n/test/sentinel_test.dart` checks the catalogue: both
+sync-conflict acceptance and reapplication, each behind its confirmation in
+English and French. `packages/dutiva_l10n/test/sentinel_test.dart` checks the catalogue: both
 languages, the same placeholders, no emoji, no unhedged claim, and words
 for every refusal the core names.
 
