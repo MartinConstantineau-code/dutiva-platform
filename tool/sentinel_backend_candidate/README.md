@@ -29,7 +29,10 @@ Current database boundary, still inert:
   records or consume proof-bearing invitations;
 - separate no-login command, receipt and enrollment verifier roles have only
   their own narrow RPCs; the receipt principal cannot admit commands or inspect
-  signer trust anchors.
+  signer trust anchors;
+- the verifier endpoints combine instance-local prefilters with database-backed
+  distributed fixed-minute defensive ceilings in separate enrollment, command
+  and receipt buckets, not production rollout budgets or WAF policy.
 
 Disposable PostgreSQL 18 validation passed the complete migration chain, the
 final managed-authority tests, and an eight-session one-use invitation race
@@ -51,9 +54,10 @@ retry consumption in migration 0026 and the dedicated no-login
 
 Before any deployed enrollment endpoint or dispatch path:
 
-1. verify TLS termination/deployment configuration and distributed public-edge
-   rate limits; the endpoint has only bounded parsing and an instance-local
-   ceiling;
+1. verify TLS termination/deployment configuration and the reviewed
+   production edge/WAF/rate-budget policy; the endpoints have bounded parsing,
+   instance-local prefilters and database-backed distributed fixed-minute
+   defensive ceilings, not production deployment evidence;
 2. provision and rotate the dedicated verifier JWT/credential; the broad
    service role already has no consumption grant;
 3. implement device provisioning identity, key renewal, rotation,

@@ -181,8 +181,9 @@ returned `403`, and exactly one command row stored the deterministic
 nonce/command digest. This is
 still not a production trusted endpoint: the shared secret and verifier JWT
 have no production provisioning or rotation path, transport deployment is
-unverified, the per-instance ceiling is not a distributed rate limit or rollout
-budget, operation payloads are opaque until the typed policy registry exists,
+unverified, the per-instance ceiling was not yet a distributed rate limit or
+rollout budget, operation payloads are opaque until the typed policy registry
+exists,
 and signer private-key custody is unresolved. It was not deployed.
 
 
@@ -225,9 +226,9 @@ same receipt; tampered-outcome, wrong-key and unknown-command submissions
 returned `422`; exactly one receipt row stored the signed nonce/digest; after
 enrollment revocation the exact retry still reconciled with `200` while a new
 validly signed terminal receipt was refused with `422`. This validates evidence
-admission only. No production deployment, distributed public-edge rate limit,
-device provisioning, dispatch service, executor, native adapter, production
-migration or permission to change a device exists.
+admission only. At that point no production deployment, distributed public-edge
+rate limit, device provisioning, dispatch service, executor, native adapter,
+production migration or permission to change a device existed.
 
 ### 2026-12-15 receipt-verifier privilege-separation update
 
@@ -276,7 +277,8 @@ plus role/schema privileges.
 enrollment endpoint. It accepts only the exact V2 transport fields
 `organization`, `asset`, `invitation`, `token`, `publicKeyHex` and
 `signatureHex`; bounds request/RPC bytes; applies a configured positive
-`SENTINEL_ENROLLMENT_RATE_LIMIT_PER_MINUTE` instance-local ceiling; validates
+`SENTINEL_ENROLLMENT_RATE_LIMIT_PER_MINUTE` instance-local ceiling (before
+the distributed-ceiling update below); validates
 lowercase UUID/hex carriers; verifies the canonical
 `DUTIVA-SENTINEL-ENROLLMENT-V2` Ed25519 proof over the exact tenant, asset,
 invitation, rehashed key fingerprint and SHA-256 token digest; then consumes
@@ -295,8 +297,8 @@ The first live run exposed that the new verifier role lacked
 sentinel_private`); migration 0026 was corrected and the final-state privilege
 regression now covers it. Node and Deno share one fixed seed-12 cross-runtime
 proof vector. This is not production endpoint evidence: TLS termination,
-deployment configuration, credential provisioning/rotation, distributed
-public-edge rate limiting, device provisioning/renewal/offboarding, dispatch,
+deployment configuration, credential provisioning/rotation, production
+edge/WAF/rate-budget policy, device provisioning/renewal/offboarding, dispatch,
 execution and production migration remain absent. It was not deployed.
 
 ### 2026-12-15 exact operation-parameter persistence update
@@ -372,6 +374,42 @@ integrity `952/952`, Rust aggregate `1115 passed / 0 failed / 17 ignored`, and
 the complete `tool/gates.sh`. No production operation schema, adapter release,
 delegation semantics, dispatch service, executor, production migration or
 deployment exists.
+
+### 2026-12-15 distributed verifier-ceiling update
+
+A focused reproduction then exposed that the verifier endpoints'
+instance-local ceilings reset with the verifier process. With the enrollment
+limit set to one, a proof-invalid request returned `422` before an edge
+restart and the same request after the restart again returned `422`; a
+distributed ceiling should have refused the second request before proof
+validation. Migration 0030 adds atomic database-backed fixed-minute counters
+with independent enrollment, command and receipt buckets. Each verifier
+endpoint keeps its instance-local prefilter, then counts each locally admitted
+attempt through its own role-scoped RPC; any transport, SQL or malformed
+counter result fails closed. These are only shared defensive ceilings, not
+production rollout budgets, WAF rules or deployment decisions.
+
+Disposable PostgreSQL 18 regressions pass for role/table least privilege,
+bucket-pinned private implementation grants, first/second/refused-third
+requests in one minute, independent command and receipt buckets, no counter
+rewrite after a refused over-limit request, the next minute's independent
+window, unknown-bucket and null/zero failure, and
+an eight-session race in which exactly three of eight concurrent enrollment
+requests were allowed with the stored count exactly three. Live disposable
+PostgreSQL/PostgREST/Deno validation reproduced the corrected boundary: the
+first proof-invalid enrollment request returned `422`, while the same request
+after an edge-process restart returned `429` (`rate_limited`). The full
+enrollment flow still passes with four concurrent exact enrollments
+reconciling to one stored enrollment, wrong-token/conflicting-key refusal and
+exact retry after expiry. The command endpoint still passes first/exact retry
+`200/200`, tampered `422`, wrong-secret `403`, typed-parameter refusal and
+four concurrent exact retries with one stored command; the receipt endpoint
+still passes first `200`, tampered/wrong-key/unknown-command `422`, four
+concurrent exact retries with one stored receipt and post-revocation
+`200/422` exact/new behavior. The ceilings count requests, including exact
+retries; they are not permission, identity or proof validation. Production
+TLS/WAF/rate-budget configuration, credential provisioning/rotation,
+deployment, device lifecycle, dispatch and execution remain absent.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -472,15 +510,17 @@ across incompatible key or proof formats.
 
 The following are blockers, not future optional polish:
 
-1. The source-tree enrollment endpoint now has bounded parsing, exact V2
-   proof verification, an instance-local ceiling and a dedicated database
-   principal validated against disposable PostgreSQL/PostgREST. Before any
+1. The source-tree verifier endpoints now have bounded parsing/proof or
+   secret checks, instance-local prefilters, database-backed distributed
+   fixed-minute defensive ceilings and dedicated database principals validated
+   against disposable PostgreSQL/PostgREST; enrollment also verifies the exact
+   V2 proof. Before any
    real deployment still required: verified TLS transport and deployment
-   configuration, production credential provisioning/rotation, distributed
-   public-edge rate limiting, device provisioning identity, renewal, rotation,
-   cancellation, recovery and offboarding. The broad service role has no
-   proof-trusting consumption grant; keep it that way. Keep private keys on
-   the device.
+   configuration, production credential provisioning/rotation, a reviewed
+   production edge/WAF/rate-budget policy, device provisioning identity,
+   renewal, rotation, cancellation, recovery and offboarding. The broad
+   service role has no proof-trusting consumption grant; keep it that way.
+   Keep private keys on the device.
 2. Define and evidence production per-capability policy schemas before any
    adapter uses them. Migration 0029 implements the immutable registry and one
    inert disposable-laboratory host-firewall format; production firewall and

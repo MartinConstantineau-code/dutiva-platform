@@ -15,8 +15,9 @@ select pg_temp.eq((select count(*)::int from pg_class c join pg_namespace n
     'sentinel_managed_enrollment_revocations','sentinel_managed_grant_revocations',
     'sentinel_managed_approval_withdrawals','sentinel_managed_review_reservations',
     'sentinel_managed_invitations','sentinel_managed_commands',
-    'sentinel_managed_command_receipts','sentinel_managed_signer_keys')
-  and c.relrowsecurity), 12, 'every managed table enables row security');
+    'sentinel_managed_command_receipts','sentinel_managed_signer_keys',
+    'sentinel_managed_verifier_rate_windows')
+  and c.relrowsecurity), 13, 'every managed table enables row security');
 
 select pg_temp.eq((select count(*)::int from pg_class c join pg_namespace n
   on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'
@@ -117,6 +118,87 @@ select pg_temp.eq(pg_temp.refused($$delete from public.sentinel_managed_policy_d
   'managed policy definitions are immutable'), 'refused', 'policy definitions cannot be deleted');
 select pg_temp.eq(pg_temp.refused($$truncate public.sentinel_managed_policy_definitions$$,
   'managed policy definitions are immutable'), 'refused', 'policy definitions cannot be truncated');
+select pg_temp.eq(has_table_privilege('sentinel_enrollment_verifier','public.sentinel_managed_verifier_rate_windows','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the enrollment verifier has no rate-window table privileges');
+select pg_temp.eq(has_table_privilege('service_role','public.sentinel_managed_verifier_rate_windows','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the broad service role has no rate-window table privileges');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_enrollment_rate_limit(integer)','execute'), true,
+  'the enrollment verifier can use its distributed rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'sentinel_private.sentinel_enrollment_rate_limit_at(integer,timestamptz)','execute'), true,
+  'the enrollment verifier can reach only its pinned rate-ceiling implementation');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'sentinel_private.sentinel_verifier_rate_limit_at(text,integer,timestamptz)','execute'), false,
+  'the enrollment verifier cannot reach the cross-bucket rate implementation');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_enrollment_rate_limit(integer)','execute'), false,
+  'the command verifier cannot use the enrollment rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_enrollment_rate_limit(integer)','execute'), false,
+  'the receipt verifier cannot use the enrollment rate ceiling');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_enrollment_rate_limit(integer)','execute'), false,
+  'a member cannot use the enrollment rate ceiling');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_enrollment_rate_limit(integer)','execute'), false,
+  'the broad service role cannot use the enrollment rate ceiling');
+select pg_temp.eq(sentinel_private.sentinel_enrollment_rate_limit_at(2,'2100-01-01 00:00:10+00'::timestamptz),
+  true, 'the first distributed enrollment request in a minute is allowed');
+select pg_temp.eq(sentinel_private.sentinel_enrollment_rate_limit_at(2,'2100-01-01 00:00:20+00'::timestamptz),
+  true, 'the second distributed enrollment request in a minute is allowed');
+select pg_temp.eq(sentinel_private.sentinel_enrollment_rate_limit_at(2,'2100-01-01 00:00:30+00'::timestamptz),
+  false, 'the third distributed enrollment request in a minute is refused');
+select pg_temp.eq((select request_count from public.sentinel_managed_verifier_rate_windows
+  where bucket='enrollment' and window_start='2100-01-01 00:00:00+00'::timestamptz), 2::bigint,
+  'a refused over-limit request does not rewrite the shared window count');
+select pg_temp.eq(sentinel_private.sentinel_enrollment_rate_limit_at(2,'2100-01-01 00:01:00+00'::timestamptz),
+  true, 'the next fixed minute has its own distributed enrollment window');
+select pg_temp.eq(sentinel_private.sentinel_enrollment_rate_limit_at(0,'2100-01-01 00:02:00+00'::timestamptz),
+  false, 'a zero enrollment rate limit fails closed');
+select pg_temp.eq(sentinel_private.sentinel_enrollment_rate_limit_at(null,null),
+  false, 'a null enrollment rate limit or clock fails closed');
+select pg_temp.eq(sentinel_private.sentinel_command_rate_limit_at(1,'2100-01-01 00:00:40+00'::timestamptz),
+  true, 'the command rate ceiling has an independent bucket');
+select pg_temp.eq(sentinel_private.sentinel_receipt_rate_limit_at(1,'2100-01-01 00:00:50+00'::timestamptz),
+  true, 'the receipt rate ceiling has an independent bucket');
+select pg_temp.eq(sentinel_private.sentinel_verifier_rate_limit_at('other',1,'2100-01-01 00:00:55+00'::timestamptz),
+  false, 'an unknown verifier rate bucket fails closed');
+select pg_temp.eq(sentinel_private.sentinel_verifier_rate_limit_at(null,1,'2100-01-01 00:00:56+00'::timestamptz),
+  false, 'a null verifier rate bucket fails closed');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_command_rate_limit(integer)','execute'), true,
+  'the command verifier can use its own distributed rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_receipt_rate_limit(integer)','execute'), false,
+  'the command verifier cannot use the receipt rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_receipt_rate_limit(integer)','execute'), true,
+  'the receipt verifier can use its own distributed rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_command_rate_limit(integer)','execute'), false,
+  'the receipt verifier cannot use the command rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_command_rate_limit(integer)','execute'), false,
+  'the enrollment verifier cannot use the command rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'sentinel_private.sentinel_command_rate_limit_at(integer,timestamptz)','execute'), true,
+  'the command verifier can reach its pinned rate-ceiling implementation');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'sentinel_private.sentinel_enrollment_rate_limit_at(integer,timestamptz)','execute'), false,
+  'the command verifier cannot reach the enrollment rate implementation');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'sentinel_private.sentinel_receipt_rate_limit_at(integer,timestamptz)','execute'), true,
+  'the receipt verifier can reach its pinned rate-ceiling implementation');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'sentinel_private.sentinel_enrollment_rate_limit_at(integer,timestamptz)','execute'), false,
+  'the receipt verifier cannot reach the enrollment rate implementation');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'sentinel_private.sentinel_verifier_rate_limit_at(text,integer,timestamptz)','execute'), false,
+  'the command verifier cannot reach the cross-bucket rate implementation');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'sentinel_private.sentinel_verifier_rate_limit_at(text,integer,timestamptz)','execute'), false,
+  'the receipt verifier cannot reach the cross-bucket rate implementation');
 select pg_temp.eq(has_function_privilege('service_role',
   'public.sentinel_managed_receipt_device_key(uuid,uuid)','execute'), false,
   'the broad service role cannot use the receipt device-key lookup');

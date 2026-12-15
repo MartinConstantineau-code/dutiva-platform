@@ -198,4 +198,23 @@ while IFS= read -r plan; do
   fi
 done < <(psql -qAtc "select id from public.sentinel_managed_plans where organization_id='$org' and grant_id='$grant'")
 
+# Eight independent sessions race the distributed enrollment ceiling for one
+# fixed minute. Exactly the configured three may be allowed, and skipped
+# over-limit updates must not rewrite the shared count.
+for i in 1 2 3 4 5 6 7 8; do
+  psql -qAt -c "select sentinel_private.sentinel_enrollment_rate_limit_at(3,'2101-01-01 00:00:00+00'::timestamptz)"     >"$tmp/enroll-rate-$i" 2>"$tmp/enroll-rate-$i.err" &
+done
+wait
+if grep -h . "$tmp"/enroll-rate-{1,2,3,4,5,6,7,8}.err >/dev/null 2>&1; then
+  echo "distributed enrollment rate race produced PostgreSQL errors" >&2
+  cat "$tmp"/enroll-rate-{1,2,3,4,5,6,7,8}.err >&2
+  exit 1
+fi
+rate_allowed=$(cat "$tmp"/enroll-rate-{1,2,3,4,5,6,7,8} 2>/dev/null | grep -Ec '^t$' || true)
+rate_count=$(psql -qAtc "select request_count from public.sentinel_managed_verifier_rate_windows where bucket='enrollment' and window_start='2101-01-01 00:00:00+00'::timestamptz")
+if [ "$rate_allowed" != "3" ] || [ "$rate_count" != "3" ]; then
+  echo "distributed enrollment rate race failed: $rate_allowed allowed, count $rate_count" >&2
+  exit 1
+fi
+
 echo "MANAGED AUTHORITY RACE PASSED"

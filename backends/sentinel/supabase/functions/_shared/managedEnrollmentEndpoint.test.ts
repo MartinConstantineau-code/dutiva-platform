@@ -1,7 +1,7 @@
 import { describe, it } from '@std/testing/bdd'
 import { expect } from '@std/expect'
 import { handleManagedEnrollment, type ManagedEnrollmentDeps } from './managedEnrollmentEndpoint.ts'
-import { minuteLimiter } from './managedVerifierTransport.ts'
+import { minuteLimiter, rpcMinuteLimiter } from './managedVerifierTransport.ts'
 
 const organization = '00000000-0000-0000-0000-000000000001'
 const asset = '00000000-0000-0000-0000-000000000002'
@@ -128,6 +128,39 @@ describe('managed enrollment verification endpoint', () => {
       const { res } = await handle(enrollmentBody(), options)
       expect(res.status).toBe(503)
     }
+  })
+
+  it('uses the database-backed enrollment ceiling and fails closed without it', async () => {
+    const calls: Call[] = []
+    const responses = [
+      new Response('true', { status: 200 }),
+      new Response('false', { status: 200 }),
+      new Response('true', { status: 500 }),
+      new Response('null', { status: 200 }),
+    ]
+    const deps: ManagedEnrollmentDeps = {
+      env: () => undefined,
+      fetch: (input, init) => {
+        calls.push({ url: String(input), args: JSON.parse(String(init?.body ?? '{}')) })
+        return Promise.resolve(responses.shift() ?? new Response('true', { status: 200 }))
+      },
+    }
+    const allow = rpcMinuteLimiter(
+      deps,
+      'https://db.example/rest/v1',
+      'enrollment-verifier-jwt',
+      'sentinel_enrollment_rate_limit',
+      2,
+    )
+    expect(await allow(0)).toBe(true)
+    expect(await allow(60)).toBe(false)
+    expect(await allow(120)).toBe(false)
+    expect(await allow(180)).toBe(false)
+    expect(calls).toHaveLength(4)
+    expect(calls.every((call) => call.url.endsWith('/rpc/sentinel_enrollment_rate_limit'))).toBe(
+      true,
+    )
+    expect(calls.every((call) => call.args.p_limit === 2)).toBe(true)
   })
 
   it('applies the instance-local enrollment-request ceiling before reading another body', async () => {

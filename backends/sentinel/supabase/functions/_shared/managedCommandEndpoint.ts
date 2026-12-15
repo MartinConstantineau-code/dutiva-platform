@@ -7,11 +7,13 @@ import { hexBytes, sha256Hex } from './ed25519.ts'
 import { fail, json } from './http.ts'
 import { parseCommandEnvelope, verifyCommandSignature } from './managedCommand.ts'
 import {
+  combinedMinuteLimiter,
   type ManagedVerifierDeps,
   minuteLimiter,
   positiveInteger,
   type RateLimiter,
   readRequest,
+  rpcMinuteLimiter,
   verifierRestConfig,
   verifierRpc,
   verifierTimestamp,
@@ -49,7 +51,7 @@ export async function handleManagedCommand(
     return fail('forbidden', 403)
   }
   const nowSeconds = Math.floor((deps.now?.() ?? Date.now()) / 1000)
-  if (!allow(nowSeconds)) return fail('rate_limited', 429)
+  if (!(await allow(nowSeconds))) return fail('rate_limited', 429)
 
   const raw = await readRequest(req, MAX_BODY_BYTES)
   if (!raw || raw.byteLength === 0) return fail('bad_json', 400)
@@ -175,7 +177,18 @@ export function createManagedCommandHandler(
 ): (req: Request) => Promise<Response> {
   const limit = positiveInteger(deps.env('SENTINEL_COMMAND_RATE_LIMIT_PER_MINUTE'))
   if (!limit) return () => Promise.resolve(fail('server_misconfigured', 500))
-  const allow = minuteLimiter(limit)
+  const config = verifierRestConfig(deps)
+  if (!config) return () => Promise.resolve(fail('server_misconfigured', 500))
+  const allow = combinedMinuteLimiter(
+    minuteLimiter(limit),
+    rpcMinuteLimiter(
+      deps,
+      config.restUrl,
+      config.jwt,
+      'sentinel_command_rate_limit',
+      limit,
+    ),
+  )
   return (req) => handleManagedCommand(req, deps, allow)
 }
 

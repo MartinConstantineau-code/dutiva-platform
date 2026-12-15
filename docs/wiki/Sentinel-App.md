@@ -25,7 +25,7 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0029): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0030): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
@@ -53,10 +53,12 @@ record receipts.
 The source tree also has non-deployed verifier endpoint implementations for
 enrollment, internal command admission and device receipt evidence, with
 separate no-login verifier database roles. SQL does not verify Ed25519: those
-endpoints validate the canonical envelopes before calling the database. They
-remain inert prerequisites, not production integration: there is no deployed
-verifier credential/JWT, production provisioning or rotation path,
-distributed rate limit, production per-capability parameter schemas or
+endpoints validate the canonical envelopes before calling the database. The
+verifier endpoints also have database-backed distributed fixed-minute
+defensive ceilings behind their instance-local prefilters. They remain inert
+prerequisites, not production integration: there is no deployed verifier
+credential/JWT, production provisioning or rotation path, production
+edge/WAF/rate-budget policy, production per-capability parameter schemas or
 validation, dispatch service, device executor, native adapter, production
 operation schema, production migration or permission to change a client
 device. These tables, RPCs and endpoint implementations do not authorize or

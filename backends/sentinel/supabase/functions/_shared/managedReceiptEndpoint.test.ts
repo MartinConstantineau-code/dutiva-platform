@@ -1,6 +1,10 @@
 import { describe, it } from '@std/testing/bdd'
 import { expect } from '@std/expect'
-import { handleManagedReceipt, type ManagedReceiptDeps } from './managedReceiptEndpoint.ts'
+import {
+  createManagedReceiptHandler,
+  handleManagedReceipt,
+  type ManagedReceiptDeps,
+} from './managedReceiptEndpoint.ts'
 import { minuteLimiter } from './managedVerifierTransport.ts'
 
 const org = '00000000-0000-0000-0000-000000000001'
@@ -41,12 +45,22 @@ function fixture(options: {
   recorded?: unknown
   deviceStatus?: number
   recordStatus?: number
+  rateResult?: unknown
+  rateStatus?: number
 } = {}) {
   const calls: Call[] = []
   const fetchImpl = (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
     const url = String(input)
     const args = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>
     calls.push({ url, args, authorization: new Headers(init?.headers).get('authorization') })
+    if (url.endsWith('/rpc/sentinel_receipt_rate_limit')) {
+      return Promise.resolve(
+        new Response(
+          JSON.stringify(options.rateResult === undefined ? true : options.rateResult),
+          { status: options.rateStatus ?? 200 },
+        ),
+      )
+    }
     if (url.endsWith('/rpc/sentinel_managed_receipt_device_key')) {
       return Promise.resolve(
         new Response(
@@ -173,6 +187,33 @@ describe('managed receipt verification endpoint', () => {
     ) {
       const { res } = await handle(receiptBody(), options)
       expect(res.status).toBe(503)
+    }
+  })
+
+  it('wires the database-backed receipt ceiling before device-key lookup', async () => {
+    const f = fixture()
+    const env = f.deps.env
+    const deps: ManagedReceiptDeps = {
+      ...f.deps,
+      env: (name) => name === 'SENTINEL_RECEIPT_RATE_LIMIT_PER_MINUTE' ? '2' : env(name),
+    }
+    const res = await createManagedReceiptHandler(deps)(request(receiptBody()))
+    expect(res.status).toBe(200)
+    expect(f.calls[0].url.endsWith('/rpc/sentinel_receipt_rate_limit')).toBe(true)
+    expect(f.calls[0].args).toEqual({ p_limit: 2 })
+  })
+
+  it('fails closed when the database-backed receipt ceiling refuses', async () => {
+    for (const options of [{ rateResult: false }, { rateStatus: 500 }, { rateResult: null }]) {
+      const f = fixture(options)
+      const env = f.deps.env
+      const deps: ManagedReceiptDeps = {
+        ...f.deps,
+        env: (name) => name === 'SENTINEL_RECEIPT_RATE_LIMIT_PER_MINUTE' ? '2' : env(name),
+      }
+      const res = await createManagedReceiptHandler(deps)(request(receiptBody()))
+      expect(res.status).toBe(429)
+      expect(f.calls.map((call) => call.url)).toHaveLength(1)
     }
   })
 

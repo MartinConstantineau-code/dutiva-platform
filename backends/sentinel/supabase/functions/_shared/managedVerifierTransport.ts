@@ -10,11 +10,11 @@ export interface ManagedVerifierDeps {
   now?: () => number
 }
 
-export type RateLimiter = (nowSeconds: number) => boolean
+export type RateLimiter = (nowSeconds: number) => boolean | Promise<boolean>
 
-/** A small instance-local fixed-minute limiter. It is a defensive ceiling,
-    not the still-undecided production rollout budget or distributed rate
-    limit. */
+/** A small instance-local fixed-minute prefilter. It is not shared across
+    edge instances and is neither the production rollout budget nor WAF
+    policy. */
 export function minuteLimiter(limit: number): RateLimiter {
   let minute = -1
   let count = 0
@@ -26,6 +26,30 @@ export function minuteLimiter(limit: number): RateLimiter {
     }
     count += 1
     return count <= limit
+  }
+}
+
+/** Counts one request in a database-backed verifier ceiling. Any transport,
+    SQL or malformed-result failure is closed (`false`): without the shared
+    count there is no distributed ceiling. */
+export function rpcMinuteLimiter(
+  deps: ManagedVerifierDeps,
+  restUrl: string,
+  jwt: string,
+  name: string,
+  limit: number,
+): RateLimiter {
+  return async () => {
+    const counted = await verifierRpc(deps, restUrl, jwt, name, { p_limit: limit }, 128)
+    return counted.ok && counted.data === true
+  }
+}
+
+/** Runs a cheap instance-local prefilter before the shared database ceiling. */
+export function combinedMinuteLimiter(local: RateLimiter, distributed: RateLimiter): RateLimiter {
+  return async (nowSeconds) => {
+    if (!(await local(nowSeconds))) return false
+    return await distributed(nowSeconds)
   }
 }
 

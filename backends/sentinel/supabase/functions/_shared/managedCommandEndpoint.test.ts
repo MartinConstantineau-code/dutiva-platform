@@ -1,6 +1,7 @@
 import { describe, it } from '@std/testing/bdd'
 import { expect } from '@std/expect'
 import {
+  createManagedCommandHandler,
   handleManagedCommand,
   type ManagedCommandDeps,
   minuteLimiter,
@@ -61,12 +62,22 @@ function fixture(options: {
   admission?: unknown
   signerStatus?: number
   admissionStatus?: number
+  rateResult?: unknown
+  rateStatus?: number
 } = {}) {
   const calls: Call[] = []
   const fetchImpl = (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
     const url = String(input)
     const args = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>
     calls.push({ url, args })
+    if (url.endsWith('/rpc/sentinel_command_rate_limit')) {
+      return Promise.resolve(
+        new Response(
+          JSON.stringify(options.rateResult === undefined ? true : options.rateResult),
+          { status: options.rateStatus ?? 200 },
+        ),
+      )
+    }
     if (url.endsWith('/rpc/sentinel_managed_signer_key')) {
       return Promise.resolve(
         new Response(
@@ -201,6 +212,33 @@ describe('managed command admission endpoint', () => {
     ) {
       const { res } = await handle(commandBody(), options)
       expect(res.status).toBe(503)
+    }
+  })
+
+  it('wires the database-backed command ceiling before signer lookup', async () => {
+    const f = fixture()
+    const env = f.deps.env
+    const deps: ManagedCommandDeps = {
+      ...f.deps,
+      env: (name) => name === 'SENTINEL_COMMAND_RATE_LIMIT_PER_MINUTE' ? '2' : env(name),
+    }
+    const res = await createManagedCommandHandler(deps)(request(commandBody()))
+    expect(res.status).toBe(200)
+    expect(f.calls[0].url.endsWith('/rpc/sentinel_command_rate_limit')).toBe(true)
+    expect(f.calls[0].args).toEqual({ p_limit: 2 })
+  })
+
+  it('fails closed when the database-backed command ceiling refuses', async () => {
+    for (const options of [{ rateResult: false }, { rateStatus: 500 }, { rateResult: null }]) {
+      const f = fixture(options)
+      const env = f.deps.env
+      const deps: ManagedCommandDeps = {
+        ...f.deps,
+        env: (name) => name === 'SENTINEL_COMMAND_RATE_LIMIT_PER_MINUTE' ? '2' : env(name),
+      }
+      const res = await createManagedCommandHandler(deps)(request(commandBody()))
+      expect(res.status).toBe(429)
+      expect(f.calls.map((call) => call.url)).toHaveLength(1)
     }
   })
 
