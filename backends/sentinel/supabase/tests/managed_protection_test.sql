@@ -104,6 +104,24 @@ select pg_temp.eq(has_function_privilege('service_role',
   'public.sentinel_managed_rotate_enrollment_key(uuid,uuid,uuid,uuid,uuid,text,text,text,text,text,text,text,text,timestamptz,timestamptz)','execute'), false,
   'the broad service role cannot call the proof-trusting rotation boundary');
 select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_withdraw_invitation(uuid,uuid,uuid)','execute'), true,
+  'an authenticated admin may cancel an enrollment invitation');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_withdraw_rotation_invitation(uuid,uuid,uuid,uuid)','execute'), true,
+  'an authenticated admin may cancel a rotation invitation');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_withdraw_invitation(uuid,uuid,uuid)','execute'), false,
+  'the broad service role cannot cancel enrollment invitations');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_withdraw_rotation_invitation(uuid,uuid,uuid,uuid)','execute'), false,
+  'the broad service role cannot cancel rotation invitations');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_managed_withdraw_invitation(uuid,uuid,uuid)','execute'), false,
+  'the enrollment verifier cannot cancel enrollment invitations');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_managed_withdraw_rotation_invitation(uuid,uuid,uuid,uuid)','execute'), false,
+  'the enrollment verifier cannot cancel rotation invitations');
+select pg_temp.eq(has_function_privilege('authenticated',
   'public.sentinel_managed_create_plan(uuid,uuid,uuid,uuid,text,text,timestamptz)','execute'), true,
   'an authenticated grantee may create a parameter-bearing plan');
 select pg_temp.eq(has_function_privilege('service_role',
@@ -285,6 +303,56 @@ select pg_temp.as_user(:'ada');
 select pg_temp.eq(public.sentinel_managed_invite(:'maple',:'dom'), null::jsonb,
   'a domain cannot enroll as a managed host');
 
+-- Explicit cancellation removes an outstanding enrollment invitation without
+-- consuming it, preserves first-withdrawal evidence and remains retry-safe.
+reset role;
+set role service_role;
+insert into public.sentinel_assets (organization_id, kind, identifier, created_by)
+  values (:'maple','host','198.51.100.182',:'ada') returning id as cancel_host \gset
+set role authenticated;
+select pg_temp.as_user(:'ada');
+with i as (select public.sentinel_managed_invite(:'maple',:'cancel_host') j)
+select j->>'invitation' as cancel_invitation,
+  encode(extensions.digest(convert_to(j->>'token','UTF8'),'sha256'),'hex') as cancel_token_digest
+  from i \gset
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(public.sentinel_managed_withdraw_invitation(:'maple',:'cancel_host',:'cancel_invitation'),
+  false, 'an ordinary member cannot cancel an enrollment invitation');
+select pg_temp.as_user(:'eve');
+select pg_temp.eq(public.sentinel_managed_withdraw_invitation(:'maple',:'cancel_host',:'cancel_invitation'),
+  false, 'a foreign caller cannot cancel an enrollment invitation');
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_withdraw_invitation(:'maple',:'cancel_host',:'cancel_invitation'),
+  true, 'an administrator cancels an outstanding enrollment invitation');
+reset role;
+select pg_temp.as_user('');
+select withdrawn_at as cancel_first_withdrawn_at from public.sentinel_managed_invitations
+  where id=:'cancel_invitation' \gset
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_withdraw_invitation(:'maple',:'cancel_host',:'cancel_invitation'),
+  true, 'enrollment-invitation cancellation is retry-safe');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select withdrawn_at=:'cancel_first_withdrawn_at'::timestamptz
+    and withdrawn_by=:'ada' from public.sentinel_managed_invitations where id=:'cancel_invitation'),
+  true, 'cancellation preserves the first withdrawal actor and timestamp');
+select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'cancel_host',:'cancel_invitation',
+  :'cancel_token_digest',repeat('c',64)), null::uuid,
+  'a cancelled enrollment invitation cannot be consumed');
+set role authenticated;
+select pg_temp.as_user(:'ada');
+with i as (select public.sentinel_managed_invite(:'maple',:'cancel_host') j)
+select j->>'invitation' as replaced_invitation from i \gset
+select pg_temp.as_user(:'adam');
+select public.sentinel_managed_invite(:'maple',:'cancel_host') as replacement_invitation_result \gset
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select withdrawn_by=:'adam' and withdrawn_at is not null
+    from public.sentinel_managed_invitations where id=:'replaced_invitation'),
+  true, 'a replacement invitation records who withdrew the predecessor');
+set role authenticated;
+select pg_temp.as_user(:'ada');
 select (i->>'invitation') as managed_invitation,
   encode(extensions.digest(convert_to(i->>'token','UTF8'),'sha256'),'hex') as managed_token_digest
   from (select public.sentinel_managed_invite(:'maple',:'host') i) s \gset
@@ -306,6 +374,12 @@ select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host',:'mana
   'the same invitation cannot enroll a conflicting key');
 select pg_temp.eq((select invitation_id from public.sentinel_managed_enrollments where id=:'managed_enrollment'),
   :'managed_invitation'::uuid, 'the enrollment is bound to its consumed invitation');
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_withdraw_invitation(:'maple',:'host',:'managed_invitation'),
+  false, 'a consumed enrollment invitation cannot be cancelled');
+reset role;
+select pg_temp.as_user('');
 update public.sentinel_managed_invitations
   set created_at=now()-interval '20 minutes', expires_at=now()-interval '10 minutes'
   where id=:'managed_invitation';
@@ -472,6 +546,12 @@ select public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_
   as managed_rotation_result \gset
 select pg_temp.eq((:'managed_rotation_result')::jsonb->>'rotation','00000000-0000-0000-0000-000000000501',
   'an administrator-authorized current-key rotation is admitted');
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_withdraw_rotation_invitation(:'maple',:'host',:'managed_enrollment',:'rotation_invitation'),
+  false, 'a consumed rotation invitation cannot be cancelled');
+reset role;
+select pg_temp.as_user('');
 select pg_temp.eq((select public_key_hex from public.sentinel_managed_enrollments where id=:'managed_enrollment'),
   repeat('b',64), 'rotation atomically installs the new public key');
 select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
@@ -507,6 +587,46 @@ select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host'
   'a retired enrollment key cannot be reintroduced');
 select pg_temp.eq((select key_fingerprint from public.sentinel_managed_enrollments where id=:'managed_enrollment'),
   :'rotation_new_key_fingerprint', 'a refused rotation leaves the current key unchanged');
+
+-- Explicit rotation-invitation cancellation is symmetric with enrollment
+-- invitation cancellation: retry-safe, first-evidence preserving and authority
+-- removing before any proof reaches SQL admission.
+set role authenticated;
+select pg_temp.as_user(:'ada');
+with i as (select public.sentinel_managed_invite_rotation(:'maple',:'host',:'managed_enrollment') j)
+select j->>'invitation' as cancel_rotation_invitation,
+  encode(extensions.digest(convert_to(j->>'token','UTF8'),'sha256'),'hex') as cancel_rotation_token_digest
+  from i \gset
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(public.sentinel_managed_withdraw_rotation_invitation(:'maple',:'host',:'managed_enrollment',:'cancel_rotation_invitation'),
+  false, 'an ordinary member cannot cancel a rotation invitation');
+select pg_temp.as_user(:'eve');
+select pg_temp.eq(public.sentinel_managed_withdraw_rotation_invitation(:'maple',:'host',:'managed_enrollment',:'cancel_rotation_invitation'),
+  false, 'a foreign caller cannot cancel a rotation invitation');
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_withdraw_rotation_invitation(:'maple',:'host',:'managed_enrollment',:'cancel_rotation_invitation'),
+  true, 'an administrator cancels an outstanding rotation invitation');
+reset role;
+select pg_temp.as_user('');
+select withdrawn_at as cancel_rotation_first_withdrawn_at
+  from public.sentinel_managed_rotation_invitations where id=:'cancel_rotation_invitation' \gset
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_withdraw_rotation_invitation(:'maple',:'host',:'managed_enrollment',:'cancel_rotation_invitation'),
+  true, 'rotation-invitation cancellation is retry-safe');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select withdrawn_at=:'cancel_rotation_first_withdrawn_at'::timestamptz
+    and withdrawn_by=:'ada' from public.sentinel_managed_rotation_invitations
+    where id=:'cancel_rotation_invitation'),
+  true, 'rotation cancellation preserves the first withdrawal actor and timestamp');
+select encode(extensions.digest(decode(repeat('c',64),'hex'),'sha256'),'hex') as rotation_cancelled_key_fingerprint \gset
+select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
+  :'cancel_rotation_invitation','00000000-0000-0000-0000-000000000505',
+  :'rotation_new_key_fingerprint',:'rotation_cancelled_key_fingerprint',repeat('b',64),repeat('c',64),
+  repeat('6',64),:'cancel_rotation_token_digest',repeat('7',128),repeat('8',128),
+  :'rotation_issued_at'::timestamptz,:'rotation_expires_at'::timestamptz), null::jsonb,
+  'a cancelled rotation invitation cannot admit a rotation');
 
 -- Stateful freshness belongs to SQL, so exact already recorded evidence still
 -- reconciles after its proof window while a never-admitted expired proof does
@@ -1145,6 +1265,7 @@ select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host'
   'an already recorded rotation still reconciles after enrollment withdrawal');
 reset role;
 select pg_temp.as_user('');
-select pg_temp.eq((select withdrawn_at is not null from public.sentinel_managed_rotation_invitations
+select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
+    from public.sentinel_managed_rotation_invitations
   where id=:'rotation_back_invitation'), true,
-  'enrollment withdrawal withdraws outstanding rotation invitations');
+  'enrollment withdrawal withdraws outstanding rotation invitations and preserves its actor');

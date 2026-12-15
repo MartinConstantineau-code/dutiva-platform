@@ -519,6 +519,53 @@ cancellation, compromise recovery, offboarding beyond administrative
 withdrawal, deployment, credential provisioning/rotation, dispatch and
 execution remain absent.
 
+### 2026-12-15 managed invitation-cancellation prerequisite
+
+A pre-fix probe reproduced the gap: neither cancellation RPC existed
+(`withdraw_invite_rpc_exists: f`,
+`withdraw_rotation_invite_rpc_exists: f`), neither invitation table had a
+`withdrawn_by` column, and a newly issued enrollment invitation remained
+outstanding with no least-privilege way to cancel it except replacement or
+withdrawing an enrollment. Replacement is not cancellation semantics, and
+enrollment withdrawal is disproportionate when only an unused invitation must
+be withdrawn.
+
+Migration 0033 adds first-withdrawal actor evidence and explicit
+security-invoker cancellation RPCs for enrollment and rotation invitations.
+Only a current owner/admin may cancel. The functions lock organization, asset,
+enrollment where applicable and invitation in order; consumed invitations
+cannot be cancelled; an already withdrawn invitation returns success without
+rewriting the first withdrawal actor or timestamp, making lost-response
+retries safe. Replacement invitations and enrollment withdrawal now record
+the administrator who caused their automatic withdrawals. Cancellation only
+reduces unused invitation authority: it is not device uninstall, enrollment
+withdrawal, command cancellation, compromise recovery, dispatch or execution.
+
+The same migration corrects a newly confirmed erasure defect in the rotation
+slice. Replaying the committed chain through migration 0032 with an outstanding
+rotation invitation showed verified account erasure succeeding while
+`rotation_inviter_left_after_erasure` remained `1`: rotation invitation
+`issued_by` values were neither pseudonymized nor covered by the completeness
+check. Account erasure now pseudonymizes rotation invitation issuers plus
+enrollment/rotation invitation withdrawal actors, locks the rotation invitation
+table and verifies none of those fields still names the erased member.
+
+Disposable PostgreSQL 18 regressions pass for function least privilege,
+ordinary-member/foreign refusal, administrator cancellation, retry without
+rewriting evidence, consumed-invitation cancellation refusal,
+cancelled-enrollment-invitation consumption refusal,
+replacement-withdrawal actor evidence, cancelled-rotation-invitation admission
+refusal, enrollment-withdrawal actor evidence and erasure pseudonymization.
+Concurrent races pass with four identical successful cancellation outcomes and
+one first-withdrawal record for each invitation kind. Live disposable
+PostgreSQL 18 + PostgREST 14.1 validation issued real RPC invitations with an
+authenticated owner JWT, returned `false` for an ordinary member, `true` for
+owner cancellation and retry, preserved the owner as `withdrawn_by`, refused
+consumption of the cancelled enrollment invitation, and refused rotation
+admission after rotation-invitation cancellation. Command cancellation,
+device recovery/offboarding, deployment, dispatch and execution remain
+absent.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -599,7 +646,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0020; no separate candidate SQL copy remains the source of truth. The
+0015–0033; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
@@ -626,9 +673,10 @@ The following are blockers, not future optional polish:
    real deployment still required: verified TLS transport and deployment
    configuration, production credential provisioning/rotation, a reviewed
    production edge/WAF/rate-budget policy and the remaining device lifecycle:
-   provisioning hardening, cancellation, recovery and offboarding.
-   Proof-bound renewal and administrator-authorized rotation now exist only as
-   validated non-deployed prerequisites.
+   provisioning hardening, command/device cancellation, recovery and
+   offboarding. Proof-bound renewal, administrator-authorized rotation and
+   invitation cancellation now exist only as validated non-deployed
+   prerequisites.
    The broad service role has no proof-trusting consumption grant; keep it that
    way. Keep private keys on the device.
 2. Define and evidence production per-capability policy schemas before any

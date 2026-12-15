@@ -280,3 +280,52 @@ if [ "$rate_allowed" != "3" ] || [ "$rate_count" != "3" ]; then
 fi
 
 echo "MANAGED AUTHORITY RACE PASSED"
+
+# Concurrent exact cancellation of outstanding invitations converges without
+# rewriting the first withdrawal evidence. Cancellation is administrator
+# authority reduction only; it does not alter device state.
+cancel_invite_json=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_invite('$org','$asset')" | tail -1)
+cancel_invitation=$(printf '%s' "$cancel_invite_json" | sed -n 's/.*"invitation": "\([^"]*\)".*/\1/p')
+if [ -z "$cancel_invitation" ]; then
+  echo "managed race fixture could not create its cancellation invitation" >&2
+  exit 1
+fi
+for i in 1 2 3 4; do
+  psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_withdraw_invitation('$org','$asset','$cancel_invitation')" \
+    | tail -1 >"$tmp/cancel-invite-$i" 2>"$tmp/cancel-invite-$i.err" &
+done
+wait
+if grep -h . "$tmp"/cancel-invite-{1,2,3,4}.err >/dev/null 2>&1; then
+  echo "managed invitation-cancellation race produced PostgreSQL errors" >&2
+  cat "$tmp"/cancel-invite-{1,2,3,4}.err >&2
+  exit 1
+fi
+cancel_trues=$(cat "$tmp"/cancel-invite-{1,2,3,4} 2>/dev/null | grep -c '^t$' || true)
+cancel_evidence=$(psql -qAtc "select count(*) from public.sentinel_managed_invitations where id='$cancel_invitation' and withdrawn_at is not null and withdrawn_by='$owner'")
+if [ "$cancel_trues" != "4" ] || [ "$cancel_evidence" != "1" ]; then
+  echo "managed invitation-cancellation race failed: $cancel_trues true, evidence $cancel_evidence" >&2
+  exit 1
+fi
+
+rotation_cancel_json=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_invite_rotation('$org','$asset','$enrollment')" | tail -1)
+rotation_cancel_invitation=$(printf '%s' "$rotation_cancel_json" | sed -n 's/.*"invitation": "\([^"]*\)".*/\1/p')
+if [ -z "$rotation_cancel_invitation" ]; then
+  echo "managed race fixture could not create its rotation-cancellation invitation" >&2
+  exit 1
+fi
+for i in 1 2 3 4; do
+  psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_withdraw_rotation_invitation('$org','$asset','$enrollment','$rotation_cancel_invitation')" \
+    | tail -1 >"$tmp/cancel-rotation-$i" 2>"$tmp/cancel-rotation-$i.err" &
+done
+wait
+if grep -h . "$tmp"/cancel-rotation-{1,2,3,4}.err >/dev/null 2>&1; then
+  echo "managed rotation-cancellation race produced PostgreSQL errors" >&2
+  cat "$tmp"/cancel-rotation-{1,2,3,4}.err >&2
+  exit 1
+fi
+rotation_cancel_trues=$(cat "$tmp"/cancel-rotation-{1,2,3,4} 2>/dev/null | grep -c '^t$' || true)
+rotation_cancel_evidence=$(psql -qAtc "select count(*) from public.sentinel_managed_rotation_invitations where id='$rotation_cancel_invitation' and withdrawn_at is not null and withdrawn_by='$owner'")
+if [ "$rotation_cancel_trues" != "4" ] || [ "$rotation_cancel_evidence" != "1" ]; then
+  echo "managed rotation-cancellation race failed: $rotation_cancel_trues true, evidence $rotation_cancel_evidence" >&2
+  exit 1
+fi

@@ -44,7 +44,11 @@ Current database boundary, still inert:
   invitations, dual old/new-key canonical proofs, immutable evidence, atomic
   key replacement and exact-retry reconciliation through the same verifier.
   Rotation preserves enrollment identity only; it is not recovery from
-  compromise, cancellation, offboarding, dispatch or execution.
+  compromise, cancellation, offboarding, dispatch or execution;
+- owners/admins can explicitly cancel outstanding enrollment and rotation
+  invitations. Cancellation is retry-safe, preserves first-withdrawal actor
+  evidence, prevents later consumption/admission and is pseudonymized by
+  verified account erasure.
 
 Disposable PostgreSQL 18 validation passed the complete migration chain, the
 final managed-authority tests, and an eight-session one-use invitation race
@@ -72,9 +76,10 @@ Before any deployed enrollment endpoint or dispatch path:
    defensive ceilings, not production deployment evidence;
 2. provision and rotate the dedicated verifier JWT/credential; the broad
    service role already has no consumption grant;
-3. complete device provisioning hardening, cancellation, recovery and
-   offboarding; proof-bound renewal and administrator-authorized rotation are
-   validated non-deployed lifecycle prerequisites only;
+3. complete device provisioning hardening, command/device cancellation,
+   recovery and offboarding; proof-bound renewal, administrator-authorized
+   rotation and invitation cancellation are validated non-deployed lifecycle
+   prerequisites only;
 4. define and evidence production per-capability policy schemas; migration
    0029's immutable registry and disposable laboratory format are inert
    prerequisites, not production firewall semantics or executable authority;

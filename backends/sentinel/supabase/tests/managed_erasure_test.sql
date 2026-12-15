@@ -30,6 +30,21 @@ select pg_temp.as_user('');
 select public.sentinel_managed_consume_invite(:'mg_org',:'mg_host',:'mg_invitation',
   :'mg_digest',repeat('ab',32)) as mg_enrollment \gset
 
+-- Cancellation and rotation invitations carry personnel in both issuer and
+-- first-withdrawal fields. Exercise those fields before erasure.
+set role authenticated;
+select pg_temp.as_user(:'mg_u1');
+select (i->>'invitation') as mg_cancel_invitation
+  from (select public.sentinel_managed_invite(:'mg_org',:'mg_host') i) s \gset
+select pg_temp.eq(public.sentinel_managed_withdraw_invitation(:'mg_org',:'mg_host',:'mg_cancel_invitation'),
+  true, 'fixture enrollment invitation cancellation is recorded before erasure');
+select (i->>'invitation') as mg_rotation_invitation
+  from (select public.sentinel_managed_invite_rotation(:'mg_org',:'mg_host',:'mg_enrollment') i) s \gset
+select pg_temp.eq(public.sentinel_managed_withdraw_rotation_invitation(:'mg_org',:'mg_host',:'mg_enrollment',:'mg_rotation_invitation'),
+  true, 'fixture rotation invitation cancellation is recorded before erasure');
+reset role;
+select pg_temp.as_user('');
+
 -- A persistent chain where u1 is the issuer/approver/withdrawer but u2 is
 -- the structural grantee and plan actor.
 set role authenticated;
@@ -92,6 +107,16 @@ select pg_temp.eq((select revoked_by from public.sentinel_managed_grant_revocati
 reset role;
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_invitations where issued_by=:'mg_u1'),0,
   'no invitation still names the erased member');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_invitations where withdrawn_by=:'mg_u1'),0,
+  'no invitation withdrawal still names the erased member');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_rotation_invitations where issued_by=:'mg_u1'),0,
+  'no rotation invitation still names the erased member');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_rotation_invitations where withdrawn_by=:'mg_u1'),0,
+  'no rotation invitation withdrawal still names the erased member');
+select pg_temp.eq((select issued_by from public.sentinel_managed_rotation_invitations where id=:'mg_rotation_invitation'),
+  '00000000-0000-0000-0000-000000000000'::uuid,'the rotation inviter is pseudonymized');
+select pg_temp.eq((select withdrawn_by from public.sentinel_managed_rotation_invitations where id=:'mg_rotation_invitation'),
+  '00000000-0000-0000-0000-000000000000'::uuid,'the rotation canceller is pseudonymized');
 select pg_temp.eq((select count(*)::int from (
   select enrolled_by as person from public.sentinel_managed_enrollments where organization_id=:'mg_org'
   union select actor_id from public.sentinel_managed_grants where organization_id=:'mg_org'
@@ -103,5 +128,8 @@ select pg_temp.eq((select count(*)::int from (
   union select withdrawn_by from public.sentinel_managed_approval_withdrawals where organization_id=:'mg_org'
   union select actor_id from public.sentinel_managed_review_reservations where organization_id=:'mg_org'
   union select issued_by from public.sentinel_managed_invitations where organization_id=:'mg_org'
+  union select withdrawn_by from public.sentinel_managed_invitations where organization_id=:'mg_org'
+  union select issued_by from public.sentinel_managed_rotation_invitations where organization_id=:'mg_org'
+  union select withdrawn_by from public.sentinel_managed_rotation_invitations where organization_id=:'mg_org'
 ) people where person=:'mg_u1'),0,'no managed authority field still names the erased member');
 select pg_temp.as_user('');
