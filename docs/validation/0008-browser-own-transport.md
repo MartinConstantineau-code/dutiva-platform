@@ -187,3 +187,37 @@ The full repository gate sequence passed for the implementation tree before
 this evidence paragraph was appended; documentation validation was rerun after
 the append. Fixtures are loopback-only and synthetic; this is not production or
 hosted-provider evidence.
+
+### Product stream cancellation follow-up (2026-12-15)
+
+A cancellation defect was reproduced before the correction with the real
+Flutter/Wasm bridge in Chromium. The harness cancelled a long synthetic product
+speech stream after its first wire chunk; the fixture nevertheless completed
+the whole response (`productCancelCompleted: true`) and no generic `request`
+cancellation signal reached the worker-transport broadcast channel.
+
+Root cause: the generated `synthesizeWithPermitStream` returned the raw Rust
+stream without the existing browser cancellation wrapper, and the app's
+`SpeechParts` seam had no cancellation operation a stopped or failed line
+could propagate. The correction wraps the generated stream as the generic
+`request` operation kind, adds idempotent `SpeechParts.cancel`, and invokes it
+when exact server speech is stopped, disposed or failed. Native stream closure
+continues to reach Rust directly; the browser broadcast carries only the kind,
+never text, endpoint, permit or credential material.
+
+Post-correction evidence:
+
+- Focused Wellness speaker tests: 38/38 passed, including stop cancelling a
+  server stream still arriving and a late part cancelling its upstream stream.
+- Chromium real Flutter/Wasm bridge: the first long-stream chunk arrived and
+  the harness cancelled it; the fixture observed the network write aborted
+  (`productCancelAborted: true`), the whole response did not complete, and the
+  cancellation channel carried `request`; every harness check passed.
+- WebKit real Flutter/Wasm bridge: the same evidence passed. The harness
+  allows 250 ms for a just-finished blocking core task to return its worker to
+  the pool so this test measures cancellation rather than WebKit cold-worker
+  instantiation.
+
+Fixtures remain loopback-only and synthetic. The cancellation channel is
+operation-kind scoped, not individual-request scoped; concurrent same-kind
+streams in one browser context remain an explicit transport limitation.

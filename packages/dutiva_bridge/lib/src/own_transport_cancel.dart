@@ -6,7 +6,7 @@ import 'own_transport_cancel_stub.dart'
     if (dart.library.js_interop) 'own_transport_cancel_web.dart'
     as implementation;
 
-/// Returns `source` with browser own-model network cancellation tied to stream
+/// Returns `source` with browser worker-transport cancellation tied to stream
 /// cancellation. Rust cannot observe a closed web message port, so the web
 /// implementation broadcasts only this operation kind to the transport worker.
 Stream<T> withOwnTransportCancellation<T>(Stream<T> source, String kind) {

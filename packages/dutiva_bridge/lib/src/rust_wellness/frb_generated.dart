@@ -8649,7 +8649,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
         ),
       ),
     );
-    return sink.stream;
+    return withOwnTransportCancellation(sink.stream, 'request');
   }
 
   TaskConstMeta get kCrateApiWellnessWellnessCoreSynthesizeWithPermitStreamConstMeta =>

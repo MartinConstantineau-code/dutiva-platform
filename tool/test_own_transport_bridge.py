@@ -31,6 +31,7 @@ MAIN_DART = r'''
 import 'dart:async';
 import 'dart:convert';
 import 'dart:html' as html;
+import 'dart:typed_data';
 
 import 'package:dutiva_bridge/wellness.dart';
 import 'package:flutter/material.dart';
@@ -119,6 +120,39 @@ Future<void> main() async {
         wireBytes += chunk.length;
       }
       results['productSpeech'] = 'ok:${chunkTimes.join(',')}:$wireBytes';
+      // The cancellation check is not a cold-worker-start measurement: let
+      // the just-finished blocking task post completion back to the pool.
+      // WebKit otherwise sometimes starts a fresh core worker here and spends
+      // seconds instantiating it before the cancellation itself can run.
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      try {
+        final cancelPermit = await product.voicePermit(
+          trustedTextId: '99999999-8888-4777-8666-555555555556',
+          route: 'parts',
+          lang: 'en',
+        );
+        final cancelWatch = Stopwatch()..start();
+        final firstCancelChunk = Completer<void>();
+        var cancelChunks = 0;
+        late StreamSubscription<Uint8List> cancelSub;
+        cancelSub = product
+            .synthesizeWithPermitStream(
+              text: 'Synthetic long exact reply.',
+              lang: 'en',
+              permit: cancelPermit,
+            )
+            .listen((chunk) {
+              cancelChunks += chunk.length;
+              if (!firstCancelChunk.isCompleted) firstCancelChunk.complete();
+            }, onError: (Object e) {
+              if (!firstCancelChunk.isCompleted) firstCancelChunk.completeError(e);
+            });
+        await firstCancelChunk.future.timeout(const Duration(seconds: 5));
+        await cancelSub.cancel();
+        results['productSpeechCancel'] = 'ok:$cancelChunks:${cancelWatch.elapsedMilliseconds}';
+      } catch (e) {
+        results['productSpeechCancel'] = 'err:${e.runtimeType}';
+      }
     } catch (e) {
       results['productSpeech'] = 'err:${e.runtimeType}';
     }
@@ -217,19 +251,31 @@ class Fixture(BaseHTTPRequestHandler):
         elif self.path.startswith('/functions/v1/portal-voice'):
             record['apikey'] = self.headers.get('apikey')
             self.server.product_speech = record
+            cancel = 'Synthetic long exact reply.' in record['body']
+            if cancel:
+                self.server.product_cancel = record
             self.send_response(200)
             self.cors()
             self.send_header('Content-Type', 'application/x-ndjson')
             self.send_header('Cache-Control', 'no-cache')
             self.end_headers()
-            for index in range(3):
+            count = 14 if cancel else 3
+            delay = 0.12 if cancel else 0.3
+            aborted = False
+            for index in range(count):
                 line = json.dumps({'type': 'part', 'index': index, 'synthetic': True}) + '\n'
                 try:
                     self.wfile.write(line.encode())
                     self.wfile.flush()
                 except (BrokenPipeError, ConnectionResetError):
+                    aborted = True
                     break
-                time.sleep(0.3)
+                time.sleep(delay)
+            if cancel:
+                if aborted:
+                    self.server.product_cancel_aborted = True
+                else:
+                    self.server.product_cancel_completed = True
         elif self.path in ('/v1/chat/completions', '/alt/v1/chat/completions'):
             if self.path.startswith('/alt/'):
                 self.server.chat_second = record
@@ -364,6 +410,9 @@ def evaluate_harness(app_dir, browser_name):
     fixture.auth_verify = None
     fixture.permit_request = None
     fixture.product_speech = None
+    fixture.product_cancel = None
+    fixture.product_cancel_aborted = False
+    fixture.product_cancel_completed = False
     app = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(App, directory=str(app_dir)))
     for server in (fixture, app):
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -398,6 +447,9 @@ def evaluate_harness(app_dir, browser_name):
             fixture.cancel_heard = page.evaluate('window.cancelHeard || []')
             deadline = time.time() + 5
             while time.time() < deadline and not fixture.cancel_aborted and not fixture.cancel_completed:
+                time.sleep(0.05)
+            product_deadline = time.time() + 5
+            while time.time() < product_deadline and not fixture.product_cancel_aborted and not fixture.product_cancel_completed:
                 time.sleep(0.05)
             browser.close()
         return json.loads(encoded), isolated, fixture
@@ -441,6 +493,10 @@ def check(result, isolated, fixture):
             failures.append('product-speech-stream-chunks')
         elif times[0] >= 250 or times[-1] >= 800:
             failures.append('product-speech-not-incremental')
+    if result.get('productSpeechCancel', '').split(':')[0] != 'ok' or not fixture.product_cancel_aborted:
+        failures.append('product-speech-cancellation')
+    if 'request' not in getattr(fixture, 'cancel_heard', []):
+        failures.append('product-speech-cancel-not-signalled')
     if not fixture.permit_request or fixture.permit_request.get('authorization') != 'Bearer fixture-access-token':
         failures.append('product-permit-credential')
     if not fixture.product_speech or fixture.product_speech.get('apikey') != 'anon-fixture-only':
@@ -495,6 +551,9 @@ def main():
             'speechAuthorized': bool(fixture.speech and fixture.speech.get('authorization') == 'Bearer fixture-voice-key'),
             'productSpeechAuthorized': bool(fixture.product_speech and fixture.product_speech.get('authorization') == 'Bearer fixture-access-token'),
             'productSpeechApikey': bool(fixture.product_speech and fixture.product_speech.get('apikey') == 'anon-fixture-only'),
+            'productCancelSeen': bool(fixture.product_cancel),
+            'productCancelAborted': fixture.product_cancel_aborted,
+            'productCancelCompleted': fixture.product_cancel_completed,
             'transcriptionAuthorized': bool(fixture.transcription and fixture.transcription.get('authorization') == 'Bearer fixture-voice-key'),
             'failures': failures,
         }

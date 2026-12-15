@@ -12,7 +12,7 @@ extension type _BroadcastChannel._(JSObject _) implements JSObject {
   external void close();
 }
 
-/// Cancels the active own-model requests of `kind` in this browser context.
+/// Cancels the active worker-transport requests of `kind` in this browser context.
 void cancelOwnTransport(String kind) {
   final channel = _BroadcastChannel('dutiva-own-transport-cancel');
   channel.postMessage(kind.toJS);

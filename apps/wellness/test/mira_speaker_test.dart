@@ -324,6 +324,25 @@ void main() {
       expect(ends, [true]);
     });
 
+    test('stop cancels a server stream that is still arriving', () async {
+      final parts = FakeParts();
+      core.serverAnswer = (text, voice) => parts;
+      final speaker = june();
+      final ends = <bool>[];
+      speaker.say(
+        'Walks help you.',
+        trustedTextId: '11111111-2222-4333-8444-555555555555',
+        onEnd: ends.add,
+      );
+      await _turn();
+      await _turn();
+      expect(core.serverSaid, ['Walks help you.']);
+      speaker.stop();
+      expect(parts.cancels, 1);
+      expect(parts.over, isTrue);
+      expect(ends, [false]);
+    });
+
     testWidgets('a line with no sound before the deadline finishes in captions', (tester) async {
       player.mute = true;
       final speaker = june();
@@ -380,6 +399,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(speaker.sources, [SpeakSource.captions]);
       expect(out.cancelled, isTrue);
+      expect(parts.cancels, 1);
       for (var i = 0; i < 40 && ends.isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }

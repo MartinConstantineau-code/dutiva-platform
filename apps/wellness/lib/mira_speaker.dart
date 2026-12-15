@@ -211,6 +211,7 @@ class MiraSpeaker extends ChangeNotifier {
     for (final l in lines) {
       l.done = true;
       l.cancelTimers();
+      l.parts?.cancel();
       l.machine.stop();
     }
     // After the lines are done, so the sound's own late end changes nothing.
@@ -251,6 +252,7 @@ class MiraSpeaker extends ChangeNotifier {
     for (final l in _lines) {
       l.done = true;
       l.cancelTimers();
+      l.parts?.cancel();
     }
     _localQueue?.kill();
     local?.cancel();
@@ -424,6 +426,7 @@ class MiraSpeaker extends ChangeNotifier {
     if (l.over || !l.exact) return;
     l.failed = true;
     l.cancelTimers();
+    l.parts?.cancel();
     _voicing.remove(l);
     l.out?.cancel();
     l.source = SpeakSource.captions;
@@ -751,6 +754,9 @@ class _LocalParts implements SpeechParts {
 
   @override
   bool get over => _done;
+
+  @override
+  void cancel() => _done = true;
 }
 
 class _Line {

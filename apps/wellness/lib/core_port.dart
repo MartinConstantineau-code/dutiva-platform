@@ -452,6 +452,11 @@ abstract interface class SpeechParts {
 
   /// Every part has been taken and no more will come.
   bool get over;
+
+  /// No more parts are needed. Implementations abandon upstream work or
+  /// network input where their transport permits it; cancellation is
+  /// idempotent and does not change parts already taken.
+  void cancel();
 }
 
 /// One sentence of Mira's on her mouth (the core's `LipsyncLine`): the app
@@ -1172,23 +1177,10 @@ class RustCore implements CorePort {
     // incremental, exact playback can start with the first sentence instead
     // of waiting for the whole reply to synthesize.
     final stream = SpeechStream(voice: voice);
-    unawaited(() async {
-      try {
-        await for (final chunk in _core.synthesizeWithPermitStream(
-          text: text,
-          lang: lang,
-          permit: permit,
-        )) {
-          await stream.pushBytes(chunk: chunk);
-        }
-      } on Object {
-        // A transport failure finishes the stream below as cut short; an
-        // error line from portal-voice itself already carries its own code.
-      } finally {
-        stream.finish();
-      }
-    }());
-    return _RustParts(stream);
+    return _ServerSpeechParts(
+      stream,
+      _core.synthesizeWithPermitStream(text: text, lang: lang, permit: permit),
+    );
   }
 
   @override
@@ -1215,6 +1207,43 @@ class _RustParts implements SpeechParts {
   Future<SpeechPart?> next() => _stream.nextPart();
   @override
   bool get over => _stream.isOver();
+  @override
+  void cancel() => _stream.finish();
+}
+
+/// A server speech stream whose upstream bytes can be abandoned when the
+/// line is stopped. Chunks are pushed one at a time so wire order is exact.
+class _ServerSpeechParts implements SpeechParts {
+  _ServerSpeechParts(this._stream, Stream<Uint8List> source) {
+    _subscription = source.listen(
+      (chunk) {
+        _subscription.pause();
+        _stream.pushBytes(chunk: chunk).catchError((_) {}).whenComplete(() {
+          if (!_cancelled) _subscription.resume();
+        });
+      },
+      onError: (_) => _stream.finish(),
+      onDone: _stream.finish,
+      cancelOnError: true,
+    );
+  }
+
+  final SpeechStream _stream;
+  late final StreamSubscription<Uint8List> _subscription;
+  var _cancelled = false;
+
+  @override
+  Future<SpeechPart?> next() => _stream.nextPart();
+  @override
+  bool get over => _stream.isOver();
+
+  @override
+  void cancel() {
+    if (_cancelled) return;
+    _cancelled = true;
+    unawaited(_subscription.cancel());
+    _stream.finish();
+  }
 }
 
 class _RustLipsync implements LipsyncMachine {

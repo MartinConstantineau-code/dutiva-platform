@@ -69,16 +69,17 @@ void _patchOwnCancellation(String product, bool check) {
   var source = file.readAsStringSync();
   const importLine = "import '../own_transport_cancel.dart';\n";
   final productType = product[0].toUpperCase() + product.substring(1);
-  final specs = <(String, String)>[
-    ('AssistantEvent', 'AssistantOwnSend'),
+  final specs = <(String, String, String)>[
+    ('AssistantEvent', 'AssistantOwnSend', 'chat'),
     if (product == 'wellness') ...[
-      ('MiraEvent', 'MiraRetryUnsent'),
-      ('MiraEvent', 'MiraSend'),
-      ('MiraEvent', 'MiraSendWithPhotos'),
+      ('MiraEvent', 'MiraRetryUnsent', 'chat'),
+      ('MiraEvent', 'MiraSend', 'chat'),
+      ('MiraEvent', 'MiraSendWithPhotos', 'chat'),
+      ('Uint8List', 'SynthesizeWithPermitStream', 'request'),
     ],
   ];
   var changed = false;
-  for (final (eventType, method) in specs) {
+  for (final (eventType, method, kind) in specs) {
     final marker =
         '  @override\n  Stream<$eventType> crateApi${productType}${productType}Core$method';
     final start = source.indexOf(marker);
@@ -92,7 +93,7 @@ void _patchOwnCancellation(String product, bool check) {
       exit(1);
     }
     final body = source.substring(start, end);
-    if (body.contains("return withOwnTransportCancellation(sink.stream, 'chat');")) {
+    if (body.contains("return withOwnTransportCancellation(sink.stream, '$kind');")) {
       continue;
     }
     if (check) {
@@ -110,7 +111,7 @@ void _patchOwnCancellation(String product, bool check) {
         source.substring(0, start) +
         body.replaceFirst(
           'return sink.stream;',
-          "return withOwnTransportCancellation(sink.stream, 'chat');",
+          "return withOwnTransportCancellation(sink.stream, '$kind');",
         ) +
         source.substring(end);
     changed = true;

@@ -717,6 +717,7 @@ class FakeParts implements SpeechParts {
   final _ready = <SpeechPart>[];
   bool _ended = false;
   Failure? _failure;
+  int cancels = 0;
 
   void push(SpeechPart p) => _ready.add(p);
   void end() => _ended = true;
@@ -733,6 +734,13 @@ class FakeParts implements SpeechParts {
 
   @override
   bool get over => _ready.isEmpty && _failure == null && _ended;
+
+  @override
+  void cancel() {
+    cancels++;
+    _ready.clear();
+    _ended = true;
+  }
 }
 
 /// An approved recipe for [voice], as JSON (the fake core's check reads
