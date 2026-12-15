@@ -645,7 +645,37 @@ disposable PostgreSQL 18 + PostgREST 14.1 validation returned HTTP 403 for an
 ordinary member, `claimed` then `already_claimed` for the dispatcher JWT,
 stored one row, and returned `refused` for both a cancelled command and an
 unknown-outcome command. Deployment, production dispatcher credentials,
-network dispatch, execution and merge remain absent.
+network dispatch, execution and merge remained absent at that point.
+
+### 2026-12-15 dispatcher-only pre-execution recheck prerequisite
+
+A pre-fix probe reproduced the missing boundary:
+`execution_recheck_rpc_exists: 0`, and calling
+`public.sentinel_managed_recheck_execution(uuid,uuid)` as the dispatcher failed
+because the function did not exist. A first claim alone could not satisfy the
+ADR's separate requirement to revalidate authority immediately before execution.
+
+Migration 0036 factors claim-time authority validation into one internal SQL
+implementation, preserves migration 0035's exact claim retry semantics, and
+adds the dispatcher-only `sentinel_managed_recheck_execution(uuid,uuid)` RPC.
+The shared helper is not directly executable by the dispatcher. Rechecking an
+unclaimed command returns `refused`; a currently authorized claimed command
+returns `ready`; cancellation, emergency stop, grant revocation, signer loss,
+expiry or any receipt outcome returns `refused`. `ready` is only a serialized
+database check at that instant. It is not network dispatch, execution, device
+effect, rollback or production connectivity, and it does not remove the need
+for a real dispatcher to call it immediately before execution.
+
+Disposable PostgreSQL 18 regressions pass for least privilege, unclaimed
+refusal, claimed readiness, emergency-stop refusal and re-evaluation, exact
+claim retry reconciliation, cancellation after claim, partial receipt after
+claim and grant-revocation refusal. The existing concurrent first-claim race
+still passes after the shared-validation refactor. Live disposable PostgreSQL
+18 + PostgREST 14.1 validation returned HTTP 403 to an ordinary member for both
+dispatcher RPCs, `refused` before claim, `claimed`/`already_claimed`/`ready`
+for the dispatcher, and `refused` after cancellation or partial outcome
+evidence. Deployment, production dispatcher credentials, network dispatch,
+execution and merge remain absent.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -727,7 +757,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0035; no separate candidate SQL copy remains the source of truth. The
+0015–0036; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
@@ -776,13 +806,15 @@ The following are blockers, not future optional polish:
    atomic first-dispatch claim that revalidates current authority, cancellation,
    signer state, expiry and receipt absence in the claim transaction; partial
    or unknown receipts fail closed rather than being automatically retried.
-   Still required: rollout budgets, protected audit of accepted/refused
-   actions, an actual dispatcher service, a separate authority recheck
-   immediately before execution, and explicit unknown-outcome reconciliation
-   before any retry. Migration 0034 records cancellation evidence and preserves
-   truthful terminal outcomes, but no dispatcher exists to act on it.
-   Reservation for review is not permission to execute, and a database claim
-   is not network dispatch or device execution.
+   Migration 0036 adds the dispatcher-only pre-execution authority recheck;
+   `ready` is only a serialized database check at that instant. Still required:
+   rollout budgets, protected audit of accepted/refused actions, an actual
+   dispatcher service that claims and rechecks immediately before execution,
+   and explicit unknown-outcome reconciliation before any retry. Migration
+   0034 records cancellation evidence and preserves truthful terminal outcomes,
+   but no dispatcher exists to act on it. Reservation for review is not
+   permission to execute, and neither a database claim nor a `ready` recheck is
+   network dispatch or device execution.
 4. Establish scoped release trust, production service identity, distributed
    rate limiting, credential rotation and secure transport. The tenant-scoped
    signer registry, canonical command/receipt verifier libraries, internal

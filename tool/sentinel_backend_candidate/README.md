@@ -61,6 +61,10 @@ Current database boundary, still inert:
   a new claim, and partial/unknown outcomes fail closed rather than being
   automatically retried. The claim is only a database reservation, not network
   dispatch or device execution.
+- the dispatcher can also recheck a claimed command immediately before
+  execution. `ready` is only a serialized database authority check at that
+  instant; unclaimed, cancelled, paused, revoked, expired or receipt-bearing
+  commands refuse. No execution is performed.
 
 Disposable PostgreSQL 18 validation passed the complete migration chain, the
 final managed-authority tests, and multi-session invitation, authority,
@@ -97,11 +101,10 @@ Before any deployed enrollment endpoint or dispatch path:
    prerequisites, not production firewall semantics or executable authority;
 5. implement rollout budgets, protected accepted/refused audit, an actual
    dispatcher service and explicit unknown-outcome reconciliation before any
-   retry; the inert admission, receipt, cancellation-evidence and first-claim
-   boundaries are prerequisites only;
-6. recheck revocation and authority immediately before execution; the first
-   claim already checks them atomically at claim time, but that is not the
-   later pre-execution recheck;
+   retry; the inert admission, receipt, cancellation-evidence, first-claim and
+   recheck boundaries are prerequisites only;
+6. make that dispatcher call the pre-execution recheck immediately before
+   execution; the RPC now exists, but no production-shaped caller uses it yet;
 7. pass the native firewall recovery/rollback laboratory and later release
    gates in `docs/validation/0037-sentinel-integration-handoff.md`.
 

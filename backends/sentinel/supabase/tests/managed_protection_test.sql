@@ -189,6 +189,30 @@ select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
 select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
   'public.sentinel_managed_begin_dispatch(uuid,uuid)','execute'), false,
   'the enrollment verifier cannot claim managed dispatch');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_managed_recheck_execution(uuid,uuid)','execute'), true,
+  'the dedicated dispatcher can use the pre-execution recheck boundary');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'sentinel_private.sentinel_managed_recheck_execution(uuid,uuid)','execute'), true,
+  'the dispatcher can reach the wrapped pre-execution recheck implementation');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'sentinel_private.sentinel_managed_dispatch_authority_state(uuid,uuid,boolean)','execute'), false,
+  'the dispatcher cannot call the shared dispatch validation helper directly');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_recheck_execution(uuid,uuid)','execute'), false,
+  'a member cannot use the pre-execution recheck boundary');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_recheck_execution(uuid,uuid)','execute'), false,
+  'the broad service role cannot use the pre-execution recheck boundary');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_managed_recheck_execution(uuid,uuid)','execute'), false,
+  'the command verifier cannot use the pre-execution recheck boundary');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_managed_recheck_execution(uuid,uuid)','execute'), false,
+  'the receipt verifier cannot use the pre-execution recheck boundary');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_managed_recheck_execution(uuid,uuid)','execute'), false,
+  'the enrollment verifier cannot use the pre-execution recheck boundary');
 select pg_temp.eq(has_schema_privilege('sentinel_dispatcher','sentinel_private','USAGE'),
   true, 'the dispatcher can reach its wrapped private implementation');
 select pg_temp.eq(has_table_privilege('sentinel_dispatcher','public.sentinel_managed_dispatch_claims','SELECT,INSERT,UPDATE,DELETE'),
@@ -993,6 +1017,8 @@ select gen_random_uuid() as managed_command,
   gen_random_uuid() as rotation_command,
   gen_random_uuid() as dispatch_cancel_command,
   gen_random_uuid() as dispatch_partial_command,
+  gen_random_uuid() as dispatch_claimed_cancel_command,
+  gen_random_uuid() as dispatch_claimed_receipt_command,
   gen_random_uuid() as progress_receipt,
   gen_random_uuid() as unknown_receipt,
   gen_random_uuid() as terminal_receipt,
@@ -1329,6 +1355,85 @@ select public.sentinel_managed_admit_command(:'maple',:'rotation_plan',:'rotatio
 select pg_temp.eq(:'admitted_rotation_command'::uuid, :'rotation_command'::uuid,
   'a rotation successor can admit after the predecessor is revoked');
 
+-- Two additional successor-signer commands isolate post-claim cancellation
+-- and post-claim receipt evidence for the pre-execution recheck boundary.
+-- Each still uses the real plan, approval, review and admission path.
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  :'rotation_parameters_hex',:'rotation_parameters_digest',now()+interval '20 minutes') as dispatch_claimed_cancel_plan \gset
+select pg_temp.as_user(:'adam');
+select public.sentinel_managed_approve_plan(:'maple',:'dispatch_claimed_cancel_plan',:'rotation_parameters_digest',
+  now()+interval '10 minutes') as dispatch_claimed_cancel_approval \gset
+set role service_role;
+select pg_temp.as_user('');
+select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'dispatch_claimed_cancel_plan',:'ada',:'rotation_parameters_digest'),
+  'reserved_for_review', 'a claimed-cancellation recheck fixture can be review-reserved');
+reset role;
+select public.sentinel_managed_admit_command(:'maple',:'dispatch_claimed_cancel_plan',:'dispatch_claimed_cancel_command',
+  :'host',:'managed_enrollment',:'ada',:'managed_grant',:'dispatch_claimed_cancel_approval',
+  'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('0123456789abcdef',4),repeat('fedcba9876543210',4),repeat('3',128),
+  :'successor_signer_key_fingerprint',pg_catalog.date_trunc('second',now()),
+  pg_catalog.date_trunc('second',now())+interval '5 minutes') as admitted_dispatch_claimed_cancel \gset
+select pg_temp.eq(:'admitted_dispatch_claimed_cancel'::uuid, :'dispatch_claimed_cancel_command'::uuid,
+  'the claimed-cancellation recheck fixture command is admitted');
+
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  :'rotation_parameters_hex',:'rotation_parameters_digest',now()+interval '20 minutes') as dispatch_claimed_receipt_plan \gset
+select pg_temp.as_user(:'adam');
+select public.sentinel_managed_approve_plan(:'maple',:'dispatch_claimed_receipt_plan',:'rotation_parameters_digest',
+  now()+interval '10 minutes') as dispatch_claimed_receipt_approval \gset
+set role service_role;
+select pg_temp.as_user('');
+select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'dispatch_claimed_receipt_plan',:'ada',:'rotation_parameters_digest'),
+  'reserved_for_review', 'a claimed-receipt recheck fixture can be review-reserved');
+reset role;
+select public.sentinel_managed_admit_command(:'maple',:'dispatch_claimed_receipt_plan',:'dispatch_claimed_receipt_command',
+  :'host',:'managed_enrollment',:'ada',:'managed_grant',:'dispatch_claimed_receipt_approval',
+  'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('abcdef0123456789',4),repeat('0123456789abcdef',4),repeat('3',128),
+  :'successor_signer_key_fingerprint',pg_catalog.date_trunc('second',now()),
+  pg_catalog.date_trunc('second',now())+interval '5 minutes') as admitted_dispatch_claimed_receipt \gset
+select pg_temp.eq(:'admitted_dispatch_claimed_receipt'::uuid, :'dispatch_claimed_receipt_command'::uuid,
+  'the claimed-receipt recheck fixture command is admitted');
+
+set role sentinel_dispatcher;
+select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'dispatch_claimed_cancel_command'),
+  'claimed', 'the cancellation-after-claim fixture is first claimable');
+select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'dispatch_claimed_cancel_command'),
+  'ready', 'the cancellation-after-claim fixture is ready before cancellation');
+reset role;
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_cancel_command(:'maple',:'dispatch_claimed_cancel_command'),
+  true, 'the owner cancels the claimed cancellation fixture');
+set role sentinel_dispatcher;
+select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'dispatch_claimed_cancel_command'),
+  'refused', 'pre-execution recheck refuses after command cancellation');
+select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'dispatch_claimed_cancel_command'),
+  'already_claimed', 'the cancelled claimed command still has exact claim retry reconciliation');
+reset role;
+select pg_temp.as_user('');
+
+set role sentinel_dispatcher;
+select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'dispatch_claimed_receipt_command'),
+  'claimed', 'the receipt-after-claim fixture is first claimable');
+select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'dispatch_claimed_receipt_command'),
+  'ready', 'the receipt-after-claim fixture is ready before outcome evidence');
+reset role;
+set role sentinel_receipt_verifier;
+select public.sentinel_managed_record_receipt(:'maple',:'dispatch_claimed_receipt_command',gen_random_uuid(),
+  repeat('13579bdf2468ace0',4),repeat('a',64),'partial',repeat('b',128),:'managed_key_fingerprint',
+  now()) as dispatch_claimed_partial_receipt \gset
+select pg_temp.eq(:'dispatch_claimed_partial_receipt' is not null, true,
+  'the receipt-after-claim fixture records nonterminal evidence');
+set role sentinel_dispatcher;
+select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'dispatch_claimed_receipt_command'),
+  'refused', 'pre-execution recheck refuses after partial outcome evidence');
+reset role;
+select pg_temp.as_user('');
+
 -- Dispatch claiming is deliberately separate from command admission. The
 -- dedicated dispatcher principal gets one atomic first claim only while the
 -- whole authority chain is current. Lost-response retries reconcile without
@@ -1341,6 +1446,8 @@ select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'dispatch_par
   'refused', 'a partial or unknown outcome blocks automatic redispatch');
 select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'post_receipt_command'),
   'refused', 'signer revocation refuses a new dispatch claim');
+select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'rotation_command'),
+  'refused', 'pre-execution recheck refuses an unclaimed command');
 reset role;
 set role authenticated;
 select pg_temp.as_user(:'ada');
@@ -1360,6 +1467,24 @@ select pg_temp.eq(:'first_dispatch_claim'::text, 'claimed',
   'the dispatcher can claim a current admitted command once');
 select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'rotation_command'),
   'already_claimed', 'a lost dispatch response reconciles the existing claim');
+select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'rotation_command'),
+  'ready', 'pre-execution recheck accepts a currently authorized claimed command');
+reset role;
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_set_execution_paused(:'maple',true),
+  true, 'the owner pauses authority again after the dispatch claim');
+set role sentinel_dispatcher;
+select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'rotation_command'),
+  'refused', 'pre-execution recheck refuses while the emergency stop is active');
+reset role;
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_set_execution_paused(:'maple',false),
+  true, 'the owner resumes authority again after the dispatch claim');
+set role sentinel_dispatcher;
+select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'rotation_command'),
+  'ready', 'pre-execution recheck evaluates authority again after the stop clears');
 reset role;
 select pg_temp.as_user('');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_dispatch_claims
@@ -1424,6 +1549,8 @@ select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'managed_plan
 set role sentinel_dispatcher;
 select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'rotation_command'),
   'already_claimed', 'an existing dispatch claim still reconciles after grant revocation');
+select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'rotation_command'),
+  'refused', 'pre-execution recheck refuses the claimed command after grant revocation');
 reset role;
 select pg_temp.as_user('');
 

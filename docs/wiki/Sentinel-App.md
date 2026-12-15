@@ -25,7 +25,7 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0035): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0036): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
@@ -56,8 +56,11 @@ plan, approval, signer and personnel chain remains current, uncancelled and
 without receipt evidence; retries reconcile as `already_claimed`, and any
 partial/unknown outcome blocks automatic redispatch until reconciliation is
 designed. The claim is only a database reservation, not network dispatch or
-execution. Enrollment withdrawal, expiry or asset archival prevents
-new receipt evidence from that device identity.
+execution. The same dispatcher principal can recheck that claim immediately
+before execution; `ready` only means the authority chain was current at that
+serialized database instant, and cancellation, pause, revocation, expiry or any
+receipt outcome fails closed. Enrollment withdrawal, expiry or asset archival
+prevents new receipt evidence from that device identity.
 Verified account erasure removes the erased grantee's inert grant chain and
 pseudonymizes other managed-authority personnel references so they fail
 closed. Public RPCs are narrow security-invoker wrappers over private
@@ -75,7 +78,7 @@ fixed-minute defensive ceilings behind their instance-local prefilters.
 They remain inert prerequisites, not production integration. Still absent
 are a deployed verifier credential/JWT, production credential provisioning or
 rotation, a reviewed production edge/WAF/rate-budget policy, an actual
-dispatcher service, the immediately-before-execution recheck,
+dispatcher service that uses the claim and pre-execution recheck,
 recovery/offboarding beyond administrative withdrawal, production
 per-capability parameter schemas or validation, a device executor, a native
 adapter, production operation schemas, production migration and permission to
