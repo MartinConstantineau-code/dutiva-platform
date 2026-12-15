@@ -7,7 +7,9 @@ case "${1:-local}" in
     python -W error::ResourceWarning -m unittest discover -s "$tool" -p 'sentinel_*_test.py' -v
     ;;
   node)
-    node --test "$tool/sentinel_integration_contract.test.mjs" \
+    node --test "$tool/sentinel_command_contract.test.mjs" \
+      "$tool/sentinel_receipt_contract.test.mjs" \
+      "$tool/sentinel_integration_contract.test.mjs" \
       "$tool/sentinel_package_contract.test.mjs" \
       "$tool/sentinel_update_contract.test.mjs" \
       "$tool/sentinel_health_contract.test.mjs" \

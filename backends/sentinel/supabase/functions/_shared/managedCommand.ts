@@ -3,6 +3,8 @@
    authority, replay consumption, dispatch and execution remain separate
    server/database duties. */
 
+import { type ExactBytes, hexBytes, sha256Hex, verifyEd25519 } from './ed25519.ts'
+
 export const COMMAND_FIELDS = [
   'key_id',
   'command_id',
@@ -64,8 +66,6 @@ export function parseCommandEnvelope(value: unknown): CommandEnvelope | null {
   return envelope
 }
 
-export type ExactBytes = Uint8Array<ArrayBuffer>
-
 /** Canonical ASCII LF-delimited bytes, or null for a malformed envelope. */
 export function canonicalCommand(value: unknown): ExactBytes | null {
   const envelope = parseCommandEnvelope(value)
@@ -73,18 +73,6 @@ export function canonicalCommand(value: unknown): ExactBytes | null {
   return new TextEncoder().encode(
     [DOMAIN, ...COMMAND_FIELDS.map((field) => envelope[field]), ''].join('\n'),
   )
-}
-
-function hexBytes(value: unknown, bytes: number): ExactBytes | null {
-  if (typeof value !== 'string' || !new RegExp(`^[0-9a-f]{${bytes * 2}}$`).test(value)) return null
-  const out = new Uint8Array(bytes)
-  for (let i = 0; i < bytes; i++) out[i] = parseInt(value.slice(i * 2, i * 2 + 2), 16)
-  return out
-}
-
-export async function sha256Hex(bytes: ExactBytes): Promise<string> {
-  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)))
-    .map((byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
 export interface VerifiedCommand {
@@ -118,8 +106,7 @@ export async function verifyCommandSignature(
   }
   if (await sha256Hex(payloadBytes) !== envelope.parameters_sha256) return null
   try {
-    const key = await crypto.subtle.importKey('raw', publicKeyBytes, 'Ed25519', false, ['verify'])
-    if (!await crypto.subtle.verify('Ed25519', key, signature, canonical)) return null
+    if (!await verifyEd25519(publicKeyBytes, signature, canonical)) return null
   } catch {
     return null
   }

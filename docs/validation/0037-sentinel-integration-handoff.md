@@ -129,6 +129,23 @@ reminder that successful verification is not replay protection. This is a
 cryptographic library only; no endpoint, caller authentication, rate limiting,
 typed operation validation, dispatch or execution exists.
 
+### 2026-12-16 canonical receipt verifier update
+
+`backends/sentinel/supabase/functions/_shared/managedReceipt.ts` now defines
+and verifies the canonical device-receipt envelope as ASCII LF-delimited
+`DUTIVA-SENTINEL-RECEIPT-V1` bytes in exact field order: receipt, tenant,
+command, asset, enrollment, one-use nonce, outcome and integer receipted-at
+second. The backend verifier returns the SHA-256 digest that migration 0024
+stores, while `tool/sentinel_receipt_contract.test.mjs` pins the independent
+Node reference vector. Deno and Node validation pass the same public key,
+signature, canonical bytes and digest; cover insertion-order canonicalization,
+tampering in every signed field, wrong keys/signatures, malformed schema and
+hex carriers; and repeat verification to demonstrate that a valid signature is
+not replay protection. `tool/sentinel_validate.sh node` now also runs the
+previously omitted command contract. A signed receipt remains device-reported
+evidence only, never independent verification. No device endpoint, enrollment
+key lookup service, receipt submission API, dispatch or executor exists.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -147,10 +164,11 @@ Before the signer trust-anchor follow-up above, this boundary had no
 signature-verification endpoint, canonical command envelope implementation,
 tenant-scoped signer registry or dedicated scoped principal. The endpoint
 remains absent; the canonical verifier library, registry and no-login database
-principal now exist only as inert prerequisites. There is still no verifier
-credential/JWT, dispatch service, device executor, native adapter, production
-migration or permission to change a client device. SQL cannot verify the
-Ed25519 signature itself.
+principal now exist only as inert prerequisites, as does the canonical
+receipt verifier library. There is still no verifier credential/JWT, command
+or receipt endpoint, dispatch service, device executor, native adapter,
+production migration or permission to change a client device. SQL cannot
+verify either Ed25519 signature itself.
 
 ## 2026-12-15 native firewall laboratory update
 
@@ -248,9 +266,10 @@ The following are blockers, not future optional polish:
    cancellation versus in-flight outcome semantics, and unknown-outcome
    reconciliation before retry. Reservation for review is not permission to
    execute.
-4. Establish a signer registry, scoped release trust, canonical signed
-   command and receipt formats, freshness, durable replay detection,
-   credential rotation and secure transport. Keep audit metadata
+4. Establish scoped release trust, endpoint authentication, freshness,
+   durable replay detection, credential rotation and secure transport. The
+   tenant-scoped signer registry and canonical command/receipt verifier
+   libraries now exist only as inert prerequisites. Keep audit metadata
    minimal; do not store secrets. Establish retention/export with
    tenant isolation and tamper-evident records independent of estate
    cascade deletion.
