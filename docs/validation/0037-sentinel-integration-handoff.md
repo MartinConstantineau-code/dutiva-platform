@@ -77,7 +77,7 @@ signature by itself: the future trusted verifier must still validate the
 canonical bytes, signer registry state and Ed25519 signature before calling
 the narrowed RPC.
 
-### 2026-12-16 signer trust-anchor update
+### 2026-12-15 signer trust-anchor update
 
 A further reproduction showed that the narrowed RPC still admitted an exact
 plan envelope carrying an arbitrary signer fingerprint because no signer
@@ -115,7 +115,7 @@ endpoint existed; the inert source implementation is described below. There is
 still no deployed verifier credential/JWT, provisioning service, dispatch
 service, executor or production migration.
 
-### 2026-12-16 canonical command verifier update
+### 2026-12-15 canonical command verifier update
 
 `backends/sentinel/supabase/functions/_shared/managedCommand.ts` now
 implements the reference command envelope in the backend runtime: exact
@@ -132,7 +132,7 @@ below adds caller authentication and a limited local ceiling, but typed
 operation validation, production transport/rate limiting, dispatch and
 execution remain absent.
 
-### 2026-12-16 canonical receipt verifier update
+### 2026-12-15 canonical receipt verifier update
 
 `backends/sentinel/supabase/functions/_shared/managedReceipt.ts` now defines
 and verifies the canonical device-receipt envelope as ASCII LF-delimited
@@ -150,7 +150,7 @@ evidence only, never independent verification. When that library landed there
 was still no device endpoint, enrollment key lookup service, receipt submission
 API, dispatch or executor.
 
-### 2026-12-16 internal command-admission endpoint update
+### 2026-12-15 internal command-admission endpoint update
 
 `sentinel-managed-command` now implements the internal command admission
 reference endpoint without enabling dispatch or execution. It requires the
@@ -186,7 +186,7 @@ budget, operation payloads are opaque until the typed policy registry exists,
 and signer private-key custody is unresolved. It was not deployed.
 
 
-### 2026-12-16 device receipt-verification endpoint update
+### 2026-12-15 device receipt-verification endpoint update
 
 Migration 0025 adds only a narrow `sentinel_managed_receipt_device_key` lookup:
 given one tenant and admitted command, the no-login verifier role receives the
@@ -229,7 +229,7 @@ admission only. No production deployment, distributed public-edge rate limit,
 device provisioning, dispatch service, executor, native adapter, production
 migration or permission to change a device exists.
 
-### 2026-12-16 trusted enrollment-verification prerequisite update
+### 2026-12-15 trusted enrollment-verification prerequisite update
 
 Before the database fix, a reproduced lost-response enrollment retry returned
 `retry_lost: true`: the first consumption created enrollment
@@ -272,6 +272,34 @@ proof vector. This is not production endpoint evidence: TLS termination,
 deployment configuration, credential provisioning/rotation, distributed
 public-edge rate limiting, device provisioning/renewal/offboarding, dispatch,
 execution and production migration remain absent. It was not deployed.
+
+### 2026-12-15 exact operation-parameter persistence update
+
+A live command-admission reproduction exposed that the verifier could validate
+an exact signed payload while the database retained only its digest: payload
+`{"fixture":"firewall-live"}` was admitted with `200`, but no plan column
+could recover the operation bytes (`payload_recoverable: false`). Migration
+0027 now stores the exact opaque parameter bytes on the managed plan, rehashes
+them inside plan creation, rejects malformed/oversized/mismatched payload and
+digest pairs, and enforces the same SHA-256 binding in the table itself.
+Because digest-only rows cannot be backfilled with bytes that were never
+stored, the migration refuses to proceed if any pre-existing managed plan is
+present; this branch has no production migration or production rows. A
+ disposable pre-0027 chain carrying one digest-only plan was validated to fail
+ with `digest-only managed plans cannot be migrated without their exact
+ parameters` rather than silently continuing.
+
+Disposable PostgreSQL 18 final-state regressions cover malformed hex,
+digest/payload mismatch, oversized payload refusal, exact stored bytes, digest
+binding and verifier/service-role privilege separation. The concurrent managed
+authority race still passes. Live disposable PostgreSQL 18/PostgREST 14.1/Deno
+validation creates a parameter-bearing plan through the actual RPC, stores and
+reads back the exact hex bytes, admits a valid signed command with `200`,
+reconciles four concurrent exact retries, refuses a tampered payload with
+`422`, and keeps exactly one command row. These bytes remain opaque: there is
+still no typed per-capability schema validation, immutable product policy
+registry, dispatch service, executor, production deployment or production
+migration.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -381,13 +409,13 @@ The following are blockers, not future optional polish:
    cancellation, recovery and offboarding. The broad service role has no
    proof-trusting consumption grant; keep it that way. Keep private keys on
    the device.
-2. Persist immutable policy versions and actual typed operation
-   parameters. Derive policy authority from current server state rather
-   than a caller-supplied number or digest. Check administrator or
-   expressly delegated authority, tenant pause, device binding, grant
-   bounds and expiry. The authenticated individual approval boundary is
-   implemented inertly; delegated semantics and typed policy authority are
-   not.
+2. Define immutable per-capability policy schemas and validate the exact
+   parameter bytes now stored by migration 0027. Derive policy authority
+   from current server state rather than a caller-supplied number or digest.
+   Check administrator or expressly delegated authority, tenant pause,
+   device binding, grant bounds and expiry. The authenticated individual
+   approval boundary and opaque byte persistence are implemented inertly;
+   delegated semantics and typed policy authority are not.
 3. Build dispatch and recovery on top of the inert atomic admission boundary.
    Migration 0024 now covers unique command/approval identities, exact retry,
    one-use nonces, authority-chain locking, five-minute freshness and

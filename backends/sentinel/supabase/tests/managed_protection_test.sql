@@ -55,6 +55,15 @@ select pg_temp.eq(has_table_privilege('sentinel_enrollment_verifier','public.sen
 select pg_temp.eq(has_schema_privilege('sentinel_enrollment_verifier','sentinel_private','USAGE'),
   true, 'the enrollment verifier can reach its wrapped private implementation');
 select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_create_plan(uuid,uuid,uuid,uuid,text,text,timestamptz)','execute'), true,
+  'an authenticated grantee may create a parameter-bearing plan');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_create_plan(uuid,uuid,uuid,uuid,text,text,timestamptz)','execute'), false,
+  'the broad service role cannot create a parameter-bearing plan');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_managed_create_plan(uuid,uuid,uuid,uuid,text,text,timestamptz)','execute'), false,
+  'the command verifier cannot create managed plans');
+select pg_temp.eq(has_function_privilege('authenticated',
   'public.sentinel_managed_set_execution_paused(uuid,boolean)','execute'), true,
   'an authenticated admin may use the managed execution emergency stop');
 select pg_temp.eq(has_function_privilege('authenticated',
@@ -188,32 +197,67 @@ select pg_temp.eq((select granted_by from public.sentinel_managed_grants where i
 set role authenticated;
 select pg_temp.as_user(:'ada');
 
+select encode(extensions.digest(decode(repeat('e',64),'hex'),'sha256'),'hex') as managed_parameters_digest,
+  encode(extensions.digest(decode(repeat('7',64),'hex'),'sha256'),'hex') as nonce_parameters_digest,
+  encode(extensions.digest(decode(repeat('9',64),'hex'),'sha256'),'hex') as rotation_parameters_digest,
+  encode(extensions.digest(decode(repeat('f',64),'hex'),'sha256'),'hex') as withdrawn_parameters_digest,
+  encode(extensions.digest(decode(repeat('0',64),'hex'),'sha256'),'hex') as revoked_parameters_digest \gset
+
 select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
-  'not-a-digest',now()+interval '20 minutes'), null::uuid, 'a malformed parameters digest is refused');
+  repeat('e',64),'not-a-digest',now()+interval '20 minutes'), null::uuid, 'a malformed parameters digest is refused');
 select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
-  repeat('e',64),now()+interval '2 hours'), null::uuid, 'a plan cannot outlive its grant');
+  'zz',:'managed_parameters_digest',now()+interval '20 minutes'), null::uuid, 'malformed parameters bytes are refused');
+select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  repeat('e',64),repeat('f',64),now()+interval '20 minutes'), null::uuid, 'parameters bytes must hash to their exact digest');
+select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  repeat('a',65538),repeat('f',64),now()+interval '20 minutes'), null::uuid, 'oversized parameters bytes are refused before storage');
+select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  repeat('e',64),:'managed_parameters_digest',now()+interval '2 hours'), null::uuid, 'a plan cannot outlive its grant');
 select pg_temp.as_user(:'adam');
 select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
-  repeat('e',64),now()+interval '20 minutes'), null::uuid, 'another admin cannot create a plan in the grantee''s name');
+  repeat('e',64),:'managed_parameters_digest',now()+interval '20 minutes'), null::uuid, 'another admin cannot create a plan in the grantee''s name');
 select pg_temp.as_user(:'ada');
 select public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
-  repeat('e',64),now()+interval '20 minutes') as managed_plan \gset
+  repeat('e',64),:'managed_parameters_digest',now()+interval '20 minutes') as managed_plan \gset
 set role service_role;
 select pg_temp.as_user('');
 select pg_temp.eq((select actor_id from public.sentinel_managed_plans where id=:'managed_plan'),
   :'ada'::uuid, 'the plan actor is derived from the grant');
 select pg_temp.eq((select capability from public.sentinel_managed_plans where id=:'managed_plan'),
   'host_firewall'::text, 'the plan capability is derived from the grant');
+select pg_temp.eq((select pg_catalog.encode(parameters,'hex') from public.sentinel_managed_plans where id=:'managed_plan'),
+  repeat('e',64), 'the plan stores the exact approved parameter bytes');
+select pg_temp.eq((select parameters_digest from public.sentinel_managed_plans where id=:'managed_plan'),
+  :'managed_parameters_digest', 'the stored parameter bytes remain bound to their digest');
+reset role;
+create function pg_temp.assert_managed_plan_digest_binding(
+  p_org uuid,p_asset uuid,p_enrollment uuid,p_grant uuid,p_actor uuid
+) returns void language plpgsql as $$
+begin
+  begin
+    insert into public.sentinel_managed_plans
+      (organization_id,asset_id,enrollment_id,grant_id,actor_id,capability,
+        policy_version,parameters_digest,parameters,expires_at)
+    values (p_org,p_asset,p_enrollment,p_grant,p_actor,'host_firewall',1,
+      repeat('f',64),pg_catalog.decode(repeat('e',64),'hex'),now()+interval '20 minutes');
+  exception when check_violation then
+    raise notice 'ok the managed-plan table rejects digest/payload mismatch';
+    return;
+  end;
+  raise exception 'FAIL managed-plan table accepted digest/payload mismatch';
+end $$;
+select pg_temp.assert_managed_plan_digest_binding(:'maple',:'host',:'managed_enrollment',:'managed_grant',:'ada');
+
 set role authenticated;
 select pg_temp.as_user(:'ada');
 
 select pg_temp.eq(public.sentinel_managed_approve_plan(:'maple',:'managed_plan',repeat('f',64),
   now()+interval '10 minutes'), null::uuid, 'approval of the wrong parameter digest is refused');
 select pg_temp.as_user(:'mia');
-select pg_temp.eq(public.sentinel_managed_approve_plan(:'maple',:'managed_plan',repeat('e',64),
+select pg_temp.eq(public.sentinel_managed_approve_plan(:'maple',:'managed_plan',:'managed_parameters_digest',
   now()+interval '10 minutes'), null::uuid, 'an ordinary member cannot approve a managed plan');
 select pg_temp.as_user(:'adam');
-select public.sentinel_managed_approve_plan(:'maple',:'managed_plan',repeat('e',64),
+select public.sentinel_managed_approve_plan(:'maple',:'managed_plan',:'managed_parameters_digest',
   now()+interval '10 minutes') as managed_approval \gset
 set role service_role;
 select pg_temp.as_user('');
@@ -221,7 +265,7 @@ select pg_temp.eq((select approved_by from public.sentinel_managed_approvals whe
   :'adam'::uuid, 'the approver is the authenticated caller');
 set role authenticated;
 select pg_temp.as_user(:'ada');
-select pg_temp.eq(public.sentinel_managed_approve_plan(:'maple',:'managed_plan',repeat('e',64),
+select pg_temp.eq(public.sentinel_managed_approve_plan(:'maple',:'managed_plan',:'managed_parameters_digest',
   now()+interval '10 minutes'), null::uuid, 'a plan cannot carry a second approval');
 
 -- A reservation is review evidence only. It is deliberately not execution
@@ -278,15 +322,15 @@ reset role;
 
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'managed_plan',gen_random_uuid(),
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
-  'host_firewall',1,repeat('e',64),'fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'managed_parameters_digest','fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',128),
   :'managed_signer_key_fingerprint',
   pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes'), null::uuid,
   'an approved plan without its review reservation cannot admit a command');
 set role service_role;
 select pg_temp.as_user('');
-select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'managed_plan',:'ada',repeat('e',64)),
+select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'managed_plan',:'ada',:'managed_parameters_digest'),
   'reserved_for_review', 'an exact approved plan can be reserved once for review');
-select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'managed_plan',:'ada',repeat('e',64)),
+select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'managed_plan',:'ada',:'managed_parameters_digest'),
   'already_reserved', 'the same plan is not reserved twice');
 
 -- ── Inert proof-bound command admission and receipts ───────────────────────
@@ -361,17 +405,17 @@ select pg_temp.as_user('');
 
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'managed_plan',:'managed_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
-  'host_firewall',1,repeat('e',64),'unknown-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'managed_parameters_digest','unknown-signer',repeat('1',64),repeat('2',64),repeat('3',128),
   :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'an unregistered signer key is refused');
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'managed_plan',:'managed_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
-  'host_firewall',1,repeat('e',64),'fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'managed_parameters_digest','fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',128),
   repeat('c',64),:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'a registered signer key cannot carry another fingerprint');
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'managed_plan',:'managed_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
-  'host_firewall',1,repeat('e',64),'retired-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'managed_parameters_digest','retired-signer',repeat('1',64),repeat('2',64),repeat('3',128),
   :'retired_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'a revoked signer key is refused');
 
@@ -382,7 +426,7 @@ select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_comma
 set role sentinel_command_verifier;
 select public.sentinel_managed_admit_command(:'maple',:'managed_plan',:'managed_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
-  'host_firewall',1,repeat('e',64),'fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'managed_parameters_digest','fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',128),
   :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz) as admitted_command \gset
 reset role;
 select pg_temp.eq(:'admitted_command'::uuid, :'managed_command'::uuid,
@@ -390,13 +434,13 @@ select pg_temp.eq(:'admitted_command'::uuid, :'managed_command'::uuid,
 set role sentinel_command_verifier;
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'managed_plan',:'managed_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
-  'host_firewall',1,repeat('e',64),'fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'managed_parameters_digest','fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',128),
   :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), :'managed_command'::uuid,
   'an exact command admission retry reconciles for the verifier');
 reset role;
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'managed_plan',:'managed_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
-  'host_firewall',1,repeat('e',64),'rotation-successor',repeat('1',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'managed_parameters_digest','rotation-successor',repeat('1',64),repeat('2',64),repeat('3',128),
   :'successor_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'the same command id cannot change its signer key');
 select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_command',
@@ -448,13 +492,13 @@ select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_comm
 set role authenticated;
 select pg_temp.as_user(:'ada');
 select public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
-  repeat('7',64),now()+interval '20 minutes') as nonce_plan \gset
+  repeat('7',64),:'nonce_parameters_digest',now()+interval '20 minutes') as nonce_plan \gset
 select pg_temp.as_user(:'adam');
-select public.sentinel_managed_approve_plan(:'maple',:'nonce_plan',repeat('7',64),
+select public.sentinel_managed_approve_plan(:'maple',:'nonce_plan',:'nonce_parameters_digest',
   now()+interval '10 minutes') as nonce_approval \gset
 set role service_role;
 select pg_temp.as_user('');
-select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'nonce_plan',:'ada',repeat('7',64)),
+select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'nonce_plan',:'ada',:'nonce_parameters_digest'),
   'reserved_for_review', 'a second exact approved plan can be review-reserved');
 reset role;
 select pg_temp.as_user('');
@@ -464,22 +508,22 @@ select pg_temp.as_user('');
 -- actor are all signed authority fields, not transport hints.
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'nonce_plan',:'managed_command_conflict',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
-  'host_firewall',1,repeat('e',64),'fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'managed_parameters_digest','fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',128),
   :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'signed fields for one approved plan cannot be rebound to another plan');
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'nonce_plan',:'managed_command_conflict',
   :'host',:'managed_enrollment',:'adam',:'managed_grant',:'nonce_approval',
-  'host_firewall',1,repeat('7',64),'fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'nonce_parameters_digest','fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',128),
   :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'a signed actor cannot differ from the server plan');
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'nonce_plan',:'managed_command_conflict',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'nonce_approval',
-  'disk_encryption',1,repeat('7',64),'fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',128),
+  'disk_encryption',1,:'nonce_parameters_digest','fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',128),
   :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'a signed capability cannot differ from the server plan');
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'nonce_plan',:'managed_command_conflict',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'nonce_approval',
-  'host_firewall',1,repeat('e',64),'fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'managed_parameters_digest','fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',128),
   :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'a signed parameters digest cannot differ from the server plan');
 select pg_temp.eq(pg_temp.admit_command(:'maple',:'nonce_plan',:'managed_command_conflict',
@@ -517,18 +561,18 @@ select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_comma
 set role authenticated;
 select pg_temp.as_user(:'ada');
 select public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
-  repeat('9',64),now()+interval '20 minutes') as rotation_plan \gset
+  repeat('9',64),:'rotation_parameters_digest',now()+interval '20 minutes') as rotation_plan \gset
 select pg_temp.as_user(:'adam');
-select public.sentinel_managed_approve_plan(:'maple',:'rotation_plan',repeat('9',64),
+select public.sentinel_managed_approve_plan(:'maple',:'rotation_plan',:'rotation_parameters_digest',
   now()+interval '10 minutes') as rotation_approval \gset
 set role service_role;
 select pg_temp.as_user('');
-select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'rotation_plan',:'ada',repeat('9',64)),
+select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'rotation_plan',:'ada',:'rotation_parameters_digest'),
   'reserved_for_review', 'a rotation plan can be review-reserved');
 reset role;
 select pg_temp.eq((public.sentinel_managed_admit_command(:'maple',:'rotation_plan',gen_random_uuid(),
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'rotation_approval',
-  'host_firewall',1,repeat('9',64),'rotation-successor',repeat('a',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('a',64),repeat('2',64),repeat('3',128),
   :'successor_signer_key_fingerprint',pg_catalog.date_trunc('second',now()),
   pg_catalog.date_trunc('second',now())+interval '5 minutes')) is not null, true,
   'a rotation successor can admit after the predecessor is revoked');
@@ -540,9 +584,9 @@ select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'post_receipt
 set role authenticated;
 select pg_temp.as_user(:'ada');
 select public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
-  repeat('f',64),now()+interval '20 minutes') as withdrawn_plan \gset
+  repeat('f',64),:'withdrawn_parameters_digest',now()+interval '20 minutes') as withdrawn_plan \gset
 select pg_temp.as_user(:'adam');
-select public.sentinel_managed_approve_plan(:'maple',:'withdrawn_plan',repeat('f',64),
+select public.sentinel_managed_approve_plan(:'maple',:'withdrawn_plan',:'withdrawn_parameters_digest',
   now()+interval '10 minutes') as withdrawn_approval \gset
 select pg_temp.eq(public.sentinel_managed_withdraw_approval(:'maple',:'withdrawn_plan'),
   true, 'an authenticated admin withdraws an approval');
@@ -550,7 +594,7 @@ select pg_temp.eq(public.sentinel_managed_withdraw_approval(:'maple',:'withdrawn
   true, 'approval withdrawal is idempotent');
 set role service_role;
 select pg_temp.as_user('');
-select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'withdrawn_plan',:'ada',repeat('f',64)),
+select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'withdrawn_plan',:'ada',:'withdrawn_parameters_digest'),
   'refused', 'a withdrawn approval cannot be reserved');
 select pg_temp.eq((select withdrawn_by from public.sentinel_managed_approval_withdrawals
   where organization_id=:'maple' and plan_id=:'withdrawn_plan'), :'adam'::uuid,
@@ -568,10 +612,10 @@ select pg_temp.eq(public.sentinel_managed_revoke_grant(:'maple',:'managed_grant'
 select pg_temp.eq(public.sentinel_managed_revoke_grant(:'maple',:'managed_grant'),
   true, 'grant revocation is idempotent');
 select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
-  repeat('0',64),now()+interval '5 minutes'), null::uuid, 'a revoked grant cannot create another plan');
+  repeat('0',64),:'revoked_parameters_digest',now()+interval '5 minutes'), null::uuid, 'a revoked grant cannot create another plan');
 set role service_role;
 select pg_temp.as_user('');
-select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'managed_plan',:'ada',repeat('e',64)),
+select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'managed_plan',:'ada',:'managed_parameters_digest'),
   'refused', 'grant revocation supersedes even an existing review reservation');
 
 -- Grant revocation closes new admission but does not erase outcome evidence

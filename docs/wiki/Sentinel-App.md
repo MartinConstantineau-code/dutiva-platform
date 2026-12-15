@@ -25,10 +25,10 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0026): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0027): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
-authenticated individual grants, exact digest-bound plans, authenticated
-approval and withdrawal, revocation records, a review-only reservation, a
+authenticated individual grants, exact parameter-bearing digest-bound plans,
+authenticated approval and withdrawal, revocation records, a review-only reservation, a
 customer-controlled emergency stop, tenant-scoped signer trust anchors,
 proof-bound command reservations and immutable receipt evidence. Command
 admission is atomic, one per approved plan, capped at the protocol reference's
@@ -52,7 +52,8 @@ separate no-login verifier database roles. SQL does not verify Ed25519: those
 endpoints validate the canonical envelopes before calling the database. They
 remain inert prerequisites, not production integration: there is no deployed
 verifier credential/JWT, production provisioning or rotation path,
-distributed rate limit, typed policy registry, dispatch service, device
+distributed rate limit, typed per-capability parameter validation or immutable
+policy registry, dispatch service, device
 executor, native adapter, production migration or permission to change a
 client device. These tables, RPCs and endpoint implementations do not
 authorize or perform any client change.

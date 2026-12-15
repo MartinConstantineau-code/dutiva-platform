@@ -43,8 +43,8 @@ select public.sentinel_managed_issue_grant(:'mg_org',:'mg_host',:'mg_enrollment'
 
 select pg_temp.as_user(:'mg_u2');
 select public.sentinel_managed_create_plan(:'mg_org',:'mg_host',:'mg_enrollment',:'mg_keep_grant',
-  repeat('1',64),now()+interval '20 minutes') as mg_keep_plan \gset
-select public.sentinel_managed_approve_plan(:'mg_org',:'mg_keep_plan',repeat('1',64),
+  repeat('1',64),encode(extensions.digest(decode(repeat('1',64),'hex'),'sha256'),'hex'),now()+interval '20 minutes') as mg_keep_plan \gset
+select public.sentinel_managed_approve_plan(:'mg_org',:'mg_keep_plan',encode(extensions.digest(decode(repeat('1',64),'hex'),'sha256'),'hex'),
   now()+interval '10 minutes') as mg_keep_approval \gset
 select pg_temp.as_user(:'mg_u1');
 select pg_temp.eq(public.sentinel_managed_withdraw_approval(:'mg_org',:'mg_keep_plan'),
@@ -54,8 +54,8 @@ select pg_temp.eq(public.sentinel_managed_revoke_grant(:'mg_org',:'mg_revoked_gr
 
 select pg_temp.as_user(:'mg_u1');
 select public.sentinel_managed_create_plan(:'mg_org',:'mg_host',:'mg_enrollment',:'mg_erase_grant',
-  repeat('2',64),now()+interval '20 minutes') as mg_erase_plan \gset
-select public.sentinel_managed_approve_plan(:'mg_org',:'mg_erase_plan',repeat('2',64),
+  repeat('2',64),encode(extensions.digest(decode(repeat('2',64),'hex'),'sha256'),'hex'),now()+interval '20 minutes') as mg_erase_plan \gset
+select public.sentinel_managed_approve_plan(:'mg_org',:'mg_erase_plan',encode(extensions.digest(decode(repeat('2',64),'hex'),'sha256'),'hex'),
   now()+interval '10 minutes') as mg_erase_approval \gset
 
 set role service_role;
