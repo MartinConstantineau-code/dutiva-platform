@@ -2,19 +2,31 @@
 
 Run with Python 3 on a Linux lab runner with unshare, ip and optionally nft.
 No external addresses, privileges outside the child namespace, or real clients.
+The nftables scenarios use real kernel state inside the disposable namespace;
+they are adapter safety evidence only, not a production adapter or permission
+to execute.
 """
+import hashlib
 import json
 import os
 import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import unittest
+
+TABLE = 'sentinel_lab'
 
 
 def run(*args, data=None):
     return subprocess.run(args, input=data, text=True, capture_output=True,
                           check=True, timeout=10).stdout
+
+
+def attempt(*args, data=None):
+    return subprocess.run(args, input=data, text=True, capture_output=True,
+                          check=False, timeout=10)
 
 
 def isolated(parent):
@@ -33,55 +45,280 @@ def reachable(port):
         return False
 
 
-def child(parent, firewall):
+def listeners():
+    service = socket.socket()
+    management = socket.socket()
+    for listener in (service, management):
+        listener.bind(('127.0.0.1', 0))
+        listener.listen(8)
+    return service, management
+
+
+def check_empty_ruleset():
+    entries = json.loads(run('nft', '-j', 'list', 'ruleset'))['nftables']
+    if any('metainfo' not in entry for entry in entries):
+        raise RuntimeError('refusing nonempty ruleset')
+
+
+def table_exists(name=TABLE):
+    return attempt('nft', 'list', 'table', 'inet', name).returncode == 0
+
+
+def table_entries(name=TABLE):
+    result = attempt('nft', '-j', 'list', 'table', 'inet', name)
+    if result.returncode:
+        return []
+    return json.loads(result.stdout)['nftables']
+
+
+def service_drop_present(port, name=TABLE):
+    for entry in table_entries(name):
+        rule = entry.get('rule')
+        if not rule or rule.get('table') != name or rule.get('chain') != 'input':
+            continue
+        expr = rule.get('expr', [])
+        loopback = {'match': {'op': '==', 'left': {'meta': {'key': 'iifname'}}, 'right': 'lo'}}
+        dport = {'match': {'op': '==', 'left': {'payload': {'protocol': 'tcp', 'field': 'dport'}}, 'right': port}}
+        if expr == [loopback, dport, {'drop': None}]:
+            return True
+    return False
+
+
+def exact_service_drop_state(port, name=TABLE):
+    entries = table_entries(name)
+    tables = [entry['table'] for entry in entries if 'table' in entry]
+    chains = [entry['chain'] for entry in entries if 'chain' in entry]
+    rules = [entry for entry in entries if 'rule' in entry]
+    chain_exact = (len(chains) == 1 and chains[0].get('table') == name
+                   and chains[0].get('name') == 'input'
+                   and chains[0].get('type') == 'filter'
+                   and chains[0].get('hook') == 'input'
+                   and chains[0].get('policy') == 'accept')
+    only_known_entries = all(set(entry) <= {'metainfo', 'table', 'chain', 'rule'}
+                             for entry in entries)
+    return (only_known_entries and len(tables) == 1
+            and tables[0].get('name') == name and chain_exact
+            and len(rules) == 1 and service_drop_present(port, name))
+
+
+def delete_table(name=TABLE):
+    attempt('nft', 'delete', 'table', 'inet', name)
+
+
+def validated_apply(script):
+    check = attempt('nft', '-c', '-f', '-', data=script)
+    if check.returncode:
+        raise RuntimeError('nft validation failed: ' + check.stderr.strip())
+    run('nft', '-f', '-', data=script)
+
+
+def managed_drop_script(service_port, management_port):
+    # The lab's first native safety invariant is connectivity preservation.
+    # Validate before touching kernel state; a rule that drops management or
+    # does not target the intended service is never applied.
+    ports = (service_port, management_port)
+    if any(type(port) is not int or not 1 <= port <= 65535 for port in ports):
+        raise ValueError('invalid laboratory port')
+    if service_port == management_port:
+        raise ValueError('management and service ports must differ')
+    return ('add table inet sentinel_lab\n'
+            'add chain inet sentinel_lab input { type filter hook input priority 0; policy accept; }\n'
+            f'add rule inet sentinel_lab input iifname "lo" tcp dport {service_port} drop\n')
+
+
+def digest(text):
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()
+
+
+def partial_table_script():
+    return ('add table inet sentinel_lab\n'
+            'add chain inet sentinel_lab input { type filter hook input priority 0; policy accept; }\n')
+
+
+def crashing_apply_child(directory, service_port, management_port, partial):
+    """Apply kernel state, then terminate before recording its outcome."""
+    from sentinel_agent_lab import Journal
+    rule = managed_drop_script(service_port, management_port)
+    journal = Journal(directory)
+    if not journal.begin_fixture('firewall-lab', digest(rule)):
+        raise RuntimeError('could not journal firewall intent')
+    validated_apply(partial_table_script() if partial else rule)
+    os._exit(91 if partial else 90)
+
+
+def child(parent, scenario):
     isolated(parent)
     run('ip', 'link', 'set', 'lo', 'up')
-    with socket.socket() as service, socket.socket() as management:
-        for listener in (service, management):
-            listener.bind(('127.0.0.1', 0))
-            listener.listen(8)
+    service, management = listeners()
+    try:
         service_port = service.getsockname()[1]
         management_port = management.getsockname()[1]
         if not reachable(service_port) or not reachable(management_port):
             raise AssertionError('baseline connectivity failed')
-        if not firewall:
+        if scenario == 'loopback':
             return
-        # Namespace must be empty; never overwrite or flush existing policy.
-        if json.loads(run('nft', '-j', 'list', 'ruleset'))['nftables']:
-            entries = json.loads(run('nft', '-j', 'list', 'ruleset'))['nftables']
-            if any('metainfo' not in entry for entry in entries):
-                raise RuntimeError('refusing nonempty ruleset')
-        rule = ('add table inet sentinel_lab\n'
-                'add chain inet sentinel_lab input { type filter hook input priority 0; policy accept; }\n'
-                f'add rule inet sentinel_lab input iifname "lo" tcp dport {service_port} drop\n')
+
+        check_empty_ruleset()
+        rule = managed_drop_script(service_port, management_port)
+        if scenario == 'management_refusal':
+            try:
+                managed_drop_script(management_port, management_port)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError('management-blocking rule was not refused')
+            if table_exists():
+                raise AssertionError('refused rule changed kernel state')
+            return
+
+        if scenario == 'invalid_batch':
+            invalid = rule + 'this is not valid nftables syntax\n'
+            try:
+                validated_apply(invalid)
+            except RuntimeError:
+                pass
+            else:
+                raise AssertionError('invalid nftables batch was applied')
+            if table_exists():
+                raise AssertionError('invalid batch changed kernel state')
+            return
+
+        if scenario == 'restart_applied':
+            from sentinel_agent_lab import Journal
+            with tempfile.TemporaryDirectory() as directory:
+                command_digest = digest(rule)
+                crashed = subprocess.run([sys.executable, __file__, '--crash-child', directory,
+                                          str(service_port), str(management_port), 'applied'],
+                                         capture_output=True, text=True, timeout=20)
+                if crashed.returncode != 90:
+                    raise AssertionError('interrupted apply helper failed before its crash point: '
+                                         + crashed.stderr.strip())
+                if reachable(service_port) or not reachable(management_port):
+                    raise AssertionError('initial policy evidence failed')
+                # The helper process terminated after kernel mutation but before
+                # outcome recording. A restarted journal cannot call the result
+                # success; it first becomes unknown, then only actual rule
+                # evidence closes it.
+                restarted = Journal(directory)
+                if restarted.recover_after_restart() != 1:
+                    raise AssertionError('interrupted apply was not recovered')
+                if restarted.state('firewall-lab') != 'unknown':
+                    raise AssertionError('interrupted apply was falsely closed')
+                actual_evidence = exact_service_drop_state(service_port)
+                if not actual_evidence:
+                    raise AssertionError('actual firewall evidence missing after restart')
+                if not restarted.record_observation_fixture('firewall-lab', command_digest,
+                                                            actual_evidence):
+                    raise AssertionError('exact actual evidence did not reconcile restart')
+                delete_table()
+                if table_exists():
+                    raise AssertionError('post-restart rollback left policy state')
+                if not reachable(service_port) or not reachable(management_port):
+                    raise AssertionError('post-restart rollback failed')
+            return
+
+        if scenario == 'restart_partial':
+            from sentinel_agent_lab import Journal
+            with tempfile.TemporaryDirectory() as directory:
+                command_digest = digest(rule)
+                crashed = subprocess.run([sys.executable, __file__, '--crash-child', directory,
+                                          str(service_port), str(management_port), 'partial'],
+                                         capture_output=True, text=True, timeout=20)
+                if crashed.returncode != 91:
+                    raise AssertionError('partial apply helper failed before its crash point: '
+                                         + crashed.stderr.strip())
+                restarted = Journal(directory)
+                if restarted.recover_after_restart() != 1:
+                    raise AssertionError('partial apply was not recovered')
+                if service_drop_present(service_port):
+                    raise AssertionError('partial fixture unexpectedly contains the managed rule')
+                actual_evidence = exact_service_drop_state(service_port)
+                if restarted.record_observation_fixture('firewall-lab', command_digest,
+                                                        actual_evidence):
+                    raise AssertionError('missing firewall evidence falsely closed recovery')
+                if restarted.state('firewall-lab') != 'unknown':
+                    raise AssertionError('partial firewall recovery was falsely closed')
+                if restarted.begin_fixture('second-firewall-lab', command_digest):
+                    raise AssertionError('unknown firewall outcome did not block retry')
+                delete_table()
+                if table_exists():
+                    raise AssertionError('partial rollback left policy state')
+                if not reachable(service_port) or not reachable(management_port):
+                    raise AssertionError('partial rollback damaged connectivity')
+            return
+
+        if scenario == 'restart_management_loss':
+            from sentinel_agent_lab import Journal
+            with tempfile.TemporaryDirectory() as directory:
+                command_digest = digest(rule)
+                crashed = subprocess.run([sys.executable, __file__, '--crash-child', directory,
+                                          str(service_port), str(management_port), 'applied'],
+                                         capture_output=True, text=True, timeout=20)
+                if crashed.returncode != 90:
+                    raise AssertionError('management-loss helper failed before its crash point: '
+                                         + crashed.stderr.strip())
+                # Inject the fault the preflight exists to prevent: a second
+                # rule removes the laboratory management path. Exact-state
+                # reconciliation must reject the extra rule, keep the outcome
+                # unknown and roll back far enough to restore connectivity.
+                fault = (f'add rule inet sentinel_lab input iifname "lo" '
+                         f'tcp dport {management_port} drop\n')
+                run('nft', '-f', '-', data=fault)
+                if reachable(service_port) or reachable(management_port):
+                    raise AssertionError('management-loss fault injection failed')
+                restarted = Journal(directory)
+                if restarted.recover_after_restart() != 1:
+                    raise AssertionError('management-loss interruption was not recovered')
+                actual_evidence = exact_service_drop_state(service_port)
+                if actual_evidence:
+                    raise AssertionError('extra management-loss rule was treated as exact state')
+                if restarted.record_observation_fixture('firewall-lab', command_digest,
+                                                        actual_evidence):
+                    raise AssertionError('management-loss state falsely closed recovery')
+                if restarted.begin_fixture('second-firewall-lab', command_digest):
+                    raise AssertionError('management-loss unknown outcome did not block retry')
+                delete_table()
+                if table_exists():
+                    raise AssertionError('management-loss rollback left policy state')
+                if not reachable(service_port) or not reachable(management_port):
+                    raise AssertionError('management-loss rollback did not restore connectivity')
+            return
+
+        if scenario != 'apply_restore':
+            raise RuntimeError('unknown firewall laboratory scenario')
         isolated(parent)
-        run('nft', '-c', '-f', '-', data=rule)
-        run('nft', '-f', '-', data=rule)
+        validated_apply(rule)
         try:
             if reachable(service_port) or not reachable(management_port):
                 raise AssertionError('policy isolation or management connectivity failed')
             snapshot = json.loads(run('nft', '-j', 'list', 'table', 'inet', 'sentinel_lab'))
-            if not any('rule' in entry for entry in snapshot['nftables']):
-                raise AssertionError('missing rule evidence')
+            rules = [entry for entry in snapshot['nftables'] if 'rule' in entry]
+            if len(rules) != 1 or not service_drop_present(service_port):
+                raise AssertionError('missing or ambiguous exact rule evidence')
         finally:
             isolated(parent)
-            run('nft', 'delete', 'table', 'inet', 'sentinel_lab')
+            delete_table()
+        if table_exists():
+            raise AssertionError('rollback left policy state')
         if not reachable(service_port) or not reachable(management_port):
             raise AssertionError('restored connectivity failed')
+    finally:
+        service.close()
+        management.close()
 
 
 class NativeLab(unittest.TestCase):
-    def launch(self, firewall):
+    def launch(self, scenario):
         if sys.platform != 'linux' or not all(shutil.which(p) for p in ('unshare', 'ip')):
             self.skipTest('Linux unshare/ip unavailable')
-        if firewall and not shutil.which('nft'):
+        if scenario != 'loopback' and not shutil.which('nft'):
             self.skipTest('nftables unavailable; no firewall mutation tested')
         probe = subprocess.run(['unshare', '-Urn', 'true'], capture_output=True, timeout=10)
         if probe.returncode:
             self.skipTest('isolated user/network namespaces unavailable')
         parent = os.readlink('/proc/self/ns/net')
         result = subprocess.run(['unshare', '-Urn', sys.executable, __file__,
-                                 '--child', parent, str(int(firewall))],
+                                 '--child', parent, scenario],
                                 capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr)
 
@@ -92,14 +329,32 @@ class NativeLab(unittest.TestCase):
             isolated(os.readlink('/proc/self/ns/net'))
 
     def test_isolated_loopback_connectivity(self):
-        self.launch(False)
+        self.launch('loopback')
 
     def test_firewall_apply_and_restore(self):
-        self.launch(True)
+        self.launch('apply_restore')
+
+    def test_invalid_batch_leaves_no_policy(self):
+        self.launch('invalid_batch')
+
+    def test_management_block_is_refused_before_apply(self):
+        self.launch('management_refusal')
+
+    def test_interrupted_applied_policy_reconciles_actual_evidence(self):
+        self.launch('restart_applied')
+
+    def test_interrupted_partial_policy_stays_unknown_and_blocks_retry(self):
+        self.launch('restart_partial')
+
+    def test_interrupted_management_loss_rolls_back_and_blocks_retry(self):
+        self.launch('restart_management_loss')
 
 
 if __name__ == '__main__':
     if len(sys.argv) == 4 and sys.argv[1] == '--child':
-        child(sys.argv[2], sys.argv[3] == '1')
+        child(sys.argv[2], sys.argv[3])
+    elif len(sys.argv) == 6 and sys.argv[1] == '--crash-child':
+        crashing_apply_child(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]),
+                             sys.argv[5] == 'partial')
     else:
         unittest.main(verbosity=2)

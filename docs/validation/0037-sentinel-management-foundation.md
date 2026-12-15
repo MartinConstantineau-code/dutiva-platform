@@ -601,3 +601,34 @@ protected audit, dispatch/execution recheck, reconciliation, device agent or
 native adapter. SQL cannot verify Ed25519; the JavaScript proof service is
 still an injected-RPC fixture. No production migration, endpoint deployment,
 client security change or managed execution occurred.
+
+## Twenty-fifth tranche: expanded disposable native firewall evidence
+
+`tool/sentinel_linux_firewall_lab.py` still confines every mutation to a
+fresh Linux user/network namespace and refuses the parent namespace, any
+non-loopback interface or a nonempty starting ruleset. It now runs eight
+native scenarios rather than the original three: parent refusal, baseline
+loopback connectivity, exact apply/evidence/rollback, invalid nftables input
+refused before kernel mutation, management-port-blocking input refused before
+apply, abrupt helper-process termination after a real applied mutation, an
+injected partial firewall state followed by the same abrupt termination, and
+a fault-injected extra rule that removes the loopback management path.
+
+The interruption scenarios integrate the durable journal fixture with actual
+kernel observation. An applied rule is reconciled only when exact service-drop
+evidence exists and no extra rule is present. The partial and management-loss
+states remain `unknown`, cannot be closed as success, block retry and are
+rolled back while service and management connectivity are restored and no
+policy state remains.
+
+On this disposable Linux runner, `unshare`, `ip`, `nft`, Python and Rust are
+available. Strict mode executed all eight native tests with zero skips. The
+companion checks passed 64 Python fixture tests, 47 Node fixture/service
+tests and the 12 Rust `sentinel_management.rs` tests. This replaces the
+earlier local result in which nftables and Rust were unavailable. It remains
+laboratory evidence only: no external network path, Windows/macOS host,
+production adapter crash, kernel/power interruption, persistent offboarding,
+independent remote observation, production privilege boundary, signed
+dispatch or client device was involved. The partial state is deliberately
+injected; it is not claimed to be a naturally occurring kernel fault. No host
+or production firewall was changed.

@@ -82,6 +82,34 @@ production migration or permission to change a client device. SQL stores the
 signer fingerprint only as audit/replay evidence; it does not know whether
 that key is trusted.
 
+## 2026-12-15 native firewall laboratory update
+
+The disposable Linux firewall laboratory now exercises real nftables kernel
+state only inside a fresh user/network namespace. In addition to the original
+parent-namespace refusal, baseline loopback and exact rule apply/restore
+checks, it covers validation refusal of a syntactically invalid batch before
+kernel mutation, refusal of a management-port-blocking rule before apply,
+abrupt helper-process termination after a real applied mutation, an injected
+partial firewall state followed by the same abrupt termination, and a
+fault-injected extra rule that removes the loopback management path.
+
+Restart recovery starts from durable intent marked `unknown`. An applied rule
+is closed only when exact kernel rule evidence exists and no extra rule is
+present. The partial and management-loss states cannot be closed as success,
+block retry and are rolled back without leaving policy state or damaging
+service/management connectivity.
+
+This runner now has the required unshare, iproute2, nftables and Rust tools.
+Strict native validation executed all eight `NativeLab` tests with no skips.
+The companion validation modes passed 64 Python fixture tests, 47 Node
+fixture/service tests and the 12 Rust management-laboratory tests. These are
+laboratory results, not production adapter evidence: the network namespace
+has no external network, the interruption is an abrupt helper-process exit
+rather than a kernel, power or production-agent crash, and the partial state
+is injected. Windows and macOS are unvalidated, and there is still no signed
+dispatch, device agent, production firewall adapter, persistent offboarding
+drill or permission to change any client or host.
+
 ## Gate A — repositories and runners
 
 Obtain backend Developer access with permission to create a branch and MR,
@@ -101,7 +129,7 @@ bash tool/sentinel_validate.sh rust
 bash tool/sentinel_validate.sh native
 ```
 
-The last command must pass all three tests, not skip any. Run normal
+The last command must pass all eight current tests, not skip any. Run normal
 platform gates too (Rust, Dart, docs, bindings, assistant and wording).
 A green fixture run does not permit native release.
 
@@ -163,12 +191,17 @@ Implement the smallest supported native firewall adapter in the actual
 agent. Use typed operations, minimum privilege, durable intent, exact
 snapshot, management connectivity, verified recovery and independent
 post-apply observation. Verify native package provenance, compatibility
-and rollback floor. Extend disposable lab evidence to include interrupted
-apply, network loss, partial failure, restart, rollback and offboarding.
-The current loopback test proves only its specific rule/restore behavior,
-not a production adapter. Do not enable encryption until the firewall
-vertical slice is verified and an independent native encryption recovery
-and interruption laboratory passes. Other control families follow ADR-0037
+and rollback floor. The disposable Linux laboratory now covers exact
+apply/restore, management-connectivity preflight refusal, invalid-input
+refusal, abrupt-process restart recovery, loopback management-loss recovery
+and injected partial-state rollback in a real namespace, but it still proves
+only those laboratory behaviors. Still required before any adapter claim:
+kernel/power interruption and external network-loss drills, production-agent
+crash recovery, persistent offboarding, independent remote observation,
+package provenance/compatibility evidence and production-shaped privilege
+separation. Do not enable encryption until the firewall vertical slice is
+verified and an independent native encryption recovery and interruption
+laboratory passes. Other control families follow ADR-0037
 dependency order, not a blanket release.
 
 ## Gate E — product integration and release
