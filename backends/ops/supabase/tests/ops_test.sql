@@ -40,6 +40,7 @@ alter default privileges in schema public grant all on functions to anon, authen
 \ir ../migrations/0014_helm_attachment_path_guard.sql
 \ir ../migrations/0015_external_processor_routes_off.sql
 \ir ../migrations/0016_ops_row_sync.sql
+\ir ../migrations/0017_helm_execution_recovery.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -718,7 +719,17 @@ select pg_temp.eq((select status || ' ' || subject_type || ' ' || (subject_id = 
 select pg_temp.eq((select string_agg(title || ':' || status || ':' || (links -> 0 ->> 'entity_id' = :'annual')::text, ',' order by title)
     from public.tasks where source_type = 'workflow_run' and source_id = :'run'),
   'Reconcile:open:true,Report:open:true'::text, 'each step an open task, linked to the subject');
-select pg_temp.eq(public.ops_start_workflow(:'monthend') ? 'id', true, 'a run needs no subject');
+select pg_temp.eq(public.ops_start_workflow(:'monthend', null, null, '00000000-0000-4000-8000-000000000f16') ->> 'error',
+  'not_allowed', 'a member never types an arbitrary workflow run id');
+set role service_role;
+insert into public.helm_proposals (organization_id, tool_id, summary_en, summary_fr, params, status, decided_at, execution_id)
+  values (:'maple', 'work.start_workflow', 'Start month-end', 'Lancer la fin de mois', jsonb_build_object('workflow_id', :'monthend'), 'confirmed', now(), '00000000-0000-4000-8000-000000000f17');
+set role authenticated;
+select public.ops_start_workflow(:'monthend', null, null, '00000000-0000-4000-8000-000000000f17') ->> 'id' as stable_run \gset
+select pg_temp.eq(:'stable_run'::text, '00000000-0000-4000-8000-000000000f17'::text, 'a confirmed proposal reuses its execution id as the run id');
+set role service_role;
+delete from public.helm_proposals where execution_id = '00000000-0000-4000-8000-000000000f17';
+set role authenticated;
 select pg_temp.eq(public.ops_start_workflow(:'monthend', 'tasks', null) ->> 'error', 'bad_subject', 'a subject is a type and an id');
 select pg_temp.eq(public.ops_start_workflow(:'monthend', 'payroll', gen_random_uuid()) ->> 'error', 'bad_subject', 'of a linkable table');
 select pg_temp.eq(public.ops_start_workflow(:'monthend', 'tasks', gen_random_uuid()) ->> 'error', 'bad_subject', 'that is there');
@@ -1214,6 +1225,8 @@ select pg_temp.eq(pg_temp.refused(format(
   '42501'), 'refused', 'only the server notifies');
 insert into public.helm_threads (organization_id, member_id, title) values (:'maple', :'mo_member', 'Due this week');
 select pg_temp.eq((select count(*) from public.helm_proposals), 2::bigint, 'a member reads their proposal and the sweep''s');
+select pg_temp.eq((select count(*) from public.helm_proposals where execution_id is null), 0::bigint, 'every proposal carries its execution identity');
+select pg_temp.eq((select count(*) - count(distinct execution_id) from public.helm_proposals), 0::bigint, 'proposal execution identities are unique');
 update public.helm_proposals set status = 'dismissed' where member_id is not null;
 select pg_temp.eq((select decided_at is not null from public.helm_proposals where member_id is not null), true, 'dismissed, stamped');
 select pg_temp.eq(pg_temp.code_of('update public.helm_proposals set status = ''executed'' where member_id is null'),
@@ -1357,7 +1370,7 @@ select pg_temp.eq((select string_agg(p.oid::regprocedure::text, ', ' order by p.
    'ops_leave_org(uuid), ops_member_id(uuid), ops_memberships(), ops_move_plan_step(uuid,integer), '
    'ops_position_ok(jsonb), ops_record_export(uuid), ops_recurrence_ok(jsonb), '
    'ops_remove_member(uuid,uuid), ops_role_rank(text), ops_role(uuid), ops_row_sync_write(uuid,text,uuid,uuid,bigint,text,jsonb), '
-   'ops_set_role(uuid,uuid,text,text[],timestamp with time zone), ops_start_workflow(uuid,text,uuid), '
+   'ops_set_role(uuid,uuid,text,text[],timestamp with time zone), ops_start_workflow(uuid,text,uuid,uuid), '
    'ops_steps_ok(jsonb), ops_team(uuid), ops_update_org(uuid,text,text,text,text)')::text,
   'authenticated executes exactly these functions');
 select pg_temp.eq((select string_agg(p.proname, ', ' order by p.proname)

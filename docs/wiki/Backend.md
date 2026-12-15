@@ -52,6 +52,22 @@ their shared `_shared/modelUpstream.ts` shape. Those calls refuse redirects
 before a target can receive organization context or a configured bearer
 key; the provider authority written in the route row must answer itself.
 
+## Ops Helm execution recovery
+
+Migration `0017_helm_execution_recovery.sql` gives every Helm proposal a
+server-generated `execution_id` before confirmation. When the member confirms,
+`ops-ai` claims the proposal as `confirmed` before acting; a duplicate claim is
+`execution_in_progress` rather than a second execution. A retry within five
+minutes of the current execution lease is treated as still in progress. After
+the lease, the
+same execution id is reused as the row-sync operation id and as the created row
+or workflow-run id, so recovery converges on the first effect instead of
+minting another one. Recovery is not id-only: a recovered row must carry the
+exact confirmed payload facts, status moves must already match their target,
+and a workflow run id may be supplied only for a confirmed proposal in the same
+organization. Once the final `executed` or `failed` receipt exists, repeating
+the confirmation returns that stored outcome rather than executing again.
+
 ## HR signing-invite recovery
 
 `send-signing-invite` and the signing reminder scheduler send each initial

@@ -29,6 +29,12 @@ export interface ToolCtx {
   m: Member
   admin: Db
   now: Date
+  /** Stable server-generated identity of a confirmed proposal. It is both
+      the row-sync operation id and the id of the single row/run the action
+      creates, so recovering a lost response cannot mint a second effect. */
+  executionId?: string
+  /** True only when an already-claimed proposal is being recovered. */
+  recovering?: boolean
 }
 
 /** What a draft wrote (for undo) or a commit changed. */
@@ -80,17 +86,66 @@ const q = (v: unknown, n = 80) => {
 const like = (v: unknown) => `%${s(v).replace(/[\\%_]/g, (c) => `\\${c}`)}%`
 const days = (now: Date, n: number) => new Date(now.getTime() + n * 86_400_000).toISOString()
 
+const sameInstant = (a: unknown, b: unknown) => {
+  const x = new Date(s(a)).getTime()
+  const y = new Date(s(b)).getTime()
+  return !Number.isNaN(x) && x === y
+}
+
+/** A recovered execution id proves nothing by itself: the row it names must
+    carry the exact facts the confirmed proposal intended. Server-stamped
+    attribution, timestamps assigned by triggers and unrelated columns are
+    not part of the payload comparison. */
+function rowMatchesPayload(row: Row, payload: Row): boolean {
+  return Object.entries(payload).every(([key, value]) => {
+    const actual = row[key]
+    if (value == null) return actual == null
+    if (key.endsWith('_at')) return sameInstant(actual, value)
+    if (typeof value === 'object') return JSON.stringify(actual) === JSON.stringify(value)
+    return String(actual ?? '') === String(value)
+  })
+}
+
 async function insertOne(
   ctx: ToolCtx,
   table: string,
   row: Row,
 ): Promise<string | { error: string }> {
-  const { data, error } = await ctx.m.db.from(table).insert({
-    organization_id: ctx.m.orgId,
-    ...row,
-  }).select('id').single()
-  if (error || !data) return { error: dbErrorCode(error) }
-  return String((data as Row).id)
+  const rowId = ctx.executionId ?? crypto.randomUUID()
+  const operationId = ctx.executionId ?? crypto.randomUUID()
+  if (ctx.executionId) {
+    const { data: existing } = await ctx.m.db.from(table).select('*').eq('id', rowId).eq(
+      'organization_id',
+      ctx.m.orgId,
+    ).maybeSingle()
+    if (existing) {
+      return rowMatchesPayload(existing as Row, row)
+        ? String((existing as Row).id)
+        : { error: 'key_conflict' }
+    }
+  }
+  const { data, error } = await ctx.m.db.rpc('ops_row_sync_write', {
+    p_operation_id: operationId,
+    p_table: table,
+    p_row_id: rowId,
+    p_organization_id: ctx.m.orgId,
+    p_base_revision: null,
+    p_action: 'insert',
+    p_body: row,
+  })
+  if (error) {
+    if (ctx.executionId) {
+      const { data: existing } = await ctx.m.db.from(table).select('*').eq('id', rowId).eq(
+        'organization_id',
+        ctx.m.orgId,
+      ).maybeSingle()
+      if (existing && rowMatchesPayload(existing as Row, row)) return String((existing as Row).id)
+    }
+    return { error: dbErrorCode(error) }
+  }
+  const out = (data ?? {}) as Row
+  const id = s(out.row_id)
+  return id || { error: 'write_failed' }
 }
 
 async function updateOne(
@@ -99,21 +154,44 @@ async function updateOne(
   id: string,
   values: Row,
   guard?: (row: Row) => string | null,
+  recovered?: (row: Row) => boolean,
 ): Promise<ToolResult> {
-  const { data: row, error: re } = await ctx.m.db.from(table).select('*').eq('id', id).eq(
-    'organization_id',
-    ctx.m.orgId,
-  ).maybeSingle()
+  const readRow = async () =>
+    await ctx.m.db.from(table).select('*').eq('id', id).eq(
+      'organization_id',
+      ctx.m.orgId,
+    ).maybeSingle()
+  const { data: row, error: re } = await readRow()
   if (re) return { ok: false, error: 'read_failed' }
   if (!row) return { ok: false, error: 'not_found' }
-  const refused = guard?.(row as Row)
+  const current = row as Row
+  if (ctx.recovering && recovered?.(current)) {
+    return { ok: true, result: { table, id, ...values } }
+  }
+  const refused = guard?.(current)
   if (refused) return { ok: false, error: refused }
-  const { data, error } = await ctx.m.db.from(table).update(values).eq('id', id).eq(
-    'organization_id',
-    ctx.m.orgId,
-  ).select('id')
-  if (error) return { ok: false, error: dbErrorCode(error) }
-  if (((data ?? []) as unknown[]).length === 0) return { ok: false, error: 'not_allowed' }
+  const baseRevision = typeof current.sync_revision === 'number'
+    ? current.sync_revision
+    : Number.parseInt(s(current.sync_revision) || '1', 10)
+  const operationId = ctx.executionId ?? crypto.randomUUID()
+  const { error } = await ctx.m.db.rpc('ops_row_sync_write', {
+    p_operation_id: operationId,
+    p_table: table,
+    p_row_id: id,
+    p_organization_id: ctx.m.orgId,
+    p_base_revision: baseRevision,
+    p_action: 'update',
+    p_body: values,
+  })
+  if (error) {
+    if (ctx.recovering && recovered) {
+      const again = await readRow()
+      if (again.data && recovered(again.data as Row)) {
+        return { ok: true, result: { table, id, ...values } }
+      }
+    }
+    return { ok: false, error: dbErrorCode(error) }
+  }
   return { ok: true, result: { table, id, ...values } }
 }
 
@@ -543,7 +621,9 @@ export const TOOLS: Tool[] = [
       en: `Mark the task ${s(p.status).replace('_', ' ')}`,
       fr: `Passer la tâche à « ${frStatus(s(p.status))} »`,
     }),
-    run: (ctx, p) => updateOne(ctx, 'tasks', s(p.task_id), { status: p.status }),
+    run: (ctx, p) =>
+      updateOne(ctx, 'tasks', s(p.task_id), { status: p.status }, undefined, (row) =>
+        s(row.status) === s(p.status)),
   },
   {
     id: 'relationships.add_company',
@@ -635,7 +715,6 @@ export const TOOLS: Tool[] = [
         company_id: p.company_id ?? null,
         opportunity_id: p.opportunity_id ?? null,
         occurred_at: p.occurred_at ?? ctx.now.toISOString(),
-        author_member_id: ctx.m.memberId,
       })
       return typeof id === 'string'
         ? { ok: true, result: { activity_id: id } }
@@ -662,7 +741,9 @@ export const TOOLS: Tool[] = [
         stage: p.stage,
         closed_at: closing ? ctx.now.toISOString() : null,
         lost_reason: p.stage === 'lost' ? (p.lost_reason ?? '') : null,
-      }, (row) => (['won', 'lost'].includes(s(row.stage)) ? 'terminal_stage' : null))
+      }, (row) => (['won', 'lost'].includes(s(row.stage)) ? 'terminal_stage' : null), (row) =>
+        s(row.stage) === s(p.stage) &&
+        (p.stage !== 'lost' || s(row.lost_reason) === s(p.lost_reason ?? '')))
     },
   },
   {
@@ -694,7 +775,6 @@ export const TOOLS: Tool[] = [
         summary_en: p.summary_en ?? '',
         summary_fr: p.summary_fr ?? '',
         occurred_at: p.occurred_at ?? ctx.now.toISOString(),
-        logged_by_member_id: ctx.m.memberId,
       })
       return typeof id === 'string' ? { ok: true, result: { log_id: id } } : { ok: false, ...id }
     },
@@ -737,10 +817,24 @@ export const TOOLS: Tool[] = [
     },
     describe: () => ({ en: 'Start the workflow', fr: 'Lancer le flux de travail' }),
     run: async (ctx, p) => {
+      if (ctx.recovering && ctx.executionId) {
+        const { data: existing } = await ctx.m.db.from('workflow_runs').select(
+          'id, workflow_id, subject_type, subject_id',
+        ).eq(
+          'id',
+          ctx.executionId,
+        ).eq('organization_id', ctx.m.orgId).maybeSingle()
+        if (existing && s((existing as Row).workflow_id) === s(p.workflow_id) &&
+          s((existing as Row).subject_type ?? '') === s(p.subject_type ?? '') &&
+          s((existing as Row).subject_id ?? '') === s(p.subject_id ?? '')) {
+          return { ok: true, result: { workflow_run_id: ctx.executionId } }
+        }
+      }
       const { data, error } = await ctx.m.db.rpc('ops_start_workflow', {
         p_workflow: p.workflow_id,
         p_subject_type: p.subject_type ?? null,
         p_subject_id: p.subject_id ?? null,
+        p_run_id: ctx.executionId ?? null,
       })
       if (error) return { ok: false, error: 'write_failed' }
       const v = (data ?? {}) as Row
@@ -783,7 +877,6 @@ export const TOOLS: Tool[] = [
         body_en: p.body_en ?? '',
         body_fr: p.body_fr ?? '',
         decided_at: p.decided_at ?? ctx.now.toISOString().slice(0, 10),
-        author_member_id: ctx.m.memberId,
       })
       return typeof id === 'string'
         ? { ok: true, result: { decision_id: id } }
@@ -814,6 +907,7 @@ export const TOOLS: Tool[] = [
         s(p.deal_id),
         { stage: p.stage },
         (row) => (['closed', 'passed'].includes(s(row.stage)) ? 'terminal_stage' : null),
+        (row) => s(row.stage) === s(p.stage),
       ),
   },
   {
@@ -830,7 +924,9 @@ export const TOOLS: Tool[] = [
       updateOne(ctx, 'gov_filings', s(p.filing_id), {
         status: 'filed',
         filed_at: p.filed_at ?? ctx.now.toISOString().slice(0, 10),
-      }),
+      }, undefined, (row) =>
+        s(row.status) === 'filed' &&
+        s(row.filed_at).slice(0, 10) === s(p.filed_at ?? ctx.now.toISOString().slice(0, 10))),
   },
   {
     id: 'team.invite',
@@ -853,6 +949,24 @@ export const TOOLS: Tool[] = [
     }),
     run: async (ctx, p) => {
       const modules = s(p.modules).split(',').map((x) => x.trim()).filter((x) => x !== '')
+      const existingInvite = async () => {
+        const { data } = await ctx.m.db.from('org_invites').select('id, role, granted_modules')
+          .eq('organization_id', ctx.m.orgId)
+          .eq('email', s(p.email).trim().toLowerCase())
+          .is('accepted_at', null)
+          .gt('expires_at', ctx.now.toISOString())
+          .maybeSingle()
+        if (!data) return null
+        const row = data as Row
+        const rowModules = Array.isArray(row.granted_modules) ? row.granted_modules.map(String) : []
+        const sameModules = rowModules.length === modules.length &&
+          rowModules.every((x) => modules.includes(x))
+        return s(row.role) === s(p.role) && sameModules ? s(row.id) : null
+      }
+      if (ctx.recovering) {
+        const existing = await existingInvite()
+        if (existing) return { ok: true, result: { invite_id: existing, email: p.email } }
+      }
       const { data, error } = await ctx.m.db.rpc('ops_invite', {
         p_org: ctx.m.orgId,
         p_email: p.email,
@@ -862,9 +976,12 @@ export const TOOLS: Tool[] = [
       })
       if (error) return { ok: false, error: 'write_failed' }
       const v = (data ?? {}) as Row
-      return typeof v.id === 'string'
-        ? { ok: true, result: { invite_id: v.id, email: p.email } }
-        : { ok: false, error: s(v.error) || 'write_failed' }
+      if (typeof v.id === 'string') return { ok: true, result: { invite_id: v.id, email: p.email } }
+      if (ctx.recovering && s(v.error) === 'already_invited') {
+        const existing = await existingInvite()
+        if (existing) return { ok: true, result: { invite_id: existing, email: p.email } }
+      }
+      return { ok: false, error: s(v.error) || 'write_failed' }
     },
   },
 ]
@@ -964,7 +1081,8 @@ async function activatePlan(ctx: ToolCtx, planId: string): Promise<ToolResult> {
     ctx.m.orgId,
   ).maybeSingle()
   if (!plan) return { ok: false, error: 'not_found' }
-  if (!['draft', 'proposed'].includes(s((plan as Row).status))) {
+  if (!['draft', 'proposed'].includes(s((plan as Row).status)) &&
+    !(ctx.recovering && s((plan as Row).status) === 'active')) {
     return { ok: false, error: 'not_activatable' }
   }
   const { data: steps, error: se } = await ctx.m.db.from('plan_steps').select(
@@ -979,7 +1097,7 @@ async function activatePlan(ctx: ToolCtx, planId: string): Promise<ToolResult> {
     status: 'active',
     activated_at: ctx.now.toISOString(),
     activation_start: ctx.now.toISOString().slice(0, 10),
-  })
+  }, undefined, (row) => s(row.status) === 'active')
   if (!moved.ok) return moved
   return { ok: true, result: { plan_id: planId, tasks: list.length } }
 }
