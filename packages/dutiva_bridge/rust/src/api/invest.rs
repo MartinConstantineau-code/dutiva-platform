@@ -2282,7 +2282,9 @@ impl InvestCore {
         text: String,
         lang: String,
         sink: StreamSink<AssistantEvent>,
+        cancel_token: Option<String>,
     ) -> Result<(), Failure> {
+        let _cancel_guard = dutiva_core::own_transport_cancel_guard(cancel_token);
         self.0
             .assistant_own_send(thread_id.as_deref(), &text, &lang, &mut |e| {
                 sink.add(assistant_event(e)).is_ok()

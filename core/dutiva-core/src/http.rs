@@ -175,6 +175,45 @@ impl Drop for OwnTransportWorker {
 
 #[cfg(target_arch = "wasm32")]
 thread_local! {
+    static OWN_TRANSPORT_CANCEL_TOKEN: std::cell::RefCell<Option<String>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Restores the previous browser cancellation token when the streaming call
+/// ends. Binding-only transport state; no product rule uses it.
+pub struct OwnTransportCancelGuard {
+    #[cfg(target_arch = "wasm32")]
+    previous: Option<String>,
+}
+
+/// Scopes one browser worker-transport cancellation token to the current
+/// synchronous streaming call. Native transports do not use the token.
+#[doc(hidden)]
+#[must_use]
+pub fn own_transport_cancel_guard(token: Option<String>) -> OwnTransportCancelGuard {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let previous = OWN_TRANSPORT_CANCEL_TOKEN.with(|slot| slot.replace(token));
+        OwnTransportCancelGuard { previous }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        drop(token);
+        OwnTransportCancelGuard {}
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+impl Drop for OwnTransportCancelGuard {
+    fn drop(&mut self) {
+        OWN_TRANSPORT_CANCEL_TOKEN.with(|slot| {
+            slot.replace(self.previous.take());
+        });
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+thread_local! {
     static OWN_TRANSPORT: std::cell::RefCell<Option<OwnTransportWorker>> = const { std::cell::RefCell::new(None) };
     static NEXT_OWN_REQUEST_ID: std::cell::Cell<u32> = const { std::cell::Cell::new(1) };
 }
@@ -588,6 +627,9 @@ impl Client {
             "request"
         };
         set("kind", &JsValue::from_str(kind))?;
+        if let Some(token) = OWN_TRANSPORT_CANCEL_TOKEN.with(|slot| slot.borrow().clone()) {
+            set("cancelToken", &JsValue::from_str(&token))?;
+        }
         set("url", &JsValue::from_str(&req.url))?;
         set("method", &JsValue::from_str(req.method.as_str()))?;
         set("headers", headers.as_ref())?;

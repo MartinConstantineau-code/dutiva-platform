@@ -214,6 +214,7 @@ abstract class InvestCore implements RustOpaqueInterface {
     String? threadId,
     required String text,
     required String lang,
+    String? cancelToken,
   });
 
   /// What a local model proposed in one conversation, oldest first.

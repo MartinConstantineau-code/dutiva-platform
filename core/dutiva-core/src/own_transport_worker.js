@@ -1,4 +1,5 @@
 const controllers = new Map();
+const cancelledTokens = new Set();
 // Keep the worker's boundary independently bounded; the Rust caller uses
 // these same ceilings, but message fields cannot enlarge them.
 const MAX_HEADER_BYTES = 32 * 1024;
@@ -10,8 +11,12 @@ const cancelBroadcast = typeof BroadcastChannel === 'function'
   : null;
 if (cancelBroadcast) {
   cancelBroadcast.onmessage = ({data}) => {
+    if (typeof data !== 'string' || !data.startsWith('cancel:')) return;
+    const token = data.slice(7);
+    cancelledTokens.add(token);
+    if (cancelledTokens.size > 256) cancelledTokens.delete(cancelledTokens.values().next().value);
     for (const active of controllers.values()) {
-      if (active.kind === data) active.controller.abort();
+      if (active.cancelToken === token) active.controller.abort();
     }
   };
 }
@@ -51,7 +56,13 @@ self.onmessage = async ({data}) => {
         !boundedInt(data.requestLimit, MAX_REQUEST_BYTES) ||
         (data.body != null && (!(data.body instanceof Uint8Array) ||
           data.body.byteLength > data.requestLimit)) ||
-        controllers.has(requestId)) {
+        (data.cancelToken != null &&
+          (typeof data.cancelToken !== 'string' ||
+           !/^[A-Za-z0-9_-]{1,128}$/.test(data.cancelToken))) ||
+        controllers.has(requestId) ||
+        (data.cancelToken != null && cancelledTokens.has(data.cancelToken)) ||
+        (data.cancelToken != null && Array.from(controllers.values())
+          .some((active) => active.cancelToken === data.cancelToken))) {
       fail(0, 1);
       return;
     }
@@ -79,7 +90,7 @@ self.onmessage = async ({data}) => {
     }
 
     const controller = new AbortController();
-    controllers.set(requestId, {controller, kind: data.kind});
+    controllers.set(requestId, {controller, cancelToken: data.cancelToken || null});
     const timer = setTimeout(() => controller.abort(), data.timeout);
     let completed = false;
     try {

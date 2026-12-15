@@ -227,9 +227,11 @@ decoder's padding the core measured). The method is `finish`, not
 In the Flutter bridge `next_part` is the one call of `SpeechStream`
 that is not sync (it returns a `Future`): measuring a part's skew and
 copying up to a minute of PCM stay off the UI isolate. The generated
-`synthesizeWithPermitStream` carries browser stream cancellation to the
-worker transport as the generic `request` kind; native stream closure reaches
-Rust directly, and UniFFI's listener returning false stops the read. UniFFI calls
+own-model stream calls (including `synthesizeWithPermitStream` and the
+browser-own assistant sends) carry browser stream cancellation to the worker
+transport as generated per-call tokens, so one cancelled stream does not abort
+another concurrent stream; native stream closure reaches Rust directly, and
+UniFFI's listener returning false stops the read. UniFFI calls
 are all blocking, so a Kotlin or Swift client calls `next_part` off its
 main thread; the surface is the same. A part's `track` and `index` go
 back to `LipsyncLine.add_part(track, at, index)` on an exact line

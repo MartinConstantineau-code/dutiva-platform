@@ -152,6 +152,9 @@ pub mod hr_sign;
 pub mod hr_work;
 #[cfg(feature = "sync")]
 mod http;
+#[cfg(feature = "sync")]
+#[doc(hidden)]
+pub use http::{OwnTransportCancelGuard, own_transport_cancel_guard};
 #[cfg(feature = "invest")]
 pub mod invest_facade;
 #[cfg(feature = "practice")]

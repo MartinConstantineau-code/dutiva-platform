@@ -179,6 +179,7 @@ abstract class WellnessCore implements RustOpaqueInterface {
     String? threadId,
     required String text,
     required String lang,
+    String? cancelToken,
   });
 
   /// What a local model proposed in one conversation, oldest first.
@@ -447,7 +448,11 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// "Send now" (`force`). No double send: a newest page already
   /// holding the words clears the hold instead. Streams like
   /// `mira_send`.
-  Stream<MiraEvent> miraRetryUnsent({required String threadId, required bool force});
+  Stream<MiraEvent> miraRetryUnsent({
+    required String threadId,
+    required bool force,
+    String? cancelToken,
+  });
 
   /// Sends the member's message; Mira's answer arrives on the stream.
   /// Cancelling the stream stops reading (the server still saves the
@@ -456,6 +461,7 @@ abstract class WellnessCore implements RustOpaqueInterface {
     required String threadId,
     required String message,
     required String lang,
+    String? cancelToken,
   });
 
   /// As `mira_send`, with one to three photos (re-encoded on the device,
@@ -465,6 +471,7 @@ abstract class WellnessCore implements RustOpaqueInterface {
     required String message,
     required String lang,
     required List<Uint8List> photos,
+    String? cancelToken,
   });
 
   /// Takes back the member's message and what followed; its words.
@@ -827,6 +834,7 @@ abstract class WellnessCore implements RustOpaqueInterface {
     required String text,
     required String lang,
     required VoicePermit permit,
+    String? cancelToken,
   });
 
   /// Takes the member's own shared check-in down.

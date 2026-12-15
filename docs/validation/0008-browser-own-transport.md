@@ -28,10 +28,11 @@ the exact worker source in `core/dutiva-core/src/own_transport_worker.js`:
   two signed-S3 checksum/date headers, each bounded;
 - `redirect: error`, `credentials: omit`, `cache: no-store`,
   `referrerPolicy: no-referrer`, bounded request/response/header bytes and a
-  Fetch `AbortController` timeout; stream cancellation carries only the
-  operation kind over a same-origin `BroadcastChannel` (no payload, endpoint
-  or credential), and the worker aborts the matching Fetch; dropping a Rust
-  response reader early also posts the exact request identity to that worker;
+  Fetch `AbortController` timeout; stream cancellation carries only a
+  generated per-call token over a same-origin `BroadcastChannel` (no payload,
+  endpoint or credential), and the worker aborts only the matching Fetch;
+  dropping a Rust response reader early also posts the exact request identity
+  to that worker;
 - no payload, credential or endpoint logging in the transport;
 - no alternate-provider route or fallback in the transport;
 - native own-endpoint 3xx responses are normalized to transport failure, so
@@ -221,3 +222,55 @@ Post-correction evidence:
 Fixtures remain loopback-only and synthetic. The cancellation channel is
 operation-kind scoped, not individual-request scoped; concurrent same-kind
 streams in one browser context remain an explicit transport limitation.
+
+### Exact stream cancellation follow-up (2026-12-15)
+
+The prior kind-scoped cancellation fallback was reproduced as a concurrent-stream
+defect without changing the repository: the current exact-token regression was run
+against the pre-correction worker extracted from
+`e984b098e5fb3847c9f652816673e5b3bace8781`. Two active requests intentionally shared
+the `chat` kind. After the legacy `chat` broadcast, the unrelated same-kind request
+failed (`actual 1, expected 0` for its completion state) instead of finishing;
+the baseline run failed the exact-token, early-cancellation, duplicate-token and
+malformed-token cases as well (7 passed, 5 failed including the parent).
+
+Root cause: Dart stream cancellation could not name the Rust request it belonged
+to, so the bridge broadcast only an operation kind. Every concurrent same-kind
+worker-transport request in the same browser context was therefore aborted. The
+correction keeps the product-facing core API unchanged and treats cancellation as binding
+transport metadata: the generated Dart stream call creates a browser-local unique
+token, passes it through the Flutter bridge as an optional transport argument,
+and scopes it to the synchronous streaming call in the core's browser transport.
+The worker validates the token's shape, rejects duplicate active ownership, keeps
+a bounded early-cancellation set, and aborts only the Fetch whose exact token is
+broadcast. Direct request-identity cancellation remains intact. No payload,
+endpoint, permit or credential crosses the cancellation channel.
+
+Post-correction evidence:
+
+- Node worker lifecycle: 12/12 tests pass, including exact-token cancellation of
+  one active `chat` stream while another active `chat` stream completes all
+  1,638,400 fixture bytes, malformed token refusal, duplicate-token refusal and a
+  token cancelled before its request starts never reaching the network.
+- Direct embedded worker in real browsers: 25/25 checks pass in Chromium (system
+  Chrome executable) and WebKit, with zero redirect-target contacts.
+- Real Flutter/Wasm bridge in Chromium: pass. Two independent signed-in synthetic
+  Wellness cores streamed product speech concurrently; cancellation aborted the
+  target fixture write (`productCancelAborted: true`), did not abort the sibling,
+  and the sibling completed (`productSiblingCompleted: true`,
+  `productSpeechCancel: ok:48:1696:676`). The cancellation channel carried exact
+  `cancel:t...` messages and no bare `chat`, `speech` or `request` kind.
+- Real Flutter/Wasm bridge in WebKit: the same concurrent evidence passed
+  (`productSpeechCancel: ok:48:1703:676`).
+- Native clippy for the aggregate Flutter bridge and wasm preview clippy for the
+  core both pass.
+
+The harness deliberately warms extra flutter_rust_bridge workers before the
+concurrent measurement; otherwise a fresh worker can spend seconds instantiating
+the debug Wasm module and the test measures worker startup rather than
+cancellation. Fixtures remain loopback-only and synthetic. This is browser and
+worker-protocol evidence, not production or hosted-provider evidence. A
+cancellation posted before any transport worker has even subscribed to the
+same-origin channel cannot be retroactively delivered by that channel; real core
+startup prewarms the transport, and cancellation once a request is active is the
+evidence above.

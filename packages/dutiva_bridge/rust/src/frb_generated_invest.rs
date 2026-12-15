@@ -1694,6 +1694,7 @@ fn wire__crate__api__invest__InvestCore_assistant_own_send_impl(
                 crate::api::core::AssistantEvent,
                 flutter_rust_bridge::for_generated::SseCodec,
             >>::sse_decode(&mut deserializer);
+            let api_cancel_token = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -1717,6 +1718,7 @@ fn wire__crate__api__invest__InvestCore_assistant_own_send_impl(
                         api_text,
                         api_lang,
                         api_sink,
+                        api_cancel_token,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())

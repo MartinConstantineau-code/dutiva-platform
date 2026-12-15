@@ -1,7 +1,7 @@
 // The browser cannot report a closed message port back to the core's worker.
 // The transport's nested worker therefore listens on this same-origin channel;
-// cancelling a streamed own-model turn broadcasts its kind and aborts the
-// matching fetch without carrying any payload or credential.
+// cancelling one streamed turn broadcasts only that call's token and aborts
+// the matching fetch without carrying any payload or credential.
 
 import 'dart:js_interop';
 
@@ -12,8 +12,8 @@ extension type _BroadcastChannel._(JSObject _) implements JSObject {
   external void close();
 }
 
-/// Cancels the active worker-transport requests of `kind` in this browser context.
-void cancelOwnTransport(String kind) {
+/// Cancels the active worker-transport request with this exact token.
+void cancelOwnTransport(String token) {
   final channel = _BroadcastChannel('dutiva-own-transport-cancel');
-  channel.postMessage(kind.toJS);
+  channel.postMessage('cancel:$token'.toJS);
 }

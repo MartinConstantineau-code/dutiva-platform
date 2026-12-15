@@ -4006,6 +4006,7 @@ fn wire__crate__api__wellness__WellnessCore_assistant_own_send_impl(
                 crate::api::core::AssistantEvent,
                 flutter_rust_bridge::for_generated::SseCodec,
             >>::sse_decode(&mut deserializer);
+            let api_cancel_token = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -4029,6 +4030,7 @@ fn wire__crate__api__wellness__WellnessCore_assistant_own_send_impl(
                         api_text,
                         api_lang,
                         api_sink,
+                        api_cancel_token,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -7870,6 +7872,7 @@ fn wire__crate__api__wellness__WellnessCore_mira_retry_unsent_impl(
                 crate::api::wellness::MiraEvent,
                 flutter_rust_bridge::for_generated::SseCodec,
             >>::sse_decode(&mut deserializer);
+            let api_cancel_token = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -7892,6 +7895,7 @@ fn wire__crate__api__wellness__WellnessCore_mira_retry_unsent_impl(
                         api_thread_id,
                         api_force,
                         api_sink,
+                        api_cancel_token,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -7931,6 +7935,7 @@ fn wire__crate__api__wellness__WellnessCore_mira_send_impl(
                 crate::api::wellness::MiraEvent,
                 flutter_rust_bridge::for_generated::SseCodec,
             >>::sse_decode(&mut deserializer);
+            let api_cancel_token = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -7954,6 +7959,7 @@ fn wire__crate__api__wellness__WellnessCore_mira_send_impl(
                         api_message,
                         api_lang,
                         api_sink,
+                        api_cancel_token,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -7994,6 +8000,7 @@ fn wire__crate__api__wellness__WellnessCore_mira_send_with_photos_impl(
                 crate::api::wellness::MiraEvent,
                 flutter_rust_bridge::for_generated::SseCodec,
             >>::sse_decode(&mut deserializer);
+            let api_cancel_token = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -8018,6 +8025,7 @@ fn wire__crate__api__wellness__WellnessCore_mira_send_with_photos_impl(
                         api_lang,
                         api_photos,
                         api_sink,
+                        api_cancel_token,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -12973,6 +12981,7 @@ fn wire__crate__api__wellness__WellnessCore_synthesize_with_permit_stream_impl(
                 <StreamSink<Vec<u8>, flutter_rust_bridge::for_generated::SseCodec>>::sse_decode(
                     &mut deserializer,
                 );
+            let api_cancel_token = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -12997,6 +13006,7 @@ fn wire__crate__api__wellness__WellnessCore_synthesize_with_permit_stream_impl(
                             api_lang,
                             api_permit,
                             api_sink,
+                            api_cancel_token,
                         )?;
                     std::result::Result::Ok(output_ok)
                 })())

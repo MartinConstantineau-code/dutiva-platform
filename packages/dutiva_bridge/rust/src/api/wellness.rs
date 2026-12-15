@@ -1806,7 +1806,9 @@ impl WellnessCore {
         text: String,
         lang: String,
         sink: StreamSink<AssistantEvent>,
+        cancel_token: Option<String>,
     ) -> Result<(), Failure> {
+        let _cancel_guard = dutiva_core::own_transport_cancel_guard(cancel_token);
         self.0
             .assistant_own_send(thread_id.as_deref(), &text, &lang, &mut |e| {
                 sink.add(assistant_event(e)).is_ok()
@@ -2736,7 +2738,9 @@ impl WellnessCore {
         lang: String,
         permit: VoicePermit,
         sink: StreamSink<Vec<u8>>,
+        cancel_token: Option<String>,
     ) -> Result<bool, Failure> {
+        let _cancel_guard = dutiva_core::own_transport_cancel_guard(cancel_token);
         let permit = dutiva_core::voice::VoicePermit {
             permit_id: permit.permit_id,
             route: permit.route,
@@ -2976,7 +2980,9 @@ impl WellnessCore {
         message: String,
         lang: String,
         sink: StreamSink<MiraEvent>,
+        cancel_token: Option<String>,
     ) -> Result<(), Failure> {
+        let _cancel_guard = dutiva_core::own_transport_cancel_guard(cancel_token);
         self.0.mira_send(&thread_id, &message, &lang, &mut |e| {
             sink.add(mira_event(e)).is_ok()
         })?;
@@ -3055,7 +3061,9 @@ impl WellnessCore {
         lang: String,
         photos: Vec<Vec<u8>>,
         sink: StreamSink<MiraEvent>,
+        cancel_token: Option<String>,
     ) -> Result<(), Failure> {
+        let _cancel_guard = dutiva_core::own_transport_cancel_guard(cancel_token);
         self.0
             .mira_send_with_photos(&thread_id, &message, &lang, &photos, &mut |e| {
                 sink.add(mira_event(e)).is_ok()
@@ -3178,7 +3186,9 @@ impl WellnessCore {
         thread_id: String,
         force: bool,
         sink: StreamSink<MiraEvent>,
+        cancel_token: Option<String>,
     ) -> Result<MiraRetry, Failure> {
+        let _cancel_guard = dutiva_core::own_transport_cancel_guard(cancel_token);
         Ok(
             match self
                 .0

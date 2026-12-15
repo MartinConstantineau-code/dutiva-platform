@@ -439,6 +439,7 @@ abstract class RustLibWellnessApi extends BaseApi {
     String? threadId,
     required String text,
     required String lang,
+    String? cancelToken,
   });
 
   Future<List<LocalProposal>> crateApiWellnessWellnessCoreAssistantProposals({
@@ -772,6 +773,7 @@ abstract class RustLibWellnessApi extends BaseApi {
     required WellnessCore that,
     required String threadId,
     required bool force,
+    String? cancelToken,
   });
 
   Stream<MiraEvent> crateApiWellnessWellnessCoreMiraSend({
@@ -779,6 +781,7 @@ abstract class RustLibWellnessApi extends BaseApi {
     required String threadId,
     required String message,
     required String lang,
+    String? cancelToken,
   });
 
   Stream<MiraEvent> crateApiWellnessWellnessCoreMiraSendWithPhotos({
@@ -787,6 +790,7 @@ abstract class RustLibWellnessApi extends BaseApi {
     required String message,
     required String lang,
     required List<Uint8List> photos,
+    String? cancelToken,
   });
 
   Future<String> crateApiWellnessWellnessCoreMiraTakeBack({
@@ -1267,6 +1271,7 @@ abstract class RustLibWellnessApi extends BaseApi {
     required String text,
     required String lang,
     required VoicePermit permit,
+    String? cancelToken,
   });
 
   Future<void> crateApiWellnessWellnessCoreTakeDownCheckin({
@@ -3642,7 +3647,9 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
     String? threadId,
     required String text,
     required String lang,
+    String? cancelToken,
   }) {
+    cancelToken ??= nextOwnTransportCancelToken();
     final sink = RustStreamSink<AssistantEvent>();
     unawaited(
       handler.executeNormal(
@@ -3657,21 +3664,22 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             sse_encode_String(text, serializer);
             sse_encode_String(lang, serializer);
             sse_encode_StreamSink_assistant_event_Sse(sink, serializer);
+            sse_encode_opt_String(cancelToken, serializer);
             pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 78, port: port_);
           },
           codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
           constMeta: kCrateApiWellnessWellnessCoreAssistantOwnSendConstMeta,
-          argValues: [that, threadId, text, lang, sink],
+          argValues: [that, threadId, text, lang, sink, cancelToken],
           apiImpl: this,
         ),
       ),
     );
-    return withOwnTransportCancellation(sink.stream, 'chat');
+    return withOwnTransportCancellation(sink.stream, cancelToken);
   }
 
   TaskConstMeta get kCrateApiWellnessWellnessCoreAssistantOwnSendConstMeta => const TaskConstMeta(
     debugName: "WellnessCore_assistant_own_send",
-    argNames: ["that", "threadId", "text", "lang", "sink"],
+    argNames: ["that", "threadId", "text", "lang", "sink", "cancelToken"],
   );
 
   @override
@@ -5746,7 +5754,9 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
     required WellnessCore that,
     required String threadId,
     required bool force,
+    String? cancelToken,
   }) {
+    cancelToken ??= nextOwnTransportCancelToken();
     final sink = RustStreamSink<MiraEvent>();
     unawaited(
       handler.executeNormal(
@@ -5760,6 +5770,7 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             sse_encode_String(threadId, serializer);
             sse_encode_bool(force, serializer);
             sse_encode_StreamSink_mira_event_Sse(sink, serializer);
+            sse_encode_opt_String(cancelToken, serializer);
             pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 151, port: port_);
           },
           codec: SseCodec(
@@ -5767,17 +5778,17 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             decodeErrorData: sse_decode_failure,
           ),
           constMeta: kCrateApiWellnessWellnessCoreMiraRetryUnsentConstMeta,
-          argValues: [that, threadId, force, sink],
+          argValues: [that, threadId, force, sink, cancelToken],
           apiImpl: this,
         ),
       ),
     );
-    return withOwnTransportCancellation(sink.stream, 'chat');
+    return withOwnTransportCancellation(sink.stream, cancelToken);
   }
 
   TaskConstMeta get kCrateApiWellnessWellnessCoreMiraRetryUnsentConstMeta => const TaskConstMeta(
     debugName: "WellnessCore_mira_retry_unsent",
-    argNames: ["that", "threadId", "force", "sink"],
+    argNames: ["that", "threadId", "force", "sink", "cancelToken"],
   );
 
   @override
@@ -5786,7 +5797,9 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
     required String threadId,
     required String message,
     required String lang,
+    String? cancelToken,
   }) {
+    cancelToken ??= nextOwnTransportCancelToken();
     final sink = RustStreamSink<MiraEvent>();
     unawaited(
       handler.executeNormal(
@@ -5801,21 +5814,22 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             sse_encode_String(message, serializer);
             sse_encode_String(lang, serializer);
             sse_encode_StreamSink_mira_event_Sse(sink, serializer);
+            sse_encode_opt_String(cancelToken, serializer);
             pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 152, port: port_);
           },
           codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
           constMeta: kCrateApiWellnessWellnessCoreMiraSendConstMeta,
-          argValues: [that, threadId, message, lang, sink],
+          argValues: [that, threadId, message, lang, sink, cancelToken],
           apiImpl: this,
         ),
       ),
     );
-    return withOwnTransportCancellation(sink.stream, 'chat');
+    return withOwnTransportCancellation(sink.stream, cancelToken);
   }
 
   TaskConstMeta get kCrateApiWellnessWellnessCoreMiraSendConstMeta => const TaskConstMeta(
     debugName: "WellnessCore_mira_send",
-    argNames: ["that", "threadId", "message", "lang", "sink"],
+    argNames: ["that", "threadId", "message", "lang", "sink", "cancelToken"],
   );
 
   @override
@@ -5825,7 +5839,9 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
     required String message,
     required String lang,
     required List<Uint8List> photos,
+    String? cancelToken,
   }) {
+    cancelToken ??= nextOwnTransportCancelToken();
     final sink = RustStreamSink<MiraEvent>();
     unawaited(
       handler.executeNormal(
@@ -5841,21 +5857,22 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             sse_encode_String(lang, serializer);
             sse_encode_list_list_prim_u_8_strict(photos, serializer);
             sse_encode_StreamSink_mira_event_Sse(sink, serializer);
+            sse_encode_opt_String(cancelToken, serializer);
             pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 153, port: port_);
           },
           codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
           constMeta: kCrateApiWellnessWellnessCoreMiraSendWithPhotosConstMeta,
-          argValues: [that, threadId, message, lang, photos, sink],
+          argValues: [that, threadId, message, lang, photos, sink, cancelToken],
           apiImpl: this,
         ),
       ),
     );
-    return withOwnTransportCancellation(sink.stream, 'chat');
+    return withOwnTransportCancellation(sink.stream, cancelToken);
   }
 
   TaskConstMeta get kCrateApiWellnessWellnessCoreMiraSendWithPhotosConstMeta => const TaskConstMeta(
     debugName: "WellnessCore_mira_send_with_photos",
-    argNames: ["that", "threadId", "message", "lang", "photos", "sink"],
+    argNames: ["that", "threadId", "message", "lang", "photos", "sink", "cancelToken"],
   );
 
   @override
@@ -8625,7 +8642,9 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
     required String text,
     required String lang,
     required VoicePermit permit,
+    String? cancelToken,
   }) {
+    cancelToken ??= nextOwnTransportCancelToken();
     final sink = RustStreamSink<Uint8List>();
     unawaited(
       handler.executeNormal(
@@ -8640,22 +8659,23 @@ class RustLibWellnessApiImpl extends RustLibWellnessApiImplPlatform implements R
             sse_encode_String(lang, serializer);
             sse_encode_box_autoadd_voice_permit(permit, serializer);
             sse_encode_StreamSink_list_prim_u_8_strict_Sse(sink, serializer);
+            sse_encode_opt_String(cancelToken, serializer);
             pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 246, port: port_);
           },
           codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: sse_decode_failure),
           constMeta: kCrateApiWellnessWellnessCoreSynthesizeWithPermitStreamConstMeta,
-          argValues: [that, text, lang, permit, sink],
+          argValues: [that, text, lang, permit, sink, cancelToken],
           apiImpl: this,
         ),
       ),
     );
-    return withOwnTransportCancellation(sink.stream, 'request');
+    return withOwnTransportCancellation(sink.stream, cancelToken);
   }
 
   TaskConstMeta get kCrateApiWellnessWellnessCoreSynthesizeWithPermitStreamConstMeta =>
       const TaskConstMeta(
         debugName: "WellnessCore_synthesize_with_permit_stream",
-        argNames: ["that", "text", "lang", "permit", "sink"],
+        argNames: ["that", "text", "lang", "permit", "sink", "cancelToken"],
       );
 
   @override
@@ -17635,11 +17655,13 @@ class WellnessCoreImpl extends RustOpaque implements WellnessCore {
     String? threadId,
     required String text,
     required String lang,
+    String? cancelToken,
   }) => RustLibWellness.instance.api.crateApiWellnessWellnessCoreAssistantOwnSend(
     that: this,
     threadId: threadId,
     text: text,
     lang: lang,
+    cancelToken: cancelToken,
   );
 
   /// What a local model proposed in one conversation, oldest first.
@@ -18056,12 +18078,16 @@ class WellnessCoreImpl extends RustOpaque implements WellnessCore {
   /// "Send now" (`force`). No double send: a newest page already
   /// holding the words clears the hold instead. Streams like
   /// `mira_send`.
-  Stream<MiraEvent> miraRetryUnsent({required String threadId, required bool force}) =>
-      RustLibWellness.instance.api.crateApiWellnessWellnessCoreMiraRetryUnsent(
-        that: this,
-        threadId: threadId,
-        force: force,
-      );
+  Stream<MiraEvent> miraRetryUnsent({
+    required String threadId,
+    required bool force,
+    String? cancelToken,
+  }) => RustLibWellness.instance.api.crateApiWellnessWellnessCoreMiraRetryUnsent(
+    that: this,
+    threadId: threadId,
+    force: force,
+    cancelToken: cancelToken,
+  );
 
   /// Sends the member's message; Mira's answer arrives on the stream.
   /// Cancelling the stream stops reading (the server still saves the
@@ -18070,11 +18096,13 @@ class WellnessCoreImpl extends RustOpaque implements WellnessCore {
     required String threadId,
     required String message,
     required String lang,
+    String? cancelToken,
   }) => RustLibWellness.instance.api.crateApiWellnessWellnessCoreMiraSend(
     that: this,
     threadId: threadId,
     message: message,
     lang: lang,
+    cancelToken: cancelToken,
   );
 
   /// As `mira_send`, with one to three photos (re-encoded on the device,
@@ -18084,12 +18112,14 @@ class WellnessCoreImpl extends RustOpaque implements WellnessCore {
     required String message,
     required String lang,
     required List<Uint8List> photos,
+    String? cancelToken,
   }) => RustLibWellness.instance.api.crateApiWellnessWellnessCoreMiraSendWithPhotos(
     that: this,
     threadId: threadId,
     message: message,
     lang: lang,
     photos: photos,
+    cancelToken: cancelToken,
   );
 
   /// Takes back the member's message and what followed; its words.
@@ -18686,11 +18716,13 @@ class WellnessCoreImpl extends RustOpaque implements WellnessCore {
     required String text,
     required String lang,
     required VoicePermit permit,
+    String? cancelToken,
   }) => RustLibWellness.instance.api.crateApiWellnessWellnessCoreSynthesizeWithPermitStream(
     that: this,
     text: text,
     lang: lang,
     permit: permit,
+    cancelToken: cancelToken,
   );
 
   /// Takes the member's own shared check-in down.

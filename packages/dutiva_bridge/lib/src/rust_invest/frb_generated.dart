@@ -226,6 +226,7 @@ abstract class RustLibInvestApi extends BaseApi {
     String? threadId,
     required String text,
     required String lang,
+    String? cancelToken,
   });
 
   Future<List<LocalProposal>> crateApiInvestInvestCoreAssistantProposals({
@@ -1661,7 +1662,9 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
     String? threadId,
     required String text,
     required String lang,
+    String? cancelToken,
   }) {
+    cancelToken ??= nextOwnTransportCancelToken();
     final sink = RustStreamSink<AssistantEvent>();
     unawaited(
       handler.executeNormal(
@@ -1676,21 +1679,22 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
             sse_encode_String(text, serializer);
             sse_encode_String(lang, serializer);
             sse_encode_StreamSink_assistant_event_Sse(sink, serializer);
+            sse_encode_opt_String(cancelToken, serializer);
             pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 31, port: port_);
           },
           codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
           constMeta: kCrateApiInvestInvestCoreAssistantOwnSendConstMeta,
-          argValues: [that, threadId, text, lang, sink],
+          argValues: [that, threadId, text, lang, sink, cancelToken],
           apiImpl: this,
         ),
       ),
     );
-    return withOwnTransportCancellation(sink.stream, 'chat');
+    return withOwnTransportCancellation(sink.stream, cancelToken);
   }
 
   TaskConstMeta get kCrateApiInvestInvestCoreAssistantOwnSendConstMeta => const TaskConstMeta(
     debugName: "InvestCore_assistant_own_send",
-    argNames: ["that", "threadId", "text", "lang", "sink"],
+    argNames: ["that", "threadId", "text", "lang", "sink", "cancelToken"],
   );
 
   @override
@@ -12642,11 +12646,13 @@ class InvestCoreImpl extends RustOpaque implements InvestCore {
     String? threadId,
     required String text,
     required String lang,
+    String? cancelToken,
   }) => RustLibInvest.instance.api.crateApiInvestInvestCoreAssistantOwnSend(
     that: this,
     threadId: threadId,
     text: text,
     lang: lang,
+    cancelToken: cancelToken,
   );
 
   /// What a local model proposed in one conversation, oldest first.
