@@ -9,6 +9,11 @@ backend migration chain as `backends/sentinel/supabase/migrations/0015` through
 SQL copies were removed deliberately; do not reintroduce a second source of
 truth.
 
+`managed_enrollment_rotation_proof.mjs` is the independent Node fixture for
+rotation: it verifies the canonical V1 envelope, invitation-token digest, both
+public-key fingerprints and both Ed25519 signatures against the same fixed
+cross-runtime vector as the Deno endpoint. It performs no authority decision.
+
 Current database boundary, still inert:
 
 - administrator-created ten-minute enrollment invitations persist only a
@@ -34,8 +39,12 @@ Current database boundary, still inert:
   distributed fixed-minute defensive ceilings in separate enrollment, command
   and receipt buckets, not production rollout budgets or WAF policy;
 - proof-bound enrollment renewal now has immutable evidence, atomic lifetime
-  extension and exact-retry reconciliation through the enrollment verifier. It
-  is identity maintenance only, not rotation, recovery, dispatch or execution.
+  extension and exact-retry reconciliation through the enrollment verifier;
+- administrator-authorized enrollment-key rotation now has one-use digested
+  invitations, dual old/new-key canonical proofs, immutable evidence, atomic
+  key replacement and exact-retry reconciliation through the same verifier.
+  Rotation preserves enrollment identity only; it is not recovery from
+  compromise, cancellation, offboarding, dispatch or execution.
 
 Disposable PostgreSQL 18 validation passed the complete migration chain, the
 final managed-authority tests, and an eight-session one-use invitation race
@@ -63,9 +72,9 @@ Before any deployed enrollment endpoint or dispatch path:
    defensive ceilings, not production deployment evidence;
 2. provision and rotate the dedicated verifier JWT/credential; the broad
    service role already has no consumption grant;
-3. complete device provisioning hardening, key rotation, cancellation,
-   recovery and offboarding; proof-bound renewal is only the first validated
-   lifecycle prerequisite;
+3. complete device provisioning hardening, cancellation, recovery and
+   offboarding; proof-bound renewal and administrator-authorized rotation are
+   validated non-deployed lifecycle prerequisites only;
 4. define and evidence production per-capability policy schemas; migration
    0029's immutable registry and disposable laboratory format are inert
    prerequisites, not production firewall semantics or executable authority;

@@ -25,16 +25,17 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0031): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0032): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
 host-firewall laboratory loopback-drop format, authenticated approval and
 withdrawal, revocation records, a review-only reservation, a
 customer-controlled emergency stop, tenant-scoped signer trust anchors,
-proof-bound enrollment-renewal evidence, command reservations and immutable
-receipt evidence. Separate no-login enrollment, command and receipt verifier
-roles keep proof-bearing enrollment/renewal, command admission/signer lookup
+proof-bound enrollment-renewal evidence, administrator-authorized dual-key
+rotation invitations/evidence, command reservations and immutable receipt
+evidence. Separate no-login enrollment, command and receipt verifier
+roles keep proof-bearing enrollment/renewal/rotation, command admission/signer lookup
 and receipt device-key lookup/evidence recording apart. Command
 admission is atomic, one per approved plan, capped at the protocol reference's
 five-minute lifetime, constrained to the canonical envelope's whole-second
@@ -52,14 +53,15 @@ those authority tables, consume proof-bearing invitations, admit commands or
 record receipts.
 
 The source tree also has non-deployed verifier endpoint implementations for
-enrollment, enrollment renewal, internal command admission and device receipt
-evidence, with separate no-login verifier database roles. SQL does not verify
+enrollment, enrollment renewal, administrator-authorized key rotation,
+internal command admission and device receipt evidence, with separate no-login
+verifier database roles. SQL does not verify
 Ed25519: those endpoints validate the canonical envelopes before calling the
 database. The verifier endpoints also have database-backed distributed fixed-minute
 defensive ceilings behind their instance-local prefilters. They remain inert
 prerequisites, not production integration: there is no deployed verifier
-credential/JWT, production provisioning or rotation path, production
-edge/WAF/rate-budget policy, device rotation/cancellation/recovery/offboarding
+credential/JWT, production credential provisioning or rotation path,
+production edge/WAF/rate-budget policy, device cancellation/recovery/offboarding
 beyond administrative withdrawal, production per-capability parameter schemas
 or validation, dispatch service, device executor, native adapter, production
 operation schema, production migration or permission to change a client

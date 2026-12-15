@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Against a disposable database already migrated by sentinel_test.sql: race
-# managed enrollment consumption and grant revocation/plan creation in real
-# concurrent PostgreSQL sessions. No managed execution is involved.
+# managed enrollment consumption, command/receipt authority, enrollment
+# renewal, key rotation and grant revocation/plan creation in real concurrent
+# PostgreSQL sessions. No managed execution is involved.
 set -euo pipefail
 
 tmp=$(mktemp -d)
@@ -220,6 +221,42 @@ renewal_unique=$(cat "$tmp"/renewal-{1,2,3,4,5,6,7,8} 2>/dev/null | sort -u | gr
 renewal_rows=$(psql -qAtc "select count(*) from public.sentinel_managed_enrollment_renewals where organization_id='$org' and enrollment_id='$enrollment' and id='$renewal_id'")
 if [ "$renewal_outcomes" != "8" ] || [ "$renewal_unique" != "1" ] || [ "$renewal_rows" != "1" ]; then
   echo "managed renewal race failed: $renewal_outcomes outcomes, $renewal_unique unique, $renewal_rows rows" >&2
+  exit 1
+fi
+
+# Eight independent sessions race one exact administrator-authorized key
+# rotation. Every session reconciles the same outcome; the key changes once.
+rotation_invite_json=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_invite_rotation('$org','$asset','$enrollment')" | tail -1)
+rotation_invitation=$(printf '%s' "$rotation_invite_json" | sed -n 's/.*"invitation": "\([^"]*\)".*/\1/p')
+rotation_token=$(printf '%s' "$rotation_invite_json" | sed -n 's/.*"token": "\([^"]*\)".*/\1/p')
+if [ -z "$rotation_invitation" ] || [ -z "$rotation_token" ]; then
+  echo "managed race fixture could not create its rotation invitation" >&2
+  exit 1
+fi
+rotation_token_digest=$(printf '%s' "$rotation_token" | sha256sum | cut -d' ' -f1)
+old_public=$(psql -qAtc "select public_key_hex from public.sentinel_managed_enrollments where id='$enrollment'")
+old_fingerprint=$(psql -qAtc "select key_fingerprint from public.sentinel_managed_enrollments where id='$enrollment'")
+new_public=$(printf '%064x' 701)
+new_fingerprint=$(psql -qAt -c "select encode(extensions.digest(decode('$new_public','hex'),'sha256'),'hex')")
+rotation_id=$(cat /proc/sys/kernel/random/uuid)
+rotation_digest=$(printf '%064x' 702)
+rotation_issued=$(psql -qAtc "select pg_catalog.date_trunc('second',now())")
+rotation_expires=$(psql -qAtc "select pg_catalog.date_trunc('second',now())+interval '240 seconds'")
+for i in 1 2 3 4 5 6 7 8; do
+  psql -qAt -c "select coalesce(public.sentinel_managed_rotate_enrollment_key('$org','$asset','$enrollment','$rotation_invitation','$rotation_id','$old_fingerprint','$new_fingerprint','$old_public','$new_public','$rotation_digest','$rotation_token_digest','$(printf '%0128x' 4)','$(printf '%0128x' 5)','$rotation_issued','$rotation_expires')::text,'')"     >"$tmp/rotation-$i" 2>"$tmp/rotation-$i.err" &
+done
+wait
+if grep -h . "$tmp"/rotation-{1,2,3,4,5,6,7,8}.err >/dev/null 2>&1; then
+  echo "managed rotation race produced PostgreSQL errors" >&2
+  cat "$tmp"/rotation-{1,2,3,4,5,6,7,8}.err >&2
+  exit 1
+fi
+rotation_outcomes=$(cat "$tmp"/rotation-{1,2,3,4,5,6,7,8} 2>/dev/null | grep -c '"rotation"' || true)
+rotation_unique=$(cat "$tmp"/rotation-{1,2,3,4,5,6,7,8} 2>/dev/null | sort -u | grep -c '"rotation"' || true)
+rotation_rows=$(psql -qAtc "select count(*) from public.sentinel_managed_enrollment_key_rotations where organization_id='$org' and enrollment_id='$enrollment' and id='$rotation_id'")
+current_key=$(psql -qAtc "select key_fingerprint from public.sentinel_managed_enrollments where id='$enrollment'")
+if [ "$rotation_outcomes" != "8" ] || [ "$rotation_unique" != "1" ] || [ "$rotation_rows" != "1" ] || [ "$current_key" != "$new_fingerprint" ]; then
+  echo "managed rotation race failed: $rotation_outcomes outcomes, $rotation_unique unique, $rotation_rows rows, key $current_key" >&2
   exit 1
 fi
 

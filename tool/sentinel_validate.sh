@@ -15,6 +15,7 @@ case "${1:-local}" in
       "$tool/sentinel_health_contract.test.mjs" \
       "$tool/sentinel_backend_candidate/managed_enrollment_proof.test.mjs" \
       "$tool/sentinel_backend_candidate/managed_enrollment_renewal_proof.test.mjs" \
+      "$tool/sentinel_backend_candidate/managed_enrollment_rotation_proof.test.mjs" \
       "$tool/sentinel_backend_candidate/managed_enrollment_service.test.mjs"
     ;;
   rust)

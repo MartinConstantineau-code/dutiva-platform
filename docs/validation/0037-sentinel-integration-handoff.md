@@ -458,9 +458,66 @@ enrolled a real proof-bearing device through the existing endpoint, renewed it
 with first `200`, reconciled four concurrent exact retries to identical
 responses and one row, returned `422` for tampered/wrong-key/expired proofs,
 kept exact retry `200` after revocation and refused a new post-revocation
-proof with `422`. Device rotation, cancellation, recovery, offboarding beyond
+proof with `422`. Device cancellation, recovery, offboarding beyond
 the existing administrative withdrawal, deployment, credential provisioning,
 dispatch and execution remain absent.
+
+### 2026-12-15 administrator-authorized enrollment-key rotation prerequisite
+
+A pre-fix probe reproduced the missing boundary: neither rotation-invitation
+nor rotation-commit RPC existed (`rotation_invite_rpc_exists: f`,
+`rotation_commit_rpc_exists: f`), the rotation evidence relation was absent,
+and active enrollments had no administrator-authorized way to replace a device
+key while preserving the enrollment identity. Without that boundary, routine
+key replacement would force a new enrollment and break the authority chain, or
+worse encourage reuse of a retired key.
+
+Migration 0032 adds digested one-use rotation invitations and immutable
+`sentinel_managed_enrollment_key_rotations` evidence. Only an authenticated
+owner/admin can request an invitation for a current enrollment; requesting a
+replacement withdraws prior outstanding invitations, and enrollment withdrawal
+also withdraws them. The non-deployed
+`sentinel-managed-enrollment-rotation` endpoint verifies the canonical ASCII
+LF-delimited `DUTIVA-SENTINEL-ENROLLMENT-ROTATION-V1` envelope over rotation,
+tenant, asset, enrollment, invitation, old/new key fingerprints, invitation
+token digest and integer timestamps. It requires a positive whole-second
+lifetime no longer than five minutes, validates the plaintext invitation token
+only as a digest, binds both public keys to their fingerprints and verifies
+both the current/old-key and replacement/new-key Ed25519 signatures before
+calling SQL through the enrollment verifier principal.
+
+SQL remains the stateful authority. It compares the current enrollment key,
+invitation digest and exact immutable facts; enforces first-use proof and
+invitation freshness; revalidates organization, asset, enrollment, revocation
+and issuer administrator state; refuses key reuse from active enrollments or
+rotation history; consumes the invitation; installs the replacement key; and
+stores evidence in one transaction. Exact already recorded retries reconcile
+without rotating twice, even after proof expiry or later enrollment
+revocation, while conflicting reuse and retired-key reintroduction are never
+success. Rotation preserves enrollment identity only: it is not compromise
+recovery, cancellation, offboarding, dispatch, execution or data access.
+
+Disposable PostgreSQL 18 regressions pass for least privilege, wrong token,
+wrong current key, future proof, admission, exact retry, immutable evidence,
+conflicting rotation identity, retired-key reintroduction, exact retry after
+proof expiry, never-admitted expired proof, exact reconciliation after
+enrollment withdrawal and withdrawal of outstanding invitations. An
+eight-session exact-rotation race produced eight identical outcomes, one row
+and the replacement current key. Deno and Node share the fixed cross-runtime
+vector (`rotationDigest`
+`003bbc9f9b720b16f569e9958cbdb478d68dbdf37f8ac273e83bb58eebc52b23`) and cover
+token/key/signature/field substitution, malformed shape, oversized lifetime
+and freshness boundaries. Live disposable PostgreSQL 18 + PostgREST 14.1 +
+actual Deno validation enrolled a real seed-12 device, rotated it to seed-13
+with first `200`, reconciled four concurrent exact retries, refused tampered,
+wrong-token, wrong-key and rotate-back requests with `422`, kept exact retry
+`200` after revocation, refused a new post-revocation rotation with `422`,
+and stored exactly one rotation. A subsequent canonical renewal signed by
+the replacement seed-13 key returned `200` and stored one renewal, confirming
+that rotation preserves the enrollment's identity-maintenance chain. Device
+cancellation, compromise recovery, offboarding beyond administrative
+withdrawal, deployment, credential provisioning/rotation, dispatch and
+execution remain absent.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -564,13 +621,14 @@ The following are blockers, not future optional polish:
 1. The source-tree verifier endpoints now have bounded parsing/proof or
    secret checks, instance-local prefilters, database-backed distributed
    fixed-minute defensive ceilings and dedicated database principals validated
-   against disposable PostgreSQL/PostgREST; enrollment also verifies the exact
-   V2 proof. Before any
+   against disposable PostgreSQL/PostgREST; enrollment, renewal and rotation
+   verify their exact canonical proofs. Before any
    real deployment still required: verified TLS transport and deployment
    configuration, production credential provisioning/rotation, a reviewed
    production edge/WAF/rate-budget policy and the remaining device lifecycle:
-   provisioning hardening, rotation, cancellation, recovery and offboarding.
-   Proof-bound renewal now exists only as a validated non-deployed prerequisite.
+   provisioning hardening, cancellation, recovery and offboarding.
+   Proof-bound renewal and administrator-authorized rotation now exist only as
+   validated non-deployed prerequisites.
    The broad service role has no proof-trusting consumption grant; keep it that
    way. Keep private keys on the device.
 2. Define and evidence production per-capability policy schemas before any

@@ -16,8 +16,9 @@ select pg_temp.eq((select count(*)::int from pg_class c join pg_namespace n
     'sentinel_managed_approval_withdrawals','sentinel_managed_review_reservations',
     'sentinel_managed_invitations','sentinel_managed_commands',
     'sentinel_managed_command_receipts','sentinel_managed_signer_keys',
-    'sentinel_managed_verifier_rate_windows','sentinel_managed_enrollment_renewals')
-  and c.relrowsecurity), 14, 'every managed table enables row security');
+    'sentinel_managed_verifier_rate_windows','sentinel_managed_enrollment_renewals',
+    'sentinel_managed_rotation_invitations','sentinel_managed_enrollment_key_rotations')
+  and c.relrowsecurity), 16, 'every managed table enables row security');
 
 select pg_temp.eq((select count(*)::int from pg_class c join pg_namespace n
   on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'
@@ -77,6 +78,31 @@ select pg_temp.eq(has_function_privilege('authenticated',
 select pg_temp.eq(has_function_privilege('service_role',
   'public.sentinel_managed_renew_enrollment(uuid,uuid,uuid,uuid,text,text,text,timestamptz,timestamptz)','execute'), false,
   'the broad service role cannot call the proof-trusting renewal boundary');
+select pg_temp.eq(has_table_privilege('sentinel_enrollment_verifier','public.sentinel_managed_rotation_invitations','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the enrollment verifier has no rotation-invitation table privileges');
+select pg_temp.eq(has_table_privilege('sentinel_enrollment_verifier','public.sentinel_managed_enrollment_key_rotations','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the enrollment verifier has no rotation-evidence table privileges');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_invite_rotation(uuid,uuid,uuid)','execute'), true,
+  'an authenticated admin may request a rotation invitation');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_invite_rotation(uuid,uuid,uuid)','execute'), false,
+  'the broad service role cannot request rotation invitations');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_managed_rotate_enrollment_key(uuid,uuid,uuid,uuid,uuid,text,text,text,text,text,text,text,text,timestamptz,timestamptz)','execute'), true,
+  'the enrollment verifier can use the guarded rotation boundary');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_managed_rotate_enrollment_key(uuid,uuid,uuid,uuid,uuid,text,text,text,text,text,text,text,text,timestamptz,timestamptz)','execute'), false,
+  'the command verifier cannot rotate enrollment keys');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_managed_rotate_enrollment_key(uuid,uuid,uuid,uuid,uuid,text,text,text,text,text,text,text,text,timestamptz,timestamptz)','execute'), false,
+  'the receipt verifier cannot rotate enrollment keys');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_rotate_enrollment_key(uuid,uuid,uuid,uuid,uuid,text,text,text,text,text,text,text,text,timestamptz,timestamptz)','execute'), false,
+  'a member cannot call the proof-trusting rotation boundary');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_rotate_enrollment_key(uuid,uuid,uuid,uuid,uuid,text,text,text,text,text,text,text,text,timestamptz,timestamptz)','execute'), false,
+  'the broad service role cannot call the proof-trusting rotation boundary');
 select pg_temp.eq(has_function_privilege('authenticated',
   'public.sentinel_managed_create_plan(uuid,uuid,uuid,uuid,text,text,timestamptz)','execute'), true,
   'an authenticated grantee may create a parameter-bearing plan');
@@ -398,6 +424,129 @@ select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'ma
   repeat('a',64),repeat('b',128),
   :'expired_renewal_issued_at'::timestamptz,:'expired_renewal_expires_at'::timestamptz), null::jsonb,
   'a never-admitted expired renewal proof is refused');
+
+-- ── Administrator-authorized enrollment-key rotation ───────────────────────
+-- SQL exercises shaped proof facts after verifier validation. The endpoint,
+-- not PostgreSQL, checks both Ed25519 signatures over the canonical envelope.
+set role authenticated;
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(public.sentinel_managed_invite_rotation(:'maple',:'host',:'managed_enrollment'),
+  null::jsonb, 'an ordinary member cannot request a rotation invitation');
+select pg_temp.as_user(:'eve');
+select pg_temp.eq(public.sentinel_managed_invite_rotation(:'maple',:'host',:'managed_enrollment'),
+  null::jsonb, 'a foreign caller cannot request a rotation invitation');
+select pg_temp.as_user(:'ada');
+with i as (select public.sentinel_managed_invite_rotation(:'maple',:'host',:'managed_enrollment') j)
+select j->>'invitation' as rotation_invitation,
+  encode(extensions.digest(convert_to(j->>'token','UTF8'),'sha256'),'hex') as rotation_token_digest
+  from i \gset
+reset role;
+select pg_temp.as_user('');
+select encode(extensions.digest(decode(repeat('a',64),'hex'),'sha256'),'hex') as rotation_old_key_fingerprint,
+  encode(extensions.digest(decode(repeat('b',64),'hex'),'sha256'),'hex') as rotation_new_key_fingerprint,
+  date_trunc('second',clock_timestamp()) as rotation_issued_at,
+  date_trunc('second',clock_timestamp())+interval '240 seconds' as rotation_expires_at \gset
+select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
+  :'rotation_invitation','00000000-0000-0000-0000-000000000501',
+  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
+  repeat('1',64),repeat('0',64),repeat('2',128),repeat('3',128),
+  :'rotation_issued_at'::timestamptz,:'rotation_expires_at'::timestamptz), null::jsonb,
+  'the wrong rotation invitation secret is refused');
+select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
+  :'rotation_invitation','00000000-0000-0000-0000-000000000501',
+  repeat('0',64),:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
+  repeat('1',64),:'rotation_token_digest',repeat('2',128),repeat('3',128),
+  :'rotation_issued_at'::timestamptz,:'rotation_expires_at'::timestamptz), null::jsonb,
+  'a rotation whose old key is not current is refused');
+select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
+  :'rotation_invitation','00000000-0000-0000-0000-000000000501',
+  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
+  repeat('1',64),:'rotation_token_digest',repeat('2',128),repeat('3',128),
+  date_trunc('second',clock_timestamp())+interval '60 seconds',date_trunc('second',clock_timestamp())+interval '120 seconds'), null::jsonb,
+  'a rotation proof issued in the future is refused');
+select public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
+  :'rotation_invitation','00000000-0000-0000-0000-000000000501',
+  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
+  repeat('1',64),:'rotation_token_digest',repeat('2',128),repeat('3',128),
+  :'rotation_issued_at'::timestamptz,:'rotation_expires_at'::timestamptz)
+  as managed_rotation_result \gset
+select pg_temp.eq((:'managed_rotation_result')::jsonb->>'rotation','00000000-0000-0000-0000-000000000501',
+  'an administrator-authorized current-key rotation is admitted');
+select pg_temp.eq((select public_key_hex from public.sentinel_managed_enrollments where id=:'managed_enrollment'),
+  repeat('b',64), 'rotation atomically installs the new public key');
+select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
+  :'rotation_invitation','00000000-0000-0000-0000-000000000501',
+  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
+  repeat('1',64),:'rotation_token_digest',repeat('2',128),repeat('3',128),
+  :'rotation_issued_at'::timestamptz,:'rotation_expires_at'::timestamptz),
+  (:'managed_rotation_result')::jsonb,
+  'an exact rotation retry reconciles without rotating twice');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_enrollment_key_rotations
+  where organization_id=:'maple' and enrollment_id=:'managed_enrollment'), 1,
+  'the exact rotation retry stores one immutable fact');
+select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
+  :'rotation_invitation','00000000-0000-0000-0000-000000000501',
+  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
+  repeat('4',64),:'rotation_token_digest',repeat('2',128),repeat('3',128),
+  :'rotation_issued_at'::timestamptz,:'rotation_expires_at'::timestamptz), null::jsonb,
+  'the same rotation identity cannot be reused with conflicting facts');
+
+set role authenticated;
+select pg_temp.as_user(:'ada');
+with i as (select public.sentinel_managed_invite_rotation(:'maple',:'host',:'managed_enrollment') j)
+select j->>'invitation' as rotation_back_invitation,
+  encode(extensions.digest(convert_to(j->>'token','UTF8'),'sha256'),'hex') as rotation_back_token_digest
+  from i \gset
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
+  :'rotation_back_invitation','00000000-0000-0000-0000-000000000502',
+  :'rotation_new_key_fingerprint',:'rotation_old_key_fingerprint',repeat('b',64),repeat('a',64),
+  repeat('5',64),:'rotation_back_token_digest',repeat('6',128),repeat('7',128),
+  :'rotation_issued_at'::timestamptz,:'rotation_expires_at'::timestamptz), null::jsonb,
+  'a retired enrollment key cannot be reintroduced');
+select pg_temp.eq((select key_fingerprint from public.sentinel_managed_enrollments where id=:'managed_enrollment'),
+  :'rotation_new_key_fingerprint', 'a refused rotation leaves the current key unchanged');
+
+-- Stateful freshness belongs to SQL, so exact already recorded evidence still
+-- reconciles after its proof window while a never-admitted expired proof does
+-- not gain admission.
+select date_trunc('second',clock_timestamp())-interval '600 seconds' as expired_rotation_issued_at,
+  date_trunc('second',clock_timestamp())-interval '300 seconds' as expired_rotation_expires_at \gset
+insert into public.sentinel_managed_enrollment_key_rotations
+  (organization_id,asset_id,enrollment_id,invitation_id,id,rotation_digest,
+   token_digest,old_key_fingerprint,new_key_fingerprint,old_public_key_hex,
+   new_public_key_hex,old_signature_hex,new_signature_hex,issued_at,
+   proof_expires_at,rotated_at)
+  values (:'maple',:'host',:'managed_enrollment',:'rotation_invitation',
+    '00000000-0000-0000-0000-000000000503',repeat('8',64),:'rotation_token_digest',
+    :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
+    repeat('9',128),repeat('a',128),:'expired_rotation_issued_at'::timestamptz,
+    :'expired_rotation_expires_at'::timestamptz,now()-interval '300 seconds');
+select public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
+  :'rotation_invitation','00000000-0000-0000-0000-000000000503',
+  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
+  repeat('8',64),:'rotation_token_digest',repeat('9',128),repeat('a',128),
+  :'expired_rotation_issued_at'::timestamptz,:'expired_rotation_expires_at'::timestamptz)
+  as expired_rotation_result \gset
+select pg_temp.eq((:'expired_rotation_result')::jsonb->>'rotation','00000000-0000-0000-0000-000000000503',
+  'an exact rotation retry reconciles after proof expiry');
+
+set role authenticated;
+select pg_temp.as_user(:'ada');
+with i as (select public.sentinel_managed_invite_rotation(:'maple',:'host',:'managed_enrollment') j)
+select j->>'invitation' as expired_rotation_invitation,
+  encode(extensions.digest(convert_to(j->>'token','UTF8'),'sha256'),'hex') as expired_rotation_token_digest
+  from i \gset
+reset role;
+select pg_temp.as_user('');
+select encode(extensions.digest(decode(repeat('c',64),'hex'),'sha256'),'hex') as rotation_unused_key_fingerprint \gset
+select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
+  :'expired_rotation_invitation','00000000-0000-0000-0000-000000000504',
+  :'rotation_new_key_fingerprint',:'rotation_unused_key_fingerprint',repeat('b',64),repeat('c',64),
+  repeat('b',64),:'expired_rotation_token_digest',repeat('c',128),repeat('d',128),
+  :'expired_rotation_issued_at'::timestamptz,:'expired_rotation_expires_at'::timestamptz), null::jsonb,
+  'a never-admitted expired rotation proof is refused');
 
 -- ── Authenticated grant, exact plan and approval ────────────────────────────
 
@@ -987,5 +1136,15 @@ select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'ma
   :'renewal_device_key_fingerprint',
   repeat('4',64),repeat('5',128),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz),
   null::jsonb, 'a withdrawn enrollment cannot renew again');
+select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
+  :'rotation_invitation','00000000-0000-0000-0000-000000000501',
+  :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
+  repeat('1',64),:'rotation_token_digest',repeat('2',128),repeat('3',128),
+  :'rotation_issued_at'::timestamptz,:'rotation_expires_at'::timestamptz),
+  (:'managed_rotation_result')::jsonb,
+  'an already recorded rotation still reconciles after enrollment withdrawal');
 reset role;
 select pg_temp.as_user('');
+select pg_temp.eq((select withdrawn_at is not null from public.sentinel_managed_rotation_invitations
+  where id=:'rotation_back_invitation'), true,
+  'enrollment withdrawal withdraws outstanding rotation invitations');
