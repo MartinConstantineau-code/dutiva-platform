@@ -293,7 +293,7 @@ All through `core/dutiva-core/src/supabase.rs`
 | Alerts | `GET /rest/v1/invest_signals` | `id, symbol, title, body, title_fr, body_fr, status, created_at`, kind `alert`, status `new` or `acknowledged`, newest first, limit 50 |
 | Alert rules | `GET /rest/v1/invest_strategies` | `id, name, enabled, cadence`, oldest first |
 | Rule runs | `GET /rest/v1/invest_bot_runs` | `id, strategy_id, status, created_at`, newest first, limit 100 |
-| Answer a check | `POST /functions/v1/invest-bot` | `{ action: "answer-check", thesisId, checkId, answer }`; answers `{ ok, status }` |
+| Answer a check | `POST /functions/v1/invest-bot` | `{ action: "answer-check", thesisId, checkId, answer }`; answers `{ ok, status }`; an exact retry of the latest answer inside the 24-hour correction window is folded by the database instead of duplicating history, while the evaluation still runs again |
 | Questions | `POST /functions/v1/invest-bot` | `{ action: "save-checks", thesisId, checks, reason? }`; answers `{ ok, checks, status }`, or 409 `rewrite_reason_required` |
 | Your data | `GET /rest/v1/<table>?select=*&user_id=eq.<me>&order=id.asc&limit=1000&offset=…` | each table of the copy, 1,000 rows a page |
 | Erase the account | `POST /functions/v1/invest-bot` | `{ action: "delete-account", operationId }`; see Invest erasure below |

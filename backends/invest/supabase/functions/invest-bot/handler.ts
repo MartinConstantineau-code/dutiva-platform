@@ -1329,7 +1329,10 @@ async function loadOwnThesis(
 
 /* The holder answers a business check: the answer is recorded (history via
    the 0019 trigger) and the check-up re-evaluated at once, so the status
-   and its reason move with the answer — server-written as always. */
+   and its reason move with the answer — server-written as always. Migration
+   0063 folds an exact repeat of the latest answer inside the correction
+   window, so a retry after a lost response still succeeds here and runs the
+   evaluation again without duplicating the answer or its history. */
 async function answerCheck(
   sb: SupabaseClient,
   userId: string,

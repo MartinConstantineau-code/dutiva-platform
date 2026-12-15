@@ -155,6 +155,33 @@ try {
   // rejection, malformed-write atomicity, tenant isolation and access gates.
   psql(join(testsDir, "row_sync_server_order_test.sql"));
 
+  // 7a. A lost answer-check response can be retried without duplicating the
+  // answer or its audit event; changed answers and later readings remain.
+  psql(join(testsDir, "check_answer_dedupe_test.sql"));
+
+  psql(join(testsDir, "check_answer_race_setup.sql"));
+  const answerHold = psqlFileAsync(join(testsDir, "check_answer_race_hold.sql"));
+  let answerLockReady = "0";
+  for (let attempt = 0; attempt < 50 && answerLockReady !== "1"; attempt++) {
+    answerLockReady = psqlQuiet("select count(*) from public.check_answer_race_sync where id = 1");
+    if (answerLockReady !== "1") await wait(50);
+  }
+  if (answerLockReady !== "1") throw new Error("check answer race lock holder did not start");
+  const answerA = psqlFileAsync(join(testsDir, "check_answer_race_a.sql"));
+  const answerB = psqlFileAsync(join(testsDir, "check_answer_race_b.sql"));
+  await Promise.all([answerHold, answerA, answerB]);
+  const answerRace = psqlQuiet(
+    "select (select count(*) from public.invest_check_answers " +
+      "where thesis_id = '62626262-0000-4000-8000-000000000062' and check_id = 'c3') || '|' || " +
+      "(select count(*) from public.invest_thesis_events " +
+      "where thesis_id = '62626262-0000-4000-8000-000000000062' and kind = 'answered' " +
+      "and detail ->> 'checkId' = 'c3')",
+  );
+  if (answerRace !== "1|1") {
+    throw new Error(`check answer concurrent retry duplicated history: ${answerRace}`);
+  }
+  process.stdout.write("check answer retry concurrency passed\n");
+
   // 7b. External inference cannot be routed without member-facing consent,
   // whether the provider is cloud or a Canadian Bedrock row.
   psql(join(testsDir, "external_ai_consent_test.sql"));
