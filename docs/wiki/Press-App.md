@@ -136,7 +136,11 @@ set says so.
 
 Every record opens with a Delete action that asks first; what went out
 stays (a release or kit item in the newsroom, a sent pitch), and the
-core's reason shows in a snackbar.
+core's reason shows in a snackbar. When the server refuses a row because
+both sides changed it, the row says so and offers two confirmed choices:
+use Dutiva's version, or try this device's change again. Trying a
+conflicted deletion again deletes the row again; it does not turn the
+delete into a field update.
 
 Every date is picked from the platform's calendar (`DateField`), kept
 as `YYYY-MM-DD`, the form the core reads. Each record says when it waits to sync, or the server's refusal. The
@@ -174,7 +178,8 @@ phone and laptop sizes, in English and French, light and dark: the
 shell, signing in and the door, the desk's counts, campaigns and the
 calendar, publishing a release, a pitch from mail to outcome, logging
 coverage, lists, the press kit and briefs, keyword and AI-answer checks,
-feeds, deleting, the month's report, Paige (Dutiva with undo, the
+feeds, deleting, both confirmed sync-conflict resolutions in English
+and French, the month's report, Paige (Dutiva with undo, the
 crisis card, this device's model seeing only the conversation, no model,
 offline), the review inbox and the sweep, and settings (leaving and the
 last owner, signing out, the team's invitation and withdrawal, the

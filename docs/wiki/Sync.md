@@ -422,9 +422,22 @@ server-authoritative admission rather than silent whole-row overwrite:
 - **The device keeps conflict evidence.** After acceptance, the core
   records the returned server revision with the row. A conflicted local
   version stays visible with `sync_conflict` rather than being silently
-  discarded or overwriting the newer server row. Dedicated bilingual
-  conflict-resolution UX remains a separate accessibility/product
-  workstream; syncing again is not represented as resolving the conflict.
+  discarded or overwriting the newer server row. On the next read, the
+  authoritative server row is kept beside it in device-local metadata
+  (`_server_body`); conflicted deletion intent is kept separately
+  (`_conflict_delete`) because the visible row is restored while the
+  conflict waits. Neither key is row data: both are stripped before a
+  sync payload and before export.
+- **Resolution is explicit.** `press_use_server_row` replaces the visible
+  row with that read server copy, or removes it when the server no longer
+  has the row. `press_keep_local_row` rebases the local mutation on the
+  read server revision and mints a new operation UUID; when the original
+  mutation was a delete, it is reapplied as a delete rather than as a
+  field write. Syncing again is not represented as resolving the conflict.
+- **Dependent rows cannot be half-deleted.** Deleting a media list queues
+  only the list: the database cascades its member rows in the same
+  transaction when the delete is admitted. The members stay visible again
+  if the list delete conflicts and the member chooses Dutiva's version.
 
 Live disposable PostgREST evidence covers exact replay, revision advance,
 `sync_conflict`, and preservation of the newer server row.

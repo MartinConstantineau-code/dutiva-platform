@@ -226,6 +226,10 @@ abstract final class PressRules {
       'That record is no longer there.',
       'Ce dossier n’y est plus.',
     ), // [FR self-authored]
+    'not_conflicted': Msg(
+      'That conflict was already resolved.',
+      'Ce conflit a déjà été résolu.',
+    ), // [FR self-authored]
     'wrong_name': Msg(
       'Type the organization’s exact name.',
       'Tapez le nom exact de l’organisation.',

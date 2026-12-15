@@ -520,6 +520,70 @@ class LocalCore implements CorePort {
     );
   }
 
+  /// The conflict resolutions the tests saw, as `use server kind id` or
+  /// `keep local kind id`.
+  final resolutions = <String>[];
+
+  void resolve(String kind, String id, bool keepLocal) {
+    if (kind == 'campaign') {
+      final at = campaignList.indexWhere((x) => x.id == id);
+      if (at >= 0) {
+        final x = campaignList[at];
+        campaignList[at] = PressCampaign(
+          id: x.id,
+          name: x.name,
+          channel: x.channel,
+          status: x.status,
+          objective: x.objective,
+          budgetCad: x.budgetCad,
+          startsOn: x.startsOn,
+          endsOn: x.endsOn,
+          createdAt: x.createdAt,
+          pendingSync: keepLocal,
+        );
+      }
+    }
+    if (kind == 'contact') {
+      final at = contactList.indexWhere((x) => x.id == id);
+      if (at >= 0) {
+        final x = contactList[at];
+        contactList[at] = PressContact(
+          id: x.id,
+          outletId: x.outletId,
+          name: x.name,
+          beat: x.beat,
+          email: x.email,
+          note: x.note,
+          pendingSync: keepLocal,
+        );
+      }
+    }
+    if (kind == 'list_member') {
+      final at = memberList.indexWhere((x) => x.id == id);
+      if (at >= 0) {
+        final x = memberList[at];
+        memberList[at] = PressListMember(
+          id: x.id,
+          listId: x.listId,
+          contactId: x.contactId,
+          pendingSync: keepLocal,
+        );
+      }
+    }
+  }
+
+  @override
+  Future<void> useServerRow(String kind, String id) async {
+    resolutions.add('use server $kind $id');
+    resolve(kind, id, false);
+  }
+
+  @override
+  Future<void> keepLocalRow(String kind, String id) async {
+    resolutions.add('keep local $kind $id');
+    resolve(kind, id, true);
+  }
+
   @override
   Future<List<PressListMember>> listMembers(String listId) async => [
     for (final m in memberList)
@@ -934,6 +998,7 @@ class LocalCore implements CorePort {
       endsOn: x.endsOn,
       createdAt: x.createdAt,
       pendingSync: false,
+      syncError: x.syncError,
     );
     for (var i = 0; i < campaignList.length; i++) {
       campaignList[i] = c(campaignList[i]);

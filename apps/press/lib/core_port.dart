@@ -142,6 +142,12 @@ abstract interface class CorePort {
   /// Deletes a record of [kind] (the core's kind codes); what went out stays.
   Future<void> deleteRecord(String kind, String id);
 
+  /// Accepts the authoritative server copy for one conflicted record.
+  Future<void> useServerRow(String kind, String id);
+
+  /// Reapplies this device's conflicting change over the server's revision.
+  Future<void> keepLocalRow(String kind, String id);
+
   /// The review queue and the sweep's runs, as last synced (offline).
   Future<List<PressSuggestion>> suggestions();
   Future<List<PressDeskRun>> deskRuns();
@@ -377,6 +383,10 @@ class BridgeCore implements CorePort {
       _core.pressSetAssetVisible(id: id, visible: visible);
   @override
   Future<void> deleteRecord(String kind, String id) => _core.pressDeleteRecord(kind: kind, id: id);
+  @override
+  Future<void> useServerRow(String kind, String id) => _core.pressUseServerRow(kind: kind, id: id);
+  @override
+  Future<void> keepLocalRow(String kind, String id) => _core.pressKeepLocalRow(kind: kind, id: id);
   @override
   Future<List<PressSuggestion>> suggestions() => _core.pressSuggestions();
   @override

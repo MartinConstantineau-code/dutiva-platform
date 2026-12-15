@@ -13053,6 +13053,14 @@ impl PressCore {
     pub fn press_delete_record(&self, kind: String, id: String) -> Result<()> {
         Ok(self.0.press_delete_record(&kind, &id)?)
     }
+
+    pub fn press_use_server_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.press_use_server_row(&kind, &id)?)
+    }
+
+    pub fn press_keep_local_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.press_keep_local_row(&kind, &id)?)
+    }
     pub fn press_suggestions(&self) -> Result<Vec<PressSuggestion>> {
         Ok(self.0.press_suggestions()?)
     }

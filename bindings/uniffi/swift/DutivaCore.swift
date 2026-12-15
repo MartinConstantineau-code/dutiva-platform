@@ -13717,6 +13717,8 @@ public protocol PressCoreProtocol: AnyObject, Sendable {
     
     func pressInvite(email: String, role: String) throws 
     
+    func pressKeepLocalRow(kind: String, id: String) throws 
+    
     func pressKeywords() throws  -> [PressKeyword]
     
     func pressLeaveOrganization() throws  -> PressDoor
@@ -13830,6 +13832,8 @@ public protocol PressCoreProtocol: AnyObject, Sendable {
     func pressUnpublishRelease(id: String) throws 
     
     func pressUploadAssetFile(id: String, bytes: Data) throws  -> String
+    
+    func pressUseServerRow(kind: String, id: String) throws 
     
     func pressWithdrawInvitation(id: String) throws 
     
@@ -14448,6 +14452,16 @@ open func pressInvite(email: String, role: String)throws   {try rustCallWithErro
 }
 }
     
+open func pressKeepLocalRow(kind: String, id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_presscore_press_keep_local_row(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
 open func pressKeywords()throws  -> [PressKeyword]  {
     return try  FfiConverterSequenceTypePressKeyword.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
@@ -15018,6 +15032,16 @@ open func pressUploadAssetFile(id: String, bytes: Data)throws  -> String  {
         FfiConverterData.lower(bytes),uniffiCallStatus
     )
 })
+}
+    
+open func pressUseServerRow(kind: String, id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_presscore_press_use_server_row(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
 }
     
 open func pressWithdrawInvitation(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
@@ -80810,6 +80834,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_presscore_press_invite() != 15777) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_presscore_press_keep_local_row() != 46570) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_presscore_press_keywords() != 38751) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -80979,6 +81006,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_presscore_press_upload_asset_file() != 39404) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_presscore_press_use_server_row() != 6407) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_presscore_press_withdraw_invitation() != 28458) {

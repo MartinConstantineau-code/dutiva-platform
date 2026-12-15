@@ -55,8 +55,15 @@ pub(crate) fn invalid(code: &str) -> CoreError {
 const DELETED: &str = "_deleted";
 /// Durable identity of this exact local mutation, never sent as row data.
 const OP_ID: &str = "_op_id";
+/// The authoritative row last read beside a conflicted local copy. It stays
+/// device-local and is removed once the conflict is resolved.
+const SERVER_BODY: &str = "_server_body";
+/// Whether the conflicted local mutation was a delete. The visible row is
+/// restored while the conflict waits, so this bit preserves the member's
+/// intent without sending it as row data.
+const CONFLICT_DELETE: &str = "_conflict_delete";
 
-fn is_deleted(v: &Value) -> bool {
+pub(crate) fn is_deleted(v: &Value) -> bool {
     v.get(DELETED).and_then(Value::as_bool) == Some(true)
 }
 
@@ -923,10 +930,36 @@ impl Store {
                 // this write carried. Keep its own operation id; only the
                 // revision whose response just arrived is finished.
                 body["sync_revision"] = json!(server_revision);
+                if let Some(obj) = body.as_object_mut() {
+                    obj.remove(SERVER_BODY);
+                    obj.remove(CONFLICT_DELETE);
+                }
                 if current_revision == revision
                     && let Some(obj) = body.as_object_mut()
                 {
                     obj.remove(OP_ID);
+                }
+                tx.execute(
+                    "UPDATE press_records SET body = ?4
+                     WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                    params![kind.code(), org, id, body.to_string()],
+                )?;
+            }
+        }
+        if error.is_some_and(|code| !matches!(code, "sync_conflict" | "key_conflict")) {
+            let current = tx
+                .query_row(
+                    "SELECT body FROM press_records
+                     WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                    params![kind.code(), org, id],
+                    |r| r.get::<_, String>(0),
+                )
+                .optional()?;
+            if let Some(body) = current {
+                let mut body: Value = serde_json::from_str(&body)?;
+                if let Some(obj) = body.as_object_mut() {
+                    obj.remove(SERVER_BODY);
+                    obj.remove(CONFLICT_DELETE);
                 }
                 tx.execute(
                     "UPDATE press_records SET body = ?4
@@ -958,6 +991,12 @@ impl Store {
         let mut restored = body.clone();
         if let Some(obj) = restored.as_object_mut() {
             obj.remove(DELETED);
+            if matches!(error, "sync_conflict" | "key_conflict") {
+                obj.insert(CONFLICT_DELETE.into(), Value::Bool(true));
+            } else {
+                obj.remove(CONFLICT_DELETE);
+                obj.remove(SERVER_BODY);
+            }
         }
         self.conn.execute(
             "UPDATE press_records SET body = ?5, sent = max(sent, ?4), error = ?6
@@ -987,8 +1026,128 @@ impl Store {
                 params![kind.code(), id, org, row.to_string()],
             )?;
         }
+
+        // A refused compare-write keeps the member's local row as the visible
+        // copy. Keep the authoritative row beside it, device-local only, so an
+        // explicit resolution can either rebase the local facts or accept the
+        // server's row without another network read.
+        let conflicted: Vec<(String, String)> = tx
+            .prepare(
+                "SELECT id, body FROM press_records
+                 WHERE kind = ?1 AND organization_id = ?2
+                   AND error IN ('sync_conflict', 'key_conflict')",
+            )?
+            .query_map(params![kind.code(), org], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<std::result::Result<_, _>>()?;
+        for (id, body) in conflicted {
+            let mut local: Value = serde_json::from_str(&body)?;
+            let server = rows
+                .iter()
+                .find(|row| row.get("id").and_then(Value::as_str) == Some(id.as_str()))
+                .cloned()
+                .unwrap_or(Value::Null);
+            if let Some(obj) = local.as_object_mut() {
+                obj.insert(SERVER_BODY.into(), server);
+            }
+            tx.execute(
+                "UPDATE press_records SET body = ?4
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id, local.to_string()],
+            )?;
+        }
         tx.commit()?;
         Ok(())
+    }
+
+    /// Replaces a conflicted local row with the authoritative copy last read.
+    /// Returns false when the row is missing, not conflicted, or the server
+    /// state has not been read since the refusal.
+    pub(crate) fn press_use_server_row(&self, kind: Kind, org: &str, id: &str) -> Result<bool> {
+        let current = self
+            .conn
+            .query_row(
+                "SELECT body, error FROM press_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+                |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?)),
+            )
+            .optional()?;
+        let Some((body, error)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) {
+            return Ok(false);
+        }
+        let body: Value = serde_json::from_str(&body)?;
+        let Some(server) = body.get(SERVER_BODY) else {
+            return Ok(false);
+        };
+        if server.is_object() {
+            self.conn.execute(
+                "UPDATE press_records SET body = ?4, revision = 0, sent = 0, error = NULL
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id, server.to_string()],
+            )?;
+        } else {
+            self.conn.execute(
+                "DELETE FROM press_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+            )?;
+        }
+        Ok(true)
+    }
+
+    /// Requeues the conflicted local mutation as a new deliberate mutation on
+    /// top of the authoritative revision last read. A conflicted delete stays
+    /// a delete; a conflicted write stays a write.
+    pub(crate) fn press_keep_local_row(&self, kind: Kind, org: &str, id: &str) -> Result<bool> {
+        let current = self
+            .conn
+            .query_row(
+                "SELECT body, revision, error FROM press_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+                |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<String>>(2)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((body, revision, error)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) {
+            return Ok(false);
+        }
+        let mut body: Value = serde_json::from_str(&body)?;
+        let Some(server) = body.get(SERVER_BODY).cloned() else {
+            return Ok(false);
+        };
+        if let Some(obj) = body.as_object_mut() {
+            let base = server.get("sync_revision").and_then(Value::as_i64);
+            if let Some(base) = base {
+                obj.insert("sync_revision".into(), json!(base));
+            } else {
+                obj.remove("sync_revision");
+            }
+            let was_delete = obj
+                .remove(CONFLICT_DELETE)
+                .is_some_and(|v| v.as_bool() == Some(true));
+            if was_delete {
+                obj.insert(DELETED.into(), Value::Bool(true));
+            }
+            obj.insert(OP_ID.into(), json!(Uuid::new_v4().to_string()));
+        }
+        self.conn.execute(
+            "UPDATE press_records SET body = ?4, revision = ?5, error = NULL
+             WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![kind.code(), org, id, body.to_string(), revision + 1],
+        )?;
+        Ok(true)
     }
 }
 
@@ -1511,6 +1670,20 @@ impl PressCoreRef<'_> {
     /// `InvalidPress("no_organization")`; a store failure.
     pub(crate) fn press_export(&self) -> Result<String> {
         let m = self.press_active()?;
+        let visible_lists: Vec<String> = self
+            .db()
+            .press_records(Kind::List, &m.organization_id)?
+            .into_iter()
+            .filter(|(v, _)| !is_deleted(v))
+            .filter_map(|(v, _)| v.get("id").and_then(Value::as_str).map(str::to_owned))
+            .collect();
+        let visible_contacts: Vec<String> = self
+            .db()
+            .press_records(Kind::Contact, &m.organization_id)?
+            .into_iter()
+            .filter(|(v, _)| !is_deleted(v))
+            .filter_map(|(v, _)| v.get("id").and_then(Value::as_str).map(str::to_owned))
+            .collect();
         let mut records = serde_json::Map::new();
         for kind in [
             Kind::Campaign,
@@ -1532,13 +1705,30 @@ impl PressCoreRef<'_> {
             Kind::PaigeThread,
             Kind::PaigeLocal,
         ] {
-            let rows: Vec<Value> = self
-                .db()
-                .press_records(kind, &m.organization_id)?
-                .into_iter()
-                .map(|(v, _)| v)
-                .filter(|v| !is_deleted(v))
-                .collect();
+            let rows: Vec<Value> =
+                self.db()
+                    .press_records(kind, &m.organization_id)?
+                    .into_iter()
+                    .filter(|(v, _)| {
+                        if is_deleted(v) {
+                            return false;
+                        }
+                        kind != Kind::ListMember
+                            || (v
+                                .get("list_id")
+                                .and_then(Value::as_str)
+                                .is_some_and(|list| visible_lists.iter().any(|v| v == list))
+                                && v.get("contact_id").and_then(Value::as_str).is_some_and(
+                                    |contact| visible_contacts.iter().any(|v| v == contact),
+                                ))
+                    })
+                    .map(|(mut v, _)| {
+                        if let Some(obj) = v.as_object_mut() {
+                            obj.retain(|key, _| !key.starts_with('_'));
+                        }
+                        v
+                    })
+                    .collect();
             if !rows.is_empty() {
                 records.insert(kind.code().to_owned(), Value::Array(rows));
             }
@@ -1648,6 +1838,14 @@ impl PressCoreRef<'_> {
         if body.get("created_at").is_none_or(Value::is_null) {
             body["created_at"] = Value::String(now_rfc3339());
         }
+        if let Some(obj) = body.as_object_mut() {
+            // Editing the visible row is a new deliberate update, not a
+            // continuation of an older conflicted delete or its resolution
+            // evidence. A fresh conflict, if one happens, captures fresh
+            // evidence after the server read.
+            obj.remove(CONFLICT_DELETE);
+            obj.remove(SERVER_BODY);
+        }
         body["id"] = Value::String(id.clone());
         self.db().press_put(kind, &org, &id, &body)?;
         Ok(id)
@@ -1684,6 +1882,52 @@ impl PressCoreRef<'_> {
             .ok_or_else(|| invalid("not_found"))?;
         body[DELETED] = Value::Bool(true);
         self.db().press_put(kind, &m.organization_id, &id, &body)
+    }
+
+    fn press_conflict_kind(kind: &str) -> Result<Kind> {
+        let Some(kind) = Kind::ALL.into_iter().find(|k| k.code() == kind) else {
+            return Err(invalid("bad_kind"));
+        };
+        if matches!(kind, Kind::Suggestion | Kind::DeskRun) {
+            return Err(invalid("bad_kind"));
+        }
+        Ok(kind)
+    }
+
+    /// Accepts the authoritative row last read for one conflicted desk row,
+    /// discarding this device's conflicting change. The server copy is read
+    /// during the sync that reports the conflict; this method itself does
+    /// not guess or overwrite server state.
+    ///
+    /// # Errors
+    /// `InvalidPress` (`bad_kind`, `not_conflicted`); a store failure.
+    pub(crate) fn press_use_server_row(&self, kind: &str, id: &str) -> Result<()> {
+        self.press_product()?;
+        let kind = Self::press_conflict_kind(kind)?;
+        let org = self.press_active()?.organization_id;
+        if self.db().press_use_server_row(kind, &org, id)? {
+            Ok(())
+        } else {
+            Err(invalid("not_conflicted"))
+        }
+    }
+
+    /// Reapplies this device's conflicted change as a new deliberate mutation
+    /// on top of the authoritative revision last read. It mints a new
+    /// operation id because the base revision is part of the exact mutation.
+    /// A conflicted delete is reapplied as a delete.
+    ///
+    /// # Errors
+    /// `InvalidPress` (`bad_kind`, `not_conflicted`); a store failure.
+    pub(crate) fn press_keep_local_row(&self, kind: &str, id: &str) -> Result<()> {
+        self.press_product()?;
+        let kind = Self::press_conflict_kind(kind)?;
+        let org = self.press_active()?.organization_id;
+        if self.db().press_keep_local_row(kind, &org, id)? {
+            Ok(())
+        } else {
+            Err(invalid("not_conflicted"))
+        }
     }
 
     pub(crate) fn optional_id(v: Option<&str>) -> Result<Value> {
@@ -2338,6 +2582,27 @@ impl PressCoreRef<'_> {
 
     // ------------------------------------------------------------- the sync
 
+    /// The fallback operation identity of a legacy row with no stored id.
+    /// Conflict shadows are evidence about the server, not mutation facts;
+    /// `_deleted` is a fact and stays.
+    fn press_fallback_operation_id(
+        org: &str,
+        kind: Kind,
+        id: &str,
+        revision: i64,
+        body: &Value,
+    ) -> String {
+        let mut facts = body.clone();
+        if let Some(obj) = facts.as_object_mut() {
+            obj.retain(|key, _| key == DELETED || !key.starts_with('_'));
+        }
+        Uuid::new_v5(
+            &Uuid::NAMESPACE_URL,
+            format!("press|{org}|{}|{id}|{revision}|{facts}", kind.table()).as_bytes(),
+        )
+        .to_string()
+    }
+
     /// Pushes each queued row mutation through the server's atomic
     /// compare-and-write admission boundary.
     fn push_press_rows(&self, session: &mut Session, org: &str, user: &str) -> Result<u32> {
@@ -2346,22 +2611,15 @@ impl PressCoreRef<'_> {
         for (kind, id, revision, body) in queued {
             let base_revision = body.get("sync_revision").and_then(Value::as_i64);
             let operation_id = body.get(OP_ID).and_then(Value::as_str).map_or_else(
-                || {
-                    Uuid::new_v5(
-                        &Uuid::NAMESPACE_URL,
-                        format!("press|{org}|{}|{id}|{revision}|{body}", kind.table()).as_bytes(),
-                    )
-                    .to_string()
-                },
+                || Self::press_fallback_operation_id(org, kind, &id, revision, &body),
                 str::to_owned,
             );
             let deleted = is_deleted(&body);
             let mut row = body.clone();
             if let Some(obj) = row.as_object_mut() {
-                obj.remove(OP_ID);
-                obj.remove("sync_revision");
-                obj.remove("updated_at");
-                obj.remove(DELETED);
+                obj.retain(|key, _| {
+                    !key.starts_with('_') && key != "sync_revision" && key != "updated_at"
+                });
             }
             if !deleted {
                 row["org_id"] = Value::String(org.to_owned());
@@ -2633,6 +2891,13 @@ mod tests {
                                 return Err(CoreError::Rejected("sync_conflict".into()));
                             }
                             rows.remove(&row_id);
+                            if matches!(table.as_str(), "press_lists" | "press_media_contacts") {
+                                let key = if table == "press_lists" { "list_id" } else { "contact_id" };
+                                let members = s.tables.entry("press_list_members".into()).or_default();
+                                members.retain(|_, member| {
+                                    member.get(key).and_then(Value::as_str) != Some(row_id.as_str())
+                                });
+                            }
                             revision = next_revision;
                         }
                     } else {
@@ -3708,6 +3973,331 @@ mod tests {
         let local = core.press().press_campaigns().unwrap().remove(0);
         assert_eq!(local.name, "Device-stale");
         assert_eq!(local.sync.error.as_deref(), Some("sync_conflict"));
+    }
+
+    fn conflicted_campaign(core: &Core, fake: &Fake) -> String {
+        core.press().press_create_organization("Maple").unwrap();
+        core.press()
+            .press_save_campaign(&PressCampaign {
+                name: "Original".into(),
+                ..PressCampaign::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let mut campaign = core.press().press_campaigns().unwrap().remove(0);
+        let id = campaign.id.clone();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("press_campaigns")
+                .unwrap()
+                .get_mut(&id)
+                .unwrap();
+            row["name"] = json!("Server-newer");
+            row["sync_revision"] = json!(99);
+            s.next_sync_revision = 99;
+        }
+        campaign.name = "Device-stale".into();
+        core.press().press_save_campaign(&campaign).unwrap();
+        core.sync().unwrap();
+        assert_eq!(
+            core.press().press_campaigns().unwrap()[0]
+                .sync
+                .error
+                .as_deref(),
+            Some("sync_conflict")
+        );
+        id
+    }
+
+    #[test]
+    fn a_conflicted_press_row_can_be_reapplied_over_the_read_server_revision() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        let id = conflicted_campaign(&core, &fake);
+        let org = core
+            .press()
+            .press_active_membership()
+            .unwrap()
+            .unwrap()
+            .organization_id;
+        let old_operation = core
+            .db()
+            .press_record(Kind::Campaign, &org, &id)
+            .unwrap()
+            .unwrap()[OP_ID]
+            .as_str()
+            .unwrap()
+            .to_owned();
+
+        core.press().press_keep_local_row("campaign", &id).unwrap();
+        let row = core
+            .db()
+            .press_record(Kind::Campaign, &org, &id)
+            .unwrap()
+            .unwrap();
+        assert_ne!(row[OP_ID].as_str().unwrap(), old_operation);
+        assert_eq!(row["sync_revision"], json!(99));
+        assert!(row.get(SERVER_BODY).is_some());
+        assert!(core.press().press_campaigns().unwrap()[0].sync.pending);
+
+        assert_eq!(core.sync().unwrap().pushed, 1);
+        assert_eq!(
+            fake.0.lock().unwrap().tables["press_campaigns"][&id]["name"],
+            json!("Device-stale")
+        );
+        let row = core
+            .db()
+            .press_record(Kind::Campaign, &org, &id)
+            .unwrap()
+            .unwrap();
+        assert!(row.get(OP_ID).is_none());
+        assert!(row.get(SERVER_BODY).is_none());
+        assert!(!core.press().press_campaigns().unwrap()[0].sync.pending);
+    }
+
+    #[test]
+    fn a_conflicted_press_row_can_be_replaced_with_the_read_server_row() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        let id = conflicted_campaign(&core, &fake);
+
+        core.press().press_use_server_row("campaign", &id).unwrap();
+        let local = core.press().press_campaigns().unwrap().remove(0);
+        assert_eq!(local.name, "Server-newer");
+        assert!(!local.sync.pending);
+        assert_eq!(local.sync.error, None);
+        assert_eq!(core.sync().unwrap().pushed, 0);
+        assert_eq!(
+            fake.0.lock().unwrap().tables["press_campaigns"][&id]["name"],
+            json!("Server-newer")
+        );
+    }
+
+    #[test]
+    fn accepting_a_press_server_delete_removes_the_conflicted_local_row() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        let id = conflicted_campaign(&core, &fake);
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .get_mut("press_campaigns")
+            .unwrap()
+            .remove(&id);
+        core.sync().unwrap();
+
+        core.press().press_use_server_row("campaign", &id).unwrap();
+        assert_eq!(core.press().press_campaigns().unwrap().len(), 0);
+        assert_eq!(core.sync().unwrap().pushed, 0);
+    }
+
+    #[test]
+    fn a_conflicted_press_delete_is_reapplied_as_a_delete() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.press().press_create_organization("Maple").unwrap();
+        core.press()
+            .press_save_campaign(&PressCampaign {
+                name: "Original".into(),
+                ..PressCampaign::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let id = core.press().press_campaigns().unwrap()[0].id.clone();
+        let org = core
+            .press()
+            .press_active_membership()
+            .unwrap()
+            .unwrap()
+            .organization_id;
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("press_campaigns")
+                .unwrap()
+                .get_mut(&id)
+                .unwrap();
+            row["sync_revision"] = json!(99);
+            s.next_sync_revision = 99;
+        }
+        core.press().press_delete_record("campaign", &id).unwrap();
+        core.sync().unwrap();
+        assert_eq!(
+            core.press().press_campaigns().unwrap()[0]
+                .sync
+                .error
+                .as_deref(),
+            Some("sync_conflict")
+        );
+        assert_eq!(
+            core.db()
+                .press_record(Kind::Campaign, &org, &id)
+                .unwrap()
+                .unwrap()[CONFLICT_DELETE],
+            json!(true)
+        );
+
+        core.press().press_keep_local_row("campaign", &id).unwrap();
+        assert_eq!(core.press().press_campaigns().unwrap().len(), 0);
+        assert_eq!(core.sync().unwrap().pushed, 1);
+        assert!(
+            !fake.0.lock().unwrap().tables["press_campaigns"].contains_key(&id),
+            "the reapplied delete reaches the server"
+        );
+    }
+
+    #[test]
+    fn a_conflicted_list_delete_preserves_its_members_until_the_cascade() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.press().press_create_organization("Maple").unwrap();
+        let contact = core
+            .press()
+            .press_save_contact(&PressContact {
+                name: "Jo".into(),
+                ..PressContact::default()
+            })
+            .unwrap();
+        let list = core
+            .press()
+            .press_save_list(&crate::press_desk::PressList {
+                name: "Business desks".into(),
+                ..crate::press_desk::PressList::default()
+            })
+            .unwrap();
+        let member = core.press().press_add_to_list(&list, &contact).unwrap();
+        core.sync().unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("press_lists")
+                .unwrap()
+                .get_mut(&list)
+                .unwrap();
+            row["note"] = json!("Server-newer");
+            row["sync_revision"] = json!(99);
+            s.next_sync_revision = 99;
+        }
+
+        core.press().press_delete_record("list", &list).unwrap();
+        assert!(!core.press().press_export().unwrap().contains(&member));
+        core.sync().unwrap();
+        assert_eq!(
+            core.press().press_lists().unwrap()[0].sync.error.as_deref(),
+            Some("sync_conflict")
+        );
+        assert_eq!(core.press().press_list_members(&list).unwrap().len(), 1);
+        assert!(core.press().press_export().unwrap().contains(&member));
+        assert!(
+            fake.0.lock().unwrap().tables["press_list_members"].contains_key(&member),
+            "a conflicted list delete must not delete its members early"
+        );
+
+        core.press().press_keep_local_row("list", &list).unwrap();
+        assert_eq!(core.sync().unwrap().pushed, 1);
+        let s = fake.0.lock().unwrap();
+        assert!(!s.tables["press_lists"].contains_key(&list));
+        assert!(!s.tables["press_list_members"].contains_key(&member));
+        drop(s);
+        assert_eq!(core.press().press_list_members(&list).unwrap().len(), 0);
+    }
+
+    #[test]
+    fn editing_a_conflicted_delete_makes_a_new_update_not_a_delete() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.press().press_create_organization("Maple").unwrap();
+        core.press()
+            .press_save_campaign(&PressCampaign {
+                name: "Original".into(),
+                ..PressCampaign::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let mut campaign = core.press().press_campaigns().unwrap().remove(0);
+        let id = campaign.id.clone();
+        let org = core
+            .press()
+            .press_active_membership()
+            .unwrap()
+            .unwrap()
+            .organization_id;
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("press_campaigns")
+                .unwrap()
+                .get_mut(&id)
+                .unwrap();
+            row["sync_revision"] = json!(99);
+            s.next_sync_revision = 99;
+        }
+        core.press().press_delete_record("campaign", &id).unwrap();
+        core.sync().unwrap();
+        assert_eq!(
+            core.db()
+                .press_record(Kind::Campaign, &org, &id)
+                .unwrap()
+                .unwrap()[CONFLICT_DELETE],
+            json!(true)
+        );
+
+        campaign.name = "Edited instead".into();
+        core.press().press_save_campaign(&campaign).unwrap();
+        let row = core
+            .db()
+            .press_record(Kind::Campaign, &org, &id)
+            .unwrap()
+            .unwrap();
+        assert!(row.get(CONFLICT_DELETE).is_none());
+        assert!(row.get(SERVER_BODY).is_none());
+        assert!(row.get(DELETED).is_none());
+    }
+
+    #[test]
+    fn a_legacy_operation_id_ignores_conflict_evidence_but_keeps_delete_intent() {
+        let body = json!({"id": "r", "name": "Row", "sync_revision": 4});
+        let base = PressCoreRef::press_fallback_operation_id("org", Kind::Campaign, "r", 1, &body);
+        let mut shadowed = body.clone();
+        shadowed[SERVER_BODY] = json!({"id": "r", "name": "Server"});
+        shadowed[CONFLICT_DELETE] = json!(true);
+        assert_eq!(
+            PressCoreRef::press_fallback_operation_id("org", Kind::Campaign, "r", 1, &shadowed),
+            base
+        );
+        shadowed[DELETED] = json!(true);
+        assert_ne!(
+            PressCoreRef::press_fallback_operation_id("org", Kind::Campaign, "r", 1, &shadowed),
+            base
+        );
+    }
+
+    #[test]
+    fn press_conflict_metadata_never_leaves_in_a_sync_or_export() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        let id = conflicted_campaign(&core, &fake);
+        let out = core.press().press_export().unwrap();
+        assert!(!out.contains(SERVER_BODY));
+        assert!(!out.contains(CONFLICT_DELETE));
+        assert!(!out.contains(OP_ID));
+
+        core.press().press_keep_local_row("campaign", &id).unwrap();
+        core.sync().unwrap();
+        assert_eq!(
+            fake.0.lock().unwrap().tables["press_campaigns"][&id]["name"],
+            json!("Device-stale")
+        );
+        let server = fake.0.lock().unwrap().tables["press_campaigns"][&id].to_string();
+        assert!(!server.contains(SERVER_BODY));
+        assert!(!server.contains(CONFLICT_DELETE));
+        assert!(!server.contains(OP_ID));
     }
 
     #[test]

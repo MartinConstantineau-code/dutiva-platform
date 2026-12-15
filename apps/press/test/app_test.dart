@@ -1434,6 +1434,61 @@ void main() {
     });
   });
 
+  group('sync conflicts', () {
+    testWidgets('a phone accepts Dutiva’s version only after confirmation', (tester) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+      core.campaignList.add(
+        const PressCampaign(
+          id: 'campaign-1',
+          name: 'Spring launch',
+          channel: 'mixed',
+          status: 'draft',
+          objective: '',
+          pendingSync: false,
+          syncError: 'sync_conflict',
+        ),
+      );
+      await pumpApp(tester, core: core);
+      await goTo(tester, PressCommon.plan);
+
+      expect(find.text(PressCommon.conflict.en), findsOneWidget);
+      await tap(tester, 'use-server-campaign-campaign-1');
+      expect(find.text(PressCommon.useServerVersionBody.en), findsOneWidget);
+      await tap(tester, 'confirm-cancel');
+      expect(core.resolutions, isEmpty);
+
+      await tap(tester, 'use-server-campaign-campaign-1');
+      await tap(tester, 'confirm-yes');
+      expect(core.resolutions, ['use server campaign campaign-1']);
+      expect(find.text(PressCommon.conflict.en), findsNothing);
+    });
+
+    testWidgets('a French laptop asks before trying this device’s change again', (tester) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+      core.contactList.add(
+        const PressContact(
+          id: 'contact-1',
+          name: 'Jo',
+          beat: '',
+          email: '',
+          note: '',
+          pendingSync: false,
+          syncError: 'key_conflict',
+        ),
+      );
+      await pumpApp(tester, core: core, size: laptop, french: true, theme: ThemeMode.dark);
+      await goTo(tester, PressCommon.media, french: true);
+
+      expect(find.text(PressCommon.conflict.fr), findsOneWidget);
+      await tap(tester, 'try-device-contact-contact-1');
+      expect(find.text(PressCommon.tryDeviceChangeBody.fr), findsOneWidget);
+      await tap(tester, 'confirm-yes');
+      expect(core.resolutions, ['keep local contact contact-1']);
+      expect(find.text(PressCommon.conflict.fr), findsNothing);
+      expect(find.text(PressCommon.pending.fr), findsOneWidget);
+    });
+  });
+
   testWidgets('an owner lowers Paige for the organization', (tester) async {
     final core = await pumpApp(tester);
     await tap(tester, 'open-settings');

@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 401428864;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1868296166;
 
 // Section: executor
 
@@ -2381,6 +2381,61 @@ fn wire__crate__api__press__PressCore_press_invite_impl(
                         &*api_that_guard,
                         api_email,
                         api_role,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__PressCore_press_keep_local_row_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "PressCore_press_keep_local_row",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_kind = <String>::sse_decode(&mut deserializer);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::press::PressCore::press_keep_local_row(
+                        &*api_that_guard,
+                        api_kind,
+                        api_id,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -5410,6 +5465,61 @@ fn wire__crate__api__press__PressCore_press_upload_asset_file_impl(
                         &*api_that_guard,
                         api_id,
                         api_bytes,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__press__PressCore_press_use_server_row_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "PressCore_press_use_server_row",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<PressCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_kind = <String>::sse_decode(&mut deserializer);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::press::PressCore::press_use_server_row(
+                        &*api_that_guard,
+                        api_kind,
+                        api_id,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -8468,437 +8578,449 @@ fn pde_ffi_dispatcher_primary_impl(
         45 => {
             wire__crate__api__press__PressCore_press_invite_impl(port, ptr, rust_vec_len, data_len)
         }
-        46 => wire__crate__api__press__PressCore_press_keywords_impl(
+        46 => wire__crate__api__press__PressCore_press_keep_local_row_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        47 => wire__crate__api__press__PressCore_press_leave_organization_impl(
+        47 => wire__crate__api__press__PressCore_press_keywords_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        48 => wire__crate__api__press__PressCore_press_list_members_impl(
+        48 => wire__crate__api__press__PressCore_press_leave_organization_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        49 => {
+        49 => wire__crate__api__press__PressCore_press_list_members_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        50 => {
             wire__crate__api__press__PressCore_press_lists_impl(port, ptr, rust_vec_len, data_len)
         }
-        50 => wire__crate__api__press__PressCore_press_mark_pitch_sent_impl(
+        51 => wire__crate__api__press__PressCore_press_mark_pitch_sent_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        51 => wire__crate__api__press__PressCore_press_memberships_impl(
+        52 => wire__crate__api__press__PressCore_press_memberships_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        52 => wire__crate__api__press__PressCore_press_mentions_impl(
+        53 => wire__crate__api__press__PressCore_press_mentions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        53 => wire__crate__api__press__PressCore_press_month_summary_impl(
+        54 => wire__crate__api__press__PressCore_press_month_summary_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        54 => wire__crate__api__press__PressCore_press_newsroom_email_impl(
+        55 => wire__crate__api__press__PressCore_press_newsroom_email_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        55 => wire__crate__api__press__PressCore_press_newsroom_url_impl(
+        56 => wire__crate__api__press__PressCore_press_newsroom_url_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        56 => wire__crate__api__press__PressCore_press_organization_website_impl(
+        57 => wire__crate__api__press__PressCore_press_organization_website_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        57 => {
+        58 => {
             wire__crate__api__press__PressCore_press_outlets_impl(port, ptr, rust_vec_len, data_len)
         }
-        58 => wire__crate__api__press__PressCore_press_paige_brain_impl(
+        59 => wire__crate__api__press__PressCore_press_paige_brain_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        59 => wire__crate__api__press__PressCore_press_paige_local_answer_impl(
+        60 => wire__crate__api__press__PressCore_press_paige_local_answer_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        60 => wire__crate__api__press__PressCore_press_paige_local_turn_impl(
+        61 => wire__crate__api__press__PressCore_press_paige_local_turn_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        61 => wire__crate__api__press__PressCore_press_paige_messages_impl(
+        62 => wire__crate__api__press__PressCore_press_paige_messages_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        62 => wire__crate__api__press__PressCore_press_paige_own_model_impl(
+        63 => wire__crate__api__press__PressCore_press_paige_own_model_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        63 => wire__crate__api__press__PressCore_press_paige_own_probe_impl(
+        64 => wire__crate__api__press__PressCore_press_paige_own_probe_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        64 => wire__crate__api__press__PressCore_press_paige_send_impl(
+        65 => wire__crate__api__press__PressCore_press_paige_send_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        65 => wire__crate__api__press__PressCore_press_paige_threads_impl(
+        66 => wire__crate__api__press__PressCore_press_paige_threads_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        66 => wire__crate__api__press__PressCore_press_paige_undo_impl(
+        67 => wire__crate__api__press__PressCore_press_paige_undo_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        67 => wire__crate__api__press__PressCore_press_pitch_mailto_impl(
+        68 => wire__crate__api__press__PressCore_press_pitch_mailto_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        68 => wire__crate__api__press__PressCore_press_pitch_outcome_impl(
+        69 => wire__crate__api__press__PressCore_press_pitch_outcome_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        69 => {
+        70 => {
             wire__crate__api__press__PressCore_press_pitches_impl(port, ptr, rust_vec_len, data_len)
         }
-        70 => wire__crate__api__press__PressCore_press_propose_brief_impl(
+        71 => wire__crate__api__press__PressCore_press_propose_brief_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        71 => wire__crate__api__press__PressCore_press_propose_media_list_impl(
+        72 => wire__crate__api__press__PressCore_press_propose_media_list_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        72 => wire__crate__api__press__PressCore_press_propose_pitch_impl(
+        73 => wire__crate__api__press__PressCore_press_propose_pitch_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        73 => wire__crate__api__press__PressCore_press_propose_prompts_impl(
+        74 => wire__crate__api__press__PressCore_press_propose_prompts_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        74 => wire__crate__api__press__PressCore_press_publish_release_impl(
+        75 => wire__crate__api__press__PressCore_press_publish_release_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        75 => wire__crate__api__press__PressCore_press_releases_impl(
+        76 => wire__crate__api__press__PressCore_press_releases_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        76 => wire__crate__api__press__PressCore_press_remove_member_impl(
+        77 => wire__crate__api__press__PressCore_press_remove_member_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        77 => {
+        78 => {
             wire__crate__api__press__PressCore_press_report_impl(port, ptr, rust_vec_len, data_len)
         }
-        78 => wire__crate__api__press__PressCore_press_resolve_suggestion_impl(
+        79 => wire__crate__api__press__PressCore_press_resolve_suggestion_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        79 => wire__crate__api__press__PressCore_press_run_sweep_impl(
+        80 => wire__crate__api__press__PressCore_press_run_sweep_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        80 => wire__crate__api__press__PressCore_press_save_asset_impl(
+        81 => wire__crate__api__press__PressCore_press_save_asset_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        81 => wire__crate__api__press__PressCore_press_save_brief_impl(
+        82 => wire__crate__api__press__PressCore_press_save_brief_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        82 => wire__crate__api__press__PressCore_press_save_campaign_impl(
+        83 => wire__crate__api__press__PressCore_press_save_campaign_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        83 => wire__crate__api__press__PressCore_press_save_contact_impl(
+        84 => wire__crate__api__press__PressCore_press_save_contact_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        84 => wire__crate__api__press__PressCore_press_save_content_impl(
+        85 => wire__crate__api__press__PressCore_press_save_content_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        85 => wire__crate__api__press__PressCore_press_save_feed_impl(
+        86 => wire__crate__api__press__PressCore_press_save_feed_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        86 => wire__crate__api__press__PressCore_press_save_geo_prompt_impl(
+        87 => wire__crate__api__press__PressCore_press_save_geo_prompt_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        87 => wire__crate__api__press__PressCore_press_save_keyword_impl(
+        88 => wire__crate__api__press__PressCore_press_save_keyword_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        88 => wire__crate__api__press__PressCore_press_save_list_impl(
+        89 => wire__crate__api__press__PressCore_press_save_list_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        89 => wire__crate__api__press__PressCore_press_save_mention_impl(
+        90 => wire__crate__api__press__PressCore_press_save_mention_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        90 => wire__crate__api__press__PressCore_press_save_outlet_impl(
+        91 => wire__crate__api__press__PressCore_press_save_outlet_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        91 => wire__crate__api__press__PressCore_press_save_pitch_impl(
+        92 => wire__crate__api__press__PressCore_press_save_pitch_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        92 => wire__crate__api__press__PressCore_press_save_release_impl(
+        93 => wire__crate__api__press__PressCore_press_save_release_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        93 => wire__crate__api__press__PressCore_press_set_agent_ceiling_impl(
+        94 => wire__crate__api__press__PressCore_press_set_agent_ceiling_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        94 => wire__crate__api__press__PressCore_press_set_asset_visible_impl(
+        95 => wire__crate__api__press__PressCore_press_set_asset_visible_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        95 => wire__crate__api__press__PressCore_press_set_newsroom_email_impl(
+        96 => wire__crate__api__press__PressCore_press_set_newsroom_email_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        96 => wire__crate__api__press__PressCore_press_set_organization_website_impl(
+        97 => wire__crate__api__press__PressCore_press_set_organization_website_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        97 => wire__crate__api__press__PressCore_press_set_role_impl(
+        98 => wire__crate__api__press__PressCore_press_set_role_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        98 => wire__crate__api__press__PressCore_press_suggest_tone_impl(
+        99 => wire__crate__api__press__PressCore_press_suggest_tone_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        99 => wire__crate__api__press__PressCore_press_suggestions_impl(
+        100 => wire__crate__api__press__PressCore_press_suggestions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        100 => {
+        101 => {
             wire__crate__api__press__PressCore_press_team_impl(port, ptr, rust_vec_len, data_len)
         }
-        101 => wire__crate__api__press__PressCore_press_unpublish_release_impl(
+        102 => wire__crate__api__press__PressCore_press_unpublish_release_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        102 => wire__crate__api__press__PressCore_press_upload_asset_file_impl(
+        103 => wire__crate__api__press__PressCore_press_upload_asset_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        103 => wire__crate__api__press__PressCore_press_withdraw_invitation_impl(
+        104 => wire__crate__api__press__PressCore_press_use_server_row_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        104 => wire__crate__api__press__PressCore_press_write_release_impl(
+        105 => wire__crate__api__press__PressCore_press_withdraw_invitation_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        105 => {
+        106 => wire__crate__api__press__PressCore_press_write_release_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        107 => {
             wire__crate__api__press__PressCore_request_code_impl(port, ptr, rust_vec_len, data_len)
         }
-        106 => wire__crate__api__press__PressCore_restore_vault_snapshot_impl(
+        108 => wire__crate__api__press__PressCore_restore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        107 => wire__crate__api__press__PressCore_set_press_active_organization_impl(
+        109 => wire__crate__api__press__PressCore_set_press_active_organization_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        108 => wire__crate__api__press__PressCore_set_press_paige_brain_impl(
+        110 => wire__crate__api__press__PressCore_set_press_paige_brain_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        109 => wire__crate__api__press__PressCore_set_press_paige_own_model_impl(
+        111 => wire__crate__api__press__PressCore_set_press_paige_own_model_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        110 => wire__crate__api__press__PressCore_sign_out_impl(port, ptr, rust_vec_len, data_len),
-        111 => wire__crate__api__press__PressCore_signed_in_email_impl(
+        112 => wire__crate__api__press__PressCore_sign_out_impl(port, ptr, rust_vec_len, data_len),
+        113 => wire__crate__api__press__PressCore_signed_in_email_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        112 => wire__crate__api__press__PressCore_sync_impl(port, ptr, rust_vec_len, data_len),
-        113 => {
+        114 => wire__crate__api__press__PressCore_sync_impl(port, ptr, rust_vec_len, data_len),
+        115 => {
             wire__crate__api__press__PressCore_vault_changes_impl(port, ptr, rust_vec_len, data_len)
         }
-        114 => wire__crate__api__press__PressCore_vault_snapshot_impl(
+        116 => wire__crate__api__press__PressCore_vault_snapshot_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        115 => {
+        117 => {
             wire__crate__api__press__PressCore_verify_code_impl(port, ptr, rust_vec_len, data_len)
         }
-        116 => wire__crate__api__press__press_asset_default_impl(port, ptr, rust_vec_len, data_len),
-        117 => wire__crate__api__press__press_brief_default_impl(port, ptr, rust_vec_len, data_len),
-        118 => {
+        118 => wire__crate__api__press__press_asset_default_impl(port, ptr, rust_vec_len, data_len),
+        119 => wire__crate__api__press__press_brief_default_impl(port, ptr, rust_vec_len, data_len),
+        120 => {
             wire__crate__api__press__press_campaign_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        119 => {
+        121 => {
             wire__crate__api__press__press_contact_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        120 => {
+        122 => {
             wire__crate__api__press__press_content_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        121 => wire__crate__api__press__press_feed_default_impl(port, ptr, rust_vec_len, data_len),
-        122 => wire__crate__api__press__press_geo_prompt_default_impl(
+        123 => wire__crate__api__press__press_feed_default_impl(port, ptr, rust_vec_len, data_len),
+        124 => wire__crate__api__press__press_geo_prompt_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        123 => wire__crate__api__press__press_invitation_default_impl(
+        125 => wire__crate__api__press__press_invitation_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        124 => {
+        126 => {
             wire__crate__api__press__press_keyword_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        125 => wire__crate__api__press__press_list_default_impl(port, ptr, rust_vec_len, data_len),
-        126 => wire__crate__api__press__press_list_member_default_impl(
+        127 => wire__crate__api__press__press_list_default_impl(port, ptr, rust_vec_len, data_len),
+        128 => wire__crate__api__press__press_list_member_default_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        127 => {
+        129 => {
             wire__crate__api__press__press_mention_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        128 => {
+        130 => {
             wire__crate__api__press__press_outlet_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        129 => wire__crate__api__press__press_pitch_default_impl(port, ptr, rust_vec_len, data_len),
-        130 => {
+        131 => wire__crate__api__press__press_pitch_default_impl(port, ptr, rust_vec_len, data_len),
+        132 => {
             wire__crate__api__press__press_release_default_impl(port, ptr, rust_vec_len, data_len)
         }
-        131 => wire__crate__api__press__press_team_member_default_impl(
+        133 => wire__crate__api__press__press_team_member_default_impl(
             port,
             ptr,
             rust_vec_len,

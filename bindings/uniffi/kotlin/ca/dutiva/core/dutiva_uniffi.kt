@@ -2045,6 +2045,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_invite(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_keep_local_row(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_keywords(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_leave_organization(
@@ -2158,6 +2160,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_unpublish_release(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_upload_asset_file(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_use_server_row(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_presscore_press_withdraw_invitation(
     ): Int
@@ -4180,6 +4184,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_presscore_press_invite(`ptr`: Long,`email`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_keep_local_row(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_presscore_press_keywords(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_presscore_press_leave_organization(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -4294,6 +4300,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_presscore_press_upload_asset_file(`ptr`: Long,`id`: RustBuffer.ByValue,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_presscore_press_use_server_row(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_presscore_press_withdraw_invitation(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_presscore_press_write_release(`ptr`: Long,`angle`: RustBuffer.ByValue,`facts`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -7161,6 +7169,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_invite() and 0xFFFF) != 15777) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_keep_local_row() and 0xFFFF) != 46570) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_keywords() and 0xFFFF) != 38751) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -7330,6 +7341,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_upload_asset_file() and 0xFFFF) != 39404) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_use_server_row() and 0xFFFF) != 6407) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_presscore_press_withdraw_invitation() and 0xFFFF) != 28458) {
@@ -26071,6 +26085,8 @@ public interface PressCoreInterface {
     
     fun `pressInvite`(`email`: kotlin.String, `role`: kotlin.String)
     
+    fun `pressKeepLocalRow`(`kind`: kotlin.String, `id`: kotlin.String)
+    
     fun `pressKeywords`(): List<PressKeyword>
     
     fun `pressLeaveOrganization`(): PressDoor
@@ -26184,6 +26200,8 @@ public interface PressCoreInterface {
     fun `pressUnpublishRelease`(`id`: kotlin.String)
     
     fun `pressUploadAssetFile`(`id`: kotlin.String, `bytes`: kotlin.ByteArray): kotlin.String
+    
+    fun `pressUseServerRow`(`kind`: kotlin.String, `id`: kotlin.String)
     
     fun `pressWithdrawInvitation`(`id`: kotlin.String)
     
@@ -27055,6 +27073,21 @@ open class PressCore: Disposable, AutoCloseable, PressCoreInterface
     
 
     
+    @Throws(DutivaException::class)override fun `pressKeepLocalRow`(`kind`: kotlin.String, `id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_keep_local_row(
+        it,
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
     @Throws(DutivaException::class)override fun `pressKeywords`(): List<PressKeyword> {
             return FfiConverterSequenceTypePressKeyword.lift(
     callWithHandle {
@@ -27909,6 +27942,21 @@ open class PressCore: Disposable, AutoCloseable, PressCoreInterface
     }
     )
     }
+    
+
+    
+    @Throws(DutivaException::class)override fun `pressUseServerRow`(`kind`: kotlin.String, `id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_presscore_press_use_server_row(
+        it,
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
     
 
     

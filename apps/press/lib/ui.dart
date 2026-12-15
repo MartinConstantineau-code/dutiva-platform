@@ -166,15 +166,79 @@ class FormError extends StatelessWidget {
 
 /// A record not yet accepted, or refused, said under it.
 class SyncLine extends StatelessWidget {
-  const SyncLine({super.key, required this.pending, this.error});
+  const SyncLine({
+    super.key,
+    required this.pending,
+    this.error,
+    this.onUseServer,
+    this.onTryDevice,
+    this.useServerKey = const ValueKey('use-server-row'),
+    this.tryDeviceKey = const ValueKey('try-device-change'),
+  });
   final bool pending;
   final String? error;
+  final Future<void> Function()? onUseServer;
+  final Future<void> Function()? onTryDevice;
+  final Key useServerKey;
+  final Key tryDeviceKey;
 
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
     if (error != null) {
-      return Text(context.t(PressCommon.refused), style: TextStyle(color: t.neg));
+      final conflicted =
+          (error == 'sync_conflict' || error == 'key_conflict') &&
+          onUseServer != null &&
+          onTryDevice != null;
+      if (conflicted) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(context.t(PressCommon.conflict), style: TextStyle(color: t.neg)),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                TextButton(
+                  key: useServerKey,
+                  onPressed: () async {
+                    if (!await confirm(
+                      context,
+                      PressCommon.useServerVersion,
+                      PressCommon.useServerVersionBody,
+                      PressCommon.useServerVersion,
+                    )) {
+                      return;
+                    }
+                    await onUseServer!();
+                  },
+                  child: Text(context.t(PressCommon.useServerVersion)),
+                ),
+                TextButton(
+                  key: tryDeviceKey,
+                  onPressed: () async {
+                    if (!await confirm(
+                      context,
+                      PressCommon.tryDeviceChange,
+                      PressCommon.tryDeviceChangeBody,
+                      PressCommon.tryDeviceChange,
+                    )) {
+                      return;
+                    }
+                    await onTryDevice!();
+                  },
+                  child: Text(context.t(PressCommon.tryDeviceChange)),
+                ),
+              ],
+            ),
+          ],
+        );
+      }
+      final why = PressRules.codes[error];
+      return Text(
+        why == null ? context.t(PressCommon.refused) : context.t(why),
+        style: TextStyle(color: t.neg),
+      );
     }
     if (!pending) return const SizedBox.shrink();
     return Text(context.t(PressCommon.pending), style: TextStyle(color: t.text2));
@@ -306,28 +370,57 @@ class RecordTile extends StatelessWidget {
     this.subtitle,
     this.pending = false,
     this.error,
+    this.workspace,
+    this.kind,
+    this.id,
     required this.onTap,
   });
   final String title;
   final String? subtitle;
   final bool pending;
   final String? error;
+
+  /// The desk and row identity, when a server conflict can be resolved here.
+  final Workspace? workspace;
+  final String? kind;
+  final String? id;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    title: Text(title),
-    subtitle: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (subtitle != null && subtitle!.isNotEmpty) Text(subtitle!),
-        SyncLine(pending: pending, error: error),
-      ],
-    ),
-    trailing: Icon(Icons.chevron_right, color: DutivaTokens.of(context).text3),
-    onTap: onTap,
-  );
+  Widget build(BuildContext context) {
+    final w = workspace;
+    final kind = this.kind;
+    final id = this.id;
+    final resolvable = w != null && kind != null && id != null;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(title),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (subtitle != null && subtitle!.isNotEmpty) Text(subtitle!),
+          SyncLine(
+            pending: pending,
+            error: error,
+            useServerKey: ValueKey('use-server-$kind-$id'),
+            tryDeviceKey: ValueKey('try-device-$kind-$id'),
+            onUseServer: !resolvable
+                ? null
+                : () async {
+                    await attempt(context, w, () => w.core.useServerRow(kind, id));
+                  },
+            onTryDevice: !resolvable
+                ? null
+                : () async {
+                    await attempt(context, w, () => w.core.keepLocalRow(kind, id));
+                  },
+          ),
+        ],
+      ),
+      trailing: Icon(Icons.chevron_right, color: DutivaTokens.of(context).text3),
+      onTap: onTap,
+    );
+  }
 }
 
 /// Pushes a screen in the current tab.
@@ -342,6 +435,49 @@ String inLang(BuildContext context, String en, String fr) {
 
 /// An optional field's text, or null when blank.
 String? orNull(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
+
+/// Makes a change and says the core's refusal in a snackbar; true when it
+/// was accepted.
+Future<bool> attempt(BuildContext context, Workspace w, Future<void> Function() change) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final words = context.t;
+  try {
+    await change();
+    Feel.commit();
+    await w.changed();
+    return true;
+  } on Failure catch (f) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(words(failureWords(f)))));
+    return false;
+  }
+}
+
+/// Asks before a conflict resolution; true when confirmed.
+Future<bool> confirm(BuildContext context, Msg title, Msg body, Msg yes) async =>
+    await showAdaptiveDialog<bool>(
+      context: context,
+      animationStyle: motionStyle(context),
+      builder: (c) => AlertDialog.adaptive(
+        title: Text(c.t(title)),
+        content: Text(c.t(body)),
+        actions: [
+          TextButton(
+            key: const ValueKey('confirm-cancel'),
+            onPressed: () => Navigator.of(c).pop(false),
+            child: Text(c.t(PressCommon.cancel)),
+          ),
+          TextButton(
+            key: const ValueKey('confirm-yes'),
+            style: TextButton.styleFrom(foregroundColor: DutivaTokens.of(c).neg),
+            onPressed: () => Navigator.of(c).pop(true),
+            child: Text(c.t(yes)),
+          ),
+        ],
+      ),
+    ) ==
+    true;
 
 /// Deletes a record after asking; the screen closes once it is gone. What
 /// went out is kept, and the core's reason shows in a snackbar.
