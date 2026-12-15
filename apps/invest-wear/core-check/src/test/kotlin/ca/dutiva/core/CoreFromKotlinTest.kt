@@ -331,6 +331,22 @@ class CoreFromKotlinTest {
         // A pack with no approved recipe reports no voice.
         assertEquals("", voicePackVoice("june@1", null))
         assertEquals(listOf("no recipe"), voiceRecipeProblems(null, "june@1"))
+        // Exact server speech waits for the final filed replacement.
+        VoiceCall().use { call ->
+            call.setBufferReplies(true)
+            val mic = call.start().last()
+            call.heard(mic.id, "How was my week?", true)
+            val send = call.earEnded(mic.id).first()
+            assertEquals(emptyList(), call.replyDelta(send.id, "A streamed prefix. ", false))
+            call.replyRestart(send.id)
+            assertEquals(emptyList(), call.replyDelta(send.id, "Discarded. ", false))
+            assertEquals(
+                emptyList(),
+                call.replyReplace(send.id, "It was **steady**. You kept one habit", false),
+            )
+            val speak = call.replyDone(send.id, true).single()
+            assertEquals("It was steady. You kept one habit", speak.text)
+        }
         // The server's mark makes every later sentence of a reply a safety one.
         VoiceCall().use { call ->
             val mic = call.start().last()

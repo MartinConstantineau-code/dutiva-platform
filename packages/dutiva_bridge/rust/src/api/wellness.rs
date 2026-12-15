@@ -8,7 +8,7 @@ use crate::api::core::{
     ChatLine, Failure, FailureKind, LocalProposal, Memory, NewMemory, OwnModel, SyncResult,
     assistant_event, memory,
 };
-use crate::api::wellness_voice::{CrisisSignal, VoiceCaps};
+use crate::api::wellness_voice::{CrisisSignal, VoiceCaps, VoicePermit};
 use crate::frb_generated::StreamSink;
 use flutter_rust_bridge::frb;
 use std::path::Path;
@@ -2691,6 +2691,64 @@ impl WellnessCore {
     #[cfg(feature = "wellness")]
     pub fn synthesize(&self, text: String, lang: String) -> Result<Vec<u8>, Failure> {
         Ok(self.0.synthesize(&text, &lang)?)
+    }
+    /// Issues a one-use permit for generated speech from a trusted generated
+    /// text identity.
+    #[cfg(feature = "wellness")]
+    pub fn voice_permit(
+        &self,
+        trusted_text_id: String,
+        route: String,
+        lang: String,
+    ) -> Result<VoicePermit, Failure> {
+        let permit = self.0.voice_permit(&trusted_text_id, &route, &lang)?;
+        Ok(VoicePermit {
+            permit_id: permit.permit_id,
+            route: permit.route,
+            voice: permit.voice,
+            lang: permit.lang,
+            expires_in_seconds: permit.expires_in_seconds,
+        })
+    }
+    /// Generated speech authorized by a one-use permit.
+    #[cfg(feature = "wellness")]
+    pub fn synthesize_with_permit(
+        &self,
+        text: String,
+        lang: String,
+        permit: VoicePermit,
+    ) -> Result<Vec<u8>, Failure> {
+        let permit = dutiva_core::voice::VoicePermit {
+            permit_id: permit.permit_id,
+            route: permit.route,
+            voice: permit.voice,
+            lang: permit.lang,
+            expires_in_seconds: permit.expires_in_seconds,
+        };
+        Ok(self.0.synthesize_with_permit(&text, &lang, &permit)?)
+    }
+    /// Generated speech authorized by a one-use permit, streamed as the
+    /// route's wire bytes. `false` when the stream is cancelled.
+    #[cfg(feature = "wellness")]
+    pub fn synthesize_with_permit_stream(
+        &self,
+        text: String,
+        lang: String,
+        permit: VoicePermit,
+        sink: StreamSink<Vec<u8>>,
+    ) -> Result<bool, Failure> {
+        let permit = dutiva_core::voice::VoicePermit {
+            permit_id: permit.permit_id,
+            route: permit.route,
+            voice: permit.voice,
+            lang: permit.lang,
+            expires_in_seconds: permit.expires_in_seconds,
+        };
+        Ok(self
+            .0
+            .synthesize_with_permit_stream(&text, &lang, &permit, &mut |chunk| {
+                sink.add(chunk.to_vec()).is_ok()
+            })?)
     }
     /// How many pages, record items and check-ins Mira may read, on this
     /// device (S7: the count includes check-ins, and a part whose

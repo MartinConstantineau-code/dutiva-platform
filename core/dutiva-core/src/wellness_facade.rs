@@ -33,7 +33,7 @@ use crate::record::RecordItem;
 use crate::reminders::ReminderPrefs;
 use crate::safety::CrisisSignal;
 use crate::topics::{RankedPost, TopicView};
-use crate::voice::VoiceCaps;
+use crate::voice::{VoiceCaps, VoicePermit};
 
 /// Wellness' owned product core. Thread-safe; hold one for the app's lifetime.
 pub struct WellnessCore {
@@ -1079,6 +1079,45 @@ delegate! {
     /// say, or another product; `Server` (`voice_not_configured`) when the
     /// service has no voice; the online errors.
     pub fn synthesize(&self, text: &str, lang: &str) -> Result<Vec<u8>>;
+    /// Issues the server-bound one-use permit for a trusted generated-text
+    /// identity. The client supplies no text, voice or safety verdict.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for malformed input; `Server`
+    /// (`bad_response`) for a malformed answer; `Rejected` for the server's
+    /// refusal; the online errors.
+    pub fn voice_permit(
+        &self,
+        trusted_text_id: &str,
+        route: &str,
+        lang: &str,
+    ) -> Result<VoicePermit>;
+    /// Generated speech authorized by a one-use permit. The bytes are the
+    /// route's wire format (NDJSON parts or legacy provider audio).
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for malformed input or a
+    /// permit/language mismatch; `Rejected` (`voice_permit_refused`) when
+    /// the server refuses the permit; the online errors.
+    pub fn synthesize_with_permit(
+        &self,
+        text: &str,
+        lang: &str,
+        permit: &VoicePermit,
+    ) -> Result<Vec<u8>>;
+    /// Generated speech authorized by a one-use permit, streamed as the
+    /// route's wire bytes. `false` from the chunk callback stops reading and
+    /// returns `false`; `true` means the answer ended whole.
+    ///
+    /// # Errors
+    /// As [`WellnessCore::synthesize_with_permit`].
+    pub fn synthesize_with_permit_stream(
+        &self,
+        text: &str,
+        lang: &str,
+        permit: &VoicePermit,
+        on_chunk: &mut dyn FnMut(&[u8]) -> bool,
+    ) -> Result<bool>;
     pub fn shared_with_mira_count(&self) -> Result<u32>;
     pub fn stop_sharing_everything(&self) -> Result<u32>;
     pub fn journey_privacy(&self) -> Result<JourneyPrivacy>;

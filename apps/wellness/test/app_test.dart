@@ -5211,9 +5211,10 @@ void main() {
 
           d.mic.say('I slept badly');
           await tester.pumpAndSettle();
-          expect(core.serverSaid, ['Noted.', 'Walks help you.']);
-          expect(d.playerOut.lines, hasLength(3));
-          expect(core.lines.map((l) => l.exact), [true, true, true]);
+          expect(core.serverSaid, ['Noted. Walks help you.']);
+          expect(core.serverTrusted, everyElement(isNotNull));
+          expect(d.playerOut.lines, hasLength(2));
+          expect(core.lines.map((l) => l.exact), [true, true]);
           expect(d.voiceOut.said, isEmpty);
           expect(d.mic.listening, isTrue);
           await tester.tap(find.byKey(const ValueKey('video-end')));
@@ -5222,6 +5223,30 @@ void main() {
         },
       );
     }
+
+    testWidgets('the exact server voice does not depend on legacy plain-audio TTS', (tester) async {
+      device();
+      final core = june('en')
+        ..voice = const VoiceCaps(stt: true, tts: false)
+        ..miraReply = [delta('Noted. Walks help you.')];
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await tester.enterText(find.byKey(const ValueKey('mira-composer')), 'Mornings');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(WellnessMira.send.en));
+      await tester.pumpAndSettle();
+      // Exact server speech is the call's voice; it does not widen the
+      // platform-voice read-aloud contract.
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith('mira-read-'),
+        ),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('call-start')), findsOneWidget);
+    });
 
     /// A device whose local June loads, with facts the core accepts.
     const deviceFacts = LocalFacts(
@@ -5269,7 +5294,8 @@ void main() {
         d.mic.say('I slept badly');
         await tester.pumpAndSettle();
         if (fr) {
-          expect(core.serverSaid, ['Noted.', 'Walks help you.']);
+          expect(core.serverSaid, ['Noted. Walks help you.']);
+          expect(core.serverTrusted, everyElement(isNotNull));
           expect(local.said, isEmpty);
         } else {
           expect(core.serverSaid, isEmpty);
@@ -5281,6 +5307,33 @@ void main() {
         if (!fr) expect(local.cancels, greaterThan(0));
       });
     }
+
+    testWidgets('a server-voice call permits only the final filed replacement', (tester) async {
+      final d = device();
+      final core = june('en')
+        ..miraReply = [
+          delta('**Obsolete** streaming words. '),
+          MiraEvent(
+            kind: MiraEventKind.replace,
+            text: '**Final.** Walks help you.',
+            messageId: '',
+            tools: const [],
+            proposals: const [],
+            safety: false,
+          ),
+        ];
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('call-start')));
+      await tester.pumpAndSettle();
+      d.mic.say('I slept badly');
+      await tester.pumpAndSettle();
+      final reply = core.miraLog.lastWhere((m) => m.role == 'mira');
+      expect(core.serverSaid, ['**Final.** Walks help you.']);
+      expect(core.serverTrusted, [reply.id]);
+      await tester.tap(find.byKey(const ValueKey('call-end')));
+      await tester.pumpAndSettle();
+    });
 
     testWidgets('a line June cannot say finishes in captions; the call goes on in her voice', (
       tester,
@@ -5298,14 +5351,12 @@ void main() {
       await tester.pump();
       await tester.pump();
       await runOut(tester);
-      expect(core.serverSaid, ['Noted.', 'Walks help you.']);
-      // Each finished in captions, never in the platform voice.
+      expect(core.serverSaid, ['Noted. Walks help you.']);
+      // It finished in captions, never in the platform voice.
       expect(d.voiceOut.said, isEmpty);
       expect(core.lines.map((l) => (l.caption, l.exact, l.silent)), [
-        ('Noted.', true, false),
-        ('Noted.', false, true),
-        ('Walks help you.', true, false),
-        ('Walks help you.', false, true),
+        ('Noted. Walks help you.', true, false),
+        ('Noted. Walks help you.', false, true),
       ]);
       // Her voice failed: the strip says so (the core's note), not that she
       // is speaking.
@@ -5316,7 +5367,7 @@ void main() {
       core.serverFails = null;
       d.mic.say('Thanks');
       await tester.pumpAndSettle();
-      expect(core.lines.skip(4).map((l) => l.exact), [true, true]);
+      expect(core.lines.skip(2).map((l) => l.exact), [true]);
       await tester.tap(find.byKey(const ValueKey('call-end')));
       await tester.pumpAndSettle();
     });
@@ -5325,16 +5376,27 @@ void main() {
       tester,
     ) async {
       final d = device();
-      final core = june('en')..miraReply = [delta('Noted. '), delta(safety, safety: true)];
+      final core = june('en')
+        ..miraReply = [
+          delta('You matter. ', safety: true),
+          MiraEvent(
+            kind: MiraEventKind.replace,
+            text: safety,
+            messageId: '',
+            tools: const [],
+            proposals: const [],
+            safety: false,
+          ),
+        ];
       await pumpApp(tester, core: core);
       await openMira(tester);
       await tester.tap(find.byKey(const ValueKey('call-start')));
       await tester.pumpAndSettle();
       d.mic.say('I feel unsafe');
       await tester.pumpAndSettle();
-      expect(core.serverSaid, ['Noted.']);
+      expect(core.serverSaid, isEmpty);
       expect(core.recordedSaid, [safety]);
-      expect(d.playerOut.lines, hasLength(2));
+      expect(d.playerOut.lines, hasLength(1));
       expect(d.voiceOut.said, isEmpty);
       await tester.tap(find.byKey(const ValueKey('call-end')));
       await tester.pumpAndSettle();
@@ -5360,11 +5422,11 @@ void main() {
           await tester.pumpAndSettle();
           d.mic.say('I feel unsafe');
           await tester.pumpAndSettle();
-          // Her ordinary sentence is June's; every sentence of the safety
-          // reply is the platform voice's, never the server's.
-          expect(core.serverSaid, ['Noted.']);
+          // Buffered exact speech cannot separate a reply that turns unsafe
+          // mid-stream, so the whole reply stays out of the generated voice.
+          expect(core.serverSaid, isEmpty);
           expect(core.recordedSaid, isEmpty);
-          expect(d.voiceOut.said, ['You matter.', 'Call or text 9 8 8 now.']);
+          expect(d.voiceOut.said, ['Noted. You matter. Call or text 9 8 8 now.']);
           await tester.tap(find.byKey(const ValueKey('call-end')));
           await tester.pumpAndSettle();
         },
@@ -5391,26 +5453,28 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('a pack with no approved recipe reports no voice: her greeting is June’s', (
-      tester,
-    ) async {
-      final d = FakeSpeechDevice(
-        hasVoice: false,
-        hasPlayer: true,
-        pack: fakePack(approved: false, lines: [(WellnessVoice.greeting.en, 'en', false)]),
-      );
-      speechDevice = d;
-      addTearDown(() => speechDevice = const SpeechDevice());
-      final core = june('en');
-      await pumpApp(tester, core: core);
-      await openMira(tester);
-      await tester.tap(find.byKey(const ValueKey('video-start')));
-      await tester.pumpAndSettle();
-      expect(core.recordedSaid, isEmpty);
-      expect(core.serverSaid, [WellnessVoice.greeting.en]);
-      await tester.tap(find.byKey(const ValueKey('video-end')));
-      await tester.pumpAndSettle();
-    });
+    testWidgets(
+      'a pack with no approved recipe reports no voice: an untrusted greeting is captions',
+      (tester) async {
+        final d = FakeSpeechDevice(
+          hasVoice: false,
+          hasPlayer: true,
+          pack: fakePack(approved: false, lines: [(WellnessVoice.greeting.en, 'en', false)]),
+        );
+        speechDevice = d;
+        addTearDown(() => speechDevice = const SpeechDevice());
+        final core = june('en');
+        await pumpApp(tester, core: core);
+        await openMira(tester);
+        await tester.tap(find.byKey(const ValueKey('video-start')));
+        await tester.pumpAndSettle();
+        expect(core.recordedSaid, isEmpty);
+        expect(core.serverSaid, isEmpty);
+        expect(core.serverTrusted, [null]);
+        await tester.tap(find.byKey(const ValueKey('video-end')));
+        await tester.pumpAndSettle();
+      },
+    );
 
     testWidgets(
       'on the platform voice, a safety reply plays from the recording, and the pace stays the '

@@ -854,10 +854,10 @@ export async function miraChatHandler(
     /* Chat turns stream — the member watches her write instead of
        waiting ~50s on a spinner (self-hosted rung decodes ~6 tok/s).
        SSE events: delta tokens, an optional 'busy' tick between tool
-       rounds, then 'done' carrying the persisted ids. Citation markers
-       are stripped from what's streamed, and TAIL_HOLD chars stay back so
-       a half-written one never renders; on 'done' the client reloads the
-       row. */
+       rounds, for a model reply one final 'replace' carrying the exact
+       persisted reply bytes, then 'done' carrying the persisted ids. Citation markers are stripped
+       from what's streamed, and TAIL_HOLD chars stay back so a half-written
+       one never renders; on 'done' the client reloads the row. */
     const enc = new TextEncoder()
     const sse = (o: unknown) => enc.encode(`data: ${JSON.stringify(o)}\n\n`)
     const stream = new ReadableStream<Uint8Array>({

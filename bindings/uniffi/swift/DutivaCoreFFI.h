@@ -264,6 +264,13 @@ typedef void (*UniffiCallbackInterfaceMiraListenerMethod0)(uint64_t, RustBuffer,
     );
 
 #endif
+#ifndef UNIFFI_FFIDEF_CALLBACK_INTERFACE_SPEECH_CHUNK_LISTENER_METHOD0
+#define UNIFFI_FFIDEF_CALLBACK_INTERFACE_SPEECH_CHUNK_LISTENER_METHOD0
+typedef void (*UniffiCallbackInterfaceSpeechChunkListenerMethod0)(uint64_t, RustBuffer, int8_t* _Nonnull, 
+        RustCallStatus *_Nonnull uniffiCallStatus
+    );
+
+#endif
 #ifndef UNIFFI_FFIDEF_V_TABLE_CALLBACK_INTERFACE_ASSISTANT_LISTENER
 #define UNIFFI_FFIDEF_V_TABLE_CALLBACK_INTERFACE_ASSISTANT_LISTENER
 typedef struct UniffiVTableCallbackInterfaceAssistantListener {
@@ -289,6 +296,15 @@ typedef struct UniffiVTableCallbackInterfaceMiraListener {
     UniffiCallbackInterfaceClone _Nonnull uniffiClone;
     UniffiCallbackInterfaceMiraListenerMethod0 _Nonnull onEvent;
 } UniffiVTableCallbackInterfaceMiraListener;
+
+#endif
+#ifndef UNIFFI_FFIDEF_V_TABLE_CALLBACK_INTERFACE_SPEECH_CHUNK_LISTENER
+#define UNIFFI_FFIDEF_V_TABLE_CALLBACK_INTERFACE_SPEECH_CHUNK_LISTENER
+typedef struct UniffiVTableCallbackInterfaceSpeechChunkListener {
+    UniffiCallbackInterfaceFree _Nonnull uniffiFree;
+    UniffiCallbackInterfaceClone _Nonnull uniffiClone;
+    UniffiCallbackInterfaceSpeechChunkListenerMethod0 _Nonnull onChunk;
+} UniffiVTableCallbackInterfaceSpeechChunkListener;
 
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CLONE_ASSISTANTLISTENER
@@ -4382,6 +4398,26 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_sentinelcore_sync(uint64_t ptr, RustCa
 void uniffi_dutiva_uniffi_fn_method_sentinelcore_verify_code(uint64_t ptr, RustBuffer email, RustBuffer code, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CLONE_SPEECHCHUNKLISTENER
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CLONE_SPEECHCHUNKLISTENER
+uint64_t uniffi_dutiva_uniffi_fn_clone_speechchunklistener(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FREE_SPEECHCHUNKLISTENER
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FREE_SPEECHCHUNKLISTENER
+void uniffi_dutiva_uniffi_fn_free_speechchunklistener(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_INIT_CALLBACK_VTABLE_SPEECHCHUNKLISTENER
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_INIT_CALLBACK_VTABLE_SPEECHCHUNKLISTENER
+void uniffi_dutiva_uniffi_fn_init_callback_vtable_speechchunklistener(const UniffiVTableCallbackInterfaceSpeechChunkListener* _Nonnull vtable
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_SPEECHCHUNKLISTENER_ON_CHUNK
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_SPEECHCHUNKLISTENER_ON_CHUNK
+int8_t uniffi_dutiva_uniffi_fn_method_speechchunklistener_on_chunk(uint64_t ptr, RustBuffer chunk, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CLONE_SPEECHSTREAM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CLONE_SPEECHSTREAM
 uint64_t uniffi_dutiva_uniffi_fn_clone_speechstream(uint64_t handle, RustCallStatus *_Nonnull out_status
@@ -4491,6 +4527,21 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_voicecall_reply_delta(uint64_t ptr, ui
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_VOICECALL_REPLY_DONE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_VOICECALL_REPLY_DONE
 RustBuffer uniffi_dutiva_uniffi_fn_method_voicecall_reply_done(uint64_t ptr, uint32_t turn, int8_t ok, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_VOICECALL_REPLY_REPLACE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_VOICECALL_REPLY_REPLACE
+RustBuffer uniffi_dutiva_uniffi_fn_method_voicecall_reply_replace(uint64_t ptr, uint32_t turn, RustBuffer text, int8_t safety, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_VOICECALL_REPLY_RESTART
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_VOICECALL_REPLY_RESTART
+RustBuffer uniffi_dutiva_uniffi_fn_method_voicecall_reply_restart(uint64_t ptr, uint32_t turn, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_VOICECALL_SET_BUFFER_REPLIES
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_VOICECALL_SET_BUFFER_REPLIES
+void uniffi_dutiva_uniffi_fn_method_voicecall_set_buffer_replies(uint64_t ptr, int8_t on, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_VOICECALL_SILENCE
@@ -5524,6 +5575,16 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_wellnesscore_sync(uint64_t ptr, RustCa
 RustBuffer uniffi_dutiva_uniffi_fn_method_wellnesscore_synthesize(uint64_t ptr, RustBuffer text, RustBuffer lang, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_WELLNESSCORE_SYNTHESIZE_WITH_PERMIT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_WELLNESSCORE_SYNTHESIZE_WITH_PERMIT
+RustBuffer uniffi_dutiva_uniffi_fn_method_wellnesscore_synthesize_with_permit(uint64_t ptr, RustBuffer text, RustBuffer lang, RustBuffer permit, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_WELLNESSCORE_SYNTHESIZE_WITH_PERMIT_STREAM
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_WELLNESSCORE_SYNTHESIZE_WITH_PERMIT_STREAM
+int8_t uniffi_dutiva_uniffi_fn_method_wellnesscore_synthesize_with_permit_stream(uint64_t ptr, RustBuffer text, RustBuffer lang, RustBuffer permit, uint64_t listener, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_WELLNESSCORE_TAKE_DOWN_CHECKIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_WELLNESSCORE_TAKE_DOWN_CHECKIN
 void uniffi_dutiva_uniffi_fn_method_wellnesscore_take_down_checkin(uint64_t ptr, RustBuffer checkin_id, RustCallStatus *_Nonnull out_status
@@ -5587,6 +5648,11 @@ void uniffi_dutiva_uniffi_fn_method_wellnesscore_verify_code(uint64_t ptr, RustB
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_WELLNESSCORE_VOICE_CAPS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_WELLNESSCORE_VOICE_CAPS
 RustBuffer uniffi_dutiva_uniffi_fn_method_wellnesscore_voice_caps(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_WELLNESSCORE_VOICE_PERMIT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_WELLNESSCORE_VOICE_PERMIT
+RustBuffer uniffi_dutiva_uniffi_fn_method_wellnesscore_voice_permit(uint64_t ptr, RustBuffer trusted_text_id, RustBuffer route, RustBuffer lang, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_WELLNESSCORE_VOICE_SERVER_VOICE
@@ -11022,6 +11088,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_sentinelcore_verify_code(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHCHUNKLISTENER_ON_CHUNK
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHCHUNKLISTENER_ON_CHUNK
+uint16_t uniffi_dutiva_uniffi_checksum_method_speechchunklistener_on_chunk(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_FINISH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_FINISH
 uint16_t uniffi_dutiva_uniffi_checksum_method_speechstream_finish(void
@@ -11115,6 +11187,24 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_reply_delta(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_REPLY_DONE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_REPLY_DONE
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_reply_done(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_REPLY_REPLACE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_REPLY_REPLACE
+uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_reply_replace(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_REPLY_RESTART
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_REPLY_RESTART
+uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_reply_restart(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_SET_BUFFER_REPLIES
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_SET_BUFFER_REPLIES
+uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_set_buffer_replies(void
     
 );
 #endif
@@ -12330,6 +12420,18 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_wellnesscore_synthesize(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_WELLNESSCORE_SYNTHESIZE_WITH_PERMIT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_WELLNESSCORE_SYNTHESIZE_WITH_PERMIT
+uint16_t uniffi_dutiva_uniffi_checksum_method_wellnesscore_synthesize_with_permit(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_WELLNESSCORE_SYNTHESIZE_WITH_PERMIT_STREAM
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_WELLNESSCORE_SYNTHESIZE_WITH_PERMIT_STREAM
+uint16_t uniffi_dutiva_uniffi_checksum_method_wellnesscore_synthesize_with_permit_stream(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_WELLNESSCORE_TAKE_DOWN_CHECKIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_WELLNESSCORE_TAKE_DOWN_CHECKIN
 uint16_t uniffi_dutiva_uniffi_checksum_method_wellnesscore_take_down_checkin(void
@@ -12405,6 +12507,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_wellnesscore_verify_code(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_WELLNESSCORE_VOICE_CAPS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_WELLNESSCORE_VOICE_CAPS
 uint16_t uniffi_dutiva_uniffi_checksum_method_wellnesscore_voice_caps(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_WELLNESSCORE_VOICE_PERMIT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_WELLNESSCORE_VOICE_PERMIT
+uint16_t uniffi_dutiva_uniffi_checksum_method_wellnesscore_voice_permit(void
     
 );
 #endif

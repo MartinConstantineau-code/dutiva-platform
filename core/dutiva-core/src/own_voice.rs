@@ -306,18 +306,35 @@ impl WellnessCoreRef<'_> {
     }
 
     /// The voice the service speaks a call in: [`OWN_VOICE`] while the
-    /// member's provider speaks, else none (Dutiva's own server voice is
-    /// not built: ADR-0004).
+    /// member's provider speaks, else `portal-voice`'s configured voice for
+    /// the language, or none.
     ///
     /// # Errors
-    /// [`CoreError::InvalidMessage`] for another product.
-    pub(crate) fn voice_server_voice(&self, _lang: &str) -> Result<String> {
+    /// [`CoreError::InvalidMessage`] for another product or language; the
+    /// online errors when the product service must be asked.
+    pub(crate) fn voice_server_voice(&self, lang: &str) -> Result<String> {
         self.own_product()?;
-        Ok(if self.own_speaks() {
-            OWN_VOICE.to_owned()
-        } else {
-            String::new()
-        })
+        if !matches!(lang, "en" | "fr") {
+            return Err(CoreError::InvalidMessage);
+        }
+        if self.own_speaks() {
+            return Ok(OWN_VOICE.to_owned());
+        }
+        let session = match self.fresh_session() {
+            Ok(session) => session,
+            Err(CoreError::SignedOut) => return Ok(String::new()),
+            Err(error) => return Err(error),
+        };
+        let ask = |token: &str| self.remote.voice_status(token);
+        let (_, _, en, fr) = match ask(&session.access_token) {
+            Err(CoreError::SignedOut) => match self.renew(&session) {
+                Ok(session) => ask(&session.access_token),
+                Err(CoreError::SignedOut) => return Ok(String::new()),
+                Err(error) => Err(error),
+            },
+            other => other,
+        }?;
+        Ok(if lang == "en" { en } else { fr })
     }
 
     fn own_request(&self, own: &OwnVoice, path: &str) -> Result<Request> {

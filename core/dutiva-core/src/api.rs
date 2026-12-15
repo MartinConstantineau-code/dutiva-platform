@@ -1939,6 +1939,8 @@ mod tests {
         }
 
         fn rpc(&self, _: &str, name: &str, args: &serde_json::Value) -> Result<serde_json::Value> {
+            #[cfg(not(feature = "charter"))]
+            let _ = &args;
             match name {
                 "knowledge_index_pending" => {
                     Ok(serde_json::json!(*self.0.knowledge_pending.lock().unwrap()))
@@ -2051,6 +2053,15 @@ mod tests {
                 .unwrap()
                 .push((name.into(), body.clone()));
             match name {
+                "mira-chat" if body["kind"].as_str() == Some("voice_permit") => {
+                    Ok(serde_json::json!({
+                        "permitId": "11111111-2222-4333-8444-555555555555",
+                        "route": body["route"].as_str().unwrap_or_default(),
+                        "voice": "june@1",
+                        "lang": body["lang"].as_str().unwrap_or_default(),
+                        "expiresInSeconds": 60,
+                    }))
+                }
                 "portal-embed" => {
                     let mut left = self.0.knowledge_pending.lock().unwrap();
                     let done = (*self.0.embed_per_batch.lock().unwrap()).min(*left);
@@ -2066,6 +2077,17 @@ mod tests {
         #[cfg(feature = "voice")]
         fn voice_caps(&self, _: &str) -> Result<(bool, bool)> {
             Ok(*self.0.voice.lock().unwrap())
+        }
+
+        #[cfg(feature = "voice")]
+        fn voice_status(&self, _: &str) -> Result<(bool, bool, String, String)> {
+            let (stt, tts) = *self.0.voice.lock().unwrap();
+            Ok((
+                stt,
+                tts,
+                if tts { "june@1".into() } else { String::new() },
+                if tts { "june@1".into() } else { String::new() },
+            ))
         }
 
         #[cfg(feature = "voice")]
@@ -2088,6 +2110,41 @@ mod tests {
             }
             self.0.said.lock().unwrap().push(text.into());
             Ok(vec![1, 2, 3])
+        }
+
+        #[cfg(feature = "voice")]
+        fn synthesize_with_permit(
+            &self,
+            _: &str,
+            text: &str,
+            _: &str,
+            permit: &crate::voice::VoicePermit,
+        ) -> Result<Vec<u8>> {
+            if !self.0.voice.lock().unwrap().1 {
+                return Err(CoreError::Server("voice_not_configured".into()));
+            }
+            if permit.permit_id != "11111111-2222-4333-8444-555555555555" {
+                return Err(CoreError::Rejected("voice_permit_refused".into()));
+            }
+            self.0.said.lock().unwrap().push(text.into());
+            Ok(if permit.route == "parts" {
+                vec![4, 5, 6]
+            } else {
+                vec![1, 2, 3]
+            })
+        }
+
+        #[cfg(feature = "voice")]
+        fn synthesize_with_permit_stream(
+            &self,
+            access_token: &str,
+            text: &str,
+            lang: &str,
+            permit: &crate::voice::VoicePermit,
+            on_chunk: &mut dyn FnMut(&[u8]) -> bool,
+        ) -> Result<bool> {
+            let bytes = self.synthesize_with_permit(access_token, text, lang, permit)?;
+            Ok(bytes.is_empty() || on_chunk(&bytes))
         }
 
         #[cfg(feature = "journal")]
@@ -5502,6 +5559,63 @@ mod tests {
         let invest = Core::in_memory(Box::new(Shared(Fake::new())));
         assert!(matches!(
             invest.wellness().voice_caps(),
+            Err(CoreError::InvalidMessage)
+        ));
+    }
+
+    #[cfg(feature = "voice")]
+    #[test]
+    fn generated_speech_needs_and_consumes_a_server_voice_permit() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        *fake.voice.lock().unwrap() = (true, true);
+        let trusted = "99999999-8888-4777-8666-555555555555";
+        let permit = phone
+            .wellness()
+            .voice_permit(trusted, "parts", "en")
+            .unwrap();
+        assert_eq!(permit.permit_id, "11111111-2222-4333-8444-555555555555");
+        assert_eq!(permit.route, "parts");
+        assert_eq!(permit.voice, "june@1");
+        assert_eq!(permit.lang, "en");
+        assert_eq!(permit.expires_in_seconds, 60);
+        let calls = fake.functions.lock().unwrap();
+        let (_, body) = calls.iter().find(|(name, _)| name == "mira-chat").unwrap();
+        assert_eq!(body["kind"], "voice_permit");
+        assert_eq!(body["trustedTextId"], trusted);
+        assert_eq!(body["route"], "parts");
+        assert_eq!(body["lang"], "en");
+        assert!(body.get("text").is_none());
+        assert!(body.get("voice").is_none());
+        assert!(body.get("safety").is_none());
+        drop(calls);
+
+        assert_eq!(
+            phone
+                .wellness()
+                .synthesize_with_permit("**Rest** now", "en", &permit)
+                .unwrap(),
+            [4, 5, 6]
+        );
+        assert_eq!(fake.said.lock().unwrap()[0], "**Rest** now");
+        assert!(matches!(
+            phone
+                .wellness()
+                .synthesize_with_permit("Rest now", "fr", &permit),
+            Err(CoreError::InvalidMessage)
+        ));
+        let wrong = crate::voice::VoicePermit {
+            permit_id: "11111111-2222-4333-8444-555555555556".into(),
+            ..permit.clone()
+        };
+        assert!(matches!(
+            phone
+                .wellness()
+                .synthesize_with_permit("Rest now", "en", &wrong),
+            Err(CoreError::Rejected(code)) if code == "voice_permit_refused"
+        ));
+        assert!(matches!(
+            phone.wellness().voice_permit("not-a-uuid", "parts", "en"),
             Err(CoreError::InvalidMessage)
         ));
     }

@@ -12,10 +12,12 @@
  *     so a hit sends the safe fallback as a marked `replace` before any
  *     of the blocked text reaches the wire, mid-sentence or not.
  *   finishing  — `finalEvents` turns the guard's verdict into the last
- *     events: a `replace` on a block-rule fallback or a reshape, else
- *     the unsent tail plus an appended crisis route as `delta`s.
+ *     events: the unsent tail as before for sentence-at-a-time speech,
+ *     then one `replace` carrying the exact bytes to persist. Streaming
+ *     deltas are progressive rendering/speech only; only the replacement
+ *     is the trusted artifact a generated-speech permit may bind.
  *
- * Pure — vitest covers it without Deno.
+ * Pure — the stream tests cover it without the serve handler.
  */
 import { safeFallback, safetyMark } from './safety.ts'
 import type { CrisisSignal, GuardResult } from './safety.ts'
@@ -133,10 +135,14 @@ export class ReplyStream {
 
 /**
  * The events that finish the reply, from the guard's verdict on the
- * draft: a `replace` on a guard swap or a reshape, else the unsent
- * tail as a `delta` plus the appended crisis route when there is one.
- * `cleanContent` is the text to persist; `reshaped` tells the caller
- * the shape guard fired (it is not a safety mark).
+ * draft: a `replace` on a guard swap or reshape, otherwise the unsent
+ * tail as a `delta` plus the appended crisis route as before — and, for
+ * every reply not already replaced, one final `replace` carrying exactly
+ * the text to persist. The tail keeps sentence-at-a-time device/platform
+ * speech whole; the replacement is what exact trusted speech and the
+ * persisted artifact bind. `cleanContent` is the text to persist;
+ * `reshaped` tells the caller the shape guard fired (it is not a safety
+ * mark).
  */
 export function finalEvents(opts: {
   /** The guard's verdict on the finished draft. */
@@ -162,7 +168,7 @@ export function finalEvents(opts: {
   const events: StreamEvent[] = []
   if (opts.guard.action === 'replaced' || reshaped) {
     // The streamed text crossed a hard line (or a light turn came
-    // back wrong-shaped) — swap the bubble.
+    // back wrong-shaped) — swap the bubble with the exact final artifact.
     events.push({ type: 'replace', text: cleanContent, ...safety })
   } else {
     const rest = opts.visibleRaw.slice(opts.sent).trimEnd()
@@ -170,6 +176,9 @@ export function finalEvents(opts: {
     if (opts.guard.action === 'route_appended') {
       events.push({ type: 'delta', text: cleanContent.slice(opts.draft.length), ...safety })
     }
+    // Progressive deltas may include transport whitespace or omit the
+    // guard's final cleanup. The trusted reply is exactly what persists.
+    events.push({ type: 'replace', text: cleanContent, ...safety })
   }
   return { events, cleanContent, reshaped }
 }

@@ -17221,6 +17221,219 @@ public func FfiConverterTypeSentinelCore_lower(_ value: SentinelCore) -> UInt64 
 
 
 /**
+ * Receives generated speech wire bytes as they stream. Return false to
+ * stop reading.
+ */
+public protocol SpeechChunkListener: AnyObject, Sendable {
+    
+    /**
+     * One chunk; false stops the stream.
+     */
+    func onChunk(chunk: Data)  -> Bool
+    
+}
+/**
+ * Receives generated speech wire bytes as they stream. Return false to
+ * stop reading.
+ */
+open class SpeechChunkListenerImpl: SpeechChunkListener, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_dutiva_uniffi_fn_clone_speechchunklistener(self.handle, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_dutiva_uniffi_fn_free_speechchunklistener(handle, $0) }
+    }
+
+    
+
+    
+    /**
+     * One chunk; false stops the stream.
+     */
+open func onChunk(chunk: Data) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_speechchunklistener_on_chunk(
+            self.uniffiCloneHandle(),
+        FfiConverterData.lower(chunk),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+
+// Put the implementation in a struct so we don't pollute the top-level namespace
+fileprivate struct UniffiCallbackInterfaceSpeechChunkListener {
+
+    // Create the VTable using a series of closures.
+    // Swift automatically converts these into C callback functions.
+    //
+    // Store the vtable directly.
+    static let vtable: UniffiVTableCallbackInterfaceSpeechChunkListener = UniffiVTableCallbackInterfaceSpeechChunkListener(
+        uniffiFree: { (uniffiHandle: UInt64) -> () in
+            do {
+                try FfiConverterTypeSpeechChunkListener.handleMap.remove(handle: uniffiHandle)
+            } catch {
+                print("Uniffi callback interface SpeechChunkListener: handle missing in uniffiFree")
+            }
+        },
+        uniffiClone: { (uniffiHandle: UInt64) -> UInt64 in
+            do {
+                return try FfiConverterTypeSpeechChunkListener.handleMap.clone(handle: uniffiHandle)
+            } catch {
+                fatalError("Uniffi callback interface SpeechChunkListener: handle missing in uniffiClone")
+            }
+        },
+        onChunk: { (
+            uniffiHandle: UInt64,
+            chunk: RustBuffer,
+            uniffiOutReturn: UnsafeMutablePointer<Int8>,
+            uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
+        ) in
+            let makeCall = {
+                () throws -> Bool in
+                guard let uniffiObj = try? FfiConverterTypeSpeechChunkListener.handleMap.get(handle: uniffiHandle) else {
+                    throw UniffiInternalError.unexpectedStaleHandle
+                }
+                return uniffiObj.onChunk(
+                     chunk: try FfiConverterData.lift(chunk)
+                )
+            }
+
+            
+            let writeReturn = { uniffiOutReturn.pointee = FfiConverterBool.lower($0) }
+            uniffiTraitInterfaceCall(
+                callStatus: uniffiCallStatus,
+                makeCall: makeCall,
+                writeReturn: writeReturn
+            )
+        }
+    )
+
+    // Rust stores this pointer for future callback invocations, so it must live
+    // for the process lifetime (not just for the init function call).
+    //
+    // `nonisolated(unsafe)` is needed under Swift 6 strict concurrency.
+    // This is safe because the pointee is initialized once during static init
+    // and never mutated by either side of the FFI.  Its fields are C function pointers.
+    nonisolated(unsafe) static let vtablePtr: UnsafePointer<UniffiVTableCallbackInterfaceSpeechChunkListener> = {
+        let ptr = UnsafeMutablePointer<UniffiVTableCallbackInterfaceSpeechChunkListener>.allocate(capacity: 1)
+        ptr.initialize(to: vtable)
+        return UnsafePointer(ptr)
+    }()
+}
+
+private func uniffiCallbackInitSpeechChunkListener() {
+    uniffi_dutiva_uniffi_fn_init_callback_vtable_speechchunklistener(UniffiCallbackInterfaceSpeechChunkListener.vtablePtr)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSpeechChunkListener: FfiConverter {
+    fileprivate static let handleMap = UniffiHandleMap<SpeechChunkListener>()
+
+    typealias FfiType = UInt64
+    typealias SwiftType = SpeechChunkListener
+
+    public static func lift(_ handle: UInt64) throws -> SpeechChunkListener {
+        if ((handle & 1) == 0) {
+            // Rust-generated handle, construct a new class that uses the handle to implement the
+            // interface
+            return SpeechChunkListenerImpl(unsafeFromHandle: handle)
+        } else {
+            // Swift-generated handle, get the object from the handle map
+            return try handleMap.remove(handle: handle)
+        }
+    }
+
+    public static func lower(_ value: SpeechChunkListener) -> UInt64 {
+         if let rustImpl = value as? SpeechChunkListenerImpl {
+             // Rust-implemented object.  Clone the handle and return it
+            return rustImpl.uniffiCloneHandle()
+         } else {
+            // Swift object, generate a new vtable handle and return that.
+            return handleMap.insert(obj: value)
+         }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SpeechChunkListener {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: SpeechChunkListener, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSpeechChunkListener_lift(_ handle: UInt64) throws -> SpeechChunkListener {
+    return try FfiConverterTypeSpeechChunkListener.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSpeechChunkListener_lower(_ value: SpeechChunkListener) -> UInt64 {
+    return FfiConverterTypeSpeechChunkListener.lower(value)
+}
+
+
+
+
+
+
+/**
  * The speech parts of one text, read as they come: fed the server's
  * answer (bytes or lines) or parts made on the device (a WAV and its
  * track), and pulled with `next_part`. Every part must be in the stream's
@@ -17540,6 +17753,22 @@ public protocol VoiceCallProtocol: AnyObject, Sendable {
     func replyDone(turn: UInt32, ok: Bool)  -> [CallAction]
     
     /**
+     * Her reply is this whole text instead.
+     */
+    func replyReplace(turn: UInt32, text: String, safety: Bool)  -> [CallAction]
+    
+    /**
+     * What streamed of her reply so far is discarded.
+     */
+    func replyRestart(turn: UInt32)  -> [CallAction]
+    
+    /**
+     * Holds generated reply speech until the reply's final `done` (exact
+     * server speech's permit boundary).
+     */
+    func setBufferReplies(on: Bool) 
+    
+    /**
      * A silence timer ran out.
      */
     func silence(token: UInt32)  -> [CallAction]
@@ -17771,6 +18000,47 @@ open func replyDone(turn: UInt32, ok: Bool) -> [CallAction]  {
         FfiConverterBool.lower(ok),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Her reply is this whole text instead.
+     */
+open func replyReplace(turn: UInt32, text: String, safety: Bool) -> [CallAction]  {
+    return try!  FfiConverterSequenceTypeCallAction.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_voicecall_reply_replace(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(turn),
+        FfiConverterString.lower(text),
+        FfiConverterBool.lower(safety),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What streamed of her reply so far is discarded.
+     */
+open func replyRestart(turn: UInt32) -> [CallAction]  {
+    return try!  FfiConverterSequenceTypeCallAction.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_voicecall_reply_restart(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(turn),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Holds generated reply speech until the reply's final `done` (exact
+     * server speech's permit boundary).
+     */
+open func setBufferReplies(on: Bool)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_voicecall_set_buffer_replies(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(on),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -19403,6 +19673,25 @@ public protocol WellnessCoreProtocol: AnyObject, Sendable {
     func synthesize(text: String, lang: String) throws  -> Data
     
     /**
+     * Generated speech authorized by a one-use permit.
+     *
+     * # Errors
+     * `InvalidMessage` for malformed input; `Rejected` for a refused permit;
+     * the online errors.
+     */
+    func synthesizeWithPermit(text: String, lang: String, permit: VoicePermit) throws  -> Data
+    
+    /**
+     * Generated speech authorized by a one-use permit, streamed to
+     * `listener` as the route's wire bytes. False when the listener stopped
+     * the stream.
+     *
+     * # Errors
+     * As `synthesize_with_permit`.
+     */
+    func synthesizeWithPermitStream(text: String, lang: String, permit: VoicePermit, listener: SpeechChunkListener) throws  -> Bool
+    
+    /**
      * Takes the member's own shared check-in down.
      */
     func takeDownCheckin(checkinId: String) throws 
@@ -19486,6 +19775,15 @@ public protocol WellnessCoreProtocol: AnyObject, Sendable {
      * The online errors.
      */
     func voiceCaps() throws  -> VoiceCaps
+    
+    /**
+     * Issues a one-use permit for generated speech from a trusted generated
+     * text identity.
+     *
+     * # Errors
+     * `InvalidMessage` for malformed input; the online errors.
+     */
+    func voicePermit(trustedTextId: String, route: String, lang: String) throws  -> VoicePermit
     
     /**
      * The voice the service speaks a call in: `own@1` while the member's
@@ -22633,6 +22931,46 @@ open func synthesize(text: String, lang: String)throws  -> Data  {
 }
     
     /**
+     * Generated speech authorized by a one-use permit.
+     *
+     * # Errors
+     * `InvalidMessage` for malformed input; `Rejected` for a refused permit;
+     * the online errors.
+     */
+open func synthesizeWithPermit(text: String, lang: String, permit: VoicePermit)throws  -> Data  {
+    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_synthesize_with_permit(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),
+        FfiConverterTypeVoicePermit_lower(permit),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Generated speech authorized by a one-use permit, streamed to
+     * `listener` as the route's wire bytes. False when the listener stopped
+     * the stream.
+     *
+     * # Errors
+     * As `synthesize_with_permit`.
+     */
+open func synthesizeWithPermitStream(text: String, lang: String, permit: VoicePermit, listener: SpeechChunkListener)throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_synthesize_with_permit_stream(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),
+        FfiConverterTypeVoicePermit_lower(permit),
+        FfiConverterTypeSpeechChunkListener_lower(listener),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Takes the member's own shared check-in down.
      */
 open func takeDownCheckin(checkinId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
@@ -22812,6 +23150,25 @@ open func voiceCaps()throws  -> VoiceCaps  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_wellnesscore_voice_caps(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Issues a one-use permit for generated speech from a trusted generated
+     * text identity.
+     *
+     * # Errors
+     * `InvalidMessage` for malformed input; the online errors.
+     */
+open func voicePermit(trustedTextId: String, route: String, lang: String)throws  -> VoicePermit  {
+    return try  FfiConverterTypeVoicePermit_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_wellnesscore_voice_permit(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(trustedTextId),
+        FfiConverterString.lower(route),
+        FfiConverterString.lower(lang),uniffiCallStatus
     )
 })
 }
@@ -69129,6 +69486,76 @@ public func FfiConverterTypeVoiceCaps_lower(_ value: VoiceCaps) -> RustBuffer {
 
 
 /**
+ * A server-issued one-use authorization for generated speech. It carries
+ * no text or audio.
+ */
+public struct VoicePermit: Equatable, Hashable {
+    public var permitId: String
+    public var route: String
+    public var voice: String
+    public var lang: String
+    public var expiresInSeconds: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(permitId: String, route: String, voice: String, lang: String, expiresInSeconds: UInt32) {
+        self.permitId = permitId
+        self.route = route
+        self.voice = voice
+        self.lang = lang
+        self.expiresInSeconds = expiresInSeconds
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension VoicePermit: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeVoicePermit: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> VoicePermit {
+        return
+            try VoicePermit(
+                permitId: FfiConverterString.read(from: &buf), 
+                route: FfiConverterString.read(from: &buf), 
+                voice: FfiConverterString.read(from: &buf), 
+                lang: FfiConverterString.read(from: &buf), 
+                expiresInSeconds: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: VoicePermit, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.permitId, into: &buf)
+        FfiConverterString.write(value.route, into: &buf)
+        FfiConverterString.write(value.voice, into: &buf)
+        FfiConverterString.write(value.lang, into: &buf)
+        FfiConverterUInt32.write(value.expiresInSeconds, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeVoicePermit_lift(_ buf: RustBuffer) throws -> VoicePermit {
+    return try FfiConverterTypeVoicePermit.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeVoicePermit_lower(_ value: VoicePermit) -> RustBuffer {
+    return FfiConverterTypeVoicePermit.lower(value)
+}
+
+
+/**
  * One watched instrument (Invest).
  */
 public struct WatchItem: Equatable, Hashable {
@@ -81455,6 +81882,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_verify_code() != 62538) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_speechchunklistener_on_chunk() != 44789) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_speechstream_finish() != 4145) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -81501,6 +81931,15 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_voicecall_reply_done() != 2297) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_voicecall_reply_replace() != 35483) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_voicecall_reply_restart() != 10321) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_voicecall_set_buffer_replies() != 57749) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_voicecall_silence() != 41821) {
@@ -82109,6 +82548,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_synthesize() != 11047) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_synthesize_with_permit() != 40733) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_synthesize_with_permit_stream() != 64649) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_take_down_checkin() != 42140) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -82146,6 +82591,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_voice_caps() != 16687) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_voice_permit() != 50593) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_wellnesscore_voice_server_voice() != 51092) {
@@ -82206,6 +82654,7 @@ private let initializationResult: InitializationResult = {
     uniffiCallbackInitAssistantListener()
     uniffiCallbackInitLiveListener()
     uniffiCallbackInitMiraListener()
+    uniffiCallbackInitSpeechChunkListener()
     return InitializationResult.ok
 }()
 

@@ -199,6 +199,7 @@ class FakeCore implements CorePort {
   /// What June was asked to say on the server, and the recorded lines
   /// turned into parts (their tracks' text), in order.
   final List<String> serverSaid = [];
+  final List<String?> serverTrusted = [];
   final List<String> recordedSaid = [];
 
   /// The server's answer to each text: by default one part of a second.
@@ -223,7 +224,12 @@ class FakeCore implements CorePort {
     required String text,
     required String lang,
     required String voice,
+    String? trustedTextId,
   }) async {
+    serverTrusted.add(trustedTextId);
+    if (voice != ownVoiceId && trustedTextId == null) {
+      throw const Failure(kind: FailureKind.rejected, code: 'voice_permit_refused');
+    }
     serverSaid.add(text);
     if (serverFails case final f?) throw f;
     return serverAnswer?.call(text, voice) ?? FakeParts.of([fakePart(text, voice: voice)]);
@@ -232,8 +238,8 @@ class FakeCore implements CorePort {
   @override
   String voiceSpokenText(String markdown) => markdown.replaceAll('*', '');
   @override
-  CallMachine newVoiceCall() {
-    final call = FakeCall();
+  CallMachine newVoiceCall({bool bufferReplies = false}) {
+    final call = FakeCall(bufferReplies: bufferReplies);
     calls.add(call);
     return call;
   }
@@ -839,6 +845,12 @@ class FakeCore implements CorePort {
     final text = StringBuffer();
     for (final e in miraReply) {
       if (e.kind == MiraEventKind.delta) text.write(e.text);
+      if (e.kind == MiraEventKind.restart) text.clear();
+      if (e.kind == MiraEventKind.replace) {
+        text
+          ..clear()
+          ..write(e.text);
+      }
       yield e;
     }
     miraLog.add(

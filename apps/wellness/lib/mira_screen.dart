@@ -298,7 +298,7 @@ class _MiraScreenState extends State<MiraScreen> {
     // one already hears it — unless it arrived in time.
     unawaited(speech.refreshLocalFacts());
     final call = CallController(
-      machine: speech.newCall(),
+      machine: speech.newCall(_lang),
       mira: mira,
       ear: ear,
       speaker: speech.speaker(_lang),

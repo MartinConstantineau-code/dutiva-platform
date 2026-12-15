@@ -287,6 +287,9 @@ fn voice_status(status: u16, body: &Value) -> Result<()> {
     match status {
         200..=299 => Ok(()),
         401 => Err(CoreError::SignedOut),
+        403 if error_code(body) == "voice_permit_refused" => {
+            Err(CoreError::Rejected("voice_permit_refused".into()))
+        }
         403 => Err(CoreError::Rejected("not_a_member".into())),
         429 => Err(CoreError::Rejected("rate_limited".into())),
         503 => Err(CoreError::Server("voice_not_configured".into())),
@@ -1649,6 +1652,25 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "voice")]
+    fn voice_status(&self, access_token: &str) -> Result<(bool, bool, String, String)> {
+        let (status, body) = self.write(
+            false,
+            "/functions/v1/portal-voice?action=status",
+            access_token,
+            &json!({}),
+            None,
+        )?;
+        voice_status(status, &body)?;
+        let voice = |lang: &str| body["voices"][lang].as_str().unwrap_or_default().to_owned();
+        Ok((
+            body["stt"].as_bool().unwrap_or(false),
+            body["tts"].as_bool().unwrap_or(false),
+            voice("en"),
+            voice("fr"),
+        ))
+    }
+
+    #[cfg(feature = "voice")]
     fn transcribe(&self, access_token: &str, wav: &[u8], lang: &str) -> Result<String> {
         let resp = self
             .agent
@@ -1697,9 +1719,64 @@ impl Remote for Supabase {
         Err(CoreError::Server("bad_response".into()))
     }
 
+    #[cfg(feature = "voice")]
+    fn synthesize_with_permit_stream(
+        &self,
+        access_token: &str,
+        text: &str,
+        lang: &str,
+        permit: &crate::voice::VoicePermit,
+        on_chunk: &mut dyn FnMut(&[u8]) -> bool,
+    ) -> Result<bool> {
+        let mut request = json!({
+            "text": text,
+            "lang": lang,
+            "voice": permit.voice,
+            "permitId": permit.permit_id,
+        });
+        if permit.route == "parts" {
+            request["format"] = json!("parts");
+        }
+        let resp = self
+            .stream_agent
+            .send(
+                Request::new(
+                    Method::Post,
+                    format!("{}/functions/v1/portal-voice?action=speak", self.base),
+                )
+                .header("apikey", &self.anon_key)
+                .header("Authorization", format!("Bearer {access_token}"))
+                .json(&request),
+            )
+            .map_err(|()| CoreError::Offline)?;
+        let status = resp.status;
+        if !(200..=299).contains(&status) {
+            let body = resp.json_value();
+            voice_status(status, &body)?;
+            return Err(CoreError::Server("bad_response".into()));
+        }
+        let mut read = resp.into_reader();
+        let mut total = 0_usize;
+        let mut chunk = [0_u8; 16 * 1024];
+        loop {
+            let n = read.read(&mut chunk).map_err(|_| CoreError::Offline)?;
+            if n == 0 {
+                return Ok(true);
+            }
+            total += n;
+            if total > 20 * 1024 * 1024 {
+                return Err(CoreError::Offline);
+            }
+            if !on_chunk(&chunk[..n]) {
+                return Ok(false);
+            }
+        }
+    }
+
     #[cfg(any(
         feature = "practice",
         feature = "journal",
+        feature = "mira",
         feature = "invest",
         feature = "hr_workspace",
         feature = "press_workspace",
@@ -2652,6 +2729,7 @@ impl Remote for Supabase {
 #[cfg(any(
     feature = "practice",
     feature = "journal",
+    feature = "mira",
     feature = "invest",
     feature = "hr_workspace",
     feature = "press_workspace",
@@ -2689,6 +2767,7 @@ fn function_status(status: u16, answer: Value) -> Result<Value> {
 #[cfg(any(
     feature = "practice",
     feature = "journal",
+    feature = "mira",
     feature = "invest",
     feature = "hr_workspace",
     feature = "press_workspace",
@@ -2778,23 +2857,28 @@ fn query_value(v: &str) -> String {
 mod tests {
     use super::*;
 
-    #[cfg(any(feature = "memory", feature = "sentinel_workspace", feature = "trades"))]
-    fn serve_once(
+    #[cfg(any(
+        feature = "memory",
+        feature = "sentinel_workspace",
+        feature = "trades",
+        feature = "voice"
+    ))]
+    fn serve_raw_once(
         status: u16,
-        response: &Value,
+        response: String,
+        content_type: &'static str,
     ) -> (String, std::sync::mpsc::Receiver<(String, Value)>) {
-        use std::io::{Read as _, Write as _};
+        use std::io::Write as _;
 
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let url = format!("http://{}", listener.local_addr().unwrap());
         let (tx, rx) = std::sync::mpsc::channel();
-        let response = response.to_string();
         std::thread::spawn(move || {
             let (mut stream, _) = listener.accept().unwrap();
             let mut bytes = Vec::new();
             let mut buf = [0; 4096];
             let (headers_end, content_length) = loop {
-                let n = stream.read(&mut buf).unwrap();
+                let n = std::io::Read::read(&mut stream, &mut buf).unwrap();
                 bytes.extend_from_slice(&buf[..n]);
                 if let Some(end) = bytes.windows(4).position(|w| w == b"\r\n\r\n") {
                     let headers = String::from_utf8_lossy(&bytes[..end]).into_owned();
@@ -2817,7 +2901,7 @@ mod tests {
             let reason = if status == 200 { "OK" } else { "Error" };
             write!(
                 stream,
-                "HTTP/1.1 {status} {reason}\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{}",
+                "HTTP/1.1 {status} {reason}\r\ncontent-type: {content_type}\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{}",
                 response.len(),
                 response
             )
@@ -2825,6 +2909,19 @@ mod tests {
             tx.send((request, body)).unwrap();
         });
         (url, rx)
+    }
+
+    #[cfg(any(
+        feature = "memory",
+        feature = "sentinel_workspace",
+        feature = "trades",
+        feature = "voice"
+    ))]
+    fn serve_once(
+        status: u16,
+        response: &Value,
+    ) -> (String, std::sync::mpsc::Receiver<(String, Value)>) {
+        serve_raw_once(status, response.to_string(), "application/json")
     }
 
     #[cfg(feature = "sentinel_workspace")]
@@ -2838,6 +2935,130 @@ mod tests {
             request.starts_with(
                 "POST /auth/v1/otp?redirect_to=https%3A%2F%2Fsentinel.dutiva.ca%2Fapp HTTP/1.1"
             ),
+            "{request}"
+        );
+    }
+
+    #[cfg(feature = "voice")]
+    #[test]
+    fn permitted_speech_sends_the_exact_trusted_text_and_permit_binding() {
+        let (url, rx) = serve_once(200, &json!({}));
+        let remote = Supabase::wellness(&url, "anon");
+        let permit = crate::voice::VoicePermit {
+            permit_id: "11111111-2222-4333-8444-555555555555".into(),
+            route: "parts".into(),
+            voice: "june@1".into(),
+            lang: "en".into(),
+            expires_in_seconds: 60,
+        };
+        crate::remote::Remote::synthesize_with_permit(
+            &remote,
+            "token",
+            "**Rest** now",
+            "en",
+            &permit,
+        )
+        .unwrap();
+        let (request, body) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert!(
+            request.starts_with("POST /functions/v1/portal-voice?action=speak HTTP/1.1"),
+            "{request}"
+        );
+        assert_eq!(
+            body,
+            json!({
+                "text": "**Rest** now",
+                "lang": "en",
+                "voice": "june@1",
+                "permitId": "11111111-2222-4333-8444-555555555555",
+                "format": "parts",
+            })
+        );
+    }
+
+    #[cfg(feature = "voice")]
+    #[test]
+    fn permitted_speech_streams_and_the_listener_can_stop_it() {
+        let (url, rx) = serve_once(200, &json!({}));
+        let remote = Supabase::wellness(&url, "anon");
+        let permit = crate::voice::VoicePermit {
+            permit_id: "11111111-2222-4333-8444-555555555555".into(),
+            route: "parts".into(),
+            voice: "june@1".into(),
+            lang: "en".into(),
+            expires_in_seconds: 60,
+        };
+        let mut chunks = 0_u32;
+        let done = crate::remote::Remote::synthesize_with_permit_stream(
+            &remote,
+            "token",
+            "**Rest** now",
+            "en",
+            &permit,
+            &mut |_| {
+                chunks += 1;
+                false
+            },
+        )
+        .unwrap();
+        assert!(!done);
+        assert_eq!(chunks, 1);
+        let _ = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+    }
+
+    #[cfg(feature = "voice")]
+    #[test]
+    fn permitted_speech_stream_feeds_a_speech_stream_as_it_arrives() {
+        let (url, rx) = serve_raw_once(
+            200,
+            include_str!("fixtures/speech_stream.ndjson").to_owned(),
+            "application/x-ndjson",
+        );
+        let remote = Supabase::wellness(&url, "anon");
+        let permit = crate::voice::VoicePermit {
+            permit_id: "11111111-2222-4333-8444-555555555555".into(),
+            route: "parts".into(),
+            voice: "june@1".into(),
+            lang: "en".into(),
+            expires_in_seconds: 60,
+        };
+        let mut speech = crate::speech::SpeechStream::new("june@1");
+        let done = crate::remote::Remote::synthesize_with_permit_stream(
+            &remote,
+            "token",
+            "**Rest** now",
+            "en",
+            &permit,
+            &mut |chunk| {
+                speech.push_bytes(chunk);
+                true
+            },
+        )
+        .unwrap();
+        assert!(done);
+        speech.finish();
+        assert_eq!(speech.next_part().unwrap().unwrap().index, 0);
+        assert_eq!(speech.next_part().unwrap().unwrap().index, 1);
+        assert!(speech.next_part().unwrap().is_none());
+        assert!(speech.is_over());
+        let _ = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+    }
+
+    #[cfg(feature = "voice")]
+    #[test]
+    fn speech_status_reads_the_configured_voice_per_language() {
+        let (url, rx) = serve_once(
+            200,
+            &json!({"stt": true, "tts": true, "voices": {"en": "june@1", "fr": "june@1"}}),
+        );
+        let remote = Supabase::wellness(&url, "anon");
+        assert_eq!(
+            crate::remote::Remote::voice_status(&remote, "token").unwrap(),
+            (true, true, "june@1".into(), "june@1".into())
+        );
+        let (request, _) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert!(
+            request.starts_with("POST /functions/v1/portal-voice?action=status HTTP/1.1"),
             "{request}"
         );
     }

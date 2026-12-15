@@ -814,6 +814,21 @@ abstract class WellnessCore implements RustOpaqueInterface {
   /// A text said aloud by the product's own service: the audio.
   Future<Uint8List> synthesize({required String text, required String lang});
 
+  /// Generated speech authorized by a one-use permit.
+  Future<Uint8List> synthesizeWithPermit({
+    required String text,
+    required String lang,
+    required VoicePermit permit,
+  });
+
+  /// Generated speech authorized by a one-use permit, streamed as the
+  /// route's wire bytes. `false` when the stream is cancelled.
+  Stream<Uint8List> synthesizeWithPermitStream({
+    required String text,
+    required String lang,
+    required VoicePermit permit,
+  });
+
   /// Takes the member's own shared check-in down.
   Future<void> takeDownCheckin({required String checkinId});
 
@@ -863,6 +878,14 @@ abstract class WellnessCore implements RustOpaqueInterface {
 
   /// What the product's speech service can do.
   Future<VoiceCaps> voiceCaps();
+
+  /// Issues a one-use permit for generated speech from a trusted generated
+  /// text identity.
+  Future<VoicePermit> voicePermit({
+    required String trustedTextId,
+    required String route,
+    required String lang,
+  });
 
   /// The voice the service speaks a call in: `own@1` while the member's
   /// provider speaks, else empty.

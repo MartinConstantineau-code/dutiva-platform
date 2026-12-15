@@ -625,6 +625,17 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// The product speech service's capabilities and configured voices:
+    /// (speech-to-text, text-to-speech, English voice, French voice).
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "voice")]
+    fn voice_status(&self, access_token: &str) -> Result<(bool, bool, String, String)> {
+        let (stt, tts) = self.voice_caps(access_token)?;
+        Ok((stt, tts, String::new(), String::new()))
+    }
+
     /// One WAV phrase to text, through the product's own service. Nothing
     /// is stored.
     ///
@@ -648,6 +659,53 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// A text said aloud through a server-issued one-use permit, streamed
+    /// as the permit route's wire bytes. `false` from `on_chunk` stops
+    /// reading and returns `false`; `true` means the answer ended whole.
+    ///
+    /// # Errors
+    /// See the trait's error contract; `Rejected("voice_permit_refused")`
+    /// when the service refuses the permit.
+    #[cfg(feature = "voice")]
+    fn synthesize_with_permit_stream(
+        &self,
+        access_token: &str,
+        text: &str,
+        lang: &str,
+        permit: &crate::voice::VoicePermit,
+        on_chunk: &mut dyn FnMut(&[u8]) -> bool,
+    ) -> Result<bool> {
+        let _ = (access_token, text, lang, permit, on_chunk);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// A text said aloud through a server-issued one-use permit: the
+    /// bytes of the permit route's wire format.
+    ///
+    /// # Errors
+    /// See the trait's error contract; `Rejected("voice_permit_refused")`
+    /// when the service refuses the permit.
+    #[cfg(feature = "voice")]
+    fn synthesize_with_permit(
+        &self,
+        access_token: &str,
+        text: &str,
+        lang: &str,
+        permit: &crate::voice::VoicePermit,
+    ) -> Result<Vec<u8>> {
+        let mut out = Vec::new();
+        let done =
+            self.synthesize_with_permit_stream(access_token, text, lang, permit, &mut |chunk| {
+                out.extend_from_slice(chunk);
+                true
+            })?;
+        if done {
+            Ok(out)
+        } else {
+            Err(crate::CoreError::Offline)
+        }
+    }
+
     /// Calls one of the product's edge functions as the member (POST);
     /// its JSON answer.
     ///
@@ -657,6 +715,7 @@ pub trait Remote: Send + Sync {
     #[cfg(any(
         feature = "practice",
         feature = "journal",
+        feature = "mira",
         feature = "invest",
         feature = "hr_workspace",
         feature = "press_workspace",

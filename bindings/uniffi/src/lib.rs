@@ -3697,6 +3697,25 @@ pub struct VoiceCaps {
     pub tts: bool,
 }
 
+/// A server-issued one-use authorization for generated speech. It carries
+/// no text or audio.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct VoicePermit {
+    pub permit_id: String,
+    pub route: String,
+    pub voice: String,
+    pub lang: String,
+    pub expires_in_seconds: u32,
+}
+
+/// Receives generated speech wire bytes as they stream. Return false to
+/// stop reading.
+#[uniffi::export(with_foreign)]
+pub trait SpeechChunkListener: Send + Sync {
+    /// One chunk; false stops the stream.
+    fn on_chunk(&self, chunk: Vec<u8>) -> bool;
+}
+
 /// What the app must do next in a voice call. `action` is one of
 /// `open_mic`, `stop_mic`, `cancel_mic` (with `id`, the ear session),
 /// `arm_silence` (`id` the timer, `ms`), `send` (`id` the turn, `text`),
@@ -3799,6 +3818,15 @@ impl VoiceCall {
         Arc::new(Self(std::sync::Mutex::new(dutiva_core::call::Call::new())))
     }
 
+    /// Holds generated reply speech until the reply's final `done` (exact
+    /// server speech's permit boundary).
+    pub fn set_buffer_replies(&self, on: bool) {
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .set_buffer_replies(on);
+    }
+
     /// The member started the call.
     pub fn start(&self) -> Vec<CallAction> {
         self.run(dutiva_core::call::CallEvent::Start)
@@ -3839,6 +3867,14 @@ impl VoiceCall {
     /// the server marked it part of a safety reply.
     pub fn reply_delta(&self, turn: u32, text: String, safety: bool) -> Vec<CallAction> {
         self.run(dutiva_core::call::CallEvent::ReplyDelta { turn, text, safety })
+    }
+    /// What streamed of her reply so far is discarded.
+    pub fn reply_restart(&self, turn: u32) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::ReplyRestart { turn })
+    }
+    /// Her reply is this whole text instead.
+    pub fn reply_replace(&self, turn: u32, text: String, safety: bool) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::ReplyReplace { turn, text, safety })
     }
     /// Her reply is complete, or failed.
     pub fn reply_done(&self, turn: u32, ok: bool) -> Vec<CallAction> {
@@ -17686,6 +17722,75 @@ impl WellnessCore {
     /// `InvalidMessage` for nothing to say; the online errors.
     pub fn synthesize(&self, text: String, lang: String) -> Result<Vec<u8>> {
         Ok(self.0.synthesize(&text, &lang)?)
+    }
+
+    /// Issues a one-use permit for generated speech from a trusted generated
+    /// text identity.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for malformed input; the online errors.
+    pub fn voice_permit(
+        &self,
+        trusted_text_id: String,
+        route: String,
+        lang: String,
+    ) -> Result<VoicePermit> {
+        let permit = self.0.voice_permit(&trusted_text_id, &route, &lang)?;
+        Ok(VoicePermit {
+            permit_id: permit.permit_id,
+            route: permit.route,
+            voice: permit.voice,
+            lang: permit.lang,
+            expires_in_seconds: permit.expires_in_seconds,
+        })
+    }
+
+    /// Generated speech authorized by a one-use permit.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for malformed input; `Rejected` for a refused permit;
+    /// the online errors.
+    pub fn synthesize_with_permit(
+        &self,
+        text: String,
+        lang: String,
+        permit: VoicePermit,
+    ) -> Result<Vec<u8>> {
+        let permit = dutiva_core::voice::VoicePermit {
+            permit_id: permit.permit_id,
+            route: permit.route,
+            voice: permit.voice,
+            lang: permit.lang,
+            expires_in_seconds: permit.expires_in_seconds,
+        };
+        Ok(self.0.synthesize_with_permit(&text, &lang, &permit)?)
+    }
+
+    /// Generated speech authorized by a one-use permit, streamed to
+    /// `listener` as the route's wire bytes. False when the listener stopped
+    /// the stream.
+    ///
+    /// # Errors
+    /// As `synthesize_with_permit`.
+    pub fn synthesize_with_permit_stream(
+        &self,
+        text: String,
+        lang: String,
+        permit: VoicePermit,
+        listener: Arc<dyn SpeechChunkListener>,
+    ) -> Result<bool> {
+        let permit = dutiva_core::voice::VoicePermit {
+            permit_id: permit.permit_id,
+            route: permit.route,
+            voice: permit.voice,
+            lang: permit.lang,
+            expires_in_seconds: permit.expires_in_seconds,
+        };
+        Ok(self
+            .0
+            .synthesize_with_permit_stream(&text, &lang, &permit, &mut |chunk| {
+                listener.on_chunk(chunk.to_vec())
+            })?)
     }
 
     /// How many pages, record items and check-ins Mira may read, on this
