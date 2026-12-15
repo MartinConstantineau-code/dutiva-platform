@@ -155,15 +155,25 @@ comment on table public.sentinel_managed_command_receipts is
 
 -- TRUST BOUNDARY: the future dedicated verifier must authenticate the device
 -- and validate the Ed25519 signature over the exact canonical command envelope
--- before calling this function. SQL binds that already verified envelope to
--- fresh authority, one-use nonce and exact retry identity; it does not trust
--- the broad service role and cannot validate the signature itself. The
--- protocol reference caps command lifetime at five minutes; SQL enforces that
--- same outer bound even though it cannot inspect the canonical envelope.
+-- before calling this function with every signed authority field. SQL compares
+-- those fields with its immutable server authority chain inside the admission
+-- transaction, then binds the already verified envelope to fresh authority,
+-- one-use nonce and exact retry identity; it does not trust the broad service
+-- role and cannot validate the signature itself. The protocol reference caps
+-- command lifetime at five minutes; SQL enforces that same outer bound even
+-- though it cannot inspect the canonical envelope.
 create function sentinel_private.sentinel_managed_admit_command(
   p_org uuid,
   p_plan uuid,
   p_command uuid,
+  p_asset uuid,
+  p_enrollment uuid,
+  p_actor uuid,
+  p_grant uuid,
+  p_approval uuid,
+  p_capability text,
+  p_policy_version bigint,
+  p_parameters_digest text,
   p_nonce text,
   p_command_digest text,
   p_signature_hex text,
@@ -186,6 +196,13 @@ declare
 begin
   if pg_catalog.current_setting('transaction_isolation') <> 'read committed'
      or p_org is null or p_plan is null or p_command is null
+     or p_asset is null or p_enrollment is null or p_actor is null
+     or p_grant is null or p_approval is null
+     or p_capability is null or p_capability not in (
+       'host_firewall','disk_encryption','endpoint_protection','security_patch',
+       'backup_protection','certificate_management','dns_filtering','endpoint_containment')
+     or p_policy_version is null or p_policy_version <= 0
+     or p_parameters_digest is null or p_parameters_digest !~ '^[0-9a-f]{64}$'
      or p_nonce is null or p_nonce !~ '^[0-9a-f]{64}$'
      or p_command_digest is null or p_command_digest !~ '^[0-9a-f]{64}$'
      or p_signature_hex is null or p_signature_hex !~ '^[0-9a-f]{128}$'
@@ -198,7 +215,14 @@ begin
 
   select * into v_plan from public.sentinel_managed_plans
     where organization_id=p_org and id=p_plan;
-  if not found then return null; end if;
+  -- Every signed authority field is checked against the server's immutable
+  -- plan inside this transaction. A valid signature over envelope A must
+  -- never reserve a command under independently approved plan B.
+  if not found or v_plan.asset_id<>p_asset
+     or v_plan.enrollment_id<>p_enrollment or v_plan.grant_id<>p_grant
+     or v_plan.actor_id<>p_actor or v_plan.capability<>p_capability
+     or v_plan.policy_version<>p_policy_version
+     or v_plan.parameters_digest<>p_parameters_digest then return null; end if;
 
   perform 1 from public.organizations
     where id=p_org and deletion_requested_at is null
@@ -227,7 +251,7 @@ begin
   select * into v_approval from public.sentinel_managed_approvals
     where organization_id=p_org and asset_id=v_plan.asset_id
       and enrollment_id=v_plan.enrollment_id and plan_id=p_plan for update;
-  if not found then return null; end if;
+  if not found or v_approval.id<>p_approval then return null; end if;
 
   -- The review reservation is sequencing evidence only. Command admission
   -- still revalidates every authority fact here, in the same transaction.
@@ -458,9 +482,11 @@ end;
 $$;
 
 create function public.sentinel_managed_admit_command(
-  p_org uuid, p_plan uuid, p_command uuid, p_nonce text, p_command_digest text,
-  p_signature_hex text, p_signer_key_fingerprint text, p_issued_at timestamptz,
-  p_expires_at timestamptz
+  p_org uuid, p_plan uuid, p_command uuid, p_asset uuid, p_enrollment uuid,
+  p_actor uuid, p_grant uuid, p_approval uuid, p_capability text,
+  p_policy_version bigint, p_parameters_digest text, p_nonce text,
+  p_command_digest text, p_signature_hex text, p_signer_key_fingerprint text,
+  p_issued_at timestamptz, p_expires_at timestamptz
 ) returns uuid
 language plpgsql
 security invoker
@@ -468,7 +494,9 @@ set search_path = ''
 as $$
 begin
   return sentinel_private.sentinel_managed_admit_command(p_org,p_plan,p_command,
-    p_nonce,p_command_digest,p_signature_hex,p_signer_key_fingerprint,p_issued_at,p_expires_at);
+    p_asset,p_enrollment,p_actor,p_grant,p_approval,p_capability,
+    p_policy_version,p_parameters_digest,p_nonce,p_command_digest,
+    p_signature_hex,p_signer_key_fingerprint,p_issued_at,p_expires_at);
 end;
 $$;
 
@@ -492,13 +520,13 @@ $$;
 -- principal receives narrow grants only after cryptographic verification and
 -- dispatch isolation exist. The broad service role is deliberately excluded.
 revoke all on function
-  sentinel_private.sentinel_managed_admit_command(uuid,uuid,uuid,text,text,text,text,timestamptz,timestamptz),
+  sentinel_private.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,timestamptz,timestamptz),
   sentinel_private.sentinel_managed_record_receipt(uuid,uuid,uuid,text,text,text,text,text,timestamptz),
-  public.sentinel_managed_admit_command(uuid,uuid,uuid,text,text,text,text,timestamptz,timestamptz),
+  public.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,timestamptz,timestamptz),
   public.sentinel_managed_record_receipt(uuid,uuid,uuid,text,text,text,text,text,timestamptz)
   from public, anon, authenticated, service_role;
 
-comment on function public.sentinel_managed_admit_command(uuid,uuid,uuid,text,text,text,text,timestamptz,timestamptz) is
+comment on function public.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,timestamptz,timestamptz) is
   'ADR-0037 inert command admission boundary for a future dedicated verifier; no current API principal may call it.';
 comment on function public.sentinel_managed_record_receipt(uuid,uuid,uuid,text,text,text,text,text,timestamptz) is
   'ADR-0037 inert receipt boundary for a future dedicated verifier; no current API principal may call it.';

@@ -61,6 +61,22 @@ calling admission. No client, authenticated member or broad service role can
 admit commands or record receipts, and no current API principal has those
 grants.
 
+A follow-up reproduction exposed a rebinding defect in the first admission
+boundary: because the RPC accepted only a plan plus opaque digest/signature
+artifacts, artifacts representing approval A could be admitted while the
+caller named independently approved plan B. In disposable PostgreSQL 18 the
+pre-fix probe returned `VULNERABLE: approval-A command artifacts admitted
+against plan B`. The corrected RPC now receives every signed authority field
+(asset, enrollment, actor, grant, approval, capability, policy version and
+parameters digest) and compares them with the server's immutable plan and
+approval inside the admission transaction. The post-fix probe returns
+`REFUSED: approval-A command artifacts rejected against plan B` and
+`ADMITTED: exact plan-B envelope`; final-state regressions cover cross-plan
+rebinding and actor/capability/parameters mismatches. This does not verify a
+signature by itself: the future trusted verifier must still validate the
+canonical bytes, signer registry state and Ed25519 signature before calling
+the narrowed RPC.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
