@@ -323,7 +323,10 @@ class _AgentScreenState extends State<AgentScreen> {
                 ),
                 children: [
                   if (a.status == 'queued') Quiet(context.t(CareersAgent.queuedBody)),
-                  if (a.error case final error?) Quiet('${context.t(CareersAgent.error)}: $error'),
+                  if (a.status == 'unconfirmed') Quiet(context.t(CareersAgent.unconfirmedBody)),
+                  if (a.error case final error?)
+                    if (error != 'submission_outcome_unconfirmed')
+                      Quiet('${context.t(CareersAgent.error)}: $error'),
                   if (a.channel case final channel?)
                     Quiet('${context.t(CareersAgent.channel)}: $channel'),
                   if (a.submittedAt case final at?)
@@ -364,7 +367,7 @@ class _AgentScreenState extends State<AgentScreen> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      if (a.awaiting) ...[
+                      if (a.awaiting)
                         FilledButton(
                           key: ValueKey('approve-${a.id}'),
                           onPressed: () => _act(() async {
@@ -372,12 +375,16 @@ class _AgentScreenState extends State<AgentScreen> {
                           }),
                           child: Text(context.t(CareersAgent.approve)),
                         ),
+                      if (a.awaiting || a.status == 'unconfirmed')
                         TextButton(
                           key: ValueKey('skip-${a.id}'),
                           onPressed: () => _act(() => _core.agentSkip(a.id)),
-                          child: Text(context.t(CareersAgent.skip)),
+                          child: Text(
+                            context.t(
+                              a.status == 'unconfirmed' ? CareersAgent.close : CareersAgent.skip,
+                            ),
+                          ),
                         ),
-                      ],
                       if (safeHttpsUri((a.applyUrl?.isNotEmpty ?? false) ? a.applyUrl! : a.url)
                           case final uri?)
                         TextButton(

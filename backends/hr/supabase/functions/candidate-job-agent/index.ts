@@ -49,7 +49,9 @@ import { secretEquals } from '../_shared/secretEqual.ts'
  * run; submissions are bounded by the candidate's daily_apply_cap; and a
  * submission is only attempted through a real application endpoint —
  * everything else lands as 'manual_required' with the package attached so
- * the portal never reports a submission that did not happen.
+ * the portal never reports a submission that did not happen. An ambiguous
+ * external answer is settled as durable 'unconfirmed': visible, never a
+ * success, and never permission to send the same application again.
  */
 
 const CORS = {
@@ -523,12 +525,6 @@ async function scanCandidate(
         profile,
         board,
       )
-      if (outcome.status === 'unconfirmed') {
-        // Keep the reservation queued. A response was not established;
-        // another send could duplicate an already received application.
-        summary.errors += 1
-        continue
-      }
       const settled = await applyOutcome(adminClient, appRow.id as string, jobId, outcome)
       if (!settled) {
         // External delivery may have occurred. The durable reservation
@@ -536,6 +532,9 @@ async function scanCandidate(
         summary.errors += 1
         continue
       }
+      // Uncertainty is durable and visible; it is not success, and the
+      // reservation still prevents another send.
+      if (outcome.status === 'unconfirmed') summary.errors += 1
       if (outcome.status === 'submitted') summary.submitted += 1
     }
   }
@@ -672,9 +671,6 @@ const handler = async (req: Request) => {
     return json({ error: claim, code: claim }, claim === 'reservation_unavailable' ? 503 : 409)
   }
   const outcome = await attemptSubmission(app as ApplicationRow, job, profile as ProfileRow, board)
-  if (outcome.status === 'unconfirmed') {
-    return json({ error: 'submission_outcome_unconfirmed', code: 'submission_outcome_unconfirmed' }, 503)
-  }
   const settled = await applyOutcome(adminClient, app.id as string, app.discovered_job_id as string, outcome)
   if (!settled) return json({ error: 'submission_outcome_unconfirmed', code: 'submission_outcome_unconfirmed' }, 503)
   return json({ status: outcome.status, channel: outcome.channel, error: outcome.error })

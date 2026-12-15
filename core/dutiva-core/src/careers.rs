@@ -1850,7 +1850,25 @@ mod tests {
                         json!({"discovered": 3, "scored": 3, "prepared": 1, "submitted": 0, "errors": 0})
                     }
                     ("candidate-job-agent", _, Some("submit")) => {
-                        json!({"status": "manual_required", "channel": "manual"})
+                        if body["application_id"] == json!("6f1c1f9e-0000-4000-8000-0000000000bb") {
+                            s.next_sync_revision += 1;
+                            let revision = s.next_sync_revision;
+                            if let Some(row) = s
+                                .tables
+                                .get_mut("candidate_external_applications")
+                                .and_then(|rows| {
+                                    rows.get_mut("6f1c1f9e-0000-4000-8000-0000000000bb")
+                                })
+                            {
+                                row["status"] = json!("unconfirmed");
+                                row["channel"] = json!("greenhouse_api");
+                                row["error"] = json!("submission_outcome_unconfirmed");
+                                row["sync_revision"] = json!(revision);
+                            }
+                            json!({"status": "unconfirmed", "channel": "greenhouse_api", "error": "submission_outcome_unconfirmed"})
+                        } else {
+                            json!({"status": "manual_required", "channel": "manual"})
+                        }
                     }
                     other => panic!("unexpected call {other:?}"),
                 },
@@ -2422,6 +2440,7 @@ mod tests {
             core.careers().careers_agent_skip(&id),
             Err(CoreError::InvalidCareers(c)) if c == "application_closed"
         ));
+
         // A tool over the profile's résumé.
         assert!(matches!(
             core.careers().careers_tool("match-score", "Baker", "Bread", &[], "", "en"),
@@ -2561,6 +2580,55 @@ mod tests {
             .collect();
         assert!(log.contains(&(CAREERS_AUTO_SUBMIT_CONSENTED.into(), vec!["5".into()])));
         assert!(log.iter().any(|(a, _)| a == CAREERS_AUTO_SUBMIT_WITHDRAWN));
+    }
+
+    #[test]
+    fn an_uncertain_external_package_is_durable_and_closable() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        // An uncertain external outcome is not sendable again, but the
+        // candidate can close the package rather than live with `queued`.
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("candidate_external_applications".into())
+            .or_default()
+            .insert(
+                "6f1c1f9e-0000-4000-8000-0000000000bb".into(),
+                json!({"id": "6f1c1f9e-0000-4000-8000-0000000000bb", "status": "needs_review", "sync_revision": 1,
+                   "created_at": "2026-11-23T00:00:00Z",
+                   "candidate_discovered_jobs": {"company": "Maple", "title": "Pastry cook"}}),
+            );
+        core.sync().unwrap();
+        let waiting_uncertain = core
+            .careers()
+            .careers_agent_applications()
+            .unwrap()
+            .into_iter()
+            .find(|p| p.id == "6f1c1f9e-0000-4000-8000-0000000000bb")
+            .unwrap();
+        assert_eq!(
+            core.careers()
+                .careers_agent_submit(&waiting_uncertain.id)
+                .unwrap(),
+            "unconfirmed"
+        );
+        core.sync().unwrap();
+        let uncertain = core
+            .careers()
+            .careers_agent_applications()
+            .unwrap()
+            .into_iter()
+            .find(|p| p.status == "unconfirmed")
+            .unwrap();
+        assert!(!uncertain.awaiting);
+        core.careers().careers_agent_skip(&uncertain.id).unwrap();
+        core.sync().unwrap();
+        assert_eq!(
+            fake.0.lock().unwrap().tables["candidate_external_applications"][&uncertain.id]["status"],
+            json!("closed")
+        );
     }
 
     #[test]

@@ -84,6 +84,26 @@ select pg_temp.eq((select status from public.candidate_external_applications whe
 select pg_temp.refused(format('select public.candidate_row_sync_write(''00000000-0000-4000-8000-00000000e10b'', ''candidate_external_applications'', ''00000000-0000-4000-8000-00000000e122'', %s, ''{"status":"skipped"}''::jsonb, false)', :'package_rev1'), 'sync_conflict');
 select pg_temp.refused('update public.candidate_external_applications set status=''skipped'' where id=''00000000-0000-4000-8000-00000000e122''', '42501');
 
+reset role;
+-- A package whose external outcome is uncertain may still be closed by the
+-- candidate, but may not be sent again by the product.
+insert into public.candidate_discovered_jobs(id,candidate_id,source,external_id,board_slug)
+ values ('00000000-0000-4000-8000-00000000e123','00000000-0000-4000-8000-00000000e111','greenhouse','job-2','maple');
+insert into public.candidate_external_applications(id,candidate_id,discovered_job_id)
+ values ('00000000-0000-4000-8000-00000000e124','00000000-0000-4000-8000-00000000e111','00000000-0000-4000-8000-00000000e123');
+update public.candidate_external_applications
+   set status='unconfirmed', channel='greenhouse_api', error='submission_outcome_unconfirmed'
+ where id='00000000-0000-4000-8000-00000000e124';
+update public.candidate_discovered_jobs set status='unconfirmed'
+ where id='00000000-0000-4000-8000-00000000e123';
+select sync_revision as unconfirmed_rev from public.candidate_external_applications where id='00000000-0000-4000-8000-00000000e124' \gset
+set role authenticated;
+select pg_temp.refused(format('select public.candidate_row_sync_write(''00000000-0000-4000-8000-00000000e10e'', ''candidate_external_applications'', ''00000000-0000-4000-8000-00000000e124'', %s, ''{"status":"skipped"}''::jsonb, false)', :'unconfirmed_rev'), 'application_closed');
+select public.candidate_row_sync_write(
+ '00000000-0000-4000-8000-00000000e10d','candidate_external_applications','00000000-0000-4000-8000-00000000e124',:'unconfirmed_rev'::bigint,
+ '{"status":"closed"}'::jsonb,false) as unconfirmed_close \gset
+select pg_temp.eq((select status from public.candidate_external_applications where id='00000000-0000-4000-8000-00000000e124'), 'closed', 'unconfirmed package close stored');
+
 -- Profile deletion is compare-and-write too; its exact retry is safe after the row is gone.
 select sync_revision as delete_base from public.candidate_profiles where id='00000000-0000-4000-8000-00000000e111' \gset
 select public.candidate_row_sync_write(

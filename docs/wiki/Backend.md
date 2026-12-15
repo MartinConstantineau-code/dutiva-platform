@@ -458,7 +458,12 @@ exactly a `needs_review` package through the reservation guard. A Greenhouse
 submission first reads the public form's required questions: anything beyond
 truthful basics is `manual_required`, never invented; definitive Greenhouse
 4xx answers settle `failed`, while redirects, throttling/conflict/timeout,
-5xx and lost responses stay `unconfirmed` rather than instructing a resend.
+5xx and lost responses settle `unconfirmed`. Migration
+`0297_candidate_submission_unconfirmed.sql` makes that uncertainty durable
+and visible instead of leaving the package in `queued` forever. The
+reservation remains final replay protection, so the agent never sends the
+same application twice; the candidate can read the uncertainty and close the
+package, but the product does not instruct an automatic resend.
 
 The agent never calls the model unclaimed. Before a discovered posting is
 inserted it atomically claims its scoring completion through

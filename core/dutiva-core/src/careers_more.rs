@@ -22,12 +22,14 @@ use crate::remote::Session;
 pub use dutiva_types::careers::{CareersAgentScan, CareersToolResult};
 
 /// A package the agent may hold (`candidate_external_applications`).
-pub const AGENT_STATUSES: [&str; 6] = [
+pub const AGENT_STATUSES: [&str; 8] = [
     "needs_review",
     "queued",
     "submitted",
     "manual_required",
+    "unconfirmed",
     "skipped",
+    "closed",
     "failed",
 ];
 /// How freely the agent applies: `review` (each package waits for the
@@ -665,7 +667,8 @@ impl CareersCoreRef<'_> {
         Ok(out)
     }
 
-    /// Skips a package still waiting, queued.
+    /// Skips a package still waiting, or closes one whose external send outcome is
+    /// uncertain, queued.
     ///
     /// # Errors
     /// `InvalidCareers` (`not_found`, `application_closed`).
@@ -675,10 +678,15 @@ impl CareersCoreRef<'_> {
             .db()
             .careers_get(Kind::AgentApplication, id)?
             .ok_or_else(|| invalid("not_found"))?;
-        if s(&body, "status") != "needs_review" {
+        let current = s(&body, "status");
+        if !matches!(current.as_str(), "needs_review" | "unconfirmed") {
             return Err(invalid("application_closed"));
         }
-        body["status"] = json!("skipped");
+        body["status"] = json!(if current == "unconfirmed" {
+            "closed"
+        } else {
+            "skipped"
+        });
         self.db().careers_put(Kind::AgentApplication, id, &body)
     }
 

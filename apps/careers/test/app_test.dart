@@ -139,6 +139,42 @@ void withConflictedProfile(FakeCore c) {
   );
 }
 
+Future<void> checkUnconfirmedPackage(WidgetTester tester, {required bool french}) async {
+  final c = FakeCore(signedIn: 'jane@example.com');
+  withProfile(c);
+  c.packages.add(
+    const CareersAgentApplication(
+      id: 'pku',
+      status: 'unconfirmed',
+      company: 'maple-bakery',
+      title: 'Head baker',
+      location: 'Ottawa',
+      url: 'https://maple.example/jobs/1',
+      source: 'greenhouse',
+      tailoredResume: 'Ten years of bread.',
+      coverLetter: 'Dear Maple,',
+      channel: 'greenhouse_api',
+      error: 'submission_outcome_unconfirmed',
+      createdAt: '2026-11-23T00:00:00Z',
+      awaiting: false,
+      pendingSync: false,
+    ),
+  );
+  await pumpApp(tester, core: c, french: french);
+  await goTo(tester, CareersCommon.profile, french: french);
+  await tap(tester, 'open-agent');
+  await tap(tester, 'package-pku');
+  await tester.pumpAndSettle();
+  expect(find.text(w(CareersAgent.unconfirmedBody, french: french)), findsOneWidget);
+  expect(find.text(w(CareersAgent.status('unconfirmed'), french: french)), findsOneWidget);
+  expect(find.textContaining('submission_outcome_unconfirmed'), findsNothing);
+  expect(find.byKey(const ValueKey('approve-pku')), findsNothing);
+  expect(find.text(w(CareersAgent.close, french: french)), findsOneWidget);
+  expect(find.byKey(const ValueKey('skip-pku')), findsOneWidget);
+  await tap(tester, 'skip-pku');
+  expect(c.asked, contains('skip pku'));
+}
+
 void main() {
   test('a link from the web board names a posting, and whether to apply', () {
     final apply = portalLink(Uri.parse('https://careers.dutiva.ca/app/jobs/p%201/apply'));
@@ -629,6 +665,16 @@ void main() {
     expect(find.byKey(const ValueKey('approve-pkq')), findsNothing);
     expect(find.byKey(const ValueKey('skip-pkq')), findsNothing);
     expect(find.text(CareersAgent.openPosting.en), findsNothing);
+  });
+
+  testWidgets('an unconfirmed package tells the truth and can only be closed', (tester) async {
+    await checkUnconfirmedPackage(tester, french: false);
+  });
+
+  testWidgets('an unconfirmed package tells the truth in French and can only be closed', (
+    tester,
+  ) async {
+    await checkUnconfirmedPackage(tester, french: true);
   });
 
   testWidgets('settings: the data leaves as one file, the profile can go, sign out', (

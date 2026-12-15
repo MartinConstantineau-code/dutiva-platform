@@ -252,7 +252,9 @@ the revision it read, and a stale base is `sync_conflict` rather than silent
 whole-row overwrite. Profile and settings writes admit only their mutable
 columns. An application insert is limited to the candidate-owned application
 facts; afterwards the candidate may only withdraw it. A prepared external
-application may only move from `needs_review` to `skipped`. Employer-side
+application may only move from `needs_review` to `skipped`, or from a
+durable `unconfirmed` outcome to `closed`; `unconfirmed` remains uncertain
+and never becomes permission to send it again. Employer-side
 pipeline writes use their own compare-and-write admission RPC and advance
 the same server revision.
 

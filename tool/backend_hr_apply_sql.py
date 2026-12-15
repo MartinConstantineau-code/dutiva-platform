@@ -280,6 +280,7 @@ def main() -> int:
         psql_file(HR / "tests/signing_invite_recovery.test.sql")
         psql_file(HR / "tests/hiring_application_admin_writes.test.sql")
         psql_file(HR / "tests/personal_erasure_predecessor_rows.test.sql")
+        psql_file(HR / "tests/candidate_submission_reservations.test.sql")
         psql_file(HR / "tests/candidate_row_sync_concurrency.test.sql")
         psql_file(HR / "tests/hr_application_status_sync.test.sql")
         psql_file(HR / "tests/hr_compliance_row_sync.test.sql")

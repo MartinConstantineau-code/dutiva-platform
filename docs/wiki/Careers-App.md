@@ -109,10 +109,12 @@ titles) with Wellness's feature tokens alongside for the banner's colours
   match, the daily cap, and whether it waits for approval or applies on the
   candidate's behalf (said in those words when chosen). Run a search now;
   what it prepared, with approve and send, skip, or open the posting. A
-  package being sent says so and cannot be sent or skipped again; the log
-  carries its channel, outcome time and failure. Required Greenhouse
-  questions the truthful basics cannot answer are never invented: the
-  package is marked for applying by hand.
+  package being sent says so and cannot be sent or skipped again. If the
+  employer board's answer is lost, the package says the outcome is uncertain,
+  the agent does not send it again, and the candidate can close it after
+  reading that warning. The log carries its channel, outcome time and failure.
+  Required Greenhouse questions the truthful basics cannot answer are never
+  invented: the package is marked for applying by hand.
 - **Settings**: language, theme, sensory and access, download all their
   data as one JSON file (after a best-effort sync the server's rows, read
   page by page, plus conversations kept only on this device; cancelling
@@ -155,7 +157,7 @@ Look now and "What Claire did". The `CorePort` calls are named
 | `lib/assistant.dart` | Claire's suggestions in Careers' words (`careersLook`) for the shared screens of `dutiva_assistant`: the question and the packages waiting on the board, the settings in Settings. |
 | `lib/settings.dart` | `SettingsScreen`: preferences, the export, deleting the profile, deleting the account, help, signing out. |
 | `lib/ui.dart` | The shared widgets, `failureWords`, `confirm`, haptics; `SyncLine` draws conflict resolution only when the row supplies both resolution callbacks. |
-| `test/fake_core.dart`, `test/app_test.dart` | The in-memory fake (a profile before applying, once per posting, a withdrawn one closed, the crisis rule before any model) and 37 tests: the board's family opening (brand, welcome, Claire's corner, the end, the theme switch); the sign-in bar's language and theme switches; Ctrl+2 and back; web board and device links read (`portalLink`, `isCareersLink`); opened at Apply through signing in (French) or while the app runs; sign-in by code or link, a refused link, resend and six-digit verification; the board filtered, a posting, applying needing a profile and the résumé read from a file; applying once then withdrawing; Claire coaching and a crisis reaching no model (each at phone and laptop, English and French, light and dark); Claire on this device; the tools and the score's hedge; the tools asking for a résumé or a job's title and description, answered in the app's language; conflicted profile resolution in English and French, including confirmation cancellation; an invalid years entry refused; the agent (a bad board refused, a search run) on a laptop in dark; a queued package unable to send twice, with its outcome shown; Claire's suggestions (asked once then a package sent by the tap, skipped in French and dark) and auto-apply on consent (asked in its words, refused then agreed, a higher limit asking again, stopped in one tap); settings (export, cancelling its save, delete, sign out); offline in French and dark. |
+| `test/fake_core.dart`, `test/app_test.dart` | The in-memory fake (a profile before applying, once per posting, a withdrawn one closed, the crisis rule before any model) and 42 tests: the board's family opening (brand, welcome, Claire's corner, the end, the theme switch); the sign-in bar's language and theme switches; Ctrl+2 and back; web board and device links read (`portalLink`, `isCareersLink`); opened at Apply through signing in (French) or while the app runs; sign-in by code or link, a refused link, resend and six-digit verification; the board filtered, a posting, applying needing a profile and the résumé read from a file; applying once then withdrawing; Claire coaching and a crisis reaching no model (each at phone and laptop, English and French, light and dark); Claire on this device; the tools and the score's hedge; the tools asking for a résumé or a job's title and description, answered in the app's language; conflicted profile resolution in English and French, including confirmation cancellation; an invalid years entry refused; the agent (a bad board refused, a search run) on a laptop in dark; a queued package unable to send twice, with its outcome shown; an unconfirmed package telling the candidate the answer was lost, never offering another automatic send, and allowing them to close it in English and French; Claire's suggestions (asked once then a package sent by the tap, skipped in French and dark) and auto-apply on consent (asked in its words, refused then agreed, a higher limit asking again, stopped in one tap); settings (export, cancelling its save, delete, sign out); offline in French and dark. |
 
 ## The web app
 
