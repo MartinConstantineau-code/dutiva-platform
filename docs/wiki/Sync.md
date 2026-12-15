@@ -70,8 +70,14 @@ row-level rather than field-level:
   `sync_revision`. This is a deterministic server order, not a claim
   about when the member acted while offline.
 - **A lost response is safe.** The operation keeps one `op_id`; the
-  server's durable `invest_sync_operations` receipt makes a retry return
-  the committed result instead of applying the write again.
+  server's durable `invest_sync_operations` receipt makes an exact retry
+  return the committed result instead of applying the write again. New
+  receipts carry a SHA-256 fingerprint of the table, row, operation and
+  body: the same operation id with different facts is `key_conflict`.
+  Receipts written before that fingerprint existed do not carry enough
+  facts for the distinction; they remain replayable only for the same
+  table and row rather than being rewritten into facts the server never
+  knew.
 - **The pull reconciles.** After the queue, `read_trades` replaces the
   device's copy from the server. This is why the layer does not need a
   change-feed cursor for these small member-owned collections.

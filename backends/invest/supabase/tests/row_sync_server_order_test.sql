@@ -77,6 +77,20 @@ begin
   perform rlstest.expect('row sync records one receipt for a replay', n = 1, n::text);
 end $$;
 
+-- The same operation id is the identity of one exact mutation, not a blank
+-- receipt for different facts.
+select rlstest.expect_err(
+  'row sync reused operation id with different facts conflicts',
+  $t$select public.invest_row_sync_write(
+    '77777777-0000-4000-8000-000000000001',
+    'invest_watchlist',
+    '77777777-7777-4777-8777-777777777701',
+    'upsert',
+    jsonb_build_object('asset_class', 'etf', 'symbol', 'VFV.TO')
+  )$t$,
+  'key_conflict'
+);
+
 -- Delete and tombstone are one admitted operation; a later admitted upsert
 -- supersedes that tombstone in one operation as well.
 do $$
