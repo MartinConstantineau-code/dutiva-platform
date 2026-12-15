@@ -196,6 +196,7 @@ describe('managed command admission endpoint', () => {
         { signerRows: [{ public_key_hex: publicKey, key_fingerprint: '0'.repeat(64) }] },
         { admissionStatus: 500 },
         { admission: true },
+        { admission: '00000000-0000-0000-0000-000000000999' },
       ]
     ) {
       const { res } = await handle(commandBody(), options)

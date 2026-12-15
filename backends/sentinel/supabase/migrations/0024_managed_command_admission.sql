@@ -1,7 +1,7 @@
 -- ADR-0037 migration 0024: inert signed-command admission and receipts.
 -- Requires 0015-0020. This migration creates the database reservation and
 -- audit boundary only. It also creates the no-login verifier database role's
--- narrow grants. A backend verifier endpoint implementation exists in source,
+-- narrow grants. Backend verifier endpoint implementations exist in source,
 -- but there is no deployed verifier credential/JWT, production service identity,
 -- dispatch service, device executor or native adapter.
 
@@ -114,8 +114,8 @@ comment on table public.sentinel_managed_signer_keys is
 
 -- Commands are immutable reservations. The command digest, signature, signer
 -- key identity and fingerprint are stored for audit and replay binding.
--- PostgreSQL does not verify Ed25519; a future dedicated verifier must resolve
--- the registered tenant-scoped signer and validate the signature before
+-- PostgreSQL does not verify Ed25519; the dedicated verifier endpoint must
+-- resolve the registered tenant-scoped signer and validate the signature before
 -- calling admission. SQL revalidates that registry entry inside admission.
 alter table public.sentinel_managed_approvals
   add constraint sentinel_managed_approvals_command_chain_uniq
@@ -383,8 +383,8 @@ begin
 end;
 $$;
 
--- Receipts are evidence, not independent verification. The future dedicated
--- verifier must validate the device Ed25519 signature over the exact canonical
+-- Receipts are evidence, not independent verification. The dedicated verifier
+-- endpoint must validate the device Ed25519 signature over the exact canonical
 -- receipt envelope before calling this function. An exact already recorded
 -- receipt can reconcile even after later revocation because that adds no
 -- fact. A new receipt still requires the device identity to be active:
@@ -583,9 +583,9 @@ end;
 $$;
 
 -- The no-login verifier role is the dedicated database principal for the
--- future endpoint. It can look up one active public signer and call only the
--- two proof-bound RPCs; it has no table privileges. No credential or endpoint
--- is provisioned yet, and the broad service role remains excluded.
+-- verifier endpoints. It can look up one active public signer and call only the
+-- two proof-bound RPCs; it has no table privileges. No production credential or
+-- endpoint deployment is provisioned yet, and the broad service role remains excluded.
 do $$
 begin
   create role sentinel_command_verifier nologin;
@@ -618,8 +618,8 @@ grant execute on function
   to sentinel_command_verifier;
 
 comment on function public.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,text,timestamptz,timestamptz) is
-  'ADR-0037 inert command admission boundary for the future dedicated verifier role; no endpoint or credential exists yet.';
+  'ADR-0037 inert command admission boundary for the dedicated verifier role; source endpoints exist, but no production credential or deployment exists yet.';
 comment on function public.sentinel_managed_signer_key(uuid,text) is
-  'ADR-0037 narrow active signer lookup for the future dedicated verifier role; returns public key material only.';
+  'ADR-0037 narrow active signer lookup for the dedicated verifier role; returns public key material only.';
 comment on function public.sentinel_managed_record_receipt(uuid,uuid,uuid,text,text,text,text,text,timestamptz) is
-  'ADR-0037 inert receipt boundary for a future dedicated verifier; no current API principal may call it.';
+  'ADR-0037 inert receipt boundary for the dedicated verifier; no current general API principal may call it.';

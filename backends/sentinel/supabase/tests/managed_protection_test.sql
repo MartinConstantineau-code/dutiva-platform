@@ -60,6 +60,12 @@ select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
 select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
   'public.sentinel_managed_signer_key(uuid,text)','execute'), true,
   'the future verifier principal can look up one active signer');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_managed_receipt_device_key(uuid,uuid)','execute'), true,
+  'the future verifier principal can look up one enrolled receipt device key');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_receipt_device_key(uuid,uuid)','execute'), false,
+  'the broad service role cannot use the receipt device-key lookup');
 select pg_temp.eq(has_function_privilege('service_role',
   'public.sentinel_managed_signer_key(uuid,text)','execute'), false,
   'the broad service role cannot use the signer lookup');
@@ -360,6 +366,19 @@ select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_comma
   repeat('4',64),repeat('2',64),repeat('3',128),:'managed_signer_key_fingerprint',
   :'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'one approved plan cannot mint a second command');
+
+select public_key_hex as managed_public_key_hex
+  from public.sentinel_managed_enrollments where id=:'managed_enrollment' \gset
+set role sentinel_command_verifier;
+select pg_temp.eq((select public_key_hex from public.sentinel_managed_receipt_device_key(:'maple',:'managed_command')),
+  :'managed_public_key_hex', 'the receipt verifier lookup returns the exact enrolled device key');
+select pg_temp.eq((select key_fingerprint from public.sentinel_managed_receipt_device_key(:'maple',:'managed_command')),
+  :'managed_key_fingerprint', 'the receipt verifier lookup returns the exact enrolled fingerprint');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_receipt_device_key(:'maple',gen_random_uuid())),
+  0, 'the receipt verifier lookup does not invent a key for an unknown command');
+select pg_temp.eq(pg_temp.refused('select public_key_hex from public.sentinel_managed_enrollments limit 1','42501'),
+  'refused', 'the verifier principal cannot scan enrolled device keys');
+reset role;
 
 select now() as receipted_at \gset
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'progress_receipt',

@@ -13,3 +13,8 @@ verify_jwt = false
 # no member JWT is part of that trust boundary.
 [functions.sentinel-managed-command]
 verify_jwt = false
+
+# Device receipt submission authenticates by the enrolled-device Ed25519
+# signature; no member JWT is part of that evidence boundary.
+[functions.sentinel-managed-receipt]
+verify_jwt = false

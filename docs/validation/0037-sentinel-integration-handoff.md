@@ -146,8 +146,9 @@ tampering in every signed field, wrong keys/signatures, malformed schema and
 hex carriers; and repeat verification to demonstrate that a valid signature is
 not replay protection. `tool/sentinel_validate.sh node` now also runs the
 previously omitted command contract. A signed receipt remains device-reported
-evidence only, never independent verification. No device endpoint, enrollment
-key lookup service, receipt submission API, dispatch or executor exists.
+evidence only, never independent verification. When that library landed there
+was still no device endpoint, enrollment key lookup service, receipt submission
+API, dispatch or executor.
 
 ### 2026-12-16 internal command-admission endpoint update
 
@@ -184,6 +185,50 @@ unverified, the per-instance ceiling is not a distributed rate limit or rollout
 budget, operation payloads are opaque until the typed policy registry exists,
 and signer private-key custody is unresolved. It was not deployed.
 
+
+### 2026-12-16 device receipt-verification endpoint update
+
+Migration 0025 adds only a narrow `sentinel_managed_receipt_device_key` lookup:
+given one tenant and admitted command, the no-login verifier role receives the
+enrolled public device key and fingerprint without table scan rights. The
+lookup deliberately does not filter enrollment currency, because SQL receipt
+admission is authoritative and an exact already recorded retry may reconcile
+after later revocation without adding a fact.
+
+`sentinel-managed-receipt` now implements the device receipt reference
+endpoint without executing or verifying host state. It has no member JWT or
+shared device secret: the receipt's canonical Ed25519 signature is the caller
+proof. It applies a configured positive
+`SENTINEL_RECEIPT_RATE_LIMIT_PER_MINUTE` instance-local ceiling before reading
+another body, bounds request and RPC response bytes, requires exact transport
+fields, lowercase canonical UUID text, canonical schema and lowercase signature
+hex, rejects impossible future receipt timestamps before lookup or date
+conversion, looks up the exact enrolled key through the verifier role, checks
+the key fingerprint binding, verifies the canonical device signature, then calls
+migration 0024's receipt RPC with the signed nonce, digest, outcome, receipted
+time and device fingerprint. The stored receipt remains evidence attributed to
+that device key only, never independent verification.
+
+Before implementation, disposable PostgreSQL 18/PostgREST 14.1 returned
+`404/PGRST202` for `sentinel_managed_receipt_device_key`: no lookup existed.
+After migration, the complete Sentinel SQL suite passed the new privilege and
+lookup regressions. Deno endpoint coverage passes exact verifier-role RPC
+arguments; malformed schemas, uppercase UUIDs, extras, unknown outcomes,
+signature carrier errors and out-of-range future timestamps before lookup;
+signed-field tampering; wrong keys; unknown commands; SQL refusal; malformed
+database success; verifier outage;
+and the instance-local ceiling. Live disposable validation first admitted a
+real signed command through the actual command endpoint, then ran the actual
+receipt endpoint against PostgreSQL 18/PostgREST 14.1: the first signed
+`partial` receipt returned `200`; four concurrent exact retries returned the
+same receipt; tampered-outcome, wrong-key and unknown-command submissions
+returned `422`; exactly one receipt row stored the signed nonce/digest; after
+enrollment revocation the exact retry still reconciled with `200` while a new
+validly signed terminal receipt was refused with `422`. This validates evidence
+admission only. No production deployment, distributed public-edge rate limit,
+device provisioning, dispatch service, executor, native adapter, production
+migration or permission to change a device exists.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -200,13 +245,14 @@ reconciled to one stored receipt.
 
 Before the signer trust-anchor follow-up above, this boundary had no
 signature-verification endpoint, canonical command envelope implementation,
-tenant-scoped signer registry or dedicated scoped principal. The endpoint
-remains absent; the canonical verifier library, registry and no-login database
-principal now exist only as inert prerequisites, as do the canonical receipt
-verifier library and internal command-admission endpoint implementation.
-There is still no deployed verifier credential/JWT, receipt endpoint, dispatch
-service, device executor, native adapter, production migration or permission
-to change a client device. SQL cannot verify either Ed25519 signature itself.
+tenant-scoped signer registry or dedicated scoped principal. At that point the
+endpoint was absent; the canonical verifier library, registry and no-login
+database principal now exist only as inert prerequisites, as do the canonical receipt
+verifier library, internal command-admission endpoint and device receipt
+endpoint implementations. There is still no deployed verifier credential/JWT,
+dispatch service, device executor, native adapter, production migration or
+permission to change a client device. SQL cannot verify either Ed25519
+signature itself.
 
 ## 2026-12-15 native firewall laboratory update
 
@@ -306,10 +352,10 @@ The following are blockers, not future optional polish:
    execute.
 4. Establish scoped release trust, production service identity, distributed
    rate limiting, credential rotation and secure transport. The tenant-scoped
-   signer registry, canonical command/receipt verifier libraries and internal
-   command-admission endpoint now exist only as inert prerequisites; freshness
-   and SQL replay detection are implemented for commands, while receipt
-   endpoint integration and production credential custody are not. Keep audit
+   signer registry, canonical command/receipt verifier libraries, internal
+   command-admission endpoint and device receipt endpoint now exist only as
+   inert prerequisites; freshness and SQL replay detection are implemented,
+   while production credential custody is not. Keep audit
    metadata minimal; do not store secrets. Establish retention/export with
    tenant isolation and tamper-evident records independent of estate
    cascade deletion.
