@@ -909,6 +909,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_export(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_keep_local_row(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_posting(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_profile(
@@ -918,6 +920,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_save_profile(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_tool(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_use_server_row(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_careerscore_careers_withdraw(
     ): Int
@@ -2980,6 +2984,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_export(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_keep_local_row(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_posting(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_profile(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2990,6 +2996,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_tool(`ptr`: Long,`tool`: RustBuffer.ByValue,`jobTitle`: RustBuffer.ByValue,`jobDescription`: RustBuffer.ByValue,`requirements`: RustBuffer.ByValue,`resume`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_use_server_row(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_withdraw(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_careerscore_careers_withdraw_auto_submit(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -5449,6 +5457,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_export() and 0xFFFF) != 15196) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_keep_local_row() and 0xFFFF) != 43655) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_posting() and 0xFFFF) != 34861) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5462,6 +5473,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_tool() and 0xFFFF) != 5410) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_use_server_row() and 0xFFFF) != 32857) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_careerscore_careers_withdraw() and 0xFFFF) != 58296) {
@@ -9456,6 +9470,11 @@ public interface CareersCoreInterface {
     fun `careersExport`(): kotlin.String
     
     /**
+     * Reapplies one conflicted local row over the authoritative revision last read.
+     */
+    fun `careersKeepLocalRow`(`kind`: kotlin.String, `id`: kotlin.String)
+    
+    /**
      * One posting as last read; none once it has left the board.
      */
     fun `careersPosting`(`id`: kotlin.String): CareersPosting?
@@ -9479,6 +9498,12 @@ public interface CareersCoreInterface {
      * One of the four tools on Dutiva's server (online).
      */
     fun `careersTool`(`tool`: kotlin.String, `jobTitle`: kotlin.String, `jobDescription`: kotlin.String, `requirements`: List<kotlin.String>, `resume`: kotlin.String, `lang`: kotlin.String): CareersToolResult
+    
+    /**
+     * Accepts the authoritative server row for one conflicted candidate row;
+     * the singleton agent-settings row may pass an empty id.
+     */
+    fun `careersUseServerRow`(`kind`: kotlin.String, `id`: kotlin.String)
     
     /**
      * Withdraws one of the candidate's applications, queued.
@@ -10381,6 +10406,24 @@ open class CareersCore: Disposable, AutoCloseable, CareersCoreInterface
 
     
     /**
+     * Reapplies one conflicted local row over the authoritative revision last read.
+     */
+    @Throws(DutivaException::class)override fun `careersKeepLocalRow`(`kind`: kotlin.String, `id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_keep_local_row(
+        it,
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * One posting as last read; none once it has left the board.
      */
     @Throws(DutivaException::class)override fun `careersPosting`(`id`: kotlin.String): CareersPosting? {
@@ -10470,6 +10513,25 @@ open class CareersCore: Disposable, AutoCloseable, CareersCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Accepts the authoritative server row for one conflicted candidate row;
+     * the singleton agent-settings row may pass an empty id.
+     */
+    @Throws(DutivaException::class)override fun `careersUseServerRow`(`kind`: kotlin.String, `id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_careerscore_careers_use_server_row(
+        it,
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
     
 
     

@@ -261,7 +261,26 @@ class _AgentScreenState extends State<AgentScreen> {
             }),
             Field('agent-score', CareersAgent.minScore, _score, type: TextInputType.number),
             Field('agent-cap', CareersAgent.cap, _cap, type: TextInputType.number),
-            SyncLine(pending: _s!.pendingSync, error: _s!.syncError),
+            SyncLine(
+              pending: _s!.pendingSync,
+              error: _s!.syncError,
+              useServerKey: const ValueKey('agent-settings-use-server-row'),
+              keepLocalKey: const ValueKey('agent-settings-keep-local-row'),
+              onUseServer: () async {
+                await attempt(
+                  context,
+                  widget.workspace,
+                  () => widget.workspace.core.useServerRow('agent_settings', ''),
+                );
+              },
+              onKeepLocal: () async {
+                await attempt(
+                  context,
+                  widget.workspace,
+                  () => widget.workspace.core.keepLocalRow('agent_settings', ''),
+                );
+              },
+            ),
             if (_error != null) FormError(context.t(_error!)),
             const SizedBox(height: 8),
             Wrap(
@@ -311,7 +330,26 @@ class _AgentScreenState extends State<AgentScreen> {
                     Quiet(
                       '${context.t(CareersAgent.sentAt)}: ${formatDay(at.length >= 10 ? at.substring(0, 10) : at, french: context.isFrench)}',
                     ),
-                  SyncLine(pending: a.pendingSync, error: a.syncError),
+                  SyncLine(
+                    pending: a.pendingSync,
+                    error: a.syncError,
+                    useServerKey: ValueKey('package-${a.id}-use-server-row'),
+                    keepLocalKey: ValueKey('package-${a.id}-keep-local-row'),
+                    onUseServer: () async {
+                      await attempt(
+                        context,
+                        widget.workspace,
+                        () => widget.workspace.core.useServerRow('agent_application', a.id),
+                      );
+                    },
+                    onKeepLocal: () async {
+                      await attempt(
+                        context,
+                        widget.workspace,
+                        () => widget.workspace.core.keepLocalRow('agent_application', a.id),
+                      );
+                    },
+                  ),
                   if (a.tailoredResume.isNotEmpty)
                     CareersCard(
                       title: context.t(CareersAgent.tailored),

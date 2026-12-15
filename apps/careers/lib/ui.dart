@@ -237,14 +237,74 @@ class StatusChip extends StatelessWidget {
 
 /// A record not yet accepted, or refused, said under it.
 class SyncLine extends StatelessWidget {
-  const SyncLine({super.key, required this.pending, this.error});
+  const SyncLine({
+    super.key,
+    required this.pending,
+    this.error,
+    this.onUseServer,
+    this.onKeepLocal,
+    this.useServerKey = const ValueKey('use-server-row'),
+    this.keepLocalKey = const ValueKey('keep-local-row'),
+  });
   final bool pending;
   final String? error;
+  final Future<void> Function()? onUseServer;
+  final Future<void> Function()? onKeepLocal;
+  final Key useServerKey;
+  final Key keepLocalKey;
 
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
     if (error != null) {
+      final conflicted =
+          (error == 'sync_conflict' || error == 'key_conflict') &&
+          onUseServer != null &&
+          onKeepLocal != null;
+      if (conflicted) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(context.t(CareersCommon.conflict), style: TextStyle(color: t.neg)),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                TextButton(
+                  key: useServerKey,
+                  onPressed: () async {
+                    if (!await confirm(
+                      context,
+                      CareersCommon.useServerVersion,
+                      CareersCommon.useServerVersionBody,
+                      CareersCommon.useServerVersion,
+                    )) {
+                      return;
+                    }
+                    await onUseServer!();
+                  },
+                  child: Text(context.t(CareersCommon.useServerVersion)),
+                ),
+                TextButton(
+                  key: keepLocalKey,
+                  onPressed: () async {
+                    if (!await confirm(
+                      context,
+                      CareersCommon.keepDeviceVersion,
+                      CareersCommon.keepDeviceVersionBody,
+                      CareersCommon.keepDeviceVersion,
+                    )) {
+                      return;
+                    }
+                    await onKeepLocal!();
+                  },
+                  child: Text(context.t(CareersCommon.keepDeviceVersion)),
+                ),
+              ],
+            ),
+          ],
+        );
+      }
       final why = CareersRules.codes[error];
       return Text(
         why == null ? context.t(CareersCommon.refused) : context.t(why),

@@ -1090,6 +1090,11 @@ public protocol CareersCoreProtocol: AnyObject, Sendable {
     func careersExport() throws  -> String
     
     /**
+     * Reapplies one conflicted local row over the authoritative revision last read.
+     */
+    func careersKeepLocalRow(kind: String, id: String) throws 
+    
+    /**
      * One posting as last read; none once it has left the board.
      */
     func careersPosting(id: String) throws  -> CareersPosting?
@@ -1113,6 +1118,12 @@ public protocol CareersCoreProtocol: AnyObject, Sendable {
      * One of the four tools on Dutiva's server (online).
      */
     func careersTool(tool: String, jobTitle: String, jobDescription: String, requirements: [String], resume: String, lang: String) throws  -> CareersToolResult
+    
+    /**
+     * Accepts the authoritative server row for one conflicted candidate row;
+     * the singleton agent-settings row may pass an empty id.
+     */
+    func careersUseServerRow(kind: String, id: String) throws 
     
     /**
      * Withdraws one of the candidate's applications, queued.
@@ -1788,6 +1799,19 @@ open func careersExport()throws  -> String  {
 }
     
     /**
+     * Reapplies one conflicted local row over the authoritative revision last read.
+     */
+open func careersKeepLocalRow(kind: String, id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_keep_local_row(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * One posting as last read; none once it has left the board.
      */
 open func careersPosting(id: String)throws  -> CareersPosting?  {
@@ -1853,6 +1877,20 @@ open func careersTool(tool: String, jobTitle: String, jobDescription: String, re
         FfiConverterString.lower(lang),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Accepts the authoritative server row for one conflicted candidate row;
+     * the singleton agent-settings row may pass an empty id.
+     */
+open func careersUseServerRow(kind: String, id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_careerscore_careers_use_server_row(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -79068,6 +79106,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_export() != 15196) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_keep_local_row() != 43655) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_posting() != 34861) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -79081,6 +79122,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_tool() != 5410) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_use_server_row() != 32857) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_careerscore_careers_withdraw() != 58296) {

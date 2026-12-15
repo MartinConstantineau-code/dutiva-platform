@@ -108,7 +108,26 @@ class ApplicationScreen extends StatelessWidget {
               Expanded(child: Quiet(a.organizationName ?? '')),
             ],
           ),
-          SyncLine(pending: a.pendingSync, error: a.syncError),
+          SyncLine(
+            pending: a.pendingSync,
+            error: a.syncError,
+            useServerKey: ValueKey('application-${a.id}-use-server-row'),
+            keepLocalKey: ValueKey('application-${a.id}-keep-local-row'),
+            onUseServer: () async {
+              await attempt(
+                context,
+                workspace,
+                () => workspace.core.useServerRow('application', a.id),
+              );
+            },
+            onKeepLocal: () async {
+              await attempt(
+                context,
+                workspace,
+                () => workspace.core.keepLocalRow('application', a.id),
+              );
+            },
+          ),
           const SizedBox(height: 16),
           if (a.postingTitle != null)
             Align(

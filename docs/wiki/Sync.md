@@ -253,7 +253,13 @@ a SHA-256 fingerprint of the exact table, row, base revision, payload and
 delete flag match. Reusing the id with different facts is `key_conflict`.
 Acceptance writes the returned server revision into the local row; a conflict
 stays visible as `sync_conflict` rather than overwriting the newer server row.
-Dedicated bilingual conflict-resolution UX remains a separate workstream.
+The next server read keeps the authoritative row beside the conflicted local
+copy on the device only. Careers' profile, application, agent-settings and
+prepared-package screens then offer explicit bilingual resolution: accepting
+Dutiva's copy replaces or removes the local copy, while keeping this device's
+copy requeues the same local facts as a new operation over the authoritative
+revision last read. Reapplying is deliberate, not another automatic retry of
+the refused operation; it therefore mints a new operation id.
 
 ## HR employer application-status writes
 

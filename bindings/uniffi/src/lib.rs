@@ -12468,6 +12468,15 @@ impl CareersCore {
     pub fn careers_export(&self) -> Result<String> {
         Ok(self.0.careers_export()?)
     }
+    /// Accepts the authoritative server row for one conflicted candidate row;
+    /// the singleton agent-settings row may pass an empty id.
+    pub fn careers_use_server_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.careers_use_server_row(&kind, &id)?)
+    }
+    /// Reapplies one conflicted local row over the authoritative revision last read.
+    pub fn careers_keep_local_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.careers_keep_local_row(&kind, &id)?)
+    }
     /// Deletes the candidate's profile and its applications (online).
     pub fn careers_delete_profile(&self) -> Result<()> {
         Ok(self.0.careers_delete_profile()?)

@@ -116,6 +116,29 @@ void withProfile(FakeCore c) => c.me = const CareersProfile(
   pendingSync: false,
 );
 
+void withConflictedProfile(FakeCore c) {
+  withProfile(c);
+  final p = c.me!;
+  c.me = CareersProfile(
+    id: p.id,
+    name: p.name,
+    email: p.email,
+    phone: p.phone,
+    location: p.location,
+    headline: p.headline,
+    summary: p.summary,
+    resumeText: p.resumeText,
+    coverLetter: p.coverLetter,
+    linkedin: p.linkedin,
+    website: p.website,
+    currentRole: p.currentRole,
+    yearsExperience: p.yearsExperience,
+    workAuthorization: p.workAuthorization,
+    pendingSync: false,
+    syncError: 'sync_conflict',
+  );
+}
+
 void main() {
   test('a link from the web board names a posting, and whether to apply', () {
     final apply = portalLink(Uri.parse('https://careers.dutiva.ca/app/jobs/p%201/apply'));
@@ -503,6 +526,38 @@ void main() {
     await enter(tester, 'tools-description', 'Pain au levain.');
     await tap(tester, 'tool-match-score');
     expect(c.toolLangs, ['fr']);
+  });
+
+  testWidgets('a conflicted profile can be replaced with Dutiva’s version after confirmation', (
+    tester,
+  ) async {
+    final c = FakeCore(signedIn: 'jane@example.com');
+    withConflictedProfile(c);
+    await pumpApp(tester, core: c);
+    await goTo(tester, CareersCommon.profile);
+    expect(find.text(CareersCommon.conflict.en), findsOneWidget);
+    await tap(tester, 'use-server-row');
+    expect(find.text(CareersCommon.useServerVersionBody.en), findsOneWidget);
+    await tap(tester, 'confirm-cancel');
+    expect(c.asked.where((a) => a.startsWith('use server ')), isEmpty);
+    await tap(tester, 'use-server-row');
+    await tap(tester, 'confirm-yes');
+    expect(c.asked, contains('use server profile me'));
+    expect(find.text('Dutiva’s version'), findsOneWidget);
+    expect(find.text(CareersCommon.conflict.en), findsNothing);
+  });
+
+  testWidgets('a conflicted profile can be reapplied in French (laptop, dark)', (tester) async {
+    final c = FakeCore(signedIn: 'jane@example.com');
+    withConflictedProfile(c);
+    await pumpApp(tester, core: c, size: laptop, french: true, theme: ThemeMode.dark);
+    await goTo(tester, CareersCommon.profile, french: true);
+    expect(find.text(CareersCommon.conflict.fr), findsOneWidget);
+    await tap(tester, 'keep-local-row');
+    expect(find.text(CareersCommon.keepDeviceVersionBody.fr), findsOneWidget);
+    await tap(tester, 'confirm-yes');
+    expect(c.asked, contains('keep local profile me'));
+    expect(find.text(CareersCommon.conflict.fr), findsNothing);
   });
 
   testWidgets('an invalid years entry is refused instead of dropped', (tester) async {

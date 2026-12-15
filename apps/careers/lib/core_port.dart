@@ -61,6 +61,12 @@ abstract interface class CorePort {
   Future<String> apply(String postingId, String? coverLetter, String resume, String today);
   Future<void> withdraw(String id);
 
+  /// Uses the authoritative server copy for one conflicted row.
+  Future<void> useServerRow(String kind, String id);
+
+  /// Reapplies this device's conflicted row over the server's revision.
+  Future<void> keepLocalRow(String kind, String id);
+
   // Leaving with the data.
   Future<String> exportJson();
   Future<void> deleteProfile();
@@ -166,6 +172,12 @@ class BridgeCore implements CorePort {
       .careersApply(postingId: postingId, coverLetter: coverLetter, resume: resume, today: today);
   @override
   Future<void> withdraw(String id) => _core.careersWithdraw(id: id);
+  @override
+  Future<void> useServerRow(String kind, String id) =>
+      _core.careersUseServerRow(kind: kind, id: id);
+  @override
+  Future<void> keepLocalRow(String kind, String id) =>
+      _core.careersKeepLocalRow(kind: kind, id: id);
 
   @override
   Future<String> exportJson() => _core.careersExport();
