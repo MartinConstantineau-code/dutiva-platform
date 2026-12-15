@@ -110,9 +110,10 @@ synthetic `sentinel_command_verifier` JWT returned exactly the active rotation
 signer, returned no row for a revoked signer, refused registry table scanning
 with 403 and refused the same lookup under an `authenticated` JWT with 403.
 The post-fix probe now reports `REFUSED: unregistered signer rejected` while
-the exact registered plan-B envelope is admitted. No verifier endpoint,
-verifier credential/JWT, provisioning service, dispatch service, executor or
-production migration exists.
+the exact registered plan-B envelope is admitted. At that point no verifier
+endpoint existed; the inert source implementation is described below. There is
+still no deployed verifier credential/JWT, provisioning service, dispatch
+service, executor or production migration.
 
 ### 2026-12-16 canonical command verifier update
 
@@ -125,9 +126,11 @@ SHA-256 command digest admission stores. Deno validation passes the fixed
 Node/Python interoperability vector, canonical ordering independent of object
 insertion order, tampering in every signed field, wrong payload/key/signature,
 half-open freshness, malformed schema/hex/input carriers and the explicit
-reminder that successful verification is not replay protection. This is a
-cryptographic library only; no endpoint, caller authentication, rate limiting,
-typed operation validation, dispatch or execution exists.
+reminder that successful verification is not replay protection. When this
+library landed there was still no endpoint; the inert endpoint implementation
+below adds caller authentication and a limited local ceiling, but typed
+operation validation, production transport/rate limiting, dispatch and
+execution remain absent.
 
 ### 2026-12-16 canonical receipt verifier update
 
@@ -145,6 +148,41 @@ not replay protection. `tool/sentinel_validate.sh node` now also runs the
 previously omitted command contract. A signed receipt remains device-reported
 evidence only, never independent verification. No device endpoint, enrollment
 key lookup service, receipt submission API, dispatch or executor exists.
+
+### 2026-12-16 internal command-admission endpoint update
+
+`sentinel-managed-command` now implements the internal command admission
+reference endpoint without enabling dispatch or execution. It requires the
+internal caller secret in `SENTINEL_COMMAND_SECRET` using constant-time
+comparison, a configured positive `SENTINEL_COMMAND_RATE_LIMIT_PER_MINUTE`
+ceiling, a bounded streaming
+request body, exact transport fields, lowercase canonical UUID text and at
+most 32 KiB of hex-encoded operation payload. It rejects malformed canonical
+envelopes before any database call, uses `SENTINEL_COMMAND_VERIFIER_JWT` only
+through the narrow `sentinel_command_verifier` PostgREST role, checks the
+registered signer fingerprint against its public key, verifies payload digest,
+canonical bytes, freshness and Ed25519 signature, then calls migration 0024's
+admission RPC. `plan_id` is only a routing hint: it is not signed, but the
+unique signed approval identifies one plan and SQL compares the whole immutable
+authority chain before reserving anything. The endpoint derives the admission
+nonce from the command digest, so a lost-response retry of the same signed
+command is exact rather than a new reservation attempt.
+
+Deno regression coverage passes exact verifier-role RPC arguments, wrong or
+missing caller secrets before database access, malformed schemas/UUIDs/extra
+fields/oversized payloads, wrong payload/key/signature, unknown signers, SQL
+refusal, malformed database success and the instance-local request ceiling.
+Live disposable validation ran the actual Deno HTTP process against
+PostgreSQL 18 and PostgREST 14.1 with a synthetic verifier JWT: a valid signed
+command returned `200`, four concurrent exact retries each returned the same
+command again, a tampered payload returned `422`, a wrong internal secret
+returned `403`, and exactly one command row stored the deterministic
+nonce/command digest. This is
+still not a production trusted endpoint: the shared secret and verifier JWT
+have no production provisioning or rotation path, transport deployment is
+unverified, the per-instance ceiling is not a distributed rate limit or rollout
+budget, operation payloads are opaque until the typed policy registry exists,
+and signer private-key custody is unresolved. It was not deployed.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -164,11 +202,11 @@ Before the signer trust-anchor follow-up above, this boundary had no
 signature-verification endpoint, canonical command envelope implementation,
 tenant-scoped signer registry or dedicated scoped principal. The endpoint
 remains absent; the canonical verifier library, registry and no-login database
-principal now exist only as inert prerequisites, as does the canonical
-receipt verifier library. There is still no verifier credential/JWT, command
-or receipt endpoint, dispatch service, device executor, native adapter,
-production migration or permission to change a client device. SQL cannot
-verify either Ed25519 signature itself.
+principal now exist only as inert prerequisites, as do the canonical receipt
+verifier library and internal command-admission endpoint implementation.
+There is still no deployed verifier credential/JWT, receipt endpoint, dispatch
+service, device executor, native adapter, production migration or permission
+to change a client device. SQL cannot verify either Ed25519 signature itself.
 
 ## 2026-12-15 native firewall laboratory update
 
@@ -266,11 +304,13 @@ The following are blockers, not future optional polish:
    cancellation versus in-flight outcome semantics, and unknown-outcome
    reconciliation before retry. Reservation for review is not permission to
    execute.
-4. Establish scoped release trust, endpoint authentication, freshness,
-   durable replay detection, credential rotation and secure transport. The
-   tenant-scoped signer registry and canonical command/receipt verifier
-   libraries now exist only as inert prerequisites. Keep audit metadata
-   minimal; do not store secrets. Establish retention/export with
+4. Establish scoped release trust, production service identity, distributed
+   rate limiting, credential rotation and secure transport. The tenant-scoped
+   signer registry, canonical command/receipt verifier libraries and internal
+   command-admission endpoint now exist only as inert prerequisites; freshness
+   and SQL replay detection are implemented for commands, while receipt
+   endpoint integration and production credential custody are not. Keep audit
+   metadata minimal; do not store secrets. Establish retention/export with
    tenant isolation and tamper-evident records independent of estate
    cascade deletion.
 

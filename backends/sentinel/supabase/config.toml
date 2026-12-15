@@ -8,3 +8,8 @@ project_id = "jtvclevrecfdfsszodyl"
 # permits only finishing the erasure it names.
 [functions.sentinel-bot]
 verify_jwt = false
+
+# Internal command admission authenticates its in-band service secret itself;
+# no member JWT is part of that trust boundary.
+[functions.sentinel-managed-command]
+verify_jwt = false

@@ -1,8 +1,9 @@
 -- ADR-0037 migration 0024: inert signed-command admission and receipts.
 -- Requires 0015-0020. This migration creates the database reservation and
 -- audit boundary only. It also creates the no-login verifier database role's
--- narrow future grants. There is still no trusted verification endpoint,
--- verifier credential/JWT, dispatch service, device executor or native adapter.
+-- narrow grants. A backend verifier endpoint implementation exists in source,
+-- but there is no deployed verifier credential/JWT, production service identity,
+-- dispatch service, device executor or native adapter.
 
 -- A customer-controlled emergency stop. The column is writable only through
 -- the authenticated pause RPC below; ordinary organization column grants do
@@ -177,9 +178,10 @@ comment on table public.sentinel_managed_commands is
 comment on table public.sentinel_managed_command_receipts is
   'ADR-0037 inert immutable command receipt evidence. A success claim is not independent verification.';
 
--- TRUST BOUNDARY: the future dedicated verifier must authenticate the device
--- and validate the Ed25519 signature over the exact canonical command envelope
--- before calling this function with every signed authority field. SQL compares
+-- TRUST BOUNDARY: the dedicated internal verifier must authenticate its caller
+-- and validate the release-signer Ed25519 signature over the exact canonical
+-- command envelope before calling this function with every signed authority
+-- field. Devices do not mint command authority. SQL compares
 -- those fields with its immutable server authority chain inside the admission
 -- transaction, then binds the already verified envelope to fresh authority,
 -- one-use nonce and exact retry identity; it does not trust the broad service
