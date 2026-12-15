@@ -276,6 +276,19 @@ delegate_product! {
     /// `InvalidOps` (`not_allowed`, `immutable`, `not_found`,
     /// `no_organization`).
     pub fn ops_delete_record(&self, kind: &str, id: &str) -> Result<()>;
+    /// Accepts the authoritative server copy for one conflicted mutable
+    /// record, or the server's deletion of it.
+    ///
+    /// # Errors
+    /// `InvalidOps` (`bad_kind`, `not_conflicted`, `no_organization`).
+    pub fn ops_use_server_row(&self, kind: &str, id: &str) -> Result<()>;
+    /// Reapplies this device's conflicting mutation over the server revision
+    /// read with the conflict, as a new operation. A conflicted deletion is
+    /// reapplied as a deletion.
+    ///
+    /// # Errors
+    /// `InvalidOps` (`bad_kind`, `not_conflicted`, `no_organization`).
+    pub fn ops_keep_local_row(&self, kind: &str, id: &str) -> Result<()>;
     /// The member's notifications, newest first (offline).
     ///
     /// # Errors

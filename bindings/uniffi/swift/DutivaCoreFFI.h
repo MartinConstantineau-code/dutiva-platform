@@ -2937,6 +2937,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_opscore_ops_invitations(uint64_t ptr, 
 RustBuffer uniffi_dutiva_uniffi_fn_method_opscore_ops_invite(uint64_t ptr, RustBuffer email, RustBuffer role, RustBuffer modules, RustBuffer access_expires_at, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_OPSCORE_OPS_KEEP_LOCAL_ROW
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_OPSCORE_OPS_KEEP_LOCAL_ROW
+void uniffi_dutiva_uniffi_fn_method_opscore_ops_keep_local_row(uint64_t ptr, RustBuffer kind, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_OPSCORE_OPS_KNOWLEDGE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_OPSCORE_OPS_KNOWLEDGE
 RustBuffer uniffi_dutiva_uniffi_fn_method_opscore_ops_knowledge(uint64_t ptr, RustCallStatus *_Nonnull out_status
@@ -3230,6 +3235,11 @@ void uniffi_dutiva_uniffi_fn_method_opscore_ops_unfile_filing(uint64_t ptr, Rust
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_OPSCORE_OPS_UPDATE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_OPSCORE_OPS_UPDATE_ORGANIZATION
 void uniffi_dutiva_uniffi_fn_method_opscore_ops_update_organization(uint64_t ptr, RustBuffer name, RustBuffer legal_name, RustBuffer country, RustBuffer default_locale, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_OPSCORE_OPS_USE_SERVER_ROW
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_OPSCORE_OPS_USE_SERVER_ROW
+void uniffi_dutiva_uniffi_fn_method_opscore_ops_use_server_row(uint64_t ptr, RustBuffer kind, RustBuffer id, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_OPSCORE_OPS_WITHDRAW_INVITATION
@@ -9314,6 +9324,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_opscore_ops_invite(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_OPSCORE_OPS_KEEP_LOCAL_ROW
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_OPSCORE_OPS_KEEP_LOCAL_ROW
+uint16_t uniffi_dutiva_uniffi_checksum_method_opscore_ops_keep_local_row(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_OPSCORE_OPS_KNOWLEDGE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_OPSCORE_OPS_KNOWLEDGE
 uint16_t uniffi_dutiva_uniffi_checksum_method_opscore_ops_knowledge(void
@@ -9665,6 +9681,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_opscore_ops_unfile_filing(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_OPSCORE_OPS_UPDATE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_OPSCORE_OPS_UPDATE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_opscore_ops_update_organization(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_OPSCORE_OPS_USE_SERVER_ROW
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_OPSCORE_OPS_USE_SERVER_ROW
+uint16_t uniffi_dutiva_uniffi_checksum_method_opscore_ops_use_server_row(void
     
 );
 #endif

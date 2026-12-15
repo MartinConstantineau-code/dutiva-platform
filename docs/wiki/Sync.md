@@ -394,10 +394,25 @@ mutable-row RPC.
 
 Acceptance writes the returned server revision into the raw local row. A
 conflicted local mutation remains visible with `sync_conflict` rather than
-silently overwriting the server row. Dedicated bilingual conflict-resolution
-UX remains a separate accessibility/product workstream. Operation receipts
-and delete tombstones are durable server evidence; their retention/purge
-window is an unresolved founder privacy and data-minimization decision.
+silently overwriting the server row. The next server read keeps the
+authoritative row beside it as hidden device-local evidence (`_server_body`);
+a conflicted deletion is visible again while its intent stays in
+`_conflict_delete`. Neither key is row data: they are stripped from sync
+payloads and exports. The app's bilingual row actions ask first, then either
+adopt Dutiva's version or reapply this device's change as a new operation
+over the revision last read. When the server no longer has the row, a kept
+write is reinserted and a kept delete resolves to that deletion rather than
+retrying forever; deleting a parent hides its cascade descendants on the
+device (`_cascade_deleted`) instead of discarding their unsent changes. They
+are not synced independently while the parent delete waits. Once the delete
+is admitted, the server read that follows decides each child: cascade-removed
+rows leave the device, while one the server moved out of the cascade comes
+back with its unsent change. Hidden children also come back if the delete is
+refused without a conflict, the server copy is chosen, or a new parent edit
+abandons the delete.
+Operation receipts and delete tombstones are durable server evidence; their
+retention/purge window is an unresolved founder privacy and data-minimization
+decision.
 
 ## Press mutable desk rows
 

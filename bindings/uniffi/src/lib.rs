@@ -14096,6 +14096,14 @@ impl OpsCore {
     pub fn ops_delete_record(&self, kind: String, id: String) -> Result<()> {
         Ok(self.0.ops_delete_record(&kind, &id)?)
     }
+    /// Accepts the authoritative server copy for one conflicted mutable record, or the server's deletion of it.
+    pub fn ops_use_server_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.ops_use_server_row(&kind, &id)?)
+    }
+    /// Reapplies this device's conflicting mutation over the server revision read with the conflict, as a new operation. A conflicted deletion is reapplied as a deletion.
+    pub fn ops_keep_local_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.ops_keep_local_row(&kind, &id)?)
+    }
     /// The member's notifications, newest first (offline).
     pub fn ops_notifications(&self) -> Result<Vec<OpsNotification>> {
         Ok(self

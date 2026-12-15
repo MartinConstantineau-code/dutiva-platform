@@ -1821,6 +1821,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_opscore_ops_invite(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_opscore_ops_keep_local_row(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_opscore_ops_knowledge(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_opscore_ops_leave_organization(
@@ -1938,6 +1940,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_opscore_ops_unfile_filing(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_opscore_ops_update_organization(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_opscore_ops_use_server_row(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_opscore_ops_withdraw_invitation(
     ): Int
@@ -3962,6 +3966,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_opscore_ops_invite(`ptr`: Long,`email`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,`modules`: RustBuffer.ByValue,`accessExpiresAt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_opscore_ops_keep_local_row(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_opscore_ops_knowledge(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_opscore_ops_leave_organization(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -4079,6 +4085,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_opscore_ops_unfile_filing(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_opscore_ops_update_organization(`ptr`: Long,`name`: RustBuffer.ByValue,`legalName`: RustBuffer.ByValue,`country`: RustBuffer.ByValue,`defaultLocale`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_opscore_ops_use_server_row(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_opscore_ops_withdraw_invitation(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -6849,6 +6857,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_opscore_ops_invite() and 0xFFFF) != 57922) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_opscore_ops_keep_local_row() and 0xFFFF) != 42503) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_opscore_ops_knowledge() and 0xFFFF) != 9052) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -7024,6 +7035,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_opscore_ops_update_organization() and 0xFFFF) != 6710) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_opscore_ops_use_server_row() and 0xFFFF) != 45658) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_opscore_ops_withdraw_invitation() and 0xFFFF) != 28801) {
@@ -22521,6 +22535,11 @@ public interface OpsCoreInterface {
     fun `opsInvite`(`email`: kotlin.String, `role`: kotlin.String, `modules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?): kotlin.String
     
     /**
+     * Reapplies this device's conflicting mutation over the server revision read with the conflict, as a new operation. A conflicted deletion is reapplied as a deletion.
+     */
+    fun `opsKeepLocalRow`(`kind`: kotlin.String, `id`: kotlin.String)
+    
+    /**
      * The knowledge entries, by title (offline).
      */
     fun `opsKnowledge`(): List<OpsKnowledgeEntry>
@@ -22815,6 +22834,11 @@ public interface OpsCoreInterface {
      * Edits the active organization's profile (online; owners and admins; `ops_update_org`): its name, legal name, country (two letters) and default language (`en`, `fr`); `None` keeps a field. The door is read again.
      */
     fun `opsUpdateOrganization`(`name`: kotlin.String?, `legalName`: kotlin.String?, `country`: kotlin.String?, `defaultLocale`: kotlin.String?)
+    
+    /**
+     * Accepts the authoritative server copy for one conflicted mutable record, or the server's deletion of it.
+     */
+    fun `opsUseServerRow`(`kind`: kotlin.String, `id`: kotlin.String)
     
     /**
      * Withdraws an open invitation (online; owners and admins).
@@ -24591,6 +24615,24 @@ open class OpsCore: Disposable, AutoCloseable, OpsCoreInterface
 
     
     /**
+     * Reapplies this device's conflicting mutation over the server revision read with the conflict, as a new operation. A conflicted deletion is reapplied as a deletion.
+     */
+    @Throws(DutivaException::class)override fun `opsKeepLocalRow`(`kind`: kotlin.String, `id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_opscore_ops_keep_local_row(
+        it,
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * The knowledge entries, by title (offline).
      */
     @Throws(DutivaException::class)override fun `opsKnowledge`(): List<OpsKnowledgeEntry> {
@@ -25637,6 +25679,24 @@ open class OpsCore: Disposable, AutoCloseable, OpsCoreInterface
         FfiConverterOptionalString.lower(`legalName`),
         FfiConverterOptionalString.lower(`country`),
         FfiConverterOptionalString.lower(`defaultLocale`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Accepts the authoritative server copy for one conflicted mutable record, or the server's deletion of it.
+     */
+    @Throws(DutivaException::class)override fun `opsUseServerRow`(`kind`: kotlin.String, `id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_opscore_ops_use_server_row(
+        it,
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`id`),_status)
 }
     }
     

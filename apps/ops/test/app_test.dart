@@ -173,6 +173,27 @@ Future<FakeCore> seeded({String role = 'owner', List<String> granted = const []}
   return core;
 }
 
+OpsCompany companyCopy(OpsCompany c, {String? name, bool? pendingSync, String? syncError}) =>
+    OpsCompany(
+      id: c.id,
+      name: name ?? c.name,
+      domain: c.domain,
+      kind: c.kind,
+      notesEn: c.notesEn,
+      notesFr: c.notesFr,
+      createdAt: c.createdAt,
+      pendingSync: pendingSync ?? c.pendingSync,
+      syncError: syncError,
+    );
+
+/// Marks the seeded company conflicted, with the server's copy held beside it.
+void conflictCompany(FakeCore core) {
+  final local = core.companyList.singleWhere((c) => c.id == 'co-1');
+  core.serverCompanyRows['co-1'] = companyCopy(local, name: 'Server Birch', pendingSync: false);
+  final at = core.companyList.indexWhere((c) => c.id == 'co-1');
+  core.companyList[at] = companyCopy(local, pendingSync: false, syncError: 'sync_conflict');
+}
+
 void main() {
   group('the shell', () {
     testWidgets('a phone has the bottom bar with the five destinations, each empty', (
@@ -479,6 +500,54 @@ void main() {
       expect(core.contactList.firstWhere((c) => c.id == dupe.id).mergedIntoId, 'ct-1');
       expect(key('contact-${dupe.id}'), findsNothing);
       expect(key('contact-ct-1'), findsOneWidget);
+    });
+
+    testWidgets('a conflicted company can be cancelled, then resolved with the server copy', (
+      tester,
+    ) async {
+      final core = await seeded();
+      conflictCompany(core);
+      await pumpApp(tester, core: core);
+      await goTo(tester, OpsCommon.relationships);
+
+      expect(text(OpsCommon.conflict), findsOneWidget);
+      await tap(tester, 'use-server-company-co-1');
+      expect(text(OpsCommon.useServerVersionBody), findsOneWidget);
+      await tap(tester, 'use-server-confirm-cancel');
+      expect(text(OpsCommon.conflict), findsOneWidget);
+      expect(core.companyList.singleWhere((c) => c.id == 'co-1').name, 'Birch Supply');
+
+      await tap(tester, 'use-server-company-co-1');
+      await tap(tester, 'use-server-confirm-confirm');
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(text(OpsCommon.conflict), findsNothing);
+      expect(core.companyList.singleWhere((c) => c.id == 'co-1').name, 'Server Birch');
+      expect(find.text('Server Birch', skipOffstage: false), findsWidgets);
+      expect(core.serverCompanyRows.containsKey('co-1'), isFalse);
+    });
+
+    testWidgets('a conflicted company can retry the device change, in French', (tester) async {
+      final core = await seeded();
+      conflictCompany(core);
+      await pumpApp(tester, core: core, french: true);
+      await goTo(tester, OpsCommon.relationships, french: true);
+
+      expect(text(OpsCommon.conflict, french: true), findsOneWidget);
+      await tap(tester, 'try-device-company-co-1');
+      expect(text(OpsCommon.tryDeviceChangeBody, french: true), findsOneWidget);
+      await tap(tester, 'try-device-confirm-cancel');
+      expect(text(OpsCommon.conflict, french: true), findsOneWidget);
+
+      await tap(tester, 'try-device-company-co-1');
+      await tap(tester, 'try-device-confirm-confirm');
+      await tester.pumpAndSettle();
+      expect(text(OpsCommon.conflict, french: true), findsNothing);
+      final company = core.companyList.singleWhere((c) => c.id == 'co-1');
+      expect(company.name, 'Birch Supply');
+      expect(company.pendingSync, isTrue);
+      expect(company.syncError, isNull);
+      expect(core.serverCompanyRows.containsKey('co-1'), isFalse);
     });
 
     testWidgets('an opportunity needs a company, moves stage, and stays won', (tester) async {

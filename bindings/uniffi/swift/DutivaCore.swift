@@ -11041,6 +11041,11 @@ public protocol OpsCoreProtocol: AnyObject, Sendable {
     func opsInvite(email: String, role: String, modules: [String], accessExpiresAt: String?) throws  -> String
     
     /**
+     * Reapplies this device's conflicting mutation over the server revision read with the conflict, as a new operation. A conflicted deletion is reapplied as a deletion.
+     */
+    func opsKeepLocalRow(kind: String, id: String) throws 
+    
+    /**
      * The knowledge entries, by title (offline).
      */
     func opsKnowledge() throws  -> [OpsKnowledgeEntry]
@@ -11335,6 +11340,11 @@ public protocol OpsCoreProtocol: AnyObject, Sendable {
      * Edits the active organization's profile (online; owners and admins; `ops_update_org`): its name, legal name, country (two letters) and default language (`en`, `fr`); `None` keeps a field. The door is read again.
      */
     func opsUpdateOrganization(name: String?, legalName: String?, country: String?, defaultLocale: String?) throws 
+    
+    /**
+     * Accepts the authoritative server copy for one conflicted mutable record, or the server's deletion of it.
+     */
+    func opsUseServerRow(kind: String, id: String) throws 
     
     /**
      * Withdraws an open invitation (online; owners and admins).
@@ -12638,6 +12648,19 @@ open func opsInvite(email: String, role: String, modules: [String], accessExpire
 }
     
     /**
+     * Reapplies this device's conflicting mutation over the server revision read with the conflict, as a new operation. A conflicted deletion is reapplied as a deletion.
+     */
+open func opsKeepLocalRow(kind: String, id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_opscore_ops_keep_local_row(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * The knowledge entries, by title (offline).
      */
 open func opsKnowledge()throws  -> [OpsKnowledgeEntry]  {
@@ -13391,6 +13414,19 @@ open func opsUpdateOrganization(name: String?, legalName: String?, country: Stri
         FfiConverterOptionString.lower(legalName),
         FfiConverterOptionString.lower(country),
         FfiConverterOptionString.lower(defaultLocale),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Accepts the authoritative server copy for one conflicted mutable record, or the server's deletion of it.
+     */
+open func opsUseServerRow(kind: String, id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_opscore_ops_use_server_row(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(id),uniffiCallStatus
     )
 }
 }
@@ -80570,6 +80606,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_opscore_ops_invite() != 57922) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_opscore_ops_keep_local_row() != 42503) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_opscore_ops_knowledge() != 9052) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -80745,6 +80784,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_opscore_ops_update_organization() != 6710) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_opscore_ops_use_server_row() != 45658) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_opscore_ops_withdraw_invitation() != 28801) {

@@ -99,6 +99,18 @@ const OPS_OP_ID: &str = "_op_id";
 /// The server revision of an admitted first phase whose deferred phase is
 /// still outstanding. This is device-local continuation state, never wire data.
 const OPS_MAIN_REVISION: &str = "_main_revision";
+/// The authoritative row last read beside a conflicted local copy. It stays
+/// device-local and is removed once the conflict is resolved.
+const SERVER_BODY: &str = "_server_body";
+/// Whether a visible conflicted row was meant to be deleted. Device-local
+/// resolution state, never wire data.
+const CONFLICT_DELETE: &str = "_conflict_delete";
+/// Whether a child row is hidden while its parent's delete waits for the
+/// server. Device-local cascade state, never wire data.
+const CASCADE_DELETED: &str = "_cascade_deleted";
+/// Whether the parent's delete is admitted and the next server read decides
+/// this child's fate. Device-local cascade state, never wire data.
+const CASCADE_ADMITTED: &str = "_cascade_delete_admitted";
 
 fn compare_write_kind(kind: Kind) -> bool {
     matches!(kind.access(), Access::Write | Access::Own)
@@ -118,6 +130,14 @@ fn mutation_operation_id(operation_id: &str, action: &str, base_revision: Option
 
 fn is_deleted(v: &Value) -> bool {
     v.get(DELETED).and_then(Value::as_bool) == Some(true)
+}
+
+fn cascade_deleted(v: &Value) -> bool {
+    v.get(CASCADE_DELETED).and_then(Value::as_bool) == Some(true)
+}
+
+fn hidden_from_reads(v: &Value) -> bool {
+    is_deleted(v) || cascade_deleted(v)
 }
 
 // ------------------------------------------------------------------ types
@@ -1080,6 +1100,180 @@ fn modules_ok(role: &str, modules: &[String]) -> bool {
 /// already holds it.
 type Queued = (Kind, String, i64, Value, bool);
 
+/// Every cascade descendant currently stored under `id`, each with its raw
+/// body. The cascade graph is static and acyclic; the set is a guard rather
+/// than a rule the graph relies on.
+fn ops_cascade_descendants(
+    tx: &rusqlite::Transaction<'_>,
+    kind: Kind,
+    org: &str,
+    id: &str,
+) -> Result<Vec<(Kind, String, Value)>> {
+    let mut out = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+    let mut stack = vec![(kind, id.to_owned())];
+    while let Some((parent_kind, parent_id)) = stack.pop() {
+        for (child_kind, column) in parent_kind.cascades() {
+            let rows = {
+                let mut stmt = tx.prepare(
+                    "SELECT id, body FROM ops_records
+                     WHERE kind = ?1 AND organization_id = ?2",
+                )?;
+                stmt.query_map(params![child_kind.code(), org], |r| {
+                    Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+                })?
+                .collect::<std::result::Result<Vec<_>, _>>()?
+            };
+            for (child_id, body) in rows {
+                let body: Value = serde_json::from_str(&body)?;
+                if body.get(*column).and_then(Value::as_str) != Some(parent_id.as_str()) {
+                    continue;
+                }
+                if seen.insert((child_kind.code(), child_id.clone())) {
+                    stack.push((*child_kind, child_id.clone()));
+                    out.push((*child_kind, child_id, body));
+                }
+            }
+        }
+    }
+    Ok(out)
+}
+
+fn ops_mark_cascade_tx(
+    tx: &rusqlite::Transaction<'_>,
+    kind: Kind,
+    org: &str,
+    id: &str,
+    hidden: bool,
+) -> Result<()> {
+    for (child_kind, child_id, mut body) in ops_cascade_descendants(tx, kind, org, id)? {
+        if let Some(obj) = body.as_object_mut() {
+            if hidden {
+                obj.insert(CASCADE_DELETED.into(), Value::Bool(true));
+            } else {
+                obj.remove(CASCADE_DELETED);
+                obj.remove(CASCADE_ADMITTED);
+            }
+        }
+        tx.execute(
+            "UPDATE ops_records SET body = ?4
+             WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![child_kind.code(), org, child_id, body.to_string()],
+        )?;
+    }
+    Ok(())
+}
+
+/// Marks a server-admitted cascade delete. Clean children can leave at once:
+/// if the server moved one out of the cascade instead, its next read brings
+/// it back. A child with unsent or refused local facts stays hidden only
+/// until that read proves whether the server still holds it.
+fn ops_admit_cascade_tx(
+    tx: &rusqlite::Transaction<'_>,
+    kind: Kind,
+    org: &str,
+    id: &str,
+) -> Result<()> {
+    for (child_kind, child_id, mut body) in ops_cascade_descendants(tx, kind, org, id)? {
+        let clean = tx.query_row(
+            "SELECT revision <= sent AND error IS NULL FROM ops_records
+             WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![child_kind.code(), org, child_id],
+            |r| r.get::<_, bool>(0),
+        )?;
+        if clean {
+            tx.execute(
+                "DELETE FROM ops_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![child_kind.code(), org, child_id],
+            )?;
+        } else {
+            if let Some(obj) = body.as_object_mut() {
+                obj.insert(CASCADE_ADMITTED.into(), Value::Bool(true));
+            }
+            tx.execute(
+                "UPDATE ops_records SET body = ?4
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![child_kind.code(), org, child_id, body.to_string()],
+            )?;
+        }
+    }
+    tx.execute(
+        "DELETE FROM ops_records
+         WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+        params![kind.code(), org, id],
+    )?;
+    Ok(())
+}
+
+/// Settles cascade children whose parent delete the server admitted: a
+/// child the server still holds was moved out of the cascade and is visible
+/// again; one it no longer holds is gone with the cascade.
+fn ops_apply_cascade_admitted_tx(
+    tx: &rusqlite::Transaction<'_>,
+    kind: Kind,
+    org: &str,
+    rows: &[Value],
+) -> Result<()> {
+    let stored: Vec<(String, String)> = tx
+        .prepare(
+            "SELECT id, body FROM ops_records
+             WHERE kind = ?1 AND organization_id = ?2",
+        )?
+        .query_map(params![kind.code(), org], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+        })?
+        .collect::<std::result::Result<_, _>>()?;
+    for (id, body) in stored {
+        let mut body: Value = serde_json::from_str(&body)?;
+        if body.get(CASCADE_ADMITTED).and_then(Value::as_bool) != Some(true) {
+            continue;
+        }
+        let still_on_server = rows
+            .iter()
+            .any(|row| row.get("id").and_then(Value::as_str) == Some(id.as_str()));
+        if still_on_server {
+            if let Some(obj) = body.as_object_mut() {
+                obj.remove(CASCADE_DELETED);
+                obj.remove(CASCADE_ADMITTED);
+            }
+            tx.execute(
+                "UPDATE ops_records SET body = ?4
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id, body.to_string()],
+            )?;
+        } else {
+            tx.execute(
+                "DELETE FROM ops_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+            )?;
+        }
+    }
+    Ok(())
+}
+
+fn ops_forget_cascade_tx(
+    tx: &rusqlite::Transaction<'_>,
+    kind: Kind,
+    org: &str,
+    id: &str,
+) -> Result<()> {
+    for (child_kind, child_id, _) in ops_cascade_descendants(tx, kind, org, id)? {
+        tx.execute(
+            "DELETE FROM ops_records
+             WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![child_kind.code(), org, child_id],
+        )?;
+    }
+    tx.execute(
+        "DELETE FROM ops_records
+         WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+        params![kind.code(), org, id],
+    )?;
+    Ok(())
+}
+
 impl Store {
     fn ops_replace_memberships(&self, memberships: &[OpsMembership]) -> Result<()> {
         let tx = self.conn.unchecked_transaction()?;
@@ -1194,6 +1388,13 @@ impl Store {
     }
 
     fn ops_put(&self, kind: Kind, org: &str, id: &str, body: &Value) -> Result<()> {
+        let mut body = body.clone();
+        if let Some(obj) = body.as_object_mut() {
+            // A deliberate write is a new mutation, not a continuation of an
+            // older conflict or its resolution evidence.
+            obj.remove(SERVER_BODY);
+            obj.remove(CONFLICT_DELETE);
+        }
         self.conn.execute(
             "INSERT INTO ops_records (kind, id, organization_id, body, revision, sent, error)
              VALUES (?1, ?2, ?3, ?4, 1, 0, NULL)
@@ -1201,6 +1402,55 @@ impl Store {
                body = excluded.body, revision = ops_records.revision + 1, error = NULL",
             params![kind.code(), id, org, body.to_string()],
         )?;
+        Ok(())
+    }
+
+    /// Queues a delete and hides its cascade descendants in one local
+    /// transaction. The children are not forgotten until the server admits
+    /// the delete, so their unsent changes survive a conflict.
+    fn ops_put_delete(&self, kind: Kind, org: &str, id: &str, body: &Value) -> Result<()> {
+        let mut body = body.clone();
+        if let Some(obj) = body.as_object_mut() {
+            obj.remove(SERVER_BODY);
+            obj.remove(CONFLICT_DELETE);
+        }
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute(
+            "INSERT INTO ops_records (kind, id, organization_id, body, revision, sent, error)
+             VALUES (?1, ?2, ?3, ?4, 1, 0, NULL)
+             ON CONFLICT (kind, id) DO UPDATE SET
+               body = excluded.body, revision = ops_records.revision + 1, error = NULL",
+            params![kind.code(), id, org, body.to_string()],
+        )?;
+        ops_mark_cascade_tx(&tx, kind, org, id, true)?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Queues a write that abandons a conflicted delete, restoring its
+    /// cascade descendants in the same local transaction.
+    fn ops_put_unhiding_cascade(
+        &self,
+        kind: Kind,
+        org: &str,
+        id: &str,
+        body: &Value,
+    ) -> Result<()> {
+        let mut body = body.clone();
+        if let Some(obj) = body.as_object_mut() {
+            obj.remove(SERVER_BODY);
+            obj.remove(CONFLICT_DELETE);
+        }
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute(
+            "INSERT INTO ops_records (kind, id, organization_id, body, revision, sent, error)
+             VALUES (?1, ?2, ?3, ?4, 1, 0, NULL)
+             ON CONFLICT (kind, id) DO UPDATE SET
+               body = excluded.body, revision = ops_records.revision + 1, error = NULL",
+            params![kind.code(), id, org, body.to_string()],
+        )?;
+        ops_mark_cascade_tx(&tx, kind, org, id, false)?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -1276,9 +1526,13 @@ impl Store {
                 let kind = Kind::from_code(&kind)?;
                 Some(
                     serde_json::from_str(&body)
-                        .map(|b| (kind, id, rev, b, on_server))
+                        .map(|b: Value| (kind, id, rev, b, on_server))
                         .map_err(Into::into),
                 )
+            })
+            .filter(|row| {
+                row.as_ref()
+                    .map_or(true, |(_, _, _, body, _)| !cascade_deleted(body))
             })
             .collect::<Result<_>>()?;
         // Parents before children; within a kind, in the order made.
@@ -1291,6 +1545,24 @@ impl Store {
             "DELETE FROM ops_records WHERE kind = ?1 AND id = ?2",
             params![kind.code(), id],
         )?;
+        Ok(())
+    }
+
+    /// Marks a row the server has deleted, with cascade descendants decided
+    /// by the server read that follows admission.
+    pub(crate) fn ops_admit_cascade(&self, kind: Kind, org: &str, id: &str) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        ops_admit_cascade_tx(&tx, kind, org, id)?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Forgets a row the server has deleted, with the descendants its
+    /// database cascade removed in the same admission.
+    pub(crate) fn ops_forget_cascade(&self, kind: Kind, org: &str, id: &str) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        ops_forget_cascade_tx(&tx, kind, org, id)?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -1320,6 +1592,8 @@ impl Store {
                 body["sync_revision"] = json!(server_revision);
                 if let Some(obj) = body.as_object_mut() {
                     obj.remove(OPS_MAIN_REVISION);
+                    obj.remove(SERVER_BODY);
+                    obj.remove(CONFLICT_DELETE);
                     if current_revision == revision {
                         obj.remove(OPS_OP_ID);
                     }
@@ -1328,6 +1602,46 @@ impl Store {
                     "UPDATE ops_records SET body = ?3 WHERE kind = ?1 AND id = ?2",
                     params![kind.code(), id, body.to_string()],
                 )?;
+            }
+        }
+        if let Some(code) = error {
+            let current = tx
+                .query_row(
+                    "SELECT body, organization_id FROM ops_records WHERE kind = ?1 AND id = ?2",
+                    params![kind.code(), id],
+                    |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)),
+                )
+                .optional()?;
+            if let Some((body, org)) = current {
+                let mut restored: Value = serde_json::from_str(&body)?;
+                let conflicted = matches!(code, "sync_conflict" | "key_conflict");
+                let was_delete = is_deleted(&restored);
+                let mut changed = false;
+                if was_delete {
+                    if let Some(obj) = restored.as_object_mut() {
+                        obj.remove(DELETED);
+                        if conflicted {
+                            obj.insert(CONFLICT_DELETE.into(), Value::Bool(true));
+                        } else {
+                            obj.remove(CONFLICT_DELETE);
+                            obj.remove(SERVER_BODY);
+                        }
+                        changed = true;
+                    }
+                } else if !conflicted && let Some(obj) = restored.as_object_mut() {
+                    let had_evidence = obj.remove(SERVER_BODY).is_some();
+                    let had_delete = obj.remove(CONFLICT_DELETE).is_some();
+                    changed = had_evidence || had_delete;
+                }
+                if changed {
+                    tx.execute(
+                        "UPDATE ops_records SET body = ?3 WHERE kind = ?1 AND id = ?2",
+                        params![kind.code(), id, restored.to_string()],
+                    )?;
+                }
+                if was_delete && !conflicted {
+                    ops_mark_cascade_tx(&tx, kind, &org, id, false)?;
+                }
             }
         }
         tx.execute(
@@ -1431,11 +1745,56 @@ impl Store {
     /// it.
     pub(crate) fn ops_apply(&self, kind: Kind, org: &str, rows: &[Value]) -> Result<()> {
         let tx = self.conn.unchecked_transaction()?;
-        tx.execute(
-            "DELETE FROM ops_records WHERE kind = ?1 AND organization_id = ?2
-             AND revision <= sent AND error IS NULL",
-            params![kind.code(), org],
-        )?;
+        ops_apply_cascade_admitted_tx(&tx, kind, org, rows)?;
+        let removable: Vec<(String, String)> = tx
+            .prepare(
+                "SELECT id, body FROM ops_records
+                 WHERE kind = ?1 AND organization_id = ?2
+                   AND revision <= sent AND error IS NULL",
+            )?
+            .query_map(params![kind.code(), org], |r| {
+                Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+            })?
+            .collect::<std::result::Result<_, _>>()?;
+        for (id, body) in removable {
+            let body: Value = serde_json::from_str(&body)?;
+            let still_on_server = rows
+                .iter()
+                .any(|row| row.get("id").and_then(Value::as_str) == Some(id.as_str()));
+            if cascade_deleted(&body) && still_on_server {
+                continue;
+            }
+            tx.execute(
+                "DELETE FROM ops_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+            )?;
+        }
+        let conflicted: Vec<(String, String)> = tx
+            .prepare(
+                "SELECT id, body FROM ops_records
+                 WHERE kind = ?1 AND organization_id = ?2
+                   AND error IN ('sync_conflict', 'key_conflict')",
+            )?
+            .query_map(params![kind.code(), org], |r| {
+                Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+            })?
+            .collect::<std::result::Result<_, _>>()?;
+        for (id, body) in conflicted {
+            let mut local: Value = serde_json::from_str(&body)?;
+            let server = rows
+                .iter()
+                .find(|row| row.get("id").and_then(Value::as_str) == Some(id.as_str()))
+                .map_or(Value::Null, |row| prepared(kind, row.clone()));
+            if let Some(obj) = local.as_object_mut() {
+                obj.insert(SERVER_BODY.into(), server);
+            }
+            tx.execute(
+                "UPDATE ops_records SET body = ?4
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id, local.to_string()],
+            )?;
+        }
         for row in rows {
             let Some(id) = row.get("id").and_then(Value::as_str) else {
                 continue;
@@ -1455,6 +1814,117 @@ impl Store {
         }
         tx.commit()?;
         Ok(())
+    }
+
+    /// Replaces one conflicted local row with the authoritative copy read
+    /// beside it, or removes it when the server no longer has it. Cascade
+    /// descendants hidden for a conflicted delete come back with the parent;
+    /// accepting the server's deletion removes them too.
+    pub(crate) fn ops_use_server_row(&self, kind: Kind, org: &str, id: &str) -> Result<bool> {
+        let tx = self.conn.unchecked_transaction()?;
+        let current = tx
+            .query_row(
+                "SELECT body, error FROM ops_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+                |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?)),
+            )
+            .optional()?;
+        let Some((body, error)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) {
+            return Ok(false);
+        }
+        let body: Value = serde_json::from_str(&body)?;
+        let Some(server) = body.get(SERVER_BODY) else {
+            return Ok(false);
+        };
+        if server.is_object() {
+            tx.execute(
+                "UPDATE ops_records
+                 SET body = ?4, revision = 0, sent = 0, error = NULL, on_server = 1
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id, server.to_string()],
+            )?;
+            ops_mark_cascade_tx(&tx, kind, org, id, false)?;
+        } else {
+            ops_admit_cascade_tx(&tx, kind, org, id)?;
+        }
+        tx.commit()?;
+        Ok(true)
+    }
+
+    /// Requeues the conflicted local mutation as a new deliberate mutation on
+    /// top of the authoritative revision last read. A conflicted delete stays
+    /// a delete; a conflicted write stays a write. Any deferred phase is run
+    /// again as part of the new mutation.
+    pub(crate) fn ops_keep_local_row(&self, kind: Kind, org: &str, id: &str) -> Result<bool> {
+        let tx = self.conn.unchecked_transaction()?;
+        let current = tx
+            .query_row(
+                "SELECT body, revision, error FROM ops_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+                |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<String>>(2)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((body, revision, error)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) {
+            return Ok(false);
+        }
+        let mut body: Value = serde_json::from_str(&body)?;
+        let Some(server) = body.get(SERVER_BODY).cloned() else {
+            return Ok(false);
+        };
+        let was_delete = body.get(CONFLICT_DELETE).and_then(Value::as_bool) == Some(true);
+        if server.is_null() && was_delete {
+            // The server already reached the same end state: the row is gone.
+            // Keeping this device's deletion therefore resolves rather than
+            // retrying a delete that can never compare-write again.
+            ops_admit_cascade_tx(&tx, kind, org, id)?;
+            tx.commit()?;
+            return Ok(true);
+        }
+        let reinsert = server.is_null();
+        if let Some(obj) = body.as_object_mut() {
+            let base = server.get("sync_revision").and_then(Value::as_i64);
+            if let Some(base) = base {
+                obj.insert("sync_revision".into(), json!(base));
+            } else {
+                obj.remove("sync_revision");
+            }
+            obj.remove(CONFLICT_DELETE);
+            if was_delete {
+                obj.insert(DELETED.into(), Value::Bool(true));
+            }
+            obj.remove(SERVER_BODY);
+            obj.remove(OPS_MAIN_REVISION);
+            obj.insert(OPS_OP_ID.into(), json!(Uuid::new_v4().to_string()));
+        }
+        tx.execute(
+            "UPDATE ops_records SET body = ?4, revision = ?5, error = NULL,
+               on_server = CASE WHEN ?6 THEN 0 ELSE 1 END
+             WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![
+                kind.code(),
+                org,
+                id,
+                body.to_string(),
+                revision + 1,
+                reinsert
+            ],
+        )?;
+        tx.commit()?;
+        Ok(true)
     }
 }
 
@@ -1831,7 +2301,7 @@ impl OpsCoreRef<'_> {
                 .db()
                 .ops_records(Kind::Member, &m.organization_id)?
                 .into_iter()
-                .filter(|(v, _)| !is_deleted(v))
+                .filter(|(v, _)| !hidden_from_reads(v))
                 .filter_map(|(v, _)| serde_json::from_value(prepared(Kind::Member, v)).ok())
                 .filter(|t: &OpsTeamMember| t.id != m.member_id)
                 .collect();
@@ -2182,7 +2652,7 @@ impl OpsCoreRef<'_> {
         let rows = self.db().ops_records(kind, &m.organization_id)?;
         Ok(rows
             .into_iter()
-            .filter(|(v, _)| !is_deleted(v))
+            .filter(|(v, _)| !hidden_from_reads(v))
             .map(|(v, s)| (prepared(kind, v), s))
             .collect())
     }
@@ -2197,7 +2667,7 @@ impl OpsCoreRef<'_> {
             .map_err(|_| invalid("not_found"))?
             .to_string();
         let v = self.db().ops_record(kind, &m.organization_id, &id)?;
-        v.filter(|v| !is_deleted(v))
+        v.filter(|v| !hidden_from_reads(v))
             .map(|v| prepared(kind, v))
             .ok_or_else(|| invalid("not_found"))
     }
@@ -2267,12 +2737,15 @@ impl OpsCoreRef<'_> {
                 return Err(invalid("immutable"));
             }
             let held = self.db().ops_record(kind, &org, &id)?;
-            if held.is_none_or(|v| is_deleted(&v)) {
+            if held.is_none_or(|v| hidden_from_reads(&v)) {
                 return Err(invalid("not_found"));
             }
             id
         };
         let stored = self.db().ops_record(kind, &org, &id)?;
+        let abandons_conflicted_delete = stored
+            .as_ref()
+            .is_some_and(|v| v.get(CONFLICT_DELETE).and_then(Value::as_bool) == Some(true));
         let mut body = stored.map_or_else(|| json!({}), |v| prepared(kind, v));
         if let (Some(base), Value::Object(over)) = (body.as_object_mut(), fields) {
             for (k, v) in over {
@@ -2290,7 +2763,11 @@ impl OpsCoreRef<'_> {
                 obj.remove(OPS_MAIN_REVISION);
             }
         }
-        self.db().ops_put(kind, &org, &id, &body)?;
+        if abandons_conflicted_delete {
+            self.db().ops_put_unhiding_cascade(kind, &org, &id, &body)?;
+        } else {
+            self.db().ops_put(kind, &org, &id, &body)?;
+        }
         Ok(id)
     }
 
@@ -2305,8 +2782,9 @@ impl OpsCoreRef<'_> {
     }
 
     /// Deletes a record (offline, queued): it leaves the lists at once and
-    /// the server on the next sync; rows the server deletes with it leave
-    /// this device too.
+    /// the server on the next sync; rows the server cascades stay hidden
+    /// with their unsent changes until admission and the server read decide
+    /// them.
     pub(crate) fn ops_delete(&self, kind: Kind, id: &str) -> Result<()> {
         let m = self.ops_active()?;
         if !kind_deletes(&m, kind) {
@@ -2319,23 +2797,8 @@ impl OpsCoreRef<'_> {
         if let Some(obj) = body.as_object_mut() {
             obj.remove(OPS_MAIN_REVISION);
         }
-        self.db().ops_put(kind, &m.organization_id, &id, &body)?;
-        self.ops_cascade(&m.organization_id, kind, &id)
-    }
-
-    fn ops_cascade(&self, org: &str, kind: Kind, id: &str) -> Result<()> {
-        for (child, column) in kind.cascades() {
-            let rows = self.db().ops_records(*child, org)?;
-            for (v, _) in rows {
-                if v.get(*column).and_then(Value::as_str) == Some(id)
-                    && let Some(child_id) = v.get("id").and_then(Value::as_str)
-                {
-                    self.db().ops_forget(*child, child_id)?;
-                    self.ops_cascade(org, *child, child_id)?;
-                }
-            }
-        }
-        Ok(())
+        self.db()
+            .ops_put_delete(kind, &m.organization_id, &id, &body)
     }
 
     /// Deletes any record by its kind (`company`, `contact`, `opportunity`,
@@ -2357,6 +2820,52 @@ impl OpsCoreRef<'_> {
             Access::InsertOnly => Err(invalid("immutable")),
             Access::ReadOnly => Err(invalid("not_allowed")),
             Access::Write | Access::Own => self.ops_delete(k, id),
+        }
+    }
+
+    fn ops_conflict_kind(kind: &str) -> Result<Kind> {
+        let Some(kind) = Kind::from_code(kind.trim()) else {
+            return Err(invalid("bad_kind"));
+        };
+        if !compare_write_kind(kind) {
+            return Err(invalid("bad_kind"));
+        }
+        Ok(kind)
+    }
+
+    /// Accepts the authoritative server copy for one conflicted mutable row,
+    /// or the server's deletion of it.
+    ///
+    /// # Errors
+    /// `InvalidOps` (`bad_kind`, `not_conflicted`, `no_organization`).
+    pub(crate) fn ops_use_server_row(&self, kind: &str, id: &str) -> Result<()> {
+        let kind = Self::ops_conflict_kind(kind)?;
+        let org = self.ops_active()?.organization_id;
+        let id = Uuid::parse_str(id.trim())
+            .map_err(|_| invalid("not_conflicted"))?
+            .to_string();
+        if self.db().ops_use_server_row(kind, &org, &id)? {
+            Ok(())
+        } else {
+            Err(invalid("not_conflicted"))
+        }
+    }
+
+    /// Reapplies this device's conflicting mutation over the server revision
+    /// read with the conflict, as a new operation.
+    ///
+    /// # Errors
+    /// `InvalidOps` (`bad_kind`, `not_conflicted`, `no_organization`).
+    pub(crate) fn ops_keep_local_row(&self, kind: &str, id: &str) -> Result<()> {
+        let kind = Self::ops_conflict_kind(kind)?;
+        let org = self.ops_active()?.organization_id;
+        let id = Uuid::parse_str(id.trim())
+            .map_err(|_| invalid("not_conflicted"))?
+            .to_string();
+        if self.db().ops_keep_local_row(kind, &org, &id)? {
+            Ok(())
+        } else {
+            Err(invalid("not_conflicted"))
         }
     }
 
@@ -2639,7 +3148,7 @@ impl OpsCoreRef<'_> {
             );
             if is_deleted(&body) {
                 if !on_server {
-                    self.db().ops_forget(kind, &id)?;
+                    self.db().ops_forget_cascade(kind, &org, &id)?;
                     continue;
                 }
                 if compare_write {
@@ -2657,7 +3166,7 @@ impl OpsCoreRef<'_> {
                     });
                     match self.ops_rpc_in(session, "ops_row_sync_write", &args) {
                         Ok(_) => {
-                            self.db().ops_forget(kind, &id)?;
+                            self.db().ops_admit_cascade(kind, &org, &id)?;
                             pushed += 1;
                         }
                         Err(CoreError::InvalidOps(code)) => {
@@ -2674,7 +3183,7 @@ impl OpsCoreRef<'_> {
                 } else {
                     match self.ops_call(session, |t| self.remote.delete_rows(t, &path)) {
                         Ok(()) => {
-                            self.db().ops_forget(kind, &id)?;
+                            self.db().ops_admit_cascade(kind, &org, &id)?;
                             pushed += 1;
                         }
                         Err(CoreError::Rejected(code)) => {
@@ -2710,6 +3219,10 @@ impl OpsCoreRef<'_> {
                 }
                 obj.remove(OPS_OP_ID);
                 obj.remove(OPS_MAIN_REVISION);
+                obj.remove(SERVER_BODY);
+                obj.remove(CONFLICT_DELETE);
+                obj.remove(CASCADE_DELETED);
+                obj.remove(CASCADE_ADMITTED);
                 obj.remove("sync_revision");
                 if kind == Kind::PlanStep {
                     // A held step's place moves only through the RPC; a new
@@ -2969,7 +3482,7 @@ impl OpsCoreRef<'_> {
         let rows = self.db().ops_records(Kind::PlanStep, org)?;
         let mut steps: Vec<(i64, String)> = rows
             .into_iter()
-            .filter(|(v, _)| !is_deleted(v) && v["plan_id"].as_str() == Some(plan))
+            .filter(|(v, _)| !hidden_from_reads(v) && v["plan_id"].as_str() == Some(plan))
             .filter_map(|(v, _)| Some((v["position"].as_i64()?, v["id"].as_str()?.to_owned())))
             .collect();
         steps.sort();
@@ -3712,6 +4225,29 @@ pub(crate) mod testkit {
             }
         }
 
+        /// The database cascade that deletes rows with their parent, as the
+        /// server performs it in the same transaction.
+        fn cascade_delete(&mut self, table: &str, id: &str) {
+            if let Some(kind) = Kind::from_table(table) {
+                for (child_kind, column) in kind.cascades() {
+                    let child_table = child_kind.table();
+                    let children: Vec<String> =
+                        self.tables.get(child_table).map_or_default(|rows| {
+                            rows.iter()
+                                .filter(|(_, row)| {
+                                    row.get(*column).and_then(Value::as_str) == Some(id)
+                                })
+                                .map(|(child_id, _)| child_id.clone())
+                                .collect()
+                        });
+                    for child_id in children {
+                        self.cascade_delete(child_table, &child_id);
+                    }
+                }
+            }
+            self.tables.get_mut(table).and_then(|rows| rows.remove(id));
+        }
+
         /// Migration 0016's exact receipt, base-revision compare and
         /// delete-final tombstone, as far as core sync depends on them.
         #[allow(clippy::too_many_lines)]
@@ -3765,6 +4301,10 @@ pub(crate) mod testkit {
                         "created_at",
                         "updated_at",
                         OPS_OP_ID,
+                        SERVER_BODY,
+                        CONFLICT_DELETE,
+                        CASCADE_DELETED,
+                        CASCADE_ADMITTED,
                     ] {
                         if body.contains_key(key) {
                             return Err(CoreError::Rejected("bad_sync_write".into()));
@@ -3800,7 +4340,7 @@ pub(crate) mod testkit {
                         return Err(CoreError::Rejected("sync_conflict".into()));
                     }
                     if action == "delete" {
-                        self.tables.get_mut(table).and_then(|rows| rows.remove(id));
+                        self.cascade_delete(table, id);
                         self.row_tombstones.insert(tombstone);
                     } else {
                         let Some(body) = args.get("p_body").and_then(Value::as_object) else {
@@ -3812,6 +4352,10 @@ pub(crate) mod testkit {
                             "created_at",
                             "updated_at",
                             OPS_OP_ID,
+                            SERVER_BODY,
+                            CONFLICT_DELETE,
+                            CASCADE_DELETED,
+                            CASCADE_ADMITTED,
                         ] {
                             if body.contains_key(key) {
                                 return Err(CoreError::Rejected("bad_sync_write".into()));
@@ -4833,7 +5377,7 @@ mod tests {
     use super::testkit::*;
     use super::*;
     use crate::ops_finance::{OpsEntity, OpsMovement};
-    use crate::ops_relationships::OpsCompany;
+    use crate::ops_relationships::{OpsCompany, OpsOpportunity};
     use crate::ops_work::OpsTask;
 
     fn m(role: &str, modules: &[&str], expires: Option<&str>) -> OpsMembership {
@@ -5954,6 +6498,499 @@ mod tests {
         let row = &s.tables["crm_companies"][&id];
         assert_eq!(row["name"], json!("Another member's Birch"));
         assert_eq!(row["sync_revision"], json!(99));
+    }
+
+    fn company_and_opportunity(core: &Core) -> (String, String) {
+        let company = core
+            .ops()
+            .ops_save_company(&OpsCompany {
+                name: "Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let opportunity = core
+            .ops()
+            .ops_save_opportunity(&OpsOpportunity {
+                company_id: company.clone(),
+                title: "Renewal".into(),
+                stage: "lead".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        (company, opportunity)
+    }
+
+    fn conflicted_company_delete(fake: &Fake) -> (Core, String, String, String) {
+        let (core, org) = org(fake);
+        let (company, opportunity) = company_and_opportunity(&core);
+        let mut edited = core.ops().ops_opportunities().unwrap().remove(0);
+        edited.title = "Unsynced renewal".into();
+        core.ops().ops_save_opportunity(&edited).unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("crm_companies")
+                .unwrap()
+                .get_mut(&company)
+                .unwrap();
+            row["name"] = json!("Another member's Birch");
+            row["sync_revision"] = json!(99);
+            s.row_sync_calls = 0;
+        }
+        core.ops().ops_delete_record("company", &company).unwrap();
+        core.sync().unwrap();
+        (core, org, company, opportunity)
+    }
+
+    #[test]
+    fn deleting_a_company_hides_cascade_children_without_discarding_unsent_changes() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let (company, opportunity) = company_and_opportunity(&core);
+        let mut edited = core.ops().ops_opportunities().unwrap().remove(0);
+        edited.title = "Unsynced renewal".into();
+        core.ops().ops_save_opportunity(&edited).unwrap();
+
+        core.ops().ops_delete_record("company", &company).unwrap();
+
+        let child = core
+            .db()
+            .ops_record(Kind::Opportunity, &org, &opportunity)
+            .unwrap()
+            .expect("the unsynced child edit stays stored while the delete waits");
+        assert_eq!(child[CASCADE_DELETED], json!(true));
+        assert_eq!(child["title"], json!("Unsynced renewal"));
+        assert_eq!(core.ops().ops_opportunities().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn a_hidden_clean_child_the_server_deleted_leaves_the_device() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let (company, opportunity) = company_and_opportunity(&core);
+        {
+            let mut s = fake.0.lock().unwrap();
+            s.tables
+                .get_mut("crm_opportunities")
+                .unwrap()
+                .remove(&opportunity);
+            let row = s
+                .tables
+                .get_mut("crm_companies")
+                .unwrap()
+                .get_mut(&company)
+                .unwrap();
+            row["sync_revision"] = json!(99);
+        }
+        core.ops().ops_delete_record("company", &company).unwrap();
+        core.sync().unwrap();
+
+        assert!(
+            core.db()
+                .ops_record(Kind::Opportunity, &org, &opportunity)
+                .unwrap()
+                .is_none()
+        );
+        let parent = core
+            .db()
+            .ops_record(Kind::Company, &org, &company)
+            .unwrap()
+            .unwrap();
+        assert_eq!(parent[CONFLICT_DELETE], json!(true));
+    }
+
+    #[test]
+    fn an_admitted_cascade_delete_preserves_a_dirty_child_the_server_moved_out() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let (company, opportunity) = company_and_opportunity(&core);
+        let other_company = core
+            .ops()
+            .ops_save_company(&OpsCompany {
+                name: "Cedar".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let mut edited = core.ops().ops_opportunities().unwrap().remove(0);
+        edited.title = "Unsynced renewal".into();
+        core.ops().ops_save_opportunity(&edited).unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let child = s
+                .tables
+                .get_mut("crm_opportunities")
+                .unwrap()
+                .get_mut(&opportunity)
+                .unwrap();
+            child["company_id"] = json!(other_company.clone());
+            child["sync_revision"] = json!(99);
+        }
+
+        core.ops().ops_delete_record("company", &company).unwrap();
+        core.sync().unwrap();
+
+        let child = core
+            .db()
+            .ops_record(Kind::Opportunity, &org, &opportunity)
+            .unwrap()
+            .expect("the moved child's unsent edit survives the admitted parent delete");
+        assert!(child.get(CASCADE_DELETED).is_none());
+        assert!(child.get(CASCADE_ADMITTED).is_none());
+        assert_eq!(child["title"], json!("Unsynced renewal"));
+        assert_eq!(core.ops().ops_opportunities().unwrap().len(), 1);
+
+        core.sync().unwrap();
+        let conflicted = core.ops().ops_opportunities().unwrap().remove(0);
+        assert_eq!(conflicted.sync.error.as_deref(), Some("sync_conflict"));
+        let s = fake.0.lock().unwrap();
+        assert_eq!(
+            s.tables["crm_opportunities"][&opportunity]["company_id"],
+            json!(other_company)
+        );
+    }
+
+    #[test]
+    fn a_conflicted_ops_delete_keeps_the_server_copy_and_cascade_evidence() {
+        let fake = Fake::default();
+        let (core, org, company, opportunity) = conflicted_company_delete(&fake);
+        let row = core
+            .ops()
+            .ops_companies()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == company)
+            .unwrap();
+        assert_eq!(row.sync.error.as_deref(), Some("sync_conflict"));
+        assert_eq!(core.ops().ops_opportunities().unwrap().len(), 0);
+        {
+            let s = fake.0.lock().unwrap();
+            assert_eq!(
+                s.row_sync_calls, 1,
+                "the hidden child's mutation is not admitted independently"
+            );
+        }
+        let db = core.db();
+        let parent = db
+            .ops_record(Kind::Company, &org, &company)
+            .unwrap()
+            .unwrap();
+        assert!(parent.get(DELETED).is_none());
+        assert_eq!(parent[CONFLICT_DELETE], json!(true));
+        assert_eq!(parent[SERVER_BODY]["name"], json!("Another member's Birch"));
+        let child = db
+            .ops_record(Kind::Opportunity, &org, &opportunity)
+            .unwrap()
+            .unwrap();
+        assert_eq!(child[CASCADE_DELETED], json!(true));
+        assert_eq!(child["title"], json!("Unsynced renewal"));
+    }
+
+    #[test]
+    fn accepting_the_ops_server_row_restores_the_cascade_with_unsent_changes() {
+        let fake = Fake::default();
+        let (core, org, company, opportunity) = conflicted_company_delete(&fake);
+
+        core.ops().ops_use_server_row("company", &company).unwrap();
+
+        let row = core
+            .ops()
+            .ops_companies()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == company)
+            .unwrap();
+        assert_eq!(row.name, "Another member's Birch");
+        assert_eq!(row.sync.error, None);
+        let child = core
+            .ops()
+            .ops_opportunities()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == opportunity)
+            .unwrap();
+        assert_eq!(child.title, "Unsynced renewal");
+        assert!(child.sync.pending);
+        let raw = core
+            .db()
+            .ops_record(Kind::Opportunity, &org, &opportunity)
+            .unwrap()
+            .unwrap();
+        assert!(raw.get(CASCADE_DELETED).is_none());
+    }
+
+    #[test]
+    fn keeping_an_ops_conflicted_delete_reapplies_it_with_its_cascade() {
+        let fake = Fake::default();
+        let (core, org, company, opportunity) = conflicted_company_delete(&fake);
+        let first_operation = core
+            .db()
+            .ops_record(Kind::Company, &org, &company)
+            .unwrap()
+            .unwrap()[OPS_OP_ID]
+            .as_str()
+            .unwrap()
+            .to_owned();
+
+        core.ops().ops_keep_local_row("company", &company).unwrap();
+        let rebased = core
+            .db()
+            .ops_record(Kind::Company, &org, &company)
+            .unwrap()
+            .unwrap();
+        assert_eq!(rebased[DELETED], json!(true));
+        assert_eq!(rebased["sync_revision"], json!(99));
+        assert!(rebased.get(SERVER_BODY).is_none());
+        assert_ne!(rebased[OPS_OP_ID].as_str().unwrap(), first_operation);
+
+        core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            assert!(!s.tables["crm_companies"].contains_key(&company));
+            assert!(!s.tables["crm_opportunities"].contains_key(&opportunity));
+        }
+        assert!(
+            core.db()
+                .ops_record(Kind::Company, &org, &company)
+                .unwrap()
+                .is_none()
+        );
+        assert!(
+            core.db()
+                .ops_record(Kind::Opportunity, &org, &opportunity)
+                .unwrap()
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn a_conflicted_ops_write_reapplies_over_the_read_server_revision() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let id = core
+            .ops()
+            .ops_save_company(&OpsCompany {
+                name: "Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("crm_companies")
+                .unwrap()
+                .get_mut(&id)
+                .unwrap();
+            row["name"] = json!("Another member's Birch");
+            row["sync_revision"] = json!(99);
+        }
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                id: id.clone(),
+                name: "Stale local Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let before = core
+            .db()
+            .ops_record(Kind::Company, &org, &id)
+            .unwrap()
+            .unwrap();
+        let first_operation = before[OPS_OP_ID].as_str().unwrap().to_owned();
+        assert_eq!(before[SERVER_BODY]["name"], json!("Another member's Birch"));
+
+        core.ops().ops_keep_local_row("company", &id).unwrap();
+        let rebased = core
+            .db()
+            .ops_record(Kind::Company, &org, &id)
+            .unwrap()
+            .unwrap();
+        assert_eq!(rebased["sync_revision"], json!(99));
+        assert!(rebased.get(SERVER_BODY).is_none());
+        assert_ne!(rebased[OPS_OP_ID].as_str().unwrap(), first_operation);
+        core.sync().unwrap();
+
+        let s = fake.0.lock().unwrap();
+        let server = &s.tables["crm_companies"][&id];
+        assert_eq!(server["name"], json!("Stale local Birch"));
+        assert!(server.get(SERVER_BODY).is_none());
+        assert!(server.get(OPS_OP_ID).is_none());
+    }
+
+    #[test]
+    fn keeping_an_ops_insert_conflict_retries_as_an_update_over_the_server_row() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let id = core
+            .ops()
+            .ops_save_company(&OpsCompany {
+                name: "Local Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            s.tables.entry("crm_companies".into()).or_default().insert(
+                id.clone(),
+                json!({
+                    "id": id.clone(),
+                    "organization_id": org.clone(),
+                    "name": "Server Birch",
+                    "sync_revision": 5,
+                }),
+            );
+        }
+        core.sync().unwrap();
+        let conflicted = core
+            .db()
+            .ops_record(Kind::Company, &org, &id)
+            .unwrap()
+            .unwrap();
+        assert_eq!(conflicted[SERVER_BODY]["name"], json!("Server Birch"));
+
+        core.ops().ops_keep_local_row("company", &id).unwrap();
+        core.sync().unwrap();
+
+        let s = fake.0.lock().unwrap();
+        assert_eq!(s.tables["crm_companies"][&id]["name"], json!("Local Birch"));
+    }
+
+    #[test]
+    fn keeping_an_ops_write_whose_server_row_is_gone_reinserts_it() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let id = core
+            .ops()
+            .ops_save_company(&OpsCompany {
+                name: "Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .get_mut("crm_companies")
+            .unwrap()
+            .remove(&id);
+        core.ops()
+            .ops_save_company(&OpsCompany {
+                id: id.clone(),
+                name: "Restored local Birch".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        let conflicted = core
+            .db()
+            .ops_record(Kind::Company, &org, &id)
+            .unwrap()
+            .unwrap();
+        assert_eq!(conflicted[SERVER_BODY], Value::Null);
+
+        core.ops().ops_keep_local_row("company", &id).unwrap();
+        core.sync().unwrap();
+
+        let s = fake.0.lock().unwrap();
+        assert_eq!(
+            s.tables["crm_companies"][&id]["name"],
+            json!("Restored local Birch")
+        );
+    }
+
+    #[test]
+    fn keeping_an_ops_delete_whose_server_row_is_gone_resolves_to_that_deletion() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let (company, opportunity) = company_and_opportunity(&core);
+        {
+            let mut s = fake.0.lock().unwrap();
+            s.tables.get_mut("crm_companies").unwrap().remove(&company);
+            s.tables
+                .get_mut("crm_opportunities")
+                .unwrap()
+                .remove(&opportunity);
+        }
+        core.ops().ops_delete_record("company", &company).unwrap();
+        core.sync().unwrap();
+        let conflicted = core
+            .db()
+            .ops_record(Kind::Company, &org, &company)
+            .unwrap()
+            .unwrap();
+        assert_eq!(conflicted[SERVER_BODY], Value::Null);
+        assert_eq!(conflicted[CONFLICT_DELETE], json!(true));
+
+        core.ops().ops_keep_local_row("company", &company).unwrap();
+
+        assert!(
+            core.db()
+                .ops_record(Kind::Company, &org, &company)
+                .unwrap()
+                .is_none()
+        );
+        assert!(
+            core.db()
+                .ops_record(Kind::Opportunity, &org, &opportunity)
+                .unwrap()
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn editing_a_conflicted_ops_delete_abandons_it_and_restores_the_cascade() {
+        let fake = Fake::default();
+        let (core, org, company, opportunity) = conflicted_company_delete(&fake);
+        let mut row = core
+            .ops()
+            .ops_companies()
+            .unwrap()
+            .into_iter()
+            .find(|row| row.id == company)
+            .unwrap();
+        row.name = "Edited Birch".into();
+
+        core.ops().ops_save_company(&row).unwrap();
+
+        let parent = core
+            .db()
+            .ops_record(Kind::Company, &org, &company)
+            .unwrap()
+            .unwrap();
+        assert!(parent.get(DELETED).is_none());
+        assert!(parent.get(CONFLICT_DELETE).is_none());
+        assert!(parent.get(SERVER_BODY).is_none());
+        let child = core
+            .db()
+            .ops_record(Kind::Opportunity, &org, &opportunity)
+            .unwrap()
+            .unwrap();
+        assert!(child.get(CASCADE_DELETED).is_none());
+        assert_eq!(core.ops().ops_opportunities().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn ops_export_leaves_conflict_and_cascade_evidence_on_the_device() {
+        let fake = Fake::default();
+        let (core, _, _, _) = conflicted_company_delete(&fake);
+        let export = core.ops().ops_export("en").unwrap();
+        for hidden in [
+            SERVER_BODY,
+            CONFLICT_DELETE,
+            CASCADE_DELETED,
+            CASCADE_ADMITTED,
+            OPS_OP_ID,
+        ] {
+            assert!(!export.contains(hidden), "export contains {hidden}");
+        }
+        assert!(!export.contains("Unsynced renewal"));
     }
 
     #[test]
