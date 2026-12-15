@@ -67,7 +67,7 @@ self.onmessage = async ({data}) => {
         (data.kind === 'request' || endpoint.search === '') && endpoint.hash === '';
     const validMethod = ['GET', 'POST', 'PATCH', 'DELETE', 'PUT'].includes(data.method);
     const validHeaders = headerNames.every((name) =>
-      ['authorization', 'content-type', 'accept', 'range',
+      ['authorization', 'apikey', 'content-type', 'accept', 'range',
        'x-amz-date', 'x-amz-content-sha256'].includes(name) &&
       String(data.headers[name]).length <= 8192);
     if (!validEndpoint || !validMethod || !validHeaders ||

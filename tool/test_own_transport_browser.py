@@ -81,6 +81,7 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == '/direct':
             self.server.seen = {
                 'authorization': self.headers.get('Authorization'),
+                'apikey': self.headers.get('apikey'),
                 'body': body.decode(),
                 'cookie': self.headers.get('Cookie'),
                 'referer': self.headers.get('Referer'),
@@ -182,7 +183,7 @@ def evaluate(page, source_port):
       requestId: thisRequestId,
       url,
       method: extras.method ?? 'POST',
-      headers: extras.headers ?? {authorization: 'Bearer fixture-only', 'content-type': 'text/plain'},
+      headers: extras.headers ?? {authorization: 'Bearer fixture-only', apikey: 'anon-fixture-only', 'content-type': 'text/plain'},
       body: extras.body === null ? undefined : (extras.body ?? body),
       kind: extras.kind,
     });
@@ -296,6 +297,7 @@ def run(browser_name, executable=None):
         seen = getattr(source, 'seen', {})
         direct_ok = (
             seen.get('authorization') == 'Bearer fixture-only'
+            and seen.get('apikey') == 'anon-fixture-only'
             and seen.get('body') == 'synthetic-only'
             and not seen.get('cookie')
             and not seen.get('referer')

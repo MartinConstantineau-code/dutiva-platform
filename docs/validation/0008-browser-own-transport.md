@@ -6,10 +6,10 @@ record, real provider, credential or private speech/text is used.
 
 ## Implementation
 
-`core/dutiva-core/src/http.rs` keeps ordinary product backend calls on the
-existing browser XHR path. Member-selected inference and speech endpoints
-(`Client::new_own`) instead use the exact worker source in
-`core/dutiva-core/src/own_transport_worker.js`:
+`core/dutiva-core/src/http.rs` keeps ordinary non-streaming product backend
+calls on the existing browser XHR path. Streamed product calls and
+member-selected inference and speech endpoints (`Client::new_own`) instead use
+the exact worker source in `core/dutiva-core/src/own_transport_worker.js`:
 
 - Fetch in a nested worker, so the synchronous core seam does not use
   redirect-following browser XHR for these endpoints;
@@ -21,8 +21,11 @@ existing browser XHR path. Member-selected inference and speech endpoints
   while Fetch is still downloading, so streamed chat pieces reach the product
   before the response completes;
 - endpoint validation at the core boundary and again in the worker: HTTP or
-  HTTPS only, no userinfo, query or fragment; GET/POST/PATCH/DELETE/PUT only;
-  only `authorization`, `content-type` and `accept` headers, each bounded;
+  HTTPS only, no userinfo or fragment; GET/POST/PATCH/DELETE/PUT only;
+  model/speech endpoint kinds carry no query, while the generic `request`
+  kind may carry its action/signed query (product speech and Library S3);
+  only `authorization`, `apikey`, `content-type`, `accept`, `range` and the
+  two signed-S3 checksum/date headers, each bounded;
 - `redirect: error`, `credentials: omit`, `cache: no-store`,
   `referrerPolicy: no-referrer`, bounded request/response/header bytes and a
   Fetch `AbortController` timeout; stream cancellation carries only the
@@ -40,8 +43,9 @@ existing browser XHR path. Member-selected inference and speech endpoints
 
 `python3 tool/test_own_transport_browser.py --browser chromium` and the same
 command with `--browser webkit` execute the exact embedded worker source in
-actual browsers against two loopback fixtures. Current result in both:
-24/24 checks pass, zero redirect-target contacts. The cases cover direct
+actual browsers against two loopback fixtures. Current direct-worker result:
+25/25 checks pass in Chromium and WebKit, zero redirect-target contacts (this
+VM launched Chromium through its system Chrome executable). The cases cover direct
 POST success with a synthetic authorization body, HTTP 301, 302, 303, 307
 and 308 for same-origin, cross-origin and HTTP-to-HTTPS scheme-change
 redirects, response limit, timeout, query, fragment, userinfo and CORS
@@ -63,9 +67,11 @@ reach Dart carrying the synthetic fixture key, a second chat call proving an
 endpoint/key change uses the new endpoint and key, stream cancellation
 observed as an aborted write at the fixture server, an actual own-speech
 part and multipart transcription carrying their separate synthetic voice
-key, no Cookie or Referer on those requests, and continued
-UI event-loop ticks while a slow request is in flight. The script prints
-only statuses and booleans, not provider request payloads.
+key, a signed-in synthetic product voice-permit/speech stream whose wire
+chunks reach Dart before the whole response finishes, no Cookie or Referer
+on those requests, and continued UI event-loop ticks while a slow request is
+in flight. The script prints only statuses and booleans, not provider request
+payloads.
 
 `cargo test -p dutiva-core own_ --lib` passes for the native client across
 the same five redirect statuses and methods, with zero contacts at the
@@ -149,3 +155,35 @@ endpoints. Focused results after the correction: 1/1 chat-address test and
 passed / 0 failed / 4 ignored, native clippy clean, wasm preview clippy
 clean, product-feature matrix clean, and documentation validation clean.
 This is synthetic validation only; no hosted provider was activated.
+
+### Product streaming follow-up (2026-12-15)
+
+A browser product-streaming defect was reproduced before the correction with
+the real Flutter/Wasm bridge in Chromium. The synthetic product voice fixture
+wrote three NDJSON wire parts about 300 ms apart, but the product stream
+surfaced only one chunk after the whole response (`ok:913:144`).
+
+Root cause: product streaming used the ordinary browser XHR transport, whose
+response body is exposed only after completion, even though the same core on
+native transports streams reader chunks into `SpeechStream`. The correction
+puts streamed product calls on the redirect-refusing asynchronous worker
+transport and bounds the worker's product `apikey` header; it does not widen
+endpoint authority, credentials, cookies or referrer behavior.
+
+Post-correction real Flutter/Wasm bridge evidence:
+
+- Chromium: product speech chunks surfaced at about 9, 308 and 610 ms
+  (`ok:9,308,610:144`); every harness check passed, the product stream carried
+  the synthetic bearer token and API key without Cookie/Referer, redirects
+  never contacted their target, cancellation aborted the fixture write, and
+  UI ticks continued.
+- WebKit: product speech chunks surfaced at about 6, 309 and 610 ms
+  (`ok:6,309,610:144`); the same harness checks passed with zero redirect-target
+  contacts.
+- Direct embedded worker: 25/25 checks passed in Chromium and WebKit with zero
+  redirect-target contacts.
+
+The full repository gate sequence passed for the implementation tree before
+this evidence paragraph was appended; documentation validation was rerun after
+the append. Fixtures are loopback-only and synthetic; this is not production or
+hosted-provider evidence.

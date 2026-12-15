@@ -1,7 +1,8 @@
-"""Real Flutter/Wasm bridge checks for browser member-owned endpoint transport.
+"""Real Flutter/Wasm bridge checks for browser endpoint streaming transport.
 
 Builds a disposable Flutter harness against the real Wellness bridge and core,
-then exercises loopback-only synthetic model and speech endpoints in Chromium.
+then exercises loopback-only synthetic model, speech and product-streaming
+endpoints in Chromium or WebKit.
 No member content, real provider or network outside loopback is used. The
 fixture records only synthetic requests and never prints request payloads.
 
@@ -93,6 +94,35 @@ Future<void> main() async {
       results['chat'] = 'err:${e.runtimeType}';
     }
     try {
+      final product = await WellnessCore.openWellness(
+        dbPath: 'product-transport.db',
+        key: List<int>.filled(32, 7),
+        supabaseUrl: base,
+        anonKey: 'anon-fixture-only',
+      );
+      await product.requestCode(email: 'voice-transport@example.test');
+      await product.verifyCode(email: 'voice-transport@example.test', code: '123456');
+      final permit = await product.voicePermit(
+        trustedTextId: '99999999-8888-4777-8666-555555555555',
+        route: 'parts',
+        lang: 'en',
+      );
+      final watch = Stopwatch()..start();
+      final chunkTimes = <int>[];
+      var wireBytes = 0;
+      await for (final chunk in product.synthesizeWithPermitStream(
+        text: 'Synthetic exact reply.',
+        lang: 'en',
+        permit: permit,
+      )) {
+        chunkTimes.add(watch.elapsedMilliseconds);
+        wireBytes += chunk.length;
+      }
+      results['productSpeech'] = 'ok:${chunkTimes.join(',')}:$wireBytes';
+    } catch (e) {
+      results['productSpeech'] = 'err:${e.runtimeType}';
+    }
+    try {
       await core.setOwnVoice(
         url: '$base/v1',
         key: 'fixture-voice-key',
@@ -134,7 +164,7 @@ class Fixture(BaseHTTPRequestHandler):
 
     def cors(self):
         self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Headers', 'authorization,content-type')
+        self.send_header('Access-Control-Allow-Headers', 'authorization,content-type,apikey')
         self.send_header('Access-Control-Allow-Methods', 'GET,POST,OPTIONS')
         self.send_header('Cross-Origin-Resource-Policy', 'cross-origin')
 
@@ -161,7 +191,46 @@ class Fixture(BaseHTTPRequestHandler):
             'referer': self.headers.get('Referer'),
             'body': body.decode(errors='replace'),
         }
-        if self.path in ('/v1/chat/completions', '/alt/v1/chat/completions'):
+        if self.path == '/auth/v1/otp':
+            self.server.auth_otp = record
+            self.write(200, b'{}')
+        elif self.path == '/auth/v1/verify':
+            self.server.auth_verify = record
+            self.write(200, json.dumps({
+                'access_token': 'fixture-access-token',
+                'refresh_token': 'fixture-refresh-token',
+                'expires_in': 3600,
+                'user': {
+                    'id': '00000000-0000-4000-8000-000000000c01',
+                    'email': 'voice-transport@example.test',
+                },
+            }).encode())
+        elif self.path == '/functions/v1/mira-chat':
+            self.server.permit_request = record
+            self.write(200, json.dumps({
+                'permitId': '11111111-2222-4333-8444-555555555555',
+                'route': 'parts',
+                'voice': 'june@1',
+                'lang': 'en',
+                'expiresInSeconds': 60,
+            }).encode())
+        elif self.path.startswith('/functions/v1/portal-voice'):
+            record['apikey'] = self.headers.get('apikey')
+            self.server.product_speech = record
+            self.send_response(200)
+            self.cors()
+            self.send_header('Content-Type', 'application/x-ndjson')
+            self.send_header('Cache-Control', 'no-cache')
+            self.end_headers()
+            for index in range(3):
+                line = json.dumps({'type': 'part', 'index': index, 'synthetic': True}) + '\n'
+                try:
+                    self.wfile.write(line.encode())
+                    self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError):
+                    break
+                time.sleep(0.3)
+        elif self.path in ('/v1/chat/completions', '/alt/v1/chat/completions'):
             if self.path.startswith('/alt/'):
                 self.server.chat_second = record
             else:
@@ -291,6 +360,10 @@ def evaluate_harness(app_dir, browser_name):
     fixture.chat_second = None
     fixture.cancel_aborted = False
     fixture.cancel_completed = False
+    fixture.auth_otp = None
+    fixture.auth_verify = None
+    fixture.permit_request = None
+    fixture.product_speech = None
     app = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(App, directory=str(app_dir)))
     for server in (fixture, app):
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -359,6 +432,23 @@ def check(result, isolated, fixture):
     parts = result.get('speech', '').split(':')
     if len(parts) != 3 or parts[0] != 'ok' or parts[1] != '1' or int(parts[2]) < 100:
         failures.append('own-speech')
+    product_parts = str(result.get('productSpeech', '')).split(':')
+    if len(product_parts) != 3 or product_parts[0] != 'ok':
+        failures.append('product-speech-stream')
+    else:
+        times = [int(x) for x in product_parts[1].split(',') if x]
+        if len(times) < 2 or int(product_parts[2]) < 100:
+            failures.append('product-speech-stream-chunks')
+        elif times[0] >= 250 or times[-1] >= 800:
+            failures.append('product-speech-not-incremental')
+    if not fixture.permit_request or fixture.permit_request.get('authorization') != 'Bearer fixture-access-token':
+        failures.append('product-permit-credential')
+    if not fixture.product_speech or fixture.product_speech.get('apikey') != 'anon-fixture-only':
+        failures.append('product-speech-apikey')
+    if not fixture.product_speech or fixture.product_speech.get('authorization') != 'Bearer fixture-access-token':
+        failures.append('product-speech-credential')
+    if fixture.product_speech and (fixture.product_speech.get('cookie') or fixture.product_speech.get('referer')):
+        failures.append('product-speech-browser-credential-leak')
     if int(result.get('uiTicks', '0')) < 3:
         failures.append('ui-unresponsive')
     if fixture.target_contacts:
@@ -403,6 +493,8 @@ def main():
             'cancelCompleted': fixture.cancel_completed,
             'cancelHeard': getattr(fixture, 'cancel_heard', []),
             'speechAuthorized': bool(fixture.speech and fixture.speech.get('authorization') == 'Bearer fixture-voice-key'),
+            'productSpeechAuthorized': bool(fixture.product_speech and fixture.product_speech.get('authorization') == 'Bearer fixture-access-token'),
+            'productSpeechApikey': bool(fixture.product_speech and fixture.product_speech.get('apikey') == 'anon-fixture-only'),
             'transcriptionAuthorized': bool(fixture.transcription and fixture.transcription.get('authorization') == 'Bearer fixture-voice-key'),
             'failures': failures,
         }

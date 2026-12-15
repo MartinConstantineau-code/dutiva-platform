@@ -51,6 +51,12 @@ fn refusal(code: String) -> CoreError {
     }
 }
 
+/// The largest streamed product response the core accepts. Voice parts are
+/// uncompressed WAV in base64, so this is wider than an ordinary JSON reply
+/// while still bounded.
+#[cfg(any(feature = "mira", feature = "tally", feature = "voice"))]
+const STREAMING_RESPONSE_BYTES: u32 = 20 * 1024 * 1024;
+
 /// A Supabase project: Invest's, or Wellness's (one account per product,
 /// ADR-0002).
 pub struct Supabase {
@@ -58,7 +64,9 @@ pub struct Supabase {
     anon_key: String,
     agent: Client,
     /// For Mira's streamed replies and Tally's turns: the server allows
-    /// a turn 100 s.
+    /// a turn 100 s. These calls carry private member text and a bearer
+    /// token, and browser streaming must expose chunks as they arrive, so
+    /// they use the redirect-refusing streaming transport too.
     #[cfg(any(feature = "mira", feature = "tally"))]
     stream_agent: Client,
     domain: &'static str,
@@ -133,7 +141,8 @@ impl Supabase {
             anon_key: anon_key.to_owned(),
             agent,
             #[cfg(any(feature = "mira", feature = "tally"))]
-            stream_agent: Client::new(Duration::from_secs(130)),
+            stream_agent: Client::new_own(Duration::from_secs(130))
+                .with_own_limits(16 * 1024 * 1024, STREAMING_RESPONSE_BYTES),
             domain,
         }
     }
@@ -1764,7 +1773,7 @@ impl Remote for Supabase {
                 return Ok(true);
             }
             total += n;
-            if total > 20 * 1024 * 1024 {
+            if total > STREAMING_RESPONSE_BYTES as usize {
                 return Err(CoreError::Offline);
             }
             if !on_chunk(&chunk[..n]) {

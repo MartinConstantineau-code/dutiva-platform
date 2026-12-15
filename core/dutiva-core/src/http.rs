@@ -1,9 +1,10 @@
 //! The core's one HTTP client, so [`crate::supabase`] speaks to the server
 //! the same way on every platform (ADR-0008). On a device it is `ureq`; in
 //! the browser (`wasm32`) ordinary product calls use the page's synchronous
-//! `XMLHttpRequest` off the main thread, while member-selected inference
-//! and speech endpoints use an isolated asynchronous Fetch worker that
-//! refuses redirects before they can be followed.
+//! `XMLHttpRequest` off the main thread, while streamed product calls and
+//! member-selected inference and speech endpoints use an isolated
+//! asynchronous Fetch worker that refuses redirects before they can be
+//! followed.
 //!
 //! A transport failure is `Err(())`: the caller maps it to
 //! [`crate::CoreError::Offline`], since the request may or may not have
@@ -280,7 +281,7 @@ fn reset_own_transport() {
     }
 }
 
-/// The browser body stream for one member-selected endpoint response. It
+/// The browser body stream for one credential-bearing endpoint response. It
 /// receives pieces through bounded shared memory while the Fetch worker is
 /// still downloading; dropping it before the end asks that worker to abort
 /// the request without replacing the prestarted transport worker.
@@ -423,11 +424,11 @@ impl Client {
         }
     }
 
-    /// Member-selected inference and speech endpoints must not redirect
-    /// credentials or private request content to another address. Native
-    /// ureq returns the original 3xx rather than following it. The browser
-    /// ordinary XHR follows redirects automatically, so these requests use
-    /// the isolated asynchronous Fetch worker instead.
+    /// Credential-bearing streaming and member-selected endpoints must not
+    /// redirect credentials or private request content to another address.
+    /// Native ureq returns the original 3xx rather than following it. The
+    /// browser ordinary XHR follows redirects automatically and buffers the
+    /// body, so these requests use the isolated asynchronous Fetch worker.
     #[allow(dead_code)] // selected product builds can omit own providers
     pub(crate) fn new_own(timeout: Duration) -> Self {
         Self {
@@ -446,7 +447,7 @@ impl Client {
         }
     }
 
-    /// This member-endpoint client's byte ceilings, for a caller whose
+    /// This credential-bearing client's byte ceilings, for a caller whose
     /// protocol legitimately exceeds the ordinary ones. The browser worker
     /// still bounds every stream at `MAX_OWN_ENDPOINT_BYTES`.
     #[allow(dead_code)] // Library composes this only with `shelf_own`
@@ -506,12 +507,12 @@ impl Client {
         })
     }
 
-    /// Sends a member-selected endpoint request through the isolated
-    /// Fetch worker. Redirects are refused by the worker before any
-    /// redirected request can be made; cookies and browser credentials are
-    /// never included. Headers answer the client first, while the body keeps
-    /// arriving through bounded shared memory, so a streamed reply is read
-    /// and can be cancelled as it arrives.
+    /// Sends a credential-bearing streaming or member-selected endpoint
+    /// request through the isolated Fetch worker. Redirects are refused by
+    /// the worker before any redirected request can be made; cookies and
+    /// browser credentials are never included. Headers answer the client
+    /// first; the body keeps arriving through bounded shared memory, so a
+    /// streamed reply is read and can be cancelled as it arrives.
     #[cfg(target_arch = "wasm32")]
     #[allow(clippy::needless_pass_by_value, clippy::too_many_lines)] // one signature on every target
     fn send_own_worker(&self, req: Request) -> Result<Response, ()> {
