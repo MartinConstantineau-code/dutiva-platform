@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Against a disposable database already migrated by sentinel_test.sql: race
 # managed enrollment consumption, command/receipt authority, enrollment
-# renewal, key rotation, invitation/command cancellation and grant
-# revocation/plan creation in real concurrent PostgreSQL sessions. No managed
-# execution is involved.
+# renewal, key rotation, invitation/command cancellation, dispatch claiming
+# and grant revocation/plan creation in real concurrent PostgreSQL sessions.
+# No managed execution is involved.
 set -euo pipefail
 
 tmp=$(mktemp -d)
@@ -346,6 +346,45 @@ command_cancel_trues=$(cat "$tmp"/cancel-command-{1,2,3,4} 2>/dev/null | grep -c
 command_cancel_evidence=$(psql -qAtc "select count(*) from public.sentinel_managed_command_cancellations where organization_id='$org' and command_id='$admitted' and cancelled_by='$owner'")
 if [ "$command_cancel_trues" != "4" ] || [ "$command_cancel_evidence" != "1" ]; then
   echo "managed command-cancellation race failed: $command_cancel_trues true, evidence $command_cancel_evidence" >&2
+  exit 1
+fi
+
+# Six independent dispatcher sessions race the same first-dispatch claim. The
+# organization/authority-chain locks and claim primary key serialize them:
+# exactly one new fact is admitted, while every lost-response retry reconciles
+# that same claim. This remains only a database claim; nothing is sent to a device.
+disp_grant=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_issue_grant('$org','$asset','$enrollment','$owner','host_firewall',1,now()+interval '1 hour')" | tail -1)
+disp_plan_payload=$(firewall_payload_hex 45301)
+disp_plan_digest=$(payload_digest "$disp_plan_payload")
+disp_plan=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_create_plan('$org','$asset','$enrollment','$disp_grant','$disp_plan_payload','$disp_plan_digest',now()+interval '20 minutes')::text,'')" | tail -1)
+disp_approval=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_approve_plan('$org','$disp_plan','$disp_plan_digest',now()+interval '10 minutes')::text,'')" | tail -1)
+disp_review=$(psql -qAt -c "set role service_role; select public.sentinel_managed_reserve_review('$org','$disp_plan','$owner','$disp_plan_digest')" | tail -1)
+disp_command=$(cat /proc/sys/kernel/random/uuid)
+disp_nonce=$(printf '%064x' 800)
+disp_digest=$(printf '%064x' 801)
+if ! printf '%s' "$disp_approval" | grep -Eq '^[0-9a-f-]{36}$' || [ "$disp_review" != "reserved_for_review" ]; then
+  echo "managed dispatch race fixture could not prepare approval/review" >&2
+  exit 1
+fi
+disp_admitted=$(psql -qAt -c "select coalesce(public.sentinel_managed_admit_command('$org','$disp_plan','$disp_command','$asset','$enrollment','$owner','$disp_grant','$disp_approval','host_firewall',1,'$disp_plan_digest','$signer_key_id','$disp_nonce','$disp_digest','$command_signature','$signer_fingerprint',pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes')::text,'')" | tail -1)
+if [ "$disp_admitted" != "$disp_command" ]; then
+  echo "managed dispatch race fixture could not admit its command" >&2
+  exit 1
+fi
+for i in 1 2 3 4 5 6; do
+  psql -qAt -c "set role sentinel_dispatcher; select public.sentinel_managed_begin_dispatch('$org','$disp_command')"     | tail -1 >"$tmp/dispatch-$i" 2>"$tmp/dispatch-$i.err" &
+done
+wait
+if grep -h . "$tmp"/dispatch-{1,2,3,4,5,6}.err >/dev/null 2>&1; then
+  echo "managed dispatch race produced PostgreSQL errors" >&2
+  cat "$tmp"/dispatch-{1,2,3,4,5,6}.err >&2
+  exit 1
+fi
+dispatch_claimed=$(cat "$tmp"/dispatch-{1,2,3,4,5,6} 2>/dev/null | grep -c '^claimed$' || true)
+dispatch_reconciled=$(cat "$tmp"/dispatch-{1,2,3,4,5,6} 2>/dev/null | grep -c '^already_claimed$' || true)
+dispatch_rows=$(psql -qAtc "select count(*) from public.sentinel_managed_dispatch_claims where organization_id='$org' and command_id='$disp_command'")
+if [ "$dispatch_claimed" != "1" ] || [ "$dispatch_reconciled" != "5" ] || [ "$dispatch_rows" != "1" ]; then
+  echo "managed dispatch race failed: $dispatch_claimed claimed, $dispatch_reconciled reconciled, $dispatch_rows rows" >&2
   exit 1
 fi
 

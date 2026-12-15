@@ -601,7 +601,51 @@ ordinary member, `true` with HTTP 200 for owner cancellation and retry,
 preserved the owner as `cancelled_by`, recorded a terminal receipt after
 cancellation, and returned `false` when cancellation was first attempted after
 a terminal outcome. Dispatcher enforcement, rollout budgets, device execution,
-production deployment and merge remain absent.
+production deployment and merge remained absent at that point.
+
+### 2026-12-15 atomic first-dispatch claim prerequisite
+
+A pre-fix probe reproduced the missing boundary: `dispatch_rpc_exists: 0`,
+`dispatch_table_exists: 0` and `dispatcher_role_exists: 0`; setting the
+dedicated role failed and calling `public.sentinel_managed_begin_dispatch`
+failed because the function did not exist. Command admission and cancellation
+therefore had no atomic handoff that a future dispatcher could use without a
+time-of-check/time-of-use gap.
+
+Migration 0035 adds a dedicated no-login `sentinel_dispatcher` principal,
+immutable first-dispatch claim evidence and the guarded
+`sentinel_managed_begin_dispatch(uuid,uuid)` RPC. The dispatcher cannot admit
+commands, record receipts, enroll devices, cancel commands, inspect signer
+anchors or scan managed tables. Its only new authority is this claim boundary.
+The function locks the authority chain in parent-to-child order, revalidates
+organization deletion/pause, asset state, enrollment/grant/plan/approval
+currency, revocation/withdrawal, signer-anchor currency, current owner/admin
+personnel, command expiry, cancellation and receipt absence inside the same
+transaction as the claim insert. `claimed` records the first reservation;
+`already_claimed` reconciles a lost response without adding a fact, even after
+later revocation or expiry; `refused` adds no fact. Any existing receipt,
+including nonterminal `partial`/`unknown`, blocks a new automatic claim until
+an explicit reconciliation design exists. The migration deliberately does not
+invent that reconciliation policy.
+
+A claim is not network dispatch, device execution, data access, device
+stop/rollback or production connectivity. Cancellation after a valid claim is
+still truthful authority-reduction evidence but cannot undo possible in-flight
+effects. The claim boundary also does not implement rollout budgets,
+accepted/refused-action audit, an actual dispatcher service or the separate
+immediately-before-execution recheck.
+
+Disposable PostgreSQL 18 regressions pass for dispatcher least privilege,
+refusal of cancelled commands, refusal of partial/unknown-outcome commands,
+signer-revocation refusal, emergency-stop refusal, first claim, exact retry,
+single-row evidence and exact reconciliation after later grant revocation.
+Concurrent validation passes with six dispatcher sessions producing exactly
+one `claimed`, five `already_claimed` outcomes and one claim row. Live
+disposable PostgreSQL 18 + PostgREST 14.1 validation returned HTTP 403 for an
+ordinary member, `claimed` then `already_claimed` for the dispatcher JWT,
+stored one row, and returned `refused` for both a cancelled command and an
+unknown-outcome command. Deployment, production dispatcher credentials,
+network dispatch, execution and merge remain absent.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -683,7 +727,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0034; no separate candidate SQL copy remains the source of truth. The
+0015–0035; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
@@ -728,13 +772,17 @@ The following are blockers, not future optional polish:
 3. Build dispatch and recovery on top of the inert atomic admission boundary.
    Migration 0024 now covers unique command/approval identities, exact retry,
    one-use nonces, authority-chain locking, five-minute freshness and
-   concurrent admission/receipt/revocation evidence. Still required: rollout
-   budgets, protected audit of accepted/refused actions, revocation/current
-   authority rechecks at dispatch and immediately before execution,
-   dispatcher enforcement of cancellation evidence, and unknown-outcome
-   reconciliation before retry. Migration 0034 records cancellation evidence
-   and preserves truthful terminal outcomes, but no dispatcher exists to act
-   on it. Reservation for review is not permission to execute.
+   concurrent admission/receipt/revocation evidence. Migration 0035 adds an
+   atomic first-dispatch claim that revalidates current authority, cancellation,
+   signer state, expiry and receipt absence in the claim transaction; partial
+   or unknown receipts fail closed rather than being automatically retried.
+   Still required: rollout budgets, protected audit of accepted/refused
+   actions, an actual dispatcher service, a separate authority recheck
+   immediately before execution, and explicit unknown-outcome reconciliation
+   before any retry. Migration 0034 records cancellation evidence and preserves
+   truthful terminal outcomes, but no dispatcher exists to act on it.
+   Reservation for review is not permission to execute, and a database claim
+   is not network dispatch or device execution.
 4. Establish scoped release trust, production service identity, distributed
    rate limiting, credential rotation and secure transport. The tenant-scoped
    signer registry, canonical command/receipt verifier libraries, internal

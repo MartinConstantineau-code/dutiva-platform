@@ -18,8 +18,8 @@ select pg_temp.eq((select count(*)::int from pg_class c join pg_namespace n
     'sentinel_managed_command_receipts','sentinel_managed_signer_keys',
     'sentinel_managed_verifier_rate_windows','sentinel_managed_enrollment_renewals',
     'sentinel_managed_rotation_invitations','sentinel_managed_enrollment_key_rotations',
-    'sentinel_managed_command_cancellations')
-  and c.relrowsecurity), 17, 'every managed table enables row security');
+    'sentinel_managed_command_cancellations','sentinel_managed_dispatch_claims')
+  and c.relrowsecurity), 18, 'every managed table enables row security');
 
 select pg_temp.eq((select count(*)::int from pg_class c join pg_namespace n
   on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'
@@ -168,6 +168,55 @@ select pg_temp.eq(has_table_privilege('authenticated','public.sentinel_managed_c
   false, 'members have no command-cancellation table privileges');
 select pg_temp.eq(has_table_privilege('service_role','public.sentinel_managed_command_cancellations','SELECT,INSERT,UPDATE,DELETE'),
   false, 'the broad service role has no command-cancellation table privileges');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_managed_begin_dispatch(uuid,uuid)','execute'), true,
+  'the dedicated dispatcher can use the guarded dispatch-claim boundary');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'sentinel_private.sentinel_managed_begin_dispatch(uuid,uuid)','execute'), true,
+  'the dispatcher can reach the wrapped dispatch-claim implementation');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_begin_dispatch(uuid,uuid)','execute'), false,
+  'a member cannot claim managed dispatch');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_begin_dispatch(uuid,uuid)','execute'), false,
+  'the broad service role cannot claim managed dispatch');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_managed_begin_dispatch(uuid,uuid)','execute'), false,
+  'the command verifier cannot claim managed dispatch');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_managed_begin_dispatch(uuid,uuid)','execute'), false,
+  'the receipt verifier cannot claim managed dispatch');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_managed_begin_dispatch(uuid,uuid)','execute'), false,
+  'the enrollment verifier cannot claim managed dispatch');
+select pg_temp.eq(has_schema_privilege('sentinel_dispatcher','sentinel_private','USAGE'),
+  true, 'the dispatcher can reach its wrapped private implementation');
+select pg_temp.eq(has_table_privilege('sentinel_dispatcher','public.sentinel_managed_dispatch_claims','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the dispatcher has no dispatch-claim table privileges');
+select pg_temp.eq(has_table_privilege('service_role','public.sentinel_managed_dispatch_claims','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the broad service role has no dispatch-claim table privileges');
+select pg_temp.eq(has_table_privilege('authenticated','public.sentinel_managed_dispatch_claims','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'members have no dispatch-claim table privileges');
+select pg_temp.eq((select string_agg(c.relname, ' ' order by c.relname)
+  from pg_class c join pg_namespace n on n.oid=c.relnamespace
+ where n.nspname='public' and c.relkind='r' and c.relname like 'sentinel_managed%'
+   and has_table_privilege('sentinel_dispatcher',c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')),
+  null::text, 'the dispatcher has no managed authority table privileges');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,text,timestamptz,timestamptz)','execute'), false,
+  'the dispatcher cannot admit commands');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_managed_record_receipt(uuid,uuid,uuid,text,text,text,text,text,timestamptz)','execute'), false,
+  'the dispatcher cannot record receipt evidence');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_managed_consume_invite(uuid,uuid,uuid,text,text)','execute'), false,
+  'the dispatcher cannot consume enrollment invitations');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_managed_cancel_command(uuid,uuid)','execute'), false,
+  'the dispatcher cannot cancel commands');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_managed_signer_key(uuid,text)','execute'), false,
+  'the dispatcher cannot look up release signers');
 select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
   'public.sentinel_managed_receipt_device_key(uuid,uuid)','execute'), false,
   'the command verifier cannot look up enrolled receipt device keys');
@@ -941,6 +990,9 @@ select key_fingerprint as managed_key_fingerprint
 select gen_random_uuid() as managed_command,
   gen_random_uuid() as managed_command_conflict,
   gen_random_uuid() as post_receipt_command,
+  gen_random_uuid() as rotation_command,
+  gen_random_uuid() as dispatch_cancel_command,
+  gen_random_uuid() as dispatch_partial_command,
   gen_random_uuid() as progress_receipt,
   gen_random_uuid() as unknown_receipt,
   gen_random_uuid() as terminal_receipt,
@@ -1190,6 +1242,63 @@ select pg_temp.admit_command(:'maple',:'nonce_plan',:'post_receipt_command',
   pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes') as admitted_post_receipt_command \gset
 select pg_temp.eq(:'admitted_post_receipt_command'::uuid, :'post_receipt_command'::uuid,
   'a second approved plan can admit its own command');
+
+-- Dispatch-refusal fixtures isolate cancellation and nonterminal receipt
+-- evidence before signer revocation. They use the same immutable host-firewall
+-- policy bytes; each still has its own plan, approval, review reservation,
+-- command identity and one-use command nonce.
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  :'rotation_parameters_hex',:'rotation_parameters_digest',now()+interval '20 minutes') as dispatch_cancel_plan \gset
+select pg_temp.as_user(:'adam');
+select public.sentinel_managed_approve_plan(:'maple',:'dispatch_cancel_plan',:'rotation_parameters_digest',
+  now()+interval '10 minutes') as dispatch_cancel_approval \gset
+set role service_role;
+select pg_temp.as_user('');
+select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'dispatch_cancel_plan',:'ada',:'rotation_parameters_digest'),
+  'reserved_for_review', 'a cancellation dispatch fixture can be review-reserved');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.admit_command(:'maple',:'dispatch_cancel_plan',:'dispatch_cancel_command',
+  repeat('6',64),repeat('c',64),repeat('3',128),:'managed_signer_key_fingerprint',
+  pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes') as admitted_dispatch_cancel_command \gset
+select pg_temp.eq(:'admitted_dispatch_cancel_command'::uuid, :'dispatch_cancel_command'::uuid,
+  'the cancellation dispatch fixture command is admitted');
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_cancel_command(:'maple',:'dispatch_cancel_command'),
+  true, 'the cancellation dispatch fixture is cancelled before any receipt');
+reset role;
+select pg_temp.as_user('');
+
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  :'rotation_parameters_hex',:'rotation_parameters_digest',now()+interval '20 minutes') as dispatch_partial_plan \gset
+select pg_temp.as_user(:'adam');
+select public.sentinel_managed_approve_plan(:'maple',:'dispatch_partial_plan',:'rotation_parameters_digest',
+  now()+interval '10 minutes') as dispatch_partial_approval \gset
+set role service_role;
+select pg_temp.as_user('');
+select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'dispatch_partial_plan',:'ada',:'rotation_parameters_digest'),
+  'reserved_for_review', 'a partial-outcome dispatch fixture can be review-reserved');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.admit_command(:'maple',:'dispatch_partial_plan',:'dispatch_partial_command',
+  repeat('7',64),repeat('d',64),repeat('3',128),:'managed_signer_key_fingerprint',
+  pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes') as admitted_dispatch_partial_command \gset
+select pg_temp.eq(:'admitted_dispatch_partial_command'::uuid, :'dispatch_partial_command'::uuid,
+  'the partial-outcome dispatch fixture command is admitted');
+set role sentinel_receipt_verifier;
+select public.sentinel_managed_record_receipt(:'maple',:'dispatch_partial_command',gen_random_uuid(),
+  repeat('f',64),repeat('a',64),'partial',repeat('b',128),:'managed_key_fingerprint',
+  now()) as dispatch_partial_receipt \gset
+select pg_temp.eq(:'dispatch_partial_receipt' is not null, true,
+  'the partial-outcome dispatch fixture records nonterminal evidence');
+reset role;
+select pg_temp.as_user('');
+
 update public.sentinel_managed_signer_keys set revoked_at=now()
   where organization_id=:'maple' and key_id='fixture-release-signer';
 select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_command',
@@ -1212,12 +1321,50 @@ select pg_temp.as_user('');
 select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'rotation_plan',:'ada',:'rotation_parameters_digest'),
   'reserved_for_review', 'a rotation plan can be review-reserved');
 reset role;
-select pg_temp.eq((public.sentinel_managed_admit_command(:'maple',:'rotation_plan',gen_random_uuid(),
+select public.sentinel_managed_admit_command(:'maple',:'rotation_plan',:'rotation_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'rotation_approval',
   'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('a',64),repeat('2',64),repeat('3',128),
   :'successor_signer_key_fingerprint',pg_catalog.date_trunc('second',now()),
-  pg_catalog.date_trunc('second',now())+interval '5 minutes')) is not null, true,
+  pg_catalog.date_trunc('second',now())+interval '5 minutes') as admitted_rotation_command \gset
+select pg_temp.eq(:'admitted_rotation_command'::uuid, :'rotation_command'::uuid,
   'a rotation successor can admit after the predecessor is revoked');
+
+-- Dispatch claiming is deliberately separate from command admission. The
+-- dedicated dispatcher principal gets one atomic first claim only while the
+-- whole authority chain is current. Lost-response retries reconcile without
+-- adding a fact; cancellation, signer revocation and partial/unknown outcomes
+-- all refuse a new claim rather than guessing about device state.
+set role sentinel_dispatcher;
+select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'dispatch_cancel_command'),
+  'refused', 'a cancelled command cannot be newly dispatch-claimed');
+select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'dispatch_partial_command'),
+  'refused', 'a partial or unknown outcome blocks automatic redispatch');
+select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'post_receipt_command'),
+  'refused', 'signer revocation refuses a new dispatch claim');
+reset role;
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_set_execution_paused(:'maple',true),
+  true, 'the owner pauses dispatch authority for the dispatch regression');
+set role sentinel_dispatcher;
+select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'rotation_command'),
+  'refused', 'the emergency stop refuses a new dispatch claim');
+reset role;
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_set_execution_paused(:'maple',false),
+  true, 'the owner resumes dispatch authority for the dispatch regression');
+set role sentinel_dispatcher;
+select public.sentinel_managed_begin_dispatch(:'maple',:'rotation_command') as first_dispatch_claim \gset
+select pg_temp.eq(:'first_dispatch_claim'::text, 'claimed',
+  'the dispatcher can claim a current admitted command once');
+select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'rotation_command'),
+  'already_claimed', 'a lost dispatch response reconciles the existing claim');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_dispatch_claims
+  where organization_id=:'maple' and command_id=:'rotation_command'), 1,
+  'dispatch retry stores one immutable claim');
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'post_receipt_command',:'conflicting_receipt',
   repeat('5',64),repeat('6',64),'partial',repeat('7',128),:'managed_key_fingerprint',
   :'receipted_at'::timestamptz), null::uuid,
@@ -1274,6 +1421,11 @@ set role service_role;
 select pg_temp.as_user('');
 select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'managed_plan',:'ada',:'managed_parameters_digest'),
   'refused', 'grant revocation supersedes even an existing review reservation');
+set role sentinel_dispatcher;
+select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'rotation_command'),
+  'already_claimed', 'an existing dispatch claim still reconciles after grant revocation');
+reset role;
+select pg_temp.as_user('');
 
 -- Grant revocation closes new admission but does not erase outcome evidence
 -- for a command already admitted while its device enrollment remains active.

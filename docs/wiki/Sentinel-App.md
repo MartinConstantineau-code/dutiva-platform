@@ -25,7 +25,7 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0034): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0035): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
@@ -37,9 +37,10 @@ rotation invitations/evidence, retry-safe cancellation of outstanding
 enrollment/rotation invitations with first-withdrawal actor evidence, command
 reservations, retry-safe administrator cancellation evidence for nonterminal
 commands and immutable receipt evidence. Separate no-login enrollment,
-command and receipt verifier roles keep proof-bearing
-enrollment/renewal/rotation, command admission/signer lookup and receipt
-device-key lookup/evidence recording apart. Command admission is atomic,
+command, receipt and dispatcher roles keep proof-bearing
+enrollment/renewal/rotation, command admission/signer lookup, receipt
+device-key lookup/evidence recording and first-dispatch claiming apart.
+Command admission is atomic,
 one per approved plan, capped at the protocol reference's five-minute lifetime, constrained to the canonical envelope's whole-second
 timestamps, and protected against enrollment-wide nonce reuse, command/receipt
 replay or conflicting retry facts. Receipt rows are bound to the enrolled
@@ -49,7 +50,13 @@ evidence for an already admitted command. Command cancellation records only
 administrator authority-reduction intent for a future dispatcher: it never
 claims that a device stopped or rolled back, a terminal outcome cannot be
 cancelled afterwards, and partial/unknown outcomes may still gain truthful
-terminal evidence. Enrollment withdrawal, expiry or asset archival prevents
+terminal evidence. A dedicated dispatcher principal can atomically make one
+first-dispatch claim only while the organization, asset, enrollment, grant,
+plan, approval, signer and personnel chain remains current, uncancelled and
+without receipt evidence; retries reconcile as `already_claimed`, and any
+partial/unknown outcome blocks automatic redispatch until reconciliation is
+designed. The claim is only a database reservation, not network dispatch or
+execution. Enrollment withdrawal, expiry or asset archival prevents
 new receipt evidence from that device identity.
 Verified account erasure removes the erased grantee's inert grant chain and
 pseudonymizes other managed-authority personnel references so they fail
@@ -65,14 +72,15 @@ verifier database roles. SQL does not verify
 Ed25519: those endpoints validate the canonical envelopes before calling the
 database. The verifier endpoints also have database-backed distributed
 fixed-minute defensive ceilings behind their instance-local prefilters.
-They remain inert prerequisites, not production integration: there is no deployed verifier
-credential/JWT, production credential provisioning or rotation path,
-production edge/WAF/rate-budget policy, dispatch cancellation enforcement,
+They remain inert prerequisites, not production integration. Still absent
+are a deployed verifier credential/JWT, production credential provisioning or
+rotation, a reviewed production edge/WAF/rate-budget policy, an actual
+dispatcher service, the immediately-before-execution recheck,
 recovery/offboarding beyond administrative withdrawal, production
-per-capability parameter schemas or validation, dispatch service, device executor, native adapter, production
-operation schema, production migration or permission to change a client
-device. These tables, RPCs and endpoint implementations do not authorize or
-perform any client change.
+per-capability parameter schemas or validation, a device executor, a native
+adapter, production operation schemas, production migration and permission to
+change a client device. These tables, RPCs and endpoint implementations do not
+authorize or perform any client change.
 
 ## What it shows
 

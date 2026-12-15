@@ -54,10 +54,17 @@ Current database boundary, still inert:
   preserves the first cancellation actor/timestamp, refuses cancellation after
   a terminal outcome, does not claim device stop or rollback, and leaves
   truthful later terminal receipt evidence admissible.
+- a separate no-login dispatcher principal can atomically record one
+  first-dispatch claim after revalidating the current authority chain.
+  `claimed`/`already_claimed` make lost-response retries exact, cancellation,
+  pause, revocation, expiry, signer revocation or any receipt outcome refuses
+  a new claim, and partial/unknown outcomes fail closed rather than being
+  automatically retried. The claim is only a database reservation, not network
+  dispatch or device execution.
 
 Disposable PostgreSQL 18 validation passed the complete migration chain, the
-final managed-authority tests, and an eight-session one-use invitation race
-plus a concurrent grant revocation/plan-creation race. This is not production
+final managed-authority tests, and multi-session invitation, authority,
+cancellation and first-dispatch claim races. This is not production
 integration evidence and does not authorize managed execution.
 
 ## Remaining production blockers
@@ -88,12 +95,13 @@ Before any deployed enrollment endpoint or dispatch path:
 4. define and evidence production per-capability policy schemas; migration
    0029's immutable registry and disposable laboratory format are inert
    prerequisites, not production firewall semantics or executable authority;
-5. implement rollout budgets, protected accepted/refused audit, dispatcher
-   cancellation enforcement and unknown-outcome reconciliation before retry;
-   the inert admission, receipt and cancellation-evidence boundaries are
-   prerequisites only;
-6. recheck revocation and authority at dispatch and immediately before
-   execution;
+5. implement rollout budgets, protected accepted/refused audit, an actual
+   dispatcher service and explicit unknown-outcome reconciliation before any
+   retry; the inert admission, receipt, cancellation-evidence and first-claim
+   boundaries are prerequisites only;
+6. recheck revocation and authority immediately before execution; the first
+   claim already checks them atomically at claim time, but that is not the
+   later pre-execution recheck;
 7. pass the native firewall recovery/rollback laboratory and later release
    gates in `docs/validation/0037-sentinel-integration-handoff.md`.
 
