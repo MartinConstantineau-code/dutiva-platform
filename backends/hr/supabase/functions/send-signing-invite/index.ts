@@ -142,7 +142,7 @@ const handler = async (req: Request) => {
   let recipientQuery = admin
     .from('hr_document_recipients')
     .select(
-      'id, name, email, status, signing_token, token_expires_at, token_revoked_at, signing_order',
+      'id, name, email, status, signing_token, token_expires_at, token_revoked_at, signing_order, last_invite_sent_at, initial_invite_started_at, initial_invite_operation_key',
     )
     .eq('document_id', documentId)
     .eq('organization_id', organizationId)

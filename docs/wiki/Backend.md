@@ -68,16 +68,42 @@ and a workflow run id may be supplied only for a confirmed proposal in the same
 organization. Once the final `executed` or `failed` receipt exists, repeating
 the confirmation returns that stored outcome rather than executing again.
 
+## HR Advisor execution recovery
+
+Migration `0298_advisor_execution_recovery.sql` separates an Advisor
+execution claim from its terminal receipt. Confirmation first moves a valid
+pending proposal to `executing`; `consumed` and `failed` are terminal receipts
+that a repeated confirmation returns instead of executing again. A fresh
+execution lease answers `execution_in_progress`; after it expires, a
+compare-update leases exactly one recovery attempt while `consumed_at` keeps
+the original execution time. Database, row-conflict or invite uncertainty is
+not converted into a terminal failure merely because a response was lost.
+
+Assistant writes that create or update compliance tasks and communications go
+through `hr_row_sync_write` with the proposal id as their operation identity.
+Created rows use that same id, so exact recovery converges on one row rather
+than minting another. A row may carry `agent_proposal_id` only when the edge
+proves ownership of the still-executing proposal with a service-only token
+from `advisor_agent_execution_tokens`; members cannot type that attribution
+into the generic sync RPC. Document approval recovers a missing approval
+audit entry after the compare-written status succeeds. Signature sending
+first recovers an exact proposal-attributed envelope and recipient when the
+atomic envelope RPC committed but its response or the invite step was lost.
+
 ## HR signing-invite recovery
 
-`send-signing-invite` and the signing reminder scheduler send each initial
-invite or same-day reminder with a stable Resend `Idempotency-Key` derived
-from the recipient and exact email content. A retry after a lost provider
-response or local receipt write therefore reconciles the same provider
-operation instead of sending a second copy; a changed recipient address or
-message is a different operation. Resend retains these keys for 24 hours.
-An invite whose first send never reaches the provider remains recoverable
-by the reminder sweep after fifteen minutes, as migration 0283 defines.
+Migration `0299_signing_invite_reservation.sql` reserves the initial invite
+on the recipient row before the external provider call. A completed
+`last_invite_sent_at` receipt is authoritative: retrying the send does not
+email that recipient again, even after Resend's 24-hour idempotency retention
+expires. Within the retention window a missing completion receipt retries the
+recipient/content-bound `Idempotency-Key` stored with the reservation; a retry
+whose facts no longer match that key is `invite_unconfirmed`, as is a leftover
+older reservation. Neither is permission to send another initial invite, and
+the automatic reminder sweep excludes the unresolved recipient. A definite
+provider rejection clears the reservation; a network or uncertain failure
+leaves it. Same-day reminder mail still uses its own
+recipient/content/date-bound idempotency key.
 
 ## Press's edge functions and files
 

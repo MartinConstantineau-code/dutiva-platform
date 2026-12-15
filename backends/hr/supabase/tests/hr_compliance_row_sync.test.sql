@@ -57,6 +57,33 @@ select pg_temp.eq((select status from public.compliance_tasks where id='00000000
 select pg_temp.refused('update public.compliance_tasks set status=''blocked'' where id=''00000000-0000-4000-8000-00000000b111''', '42501');
 select pg_temp.refused('delete from public.compliance_tasks where id=''00000000-0000-4000-8000-00000000b111''', '42501');
 
+-- Assistant attribution requires the service-only execution proof for the
+-- exact claimed proposal; a member cannot type the proposal id alone.
+set local role service_role;
+insert into public.advisor_agent_proposals(
+  id,organization_id,requested_by_user_id,tool_id,action_kind,payload,payload_digest,authorization_revision,
+  status,consumed_at,consumed_by_user_id,execution_started_at,execution_lease_at
+) values (
+  '00000000-0000-4000-8000-00000000b201','00000000-0000-4000-8000-00000000b010',
+  '00000000-0000-4000-8000-00000000b001','tasks.create','record','{"title":"Assistant task"}',
+  repeat('a',64),repeat('b',64),'executing',now(),
+  '00000000-0000-4000-8000-00000000b001',now(),now()
+);
+insert into public.advisor_agent_execution_tokens(
+  proposal_id,organization_id,user_id,token
+) values (
+  '00000000-0000-4000-8000-00000000b201','00000000-0000-4000-8000-00000000b010',
+  '00000000-0000-4000-8000-00000000b001','00000000-0000-4000-8000-00000000b202'
+);
+set local role authenticated;
+select pg_temp.refused('select public.hr_row_sync_write(''00000000-0000-4000-8000-00000000b203'', ''compliance_tasks'', ''00000000-0000-4000-8000-00000000b204'', ''00000000-0000-4000-8000-00000000b010'', null, ''{"title":"Forged","agent_proposal_id":"00000000-0000-4000-8000-00000000b201"}''::jsonb)', 'bad_sync_write');
+select pg_temp.refused('select public.hr_row_sync_write(''00000000-0000-4000-8000-00000000b205'', ''compliance_tasks'', ''00000000-0000-4000-8000-00000000b206'', ''00000000-0000-4000-8000-00000000b010'', null, ''{"title":"Forged","agent_proposal_id":"00000000-0000-4000-8000-00000000b201","_execution_token":"00000000-0000-4000-8000-00000000b299"}''::jsonb)', 'bad_sync_write');
+select public.hr_row_sync_write(
+ '00000000-0000-4000-8000-00000000b207','compliance_tasks','00000000-0000-4000-8000-00000000b201',
+ '00000000-0000-4000-8000-00000000b010',null,
+ '{"title":"Assistant task","status":"open","agent_proposal_id":"00000000-0000-4000-8000-00000000b201","_execution_token":"00000000-0000-4000-8000-00000000b202"}'::jsonb) as assistant_task \gset
+select pg_temp.eq((select agent_proposal_id::text from public.compliance_tasks where id='00000000-0000-4000-8000-00000000b201'), '00000000-0000-4000-8000-00000000b201', 'assistant execution proof writes exact attribution');
+
 -- A finding uses the same admission boundary and rejects cross-organization replay.
 select public.hr_row_sync_write(
  '00000000-0000-4000-8000-00000000b104','compliance_findings','00000000-0000-4000-8000-00000000b112',

@@ -101,6 +101,8 @@ declare
   v_assignments text;
   v_result jsonb;
   v_legal_hold boolean;
+  v_agent_proposal uuid;
+  v_execution_token uuid;
 begin
   v_user := auth.uid();
   if v_user is null then
@@ -173,7 +175,7 @@ begin
   elsif p_table = 'compliance_tasks' then
     v_allowed := array[
       'title','description','jurisdiction','category','priority','status','assigned_to',
-      'document_id','due_at','completed_at','metadata'
+      'document_id','due_at','completed_at','metadata','agent_proposal_id'
     ];
   elsif p_table = 'compliance_findings' then
     v_allowed := array[
@@ -225,13 +227,41 @@ begin
     v_allowed := array['name','kind','status','owner','review_date','note'];
   else
     v_allowed := array[
-      'title','audience','channel','status','scheduled_for','sent_on','template_tid','note'
+      'title','audience','channel','status','scheduled_for','sent_on','template_tid','note','agent_proposal_id'
     ];
+  end if;
+
+  /* A member cannot type assistant attribution into the generic sync RPC.
+     The execution edge proves it owns the claimed proposal with a
+     service-only token, and the proposal must still be executing for the
+     matching tool family. The proof itself is never stored in the row. */
+  if p_body ? 'agent_proposal_id' then
+    if p_table not in ('compliance_tasks', 'hr_communications')
+       or coalesce(p_body ->> 'agent_proposal_id', '') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+       or coalesce(p_body ->> '_execution_token', '') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+      raise exception 'bad_sync_write' using errcode = '22023';
+    end if;
+    v_agent_proposal := (p_body ->> 'agent_proposal_id')::uuid;
+    v_execution_token := (p_body ->> '_execution_token')::uuid;
+    if not exists (
+      select 1
+        from public.advisor_agent_execution_tokens et
+        join public.advisor_agent_proposals ap on ap.id = et.proposal_id
+       where et.proposal_id = v_agent_proposal
+         and et.token = v_execution_token
+         and et.organization_id = p_organization_id
+         and et.user_id = v_user
+         and ap.status = 'executing'
+         and ((p_table = 'compliance_tasks' and ap.tool_id in ('tasks.create', 'tasks.complete'))
+           or (p_table = 'hr_communications' and ap.tool_id in ('communications.log', 'communications.mark_sent')))
+    ) then
+      raise exception 'bad_sync_write' using errcode = '22023';
+    end if;
   end if;
 
   -- Server-owned and server-attribution fields never come from the client.
   v_body := p_body - 'id' - 'organization_id' - 'sync_revision' - 'created_at'
-    - 'updated_at' - '_op_id';
+    - 'updated_at' - '_op_id' - '_execution_token';
   v_body := jsonb_set(v_body, '{id}', to_jsonb(p_row_id), true);
   if p_table <> 'organizations' then
     v_body := jsonb_set(v_body, '{organization_id}', to_jsonb(p_organization_id), true);

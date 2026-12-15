@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { proposalAccessError } from '../_shared/proposalAccess.ts'
+import {
+  executionFailureHttpStatus,
+  executionLeaseInProgress,
+  transientExecutionFailure,
+} from '../_shared/advisorExecution.ts'
 
 const base = {
   requested_by_user_id: 'user',
@@ -12,6 +17,10 @@ const now = new Date('2026-12-08T00:00:00Z').getTime()
 describe('proposal execution access boundary', () => {
   it('accepts only the bound actor, pending state, unexpired proposal and exact digest', () => {
     expect(proposalAccessError(base, 'user', 'digest', now)).toBeNull()
+  })
+
+  it('does not strand a claimed execution as permanently replayed before its receipt exists', () => {
+    expect(proposalAccessError({ ...base, status: 'executing' }, 'user', 'digest', now)).toBeNull()
   })
 
   it('refuses another actor, replay, withdrawal, expiry and an altered payload', () => {
@@ -29,5 +38,23 @@ describe('proposal execution access boundary', () => {
       proposalAccessError({ ...base, expires_at: '2026-12-01T00:00:00Z' }, 'user', 'digest', now),
     ).toBe('stale_authority')
     expect(proposalAccessError(base, 'user', 'altered', now)).toBe('payload_mismatch')
+  })
+})
+
+describe('proposal execution recovery decisions', () => {
+  it('treats a fresh execution lease as in progress and an expired or absent lease as recoverable', () => {
+    expect(executionLeaseInProgress('2026-12-14T23:59:00Z', Date.parse('2026-12-15T00:00:00Z')))
+      .toBe(true)
+    expect(executionLeaseInProgress('2026-12-14T23:54:00Z', Date.parse('2026-12-15T00:00:00Z')))
+      .toBe(false)
+    expect(executionLeaseInProgress(null, Date.parse('2026-12-15T00:00:00Z'))).toBe(false)
+  })
+
+  it('keeps uncertain external or database effects recoverable instead of writing a terminal failure', () => {
+    expect(transientExecutionFailure('invite_failed')).toBe(true)
+    expect(transientExecutionFailure('write_failed')).toBe(true)
+    expect(transientExecutionFailure('key_conflict')).toBe(false)
+    expect(executionFailureHttpStatus('invite_failed', true)).toBe(502)
+    expect(executionFailureHttpStatus('key_conflict', false)).toBe(409)
   })
 })

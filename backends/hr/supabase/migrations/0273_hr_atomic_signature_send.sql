@@ -66,7 +66,7 @@ begin
     raise exception 'bad_status' using errcode = 'P0001';
   end if;
   /* The audit may name only the exact server-filed proposal for this
-     document in this organization. The execution edge has already consumed
+     document in this organization. The execution edge has already claimed
      that row; this check stops the authenticated RPC becoming a way to
      attribute a manual send to an unrelated assistant action. */
   if p_agent_proposal_id is not null and not exists (
