@@ -28,7 +28,8 @@ begin
 end $$;
 
 -- Runs `sql` as the CALLER (invoker — the point of the test). Passes when
--- it raises and `errcode` is null or matches the SQLSTATE.
+-- it raises and `errcode` is null, matches the SQLSTATE, or matches the
+-- message of a domain error raised with `raise exception` (those use P0001).
 grant usage on schema rlstest to public;
 grant execute on all functions in schema rlstest to public;
 
@@ -42,7 +43,7 @@ begin
     perform rlstest.expect(p_label, p_errcode is null, 'no error raised');
   exception when others then
     get stacked diagnostics state = returned_sqlstate, msg = message_text;
-    perform rlstest.expect(p_label, p_errcode is null or state = p_errcode,
+    perform rlstest.expect(p_label, p_errcode is null or state = p_errcode or msg = p_errcode,
       format('%s: %s', state, msg));
   end;
 end $$;

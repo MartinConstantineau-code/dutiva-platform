@@ -171,4 +171,20 @@ select rlstest.expect_err(
 );
 reset role;
 
+do $$
+declare failed int;
+begin
+  select count(*) into failed from rlstest.results
+   where not pass and (
+      label like 'direct charter%' or label like 'charter draft%'
+      or label like 'stale charter%' or label like 'a reused charter%'
+      or label like 'charter update%' or label like 'current charter%'
+      or label like 'charter discard%' or label like 'charter sync%'
+      or label like 'client charter%'
+   );
+  if failed > 0 then
+    raise exception 'charter draft sync tests failed: %', failed;
+  end if;
+end $$;
+
 do $$ begin raise notice 'charter_draft_sync: all assertions passed'; end $$;

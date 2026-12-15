@@ -138,14 +138,6 @@ export async function signCharter(
       409,
     );
   }
-  if (plan.supersedes) {
-    const { error } = await sb
-      .from("invest_charters")
-      .update({ status: "superseded" })
-      .eq("id", plan.supersedes)
-      .eq("user_id", userId);
-    if (error) return json({ error: "write_failed" }, 500);
-  }
   const e = evaluateCharter({
     body: draft.body,
     positions: exactL.positions,
@@ -156,35 +148,35 @@ export async function signCharter(
     overrides,
     now,
   });
-  const { error } = await sb
-    .from("invest_charters")
-    .update({
-      ...(review ? { body: draft.body } : {}),
-      status: "signed",
-      version: plan.version,
-      rules_pack: RULES_PACK.version,
-      change_reason: String(body.reason ?? "").trim() || null,
-      signed_at: now.toISOString(),
-      signed_name: String(body.name ?? "").trim(),
-      stress_edit: plan.stressEdit,
-      effective_at: plan.effectiveAt,
-      eval_state: plan.stressEdit ? null : e.state,
-      eval_detail: plan.stressEdit ? null : e,
-      last_evaluated_at: plan.stressEdit ? null : now.toISOString(),
-    })
-    .eq("id", draft.id)
-    .eq("user_id", userId);
-  if (error) return json({ error: "write_failed" }, 500);
-  if (review?.ok) {
-    const { error: logErr } = await sb.from("invest_decisions").insert({
-      user_id: userId,
-      kind: "review",
-      charter_id: draft.id,
-      what: `Annual review — version ${plan.version}`,
-      why: String(body.reason ?? "").trim(),
-      payload: { results: review.results },
-    });
-    if (logErr) return json({ ok: true, version: plan.version, warning: "review_not_logged" });
+  if (!draft.syncRevision) return json({ error: "sync_conflict" }, 409);
+  /* Superseding, signing and the review log commit in one database
+     transaction. The base revision makes a draft saved after this read a
+     conflict instead of overwrite authority; the same advisory lock as
+     draft admission serializes whichever write wins. */
+  const { error } = await sb.rpc("invest_charter_sign_commit", {
+    p_user_id: userId,
+    p_draft_id: draft.id,
+    p_base_revision: Number(draft.syncRevision),
+    p_body: draft.body,
+    p_version: plan.version,
+    p_rules_pack: RULES_PACK.version,
+    p_change_reason: String(body.reason ?? "").trim() || null,
+    p_signed_at: now.toISOString(),
+    p_signed_name: String(body.name ?? "").trim(),
+    p_stress_edit: plan.stressEdit,
+    p_effective_at: plan.effectiveAt,
+    p_eval_state: plan.stressEdit ? null : e.state,
+    p_eval_detail: plan.stressEdit ? null : e,
+    p_last_evaluated_at: plan.stressEdit ? null : now.toISOString(),
+    p_supersedes: plan.supersedes,
+    p_review_what: review?.ok ? `Annual review — version ${plan.version}` : null,
+    p_review_why: review?.ok ? String(body.reason ?? "").trim() : null,
+    p_review_payload: review?.ok ? { results: review.results } : null,
+  });
+  if (error) {
+    const detail = `${error.message ?? ""} ${error.details ?? ""}`;
+    if (detail.includes("sync_conflict")) return json({ error: "sync_conflict" }, 409);
+    return json({ error: "write_failed" }, 500);
   }
   return json({
     ok: true,

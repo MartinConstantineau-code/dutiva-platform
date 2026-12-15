@@ -200,6 +200,15 @@ still unresolved. Receipt rows are server-internal state
 and are erased with the account; their broader retention/data-minimization
 period remains the recorded founder privacy decision for sync receipts.
 
+Draft signing uses the same lifecycle ordering boundary. `invest-bot` computes
+the signing verdict, then the service-only `invest_charter_sign_commit` RPC
+checks the draft revision it read under the same advisory lock as draft
+compare-writes. A newer save or discard therefore becomes `sync_conflict`
+rather than being overwritten by an older signing read, and the prior-version
+supersede, signed row and review decision commit atomically. This closes the
+signing/draft lifecycle race; it does not yet make a lost sign response a
+durable client-visible exact retry.
+
 ## Careers candidate-owned rows
 
 Careers' candidate-owned mutable rows (`candidate_profiles`,

@@ -61,6 +61,7 @@ export function mapCharter(r: Record<string, unknown>): InvestCharter {
     userId: String(r.user_id),
     version: Number(r.version ?? 0),
     status: (r.status as InvestCharter["status"]) ?? "draft",
+    syncRevision: s(r.sync_revision),
     body: normalizeBody(r.body),
     rulesPack: String(r.rules_pack ?? ""),
     changeReason: s(r.change_reason),

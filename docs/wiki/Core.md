@@ -1263,6 +1263,16 @@ not a merge and does not reapply the discarded edits. Comparing or
 reapplying those edits remains the unresolved conflict-resolution
 workstream.
 
+Signing the draft is a server compare-commit too. `invest-bot` still
+re-lints and computes the verdict, but it no longer writes the supersede,
+signing update and review log as separate direct PostgREST mutations. It
+calls the service-only `invest_charter_sign_commit` RPC with the draft
+revision it read; the RPC takes the same draft-lifecycle advisory lock,
+fails a stale or missing draft as `sync_conflict`, and commits the
+superseded prior version, signed draft and review decision in one
+transaction. A lost sign response still has no durable client-visible
+receipt; that retry boundary remains unresolved.
+
 `Core::tally_interview` sends a chat turn with `mode: "interview"` and
 the article (`a1` to `a10`): only on Dutiva's server, only with a
 draft, the draft sent first so Tally reads what was typed.

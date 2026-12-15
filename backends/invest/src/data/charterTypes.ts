@@ -314,6 +314,8 @@ export interface InvestCharter {
   userId: string;
   version: number;
   status: CharterStatus;
+  /** Server-owned mutable-draft admission revision, when the row has one. */
+  syncRevision?: string | null;
   body: CharterBody;
   rulesPack: string;
   /** What changed and why — required from v2 on (A10.3). */

@@ -163,6 +163,10 @@ try {
   // closed to direct member mutation.
   psql(join(testsDir, "charter_draft_sync_test.sql"));
 
+  // 7d. Signing that draft is serialized with saves and commits its
+  // supersede/sign/review lifecycle atomically.
+  psql(join(testsDir, "charter_sign_commit_test.sql"));
+
   // 8. Atomic erasure removes the auth identity and every member-keyed row,
   // leaves a minimal storage-cleanup receipt, and refuses unknown user_id
   // schema drift rather than producing a partial delete.
