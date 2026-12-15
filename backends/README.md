@@ -20,7 +20,7 @@ Each product keeps its original `supabase/migrations`, `functions`, `tests`, con
 
 `backends/` is now the deployed backend source of truth. Legacy repositories remain historical backend evidence and, for HR/Wellness/Invest, still supply their public React site or fact-sheet inputs to `tool/deploy_web.sh`; they are not where backend fixes are made. Do not archive or delete source repositories until those remaining frontend/content dependencies and preservation decisions are explicitly resolved.
 
-The importer remains useful for audit/re-verification of the original transfer, not for ordinary backend development. It reads tracked Git objects only, checks the pins, path boundaries, expected file counts, conflicting destinations and executable bits, and never overwrites a file or deploys:
+The importer remains useful for audit/re-verification of the original transfer, not for ordinary backend development. `tool/verify_backend_blobs.py` likewise verifies the immutable transferred tree at its recorded verification revision (`9374cab5263917857af683e1122b9f9c7a6ee495`); it is not a freeze on the living backend source. Post-cutover changes intentionally add or modify backend files and are verified by the product SQL/Deno/runtime gates, not by continued byte parity with the import. The importer reads tracked Git objects only, checks the pins, path boundaries, expected file counts, conflicting destinations and executable bits, and never overwrites a file or deploys:
 
 ```sh
 python3 tool/import_backends.py --source-root ../backend-checkouts --verify
