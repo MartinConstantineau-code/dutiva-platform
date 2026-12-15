@@ -18,3 +18,8 @@ verify_jwt = false
 # signature; no member JWT is part of that evidence boundary.
 [functions.sentinel-managed-receipt]
 verify_jwt = false
+
+# Device enrollment uses the one-use invitation token plus proof of possession
+# of the enrolled device key; no member JWT is part of that boundary.
+[functions.sentinel-managed-enrollment]
+verify_jwt = false

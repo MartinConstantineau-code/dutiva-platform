@@ -15,6 +15,17 @@ test('proof binds exact raw public key and returns only digests and public mater
   const f=await fixture();
   assert.deepEqual(await verifyEnrollmentProof(scope,f.token,f.pub,f.sig),{keyFingerprint:hash(f.pub),publicKeyHex:Buffer.from(f.pub).toString('hex'),tokenDigest:hash(f.token)});
 });
+test('fixed cross-runtime proof vector',async()=>{
+  const fixedPublic=Buffer.from('0b513ad9b4924015ca0902ed079044d3ac5dbec2306f06948c10da8eb6e39f2d','hex');
+  const fixedSignature=Buffer.from('053b9740b6129afa30a1d41191e21cbd5c6f477bdbf0cfc2be82c15b1eff3f56ef771dce5eb3ee295047cec4dc29f3af7a1539b97b963104ca1f6f576dfee908','hex');
+  const fixedToken='a'.repeat(64);
+  assert.deepEqual(await verifyEnrollmentProof(scope,fixedToken,new Uint8Array(fixedPublic),new Uint8Array(fixedSignature)),{
+    keyFingerprint:'ed23d853125a3acff2782dddf84e018ebc85942ebf328ff1287202a479964207',
+    publicKeyHex:fixedPublic.toString('hex'),
+    tokenDigest:'ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb',
+  });
+  assert.equal(hash(enrollmentMessage(scope,'ed23d853125a3acff2782dddf84e018ebc85942ebf328ff1287202a479964207','ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb')),'e4b814332ed8cde8612e912a7d50a8f28abe6fc29b9ffa6e2a085cc57366a7e8');
+});
 test('tenant, asset and invitation substitutions fail',async()=>{
   const f=await fixture();
   for(const field of Object.keys(scope)) assert.equal(await verifyEnrollmentProof({...scope,[field]:'00000000-0000-0000-0000-000000000009'},f.token,f.pub,f.sig),null);

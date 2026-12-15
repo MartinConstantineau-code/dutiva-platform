@@ -122,10 +122,11 @@ export async function verifierRpc(
 
 export function verifierRestConfig(
   deps: ManagedVerifierDeps,
+  jwtEnv = 'SENTINEL_COMMAND_VERIFIER_JWT',
 ): { restUrl: string; jwt: string } | null {
   const base = deps.env('SUPABASE_REST_URL') ??
     (deps.env('SUPABASE_URL') ? `${deps.env('SUPABASE_URL')!.replace(/\/+$/, '')}/rest/v1` : '')
-  const jwt = deps.env('SENTINEL_COMMAND_VERIFIER_JWT') ?? ''
+  const jwt = deps.env(jwtEnv) ?? ''
   if (!base || !jwt) return null
   return { restUrl: base, jwt }
 }

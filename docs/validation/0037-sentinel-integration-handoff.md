@@ -229,6 +229,50 @@ admission only. No production deployment, distributed public-edge rate limit,
 device provisioning, dispatch service, executor, native adapter, production
 migration or permission to change a device exists.
 
+### 2026-12-16 trusted enrollment-verification prerequisite update
+
+Before the database fix, a reproduced lost-response enrollment retry returned
+`retry_lost: true`: the first consumption created enrollment
+`4228fdfc-47cc-4d63-a57e-0faff57894e5`, while the exact retry returned no
+identity because the one-use invitation was already consumed. Migration 0026
+now binds every new enrollment to the exact `(organization, asset,
+invitation)` that created it, keeps exact retry reconciliation ahead of
+new-fact currency checks, and creates the no-login
+`sentinel_enrollment_verifier` database role. That role can call only the
+proof-bearing consumption RPC; it has no invitation/enrollment table
+privileges, cannot create invitations, and is separate from the command
+verifier. Disposable PostgreSQL 18 final-state tests pass exact retry,
+conflicting-key refusal, invitation binding, and exact reconciliation after
+expiry, asset archival, issuer offboarding or organization-deletion marking,
+plus role/schema privileges.
+
+`sentinel-managed-enrollment` now implements the non-deployed reference
+enrollment endpoint. It accepts only the exact V2 transport fields
+`organization`, `asset`, `invitation`, `token`, `publicKeyHex` and
+`signatureHex`; bounds request/RPC bytes; applies a configured positive
+`SENTINEL_ENROLLMENT_RATE_LIMIT_PER_MINUTE` instance-local ceiling; validates
+lowercase UUID/hex carriers; verifies the canonical
+`DUTIVA-SENTINEL-ENROLLMENT-V2` Ed25519 proof over the exact tenant, asset,
+invitation, rehashed key fingerprint and SHA-256 token digest; then consumes
+through `SENTINEL_ENROLLMENT_VERIFIER_JWT`. It stores no private key and logs
+no token or digest. Enrollment remains inert identity material: it grants no
+execution, data access, device control or production connectivity.
+
+Live disposable validation ran the actual Deno HTTP endpoint against
+PostgreSQL 18/PostgREST 14.1. A real administrator-issued invitation enrolled
+a device key with `200`; four concurrent exact retries returned the same
+enrollment; a substituted token and a conflicting device key returned `422`;
+the exact retry still reconciled after invitation expiry; exactly one
+enrollment row stored the exact public key, fingerprint and invitation id.
+The first live run exposed that the new verifier role lacked
+`USAGE` on `sentinel_private` (`403 permission denied for schema
+sentinel_private`); migration 0026 was corrected and the final-state privilege
+regression now covers it. Node and Deno share one fixed seed-12 cross-runtime
+proof vector. This is not production endpoint evidence: TLS termination,
+deployment configuration, credential provisioning/rotation, distributed
+public-edge rate limiting, device provisioning/renewal/offboarding, dispatch,
+execution and production migration remain absent. It was not deployed.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -246,13 +290,14 @@ reconciled to one stored receipt.
 Before the signer trust-anchor follow-up above, this boundary had no
 signature-verification endpoint, canonical command envelope implementation,
 tenant-scoped signer registry or dedicated scoped principal. At that point the
-endpoint was absent; the canonical verifier library, registry and no-login
-database principal now exist only as inert prerequisites, as do the canonical receipt
-verifier library, internal command-admission endpoint and device receipt
-endpoint implementations. There is still no deployed verifier credential/JWT,
-dispatch service, device executor, native adapter, production migration or
-permission to change a client device. SQL cannot verify either Ed25519
-signature itself.
+endpoint was absent. The canonical verifier libraries, signer registry,
+no-login database principals, internal command-admission endpoint, device
+receipt endpoint, tenant-bound enrollment verifier endpoint and dedicated
+enrollment database principal now exist only as inert prerequisites. There is
+still no deployed
+verifier credential/JWT, dispatch service, device executor, native adapter,
+production migration or permission to change a client device. SQL cannot
+verify either Ed25519 signature itself.
 
 ## 2026-12-15 native firewall laboratory update
 
@@ -327,13 +372,15 @@ across incompatible key or proof formats.
 
 The following are blockers, not future optional polish:
 
-1. Implement bounded enrollment HTTP parsing, TLS, rate limits, verified
-   client/asset ownership, proof-of-possession and a dedicated database
-   principal. Wire the V2 proof/service candidate into actual Deno
-   dependencies and test against PostgreSQL. The broad service role already
-   has no proof-trusting consumption grant; keep it that way and grant only
-   the dedicated principal. Keep private keys on the device; support renewal,
-   rotation, cancellation and offboarding.
+1. The source-tree enrollment endpoint now has bounded parsing, exact V2
+   proof verification, an instance-local ceiling and a dedicated database
+   principal validated against disposable PostgreSQL/PostgREST. Before any
+   real deployment still required: verified TLS transport and deployment
+   configuration, production credential provisioning/rotation, distributed
+   public-edge rate limiting, device provisioning identity, renewal, rotation,
+   cancellation, recovery and offboarding. The broad service role has no
+   proof-trusting consumption grant; keep it that way. Keep private keys on
+   the device.
 2. Persist immutable policy versions and actual typed operation
    parameters. Derive policy authority from current server state rather
    than a caller-supplied number or digest. Check administrator or
@@ -353,8 +400,9 @@ The following are blockers, not future optional polish:
 4. Establish scoped release trust, production service identity, distributed
    rate limiting, credential rotation and secure transport. The tenant-scoped
    signer registry, canonical command/receipt verifier libraries, internal
-   command-admission endpoint and device receipt endpoint now exist only as
-   inert prerequisites; freshness and SQL replay detection are implemented,
+   command-admission endpoint, device receipt endpoint and enrollment endpoint
+   now exist only as inert prerequisites; freshness and SQL replay detection
+   are implemented,
    while production credential custody is not. Keep audit
    metadata minimal; do not store secrets. Establish retention/export with
    tenant isolation and tamper-evident records independent of estate

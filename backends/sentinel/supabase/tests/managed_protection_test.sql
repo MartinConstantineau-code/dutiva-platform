@@ -42,6 +42,18 @@ select pg_temp.eq(has_function_privilege('authenticated',
 select pg_temp.eq(has_function_privilege('service_role',
   'public.sentinel_managed_consume_invite(uuid,uuid,uuid,text,text)','execute'), false,
   'the broad service role cannot consume proof-bearing invitations');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_managed_consume_invite(uuid,uuid,uuid,text,text)','execute'), true,
+  'the dedicated enrollment verifier can consume proof-bearing invitations');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_managed_consume_invite(uuid,uuid,uuid,text,text)','execute'), false,
+  'the command verifier cannot consume proof-bearing invitations');
+select pg_temp.eq(has_table_privilege('sentinel_enrollment_verifier','public.sentinel_managed_invitations','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the enrollment verifier has no invitation table privileges');
+select pg_temp.eq(has_table_privilege('sentinel_enrollment_verifier','public.sentinel_managed_enrollments','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the enrollment verifier has no enrollment table privileges');
+select pg_temp.eq(has_schema_privilege('sentinel_enrollment_verifier','sentinel_private','USAGE'),
+  true, 'the enrollment verifier can reach its wrapped private implementation');
 select pg_temp.eq(has_function_privilege('authenticated',
   'public.sentinel_managed_set_execution_paused(uuid,boolean)','execute'), true,
   'an authenticated admin may use the managed execution emergency stop');
@@ -115,7 +127,36 @@ select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host',:'mana
 select public.sentinel_managed_consume_invite(:'maple',:'host',:'managed_invitation',
   :'managed_token_digest',repeat('a',64)) as managed_enrollment \gset
 select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host',:'managed_invitation',
-  :'managed_token_digest',repeat('a',64)), null::uuid, 'an invitation cannot be replayed');
+  :'managed_token_digest',repeat('a',64)), :'managed_enrollment'::uuid,
+  'an exact enrollment retry reconciles after a lost response');
+select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host',:'managed_invitation',
+  :'managed_token_digest',repeat('b',64)), null::uuid,
+  'the same invitation cannot enroll a conflicting key');
+select pg_temp.eq((select invitation_id from public.sentinel_managed_enrollments where id=:'managed_enrollment'),
+  :'managed_invitation'::uuid, 'the enrollment is bound to its consumed invitation');
+update public.sentinel_managed_invitations
+  set created_at=now()-interval '20 minutes', expires_at=now()-interval '10 minutes'
+  where id=:'managed_invitation';
+select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host',:'managed_invitation',
+  :'managed_token_digest',repeat('a',64)), :'managed_enrollment'::uuid,
+  'an exact enrollment retry reconciles even after invitation expiry');
+update public.sentinel_assets set archived_at=now() where organization_id=:'maple' and id=:'host';
+select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host',:'managed_invitation',
+  :'managed_token_digest',repeat('a',64)), :'managed_enrollment'::uuid,
+  'an exact enrollment retry reconciles even after asset archival');
+update public.sentinel_assets set archived_at=null where organization_id=:'maple' and id=:'host';
+update public.organization_members set role='member'
+  where organization_id=:'maple' and user_id=:'ada';
+select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host',:'managed_invitation',
+  :'managed_token_digest',repeat('a',64)), :'managed_enrollment'::uuid,
+  'an exact enrollment retry reconciles even after issuer offboarding');
+update public.organization_members set role='owner'
+  where organization_id=:'maple' and user_id=:'ada';
+update public.organizations set deletion_requested_at=now() where id=:'maple';
+select pg_temp.eq(public.sentinel_managed_consume_invite(:'maple',:'host',:'managed_invitation',
+  :'managed_token_digest',repeat('a',64)), :'managed_enrollment'::uuid,
+  'an exact enrollment retry reconciles even after organization deletion begins');
+update public.organizations set deletion_requested_at=null where id=:'maple';
 select pg_temp.eq((select public_key_hex from public.sentinel_managed_enrollments where id=:'managed_enrollment'),
   repeat('a',64), 'the enrollment stores only the public key');
 select pg_temp.eq((select key_fingerprint from public.sentinel_managed_enrollments where id=:'managed_enrollment'),

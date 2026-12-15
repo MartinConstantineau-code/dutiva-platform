@@ -37,9 +37,9 @@ test('database failure and malformed success never leak details',async()=>{
     assert.deepEqual(await enrollDevice(f,rpc),{status:'unavailable'});
   }
 });
-test('same proof may be retried but only database consumption decides outcome',async()=>{
+test('an exact retry reconciles through database consumption after a lost response',async()=>{
   const f=await fixture(); let consumed=false;
-  const rpc=async()=>{if(consumed)return {data:null,error:null}; consumed=true;return {data:enrollment,error:null};};
+  const rpc=async()=>{if(consumed)return {data:enrollment,error:null}; consumed=true;return {data:enrollment,error:null};};
   assert.deepEqual(await enrollDevice(f,rpc),{status:'enrolled',enrollment});
-  assert.deepEqual(await enrollDevice(f,rpc),{status:'refused'});
+  assert.deepEqual(await enrollDevice(f,rpc),{status:'enrolled',enrollment});
 });

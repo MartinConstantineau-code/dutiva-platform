@@ -14,7 +14,8 @@ Current database boundary, still inert:
 - administrator-created ten-minute enrollment invitations persist only a
   SHA-256 token digest;
 - consumption stores a device Ed25519 public key and its bound fingerprint,
-  never private key material;
+  never private key material, binds the enrollment to its exact invitation and
+  reconciles exact retries without making the invitation reusable;
 - authenticated owners/admins issue and revoke individual grants;
 - the grantee creates exact digest-bound plans, while authenticated owners or
   admins approve and withdraw them;
@@ -31,20 +32,25 @@ integration evidence and does not authorize managed execution.
 
 ## Remaining production blockers
 
-The JavaScript files in this directory remain a staged service boundary, not a
-networked endpoint. `managed_enrollment_proof.mjs` verifies the V2 Ed25519
-proof over the exact organization, asset, invitation, key fingerprint and
-invitation-token digest. `managed_enrollment_service.mjs` binds that verified
-proof to the consumption RPC arguments and returns generic refusal or
+The JavaScript files in this directory remain reference fixtures, not the
+endpoint implementation. `managed_enrollment_proof.mjs` verifies the V2
+Ed25519 proof over the exact organization, asset, invitation, key fingerprint
+and invitation-token digest. `managed_enrollment_service.mjs` binds that
+verified proof to the consumption RPC arguments and returns generic refusal or
 unavailable results without logging secrets. Their injected-RPC tests are
-fixtures only.
+fixtures only. The actual non-deployed Deno endpoint is
+`backends/sentinel/supabase/functions/sentinel-managed-enrollment` with exact
+retry consumption in migration 0026 and the dedicated no-login
+`sentinel_enrollment_verifier` role.
 
-Before any real enrollment endpoint or dispatch path:
+Before any deployed enrollment endpoint or dispatch path:
 
-1. enforce TLS, bounded request parsing and rate limits;
-2. introduce a dedicated scoped database principal for proof-trusting
-   consumption; the broad service role already has no consumption grant;
-3. verify client/asset ownership and implement key renewal, rotation,
+1. verify TLS termination/deployment configuration and distributed public-edge
+   rate limits; the endpoint has only bounded parsing and an instance-local
+   ceiling;
+2. provision and rotate the dedicated verifier JWT/credential; the broad
+   service role already has no consumption grant;
+3. implement device provisioning identity, key renewal, rotation,
    cancellation, recovery and offboarding;
 4. replace caller-supplied policy numbers/digests with immutable server-known
    policy versions and typed operation parameters;
@@ -56,7 +62,7 @@ Before any real enrollment endpoint or dispatch path:
 7. pass the native firewall recovery/rollback laboratory and later release
    gates in `docs/validation/0037-sentinel-integration-handoff.md`.
 
-No endpoint, signer registry, production key, device executor or live client
+No deployed endpoint, production key, device executor or live client
 change exists. Keep managed execution flags off.
 
 Local validation from the platform root:
