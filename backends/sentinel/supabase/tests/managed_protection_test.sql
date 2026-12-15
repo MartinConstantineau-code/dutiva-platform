@@ -16,8 +16,8 @@ select pg_temp.eq((select count(*)::int from pg_class c join pg_namespace n
     'sentinel_managed_approval_withdrawals','sentinel_managed_review_reservations',
     'sentinel_managed_invitations','sentinel_managed_commands',
     'sentinel_managed_command_receipts','sentinel_managed_signer_keys',
-    'sentinel_managed_verifier_rate_windows')
-  and c.relrowsecurity), 13, 'every managed table enables row security');
+    'sentinel_managed_verifier_rate_windows','sentinel_managed_enrollment_renewals')
+  and c.relrowsecurity), 14, 'every managed table enables row security');
 
 select pg_temp.eq((select count(*)::int from pg_class c join pg_namespace n
   on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'
@@ -55,6 +55,28 @@ select pg_temp.eq(has_table_privilege('sentinel_enrollment_verifier','public.sen
   false, 'the enrollment verifier has no enrollment table privileges');
 select pg_temp.eq(has_schema_privilege('sentinel_enrollment_verifier','sentinel_private','USAGE'),
   true, 'the enrollment verifier can reach its wrapped private implementation');
+select pg_temp.eq(has_table_privilege('sentinel_enrollment_verifier','public.sentinel_managed_enrollment_renewals','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the enrollment verifier has no renewal-evidence table privileges');
+select pg_temp.eq(has_table_privilege('service_role','public.sentinel_managed_enrollment_renewals','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the broad service role has no renewal-evidence table privileges');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_managed_renew_enrollment(uuid,uuid,uuid,uuid,text,text,text,timestamptz,timestamptz)','execute'), true,
+  'the enrollment verifier can use the guarded renewal boundary');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'sentinel_private.sentinel_managed_renew_enrollment(uuid,uuid,uuid,uuid,text,text,text,timestamptz,timestamptz)','execute'), true,
+  'the enrollment verifier can reach the wrapped renewal implementation');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_managed_renew_enrollment(uuid,uuid,uuid,uuid,text,text,text,timestamptz,timestamptz)','execute'), false,
+  'the command verifier cannot renew enrollments');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_managed_renew_enrollment(uuid,uuid,uuid,uuid,text,text,text,timestamptz,timestamptz)','execute'), false,
+  'the receipt verifier cannot renew enrollments');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_renew_enrollment(uuid,uuid,uuid,uuid,text,text,text,timestamptz,timestamptz)','execute'), false,
+  'a member cannot call the proof-trusting renewal boundary');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_renew_enrollment(uuid,uuid,uuid,uuid,text,text,text,timestamptz,timestamptz)','execute'), false,
+  'the broad service role cannot call the proof-trusting renewal boundary');
 select pg_temp.eq(has_function_privilege('authenticated',
   'public.sentinel_managed_create_plan(uuid,uuid,uuid,uuid,text,text,timestamptz)','execute'), true,
   'an authenticated grantee may create a parameter-bearing plan');
@@ -286,6 +308,96 @@ select pg_temp.eq((select public_key_hex from public.sentinel_managed_enrollment
 select pg_temp.eq((select key_fingerprint from public.sentinel_managed_enrollments where id=:'managed_enrollment'),
   encode(extensions.digest(decode(repeat('a',64),'hex'),'sha256'),'hex'),
   'the key fingerprint is bound to that public key');
+
+select encode(extensions.digest(decode(repeat('a',64),'hex'),'sha256'),'hex') as renewal_device_key_fingerprint \gset
+
+-- Renewal proof facts arrive here only after the verifier has validated the
+-- canonical signature. SQL still compares every fact, consumes replay identity
+-- and extends the enrollment atomically.
+select date_trunc('second',clock_timestamp()) as renewal_issued_at,
+  date_trunc('second',clock_timestamp()) + interval '240 seconds' as renewal_expires_at \gset
+select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000301',repeat('0',64),repeat('1',64),repeat('2',128),
+  :'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz), null::jsonb,
+  'a renewal for the wrong device key is refused');
+select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000301',
+  :'renewal_device_key_fingerprint',
+  repeat('1',64),repeat('2',128),:'renewal_issued_at'::timestamptz,:'renewal_issued_at'::timestamptz), null::jsonb,
+  'a renewal proof without a positive lifetime is refused');
+select date_trunc('second',clock_timestamp())+interval '60 seconds' as future_renewal_issued_at,
+  date_trunc('second',clock_timestamp())+interval '120 seconds' as future_renewal_expires_at \gset
+select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000302',
+  :'renewal_device_key_fingerprint',
+  repeat('a',64),repeat('b',128),
+  :'future_renewal_issued_at'::timestamptz,:'future_renewal_expires_at'::timestamptz), null::jsonb,
+  'a renewal proof issued in the future is refused');
+select public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000301',
+  :'renewal_device_key_fingerprint',
+  repeat('1',64),repeat('2',128),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz)
+  as managed_renewal_result \gset
+select pg_temp.eq((:'managed_renewal_result')::jsonb->>'renewal','00000000-0000-0000-0000-000000000301',
+  'a current device-key renewal is admitted');
+select pg_temp.eq((select expires_at>now()+interval '29 days' from public.sentinel_managed_enrollments
+  where id=:'managed_enrollment'), true, 'renewal extends the enrollment lifetime');
+select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000301',
+  :'renewal_device_key_fingerprint',
+  repeat('1',64),repeat('2',128),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz),
+  (:'managed_renewal_result')::jsonb, 'an exact renewal retry returns the original outcome without extending twice');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_enrollment_renewals
+  where organization_id=:'maple' and enrollment_id=:'managed_enrollment'), 1,
+  'the exact renewal retry stores one immutable fact');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_enrollment_renewals
+  where organization_id=:'maple' and enrollment_id=:'managed_enrollment'
+    and renewed_through=(select expires_at from public.sentinel_managed_enrollments where id=:'managed_enrollment')), 1,
+  'the renewal evidence and enrollment lifetime agree');
+select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000301',
+  :'renewal_device_key_fingerprint',
+  repeat('3',64),repeat('2',128),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz), null::jsonb,
+  'the same renewal identity cannot be reused with conflicting facts');
+
+select date_trunc('second',clock_timestamp())+interval '40 days' as protected_renewal_expiry \gset
+update public.sentinel_managed_enrollments set expires_at=:'protected_renewal_expiry'::timestamptz
+  where id=:'managed_enrollment';
+select public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000304',
+  :'renewal_device_key_fingerprint',
+  repeat('6',64),repeat('7',128),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz)
+  as protected_renewal_result \gset
+select pg_temp.eq(((:'protected_renewal_result')::jsonb->>'renewed_through')::timestamptz,
+  :'protected_renewal_expiry'::timestamptz,
+  'renewal never shortens a longer existing enrollment lifetime');
+select pg_temp.eq((select expires_at from public.sentinel_managed_enrollments where id=:'managed_enrollment'),
+  :'protected_renewal_expiry'::timestamptz,
+  'the longer existing enrollment lifetime remains stored');
+
+select date_trunc('second',clock_timestamp())-interval '600 seconds' as expired_renewal_issued_at,
+  date_trunc('second',clock_timestamp())-interval '300 seconds' as expired_renewal_expires_at \gset
+insert into public.sentinel_managed_enrollment_renewals
+  (organization_id,asset_id,enrollment_id,id,renewal_digest,key_fingerprint,
+   signature_hex,issued_at,proof_expires_at,renewed_through,recorded_at)
+  values (:'maple',:'host',:'managed_enrollment','00000000-0000-0000-0000-000000000305',
+    repeat('8',64),:'renewal_device_key_fingerprint',repeat('9',128),
+    :'expired_renewal_issued_at'::timestamptz,:'expired_renewal_expires_at'::timestamptz,
+    now()+interval '30 days',now()-interval '300 seconds');
+select public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000305',
+  :'renewal_device_key_fingerprint',
+  repeat('8',64),repeat('9',128),
+  :'expired_renewal_issued_at'::timestamptz,:'expired_renewal_expires_at'::timestamptz)
+  as expired_renewal_result \gset
+select pg_temp.eq((:'expired_renewal_result')::jsonb->>'renewal','00000000-0000-0000-0000-000000000305',
+  'an exact renewal retry reconciles after proof expiry');
+select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000306',
+  :'renewal_device_key_fingerprint',
+  repeat('a',64),repeat('b',128),
+  :'expired_renewal_issued_at'::timestamptz,:'expired_renewal_expires_at'::timestamptz), null::jsonb,
+  'a never-admitted expired renewal proof is refused');
 
 -- ── Authenticated grant, exact plan and approval ────────────────────────────
 
@@ -862,5 +974,18 @@ select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'post_receipt
   repeat('c',64),repeat('d',64),'partial',repeat('e',128),:'managed_key_fingerprint',
   :'late_receipted_at'::timestamptz), null::uuid,
   'a withdrawn enrollment cannot add new receipt evidence');
+reset role;
+set role sentinel_enrollment_verifier;
+select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000301',
+  :'renewal_device_key_fingerprint',
+  repeat('1',64),repeat('2',128),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz),
+  (:'managed_renewal_result')::jsonb,
+  'an already recorded renewal still reconciles after enrollment withdrawal');
+select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'managed_enrollment',
+  '00000000-0000-0000-0000-000000000302',
+  :'renewal_device_key_fingerprint',
+  repeat('4',64),repeat('5',128),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz),
+  null::jsonb, 'a withdrawn enrollment cannot renew again');
 reset role;
 select pg_temp.as_user('');

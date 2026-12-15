@@ -59,6 +59,7 @@ alter default privileges in schema public grant all on functions to anon, authen
 \ir ../migrations/0028_managed_receipt_verifier.sql
 \ir ../migrations/0029_managed_policy_definitions.sql
 \ir ../migrations/0030_verifier_rate_limits.sql
+\ir ../migrations/0031_enrollment_renewal.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin

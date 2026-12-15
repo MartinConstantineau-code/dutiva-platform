@@ -32,7 +32,10 @@ Current database boundary, still inert:
   signer trust anchors;
 - the verifier endpoints combine instance-local prefilters with database-backed
   distributed fixed-minute defensive ceilings in separate enrollment, command
-  and receipt buckets, not production rollout budgets or WAF policy.
+  and receipt buckets, not production rollout budgets or WAF policy;
+- proof-bound enrollment renewal now has immutable evidence, atomic lifetime
+  extension and exact-retry reconciliation through the enrollment verifier. It
+  is identity maintenance only, not rotation, recovery, dispatch or execution.
 
 Disposable PostgreSQL 18 validation passed the complete migration chain, the
 final managed-authority tests, and an eight-session one-use invitation race
@@ -60,8 +63,9 @@ Before any deployed enrollment endpoint or dispatch path:
    defensive ceilings, not production deployment evidence;
 2. provision and rotate the dedicated verifier JWT/credential; the broad
    service role already has no consumption grant;
-3. implement device provisioning identity, key renewal, rotation,
-   cancellation, recovery and offboarding;
+3. complete device provisioning hardening, key rotation, cancellation,
+   recovery and offboarding; proof-bound renewal is only the first validated
+   lifecycle prerequisite;
 4. define and evidence production per-capability policy schemas; migration
    0029's immutable registry and disposable laboratory format are inert
    prerequisites, not production firewall semantics or executable authority;

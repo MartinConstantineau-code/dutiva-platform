@@ -198,6 +198,31 @@ while IFS= read -r plan; do
   fi
 done < <(psql -qAtc "select id from public.sentinel_managed_plans where organization_id='$org' and grant_id='$grant'")
 
+# Eight independent sessions race one exact enrollment-renewal proof. Every
+# session must reconcile the same immutable outcome; the evidence and lifetime
+# extension are stored once.
+renewal_id=$(cat /proc/sys/kernel/random/uuid)
+renewal_digest=$(printf '%064x' 600)
+renewal_signature=$(printf '%0128x' 3)
+renewal_issued=$(psql -qAtc "select pg_catalog.date_trunc('second',now())")
+renewal_expires=$(psql -qAtc "select pg_catalog.date_trunc('second',now())+interval '240 seconds'")
+for i in 1 2 3 4 5 6 7 8; do
+  psql -qAt -c "select coalesce(public.sentinel_managed_renew_enrollment('$org','$asset','$enrollment','$renewal_id','$fingerprint','$renewal_digest','$renewal_signature','$renewal_issued','$renewal_expires')::text,'')"     >"$tmp/renewal-$i" 2>"$tmp/renewal-$i.err" &
+done
+wait
+if grep -h . "$tmp"/renewal-{1,2,3,4,5,6,7,8}.err >/dev/null 2>&1; then
+  echo "managed renewal race produced PostgreSQL errors" >&2
+  cat "$tmp"/renewal-{1,2,3,4,5,6,7,8}.err >&2
+  exit 1
+fi
+renewal_outcomes=$(cat "$tmp"/renewal-{1,2,3,4,5,6,7,8} 2>/dev/null | grep -c '"renewal"' || true)
+renewal_unique=$(cat "$tmp"/renewal-{1,2,3,4,5,6,7,8} 2>/dev/null | sort -u | grep -c '"renewal"' || true)
+renewal_rows=$(psql -qAtc "select count(*) from public.sentinel_managed_enrollment_renewals where organization_id='$org' and enrollment_id='$enrollment' and id='$renewal_id'")
+if [ "$renewal_outcomes" != "8" ] || [ "$renewal_unique" != "1" ] || [ "$renewal_rows" != "1" ]; then
+  echo "managed renewal race failed: $renewal_outcomes outcomes, $renewal_unique unique, $renewal_rows rows" >&2
+  exit 1
+fi
+
 # Eight independent sessions race the distributed enrollment ceiling for one
 # fixed minute. Exactly the configured three may be allowed, and skipped
 # over-limit updates must not rewrite the shared count.

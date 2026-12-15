@@ -299,7 +299,8 @@ regression now covers it. Node and Deno share one fixed seed-12 cross-runtime
 proof vector. This is not production endpoint evidence: TLS termination,
 deployment configuration, credential provisioning/rotation, production
 edge/WAF/rate-budget policy, device provisioning/renewal/offboarding, dispatch,
-execution and production migration remain absent. It was not deployed.
+execution and production migration remained absent at that point. It was not
+deployed.
 
 ### 2026-12-15 exact operation-parameter persistence update
 
@@ -409,7 +410,57 @@ concurrent exact retries with one stored receipt and post-revocation
 `200/422` exact/new behavior. The ceilings count requests, including exact
 retries; they are not permission, identity or proof validation. Production
 TLS/WAF/rate-budget configuration, credential provisioning/rotation,
-deployment, device lifecycle, dispatch and execution remain absent.
+deployment, device rotation/cancellation/recovery/offboarding, dispatch and
+execution remain absent.
+
+### 2026-12-15 enrollment-renewal lifecycle prerequisite
+
+A pre-fix probe of the migrated database found no renewal evidence table; its
+hypothetical challenge/commit RPC probes were also absent
+(`renewal_rpc_exists: f`, `renewal_commit_exists: f`) while two active
+enrollments existed. Enrollments therefore had only their original 30-day
+lifetime: a continuing device could not prove possession of its current key
+and renew the same enrollment identity, so expiry forced a replacement
+enrollment and broke the authority chain anchored to the old enrollment id.
+
+Migration 0031 adds immutable `sentinel_managed_enrollment_renewals` evidence
+and an atomic guarded renewal RPC. The correction deliberately uses a
+device-signed short-lived envelope rather than a server challenge. The new
+non-deployed
+`sentinel-managed-enrollment-renewal` endpoint accepts only an exact envelope,
+public key and signature. It verifies the canonical ASCII LF-delimited
+`DUTIVA-SENTINEL-ENROLLMENT-RENEWAL-V1` envelope over `renewal_id`,
+`tenant_id`, `asset_id`, `enrollment_id`, `key_fingerprint`, `issued_at` and
+`expires_at`; enforces lowercase UUID/hex carriers, whole-second positive
+lifetime bounded to five minutes, key-fingerprint binding and Ed25519; then
+passes every signed fact through the dedicated enrollment verifier principal.
+SQL enforces freshness for first admission, compares the fingerprint with the
+enrolled key, revalidates current organization/asset/enrollment state and
+revocation, consumes the signed renewal identity/digest, stores the signature
+evidence and extends the same enrollment to at least 30 days from admission in
+one transaction without shortening a longer existing lifetime. Exact already
+recorded retries return the original renewal id and `renewed_through` without
+extending again, even after proof expiry or later revocation; conflicting
+reuse is never success. Renewal is identity maintenance only and does not
+authorize dispatch, execution, data access or a device change.
+
+Disposable PostgreSQL 18 regressions pass for table/function least privilege,
+wrong-key, zero-lifetime and future-issued refusal, first admission, exact retry without a
+second extension, evidence/lifetime agreement, conflicting identity reuse,
+post-expiry/post-revocation exact reconciliation, preservation of a longer
+existing lifetime and new-proof refusal. An eight-session race of one exact
+renewal produced eight identical outcomes and one row. Deno and Node share the fixed seed-12 cross-runtime vector
+(`renewalDigest` `8676b77030cebfc779732052dfd7d36aae0fad30304e78a1cc41531223ae356e`)
+and cover substitutions, malformed shape, oversized lifetime and freshness
+boundaries. Sentinel Deno validation is now `52 passed (51 steps), 0 failed`.
+Live disposable PostgreSQL 18 + PostgREST 14.1 + actual Deno validation
+enrolled a real proof-bearing device through the existing endpoint, renewed it
+with first `200`, reconciled four concurrent exact retries to identical
+responses and one row, returned `422` for tampered/wrong-key/expired proofs,
+kept exact retry `200` after revocation and refused a new post-revocation
+proof with `422`. Device rotation, cancellation, recovery, offboarding beyond
+the existing administrative withdrawal, deployment, credential provisioning,
+dispatch and execution remain absent.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -517,10 +568,11 @@ The following are blockers, not future optional polish:
    V2 proof. Before any
    real deployment still required: verified TLS transport and deployment
    configuration, production credential provisioning/rotation, a reviewed
-   production edge/WAF/rate-budget policy, device provisioning identity,
-   renewal, rotation, cancellation, recovery and offboarding. The broad
-   service role has no proof-trusting consumption grant; keep it that way.
-   Keep private keys on the device.
+   production edge/WAF/rate-budget policy and the remaining device lifecycle:
+   provisioning hardening, rotation, cancellation, recovery and offboarding.
+   Proof-bound renewal now exists only as a validated non-deployed prerequisite.
+   The broad service role has no proof-trusting consumption grant; keep it that
+   way. Keep private keys on the device.
 2. Define and evidence production per-capability policy schemas before any
    adapter uses them. Migration 0029 implements the immutable registry and one
    inert disposable-laboratory host-firewall format; production firewall and
