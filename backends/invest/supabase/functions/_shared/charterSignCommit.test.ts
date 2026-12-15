@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "jsr:@std/assert";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { emptyCharterBody, normalizeBody } from "../../../src/data/charterRules.ts";
-import { signCharter } from "./charter.ts";
+import { confirmCharter, signCharter } from "./charter.ts";
 
 function signableBody() {
   const b = emptyCharterBody();
@@ -24,7 +24,7 @@ function signableBody() {
     monthlyContribution: 500,
     notes: "",
   }];
-  b.rehearsal.date = "2026-12-01";
+  b.rehearsal.date = new Date().toISOString().slice(0, 10);
   b.rehearsal.portfolioValue = 100000;
   b.rehearsal.answers = { 15: "hold", 25: "hold", 35: "hold", 50: "hold" };
   b.governance.falsification = [{ id: "f1", text: "My plan still works if markets fall." }];
@@ -77,6 +77,37 @@ function client(options: { rpcError?: { message: string; details?: string | null
   return sb as unknown as SupabaseClient;
 }
 
+function confirmClient(options: { rpcError?: { message: string; details?: string | null }; rpc?: (args: Record<string, unknown>) => void }) {
+  const base = {
+    user_id: "user-1",
+    body: signableBody(),
+    rules_pack: "",
+  };
+  const rows = [
+    { ...base, id: "active-1", version: 1, status: "signed", stress_edit: false, confirmed_at: null },
+    {
+      ...base,
+      id: "waiting-1",
+      version: 2,
+      status: "signed",
+      stress_edit: true,
+      confirmed_at: null,
+      effective_at: "2026-12-01T00:00:00.000Z",
+    },
+  ];
+  const sb = {
+    from: (table: string) => query(table === "invest_charters" ? rows : []),
+    rpc: (_name: string, args: Record<string, unknown>) => {
+      options.rpc?.(args);
+      return Promise.resolve({
+        data: options.rpcError ? null : { result: "ok" },
+        error: options.rpcError ?? null,
+      });
+    },
+  };
+  return sb as unknown as SupabaseClient;
+}
+
 const live = { marked: [], theses: [], totalValue: "100000" };
 const signInput = {
   draftId: "draft-1",
@@ -112,4 +143,30 @@ Deno.test("sign charter maps a compare conflict instead of overwriting", async (
   );
   assertEquals(res.status, 409);
   assertEquals(await res.json(), { error: "sync_conflict" });
+});
+
+Deno.test("confirm charter commits through the lifecycle RPC", async () => {
+  const sentRows: Record<string, unknown>[] = [];
+  const res = await confirmCharter(
+    confirmClient({ rpc: (args) => sentRows.push(args) }),
+    "user-1",
+    { id: "waiting-1" },
+  );
+  assertEquals(res.status, 200);
+  assert(sentRows.length === 1, "confirm commit RPC was not called");
+  assertEquals(sentRows[0], {
+    p_user_id: "user-1",
+    p_charter_id: "waiting-1",
+    p_supersedes: "active-1",
+  });
+});
+
+Deno.test("confirm charter maps a lost withdraw race without confirming it", async () => {
+  const res = await confirmCharter(
+    confirmClient({ rpcError: { message: "nothing_waiting", details: null } }),
+    "user-1",
+    { id: "waiting-1" },
+  );
+  assertEquals(res.status, 409);
+  assertEquals(await res.json(), { error: "charter_nothing_waiting" });
 });

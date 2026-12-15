@@ -167,6 +167,10 @@ try {
   // supersede/sign/review lifecycle atomically.
   psql(join(testsDir, "charter_sign_commit_test.sql"));
 
+  // 7e. Confirming a waiting stress edit is state-checked and commits with
+  // the prior version's supersede.
+  psql(join(testsDir, "charter_confirm_commit_test.sql"));
+
   // 8. Atomic erasure removes the auth identity and every member-keyed row,
   // leaves a minimal storage-cleanup receipt, and refuses unknown user_id
   // schema drift rather than producing a partial delete.
@@ -255,6 +259,40 @@ try {
     );
   }
   process.stdout.write("invite claim concurrency passed\n");
+
+  // A withdraw and confirm race in independent sessions. Withdraw holds the
+  // row lock first; confirm must queue, then fail closed rather than confirm
+  // the withdrawn edit or supersede the version in force.
+  psql(join(testsDir, "charter_confirm_race_setup.sql"));
+  const confirmHold = psqlFileAsync(join(testsDir, "charter_confirm_race_hold.sql"));
+  let confirmLockReady = "0";
+  for (let attempt = 0; attempt < 50 && confirmLockReady !== "1"; attempt++) {
+    confirmLockReady = psqlQuiet(
+      "select count(*) from pg_locks " +
+        "where pid = (select pid from public.charter_confirm_race_sync) " +
+        "and locktype = 'relation' and relation = 'public.invest_charters'::regclass " +
+        "and mode = 'RowExclusiveLock'",
+    );
+    if (confirmLockReady !== "1") await wait(50);
+  }
+  if (confirmLockReady !== "1") throw new Error("charter confirm race lock holder did not start");
+  const confirmRace = psqlFileAsync(join(testsDir, "charter_confirm_race_confirm.sql"));
+  const [, confirmRaceOut] = await Promise.all([confirmHold, confirmRace]);
+  const confirmText = `${confirmRaceOut.stdout}\n${confirmRaceOut.stderr}`;
+  const confirmResult = confirmText
+    .split(/\s+/)
+    .find((x) => ["ok", "nothing_waiting", "sync_conflict"].includes(x));
+  const confirmFinal = psqlQuiet(
+    "select (select status || ':' || (confirmed_at is null) from public.invest_charters " +
+      "where id = '20202020-0000-4000-8000-0000000000d2') || '|' || " +
+      "(select status from public.invest_charters where id = '20202020-0000-4000-8000-0000000000a1')",
+  );
+  if (confirmResult !== "nothing_waiting" || confirmFinal !== "superseded:true|signed") {
+    throw new Error(
+      `charter confirm race failed: result=${confirmResult} state=${confirmFinal} output=${confirmText}`,
+    );
+  }
+  process.stdout.write("charter confirm concurrency passed\n");
   process.stdout.write("test:rls passed\n");
 } finally {
   if (ownServer) {

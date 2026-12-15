@@ -195,18 +195,20 @@ export async function confirmCharter(
   const rows = await loadCharters(sb, userId);
   const plan = planConfirm(rows, String(body.id ?? ""), new Date());
   if (!plan.ok) return json({ error: `charter_${plan.error}` }, 409);
-  const { error } = await sb
-    .from("invest_charters")
-    .update({ confirmed_at: new Date().toISOString() })
-    .eq("id", plan.id)
-    .eq("user_id", userId);
-  if (error) return json({ error: "write_failed" }, 500);
-  if (plan.supersedes) {
-    await sb
-      .from("invest_charters")
-      .update({ status: "superseded" })
-      .eq("id", plan.supersedes)
-      .eq("user_id", userId);
+  /* Confirming and superseding the version in force are one lifecycle
+     transaction. The database checks the waiting state again under the row
+     lock, so a withdraw that won the race cannot be confirmed afterwards. */
+  const { error } = await sb.rpc("invest_charter_confirm_commit", {
+    p_user_id: userId,
+    p_charter_id: plan.id,
+    p_supersedes: plan.supersedes,
+  });
+  if (error) {
+    const detail = `${error.message ?? ""} ${error.details ?? ""}`;
+    if (detail.includes("nothing_waiting")) return json({ error: "charter_nothing_waiting" }, 409);
+    if (detail.includes("still_waiting")) return json({ error: "charter_still_waiting" }, 409);
+    if (detail.includes("sync_conflict")) return json({ error: "sync_conflict" }, 409);
+    return json({ error: "write_failed" }, 500);
   }
   return json({ ok: true });
 }

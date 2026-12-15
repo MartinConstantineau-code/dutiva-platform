@@ -1273,6 +1273,15 @@ superseded prior version, signed draft and review decision in one
 transaction. A lost sign response still has no durable client-visible
 receipt; that retry boundary remains unresolved.
 
+Confirming a waiting stress edit is likewise a service-only lifecycle
+commit. `invest_charter_confirm_commit` checks under the row lock that the
+version is still signed, still a stress edit, still unconfirmed and past
+its wait; a withdraw that won first is `nothing_waiting`, never a
+confirmed withdrawn row. The commit also checks that the named prior
+version is exactly the one signed version in force; missing, wrong or
+ambiguous supersede state fails closed. The confirmation and supersede
+commit together.
+
 `Core::tally_interview` sends a chat turn with `mode: "interview"` and
 the article (`a1` to `a10`): only on Dutiva's server, only with a
 draft, the draft sent first so Tally reads what was typed.

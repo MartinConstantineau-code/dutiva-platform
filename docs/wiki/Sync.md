@@ -209,6 +209,22 @@ supersede, signed row and review decision commit atomically. This closes the
 signing/draft lifecycle race; it does not yet make a lost sign response a
 durable client-visible exact retry.
 
+Stress-edit confirmation uses the same lifecycle ordering domain.
+`invest_charter_confirm_commit` revalidates the waiting row under its row
+lock before stamping `confirmed_at`, verifies that the named prior version
+is exactly the one signed version in force, and puts that supersede in the
+same transaction. A withdraw that wins first therefore leaves both the
+withdrawn edit unconfirmed and the version in force intact; a confirm that
+wins first makes withdraw's own waiting predicate fail. This closes the
+confirm/withdraw lifecycle race, but like signing it is not yet a durable
+client-visible exact retry receipt.
+
+Migrations `0059`/`0060` and the revised `invest-bot` function are one
+backend release unit. Apply the migrations before deploying the function so
+the new edge never misses its RPC; the old edge still has the races until
+that deployment, and the new edge fails closed if the release order is
+reversed.
+
 ## Careers candidate-owned rows
 
 Careers' candidate-owned mutable rows (`candidate_profiles`,
