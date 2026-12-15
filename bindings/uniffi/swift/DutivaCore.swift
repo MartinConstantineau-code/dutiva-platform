@@ -2517,6 +2517,11 @@ public protocol HrCoreProtocol: AnyObject, Sendable {
     func hrIsStaff() throws  -> Bool
     
     /**
+     * Reapplies one conflicted local change over the authoritative revision last read.
+     */
+    func hrKeepLocalRow(kind: String, id: String) throws 
+    
+    /**
      * Keeps an organization its owner asked to delete, before its purge.
      */
     func hrKeepOrganization(organizationId: String) throws  -> HrDoor
@@ -2727,6 +2732,11 @@ public protocol HrCoreProtocol: AnyObject, Sendable {
      * The team (online).
      */
     func hrTeam() throws  -> [HrTeamMember]
+    
+    /**
+     * Accepts the authoritative server row for one conflicted mutable record.
+     */
+    func hrUseServerRow(kind: String, id: String) throws 
     
     /**
      * Takes a document back from its signers (online).
@@ -3879,6 +3889,19 @@ open func hrIsStaff()throws  -> Bool  {
 }
     
     /**
+     * Reapplies one conflicted local change over the authoritative revision last read.
+     */
+open func hrKeepLocalRow(kind: String, id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_hrcore_hr_keep_local_row(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Keeps an organization its owner asked to delete, before its purge.
      */
 open func hrKeepOrganization(organizationId: String)throws  -> HrDoor  {
@@ -4419,6 +4442,19 @@ open func hrTeam()throws  -> [HrTeamMember]  {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Accepts the authoritative server row for one conflicted mutable record.
+     */
+open func hrUseServerRow(kind: String, id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_hrcore_hr_use_server_row(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -79448,6 +79484,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_hrcore_hr_is_staff() != 45390) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_hrcore_hr_keep_local_row() != 7262) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_hrcore_hr_keep_organization() != 8167) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -79569,6 +79608,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_hrcore_hr_team() != 6916) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_hrcore_hr_use_server_row() != 11294) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_hrcore_hr_void_signature() != 22778) {

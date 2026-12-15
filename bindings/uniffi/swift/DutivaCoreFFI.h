@@ -1006,6 +1006,11 @@ int8_t uniffi_dutiva_uniffi_fn_method_hrcore_hr_invite(uint64_t ptr, RustBuffer 
 int8_t uniffi_dutiva_uniffi_fn_method_hrcore_hr_is_staff(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_HRCORE_HR_KEEP_LOCAL_ROW
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_HRCORE_HR_KEEP_LOCAL_ROW
+void uniffi_dutiva_uniffi_fn_method_hrcore_hr_keep_local_row(uint64_t ptr, RustBuffer kind, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_HRCORE_HR_KEEP_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_HRCORE_HR_KEEP_ORGANIZATION
 RustBuffer uniffi_dutiva_uniffi_fn_method_hrcore_hr_keep_organization(uint64_t ptr, RustBuffer organization_id, RustCallStatus *_Nonnull out_status
@@ -1209,6 +1214,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_hrcore_hr_tasks(uint64_t ptr, RustCall
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_HRCORE_HR_TEAM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_HRCORE_HR_TEAM
 RustBuffer uniffi_dutiva_uniffi_fn_method_hrcore_hr_team(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_HRCORE_HR_USE_SERVER_ROW
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_HRCORE_HR_USE_SERVER_ROW
+void uniffi_dutiva_uniffi_fn_method_hrcore_hr_use_server_row(uint64_t ptr, RustBuffer kind, RustBuffer id, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_HRCORE_HR_VOID_SIGNATURE
@@ -7132,6 +7142,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_hrcore_hr_is_staff(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_HRCORE_HR_KEEP_LOCAL_ROW
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_HRCORE_HR_KEEP_LOCAL_ROW
+uint16_t uniffi_dutiva_uniffi_checksum_method_hrcore_hr_keep_local_row(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_HRCORE_HR_KEEP_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_HRCORE_HR_KEEP_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_hrcore_hr_keep_organization(void
@@ -7375,6 +7391,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_hrcore_hr_tasks(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_HRCORE_HR_TEAM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_HRCORE_HR_TEAM
 uint16_t uniffi_dutiva_uniffi_checksum_method_hrcore_hr_team(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_HRCORE_HR_USE_SERVER_ROW
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_HRCORE_HR_USE_SERVER_ROW
+uint16_t uniffi_dutiva_uniffi_checksum_method_hrcore_hr_use_server_row(void
     
 );
 #endif

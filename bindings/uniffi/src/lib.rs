@@ -19065,6 +19065,16 @@ impl HrCore {
         })
     }
 
+    /// Accepts the authoritative server row for one conflicted mutable record.
+    pub fn hr_use_server_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.hr_use_server_row(&kind, &id)?)
+    }
+
+    /// Reapplies one conflicted local change over the authoritative revision last read.
+    pub fn hr_keep_local_row(&self, kind: String, id: String) -> Result<()> {
+        Ok(self.0.hr_keep_local_row(&kind, &id)?)
+    }
+
     /// The person's choices for this app's assistant.
     pub fn agent_settings(&self) -> Result<AgentSettings> {
         Ok(self.0.agent_settings()?)

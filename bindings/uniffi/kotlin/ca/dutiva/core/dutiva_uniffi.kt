@@ -1097,6 +1097,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_hrcore_hr_is_staff(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_hrcore_hr_keep_local_row(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_hrcore_hr_keep_organization(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_hrcore_hr_law_updates(
@@ -1178,6 +1180,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_hrcore_hr_tasks(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_hrcore_hr_team(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_hrcore_hr_use_server_row(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_hrcore_hr_void_signature(
     ): Int
@@ -3186,6 +3190,8 @@ internal object UniffiLib {
     ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_hrcore_hr_is_staff(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
+    external fun uniffi_dutiva_uniffi_fn_method_hrcore_hr_keep_local_row(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_hrcore_hr_keep_organization(`ptr`: Long,`organizationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_hrcore_hr_law_updates(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3268,6 +3274,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_hrcore_hr_team(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_hrcore_hr_use_server_row(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_hrcore_hr_void_signature(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_hrcore_last_sync_at(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -5755,6 +5763,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_hrcore_hr_is_staff() and 0xFFFF) != 45390) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_hrcore_hr_keep_local_row() and 0xFFFF) != 7262) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_hrcore_hr_keep_organization() and 0xFFFF) != 8167) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -5876,6 +5887,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_hrcore_hr_team() and 0xFFFF) != 6916) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_hrcore_hr_use_server_row() and 0xFFFF) != 11294) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_hrcore_hr_void_signature() and 0xFFFF) != 22778) {
@@ -11351,6 +11365,11 @@ public interface HrCoreInterface {
     fun `hrIsStaff`(): kotlin.Boolean
     
     /**
+     * Reapplies one conflicted local change over the authoritative revision last read.
+     */
+    fun `hrKeepLocalRow`(`kind`: kotlin.String, `id`: kotlin.String)
+    
+    /**
      * Keeps an organization its owner asked to delete, before its purge.
      */
     fun `hrKeepOrganization`(`organizationId`: kotlin.String): HrDoor
@@ -11561,6 +11580,11 @@ public interface HrCoreInterface {
      * The team (online).
      */
     fun `hrTeam`(): List<HrTeamMember>
+    
+    /**
+     * Accepts the authoritative server row for one conflicted mutable record.
+     */
+    fun `hrUseServerRow`(`kind`: kotlin.String, `id`: kotlin.String)
     
     /**
      * Takes a document back from its signers (online).
@@ -13118,6 +13142,24 @@ open class HrCore: Disposable, AutoCloseable, HrCoreInterface
 
     
     /**
+     * Reapplies one conflicted local change over the authoritative revision last read.
+     */
+    @Throws(DutivaException::class)override fun `hrKeepLocalRow`(`kind`: kotlin.String, `id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_hrcore_hr_keep_local_row(
+        it,
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Keeps an organization its owner asked to delete, before its purge.
      */
     @Throws(DutivaException::class)override fun `hrKeepOrganization`(`organizationId`: kotlin.String): HrDoor {
@@ -13862,6 +13904,24 @@ open class HrCore: Disposable, AutoCloseable, HrCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Accepts the authoritative server row for one conflicted mutable record.
+     */
+    @Throws(DutivaException::class)override fun `hrUseServerRow`(`kind`: kotlin.String, `id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_hrcore_hr_use_server_row(
+        it,
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
     
 
     

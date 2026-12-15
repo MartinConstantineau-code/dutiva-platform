@@ -17,7 +17,7 @@ import 'adaptive.dart';
 import 'close.dart';
 import 'core_port.dart';
 import 'models.dart';
-import 'records.dart' show ChoiceField, DateField, SyncLine;
+import 'records.dart' show ChoiceField, DateField, SyncLine, resolveConflict;
 import 'screens.dart';
 import 'sections.dart';
 import 'sign_in.dart' show FormError;
@@ -156,16 +156,7 @@ class _OrganizationScreenState extends State<OrganizationScreen> {
   @override
   void initState() {
     super.initState();
-    widget.workspace.core.organizationSettings().then((o) {
-      if (!mounted) return;
-      _name.text = o.name;
-      _legal.text = o.legalName ?? '';
-      _website.text = o.website ?? '';
-      _industry.text = o.industry ?? '';
-      _review.text = '${o.policyReviewDays}';
-      _remind.text = '${o.signingReminderDays}';
-      setState(() => _o = o);
-    });
+    _readOrganization();
     widget.workspace.core.agentCeiling().then((caps) {
       if (!mounted) return;
       final read = {for (final c in caps) c.kind: c.level};
@@ -182,6 +173,25 @@ class _OrganizationScreenState extends State<OrganizationScreen> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  Future<void> _readOrganization() async {
+    final o = await widget.workspace.core.organizationSettings();
+    if (!mounted) return;
+    _name.text = o.name;
+    _legal.text = o.legalName ?? '';
+    _website.text = o.website ?? '';
+    _industry.text = o.industry ?? '';
+    _review.text = '${o.policyReviewDays}';
+    _remind.text = '${o.signingReminderDays}';
+    setState(() => _o = o);
+  }
+
+  Future<void> _resolveRow(bool useServer) async {
+    final o = _o;
+    if (o == null) return;
+    await resolveConflict(context, widget.workspace, 'organization', o.id, useServer: useServer);
+    await _readOrganization();
   }
 
   HrOrganization _with({String? main, String? language, List<String>? places, List<String>? off}) {
@@ -238,7 +248,15 @@ class _OrganizationScreenState extends State<OrganizationScreen> {
       ),
     );
     return _sheet(context, context.t(HrSettings.organization), [
-      SyncLine(pending: o.pendingSync, error: o.syncError),
+      SyncLine(
+        pending: o.pendingSync,
+        error: o.syncError,
+        workspace: widget.workspace,
+        kind: 'organization',
+        id: o.id,
+        onUseServer: () => _resolveRow(true),
+        onTryDevice: () => _resolveRow(false),
+      ),
       if (!writes) Quiet(context.t(HrAccess.readOnly)),
       const SizedBox(height: Space.sm),
       field(HrSettings.name, _name, key: const ValueKey('org-name-field')),

@@ -1643,6 +1643,59 @@ class FakeCore implements CorePort {
     facts.removeWhere((f) => f.id == id);
   }
 
+  /// The server rows beside seeded conflicts, as the core keeps them on the
+  /// device for explicit resolution.
+  final serverRows = <String, HrTask>{};
+
+  /// Every explicit conflict resolution requested.
+  final resolutions = <String>[];
+
+  HrTask _task(HrTask t, {bool? pending, String? error}) => HrTask(
+    id: t.id,
+    title: t.title,
+    description: t.description,
+    jurisdiction: t.jurisdiction,
+    category: t.category,
+    priority: t.priority,
+    status: t.status,
+    dueDate: t.dueDate,
+    completedAt: t.completedAt,
+    linkedKind: t.linkedKind,
+    createdAt: t.createdAt,
+    pendingSync: pending ?? t.pendingSync,
+    syncError: error,
+  );
+
+  /// Puts a task into the same state the core shows after a compare-write
+  /// conflict: the local row visible, refused, with the server's row beside it.
+  void conflictTask(String id, HrTask server) {
+    final local = _tasks[id]!;
+    _tasks[id] = _task(local, pending: false, error: 'sync_conflict');
+    serverRows['task|$id'] = _task(server, pending: false);
+  }
+
+  @override
+  Future<void> useServerRow(String kind, String id) async {
+    resolutions.add('use server $kind $id');
+    if (kind != 'task') return;
+    final server = serverRows.remove('task|$id');
+    if (server == null) {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'not_conflicted');
+    }
+    _tasks[id] = _task(server, pending: false);
+  }
+
+  @override
+  Future<void> keepLocalRow(String kind, String id) async {
+    resolutions.add('keep local $kind $id');
+    if (kind != 'task') return;
+    final local = _tasks[id];
+    if (local == null || serverRows.remove('task|$id') == null) {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'not_conflicted');
+    }
+    _tasks[id] = _task(local, pending: true);
+  }
+
   @override
   Future<SyncResult> sync() async {
     asked.add('sync');

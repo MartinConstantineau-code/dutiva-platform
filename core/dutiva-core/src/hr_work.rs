@@ -32,6 +32,9 @@ const ACTIVE_ORG: &str = "hr_active_organization";
 const SYNC_PAGE: u32 = 1000;
 /// Durable identity of one exact application-status mutation, never row data.
 const HR_OP_ID: &str = "_op_id";
+/// The authoritative row last read beside a conflicted local copy. It stays
+/// device-local and is removed once the conflict is resolved.
+const SERVER_BODY: &str = "_server_body";
 
 pub(crate) fn invalid(code: &str) -> CoreError {
     CoreError::InvalidHr(code.to_owned())
@@ -913,6 +916,12 @@ impl Store {
 
     /// Saves one record drafted on this device: a new revision, queued.
     pub(crate) fn put_record(&self, kind: Kind, org: &str, id: &str, body: &Value) -> Result<()> {
+        let mut body = body.clone();
+        if let Some(obj) = body.as_object_mut() {
+            // Editing the visible row is a new deliberate mutation, not a
+            // continuation of conflict-resolution evidence.
+            obj.remove(SERVER_BODY);
+        }
         self.conn.execute(
             "INSERT INTO hr_records (kind, id, organization_id, body, revision, sent, error)
              VALUES (?1, ?2, ?3, ?4, 1, 0, NULL)
@@ -1006,10 +1015,32 @@ impl Store {
                 // this write carried. Keep its own operation id; only the
                 // revision whose response just arrived is finished.
                 body["sync_revision"] = json!(server_revision);
+                if let Some(obj) = body.as_object_mut() {
+                    obj.remove(SERVER_BODY);
+                }
                 if current_revision == revision
                     && let Some(obj) = body.as_object_mut()
                 {
                     obj.remove(HR_OP_ID);
+                }
+                tx.execute(
+                    "UPDATE hr_records SET body = ?3 WHERE kind = ?1 AND id = ?2",
+                    params![kind.code(), id, body.to_string()],
+                )?;
+            }
+        }
+        if error.is_some_and(|code| !matches!(code, "sync_conflict" | "key_conflict")) {
+            let current = tx
+                .query_row(
+                    "SELECT body FROM hr_records WHERE kind = ?1 AND id = ?2",
+                    params![kind.code(), id],
+                    |r| r.get::<_, String>(0),
+                )
+                .optional()?;
+            if let Some(body) = current {
+                let mut body: Value = serde_json::from_str(&body)?;
+                if let Some(obj) = body.as_object_mut() {
+                    obj.remove(SERVER_BODY);
                 }
                 tx.execute(
                     "UPDATE hr_records SET body = ?3 WHERE kind = ?1 AND id = ?2",
@@ -1024,6 +1055,91 @@ impl Store {
         )?;
         tx.commit()?;
         Ok(())
+    }
+
+    /// Replaces a conflicted local row with the authoritative copy last read.
+    /// Returns false when the row is missing, not conflicted, or the server
+    /// state has not been read since the refusal.
+    fn use_server_record(&self, kind: Kind, org: &str, id: &str) -> Result<bool> {
+        let current = self
+            .conn
+            .query_row(
+                "SELECT body, error FROM hr_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+                |r| Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?)),
+            )
+            .optional()?;
+        let Some((body, error)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) {
+            return Ok(false);
+        }
+        let body: Value = serde_json::from_str(&body)?;
+        let Some(server) = body.get(SERVER_BODY) else {
+            return Ok(false);
+        };
+        if server.is_object() {
+            self.conn.execute(
+                "UPDATE hr_records SET body = ?4, revision = 0, sent = 0, error = NULL
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id, server.to_string()],
+            )?;
+        } else {
+            self.conn.execute(
+                "DELETE FROM hr_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+            )?;
+        }
+        Ok(true)
+    }
+
+    /// Requeues the conflicted local mutation as a new deliberate mutation on
+    /// top of the authoritative revision last read.
+    fn keep_local_record(&self, kind: Kind, org: &str, id: &str) -> Result<bool> {
+        let current = self
+            .conn
+            .query_row(
+                "SELECT body, revision, error FROM hr_records
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+                |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, Option<String>>(2)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((body, revision, error)) = current else {
+            return Ok(false);
+        };
+        if !matches!(error.as_deref(), Some("sync_conflict" | "key_conflict")) {
+            return Ok(false);
+        }
+        let mut body: Value = serde_json::from_str(&body)?;
+        let Some(server) = body.get(SERVER_BODY).cloned() else {
+            return Ok(false);
+        };
+        if let Some(obj) = body.as_object_mut() {
+            let base = server.get("sync_revision").and_then(Value::as_i64);
+            if let Some(base) = base {
+                obj.insert("sync_revision".into(), json!(base));
+            } else {
+                obj.remove("sync_revision");
+            }
+            obj.remove(SERVER_BODY);
+            obj.insert(HR_OP_ID.into(), json!(Uuid::new_v4().to_string()));
+        }
+        self.conn.execute(
+            "UPDATE hr_records SET body = ?4, revision = ?5, error = NULL
+             WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+            params![kind.code(), org, id, body.to_string(), revision + 1],
+        )?;
+        Ok(true)
     }
 
     /// Records the server revision a legacy cached row's pending mutation is
@@ -1106,6 +1222,34 @@ impl Store {
                  VALUES (?1, ?2, ?3, ?4, 0, 0, NULL)
                  ON CONFLICT (kind, id) DO NOTHING",
                 params![kind.code(), id, org, row.to_string()],
+            )?;
+        }
+
+        // A refused compare-write keeps the member's local row visible. Keep
+        // the authoritative row beside it, device-local only, so explicit
+        // resolution does not need another network read.
+        let conflicted: Vec<(String, String)> = tx
+            .prepare(
+                "SELECT id, body FROM hr_records
+                 WHERE kind = ?1 AND organization_id = ?2
+                   AND error IN ('sync_conflict', 'key_conflict')",
+            )?
+            .query_map(params![kind.code(), org], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<std::result::Result<_, _>>()?;
+        for (id, body) in conflicted {
+            let mut local: Value = serde_json::from_str(&body)?;
+            let server = rows
+                .iter()
+                .find(|row| row.get("id").and_then(Value::as_str) == Some(id.as_str()))
+                .cloned()
+                .unwrap_or(Value::Null);
+            if let Some(obj) = local.as_object_mut() {
+                obj.insert(SERVER_BODY.into(), server);
+            }
+            tx.execute(
+                "UPDATE hr_records SET body = ?4
+                 WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id, local.to_string()],
             )?;
         }
         tx.commit()?;
@@ -1306,6 +1450,49 @@ impl HrCoreRef<'_> {
         Ok(self
             .hr_active_membership()?
             .filter(|m| kind_visible(m, kind)))
+    }
+
+    fn hr_conflict_kind(kind: &str) -> Result<Kind> {
+        let Some(kind) = Kind::all().into_iter().find(|k| k.code() == kind) else {
+            return Err(invalid("bad_kind"));
+        };
+        if !compare_write_kind(kind) {
+            return Err(invalid("bad_kind"));
+        }
+        Ok(kind)
+    }
+
+    /// Accepts the authoritative row last read for one conflicted mutable
+    /// record, discarding this device's conflicting change.
+    ///
+    /// # Errors
+    /// `InvalidHr` (`bad_kind`, `not_conflicted`, `no_organization`); a store failure.
+    pub(crate) fn hr_use_server_row(&self, kind: &str, id: &str) -> Result<()> {
+        self.hr_product()?;
+        let kind = Self::hr_conflict_kind(kind)?;
+        let org = self.hr_active()?.organization_id;
+        if self.db().use_server_record(kind, &org, id)? {
+            Ok(())
+        } else {
+            Err(invalid("not_conflicted"))
+        }
+    }
+
+    /// Reapplies this device's conflicted change as a new deliberate mutation
+    /// on top of the authoritative revision last read. It mints a new
+    /// operation id because the base revision is part of the exact mutation.
+    ///
+    /// # Errors
+    /// `InvalidHr` (`bad_kind`, `not_conflicted`, `no_organization`); a store failure.
+    pub(crate) fn hr_keep_local_row(&self, kind: &str, id: &str) -> Result<()> {
+        self.hr_product()?;
+        let kind = Self::hr_conflict_kind(kind)?;
+        let org = self.hr_active()?.organization_id;
+        if self.db().keep_local_record(kind, &org, id)? {
+            Ok(())
+        } else {
+            Err(invalid("not_conflicted"))
+        }
     }
 
     /// Saves a change over the row as last read, so columns the app does
@@ -1742,6 +1929,10 @@ impl HrCoreRef<'_> {
                 }
                 let operation_id = row.get(HR_OP_ID).and_then(Value::as_str).map_or_else(
                     || {
+                        let mut facts = row.clone();
+                        if let Some(obj) = facts.as_object_mut() {
+                            obj.remove(SERVER_BODY);
+                        }
                         Uuid::new_v5(
                             &Uuid::NAMESPACE_URL,
                             if kind == Kind::Application {
@@ -1750,7 +1941,7 @@ impl HrCoreRef<'_> {
                                     row["status"].as_str().unwrap_or_default()
                                 )
                             } else {
-                                format!("hr-row|{}|{id}|{revision}|{row}", kind.table())
+                                format!("hr-row|{}|{id}|{revision}|{facts}", kind.table())
                             }
                             .as_bytes(),
                         )
@@ -1772,6 +1963,7 @@ impl HrCoreRef<'_> {
                     let mut write = row.clone();
                     if let Some(obj) = write.as_object_mut() {
                         obj.remove(HR_OP_ID);
+                        obj.remove(SERVER_BODY);
                         obj.remove("sync_revision");
                         obj.remove("created_at");
                         obj.remove("updated_at");
@@ -3448,6 +3640,248 @@ mod tests {
             .find(|t| t.id == id)
             .unwrap();
         assert_eq!(row.sync.error.as_deref(), Some("sync_conflict"));
+    }
+
+    fn conflicted_task(fake: &Fake) -> (Core, String, String) {
+        use crate::hr_compliance::HrTask;
+        let core = core(fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let id = core
+            .hr()
+            .hr_save_task(HrTask {
+                title: "Review policy".into(),
+                category: "policy".into(),
+                priority: "high".into(),
+                status: "open".into(),
+                ..HrTask::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("compliance_tasks")
+                .and_then(|rows| rows.get_mut(&id))
+                .unwrap();
+            row["status"] = json!("blocked");
+            row["sync_revision"] = json!(99);
+        }
+        let mut task = core
+            .hr()
+            .hr_tasks()
+            .unwrap()
+            .into_iter()
+            .find(|t| t.id == id)
+            .unwrap();
+        task.status = "completed".into();
+        core.hr().hr_save_task(task).unwrap();
+        core.sync().unwrap();
+        assert_eq!(
+            core.hr().hr_tasks().unwrap()[0].sync.error.as_deref(),
+            Some("sync_conflict")
+        );
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        (core, org, id)
+    }
+
+    #[test]
+    fn a_conflicted_hr_row_can_be_reapplied_over_the_read_server_revision() {
+        let fake = Fake::default();
+        let (core, org, id) = conflicted_task(&fake);
+        let before = core.db().record(Kind::Task, &org, &id).unwrap().unwrap();
+        let first_op = before[HR_OP_ID].as_str().unwrap().to_owned();
+        assert!(before.get(SERVER_BODY).is_some());
+
+        core.hr().hr_keep_local_row("task", &id).unwrap();
+        let rebased = core.db().record(Kind::Task, &org, &id).unwrap().unwrap();
+        assert_eq!(rebased["sync_revision"], json!(99));
+        assert!(rebased.get(SERVER_BODY).is_none());
+        assert_ne!(rebased[HR_OP_ID].as_str().unwrap(), first_op);
+
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert_eq!(
+            s.tables["compliance_tasks"][&id]["status"],
+            json!("completed")
+        );
+        assert_eq!(
+            s.tables["compliance_tasks"][&id]["sync_revision"],
+            json!(100)
+        );
+        assert!(s.tables["compliance_tasks"][&id].get(SERVER_BODY).is_none());
+        assert!(s.tables["compliance_tasks"][&id].get(HR_OP_ID).is_none());
+        drop(s);
+        let row = core
+            .hr()
+            .hr_tasks()
+            .unwrap()
+            .into_iter()
+            .find(|t| t.id == id)
+            .unwrap();
+        assert_eq!(row.sync.error, None);
+        assert!(!row.sync.pending);
+    }
+
+    #[test]
+    fn a_conflicted_hr_row_can_be_replaced_with_the_read_server_row() {
+        let fake = Fake::default();
+        let (core, org, id) = conflicted_task(&fake);
+
+        core.hr().hr_use_server_row("task", &id).unwrap();
+        let stored = core.db().record(Kind::Task, &org, &id).unwrap().unwrap();
+        assert_eq!(stored["status"], json!("blocked"));
+        assert!(stored.get(SERVER_BODY).is_none());
+        let row = core
+            .hr()
+            .hr_tasks()
+            .unwrap()
+            .into_iter()
+            .find(|t| t.id == id)
+            .unwrap();
+        assert_eq!(row.status, "blocked");
+        assert_eq!(row.sync.error, None);
+        assert!(!row.sync.pending);
+    }
+
+    #[test]
+    fn a_new_edit_after_an_hr_conflict_drops_hidden_server_evidence() {
+        let fake = Fake::default();
+        let (core, org, id) = conflicted_task(&fake);
+        assert!(
+            core.db()
+                .record(Kind::Task, &org, &id)
+                .unwrap()
+                .unwrap()
+                .get(SERVER_BODY)
+                .is_some()
+        );
+        let mut task = core
+            .hr()
+            .hr_tasks()
+            .unwrap()
+            .into_iter()
+            .find(|t| t.id == id)
+            .unwrap();
+        task.status = "in_progress".into();
+        core.hr().hr_save_task(task).unwrap();
+        let stored = core.db().record(Kind::Task, &org, &id).unwrap().unwrap();
+        assert!(stored.get(SERVER_BODY).is_none());
+    }
+
+    #[test]
+    fn a_conflicted_application_status_reapplies_through_its_status_rpc() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        core.sync().unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        let id = Uuid::new_v4().to_string();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("candidate_applications".into())
+            .or_default()
+            .insert(
+                id.clone(),
+                json!({"id": id, "candidate_id": "c1", "job_posting_id": "p1",
+                       "status": "submitted", "cover_letter": "Dear Maple",
+                       "submitted_resume": "Ten years of bread", "applied_at": "2026-11-20T10:00:00Z",
+                       "sync_revision": 10, "organization_id": org,
+                       "hr_job_postings": {"organization_id": org, "title": "Baker"},
+                       "candidate_profiles": {"name": "Ada", "email": "ada@example.ca",
+                                              "headline": "Baker", "location": "Ottawa"}}),
+            );
+        core.sync().unwrap();
+        {
+            let mut s = fake.0.lock().unwrap();
+            let row = s
+                .tables
+                .get_mut("candidate_applications")
+                .and_then(|rows| rows.get_mut(&id))
+                .unwrap();
+            row["status"] = json!("screening");
+            row["sync_revision"] = json!(99);
+        }
+        core.hr()
+            .hr_set_application_status(&id, "interview")
+            .unwrap();
+        core.sync().unwrap();
+        assert_eq!(
+            core.hr().hr_applications().unwrap()[0]
+                .sync
+                .error
+                .as_deref(),
+            Some("sync_conflict")
+        );
+
+        core.hr().hr_keep_local_row("application", &id).unwrap();
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert_eq!(
+            s.tables["candidate_applications"][&id]["status"],
+            json!("interview")
+        );
+        assert_eq!(
+            s.tables["candidate_applications"][&id]["submitted_resume"],
+            json!("Ten years of bread")
+        );
+        assert_eq!(
+            s.tables["candidate_applications"][&id]["sync_revision"],
+            json!(100)
+        );
+    }
+
+    #[test]
+    fn accepting_an_hr_server_delete_removes_the_conflicted_local_row() {
+        use crate::hr_compliance::HrTask;
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr().hr_create_organization("Maple", None).unwrap();
+        let id = core
+            .hr()
+            .hr_save_task(HrTask {
+                title: "Review policy".into(),
+                category: "policy".into(),
+                priority: "high".into(),
+                status: "open".into(),
+                ..HrTask::default()
+            })
+            .unwrap();
+        core.sync().unwrap();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .get_mut("compliance_tasks")
+            .and_then(|rows| rows.remove(&id));
+        let mut task = core
+            .hr()
+            .hr_tasks()
+            .unwrap()
+            .into_iter()
+            .find(|t| t.id == id)
+            .unwrap();
+        task.status = "completed".into();
+        core.hr().hr_save_task(task).unwrap();
+        core.sync().unwrap();
+        assert_eq!(
+            core.hr().hr_tasks().unwrap()[0].sync.error.as_deref(),
+            Some("sync_conflict")
+        );
+
+        core.hr().hr_use_server_row("task", &id).unwrap();
+        assert_eq!(core.hr().hr_tasks().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn hr_export_leaves_conflict_and_operation_evidence_on_the_device() {
+        let fake = Fake::default();
+        let (core, _, _) = conflicted_task(&fake);
+        let export = core.hr().hr_export().unwrap();
+        assert!(!export.contains(SERVER_BODY));
+        assert!(!export.contains(HR_OP_ID));
     }
 
     #[test]

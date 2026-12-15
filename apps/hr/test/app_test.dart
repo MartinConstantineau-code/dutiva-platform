@@ -654,6 +654,80 @@ void main() {
       expect(core.asked, contains('save task Post the ESA poster completed'));
     });
 
+    Future<FakeCore> pumpConflictedTask(
+      WidgetTester tester, {
+      bool french = false,
+      Size size = phone,
+    }) async {
+      final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
+      final id = await core.saveTask(
+        const HrTask(
+          id: '',
+          title: 'Review policy',
+          category: 'policy',
+          priority: 'high',
+          status: 'open',
+          pendingSync: true,
+        ),
+      );
+      core.conflictTask(
+        id,
+        HrTask(
+          id: id,
+          title: 'Review policy',
+          category: 'policy',
+          priority: 'high',
+          status: 'blocked',
+          pendingSync: false,
+        ),
+      );
+      await pumpApp(tester, core: core, french: french, size: size);
+      await openTab(tester, HrCommon.allAreasTab, french: french);
+      await tester.tap(find.text(french ? HrCompliance.tasks.fr : HrCompliance.tasks.en));
+      await tester.pumpAndSettle();
+      return core;
+    }
+
+    testWidgets('a conflicted task can be replaced with Dutiva’s version', (tester) async {
+      final core = await pumpConflictedTask(tester);
+      expect(find.text(HrAccess.conflict.en), findsOneWidget);
+
+      await press(tester, 'use-server-row');
+      await press(tester, 'confirm-yes');
+
+      expect(core.resolutions, contains('use server task id-1'));
+      final task = (await core.tasks()).single;
+      expect(task.status, 'blocked');
+      expect(task.syncError, isNull);
+      expect(task.pendingSync, isFalse);
+      expect(find.text(HrAccess.conflict.en), findsNothing);
+    });
+
+    testWidgets('cancelling a conflict choice leaves the conflict untouched', (tester) async {
+      final core = await pumpConflictedTask(tester);
+      await press(tester, 'use-server-row');
+      await press(tester, 'confirm-cancel');
+
+      expect(core.resolutions, isEmpty);
+      expect(find.text(HrAccess.conflict.en), findsOneWidget);
+      expect((await core.tasks()).single.syncError, 'sync_conflict');
+    });
+
+    testWidgets('a conflicted task can be reapplied, in French on a laptop', (tester) async {
+      final core = await pumpConflictedTask(tester, french: true, size: laptop);
+      expect(find.text(HrAccess.conflict.fr), findsOneWidget);
+
+      await press(tester, 'try-device-change');
+      await press(tester, 'confirm-yes');
+
+      expect(core.resolutions, contains('keep local task id-1'));
+      final task = (await core.tasks()).single;
+      expect(task.status, 'open');
+      expect(task.syncError, isNull);
+      expect(task.pendingSync, isTrue);
+      expect(find.text(HrAccess.pending.fr), findsOneWidget);
+    });
+
     testWidgets('a member adds a task but not a policy', (tester) async {
       await pumpApp(
         tester,
