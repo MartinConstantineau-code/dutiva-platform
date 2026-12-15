@@ -114,6 +114,21 @@ the exact registered plan-B envelope is admitted. No verifier endpoint,
 verifier credential/JWT, provisioning service, dispatch service, executor or
 production migration exists.
 
+### 2026-12-16 canonical command verifier update
+
+`backends/sentinel/supabase/functions/_shared/managedCommand.ts` now
+implements the reference command envelope in the backend runtime: exact
+schema/field order, ASCII LF-delimited `DUTIVA-SENTINEL-COMMAND-V1` bytes,
+positive integer timestamps, the five-minute maximum lifetime, capability
+allow-listing, exact payload SHA-256 binding, Ed25519 verification and the
+SHA-256 command digest admission stores. Deno validation passes the fixed
+Node/Python interoperability vector, canonical ordering independent of object
+insertion order, tampering in every signed field, wrong payload/key/signature,
+half-open freshness, malformed schema/hex/input carriers and the explicit
+reminder that successful verification is not replay protection. This is a
+cryptographic library only; no endpoint, caller authentication, rate limiting,
+typed operation validation, dispatch or execution exists.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -130,11 +145,12 @@ reconciled to one stored receipt.
 
 Before the signer trust-anchor follow-up above, this boundary had no
 signature-verification endpoint, canonical command envelope implementation,
-tenant-scoped signer registry or dedicated scoped principal. Those first two
-remain absent; the registry and no-login database principal now exist only as
-inert prerequisites. There is still no verifier credential/JWT, dispatch
-service, device executor, native adapter, production migration or permission
-to change a client device. SQL cannot verify the Ed25519 signature itself.
+tenant-scoped signer registry or dedicated scoped principal. The endpoint
+remains absent; the canonical verifier library, registry and no-login database
+principal now exist only as inert prerequisites. There is still no verifier
+credential/JWT, dispatch service, device executor, native adapter, production
+migration or permission to change a client device. SQL cannot verify the
+Ed25519 signature itself.
 
 ## 2026-12-15 native firewall laboratory update
 
