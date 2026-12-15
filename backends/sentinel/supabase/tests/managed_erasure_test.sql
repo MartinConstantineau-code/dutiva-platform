@@ -70,11 +70,44 @@ select public.sentinel_managed_create_plan(:'mg_org',:'mg_host',:'mg_enrollment'
   :'mg_keep_parameters_hex',:'mg_keep_parameters_digest',now()+interval '20 minutes') as mg_keep_plan \gset
 select public.sentinel_managed_approve_plan(:'mg_org',:'mg_keep_plan',:'mg_keep_parameters_digest',
   now()+interval '10 minutes') as mg_keep_approval \gset
+
+-- Command cancellation is personnel-bearing authority evidence. Admit one
+-- command through the real inert boundary before approval withdrawal, then
+-- cancel it as u1 below.
+reset role;
+select pg_temp.as_user('');
+insert into public.sentinel_managed_signer_keys
+  (organization_id,key_id,public_key_hex,key_fingerprint)
+values (:'mg_org','erasure-cancel-signer',repeat('cd',32),
+  encode(extensions.digest(decode(repeat('cd',32),'hex'),'sha256'),'hex'));
+select encode(extensions.digest(decode(repeat('cd',32),'hex'),'sha256'),'hex')
+  as mg_cancel_signer_fingerprint \gset
+select '00000000-0000-0000-0000-000000000801'::uuid as mg_cancel_command \gset
+set role service_role;
+select pg_temp.eq(public.sentinel_managed_reserve_review(:'mg_org',:'mg_keep_plan',:'mg_u2',:'mg_keep_parameters_digest'),
+  'reserved_for_review', 'fixture command plan is reserved for review');
+reset role;
+set role sentinel_command_verifier;
+select pg_temp.eq(public.sentinel_managed_admit_command(:'mg_org',:'mg_keep_plan',:'mg_cancel_command',
+  :'mg_host',:'mg_enrollment',:'mg_u2',:'mg_keep_grant',:'mg_keep_approval',
+  'host_firewall',1,:'mg_keep_parameters_digest','erasure-cancel-signer',repeat('f',64),
+  repeat('f',64),repeat('f',128),:'mg_cancel_signer_fingerprint',
+  date_trunc('second',now()),date_trunc('second',now())+interval '5 minutes'),
+  :'mg_cancel_command'::uuid, 'fixture command is admitted through the inert boundary');
+reset role;
+set role authenticated;
 select pg_temp.as_user(:'mg_u1');
 select pg_temp.eq(public.sentinel_managed_withdraw_approval(:'mg_org',:'mg_keep_plan'),
   true, 'fixture withdrawal is recorded before erasure');
 select pg_temp.eq(public.sentinel_managed_revoke_grant(:'mg_org',:'mg_revoked_grant'),
   true, 'fixture revocation is recorded before erasure');
+
+-- The already admitted command can still be cancelled after approval
+-- withdrawal; cancellation records authority reduction, not device truth.
+set role authenticated;
+select pg_temp.as_user(:'mg_u1');
+select pg_temp.eq(public.sentinel_managed_cancel_command(:'mg_org',:'mg_cancel_command'),
+  true, 'fixture command cancellation is recorded before erasure');
 
 select pg_temp.as_user(:'mg_u1');
 select public.sentinel_managed_create_plan(:'mg_org',:'mg_host',:'mg_enrollment',:'mg_erase_grant',
@@ -117,6 +150,11 @@ select pg_temp.eq((select issued_by from public.sentinel_managed_rotation_invita
   '00000000-0000-0000-0000-000000000000'::uuid,'the rotation inviter is pseudonymized');
 select pg_temp.eq((select withdrawn_by from public.sentinel_managed_rotation_invitations where id=:'mg_rotation_invitation'),
   '00000000-0000-0000-0000-000000000000'::uuid,'the rotation canceller is pseudonymized');
+select pg_temp.eq((select cancelled_by from public.sentinel_managed_command_cancellations
+  where organization_id=:'mg_org' and command_id=:'mg_cancel_command'),
+  '00000000-0000-0000-0000-000000000000'::uuid,'the command canceller is pseudonymized');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_command_cancellations where cancelled_by=:'mg_u1'),0,
+  'no command cancellation still names the erased member');
 select pg_temp.eq((select count(*)::int from (
   select enrolled_by as person from public.sentinel_managed_enrollments where organization_id=:'mg_org'
   union select actor_id from public.sentinel_managed_grants where organization_id=:'mg_org'
@@ -131,5 +169,6 @@ select pg_temp.eq((select count(*)::int from (
   union select withdrawn_by from public.sentinel_managed_invitations where organization_id=:'mg_org'
   union select issued_by from public.sentinel_managed_rotation_invitations where organization_id=:'mg_org'
   union select withdrawn_by from public.sentinel_managed_rotation_invitations where organization_id=:'mg_org'
+  union select cancelled_by from public.sentinel_managed_command_cancellations where organization_id=:'mg_org'
 ) people where person=:'mg_u1'),0,'no managed authority field still names the erased member');
 select pg_temp.as_user('');

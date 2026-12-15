@@ -17,8 +17,9 @@ select pg_temp.eq((select count(*)::int from pg_class c join pg_namespace n
     'sentinel_managed_invitations','sentinel_managed_commands',
     'sentinel_managed_command_receipts','sentinel_managed_signer_keys',
     'sentinel_managed_verifier_rate_windows','sentinel_managed_enrollment_renewals',
-    'sentinel_managed_rotation_invitations','sentinel_managed_enrollment_key_rotations')
-  and c.relrowsecurity), 16, 'every managed table enables row security');
+    'sentinel_managed_rotation_invitations','sentinel_managed_enrollment_key_rotations',
+    'sentinel_managed_command_cancellations')
+  and c.relrowsecurity), 17, 'every managed table enables row security');
 
 select pg_temp.eq((select count(*)::int from pg_class c join pg_namespace n
   on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'
@@ -148,6 +149,25 @@ select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
 select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
   'public.sentinel_managed_signer_key(uuid,text)','execute'), true,
   'the command verifier can look up one active signer');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_cancel_command(uuid,uuid)','execute'), true,
+  'an authenticated admin may cancel an admitted command');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_cancel_command(uuid,uuid)','execute'), false,
+  'the broad service role cannot cancel admitted commands');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_managed_cancel_command(uuid,uuid)','execute'), false,
+  'the command verifier cannot cancel admitted commands');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_managed_cancel_command(uuid,uuid)','execute'), false,
+  'the receipt verifier cannot cancel admitted commands');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_managed_cancel_command(uuid,uuid)','execute'), false,
+  'the enrollment verifier cannot cancel admitted commands');
+select pg_temp.eq(has_table_privilege('authenticated','public.sentinel_managed_command_cancellations','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'members have no command-cancellation table privileges');
+select pg_temp.eq(has_table_privilege('service_role','public.sentinel_managed_command_cancellations','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the broad service role has no command-cancellation table privileges');
 select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
   'public.sentinel_managed_receipt_device_key(uuid,uuid)','execute'), false,
   'the command verifier cannot look up enrolled receipt device keys');
@@ -922,7 +942,9 @@ select gen_random_uuid() as managed_command,
   gen_random_uuid() as managed_command_conflict,
   gen_random_uuid() as post_receipt_command,
   gen_random_uuid() as progress_receipt,
+  gen_random_uuid() as unknown_receipt,
   gen_random_uuid() as terminal_receipt,
+  gen_random_uuid() as post_terminal_receipt,
   gen_random_uuid() as conflicting_receipt,
   pg_catalog.date_trunc('second',now()) as command_issued,
   pg_catalog.date_trunc('second',now())+interval '5 minutes' as command_expires \gset
@@ -1065,6 +1087,48 @@ select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_comm
   repeat('5',64),repeat('6',64),'partial',repeat('7',128),:'managed_key_fingerprint',
   :'receipted_at'::timestamptz), null::uuid,
   'a receipt nonce cannot be reused for different facts');
+select public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'unknown_receipt',
+  repeat('b',64),repeat('c',64),'unknown',repeat('d',128),:'managed_key_fingerprint',
+  :'receipted_at'::timestamptz) as recorded_unknown \gset
+select pg_temp.eq(:'recorded_unknown'::uuid, :'unknown_receipt'::uuid,
+  'an unknown progress receipt is recorded as nonterminal evidence');
+select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'unknown_receipt',
+  repeat('b',64),repeat('c',64),'unknown',repeat('d',128),:'managed_key_fingerprint',
+  :'receipted_at'::timestamptz), :'unknown_receipt'::uuid,
+  'an exact unknown-outcome retry reconciles while the command remains nonterminal');
+reset role;
+
+-- Cancellation is administrator authority-reduction evidence only. It does
+-- not prove that an in-flight device stopped or rolled back. Partial/unknown
+-- progress remains nonterminal, and a later terminal receipt is still evidence.
+set role authenticated;
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(public.sentinel_managed_cancel_command(:'maple',:'managed_command'),
+  false, 'an ordinary member cannot cancel a managed command');
+select pg_temp.as_user(:'eve');
+select pg_temp.eq(public.sentinel_managed_cancel_command(:'maple',:'managed_command'),
+  false, 'a foreign caller cannot cancel a managed command');
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_cancel_command(:'maple',:'managed_command'),
+  true, 'an administrator cancels a nonterminal managed command');
+reset role;
+select pg_temp.as_user('');
+select cancelled_at as command_first_cancelled_at, cancelled_by as command_first_cancelled_by
+  from public.sentinel_managed_command_cancellations
+ where organization_id=:'maple' and command_id=:'managed_command' \gset
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_cancel_command(:'maple',:'managed_command'),
+  true, 'command cancellation is retry-safe');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select cancelled_at=:'command_first_cancelled_at'::timestamptz
+    and cancelled_by=:'ada' from public.sentinel_managed_command_cancellations
+   where organization_id=:'maple' and command_id=:'managed_command'),
+  true, 'command cancellation preserves the first actor and timestamp');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_command_cancellations
+  where organization_id=:'maple' and command_id=:'managed_command'), 1,
+  'command cancellation stores one immutable final-state row');
 
 -- A nonce is single-use across the enrollment, not only within one plan.
 set role authenticated;
@@ -1159,6 +1223,21 @@ select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'post_receipt
   :'receipted_at'::timestamptz), null::uuid,
   'a receipt nonce cannot be reused across commands');
 
+-- A terminal outcome is complete truth, not a cancellable future state.
+set role sentinel_receipt_verifier;
+select public.sentinel_managed_record_receipt(:'maple',:'post_receipt_command',:'post_terminal_receipt',
+  repeat('e',64),repeat('f',64),'failed',repeat('1',128),:'managed_key_fingerprint',
+  :'receipted_at'::timestamptz) as recorded_post_terminal \gset
+select pg_temp.eq(:'recorded_post_terminal'::uuid, :'post_terminal_receipt'::uuid,
+  'a terminal outcome is recorded before the cancellation attempt');
+reset role;
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_cancel_command(:'maple',:'post_receipt_command'),
+  false, 'a command with a terminal outcome cannot be cancelled afterwards');
+reset role;
+select pg_temp.as_user('');
+
 set role authenticated;
 select pg_temp.as_user(:'ada');
 select public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
@@ -1206,7 +1285,7 @@ select public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'term
   repeat('8',64),repeat('9',64),'succeeded',repeat('a',128),:'managed_key_fingerprint',
   :'late_receipted_at'::timestamptz) as recorded_terminal \gset
 select pg_temp.eq(:'recorded_terminal'::uuid, :'terminal_receipt'::uuid,
-  'grant revocation does not erase outcome evidence for an admitted command');
+  'command cancellation and grant revocation do not erase outcome evidence for an admitted command');
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'terminal_receipt',
   repeat('8',64),repeat('9',64),'succeeded',repeat('a',128),:'managed_key_fingerprint',
   :'late_receipted_at'::timestamptz), :'terminal_receipt'::uuid,

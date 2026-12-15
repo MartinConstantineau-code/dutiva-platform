@@ -49,6 +49,11 @@ Current database boundary, still inert:
   invitations. Cancellation is retry-safe, preserves first-withdrawal actor
   evidence, prevents later consumption/admission and is pseudonymized by
   verified account erasure.
+- owners/admins can explicitly cancel nonterminal admitted commands.
+  Cancellation is retry-safe final-state evidence for a future dispatcher,
+  preserves the first cancellation actor/timestamp, refuses cancellation after
+  a terminal outcome, does not claim device stop or rollback, and leaves
+  truthful later terminal receipt evidence admissible.
 
 Disposable PostgreSQL 18 validation passed the complete migration chain, the
 final managed-authority tests, and an eight-session one-use invitation race
@@ -76,16 +81,17 @@ Before any deployed enrollment endpoint or dispatch path:
    defensive ceilings, not production deployment evidence;
 2. provision and rotate the dedicated verifier JWT/credential; the broad
    service role already has no consumption grant;
-3. complete device provisioning hardening, command/device cancellation,
-   recovery and offboarding; proof-bound renewal, administrator-authorized
-   rotation and invitation cancellation are validated non-deployed lifecycle
-   prerequisites only;
+3. complete device provisioning hardening, device cancellation, recovery
+   and offboarding; proof-bound renewal, administrator-authorized
+   rotation, invitation cancellation and command-cancellation evidence are
+   validated non-deployed prerequisites only;
 4. define and evidence production per-capability policy schemas; migration
    0029's immutable registry and disposable laboratory format are inert
    prerequisites, not production firewall semantics or executable authority;
-5. implement atomic signed command admission, rollout budgets, protected
-   accepted/refused audit, durable replay detection, cancellation and
-   reconciliation;
+5. implement rollout budgets, protected accepted/refused audit, dispatcher
+   cancellation enforcement and unknown-outcome reconciliation before retry;
+   the inert admission, receipt and cancellation-evidence boundaries are
+   prerequisites only;
 6. recheck revocation and authority at dispatch and immediately before
    execution;
 7. pass the native firewall recovery/rollback laboratory and later release

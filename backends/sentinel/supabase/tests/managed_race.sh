@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Against a disposable database already migrated by sentinel_test.sql: race
 # managed enrollment consumption, command/receipt authority, enrollment
-# renewal, key rotation and grant revocation/plan creation in real concurrent
-# PostgreSQL sessions. No managed execution is involved.
+# renewal, key rotation, invitation/command cancellation and grant
+# revocation/plan creation in real concurrent PostgreSQL sessions. No managed
+# execution is involved.
 set -euo pipefail
 
 tmp=$(mktemp -d)
@@ -279,8 +280,6 @@ if [ "$rate_allowed" != "3" ] || [ "$rate_count" != "3" ]; then
   exit 1
 fi
 
-echo "MANAGED AUTHORITY RACE PASSED"
-
 # Concurrent exact cancellation of outstanding invitations converges without
 # rewriting the first withdrawal evidence. Cancellation is administrator
 # authority reduction only; it does not alter device state.
@@ -329,3 +328,25 @@ if [ "$rotation_cancel_trues" != "4" ] || [ "$rotation_cancel_evidence" != "1" ]
   echo "managed rotation-cancellation race failed: $rotation_cancel_trues true, evidence $rotation_cancel_evidence" >&2
   exit 1
 fi
+
+# Concurrent exact cancellation of one nonterminal command converges on one
+# first-cancellation row. The partial receipt remains outcome evidence; the
+# cancellation does not claim that the device stopped or rolled back.
+for i in 1 2 3 4; do
+  psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_cancel_command('$org','$admitted')" \
+    | tail -1 >"$tmp/cancel-command-$i" 2>"$tmp/cancel-command-$i.err" &
+done
+wait
+if grep -h . "$tmp"/cancel-command-{1,2,3,4}.err >/dev/null 2>&1; then
+  echo "managed command-cancellation race produced PostgreSQL errors" >&2
+  cat "$tmp"/cancel-command-{1,2,3,4}.err >&2
+  exit 1
+fi
+command_cancel_trues=$(cat "$tmp"/cancel-command-{1,2,3,4} 2>/dev/null | grep -c '^t$' || true)
+command_cancel_evidence=$(psql -qAtc "select count(*) from public.sentinel_managed_command_cancellations where organization_id='$org' and command_id='$admitted' and cancelled_by='$owner'")
+if [ "$command_cancel_trues" != "4" ] || [ "$command_cancel_evidence" != "1" ]; then
+  echo "managed command-cancellation race failed: $command_cancel_trues true, evidence $command_cancel_evidence" >&2
+  exit 1
+fi
+
+echo "MANAGED AUTHORITY RACE PASSED"

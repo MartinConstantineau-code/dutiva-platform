@@ -25,7 +25,7 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0033): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0034): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
@@ -35,17 +35,22 @@ customer-controlled emergency stop, tenant-scoped signer trust anchors,
 proof-bound enrollment-renewal evidence, administrator-authorized dual-key
 rotation invitations/evidence, retry-safe cancellation of outstanding
 enrollment/rotation invitations with first-withdrawal actor evidence, command
-reservations and immutable receipt evidence. Separate no-login enrollment,
+reservations, retry-safe administrator cancellation evidence for nonterminal
+commands and immutable receipt evidence. Separate no-login enrollment,
 command and receipt verifier roles keep proof-bearing
 enrollment/renewal/rotation, command admission/signer lookup and receipt
-device-key lookup/evidence recording apart. Command admission is atomic, one per approved plan, capped at the protocol reference's
-five-minute lifetime, constrained to the canonical envelope's whole-second
+device-key lookup/evidence recording apart. Command admission is atomic,
+one per approved plan, capped at the protocol reference's five-minute lifetime, constrained to the canonical envelope's whole-second
 timestamps, and protected against enrollment-wide nonce reuse, command/receipt
 replay or conflicting retry facts. Receipt rows are bound to the enrolled
 device key and record only the device report, never independent verification.
 Grant or approval revocation stops new admission without erasing outcome
-evidence for an already admitted command, while enrollment withdrawal, expiry
-or asset archival prevents new receipt evidence from that device identity.
+evidence for an already admitted command. Command cancellation records only
+administrator authority-reduction intent for a future dispatcher: it never
+claims that a device stopped or rolled back, a terminal outcome cannot be
+cancelled afterwards, and partial/unknown outcomes may still gain truthful
+terminal evidence. Enrollment withdrawal, expiry or asset archival prevents
+new receipt evidence from that device identity.
 Verified account erasure removes the erased grantee's inert grant chain and
 pseudonymizes other managed-authority personnel references so they fail
 closed. Public RPCs are narrow security-invoker wrappers over private
@@ -59,12 +64,12 @@ internal command admission and device receipt evidence, with separate no-login
 verifier database roles. SQL does not verify
 Ed25519: those endpoints validate the canonical envelopes before calling the
 database. The verifier endpoints also have database-backed distributed
-fixed-minute defensive ceilings behind their instance-local prefilters. They remain inert
-prerequisites, not production integration: there is no deployed verifier
+fixed-minute defensive ceilings behind their instance-local prefilters.
+They remain inert prerequisites, not production integration: there is no deployed verifier
 credential/JWT, production credential provisioning or rotation path,
-production edge/WAF/rate-budget policy, device/command cancellation,
-recovery/offboarding beyond administrative withdrawal, production per-capability parameter schemas
-or validation, dispatch service, device executor, native adapter, production
+production edge/WAF/rate-budget policy, dispatch cancellation enforcement,
+recovery/offboarding beyond administrative withdrawal, production
+per-capability parameter schemas or validation, dispatch service, device executor, native adapter, production
 operation schema, production migration or permission to change a client
 device. These tables, RPCs and endpoint implementations do not authorize or
 perform any client change.

@@ -562,9 +562,46 @@ PostgreSQL 18 + PostgREST 14.1 validation issued real RPC invitations with an
 authenticated owner JWT, returned `false` for an ordinary member, `true` for
 owner cancellation and retry, preserved the owner as `withdrawn_by`, refused
 consumption of the cancelled enrollment invitation, and refused rotation
-admission after rotation-invitation cancellation. Command cancellation,
-device recovery/offboarding, deployment, dispatch and execution remain
-absent.
+admission after rotation-invitation cancellation. At that point, command
+cancellation, device recovery/offboarding, deployment, dispatch and execution
+remained absent.
+
+### 2026-12-15 inert command-cancellation evidence prerequisite
+
+A pre-fix probe reproduced the missing boundary: `cancel_command_rpc_exists: 0`
+and `cancellation_table_exists: 0` despite three admitted fixture commands, and
+calling `public.sentinel_managed_cancel_command(uuid,uuid)` failed with
+`function ... does not exist`. There was therefore no authoritative way even to
+record that an administrator had cancelled an admitted but nonterminal command.
+Replacement approval or revocation is not command cancellation semantics, and
+deleting evidence would be audit corruption.
+
+Migration 0034 adds immutable tenant-scoped cancellation evidence for admitted
+commands and a narrow security-invoker owner/admin RPC. The function locks the
+organization, asset, enrollment and command in order, requires a current
+owner/admin, treats an existing cancellation as the same final state without
+rewriting its first actor/timestamp, refuses cancellation after a terminal
+`refused`/`succeeded`/`failed` outcome, and records cancellation for
+nonterminal `partial`/`unknown` states. Cancellation is only
+authority-reduction evidence for a future dispatcher. It is not proof that a
+device stopped, that in-flight effects were rolled back, dispatch, execution
+or data access. Consequently, truthful terminal receipt evidence remains
+admissible after cancellation; hiding it would make the audit less accurate.
+The same migration extends verified account erasure so command-cancellation
+actors are pseudonymized and covered by the completeness check.
+
+Disposable PostgreSQL 18 regressions pass for least privilege,
+ordinary-member/foreign refusal, administrator cancellation, retry without
+rewriting evidence, one final-state row, exact unknown-outcome retry,
+terminal-first cancellation refusal, terminal receipt evidence after
+cancellation and erasure pseudonymization. Concurrent cancellation races pass
+with four identical successful outcomes and one first-cancellation row. Live
+disposable PostgreSQL 18 + PostgREST 14.1 validation returned `false` for an
+ordinary member, `true` with HTTP 200 for owner cancellation and retry,
+preserved the owner as `cancelled_by`, recorded a terminal receipt after
+cancellation, and returned `false` when cancellation was first attempted after
+a terminal outcome. Dispatcher enforcement, rollout budgets, device execution,
+production deployment and merge remain absent.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -646,7 +683,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0033; no separate candidate SQL copy remains the source of truth. The
+0015–0034; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
@@ -673,10 +710,10 @@ The following are blockers, not future optional polish:
    real deployment still required: verified TLS transport and deployment
    configuration, production credential provisioning/rotation, a reviewed
    production edge/WAF/rate-budget policy and the remaining device lifecycle:
-   provisioning hardening, command/device cancellation, recovery and
-   offboarding. Proof-bound renewal, administrator-authorized rotation and
-   invitation cancellation now exist only as validated non-deployed
-   prerequisites.
+   provisioning hardening, device cancellation, recovery and offboarding.
+   Proof-bound renewal, administrator-authorized rotation, invitation
+   cancellation and command-cancellation evidence now exist only as validated
+   non-deployed prerequisites.
    The broad service role has no proof-trusting consumption grant; keep it that
    way. Keep private keys on the device.
 2. Define and evidence production per-capability policy schemas before any
@@ -694,9 +731,10 @@ The following are blockers, not future optional polish:
    concurrent admission/receipt/revocation evidence. Still required: rollout
    budgets, protected audit of accepted/refused actions, revocation/current
    authority rechecks at dispatch and immediately before execution,
-   cancellation versus in-flight outcome semantics, and unknown-outcome
-   reconciliation before retry. Reservation for review is not permission to
-   execute.
+   dispatcher enforcement of cancellation evidence, and unknown-outcome
+   reconciliation before retry. Migration 0034 records cancellation evidence
+   and preserves truthful terminal outcomes, but no dispatcher exists to act
+   on it. Reservation for review is not permission to execute.
 4. Establish scoped release trust, production service identity, distributed
    rate limiting, credential rotation and secure transport. The tenant-scoped
    signer registry, canonical command/receipt verifier libraries, internal
