@@ -10,11 +10,20 @@ export async function resendSend(
   apiKey: string,
   from: string,
   message: { to: string; subject: string; text: string },
+  idempotencyKey?: string,
 ): Promise<string | null> {
+  if (idempotencyKey && idempotencyKey.length > 256) {
+    throw new Error('Resend idempotency key is over 256 characters')
+  }
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${apiKey}`,
+    'Content-Type': 'application/json',
+  }
+  if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     redirect: 'error',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify({ from, to: message.to, subject: message.subject, text: message.text }),
   })
   if (!res.ok) {

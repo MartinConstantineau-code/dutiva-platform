@@ -87,6 +87,30 @@ export function renderSigningInviteEmail(ctx: {
   }
 }
 
+async function sha256Hex(text: string): Promise<string> {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** Resend keeps an idempotency key for 24 hours. The initial invite has one
+    stable operation identity per recipient and exact email content, so a retry
+    after a lost provider response or local receipt write cannot send a second
+    copy. A reminder is one operation per recipient/content/UTC day: a later
+    reminder is deliberate new mail, while same-day recovery remains
+    idempotent. */
+export async function signingInviteIdempotencyKey(
+  row: Pick<RecipientRow, 'id' | 'email'>,
+  reminder: boolean,
+  content: { subject: string; text: string },
+  now = new Date(),
+): Promise<string> {
+  const contentHash = await sha256Hex(
+    [row.email.trim().toLowerCase(), content.subject, content.text].join('\n'),
+  )
+  const day = reminder ? `/${now.toISOString().slice(0, 10)}` : ''
+  return `${reminder ? 'signing-reminder' : 'signing-invite'}/${row.id}/${contentHash}${day}`
+}
+
 export type RecipientRow = {
   id: string
   name: string
@@ -147,11 +171,21 @@ export async function sendInviteToRecipient(
   })
 
   try {
-    const providerMessageId = await resendSend(opts.apiKey, opts.from, {
-      to: String(opts.row.email),
-      subject: email.subject,
-      text: email.text,
-    })
+    const idempotencyKey = await signingInviteIdempotencyKey(
+      opts.row,
+      opts.reminder === true,
+      email,
+    )
+    const providerMessageId = await resendSend(
+      opts.apiKey,
+      opts.from,
+      {
+        to: String(opts.row.email),
+        subject: email.subject,
+        text: email.text,
+      },
+      idempotencyKey,
+    )
     const sentAt = new Date().toISOString()
     const patch: Record<string, unknown> = {
       last_invite_sent_at: sentAt,
@@ -168,13 +202,14 @@ export async function sendInviteToRecipient(
       .eq('id', opts.row.id)
     if (updateError) return { ok: false, error: updateError.message }
 
-    await admin.from('hr_document_audit_events').insert({
+    const { error: auditError } = await admin.from('hr_document_audit_events').insert({
       organization_id: opts.organizationId,
       document_id: opts.documentId,
       event_type: opts.reminder ? 'signing_invite_reminded' : 'signing_invite_sent',
       actor_label: opts.actorLabel,
       meta: String(opts.row.email),
     })
+    if (auditError) return { ok: false, error: auditError.message }
     return { ok: true }
   } catch (e) {
     return { ok: false, error: String(e instanceof Error ? e.message : e).slice(0, 300) }

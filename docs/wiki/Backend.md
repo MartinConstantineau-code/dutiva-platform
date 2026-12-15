@@ -52,6 +52,17 @@ their shared `_shared/modelUpstream.ts` shape. Those calls refuse redirects
 before a target can receive organization context or a configured bearer
 key; the provider authority written in the route row must answer itself.
 
+## HR signing-invite recovery
+
+`send-signing-invite` and the signing reminder scheduler send each initial
+invite or same-day reminder with a stable Resend `Idempotency-Key` derived
+from the recipient and exact email content. A retry after a lost provider
+response or local receipt write therefore reconciles the same provider
+operation instead of sending a second copy; a changed recipient address or
+message is a different operation. Resend retains these keys for 24 hours.
+An invite whose first send never reaches the provider remains recoverable
+by the reminder sweep after fifteen minutes, as migration 0283 defines.
+
 ## Press's edge functions and files
 
 `press-ai` is the member action surface (Paige, exports, account
