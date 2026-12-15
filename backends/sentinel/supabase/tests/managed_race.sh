@@ -60,20 +60,106 @@ if ! printf '%s' "$grant" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a
   exit 1
 fi
 
-# A revoker races independent plan creators. Every successful creator must
-# have serialized before the revocation on the same grant row; after the race,
-# none of the resulting plans may be reservable for review.
+# Admitting distinct commands for one approved plan is serialized by the
+# database: six independent sessions race, exactly one reservation may exist.
+plan_digest=$(printf '%064x' 300)
+plan=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_create_plan('$org','$asset','$enrollment','$grant','$plan_digest',now()+interval '20 minutes')::text,'')" | tail -1)
+approval=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_approve_plan('$org','$plan','$plan_digest',now()+interval '10 minutes')::text,'')" | tail -1)
+review=$(psql -qAt -c "set role service_role; select public.sentinel_managed_reserve_review('$org','$plan','$owner','$plan_digest')" | tail -1)
+if ! printf '%s' "$approval" | grep -Eq '^[0-9a-f-]{36}$' || [ "$review" != "reserved_for_review" ]; then
+  echo "managed command race fixture could not prepare approval/review" >&2
+  exit 1
+fi
+fingerprint=$(psql -qAtc "select key_fingerprint from public.sentinel_managed_enrollments where id='$enrollment'")
+signer_fingerprint=$(printf '%064x' 600)
+command_digest=$(printf '%064x' 301)
+command_signature=$(printf '%0128x' 1)
+for i in 1 2 3 4 5 6; do
+  command_id=$(cat /proc/sys/kernel/random/uuid)
+  nonce=$(printf '%064x' $((400+i)))
+  psql -qAt -c "select coalesce(public.sentinel_managed_admit_command('$org','$plan','$command_id','$nonce','$command_digest','$command_signature','$signer_fingerprint',pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes')::text,'')"     >"$tmp/command-$i" 2>"$tmp/command-$i.err" &
+done
+wait
+if grep -h . "$tmp"/command-{1,2,3,4,5,6}.err >/dev/null 2>&1; then
+  echo "managed command race produced PostgreSQL errors" >&2
+  cat "$tmp"/command-{1,2,3,4,5,6}.err >&2
+  exit 1
+fi
+winners=$(cat "$tmp"/command-{1,2,3,4,5,6} 2>/dev/null | grep -Ec '^[0-9a-f-]{36}$' || true)
+stored_commands=$(psql -qAtc "select count(*) from public.sentinel_managed_commands where organization_id='$org' and plan_id='$plan'")
+if [ "$winners" != "1" ] || [ "$stored_commands" != "1" ]; then
+  echo "managed command race failed: $winners winners, $stored_commands stored" >&2
+  exit 1
+fi
+
+# Exact receipt retries race as well: every session reconciles the same
+# immutable receipt and the table stores it once.
+winner_index=0
+for i in 1 2 3 4 5 6; do
+  if grep -Eq '^[0-9a-f-]{36}$' "$tmp/command-$i"; then winner_index=$i; break; fi
+done
+if [ "$winner_index" = "0" ]; then
+  echo "managed command race found no winning command" >&2
+  exit 1
+fi
+admitted=$(cat "$tmp/command-$winner_index")
+receipt_id=$(cat /proc/sys/kernel/random/uuid)
+receipt_nonce=$(printf '%064x' 500)
+receipt_digest=$(printf '%064x' 501)
+receipt_signature=$(printf '%0128x' 2)
+receipted=$(psql -qAtc 'select now()')
+for i in 1 2 3 4 5 6; do
+  psql -qAt -c "select coalesce(public.sentinel_managed_record_receipt('$org','$admitted','$receipt_id','$receipt_nonce','$receipt_digest','partial','$receipt_signature','$fingerprint','$receipted')::text,'')"     >"$tmp/receipt-$i" 2>"$tmp/receipt-$i.err" &
+done
+wait
+if grep -h . "$tmp"/receipt-{1,2,3,4,5,6}.err >/dev/null 2>&1; then
+  echo "managed receipt race produced PostgreSQL errors" >&2
+  cat "$tmp"/receipt-{1,2,3,4,5,6}.err >&2
+  exit 1
+fi
+receipt_winners=$(cat "$tmp"/receipt-{1,2,3,4,5,6} 2>/dev/null | grep -Ec '^[0-9a-f-]{36}$' || true)
+stored_receipts=$(psql -qAtc "select count(*) from public.sentinel_managed_command_receipts where organization_id='$org' and command_id='$admitted'")
+if [ "$receipt_winners" != "6" ] || [ "$stored_receipts" != "1" ]; then
+  echo "managed receipt race failed: $receipt_winners reconciled, $stored_receipts stored" >&2
+  exit 1
+fi
+
+# A second approved plan lets grant revocation race command admission itself.
+# The shared grant-row lock must serialize those transactions: either one
+# command commits before revocation, or none does; never more than one.
+revrace_plan_digest=$(printf '%064x' 302)
+revrace_plan=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_create_plan('$org','$asset','$enrollment','$grant','$revrace_plan_digest',now()+interval '20 minutes')::text,'')" | tail -1)
+revrace_approval=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_approve_plan('$org','$revrace_plan','$revrace_plan_digest',now()+interval '10 minutes')::text,'')" | tail -1)
+revrace_review=$(psql -qAt -c "set role service_role; select public.sentinel_managed_reserve_review('$org','$revrace_plan','$owner','$revrace_plan_digest')" | tail -1)
+if ! printf '%s' "$revrace_approval" | grep -Eq '^[0-9a-f-]{36}$' || [ "$revrace_review" != "reserved_for_review" ]; then
+  echo "managed revocation race fixture could not prepare approval/review" >&2
+  exit 1
+fi
+
+# A revoker races independent plan creators and command admissions. Every
+# successful writer must have serialized before the revocation on the same
+# grant row; after the race, none of the resulting plans may be reservable
+# for review.
 psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_revoke_grant('$org','$grant')" \
   | tail -1 >"$tmp/revoke" 2>"$tmp/revoke.err" &
 for i in 1 2 3 4 5 6; do
   plan_digest=$(printf '%064x' $((256+i)))
   psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_create_plan('$org','$asset','$enrollment','$grant','$plan_digest',now()+interval '20 minutes')::text,'')" \
     | tail -1 >"$tmp/plan-$i" 2>"$tmp/plan-$i.err" &
+  revrace_command=$(cat /proc/sys/kernel/random/uuid)
+  revrace_nonce=$(printf '%064x' $((430+i)))
+  psql -qAt -c "select coalesce(public.sentinel_managed_admit_command('$org','$revrace_plan','$revrace_command','$revrace_nonce','$command_digest','$command_signature','$signer_fingerprint',pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes')::text,'')"     >"$tmp/revoke-command-$i" 2>"$tmp/revoke-command-$i.err" &
 done
 wait
-if grep -h . "$tmp"/{revoke,plan-{1,2,3,4,5,6}}.err >/dev/null 2>&1; then
+if grep -h . "$tmp"/{revoke,plan-{1,2,3,4,5,6},revoke-command-{1,2,3,4,5,6}}.err >/dev/null 2>&1; then
   echo "managed authority race produced PostgreSQL errors" >&2
-  cat "$tmp"/{revoke,plan-{1,2,3,4,5,6}}.err >&2
+  cat "$tmp"/{revoke,plan-{1,2,3,4,5,6},revoke-command-{1,2,3,4,5,6}}.err >&2
+  exit 1
+fi
+revoke_command_winners=$(cat "$tmp"/revoke-command-{1,2,3,4,5,6} 2>/dev/null | grep -Ec '^[0-9a-f-]{36}$' || true)
+revoke_command_stored=$(psql -qAtc "select count(*) from public.sentinel_managed_commands where organization_id='$org' and plan_id='$revrace_plan'")
+if [ "$revoke_command_winners" != "$revoke_command_stored" ] || [ "$revoke_command_stored" -gt 1 ]; then
+  echo "revocation/admission race failed: $revoke_command_winners winners, $revoke_command_stored stored" >&2
   exit 1
 fi
 if [ "$(cat "$tmp/revoke")" != "t" ]; then

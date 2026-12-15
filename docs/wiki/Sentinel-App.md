@@ -24,19 +24,32 @@ installation, security configuration, maintenance and bounded automated
 enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
-The backend now carries the first inert managed-authority boundary
-(migrations 0015–0020): one-use enrollment invitations, device public-key
+The backend now carries the inert managed-authority boundary
+(migrations 0015–0024): one-use enrollment invitations, device public-key
 binding, authenticated individual grants, exact digest-bound plans,
-authenticated approval and withdrawal, revocation records and a review-only
-reservation. Verified account erasure removes the erased grantee's inert
-grant chain and pseudonymizes other managed-authority personnel references
-so they fail closed. Public RPCs are narrow security-invoker wrappers over
-private implementations; neither clients nor the broad service role can
-directly write those authority tables, and the broad service role cannot
-consume proof-bearing invitations. There is still no trusted enrollment
-endpoint, production-scoped database principal, typed policy registry,
-signed command admission, dispatch service, device executor or native
-adapter. These tables and RPCs do not authorize or perform any client change.
+authenticated approval and withdrawal, revocation records, a review-only
+reservation, a customer-controlled emergency stop, proof-bound command
+reservations and immutable receipt evidence. Command admission is atomic,
+one per approved plan, capped at the protocol reference's five-minute
+lifetime, constrained to the canonical envelope's whole-second timestamps,
+and protected against enrollment-wide nonce reuse, command/receipt replay or
+conflicting retry facts. Command rows bind the signer fingerprint as audit and retry
+evidence only because no signer registry exists yet; receipt rows are bound
+to the enrolled device key and record only the device report, never independent
+verification. Grant or approval revocation stops new admission
+without erasing outcome evidence for an already admitted command, while
+enrollment withdrawal, expiry or asset archival prevents new receipt evidence
+from that device identity. Verified account erasure removes the erased
+grantee's inert grant chain and pseudonymizes other managed-authority
+personnel references so they fail closed. Public RPCs are narrow
+security-invoker wrappers over private implementations; neither clients nor
+the broad service role can directly write those authority tables, consume
+proof-bearing invitations, admit commands or record receipts. SQL does not
+verify Ed25519: a future dedicated verifier must do that before admission.
+There is still no trusted enrollment or signature-verification endpoint,
+production-scoped database principal, tenant-scoped signer registry, typed
+policy registry, dispatch service, device executor or native adapter. These tables and RPCs do not
+authorize or perform any client change.
 
 ## What it shows
 

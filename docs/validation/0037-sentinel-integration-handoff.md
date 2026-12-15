@@ -42,9 +42,45 @@ one-use invitation race plus concurrent grant revocation/plan creation.
 This is still not a managed-protection capability. There is no trusted
 enrollment endpoint, TLS/rate-limit boundary, dedicated scoped database
 principal, typed immutable policy registry, actual operation parameters,
-atomic signed command admission, signer registry, dispatch/execution recheck,
-protected audit, device agent or native adapter. The remaining gates below
-continue to apply and are narrowed only where this update says so.
+signer registry, dispatch/execution recheck, device agent or native adapter.
+The remaining gates below continue to apply and are narrowed only where this
+update says so.
+
+## 2026-12-15 command-admission boundary update
+
+Migration 0024 adds the still-inert database half of signed command handling:
+a customer-controlled emergency stop, immutable proof-bound command
+reservations, immutable receipt evidence, one command per approved plan,
+the reference protocol's five-minute command-lifetime cap, whole-second
+canonical timestamps, signer-fingerprint replay binding, enrolled-device
+receipt-key binding, enrollment-wide nonce uniqueness, exact retry
+reconciliation and terminal-outcome protection. Receipt rows store only the
+signed device report; independent verification remains separate evidence. SQL does not verify Ed25519; a future dedicated
+verifier must validate the exact canonical envelope and signature before
+calling admission. No client, authenticated member or broad service role can
+admit commands or record receipts, and no current API principal has those
+grants.
+
+Before implementation, the migrated Sentinel database had no command-admission
+function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
+migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
+including emergency-stop refusal, unreviewed-plan refusal, malformed signature,
+signer-key retry conflicts and device-key mismatch refusal, exact admission retry
+reconciliation, conflicting nonce/plan rejection, exact receipt retry
+reconciliation, receipt nonce reuse rejection within and across commands,
+fractional-timestamp refusal, grant-revocation outcome evidence,
+enrollment-withdrawal receipt rejection, terminal-outcome conflict rejection
+and direct service rewrite refusal for the emergency stop. The
+updated managed race passed: six concurrent distinct admissions produced
+exactly one stored command, and six concurrent exact receipt retries all
+reconciled to one stored receipt.
+
+This remains non-executing. There is no signature-verification endpoint,
+canonical command envelope implementation, tenant-scoped signer registry,
+dedicated scoped principal, dispatch service, device executor, native adapter,
+production migration or permission to change a client device. SQL stores the
+signer fingerprint only as audit/replay evidence; it does not know whether
+that key is trusted.
 
 ## Gate A — repositories and runners
 
@@ -82,8 +118,7 @@ production.
 Still required before dispatch design is considered backend-complete: review
 pgcrypto schema, role inheritance, security-definer ownership, privileges,
 foreign-key lock behavior and Supabase API exposure; add concurrent
-multi-session coverage for invitation consumption versus replacement,
-revocation versus actual command admission, role removal, withdrawal,
+multi-session coverage for replacement invitations, role removal, withdrawal,
 organization deletion and asset archival; and test migration/rollback
 failure behavior. Existing enrollment rows must never be silently migrated
 across incompatible key or proof formats.
@@ -106,12 +141,15 @@ The following are blockers, not future optional polish:
    bounds and expiry. The authenticated individual approval boundary is
    implemented inertly; delegated semantics and typed policy authority are
    not.
-3. Build atomic command admission with unique command/approval identities,
-   stable asset-level locking across re-enrollment, rollout budgets and
-   protected audit of accepted/refused actions. Reservation for review
-   is not permission to execute. Recheck revocation and current authority
-   at dispatch and immediately before execution. Define cancellation
-   versus in-flight outcomes; unknown blocks retry until reconciliation.
+3. Build dispatch and recovery on top of the inert atomic admission boundary.
+   Migration 0024 now covers unique command/approval identities, exact retry,
+   one-use nonces, authority-chain locking, five-minute freshness and
+   concurrent admission/receipt/revocation evidence. Still required: rollout
+   budgets, protected audit of accepted/refused actions, revocation/current
+   authority rechecks at dispatch and immediately before execution,
+   cancellation versus in-flight outcome semantics, and unknown-outcome
+   reconciliation before retry. Reservation for review is not permission to
+   execute.
 4. Establish a signer registry, scoped release trust, canonical signed
    command and receipt formats, freshness, durable replay detection,
    credential rotation and secure transport. Keep audit metadata
