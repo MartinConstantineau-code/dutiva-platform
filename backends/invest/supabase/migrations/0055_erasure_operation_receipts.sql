@@ -83,11 +83,14 @@ begin
     return jsonb_build_object('error', 'not_signed_in');
   end if;
 
-  -- Charter draft-sync receipts are introduced by 0058. Include them when
-  -- that migration has landed without making this earlier migration depend
-  -- on a table that does not exist yet at its own point in the series.
+  -- Charter receipts are introduced by later migrations. Include them when
+  -- those migrations have landed without making this earlier migration depend
+  -- on tables that do not exist yet at its own point in the series.
   if to_regclass('public.invest_charter_draft_operations') is not null then
     v_delete_order := array_append(v_delete_order, 'invest_charter_draft_operations');
+  end if;
+  if to_regclass('public.invest_charter_lifecycle_operations') is not null then
+    v_delete_order := array_append(v_delete_order, 'invest_charter_lifecycle_operations');
   end if;
 
   -- Serialize with any concurrent erase attempt for this account. Personal

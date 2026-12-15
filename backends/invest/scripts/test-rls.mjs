@@ -170,6 +170,7 @@ try {
   // 7e. Confirming a waiting stress edit is state-checked and commits with
   // the prior version's supersede.
   psql(join(testsDir, "charter_confirm_commit_test.sql"));
+  psql(join(testsDir, "charter_lifecycle_receipts_test.sql"));
 
   // 8. Atomic erasure removes the auth identity and every member-keyed row,
   // leaves a minimal storage-cleanup receipt, and refuses unknown user_id

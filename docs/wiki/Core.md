@@ -1263,24 +1263,29 @@ not a merge and does not reapply the discarded edits. Comparing or
 reapplying those edits remains the unresolved conflict-resolution
 workstream.
 
-Signing the draft is a server compare-commit too. `invest-bot` still
-re-lints and computes the verdict, but it no longer writes the supersede,
-signing update and review log as separate direct PostgREST mutations. It
-calls the service-only `invest_charter_sign_commit` RPC with the draft
-revision it read; the RPC takes the same draft-lifecycle advisory lock,
-fails a stale or missing draft as `sync_conflict`, and commits the
-superseded prior version, signed draft and review decision in one
-transaction. A lost sign response still has no durable client-visible
-receipt; that retry boundary remains unresolved.
+Signing the draft is a server compare-commit too. `invest-bot` re-lints
+and computes the verdict, while the database owns the lifecycle commit. The
+current client sends a stable operation id over the exact client-owned
+mutation facts — the draft id, admitted body and base revision, signing
+name, reason and review answers. `invest_charter_lifecycle_commit` takes
+the same draft-lifecycle advisory lock, fails a stale, missing or altered
+draft as `sync_conflict`, and commits the superseded prior version, signed
+draft, review decision and durable receipt in one transaction. The edge
+checks that receipt before first-time preconditions such as "the draft
+exists", so the exact retry after a lost response returns the committed
+response rather than a misleading `draft_not_found`.
 
-Confirming a waiting stress edit is likewise a service-only lifecycle
-commit. `invest_charter_confirm_commit` checks under the row lock that the
-version is still signed, still a stress edit, still unconfirmed and past
-its wait; a withdraw that won first is `nothing_waiting`, never a
-confirmed withdrawn row. The commit also checks that the named prior
-version is exactly the one signed version in force; missing, wrong or
-ambiguous supersede state fails closed. The confirmation and supersede
-commit together.
+Confirming, withdrawing and answering use the same receipted lifecycle
+commit. Confirmation checks under the row lock that the version is still
+signed, still a stress edit, still unconfirmed and past its wait; a
+withdraw that won first is `nothing_waiting`, never a confirmed withdrawn
+row. The commit also checks that the named prior version is exactly the one
+signed version in force. Withdraw and decision answers are state-checked in
+the database too, and their exact replays succeed after the waiting row or
+unanswered-decision precondition is gone. Reusing an operation id with
+different client-owned facts is `key_conflict`. Lifecycle receipts are
+service-only, are not readable by members, and are included in account
+erasure.
 
 `Core::tally_interview` sends a chat turn with `mode: "interview"` and
 the article (`a1` to `a10`): only on Dutiva's server, only with a

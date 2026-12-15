@@ -200,30 +200,36 @@ still unresolved. Receipt rows are server-internal state
 and are erased with the account; their broader retention/data-minimization
 period remains the recorded founder privacy decision for sync receipts.
 
-Draft signing uses the same lifecycle ordering boundary. `invest-bot` computes
-the signing verdict, then the service-only `invest_charter_sign_commit` RPC
-checks the draft revision it read under the same advisory lock as draft
-compare-writes. A newer save or discard therefore becomes `sync_conflict`
-rather than being overwritten by an older signing read, and the prior-version
-supersede, signed row and review decision commit atomically. This closes the
-signing/draft lifecycle race; it does not yet make a lost sign response a
-durable client-visible exact retry.
+Signing, stress-edit confirmation, withdraw and decision answering are
+lifecycle commits rather than direct row mutations. The current client mints
+a stable operation id from the exact client-owned mutation facts. For a
+sign those facts are the draft id, admitted body and base revision, signing
+name, reason and review answers; for the other actions they are the target
+id and answer payload. The service-only
+`invest_charter_lifecycle_commit` RPC checks the durable receipt inside the
+same transaction as the mutation. An exact retry returns the committed
+response even when the first-time precondition is now false; the same
+operation id with different client-owned facts is `key_conflict`.
 
-Stress-edit confirmation uses the same lifecycle ordering domain.
-`invest_charter_confirm_commit` revalidates the waiting row under its row
-lock before stamping `confirmed_at`, verifies that the named prior version
-is exactly the one signed version in force, and puts that supersede in the
-same transaction. A withdraw that wins first therefore leaves both the
-withdrawn edit unconfirmed and the version in force intact; a confirm that
-wins first makes withdraw's own waiting predicate fail. This closes the
-confirm/withdraw lifecycle race, but like signing it is not yet a durable
-client-visible exact retry receipt.
+The state transitions remain compare-checked and serialized. Signing checks
+the draft revision and exact body under the draft-lifecycle advisory lock,
+then commits the prior-version supersede, signed row, review decision and
+receipt atomically. Confirmation revalidates the waiting row under its row
+lock, verifies that the named prior version is exactly the one signed
+version in force, and puts that supersede in the same transaction. Withdraw
+and answer revalidate their target state in the database. A withdraw that
+wins first therefore leaves both the withdrawn edit unconfirmed and the
+version in force intact; a confirm that wins first makes withdraw's own
+waiting predicate fail. Lost responses are exact replays, while concurrent
+or altered mutations still fail closed.
 
-Migrations `0059`/`0060` and the revised `invest-bot` function are one
-backend release unit. Apply the migrations before deploying the function so
-the new edge never misses its RPC; the old edge still has the races until
-that deployment, and the new edge fails closed if the release order is
-reversed.
+Migrations `0059`/`0060`/`0061` and the revised `invest-bot` function are
+one backend release unit. Apply the migrations before deploying the function
+so the new edge never misses its RPC; the old edge still has the races and
+lacks lifecycle receipts until that deployment, and the new edge fails
+closed if the release order is reversed. Clients that omit the exact
+body/base revision fail closed as `bad_sign_request`; current first-party
+clients send those facts.
 
 ## Careers candidate-owned rows
 

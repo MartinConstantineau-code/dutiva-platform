@@ -6291,6 +6291,13 @@ mod tests {
         let sent = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
         assert_eq!(sent["action"], "answer-decision");
         assert_eq!(sent["note"], "Slower than I hoped.");
+        let answer_operation = sent["operationId"].as_str().unwrap().to_owned();
+        assert_ne!(answer_operation, "");
+        core.invest()
+            .answer_decision("dec", "partly", Some("  Slower than I hoped. "))
+            .unwrap();
+        let retry = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
+        assert_eq!(retry["operationId"], answer_operation);
 
         // A Charter is in force: signing the draft needs the reason.
         assert!(matches!(
@@ -6505,6 +6512,15 @@ mod tests {
             sent["review"],
             serde_json::json!([{ "id": "f1", "result": "held" }])
         );
+        let review_operation = sent["operationId"].as_str().unwrap().to_owned();
+        assert_ne!(review_operation, "");
+        assert!(sent["baseRevision"].is_i64());
+        assert!(sent["body"].is_object());
+        core.invest()
+            .sign_charter_review(&d.id, "Sam", Some(reason), &[("f1".into(), "held".into())])
+            .unwrap();
+        let retry = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
+        assert_eq!(retry["operationId"], review_operation);
     }
 
     #[cfg(feature = "charter")]

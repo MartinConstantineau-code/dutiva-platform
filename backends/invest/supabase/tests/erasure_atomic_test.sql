@@ -23,6 +23,15 @@ values (
   '{"op":"upsert"}'::jsonb,
   '{"result":"ok"}'::jsonb
 );
+insert into public.invest_charter_lifecycle_operations
+  (user_id, operation_id, action, request, result)
+values (
+  '7e170001-7e17-47e1-87e1-7e1700010001',
+  '7e170005-7e17-47e1-87e1-7e1700050001',
+  'confirm',
+  '{"client":{"id":"7e170006-7e17-47e1-87e1-7e1700060001"},"commit":{}}'::jsonb,
+  '{"ok":true}'::jsonb
+);
 insert into public.invest_market_snapshots (asset_class, symbol, user_id, price, as_of, source)
 values
   ('equity', 'ERASEME', '7e170001-7e17-47e1-87e1-7e1700010001', 10, now(), 'manual'),
@@ -59,6 +68,12 @@ begin
     where user_id = '7e170001-7e17-47e1-87e1-7e1700010001'
   ) then
     raise exception 'charter draft-sync receipt survived erasure';
+  end if;
+  if exists (
+    select 1 from public.invest_charter_lifecycle_operations
+    where user_id = '7e170001-7e17-47e1-87e1-7e1700010001'
+  ) then
+    raise exception 'charter lifecycle receipt survived erasure';
   end if;
   if exists (
     select 1 from public.profiles

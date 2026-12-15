@@ -27,6 +27,7 @@ use serde_json::{Value, json};
 use time::format_description::well_known::Rfc3339;
 use time::macros::format_description;
 use time::{Date, OffsetDateTime};
+use uuid::Uuid;
 
 use crate::error::{CoreError, Result};
 use crate::ledger::InvestCoreRef;
@@ -42,6 +43,17 @@ pub const REVIEW_RESULTS: &[&str] = &["held", "failed", "unclear"];
 pub const CHANGE_REASON_MIN_WORDS: u32 = 20;
 
 const READ_AT: &str = "charter.read_at";
+
+/// The stable operation id for one exact lifecycle mutation. Retrying the
+/// same uncertain call carries the same id; changing any client-owned fact
+/// mints a different one.
+fn lifecycle_operation_id(action: &str, client: &Value) -> String {
+    Uuid::new_v5(
+        &Uuid::NAMESPACE_URL,
+        format!("dutiva:invest-charter:{action}:{client}").as_bytes(),
+    )
+    .to_string()
+}
 
 // ── what the server sends ─────────────────────────────────────────────
 
@@ -767,13 +779,36 @@ impl InvestCoreRef<'_> {
         {
             return Err(CoreError::Rejected("reason_required".into()));
         }
-        // What was typed last is what gets signed.
+        // What was typed last is what gets signed. Its admitted body and
+        // server revision are part of the signing operation's identity, so a
+        // retry after a lost response is exact while a later edit is a new
+        // mutation.
         self.save_charter_draft()?;
-        self.charter_bot(&json!({
-            "action": "sign-charter",
+        let signed = self.db().stored_charters()?;
+        let draft = signed
+            .charters
+            .iter()
+            .find(|c| c.id == draft_id && c.status == "draft")
+            .ok_or_else(|| CoreError::Rejected("draft_not_found".into()))?;
+        let base_revision = draft
+            .sync_revision
+            .ok_or_else(|| CoreError::Rejected("sync_conflict".into()))?;
+        let client = json!({
             "draftId": draft_id,
             "name": name,
             "reason": reason,
+            "review": Value::Null,
+            "baseRevision": base_revision,
+            "body": draft.body.clone(),
+        });
+        self.charter_bot(&json!({
+            "action": "sign-charter",
+            "operationId": lifecycle_operation_id("sign", &client),
+            "draftId": draft_id,
+            "name": name,
+            "reason": reason,
+            "baseRevision": base_revision,
+            "body": draft.body.clone(),
         }))
     }
 
@@ -834,12 +869,33 @@ impl InvestCoreRef<'_> {
             return Err(CoreError::Rejected("reason_required".into()));
         }
         self.save_charter_draft()?;
+        let signed = self.db().stored_charters()?;
+        let draft = signed
+            .charters
+            .iter()
+            .find(|c| c.id == draft_id && c.status == "draft")
+            .ok_or_else(|| CoreError::Rejected("draft_not_found".into()))?;
+        let base_revision = draft
+            .sync_revision
+            .ok_or_else(|| CoreError::Rejected("sync_conflict".into()))?;
+        let review_json = json!(review.clone());
+        let client = json!({
+            "draftId": draft_id,
+            "name": name,
+            "reason": reason,
+            "review": review_json,
+            "baseRevision": base_revision,
+            "body": draft.body.clone(),
+        });
         self.charter_bot(&json!({
             "action": "sign-charter",
+            "operationId": lifecycle_operation_id("sign", &client),
             "draftId": draft_id,
             "name": name,
             "reason": reason,
             "review": review,
+            "baseRevision": base_revision,
+            "body": draft.body.clone(),
         }))
     }
 
@@ -861,7 +917,12 @@ impl InvestCoreRef<'_> {
         if !over {
             return Err(CoreError::Rejected("still_waiting".into()));
         }
-        self.charter_bot(&json!({ "action": "confirm-charter", "id": id }))
+        let client = json!({ "id": id });
+        self.charter_bot(&json!({
+            "action": "confirm-charter",
+            "operationId": lifecycle_operation_id("confirm", &client),
+            "id": id,
+        }))
     }
 
     /// Drops a risk edit still waiting: the version in force stays
@@ -875,7 +936,12 @@ impl InvestCoreRef<'_> {
         if waiting(&stored.charters).is_none_or(|w| w.id != id) {
             return Err(CoreError::Rejected("nothing_waiting".into()));
         }
-        self.charter_bot(&json!({ "action": "withdraw-charter", "id": id }))
+        let client = json!({ "id": id });
+        self.charter_bot(&json!({
+            "action": "withdraw-charter",
+            "operationId": lifecycle_operation_id("withdraw", &client),
+            "id": id,
+        }))
     }
 
     /// How a logged decision went: `as_expected`, `partly` or
@@ -905,8 +971,14 @@ impl InvestCoreRef<'_> {
             return Err(CoreError::Rejected("decision_not_due".into()));
         }
         let note = note.map(str::trim).filter(|n| !n.is_empty());
+        let client = json!({
+            "id": id,
+            "outcome": outcome,
+            "note": note,
+        });
         self.charter_bot(&json!({
             "action": "answer-decision",
+            "operationId": lifecycle_operation_id("answer", &client),
             "id": id,
             "outcome": outcome,
             "note": note,

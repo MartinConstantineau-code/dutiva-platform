@@ -12,7 +12,11 @@ import {
   drawdownFromHighExact,
   evaluateCharter,
 } from "../../../src/data/charterEval.ts";
-import { charterLiveExact, heldBets, mapCharter } from "../../../src/data/charterLive.ts";
+import {
+  charterLiveExact,
+  heldBets,
+  mapCharter,
+} from "../../../src/data/charterLive.ts";
 import { planConfirm, planSign } from "../../../src/data/charterSign.ts";
 import {
   lastLoggedReview,
@@ -22,14 +26,122 @@ import {
   planReview,
 } from "../../../src/data/charterLog.ts";
 import { RULES_PACK } from "../../../src/data/rulesPack.ts";
-import type { CharterDecision, InvestCharter } from "../../../src/data/charterTypes.ts";
+import type {
+  CharterDecision,
+  InvestCharter,
+} from "../../../src/data/charterTypes.ts";
 import type { InvestThesis } from "../../../src/data/types.ts";
 import { json } from "./db.ts";
 
 /** Enough daily marks for a high a year back. */
 const HISTORY_DAYS = 400;
 
-export async function loadCharters(sb: SupabaseClient, userId: string): Promise<InvestCharter[]> {
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${
+      Object.entries(value as Record<string, unknown>)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`)
+        .join(",")
+    }}`;
+  }
+  return JSON.stringify(value);
+}
+
+async function fallbackOperationId(
+  userId: string,
+  action: string,
+  client: unknown,
+): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(`${userId}:${action}:${canonicalJson(client)}`),
+  );
+  const hex = [...new Uint8Array(digest)].map((b) =>
+    b.toString(16).padStart(2, "0")
+  ).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${
+    hex.slice(16, 20)
+  }-${hex.slice(20, 32)}`;
+}
+
+async function lifecycleOperationId(
+  userId: string,
+  action: string,
+  client: unknown,
+  given: unknown,
+): Promise<string | null> {
+  if (typeof given === "string" && UUID_RE.test(given)) return given;
+  if (given !== undefined) return null;
+  return await fallbackOperationId(userId, action, client);
+}
+
+async function lifecycleReplay(
+  sb: SupabaseClient,
+  userId: string,
+  operationId: string,
+  action: string,
+  client: unknown,
+): Promise<Response | null> {
+  const { data, error } = await sb.rpc("invest_charter_lifecycle_replay", {
+    p_user_id: userId,
+    p_operation_id: operationId,
+    p_action: action,
+    p_client: client,
+  });
+  if (error) {
+    const detail = `${error.message ?? ""} ${error.details ?? ""}`;
+    if (detail.includes("key_conflict")) {
+      return json({ error: "key_conflict" }, 409);
+    }
+    return json({ error: "write_failed" }, 500);
+  }
+  return data ? json(data) : null;
+}
+
+function lifecycleError(
+  error: { message?: string; details?: string | null },
+  action: string,
+): Response {
+  const detail = `${error.message ?? ""} ${error.details ?? ""}`;
+  if (detail.includes("key_conflict")) {
+    return json({ error: "key_conflict" }, 409);
+  }
+  if (detail.includes("sync_conflict")) {
+    return json({ error: "sync_conflict" }, 409);
+  }
+  if (detail.includes("nothing_waiting")) {
+    return json({ error: "charter_nothing_waiting" }, 409);
+  }
+  if (detail.includes("still_waiting")) {
+    return json({ error: "charter_still_waiting" }, 409);
+  }
+  if (detail.includes("decision_not_found")) {
+    return json({ error: "decision_not_found" }, 404);
+  }
+  if (detail.includes("decision_answered")) {
+    return json({ error: "decision_answered" }, 409);
+  }
+  if (detail.includes("decision_not_due")) {
+    return json({ error: "decision_not_due" }, 409);
+  }
+  if (detail.includes("bad_outcome") || detail.includes("bad_answer_commit")) {
+    return json(
+      { error: action === "answer" ? "bad_outcome" : "write_failed" },
+      action === "answer" ? 409 : 500,
+    );
+  }
+  return json({ error: "write_failed" }, 500);
+}
+
+export async function loadCharters(
+  sb: SupabaseClient,
+  userId: string,
+): Promise<InvestCharter[]> {
   const { data, error } = await sb
     .from("invest_charters")
     .select("*")
@@ -54,7 +166,10 @@ export async function loadDecisions(
 }
 
 /** The book-level daily marks, oldest first. */
-export async function bookHistory(sb: SupabaseClient, userId: string): Promise<string[]> {
+export async function bookHistory(
+  sb: SupabaseClient,
+  userId: string,
+): Promise<string[]> {
   const { data, error } = await sb
     .from("invest_book_snapshots")
     .select("value_text:value::text, mark_date")
@@ -79,7 +194,10 @@ export async function charterPass(
   const active = activeCharter(rows);
   if (!active) return false;
   const live = charterLiveExact(marked, theses, totalValue);
-  const [history, log] = await Promise.all([bookHistory(sb, userId), loadDecisions(sb, userId)]);
+  const [history, log] = await Promise.all([
+    bookHistory(sb, userId),
+    loadDecisions(sb, userId),
+  ]);
   const e = evaluateCharter({
     body: active.body,
     positions: live.positions,
@@ -93,7 +211,11 @@ export async function charterPass(
   });
   const { error } = await sb
     .from("invest_charters")
-    .update({ eval_state: e.state, eval_detail: e, last_evaluated_at: now.toISOString() })
+    .update({
+      eval_state: e.state,
+      eval_detail: e,
+      last_evaluated_at: now.toISOString(),
+    })
     .eq("id", active.id);
   return !error;
 }
@@ -103,10 +225,49 @@ export async function signCharter(
   sb: SupabaseClient,
   userId: string,
   body: Record<string, unknown>,
-  live: { marked: MarkedPosition[]; theses: InvestThesis[]; totalValue: string | null },
+  live: {
+    marked: MarkedPosition[];
+    theses: InvestThesis[];
+    totalValue: string | null;
+  },
 ): Promise<Response> {
+  const draftId = String(body.draftId ?? "");
+  const name = String(body.name ?? "");
+  const reason = String(body.reason ?? "");
+  const exactFacts = body.baseRevision !== undefined && body.body !== undefined;
+  const baseRevision = Number(body.baseRevision);
+  if (
+    !exactFacts || !Number.isSafeInteger(baseRevision) || baseRevision < 1 ||
+    !body.body || typeof body.body !== "object" || Array.isArray(body.body)
+  ) {
+    return json({ error: "bad_sign_request" }, 400);
+  }
+  const client: Record<string, unknown> = {
+    draftId,
+    name,
+    reason,
+    review: body.review ?? null,
+    baseRevision,
+    body: body.body,
+  };
+  const operationId = await lifecycleOperationId(
+    userId,
+    "sign",
+    client,
+    body.operationId,
+  );
+  if (!operationId) return json({ error: "bad_operation_id" }, 400);
+  const replayed = await lifecycleReplay(
+    sb,
+    userId,
+    operationId,
+    "sign",
+    client,
+  );
+  if (replayed) return replayed;
+
   const rows = await loadCharters(sb, userId);
-  const draft = rows.find((r) => r.id === String(body.draftId ?? "") && r.status === "draft");
+  const draft = rows.find((r) => r.id === draftId && r.status === "draft");
   if (!draft) return json({ error: "draft_not_found" }, 404);
   const now = new Date();
   /* The guided annual review signs through here: every falsification
@@ -124,8 +285,8 @@ export async function signCharter(
     rows: rows.filter((r) => r.status !== "draft"),
     body: draft.body,
     overrides,
-    name: String(body.name ?? ""),
-    reason: String(body.reason ?? ""),
+    name,
+    reason,
     now,
     investable: exactL.investable,
     portfolioValue: exactL.portfolioValue,
@@ -134,7 +295,10 @@ export async function signCharter(
   });
   if (!plan.ok) {
     return json(
-      { error: `charter_${plan.error}`, findings: plan.findings?.map((f) => f.id) ?? [] },
+      {
+        error: `charter_${plan.error}`,
+        findings: plan.findings?.map((f) => f.id) ?? [],
+      },
       409,
     );
   }
@@ -149,41 +313,45 @@ export async function signCharter(
     now,
   });
   if (!draft.syncRevision) return json({ error: "sync_conflict" }, 409);
-  /* Superseding, signing and the review log commit in one database
-     transaction. The base revision makes a draft saved after this read a
-     conflict instead of overwrite authority; the same advisory lock as
-     draft admission serializes whichever write wins. */
-  const { error } = await sb.rpc("invest_charter_sign_commit", {
+  /* Superseding, signing, the review log and the exact retry receipt commit
+     in one transaction. The client-owned body/base revision are part of the
+     operation identity; verdict facts remain server-computed commit data. */
+  const { data, error } = await sb.rpc("invest_charter_lifecycle_commit", {
     p_user_id: userId,
-    p_draft_id: draft.id,
-    p_base_revision: Number(draft.syncRevision),
-    p_body: draft.body,
-    p_version: plan.version,
-    p_rules_pack: RULES_PACK.version,
-    p_change_reason: String(body.reason ?? "").trim() || null,
-    p_signed_at: now.toISOString(),
-    p_signed_name: String(body.name ?? "").trim(),
-    p_stress_edit: plan.stressEdit,
-    p_effective_at: plan.effectiveAt,
-    p_eval_state: plan.stressEdit ? null : e.state,
-    p_eval_detail: plan.stressEdit ? null : e,
-    p_last_evaluated_at: plan.stressEdit ? null : now.toISOString(),
-    p_supersedes: plan.supersedes,
-    p_review_what: review?.ok ? `Annual review — version ${plan.version}` : null,
-    p_review_why: review?.ok ? String(body.reason ?? "").trim() : null,
-    p_review_payload: review?.ok ? { results: review.results } : null,
+    p_operation_id: operationId,
+    p_action: "sign",
+    p_request: {
+      client,
+      commit: {
+        finalBody: draft.body,
+        version: plan.version,
+        rulesPack: RULES_PACK.version,
+        changeReason: reason.trim() || null,
+        signedAt: now.toISOString(),
+        signedName: name.trim(),
+        stressEdit: plan.stressEdit,
+        effectiveAt: plan.effectiveAt,
+        evalState: plan.stressEdit ? null : e.state,
+        evalDetail: plan.stressEdit ? null : e,
+        lastEvaluatedAt: plan.stressEdit ? null : now.toISOString(),
+        supersedes: plan.supersedes,
+        reviewWhat: review?.ok
+          ? `Annual review — version ${plan.version}`
+          : null,
+        reviewWhy: review?.ok ? reason.trim() : null,
+        reviewPayload: review?.ok ? { results: review.results } : null,
+      },
+    },
   });
-  if (error) {
-    const detail = `${error.message ?? ""} ${error.details ?? ""}`;
-    if (detail.includes("sync_conflict")) return json({ error: "sync_conflict" }, 409);
-    return json({ error: "write_failed" }, 500);
-  }
-  return json({
-    ok: true,
-    version: plan.version,
-    stressEdit: plan.stressEdit,
-    effectiveAt: plan.effectiveAt,
-  });
+  if (error) return lifecycleError(error, "sign");
+  return json(
+    data ?? {
+      ok: true,
+      version: plan.version,
+      stressEdit: plan.stressEdit,
+      effectiveAt: plan.effectiveAt,
+    },
+  );
 }
 
 /** confirm-charter — a stress edit's wait is over and the holder confirms again. */
@@ -192,25 +360,37 @@ export async function confirmCharter(
   userId: string,
   body: Record<string, unknown>,
 ): Promise<Response> {
+  const client = { id: String(body.id ?? "") };
+  const operationId = await lifecycleOperationId(
+    userId,
+    "confirm",
+    client,
+    body.operationId,
+  );
+  if (!operationId) return json({ error: "bad_operation_id" }, 400);
+  const replayed = await lifecycleReplay(
+    sb,
+    userId,
+    operationId,
+    "confirm",
+    client,
+  );
+  if (replayed) return replayed;
+
   const rows = await loadCharters(sb, userId);
-  const plan = planConfirm(rows, String(body.id ?? ""), new Date());
+  const plan = planConfirm(rows, client.id, new Date());
   if (!plan.ok) return json({ error: `charter_${plan.error}` }, 409);
-  /* Confirming and superseding the version in force are one lifecycle
-     transaction. The database checks the waiting state again under the row
-     lock, so a withdraw that won the race cannot be confirmed afterwards. */
-  const { error } = await sb.rpc("invest_charter_confirm_commit", {
+  const { data, error } = await sb.rpc("invest_charter_lifecycle_commit", {
     p_user_id: userId,
-    p_charter_id: plan.id,
-    p_supersedes: plan.supersedes,
+    p_operation_id: operationId,
+    p_action: "confirm",
+    p_request: {
+      client,
+      commit: { supersedes: plan.supersedes },
+    },
   });
-  if (error) {
-    const detail = `${error.message ?? ""} ${error.details ?? ""}`;
-    if (detail.includes("nothing_waiting")) return json({ error: "charter_nothing_waiting" }, 409);
-    if (detail.includes("still_waiting")) return json({ error: "charter_still_waiting" }, 409);
-    if (detail.includes("sync_conflict")) return json({ error: "sync_conflict" }, 409);
-    return json({ error: "write_failed" }, 500);
-  }
-  return json({ ok: true });
+  if (error) return lifecycleError(error, "confirm");
+  return json(data ?? { ok: true });
 }
 
 /** withdraw-charter — drops a stress edit still waiting; the version in force stays. */
@@ -219,18 +399,31 @@ export async function withdrawCharter(
   userId: string,
   body: Record<string, unknown>,
 ): Promise<Response> {
-  const { data, error } = await sb
-    .from("invest_charters")
-    .update({ status: "superseded" })
-    .eq("id", String(body.id ?? ""))
-    .eq("user_id", userId)
-    .eq("status", "signed")
-    .eq("stress_edit", true)
-    .is("confirmed_at", null)
-    .select("id");
-  if (error) return json({ error: "write_failed" }, 500);
-  if (!data?.length) return json({ error: "charter_nothing_waiting" }, 409);
-  return json({ ok: true });
+  const client = { id: String(body.id ?? "") };
+  const operationId = await lifecycleOperationId(
+    userId,
+    "withdraw",
+    client,
+    body.operationId,
+  );
+  if (!operationId) return json({ error: "bad_operation_id" }, 400);
+  const replayed = await lifecycleReplay(
+    sb,
+    userId,
+    operationId,
+    "withdraw",
+    client,
+  );
+  if (replayed) return replayed;
+
+  const { data, error } = await sb.rpc("invest_charter_lifecycle_commit", {
+    p_user_id: userId,
+    p_operation_id: operationId,
+    p_action: "withdraw",
+    p_request: { client, commit: {} },
+  });
+  if (error) return lifecycleError(error, "withdraw");
+  return json(data ?? { ok: true });
 }
 
 /** answer-decision — the holder's check-back on a logged decision (A10.2). */
@@ -239,10 +432,34 @@ export async function answerDecision(
   userId: string,
   body: Record<string, unknown>,
 ): Promise<Response> {
+  const note = typeof body.note === "string"
+    ? body.note.trim().slice(0, 2000) || null
+    : null;
+  const client = {
+    id: String(body.id ?? ""),
+    outcome: String(body.outcome ?? ""),
+    note,
+  };
+  const operationId = await lifecycleOperationId(
+    userId,
+    "answer",
+    client,
+    body.operationId,
+  );
+  if (!operationId) return json({ error: "bad_operation_id" }, 400);
+  const replayed = await lifecycleReplay(
+    sb,
+    userId,
+    operationId,
+    "answer",
+    client,
+  );
+  if (replayed) return replayed;
+
   const { data } = await sb
     .from("invest_decisions")
     .select("*")
-    .eq("id", String(body.id ?? ""))
+    .eq("id", client.id)
     .eq("user_id", userId)
     .maybeSingle();
   if (!data) return json({ error: "decision_not_found" }, 404);
@@ -254,14 +471,18 @@ export async function answerDecision(
     now,
   );
   if (!plan.ok) return json({ error: plan.error }, 409);
-  const { data: saved, error } = await sb
-    .from("invest_decisions")
-    .update({ outcome: plan.outcome, outcome_note: plan.note, checked_at: now.toISOString() })
-    .eq("id", String(data.id))
-    .eq("user_id", userId)
-    .is("outcome", null)
-    .select("id");
-  if (error) return json({ error: "write_failed" }, 500);
-  if (!saved?.length) return json({ error: "decision_answered" }, 409);
-  return json({ ok: true });
+  const { data: committed, error } = await sb.rpc(
+    "invest_charter_lifecycle_commit",
+    {
+      p_user_id: userId,
+      p_operation_id: operationId,
+      p_action: "answer",
+      p_request: {
+        client,
+        commit: { checkedAt: now.toISOString() },
+      },
+    },
+  );
+  if (error) return lifecycleError(error, "answer");
+  return json(committed ?? { ok: true });
 }
