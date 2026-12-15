@@ -229,6 +229,32 @@ admission only. No production deployment, distributed public-edge rate limit,
 device provisioning, dispatch service, executor, native adapter, production
 migration or permission to change a device exists.
 
+### 2026-12-15 receipt-verifier privilege-separation update
+
+A follow-up privilege reproduction showed that the receipt endpoint's database
+credential was the command verifier itself: that one principal could admit
+commands, look up command signers and record receipts (`t/t/t`). Migration
+0028 now creates the no-login `sentinel_receipt_verifier` role, grants it only
+the enrolled-device key lookup and receipt recording RPCs, and removes receipt
+authority from `sentinel_command_verifier`. The endpoint uses a distinct
+`SENTINEL_RECEIPT_VERIFIER_JWT`; command admission and signer lookup remain
+with the separate command verifier.
+
+Disposable PostgreSQL 18 final-state regressions pass the exact split: the
+receipt verifier cannot admit commands or look up signers, the command
+verifier cannot record receipts or look up receipt device keys, and neither
+role has managed-table scan privileges. The post-fix probe reports
+`receipt_credential_can_admit_commands: f`,
+`receipt_credential_can_lookup_signers: f`,
+`receipt_credential_can_record_receipts: t` and
+`command_credential_can_record_receipts: f`. Live disposable validation runs
+the receipt endpoint with the command verifier JWT deliberately absent: the
+first signed receipt returns `200`, four concurrent exact retries reconcile,
+tampered/wrong-key/unknown-command submissions return `422`, exactly one row
+is stored, and post-revocation exact retry/new evidence behavior remains
+`200`/`422`. No production credential, deployment, dispatch or execution
+exists.
+
 ### 2026-12-15 trusted enrollment-verification prerequisite update
 
 Before the database fix, a reproduced lost-response enrollment retry returned
@@ -429,8 +455,8 @@ The following are blockers, not future optional polish:
    rate limiting, credential rotation and secure transport. The tenant-scoped
    signer registry, canonical command/receipt verifier libraries, internal
    command-admission endpoint, device receipt endpoint and enrollment endpoint
-   now exist only as inert prerequisites; freshness and SQL replay detection
-   are implemented,
+   with separate command/receipt/enrollment database principals now exist only
+   as inert prerequisites; freshness and SQL replay detection are implemented,
    while production credential custody is not. Keep audit
    metadata minimal; do not store secrets. Establish retention/export with
    tenant isolation and tamper-evident records independent of estate

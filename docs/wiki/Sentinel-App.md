@@ -25,12 +25,14 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0027): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0028): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 authenticated approval and withdrawal, revocation records, a review-only reservation, a
 customer-controlled emergency stop, tenant-scoped signer trust anchors,
-proof-bound command reservations and immutable receipt evidence. Command
+proof-bound command reservations and immutable receipt evidence. Separate
+no-login command and receipt verifier roles keep command admission/signer
+lookup apart from receipt device-key lookup/evidence recording. Command
 admission is atomic, one per approved plan, capped at the protocol reference's
 five-minute lifetime, constrained to the canonical envelope's whole-second
 timestamps, and protected against enrollment-wide nonce reuse, command/receipt

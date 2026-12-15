@@ -76,14 +76,34 @@ select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
   'public.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,text,timestamptz,timestamptz)','execute'), true,
   'the future verifier principal has the narrow admission grant');
 select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
-  'public.sentinel_managed_record_receipt(uuid,uuid,uuid,text,text,text,text,text,timestamptz)','execute'), true,
-  'the future verifier principal has the narrow receipt grant');
+  'public.sentinel_managed_record_receipt(uuid,uuid,uuid,text,text,text,text,text,timestamptz)','execute'), false,
+  'the command verifier cannot record receipt evidence');
 select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
   'public.sentinel_managed_signer_key(uuid,text)','execute'), true,
-  'the future verifier principal can look up one active signer');
+  'the command verifier can look up one active signer');
 select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_managed_receipt_device_key(uuid,uuid)','execute'), false,
+  'the command verifier cannot look up enrolled receipt device keys');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,text,timestamptz,timestamptz)','execute'), false,
+  'the receipt verifier cannot admit commands');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_managed_signer_key(uuid,text)','execute'), false,
+  'the receipt verifier cannot look up command signers');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_managed_record_receipt(uuid,uuid,uuid,text,text,text,text,text,timestamptz)','execute'), true,
+  'the receipt verifier has the narrow receipt grant');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
   'public.sentinel_managed_receipt_device_key(uuid,uuid)','execute'), true,
-  'the future verifier principal can look up one enrolled receipt device key');
+  'the receipt verifier can look up one enrolled receipt device key');
+select pg_temp.eq(has_schema_privilege('sentinel_receipt_verifier','sentinel_private','USAGE'),
+  true, 'the receipt verifier can reach its wrapped private implementations');
+select pg_temp.eq(has_table_privilege('sentinel_receipt_verifier','public.sentinel_managed_command_receipts','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the receipt verifier has no receipt-table privileges');
+select pg_temp.eq(has_table_privilege('sentinel_command_verifier','public.sentinel_managed_command_receipts','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the command verifier has no receipt-table privileges');
+select pg_temp.eq(has_table_privilege('sentinel_receipt_verifier','public.sentinel_managed_enrollments','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the receipt verifier has no enrollment-table privileges');
 select pg_temp.eq(has_function_privilege('service_role',
   'public.sentinel_managed_receipt_device_key(uuid,uuid)','execute'), false,
   'the broad service role cannot use the receipt device-key lookup');
@@ -454,7 +474,7 @@ select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_comma
 
 select public_key_hex as managed_public_key_hex
   from public.sentinel_managed_enrollments where id=:'managed_enrollment' \gset
-set role sentinel_command_verifier;
+set role sentinel_receipt_verifier;
 select pg_temp.eq((select public_key_hex from public.sentinel_managed_receipt_device_key(:'maple',:'managed_command')),
   :'managed_public_key_hex', 'the receipt verifier lookup returns the exact enrolled device key');
 select pg_temp.eq((select key_fingerprint from public.sentinel_managed_receipt_device_key(:'maple',:'managed_command')),
@@ -466,6 +486,7 @@ select pg_temp.eq(pg_temp.refused('select public_key_hex from public.sentinel_ma
 reset role;
 
 select now() as receipted_at \gset
+set role sentinel_receipt_verifier;
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'progress_receipt',
   repeat('5',64),repeat('6',64),'partial',repeat('7',128),repeat('b',64),
   :'receipted_at'::timestamptz), null::uuid,
@@ -623,6 +644,7 @@ select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'managed_plan
 reset role;
 select pg_temp.as_user('');
 select now() as late_receipted_at \gset
+set role sentinel_receipt_verifier;
 select public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'terminal_receipt',
   repeat('8',64),repeat('9',64),'succeeded',repeat('a',128),:'managed_key_fingerprint',
   :'late_receipted_at'::timestamptz) as recorded_terminal \gset
@@ -655,6 +677,7 @@ select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_comma
   repeat('1',64),repeat('2',64),repeat('3',128),:'managed_signer_key_fingerprint',
   :'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'revocation supersedes even an exact command admission retry');
+set role sentinel_receipt_verifier;
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_command',:'terminal_receipt',
   repeat('8',64),repeat('9',64),'succeeded',repeat('a',128),:'managed_key_fingerprint',
   :'late_receipted_at'::timestamptz), :'terminal_receipt'::uuid,
@@ -663,4 +686,5 @@ select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'post_receipt
   repeat('c',64),repeat('d',64),'partial',repeat('e',128),:'managed_key_fingerprint',
   :'late_receipted_at'::timestamptz), null::uuid,
   'a withdrawn enrollment cannot add new receipt evidence');
+reset role;
 select pg_temp.as_user('');

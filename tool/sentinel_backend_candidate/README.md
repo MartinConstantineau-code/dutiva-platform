@@ -24,7 +24,10 @@ Current database boundary, still inert:
   execute;
 - public RPCs are security-invoker wrappers over private implementations;
   the broad service role cannot directly insert or rewrite managed authority
-  records or consume proof-bearing invitations.
+  records or consume proof-bearing invitations;
+- separate no-login command, receipt and enrollment verifier roles have only
+  their own narrow RPCs; the receipt principal cannot admit commands or inspect
+  signer trust anchors.
 
 Disposable PostgreSQL 18 validation passed the complete migration chain, the
 final managed-authority tests, and an eight-session one-use invitation race

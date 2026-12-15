@@ -22,7 +22,7 @@ const signature =
   '064fb5dac93d4ff2fd4220c7b945b7ccf2f0150d38cdcb43b5baa5bbebf33afe0035cdae2453a7be3a20ba73fe0665daa7ff9d58d028ad95cf60fd87c5fe1006'
 const digest = '4ca1f0993f71733d2179cfb6a3d9e3563d75294ab674939e7ee5a86c239918ce'
 
-type Call = { url: string; args: Record<string, unknown> }
+type Call = { url: string; args: Record<string, unknown>; authorization: string | null }
 
 function request(body: unknown): Request {
   return new Request('https://edge.example/', {
@@ -46,7 +46,7 @@ function fixture(options: {
   const fetchImpl = (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
     const url = String(input)
     const args = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>
-    calls.push({ url, args })
+    calls.push({ url, args, authorization: new Headers(init?.headers).get('authorization') })
     if (url.endsWith('/rpc/sentinel_managed_receipt_device_key')) {
       return Promise.resolve(
         new Response(
@@ -71,7 +71,7 @@ function fixture(options: {
     env: (name) =>
       ({
         SUPABASE_URL: 'https://db.example',
-        SENTINEL_COMMAND_VERIFIER_JWT: 'verifier-jwt',
+        SENTINEL_RECEIPT_VERIFIER_JWT: 'receipt-verifier-jwt',
       })[name],
     fetch: fetchImpl,
     now: () => 1_100_000,
@@ -93,6 +93,10 @@ describe('managed receipt verification endpoint', () => {
     expect(calls.map((call) => call.url.split('/rpc/')[1])).toEqual([
       'sentinel_managed_receipt_device_key',
       'sentinel_managed_record_receipt',
+    ])
+    expect(calls.map((call) => call.authorization)).toEqual([
+      'Bearer receipt-verifier-jwt',
+      'Bearer receipt-verifier-jwt',
     ])
     expect(calls[0].args).toEqual({ p_org: org, p_command: command })
     expect(calls[1].args).toEqual({

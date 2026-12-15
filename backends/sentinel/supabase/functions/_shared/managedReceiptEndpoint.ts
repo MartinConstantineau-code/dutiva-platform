@@ -74,7 +74,7 @@ export async function handleManagedReceipt(
      timestamps before lookup and before JavaScript Date conversion. */
   if (Number(parsedEnvelope.receipted_at) > nowSeconds + 300) return fail('refused', 422)
 
-  const config = verifierRestConfig(deps)
+  const config = verifierRestConfig(deps, 'SENTINEL_RECEIPT_VERIFIER_JWT')
   if (!config) return fail('server_misconfigured', 500)
   const device = await verifierRpc(
     deps,
