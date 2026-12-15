@@ -104,6 +104,19 @@ select pg_temp.eq(has_table_privilege('sentinel_command_verifier','public.sentin
   false, 'the command verifier has no receipt-table privileges');
 select pg_temp.eq(has_table_privilege('sentinel_receipt_verifier','public.sentinel_managed_enrollments','SELECT,INSERT,UPDATE,DELETE'),
   false, 'the receipt verifier has no enrollment-table privileges');
+select pg_temp.eq(has_table_privilege('authenticated','public.sentinel_managed_policy_definitions','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'members have no policy-registry table privileges');
+select pg_temp.eq(has_table_privilege('service_role','public.sentinel_managed_policy_definitions','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the broad service role has no policy-registry table privileges');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'sentinel_private.sentinel_managed_parameters_valid(text,bigint,bytea)','execute'), false,
+  'the typed parameter validator remains an internal implementation detail');
+select pg_temp.eq(pg_temp.refused($$update public.sentinel_managed_policy_definitions set parameter_format='CHANGED'$$,
+  'managed policy definitions are immutable'), 'refused', 'policy definitions cannot be updated');
+select pg_temp.eq(pg_temp.refused($$delete from public.sentinel_managed_policy_definitions$$,
+  'managed policy definitions are immutable'), 'refused', 'policy definitions cannot be deleted');
+select pg_temp.eq(pg_temp.refused($$truncate public.sentinel_managed_policy_definitions$$,
+  'managed policy definitions are immutable'), 'refused', 'policy definitions cannot be truncated');
 select pg_temp.eq(has_function_privilege('service_role',
   'public.sentinel_managed_receipt_device_key(uuid,uuid)','execute'), false,
   'the broad service role cannot use the receipt device-key lookup');
@@ -207,6 +220,10 @@ select pg_temp.eq(public.sentinel_managed_issue_grant(:'maple',:'host',:'managed
 select pg_temp.eq(public.sentinel_managed_issue_grant(:'maple',:'host',:'managed_enrollment',
   :'ada','arbitrary_shell',1,now()+interval '1 hour'), null::uuid, 'an arbitrary operation cannot be granted');
 select pg_temp.eq(public.sentinel_managed_issue_grant(:'maple',:'host',:'managed_enrollment',
+  :'ada','disk_encryption',1,now()+interval '1 hour'), null::uuid, 'a capability without an immutable policy definition cannot be granted');
+select pg_temp.eq(public.sentinel_managed_issue_grant(:'maple',:'host',:'managed_enrollment',
+  :'ada','host_firewall',2,now()+interval '1 hour'), null::uuid, 'an undefined policy version cannot be granted');
+select pg_temp.eq(public.sentinel_managed_issue_grant(:'maple',:'host',:'managed_enrollment',
   :'ada','host_firewall',1,now()+interval '25 hours'), null::uuid, 'the provisional 24 hour grant ceiling is enforced');
 select public.sentinel_managed_issue_grant(:'maple',:'host',:'managed_enrollment',
   :'ada','host_firewall',1,now()+interval '1 hour') as managed_grant \gset
@@ -217,28 +234,85 @@ select pg_temp.eq((select granted_by from public.sentinel_managed_grants where i
 set role authenticated;
 select pg_temp.as_user(:'ada');
 
-select encode(extensions.digest(decode(repeat('e',64),'hex'),'sha256'),'hex') as managed_parameters_digest,
-  encode(extensions.digest(decode(repeat('7',64),'hex'),'sha256'),'hex') as nonce_parameters_digest,
-  encode(extensions.digest(decode(repeat('9',64),'hex'),'sha256'),'hex') as rotation_parameters_digest,
-  encode(extensions.digest(decode(repeat('f',64),'hex'),'sha256'),'hex') as withdrawn_parameters_digest,
-  encode(extensions.digest(decode(repeat('0',64),'hex'),'sha256'),'hex') as revoked_parameters_digest \gset
+create function pg_temp.managed_firewall_parameters(p_service integer,p_management integer)
+returns text language sql immutable as $$
+  select encode(convert_to(
+    'DUTIVA-SENTINEL-HOST-FIREWALL-V1'||chr(10)||
+    'loopback_service_drop'||chr(10)||
+    'service_port='||p_service||chr(10)||
+    'management_port='||p_management||chr(10),'UTF8'),'hex')
+$$;
+create function pg_temp.create_firewall_plan_with_text(
+  p_org uuid,p_asset uuid,p_enrollment uuid,p_grant uuid,p_payload text,p_expires_at timestamptz
+) returns uuid language plpgsql as $$
+declare v_hex text;
+begin
+  v_hex := encode(convert_to(p_payload,'UTF8'),'hex');
+  return public.sentinel_managed_create_plan(p_org,p_asset,p_enrollment,p_grant,v_hex,
+    encode(extensions.digest(decode(v_hex,'hex'),'sha256'),'hex'),p_expires_at);
+end $$;
+with payloads as (
+  select pg_temp.managed_firewall_parameters(41001,41002) managed,
+    pg_temp.managed_firewall_parameters(41101,41102) nonce,
+    pg_temp.managed_firewall_parameters(41201,41202) rotation,
+    pg_temp.managed_firewall_parameters(41301,41302) withdrawn,
+    pg_temp.managed_firewall_parameters(41401,41402) revoked
+)
+select managed as managed_parameters_hex,
+  encode(extensions.digest(decode(managed,'hex'),'sha256'),'hex') as managed_parameters_digest,
+  nonce as nonce_parameters_hex,
+  encode(extensions.digest(decode(nonce,'hex'),'sha256'),'hex') as nonce_parameters_digest,
+  rotation as rotation_parameters_hex,
+  encode(extensions.digest(decode(rotation,'hex'),'sha256'),'hex') as rotation_parameters_digest,
+  withdrawn as withdrawn_parameters_hex,
+  encode(extensions.digest(decode(withdrawn,'hex'),'sha256'),'hex') as withdrawn_parameters_digest,
+  revoked as revoked_parameters_hex,
+  encode(extensions.digest(decode(revoked,'hex'),'sha256'),'hex') as revoked_parameters_digest
+  from payloads \gset
 
+select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  repeat('e',64),encode(extensions.digest(decode(repeat('e',64),'hex'),'sha256'),'hex'),now()+interval '20 minutes'),
+  null::uuid, 'untyped opaque parameters are refused');
+select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  '',encode(extensions.digest(decode('','hex'),'sha256'),'hex'),now()+interval '20 minutes'),
+  null::uuid, 'empty parameters are refused');
+select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  'ff',encode(extensions.digest(decode('ff','hex'),'sha256'),'hex'),now()+interval '20 minutes'),
+  null::uuid, 'parameters that are not UTF-8 text are refused');
+select pg_temp.eq(pg_temp.create_firewall_plan_with_text(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  E'DUTIVA-SENTINEL-HOST-FIREWALL-V1\nloopback_service_drop\nservice_port=41001\nmanagement_port=41002\nextra=true\n',
+  now()+interval '20 minutes'), null::uuid, 'parameters cannot add extra fields');
+select pg_temp.eq(pg_temp.create_firewall_plan_with_text(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  E'DUTIVA-SENTINEL-HOST-FIREWALL-V1\nloopback_service_drop\nmanagement_port=41002\nservice_port=41001\n',
+  now()+interval '20 minutes'), null::uuid, 'parameters cannot reorder canonical fields');
+select pg_temp.eq(pg_temp.create_firewall_plan_with_text(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  E'DUTIVA-SENTINEL-HOST-FIREWALL-V1\nloopback_service_drop\nservice_port=41001\nmanagement_port=41002',
+  now()+interval '20 minutes'), null::uuid, 'parameters without their canonical trailing line ending are refused');
+select pg_temp.eq(pg_temp.create_firewall_plan_with_text(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  E'DUTIVA-SENTINEL-HOST-FIREWALL-V1\nloopback_service_drop\nservice_port=41001\nmanagement_port=41001\n',
+  now()+interval '20 minutes'), null::uuid, 'parameters cannot target the management port');
+select pg_temp.eq(pg_temp.create_firewall_plan_with_text(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  E'DUTIVA-SENTINEL-HOST-FIREWALL-V1\nloopback_service_drop\nservice_port=041001\nmanagement_port=41002\n',
+  now()+interval '20 minutes'), null::uuid, 'parameters cannot use noncanonical numeric spelling');
+select pg_temp.eq(pg_temp.create_firewall_plan_with_text(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  E'DUTIVA-SENTINEL-HOST-FIREWALL-V1\nloopback_service_drop\nservice_port=65536\nmanagement_port=41002\n',
+  now()+interval '20 minutes'), null::uuid, 'parameters cannot use an out-of-range service port');
 select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
   repeat('e',64),'not-a-digest',now()+interval '20 minutes'), null::uuid, 'a malformed parameters digest is refused');
 select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
   'zz',:'managed_parameters_digest',now()+interval '20 minutes'), null::uuid, 'malformed parameters bytes are refused');
 select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
-  repeat('e',64),repeat('f',64),now()+interval '20 minutes'), null::uuid, 'parameters bytes must hash to their exact digest');
+  :'managed_parameters_hex',repeat('f',64),now()+interval '20 minutes'), null::uuid, 'parameters bytes must hash to their exact digest');
 select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
   repeat('a',65538),repeat('f',64),now()+interval '20 minutes'), null::uuid, 'oversized parameters bytes are refused before storage');
 select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
-  repeat('e',64),:'managed_parameters_digest',now()+interval '2 hours'), null::uuid, 'a plan cannot outlive its grant');
+  :'managed_parameters_hex',:'managed_parameters_digest',now()+interval '2 hours'), null::uuid, 'a plan cannot outlive its grant');
 select pg_temp.as_user(:'adam');
 select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
-  repeat('e',64),:'managed_parameters_digest',now()+interval '20 minutes'), null::uuid, 'another admin cannot create a plan in the grantee''s name');
+  :'managed_parameters_hex',:'managed_parameters_digest',now()+interval '20 minutes'), null::uuid, 'another admin cannot create a plan in the grantee''s name');
 select pg_temp.as_user(:'ada');
 select public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
-  repeat('e',64),:'managed_parameters_digest',now()+interval '20 minutes') as managed_plan \gset
+  :'managed_parameters_hex',:'managed_parameters_digest',now()+interval '20 minutes') as managed_plan \gset
 set role service_role;
 select pg_temp.as_user('');
 select pg_temp.eq((select actor_id from public.sentinel_managed_plans where id=:'managed_plan'),
@@ -246,12 +320,12 @@ select pg_temp.eq((select actor_id from public.sentinel_managed_plans where id=:
 select pg_temp.eq((select capability from public.sentinel_managed_plans where id=:'managed_plan'),
   'host_firewall'::text, 'the plan capability is derived from the grant');
 select pg_temp.eq((select pg_catalog.encode(parameters,'hex') from public.sentinel_managed_plans where id=:'managed_plan'),
-  repeat('e',64), 'the plan stores the exact approved parameter bytes');
+  :'managed_parameters_hex', 'the plan stores the exact approved parameter bytes');
 select pg_temp.eq((select parameters_digest from public.sentinel_managed_plans where id=:'managed_plan'),
   :'managed_parameters_digest', 'the stored parameter bytes remain bound to their digest');
 reset role;
 create function pg_temp.assert_managed_plan_digest_binding(
-  p_org uuid,p_asset uuid,p_enrollment uuid,p_grant uuid,p_actor uuid
+  p_org uuid,p_asset uuid,p_enrollment uuid,p_grant uuid,p_actor uuid,p_parameters_hex text
 ) returns void language plpgsql as $$
 begin
   begin
@@ -259,14 +333,34 @@ begin
       (organization_id,asset_id,enrollment_id,grant_id,actor_id,capability,
         policy_version,parameters_digest,parameters,expires_at)
     values (p_org,p_asset,p_enrollment,p_grant,p_actor,'host_firewall',1,
-      repeat('f',64),pg_catalog.decode(repeat('e',64),'hex'),now()+interval '20 minutes');
+      repeat('f',64),pg_catalog.decode(p_parameters_hex,'hex'),now()+interval '20 minutes');
   exception when check_violation then
     raise notice 'ok the managed-plan table rejects digest/payload mismatch';
     return;
   end;
   raise exception 'FAIL managed-plan table accepted digest/payload mismatch';
 end $$;
-select pg_temp.assert_managed_plan_digest_binding(:'maple',:'host',:'managed_enrollment',:'managed_grant',:'ada');
+select pg_temp.assert_managed_plan_digest_binding(:'maple',:'host',:'managed_enrollment',:'managed_grant',:'ada',:'managed_parameters_hex');
+
+create function pg_temp.assert_managed_plan_typed(
+  p_org uuid,p_asset uuid,p_enrollment uuid,p_grant uuid,p_actor uuid
+) returns void language plpgsql as $$
+declare v_digest text;
+begin
+  v_digest := encode(extensions.digest(decode(repeat('e',64),'hex'),'sha256'),'hex');
+  begin
+    insert into public.sentinel_managed_plans
+      (organization_id,asset_id,enrollment_id,grant_id,actor_id,capability,
+        policy_version,parameters_digest,parameters,expires_at)
+    values (p_org,p_asset,p_enrollment,p_grant,p_actor,'host_firewall',1,
+      v_digest,pg_catalog.decode(repeat('e',64),'hex'),now()+interval '20 minutes');
+  exception when others then
+    raise notice 'ok the managed-plan table rejects untyped parameters';
+    return;
+  end;
+  raise exception 'FAIL managed-plan table accepted untyped parameters';
+end $$;
+select pg_temp.assert_managed_plan_typed(:'maple',:'host',:'managed_enrollment',:'managed_grant',:'ada');
 
 set role authenticated;
 select pg_temp.as_user(:'ada');
@@ -513,7 +607,7 @@ select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'managed_comm
 set role authenticated;
 select pg_temp.as_user(:'ada');
 select public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
-  repeat('7',64),:'nonce_parameters_digest',now()+interval '20 minutes') as nonce_plan \gset
+  :'nonce_parameters_hex',:'nonce_parameters_digest',now()+interval '20 minutes') as nonce_plan \gset
 select pg_temp.as_user(:'adam');
 select public.sentinel_managed_approve_plan(:'maple',:'nonce_plan',:'nonce_parameters_digest',
   now()+interval '10 minutes') as nonce_approval \gset
@@ -582,7 +676,7 @@ select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_comma
 set role authenticated;
 select pg_temp.as_user(:'ada');
 select public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
-  repeat('9',64),:'rotation_parameters_digest',now()+interval '20 minutes') as rotation_plan \gset
+  :'rotation_parameters_hex',:'rotation_parameters_digest',now()+interval '20 minutes') as rotation_plan \gset
 select pg_temp.as_user(:'adam');
 select public.sentinel_managed_approve_plan(:'maple',:'rotation_plan',:'rotation_parameters_digest',
   now()+interval '10 minutes') as rotation_approval \gset
@@ -605,7 +699,7 @@ select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'post_receipt
 set role authenticated;
 select pg_temp.as_user(:'ada');
 select public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
-  repeat('f',64),:'withdrawn_parameters_digest',now()+interval '20 minutes') as withdrawn_plan \gset
+  :'withdrawn_parameters_hex',:'withdrawn_parameters_digest',now()+interval '20 minutes') as withdrawn_plan \gset
 select pg_temp.as_user(:'adam');
 select public.sentinel_managed_approve_plan(:'maple',:'withdrawn_plan',:'withdrawn_parameters_digest',
   now()+interval '10 minutes') as withdrawn_approval \gset
@@ -633,7 +727,7 @@ select pg_temp.eq(public.sentinel_managed_revoke_grant(:'maple',:'managed_grant'
 select pg_temp.eq(public.sentinel_managed_revoke_grant(:'maple',:'managed_grant'),
   true, 'grant revocation is idempotent');
 select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
-  repeat('0',64),:'revoked_parameters_digest',now()+interval '5 minutes'), null::uuid, 'a revoked grant cannot create another plan');
+  :'revoked_parameters_hex',:'revoked_parameters_digest',now()+interval '5 minutes'), null::uuid, 'a revoked grant cannot create another plan');
 set role service_role;
 select pg_temp.as_user('');
 select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'managed_plan',:'ada',:'managed_parameters_digest'),

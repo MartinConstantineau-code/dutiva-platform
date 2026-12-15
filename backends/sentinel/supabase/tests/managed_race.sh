@@ -63,10 +63,13 @@ fi
 payload_digest() {
   psql -qAt -c "select encode(extensions.digest(decode('$1','hex'),'sha256'),'hex')"
 }
+firewall_payload_hex() {
+  psql -qAt -c "select encode(convert_to('DUTIVA-SENTINEL-HOST-FIREWALL-V1'||chr(10)||'loopback_service_drop'||chr(10)||'service_port='||'$1'||chr(10)||'management_port=45002'||chr(10),'UTF8'),'hex')"
+}
 
 # Admitting distinct commands for one approved plan is serialized by the
 # database: six independent sessions race, exactly one reservation may exist.
-plan_payload=$(printf '%064x' 300)
+plan_payload=$(firewall_payload_hex 45001)
 plan_digest=$(payload_digest "$plan_payload")
 plan=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_create_plan('$org','$asset','$enrollment','$grant','$plan_payload','$plan_digest',now()+interval '20 minutes')::text,'')" | tail -1)
 approval=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_approve_plan('$org','$plan','$plan_digest',now()+interval '10 minutes')::text,'')" | tail -1)
@@ -135,7 +138,7 @@ fi
 # A second approved plan lets grant revocation race command admission itself.
 # The shared grant-row lock must serialize those transactions: either one
 # command commits before revocation, or none does; never more than one.
-revrace_plan_payload=$(printf '%064x' 302)
+revrace_plan_payload=$(firewall_payload_hex 45101)
 revrace_plan_digest=$(payload_digest "$revrace_plan_payload")
 revrace_plan=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_create_plan('$org','$asset','$enrollment','$grant','$revrace_plan_payload','$revrace_plan_digest',now()+interval '20 minutes')::text,'')" | tail -1)
 revrace_approval=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_approve_plan('$org','$revrace_plan','$revrace_plan_digest',now()+interval '10 minutes')::text,'')" | tail -1)
@@ -152,7 +155,7 @@ fi
 psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_revoke_grant('$org','$grant')" \
   | tail -1 >"$tmp/revoke" 2>"$tmp/revoke.err" &
 for i in 1 2 3 4 5 6; do
-  plan_payload=$(printf '%064x' $((256+i)))
+  plan_payload=$(firewall_payload_hex $((45200+i)))
   plan_digest=$(payload_digest "$plan_payload")
   psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_create_plan('$org','$asset','$enrollment','$grant','$plan_payload','$plan_digest',now()+interval '20 minutes')::text,'')" \
     | tail -1 >"$tmp/plan-$i" 2>"$tmp/plan-$i.err" &

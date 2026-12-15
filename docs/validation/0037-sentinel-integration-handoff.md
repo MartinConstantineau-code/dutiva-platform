@@ -39,12 +39,12 @@ consume proof-bearing invitations. Disposable PostgreSQL 18 validation passed th
 `managed_protection_test.sql`, and `managed_race.sh` passed an eight-session
 one-use invitation race plus concurrent grant revocation/plan creation.
 
-This is still not a managed-protection capability. There is no trusted
-enrollment endpoint, TLS/rate-limit boundary, dedicated scoped database
-principal, typed immutable policy registry, actual operation parameters,
-signer registry, dispatch/execution recheck, device agent or native adapter.
-The remaining gates below continue to apply and are narrowed only where this
-update says so.
+At that stage this was still not a managed-protection capability: there was
+no trusted enrollment endpoint, TLS/rate-limit boundary, dedicated scoped
+database principal, typed immutable policy registry, actual operation
+parameters, signer registry, dispatch/execution recheck, device agent or
+native adapter. The remaining gates below continue to apply and are narrowed
+only where later updates say so.
 
 ## 2026-12-15 command-admission boundary update
 
@@ -305,15 +305,15 @@ A live command-admission reproduction exposed that the verifier could validate
 an exact signed payload while the database retained only its digest: payload
 `{"fixture":"firewall-live"}` was admitted with `200`, but no plan column
 could recover the operation bytes (`payload_recoverable: false`). Migration
-0027 now stores the exact opaque parameter bytes on the managed plan, rehashes
-them inside plan creation, rejects malformed/oversized/mismatched payload and
-digest pairs, and enforces the same SHA-256 binding in the table itself.
-Because digest-only rows cannot be backfilled with bytes that were never
-stored, the migration refuses to proceed if any pre-existing managed plan is
-present; this branch has no production migration or production rows. A
- disposable pre-0027 chain carrying one digest-only plan was validated to fail
- with `digest-only managed plans cannot be migrated without their exact
- parameters` rather than silently continuing.
+0027 stored the then-opaque exact parameter bytes on the managed plan by
+rehashing them inside plan creation, rejecting malformed/oversized/mismatched
+payload and digest pairs, and enforcing the same SHA-256 binding in the table
+itself. Because digest-only rows cannot be backfilled with bytes that were
+never stored, the migration refuses to proceed if any pre-existing managed
+plan is present; this branch has no production migration or production rows.
+A disposable pre-0027 chain carrying one digest-only plan was validated to
+fail with `digest-only managed plans cannot be migrated without their exact
+parameters` rather than silently continuing.
 
 Disposable PostgreSQL 18 final-state regressions cover malformed hex,
 digest/payload mismatch, oversized payload refusal, exact stored bytes, digest
@@ -322,10 +322,56 @@ authority race still passes. Live disposable PostgreSQL 18/PostgREST 14.1/Deno
 validation creates a parameter-bearing plan through the actual RPC, stores and
 reads back the exact hex bytes, admits a valid signed command with `200`,
 reconciles four concurrent exact retries, refuses a tampered payload with
-`422`, and keeps exactly one command row. These bytes remain opaque: there is
-still no typed per-capability schema validation, immutable product policy
-registry, dispatch service, executor, production deployment or production
+`422`, and keeps exactly one command row. At that point the bytes remained
+opaque; migration 0029's typed registry follows below and still does not
+create a dispatch service, executor, production deployment or production
 migration.
+
+### 2026-12-15 immutable laboratory parameter-schema update
+
+A focused reproduction then showed that migration 0027 still accepted arbitrary
+opaque bytes as a host-firewall plan: a digest-matched 32-byte payload with no
+operation meaning returned a plan (`untyped_payload_accepted: t`). Migration
+0029 now adds `sentinel_managed_policy_definitions`, an immutable product-side
+registry with no runtime table access and update/delete/truncate refusal. Its
+only entry is `host_firewall` policy version 1, bound to the disposable native
+laboratory's narrow loopback service-drop format. This is a validated schema
+contract only; it is not a production firewall policy, adapter release or
+execution authority.
+
+The first format is canonical LF-delimited ASCII rather than JSON, so duplicate
+object keys and parser-specific object ordering cannot reinterpret the exact
+bytes. It fixes the schema line, operation line, field order and trailing LF;
+`service_port` and `management_port` must be decimal without leading zeroes,
+in range and distinct. Plan creation derives capability and policy version
+from the current server grant, validates the exact stored bytes against that
+current registry entry, and the managed-plan table trigger applies the same
+check to privileged fixture/migration writes. Grants for undefined capability
+or policy versions now fail closed. Existing pre-0029 plans whose exact bytes
+cannot validate are not reinterpreted: migration 0029 refuses to proceed with
+`untyped managed plan parameters cannot be migrated`.
+
+Disposable PostgreSQL 18 regressions pass for the pre-fix opaque payload
+(`untyped_payload_accepted: f` after the correction), empty/non-UTF-8 bytes,
+missing trailing LF, extra or reordered fields, noncanonical numeric spelling,
+out-of-range/equal ports, unknown registry versions, registry immutability and
+direct table insertion of untyped bytes. Valid exact bytes still round-trip
+through plan creation. A disposable pre-0029 chain carrying one untyped plan
+was validated to fail migration rather than silently continuing. The managed
+authority race still passes, and live PostgreSQL 18/PostgREST 14.1/Deno command
+and receipt endpoint validation still passes with valid typed parameter bytes:
+the actual create-plan RPC stores valid bytes and returns SQL null for a
+digest-matched opaque payload, while command first/retry `200/200`, tampered
+`422`, four concurrent exact retries,
+exactly one command; receipt first `200`, four concurrent exact retries,
+tampered/wrong-key/unknown-command `422`, exactly one receipt, and
+post-revocation exact/new behavior `200/422`. Final validation for this slice
+passed Sentinel SQL, Deno typecheck and tests (`50 passed (37 steps), 0
+failed`), Python `64/64`, Node `58/58`, strict native laboratory `8/8`, backend
+integrity `952/952`, Rust aggregate `1115 passed / 0 failed / 17 ignored`, and
+the complete `tool/gates.sh`. No production operation schema, adapter release,
+delegation semantics, dispatch service, executor, production migration or
+deployment exists.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -435,13 +481,15 @@ The following are blockers, not future optional polish:
    cancellation, recovery and offboarding. The broad service role has no
    proof-trusting consumption grant; keep it that way. Keep private keys on
    the device.
-2. Define immutable per-capability policy schemas and validate the exact
-   parameter bytes now stored by migration 0027. Derive policy authority
-   from current server state rather than a caller-supplied number or digest.
-   Check administrator or expressly delegated authority, tenant pause,
-   device binding, grant bounds and expiry. The authenticated individual
-   approval boundary and opaque byte persistence are implemented inertly;
-   delegated semantics and typed policy authority are not.
+2. Define and evidence production per-capability policy schemas before any
+   adapter uses them. Migration 0029 implements the immutable registry and one
+   inert disposable-laboratory host-firewall format; production firewall and
+   every other capability still have no released schema. Policy capability and
+   version are already derived from the current server grant, not caller input,
+   and exact bytes are validated in plan creation. Still required: reviewed
+   production semantics, administrator or expressly delegated authority rules,
+   tenant-pause treatment at every relevant stage, device binding, grant
+   bounds and expiry. Delegated semantics are not implemented or invented.
 3. Build dispatch and recovery on top of the inert atomic admission boundary.
    Migration 0024 now covers unique command/approval identities, exact retry,
    one-use nonces, authority-chain locking, five-minute freshness and

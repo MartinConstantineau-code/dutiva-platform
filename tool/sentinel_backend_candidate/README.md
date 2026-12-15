@@ -17,9 +17,11 @@ Current database boundary, still inert:
   never private key material, binds the enrollment to its exact invitation and
   reconciles exact retries without making the invitation reusable;
 - authenticated owners/admins issue and revoke individual grants;
-- the grantee creates exact parameter-bearing digest-bound plans whose opaque
-  bytes are stored and hash-bound, while authenticated owners or admins approve
-  and withdraw them;
+- the grantee creates exact parameter-bearing digest-bound plans whose bytes
+  are stored, hash-bound and validated against the immutable policy registry;
+  its sole inert schema is the disposable host-firewall laboratory loopback
+  service-drop format, while authenticated owners or admins approve and
+  withdraw those plans;
 - one review reservation is evidence for review only and never permission to
   execute;
 - public RPCs are security-invoker wrappers over private implementations;
@@ -56,8 +58,9 @@ Before any deployed enrollment endpoint or dispatch path:
    service role already has no consumption grant;
 3. implement device provisioning identity, key renewal, rotation,
    cancellation, recovery and offboarding;
-4. define immutable per-capability policy schemas and typed validation for the
-   stored raw operation bytes; opaque bytes alone are not executable authority;
+4. define and evidence production per-capability policy schemas; migration
+   0029's immutable registry and disposable laboratory format are inert
+   prerequisites, not production firewall semantics or executable authority;
 5. implement atomic signed command admission, rollout budgets, protected
    accepted/refused audit, durable replay detection, cancellation and
    reconciliation;
