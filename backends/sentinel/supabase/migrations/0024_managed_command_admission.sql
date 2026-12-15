@@ -1,7 +1,8 @@
 -- ADR-0037 migration 0024: inert signed-command admission and receipts.
 -- Requires 0015-0020. This migration creates the database reservation and
--- audit boundary only. There is no trusted verification endpoint, dedicated
--- database principal, dispatch service, device executor or native adapter.
+-- audit boundary only. It also creates the no-login verifier database role's
+-- narrow future grants. There is still no trusted verification endpoint,
+-- verifier credential/JWT, dispatch service, device executor or native adapter.
 
 -- A customer-controlled emergency stop. The column is writable only through
 -- the authenticated pause RPC below; ordinary organization column grants do
@@ -89,12 +90,32 @@ create trigger organizations_managed_pause_write_guard
 revoke all on function sentinel_private.sentinel_managed_pause_write_guard()
   from public, anon, authenticated, service_role;
 
--- Commands are immutable reservations. The command digest, signature and
--- signer fingerprint are stored for audit and replay binding; PostgreSQL does
--- not verify Ed25519 and has no signer registry yet, so it cannot know whether
--- that fingerprint is trusted. A future dedicated verifier must resolve a
--- provisioned tenant-scoped signer and validate the signature before calling
--- admission.
+-- Tenant-scoped release-signer trust anchors. Only public keys are stored;
+-- private key custody and provisioning stay outside the database. A globally
+-- unique fingerprint prevents one key from being quietly reused across tenants,
+-- while key IDs remain tenant-scoped as the canonical envelope requires.
+create table public.sentinel_managed_signer_keys (
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  key_id text not null check (key_id ~ '^[A-Za-z0-9_-]{1,128}$'),
+  public_key_hex text not null check (public_key_hex ~ '^[0-9a-f]{64}$'),
+  key_fingerprint text not null unique check (key_fingerprint ~ '^[0-9a-f]{64}$'),
+  created_at timestamptz not null default now(),
+  revoked_at timestamptz,
+  primary key (organization_id, key_id),
+  check (key_fingerprint = pg_catalog.encode(extensions.digest(
+    pg_catalog.decode(public_key_hex,'hex'),'sha256'),'hex')),
+  check (revoked_at is null or revoked_at >= created_at)
+);
+alter table public.sentinel_managed_signer_keys enable row level security;
+revoke all on public.sentinel_managed_signer_keys from public, anon, authenticated, service_role;
+comment on table public.sentinel_managed_signer_keys is
+  'ADR-0037 tenant-scoped public release-signer trust anchors. No private key material.';
+
+-- Commands are immutable reservations. The command digest, signature, signer
+-- key identity and fingerprint are stored for audit and replay binding.
+-- PostgreSQL does not verify Ed25519; a future dedicated verifier must resolve
+-- the registered tenant-scoped signer and validate the signature before
+-- calling admission. SQL revalidates that registry entry inside admission.
 alter table public.sentinel_managed_approvals
   add constraint sentinel_managed_approvals_command_chain_uniq
   unique (organization_id, asset_id, enrollment_id, plan_id, id);
@@ -109,6 +130,7 @@ create table public.sentinel_managed_commands (
   nonce text not null check (nonce ~ '^[0-9a-f]{64}$'),
   command_digest text not null check (command_digest ~ '^[0-9a-f]{64}$'),
   signature_hex text not null check (signature_hex ~ '^[0-9a-f]{128}$'),
+  signer_key_id text not null check (signer_key_id ~ '^[A-Za-z0-9_-]{1,128}$'),
   signer_key_fingerprint text not null check (signer_key_fingerprint ~ '^[0-9a-f]{64}$'),
   issued_at timestamptz not null,
   expires_at timestamptz not null,
@@ -119,6 +141,8 @@ create table public.sentinel_managed_commands (
   foreign key (organization_id, asset_id, enrollment_id, plan_id, approval_id)
     references public.sentinel_managed_approvals(organization_id, asset_id, enrollment_id, plan_id, id)
     on delete cascade,
+  foreign key (organization_id, signer_key_id)
+    references public.sentinel_managed_signer_keys(organization_id, key_id) on delete cascade,
   check (expires_at > issued_at)
 );
 
@@ -174,6 +198,7 @@ create function sentinel_private.sentinel_managed_admit_command(
   p_capability text,
   p_policy_version bigint,
   p_parameters_digest text,
+  p_signer_key_id text,
   p_nonce text,
   p_command_digest text,
   p_signature_hex text,
@@ -190,6 +215,7 @@ declare
   v_enrollment public.sentinel_managed_enrollments%rowtype;
   v_grant public.sentinel_managed_grants%rowtype;
   v_approval public.sentinel_managed_approvals%rowtype;
+  v_signer_key public.sentinel_managed_signer_keys%rowtype;
   v_existing public.sentinel_managed_commands%rowtype;
   v_now timestamptz;
   v_people uuid[];
@@ -203,6 +229,7 @@ begin
        'backup_protection','certificate_management','dns_filtering','endpoint_containment')
      or p_policy_version is null or p_policy_version <= 0
      or p_parameters_digest is null or p_parameters_digest !~ '^[0-9a-f]{64}$'
+     or p_signer_key_id is null or p_signer_key_id !~ '^[A-Za-z0-9_-]{1,128}$'
      or p_nonce is null or p_nonce !~ '^[0-9a-f]{64}$'
      or p_command_digest is null or p_command_digest !~ '^[0-9a-f]{64}$'
      or p_signature_hex is null or p_signature_hex !~ '^[0-9a-f]{128}$'
@@ -261,6 +288,14 @@ begin
       and parameters_digest=v_plan.parameters_digest;
   if not found then return null; end if;
 
+  -- Trust anchors are tenant-scoped and revocable. Admission locks the signer
+  -- row so a revocation update serializes with new use; PostgreSQL still does
+  -- not verify the Ed25519 signature itself.
+  select * into v_signer_key from public.sentinel_managed_signer_keys
+    where organization_id=p_org and key_id=p_signer_key_id for share;
+  if not found or v_signer_key.revoked_at is not null
+     or v_signer_key.key_fingerprint<>p_signer_key_fingerprint then return null; end if;
+
   v_people := array[v_plan.actor_id,v_enrollment.enrolled_by,v_grant.granted_by,v_approval.approved_by];
   perform 1 from public.organization_members
     where organization_id=p_org and user_id=any(v_people)
@@ -304,6 +339,7 @@ begin
        and v_existing.nonce=p_nonce
        and v_existing.command_digest=p_command_digest
        and v_existing.signature_hex=p_signature_hex
+       and v_existing.signer_key_id=p_signer_key_id
        and v_existing.signer_key_fingerprint=p_signer_key_fingerprint
        and v_existing.issued_at=p_issued_at
        and v_existing.expires_at=p_expires_at then
@@ -315,9 +351,9 @@ begin
   begin
     insert into public.sentinel_managed_commands
       (organization_id,id,asset_id,enrollment_id,plan_id,approval_id,nonce,
-       command_digest,signature_hex,signer_key_fingerprint,issued_at,expires_at,admitted_at)
+       command_digest,signature_hex,signer_key_id,signer_key_fingerprint,issued_at,expires_at,admitted_at)
       values (p_org,p_command,v_plan.asset_id,v_plan.enrollment_id,p_plan,
-        v_approval.id,p_nonce,p_command_digest,p_signature_hex,p_signer_key_fingerprint,
+        v_approval.id,p_nonce,p_command_digest,p_signature_hex,p_signer_key_id,p_signer_key_fingerprint,
         p_issued_at,p_expires_at,v_now);
     return p_command;
   exception when unique_violation then
@@ -335,6 +371,7 @@ begin
      and v_existing.nonce=p_nonce
      and v_existing.command_digest=p_command_digest
      and v_existing.signature_hex=p_signature_hex
+     and v_existing.signer_key_id=p_signer_key_id
      and v_existing.signer_key_fingerprint=p_signer_key_fingerprint
      and v_existing.issued_at=p_issued_at
      and v_existing.expires_at=p_expires_at then
@@ -484,9 +521,9 @@ $$;
 create function public.sentinel_managed_admit_command(
   p_org uuid, p_plan uuid, p_command uuid, p_asset uuid, p_enrollment uuid,
   p_actor uuid, p_grant uuid, p_approval uuid, p_capability text,
-  p_policy_version bigint, p_parameters_digest text, p_nonce text,
-  p_command_digest text, p_signature_hex text, p_signer_key_fingerprint text,
-  p_issued_at timestamptz, p_expires_at timestamptz
+  p_policy_version bigint, p_parameters_digest text, p_signer_key_id text,
+  p_nonce text, p_command_digest text, p_signature_hex text,
+  p_signer_key_fingerprint text, p_issued_at timestamptz, p_expires_at timestamptz
 ) returns uuid
 language plpgsql
 security invoker
@@ -495,9 +532,36 @@ as $$
 begin
   return sentinel_private.sentinel_managed_admit_command(p_org,p_plan,p_command,
     p_asset,p_enrollment,p_actor,p_grant,p_approval,p_capability,
-    p_policy_version,p_parameters_digest,p_nonce,p_command_digest,
+    p_policy_version,p_parameters_digest,p_signer_key_id,p_nonce,p_command_digest,
     p_signature_hex,p_signer_key_fingerprint,p_issued_at,p_expires_at);
 end;
+$$;
+
+-- Narrow active signer lookup for the future verifier. It returns one exact
+-- tenant/key pair without granting that principal table scan or enumeration
+-- rights. SQL admission independently revalidates the same registry state.
+create function sentinel_private.sentinel_managed_signer_key(
+  p_org uuid, p_key_id text
+) returns table(public_key_hex text, key_fingerprint text)
+language sql
+security definer
+stable
+set search_path = ''
+as $$
+  select k.public_key_hex,k.key_fingerprint
+    from public.sentinel_managed_signer_keys k
+   where k.organization_id=p_org and k.key_id=p_key_id and k.revoked_at is null;
+$$;
+
+create function public.sentinel_managed_signer_key(
+  p_org uuid, p_key_id text
+) returns table(public_key_hex text, key_fingerprint text)
+language sql
+security invoker
+stable
+set search_path = ''
+as $$
+  select * from sentinel_private.sentinel_managed_signer_key(p_org,p_key_id);
 $$;
 
 create function public.sentinel_managed_record_receipt(
@@ -516,17 +580,44 @@ begin
 end;
 $$;
 
--- No current API principal may admit or record. A future dedicated executor
--- principal receives narrow grants only after cryptographic verification and
--- dispatch isolation exist. The broad service role is deliberately excluded.
+-- The no-login verifier role is the dedicated database principal for the
+-- future endpoint. It can look up one active public signer and call only the
+-- two proof-bound RPCs; it has no table privileges. No credential or endpoint
+-- is provisioned yet, and the broad service role remains excluded.
+do $$
+begin
+  create role sentinel_command_verifier nologin;
+exception when duplicate_object then null;
+end $$;
+do $$
+begin
+  if exists (select 1 from pg_catalog.pg_roles where rolname='authenticator') then
+    execute 'grant sentinel_command_verifier to authenticator';
+  end if;
+end $$;
+grant usage on schema sentinel_private to sentinel_command_verifier;
+
 revoke all on function
-  sentinel_private.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,timestamptz,timestamptz),
+  sentinel_private.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,text,timestamptz,timestamptz),
   sentinel_private.sentinel_managed_record_receipt(uuid,uuid,uuid,text,text,text,text,text,timestamptz),
-  public.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,timestamptz,timestamptz),
-  public.sentinel_managed_record_receipt(uuid,uuid,uuid,text,text,text,text,text,timestamptz)
+  public.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,text,timestamptz,timestamptz),
+  public.sentinel_managed_record_receipt(uuid,uuid,uuid,text,text,text,text,text,timestamptz),
+  sentinel_private.sentinel_managed_signer_key(uuid,text),
+  public.sentinel_managed_signer_key(uuid,text)
   from public, anon, authenticated, service_role;
 
-comment on function public.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,timestamptz,timestamptz) is
-  'ADR-0037 inert command admission boundary for a future dedicated verifier; no current API principal may call it.';
+grant execute on function
+  sentinel_private.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,text,timestamptz,timestamptz),
+  sentinel_private.sentinel_managed_record_receipt(uuid,uuid,uuid,text,text,text,text,text,timestamptz),
+  public.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,text,timestamptz,timestamptz),
+  public.sentinel_managed_record_receipt(uuid,uuid,uuid,text,text,text,text,text,timestamptz),
+  sentinel_private.sentinel_managed_signer_key(uuid,text),
+  public.sentinel_managed_signer_key(uuid,text)
+  to sentinel_command_verifier;
+
+comment on function public.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,text,timestamptz,timestamptz) is
+  'ADR-0037 inert command admission boundary for the future dedicated verifier role; no endpoint or credential exists yet.';
+comment on function public.sentinel_managed_signer_key(uuid,text) is
+  'ADR-0037 narrow active signer lookup for the future dedicated verifier role; returns public key material only.';
 comment on function public.sentinel_managed_record_receipt(uuid,uuid,uuid,text,text,text,text,text,timestamptz) is
   'ADR-0037 inert receipt boundary for a future dedicated verifier; no current API principal may call it.';

@@ -71,13 +71,16 @@ if ! printf '%s' "$approval" | grep -Eq '^[0-9a-f-]{36}$' || [ "$review" != "res
   exit 1
 fi
 fingerprint=$(psql -qAtc "select key_fingerprint from public.sentinel_managed_enrollments where id='$enrollment'")
-signer_fingerprint=$(printf '%064x' 600)
+signer_key_id=fixture-release-signer
+signer_public=0404040404040404040404040404040404040404040404040404040404040404
+signer_fingerprint=9f4fb68f3e1dac82202f9aa581ce0bbf1f765df0e9ac3c8c57e20f685abab8ed
+psql -qAtc "insert into public.sentinel_managed_signer_keys(organization_id,key_id,public_key_hex,key_fingerprint) values ('$org','$signer_key_id','$signer_public','$signer_fingerprint')" >/dev/null
 command_digest=$(printf '%064x' 301)
 command_signature=$(printf '%0128x' 1)
 for i in 1 2 3 4 5 6; do
   command_id=$(cat /proc/sys/kernel/random/uuid)
   nonce=$(printf '%064x' $((400+i)))
-  psql -qAt -c "select coalesce(public.sentinel_managed_admit_command('$org','$plan','$command_id','$asset','$enrollment','$owner','$grant','$approval','host_firewall',1,'$plan_digest','$nonce','$command_digest','$command_signature','$signer_fingerprint',pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes')::text,'')"     >"$tmp/command-$i" 2>"$tmp/command-$i.err" &
+  psql -qAt -c "select coalesce(public.sentinel_managed_admit_command('$org','$plan','$command_id','$asset','$enrollment','$owner','$grant','$approval','host_firewall',1,'$plan_digest','$signer_key_id','$nonce','$command_digest','$command_signature','$signer_fingerprint',pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes')::text,'')"     >"$tmp/command-$i" 2>"$tmp/command-$i.err" &
 done
 wait
 if grep -h . "$tmp"/command-{1,2,3,4,5,6}.err >/dev/null 2>&1; then
@@ -148,7 +151,7 @@ for i in 1 2 3 4 5 6; do
     | tail -1 >"$tmp/plan-$i" 2>"$tmp/plan-$i.err" &
   revrace_command=$(cat /proc/sys/kernel/random/uuid)
   revrace_nonce=$(printf '%064x' $((430+i)))
-  psql -qAt -c "select coalesce(public.sentinel_managed_admit_command('$org','$revrace_plan','$revrace_command','$asset','$enrollment','$owner','$grant','$revrace_approval','host_firewall',1,'$revrace_plan_digest','$revrace_nonce','$command_digest','$command_signature','$signer_fingerprint',pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes')::text,'')"     >"$tmp/revoke-command-$i" 2>"$tmp/revoke-command-$i.err" &
+  psql -qAt -c "select coalesce(public.sentinel_managed_admit_command('$org','$revrace_plan','$revrace_command','$asset','$enrollment','$owner','$grant','$revrace_approval','host_firewall',1,'$revrace_plan_digest','$signer_key_id','$revrace_nonce','$command_digest','$command_signature','$signer_fingerprint',pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes')::text,'')"     >"$tmp/revoke-command-$i" 2>"$tmp/revoke-command-$i.err" &
 done
 wait
 if grep -h . "$tmp"/{revoke,plan-{1,2,3,4,5,6},revoke-command-{1,2,3,4,5,6}}.err >/dev/null 2>&1; then

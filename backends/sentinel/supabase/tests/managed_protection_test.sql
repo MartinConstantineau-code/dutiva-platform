@@ -15,8 +15,8 @@ select pg_temp.eq((select count(*)::int from pg_class c join pg_namespace n
     'sentinel_managed_enrollment_revocations','sentinel_managed_grant_revocations',
     'sentinel_managed_approval_withdrawals','sentinel_managed_review_reservations',
     'sentinel_managed_invitations','sentinel_managed_commands',
-    'sentinel_managed_command_receipts')
-  and c.relrowsecurity), 11, 'every managed table enables row security');
+    'sentinel_managed_command_receipts','sentinel_managed_signer_keys')
+  and c.relrowsecurity), 12, 'every managed table enables row security');
 
 select pg_temp.eq((select count(*)::int from pg_class c join pg_namespace n
   on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'
@@ -46,11 +46,25 @@ select pg_temp.eq(has_function_privilege('authenticated',
   'public.sentinel_managed_set_execution_paused(uuid,boolean)','execute'), true,
   'an authenticated admin may use the managed execution emergency stop');
 select pg_temp.eq(has_function_privilege('authenticated',
-  'public.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,timestamptz,timestamptz)','execute'), false,
+  'public.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,text,timestamptz,timestamptz)','execute'), false,
   'a client cannot admit a managed command');
 select pg_temp.eq(has_function_privilege('service_role',
-  'public.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,timestamptz,timestamptz)','execute'), false,
+  'public.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,text,timestamptz,timestamptz)','execute'), false,
   'the broad service role cannot admit a managed command');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_managed_admit_command(uuid,uuid,uuid,uuid,uuid,uuid,uuid,uuid,text,bigint,text,text,text,text,text,text,timestamptz,timestamptz)','execute'), true,
+  'the future verifier principal has the narrow admission grant');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_managed_record_receipt(uuid,uuid,uuid,text,text,text,text,text,timestamptz)','execute'), true,
+  'the future verifier principal has the narrow receipt grant');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_managed_signer_key(uuid,text)','execute'), true,
+  'the future verifier principal can look up one active signer');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_signer_key(uuid,text)','execute'), false,
+  'the broad service role cannot use the signer lookup');
+select pg_temp.eq(has_table_privilege('sentinel_command_verifier','public.sentinel_managed_signer_keys','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the future verifier principal has no signer table privileges');
 select pg_temp.eq(has_function_privilege('service_role',
   'public.sentinel_managed_record_receipt(uuid,uuid,uuid,text,text,text,text,text,timestamptz)','execute'), false,
   'the broad service role cannot record managed receipts');
@@ -167,10 +181,58 @@ select pg_temp.eq(public.sentinel_managed_approve_plan(:'maple',:'managed_plan',
 -- permission, but revocation and withdrawal must still supersede it.
 reset role;
 select pg_temp.as_user('');
+-- Release-signer fixtures are public synthetic keys only. The first is the
+-- protocol contract's public fixture key; no private key or production signer
+-- is stored here. Registry rows are provisioned as migration/database-owner
+-- fixture state because the production custody/provisioning endpoint remains
+-- an unresolved operational gate.
+reset role;
+insert into public.sentinel_managed_signer_keys
+  (organization_id,key_id,public_key_hex,key_fingerprint)
+values (:'maple','fixture-release-signer',
+  '03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8',
+  encode(extensions.digest(decode(
+    '03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8','hex'),'sha256'),'hex'));
+insert into public.sentinel_managed_signer_keys
+  (organization_id,key_id,public_key_hex,key_fingerprint)
+values (:'maple','rotation-successor',repeat('01',32),
+  encode(extensions.digest(decode(repeat('01',32),'hex'),'sha256'),'hex'));
+insert into public.sentinel_managed_signer_keys
+  (organization_id,key_id,public_key_hex,key_fingerprint)
+values (:'maple','retired-signer',repeat('02',32),
+  encode(extensions.digest(decode(repeat('02',32),'hex'),'sha256'),'hex'));
+update public.sentinel_managed_signer_keys set revoked_at=now()
+  where organization_id=:'maple' and key_id='retired-signer';
+select key_fingerprint as managed_signer_key_fingerprint
+  from public.sentinel_managed_signer_keys
+  where organization_id=:'maple' and key_id='fixture-release-signer' \gset
+select key_fingerprint as successor_signer_key_fingerprint
+  from public.sentinel_managed_signer_keys
+  where organization_id=:'maple' and key_id='rotation-successor' \gset
+select key_fingerprint as retired_signer_key_fingerprint
+  from public.sentinel_managed_signer_keys
+  where organization_id=:'maple' and key_id='retired-signer' \gset
+select pg_temp.eq(pg_temp.refused($q$insert into public.sentinel_managed_signer_keys
+  (organization_id,key_id,public_key_hex,key_fingerprint)
+values (gen_random_uuid(),'bad-binding',repeat('03',32),repeat('0',64))$q$,'23514'),
+  'refused', 'a signer fingerprint must be bound to its public key');
+select pg_temp.eq(pg_temp.refused($q$insert into public.sentinel_managed_signer_keys
+  (organization_id,key_id,public_key_hex,key_fingerprint)
+values (gen_random_uuid(),'duplicate-anchor','03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8','56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c')$q$,'23505'),
+  'refused', 'one signer key cannot be reused under another identity');
+set role sentinel_command_verifier;
+select pg_temp.eq((select key_fingerprint from public.sentinel_managed_signer_key(:'maple','fixture-release-signer')),
+  :'managed_signer_key_fingerprint', 'the verifier lookup returns the exact active public signer');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_signer_key(:'maple','retired-signer')),
+  0, 'the verifier lookup hides a revoked signer');
+select pg_temp.eq(pg_temp.refused('select public_key_hex from public.sentinel_managed_signer_keys limit 1','42501'),
+  'refused', 'the verifier principal cannot scan the signer registry');
+reset role;
+
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'managed_plan',gen_random_uuid(),
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
-  'host_firewall',1,repeat('e',64),repeat('1',64),repeat('2',64),repeat('3',128),
-  repeat('c',64),
+  'host_firewall',1,repeat('e',64),'fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  :'managed_signer_key_fingerprint',
   pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes'), null::uuid,
   'an approved plan without its review reservation cannot admit a command');
 set role service_role;
@@ -182,13 +244,12 @@ select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'managed_plan
 
 -- ── Inert proof-bound command admission and receipts ───────────────────────
 -- SQL exercises the database boundary with shaped fixture signatures only. It
--- does not verify Ed25519. Signer fingerprints are replay-binding audit facts
--- only until a tenant-scoped signer registry exists; receipt fingerprints are
--- bound to the enrolled device key. No current API role may call either RPC.
+-- does not verify Ed25519. Signer key IDs and fingerprints are now checked
+-- against the tenant-scoped registry; receipt fingerprints are bound to the
+-- enrolled device key. No deployed endpoint or verifier credential exists.
 
 select key_fingerprint as managed_key_fingerprint
   from public.sentinel_managed_enrollments where id=:'managed_enrollment' \gset
-select repeat('c',64) as managed_signer_key_fingerprint \gset
 select gen_random_uuid() as managed_command,
   gen_random_uuid() as managed_command_conflict,
   gen_random_uuid() as post_receipt_command,
@@ -216,7 +277,7 @@ begin
   return public.sentinel_managed_admit_command(p_org,p_plan,p_command,
     v_plan.asset_id,v_plan.enrollment_id,v_plan.actor_id,v_plan.grant_id,
     v_approval,v_plan.capability,v_plan.policy_version,v_plan.parameters_digest,
-    p_nonce,p_command_digest,p_signature_hex,p_signer_key_fingerprint,
+    'fixture-release-signer',p_nonce,p_command_digest,p_signature_hex,p_signer_key_fingerprint,
     p_issued_at,p_expires_at);
 end;
 $$;
@@ -251,22 +312,45 @@ select pg_temp.eq(public.sentinel_managed_set_execution_paused(:'maple',false),
 reset role;
 select pg_temp.as_user('');
 
+select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'managed_plan',:'managed_command',
+  :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
+  'host_firewall',1,repeat('e',64),'unknown-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
+  'an unregistered signer key is refused');
+select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'managed_plan',:'managed_command',
+  :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
+  'host_firewall',1,repeat('e',64),'fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  repeat('c',64),:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
+  'a registered signer key cannot carry another fingerprint');
+select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'managed_plan',:'managed_command',
+  :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
+  'host_firewall',1,repeat('e',64),'retired-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  :'retired_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
+  'a revoked signer key is refused');
+
 select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_command',
   repeat('1',64),repeat('2',64),repeat('3',64),:'managed_signer_key_fingerprint',
   :'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'a malformed command signature is refused');
-select pg_temp.admit_command(:'maple',:'managed_plan',:'managed_command',
-  repeat('1',64),repeat('2',64),repeat('3',128),:'managed_signer_key_fingerprint',
-  :'command_issued'::timestamptz,:'command_expires'::timestamptz) as admitted_command \gset
+set role sentinel_command_verifier;
+select public.sentinel_managed_admit_command(:'maple',:'managed_plan',:'managed_command',
+  :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
+  'host_firewall',1,repeat('e',64),'fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz) as admitted_command \gset
+reset role;
 select pg_temp.eq(:'admitted_command'::uuid, :'managed_command'::uuid,
-  'an exact reviewed approval admits one inert command reservation');
-select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_command',
-  repeat('1',64),repeat('2',64),repeat('3',128),:'managed_signer_key_fingerprint',
-  :'command_issued'::timestamptz,:'command_expires'::timestamptz), :'managed_command'::uuid,
-  'an exact command admission retry reconciles');
-select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_command',
-  repeat('1',64),repeat('2',64),repeat('3',128),repeat('b',64),
-  :'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
+  'the narrow verifier principal can admit one inert command reservation');
+set role sentinel_command_verifier;
+select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'managed_plan',:'managed_command',
+  :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
+  'host_firewall',1,repeat('e',64),'fixture-release-signer',repeat('1',64),repeat('2',64),repeat('3',128),
+  :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), :'managed_command'::uuid,
+  'an exact command admission retry reconciles for the verifier');
+reset role;
+select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'managed_plan',:'managed_command',
+  :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
+  'host_firewall',1,repeat('e',64),'rotation-successor',repeat('1',64),repeat('2',64),repeat('3',128),
+  :'successor_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'the same command id cannot change its signer key');
 select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_command',
   repeat('4',64),repeat('2',64),repeat('3',128),:'managed_signer_key_fingerprint',
@@ -320,22 +404,22 @@ select pg_temp.as_user('');
 -- actor are all signed authority fields, not transport hints.
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'nonce_plan',:'managed_command_conflict',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'managed_approval',
-  'host_firewall',1,repeat('e',64),repeat('4',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,repeat('e',64),'fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',128),
   :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'signed fields for one approved plan cannot be rebound to another plan');
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'nonce_plan',:'managed_command_conflict',
   :'host',:'managed_enrollment',:'adam',:'managed_grant',:'nonce_approval',
-  'host_firewall',1,repeat('7',64),repeat('4',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,repeat('7',64),'fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',128),
   :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'a signed actor cannot differ from the server plan');
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'nonce_plan',:'managed_command_conflict',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'nonce_approval',
-  'disk_encryption',1,repeat('7',64),repeat('4',64),repeat('2',64),repeat('3',128),
+  'disk_encryption',1,repeat('7',64),'fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',128),
   :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'a signed capability cannot differ from the server plan');
 select pg_temp.eq(public.sentinel_managed_admit_command(:'maple',:'nonce_plan',:'managed_command_conflict',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'nonce_approval',
-  'host_firewall',1,repeat('e',64),repeat('4',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,repeat('e',64),'fixture-release-signer',repeat('4',64),repeat('2',64),repeat('3',128),
   :'managed_signer_key_fingerprint',:'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
   'a signed parameters digest cannot differ from the server plan');
 select pg_temp.eq(pg_temp.admit_command(:'maple',:'nonce_plan',:'managed_command_conflict',
@@ -360,6 +444,34 @@ select pg_temp.admit_command(:'maple',:'nonce_plan',:'post_receipt_command',
   pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes') as admitted_post_receipt_command \gset
 select pg_temp.eq(:'admitted_post_receipt_command'::uuid, :'post_receipt_command'::uuid,
   'a second approved plan can admit its own command');
+update public.sentinel_managed_signer_keys set revoked_at=now()
+  where organization_id=:'maple' and key_id='fixture-release-signer';
+select pg_temp.eq(pg_temp.admit_command(:'maple',:'managed_plan',:'managed_command',
+  repeat('1',64),repeat('2',64),repeat('3',128),:'managed_signer_key_fingerprint',
+  :'command_issued'::timestamptz,:'command_expires'::timestamptz), null::uuid,
+  'signer revocation supersedes even an exact command admission retry');
+
+-- Planned rotation: a successor anchor is already active, so revoking the
+-- predecessor does not create an availability gap. This is still only inert
+-- admission evidence; production key custody/provisioning remains open.
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  repeat('9',64),now()+interval '20 minutes') as rotation_plan \gset
+select pg_temp.as_user(:'adam');
+select public.sentinel_managed_approve_plan(:'maple',:'rotation_plan',repeat('9',64),
+  now()+interval '10 minutes') as rotation_approval \gset
+set role service_role;
+select pg_temp.as_user('');
+select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'rotation_plan',:'ada',repeat('9',64)),
+  'reserved_for_review', 'a rotation plan can be review-reserved');
+reset role;
+select pg_temp.eq((public.sentinel_managed_admit_command(:'maple',:'rotation_plan',gen_random_uuid(),
+  :'host',:'managed_enrollment',:'ada',:'managed_grant',:'rotation_approval',
+  'host_firewall',1,repeat('9',64),'rotation-successor',repeat('a',64),repeat('2',64),repeat('3',128),
+  :'successor_signer_key_fingerprint',pg_catalog.date_trunc('second',now()),
+  pg_catalog.date_trunc('second',now())+interval '5 minutes')) is not null, true,
+  'a rotation successor can admit after the predecessor is revoked');
 select pg_temp.eq(public.sentinel_managed_record_receipt(:'maple',:'post_receipt_command',:'conflicting_receipt',
   repeat('5',64),repeat('6',64),'partial',repeat('7',128),:'managed_key_fingerprint',
   :'receipted_at'::timestamptz), null::uuid,

@@ -77,6 +77,43 @@ signature by itself: the future trusted verifier must still validate the
 canonical bytes, signer registry state and Ed25519 signature before calling
 the narrowed RPC.
 
+### 2026-12-16 signer trust-anchor update
+
+A further reproduction showed that the narrowed RPC still admitted an exact
+plan envelope carrying an arbitrary signer fingerprint because no signer
+registry existed (`VULNERABLE: unregistered signer fingerprint admitted for
+exact plan-B envelope`). Migration 0024 now creates
+`sentinel_managed_signer_keys`: tenant-scoped key IDs, public Ed25519 keys
+only, SHA-256 fingerprint binding and global fingerprint uniqueness so one
+key cannot be quietly reused across tenants or identities. `revoked_at`
+supports rotation and compromised-key withdrawal; private-key custody,
+provisioning and rotation scheduling remain outside the database and are
+still unresolved operational gates.
+
+The migration also creates the no-login `sentinel_command_verifier` database
+role for the future endpoint. That role can call only the exact active-signer
+lookup, command admission and receipt recording RPCs; it has no managed-table
+privileges and cannot scan the registry. Command admission now carries the
+signed `key_id`, locks the tenant/key row, compares its fingerprint, stores
+the key identity in the immutable reservation, includes it in exact retry
+reconciliation and fails closed for unknown, mismatched or revoked anchors.
+SQL still cannot validate Ed25519; the endpoint must verify canonical bytes,
+payload digest, freshness and signature before calling admission.
+
+Disposable PostgreSQL 18 final-state regressions pass for fingerprint/key
+binding, duplicate-anchor refusal, exact verifier lookup without table scan,
+unknown/mismatched/revoked signer refusal, verifier-principal admission and
+exact retry, revocation superseding even an exact retry, and a rotation
+successor admitting after its predecessor is revoked. The concurrent
+authority race still passes. Live disposable PostgREST 14.1 validation with a
+synthetic `sentinel_command_verifier` JWT returned exactly the active rotation
+signer, returned no row for a revoked signer, refused registry table scanning
+with 403 and refused the same lookup under an `authenticated` JWT with 403.
+The post-fix probe now reports `REFUSED: unregistered signer rejected` while
+the exact registered plan-B envelope is admitted. No verifier endpoint,
+verifier credential/JWT, provisioning service, dispatch service, executor or
+production migration exists.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -91,12 +128,13 @@ updated managed race passed: six concurrent distinct admissions produced
 exactly one stored command, and six concurrent exact receipt retries all
 reconciled to one stored receipt.
 
-This remains non-executing. There is no signature-verification endpoint,
-canonical command envelope implementation, tenant-scoped signer registry,
-dedicated scoped principal, dispatch service, device executor, native adapter,
-production migration or permission to change a client device. SQL stores the
-signer fingerprint only as audit/replay evidence; it does not know whether
-that key is trusted.
+Before the signer trust-anchor follow-up above, this boundary had no
+signature-verification endpoint, canonical command envelope implementation,
+tenant-scoped signer registry or dedicated scoped principal. Those first two
+remain absent; the registry and no-login database principal now exist only as
+inert prerequisites. There is still no verifier credential/JWT, dispatch
+service, device executor, native adapter, production migration or permission
+to change a client device. SQL cannot verify the Ed25519 signature itself.
 
 ## 2026-12-15 native firewall laboratory update
 
