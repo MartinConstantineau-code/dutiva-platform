@@ -1878,6 +1878,21 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_event
   where organization_id=:'maple' and action='cancel_command'
     and detail->>'target_command_id'=:'audit_atomic_command'), 0,
   'an audit-writer failure leaves no partial command-cancellation audit row');
+set role sentinel_receipt_verifier;
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.sentinel_managed_record_receipt(%L,%L,%L,repeat(''f0'',32),repeat(''f1'',32),''partial'',repeat(''f2'',64),%L,now())',
+  :'maple', :'audit_atomic_command', '00000000-0000-0000-0000-000000000702', :'managed_key_fingerprint'),
+  'managed audit events are immutable'), 'refused',
+  'an audit-writer failure refuses receipt recording');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_command_receipts
+  where organization_id=:'maple' and command_id=:'audit_atomic_command'), 0,
+  'an audit-writer failure rolls back receipt recording');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt'
+    and detail->>'target_command_id'=:'audit_atomic_command'), 0,
+  'an audit-writer failure leaves no partial receipt audit row');
 drop trigger sentinel_managed_audit_events_test_block on public.sentinel_managed_audit_events;
 set role sentinel_dispatcher;
 select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'audit_atomic_command'),
@@ -1990,7 +2005,7 @@ select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
 -- The rows prove only which database boundary outcomes were recorded; they do
 -- not prove network dispatch or execution.
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 113,
+  where organization_id=:'maple'), 129,
   'every dispatcher, grant-administration and plan-administration outcome in the regression is audited once');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='issue_grant' and outcome='issued'), 1,
@@ -2132,6 +2147,86 @@ select pg_temp.eq((select detail->>'actor_membership_id' from public.sentinel_ma
     and actor_role='tenant_member'),
   (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'mia'),
   'an ordinary-member plan-creation refusal attributes membership evidence');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and outcome='recorded'), 6,
+  'every first device-receipt recording is audited once');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and outcome='already_recorded'), 4,
+  'every exact device-receipt retry is audited as already recorded');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and outcome='refused'), 6,
+  'every refused device-receipt recording is audited');
+select pg_temp.eq((select string_agg(outcome,'>' order by sequence) from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt'),
+  'refused>recorded>already_recorded>refused>refused>recorded>already_recorded>recorded>recorded>refused>recorded>recorded>already_recorded>refused>already_recorded>refused',
+  'device-receipt audit outcomes preserve their exact order');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and actor_role='sentinel_receipt_verifier'), 16,
+  'device-receipt audit rows truthfully name the narrow verifier boundary');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and command_id is not null), 16,
+  'device-receipt audit rows populate their command evidence reference');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and detail ? 'actor_membership_id'), 0,
+  'device-receipt audit rows do not invent tenant-member actors for machine evidence');
+select pg_temp.eq((select detail->>'target_command_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and outcome='recorded'
+    and detail->>'target_receipt_id'=:'progress_receipt'), :'managed_command',
+  'the receipt audit names its target command');
+select pg_temp.eq((select detail->>'target_asset_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and outcome='recorded'
+    and detail->>'target_receipt_id'=:'progress_receipt'), :'host',
+  'the receipt audit names its target asset');
+select pg_temp.eq((select detail->>'target_enrollment_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and outcome='recorded'
+    and detail->>'target_receipt_id'=:'progress_receipt'), :'managed_enrollment',
+  'the receipt audit names its target enrollment');
+select pg_temp.eq((select detail->>'target_plan_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and outcome='recorded'
+    and detail->>'target_receipt_id'=:'progress_receipt'), :'managed_plan',
+  'the receipt audit names its target plan');
+select pg_temp.eq((select detail->>'evidence_approval_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and outcome='recorded'
+    and detail->>'target_receipt_id'=:'progress_receipt'), :'managed_approval',
+  'the receipt audit references its approval evidence');
+select pg_temp.eq((select detail->>'receipt_outcome' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and outcome='recorded'
+    and detail->>'target_receipt_id'=:'progress_receipt'), 'partial',
+  'the receipt audit preserves the device-claimed outcome');
+select pg_temp.eq((select detail->>'target_device_key_fingerprint' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and outcome='recorded'
+    and detail->>'target_receipt_id'=:'progress_receipt'), :'managed_key_fingerprint',
+  'the receipt audit names the enrolled device key fingerprint');
+select pg_temp.eq((select detail->>'evidence_recorded_at' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and outcome='recorded'
+    and detail->>'target_receipt_id'=:'progress_receipt'),
+  (select recorded_at::text from public.sentinel_managed_command_receipts
+   where organization_id=:'maple' and command_id=:'managed_command' and id=:'progress_receipt'),
+  'the receipt audit carries exact database recording evidence');
+select pg_temp.eq((select detail->>'evidence_recorded_at' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and outcome='already_recorded'
+    and detail->>'target_receipt_id'=:'progress_receipt'),
+  (select recorded_at::text from public.sentinel_managed_command_receipts
+   where organization_id=:'maple' and command_id=:'managed_command' and id=:'progress_receipt'),
+  'the exact receipt retry preserves the first database recording evidence');
+select pg_temp.eq((select detail ? 'signature_hex' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and outcome='recorded'
+    and detail->>'target_receipt_id'=:'progress_receipt'), false,
+  'the receipt audit does not duplicate signature bytes');
+select pg_temp.eq((select detail->>'provided_device_key_fingerprint' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and outcome='refused'
+    order by sequence limit 1), repeat('b',64),
+  'the wrong-key receipt refusal preserves the provided fingerprint as attempt evidence');
+select pg_temp.eq((select detail ? 'target_device_key_fingerprint' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and outcome='refused'
+    order by sequence limit 1), false,
+  'the wrong-key receipt refusal does not claim the enrolled fingerprint matched');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='record_receipt' and outcome='refused'
+    and detail->>'target_receipt_id'=:'conflicting_receipt'
+    and detail->>'target_command_id'=:'managed_command'
+    and detail ? 'evidence_receipt_id'), 0,
+  'a refused conflicting receipt does not invent receipt evidence');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='cancel_command' and outcome='cancelled'), 3,
   'every first managed-command cancellation is audited once');
@@ -2501,7 +2596,7 @@ select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_empty_page')::jsonb->'r
 select pg_temp.eq((:'audit_empty_page')::jsonb->>'has_more', 'false',
   'an audit export beyond the chain is complete');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 113,
+  where organization_id=:'maple'), 129,
   'audit export does not append or remove evidence');
 
 -- Audit evidence is intentionally independent of estate cascade deletion. The

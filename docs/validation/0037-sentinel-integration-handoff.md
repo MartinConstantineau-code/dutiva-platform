@@ -1021,8 +1021,38 @@ first cancellation, exact retry reconciliation, order
 `cancelled>already_cancelled`, dispatcher refusal after cancellation and
 independent export/hash verification.
 
+### 2026-12-16 receipt-recording audit prerequisite
+
+The pre-fix probe reproduced `receipt_audit_rows: 0` while six immutable
+device-receipt evidence rows existed. Receipt recording therefore had no
+protected evidence.
+
+Migration 0048 instruments the existing narrow verifier database boundary. It
+records `recorded`, `already_recorded` or `refused` atomically with the receipt
+decision. Details carry target command/organization/asset/enrollment/plan and
+approval references, receipt nonce/digest/device-claimed outcome, provided and
+matched device-key fingerprints, exact database recording evidence and exact
+retry reconciliation. Signature bytes are not duplicated into audit detail.
+Receipt rows remain device-claimed outcome evidence, never independent
+verification; audit rows do not prove network delivery, device execution,
+device stop/rollback, data access or production connectivity. Exact retry
+reconciliation remains evidence reconciliation rather than fresh authority,
+including after later enrollment withdrawal.
+
+Fresh disposable PostgreSQL 18 validation passed exact counts (6 `recorded`,
+4 `already_recorded`, 6 `refused`), exact outcome order, machine-boundary
+actor attribution, command references, target-chain references, matched-key
+evidence, exact recording timestamps, wrong-key refusal shape, forced
+audit-writer rollback and the complete managed race. The receipt race
+serializes six concurrent exact retries into one stored receipt, one
+`recorded` audit row and five `already_recorded` rows. Live disposable
+PostgreSQL 18 + PostgREST 14.1 validation passed first recording, exact retry
+reconciliation, order `recorded>already_recorded`, narrow verifier
+attribution, recording evidence without duplicated signature bytes and
+independent export/hash verification.
+
 Still absent is audit coverage for enrollment lifecycle actions, command
-admission and receipt, and erasure-triggering authority changes.
+admission and erasure-triggering authority changes.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -1104,7 +1134,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0047; no separate candidate SQL copy remains the source of truth. The
+0015–0048; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database

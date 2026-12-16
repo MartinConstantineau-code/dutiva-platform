@@ -217,8 +217,10 @@ if grep -h . "$tmp"/receipt-{1,2,3,4,5,6}.err >/dev/null 2>&1; then
 fi
 receipt_winners=$(cat "$tmp"/receipt-{1,2,3,4,5,6} 2>/dev/null | grep -Ec '^[0-9a-f-]{36}$' || true)
 stored_receipts=$(psql -qAtc "select count(*) from public.sentinel_managed_command_receipts where organization_id='$org' and command_id='$admitted'")
-if [ "$receipt_winners" != "6" ] || [ "$stored_receipts" != "1" ]; then
-  echo "managed receipt race failed: $receipt_winners reconciled, $stored_receipts stored" >&2
+receipt_recorded_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and command_id='$admitted' and action='record_receipt' and outcome='recorded'")
+receipt_retry_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and command_id='$admitted' and action='record_receipt' and outcome='already_recorded'")
+if [ "$receipt_winners" != "6" ] || [ "$stored_receipts" != "1" ] || [ "$receipt_recorded_audit" != "1" ] || [ "$receipt_retry_audit" != "5" ]; then
+  echo "managed receipt race failed: $receipt_winners reconciled, $stored_receipts stored, audits $receipt_recorded_audit/$receipt_retry_audit" >&2
   exit 1
 fi
 
