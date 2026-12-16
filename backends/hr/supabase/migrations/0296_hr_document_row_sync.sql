@@ -1,7 +1,6 @@
 -- Server-authoritative admission for generated HR documents. Server-owned
 -- revisions and exact operation receipts replace silent overwrite while
 -- signature state remains server-controlled.
-begin;
 
 do $$
 declare
@@ -370,5 +369,3 @@ grant execute on function hr_private.hr_row_sync_write(uuid, text, uuid, uuid, b
 
 comment on function public.hr_row_sync_write(uuid, text, uuid, uuid, bigint, jsonb) is
   'Admits one collaborative HR row mutation by exact server revision and durable operation receipt.';
-
-commit;

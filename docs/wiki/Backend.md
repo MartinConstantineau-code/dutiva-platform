@@ -42,8 +42,9 @@ has been redeployed.
 Migration files do not open, commit, roll back or savepoint their own outer
 transaction: the migration runner owns that boundary, and an embedded `COMMIT`
 would make a runner failure look applied while leaving partial schema or data
-changes. Press, Ops and Sentinel are covered by migration-contract regressions;
-other ledgers still need the same cleanup before their boundary is claimed.
+changes. Press, Ops, HR and Sentinel are covered by migration-contract
+regressions; other ledgers still need the same cleanup before their boundary is
+claimed.
 The contract also rejects statements that cannot run inside the runner's
 transaction, such as concurrent indexes, `VACUUM` and database-level role or
 system operations.

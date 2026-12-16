@@ -4,7 +4,6 @@
 -- product leaving it in `queued` forever. Uncertainty is never a success and
 -- never permission to send again.
 
-begin;
 
 alter table public.candidate_external_applications
   drop constraint if exists candidate_external_applications_status_check;
@@ -334,5 +333,3 @@ update public.candidate_discovered_jobs j
        updated_at = clock_timestamp()
   from stale
  where j.id = stale.discovered_job_id;
-
-commit;

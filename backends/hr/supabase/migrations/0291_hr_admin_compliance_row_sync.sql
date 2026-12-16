@@ -2,7 +2,6 @@
 -- and obligations. This migration widens the existing collaborative-row RPC;
 -- their shared rows now carry server-owned revisions and direct mutation is
 -- closed, so a stale offline edit cannot overwrite a newer workspace decision.
-begin;
 
 do $$
 declare
@@ -219,5 +218,3 @@ grant execute on function hr_private.hr_row_sync_write(uuid, text, uuid, uuid, b
 
 comment on function public.hr_row_sync_write(uuid, text, uuid, uuid, bigint, jsonb) is
   'Admits one collaborative HR row mutation by exact server revision and durable operation receipt.';
-
-commit;

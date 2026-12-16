@@ -1,7 +1,6 @@
 -- Server-authoritative admission for organization settings. Server-owned
 -- revisions and exact operation receipts replace silent overwrite, while
 -- organization creation remains the atomic server admission flow.
-begin;
 
 do $$
 declare
@@ -330,5 +329,3 @@ grant execute on function hr_private.hr_row_sync_write(uuid, text, uuid, uuid, b
 
 comment on function public.hr_row_sync_write(uuid, text, uuid, uuid, bigint, jsonb) is
   'Admits one collaborative HR row mutation by exact server revision and durable operation receipt.';
-
-commit;

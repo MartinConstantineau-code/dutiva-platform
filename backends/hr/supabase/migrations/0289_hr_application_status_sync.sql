@@ -2,7 +2,6 @@
 -- HR members share these rows, so a status decision carries the server revision
 -- it was based on. A stale base is a conflict, never a silent last-arrival
 -- overwrite; operation receipts make a retry after a lost response exact.
-begin;
 
 create schema if not exists hr_private;
 grant usage on schema hr_private to authenticated, service_role;
@@ -149,5 +148,3 @@ grant execute on function hr_private.hr_application_status_write(uuid, uuid, big
 
 comment on function public.hr_application_status_write(uuid, uuid, bigint, text) is
   'Admits one employer-side application status decision by exact server revision and durable operation receipt.';
-
-commit;

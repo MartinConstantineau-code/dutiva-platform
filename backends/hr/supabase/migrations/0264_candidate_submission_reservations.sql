@@ -1,7 +1,6 @@
 -- ADR-0034: serialize submission authorization and reserve a daily attempt
 -- before any external send. A reservation is intentionally not retried:
 -- the external ATS may have received a request even if the response was lost.
-begin;
 
 -- Record the exact board from discovery, never guess from ATS type.
 alter table public.candidate_discovered_jobs
@@ -165,4 +164,3 @@ revoke all on function public.settle_candidate_submission(uuid, uuid, text, text
   from public, anon, authenticated;
 grant execute on function public.settle_candidate_submission(uuid, uuid, text, text, text, text)
   to service_role;
-commit;

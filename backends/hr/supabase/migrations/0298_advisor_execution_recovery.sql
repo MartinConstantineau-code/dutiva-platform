@@ -11,7 +11,6 @@
    typing a proposal id into the generic row-sync RPC, may attribute a row to
    the claimed proposal. */
 
-begin;
 
 alter table public.advisor_agent_proposals
   add column if not exists execution_started_at timestamptz,
@@ -59,5 +58,3 @@ comment on table public.advisor_agent_execution_tokens is
 
 comment on column public.advisor_agent_proposals.execution_lease_at is
   'Compare-updated on every recovery attempt; consumed_at stays the original execution timestamp.';
-
-commit;

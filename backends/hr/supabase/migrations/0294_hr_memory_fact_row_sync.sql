@@ -1,7 +1,6 @@
 -- Server-authoritative admission for governed HR Advisor memory facts.
 -- These organization-owned rows are collaboratively corrected or forgotten;
 -- server-owned revisions and exact operation receipts replace silent overwrite.
-begin;
 
 do $$
 declare
@@ -311,5 +310,3 @@ grant execute on function hr_private.hr_row_sync_write(uuid, text, uuid, uuid, b
 
 comment on function public.hr_row_sync_write(uuid, text, uuid, uuid, bigint, jsonb) is
   'Admits one collaborative HR row mutation by exact server revision and durable operation receipt.';
-
-commit;

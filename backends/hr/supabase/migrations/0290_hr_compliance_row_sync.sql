@@ -2,7 +2,6 @@
 -- tasks and findings. Workspace members share these rows, so each write carries
 -- the server revision it read. A stale base conflicts rather than overwriting
 -- a newer decision, and durable operation receipts make lost responses exact.
-begin;
 
 create sequence if not exists public.hr_sync_revision_seq;
 
@@ -232,5 +231,3 @@ grant execute on function hr_private.hr_row_sync_write(uuid, text, uuid, uuid, b
 
 comment on function public.hr_row_sync_write(uuid, text, uuid, uuid, bigint, jsonb) is
   'Admits one collaborative HR row mutation by exact server revision and durable operation receipt.';
-
-commit;

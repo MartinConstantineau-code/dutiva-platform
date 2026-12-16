@@ -2,7 +2,6 @@
 -- A row write carries the server revision it was based on; a stale base is a
 -- conflict, never silent last-arrival overwrite. Operation receipts make a
 -- retry after a lost response exact instead of a duplicate or false success.
-begin;
 
 create sequence if not exists public.candidate_sync_revision_seq;
 
@@ -366,5 +365,3 @@ grant execute on function candidate_private.candidate_row_sync_write(uuid, text,
 
 comment on function public.candidate_row_sync_write(uuid, text, uuid, bigint, jsonb, boolean) is
   'Atomic operation-identified compare-and-write admission for candidate-owned Careers rows.';
-
-commit;

@@ -7,7 +7,6 @@
    reservation means the external effect is unconfirmed: automatic reminder
    recovery must fail closed rather than risk a duplicate initial invite. */
 
-begin;
 
 alter table public.hr_document_recipients
   add column if not exists initial_invite_started_at timestamptz,
@@ -79,5 +78,3 @@ $$;
 
 revoke execute on function public.hr_signing_recipients_needing_reminder() from public, anon, authenticated;
 grant execute on function public.hr_signing_recipients_needing_reminder() to service_role;
-
-commit;
