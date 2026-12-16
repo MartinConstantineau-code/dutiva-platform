@@ -293,6 +293,13 @@ insert into public.invest_guidance_documents (
   'We expect fiscal 2027 revenue growth of 12% to 14%.'
 ) on conflict do nothing;
 
+insert into public.invest_expectation_calibration_reports (
+  as_of, report_version, report
+) values (
+  '2026-12-16', 'expectation_calibration_report_v1',
+  '{"activation":"research_only","snapshotCount":1,"outcomeCount":1,"coverage":[],"buckets":[]}'::jsonb
+) on conflict do nothing;
+
 insert into public.profiles (user_id)
 values ('11111111-1111-4111-8111-111111111111')
 on conflict (user_id) do nothing;
@@ -1123,6 +1130,8 @@ begin
   perform rlstest.expect('external holder reads no expectation outcomes', n = 0, format('%s rows', n));
   select count(*) into n from public.invest_guidance_documents;
   perform rlstest.expect('external holder reads no guidance documents', n = 0, format('%s rows', n));
+  select count(*) into n from public.invest_expectation_calibration_reports;
+  perform rlstest.expect('external holder reads no calibration reports', n = 0, format('%s rows', n));
   perform rlstest.expect_err('external holder cannot write an expectation snapshot',
     $t$insert into public.invest_expectation_snapshots
       (asset_class, symbol, as_of, model_version, inputs, implied, evidence, assessment)
@@ -1151,6 +1160,13 @@ begin
   perform rlstest.expect('internal holder reads shared expectation outcomes', n = 1, format('%s rows', n));
   select count(*) into n from public.invest_guidance_documents;
   perform rlstest.expect('internal holder reads shared guidance documents', n = 1, format('%s rows', n));
+  select count(*) into n from public.invest_expectation_calibration_reports;
+  perform rlstest.expect('internal holder reads shared calibration reports', n = 1, format('%s rows', n));
+  perform rlstest.expect_err('internal holder cannot write a calibration report',
+    $t$insert into public.invest_expectation_calibration_reports
+      (as_of, report_version, report)
+      values ('2026-12-17', 'expectation_calibration_report_v1', '{"activation":"research_only"}'::jsonb)$t$,
+    '42501');
   perform rlstest.expect_err('internal holder cannot write a guidance document',
     $t$insert into public.invest_guidance_documents
       (id, extractor_version, asset_class, symbol, source, title, url, published_at, excerpt)
@@ -1184,6 +1200,8 @@ begin
   perform rlstest.expect('stranger reads no expectation outcomes', n = 0, format('%s rows', n));
   select count(*) into n from public.invest_guidance_documents;
   perform rlstest.expect('stranger reads no guidance documents', n = 0, format('%s rows', n));
+  select count(*) into n from public.invest_expectation_calibration_reports;
+  perform rlstest.expect('stranger reads no calibration reports', n = 0, format('%s rows', n));
 end $$;
 reset role;
 

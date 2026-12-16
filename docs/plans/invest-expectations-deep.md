@@ -1,6 +1,6 @@
 # Plan: deep Invest expectation engine
 
-**Status:** active canonical research plan (2026-12-16). Input expansion, the first reverse-implied shadow model, the bank and insurer residual-income shadow models, the first deep-gap evidence-range shadow, conservative business-shape exclusions, citation-checked deterministic evidence atoms, versioned research snapshots, a shadow outcome harness, and narrow SEC/cross-listed-SEC/GlobeNewswire official-guidance extraction slices are implemented for internal research review only. The shallow first-pass heuristic in [the port plan](invest-expectations.md) remains the only active expectation assessment in call gates; the shadow model, snapshots, outcomes and guidance atoms have no call effect.
+**Status:** active canonical research plan (2026-12-16). Input expansion, the first reverse-implied shadow model, the bank and insurer residual-income shadow models, the first deep-gap evidence-range shadow, conservative business-shape exclusions, citation-checked deterministic evidence atoms, versioned research snapshots, a shadow outcome harness, deterministic calibration reporting, and narrow SEC/cross-listed-SEC/GlobeNewswire official-guidance extraction slices are implemented for internal research review only. The shallow first-pass heuristic in [the port plan](invest-expectations.md) remains the only active expectation assessment in call gates; the shadow model, snapshots, outcomes and guidance atoms have no call effect.
 
 This canonical implementation stores shared market/research rows only. Guidance extraction currently covers US-reporting companies through official SEC EDGAR 8-K exhibits, verified cross-listed Canadian companies through SEC EDGAR 8-K/6-K exhibits, and other Canadian-listed companies through bounded GlobeNewswire release lookup. Canadian rows require exact ticker metadata or SEC filer identity plus an issuer-name match, a recent dated release/filing, and explicit numeric operating guidance; otherwise no row exists. Extraction is model-proposed but deterministically citation/shape/excerpt validated before use. Public document rows are also persisted in `invest_guidance_documents` with source, extractor version, canonical URL, publication time and excerpt as first-write-wins internal citation evidence; they contain no holder-private fact.
 
@@ -255,6 +255,17 @@ The deep engine is not “accurate” because its math is more elaborate. Before
 
 The initial activation bar is directional evidence across enough independent episodes to be meaningful, not one good or bad stock. If deep and shallow disagree, shadow-mode outcomes decide which gate changes.
 
+Implemented reporting writes one derived row per day/version in `invest_expectation_calibration_reports`. Internal review can inspect the latest JSON report with:
+
+```sql
+select report
+from public.invest_expectation_calibration_reports
+order by as_of desc
+limit 1;
+```
+
+The report separates shallow and deep buckets, keeps model versions and coverage explicit, counts unique symbols and FX-normalized coverage, and carries limitation labels. Shallow confidence is explicitly `unscored` because the shallow heuristic has no calibrated confidence dimension; it must not borrow reverse-implied input-fit confidence. The report is evidence for a human activation decision only; nothing reads it to change a call, size, or gate.
+
 ## Implementation phases
 
 | Phase                       | Scope                                                                                               | Activation                                        |
@@ -263,7 +274,7 @@ The initial activation bar is directional evidence across enough independent epi
 | 1 — this design             | Product, data, model, calibration contract                                                          | Canonical spec active                             |
 | 2 — input expansion         | Parse verified cash-flow, history, revision-count, estimate-range fields with units/provenance      | Active data collection; no scoring or call effect |
 | 3 — reverse-implied shadow  | Deterministic owner-cash-flow requirement for supported companies                                   | Active internal shadow review; no call effect     |
-| 4 — persistence/calibration | Versioned expectation snapshots and benchmark outcome measurement                               | Implemented research-only shadow                  |
+| 4 — persistence/calibration | Versioned expectation snapshots, benchmark outcome measurement and deterministic aggregate reports | Implemented research-only shadow                  |
 | 5 — evidence atoms          | Official guidance/history extraction with citations and validation                                  | Narrow US/cross-listed SEC and Canadian GlobeNewswire slices implemented research-only; licensed distributor feeds pending |
 | 6 — deep-gap shadow         | Explicit low-confidence revenue-proxy evidence range versus reverse-implied owner-cash-flow requirement | Implemented research-only shadow; no call effect    |
 | 7 — business-shape models   | Initial exclusions active; bank and insurer residual-income shadows implemented; REITs, cyclicals, milestone companies and ETFs remain phased | Partially implemented research-only shadow          |
@@ -277,6 +288,7 @@ The initial activation bar is directional evidence across enough independent epi
 - Evidence-atom validation tests prove uncited, uncommensurable, stale, or malformed atoms cannot affect the score.
 - Deep-gap golden tests prove revenue/EPS/margin inputs are not silently substituted, proxy conversion assumptions stay visible, missing evidence fails closed, and favorable/balanced/fragile thresholds use the combined uncertainty rule.
 - Snapshot tests prove model versions and inputs are reproducible.
+- Calibration-report tests prove snapshots/outcomes join deterministically by identity, deep and shallow outcomes stay separate, invalid or unmatched rows cannot enter a bucket, and coverage is reported by model/version without activating a gate.
 - Bilingual vocabulary tests for every user-facing label.
 - Mobile review-card tests in dark and light themes.
 - Eval cases proving the assistant explains uncertainty and never upgrades the result into advice.
