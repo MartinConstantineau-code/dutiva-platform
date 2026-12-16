@@ -27,6 +27,12 @@ abstract final class InvestCallCopy {
     'Les règles par défaut ont été utilisées parce qu’aucune charte n’est signée.',
   ); // [FR self-authored]
   static const missing = Msg('Missing: {items}', 'Manquant : {items}'); // [FR self-authored]
+  static const missingPrice = Msg('Price', 'Cours'); // [FR self-authored]
+  static const missingFx = Msg('Exchange rate', 'Taux de change'); // [FR self-authored]
+  static const missingMa50 = Msg('50-day average', 'Moyenne sur 50 jours'); // [FR self-authored]
+  static const missingMa200 = Msg('200-day average', 'Moyenne sur 200 jours'); // [FR self-authored]
+  static const missingEstimates = Msg('Public estimates', 'Estimations publiques'); // [FR self-authored]
+  static const missingUnknown = Msg('Some market data', 'Certaines données de marché'); // [FR self-authored]
 
   static const stanceBuy = Msg('Buy', 'Acheter'); // [FR self-authored]
   static const stanceAdd = Msg('Add', 'Ajouter'); // [FR self-authored]
@@ -133,6 +139,14 @@ abstract final class InvestCallCopy {
     'Some needed data is missing',
     'Certaines données nécessaires manquent',
   ); // [FR self-authored]
+  static const reasonExpectationsStretched = Msg(
+    'Market expectations look stretched',
+    'Les attentes du marché semblent tendues',
+  ); // [FR self-authored]
+  static const reasonExpectationsSupportive = Msg(
+    'Evidence supports the expectations',
+    'Les données soutiennent les attentes',
+  ); // [FR self-authored]
   static const reasonUptrend = Msg(
     'The price is in an uptrend',
     'Le cours est en tendance haussière',
@@ -208,6 +222,16 @@ abstract final class InvestCallCopy {
   ); // [FR self-authored]
 }
 
+/// The holder-facing words for one missing input a server call names.
+Msg investCallMissingLabel(String code) => switch (code) {
+  'price' => InvestCallCopy.missingPrice,
+  'fx' => InvestCallCopy.missingFx,
+  'ma50' => InvestCallCopy.missingMa50,
+  'ma200' => InvestCallCopy.missingMa200,
+  'estimates' => InvestCallCopy.missingEstimates,
+  _ => InvestCallCopy.missingUnknown,
+};
+
 /// The holder-facing words for a server's call reason code.
 Msg investCallReason(String code) => switch (code) {
   'no_thesis' => InvestCallCopy.reasonNoThesis,
@@ -221,6 +245,8 @@ Msg investCallReason(String code) => switch (code) {
   'no_budget' => InvestCallCopy.reasonNoBudget,
   'no_account' => InvestCallCopy.reasonNoAccount,
   'missing_data' => InvestCallCopy.reasonMissingData,
+  'expectations_stretched' => InvestCallCopy.reasonExpectationsStretched,
+  'expectations_supportive' => InvestCallCopy.reasonExpectationsSupportive,
   'uptrend' => InvestCallCopy.reasonUptrend,
   'downtrend' => InvestCallCopy.reasonDowntrend,
   'stretched' => InvestCallCopy.reasonStretched,

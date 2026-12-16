@@ -1,0 +1,181 @@
+// Expectation-gap research copy for internal idea review cards. These
+// words explain dated inputs and assumptions; they never turn the rough
+// shadow model into fair value, a target, or proof.
+
+part of '../../invest.dart';
+
+/// What an idea card says about market expectations and evidence inputs.
+abstract final class InvestExpectations {
+  static const market = Msg('Market expectations', 'Attentes du marché'); // [FR self-authored]
+  static const marketHint = Msg(
+    'What the price may already assume, from public estimates.',
+    'Ce que le cours peut déjà prévoir, selon les estimations publiques.',
+  ); // [FR self-authored]
+  static const inputsLine = Msg(
+    'Forward P/E {pe} · EPS growth {eps} · revenue growth {revenue}',
+    'C/B prévisionnel {pe} · croissance du BPA {eps} · croissance du chiffre d’affaires {revenue}',
+  ); // [FR self-authored]
+  static const revisionLine = Msg(
+    'EPS revision over 30 days: {revision}',
+    'Révision du BPA sur 30 jours : {revision}',
+  ); // [FR self-authored]
+  static const gap = Msg('Expectation gap', 'Écart des attentes'); // [FR self-authored]
+  static const missing = Msg('Estimates missing', 'Estimations manquantes'); // [FR self-authored]
+  static const asOf = Msg('As of {date}', 'En date du {date}'); // [FR self-authored]
+
+  static const implied = Msg(
+    'Price-implied requirement',
+    'Exigence implicite du cours',
+  ); // [FR self-authored]
+  static const impliedHint = Msg(
+    'A rough translation of price into required cash-flow growth — not fair value or a target.',
+    'Une traduction approximative du cours en croissance exigée des flux de trésorerie — ni juste valeur ni cible.',
+  ); // [FR self-authored]
+  static const requiredGrowth = Msg(
+    'Required owner cash-flow growth',
+    'Croissance exigée des flux de trésorerie',
+  ); // [FR self-authored]
+  static const sensitivity = Msg('Sensitivity range', 'Plage de sensibilité'); // [FR self-authored]
+  static const horizonYears = Msg('{n} years', '{n} ans'); // [FR self-authored]
+  static const assumptions = Msg(
+    'Assumptions: {discount} discount · {terminal} terminal growth',
+    'Hypothèses : actualisation {discount} · croissance terminale {terminal}',
+  ); // [FR self-authored]
+  static const shape = Msg('Business shape', 'Type d’entreprise'); // [FR self-authored]
+  static const status = Msg('Status', 'Statut'); // [FR self-authored]
+  static const confidence = Msg('Confidence', 'Confiance'); // [FR self-authored]
+
+  static const evidenceInputs = Msg('Evidence inputs', 'Données probantes'); // [FR self-authored]
+  static const evidenceHint = Msg(
+    'Dated facts only — signs do not prove required cash-flow growth or a complete gap.',
+    'Faits datés seulement — les signes ne prouvent ni la croissance des flux de trésorerie exigée ni un écart complet.',
+  ); // [FR self-authored]
+  static const atomHorizonOne = Msg('{n} year', '{n} an'); // [FR self-authored]
+  static const atomHorizonMany = Msg('{n} years', '{n} ans'); // [FR self-authored]
+
+  static const gapFavorable = Msg('Evidence ahead', 'Données en avance'); // [FR self-authored]
+  static const gapFragile = Msg('Expectations stretched', 'Attentes tendues'); // [FR self-authored]
+  static const gapBalanced = Msg('Roughly balanced', 'À peu près équilibré'); // [FR self-authored]
+  static const gapUnknown = Msg('Unknown', 'Inconnu'); // [FR self-authored]
+
+  static const confidenceLow = Msg('Low', 'Faible'); // [FR self-authored]
+  static const confidenceMedium = Msg('Medium', 'Moyenne'); // [FR self-authored]
+  static const confidenceHigh = Msg('High', 'Élevée'); // [FR self-authored]
+
+  static const shapeOperating = Msg(
+    'Operating company',
+    'Entreprise exploitante',
+  ); // [FR self-authored]
+  static const shapeBank = Msg('Bank', 'Banque'); // [FR self-authored]
+  static const shapeInsurer = Msg('Insurer', 'Assureur'); // [FR self-authored]
+  static const shapeFinancial = Msg(
+    'Financial services',
+    'Services financiers',
+  ); // [FR self-authored]
+  static const shapeReit = Msg('REIT', 'FPI'); // [FR self-authored]
+  static const shapeAssetOwner = Msg('Asset owner', 'Propriétaire d’actifs'); // [FR self-authored]
+  static const shapeCyclical = Msg('Deep cyclical', 'Cyclique profonde'); // [FR self-authored]
+  static const shapeBiotech = Msg(
+    'Milestone biotech',
+    'Biotechnologie par jalons',
+  ); // [FR self-authored]
+  static const shapeEtf = Msg('ETF or index', 'FNB ou indice'); // [FR self-authored]
+  static const shapeUnknown = Msg('Unknown shape', 'Type inconnu'); // [FR self-authored]
+
+  static const statusCashGenerative = Msg(
+    'Cash generative',
+    'Génératrice de trésorerie',
+  ); // [FR self-authored]
+  static const statusUnsupported = Msg(
+    'Model unsupported',
+    'Modèle non adapté',
+  ); // [FR self-authored]
+  static const statusUnknown = Msg('Unknown', 'Inconnu'); // [FR self-authored]
+
+  static const metricRevenueGrowth = Msg(
+    'Revenue growth',
+    'Croissance du chiffre d’affaires',
+  ); // [FR self-authored]
+  static const metricEpsGrowth = Msg('EPS growth', 'Croissance du BPA'); // [FR self-authored]
+  static const metricMargin = Msg('Margin', 'Marge'); // [FR self-authored]
+  static const metricCashConversion = Msg(
+    'Cash conversion',
+    'Conversion en trésorerie',
+  ); // [FR self-authored]
+  static const metricOwnerCashFlowGrowth = Msg(
+    'Owner cash-flow growth',
+    'Croissance des flux de trésorerie',
+  ); // [FR self-authored]
+
+  static const kindConsensus = Msg('Consensus', 'Consensus'); // [FR self-authored]
+  static const kindRevision = Msg(
+    'Estimate revision',
+    'Révision des estimations',
+  ); // [FR self-authored]
+  static const kindHistory = Msg('Realized history', 'Historique réalisé'); // [FR self-authored]
+  static const kindGuidance = Msg(
+    'Company guidance',
+    'Prévisions de la société',
+  ); // [FR self-authored]
+  static const kindRisk = Msg('Risk context', 'Contexte de risque'); // [FR self-authored]
+
+  static const directionSupports = Msg('Positive sign', 'Signe positif'); // [FR self-authored]
+  static const directionContradicts = Msg('Negative sign', 'Signe négatif'); // [FR self-authored]
+  static const directionNeutral = Msg('Neutral sign', 'Signe neutre'); // [FR self-authored]
+}
+
+Msg investExpectationGapLabel(String code) => switch (code) {
+  'favorable' => InvestExpectations.gapFavorable,
+  'fragile' => InvestExpectations.gapFragile,
+  'balanced' => InvestExpectations.gapBalanced,
+  _ => InvestExpectations.gapUnknown,
+};
+
+Msg investEvidenceConfidenceLabel(String code) => switch (code) {
+  'high' => InvestExpectations.confidenceHigh,
+  'medium' => InvestExpectations.confidenceMedium,
+  _ => InvestExpectations.confidenceLow,
+};
+
+Msg investBusinessShapeLabel(String code) => switch (code) {
+  'operating_company' => InvestExpectations.shapeOperating,
+  'bank' => InvestExpectations.shapeBank,
+  'insurer' => InvestExpectations.shapeInsurer,
+  'financial_services' => InvestExpectations.shapeFinancial,
+  'reit' => InvestExpectations.shapeReit,
+  'asset_owner' => InvestExpectations.shapeAssetOwner,
+  'deep_cyclical' => InvestExpectations.shapeCyclical,
+  'milestone_biotech' => InvestExpectations.shapeBiotech,
+  'etf_index' => InvestExpectations.shapeEtf,
+  _ => InvestExpectations.shapeUnknown,
+};
+
+Msg investImpliedStatusLabel(String code) => switch (code) {
+  'cash_generative' => InvestExpectations.statusCashGenerative,
+  'unsupported' => InvestExpectations.statusUnsupported,
+  _ => InvestExpectations.statusUnknown,
+};
+
+Msg investEvidenceMetricLabel(String code) => switch (code) {
+  'revenue_growth' => InvestExpectations.metricRevenueGrowth,
+  'eps_growth' => InvestExpectations.metricEpsGrowth,
+  'margin' => InvestExpectations.metricMargin,
+  'cash_conversion' => InvestExpectations.metricCashConversion,
+  'owner_cash_flow_growth' => InvestExpectations.metricOwnerCashFlowGrowth,
+  _ => InvestExpectations.gapUnknown,
+};
+
+Msg investEvidenceKindLabel(String code) => switch (code) {
+  'consensus' => InvestExpectations.kindConsensus,
+  'revision' => InvestExpectations.kindRevision,
+  'history' => InvestExpectations.kindHistory,
+  'guidance' => InvestExpectations.kindGuidance,
+  'risk' => InvestExpectations.kindRisk,
+  _ => InvestExpectations.gapUnknown,
+};
+
+Msg investEvidenceDirectionLabel(String code) => switch (code) {
+  'supports' => InvestExpectations.directionSupports,
+  'contradicts' => InvestExpectations.directionContradicts,
+  _ => InvestExpectations.directionNeutral,
+};

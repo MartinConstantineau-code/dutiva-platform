@@ -2,6 +2,8 @@
 // device and shows the 9-8-8 route, reactions and undo, and the review
 // inbox. Phone and laptop, English and French, light and dark.
 
+import 'dart:convert';
+
 import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_invest/strings.dart';
 import 'package:dutiva_invest/tally_screen.dart';
@@ -112,5 +114,126 @@ void main() {
     expect(find.text('Backlog and power demand support the research case.'), findsOneWidget);
     expect(find.text('Backlog conversion slows.'), findsOneWidget);
     expect(find.text('Company backlog update'), findsOneWidget);
+  });
+  testWidgets('an idea renders curated expectation and evidence inputs', (tester) async {
+    final payload = jsonEncode({
+      'case': 'Backlog and power demand support the research case.',
+      'proveWrong': 'Backlog conversion slows.',
+      'expectationGap': 'fragile',
+      'expectationsMissing': false,
+      'forwardPE': 45,
+      'nextYearEpsGrowthPct': 4,
+      'nextYearRevenueGrowthPct': 8,
+      'epsRevision30dPct': -2,
+      'estimatesAsOf': '2026-12-15T12:00:00Z',
+      'impliedBusinessShape': 'operating_company',
+      'impliedStatus': 'cash_generative',
+      'impliedConfidence': 'low',
+      'impliedRequiredCashFlowGrowthPct': 8.1,
+      'impliedRequiredCashFlowGrowthRange': '2.3%–16.2%',
+      'impliedRequiredCashFlowGrowthLowPct': 2.3,
+      'impliedRequiredCashFlowGrowthHighPct': 16.2,
+      'impliedHorizonYears': 5,
+      'impliedDiscountRatePct': 9,
+      'impliedTerminalGrowthPct': 2.5,
+      'evidenceAtoms': [
+        {
+          'kind': 'consensus',
+          'metric': 'revenue_growth',
+          'horizonYears': 1,
+          'direction': 'supports',
+          'value': 8.07,
+          'unit': 'pct',
+          'asOf': '2026-12-15T12:00:00Z',
+          'confidence': 'medium',
+        },
+      ],
+      'sources': const [],
+    });
+    final core = FakeCore()
+      ..inbox.add(
+        TallySuggestion(
+          id: 'idea-expectations',
+          kind: 'idea',
+          title: 'VRT: AI compute infrastructure',
+          payload: payload,
+          createdAt: '2026-12-01T00:00:00Z',
+        ),
+      );
+    await pumpApp(tester, core: core);
+    await openTally(tester);
+    await tap(tester, find.byKey(const ValueKey('tally-inbox')));
+    expect(find.text(InvestExpectations.market.en), findsOneWidget);
+    expect(find.text('Forward P/E 45 · EPS growth 4% · revenue growth 8%'), findsOneWidget);
+    expect(find.text('Expectation gap: Expectations stretched'), findsOneWidget);
+    expect(find.text(InvestExpectations.implied.en), findsOneWidget);
+    expect(find.text('Required owner cash-flow growth: 8.1% · 5 years'), findsOneWidget);
+    expect(find.text(InvestExpectations.evidenceInputs.en), findsOneWidget);
+    expect(
+      find.text(
+        'Revenue growth · 8.07% · Consensus · Positive sign · Medium · 1 year · Dec 15, 2026',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('forwardPE'), findsNothing);
+    expect(find.textContaining('operating_company'), findsNothing);
+  });
+
+  testWidgets('expectation inputs render in French dark mode', (tester) async {
+    final payload = jsonEncode({
+      'case': 'English case.',
+      'caseFr': 'Les données soutiennent la recherche.',
+      'proveWrong': 'English disproof.',
+      'proveWrongFr': 'La conversion ralentit.',
+      'expectationGap': 'fragile',
+      'expectationsMissing': false,
+      'forwardPE': 45,
+      'nextYearEpsGrowthPct': 4,
+      'nextYearRevenueGrowthPct': 8,
+      'epsRevision30dPct': -2,
+      'estimatesAsOf': '2026-12-15T12:00:00Z',
+      'impliedBusinessShape': 'operating_company',
+      'impliedStatus': 'cash_generative',
+      'impliedConfidence': 'low',
+      'impliedRequiredCashFlowGrowthPct': 8.1,
+      'impliedRequiredCashFlowGrowthRange': '2.3%–16.2%',
+      'impliedRequiredCashFlowGrowthLowPct': 2.3,
+      'impliedRequiredCashFlowGrowthHighPct': 16.2,
+      'impliedHorizonYears': 5,
+      'impliedDiscountRatePct': 9,
+      'impliedTerminalGrowthPct': 2.5,
+      'evidenceAtoms': [
+        {
+          'kind': 'consensus',
+          'metric': 'revenue_growth',
+          'horizonYears': 1,
+          'direction': 'supports',
+          'value': 8.07,
+          'unit': 'pct',
+          'asOf': '2026-12-15T12:00:00Z',
+          'confidence': 'medium',
+        },
+      ],
+      'sources': const [],
+    });
+    final core = FakeCore()
+      ..inbox.add(
+        TallySuggestion(
+          id: 'idea-expectations-fr',
+          kind: 'idea',
+          title: 'VRT : infrastructure informatique',
+          payload: payload,
+          createdAt: '2026-12-01T00:00:00Z',
+        ),
+      );
+    await pumpApp(tester, core: core, language: 'fr', theme: ThemeMode.dark);
+    await openTally(tester, french: true);
+    await tap(tester, find.byKey(const ValueKey('tally-inbox')));
+    expect(find.text(InvestExpectations.market.fr), findsOneWidget);
+    expect(find.text(InvestExpectations.implied.fr), findsOneWidget);
+    expect(find.text(InvestExpectations.evidenceInputs.fr), findsOneWidget);
+    expect(find.textContaining('Signe positif'), findsOneWidget);
+    expect(find.textContaining('Croissance du chiffre d’affaires'), findsOneWidget);
+    expect(find.textContaining('operating_company'), findsNothing);
   });
 }

@@ -78,11 +78,13 @@ import {
 } from "../_shared/db.ts";
 import {
   benchmarkRowsForSync,
+  fetchEquityExpectations,
   fetchQuote,
   markFresh,
   type Quote,
   type YahooRange,
 } from "../_shared/market.ts";
+import { assessReverseImplied, mergeExpectationInputs } from "../../../src/data/expectations.ts";
 import {
   answerDecision,
   charterPass,
@@ -112,6 +114,10 @@ import {
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 
 const MARK_TTL_MS = 6 * 3_600_000;
+/* Estimate pages are heavier than quotes: refresh them about once a day,
+   and bound first-run cost so one sweep never starts a scrape per holding. */
+const ESTIMATES_TTL_MS = 20 * 3_600_000;
+const ESTIMATES_MAX_PER_SYNC = 3;
 /* A forced sync re-quotes every referenced pair — one per holder per
    window; a repeat inside it falls back to the TTL-gated sync. */
 const FORCE_SYNC_MIN_MS = 60_000;
@@ -144,6 +150,15 @@ function baseCurrency(accounts: { baseCurrency: string; status?: string }[]): st
   return (accounts.find((a) => a.status === "active") ?? accounts[0])?.baseCurrency ?? "CAD";
 }
 
+function estimatesFresh(fundamentals: Record<string, unknown> | null | undefined, now: Date) {
+  const stamps = [
+    typeof fundamentals?.estimatesAsOf === "string" ? fundamentals.estimatesAsOf : null,
+    typeof fundamentals?.estimatesCheckedAt === "string" ? fundamentals.estimatesCheckedAt : null,
+  ].filter((stamp): stamp is string => stamp !== null);
+  const latest = Math.max(...stamps.map((stamp) => Date.parse(stamp)));
+  return Number.isFinite(latest) && now.getTime() - latest < ESTIMATES_TTL_MS;
+}
+
 // ---------- pass 0: market sync ----------
 
 async function syncMarks(
@@ -164,6 +179,7 @@ async function syncMarks(
   const quotes = new Map<string, Quote>();
   const usable = new Set<string>();
   let fetched = 0;
+  let estimateFetches = 0;
   for (const { symbol, assetClass } of symbols) {
     /* Holder-typed symbols reach the shared snapshot table — anything the
        ticker grammar rejects is never quoted or written. */
@@ -182,6 +198,28 @@ async function syncMarks(
       warnings.push(`mark_unavailable:${symbol}`);
       continue;
     }
+    const priorFundamentals =
+      mark?.fundamentals && typeof mark.fundamentals === "object" ? mark.fundamentals : {};
+    let fundamentals: Record<string, unknown> = { ...priorFundamentals, currency: q.currency };
+    if (
+      assetClass === "equity" &&
+      estimateFetches < ESTIMATES_MAX_PER_SYNC &&
+      !estimatesFresh(priorFundamentals, now)
+    ) {
+      estimateFetches++;
+      const estimates = await fetchEquityExpectations(symbol);
+      if (estimates) {
+        fundamentals = mergeExpectationInputs(fundamentals, estimates);
+        /* Shadow-only persistence until the versioned snapshot table exists:
+           a reproducible assessment call evaluation never reads. */
+        fundamentals.reverseImpliedShadow = assessReverseImplied(fundamentals);
+      } else {
+        /* A miss is cached too; otherwise the first few broken symbols would
+           consume the bounded scrape budget on every sweep. */
+        fundamentals.estimatesCheckedAt = now.toISOString();
+        fundamentals.estimatesSource = "yahoo_analysis";
+      }
+    }
     // Feed rows key (asset_class, symbol, source='feed'); the feed_key
     // partial index enforces one feed row per symbol.
     const { error } = await sb.from("invest_market_snapshots").upsert(
@@ -192,7 +230,7 @@ async function syncMarks(
         price: q.price,
         as_of: q.fetchedAt,
         quote_name: q.name ?? null,
-        fundamentals: { currency: q.currency },
+        fundamentals,
         /* The technical columns drafts and rules read — only present when
            the feed returned a daily series; absent stats leave prior values
            untouched rather than nulling a richer previous fetch. */

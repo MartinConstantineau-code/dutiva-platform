@@ -1,0 +1,758 @@
+/**
+ * Expectation-gap assessment (docs/plans/invest-expectations.md): deterministic inputs,
+ * deterministic classification. The score is a transparent heuristic for
+ * ordering research, never a target price, probability or verdict.
+ */
+
+import {
+  buildExpectationEvidenceAtoms,
+  EVIDENCE_ATOMS_VERSION,
+  isEvidenceAtomCommensurable,
+} from "./evidenceAtoms.ts";
+
+export type ExpectationLevel = "low" | "moderate" | "high" | "very_high" | "unknown";
+export type EvidenceSupport = "weak" | "mixed" | "strong" | "unknown";
+export type ExpectationGap = "favorable" | "balanced" | "fragile" | "unknown";
+
+export interface AnnualFinancialInput {
+  year: number | null;
+  revenue: number | null;
+  earnings: number | null;
+  profitMarginPct: number | null;
+  currency: string | null;
+}
+
+export interface EarningsSurpriseInput {
+  periodEndDate: string | null;
+  epsEstimate: number | null;
+  epsActual: number | null;
+  surprisePct: number | null;
+  currency: string | null;
+}
+
+export interface EquityExpectations {
+  forwardPE: number | null;
+  trailingPE: number | null;
+  /** Percent, matching the placement logic's existing units. */
+  dividendYield: number | null;
+  marketCap: number | null;
+  /** Listing currency reported beside the quote/market cap. */
+  quoteCurrency: string | null;
+  /** Yahoo quote type, uppercase when present (for example EQUITY or ETF). */
+  quoteType: string | null;
+  /** Yahoo sector/industry identity used only to determine model fit. */
+  sector: string | null;
+  industry: string | null;
+  targetMeanPrice: number | null;
+  numberOfAnalystOpinions: number | null;
+  nextYearEpsGrowthPct: number | null;
+  nextYearRevenueGrowthPct: number | null;
+  epsRevision30dPct: number | null;
+  nextYearEpsAvg: number | null;
+  nextYearEpsLow: number | null;
+  nextYearEpsHigh: number | null;
+  nextYearEpsAnalystCount: number | null;
+  nextYearRevenueAvg: number | null;
+  nextYearRevenueLow: number | null;
+  nextYearRevenueHigh: number | null;
+  nextYearRevenueAnalystCount: number | null;
+  epsRevision60dPct: number | null;
+  epsRevision90dPct: number | null;
+  epsRevisionUp7dCount: number | null;
+  epsRevisionDown7dCount: number | null;
+  epsRevisionUp30dCount: number | null;
+  epsRevisionDown30dCount: number | null;
+  epsRevisionDown90dCount: number | null;
+  earningsCurrency: string | null;
+  revenueCurrency: string | null;
+  freeCashflow: number | null;
+  operatingCashflow: number | null;
+  totalCash: number | null;
+  totalDebt: number | null;
+  totalRevenue: number | null;
+  ebitda: number | null;
+  grossMarginPct: number | null;
+  operatingMarginPct: number | null;
+  profitMarginPct: number | null;
+  returnOnAssetsPct: number | null;
+  returnOnEquityPct: number | null;
+  revenueGrowthTTMPct: number | null;
+  earningsGrowthTTMPct: number | null;
+  freeCashflowMarginPct: number | null;
+  financialCurrency: string | null;
+  annualFinancials: AnnualFinancialInput[] | null;
+  quarterlyEarningsSurprises: EarningsSurpriseInput[] | null;
+  expectationsInputVersion: "deep_inputs_v2";
+  estimatesAsOf: string;
+  estimatesSource: "yahoo_analysis";
+}
+
+export interface ExpectationAssessment {
+  expectationLevel: ExpectationLevel;
+  evidenceSupport: EvidenceSupport;
+  expectationGap: ExpectationGap;
+  expectationScore: number | null;
+  inputs: {
+    forwardPE: number | null;
+    nextYearEpsGrowthPct: number | null;
+    nextYearRevenueGrowthPct: number | null;
+    epsRevision30dPct: number | null;
+    numberOfAnalystOpinions: number | null;
+  };
+  missing: string[];
+}
+
+export type ReverseImpliedStatus = "cash_generative" | "unsupported" | "unknown";
+export type ReverseImpliedConfidence = "low" | "medium" | "high";
+export type BusinessShape =
+  | "operating_company"
+  | "bank"
+  | "insurer"
+  | "financial_services"
+  | "reit"
+  | "asset_owner"
+  | "deep_cyclical"
+  | "milestone_biotech"
+  | "etf_index"
+  | "unknown";
+
+export interface BusinessProfileInput {
+  quoteType: string | null;
+  sector: string | null;
+  industry: string | null;
+}
+
+export interface ReverseImpliedAssessment {
+  modelVersion: "reverse_implied_shadow_v1";
+  status: ReverseImpliedStatus;
+  confidence: ReverseImpliedConfidence;
+  /** Required annual owner-cash-flow growth over five years, percent. */
+  requiredOwnerCashFlowGrowthPct: number | null;
+  /** Assumption-sensitivity range around the required growth, percent. */
+  requiredOwnerCashFlowGrowthLowPct: number | null;
+  requiredOwnerCashFlowGrowthHighPct: number | null;
+  horizonYears: 5;
+  discountRatePct: 9;
+  terminalGrowthPct: 2.5;
+  ownerCashFlow: number | null;
+  marketCap: number | null;
+  businessShape: BusinessShape;
+  quoteType: string | null;
+  sector: string | null;
+  industry: string | null;
+  missing: string[];
+  warnings: string[];
+}
+
+const num = (v: unknown): number | null => {
+  const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
+  return Number.isFinite(n) ? n : null;
+};
+const positive = (v: unknown): number | null => {
+  const n = num(v);
+  return n !== null && n > 0 ? n : null;
+};
+const round = (n: number, dp = 2) => Number(n.toFixed(dp));
+const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+
+function rawNumber(v: unknown): number | null {
+  if (typeof v === "number" && Number.isFinite(v)) return v;
+  if (v && typeof v === "object") {
+    const raw = (v as { raw?: unknown }).raw;
+    if (typeof raw === "number" && Number.isFinite(raw)) return raw;
+  }
+  return null;
+}
+
+const ratioPct = (v: unknown): number | null => {
+  const n = rawNumber(v);
+  return n === null ? null : round(n * 100, 2);
+};
+
+const asRecord = (v: unknown): Record<string, unknown> =>
+  v && typeof v === "object" ? (v as Record<string, unknown>) : {};
+
+const asObjects = (v: unknown): Record<string, unknown>[] =>
+  Array.isArray(v)
+    ? v.filter((row): row is Record<string, unknown> => row !== null && typeof row === "object")
+    : [];
+
+const stringValue = (v: unknown): string | null =>
+  typeof v === "string" && v.trim() ? v.trim() : null;
+
+const uppercaseValue = (v: unknown): string | null => stringValue(v)?.toUpperCase() ?? null;
+const currencyValue = uppercaseValue;
+
+const countValue = (v: unknown): number | null => {
+  const n = rawNumber(v);
+  return n !== null && n >= 0 ? Math.round(n) : null;
+};
+
+function revisionPct(epsTrend: Record<string, unknown>, key: string): number | null {
+  const epsNow = rawNumber(epsTrend.current);
+  const prior = rawNumber(epsTrend[key]);
+  return epsNow !== null && prior !== null && prior > 0
+    ? round(((epsNow - prior) / prior) * 100)
+    : null;
+}
+
+function isoDateFromEpoch(v: unknown): string | null {
+  const epoch = rawNumber(v);
+  if (epoch === null || epoch <= 0) return null;
+  const date = new Date(epoch * 1000);
+  return Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : null;
+}
+
+function decodeHtmlEntities(text: string): string {
+  return text.replace(/&(#x?[0-9a-f]+|\w+);/gi, (whole, entity: string) => {
+    const named: Record<string, string> = {
+      amp: "&",
+      quot: '"',
+      apos: "'",
+      lt: "<",
+      gt: ">",
+      nbsp: " ",
+    };
+    if (named[entity.toLowerCase()]) return named[entity.toLowerCase()];
+    if (entity.startsWith("#x") || entity.startsWith("#X")) {
+      const code = Number.parseInt(entity.slice(2), 16);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : whole;
+    }
+    if (entity.startsWith("#")) {
+      const code = Number.parseInt(entity.slice(1), 10);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : whole;
+    }
+    return whole;
+  });
+}
+
+function trendRow(quoteSummary: Record<string, unknown>): Record<string, unknown> | null {
+  const trend = (quoteSummary.earningsTrend as { trend?: unknown[] } | undefined)?.trend;
+  if (!Array.isArray(trend)) return null;
+  const rows = trend.filter(
+    (row): row is Record<string, unknown> => row !== null && typeof row === "object",
+  );
+  return (
+    rows.find((row) => row.period === "+1y") ?? rows.find((row) => row.period === "0y") ?? null
+  );
+}
+
+function annualFinancialsFromSummary(
+  quoteSummary: Record<string, unknown>,
+  currency: string | null,
+): AnnualFinancialInput[] | null {
+  const earningsModule = asRecord(quoteSummary.earnings);
+  const financialsChart = asRecord(earningsModule.financialsChart);
+  const rows = asObjects(financialsChart.yearly)
+    .slice(-6)
+    .map((row) => ({
+      year: num(row.date),
+      revenue: rawNumber(row.revenue),
+      earnings: rawNumber(row.earnings),
+      profitMarginPct: ratioPct(row.profitMargin),
+      currency,
+    }))
+    .filter(
+      (row) =>
+        row.year !== null ||
+        row.revenue !== null ||
+        row.earnings !== null ||
+        row.profitMarginPct !== null,
+    );
+  return rows.length ? rows : null;
+}
+
+function earningsSurprisesFromSummary(
+  quoteSummary: Record<string, unknown>,
+): EarningsSurpriseInput[] | null {
+  const history = asRecord(quoteSummary.earningsHistory);
+  const rows = asObjects(history.history)
+    .slice(-8)
+    .map((row) => ({
+      periodEndDate: isoDateFromEpoch(row.quarter),
+      epsEstimate: rawNumber(row.epsEstimate),
+      epsActual: rawNumber(row.epsActual),
+      surprisePct: ratioPct(row.surprisePercent),
+      currency: currencyValue(row.currency),
+    }))
+    .filter(
+      (row) =>
+        row.periodEndDate !== null ||
+        row.epsEstimate !== null ||
+        row.epsActual !== null ||
+        row.surprisePct !== null,
+    );
+  return rows.length ? rows : null;
+}
+
+function expectationsFromQuoteSummary(
+  quoteSummary: Record<string, unknown>,
+  now: Date,
+): EquityExpectations {
+  const summary = asRecord(quoteSummary.summaryDetail);
+  const financial = asRecord(quoteSummary.financialData);
+  const price = asRecord(quoteSummary.price);
+  const trend = trendRow(quoteSummary) ?? {};
+  const earnings = asRecord(trend.earningsEstimate);
+  const revenue = asRecord(trend.revenueEstimate);
+  const epsTrend = asRecord(trend.epsTrend);
+  const epsRevisions = asRecord(trend.epsRevisions);
+  const analystCount =
+    countValue(financial.numberOfAnalystOpinions) ?? countValue(earnings.numberOfAnalysts);
+  const freeCashflow = rawNumber(financial.freeCashflow);
+  const totalRevenue = rawNumber(financial.totalRevenue);
+  const financialCurrency = currencyValue(financial.financialCurrency);
+  return {
+    forwardPE: positive(rawNumber(summary.forwardPE)),
+    trailingPE: positive(rawNumber(summary.trailingPE)),
+    dividendYield: ratioPct(summary.dividendYield),
+    marketCap: positive(rawNumber(summary.marketCap) ?? rawNumber(price.marketCap)),
+    quoteCurrency: currencyValue(price.currency) ?? currencyValue(summary.currency),
+    quoteType: uppercaseValue(price.quoteType),
+    sector: null,
+    industry: null,
+    targetMeanPrice: positive(rawNumber(financial.targetMeanPrice)),
+    numberOfAnalystOpinions: analystCount,
+    nextYearEpsGrowthPct: ratioPct(earnings.growth),
+    nextYearRevenueGrowthPct: ratioPct(revenue.growth),
+    epsRevision30dPct: revisionPct(epsTrend, "30daysAgo"),
+    nextYearEpsAvg: rawNumber(earnings.avg),
+    nextYearEpsLow: rawNumber(earnings.low),
+    nextYearEpsHigh: rawNumber(earnings.high),
+    nextYearEpsAnalystCount: countValue(earnings.numberOfAnalysts),
+    nextYearRevenueAvg: rawNumber(revenue.avg),
+    nextYearRevenueLow: rawNumber(revenue.low),
+    nextYearRevenueHigh: rawNumber(revenue.high),
+    nextYearRevenueAnalystCount: countValue(revenue.numberOfAnalysts),
+    epsRevision60dPct: revisionPct(epsTrend, "60daysAgo"),
+    epsRevision90dPct: revisionPct(epsTrend, "90daysAgo"),
+    epsRevisionUp7dCount: countValue(epsRevisions.upLast7days),
+    epsRevisionDown7dCount:
+      countValue(epsRevisions.downLast7Days) ?? countValue(epsRevisions.downLast7days),
+    epsRevisionUp30dCount: countValue(epsRevisions.upLast30days),
+    epsRevisionDown30dCount: countValue(epsRevisions.downLast30days),
+    epsRevisionDown90dCount: countValue(epsRevisions.downLast90days),
+    earningsCurrency:
+      currencyValue(earnings.earningsCurrency) ?? currencyValue(epsTrend.epsTrendCurrency),
+    revenueCurrency: currencyValue(revenue.revenueCurrency),
+    freeCashflow,
+    operatingCashflow: rawNumber(financial.operatingCashflow),
+    totalCash: rawNumber(financial.totalCash),
+    totalDebt: rawNumber(financial.totalDebt),
+    totalRevenue,
+    ebitda: rawNumber(financial.ebitda),
+    grossMarginPct: ratioPct(financial.grossMargins),
+    operatingMarginPct: ratioPct(financial.operatingMargins),
+    profitMarginPct: ratioPct(financial.profitMargins),
+    returnOnAssetsPct: ratioPct(financial.returnOnAssets),
+    returnOnEquityPct: ratioPct(financial.returnOnEquity),
+    revenueGrowthTTMPct: ratioPct(financial.revenueGrowth),
+    earningsGrowthTTMPct: ratioPct(financial.earningsGrowth),
+    freeCashflowMarginPct:
+      freeCashflow !== null && totalRevenue !== null && totalRevenue > 0
+        ? round((freeCashflow / totalRevenue) * 100)
+        : null,
+    financialCurrency,
+    annualFinancials: annualFinancialsFromSummary(quoteSummary, financialCurrency),
+    quarterlyEarningsSurprises: earningsSurprisesFromSummary(quoteSummary),
+    expectationsInputVersion: "deep_inputs_v2",
+    estimatesAsOf: now.toISOString(),
+    estimatesSource: "yahoo_analysis",
+  };
+}
+
+/**
+ * Yahoo's public analysis page embeds the otherwise-authenticated quoteSummary
+ * response in data-sveltekit-fetched script tags. Parse that embedded JSON;
+ * malformed or missing scripts return null rather than partial guessed data.
+ */
+export function parseYahooAnalysisHtml(html: string, now = new Date()): EquityExpectations | null {
+  const scripts = html.matchAll(
+    /<script\b(?=[^>]*data-sveltekit-fetched)[^>]*>([\s\S]*?)<\/script>/gi,
+  );
+  for (const match of scripts) {
+    try {
+      const outer = JSON.parse(decodeHtmlEntities(match[1])) as { body?: unknown };
+      if (typeof outer.body !== "string") continue;
+      const body = JSON.parse(outer.body) as {
+        quoteSummary?: { result?: unknown[] };
+      };
+      const result = body.quoteSummary?.result?.[0];
+      if (result && typeof result === "object") {
+        return expectationsFromQuoteSummary(result as Record<string, unknown>, now);
+      }
+    } catch {
+      /* Other embedded scripts are unrelated or malformed; keep looking. */
+    }
+  }
+  return null;
+}
+
+/** Structured Yahoo asset-profile JSON; missing identity stays null rather than guessed. */
+export function parseYahooBusinessProfileJson(value: unknown): BusinessProfileInput | null {
+  const result = asRecord(value).quoteSummary;
+  const rows = asObjects(asRecord(result).result);
+  const first = rows[0];
+  if (!first) return null;
+  const profile = asRecord(first.assetProfile);
+  const price = asRecord(first.price);
+  const parsed = {
+    quoteType: uppercaseValue(price.quoteType),
+    sector: stringValue(profile.sector) ?? stringValue(profile.sectorDisp),
+    industry: stringValue(profile.industry) ?? stringValue(profile.industryDisp),
+  };
+  return parsed.quoteType || parsed.sector || parsed.industry ? parsed : null;
+}
+
+/**
+ * Conservative model-fit classification. It is not a claim about quality;
+ * unsupported only means the owner-cash-flow model is the wrong model family.
+ */
+export function classifyBusinessShape(input: BusinessProfileInput): BusinessShape {
+  const quoteType = uppercaseValue(input.quoteType);
+  const sector = stringValue(input.sector)?.toLowerCase() ?? "";
+  const industry = stringValue(input.industry)?.toLowerCase() ?? "";
+  if (quoteType !== "EQUITY") {
+    if (quoteType === "ETF" || quoteType === "INDEX" || quoteType === "MUTUALFUND") {
+      return "etf_index";
+    }
+    return "unknown";
+  }
+  if (!sector || !industry) return "unknown";
+  if (industry.includes("bank")) return "bank";
+  if (industry.includes("insurance")) return "insurer";
+  if (industry.includes("reit")) return "reit";
+  if (sector === "financial services") return "financial_services";
+  if (sector === "real estate") return "asset_owner";
+  if (industry.includes("biotechnology")) return "milestone_biotech";
+  if (
+    sector === "energy" ||
+    sector === "basic materials" ||
+    /(oil|gas|coal|steel|copper|gold|silver|aluminum|mining|chemicals|lumber|paper)/.test(industry)
+  ) {
+    return "deep_cyclical";
+  }
+  return "operating_company";
+}
+
+/**
+ * Replace scrape-owned estimate inputs as one dated snapshot. A field missing
+ * from the new scrape becomes absent rather than silently keeping a stale
+ * value beside a fresh estimatesAsOf stamp; unrelated fundamentals stay put.
+ */
+export function mergeExpectationInputs(
+  fundamentals: Record<string, unknown>,
+  expectations: EquityExpectations,
+): Record<string, unknown> {
+  const merged = { ...fundamentals };
+  for (const key of Object.keys(expectations) as (keyof EquityExpectations)[]) {
+    delete merged[key];
+    const value = expectations[key];
+    if (value !== null) merged[key] = value;
+  }
+  return merged;
+}
+
+const IMPLIED_HORIZON_YEARS = 5 as const;
+const IMPLIED_BASE_DISCOUNT_RATE = 0.09 as const;
+const IMPLIED_BASE_TERMINAL_GROWTH = 0.025 as const;
+const IMPLIED_DISCOUNT_RATES = [0.08, 0.09, 0.11] as const;
+const IMPLIED_TERMINAL_GROWTHS = [0.02, 0.025, 0.03] as const;
+const IMPLIED_NET_DEBT_MATERIAL_MARKET_CAP_RATIO = 0.2 as const;
+const IMPLIED_TOTAL_DEBT_MATERIAL_MARKET_CAP_RATIO = 0.5 as const;
+
+/** Present value as a multiple of year-zero owner cash flow. */
+function ownerCashFlowPvRatio(
+  growth: number,
+  discountRate: number,
+  terminalGrowth: number,
+): number {
+  let pv = 0;
+  for (let year = 1; year <= IMPLIED_HORIZON_YEARS; year++) {
+    pv += (1 + growth) ** year / (1 + discountRate) ** year;
+  }
+  pv +=
+    ((1 + growth) ** IMPLIED_HORIZON_YEARS * (1 + terminalGrowth)) /
+    (discountRate - terminalGrowth) /
+    (1 + discountRate) ** IMPLIED_HORIZON_YEARS;
+  return pv;
+}
+
+/** Bisect the required growth inside a deliberately bounded economic envelope. */
+function solveImpliedGrowthRatio(
+  marketToCashFlowRatio: number,
+  discountRate: number,
+  terminalGrowth: number,
+): number | null {
+  if (!Number.isFinite(marketToCashFlowRatio) || marketToCashFlowRatio <= 0) return null;
+  let lo = -0.8;
+  let hi = 1.5;
+  const loValue = ownerCashFlowPvRatio(lo, discountRate, terminalGrowth);
+  const hiValue = ownerCashFlowPvRatio(hi, discountRate, terminalGrowth);
+  if (marketToCashFlowRatio < loValue || marketToCashFlowRatio > hiValue) return null;
+  for (let i = 0; i < 100; i++) {
+    const mid = (lo + hi) / 2;
+    if (ownerCashFlowPvRatio(mid, discountRate, terminalGrowth) < marketToCashFlowRatio) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+const growthPct = (ratio: number | null): number | null =>
+  ratio === null ? null : round(ratio * 100, 1);
+
+/**
+ * Reverse-implied shadow assessment (docs/plans/invest-expectations.md): translate
+ * market value into required owner-cash-flow growth. This never produces a
+ * fair value, target price, evidence verdict, or call input.
+ */
+export function assessReverseImplied(
+  fundamentals: Record<string, unknown> | null | undefined,
+): ReverseImpliedAssessment {
+  const marketCap = positive(fundamentals?.marketCap);
+  const ownerCashFlow = num(fundamentals?.freeCashflow);
+  const totalRevenue = positive(fundamentals?.totalRevenue);
+  const totalCash = num(fundamentals?.totalCash);
+  const totalDebt = num(fundamentals?.totalDebt);
+  const quoteCurrency =
+    currencyValue(fundamentals?.currency) ?? currencyValue(fundamentals?.quoteCurrency);
+  const financialCurrency = currencyValue(fundamentals?.financialCurrency);
+  const quoteType = uppercaseValue(fundamentals?.quoteType);
+  const sector = stringValue(fundamentals?.sector);
+  const industry = stringValue(fundamentals?.industry);
+  const businessShape = classifyBusinessShape({ quoteType, sector, industry });
+  const missing: string[] = [];
+  const warnings = ["approximate_owner_cash_flow"];
+  if (marketCap === null) missing.push("market_cap");
+  if (ownerCashFlow === null) missing.push("free_cash_flow");
+  if (!quoteCurrency) missing.push("quote_currency");
+  if (!financialCurrency) missing.push("financial_currency");
+  if (totalRevenue === null) warnings.push("missing_cash_flow_context");
+  if (totalCash === null || totalDebt === null) warnings.push("capitalization_inputs_missing");
+  if (businessShape === "unknown") {
+    missing.push("business_shape");
+    warnings.push("business_shape_unclassified");
+  } else if (businessShape !== "operating_company") {
+    warnings.push("business_shape_unsupported");
+  }
+
+  let status: ReverseImpliedStatus = "unknown";
+  if (ownerCashFlow !== null && ownerCashFlow <= 0) {
+    status = "unsupported";
+    warnings.push("nonpositive_owner_cash_flow");
+  }
+  if (businessShape !== "unknown" && businessShape !== "operating_company") {
+    status = "unsupported";
+  }
+  const currenciesMatch = Boolean(
+    quoteCurrency && financialCurrency && quoteCurrency === financialCurrency,
+  );
+  if (quoteCurrency && financialCurrency && !currenciesMatch) warnings.push("currency_mismatch");
+
+  let required: number | null = null;
+  let low: number | null = null;
+  let high: number | null = null;
+  if (
+    businessShape === "operating_company" &&
+    marketCap !== null &&
+    ownerCashFlow !== null &&
+    ownerCashFlow > 0 &&
+    currenciesMatch
+  ) {
+    const ratio = marketCap / ownerCashFlow;
+    required = solveImpliedGrowthRatio(
+      ratio,
+      IMPLIED_BASE_DISCOUNT_RATE,
+      IMPLIED_BASE_TERMINAL_GROWTH,
+    );
+    if (required !== null) {
+      status = "cash_generative";
+      const sensitivity = IMPLIED_DISCOUNT_RATES.flatMap((discountRate) =>
+        IMPLIED_TERMINAL_GROWTHS.map((terminalGrowth) =>
+          solveImpliedGrowthRatio(ratio, discountRate, terminalGrowth),
+        ),
+      ).filter((growth): growth is number => growth !== null);
+      if (sensitivity.length) {
+        low = Math.min(...sensitivity);
+        high = Math.max(...sensitivity);
+      }
+      if (sensitivity.length < IMPLIED_DISCOUNT_RATES.length * IMPLIED_TERMINAL_GROWTHS.length) {
+        warnings.push("incomplete_sensitivity_range");
+      }
+    } else {
+      warnings.push("required_growth_out_of_range");
+    }
+  }
+
+  const materialCapitalizationEffect =
+    currenciesMatch &&
+    marketCap !== null &&
+    totalCash !== null &&
+    totalDebt !== null &&
+    (totalDebt - totalCash > marketCap * IMPLIED_NET_DEBT_MATERIAL_MARKET_CAP_RATIO ||
+      totalDebt > marketCap * IMPLIED_TOTAL_DEBT_MATERIAL_MARKET_CAP_RATIO);
+  if (materialCapitalizationEffect) warnings.push("material_capitalization_effect");
+  /* v1 cannot verify normalized multi-year cash flow, so every shadow
+     result stays low-confidence even when the arithmetic solves. */
+  const confidence: ReverseImpliedConfidence = "low";
+
+  return {
+    modelVersion: "reverse_implied_shadow_v1",
+    status,
+    confidence,
+    requiredOwnerCashFlowGrowthPct: growthPct(required),
+    requiredOwnerCashFlowGrowthLowPct: growthPct(low),
+    requiredOwnerCashFlowGrowthHighPct: growthPct(high),
+    horizonYears: IMPLIED_HORIZON_YEARS,
+    discountRatePct: 9,
+    terminalGrowthPct: 2.5,
+    ownerCashFlow,
+    marketCap,
+    businessShape,
+    quoteType,
+    sector,
+    industry,
+    missing,
+    warnings,
+  };
+}
+
+/** Expectation level is valuation pressure alone; evidence is assessed separately. */
+export function expectationLevel(forwardPE: number | null): ExpectationLevel {
+  if (forwardPE === null || forwardPE <= 0) return "unknown";
+  if (forwardPE <= 15) return "low";
+  if (forwardPE <= 25) return "moderate";
+  if (forwardPE <= 40) return "high";
+  return "very_high";
+}
+
+function upgrade(support: EvidenceSupport): EvidenceSupport {
+  if (support === "weak") return "mixed";
+  if (support === "mixed") return "strong";
+  return support;
+}
+
+function downgrade(support: EvidenceSupport): EvidenceSupport {
+  if (support === "strong") return "mixed";
+  if (support === "mixed") return "weak";
+  return support;
+}
+
+/** Classify one snapshot's fundamentals. Missing inputs produce unknown, never zero. */
+export function assessExpectations(
+  fundamentals: Record<string, unknown> | null | undefined,
+): ExpectationAssessment {
+  const forwardPE = positive(fundamentals?.forwardPE);
+  const epsGrowth = num(fundamentals?.nextYearEpsGrowthPct);
+  const revenueGrowth = num(fundamentals?.nextYearRevenueGrowthPct);
+  const revision = num(fundamentals?.epsRevision30dPct);
+  const analysts = positive(fundamentals?.numberOfAnalystOpinions);
+  const missing: string[] = [];
+  if (forwardPE === null) missing.push("forward_pe");
+  if (epsGrowth === null && revenueGrowth === null) missing.push("growth_estimates");
+  if (analysts === null) missing.push("analyst_count");
+
+  const level = expectationLevel(forwardPE);
+  let support: EvidenceSupport = "unknown";
+  if (analysts !== null && analysts < 3) {
+    support = "unknown";
+  } else if (epsGrowth !== null) {
+    support = epsGrowth < 7 ? "weak" : epsGrowth <= 15 ? "mixed" : "strong";
+  } else if (revenueGrowth !== null) {
+    /* Revenue alone cannot validate earnings expectations; it caps support at mixed. */
+    support = revenueGrowth >= 15 ? "mixed" : "weak";
+  }
+  if (support !== "unknown" && revision !== null) {
+    if (revision >= 2) support = upgrade(support);
+    else if (revision <= -2) support = downgrade(support);
+  }
+
+  if (level === "unknown" || support === "unknown") {
+    return {
+      expectationLevel: level,
+      evidenceSupport: support,
+      expectationGap: "unknown",
+      expectationScore: null,
+      inputs: {
+        forwardPE,
+        nextYearEpsGrowthPct: epsGrowth,
+        nextYearRevenueGrowthPct: revenueGrowth,
+        epsRevision30dPct: revision,
+        numberOfAnalystOpinions: analysts,
+      },
+      missing,
+    };
+  }
+
+  const pressure = { low: 0, moderate: 35, high: 70, very_high: 100 } as const;
+  const evidence = { weak: 0, mixed: 50, strong: 100 } as const;
+  const score = evidence[support] - pressure[level];
+  const gap: ExpectationGap = score >= 35 ? "favorable" : score <= -35 ? "fragile" : "balanced";
+  return {
+    expectationLevel: level,
+    evidenceSupport: support,
+    expectationGap: gap,
+    expectationScore: clamp(score, -100, 100),
+    inputs: {
+      forwardPE,
+      nextYearEpsGrowthPct: epsGrowth,
+      nextYearRevenueGrowthPct: revenueGrowth,
+      epsRevision30dPct: revision,
+      numberOfAnalystOpinions: analysts,
+    },
+    missing,
+  };
+}
+
+/** Flat scalar payload fields for a research card — the review drawer can show them without decoding JSON. */
+export function expectationPayload(
+  fundamentals: Record<string, unknown> | null | undefined,
+  evidenceSourceId?: string,
+): Record<string, unknown> {
+  const a = assessExpectations(fundamentals);
+  const implied = assessReverseImplied(fundamentals);
+  const evidenceAtoms = evidenceSourceId?.trim()
+    ? buildExpectationEvidenceAtoms(
+        (fundamentals ?? {}) as Partial<EquityExpectations>,
+        evidenceSourceId,
+      )
+    : [];
+  const impliedRange =
+    implied.requiredOwnerCashFlowGrowthLowPct !== null &&
+    implied.requiredOwnerCashFlowGrowthHighPct !== null
+      ? `${implied.requiredOwnerCashFlowGrowthLowPct}%–${implied.requiredOwnerCashFlowGrowthHighPct}%`
+      : null;
+  return {
+    expectationLevel: a.expectationLevel,
+    evidenceSupport: a.evidenceSupport,
+    expectationGap: a.expectationGap,
+    expectationScore: a.expectationScore,
+    forwardPE: a.inputs.forwardPE,
+    nextYearEpsGrowthPct: a.inputs.nextYearEpsGrowthPct,
+    nextYearRevenueGrowthPct: a.inputs.nextYearRevenueGrowthPct,
+    epsRevision30dPct: a.inputs.epsRevision30dPct,
+    numberOfAnalystOpinions: a.inputs.numberOfAnalystOpinions,
+    estimatesAsOf:
+      typeof fundamentals?.estimatesAsOf === "string" ? fundamentals.estimatesAsOf : null,
+    expectationsMissing: a.expectationGap === "unknown",
+    impliedModelVersion: implied.modelVersion,
+    impliedBusinessShape: implied.businessShape,
+    impliedStatus: implied.status,
+    impliedConfidence: implied.confidence,
+    impliedRequiredCashFlowGrowthPct:
+      implied.status === "cash_generative" ? implied.requiredOwnerCashFlowGrowthPct : null,
+    impliedRequiredCashFlowGrowthRange: implied.status === "cash_generative" ? impliedRange : null,
+    impliedRequiredCashFlowGrowthLowPct:
+      implied.status === "cash_generative" ? implied.requiredOwnerCashFlowGrowthLowPct : null,
+    impliedRequiredCashFlowGrowthHighPct:
+      implied.status === "cash_generative" ? implied.requiredOwnerCashFlowGrowthHighPct : null,
+    impliedHorizonYears: implied.status === "cash_generative" ? implied.horizonYears : null,
+    impliedDiscountRatePct: implied.status === "cash_generative" ? implied.discountRatePct : null,
+    impliedTerminalGrowthPct:
+      implied.status === "cash_generative" ? implied.terminalGrowthPct : null,
+    evidenceAtomsVersion: EVIDENCE_ATOMS_VERSION,
+    evidenceAtomCount: evidenceAtoms.length,
+    commensurateEvidenceAtomCount: evidenceAtoms.filter(isEvidenceAtomCommensurable).length,
+    evidenceAtoms,
+  };
+}

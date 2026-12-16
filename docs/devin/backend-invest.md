@@ -14,10 +14,14 @@ older prompt listed it.
 
 ## Repositories
 
-- `dutiva-canada/invest` (write): `supabase/migrations`,
-  `supabase/functions/invest-bot`, `supabase/functions/invest-ai`,
-  `docs/FACTS.md`.
-- `martin.constantineau/dutiva-platform` (read-only): the client contract.
+- `martin.constantineau/dutiva-platform` (write): `backends/invest` is the
+  deployed backend source of truth after the verified cutover. Its
+  `supabase/migrations`, `supabase/functions/invest-bot` and
+  `supabase/functions/invest-ai` are the trees to change; `docs/FACTS.md`
+  in the legacy repository remains claim evidence unless copied here.
+- `dutiva-canada/invest` (read-only reference): historical backend
+  evidence and frontend inputs. Do not make backend fixes there.
+- The client contract is in the same platform repository:
   `docs/wiki/Backend.md` has the call table; the source is
   `core/dutiva-core/src/supabase.rs` and the Invest modules (`ledger.rs`,
   `portfolio.rs`, `checkups.rs`, `charter*.rs`, `trades.rs`, `tally.rs`,

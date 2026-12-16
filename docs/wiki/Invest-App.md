@@ -28,6 +28,7 @@ memories and sync.
 | `lib/charter_screen.dart` | The Charter: its state, drop lines, rules, the annual review, a waiting risk edit, signing a draft and the decision log; Your plan's `CharterCard` and Today's `DropCard`. |
 | `lib/tally_thinks.dart` | Where Tally thinks: the shared screen (`dutiva_device_ai`'s `WhereItThinks`) in Invest's words, over the book (ADR-0015, ADR-0018). |
 | `lib/tally_screen.dart` | Tally: the review inbox and memories, conversations, a conversation with the composer (reactions, undo, proposals), the crisis card (`CrisisCard`), and the inbox to accept or dismiss proposals. |
+| `lib/idea_details.dart` | Curated detail rows for idea and extraction cards, including expectation inputs, the rough price-implied shadow and dated evidence inputs. |
 | `lib/trades_screen.dart` | Trades: every trade from draft to done in its group, a trade's sheet (record it, approve it, sleep on it, cancel it; the Charter's pause), drafting one, recording a past trade, a dividend or a split, the watchlist, recurring contributions, "what if prices moved?" and this year's gains as a CSV; Portfolio's `TradesCard`. |
 | `lib/checkups_screen.dart` | Check-ups: the triage above the detailed cards; writing a check-up; the detailed card with the server's status and the reason in words, its structure, check-up questions to answer (Yes, No, Not sure yet) with how each is measured, to add, change or remove (a reached one asks why), and its history (`CheckupHistory`); goals and topics to add, change or remove, alerts to triage and the alert rules (on or off at a switch); and Today's holdings by check-up state (`HeldByStateCard`). |
 | `lib/checkups_triage.dart` | Check-ups' holdings triage (the web's D42 structure, adapted to the native shell): one clear next step, state cards that are overview and filters, fixed collapsible needs/waiting/on-track groups, search, compact rows persisted as a preference, progressive disclosure, and rows that open their detailed card inline. |
@@ -599,9 +600,13 @@ Phase 4 of the plan, in the web app's words (`InvestTally`).
   the phone. A crisis reply from the server shows the same card.
 - **The review inbox:** each proposal with its kind and title; a
   position extraction also lists the rows it would write (a cost the
-  statement did not carry is marked as priced when accepted). A reply's
-  warning codes show as holder-facing sentences, never as raw codes.
-  **Accept** (the server applies it; the book is read again) or
+  statement did not carry is marked as priced when accepted). An idea
+  also shows dated market-expectation inputs, the shallow gap label, the
+  rough price-implied owner-cash-flow requirement with its assumptions
+  and sensitivity, business shape/status, dated evidence inputs and
+  source links — never raw payload keys, fair value, a target, or proof.
+  A reply's warning codes show as holder-facing sentences, never as raw
+  codes. **Accept** (the server applies it; the book is read again) or
   **Dismiss** (or swipe).
 
 - **Where Tally thinks** (ADR-0015, ADR-0018; `tally_thinks.dart`, from

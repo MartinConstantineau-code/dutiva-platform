@@ -311,7 +311,11 @@ class _CallCard extends StatelessWidget {
             if (call.missing.isNotEmpty) ...[
               const SizedBox(height: Space.xs),
               Text(
-                context.tf(InvestCallCopy.missing, {'items': call.missing.join(', ')}),
+                context.tf(InvestCallCopy.missing, {
+                  'items': call.missing
+                      .map((code) => context.t(investCallMissingLabel(code)))
+                      .join(', '),
+                }),
                 style: TextStyle(color: t.warn, fontSize: TypeScale.bodySmall),
               ),
             ],
