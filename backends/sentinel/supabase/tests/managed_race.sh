@@ -436,12 +436,14 @@ exact_review=$(psql -qAt -c "set role service_role; select public.sentinel_manag
 exact_command=$(cat /proc/sys/kernel/random/uuid)
 exact_nonce=$(printf '%064x' 600)
 exact_digest="$exact_nonce"
+exact_times=$(psql -qAtc "select pg_catalog.date_trunc('second',now())::text || '|' || (pg_catalog.date_trunc('second',now())+interval '5 minutes')::text")
+IFS='|' read -r exact_issued_at exact_expires_at <<<"$exact_times"
 if ! printf '%s' "$exact_approval" | grep -Eq '^[0-9a-f-]{36}$' || [ "$exact_review" != "reserved_for_review" ]; then
   echo "managed exact-admission race fixture could not prepare approval/review" >&2
   exit 1
 fi
 for i in 1 2 3 4; do
-  psql -qAt -c "select coalesce(public.sentinel_managed_admit_command('$org','$exact_plan','$exact_command','$asset','$enrollment','$owner','$grant','$exact_approval','host_firewall',1,'$exact_plan_digest','$signer_key_id','$exact_nonce','$exact_digest','$command_signature','$signer_fingerprint',pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes')::text,'')"     >"$tmp/exact-admit-$i" 2>"$tmp/exact-admit-$i.err" &
+  psql -qAt -c "select coalesce(public.sentinel_managed_admit_command('$org','$exact_plan','$exact_command','$asset','$enrollment','$owner','$grant','$exact_approval','host_firewall',1,'$exact_plan_digest','$signer_key_id','$exact_nonce','$exact_digest','$command_signature','$signer_fingerprint','$exact_issued_at','$exact_expires_at')::text,'')"     >"$tmp/exact-admit-$i" 2>"$tmp/exact-admit-$i.err" &
 done
 wait
 if grep -h . "$tmp"/exact-admit-{1,2,3,4}.err >/dev/null 2>&1; then

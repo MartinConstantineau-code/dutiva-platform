@@ -2,7 +2,6 @@
 -- offline. A write carries the server revision it was based on; a stale base
 -- is a conflict, never silent last-arrival overwrite. One operation-identified
 -- RPC writes the row and its durable receipt in the same transaction.
-begin;
 
 create sequence if not exists public.sentinel_sync_revision_seq;
 
@@ -339,5 +338,3 @@ grant execute on function public.sentinel_row_sync_write(uuid, text, uuid, uuid,
 
 comment on function public.sentinel_row_sync_write(uuid, text, uuid, uuid, bigint, jsonb, boolean) is
   'Atomic operation-identified compare-and-write admission for mutable Sentinel estate rows.';
-
-commit;

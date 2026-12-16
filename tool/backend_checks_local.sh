@@ -87,6 +87,7 @@ case "$mode" in
         scratch createdb backend_test
         scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f backends/sentinel/supabase/tests/sentinel_test.sql
         scratch env PGDATABASE=backend_test bash backends/sentinel/supabase/tests/managed_race.sh
+        scratch env PGDATABASE=backend_test bash backends/sentinel/supabase/tests/managed_migration_rollback.sh
         ;;
       *) scratch createdb backend_test; scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f "backends/$product/supabase/tests/${product}_test.sql" ;;
     esac

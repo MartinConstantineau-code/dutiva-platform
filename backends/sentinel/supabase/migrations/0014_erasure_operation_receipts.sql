@@ -1,5 +1,4 @@
 -- Durable operation receipts for Sentinel erasure retries after lost responses.
-begin;
 
 drop function if exists public.sentinel_delete_account(uuid);
 drop function if exists sentinel_private.sentinel_delete_account(uuid);
@@ -181,5 +180,3 @@ grant execute on function public.sentinel_delete_account(uuid, uuid) to service_
 
 comment on function public.sentinel_delete_account(uuid, uuid) is
   'Verified atomic Sentinel erasure with an operation receipt: serialized owner admission, invitation address removal, usage unkeying, member rows and the auth user in one transaction.';
-
-commit;

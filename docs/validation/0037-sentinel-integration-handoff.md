@@ -1442,6 +1442,42 @@ the complete suite passed. `managed_race.sh` also passed after the correction.
 This is schema-compatibility evidence only. No production migration was
 applied, and none is authorized.
 
+### 2026-12-16 migration transaction rollback hardening
+
+A focused drill reproduced the migration-runner rollback defect before the
+fix. The drill opened a simulated runner transaction, applied migration 0022,
+injected a later runner/history failure and requested rollback. Because 0022
+embedded its own `COMMIT`, the rollback could not undo the migration:
+`function_missing=f`, two guard triggers remained and the probe route stayed
+`inactive`. This matches Supabase's current guidance that embedded transaction
+control can defeat runner-managed atomicity and leave partial schema without a
+recorded migration.
+
+The four Sentinel migration files with embedded transaction control
+(`0008`, `0014`, `0022` and `0023`) no longer contain `BEGIN` or `COMMIT`;
+the migration runner owns atomicity. `tool/sentinel_migration_contract_test.py`
+now fails any Sentinel migration containing transaction control or the known
+pipeline-incompatible statement families, and the complete Sentinel Python
+discovery suite passed 90/90. The Supabase stand-in is shared as
+`supabase_standin.sql` so the main suite and migration drill use the same
+assumptions. `managed_migration_rollback.sh` applies migrations 0001–0021 to
+a fresh disposable database, injects the same runner failure around migration
+0022, requires the guard function/triggers and route update to roll back, then
+applies 0022 normally and verifies its intended guard and inactive route. The
+drill now passes and is wired into the local `sentinel-sql` backend check.
+
+The same validation exposed a test defect in the exact command-admission race:
+each concurrent session minted its own `now()` timestamp, so sessions crossing
+a one-second boundary were not exact retries. The race now captures one
+canonical issued/expiry timestamp pair before spawning the retry sessions. A
+fresh disposable PostgreSQL 18 run then passed the complete `sentinel_test.sql`,
+`managed_race.sh` and `managed_migration_rollback.sh`. A repeated race run in
+the same database is not valid evidence because device-key fingerprints are
+globally unique fixtures; each race run requires a fresh disposable database.
+
+This is rollback/failure behavior evidence only. No production migration was
+applied or authorized.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -1531,11 +1567,12 @@ production.
 
 Concurrent multi-session coverage now includes replacement invitations,
 overlapping role removal, organization deletion and asset archival, and
-enrollment withdrawal. Still required before dispatch design is considered
-backend-complete: review role inheritance, security-definer ownership,
-privileges, foreign-key lock behavior and Supabase API exposure;
-and test migration/rollback failure behavior. Existing enrollment rows must
-never be silently migrated across incompatible key or proof formats.
+enrollment withdrawal. Migration transaction rollback/failure behavior is
+covered by the static migration contract and `managed_migration_rollback.sh`.
+Still required before dispatch design is considered backend-complete: review
+role inheritance, security-definer ownership, privileges, foreign-key lock
+behavior and Supabase API exposure. Existing enrollment rows must never be
+silently migrated across incompatible key or proof formats.
 
 ## Gate C — close authorization gaps before dispatch
 
