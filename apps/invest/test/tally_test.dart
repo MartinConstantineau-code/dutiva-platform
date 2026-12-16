@@ -157,6 +157,16 @@ void main() {
           'asOf': '2026-12-14T12:00:00Z',
           'confidence': 'medium',
         },
+        {
+          'kind': 'guidance_vs_consensus',
+          'metric': 'revenue_growth',
+          'horizonYears': 1,
+          'direction': 'contradicts',
+          'value': -2,
+          'unit': 'pct',
+          'asOf': '2026-12-14T12:00:00Z',
+          'confidence': 'low',
+        },
       ],
       'sources': const [],
     });
@@ -187,6 +197,12 @@ void main() {
     );
     expect(
       find.text('Margin · 31% · Company guidance · Neutral sign · Medium · 1 year · Dec 14, 2026'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Revenue growth · -2% · Guidance vs consensus · Negative sign · Low · 1 year · Dec 14, 2026',
+      ),
       findsOneWidget,
     );
     expect(find.textContaining('forwardPE'), findsNothing);

@@ -11,7 +11,10 @@ import {
 } from "../../../src/data/guidance.ts";
 
 export { issuerNameMatches } from "../../../src/data/guidance.ts";
-import type { GuidanceDocumentRow } from "./secGuidance.ts";
+import {
+  GUIDANCE_EXTRACTION_VERSION,
+  type GuidanceDocumentRow,
+} from "./secGuidance.ts";
 
 const GNW_USER_AGENT = "Dutiva Invest expectation research contact@dutiva.ca";
 const GNW_TIMEOUT_MS = 10_000;
@@ -178,6 +181,8 @@ export async function fetchCanadianGuidanceDocument(
           return {
             id: `guidance:${symbol}:gnw:${id}`,
             symbol,
+            source: "globenewswire",
+            extractorVersion: GUIDANCE_EXTRACTION_VERSION,
             title: result.title,
             url: metaContent(html, "original-source") ?? result.url,
             publishedAt: `${date}T00:00:00Z`,

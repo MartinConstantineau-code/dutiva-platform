@@ -2,7 +2,7 @@
 
 **Status:** active canonical research plan (2026-12-16). Input expansion, the first reverse-implied shadow model, conservative business-shape exclusions, citation-checked deterministic evidence atoms, versioned research snapshots, a shadow outcome harness, and narrow SEC/cross-listed-SEC/GlobeNewswire official-guidance extraction slices are implemented for internal research review only. The shallow first-pass heuristic in [the port plan](invest-expectations.md) remains the only active expectation assessment in call gates; the shadow model, snapshots, outcomes and guidance atoms have no call effect.
 
-This canonical implementation stores shared market/research rows only. Guidance extraction currently covers US-reporting companies through official SEC EDGAR 8-K exhibits, verified cross-listed Canadian companies through SEC EDGAR 8-K/6-K exhibits, and other Canadian-listed companies through bounded GlobeNewswire release lookup. Canadian rows require exact ticker metadata or SEC filer identity plus an issuer-name match, a recent dated release/filing, and explicit numeric operating guidance; otherwise no row exists. Extraction is model-proposed but deterministically citation/shape/excerpt validated before use.
+This canonical implementation stores shared market/research rows only. Guidance extraction currently covers US-reporting companies through official SEC EDGAR 8-K exhibits, verified cross-listed Canadian companies through SEC EDGAR 8-K/6-K exhibits, and other Canadian-listed companies through bounded GlobeNewswire release lookup. Canadian rows require exact ticker metadata or SEC filer identity plus an issuer-name match, a recent dated release/filing, and explicit numeric operating guidance; otherwise no row exists. Extraction is model-proposed but deterministically citation/shape/excerpt validated before use. Public document rows are also persisted in `invest_guidance_documents` with source, extractor version, canonical URL, publication time and excerpt as first-write-wins internal citation evidence; they contain no holder-private fact.
 
 ## Purpose
 
@@ -60,7 +60,7 @@ The deep engine does not compare prose with a valuation multiple. It first reduc
 
 ```ts
 {
-  kind: "consensus" | "revision" | "history" | "guidance" | "demand" | "risk" | "thesis_driver",
+  kind: "consensus" | "revision" | "history" | "guidance" | "guidance_vs_consensus" | "demand" | "risk" | "thesis_driver",
   metric: "revenue_growth" | "eps_growth" | "owner_cash_flow_growth" | "margin" | "cash_conversion" | "milestone",
   horizonYears: number,
   direction: "supports" | "contradicts" | "neutral",
@@ -69,7 +69,7 @@ The deep engine does not compare prose with a valuation multiple. It first reduc
   range?: { low: number; base: number; high: number },
   asOf: string,
   sourceIds: string[],
-  independence: "market" | "company" | "realized" | "holder",
+  independence: "market" | "company" | "realized" | "holder" | "derived",
   confidence: "low" | "medium" | "high"
 }
 ```
@@ -86,6 +86,8 @@ Rules:
 Initial independence weights are calibration priors, not truths: holder-verified and realized evidence highest, company guidance middle, market-endogenous consensus/revisions lowest, uncorroborated news lowest. Calibration can replace them.
 
 Implemented `evidence_atoms_v1` is deliberately narrower than the full evidence model. It deterministically derives only atoms already supported by the Yahoo input expansion: next-year revenue/EPS consensus growth, 30-day EPS revision, trailing margin, free-cash-flow conversion, and latest positive-to-positive annual revenue/EPS growth. Each atom carries the dated estimate snapshot and the exact `expectations:{symbol}` citation id supplied to the research model. Validation rejects malformed shapes, missing or uncited sources, future dates, inconsistent kind/independence roles, unordered ranges, missing values, wrong units, and negative or non-finite horizons. `isEvidenceAtomCommensurable` allows only five-year owner-cash-flow-growth percentage atoms into the eventual numeric comparison. Because Yahoo supplies no forward owner-cash-flow estimate, the first atom set normally has zero commensurate atoms; revenue, EPS, margin, and cash conversion are context, not substitutes. In this version `direction` describes only the sign or neutrality of the raw input — never whether the market-implied requirement is beaten. These atoms appear in internal review and model input only. They do not compute a deep gap and have no call effect.
+
+`guidance_vs_consensus` is a derived comparison atom, not independent evidence. It is built only after a model-proposed company-guidance atom has passed citation/excerpt validation and only when a deterministic consensus atom has the same metric, horizon and unit. Its value/range is the guidance-minus-consensus percentage-point difference; positive means guidance is above consensus, negative means below it, and a range crossing consensus stays neutral. It cites both inputs, uses the older input date, is always low confidence in v1, and never affects scoring or calls.
 
 ## Market-implied outcome
 

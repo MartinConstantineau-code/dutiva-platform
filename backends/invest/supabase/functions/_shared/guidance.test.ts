@@ -4,7 +4,11 @@ import {
   htmlToText,
   normalizeGuidanceAtoms,
 } from "../../../src/data/guidance.ts";
-import { secDocumentCandidates } from "./secGuidance.ts";
+import {
+  GUIDANCE_EXTRACTION_VERSION,
+  secDocumentCandidates,
+} from "./secGuidance.ts";
+import { guidanceDocumentDbRow } from "./guidanceDocuments.ts";
 import {
   articleMatchesTicker,
   canadianBaseSymbol,
@@ -122,6 +126,22 @@ Deno.test("guidance atom ranges are accepted when every endpoint is in the excer
     normalizeGuidanceAtoms([atom], ["guidance:MSFT:1"], source, now).length,
     1,
   );
+});
+
+Deno.test("guidance document rows carry source and extractor provenance", () => {
+  const row = guidanceDocumentDbRow({
+    id: "guidance:AAPL:1",
+    symbol: "AAPL",
+    source: "sec_edgar",
+    extractorVersion: GUIDANCE_EXTRACTION_VERSION,
+    title: "SEC 8-K guidance exhibit, 2026-12-01",
+    url: "https://www.sec.gov/example.htm",
+    publishedAt: "2026-12-01T00:00:00Z",
+    excerpt: "We expect fiscal 2027 revenue growth of 12% to 14%.",
+  });
+  assertEquals(row.extractor_version, "guidance_excerpt_v1");
+  assertEquals(row.asset_class, "equity");
+  assertEquals(row.source, "sec_edgar");
 });
 
 Deno.test("GlobeNewswire search parsing extracts only result cards", () => {

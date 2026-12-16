@@ -269,8 +269,13 @@ repo owns only the client contract. The feed-specific rules are:
   and issuer-verified Canadian GlobeNewswire guidance excerpts may ground
   model-proposed guidance atoms, but atoms survive only when deterministic
   validation proves their citations, shape, independence, horizon, units and
-  explicit excerpt numbers. PR Newswire, Business Wire and SEDAR+ are not
-  scraped; they require authorized full-text access before ingestion.
+  explicit excerpt numbers. Accepted official document excerpts persist in
+  shared internal `invest_guidance_documents` rows with source and extractor
+  provenance. When guidance and consensus are commensurate, deterministic code
+  may add a low-confidence guidance-minus-consensus divergence atom; it is a
+  cited comparison input, never independent evidence, a score, or a call gate.
+  PR Newswire, Business Wire and SEDAR+ are not scraped; they require
+  authorized full-text access before ingestion.
 
 ## Configuration
 

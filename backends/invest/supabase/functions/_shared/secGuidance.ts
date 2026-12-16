@@ -16,9 +16,13 @@ const SEC_TIMEOUT_MS = 10_000;
 const SEC_FILING_LOOKBACK_DAYS = 180;
 const MAX_FILINGS_PER_SYMBOL = 2;
 
+export const GUIDANCE_EXTRACTION_VERSION = "guidance_excerpt_v1" as const;
+
 export interface GuidanceDocumentRow {
   id: string;
   symbol: string;
+  source: "sec_edgar" | "globenewswire";
+  extractorVersion: typeof GUIDANCE_EXTRACTION_VERSION;
   title: string;
   url: string;
   publishedAt: string;
@@ -200,6 +204,8 @@ export async function fetchSecGuidanceDocument(
             return {
               id: `guidance:${symbol}:${filing.accession}`,
               symbol,
+              source: "sec_edgar",
+              extractorVersion: GUIDANCE_EXTRACTION_VERSION,
               title:
                 `SEC ${filing.form} guidance exhibit, ${filing.filingDate}`,
               url,

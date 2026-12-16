@@ -126,12 +126,14 @@ import {
 import { snapKey, type StrategyRule } from "../../../src/data/types.ts";
 import { expectationPayload } from "../../../src/data/expectations.ts";
 import {
+  buildGuidanceConsensusDivergenceAtoms,
   type EvidenceAtom,
   isEvidenceAtomCommensurable,
 } from "../../../src/data/evidenceAtoms.ts";
 import { normalizeGuidanceAtoms } from "../../../src/data/guidance.ts";
 import { fetchEquityExpectations } from "../_shared/market.ts";
 import { fetchCanadianGuidanceDocument } from "../_shared/canadianGuidance.ts";
+import { persistGuidanceDocuments } from "../_shared/guidanceDocuments.ts";
 import { fetchSecGuidanceDocument } from "../_shared/secGuidance.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { GENAI_OFF } from "../../../src/data/genai.ts";
@@ -3246,6 +3248,9 @@ async function weeklyIdeas(
   )
     .filter((row): row is NonNullable<typeof row> => row !== null)
     .slice(0, 2);
+  /* Public citation rows are shared audit evidence. Persistence is service
+     role/first-write-wins and must not block research generation. */
+  await persistGuidanceDocuments(sb, guidanceRows);
   const guidanceTextById = new Map(guidanceRows.map((row) => [row.id, row.excerpt]));
   const sources = (news ?? []).slice(0, 24).map((n, i) => ({
     id: `news:${i + 1}`,
@@ -3351,7 +3356,9 @@ async function weeklyIdeas(
           : [];
         /* Model-proposed guidance atoms have already passed deterministic
            citation/shape/excerpt validation; invalid ones never reach here. */
-        const evidenceAtoms = [...deterministicAtoms, ...idea.guidanceAtoms].slice(0, 12);
+        const inputAtoms = [...deterministicAtoms, ...idea.guidanceAtoms];
+        const divergenceAtoms = buildGuidanceConsensusDivergenceAtoms(inputAtoms);
+        const evidenceAtoms = [...inputAtoms, ...divergenceAtoms].slice(0, 12);
         const citedIds = new Set([
           ...idea.citations,
           ...deterministicAtoms.flatMap((atom) => atom.sourceIds),
