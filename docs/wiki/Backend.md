@@ -75,6 +75,15 @@ their shared `_shared/modelUpstream.ts` shape. Those calls refuse redirects
 before a target can receive organization context or a configured bearer
 key; the provider authority written in the route row must answer itself.
 
+Sentinel's member/cron JSON envelopes also have transport memory ceilings
+before parsing. `sentinel-ai` reads at most 32 MiB, room for four image data
+URLs at their existing 7,000,000-character caps plus bounded text/context
+and routing fields. `sentinel-bot` reads at most 16 MiB, room for the worst
+UTF-8 encoding of an nmap report at its existing five-million-code-unit cap
+plus ids and small routing fields. Oversize input is 413
+`request_too_large`; these are edge-memory ceilings, not product input-size
+policies.
+
 ## Ops Helm execution recovery
 
 Migration `0017_helm_execution_recovery.sql` gives every Helm proposal a

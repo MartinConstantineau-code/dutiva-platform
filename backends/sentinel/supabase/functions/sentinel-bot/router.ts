@@ -23,6 +23,7 @@ import { authenticate, type Member, requireMember } from '../_shared/auth.ts'
 import type { Deps } from '../_shared/deps.ts'
 import { dedupeKey, evalPorts, scopeAssets, severityFor } from '../_shared/engine.ts'
 import { fail, isUuid, json } from '../_shared/http.ts'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { fetchChallenge, hostOf, isPublicAddress, liveNet, type Net } from '../_shared/probe.ts'
 import { secretEquals } from '../_shared/secretEqual.ts'
 import { parseNmap, verificationTxt } from '../_shared/sources.ts'
@@ -30,6 +31,12 @@ import { runAll, runOrg, type SweepCtx } from './sweep.ts'
 
 type Row = Record<string, unknown>
 
+/** Hard outer transport bound for one Sentinel engine/envelope request. The
+    largest legitimate field is an nmap report whose existing product cap is
+    five million UTF-16 code units; this leaves room for its worst UTF-8
+    encoding plus ids and small routing fields. It is an edge-memory ceiling,
+    not a report-size policy. */
+export const SENTINEL_BOT_REQUEST_LIMIT = 16 * 1024 * 1024
 
 const OPERATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const operationIdFrom = (value: unknown) => {
@@ -43,7 +50,10 @@ type ErasureOperation = {
   status: 'account_deleted' | 'complete'
 }
 
-async function readErasureOperation(deps: Deps, operationId: string): Promise<ErasureOperation | null> {
+async function readErasureOperation(
+  deps: Deps,
+  operationId: string,
+): Promise<ErasureOperation | null> {
   const { data, error } = await deps.admin
     .from('sentinel_erasure_operations')
     .select('operation_id,erased_user_id,status')
@@ -53,7 +63,10 @@ async function readErasureOperation(deps: Deps, operationId: string): Promise<Er
   return (data as ErasureOperation | null) ?? null
 }
 
-async function completeErasureOperation(deps: Deps, operation: ErasureOperation): Promise<Response> {
+async function completeErasureOperation(
+  deps: Deps,
+  operation: ErasureOperation,
+): Promise<Response> {
   if (operation.status !== 'complete') {
     const { error } = await deps.admin
       .from('sentinel_erasure_operations')
@@ -72,12 +85,10 @@ export async function handle(
 ): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204 })
   if (req.method !== 'POST') return fail('method_not_allowed', 405)
-  let body: Row
-  try {
-    body = await req.json()
-  } catch {
-    return fail('bad_json', 400)
-  }
+  const read = await readJsonObjectAtMost(req, SENTINEL_BOT_REQUEST_LIMIT)
+  if (read.kind === 'too_large') return fail('request_too_large', 413)
+  if (read.kind === 'bad_json') return fail('bad_json', 400)
+  const body = read.value
   const ctx: SweepCtx = { deps, net, now: now() }
   const action = String(body.action ?? '')
 
@@ -351,7 +362,11 @@ async function importReport(ctx: SweepCtx, m: Member, body: Row): Promise<Respon
   })
 }
 
-async function deleteAccount(deps: Deps, userId: string, operationId: string | null): Promise<Response> {
+async function deleteAccount(
+  deps: Deps,
+  userId: string,
+  operationId: string | null,
+): Promise<Response> {
   const { data: mine } = await deps.admin.from('organization_members').select(
     'organization_id, role',
   ).eq('user_id', userId)

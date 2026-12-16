@@ -32,6 +32,7 @@ import { crisisReply, crisisSignal } from '../_shared/crisis.ts'
 import type { Deps } from '../_shared/deps.ts'
 import { checkTier } from '../_shared/engine.ts'
 import { clip, fail, isUuid, json, langOf } from '../_shared/http.ts'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import {
   type AttachmentError,
   parseAttachments,
@@ -55,15 +56,19 @@ import { actionTitle, parseAction, parseReply, systemPrompt } from './grammar.ts
 
 type Row = Record<string, unknown>
 
+/** Hard outer transport bound for one Vigil request envelope. The largest
+    legitimate payload is four image data URLs just under their existing
+    7,000,000-character caps plus bounded text/context/routing fields. This
+    is an edge-memory ceiling, not a message-length or attachment policy. */
+export const SENTINEL_AI_REQUEST_LIMIT = 32 * 1024 * 1024
+
 export async function handle(req: Request, deps: Deps, net: Net = liveNet): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204 })
   if (req.method !== 'POST') return fail('method_not_allowed', 405)
-  let body: Row
-  try {
-    body = await req.json()
-  } catch {
-    return fail('bad_json', 400)
-  }
+  const read = await readJsonObjectAtMost(req, SENTINEL_AI_REQUEST_LIMIT)
+  if (read.kind === 'too_large') return fail('request_too_large', 413)
+  if (read.kind === 'bad_json') return fail('bad_json', 400)
+  const body = read.value
   const caller = await authenticate(req, deps)
   if (caller instanceof Response) return caller
   switch (body.kind) {
