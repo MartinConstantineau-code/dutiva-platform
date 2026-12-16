@@ -12,8 +12,29 @@
      certificate transparency logs, what any third party can read. */
 
 import type { FetchImpl } from './deps.ts'
+import { readJsonResponseAtMost } from './httpBody.ts'
 import type { CertObservation, DnsObservation, Severity } from './engine.ts'
 import { cvssSeverity } from './engine.ts'
+
+/* Provider-controlled source responses are memory/cost input even when the
+   extracted security evidence is small. These are outer transport ceilings,
+   not feed/evidence policy. KEV is a full catalogue; NVD is bounded by its
+   2,000-result recent-CVE query; GHSA by its 100-advisory page. DNS answers
+   are small, while crt.sh can legitimately return many certificates for a
+   large estate. */
+export const KEV_RESPONSE_LIMIT = 8 * 1024 * 1024
+export const NVD_RESPONSE_LIMIT = 16 * 1024 * 1024
+export const GHSA_RESPONSE_LIMIT = 4 * 1024 * 1024
+export const DOH_RESPONSE_LIMIT = 64 * 1024
+export const CT_RESPONSE_LIMIT = 4 * 1024 * 1024
+
+/** Reads one bounded upstream JSON value. The error names only the transport
+    failure class; callers keep their ordinary stalled/failed-source path. */
+export async function readSourceJson(res: Response, max: number, label: string): Promise<unknown> {
+  const read = await readJsonResponseAtMost(res, max)
+  if (read.kind !== 'ok') throw new Error(`${label}_response_${read.kind}`)
+  return read.value
+}
 
 // ── nmap ────────────────────────────────────────────────────────────────────
 
@@ -240,7 +261,10 @@ async function doh(
     signal: AbortSignal.timeout(6000),
   })
   if (!r.ok) throw new Error(`doh_${r.status}`)
-  const j = await r.json() as { Answer?: { type: number; data: string }[]; AD?: boolean }
+  const j = await readSourceJson(r, DOH_RESPONSE_LIMIT, 'doh') as {
+    Answer?: { type: number; data: string }[]
+    AD?: boolean
+  }
   const want = { A: 1, NS: 2, CNAME: 5, MX: 15, TXT: 16, AAAA: 28 }[type] ?? 0
   return {
     data: (j.Answer ?? []).filter((a) => a.type === want).map((a) =>
@@ -299,7 +323,11 @@ export async function ctCertificates(fetch: FetchImpl, domain: string): Promise<
     },
   )
   if (!r.ok) throw new Error(`ct_${r.status}`)
-  const rows = await r.json() as { not_after?: string; issuer_name?: string; name_value?: string }[]
+  const rows = await readSourceJson(r, CT_RESPONSE_LIMIT, 'ct') as {
+    not_after?: string
+    issuer_name?: string
+    name_value?: string
+  }[]
   return rows
     .filter((c) =>
       (c.name_value ?? '').split('\n').some((n) =>

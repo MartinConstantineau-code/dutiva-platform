@@ -81,6 +81,14 @@ edge memory/cost ceiling for a malformed, compromised or hostile provider,
 not an output-length policy. Press's live-web Brave, Google News RSS and Wikipedia responses are
 also read through a 256 KiB ceiling before parsing.
 
+Sentinel's public security-evidence upstreams are bounded before JSON
+parsing. CISA KEV reads at most 8 MiB, NVD's recent-CVE page at most
+16 MiB, GitHub advisories at most 4 MiB, DNS-over-HTTPS answers at most
+64 KiB and crt.sh certificate-log answers at most 4 MiB. These are outer
+edge-memory ceilings for provider-controlled data, not feed or evidence
+policy; oversized data keeps the ordinary stalled-feed or failed-check
+path rather than being buffered whole.
+
 Press, Ops and Sentinel member/cron JSON envelopes also have transport
 memory ceilings before parsing. `press-ai`, `ops-ai` and `sentinel-ai` read
 at most 32 MiB, room for four image data URLs at their existing

@@ -50,10 +50,14 @@ import {
 import {
   ctCertificates,
   dnsLookup,
+  GHSA_RESPONSE_LIMIT,
   ghsaRows,
   type IntelRow,
+  KEV_RESPONSE_LIMIT,
   kevRows,
+  NVD_RESPONSE_LIMIT,
   nvdRows,
+  readSourceJson,
 } from '../_shared/sources.ts'
 
 type Row = Record<string, unknown>
@@ -90,31 +94,38 @@ export async function ingest(ctx: SweepCtx): Promise<{ code: string; detail?: st
   const since = new Date(ctx.now.getTime() - days(2)).toISOString().slice(0, 19) + '.000'
   const until = ctx.now.toISOString().slice(0, 19) + '.000'
   const nvdKey = ctx.deps.env('NVD_API_KEY')
-  const feeds: [string, string, RequestInit, (j: unknown) => IntelRow[]][] = [
+  const feeds: [string, string, RequestInit, (j: unknown) => IntelRow[], number][] = [
     [
       'kev',
       'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json',
       {},
       kevRows,
+      KEV_RESPONSE_LIMIT,
     ],
     [
       'nvd',
       `https://services.nvd.nist.gov/rest/json/cves/2.0?lastModStartDate=${since}&lastModEndDate=${until}&resultsPerPage=2000`,
       nvdKey ? { headers: { apiKey: nvdKey } } : {},
       nvdRows,
+      NVD_RESPONSE_LIMIT,
     ],
     [
       'ghsa',
       'https://api.github.com/advisories?per_page=100&sort=updated&type=reviewed',
       { headers: { accept: 'application/vnd.github+json' } },
       ghsaRows,
+      GHSA_RESPONSE_LIMIT,
     ],
   ]
-  for (const [name, url, init, normalize] of feeds) {
+  for (const [name, url, init, normalize, responseLimit] of feeds) {
     try {
-      const r = await ctx.deps.fetch(url, { ...init, redirect: 'error', signal: AbortSignal.timeout(30000) })
+      const r = await ctx.deps.fetch(url, {
+        ...init,
+        redirect: 'error',
+        signal: AbortSignal.timeout(30000),
+      })
       if (!r.ok) throw new Error(`http_${r.status}`)
-      const items = normalize(await r.json())
+      const items = normalize(await readSourceJson(r, responseLimit, name))
       // KEV is a catalogue of thousands: only what was added lately is fresh.
       const fresh = name === 'kev'
         ? items.filter((i) =>
