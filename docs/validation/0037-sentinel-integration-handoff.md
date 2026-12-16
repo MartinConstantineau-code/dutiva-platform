@@ -964,9 +964,35 @@ identical reservation calls and requires one `reserved_for_review` plus three
 PostgREST 14.1 validation passed service reservation, exact retry, exact audit
 order/detail and independent export/hash verification.
 
-Still absent is audit coverage for enrollment lifecycle actions, emergency
-pause, command admission, receipt and cancellation, and erasure-triggering
-authority changes.
+### 2026-12-16 emergency-pause audit prerequisite
+
+The pre-fix probe reproduced `pause_audit_rows: 0` while owner calls returned
+`true` for pause, exact pause retry and resume. Emergency-stop administration
+therefore had no protected evidence.
+
+Migration 0046 instruments the existing authenticated control. It records
+`paused`, `already_paused`, `resumed`, `already_resumed` or `refused`
+atomically with the organization-state decision. Details carry the target
+organization, requested state, previous/current paused-at evidence, truthful
+actor class and membership-row actor reference rather than auth user UUIDs.
+The rows prove only administration of the database emergency-stop flag. They
+do not prove device stop, rollback, network delivery, execution, data access
+or production connectivity.
+
+Fresh disposable PostgreSQL 18 validation passed exact counts (3 `paused`, 1
+`already_paused`, 3 `resumed`, 1 `already_resumed`, 2 `refused`), exact first
+outcome order, foreign/ordinary-member actor classes, paused-at preservation
+across idempotent retry, resume evidence shape, membership attribution,
+canonical chain/export validation and the complete managed race. The race
+also serializes concurrent pause and resume pairs into exactly one first
+outcome and one idempotent outcome for each direction. Live disposable
+PostgreSQL 18 + PostgREST 14.1 validation passed ordinary-member
+refusal, pause, exact pause retry, resume, exact resume retry, exact order
+`refused>paused>already_paused>resumed>already_resumed` and independent
+export/hash verification.
+
+Still absent is audit coverage for enrollment lifecycle actions, command
+admission, receipt and cancellation, and erasure-triggering authority changes.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -1048,7 +1074,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0045; no separate candidate SQL copy remains the source of truth. The
+0015–0046; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database

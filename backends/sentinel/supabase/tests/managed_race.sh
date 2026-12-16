@@ -62,6 +62,34 @@ if ! printf '%s' "$grant" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a
   exit 1
 fi
 
+# Concurrent emergency-stop writes serialize on the organization row. The
+# first pause/resume is distinct from its exact idempotent retry in durable
+# audit evidence, while every caller still receives success.
+for i in 1 2; do
+  psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_set_execution_paused('$org',true)" \
+    | tail -1 >"$tmp/pause-$i" 2>"$tmp/pause-$i.err" &
+done
+wait
+pause_successes=$(cat "$tmp"/pause-{1,2} 2>/dev/null | grep -Ec '^t$' || true)
+pause_first_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='set_execution_paused' and outcome='paused'")
+pause_retry_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='set_execution_paused' and outcome='already_paused'")
+if [ "$pause_successes" != "2" ] || [ "$pause_first_audit" != "1" ] || [ "$pause_retry_audit" != "1" ]; then
+  echo "managed emergency-pause race failed: $pause_successes successes, $pause_first_audit/$pause_retry_audit audits" >&2
+  exit 1
+fi
+for i in 1 2; do
+  psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_set_execution_paused('$org',false)" \
+    | tail -1 >"$tmp/resume-$i" 2>"$tmp/resume-$i.err" &
+done
+wait
+resume_successes=$(cat "$tmp"/resume-{1,2} 2>/dev/null | grep -Ec '^t$' || true)
+resume_first_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='set_execution_paused' and outcome='resumed'")
+resume_retry_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='set_execution_paused' and outcome='already_resumed'")
+if [ "$resume_successes" != "2" ] || [ "$resume_first_audit" != "1" ] || [ "$resume_retry_audit" != "1" ]; then
+  echo "managed emergency-resume race failed: $resume_successes successes, $resume_first_audit/$resume_retry_audit audits" >&2
+  exit 1
+fi
+
 payload_digest() {
   psql -qAt -c "select encode(extensions.digest(decode('$1','hex'),'sha256'),'hex')"
 }

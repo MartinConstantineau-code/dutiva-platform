@@ -1239,6 +1239,8 @@ set role authenticated;
 select pg_temp.as_user(:'ada');
 select pg_temp.eq(public.sentinel_managed_set_execution_paused(:'maple',false),
   true, 'an owner resumes managed admission review');
+select pg_temp.eq(public.sentinel_managed_set_execution_paused(:'maple',false),
+  true, 'resuming managed execution is idempotent');
 reset role;
 select pg_temp.as_user('');
 
@@ -1973,7 +1975,7 @@ select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
 -- The rows prove only which database boundary outcomes were recorded; they do
 -- not prove network dispatch or execution.
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 96,
+  where organization_id=:'maple'), 106,
   'every dispatcher, grant-administration and plan-administration outcome in the regression is audited once');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='issue_grant' and outcome='issued'), 1,
@@ -2115,6 +2117,72 @@ select pg_temp.eq((select detail->>'actor_membership_id' from public.sentinel_ma
     and actor_role='tenant_member'),
   (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'mia'),
   'an ordinary-member plan-creation refusal attributes membership evidence');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='set_execution_paused' and outcome='paused'), 3,
+  'every first emergency pause is audited once');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='set_execution_paused' and outcome='already_paused'), 1,
+  'the idempotent pause retry is audited as already paused');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='set_execution_paused' and outcome='resumed'), 3,
+  'every first emergency resume is audited once');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='set_execution_paused' and outcome='already_resumed'), 1,
+  'the idempotent resume retry is audited as already resumed');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='set_execution_paused' and outcome='refused'), 2,
+  'foreign and ordinary-member emergency-pause refusals are audited');
+select pg_temp.eq((select string_agg(outcome,'>' order by sequence) from (
+    select outcome,sequence from public.sentinel_managed_audit_events
+     where organization_id=:'maple' and action='set_execution_paused'
+     order by sequence limit 6) first_six),
+  'refused>refused>paused>already_paused>resumed>already_resumed',
+  'initial emergency-pause audit outcomes preserve their exact order');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='set_execution_paused' and actor_role='tenant_admin'), 8,
+  'emergency-pause audit rows performed by owners or admins name the tenant-admin actor class');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='set_execution_paused' and actor_role='tenant_member'), 1,
+  'an ordinary-member emergency-pause refusal names the tenant-member actor class');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='set_execution_paused' and actor_role='authenticated_caller'), 1,
+  'a foreign emergency-pause refusal names only the authenticated-caller actor class');
+select pg_temp.eq((select detail->>'target_organization_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='set_execution_paused' and outcome='paused'
+    order by sequence limit 1), :'maple',
+  'the emergency-pause audit names its target organization');
+select pg_temp.eq((select detail->>'requested_paused' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='set_execution_paused' and outcome='paused'
+    order by sequence limit 1), 'true',
+  'the emergency-pause audit records the requested pause state');
+select pg_temp.eq((select detail->>'evidence_paused_at' is not null from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='set_execution_paused' and outcome='paused'
+    order by sequence limit 1), true,
+  'the first emergency-pause audit carries its durable paused-at evidence');
+select pg_temp.eq((select count(*)::int from (
+    select outcome,detail,lag(detail) over (order by sequence) prior_detail
+      from public.sentinel_managed_audit_events
+     where organization_id=:'maple' and action='set_execution_paused'
+  ) rows where outcome='already_paused'
+    and detail->>'evidence_paused_at'=prior_detail->>'evidence_paused_at'), 1,
+  'the idempotent pause retry preserves the original paused-at evidence');
+select pg_temp.eq((select detail->>'evidence_paused_at' is null and detail->>'previous_paused_at' is not null
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='set_execution_paused' and outcome='resumed'
+    order by sequence limit 1), true,
+  'the emergency-resume audit preserves prior paused-at evidence without inventing a current pause');
+select pg_temp.eq((select detail->>'actor_membership_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='set_execution_paused' and outcome='paused'
+    order by sequence limit 1),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'ada'),
+  'the emergency-pause audit attributes the caller by membership evidence');
+select pg_temp.eq((select detail::text like '%'||:'ada'||'%' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='set_execution_paused' and outcome='paused'
+    order by sequence limit 1), false,
+  'the emergency-pause audit does not embed the caller auth user id');
+select pg_temp.eq((select detail ? 'actor_membership_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='set_execution_paused' and actor_role='authenticated_caller'), false,
+  'a foreign emergency-pause refusal has no tenant membership attribution');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='reserve_review' and outcome='reserved_for_review'), 8,
   'every accepted review reservation is audited once');
@@ -2345,7 +2413,7 @@ select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_empty_page')::jsonb->'r
 select pg_temp.eq((:'audit_empty_page')::jsonb->>'has_more', 'false',
   'an audit export beyond the chain is complete');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 96,
+  where organization_id=:'maple'), 106,
   'audit export does not append or remove evidence');
 
 -- Audit evidence is intentionally independent of estate cascade deletion. The
