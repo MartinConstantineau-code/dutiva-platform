@@ -146,6 +146,21 @@ def crashing_apply_child(directory, service_port, management_port, partial):
     os._exit(91 if partial else 90)
 
 
+def offboarding_digest():
+    return digest('delete table inet sentinel_lab\n')
+
+
+def crashing_offboarding_child(directory, operation_digest, partial):
+    """Start durable offboarding, then terminate before recording its outcome."""
+    from sentinel_agent_lab import Journal
+    journal = Journal(directory)
+    if not journal.begin_offboarding_fixture(operation_digest):
+        raise RuntimeError('could not journal firewall offboarding intent')
+    if not partial:
+        delete_table()
+    os._exit(93 if partial else 92)
+
+
 def child(parent, scenario):
     isolated(parent)
     run('ip', 'link', 'set', 'lo', 'up')
@@ -284,6 +299,62 @@ def child(parent, scenario):
                     raise AssertionError('management-loss rollback did not restore connectivity')
             return
 
+        if scenario in ('restart_offboarding_removed', 'restart_offboarding_partial'):
+            from sentinel_agent_lab import Journal
+            with tempfile.TemporaryDirectory() as directory:
+                initial = Journal(directory)
+                command_digest = digest(rule)
+                if not initial.begin_fixture('firewall-lab', command_digest):
+                    raise AssertionError('could not journal pre-offboarding apply intent')
+                validated_apply(rule)
+                if reachable(service_port) or not reachable(management_port):
+                    raise AssertionError('pre-offboarding policy evidence failed')
+                if not initial.record_observation_fixture('firewall-lab', command_digest,
+                                                          exact_service_drop_state(service_port)):
+                    raise AssertionError('exact pre-offboarding evidence did not close apply')
+                operation_digest = offboarding_digest()
+                partial = scenario == 'restart_offboarding_partial'
+                crashed = subprocess.run([sys.executable, __file__, '--offboard-crash-child',
+                                          directory, operation_digest,
+                                          'partial' if partial else 'removed'],
+                                         capture_output=True, text=True, timeout=20)
+                expected = 93 if partial else 92
+                if crashed.returncode != expected:
+                    raise AssertionError('offboarding helper failed before its crash point: '
+                                         + crashed.stderr.strip())
+                restarted = Journal(directory)
+                if restarted.recover_after_restart() != 1:
+                    raise AssertionError('interrupted offboarding was not recovered')
+                if restarted.offboarding_state() != 'unknown':
+                    raise AssertionError('interrupted offboarding was falsely closed')
+                removed_evidence = not table_exists()
+                if partial:
+                    if removed_evidence:
+                        raise AssertionError('partial offboarding unexpectedly removed policy')
+                    if restarted.record_offboarding_observation_fixture(operation_digest,
+                                                                        removed_evidence):
+                        raise AssertionError('remaining firewall evidence falsely closed offboarding')
+                    if restarted.begin_fixture('after-offboarding', digest(rule)):
+                        raise AssertionError('unknown offboarding did not block a new operation')
+                    if not restarted.begin_offboarding_fixture(operation_digest):
+                        raise AssertionError('exact offboarding retry was refused')
+                    delete_table()
+                    removed_evidence = not table_exists()
+                if not removed_evidence:
+                    raise AssertionError('firewall removal evidence missing after offboarding')
+                if not restarted.record_offboarding_observation_fixture(operation_digest,
+                                                                        removed_evidence):
+                    raise AssertionError('exact removal evidence did not reconcile offboarding')
+                if restarted.offboarding_state() != 'offboarded':
+                    raise AssertionError('offboarding did not reach its terminal state')
+                if restarted.begin_fixture('after-offboarding', digest(rule)):
+                    raise AssertionError('terminal offboarding did not block a new operation')
+                if not restarted.begin_offboarding_fixture(operation_digest):
+                    raise AssertionError('terminal exact offboarding retry was not idempotent')
+                if not reachable(service_port) or not reachable(management_port):
+                    raise AssertionError('offboarding did not restore connectivity')
+            return
+
         if scenario != 'apply_restore':
             raise RuntimeError('unknown firewall laboratory scenario')
         isolated(parent)
@@ -349,6 +420,12 @@ class NativeLab(unittest.TestCase):
     def test_interrupted_management_loss_rolls_back_and_blocks_retry(self):
         self.launch('restart_management_loss')
 
+    def test_interrupted_removed_offboarding_reconciles_actual_evidence(self):
+        self.launch('restart_offboarding_removed')
+
+    def test_interrupted_partial_offboarding_exact_retry_finishes(self):
+        self.launch('restart_offboarding_partial')
+
 
 if __name__ == '__main__':
     if len(sys.argv) == 4 and sys.argv[1] == '--child':
@@ -356,5 +433,7 @@ if __name__ == '__main__':
     elif len(sys.argv) == 6 and sys.argv[1] == '--crash-child':
         crashing_apply_child(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]),
                              sys.argv[5] == 'partial')
+    elif len(sys.argv) == 5 and sys.argv[1] == '--offboard-crash-child':
+        crashing_offboarding_child(sys.argv[2], sys.argv[3], sys.argv[4] == 'partial')
     else:
         unittest.main(verbosity=2)

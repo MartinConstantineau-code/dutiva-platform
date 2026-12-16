@@ -63,7 +63,10 @@ receipt outcome fails closed. For a currently authorized claimed command, the
 dispatcher can look up exactly one signed work package: canonical envelope,
 signature, approved parameter bytes and public device/signer keys, without
 asset network identifiers or broader authority-table access. That lookup is not
-dispatch or execution. Enrollment withdrawal, expiry or asset archival
+dispatch or execution. The disposable Linux firewall laboratory's durable
+journal also covers interrupted terminal policy-removal offboarding and exact
+retry, but only inside its isolated namespace; it is not production service
+uninstall/removal. Enrollment withdrawal, expiry or asset archival
 prevents new receipt evidence from that device identity. Explicit managed-asset
 offboarding is a terminal database authority reduction: it archives a host or
 device, withdraws its outstanding enrollment/rotation invitations, revokes its

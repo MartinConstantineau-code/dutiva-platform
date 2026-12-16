@@ -114,6 +114,12 @@ Current database boundary, still inert:
   page through the exporter database principal. It performs no independent
   hash verification and is not an archival schedule, immutable transport or
   retention policy.
+- the disposable Linux firewall laboratory's durable journal now covers
+  interrupted terminal policy-removal offboarding: unresolved or unknown
+  ordinary work blocks offboarding, restart recovery never fabricates success,
+  exact retry can finish removal, only exact removal evidence closes the
+  terminal state, and later ordinary operations remain blocked. It is not
+  production service uninstall/removal.
 - `tool/sentinel_audit_archive.py` is a non-deployed local archival primitive:
   verified HTTPS outside loopback tests, a per-organization lock, independent
   page verification before writing, exact response bytes, atomic page/state
@@ -158,10 +164,11 @@ Before any deployed enrollment endpoint or dispatch path:
    only a source-tree rotation primitive: production credential custody,
    provisioning, JWT rotation and retirement schedules remain absent. The
    broad service role already has no consumption grant;
-3. complete device provisioning hardening, compromise recovery and actual
-   agent uninstall/removal; proof-bound renewal, administrator-authorized
-   rotation, invitation cancellation, command-cancellation evidence and
-   terminal database offboarding are validated non-deployed prerequisites only;
+3. complete device provisioning hardening, compromise recovery and production
+   service uninstall/removal; proof-bound renewal, administrator-authorized
+   rotation, invitation cancellation, command-cancellation evidence, terminal
+   database offboarding and laboratory policy-removal offboarding are validated
+   non-deployed prerequisites only;
 4. define and evidence production per-capability policy schemas; migration
    0029's immutable registry and disposable laboratory format are inert
    prerequisites, not production firewall semantics or executable authority;

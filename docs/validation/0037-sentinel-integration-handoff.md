@@ -1700,6 +1700,43 @@ Production agent uninstall/removal, compromise recovery, channel routing,
 unknown-outcome reconciliation, dispatcher execution, deployment, production
 migration and merge remain absent or unauthorized.
 
+### 2026-12-16 persistent local offboarding laboratory prerequisite
+
+The remaining Gate D laboratory gap was reproducible before implementation:
+`Journal` had no `begin_offboarding_fixture` or
+`record_offboarding_observation_fixture`, and the Linux firewall laboratory had
+no restart-offboarding scenario (`False` for all three focused probes). The
+journal could recover interrupted apply intent, but nothing durable represented
+terminal local offboarding or blocked later work after an interrupted removal.
+
+The POSIX journal fixture now has one private, durable offboarding lifecycle
+row. Offboarding cannot begin while an apply/unknown operation is unresolved;
+the same removal digest is an exact idempotent retry, including after restart
+recovery leaves the outcome `unknown`; a conflicting digest is refused; and
+ordinary operations are blocked while offboarding is in progress, unknown or
+terminal. Restart recovery marks incomplete offboarding `unknown` rather than
+success. Only exact removal evidence closes it as `offboarded`; false or
+missing evidence leaves it unresolved. This remains a local journal fixture,
+not service uninstall, compromise recovery or production agent evidence.
+
+The disposable Linux firewall laboratory now drives that journal against real
+nftables kernel state inside the isolated namespace. In one drill the helper
+removes the table and crashes before recording the outcome; restart recovery
+requires exact removal evidence before terminal closure. In the other the
+helper crashes before removal; the remaining policy cannot close offboarding,
+ordinary retry is blocked, an exact offboarding retry removes the policy, and
+only then does exact evidence close the terminal state. Both drills verify
+restored loopback service/management connectivity and that terminal
+offboarding blocks a later ordinary operation.
+
+Strict validation passed all ten `NativeLab` tests with no skips
+(`bash tool/sentinel_validate.sh native`). The focused journal suite passed
+`10/10`; Sentinel Python discovery passed `97/97`; Node fixture/service tests
+passed `64/64`; and the Rust management laboratory passed `12/12`. Production
+service uninstall/removal, production-agent crash recovery, external-network
+loss, kernel/power interruption, independent remote observation, deployment,
+execution and production migration remain absent or unauthorized.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -1773,7 +1810,7 @@ bash tool/sentinel_validate.sh rust
 bash tool/sentinel_validate.sh native
 ```
 
-The last command must pass all eight current tests, not skip any. Run normal
+The last command must pass all ten current tests, not skip any. Run normal
 platform gates too (Rust, Dart, docs, bindings, assistant and wording).
 A green fixture run does not permit native release.
 
@@ -1875,10 +1912,12 @@ post-apply observation. Verify native package provenance, compatibility
 and rollback floor. The disposable Linux laboratory now covers exact
 apply/restore, management-connectivity preflight refusal, invalid-input
 refusal, abrupt-process restart recovery, loopback management-loss recovery
-and injected partial-state rollback in a real namespace, but it still proves
-only those laboratory behaviors. Still required before any adapter claim:
-kernel/power interruption and external network-loss drills, production-agent
-crash recovery, actual agent uninstall/removal, independent remote observation,
+and injected partial-state rollback in a real namespace. Its durable journal
+now also covers interrupted terminal policy-removal offboarding, exact retry
+and evidence-bound closure, but it still proves only those laboratory
+behaviors. Still required before any adapter claim: kernel/power interruption
+and external network-loss drills, production-agent crash recovery, production
+service uninstall/removal, independent remote observation,
 package provenance/compatibility evidence and production-shaped privilege
 separation. Do not enable encryption until the firewall vertical slice is
 verified and an independent native encryption recovery and interruption

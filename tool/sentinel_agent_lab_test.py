@@ -49,6 +49,46 @@ class AgentTests(unittest.TestCase):
         self.assertFalse(self.journal.begin_fixture('command', self.digest))
         self.assertFalse(self.journal.record_observation_fixture('command', self.digest, True))
 
+    def test_offboarding_persists_and_blocks_commands(self):
+        offboarding_digest = 'c' * 64
+        self.assertTrue(self.journal.begin_offboarding_fixture(offboarding_digest))
+        self.assertEqual(self.journal.offboarding_state(), 'offboarding')
+        self.assertFalse(self.journal.begin_fixture('command', self.digest))
+        restarted = Journal(self.directory)
+        self.assertEqual(restarted.offboarding_state(), 'offboarding')
+        self.assertTrue(restarted.begin_offboarding_fixture(offboarding_digest))
+        self.assertFalse(restarted.begin_offboarding_fixture('d' * 64))
+        self.assertFalse(restarted.record_offboarding_observation_fixture(offboarding_digest, False))
+        self.assertTrue(restarted.record_offboarding_observation_fixture(offboarding_digest, True))
+        self.assertEqual(restarted.offboarding_state(), 'offboarded')
+        self.assertFalse(restarted.begin_fixture('command', self.digest))
+        self.assertTrue(restarted.begin_offboarding_fixture(offboarding_digest))
+        self.assertTrue(restarted.record_offboarding_observation_fixture(offboarding_digest, True))
+        self.assertFalse(restarted.begin_offboarding_fixture('d' * 64))
+
+    def test_offboarding_recovers_unknown_and_exact_retry_finishes(self):
+        offboarding_digest = 'c' * 64
+        self.assertTrue(self.journal.begin_fixture('command', self.digest))
+        self.assertFalse(self.journal.begin_offboarding_fixture(offboarding_digest))
+        self.assertTrue(self.journal.record_observation_fixture('command', self.digest, True))
+        self.assertTrue(self.journal.begin_offboarding_fixture(offboarding_digest))
+        restarted = Journal(self.directory)
+        self.assertEqual(restarted.recover_after_restart(), 1)
+        self.assertEqual(restarted.offboarding_state(), 'unknown')
+        self.assertFalse(restarted.begin_fixture('other', self.digest))
+        self.assertTrue(restarted.begin_offboarding_fixture(offboarding_digest))
+        self.assertFalse(restarted.record_offboarding_observation_fixture(offboarding_digest, False))
+        self.assertEqual(restarted.offboarding_state(), 'unknown')
+        self.assertTrue(restarted.record_offboarding_observation_fixture(offboarding_digest, True))
+        self.assertEqual(restarted.offboarding_state(), 'offboarded')
+
+    def test_invalid_offboarding_digest(self):
+        for digest in ('bad', '', None):
+            with self.assertRaises(ValueError):
+                self.journal.begin_offboarding_fixture(digest)
+            with self.assertRaises(ValueError):
+                self.journal.record_offboarding_observation_fixture(digest, True)
+
     def test_private_storage(self):
         self.assertEqual(self.journal.path.stat().st_mode & 0o777, 0o600)
         self.directory.chmod(0o755)
