@@ -272,6 +272,30 @@ void rejectInvalidCspSources(String app, List<Map<String, dynamic>> rules) {
   }
 }
 
+/// Every app page may frame the shared model store (ADR-0030). The exact
+/// and wildcard `/app` rules are page policies; `/app/mind/` is a worker
+/// policy and deliberately is not matched here.
+void validateModelFramePolicies(List<String> appNames, List<Map<String, Object>> rules) {
+  const pageSources = {'/app', '/app/(.*)', '/app(.*)'};
+  final needed = 'frame-src https://$modelHost.dutiva.ca';
+  for (final app in appNames) {
+    var policies = 0;
+    for (final rule in rules) {
+      final conditions = (rule['has'] as List?) ?? const [];
+      final onThisHost = conditions.any((c) => c is Map && c['value'] == host(app));
+      if (!onThisHost || !pageSources.contains(rule['source'])) continue;
+      for (final header in (rule['headers'] as List?) ?? const []) {
+        if (header is! Map || header['key'] != 'Content-Security-Policy') continue;
+        policies += 1;
+        if ((header['value'] as String?)?.contains(needed) != true) {
+          fail("$app's /app Content-Security-Policy cannot frame the shared model store");
+        }
+      }
+    }
+    if (policies == 0) fail("$app has no /app Content-Security-Policy");
+  }
+}
+
 void main(List<String> args) {
   String? opt(String name) {
     final i = args.indexOf('--$name');
@@ -454,6 +478,7 @@ void main(List<String> args) {
     {'source': '/(.*)', ...onHost(modelHost), 'headers': hdrs(modelHeaders(page: false))},
     {'source': '/', ...onHost(modelHost), 'headers': hdrs(modelHeaders(page: true))},
   ];
+  validateModelFramePolicies([...present, ...hostedPresent], headers);
 
   final rewrites = <Map<String, Object>>[
     // The model store's host: its files under the private prefix.

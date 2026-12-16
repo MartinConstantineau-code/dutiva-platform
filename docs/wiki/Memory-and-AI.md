@@ -335,7 +335,9 @@ On **the web** the store is one origin, `models.dutiva.ca`
 routed by `deploy/vercel.dart`): a static site that keeps the files in
 its own OPFS (`models/<sha256>` + `manifest.json`) and answers only
 `*.dutiva.ca` pages, which may frame it (`frame-ancestors`; `same-site`
-answers the apps' `require-corp`). `device_ai.js` opens a hidden frame
+answers the apps' `require-corp`). Each app page's own policy also names
+the store in `frame-src`; deployment generation and the live smoke refuse
+a policy that omits it. `device_ai.js` opens a hidden frame
 and hands each worker a `MessagePort`; the worker asks `want`, `send`
 (the file as a transferable stream, from a byte offset so a partial
 copy resumes), `give` (its own verified bytes out), `use`, `unuse` and

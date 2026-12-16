@@ -886,8 +886,9 @@ member community pages redirect here. How:
 repo, applied on the Wellness host by `deploy/vercel.dart`):
 cross-origin isolation, and a policy with scripts only from the site,
 never inline, Wasm compiled and eval allowed (flutter_rust_bridge's
-loader evaluates one line at start). The first deploy forbade eval and
-failed to open;
+loader evaluates one line at start). The policy may frame
+`https://models.dutiva.ca` for the shared model store (ADR-0030). The
+first deploy forbade eval and failed to open;
 it was rolled back within minutes. Seen live in Chrome: the app opens
 (first frame 608 ms, vault ready 946 ms, cold), and a code request for
 an uninvited address gets the server's invite-list answer. The live

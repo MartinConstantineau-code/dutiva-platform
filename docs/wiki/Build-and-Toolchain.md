@@ -157,7 +157,10 @@ table, not this page, when a version moves.
   synchronous requests and the lock's passkey, noindex and an uncached
   page. HR, Careers and Library
   may also read `blob:` addresses (a picked file is read through one);
-  Library may play media and frame a PDF from them (ADR-0028).
+  Library may play media and frame a PDF from them (ADR-0028). Every app
+  page's policy names `frame-src https://models.dutiva.ca` for the shared
+  model store (ADR-0030); deployment generation refuses an app policy that
+  omits it, and the live smoke checks it.
   `deploy/middleware.js` proxies the invest and wellness hosts, sends
   www to the apex and hides the private prefixes; `deploy/sw.js`
   retires the old service workers at `/sw.js`, `/app/sw.js` and

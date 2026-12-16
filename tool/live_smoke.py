@@ -73,6 +73,8 @@ def check_app(host_app: str) -> None:
         "frame-ancestors 'none'",
         "object-src 'none'",
         "base-uri 'self'",
+        # Every app page may frame the shared model store (ADR-0030).
+        "frame-src https://models.dutiva.ca",
     ]
     missing = [piece for piece in needed if piece not in csp]
     hsts = headers.get("Strict-Transport-Security", "")
