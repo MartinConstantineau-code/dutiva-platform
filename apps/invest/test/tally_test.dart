@@ -216,10 +216,9 @@ void main() {
     expect(find.text('Difference from requirement: +5.9 percentage points'), findsOneWidget);
     expect(find.text('Uncertainty margin: 14.3 percentage points'), findsOneWidget);
     expect(find.text('Revenue-growth inputs: 1'), findsOneWidget);
-    expect(
-      find.text('Inputs: next-year consensus 14% · trailing — · latest annual —'),
-      findsOneWidget,
-    );
+    expect(find.text('Next-year consensus revenue growth: 14%'), findsOneWidget);
+    expect(find.textContaining('Twelve-month revenue growth:'), findsNothing);
+    expect(find.textContaining('Latest annual revenue growth:'), findsNothing);
     expect(
       find.text(
         'Cash-economics inputs: free-cash-flow margin 20% · operating margin 24% · cash conversion 80%',
@@ -376,7 +375,7 @@ void main() {
     await tap(tester, find.byKey(const ValueKey('tally-inbox')));
     expect(find.text(InvestExpectations.deepGap.en), findsOneWidget);
     expect(find.text('Status: Insufficient evidence'), findsOneWidget);
-    expect(find.textContaining('base margins and cash conversion stay stable'), findsOneWidget);
+    expect(find.textContaining('base margins and cash conversion stay stable'), findsNothing);
     expect(find.textContaining('Cash-economics inputs:'), findsNothing);
     expect(find.textContaining('Cautious five-year compression:'), findsNothing);
     expect(find.textContaining('Evidence base:'), findsNothing);
@@ -493,7 +492,7 @@ void main() {
     );
     expect(
       find.text(
-        'Données : consensus de l’année prochaine ${formatPct('14', french: true)} · derniers douze mois — · dernière année —',
+        'Croissance du chiffre d’affaires attendue l’an prochain : ${formatPct('14', french: true)}',
       ),
       findsOneWidget,
     );
@@ -527,7 +526,12 @@ void main() {
     expect(find.textContaining('Valeur comptable par action'), findsWidgets);
     expect(find.textContaining('Valeur comptable en date du'), findsWidgets);
     expect(find.textContaining('Signe positif'), findsOneWidget);
-    expect(find.textContaining('Croissance du chiffre d’affaires'), findsOneWidget);
+    expect(
+      find.text(
+        'Croissance du chiffre d’affaires · ${formatPct('8.07', french: true)} · Consensus · Signe positif · Moyenne · 1 an · 15 déc. 2026',
+      ),
+      findsOneWidget,
+    );
     expect(find.textContaining('operating_company'), findsNothing);
   });
   testWidgets('a partial expectation scrape still shows its dated inputs', (tester) async {

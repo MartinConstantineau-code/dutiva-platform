@@ -113,9 +113,17 @@ abstract final class InvestExpectations {
     'Revenue-growth inputs: {n}',
     'Données de croissance du chiffre d’affaires : {n}',
   ); // [FR self-authored]
-  static const revenueGrowthInputValues = Msg(
-    'Inputs: next-year consensus {consensus} · trailing {trailing} · latest annual {annual}',
-    'Données : consensus de l’année prochaine {consensus} · derniers douze mois {trailing} · dernière année {annual}',
+  static const nextYearConsensusRevenueInput = Msg(
+    'Next-year consensus revenue growth: {value}',
+    'Croissance du chiffre d’affaires attendue l’an prochain : {value}',
+  ); // [FR self-authored]
+  static const trailingRevenueInput = Msg(
+    'Twelve-month revenue growth: {value}',
+    'Croissance du chiffre d’affaires sur douze mois : {value}',
+  ); // [FR self-authored]
+  static const latestAnnualRevenueInput = Msg(
+    'Latest annual revenue growth: {value}',
+    'Croissance du chiffre d’affaires de la dernière année : {value}',
   ); // [FR self-authored]
   static const conversionInputValues = Msg(
     'Cash-economics inputs: free-cash-flow margin {fcf} · operating margin {operating} · cash conversion {conversion}',

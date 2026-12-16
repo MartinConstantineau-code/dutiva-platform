@@ -253,15 +253,21 @@ class IdeaDetails extends StatelessWidget {
       final consensusInput = _pctText(decoded['deepConsensusRevenueGrowthPct'], french: french);
       final trailingInput = _pctText(decoded['deepTrailingRevenueGrowthPct'], french: french);
       final annualInput = _pctText(decoded['deepAnnualRevenueGrowthPct'], french: french);
-      if (consensusInput != null || trailingInput != null || annualInput != null) {
+      if (consensusInput != null) {
         deepRows.add(
           rowText(
-            context.tf(InvestExpectations.revenueGrowthInputValues, {
-              'consensus': consensusInput ?? '—',
-              'trailing': trailingInput ?? '—',
-              'annual': annualInput ?? '—',
-            }),
+            context.tf(InvestExpectations.nextYearConsensusRevenueInput, {'value': consensusInput}),
           ),
+        );
+      }
+      if (trailingInput != null) {
+        deepRows.add(
+          rowText(context.tf(InvestExpectations.trailingRevenueInput, {'value': trailingInput})),
+        );
+      }
+      if (annualInput != null) {
+        deepRows.add(
+          rowText(context.tf(InvestExpectations.latestAnnualRevenueInput, {'value': annualInput})),
         );
       }
       final fcfMargin = _pctText(decoded['deepFreeCashflowMarginPct'], french: french);
@@ -296,7 +302,9 @@ class IdeaDetails extends StatelessWidget {
           ),
         );
       }
-      deepRows.add(rowText(context.t(InvestExpectations.deepConversionAssumptions)));
+      if (decoded['deepGapStatus'] == 'assessed') {
+        deepRows.add(rowText(context.t(InvestExpectations.deepConversionAssumptions)));
+      }
       deepRows.add(
         rowText(
           '${context.t(InvestExpectations.confidence)}: '
