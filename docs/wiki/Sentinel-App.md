@@ -25,7 +25,7 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0039): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0040): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
@@ -91,12 +91,17 @@ claim/retry/refusal, recheck outcome and work lookup outcome is recorded with
 the machine-boundary principal, linked to the tenant's preceding audit hash,
 and closed to direct table or audit-writer access. The evidence is immutable
 inside the database boundary and proves only the recorded database outcome, not
-network dispatch or execution. They remain inert prerequisites, not
-production integration. Still absent are a deployed verifier or dispatcher
-credential/JWT, production credential provisioning or rotation, a reviewed
-production edge/WAF/rate-budget policy, rollout budgets, audit coverage for
-non-dispatcher managed actions, tenant/service audit read-export and retention
-surfaces, an execution-channel routing design, a
+network dispatch or execution. Migration 0040 adds a bounded read-only export
+of that evidence: tenant owners/admins are limited to their exact organization,
+while a separate no-login audit-exporter principal has only a parallel guarded
+service RPC without table, sequence or writer access. The evidence rows are
+independent of estate cascade deletion. Pages carry exact resume cursors and
+the fields needed for independent hash verification. They remain inert
+prerequisites, not production integration. Still absent are a deployed verifier
+or dispatcher credential/JWT, production credential provisioning or rotation,
+a reviewed production edge/WAF/rate-budget policy, rollout budgets, audit
+coverage for non-dispatcher managed actions, production audit-archival credentials,
+transport and retention surfaces, an execution-channel routing design, a
 production-shaped channel caller, recovery/offboarding beyond administrative
 withdrawal, unknown-outcome reconciliation, production per-capability parameter
 schemas or validation, a device executor, a native adapter, production operation

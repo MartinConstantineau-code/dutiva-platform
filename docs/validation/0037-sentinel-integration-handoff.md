@@ -766,20 +766,35 @@ rows are evidence only. They do not authorize dispatch or prove network
 delivery, device execution, stop/rollback, data access or production
 connectivity.
 
+Migration 0040 adds bounded read-only audit export RPCs. Tenant owners and
+admins can export only their exact organization; a separate no-login
+`sentinel_audit_exporter` database principal can use a parallel guarded
+service RPC without membership. Neither principal receives table, sequence or
+audit-writer privileges. The evidence rows deliberately have no estate foreign
+key, so service export can preserve them after cascade deletion. Pages carry
+at most 100 rows in sequence order, an exact resume cursor, the hash domain
+and every field needed for independent canonical-hash verification. Ordinary
+and foreign members, the dispatcher, verifier roles and the broad service role
+cannot export.
+
 Fresh disposable PostgreSQL 18 validation passed the exact dispatcher action
 order/outcomes for a claimed command, canonical row-hash recomputation,
 per-organization previous-hash linkage, machine-boundary actor attribution,
 immutability, privilege closure and rollback of a first claim when audit
-writing is forced to fail. The managed race now also proves that six
-concurrent first-dispatch calls produce six audit rows with one `claimed` and
-five `already_claimed` outcomes while the organization hash chain remains
+writing is forced to fail. It also passed owner/admin/export-role parity,
+member/foreign refusal, cursor/limit validation, exact page shape, resume-link
+evidence, read-only export behavior and service export of audit evidence after
+the fixture organization row was deleted. The managed race now also proves that
+six concurrent first-dispatch calls produce six audit rows with one `claimed`
+and five `already_claimed` outcomes while the organization hash chain remains
 linked. Live disposable PostgreSQL 18 + PostgREST 14.1 + Deno validation
-passed with exact endpoint/direct-RPC audit order, dispatcher actor attribution
-and linked chain evidence. Still absent are tenant or service read/export
-surfaces, audit coverage for non-dispatcher managed actions, reviewed
-retention/purge semantics and independent archival outside the database.
-Execution-channel routing, a production dispatcher, unknown-outcome
-reconciliation, execution and merge remain absent.
+passed with exact endpoint/direct-RPC audit order, dispatcher actor
+attribution, linked chain evidence, owner/exporter export parity, dispatcher
+export refusal and independent Python recomputation of an exported row hash.
+Still absent are production archival credentials, scheduling, secure transport,
+reviewed retention/purge semantics and audit coverage for non-dispatcher
+managed actions. Execution-channel routing, a production dispatcher,
+unknown-outcome reconciliation, execution and merge remain absent.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -861,7 +876,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0039; no separate candidate SQL copy remains the source of truth. The
+0015–0040; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
@@ -916,9 +931,9 @@ The following are blockers, not future optional polish:
    exact work-package verification and immediate recheck ordering in disposable
    integration, plus a distributed dispatcher defensive ceiling. Still required:
    rollout budgets, audit coverage for non-dispatcher accepted/refused actions,
-   tenant/service audit read-export and retention surfaces, production
-   dispatcher credentials/service identity, an execution-channel routing
-   design, a channel caller that performs the same verification/recheck atomically
+   production audit-archival credentials/transport and retention surfaces,
+   production dispatcher credentials/service identity, an execution-channel
+   routing design, a channel caller that performs the same verification/recheck atomically
    enough for its transport, and explicit unknown-outcome reconciliation before
    any retry.
    Migration 0034 records cancellation evidence and preserves truthful terminal outcomes,

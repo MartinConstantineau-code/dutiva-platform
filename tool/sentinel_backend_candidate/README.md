@@ -84,6 +84,13 @@ Current database boundary, still inert:
   roles, update/delete/truncate are refused, and audit failure aborts the
   dispatcher action. The rows are evidence only and never prove network
   dispatch, execution, device stop/rollback or data access.
+- tenant owners/admins can export bounded audit pages only for their exact
+  organization, and a separate no-login `sentinel_audit_exporter` principal can
+  use a parallel read-only service RPC without membership. Neither receives
+  table, sequence or audit-writer privileges. The export carries exact resume
+  cursors and independent hash-verification fields. Evidence rows survive
+  estate cascade deletion for service export; production archival credentials,
+  scheduling, transport and retention remain absent.
 
 Disposable PostgreSQL 18 validation passed the complete migration chain, the
 final managed-authority tests, and multi-session invitation, authority,
@@ -119,12 +126,11 @@ Before any deployed enrollment endpoint or dispatch path:
    0029's immutable registry and disposable laboratory format are inert
    prerequisites, not production firewall semantics or executable authority;
 5. implement rollout budgets, audit coverage for non-dispatcher
-   accepted/refused actions, tenant/service audit read-export and retention
-   surfaces, execution-channel routing and explicit unknown-outcome
-   reconciliation before any retry; the inert admission, receipt,
-   cancellation-evidence,
-   first-claim, recheck, work-lookup and preflight boundaries are prerequisites
-   only;
+   accepted/refused actions, production audit-archival credentials, transport
+   and retention surfaces, execution-channel routing and explicit
+   unknown-outcome reconciliation before any retry; the inert admission,
+   receipt, cancellation-evidence, first-claim, recheck, work-lookup and
+   preflight boundaries are prerequisites only;
 6. provision production dispatcher credentials/service identity and make the
    real channel caller use the same verified package plus immediate
    pre-execution recheck in a production-shaped transport; the non-deployed

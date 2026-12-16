@@ -253,6 +253,52 @@ select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
 select pg_temp.eq(has_function_privilege('service_role',
   'sentinel_private.sentinel_managed_audit_append(uuid,uuid,text,text,text,jsonb)','execute'), false,
   'the broad service role cannot call the audit writer directly');
+select pg_temp.eq(has_table_privilege('sentinel_audit_exporter','public.sentinel_managed_audit_events','SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  false, 'the audit exporter has no managed audit table privileges');
+select pg_temp.eq(has_sequence_privilege('sentinel_audit_exporter','public.sentinel_managed_audit_events_sequence_seq','USAGE,SELECT,UPDATE'),
+  false, 'the audit exporter cannot advance or inspect the audit sequence');
+select pg_temp.eq(has_function_privilege('sentinel_audit_exporter',
+  'sentinel_private.sentinel_managed_audit_append(uuid,uuid,text,text,text,jsonb)','execute'), false,
+  'the audit exporter cannot call the audit writer');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_audit_export(uuid,bigint,integer)','execute'), true,
+  'authenticated callers can reach the guarded audit export boundary');
+select pg_temp.eq(has_function_privilege('sentinel_audit_exporter',
+  'public.sentinel_managed_audit_export(uuid,bigint,integer)','execute'), false,
+  'the audit exporter cannot use the tenant audit export boundary');
+select pg_temp.eq(has_function_privilege('sentinel_audit_exporter',
+  'public.sentinel_managed_audit_service_export(uuid,bigint,integer)','execute'), true,
+  'the audit exporter can reach its narrow audit export boundary');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_audit_service_export(uuid,bigint,integer)','execute'), false,
+  'authenticated callers cannot use the machine audit export boundary');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'sentinel_private.sentinel_managed_audit_export_rows(uuid,bigint,integer)','execute'), false,
+  'authenticated callers cannot bypass audit export authorization through the row helper');
+select pg_temp.eq(has_function_privilege('sentinel_audit_exporter',
+  'sentinel_private.sentinel_managed_audit_export_rows(uuid,bigint,integer)','execute'), false,
+  'the audit exporter cannot bypass its boundary through the row helper');
+select pg_temp.eq(has_function_privilege('service_role',
+  'sentinel_private.sentinel_managed_audit_export_rows(uuid,bigint,integer)','execute'), false,
+  'the broad service role cannot bypass audit export authorization through the row helper');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_audit_export(uuid,bigint,integer)','execute'), false,
+  'the broad service role cannot export managed audit evidence');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_managed_audit_export(uuid,bigint,integer)','execute'), false,
+  'the dispatcher cannot export managed audit evidence');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_audit_service_export(uuid,bigint,integer)','execute'), false,
+  'the broad service role cannot use the machine audit export boundary');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_managed_audit_service_export(uuid,bigint,integer)','execute'), false,
+  'the dispatcher cannot use the machine audit export boundary');
+select pg_temp.eq((select count(*)::int from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and p.proname in ('sentinel_managed_audit_export','sentinel_managed_audit_service_export')
+    and (has_function_privilege('sentinel_command_verifier',p.oid,'execute')
+      or has_function_privilege('sentinel_receipt_verifier',p.oid,'execute')
+      or has_function_privilege('sentinel_enrollment_verifier',p.oid,'execute'))), 0,
+  'the verifier principals cannot export managed audit evidence');
 select pg_temp.eq(has_table_privilege('sentinel_dispatcher','public.sentinel_managed_dispatch_claims','SELECT,INSERT,UPDATE,DELETE'),
   false, 'the dispatcher has no dispatch-claim table privileges');
 select pg_temp.eq(has_table_privilege('service_role','public.sentinel_managed_dispatch_claims','SELECT,INSERT,UPDATE,DELETE'),
@@ -1858,3 +1904,109 @@ select pg_temp.eq(pg_temp.refused($$delete from public.sentinel_managed_audit_ev
   'managed audit events are immutable'), 'refused', 'managed audit rows cannot be deleted');
 select pg_temp.eq(pg_temp.refused($$truncate public.sentinel_managed_audit_events$$,
   'managed audit events are immutable'), 'refused', 'managed audit rows cannot be truncated');
+
+-- Tenant owners/admins and the dedicated audit exporter can page the same
+-- immutable evidence without table access. Ordinary members, foreign members,
+-- the dispatcher and broad service role cannot. Exporting is read-only and
+-- therefore does not append another audit event.
+set role authenticated;
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(public.sentinel_managed_audit_export(:'maple',null,1), null::jsonb,
+  'an ordinary member cannot export managed audit evidence');
+select pg_temp.as_user(:'eve');
+select pg_temp.eq(public.sentinel_managed_audit_export(:'maple',null,1), null::jsonb,
+  'a foreign member cannot export managed audit evidence');
+select pg_temp.as_user(:'ada');
+select public.sentinel_managed_audit_export(:'maple',null,1) as audit_owner_page1 \gset
+select pg_temp.eq((:'audit_owner_page1')::jsonb is not null, true,
+  'an owner can export the first bounded audit page');
+select pg_temp.as_user(:'adam');
+select pg_temp.eq(public.sentinel_managed_audit_export(:'maple',null,1), (:'audit_owner_page1')::jsonb,
+  'an admin exports the same first audit page as an owner');
+select pg_temp.eq(public.sentinel_managed_audit_export(:'maple',-1,1), null::jsonb,
+  'a negative audit export cursor is refused');
+select pg_temp.eq(public.sentinel_managed_audit_export(:'maple',null,0), null::jsonb,
+  'a zero audit export limit is refused');
+select pg_temp.eq(public.sentinel_managed_audit_export(:'maple',null,101), null::jsonb,
+  'an audit export over the defensive page ceiling is refused');
+reset role;
+select pg_temp.as_user('');
+
+set role sentinel_audit_exporter;
+select public.sentinel_managed_audit_service_export(:'maple',null,1) as audit_exporter_page1 \gset
+reset role;
+select pg_temp.eq((:'audit_exporter_page1')::jsonb, (:'audit_owner_page1')::jsonb,
+  'the dedicated audit exporter reads the same first evidence without membership');
+select pg_temp.eq((:'audit_owner_page1')::jsonb->>'export_version', '1',
+  'the audit export names its version');
+select pg_temp.eq((:'audit_owner_page1')::jsonb->>'hash_domain', 'DUTIVA-SENTINEL-MANAGED-AUDIT-V1',
+  'the audit export names the independent hash domain');
+select pg_temp.eq((:'audit_owner_page1')::jsonb->>'organization_id', :'maple',
+  'the audit export is scoped to the requested tenant');
+select pg_temp.eq((:'audit_owner_page1')::jsonb->>'after_sequence', '0',
+  'a null audit export cursor starts at the beginning');
+select pg_temp.eq((:'audit_owner_page1')::jsonb->>'limit', '1',
+  'the audit export reports its exact page bound');
+select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_owner_page1')::jsonb->'rows'), 1,
+  'the audit export honors its page bound');
+select pg_temp.eq((:'audit_owner_page1')::jsonb->>'has_more', 'true',
+  'the first audit export page reports more evidence');
+select pg_temp.eq((:'audit_owner_page1')::jsonb->>'next_after_sequence',
+  (select pg_catalog.min(sequence)::text from public.sentinel_managed_audit_events where organization_id=:'maple'),
+  'the audit export cursor is the exported sequence');
+select pg_temp.eq(((:'audit_owner_page1')::jsonb->'rows'->0->>'sequence'),
+  (select pg_catalog.min(sequence)::text from public.sentinel_managed_audit_events where organization_id=:'maple'),
+  'the first audit export row is the first chain row');
+select pg_temp.eq((select string_agg(key,' ' order by key)
+  from pg_catalog.jsonb_object_keys(((:'audit_owner_page1')::jsonb->'rows')->0) as keys(key)),
+  'action actor_role command_id created_at_epoch_microseconds detail id organization_id outcome previous_hash row_hash sequence',
+  'each audit export row carries exactly the independent verification fields');
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select public.sentinel_managed_audit_export(:'maple',
+  ((:'audit_owner_page1')::jsonb->>'next_after_sequence')::bigint,1) as audit_owner_page2 \gset
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq(((:'audit_owner_page2')::jsonb->'rows'->0->>'sequence'),
+  (select ordered.sequence::text from (
+     select sequence from public.sentinel_managed_audit_events
+      where organization_id=:'maple' order by sequence offset 1 limit 1
+   ) ordered),
+  'the audit export cursor resumes at the next chain row');
+select pg_temp.eq(((:'audit_owner_page2')::jsonb->'rows'->0->>'previous_hash'),
+  ((:'audit_owner_page1')::jsonb->'rows'->0->>'row_hash'),
+  'sequential exported audit rows preserve the hash-chain link');
+set role sentinel_audit_exporter;
+select public.sentinel_managed_audit_service_export(:'maple',900000000,100) as audit_empty_page \gset
+reset role;
+select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_empty_page')::jsonb->'rows'), 0,
+  'an audit export beyond the chain is empty');
+select pg_temp.eq((:'audit_empty_page')::jsonb->>'has_more', 'false',
+  'an audit export beyond the chain is complete');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple'), 26,
+  'audit export does not append or remove evidence');
+
+-- Audit evidence is intentionally independent of estate cascade deletion. The
+-- service exporter can still preserve the row after the organization row is
+-- gone; tenant access naturally ends with membership authority.
+select '00000000-0000-0000-0000-000000000801'::uuid as audit_orphan_org \gset
+insert into public.organizations(id,name) values (:'audit_orphan_org','Audit deletion fixture');
+insert into public.organization_members(organization_id,user_id,role)
+  values (:'audit_orphan_org',:'ada','owner');
+select sentinel_private.sentinel_managed_audit_append(
+  :'audit_orphan_org',null,'recheck_execution','refused','sentinel_dispatcher','{}'::jsonb);
+delete from public.organizations where id=:'audit_orphan_org';
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_audit_export(:'audit_orphan_org',null,10), null::jsonb,
+  'tenant audit export closes when estate deletion removes membership authority');
+reset role;
+select pg_temp.as_user('');
+set role sentinel_audit_exporter;
+select public.sentinel_managed_audit_service_export(:'audit_orphan_org',null,10) as audit_orphan_page \gset
+reset role;
+select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_orphan_page')::jsonb->'rows'), 1,
+  'audit evidence survives estate cascade deletion for independent service export');
+select pg_temp.eq(((:'audit_orphan_page')::jsonb->'rows'->0->>'previous_hash') is null, true,
+  'the deleted-estate audit fixture starts its own hash chain');
