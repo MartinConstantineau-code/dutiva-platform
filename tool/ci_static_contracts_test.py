@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression checks that backend static contracts are executable merge gates."""
+"""Regression checks that static contracts are executable merge gates."""
 
 from pathlib import Path
 import re
@@ -7,7 +7,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 
-CONTRACTS = (
+BACKEND_CONTRACTS = (
     'tool/backend_edge_config_test.py',
     'tool/sentinel_config_test.py',
     'tool/press_ops_migration_contract_test.py',
@@ -18,28 +18,74 @@ CONTRACTS = (
     'tool/sentinel_migration_contract_test.py',
 )
 
+ACCEPTANCE_CONTRACTS = (
+    'python3 tool/check_acceptance_index.py --matrix-only',
+    'python3 tool/test_acceptance_index.py',
+)
+
+DART_CONTRACTS = (
+    'dart tool/check_docs.dart',
+    'dart tool/gen_tokens.dart --check',
+    'dart tool/gen_mira.dart --check',
+    'dart tool/fr_review.dart --check',
+    'dart tool/check_pwa.dart',
+    'dart tool/frb_pool.dart --check',
+)
+
+
+def ci_job(ci: str, name: str) -> str | None:
+    match = re.search(
+        rf'^{re.escape(name)}:\n((?:  .*\n|\n)+)',
+        ci,
+        flags=re.MULTILINE,
+    )
+    return match.group(1) if match else None
+
 
 class CiStaticContractsTest(unittest.TestCase):
     def test_shared_runner_job_executes_every_backend_static_contract(self):
         ci = (ROOT / '.gitlab-ci.yml').read_text()
         self.assertEqual(ci.count('backend-static-contracts:'), 1)
-        match = re.search(
-            r'^backend-static-contracts:\n((?:  .*\n|\n)+)',
-            ci,
-            flags=re.MULTILINE,
-        )
-        self.assertIsNotNone(match)
-        job = match.group(1)
+        job = ci_job(ci, 'backend-static-contracts')
+        self.assertIsNotNone(job)
         self.assertIn('rules: *branch-or-merge-request', job)
         self.assertIn('stage: test', job)
         self.assertIn('image: python:3.13.5', job)
-        for contract in CONTRACTS:
-            self.assertIn(f'- python3 {contract}', job)
-        self.assertIn('- python3 tool/ci_static_contracts_test.py', job)
+        for contract in BACKEND_CONTRACTS:
+            self.assertIn(f'- python3 {contract}\n', job)
+        self.assertIn('- python3 tool/ci_static_contracts_test.py\n', job)
+
+    def test_shared_runner_job_executes_acceptance_index_contracts(self):
+        ci = (ROOT / '.gitlab-ci.yml').read_text()
+        self.assertEqual(ci.count('acceptance-index:'), 1)
+        job = ci_job(ci, 'acceptance-index')
+        self.assertIsNotNone(job)
+        self.assertIn('rules: *branch-or-merge-request', job)
+        self.assertIn('stage: test', job)
+        self.assertIn('image: python:3.13.5', job)
+        for contract in ACCEPTANCE_CONTRACTS:
+            self.assertIn(f'- {contract}\n', job)
+
+    def test_shared_runner_job_executes_pure_dart_static_contracts(self):
+        ci = (ROOT / '.gitlab-ci.yml').read_text()
+        self.assertEqual(ci.count('dart-static-contracts:'), 1)
+        job = ci_job(ci, 'dart-static-contracts')
+        self.assertIsNotNone(job)
+        self.assertIn('rules: *branch-or-merge-request', job)
+        self.assertIn('stage: test', job)
+        self.assertIn('image: dart:3.14.3', job)
+        self.assertIn('- apt-get update -qq && apt-get install -y -qq git > /dev/null\n', job)
+        for contract in DART_CONTRACTS:
+            self.assertIn(f'- {contract}\n', job)
+
+    def test_sentinel_deno_contract_is_not_duplicated(self):
+        ci = (ROOT / '.gitlab-ci.yml').read_text()
+        self.assertIn('PRODUCT: [ops, press, sentinel]', ci)
+        self.assertNotIn('backend-sentinel-deno:', ci)
 
     def test_local_gates_execute_every_backend_static_contract(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
-        for contract in CONTRACTS:
+        for contract in BACKEND_CONTRACTS:
             self.assertIn(f'run python3 {contract}', gates)
 
 

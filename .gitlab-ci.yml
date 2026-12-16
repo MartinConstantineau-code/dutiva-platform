@@ -66,6 +66,36 @@ adr-links:
   script:
   - dart tool/check_docs.dart --adr-links-only
 
+# The acceptance matrix is historical evidence, but its independent anchor
+# identity must not be diluted by omitted or substituted rows. These checks are
+# seconds-long Python contracts and therefore run on shared runners rather than
+# waiting for the optional local gates runner.
+acceptance-index:
+  rules: *branch-or-merge-request
+  stage: test
+  image: python:3.13.5
+  script:
+  - python3 tool/check_acceptance_index.py --matrix-only
+  - python3 tool/test_acceptance_index.py
+
+# Pure dart:io static/generated-file contracts. They are invoked directly
+# rather than through `dart run` because this image does not resolve the
+# Flutter workspace. Flutter-dependent generation checks remain in the full
+# gates on the local runner.
+dart-static-contracts:
+  rules: *branch-or-merge-request
+  stage: test
+  image: dart:3.14.3
+  script:
+  # check_pwa reads the staged PNG inventory through git.
+  - apt-get update -qq && apt-get install -y -qq git > /dev/null
+  - dart tool/check_docs.dart
+  - dart tool/gen_tokens.dart --check
+  - dart tool/gen_mira.dart --check
+  - dart tool/fr_review.dart --check
+  - dart tool/check_pwa.dart
+  - dart tool/frb_pool.dart --check
+
 # ADR-0037 fixture suites: one job per toolchain, no duplicate Node imports.
 sentinel-management-contract:
   rules: *branch-or-merge-request
@@ -433,20 +463,6 @@ backend-product-deno:
   - entrypoints=$(find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts | sort | tr '\n' ' ')
   - env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno test --allow-all --import-map=../../tool/backend-deno-imports.json --lock="../../tool/backend-deno-$PRODUCT.lock" supabase/functions/
   - env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno check --import-map=../../tool/backend-deno-imports.json --lock="../../tool/backend-deno-$PRODUCT.lock" $entrypoints
-
-# Sentinel's edge-function contracts use the function tree's own pinned Deno
-# lockfile; tier-1 probe transport regressions live there, not in the native
-# management fixtures.
-backend-sentinel-deno:
-  rules: *branch-or-merge-request
-  stage: test
-  image:
-    name: denoland/deno:2.9.9
-    entrypoint: [""]
-  script:
-  - cd backends/sentinel/supabase/functions
-  - deno task test
-  - deno task check
 
 # HR's migration archaeology and erasure invariants replay on the disposable
 # service only. The Python helper strips unavailable hosted extensions locally;
