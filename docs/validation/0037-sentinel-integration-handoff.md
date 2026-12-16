@@ -1623,6 +1623,34 @@ retirement timing, secure deployment configuration, dispatcher service
 identity, dispatch, execution, production migration and merge remain absent or
 unauthorized.
 
+### 2026-12-16 managed-function gateway-authentication configuration
+
+A new regression reproduced the deployment defect before the fix:
+`tool/sentinel_config_test.py` failed because
+`sentinel-managed-audit-export`, `sentinel-managed-enrollment-renewal` and
+`sentinel-managed-enrollment-rotation` did not have `verify_jwt = false` in
+`backends/sentinel/supabase/config.toml`; review of the same boundary then
+reproduced the missing setting for internal `sentinel-probe` as well. Supabase
+deployment reads that file; without the explicit setting, a future functions deploy could put the gateway
+JWT check in front of endpoints whose actual boundary is an internal secret or
+canonical device proof, making the non-deployed implementations unreachable in
+their intended deployment shape.
+
+The configuration now marks every in-band proof/secret-authenticated function
+`verify_jwt = false` with the reason for its own authentication boundary: all
+`sentinel-managed-*` functions, internal `sentinel-probe` and already covered
+`sentinel-bot`. The regression requires every managed function directory plus
+`sentinel-bot` and `sentinel-probe` to have that exact setting and fails stale
+managed-function entries. This does not bypass authentication: those functions
+still require their own internal secret, sweep secret or canonical device
+proof inside the function.
+
+Validation passed with the focused regression and the complete Sentinel Python
+discovery suite at `94/94`. Full `tool/gates.sh` passed. No production
+function deployment occurred; production gateway behavior, TLS/WAF/rate-budget
+policy, credential provisioning, dispatch, execution and merge remain
+unverified or unauthorized.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -1729,7 +1757,9 @@ The following are blockers, not future optional polish:
    secret checks, instance-local prefilters, database-backed distributed
    fixed-minute defensive ceilings and dedicated database principals validated
    against disposable PostgreSQL/PostgREST; enrollment, renewal and rotation
-   verify their exact canonical proofs. Before any real deployment, still
+   verify their exact canonical proofs. Source configuration now pins
+   `verify_jwt = false` for every in-band proof/secret-authenticated function,
+   but that is not deployed evidence. Before any real deployment, still
    required are verified TLS transport and deployment configuration,
    production credential provisioning/custody and a reviewed rotation
    procedure, a reviewed production edge/WAF/rate-budget policy and the

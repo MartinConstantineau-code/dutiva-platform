@@ -77,9 +77,13 @@ enrollment, enrollment renewal, administrator-authorized key rotation,
 internal command admission and device receipt evidence, plus non-deployed
 dispatcher-preflight and internal audit-export endpoints, with separate
 no-login database roles. SQL does not verify Ed25519: the proof-bearing
-endpoints validate the canonical envelopes before calling the database. The
-internal command-admission, dispatcher-preflight and audit-export endpoints
-each require their own internal caller secret or one optional previous
+endpoints validate the canonical envelopes before calling the database.
+`backends/sentinel/supabase/config.toml` pins `verify_jwt = false` for every
+in-band proof/secret-authenticated function because the internal secret,
+sweep secret or canonical device proof is the boundary; this source
+configuration is not production deployment evidence. The internal
+command-admission, dispatcher-preflight and audit-export endpoints each
+require their own internal caller secret or one optional previous
 rotation-overlap secret. The dispatcher preflight uses the isolated
 distributed dispatcher ceiling, claims or reconciles one command, validates
 the exact work package and key fingerprints, verifies its canonical

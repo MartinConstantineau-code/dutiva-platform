@@ -140,9 +140,11 @@ retry consumption in migration 0026 and the dedicated no-login
 Before any deployed enrollment endpoint or dispatch path:
 
 1. verify TLS termination/deployment configuration and the reviewed
-   production edge/WAF/rate-budget policy; the endpoints have bounded parsing,
-   instance-local prefilters and database-backed distributed fixed-minute
-   defensive ceilings, not production deployment evidence;
+   production edge/WAF/rate-budget policy. Source configuration now pins
+   `verify_jwt = false` for every in-band proof/secret-authenticated function
+   because its own secret/proof is the boundary, and the endpoints have
+   bounded parsing, instance-local prefilters and database-backed distributed fixed-minute
+   defensive ceilings; neither fact is production deployment evidence;
 2. provision production verifier JWTs/credentials and operate a reviewed
    credential-rotation procedure. The internal command, dispatcher-preflight
    and audit-export endpoints now accept the active shared secret plus one

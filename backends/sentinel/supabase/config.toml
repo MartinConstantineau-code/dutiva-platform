@@ -9,6 +9,11 @@ project_id = "jtvclevrecfdfsszodyl"
 [functions.sentinel-bot]
 verify_jwt = false
 
+# The internal probe smoke entry authenticates its in-band sweep secret
+# itself; no member JWT is part of that trust boundary.
+[functions.sentinel-probe]
+verify_jwt = false
+
 # Internal command admission authenticates its in-band service secret itself;
 # no member JWT is part of that trust boundary.
 [functions.sentinel-managed-command]
@@ -27,4 +32,20 @@ verify_jwt = false
 # Internal dispatch preflight authenticates its in-band service secret itself;
 # no member JWT is part of that trust boundary. It performs no execution.
 [functions.sentinel-managed-dispatch]
+verify_jwt = false
+
+# Enrollment renewal authenticates by the enrolled device's canonical proof of
+# possession; no member JWT is part of that boundary.
+[functions.sentinel-managed-enrollment-renewal]
+verify_jwt = false
+
+# Administrator-authorized enrollment-key rotation authenticates by canonical
+# proof under the retiring and replacement device keys; no member JWT is part
+# of that boundary.
+[functions.sentinel-managed-enrollment-rotation]
+verify_jwt = false
+
+# Internal audit export authenticates its in-band service secret itself; no
+# member JWT is part of that trust boundary. It performs no execution.
+[functions.sentinel-managed-audit-export]
 verify_jwt = false
