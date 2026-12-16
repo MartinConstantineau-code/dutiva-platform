@@ -52,6 +52,22 @@ const lines = async (res: Response) =>
     .split('\n')
     .map((l) => JSON.parse(l) as Record<string, unknown>)
 
+async function withUpstream<T>(run: () => Promise<T>): Promise<{ result: T; upstream: number; urls: string[] }> {
+  const original = globalThis.fetch
+  let upstream = 0
+  const urls: string[] = []
+  globalThis.fetch = ((input: RequestInfo | URL, _init?: RequestInit) => {
+    upstream += 1
+    urls.push(String(input))
+    return Promise.resolve(new Response(JSON.stringify({ text: 'x' }), { status: 200 }))
+  }) as typeof fetch
+  try {
+    return { result: await run(), upstream, urls }
+  } finally {
+    globalThis.fetch = original
+  }
+}
+
 describe('auth and the gates before any voice', () => {
   it('no bearer → 401; a stranger → 403; over the limit → 429', async () => {
     expect((await speak({ text: 'Hi.', format: 'parts' }, deps({}, {}))).status).not.toBe(401)
@@ -110,6 +126,9 @@ describe('the one voice, its languages only', () => {
       noUrl,
       { ...BASE_ENV, MIRA_VOICE_ID: 'June' },
       { ...BASE_ENV, MIRA_VOICE_URL: 'http://voice.example' },
+      { ...BASE_ENV, MIRA_VOICE_URL: 'https://user:pass@voice.example' },
+      { ...BASE_ENV, MIRA_VOICE_URL: 'https://voice.example/?x=1' },
+      { ...BASE_ENV, MIRA_VOICE_URL: ' https://voice.example' },
     ]) {
       const res = await speak({ text: 'Hi.', format: 'parts' }, deps({}, e))
       expect(res.status).toBe(503)
@@ -177,20 +196,6 @@ describe('transcription input is bounded before the upstream', () => {
       body,
       duplex: 'half',
     } as RequestInit)
-
-  async function withUpstream<T>(run: () => Promise<T>): Promise<{ result: T; upstream: number }> {
-    const original = globalThis.fetch
-    let upstream = 0
-    globalThis.fetch = ((_input: RequestInfo | URL, _init?: RequestInit) => {
-      upstream += 1
-      return Promise.resolve(new Response(JSON.stringify({ text: 'x' }), { status: 200 }))
-    }) as typeof fetch
-    try {
-      return { result: await run(), upstream }
-    } finally {
-      globalThis.fetch = original
-    }
-  }
 
   it('a declared over-limit body is refused before any upstream call', async () => {
     const { result: res, upstream } = await withUpstream(() =>
@@ -271,6 +276,78 @@ describe('transcription input is bounded before the upstream', () => {
       await voiceServer.shutdown()
       await upstreamServer.shutdown()
     }
+  })
+})
+
+describe('legacy speech provider transport fails closed', () => {
+  const ttsDeps = (ttsUrl = 'https://tts.example') =>
+    deps({}, { MIRA_TTS_URL: ttsUrl, MIRA_TTS_KEY: 'k' })
+
+  it('plaintext non-loopback STT and TTS URLs are unconfigured before any upstream call', async () => {
+    for (const action of ['transcribe', 'speak']) {
+      const request = action === 'transcribe'
+        ? new Request('https://fn.local/?action=transcribe&lang=en', {
+          method: 'POST',
+          headers: { authorization: 'Bearer good', 'content-type': 'audio/webm' },
+          body: 'abc',
+        })
+        : req({ text: 'Hi.', permitId: PERMIT_ID })
+      const env: Record<string, string> = action === 'transcribe'
+        ? { MIRA_STT_URL: 'http://stt.example', MIRA_STT_KEY: 'k' }
+        : { MIRA_TTS_URL: 'http://tts.example', MIRA_TTS_KEY: 'k' }
+      const { result: res, upstream } = await withUpstream(() =>
+        handleVoiceRequest(request, deps({}, env))
+      )
+      expect(res.status).toBe(503)
+      expect(await res.json()).toEqual({ error: 'cloud_off' })
+      expect(upstream).toBe(0)
+    }
+  })
+
+  it('credentials, query, fragment, malformed and whitespace-padded provider URLs refuse', async () => {
+    for (const url of [
+      'https://user:pass@tts.example',
+      'https://tts.example/?x=1',
+      'https://tts.example/#fragment',
+      ' https://tts.example',
+      'not-a-url',
+    ]) {
+      const { result: res, upstream } = await withUpstream(() =>
+        speak({ text: 'Hi.' }, ttsDeps(url))
+      )
+      expect(res.status).toBe(503)
+      expect(upstream).toBe(0)
+    }
+  })
+
+  it('status does not advertise a provider whose key is missing', async () => {
+    const res = await handleVoiceRequest(
+      req(null, 'status'),
+      deps({}, { MIRA_STT_URL: 'https://stt.example', MIRA_TTS_URL: 'https://tts.example' }),
+    )
+    expect(await res.json()).toEqual({ stt: false, tts: false, voices: {} })
+  })
+
+  it('status does not advertise an invalid provider as configured', async () => {
+    const res = await handleVoiceRequest(
+      req(null, 'status'),
+      deps({}, {
+        MIRA_STT_URL: 'http://stt.example',
+        MIRA_STT_KEY: 'k',
+        MIRA_TTS_URL: 'https://tts.example/?x=1',
+        MIRA_TTS_KEY: 'k',
+      }),
+    )
+    expect(await res.json()).toEqual({ stt: false, tts: false, voices: {} })
+  })
+
+  it('a valid HTTPS base path is normalized without losing its prefix', async () => {
+    const { result: res, upstream, urls } = await withUpstream(() =>
+      speak({ text: 'Hi.' }, ttsDeps('https://tts.example/base/'))
+    )
+    expect(res.status).toBe(200)
+    expect(upstream).toBe(1)
+    expect(urls).toEqual(['https://tts.example/base/audio/speech'])
   })
 })
 

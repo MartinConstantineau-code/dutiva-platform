@@ -107,18 +107,43 @@ export function voiceIdOk(id: string): boolean {
   return nameOk && versionOk && id.indexOf('@', at + 1) === -1
 }
 
-/** The voice server is always `https:` — `http:` only for local
-    development on `localhost` / `127.0.0.1`. Anything else is treated as
-    unconfigured (503 `cloud_off`), never fetched. */
-export function voiceUrlOk(url: string): boolean {
+function loopbackHostname(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, '')
+  if (host === 'localhost' || host === '[::1]' || host === '::1') return true
+  const parts = host.split('.')
+  return parts.length === 4 && parts.every((part) => /^\d+$/.test(part)) &&
+    Number(parts[0]) === 127 && parts.every((part) => Number(part) <= 255)
+}
+
+/** A provider base URL is HTTPS everywhere except a plaintext loopback
+    development/disposable-validation host. Credentials, query strings,
+    fragments and surrounding whitespace are configuration errors: fail
+    closed rather than silently sending member audio or text there. */
+export function providerBaseUrlOk(url: string): boolean {
+  if (!url || url.trim() !== url) return false
   let u: URL
   try {
     u = new URL(url)
   } catch {
     return false
   }
+  if (u.username || u.password || u.search || u.hash) return false
   if (u.protocol === 'https:') return true
-  return u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1')
+  return u.protocol === 'http:' && loopbackHostname(u.hostname)
+}
+
+/** The validated provider base in the exact shape endpoint paths are
+    appended to: no trailing slash, or null when it is not trustworthy. */
+export function providerBaseUrl(raw: string | undefined): string | null {
+  if (!raw || !providerBaseUrlOk(raw)) return null
+  return raw.replace(/\/+$/, '')
+}
+
+/** The voice server is always `https:` — `http:` only for local
+    development on loopback. Anything else is treated as unconfigured
+    (503 `cloud_off`), never fetched. */
+export function voiceUrlOk(url: string): boolean {
+  return providerBaseUrlOk(url)
 }
 
 /**
@@ -131,7 +156,7 @@ export function voiceUrlOk(url: string): boolean {
  * `action=status` reports it as `voices`.
  */
 export function voiceConfig(env: { get(k: string): string | undefined }): VoiceConfig | null {
-  const url = env.get('MIRA_VOICE_URL')?.trim()
+  const url = env.get('MIRA_VOICE_URL')
   const key = env.get('MIRA_VOICE_KEY')?.trim()
   const id = env.get('MIRA_VOICE_ID')?.trim()
   if (!url || !key || !id || !voiceIdOk(id) || !voiceUrlOk(url)) return null

@@ -746,3 +746,43 @@ fixture. The full Wellness backend Deno suite passes 32/32 suites (46 steps),
 and every Wellness edge entrypoint type-checks through the canonical
 `wellness-deno` contract. This does not activate a hosted speech provider and
 does not prove upstream/provider production integration.
+
+## Security repair (2026-12-16): speech-provider transport fails closed
+
+`portal-voice` previously trusted the legacy transcription and plain-speech
+provider base URLs as raw configuration. A disposable reproduction configured
+`http://stt.example` and `http://tts.example`; both routes returned
+`status=200` and made one upstream call, so a misconfigured non-loopback
+plaintext address could receive member audio or generated text. The exact-
+speech URL check also accepted credentials, query strings, fragments and
+surrounding whitespace rather than treating them as configuration errors.
+
+Provider base URLs now share one fail-closed rule: they must parse exactly,
+use HTTPS outside loopback, and carry no credentials, query string or
+fragment; plaintext HTTP is allowed only on loopback for local development
+and disposable validation. Invalid configuration is unconfigured, never
+contacted, and not advertised by `action=status`. A valid HTTPS base path
+keeps its prefix and loses only trailing slashes. The same reproduction now
+returns `status=503` with zero upstream calls for both plaintext routes.
+
+A second reproduced status defect is fixed in the same boundary: with valid
+HTTPS URLs but no keys, `action=status` returned
+`{"stt":true,"tts":true,"voices":{}}` even though both routes would refuse.
+It now reports both false unless the valid URL and its key are both present.
+
+A third consistency defect was reproduced from the pre-fix source copy:
+`mira-chat` attempted legacy permit issuance even for plaintext
+`http://tts.example` (`status=403`, `issued=1` with a synthetic null RPC
+result; a real successful RPC would have created the permit). Permit issuance
+now uses the same validated provider base as consumption and returns
+`status=503`, `issued=0` before any database issuance call.
+
+Regression evidence: `portal-voice` passes 6/6 Deno suites (21 steps),
+including plaintext non-loopback STT/TTS refusal before upstream, credential,
+query, fragment, malformed and whitespace-padded rejection, loopback
+compatibility, exact base-path normalization, honest missing-key status, and
+the exact-speech URL boundary. `mira-chat` voice-permit tests pass 3/3,
+including no issuance for the invalid legacy provider. The canonical Wellness
+backend contract passes 34/34 tests (51 steps), and every Wellness edge
+entrypoint type-checks. This does not activate a hosted speech provider and does not prove upstream/provider
+production integration.

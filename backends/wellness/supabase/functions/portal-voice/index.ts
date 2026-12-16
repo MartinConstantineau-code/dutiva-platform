@@ -13,11 +13,13 @@
  * Secrets (unset = honest 503, client falls back to Web Speech):
  *   MIRA_STT_URL / MIRA_STT_KEY / MIRA_STT_MODEL  — e.g. OpenAI whisper
  *   MIRA_TTS_URL / MIRA_TTS_KEY / MIRA_TTS_MODEL / MIRA_TTS_VOICE /
- *   MIRA_TTS_FORMAT (default mp3 — 'wav' for Ollama's speech endpoint)
+ *   MIRA_TTS_FORMAT (default mp3 — 'wav' for Ollama's speech endpoint).
+ *     Provider base URLs must be https outside loopback, with no
+ *     credentials, query string or fragment; plaintext http is loopback-only.
  *   MIRA_VOICE_URL / MIRA_VOICE_KEY / MIRA_VOICE_ID / MIRA_VOICE_LANGS
  *     — the exact-speech engine for format:"parts" (docs/wiki/Voice.md);
  *     unset = 503 cloud_off on parts only, stt/tts unchanged.
- *     MIRA_VOICE_URL must be https (http only on localhost/127.0.0.1);
+ *     MIRA_VOICE_URL follows the same provider base-URL rule;
  *     LANGS defaults to `en` — June ships English only, and a `lang`
  *     outside the configured set gets the same 503 before the stream.
  *   MIRA_VOICE_TIMEOUT_MS — per-sentence deadline, default 20000

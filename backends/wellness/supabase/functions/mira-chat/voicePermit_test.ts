@@ -144,3 +144,54 @@ Deno.test('voice_permit: an unconfigured provider fails closed before issuance',
     if (prior !== undefined) Deno.env.set('MIRA_VOICE_URL', prior)
   }
 })
+
+Deno.test('voice_permit: an invalid legacy provider URL fails closed before issuance', async () => {
+  const prior = ['MIRA_TTS_URL', 'MIRA_TTS_KEY'].map((k) => [k, Deno.env.get(k)])
+  Deno.env.set('MIRA_TTS_URL', 'http://tts.example')
+  Deno.env.set('MIRA_TTS_KEY', 'server-only')
+  let issued = 0
+  const db = {
+    from: () => memberQuery(),
+    rpc: (name: string) => {
+      if (name === 'portal_voice_issue_permit') issued++
+      return Promise.resolve({
+        data: name === 'mira_ai_access' || name === 'rate_take' ? true : null,
+        error: null,
+      })
+    },
+  }
+  const anon = {
+    auth: {
+      getUser: () =>
+        Promise.resolve({
+          data: { user: { id: 'member-1', email: 'member@example.ca' } },
+          error: null,
+        }),
+    },
+  }
+  let clients = 0
+  const makeClient = () => (++clients === 1 ? anon : db)
+  try {
+    const res = await miraChatHandler(
+      new Request('https://functions.example/mira-chat', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: 'Bearer test' },
+        body: JSON.stringify({
+          kind: 'voice_permit',
+          trustedTextId: TRUSTED_ID,
+          route: 'legacy',
+          lang: 'en',
+        }),
+      }),
+      makeClient as never,
+    )
+    assertEquals(res.status, 503)
+    assertEquals(await res.json(), { error: 'cloud_off' })
+    assertEquals(issued, 0)
+  } finally {
+    for (const [k, v] of prior) {
+      if (v === undefined) Deno.env.delete(String(k))
+      else Deno.env.set(String(k), String(v))
+    }
+  }
+})

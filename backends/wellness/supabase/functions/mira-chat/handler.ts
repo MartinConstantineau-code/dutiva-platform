@@ -51,6 +51,7 @@ import {
 } from '../_shared/voicePermits.ts'
 import {
   maxSentences,
+  providerBaseUrl,
   sentenceTimeoutMs,
   totalTimeoutMs,
   voiceConfig,
@@ -146,7 +147,7 @@ function voiceIssueConfig(route: unknown, lang: 'en' | 'fr'): VoiceIssueConfig {
     }
   }
   if (route === 'legacy') {
-    const url = Deno.env.get('MIRA_TTS_URL')
+    const url = providerBaseUrl(Deno.env.get('MIRA_TTS_URL'))
     const key = Deno.env.get('MIRA_TTS_KEY')
     if (!url || !key) return { error: json({ error: 'cloud_off' }, 503) }
     const voice = Deno.env.get('MIRA_TTS_VOICE') ?? 'alloy'

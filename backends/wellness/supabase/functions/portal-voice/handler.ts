@@ -17,6 +17,7 @@ import {
 } from '../_shared/voicePermits.ts'
 import {
   maxSentences,
+  providerBaseUrl,
   sentenceTimeoutMs,
   statusVoices,
   totalTimeoutMs,
@@ -139,21 +140,21 @@ export async function handleVoiceRequest(req: Request, deps: VoiceDeps): Promise
 
   const url = new URL(req.url)
   const action = url.searchParams.get('action') ?? 'status'
+  const STT_URL = providerBaseUrl(deps.env.get('MIRA_STT_URL'))
+  const TTS_URL = providerBaseUrl(deps.env.get('MIRA_TTS_URL'))
+  const STT_KEY = deps.env.get('MIRA_STT_KEY')
+  const TTS_KEY = deps.env.get('MIRA_TTS_KEY')
 
   if (action === 'status') {
     return json({
-      stt: !!deps.env.get('MIRA_STT_URL'),
-      tts: !!deps.env.get('MIRA_TTS_URL'),
+      stt: !!(STT_URL && STT_KEY),
+      tts: !!(TTS_URL && TTS_KEY),
       voices: statusVoices(voiceConfig(deps.env)),
     })
   }
   if (!(await deps.allow(user.id))) return json(RATE_LIMITED, 429)
 
-  const STT_URL = deps.env.get('MIRA_STT_URL')
-  const STT_KEY = deps.env.get('MIRA_STT_KEY')
   const STT_MODEL = deps.env.get('MIRA_STT_MODEL') ?? 'whisper-1'
-  const TTS_URL = deps.env.get('MIRA_TTS_URL')
-  const TTS_KEY = deps.env.get('MIRA_TTS_KEY')
   const TTS_MODEL = deps.env.get('MIRA_TTS_MODEL') ?? 'tts-1'
   const TTS_VOICE = deps.env.get('MIRA_TTS_VOICE') ?? 'alloy'
   // Ollama's speech endpoint emits WAV; OpenAI-compatible hosts take mp3.

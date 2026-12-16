@@ -34,6 +34,16 @@ a missing or false length cannot bypass it. Larger input is refused with
 edge-function memory/cost boundary, not the product's recording-length
 policy; a dictated phrase is far shorter.
 
+Every `portal-voice` provider base URL — transcription, legacy speech and
+the exact-speech engine — must parse exactly, use HTTPS outside loopback,
+and carry no credentials, query string or fragment. Plaintext HTTP is
+accepted only on loopback for local development and disposable validation.
+An invalid base URL is treated as unconfigured, is not advertised by
+`action=status`, and is never contacted. Status likewise does not
+advertise transcription or legacy speech without its configured key. Permit
+issuance uses the same validated provider configuration as consumption, so
+an unusable provider produces no permit.
+
 Speaking follows [ADR-0004](../adr/0004-voice-sources.md) (proposed).
 Wellness reports facts for the call's language (`SpeakFacts`, built in
 `Speech`: the recorded pack's voice when the pack has the language, the
