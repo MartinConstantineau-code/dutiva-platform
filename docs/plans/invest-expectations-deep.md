@@ -1,8 +1,8 @@
 # Plan: deep Invest expectation engine
 
-**Status:** active canonical research plan (2026-12-16). Input expansion, the first reverse-implied shadow model, conservative business-shape exclusions, citation-checked deterministic evidence atoms, versioned research snapshots, a shadow outcome harness, and a narrow SEC official-guidance extraction slice are implemented for internal research review only. The shallow first-pass heuristic in [the port plan](invest-expectations.md) remains the only active expectation assessment in call gates; the shadow model, snapshots, outcomes and guidance atoms have no call effect.
+**Status:** active canonical research plan (2026-12-16). Input expansion, the first reverse-implied shadow model, conservative business-shape exclusions, citation-checked deterministic evidence atoms, versioned research snapshots, a shadow outcome harness, and narrow SEC/GlobeNewswire official-guidance extraction slices are implemented for internal research review only. The shallow first-pass heuristic in [the port plan](invest-expectations.md) remains the only active expectation assessment in call gates; the shadow model, snapshots, outcomes and guidance atoms have no call effect.
 
-This canonical implementation stores shared market/research rows only. Guidance extraction currently covers US-reporting companies through official SEC EDGAR 8-K exhibits; Canadian issuer guidance ingestion remains an open decision. Extraction is model-proposed but deterministically citation/shape/excerpt validated before use.
+This canonical implementation stores shared market/research rows only. Guidance extraction currently covers US-reporting companies through official SEC EDGAR 8-K exhibits and Canadian-listed companies through bounded GlobeNewswire release lookup. Canadian rows require exact ticker metadata, an issuer-name match, a recent dated release, and explicit numeric operating guidance; otherwise no row exists. Extraction is model-proposed but deterministically citation/shape/excerpt validated before use.
 
 ## Purpose
 
@@ -178,7 +178,7 @@ invest_expectation_snapshots (
 
 This table is shared market/research data, contains no holder-private notes or positions, and is written only by the service role. User-specific synthesis stays in user-scoped tables or review payloads. Every numeric object carries units and provenance so older rows remain interpretable. Inputs are whitelisted scrape-owned market fields rather than a blind copy of `fundamentals`; the first write for a key wins, and duplicate sweeps do not rewrite that day/model snapshot.
 
-`invest_expectation_outcomes` measures each frozen snapshot at 1, 3, 6 and 12 months against the fixed calibration benchmark `XEQT.TO`. It stores raw symbol and benchmark returns plus excess return, bucketed later by shallow gap and confidence. This is a calibration harness only: it does not score evidence, compute a deep gap, or alter calls. Version 1 compares percentage returns in each instrument’s quote currency and does not FX-normalize them; that limitation is acceptable for shadow measurement but must be resolved or explicitly weighted before any activation decision. Guidance atoms validated in weekly idea review currently persist in the user-scoped review payload with their citations; shared guidance-document persistence is later work.
+`invest_expectation_outcomes` measures each frozen snapshot at 1, 3, 6 and 12 months against the fixed calibration benchmark `XEQT.TO`. It stores raw symbol and benchmark returns plus excess return, bucketed later by shallow gap and confidence. This is a calibration harness only: it does not score evidence, compute a deep gap, or alter calls. Version 1 also stores the quote currency, dated FX endpoints, CAD-normalized symbol return, and CAD-normalized excess return when a dated Yahoo FX series is available; missing history leaves the normalized fields empty rather than substituting a current rate. Guidance atoms validated in weekly idea review currently persist in the user-scoped review payload with their citations; shared guidance-document persistence is later work.
 
 The assessment itself carries `modelVersion`. Any threshold, weight, formula, or normalization change requires a new version; history is never silently rewritten.
 
@@ -239,7 +239,7 @@ The initial activation bar is directional evidence across enough independent epi
 | 2 — input expansion         | Parse verified cash-flow, history, revision-count, estimate-range fields with units/provenance      | Active data collection; no scoring or call effect |
 | 3 — reverse-implied shadow  | Deterministic owner-cash-flow requirement for supported companies                                   | Active internal shadow review; no call effect     |
 | 4 — persistence/calibration | Versioned expectation snapshots and benchmark outcome measurement                               | Implemented research-only shadow                  |
-| 5 — evidence atoms          | Official guidance/history extraction with citations and validation                                  | Narrow SEC 8-K guidance slice implemented research-only; broader ingestion pending |
+| 5 — evidence atoms          | Official guidance/history extraction with citations and validation                                  | Narrow US SEC and Canadian GlobeNewswire slices implemented research-only; broader ingestion pending |
 | 6 — business-shape models   | Initial exclusions active; banks, REITs, cyclicals, milestone companies and ETFs separately modeled | Phased                                            |
 | 7 — activation              | High-confidence gaps affect sizing/gates only after measured benefit                                | Requires a new D44 decision update                |
 
@@ -258,6 +258,5 @@ The initial activation bar is directional evidence across enough independent epi
 
 1. Whether the discount-rate assumption is a fixed product constant, a Charter-level hurdle, or a sensitivity-only range.
 2. Which licensed or authoritative data source can supply sector/industry estimates and longer-horizon consensus consistently.
-3. How official guidance should be ingested for Canadian issuers as well as US issuers.
-4. How much company-specific evidence must be quantitative before it can affect the numeric gap.
-5. Whether holders can inspect and override assumptions locally for research, without changing the shared calibrated assessment.
+3. How much company-specific evidence must be quantitative before it can affect the numeric gap.
+4. Whether holders can inspect and override assumptions locally for research, without changing the shared calibrated assessment.

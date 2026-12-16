@@ -107,11 +107,16 @@ Deno.test("expectation outcome measures raw and benchmark-adjusted returns", () 
     closingMark: 110,
     benchmarkIssuedMark: 200,
     benchmarkClosingMark: 204,
+    fxIssuedRate: 1.25,
+    fxClosingRate: 1.5,
     now,
   });
   assertEquals(row?.symbol_return_pct, 10);
   assertEquals(row?.benchmark_return_pct, 2);
   assertEquals(row?.excess_vs_benchmark_pct, 8);
+  assertEquals(row?.fx_adjusted_symbol_return_pct, 32);
+  assertEquals(row?.fx_adjusted_excess_vs_benchmark_pct, 30);
+  assertEquals(row?.symbol_currency, "USD");
   assertEquals(row?.benchmark_symbol, EXPECTATION_CALIBRATION_BENCHMARK);
   assertEquals(
     row?.expectation_gap,
@@ -135,6 +140,8 @@ Deno.test("calibration summary buckets outcomes without activating a gate", () =
       symbol_return_pct: 10,
       benchmark_return_pct: 2,
       excess_vs_benchmark_pct: 8,
+      fx_adjusted_symbol_return_pct: 12,
+      fx_adjusted_excess_vs_benchmark_pct: 10,
     },
     {
       horizon_months: 1,
@@ -143,6 +150,8 @@ Deno.test("calibration summary buckets outcomes without activating a gate", () =
       symbol_return_pct: 4,
       benchmark_return_pct: 2,
       excess_vs_benchmark_pct: 2,
+      fx_adjusted_symbol_return_pct: 4,
+      fx_adjusted_excess_vs_benchmark_pct: 2,
     },
     {
       horizon_months: 1,
@@ -151,6 +160,8 @@ Deno.test("calibration summary buckets outcomes without activating a gate", () =
       symbol_return_pct: -5,
       benchmark_return_pct: 1,
       excess_vs_benchmark_pct: -6,
+      fx_adjusted_symbol_return_pct: -5,
+      fx_adjusted_excess_vs_benchmark_pct: -6,
     },
   ];
   const summary = summarizeExpectationOutcomes(rows);
@@ -159,4 +170,7 @@ Deno.test("calibration summary buckets outcomes without activating a gate", () =
   assertEquals(favorable?.count, 2);
   assertEquals(favorable?.meanSymbolReturnPct, 7);
   assertEquals(favorable?.meanExcessVsBenchmarkPct, 5);
+  assertEquals(favorable?.fxAdjustedCount, 2);
+  assertEquals(favorable?.meanFxAdjustedSymbolReturnPct, 8);
+  assertEquals(favorable?.meanFxAdjustedExcessVsBenchmarkPct, 6);
 });

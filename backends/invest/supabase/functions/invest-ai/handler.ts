@@ -131,6 +131,7 @@ import {
 } from "../../../src/data/evidenceAtoms.ts";
 import { normalizeGuidanceAtoms } from "../../../src/data/guidance.ts";
 import { fetchEquityExpectations } from "../_shared/market.ts";
+import { fetchCanadianGuidanceDocument } from "../_shared/canadianGuidance.ts";
 import { fetchSecGuidanceDocument } from "../_shared/secGuidance.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { GENAI_OFF } from "../../../src/data/genai.ts";
@@ -3161,17 +3162,20 @@ async function weeklyIdeas(
   const { data: estimateRows } = estimateSymbols.length
     ? await sb
         .from("invest_market_snapshots")
-        .select("asset_class,symbol,fundamentals")
+        .select("asset_class,symbol,quote_name,fundamentals")
         .eq("source", "feed")
         .eq("asset_class", "equity")
         .in("symbol", estimateSymbols)
     : { data: [] };
   const useThemes = themeState.themes;
+  const quoteNames = new Map<string, string>();
   const expectationsByKey = new Map<string, Record<string, unknown>>();
   for (const row of estimateRows ?? []) {
     const assetClass = String(row.asset_class ?? "");
     const symbol = String(row.symbol ?? "").toUpperCase();
     if (!assetClass || !TICKER.test(symbol)) continue;
+    const quoteName = String(row.quote_name ?? "").trim();
+    if (quoteName) quoteNames.set(symbol, quoteName);
     const fundamentals =
       row.fundamentals && typeof row.fundamentals === "object"
         ? (row.fundamentals as Record<string, unknown>)
@@ -3230,7 +3234,11 @@ async function weeklyIdeas(
   ].filter((symbol, index, all) => TICKER.test(symbol) && all.indexOf(symbol) === index);
   const guidanceRows = (
     await Promise.all(
-      guidanceCandidates.slice(0, 3).map((symbol) => fetchSecGuidanceDocument(symbol)),
+      guidanceCandidates.slice(0, 3).map((symbol) =>
+        symbol.endsWith(".TO") || symbol.endsWith(".V")
+          ? fetchCanadianGuidanceDocument(symbol, quoteNames.get(symbol))
+          : fetchSecGuidanceDocument(symbol)
+      ),
     )
   )
     .filter((row): row is NonNullable<typeof row> => row !== null)
@@ -3243,7 +3251,7 @@ async function weeklyIdeas(
     url: n.url,
     publishedAt: n.published_at,
   }));
-  const system = `You research investment ideas for the holder's own internal book. Reply JSON only: an array of at most 3 ideas. Each object: {"symbol":"TICKER","assetClass":"equity|etf|crypto|bond|other","theme":"English theme","themeFr":"thème français","case":"English case with citations","caseFr":"French case with citations","proveWrong":"what would prove it wrong","proveWrongFr":"ce qui le réfuterait","betKind":"compounder|index|cyclical|priced_for_perfection|cash_option|crypto_network|milestone","citations":["news:1"],"guidanceAtoms":[{"kind":"guidance","metric":"revenue_growth|eps_growth|owner_cash_flow_growth|margin|cash_conversion|milestone","horizonYears":1,"direction":"supports|contradicts|neutral","value":null,"unit":"pct","range":{"low":0,"base":0,"high":0},"asOf":"ISO date","sourceIds":["guidance:SYMBOL:ACCESSION"],"independence":"company","confidence":"low|medium|high"}]}. Rules: never set a price, target, size, account, or a buy/sell instruction; every material claim needs a citation id from the supplied sources; cite only supplied news, expectations, or guidance ids; no markdown. When an expectations row is supplied for the symbol, the case must explain what the market appears to expect, what evidence supports or contradicts it, and what must happen beyond that priced-in case; never contradict its deterministic expectationGap. When implied* fields are supplied, treat them only as a rough translation of price into required owner-cash-flow growth under the stated assumptions — never as fair value, a target, evidence, or a verdict — never contradict the deterministic impliedBusinessShape or unsupported status, never invent a missing sector or industry, and never compare required owner-cash-flow growth directly with revenue or EPS growth without naming the different metrics. Treat evidenceAtoms as dated, cited input facts only — never as a computed deep expectation gap, never as proof that the price-implied requirement is met, and never treat revenue, EPS, margin or cash-conversion atoms as owner-cash-flow evidence. guidanceAtoms are optional model-proposed atoms, only for explicit forward-looking company statements in supplied SEC guidance rows: copy only numbers and horizons stated there, use independence company, cite the guidance row id, omit the array when no exact guidance is present, and never infer guidance from realized results, analyst estimates, news commentary, or forward-looking-risk boilerplate. When no row exists, say estimates are missing rather than inferring valuation.`;
+  const system = `You research investment ideas for the holder's own internal book. Reply JSON only: an array of at most 3 ideas. Each object: {"symbol":"TICKER","assetClass":"equity|etf|crypto|bond|other","theme":"English theme","themeFr":"thème français","case":"English case with citations","caseFr":"French case with citations","proveWrong":"what would prove it wrong","proveWrongFr":"ce qui le réfuterait","betKind":"compounder|index|cyclical|priced_for_perfection|cash_option|crypto_network|milestone","citations":["news:1"],"guidanceAtoms":[{"kind":"guidance","metric":"revenue_growth|eps_growth|owner_cash_flow_growth|margin|cash_conversion|milestone","horizonYears":1,"direction":"supports|contradicts|neutral","value":null,"unit":"pct","range":{"low":0,"base":0,"high":0},"asOf":"ISO date","sourceIds":["guidance:SYMBOL:ACCESSION"],"independence":"company","confidence":"low|medium|high"}]}. Rules: never set a price, target, size, account, or a buy/sell instruction; every material claim needs a citation id from the supplied sources; cite only supplied news, expectations, or guidance ids; no markdown. When an expectations row is supplied for the symbol, the case must explain what the market appears to expect, what evidence supports or contradicts it, and what must happen beyond that priced-in case; never contradict its deterministic expectationGap. When implied* fields are supplied, treat them only as a rough translation of price into required owner-cash-flow growth under the stated assumptions — never as fair value, a target, evidence, or a verdict — never contradict the deterministic impliedBusinessShape or unsupported status, never invent a missing sector or industry, and never compare required owner-cash-flow growth directly with revenue or EPS growth without naming the different metrics. Treat evidenceAtoms as dated, cited input facts only — never as a computed deep expectation gap, never as proof that the price-implied requirement is met, and never treat revenue, EPS, margin or cash-conversion atoms as owner-cash-flow evidence. guidanceAtoms are optional model-proposed atoms, only for explicit forward-looking company statements in supplied official guidance rows: copy only numbers and horizons stated there, use independence company, cite the guidance row id, omit the array when no exact guidance is present, and never infer guidance from realized results, analyst estimates, news commentary, or forward-looking-risk boilerplate. When no row exists, say estimates are missing rather than inferring valuation.`;
   const user = JSON.stringify({
     themes: useThemes,
     alreadyWatching: (watch ?? []).map((w) => `${w.asset_class}:${w.symbol}`),

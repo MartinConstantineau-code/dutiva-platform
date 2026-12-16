@@ -7,12 +7,14 @@
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import {
   EXPECTATION_CALIBRATION_BENCHMARK,
+  EXPECTATION_CALIBRATION_CURRENCY,
   EXPECTATION_OUTCOME_HORIZONS,
   expectationHorizonDue,
   type ExpectationOutcomeDbRow,
   expectationOutcomeRow,
   type ExpectationSnapshotDbRow,
 } from "../../../src/data/expectationSnapshots.ts";
+import { type DailyClose, fetchQuote } from "./market.ts";
 
 const num = (v: unknown): number | null => {
   const n = Number(v);
@@ -53,6 +55,63 @@ async function benchmarkIssuedMarks(
     if (close !== null) marks.set(date, close);
   }
   return { marks, failed };
+}
+
+function inputCurrency(inputs: Record<string, unknown>): string | null {
+  const raw = inputs.currency ?? inputs.quoteCurrency;
+  const text = typeof raw === "string" ? raw.trim().toUpperCase() : "";
+  return /^[A-Z]{3}$/.test(text) ? text : null;
+}
+
+function closeOnOrBefore(
+  history: DailyClose[] | undefined,
+  date: string,
+): number | null {
+  let out: number | null = null;
+  for (const row of history ?? []) {
+    if (row.date > date) break;
+    const close = num(row.close);
+    if (close !== null) out = close;
+  }
+  return out;
+}
+
+interface CalibrationFxSeries {
+  current: number | null;
+  history?: DailyClose[];
+}
+
+async function fetchCalibrationFxSeries(
+  currencies: string[],
+): Promise<{ series: Map<string, CalibrationFxSeries>; failed: boolean }> {
+  const entries = await Promise.all(
+    currencies.slice(0, 8).map(async (currency) => {
+      const quote = await fetchQuote(
+        `${currency}${EXPECTATION_CALIBRATION_CURRENCY}=X`,
+        "other" as never,
+        "2y",
+      ).catch(() => null);
+      return [
+        currency,
+        quote
+          ? {
+            current: num(quote.price) ??
+              closeOnOrBefore(quote.history, "9999-12-31"),
+            history: quote.history,
+          }
+          : null,
+      ] as const;
+    }),
+  );
+  return {
+    series: new Map(
+      entries.flatMap(([currency, series]) =>
+        series ? [[currency, series] as const] : []
+      ),
+    ),
+    failed: entries.some(([, series]) => series === null) ||
+      currencies.length > 8,
+  };
 }
 
 /** Measure due snapshots at 1/3/6/12 months. Rows are shared and keyed by
@@ -145,8 +204,33 @@ export async function expectationOutcomesPass(
     warnings.push("expectation_outcomes_benchmark_history_failed");
   }
 
+  const currencies = [
+    ...new Set(
+      pendingRows
+        .map((row) => inputCurrency(row.inputs))
+        .filter((currency): currency is string =>
+          currency !== null && currency !== EXPECTATION_CALIBRATION_CURRENCY
+        ),
+    ),
+  ];
+  const fx = await fetchCalibrationFxSeries(currencies).catch(() => ({
+    series: new Map<string, CalibrationFxSeries>(),
+    failed: true,
+  }));
+  if (fx.failed) warnings.push("expectation_outcomes_fx_failed");
+
   const outcomes: ExpectationOutcomeDbRow[] = [];
   for (const snapshot of pendingRows) {
+    const currency = inputCurrency(snapshot.inputs);
+    const fxSeries = currency === null ? undefined : fx.series.get(currency);
+    const fxIssuedRate =
+      currency === null || currency === EXPECTATION_CALIBRATION_CURRENCY
+        ? null
+        : closeOnOrBefore(fxSeries?.history, snapshot.as_of);
+    const fxClosingRate =
+      currency === null || currency === EXPECTATION_CALIBRATION_CURRENCY
+        ? null
+        : fxSeries?.current ?? null;
     const closing = closingMarks.get(
       `${snapshot.asset_class}:${snapshot.symbol}`,
     );
@@ -159,6 +243,8 @@ export async function expectationOutcomesPass(
         closingMark: closing,
         benchmarkIssuedMark: issued.marks.get(snapshot.as_of) ?? null,
         benchmarkClosingMark: benchmarkClosing,
+        fxIssuedRate,
+        fxClosingRate,
         now,
       });
       if (shaped) outcomes.push(shaped);

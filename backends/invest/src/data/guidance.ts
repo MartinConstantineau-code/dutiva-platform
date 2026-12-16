@@ -53,7 +53,7 @@ function sentences(text: string): string[] {
 }
 
 const GUIDANCE_WORDS =
-  /\b(?:we\s+(?:now\s+)?expect|expects?|anticipates?|forecast(?:s|ing)?|target(?:ing|s)?|projects?|guidance\s+(?:of|for|now|is|calls?)|outlook\s+(?:of|for|is|calls?))\b/i;
+  /\b(?:we\s+(?:now\s+)?expect|expects?|anticipates?|forecast(?:s|ing)?|projects?|targets?\s+(?:revenue|sales|eps|earnings|margin|cash\s+flow)|guidance\s+(?:of|for|now|is|calls?)|outlook\s+(?:of|for|is|calls?))\b/i;
 const OPERATING_METRIC_WORDS =
   /\b(?:revenue|sales|eps|earnings\s+per\s+share|margin|cash\s+flow|capex|capital\s+expenditures?|backlog|bookings|growth)\b/i;
 const NUMERIC_GUIDANCE =

@@ -5,6 +5,12 @@ import {
   normalizeGuidanceAtoms,
 } from "../../../src/data/guidance.ts";
 import { secDocumentCandidates } from "./secGuidance.ts";
+import {
+  articleMatchesTicker,
+  canadianBaseSymbol,
+  globeNewswireSearchResults,
+  issuerNameMatches,
+} from "./canadianGuidance.ts";
 
 const now = new Date("2026-12-15T12:00:00Z");
 
@@ -115,5 +121,38 @@ Deno.test("guidance atom ranges are accepted when every endpoint is in the excer
   assertEquals(
     normalizeGuidanceAtoms([atom], ["guidance:MSFT:1"], source, now).length,
     1,
+  );
+});
+
+Deno.test("GlobeNewswire search parsing extracts only result cards", () => {
+  const html =
+    `<ul><li class="row"><div class="date-source"><span>Oct 06, 2025</span></div>
+    <div class="mainLink"><a href="/news-release/2025/10/06/3162108/0/en/example.html">Primaris REIT raises guidance</a></div></li>
+    <li class="row"><div class="mainLink"><a href="/noise">Noise without date</a></div></li></ul>`;
+  const rows = globeNewswireSearchResults(html);
+  assertEquals(rows.length, 1);
+  assertEquals(rows[0]?.title, "Primaris REIT raises guidance");
+  assertEquals(
+    rows[0]?.url,
+    "https://rss.globenewswire.com/news-release/2025/10/06/3162108/0/en/example.html",
+  );
+});
+
+Deno.test("Canadian guidance matching requires exact normalized ticker and issuer source", () => {
+  assertEquals(canadianBaseSymbol("PMZ-UN.TO"), "PMZ-UN");
+  assertEquals(canadianBaseSymbol("AAPL"), null);
+  const html = '<meta name="ticker" content="TSX:PMZ.UN,TSX:PMZ-UN" />';
+  assertEquals(articleMatchesTicker(html, "PMZ-UN"), true);
+  assertEquals(articleMatchesTicker(html, "PMZ"), false);
+  assertEquals(
+    issuerNameMatches(
+      "Primaris Real Estate Investment Trust",
+      "Primaris REIT",
+    ),
+    true,
+  );
+  assertEquals(
+    issuerNameMatches("Hagens Berman Sobol Shapiro LLP", "Primaris REIT"),
+    false,
   );
 });

@@ -18,6 +18,7 @@ import {
 
 export const EXPECTATION_SNAPSHOT_VERSION = "expectation_research_v1" as const;
 export const EXPECTATION_CALIBRATION_BENCHMARK = "XEQT.TO" as const;
+export const EXPECTATION_CALIBRATION_CURRENCY = "CAD" as const;
 export const EXPECTATION_OUTCOME_HORIZONS = [1, 3, 6, 12] as const;
 
 const HORIZON_DAYS: Record<number, number> = { 1: 30, 3: 91, 6: 182, 12: 365 };
@@ -207,15 +208,23 @@ export interface ExpectationOutcomeDbRow {
   closing_mark: number;
   benchmark_issued_mark: number | null;
   benchmark_closing_mark: number | null;
+  symbol_currency: string | null;
+  benchmark_currency: string | null;
+  fx_issued_rate: number | null;
+  fx_closing_rate: number | null;
   symbol_return_pct: number | null;
   benchmark_return_pct: number | null;
   excess_vs_benchmark_pct: number | null;
+  fx_adjusted_symbol_return_pct: number | null;
+  fx_adjusted_excess_vs_benchmark_pct: number | null;
   measured_at: string;
 }
 
-/** Measure raw symbol and benchmark returns from a frozen snapshot. The gap
-    is a bucket label, not a directional trade: favorable and fragile outcomes
-    keep the same raw excess-return units so calibration can test monotonicity. */
+/** Measure raw and CAD-normalized symbol returns plus benchmark returns from
+    a frozen snapshot. The gap is a bucket label, not a directional trade:
+    favorable and fragile outcomes keep the same return units so calibration
+    can test monotonicity. Missing dated FX inputs leave normalized fields
+    empty; a current spot rate is never substituted for history. */
 export function expectationOutcomeRow(args: {
   snapshot: Pick<
     ExpectationSnapshotDbRow,
@@ -231,6 +240,8 @@ export function expectationOutcomeRow(args: {
   closingMark: unknown;
   benchmarkIssuedMark: unknown;
   benchmarkClosingMark: unknown;
+  fxIssuedRate?: unknown;
+  fxClosingRate?: unknown;
   now?: Date;
 }): ExpectationOutcomeDbRow | null {
   if (
@@ -244,6 +255,21 @@ export function expectationOutcomeRow(args: {
   const symbolReturn = pct(closing, issued);
   const benchmarkReturn = benchmarkIssued !== null && benchmarkClosing !== null
     ? pct(benchmarkClosing, benchmarkIssued)
+    : null;
+  const rawCurrency = args.snapshot.inputs.currency ??
+    args.snapshot.inputs.quoteCurrency;
+  const currencyText = typeof rawCurrency === "string"
+    ? rawCurrency.trim().toUpperCase()
+    : "";
+  const symbolCurrency = /^[A-Z]{3}$/.test(currencyText) ? currencyText : null;
+  const fxIssued = positive(args.fxIssuedRate);
+  const fxClosing = positive(args.fxClosingRate);
+  const fxAdjustedSymbolReturn = symbolCurrency === null
+    ? null
+    : symbolCurrency === EXPECTATION_CALIBRATION_CURRENCY
+    ? symbolReturn
+    : fxIssued !== null && fxClosing !== null
+    ? pct(closing * fxClosing, issued * fxIssued)
     : null;
   const shallow = args.snapshot.assessment.shallow &&
       typeof args.snapshot.assessment.shallow === "object"
@@ -279,11 +305,24 @@ export function expectationOutcomeRow(args: {
     closing_mark: closing,
     benchmark_issued_mark: benchmarkIssued,
     benchmark_closing_mark: benchmarkClosing,
+    symbol_currency: symbolCurrency,
+    benchmark_currency: EXPECTATION_CALIBRATION_CURRENCY,
+    fx_issued_rate: symbolCurrency === EXPECTATION_CALIBRATION_CURRENCY
+      ? 1
+      : fxIssued,
+    fx_closing_rate: symbolCurrency === EXPECTATION_CALIBRATION_CURRENCY
+      ? 1
+      : fxClosing,
     symbol_return_pct: symbolReturn,
     benchmark_return_pct: benchmarkReturn,
     excess_vs_benchmark_pct: benchmarkReturn === null
       ? null
       : symbolReturn - benchmarkReturn,
+    fx_adjusted_symbol_return_pct: fxAdjustedSymbolReturn,
+    fx_adjusted_excess_vs_benchmark_pct:
+      benchmarkReturn === null || fxAdjustedSymbolReturn === null
+        ? null
+        : fxAdjustedSymbolReturn - benchmarkReturn,
     measured_at: (args.now ?? new Date()).toISOString(),
   };
 }
@@ -297,6 +336,9 @@ export interface ExpectationCalibrationBucket {
   meanSymbolReturnPct: number | null;
   meanBenchmarkReturnPct: number | null;
   meanExcessVsBenchmarkPct: number | null;
+  fxAdjustedCount: number;
+  meanFxAdjustedSymbolReturnPct: number | null;
+  meanFxAdjustedExcessVsBenchmarkPct: number | null;
 }
 
 const meanOrNull = (xs: number[]): number | null =>
@@ -316,6 +358,8 @@ export function summarizeExpectationOutcomes(
     | "symbol_return_pct"
     | "benchmark_return_pct"
     | "excess_vs_benchmark_pct"
+    | "fx_adjusted_symbol_return_pct"
+    | "fx_adjusted_excess_vs_benchmark_pct"
   >[],
 ): ExpectationCalibrationBucket[] {
   const groups = new Map<string, typeof rows>();
@@ -328,6 +372,9 @@ export function summarizeExpectationOutcomes(
     const [horizon, gap, confidence] = key.split(":");
     const benchmarked = group.filter((row) =>
       row.excess_vs_benchmark_pct !== null
+    );
+    const fxAdjusted = group.filter((row) =>
+      row.fx_adjusted_excess_vs_benchmark_pct !== null
     );
     return {
       horizonMonths: Number(horizon),
@@ -353,6 +400,21 @@ export function summarizeExpectationOutcomes(
         benchmarked.flatMap((row) =>
           typeof row.excess_vs_benchmark_pct === "number"
             ? [row.excess_vs_benchmark_pct]
+            : []
+        ),
+      ),
+      fxAdjustedCount: fxAdjusted.length,
+      meanFxAdjustedSymbolReturnPct: meanOrNull(
+        fxAdjusted.flatMap((row) =>
+          typeof row.fx_adjusted_symbol_return_pct === "number"
+            ? [row.fx_adjusted_symbol_return_pct]
+            : []
+        ),
+      ),
+      meanFxAdjustedExcessVsBenchmarkPct: meanOrNull(
+        fxAdjusted.flatMap((row) =>
+          typeof row.fx_adjusted_excess_vs_benchmark_pct === "number"
+            ? [row.fx_adjusted_excess_vs_benchmark_pct]
             : []
         ),
       ),
