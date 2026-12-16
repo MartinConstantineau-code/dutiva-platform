@@ -4,6 +4,7 @@
  * engine) — `index.ts` wires the real ones from env and Supabase
  * clients. No Deno or npm imports here on purpose.
  */
+import { declaredOver, readJsonObjectAtMost, readStreamAtMost } from '../_shared/httpBody.ts'
 import { RATE_LIMITED } from '../_shared/rateLimit.ts'
 import {
   sha256Hex,
@@ -76,38 +77,6 @@ export const SPEAK_REQUEST_LIMIT = 16 * 1024
 /** Transcription JSON is text-only metadata; one MiB is a generous outer
     memory bound for a response whose useful payload is one transcript. */
 export const TRANSCRIPTION_RESPONSE_LIMIT = 1024 * 1024
-
-async function readStreamAtMost(
-  body: ReadableStream<Uint8Array> | null,
-  max: number,
-): Promise<Uint8Array<ArrayBuffer> | null> {
-  if (!body) return new Uint8Array(new ArrayBuffer(0))
-  const reader = body.getReader()
-  const chunks: Uint8Array<ArrayBufferLike>[] = []
-  let total = 0
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    total += value.byteLength
-    if (total > max) {
-      await reader.cancel().catch(() => {})
-      return null
-    }
-    chunks.push(value)
-  }
-  const out = new Uint8Array(total)
-  let offset = 0
-  for (const chunk of chunks) {
-    out.set(chunk, offset)
-    offset += chunk.byteLength
-  }
-  return out
-}
-
-function declaredOver(headers: Headers, max: number): boolean {
-  const declared = headers.get('content-length')
-  return declared !== null && /^\d+$/.test(declared) && Number(declared) > max
-}
 
 function audioTooLarge() {
   return json({ error: 'audio_too_large' }, 413)
@@ -218,15 +187,8 @@ export async function handleVoiceRequest(req: Request, deps: VoiceDeps): Promise
   }
 
   if (action === 'speak') {
-    if (declaredOver(req.headers, SPEAK_REQUEST_LIMIT)) return requestTooLarge()
-    const requestBytes = await readStreamAtMost(req.body, SPEAK_REQUEST_LIMIT)
-    if (requestBytes === null) return requestTooLarge()
-    let parsed: unknown = {}
-    try {
-      parsed = JSON.parse(new TextDecoder().decode(requestBytes))
-    } catch {
-      parsed = {}
-    }
+    const parsed = await readJsonObjectAtMost(req, SPEAK_REQUEST_LIMIT)
+    if (parsed === null) return requestTooLarge()
     const body = parsed as {
       text?: string
       lang?: string

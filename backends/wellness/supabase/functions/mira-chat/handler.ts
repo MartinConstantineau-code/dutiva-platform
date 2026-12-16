@@ -42,6 +42,7 @@ import { turnNote, turnRoutes } from './turn.ts'
 import { checkinReflectionAsk, checkinReflectionBody } from './reflection.ts'
 import type { ReflectionCheckin } from './reflection.ts'
 import { executeTool, OUTSIDE_CANADA_TOOLS, TOOL_DEFS } from './tools.ts'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { allow, LIMITS, RATE_LIMITED } from '../_shared/rateLimit.ts'
 import {
   legacyProviderConfig,
@@ -81,6 +82,12 @@ const json = (body: unknown, status = 200) =>
 const HISTORY_MSG_CHARS = 1500
 // Client-built context (glance numbers, device record) — data, capped.
 const CLIENT_CTX_CHARS = 4000
+
+/** Hard outer transport bound for one Mira request envelope. The useful
+    payload is at most three data-URL images just under 4 MB each plus
+    bounded text/context/routing fields; this is an edge-memory ceiling,
+    not a message-length policy. */
+export const MIRA_CHAT_REQUEST_LIMIT = 16 * 1024 * 1024
 
 /** Safety telemetry — rule names and actions only, never message text. */
 async function logSafety(
@@ -251,7 +258,8 @@ export async function miraChatHandler(
   })
   const aiAccess = !aiErr && aiData === true
 
-  const body = await req.json().catch(() => ({}))
+  const body = await readJsonObjectAtMost(req, MIRA_CHAT_REQUEST_LIMIT)
+  if (body === null) return json({ error: 'request_too_large' }, 413)
   const kind = body.kind ?? 'chat'
   const lang = body.lang === 'fr' ? 'fr' : 'en'
   // Member-client context — glance numbers, plus the device-primary

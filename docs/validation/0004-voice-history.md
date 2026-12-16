@@ -820,3 +820,35 @@ declared and streamed over-limit transcription-response refusal, malformed
 upstream JSON, and the real loopback HTTP transcription-input boundary. This
 does not activate a hosted speech provider and does not prove upstream or
 production-provider integration.
+
+## Security repair (2026-12-16): Mira request envelopes are bounded
+
+`mira-chat` parsed each member-controlled request with `req.json()` before
+checking the fields inside it. The endpoint already capped message text,
+client context, image count and per-image characters, but none of those caps
+bounded the outer JSON document. A disposable pre-fix reproduction sent a
+valid 17 MiB envelope containing ordinary chat fields plus irrelevant
+padding; parsing reached normal turn logic and returned
+`{"status":503,"bytes":17825832,"body":"{\"error\":\"cloud_off\"}"}` in the
+synthetic no-provider fixture, proving the oversized envelope was accepted as
+input rather than refused at the transport boundary.
+
+`mira-chat` now shares Wellness's bounded body reader with `portal-voice`.
+The outer envelope is capped at 16 MiB, a transport memory ceiling chosen to
+leave room for three member images just under their existing
+4,000,000-character data-URL cap plus bounded text, context and routing
+fields. The declared numeric length is enforced when present and the streamed
+byte count is enforced regardless, so neither an explicit over-limit length
+nor a false small length can pass. Over-limit input is 413
+`request_too_large` before turn limiting, provider resolution or upstream
+model work. A valid envelope exactly at the ceiling still follows the
+ordinary turn path. Malformed JSON, JSON null and JSON arrays normalize to
+the endpoint's existing empty-object validation instead of throwing during
+property access; they do not bypass validation or authorization.
+
+Regression evidence: focused Wellness Deno validation passes 11/11 files
+(27 `portal-voice` steps plus the four `mira-chat` envelope cases): declared
+over-limit refusal before the turn limiter, exact-ceiling acceptance,
+false-small streamed-length refusal, and malformed/non-object ordinary
+validation. This is an edge-memory boundary only; it does not activate a
+hosted model or prove production-provider integration.
