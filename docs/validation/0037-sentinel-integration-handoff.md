@@ -1651,6 +1651,55 @@ function deployment occurred; production gateway behavior, TLS/WAF/rate-budget
 policy, credential provisioning, dispatch, execution and merge remain
 unverified or unauthorized.
 
+### 2026-12-16 managed-asset offboarding prerequisite
+
+The remaining device-lifecycle database gap was reproducible in the pre-fix
+migration chain: after migrations through 0058, the catalog probe returned
+`f|f|f` for the offboarding evidence table, the public offboarding RPC and any
+`offboard_asset` audit action. Owners could withdraw one enrollment or cancel
+one invitation, but there was no terminal managed-asset authority-reduction
+boundary.
+
+Migration 0059 adds explicit managed-asset offboarding evidence. An owner or
+administrator can call the narrow authenticated wrapper once per asset; the
+private implementation requires read-committed isolation, current owner/admin
+membership, an undeleted organization and a host/device asset, then takes the
+same parent-before-child lock order as the other managed authority functions.
+The first success writes one membership-attributed offboarding row, archives
+the asset, revokes every unrevoked enrollment, withdraws outstanding
+enrollment and rotation invitations, and writes protected audit evidence for
+the offboarding and each side effect atomically. Exact retries preserve the
+first timestamp and reconcile as `already_offboarded`; ordinary members,
+foreign callers, missing assets and unsupported asset kinds are refused with
+audit evidence. A trigger prevents clearing the archive marker while the
+offboarding row exists. Secrets, token digests, public keys, signatures and
+auth user identifiers are not copied into audit detail. This is terminal
+database authority reduction only: it does not prove agent uninstall,
+compromise recovery, network delivery, device stop/rollback, dispatch,
+execution, data access or production connectivity.
+
+Regression validation passed in fresh disposable PostgreSQL 18. The complete
+Sentinel suite covered direct table privilege denial, forced audit-writer
+failure rolling back evidence/archive/audit, owner acceptance, ordinary-member
+and foreign-caller refusals, retry-safe preservation of the first timestamp,
+membership attribution, archival, one enrollment revocation, withdrawal of one
+enrollment invitation and one rotation invitation, refusal to unarchive with
+SQLSTATE `23514`, refusal of new enrollment/rotation invitations, exact audit
+outcome ordering and one audit row per side effect. The complete managed race
+then passed, including four concurrent exact offboarding calls converging to
+four true responses, one offboarding row, one `offboarded` audit row, three
+`already_offboarded` retries, one enrollment revocation, one withdrawal of
+each invitation kind, one archived asset and one audit row per side effect.
+Live disposable PostgreSQL 18 + PostgREST 14.1 validation also passed: the
+owner RPC returned `200 true`, exact retry returned `200 true`, a foreign
+authenticated caller returned `200 false`, direct table access returned
+`403/42501`, and the database held exactly one offboarding row, an archived
+asset and the audit sequence `offboarded,already_offboarded,refused`.
+
+Production agent uninstall/removal, compromise recovery, channel routing,
+unknown-outcome reconciliation, dispatcher execution, deployment, production
+migration and merge remain absent or unauthorized.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -1744,7 +1793,7 @@ enrollment withdrawal. Migration transaction rollback/failure behavior is
 covered by the static migration contract and `managed_migration_rollback.sh`.
 Role inheritance, security-definer ownership/search paths, privileges,
 foreign-key lock behavior and Supabase API exposure are reviewed and pinned by
-catalog assertions through migration 0058. Gate B's disposable backend-transfer
+catalog assertions through migration 0059. Gate B's disposable backend-transfer
 review is therefore complete; it is not production migration, deployment or
 execution approval. Existing enrollment rows must never be silently migrated
 across incompatible key or proof formats.
@@ -1764,10 +1813,10 @@ The following are blockers, not future optional polish:
    production credential provisioning/custody and a reviewed rotation
    procedure, a reviewed production edge/WAF/rate-budget policy and the
    remaining device lifecycle:
-   provisioning hardening, device cancellation, recovery and offboarding.
-   Proof-bound renewal, administrator-authorized rotation, invitation
-   cancellation and command-cancellation evidence now exist only as validated
-   non-deployed prerequisites.
+   provisioning hardening, compromise recovery and actual agent
+   uninstall/removal. Proof-bound renewal, administrator-authorized rotation,
+   invitation cancellation, command-cancellation evidence and terminal
+   database offboarding now exist only as validated non-deployed prerequisites.
    The broad service role has no proof-trusting consumption grant; keep it that
    way. Keep private keys on the device.
 2. Define and evidence production per-capability policy schemas before any
@@ -1829,7 +1878,7 @@ refusal, abrupt-process restart recovery, loopback management-loss recovery
 and injected partial-state rollback in a real namespace, but it still proves
 only those laboratory behaviors. Still required before any adapter claim:
 kernel/power interruption and external network-loss drills, production-agent
-crash recovery, persistent offboarding, independent remote observation,
+crash recovery, actual agent uninstall/removal, independent remote observation,
 package provenance/compatibility evidence and production-shaped privilege
 separation. Do not enable encryption until the firewall vertical slice is
 verified and an independent native encryption recovery and interruption

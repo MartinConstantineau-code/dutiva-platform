@@ -25,7 +25,7 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0058): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0059): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
@@ -64,7 +64,12 @@ dispatcher can look up exactly one signed work package: canonical envelope,
 signature, approved parameter bytes and public device/signer keys, without
 asset network identifiers or broader authority-table access. That lookup is not
 dispatch or execution. Enrollment withdrawal, expiry or asset archival
-prevents new receipt evidence from that device identity.
+prevents new receipt evidence from that device identity. Explicit managed-asset
+offboarding is a terminal database authority reduction: it archives a host or
+device, withdraws its outstanding enrollment/rotation invitations, revokes its
+enrollments, preserves membership-only protected audit evidence and prevents
+the archive marker from being cleared. It is not proof of agent uninstall,
+compromise recovery, network delivery, device stop/rollback or execution.
 Verified account erasure removes the erased grantee's inert grant chain and
 pseudonymizes other managed-authority personnel references so they fail
 closed. Public RPCs are narrow security-invoker wrappers over private
@@ -153,13 +158,15 @@ secrets or token digests. Migration 0054 audits enrollment withdrawal and its
 invitation side effects without embedding auth user identifiers. Migration
 0055 audits successful erasure-triggering managed-authority changes as
 aggregate per-tenant counts without copying user or authority-row identifiers.
+Migration 0059 audits managed-asset offboarding and its enrollment/invitation
+side effects without embedding auth user identifiers.
 They remain inert prerequisites, not production integration. Still absent are
 a deployed verifier or dispatcher credential/JWT, production credential
 provisioning, custody or a reviewed rotation procedure, a reviewed production
 edge/WAF/rate-budget policy, rollout budgets, production audit-archival
 credentials, scheduling, immutable transport and retention surfaces, an
 execution-channel routing design, a production-shaped channel caller,
-recovery/offboarding beyond administrative withdrawal, unknown-outcome
+compromise recovery and actual agent uninstall/removal, unknown-outcome
 reconciliation, production per-capability parameter schemas or validation, a
 device executor, a native adapter, production operation schemas, production
 migration and permission to change a client device. These tables, RPCs and

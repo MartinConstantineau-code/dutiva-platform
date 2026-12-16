@@ -831,6 +831,50 @@ if [ "$withdrawal_trues" != "4" ] || [ "$withdrawal_rows" != "1" ] || [ "$withdr
   exit 1
 fi
 
+# Concurrent exact managed-asset offboarding converges on one terminal fact.
+# The winning transaction withdraws the outstanding invitations and revokes
+# the enrollment; retries reconcile without duplicating either side effect.
+offboard_asset=$(psql -qAtc "insert into public.sentinel_assets(organization_id,kind,identifier,created_by) values ('$org','host','198.51.100.83','$owner') returning id")
+offboard_invite_json=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_invite('$org','$offboard_asset')" | tail -1)
+offboard_invitation=$(printf '%s' "$offboard_invite_json" | sed -n 's/.*"invitation": "\([^"]*\)".*/\1/p')
+offboard_token=$(printf '%s' "$offboard_invite_json" | sed -n 's/.*"token": "\([^"]*\)".*/\1/p')
+if [ -z "$offboard_invitation" ] || [ -z "$offboard_token" ]; then
+  echo "managed offboarding race fixture could not create its invitation" >&2
+  exit 1
+fi
+offboard_digest=$(printf '%s' "$offboard_token" | sha256sum | cut -d' ' -f1)
+offboard_enrollment=$(psql -qAtc "select coalesce(public.sentinel_managed_consume_invite('$org','$offboard_asset','$offboard_invitation','$offboard_digest','f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9')::text,'')")
+offboard_open_invitation=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select (public.sentinel_managed_invite('$org','$offboard_asset')->>'invitation')" | tail -1)
+offboard_rotation_invitation=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select (public.sentinel_managed_invite_rotation('$org','$offboard_asset','$offboard_enrollment')->>'invitation')" | tail -1)
+if ! printf '%s' "$offboard_enrollment" | grep -Eq '^[0-9a-f-]{36}$' || ! printf '%s' "$offboard_open_invitation" | grep -Eq '^[0-9a-f-]{36}$' || ! printf '%s' "$offboard_rotation_invitation" | grep -Eq '^[0-9a-f-]{36}$'; then
+  echo "managed offboarding race fixture could not prepare its enrollment and invitations" >&2
+  exit 1
+fi
+for i in 1 2 3 4; do
+  psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_offboard_asset('$org','$offboard_asset')"     | tail -1 >"$tmp/offboard-asset-$i" 2>"$tmp/offboard-asset-$i.err" &
+done
+wait
+if grep -h . "$tmp"/offboard-asset-{1,2,3,4}.err >/dev/null 2>&1; then
+  echo "managed asset-offboarding race produced PostgreSQL errors" >&2
+  cat "$tmp"/offboard-asset-{1,2,3,4}.err >&2
+  exit 1
+fi
+offboard_trues=$(cat "$tmp"/offboard-asset-{1,2,3,4} 2>/dev/null | grep -c '^t$' || true)
+offboard_rows=$(psql -qAtc "select count(*) from public.sentinel_managed_asset_offboardings where organization_id='$org' and asset_id='$offboard_asset'")
+offboard_first_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='offboard_asset' and outcome='offboarded' and detail->>'target_asset_id'='$offboard_asset'")
+offboard_retry_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='offboard_asset' and outcome='already_offboarded' and detail->>'target_asset_id'='$offboard_asset'")
+offboard_revocation_rows=$(psql -qAtc "select count(*) from public.sentinel_managed_enrollment_revocations where organization_id='$org' and enrollment_id='$offboard_enrollment'")
+offboard_invitation_rows=$(psql -qAtc "select count(*) from public.sentinel_managed_invitations where id='$offboard_open_invitation' and withdrawn_at is not null")
+offboard_rotation_rows=$(psql -qAtc "select count(*) from public.sentinel_managed_rotation_invitations where id='$offboard_rotation_invitation' and withdrawn_at is not null")
+offboard_archived=$(psql -qAtc "select count(*) from public.sentinel_assets where id='$offboard_asset' and archived_at is not null")
+offboard_audit_revocations=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='revoke_enrollment' and outcome='revoked' and detail->>'target_enrollment_id'='$offboard_enrollment' and detail->>'offboarded_asset_id'='$offboard_asset'")
+offboard_audit_invitations=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='withdraw_invitation' and outcome='withdrawn' and detail->>'target_invitation_id'='$offboard_open_invitation' and detail->>'offboarded_asset_id'='$offboard_asset'")
+offboard_audit_rotations=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='withdraw_rotation_invitation' and outcome='withdrawn' and detail->>'target_invitation_id'='$offboard_rotation_invitation' and detail->>'offboarded_asset_id'='$offboard_asset'")
+if [ "$offboard_trues" != "4" ] || [ "$offboard_rows" != "1" ] || [ "$offboard_first_audit" != "1" ] || [ "$offboard_retry_audit" != "3" ] || [ "$offboard_revocation_rows" != "1" ] || [ "$offboard_invitation_rows" != "1" ] || [ "$offboard_rotation_rows" != "1" ] || [ "$offboard_archived" != "1" ] || [ "$offboard_audit_revocations" != "1" ] || [ "$offboard_audit_invitations" != "1" ] || [ "$offboard_audit_rotations" != "1" ]; then
+  echo "managed asset-offboarding race failed: $offboard_trues true, rows $offboard_rows, audits $offboard_first_audit/$offboard_retry_audit, side effects $offboard_revocation_rows/$offboard_invitation_rows/$offboard_rotation_rows, archived $offboard_archived, side-effect audits $offboard_audit_revocations/$offboard_audit_invitations/$offboard_audit_rotations" >&2
+  exit 1
+fi
+
 # Concurrent exact export-anchor calls serialize on the same organization
 # chain lock. One call appends the anchor; the others reconcile that same row
 # instead of duplicating evidence.

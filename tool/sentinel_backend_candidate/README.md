@@ -55,6 +55,12 @@ Current database boundary, still inert:
   preserves the first cancellation actor/timestamp, refuses cancellation after
   a terminal outcome, does not claim device stop or rollback, and leaves
   truthful later terminal receipt evidence admissible.
+- owners/admins can terminally offboard a managed host or device in the
+  database. Offboarding is retry-safe, archives the asset, revokes its
+  enrollments, withdraws outstanding enrollment/rotation invitations, writes
+  membership-only protected audit evidence and prevents the archive marker
+  from being cleared. It is not agent uninstall, compromise recovery, network
+  delivery, device stop/rollback or execution.
 - a separate no-login dispatcher principal can atomically record one
   first-dispatch claim after revalidating the current authority chain.
   `claimed`/`already_claimed` make lost-response retries exact, cancellation,
@@ -152,10 +158,10 @@ Before any deployed enrollment endpoint or dispatch path:
    only a source-tree rotation primitive: production credential custody,
    provisioning, JWT rotation and retirement schedules remain absent. The
    broad service role already has no consumption grant;
-3. complete device provisioning hardening, device cancellation, recovery
-   and offboarding; proof-bound renewal, administrator-authorized
-   rotation, invitation cancellation and command-cancellation evidence are
-   validated non-deployed prerequisites only;
+3. complete device provisioning hardening, compromise recovery and actual
+   agent uninstall/removal; proof-bound renewal, administrator-authorized
+   rotation, invitation cancellation, command-cancellation evidence and
+   terminal database offboarding are validated non-deployed prerequisites only;
 4. define and evidence production per-capability policy schemas; migration
    0029's immutable registry and disposable laboratory format are inert
    prerequisites, not production firewall semantics or executable authority;

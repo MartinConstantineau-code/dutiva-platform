@@ -3626,3 +3626,154 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_event
     and detail=pg_catalog.jsonb_build_object(
       'target_organization_id',:'audit_orphan_org','anchor_version',1)), 1,
   'the malformed anchor-like row is covered by exactly one valid anchor');
+
+-- Explicit managed-asset offboarding is terminal database authority reduction:
+-- it archives the asset, withdraws outstanding invitations and revokes active
+-- enrollments atomically. It remains evidence only, not proof of uninstall,
+-- recovery, delivery, stop/rollback or execution.
+select pg_temp.eq(has_table_privilege('authenticated','public.sentinel_managed_asset_offboardings','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'members have no direct offboarding-evidence table privilege');
+select pg_temp.eq(has_table_privilege('service_role','public.sentinel_managed_asset_offboardings','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the broad service role has no direct offboarding-evidence table privilege');
+set role service_role;
+insert into public.sentinel_assets (organization_id, kind, identifier, created_by)
+  values (:'maple','host','198.51.100.183',:'ada') returning id as audit_atomic_offboard_host \gset
+reset role;
+select pg_temp.as_user('');
+create trigger sentinel_managed_audit_events_test_block
+  before insert on public.sentinel_managed_audit_events
+  for each row execute function sentinel_private.sentinel_managed_audit_immutable();
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.sentinel_managed_offboard_asset(%L,%L)',
+  :'maple', :'audit_atomic_offboard_host'),
+  'managed audit events are immutable'), 'refused',
+  'an audit-writer failure refuses managed-asset offboarding');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_asset_offboardings
+  where organization_id=:'maple' and asset_id=:'audit_atomic_offboard_host'), 0,
+  'an audit-writer failure rolls back offboarding evidence');
+select pg_temp.eq((select archived_at is null from public.sentinel_assets
+  where organization_id=:'maple' and id=:'audit_atomic_offboard_host'), true,
+  'an audit-writer failure rolls back offboarding archival');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='offboard_asset'
+    and detail->>'target_asset_id'=:'audit_atomic_offboard_host'), 0,
+  'an audit-writer failure leaves no partial offboarding audit row');
+drop trigger sentinel_managed_audit_events_test_block on public.sentinel_managed_audit_events;
+
+set role service_role;
+insert into public.sentinel_assets (organization_id, kind, identifier, created_by)
+  values (:'maple','host','198.51.100.184',:'ada') returning id as offboard_host \gset
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select (i->>'invitation') as offboard_invitation,
+  encode(extensions.digest(convert_to(i->>'token','UTF8'),'sha256'),'hex') as offboard_token_digest
+  from (select public.sentinel_managed_invite(:'maple',:'offboard_host') i) s \gset
+reset role;
+select pg_temp.as_user('');
+select public.sentinel_managed_consume_invite(:'maple',:'offboard_host',:'offboard_invitation',
+  :'offboard_token_digest',repeat('f0',32)) as offboard_enrollment \gset
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select (i->>'invitation') as offboard_open_invitation
+  from (select public.sentinel_managed_invite(:'maple',:'offboard_host') i) s \gset
+select (i->>'invitation') as offboard_rotation_invitation
+  from (select public.sentinel_managed_invite_rotation(:'maple',:'offboard_host',:'offboard_enrollment') i) s \gset
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(public.sentinel_managed_offboard_asset(:'maple',:'offboard_host'),
+  false, 'an ordinary member cannot offboard a managed asset');
+select pg_temp.as_user(:'eve');
+select pg_temp.eq(public.sentinel_managed_offboard_asset(:'maple',:'offboard_host'),
+  false, 'a foreign caller cannot offboard a managed asset');
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_offboard_asset(:'maple',:'offboard_host'),
+  true, 'an owner offboards a managed asset');
+reset role;
+select pg_temp.as_user('');
+select created_at as offboard_first_at from public.sentinel_managed_asset_offboardings
+  where organization_id=:'maple' and asset_id=:'offboard_host' \gset
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_offboard_asset(:'maple',:'offboard_host'),
+  true, 'managed-asset offboarding is retry-safe');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_asset_offboardings
+  where organization_id=:'maple' and asset_id=:'offboard_host'), 1,
+  'offboarding preserves one immutable evidence row');
+select pg_temp.eq((select created_at=:'offboard_first_at'::timestamptz
+  from public.sentinel_managed_asset_offboardings
+  where organization_id=:'maple' and asset_id=:'offboard_host'), true,
+  'the offboarding retry preserves the first timestamp');
+select pg_temp.eq((select offboarded_by_membership::text from public.sentinel_managed_asset_offboardings
+  where organization_id=:'maple' and asset_id=:'offboard_host'),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'ada'),
+  'offboarding evidence attributes the administrator by membership row');
+select pg_temp.eq((select archived_at is not null from public.sentinel_assets
+  where organization_id=:'maple' and id=:'offboard_host'), true,
+  'offboarding archives the managed asset');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_enrollment_revocations
+  where organization_id=:'maple' and asset_id=:'offboard_host'
+    and enrollment_id=:'offboard_enrollment'), 1,
+  'offboarding revokes the asset enrollment once');
+select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
+  from public.sentinel_managed_invitations where id=:'offboard_open_invitation'), true,
+  'offboarding withdraws the outstanding enrollment invitation');
+select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
+  from public.sentinel_managed_rotation_invitations where id=:'offboard_rotation_invitation'), true,
+  'offboarding withdraws the outstanding rotation invitation');
+select pg_temp.eq(pg_temp.refused(format(
+  'update public.sentinel_assets set archived_at=null where organization_id=%L and id=%L',
+  :'maple',:'offboard_host'), '23514'), 'refused',
+  'an offboarded managed asset cannot be unarchived');
+select pg_temp.eq((select archived_at is not null from public.sentinel_assets
+  where organization_id=:'maple' and id=:'offboard_host'), true,
+  'the terminal offboarding archive marker remains');
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(public.sentinel_managed_invite(:'maple',:'offboard_host'), null::jsonb,
+  'an offboarded asset cannot receive another enrollment invitation');
+select pg_temp.eq(public.sentinel_managed_invite_rotation(:'maple',:'offboard_host',:'offboard_enrollment'),
+  null::jsonb, 'an offboarded enrollment cannot receive another rotation invitation');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select string_agg(outcome,'>' order by sequence)
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='offboard_asset'
+    and detail->>'target_asset_id'=:'offboard_host'),
+  'refused>refused>offboarded>already_offboarded',
+  'offboarding audit outcomes preserve exact order');
+select pg_temp.eq((select detail->>'evidence_offboarded_at'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='offboard_asset' and outcome='offboarded'
+    and detail->>'target_asset_id'=:'offboard_host'),
+  :'offboard_first_at',
+  'the offboarding audit carries the exact evidence timestamp');
+select pg_temp.eq((select detail->>'actor_membership_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='offboard_asset' and outcome='offboarded'
+    and detail->>'target_asset_id'=:'offboard_host'),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'ada'),
+  'the offboarding audit attributes the administrator by membership evidence');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='offboard_asset'
+    and detail::text like '%'||:'ada'||'%'), 0,
+  'offboarding audit detail never embeds administrator auth user ids');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='revoke_enrollment' and outcome='revoked'
+    and detail->>'target_enrollment_id'=:'offboard_enrollment'
+    and detail->>'offboarded_asset_id'=:'offboard_host'), 1,
+  'offboarding audits its enrollment-revocation side effect');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_invitation' and outcome='withdrawn'
+    and detail->>'target_invitation_id'=:'offboard_open_invitation'
+    and detail->>'offboarded_asset_id'=:'offboard_host'), 1,
+  'offboarding audits its enrollment-invitation withdrawal side effect');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_rotation_invitation' and outcome='withdrawn'
+    and detail->>'target_invitation_id'=:'offboard_rotation_invitation'
+    and detail->>'offboarded_asset_id'=:'offboard_host'), 1,
+  'offboarding audits its rotation-invitation withdrawal side effect');
