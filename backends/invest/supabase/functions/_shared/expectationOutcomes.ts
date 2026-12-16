@@ -58,7 +58,7 @@ async function benchmarkIssuedMarks(
 }
 
 function inputCurrency(inputs: Record<string, unknown>): string | null {
-  const raw = inputs.currency ?? inputs.quoteCurrency;
+  const raw = inputs.quoteCurrency ?? inputs.currency;
   const text = typeof raw === "string" ? raw.trim().toUpperCase() : "";
   return /^[A-Z]{3}$/.test(text) ? text : null;
 }

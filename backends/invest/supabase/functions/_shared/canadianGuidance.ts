@@ -116,16 +116,17 @@ export function canadianBaseSymbol(symbol: string): string | null {
   return /^[A-Z][A-Z0-9.-]{0,14}$/.test(base) ? base : null;
 }
 
-function articleTickers(html: string): string[] {
+function articleTickers(html: string): { exchange: string; ticker: string }[] {
   return (metaContent(html, "ticker") ?? "")
     .split(",")
-    .map((entry) => {
-      const tickerPart = entry.includes(":")
-        ? entry.split(":").pop() ?? ""
-        : entry;
-      return tickerKey(tickerPart);
+    .map((raw) => {
+      const entry = raw.trim();
+      const [exchange, ticker] = entry.includes(":")
+        ? entry.split(":", 2)
+        : ["", entry];
+      return { exchange: tickerKey(exchange), ticker: tickerKey(ticker) };
     })
-    .filter(Boolean);
+    .filter((entry) => entry.exchange && entry.ticker);
 }
 
 export function articleMatchesTicker(
@@ -133,7 +134,10 @@ export function articleMatchesTicker(
   baseSymbol: string,
 ): boolean {
   const wanted = tickerKey(baseSymbol);
-  return articleTickers(html).some((entry) => entry === wanted);
+  return articleTickers(html).some((entry) =>
+    (entry.exchange === "TSX" || entry.exchange === "TSXV") &&
+    entry.ticker === wanted
+  );
 }
 
 function articleId(url: string): string {

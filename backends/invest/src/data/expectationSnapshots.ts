@@ -256,8 +256,8 @@ export function expectationOutcomeRow(args: {
   const benchmarkReturn = benchmarkIssued !== null && benchmarkClosing !== null
     ? pct(benchmarkClosing, benchmarkIssued)
     : null;
-  const rawCurrency = args.snapshot.inputs.currency ??
-    args.snapshot.inputs.quoteCurrency;
+  const rawCurrency = args.snapshot.inputs.quoteCurrency ??
+    args.snapshot.inputs.currency;
   const currencyText = typeof rawCurrency === "string"
     ? rawCurrency.trim().toUpperCase()
     : "";

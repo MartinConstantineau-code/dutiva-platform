@@ -145,6 +145,13 @@ Deno.test("Canadian guidance matching requires exact normalized ticker and issue
   assertEquals(articleMatchesTicker(html, "PMZ-UN"), true);
   assertEquals(articleMatchesTicker(html, "PMZ"), false);
   assertEquals(
+    articleMatchesTicker(
+      '<meta name="ticker" content="NYSE:PMZ-UN" />',
+      "PMZ-UN",
+    ),
+    false,
+  );
+  assertEquals(
     issuerNameMatches(
       "Primaris Real Estate Investment Trust",
       "Primaris REIT",
