@@ -831,18 +831,53 @@ hash preimage.
 Fresh disposable PostgreSQL 18 validation passed with exact grant outcome
 counts/order, actor-class and membership-reference attribution, evidence-row
 references, canonical chain recomputation, export key shape/detail-text
-parity, audit-writer rollback of revocation and the complete managed race, including
-four concurrent exact revocation retries. Live disposable PostgreSQL 18 +
-PostgREST 14.1 validation passed an ordinary-member issue refusal, owner
+parity, audit-writer rollback of revocation and the complete managed race,
+including four concurrent exact revocation retries. Live disposable
+PostgreSQL 18 + PostgREST 14.1 validation passed an ordinary-member issue refusal, owner
 issuance, first revocation, exact retry, absence of auth user IDs in detail
 and independent exported-row hash recomputation.
 
 Still absent is audit coverage for the remaining non-dispatcher managed
 actions: review reservation, enrollment invitation, consumption, renewal,
-rotation, cancellation and withdrawal; plan creation, approval and withdrawal;
-emergency pause; command admission, receipt and cancellation; and
-erasure-triggering authority changes. Production archival credentials, scheduling, secure transport and
-reviewed retention/purge semantics also remain absent.
+rotation, cancellation and withdrawal; plan creation; emergency pause; command
+admission, receipt and cancellation; and erasure-triggering authority changes.
+Production archival credentials, scheduling, secure transport and reviewed
+retention/purge semantics also remain absent.
+
+### 2026-12-16 plan approval audit prerequisite
+
+The same pre-fix probe reproduced `approve_plan_audit_rows: 0`,
+`withdraw_approval_audit_rows: 0` and `exact_approval_retry_reconciled: false`.
+A lost response therefore left even an exact approval retry unable to
+reconcile the immutable approval it had already created.
+
+Migration 0042 instruments approval and withdrawal in the existing functions.
+`approve_plan` records `approved`, exact-retry `already_approved` or `refused`;
+`withdraw_approval` records `withdrawn`, exact-retry `already_withdrawn` or
+`refused`. An exact retry reconciles only when the existing approval has the
+same caller and expiry; a second or different approval remains refused.
+Details carry target plan/asset/enrollment/grant, parameters digest,
+capability/policy version, approval evidence and membership-row actor/subject
+references rather than auth user UUIDs. Audit failure is fatal to the action
+transaction through the same protected append-only writer.
+
+Fresh disposable PostgreSQL 18 validation passed exact outcome counts/order,
+negative foreign/ordinary-member withdrawal refusal, evidence references,
+actor/subject membership attribution, canonical chain/export validation,
+forced-writer-failure rollback of an approval withdrawal and the complete
+managed race. The race now has four concurrent exact approval
+calls reconcile one approval with one `approved` and three `already_approved`
+audit rows. Live disposable PostgreSQL 18 + PostgREST 14.1 validation passed
+ordinary-member approval refusal, owner/admin approval, exact retry,
+withdrawal, withdrawal retry, exact audit outcome order and independent
+exported-row hash recomputation. The post-fix probe reconciles the exact
+approval retry (`exact_approval_retry_reconciled: true`).
+
+Still absent is audit coverage for plan creation, review reservation,
+enrollment lifecycle actions, emergency pause, command admission, receipt and
+cancellation, and erasure-triggering authority changes. Plan creation itself
+still has no client-supplied idempotency identity; that residual is separate
+from the exact natural-key approval retry fixed here.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -924,7 +959,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0041; no separate candidate SQL copy remains the source of truth. The
+0015–0042; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database

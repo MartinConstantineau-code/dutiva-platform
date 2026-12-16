@@ -25,7 +25,7 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0041): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0042): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
@@ -99,16 +99,18 @@ independent of estate cascade deletion. Pages carry exact resume cursors and
 the exact detail text needed for independent hash verification. Migration 0041
 adds the first non-dispatcher action coverage for grant issuance/refusal and
 grant revocation/retry/refusal, atomically with the authority write, truthful
-actor classes, and membership-reference rather than auth-user actor details. They remain inert
-prerequisites, not production integration. Still absent are a deployed verifier
+actor classes, and membership-reference rather than auth-user actor details.
+Migration 0042 adds the same evidence boundary for plan approval/withdrawal
+and makes exact approval retries reconcile the same immutable approval. They
+remain inert prerequisites, not production integration. Still absent are a deployed verifier
 or dispatcher credential/JWT, production credential provisioning or rotation,
 a reviewed production edge/WAF/rate-budget policy, rollout budgets, audit
 coverage for the other non-dispatcher managed actions, production
 audit-archival credentials, transport and retention surfaces, an
 execution-channel routing design, a production-shaped channel caller,
 recovery/offboarding beyond administrative withdrawal, unknown-outcome
-reconciliation, production per-capability parameter
-schemas or validation, a device executor, a native adapter, production operation
+reconciliation, production per-capability
+parameter schemas or validation, a device executor, a native adapter, production operation
 schemas, production migration and permission to change a client device. These
 tables, RPCs and endpoint implementations do not authorize or perform any
 client change.
