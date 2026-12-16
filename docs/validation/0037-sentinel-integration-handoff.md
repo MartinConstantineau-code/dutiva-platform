@@ -1206,8 +1206,37 @@ serializes eight identical calls into one immutable rotation row, one
 attribution, exact evidence and key/signature/secret/token-digest
 non-disclosure.
 
-Still absent is audit coverage for enrollment withdrawal and
-erasure-triggering authority changes.
+### 2026-12-16 enrollment-withdrawal audit prerequisite
+
+The pre-fix probe reproduced `withdrawal_audit_rows: 0` while one immutable
+enrollment-revocation row existed. Administrative withdrawal of enrollment
+authority was therefore invisible to protected evidence.
+
+Migration 0054 instruments authenticated enrollment withdrawal. It records
+`revoked`, `already_revoked` or `refused` atomically with the database
+decision. Details carry target organization/asset/enrollment references,
+membership-only actor attribution, durable enrollment evidence and exact
+revocation timing. Outstanding enrollment/rotation invitation withdrawals
+caused by the same transaction are audited as invitation evidence as well,
+with membership-only actor and issuer attribution and exact withdrawal
+timestamps. Auth user identifiers are not copied into audit detail. The rows
+remain database evidence only: withdrawal reduces future database authority;
+it does not prove device uninstall, compromise recovery, network delivery,
+device stop/rollback, dispatch, execution, data access or production
+connectivity.
+
+Fresh disposable PostgreSQL 18 validation passed exact Maple counts (1
+`revoked`, 1 `already_revoked`, 1 `refused`), exact outcome order,
+tenant-admin/tenant-member attribution, exact revocation evidence, refusal
+evidence boundaries, side-effect invitation evidence and forced audit-writer
+rollback of the revocation and invitation effects. Four concurrent exact
+withdrawal calls converge on one immutable revocation row, one `revoked` row,
+three `already_revoked` rows and one side-effect rotation-invitation withdrawal
+row. Live disposable PostgreSQL 18 + PostgREST 14.1 validation passed ordinary
+member refusal, first withdrawal, exact retry, membership-only attribution and
+side-effect evidence.
+
+Still absent is audit coverage for erasure-triggering authority changes.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -1289,7 +1318,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0053; no separate candidate SQL copy remains the source of truth. The
+0015–0054; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database

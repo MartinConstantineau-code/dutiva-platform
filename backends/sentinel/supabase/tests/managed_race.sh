@@ -623,4 +623,32 @@ if [ "$dispatch_audit_rows" != "6" ] || [ "$dispatch_audit_claimed" != "1" ] || 
   exit 1
 fi
 
+# Concurrent exact enrollment withdrawal converges on one revocation row. One
+# winning transaction withdraws the outstanding rotation invitation as a
+# truthful side effect; retries reconcile without duplicating either fact.
+withdraw_rotation_invitation=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select (public.sentinel_managed_invite_rotation('$org','$asset','$enrollment')->>'invitation')" | tail -1)
+if ! printf '%s' "$withdraw_rotation_invitation" | grep -Eq '^[0-9a-f-]{36}$'; then
+  echo "managed withdrawal race fixture could not issue its rotation invitation" >&2
+  exit 1
+fi
+for i in 1 2 3 4; do
+  psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_revoke_enrollment('$org','$asset','$enrollment')"     | tail -1 >"$tmp/withdraw-enrollment-$i" 2>"$tmp/withdraw-enrollment-$i.err" &
+done
+wait
+if grep -h . "$tmp"/withdraw-enrollment-{1,2,3,4}.err >/dev/null 2>&1; then
+  echo "managed enrollment-withdrawal race produced PostgreSQL errors" >&2
+  cat "$tmp"/withdraw-enrollment-{1,2,3,4}.err >&2
+  exit 1
+fi
+withdrawal_trues=$(cat "$tmp"/withdraw-enrollment-{1,2,3,4} 2>/dev/null | grep -c '^t$' || true)
+withdrawal_rows=$(psql -qAtc "select count(*) from public.sentinel_managed_enrollment_revocations where organization_id='$org' and enrollment_id='$enrollment'")
+withdrawal_first_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='revoke_enrollment' and outcome='revoked' and detail->>'target_enrollment_id'='$enrollment'")
+withdrawal_retry_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='revoke_enrollment' and outcome='already_revoked' and detail->>'target_enrollment_id'='$enrollment'")
+withdrawal_invitation_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='withdraw_rotation_invitation' and outcome='withdrawn' and detail->>'target_invitation_id'='$withdraw_rotation_invitation' and detail->>'revoked_enrollment_id'='$enrollment'")
+withdrawal_invitation_rows=$(psql -qAtc "select count(*) from public.sentinel_managed_rotation_invitations where id='$withdraw_rotation_invitation' and withdrawn_at is not null and withdrawn_by='$owner'")
+if [ "$withdrawal_trues" != "4" ] || [ "$withdrawal_rows" != "1" ] || [ "$withdrawal_first_audit" != "1" ] || [ "$withdrawal_retry_audit" != "3" ] || [ "$withdrawal_invitation_audit" != "1" ] || [ "$withdrawal_invitation_rows" != "1" ]; then
+  echo "managed enrollment-withdrawal race failed: $withdrawal_trues true, rows $withdrawal_rows, audits $withdrawal_first_audit/$withdrawal_retry_audit, invitation audit $withdrawal_invitation_audit, invitation row $withdrawal_invitation_rows" >&2
+  exit 1
+fi
+
 echo "MANAGED AUTHORITY RACE PASSED"
