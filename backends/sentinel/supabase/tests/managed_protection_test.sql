@@ -1109,6 +1109,7 @@ select pg_temp.eq((select string_agg(outcome,'>' order by sequence)
 select pg_temp.eq((select string_agg(action||':'||outcome,'>' order by sequence)
   from public.sentinel_managed_audit_events
   where organization_id=:'maple'
+    and action in ('issue_rotation_invitation','withdraw_rotation_invitation')
     and detail->>'target_invitation_id'=:'rotation_back_invitation'),
   'issue_rotation_invitation:issued>withdraw_rotation_invitation:withdrawn',
   'a replacement rotation-invitation audit preserves issuance before superseding withdrawal');
@@ -2269,6 +2270,32 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_event
   where organization_id=:'maple' and action='renew_enrollment'
     and detail->>'target_renewal_id'='00000000-0000-0000-0000-000000000703'), 0,
   'an audit-writer failure leaves no partial renewal audit row');
+select encode(extensions.digest(decode(repeat('e',64),'hex'),'sha256'),'hex') as audit_atomic_rotation_new_fingerprint,
+  pg_catalog.date_trunc('second',clock_timestamp()) as audit_atomic_rotation_issued,
+  pg_catalog.date_trunc('second',clock_timestamp())+interval '240 seconds' as audit_atomic_rotation_expires \gset
+set role sentinel_enrollment_verifier;
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.sentinel_managed_rotate_enrollment_key(%L,%L,%L,%L,''00000000-0000-0000-0000-000000000704'',%L,%L,repeat(''b'',64),repeat(''e'',64),repeat(''ad'',32),%L,repeat(''ae'',64),repeat(''af'',64),%L,%L)',
+  :'maple', :'host', :'managed_enrollment', :'expired_rotation_invitation',
+  :'rotation_new_key_fingerprint', :'audit_atomic_rotation_new_fingerprint',
+  :'expired_rotation_token_digest', :'audit_atomic_rotation_issued', :'audit_atomic_rotation_expires'),
+  'managed audit events are immutable'), 'refused',
+  'an audit-writer failure refuses enrollment-key rotation');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_enrollment_key_rotations
+  where organization_id=:'maple' and id='00000000-0000-0000-0000-000000000704'), 0,
+  'an audit-writer failure rolls back enrollment-rotation evidence');
+select pg_temp.eq((select key_fingerprint from public.sentinel_managed_enrollments
+  where id=:'managed_enrollment'), :'rotation_new_key_fingerprint',
+  'an audit-writer failure rolls back enrollment-key replacement');
+select pg_temp.eq((select consumed_at is null from public.sentinel_managed_rotation_invitations
+  where id=:'expired_rotation_invitation'), true,
+  'an audit-writer failure rolls back rotation-invitation consumption');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='rotate_enrollment_key'
+    and detail->>'target_rotation_id'='00000000-0000-0000-0000-000000000704'), 0,
+  'an audit-writer failure leaves no partial rotation audit row');
 drop trigger sentinel_managed_audit_events_test_block on public.sentinel_managed_audit_events;
 set role sentinel_dispatcher;
 select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'audit_atomic_command'),
@@ -2447,6 +2474,83 @@ select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host'
   'an already recorded rotation still reconciles after enrollment withdrawal');
 reset role;
 select pg_temp.as_user('');
+
+-- Rotation proof admission is protected evidence only. It records the narrow
+-- verifier decision without copying keys, signatures or invitation-secret
+-- material into immutable detail.
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='rotate_enrollment_key' and outcome='rotated'), 1,
+  'the accepted enrollment-key rotation is audited once');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='rotate_enrollment_key' and outcome='already_rotated'), 3,
+  'exact enrollment-key rotation retries are audited as already rotated');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='rotate_enrollment_key' and outcome='refused'), 7,
+  'every refused enrollment-key rotation is audited');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='rotate_enrollment_key'
+    and actor_role='sentinel_enrollment_verifier'), 11,
+  'rotation audit rows name the narrow enrollment-verifier actor');
+select pg_temp.eq((select string_agg(outcome,'>' order by sequence)
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='rotate_enrollment_key'),
+  'refused>refused>refused>rotated>already_rotated>refused>refused>refused>already_rotated>refused>already_rotated',
+  'rotation audit outcomes preserve exact retry, refusal and withdrawal order');
+select pg_temp.eq((select detail->>'target_enrollment_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='rotate_enrollment_key' and outcome='rotated'
+    and detail->>'target_rotation_id'='00000000-0000-0000-0000-000000000501'), :'managed_enrollment',
+  'the rotation audit names its target enrollment');
+select pg_temp.eq((select detail->>'target_invitation_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='rotate_enrollment_key' and outcome='rotated'
+    and detail->>'target_rotation_id'='00000000-0000-0000-0000-000000000501'), :'rotation_invitation',
+  'the rotation audit names its target invitation');
+select pg_temp.eq((select detail->>'evidence_rotation_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='rotate_enrollment_key' and outcome='rotated'
+    and detail->>'target_rotation_id'='00000000-0000-0000-0000-000000000501'),
+  '00000000-0000-0000-0000-000000000501',
+  'the rotation audit references its durable evidence row');
+select pg_temp.eq((select detail->>'evidence_rotated_at'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='rotate_enrollment_key' and outcome='rotated'
+    and detail->>'target_rotation_id'='00000000-0000-0000-0000-000000000501'),
+  (select rotated_at::text from public.sentinel_managed_enrollment_key_rotations
+   where organization_id=:'maple' and id='00000000-0000-0000-0000-000000000501'),
+  'the rotation audit carries the exact rotation timestamp');
+select pg_temp.eq((select detail->>'evidence_new_key_fingerprint'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='rotate_enrollment_key' and outcome='already_rotated'
+    and detail->>'target_rotation_id'='00000000-0000-0000-0000-000000000501' order by sequence limit 1),
+  :'rotation_new_key_fingerprint',
+  'the exact rotation retry preserves the installed-key fingerprint evidence');
+select pg_temp.eq((select detail->>'old_key_fingerprint'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='rotate_enrollment_key' and outcome='rotated'
+    and detail->>'target_rotation_id'='00000000-0000-0000-0000-000000000501'),
+  :'rotation_old_key_fingerprint',
+  'the rotation audit carries the replaced-key fingerprint');
+select pg_temp.eq((select detail->>'rotation_digest'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='rotate_enrollment_key' and outcome='rotated'
+    and detail->>'target_rotation_id'='00000000-0000-0000-0000-000000000501'), repeat('1',64),
+  'the rotation audit carries the proof digest');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='rotate_enrollment_key'
+    and (detail ? 'signature_hex' or detail ? 'old_signature_hex' or detail ? 'new_signature_hex'
+      or detail ? 'public_key_hex' or detail ? 'old_public_key_hex' or detail ? 'new_public_key_hex'
+      or detail ? 'token' or detail ? 'token_digest')), 0,
+  'rotation audit detail never duplicates keys, signatures, secrets or token digests');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='rotate_enrollment_key' and outcome='refused'
+    and detail ? 'evidence_rotation_id'), 0,
+  'refused enrollment-key rotations do not invent rotation evidence');
+select pg_temp.eq((select detail->>'target_rotation_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='rotate_enrollment_key' and outcome='already_rotated'
+    order by sequence desc limit 1), '00000000-0000-0000-0000-000000000501',
+  'the post-withdrawal exact rotation retry preserves the original evidence reference');
 select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
     from public.sentinel_managed_rotation_invitations
   where id=:'rotation_back_invitation'), true,
@@ -2456,8 +2560,8 @@ select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
 -- The rows prove only which database boundary outcomes were recorded; they do
 -- not prove network dispatch or execution.
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 202,
-  'every dispatcher, grant-administration and plan-administration outcome in the regression is audited once');
+  where organization_id=:'maple'), 213,
+  'every dispatcher, grant-administration, plan-administration and enrollment-lifecycle outcome in the regression is audited once');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='issue_grant' and outcome='issued'), 1,
   'the accepted grant issuance is audited once');
@@ -3133,7 +3237,7 @@ select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_empty_page')::jsonb->'r
 select pg_temp.eq((:'audit_empty_page')::jsonb->>'has_more', 'false',
   'an audit export beyond the chain is complete');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 202,
+  where organization_id=:'maple'), 213,
   'audit export does not append or remove evidence');
 
 -- Audit evidence is intentionally independent of estate cascade deletion. The

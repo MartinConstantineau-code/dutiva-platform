@@ -455,6 +455,14 @@ if [ "$rotation_outcomes" != "8" ] || [ "$rotation_unique" != "1" ] || [ "$rotat
   echo "managed rotation race failed: $rotation_outcomes outcomes, $rotation_unique unique, $rotation_rows rows, key $current_key" >&2
   exit 1
 fi
+rotation_rotated_audits=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='rotate_enrollment_key' and outcome='rotated' and detail->>'target_rotation_id'='$rotation_id'")
+rotation_retry_audits=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='rotate_enrollment_key' and outcome='already_rotated' and detail->>'target_rotation_id'='$rotation_id'")
+rotation_audit_actor=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='rotate_enrollment_key' and detail->>'target_rotation_id'='$rotation_id' and actor_role='sentinel_enrollment_verifier'")
+rotation_audit_sensitive=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='rotate_enrollment_key' and detail->>'target_rotation_id'='$rotation_id' and (detail ? 'token_digest' or detail ? 'old_signature_hex' or detail ? 'new_signature_hex' or detail ? 'old_public_key_hex' or detail ? 'new_public_key_hex')")
+if [ "$rotation_rotated_audits" != "1" ] || [ "$rotation_retry_audits" != "7" ] || [ "$rotation_audit_actor" != "8" ] || [ "$rotation_audit_sensitive" != "0" ]; then
+  echo "managed rotation audit race failed: $rotation_rotated_audits rotated, $rotation_retry_audits retries, actor rows $rotation_audit_actor, sensitive rows $rotation_audit_sensitive" >&2
+  exit 1
+fi
 
 # Eight independent sessions race the distributed enrollment ceiling for one
 # fixed minute. Exactly the configured three may be allowed, and skipped
