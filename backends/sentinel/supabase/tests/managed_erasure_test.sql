@@ -70,7 +70,6 @@ select public.sentinel_managed_create_plan(:'mg_org',:'mg_host',:'mg_enrollment'
   :'mg_keep_parameters_hex',:'mg_keep_parameters_digest',now()+interval '20 minutes') as mg_keep_plan \gset
 select public.sentinel_managed_approve_plan(:'mg_org',:'mg_keep_plan',:'mg_keep_parameters_digest',
   now()+interval '10 minutes') as mg_keep_approval \gset
-
 -- Command cancellation is personnel-bearing authority evidence. Admit one
 -- command through the real inert boundary before approval withdrawal, then
 -- cancel it as u1 below.
@@ -115,8 +114,29 @@ select public.sentinel_managed_create_plan(:'mg_org',:'mg_host',:'mg_enrollment'
 select public.sentinel_managed_approve_plan(:'mg_org',:'mg_erase_plan',:'mg_erase_parameters_digest',
   now()+interval '10 minutes') as mg_erase_approval \gset
 
-set role service_role;
+reset role;
 select pg_temp.as_user('');
+create trigger sentinel_managed_audit_events_test_block
+  before insert on public.sentinel_managed_audit_events
+  for each row execute function sentinel_private.sentinel_managed_audit_immutable();
+set role service_role;
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.sentinel_delete_account(%L)', :'mg_u1'),
+  'managed audit events are immutable'), 'refused',
+  'an audit-writer failure refuses account erasure');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select count(*)::int from auth.users where id=:'mg_u1'),1,
+  'an audit-writer failure rolls back auth identity deletion');
+select pg_temp.eq((select enrolled_by from public.sentinel_managed_enrollments where id=:'mg_enrollment'),
+  :'mg_u1'::uuid, 'an audit-writer failure rolls back managed-authority pseudonymization');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_grants where id=:'mg_erase_grant'),1,
+  'an audit-writer failure rolls back managed-grant deletion');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'mg_org' and action='erase_managed_authority'),0,
+  'an audit-writer failure leaves no partial erasure audit row');
+drop trigger sentinel_managed_audit_events_test_block on public.sentinel_managed_audit_events;
+set role service_role;
 select pg_temp.eq(public.sentinel_delete_account(:'mg_u1'), '{}'::jsonb,
   'managed authority does not block verified account erasure');
 select pg_temp.eq((select count(*)::int from auth.users where id=:'mg_u1'),0,
@@ -155,6 +175,44 @@ select pg_temp.eq((select cancelled_by from public.sentinel_managed_command_canc
   '00000000-0000-0000-0000-000000000000'::uuid,'the command canceller is pseudonymized');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_command_cancellations where cancelled_by=:'mg_u1'),0,
   'no command cancellation still names the erased member');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'mg_org' and action='erase_managed_authority' and outcome='applied'),1,
+  'erasure-triggering managed-authority changes are audited once per tenant');
+select pg_temp.eq((select actor_role from public.sentinel_managed_audit_events
+  where organization_id=:'mg_org' and action='erase_managed_authority'),'service_role',
+  'the erasure audit names the service actor class');
+select pg_temp.eq((select detail->>'target_organization_id' from public.sentinel_managed_audit_events
+  where organization_id=:'mg_org' and action='erase_managed_authority'),:'mg_org',
+  'the erasure audit names its target organization');
+select pg_temp.eq((select (detail->>'deleted_grant_count')::int from public.sentinel_managed_audit_events
+  where organization_id=:'mg_org' and action='erase_managed_authority'),1,
+  'the erasure audit counts deleted grants');
+select pg_temp.eq((select (detail->>'enrollments_pseudonymized_count')::int from public.sentinel_managed_audit_events
+  where organization_id=:'mg_org' and action='erase_managed_authority'),1,
+  'the erasure audit counts pseudonymized enrollments');
+select pg_temp.eq((select (detail->>'grants_pseudonymized_count')::int from public.sentinel_managed_audit_events
+  where organization_id=:'mg_org' and action='erase_managed_authority'),2,
+  'the erasure audit counts pseudonymized grant issuers');
+select pg_temp.eq((select (detail->>'approval_withdrawals_pseudonymized_count')::int from public.sentinel_managed_audit_events
+  where organization_id=:'mg_org' and action='erase_managed_authority'),1,
+  'the erasure audit counts pseudonymized approval withdrawals');
+select pg_temp.eq((select (detail->>'review_reservations_pseudonymized_count')::int from public.sentinel_managed_audit_events
+  where organization_id=:'mg_org' and action='erase_managed_authority'),0,
+  'the erasure audit counts pseudonymized review reservations');
+select pg_temp.eq((select (detail->>'invitations_pseudonymized_count')::int from public.sentinel_managed_audit_events
+  where organization_id=:'mg_org' and action='erase_managed_authority'),2,
+  'the erasure audit counts pseudonymized enrollment invitations');
+select pg_temp.eq((select (detail->>'rotation_invitations_pseudonymized_count')::int from public.sentinel_managed_audit_events
+  where organization_id=:'mg_org' and action='erase_managed_authority'),1,
+  'the erasure audit counts pseudonymized rotation invitations');
+select pg_temp.eq((select (detail->>'command_cancellations_pseudonymized_count')::int from public.sentinel_managed_audit_events
+  where organization_id=:'mg_org' and action='erase_managed_authority'),1,
+  'the erasure audit counts pseudonymized command cancellations');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'mg_org' and action='erase_managed_authority'
+    and (detail::text like '%'||:'mg_u1'||'%' or detail::text like '%'||:'mg_u2'||'%'
+      or detail::text like '%'||:'mg_keep_grant'||'%' or detail::text like '%'||:'mg_erase_grant'||'%')),0,
+  'erasure audit detail never embeds user or authority-row identifiers');
 select pg_temp.eq((select count(*)::int from (
   select enrolled_by as person from public.sentinel_managed_enrollments where organization_id=:'mg_org'
   union select actor_id from public.sentinel_managed_grants where organization_id=:'mg_org'

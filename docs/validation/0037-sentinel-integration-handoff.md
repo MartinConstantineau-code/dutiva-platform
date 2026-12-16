@@ -1236,7 +1236,46 @@ row. Live disposable PostgreSQL 18 + PostgREST 14.1 validation passed ordinary
 member refusal, first withdrawal, exact retry, membership-only attribution and
 side-effect evidence.
 
-Still absent is audit coverage for erasure-triggering authority changes.
+### 2026-12-16 erasure-triggering authority audit prerequisite
+
+The pre-fix probe reproduced `erasure_audit_rows: 0` even though verified
+account erasure deleted or pseudonymized managed-authority rows. The same
+probe showed that a directly inconsistent review-reservation row naming the
+erased member made erasure fail closed. Current admission rules already bind a
+reservation actor to the cascading plan actor, so that row is not treated as
+evidence of a reachable production defect; migration 0055 closes the field in
+the strict schema sweep as defense-in-depth.
+
+Migration 0055 audits successful erasure-triggering managed-authority changes
+once per affected tenant as `erase_managed_authority:applied`. Detail is
+aggregate: target organization plus exact counts of deleted grants and
+pseudonymized enrollment, grant, approval, revocation, withdrawal,
+review-reservation, invitation and command-cancellation personnel references.
+It does not copy the erased auth user id, membership ids, authority-row ids,
+secrets, keys or signatures. No audit row is written when no managed-authority
+field changes; failed erasure admissions do not create tenant authority
+evidence. The rows prove only database deletion/pseudonymization. They do not
+prove device uninstall, compromise recovery, network delivery, dispatch,
+execution, data access or production connectivity.
+
+Fresh disposable PostgreSQL 18 validation passed exact fixture counts (one
+deleted grant; one pseudonymized enrollment; two grant issuers; one approval
+withdrawal; two enrollment invitations; one rotation invitation; one command
+cancellation), service actor attribution, target-organization evidence, exact
+user/authority-row non-disclosure, review-reservation closure in the strict
+schema sweep, and forced audit-writer rollback of auth deletion, grant deletion
+and pseudonymization. Live disposable PostgreSQL 18 + PostgREST 14.1 service
+validation passed account erasure, auth deletion, pseudonymized enrollment and
+grant issuer fields, one `applied` audit row, and user/authority-row
+non-disclosure. The post-fix probe reports protected erasure evidence and no
+remaining review-reservation actor or auth row for the reproduction fixture.
+
+This completes the currently inventoried managed-action audit coverage.
+Long-term actor identity correlation, immutable audit interaction with
+erasure, erasure-operation receipt retention/purge, production archival
+credentials/scheduling/transport and reviewed retention semantics remain
+unresolved privacy/operational decisions rather than implemented production
+controls.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -1318,7 +1357,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0054; no separate candidate SQL copy remains the source of truth. The
+0015–0055; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
