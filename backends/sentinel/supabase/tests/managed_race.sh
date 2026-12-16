@@ -172,7 +172,9 @@ fi
 # A revoker races independent plan creators and command admissions. Every
 # successful writer must have serialized before the revocation on the same
 # grant row; after the race, none of the resulting plans may be reservable
-# for review.
+# for review. Each concurrent creation attempt must also have exactly one
+# accepted or refused audit outcome.
+create_race_before=$(psql -qAtc "select coalesce(max(sequence),0) from public.sentinel_managed_audit_events where organization_id='$org'")
 psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_revoke_grant('$org','$grant')" \
   | tail -1 >"$tmp/revoke" 2>"$tmp/revoke.err" &
 for i in 1 2 3 4 5 6; do
@@ -203,6 +205,13 @@ fi
 created=$(cat "$tmp"/plan-{1,2,3,4,5,6} 2>/dev/null | grep -Ec '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' || true)
 if [ "$created" -gt 6 ]; then
   echo "managed authority race produced impossible plan count $created" >&2
+  exit 1
+fi
+create_audit_total=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='create_plan' and sequence>'$create_race_before' and detail->>'target_grant_id'='$grant'")
+create_audit_created=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='create_plan' and outcome='created' and sequence>'$create_race_before' and detail->>'target_grant_id'='$grant'")
+create_audit_refused=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='create_plan' and outcome='refused' and sequence>'$create_race_before' and detail->>'target_grant_id'='$grant'")
+if [ "$create_audit_total" != "6" ] || [ "$create_audit_created" != "$created" ] || [ "$create_audit_refused" != "$((6-created))" ]; then
+  echo "managed plan-creation audit race failed: $create_audit_total total, $create_audit_created created, $create_audit_refused refused, $created responses" >&2
   exit 1
 fi
 revocations=$(psql -qAtc "select count(*) from public.sentinel_managed_grant_revocations where organization_id='$org' and grant_id='$grant'")

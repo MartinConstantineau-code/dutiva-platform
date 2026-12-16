@@ -844,6 +844,34 @@ admission, receipt and cancellation; and erasure-triggering authority changes.
 Production archival credentials, scheduling, secure transport and reviewed
 retention/purge semantics also remain absent.
 
+### 2026-12-16 managed plan creation audit prerequisite
+
+The pre-fix probe reproduced `create_plan_audit_rows: 0`: the database accepted
+or refused managed plan creation without durable evidence in the protected
+audit chain.
+
+Migration 0043 instruments the existing creation function. `create_plan`
+records `created` or `refused` atomically with authority evaluation and plan
+insertion. Details carry membership-row actor/subject references, target
+asset/enrollment/grant, exact parameters digest, capability/policy version and
+the durable plan evidence row on success; they never embed auth user UUIDs or
+raw parameter bytes. A forced audit-writer failure rolls back both the plan
+and any partial audit row.
+
+Fresh disposable PostgreSQL 18 validation passed exact outcome counts,
+foreign/ordinary-member refusals, actor/subject membership attribution,
+target/policy/evidence references, canonical chain/export validation and the
+complete managed race. The race now requires every one of six concurrent
+creation attempts racing revocation to have exactly one `created` or `refused`
+audit row, with created-audit count matching successful responses exactly.
+Live disposable PostgreSQL 18 + PostgREST 14.1 validation passed an
+ordinary-member refusal, owner creation, exact outcome order/evidence detail
+and independent exported-row hash recomputation.
+
+This is mutation evidence, not exact retry reconciliation: plan creation still
+has no client-supplied idempotency identity. That residual remains open and
+must not be hidden by the audit row.
+
 ### 2026-12-16 plan approval audit prerequisite
 
 The same pre-fix probe reproduced `approve_plan_audit_rows: 0`,
@@ -865,19 +893,19 @@ Fresh disposable PostgreSQL 18 validation passed exact outcome counts/order,
 negative foreign/ordinary-member withdrawal refusal, evidence references,
 actor/subject membership attribution, canonical chain/export validation,
 forced-writer-failure rollback of an approval withdrawal and the complete
-managed race. The race now has four concurrent exact approval
-calls reconcile one approval with one `approved` and three `already_approved`
+managed race. The race now has four concurrent exact approval calls
+reconcile one approval with one `approved` and three `already_approved`
 audit rows. Live disposable PostgreSQL 18 + PostgREST 14.1 validation passed
 ordinary-member approval refusal, owner/admin approval, exact retry,
 withdrawal, withdrawal retry, exact audit outcome order and independent
 exported-row hash recomputation. The post-fix probe reconciles the exact
 approval retry (`exact_approval_retry_reconciled: true`).
 
-Still absent is audit coverage for plan creation, review reservation,
-enrollment lifecycle actions, emergency pause, command admission, receipt and
-cancellation, and erasure-triggering authority changes. Plan creation itself
-still has no client-supplied idempotency identity; that residual is separate
-from the exact natural-key approval retry fixed here.
+Still absent is audit coverage for review reservation, enrollment lifecycle
+actions, emergency pause, command admission, receipt and cancellation, and
+erasure-triggering authority changes. Plan creation still has no
+client-supplied idempotency identity, separate from the exact natural-key
+approval retry fixed here.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -959,7 +987,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0042; no separate candidate SQL copy remains the source of truth. The
+0015–0043; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database

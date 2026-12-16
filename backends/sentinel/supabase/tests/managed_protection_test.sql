@@ -1003,6 +1003,12 @@ select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed
 select pg_temp.as_user(:'adam');
 select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
   :'managed_parameters_hex',:'managed_parameters_digest',now()+interval '20 minutes'), null::uuid, 'another admin cannot create a plan in the grantee''s name');
+select pg_temp.as_user(:'eve');
+select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  :'managed_parameters_hex',:'managed_parameters_digest',now()+interval '20 minutes'), null::uuid, 'a foreign caller cannot create a managed plan');
+select pg_temp.as_user(:'mia');
+select pg_temp.eq(public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  :'managed_parameters_hex',:'managed_parameters_digest',now()+interval '20 minutes'), null::uuid, 'an ordinary member cannot create a managed plan');
 select pg_temp.as_user(:'ada');
 select public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
   :'managed_parameters_hex',:'managed_parameters_digest',now()+interval '20 minutes') as managed_plan \gset
@@ -1795,6 +1801,29 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_grant_revoc
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='revoke_grant'), 0,
   'an audit-writer failure leaves no partial grant revocation audit row');
+with payload as (
+  select pg_temp.managed_firewall_parameters(41501,41502) as hex
+)
+select hex as audit_create_parameters_hex,
+  encode(extensions.digest(decode(hex,'hex'),'sha256'),'hex') as audit_create_parameters_digest
+  from payload \gset
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.sentinel_managed_create_plan(%L,%L,%L,%L,%L,%L,now()+interval ''20 minutes'')',
+  :'maple', :'host', :'managed_enrollment', :'managed_grant',
+  :'audit_create_parameters_hex', :'audit_create_parameters_digest'),
+  'managed audit events are immutable'), 'refused',
+  'an audit-writer failure refuses managed plan creation');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_plans
+  where organization_id=:'maple' and parameters_digest=:'audit_create_parameters_digest'), 0,
+  'an audit-writer failure rolls back managed plan creation');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='create_plan'
+    and detail->>'parameters_digest'=:'audit_create_parameters_digest'), 0,
+  'an audit-writer failure leaves no partial plan-creation audit row');
 set role authenticated;
 select pg_temp.as_user(:'adam');
 select pg_temp.eq(pg_temp.refused(format(
@@ -1922,8 +1951,8 @@ select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
 -- The rows prove only which database boundary outcomes were recorded; they do
 -- not prove network dispatch or execution.
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 55,
-  'every dispatcher, grant-administration and approval outcome in the regression is audited once');
+  where organization_id=:'maple'), 82,
+  'every dispatcher, grant-administration and plan-administration outcome in the regression is audited once');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='issue_grant' and outcome='issued'), 1,
   'the accepted grant issuance is audited once');
@@ -1991,6 +2020,72 @@ select pg_temp.eq((select detail ? 'actor_membership_id' from public.sentinel_ma
 select pg_temp.eq((select detail->>'evidence_grant_id' from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='revoke_grant' and outcome='revoked'), :'managed_grant',
   'the grant-revocation audit references its durable authority evidence');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='create_plan' and outcome='created'), 9,
+  'every accepted managed plan creation is audited once');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='create_plan' and outcome='refused'), 18,
+  'every refused managed plan creation is audited');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='create_plan' and actor_role='tenant_admin'), 25,
+  'plan-creation audit rows performed by owners or admins name the tenant-admin actor class');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='create_plan' and actor_role='tenant_member'), 1,
+  'an ordinary-member plan-creation refusal names the tenant-member actor class');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='create_plan' and actor_role='authenticated_caller'), 1,
+  'a foreign plan-creation refusal names only the authenticated-caller actor class');
+select pg_temp.eq((select detail->>'evidence_plan_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='create_plan' and outcome='created'
+    and detail->>'target_plan_id'=:'managed_plan'), :'managed_plan',
+  'the plan-creation audit references its durable plan row');
+select pg_temp.eq((select detail->>'target_asset_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='create_plan' and outcome='created'
+    and detail->>'target_plan_id'=:'managed_plan'), :'host',
+  'the plan-creation audit names its target asset');
+select pg_temp.eq((select detail->>'target_enrollment_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='create_plan' and outcome='created'
+    and detail->>'target_plan_id'=:'managed_plan'), :'managed_enrollment',
+  'the plan-creation audit names its target enrollment');
+select pg_temp.eq((select detail->>'target_grant_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='create_plan' and outcome='created'
+    and detail->>'target_plan_id'=:'managed_plan'), :'managed_grant',
+  'the plan-creation audit names its target grant');
+select pg_temp.eq((select detail->>'parameters_digest' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='create_plan' and outcome='created'
+    and detail->>'target_plan_id'=:'managed_plan'), :'managed_parameters_digest',
+  'the plan-creation audit names the exact parameter digest');
+select pg_temp.eq((select detail->>'policy_capability' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='create_plan' and outcome='created'
+    and detail->>'target_plan_id'=:'managed_plan'), 'host_firewall',
+  'the plan-creation audit names its policy capability');
+select pg_temp.eq((select (detail->>'policy_version')::bigint from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='create_plan' and outcome='created'
+    and detail->>'target_plan_id'=:'managed_plan'), 1::bigint,
+  'the plan-creation audit names its policy version');
+select pg_temp.eq((select detail->>'actor_membership_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='create_plan' and outcome='created'
+    and detail->>'target_plan_id'=:'managed_plan'),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'ada'),
+  'the plan-creation audit attributes the caller by membership evidence');
+select pg_temp.eq((select detail->>'subject_membership_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='create_plan' and outcome='created'
+    and detail->>'target_plan_id'=:'managed_plan'),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'ada'),
+  'the plan-creation audit attributes its actor-subject by membership evidence');
+select pg_temp.eq((select detail::text like '%'||:'ada'||'%' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='create_plan' and outcome='created'
+    and detail->>'target_plan_id'=:'managed_plan'), false,
+  'the plan-creation audit does not embed the caller auth user id');
+select pg_temp.eq((select detail ? 'actor_membership_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='create_plan' and outcome='refused'
+    and actor_role='authenticated_caller'), false,
+  'a foreign plan-creation refusal has no tenant membership attribution');
+select pg_temp.eq((select detail->>'actor_membership_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='create_plan' and outcome='refused'
+    and actor_role='tenant_member'),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'mia'),
+  'an ordinary-member plan-creation refusal attributes membership evidence');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='approve_plan' and outcome='approved'), 9,
   'every accepted plan approval is audited once');
@@ -2164,7 +2259,7 @@ select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_empty_page')::jsonb->'r
 select pg_temp.eq((:'audit_empty_page')::jsonb->>'has_more', 'false',
   'an audit export beyond the chain is complete');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 55,
+  where organization_id=:'maple'), 82,
   'audit export does not append or remove evidence');
 
 -- Audit evidence is intentionally independent of estate cascade deletion. The
