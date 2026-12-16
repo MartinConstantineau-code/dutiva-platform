@@ -744,6 +744,87 @@ select pg_temp.eq((select key_fingerprint from public.sentinel_managed_enrollmen
   encode(extensions.digest(decode(repeat('a',64),'hex'),'sha256'),'hex'),
   'the key fingerprint is bound to that public key');
 
+-- Invitation consumption is protected machine evidence. It records the
+-- verifier boundary and device-key fingerprint, never the invitation secret,
+-- its digest, the public key or an auth user identifier.
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='consume_invitation' and outcome='consumed'), 1,
+  'the first invitation consumption is audited once');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='consume_invitation' and outcome='already_consumed'), 5,
+  'every exact invitation-consumption retry is audited as already consumed');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='consume_invitation' and outcome='refused'), 3,
+  'every refused invitation consumption is audited');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='consume_invitation'
+    and actor_role='sentinel_enrollment_verifier'), 9,
+  'invitation-consumption audit rows name only the narrow verifier boundary');
+select pg_temp.eq((select string_agg(outcome,'>' order by sequence)
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='consume_invitation'
+    and detail->>'target_invitation_id'=:'managed_invitation'),
+  'refused>consumed>already_consumed>refused>already_consumed>already_consumed>already_consumed>already_consumed',
+  'invitation-consumption audit outcomes preserve exact retry and refusal order');
+select pg_temp.eq((select detail->>'target_enrollment_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='consume_invitation' and outcome='consumed'
+    and detail->>'target_invitation_id'=:'managed_invitation'), :'managed_enrollment',
+  'the invitation-consumption audit names its target enrollment');
+select pg_temp.eq((select detail->>'evidence_enrollment_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='consume_invitation' and outcome='consumed'
+    and detail->>'target_invitation_id'=:'managed_invitation'), :'managed_enrollment',
+  'the invitation-consumption audit references its durable enrollment');
+select pg_temp.eq((select detail->>'evidence_enrolled_at'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='consume_invitation' and outcome='consumed'
+    and detail->>'target_invitation_id'=:'managed_invitation'),
+  (select created_at::text from public.sentinel_managed_enrollments where id=:'managed_enrollment'),
+  'the invitation-consumption audit carries the exact enrollment timestamp');
+select pg_temp.eq((select detail->>'evidence_consumed_at'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='consume_invitation' and outcome='already_consumed'
+    and detail->>'target_invitation_id'=:'managed_invitation' order by sequence limit 1),
+  (select consumed_at::text from public.sentinel_managed_invitations where id=:'managed_invitation'),
+  'the exact consumption retry preserves the first consumption timestamp');
+select pg_temp.eq((select detail->>'evidence_expires_at'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='consume_invitation' and outcome='consumed'
+    and detail->>'target_invitation_id'=:'managed_invitation'),
+  (select expires_at::text from public.sentinel_managed_enrollments where id=:'managed_enrollment'),
+  'the invitation-consumption audit carries the exact enrollment expiry');
+select pg_temp.eq((select detail->>'provided_device_key_fingerprint'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='consume_invitation' and outcome='consumed'
+    and detail->>'target_invitation_id'=:'managed_invitation'),
+  encode(extensions.digest(decode(repeat('a',64),'hex'),'sha256'),'hex'),
+  'the invitation-consumption audit carries the device-key fingerprint');
+select pg_temp.eq((select detail->>'issuer_membership_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='consume_invitation' and outcome='consumed'
+    and detail->>'target_invitation_id'=:'managed_invitation'),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'ada'),
+  'the invitation-consumption audit attributes the invitation issuer by membership evidence');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='consume_invitation'
+    and (detail ? 'token' or detail ? 'token_digest' or detail ? 'public_key_hex')), 0,
+  'invitation-consumption audit detail never carries invitation secrets or public-key material');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='consume_invitation'
+    and (detail::text like '%'||:'managed_token_digest'||'%' or detail::text like '%'||repeat('a',64)||'%'
+      or detail::text like '%'||:'ada'||'%')), 0,
+  'invitation-consumption audit detail never embeds the secret digest, public key or auth user id');
+select pg_temp.eq((select detail ? 'evidence_enrollment_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='consume_invitation' and outcome='refused'
+    and detail->>'target_invitation_id'=:'managed_invitation' order by sequence limit 1), false,
+  'a refused invitation consumption does not invent enrollment evidence');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='consume_invitation' and outcome='refused'
+    and detail->>'target_invitation_id'=:'cancel_invitation'), 1,
+  'the cancelled invitation consumption refusal is audited');
+
 select encode(extensions.digest(decode(repeat('a',64),'hex'),'sha256'),'hex') as renewal_device_key_fingerprint \gset
 
 -- Renewal proof facts arrive here only after the verifier has validated the
@@ -2144,6 +2225,27 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_event
   where organization_id=:'maple' and action='withdraw_rotation_invitation'
     and detail->>'target_invitation_id'=:'expired_rotation_invitation'), 0,
   'an audit-writer failure leaves no partial rotation-withdrawal audit row');
+select encode(extensions.digest(convert_to(
+  (:'replacement_invitation_result')::jsonb->>'token','UTF8'),'sha256'),'hex')
+  as audit_atomic_invite_digest \gset
+set role sentinel_enrollment_verifier;
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.sentinel_managed_consume_invite(%L,%L,%L,%L,repeat(''d0'',32))',
+  :'maple', :'cancel_host', :'audit_atomic_existing_invitation', :'audit_atomic_invite_digest'),
+  'managed audit events are immutable'), 'refused',
+  'an audit-writer failure refuses invitation consumption');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_enrollments
+  where organization_id=:'maple' and invitation_id=:'audit_atomic_existing_invitation'), 0,
+  'an audit-writer failure rolls back enrollment creation');
+select pg_temp.eq((select consumed_at is null from public.sentinel_managed_invitations
+  where id=:'audit_atomic_existing_invitation'), true,
+  'an audit-writer failure rolls back invitation consumption');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='consume_invitation'
+    and detail->>'target_invitation_id'=:'audit_atomic_existing_invitation'), 0,
+  'an audit-writer failure leaves no partial consumption audit row');
 drop trigger sentinel_managed_audit_events_test_block on public.sentinel_managed_audit_events;
 set role sentinel_dispatcher;
 select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'audit_atomic_command'),
@@ -2256,7 +2358,7 @@ select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
 -- The rows prove only which database boundary outcomes were recorded; they do
 -- not prove network dispatch or execution.
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 182,
+  where organization_id=:'maple'), 191,
   'every dispatcher, grant-administration and plan-administration outcome in the regression is audited once');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='issue_grant' and outcome='issued'), 1,
@@ -2933,7 +3035,7 @@ select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_empty_page')::jsonb->'r
 select pg_temp.eq((:'audit_empty_page')::jsonb->>'has_more', 'false',
   'an audit export beyond the chain is complete');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 182,
+  where organization_id=:'maple'), 191,
   'audit export does not append or remove evidence');
 
 -- Audit evidence is intentionally independent of estate cascade deletion. The

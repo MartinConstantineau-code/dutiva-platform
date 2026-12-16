@@ -1117,8 +1117,39 @@ validation passed ordinary-member refusal, first issuance, explicit cancellation
 and retry, replacement withdrawal, rotation replacement/cancellation order,
 secret/digest non-disclosure and independent export/hash verification.
 
-Still absent is audit coverage for invitation consumption, enrollment renewal,
-key rotation, enrollment withdrawal and erasure-triggering authority changes.
+### 2026-12-16 invitation-consumption audit prerequisite
+
+The pre-fix probe reproduced `consumption_audit_rows: 0` while two consumed
+invitations and two enrollments existed. Enrollment creation was therefore
+invisible to protected evidence.
+
+Migration 0051 instruments the narrow enrollment-verifier database boundary.
+Consumption records `consumed`, `already_consumed` or `refused` atomically with
+the database decision. Details carry target organization/asset/invitation and
+enrollment references, membership-row issuer attribution, invitation timing,
+the device-key fingerprint and exact enrollment/consumption/expiry evidence.
+Invitation plaintext secrets, token digests, public-key material and auth user
+UUIDs are not copied into audit detail. The rows remain inert database evidence
+only: they do not prove that the verifier validated device possession correctly,
+and they do not prove dispatch, execution, device stop/rollback, data access or
+production connectivity. Exact reconciliation remains evidence reconciliation,
+including after invitation expiry, asset archival, issuer offboarding or the
+start of organization deletion; it does not create fresh authority.
+
+Fresh disposable PostgreSQL 18 validation passed exact Maple counts (1
+`consumed`, 5 `already_consumed`, 3 `refused`), exact outcome order, narrow
+verifier attribution, exact timestamps/fingerprint evidence, membership-only
+issuer attribution, refusal evidence boundaries and forced audit-writer
+rollback. The distinct-key race serializes eight callers into one `consumed`
+and seven `refused` rows. A separate exact race serializes four identical
+first-consumption calls into one enrollment, one `consumed` row and three
+`already_consumed` rows. Live disposable PostgreSQL 18 + PostgREST 14.1
+validation passed wrong-secret refusal, first consumption, exact retry, narrow
+verifier attribution, exact evidence and secret/digest/public-key/auth-user
+non-disclosure.
+
+Still absent is audit coverage for enrollment renewal, key rotation,
+enrollment withdrawal and erasure-triggering authority changes.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -1200,7 +1231,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0050; no separate candidate SQL copy remains the source of truth. The
+0015–0051; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database

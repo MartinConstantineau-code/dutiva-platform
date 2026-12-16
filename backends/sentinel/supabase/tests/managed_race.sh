@@ -55,6 +55,44 @@ if [ "$stored" != "1" ]; then
   exit 1
 fi
 enrollment=$(psql -qAtc "select id from public.sentinel_managed_enrollments where organization_id='$org' and asset_id='$asset'")
+consume_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='consume_invitation' and outcome='consumed' and detail->>'target_invitation_id'='$invitation'")
+consume_refusal_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='consume_invitation' and outcome='refused' and detail->>'target_invitation_id'='$invitation'")
+if [ "$consume_audit" != "1" ] || [ "$consume_refusal_audit" != "7" ]; then
+  echo "managed enrollment race audit failed: $consume_audit consumed, $consume_refusal_audit refused" >&2
+  exit 1
+fi
+
+# Four independent sessions race the exact same first consumption. The
+# invitation row lock serializes them; the first fact is consumed once and
+# every exact retry reconciles to the same enrollment identity.
+exact_asset=$(psql -qAtc "insert into public.sentinel_assets(organization_id,kind,identifier,created_by) values ('$org','host','198.51.100.78','$owner') returning id")
+exact_invite_json=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_invite('$org','$exact_asset')" | tail -1)
+exact_invitation=$(printf '%s' "$exact_invite_json" | sed -n 's/.*"invitation": "\([^"]*\)".*/\1/p')
+exact_token=$(printf '%s' "$exact_invite_json" | sed -n 's/.*"token": "\([^"]*\)".*/\1/p')
+if [ -z "$exact_invitation" ] || [ -z "$exact_token" ]; then
+  echo "managed race fixture could not create its exact-consumption invitation" >&2
+  exit 1
+fi
+exact_digest=$(printf '%s' "$exact_token" | sha256sum | cut -d' ' -f1)
+exact_key=$(printf '%064x' 10)
+for i in 1 2 3 4; do
+  psql -qAt -c "select coalesce(public.sentinel_managed_consume_invite('$org','$exact_asset','$exact_invitation','$exact_digest','$exact_key')::text,'')"     >"$tmp/exact-enroll-$i" 2>"$tmp/exact-enroll-$i.err" &
+done
+wait
+if grep -h . "$tmp"/exact-enroll-{1,2,3,4}.err >/dev/null 2>&1; then
+  echo "managed exact-enrollment race produced PostgreSQL errors" >&2
+  cat "$tmp"/exact-enroll-{1,2,3,4}.err >&2
+  exit 1
+fi
+exact_winners=$(cat "$tmp"/exact-enroll-{1,2,3,4} 2>/dev/null | grep -Ec '^[0-9a-f-]{36}$' || true)
+exact_unique=$(cat "$tmp"/exact-enroll-{1,2,3,4} 2>/dev/null | sort -u | grep -Ec '^[0-9a-f-]{36}$' || true)
+exact_stored=$(psql -qAtc "select count(*) from public.sentinel_managed_enrollments where organization_id='$org' and asset_id='$exact_asset'")
+exact_consumed_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='consume_invitation' and outcome='consumed' and detail->>'target_invitation_id'='$exact_invitation'")
+exact_retry_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='consume_invitation' and outcome='already_consumed' and detail->>'target_invitation_id'='$exact_invitation'")
+if [ "$exact_winners" != "4" ] || [ "$exact_unique" != "1" ] || [ "$exact_stored" != "1" ] || [ "$exact_consumed_audit" != "1" ] || [ "$exact_retry_audit" != "3" ]; then
+  echo "managed exact-enrollment race failed: $exact_winners winners, $exact_unique unique, $exact_stored stored, audits $exact_consumed_audit/$exact_retry_audit" >&2
+  exit 1
+fi
 
 grant=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_issue_grant('$org','$asset','$enrollment','$owner','host_firewall',1,now()+interval '1 hour')" | tail -1)
 if ! printf '%s' "$grant" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'; then
