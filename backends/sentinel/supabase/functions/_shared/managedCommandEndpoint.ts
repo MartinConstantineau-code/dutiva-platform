@@ -18,7 +18,7 @@ import {
   verifierRpc,
   verifierTimestamp,
 } from './managedVerifierTransport.ts'
-import { secretEquals } from './secretEqual.ts'
+import { rotatingSecrets, secretEqualsAny } from './secretEqual.ts'
 
 export type ManagedCommandDeps = ManagedVerifierDeps
 export type { RateLimiter }
@@ -45,9 +45,12 @@ export async function handleManagedCommand(
   allow: RateLimiter,
 ): Promise<Response> {
   if (req.method !== 'POST') return fail('method_not_allowed', 405)
-  const secret = deps.env('SENTINEL_COMMAND_SECRET') ?? ''
-  if (!secret) return fail('server_misconfigured', 500)
-  if (!secretEquals(req.headers.get('x-sentinel-command-secret') ?? '', secret)) {
+  const secrets = rotatingSecrets(
+    deps.env('SENTINEL_COMMAND_SECRET'),
+    deps.env('SENTINEL_COMMAND_SECRET_PREVIOUS'),
+  )
+  if (!secrets) return fail('server_misconfigured', 500)
+  if (!secretEqualsAny(req.headers.get('x-sentinel-command-secret') ?? '', secrets)) {
     return fail('forbidden', 403)
   }
   const nowSeconds = Math.floor((deps.now?.() ?? Date.now()) / 1000)

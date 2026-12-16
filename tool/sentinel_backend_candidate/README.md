@@ -72,7 +72,8 @@ Current database boundary, still inert:
   signer keys, but deliberately no asset network identifier. SQL does not
   verify the signature; the dispatcher must do so before any channel use.
 - the non-deployed `sentinel-managed-dispatch` preflight endpoint demonstrates
-  that ordering: internal-secret caller admission, distributed/local ceilings,
+  that ordering: internal-secret caller admission with one optional previous
+  secret during a rotation overlap, distributed/local ceilings,
   first claim or exact `already_claimed` continuation, exact work-package shape
   and key-fingerprint validation, canonical signature/payload/freshness
   verification, then immediate preflight recheck. Its `verified_at_recheck`
@@ -99,8 +100,9 @@ Current database boundary, still inert:
   survive estate cascade deletion for service export; production archival
   credentials, scheduling, immutable transport and retention remain absent.
 - the non-deployed `sentinel-managed-audit-export` endpoint admits only its
-  internal caller secret, uses the dedicated exporter JWT and isolated
-  distributed `audit_export` fixed-minute ceiling, validates the exact bounded
+  internal caller secret or one optional previous rotation-overlap secret,
+  uses the dedicated exporter JWT and isolated distributed `audit_export`
+  fixed-minute ceiling, validates the exact bounded
   request/export-page shape, writes or reconciles the retry-safe completeness
   anchor only when the caller explicitly asks on a retrieval, and returns one
   page through the exporter database principal. It performs no independent
@@ -141,8 +143,13 @@ Before any deployed enrollment endpoint or dispatch path:
    production edge/WAF/rate-budget policy; the endpoints have bounded parsing,
    instance-local prefilters and database-backed distributed fixed-minute
    defensive ceilings, not production deployment evidence;
-2. provision and rotate the dedicated verifier JWT/credential; the broad
-   service role already has no consumption grant;
+2. provision production verifier JWTs/credentials and operate a reviewed
+   credential-rotation procedure. The internal command, dispatcher-preflight
+   and audit-export endpoints now accept the active shared secret plus one
+   optional `*_SECRET_PREVIOUS` value for a zero-downtime overlap, but this is
+   only a source-tree rotation primitive: production credential custody,
+   provisioning, JWT rotation and retirement schedules remain absent. The
+   broad service role already has no consumption grant;
 3. complete device provisioning hardening, device cancellation, recovery
    and offboarding; proof-bound renewal, administrator-authorized
    rotation, invitation cancellation and command-cancellation evidence are
@@ -155,8 +162,9 @@ Before any deployed enrollment endpoint or dispatch path:
    routing and explicit unknown-outcome reconciliation before any retry; the
    inert admission, receipt, cancellation-evidence, first-claim, recheck,
    work-lookup and preflight boundaries are prerequisites only;
-6. provision production dispatcher credentials/service identity and make the
-   real channel caller use the same verified package plus immediate
+6. provision production dispatcher credentials/service identity and operate
+   the same reviewed rotation procedure, then make the real channel caller use
+   the verified package plus immediate
    pre-execution recheck in a production-shaped transport; the non-deployed
    preflight endpoint demonstrates the ordering but neither dispatches nor
    executes;

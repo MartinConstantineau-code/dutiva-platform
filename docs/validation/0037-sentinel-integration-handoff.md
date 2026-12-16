@@ -1588,6 +1588,41 @@ Production archival credentials, scheduling, immutable transport and reviewed
 retention/purge semantics remain absent. No production migration or deployment
 was applied or authorized.
 
+### 2026-12-16 internal-secret rotation-overlap prerequisite
+
+Before this change the internal command-admission, dispatcher-preflight and
+audit-export endpoints each read only their active shared-secret environment
+variable. There was no zero-downtime overlap format for rotating those caller
+secrets.
+
+The endpoints now accept the active secret plus one optional
+`*_SECRET_PREVIOUS` value. Every configured candidate is compared without
+revealing which one matched; an unlisted secret is refused before any database
+call; an empty active secret fails closed even when a previous value exists;
+and a previous value can never become the primary configuration by itself. The
+overlap is deliberately only a transport primitive: the previous secret must be
+retired by the operating rotation procedure after callers move, and the change
+does not provision production credentials, rotate verifier JWTs or define
+custody/retirement schedules.
+
+Endpoint validation passed in Deno `57/57` tests (`90` steps), including
+active/previous acceptance and unlisted-secret refusal for the command,
+dispatcher-preflight and audit-export endpoints, plus fail-closed behavior
+when only a previous audit-export secret exists. `deno task check` passed.
+Live disposable PostgreSQL 18 + PostgREST 14.1 + Deno validation then used the
+real audit-export endpoint and archiver: the first archive run authenticated
+with the active secret and wrote three exact pages covering 20 synthetic
+fixture rows plus their completeness anchor; the second run authenticated with
+the previous secret, fetched one empty page and made no duplicate writes.
+Independent Python verification reported `21 row(s) verified`; neither secret
+appeared in the archive and evidence files remained mode `0600`. Full
+`tool/gates.sh` passed.
+
+Production credential custody, provisioning, verifier-JWT rotation, reviewed
+retirement timing, secure deployment configuration, dispatcher service
+identity, dispatch, execution, production migration and merge remain absent or
+unauthorized.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -1694,10 +1729,11 @@ The following are blockers, not future optional polish:
    secret checks, instance-local prefilters, database-backed distributed
    fixed-minute defensive ceilings and dedicated database principals validated
    against disposable PostgreSQL/PostgREST; enrollment, renewal and rotation
-   verify their exact canonical proofs. Before any
-   real deployment still required: verified TLS transport and deployment
-   configuration, production credential provisioning/rotation, a reviewed
-   production edge/WAF/rate-budget policy and the remaining device lifecycle:
+   verify their exact canonical proofs. Before any real deployment, still
+   required are verified TLS transport and deployment configuration,
+   production credential provisioning/custody and a reviewed rotation
+   procedure, a reviewed production edge/WAF/rate-budget policy and the
+   remaining device lifecycle:
    provisioning hardening, device cancellation, recovery and offboarding.
    Proof-bound renewal, administrator-authorized rotation, invitation
    cancellation and command-cancellation evidence now exist only as validated
@@ -1724,29 +1760,32 @@ The following are blockers, not future optional polish:
    `ready` is only a serialized database check at that instant. Migration 0038
    and the non-deployed preflight endpoint now validate the required claim,
    exact work-package verification and immediate recheck ordering in disposable
-   integration, plus a distributed dispatcher defensive ceiling. Still required:
-   rollout budgets, production audit-archival credentials, scheduling,
-   immutable transport and retention surfaces,
-   production dispatcher credentials/service identity, an execution-channel
-   routing design, a channel caller that performs the same verification/recheck atomically
-   enough for its transport, and explicit unknown-outcome reconciliation before
-   any retry.
-   Migration 0034 records cancellation evidence and preserves truthful terminal outcomes,
-   but no deployed dispatcher or execution channel acts on it. Reservation for review is not
-   permission to execute, and neither a database claim nor a `ready` recheck is
-   network dispatch or device execution.
+   integration, plus a distributed dispatcher defensive ceiling. Still
+   required: rollout budgets, production audit-archival credentials,
+   scheduling, immutable transport and retention surfaces, production
+   dispatcher credentials/service identity, an execution-channel routing
+   design, a channel caller that performs the same verification/recheck
+   atomically enough for its transport, and explicit unknown-outcome
+   reconciliation before any retry. Migration 0034 records cancellation
+   evidence and preserves truthful terminal outcomes, but no deployed
+   dispatcher or execution channel acts on it. Reservation for review is not
+   permission to execute, and neither a database claim nor a `ready` recheck
+   is network dispatch or device execution.
 4. Establish scoped release trust, production service identity, distributed
    rate limiting, credential rotation and secure transport. The tenant-scoped
    signer registry, canonical command/receipt verifier libraries, internal
    command-admission endpoint, device receipt endpoint and enrollment endpoint
    with separate command/receipt/enrollment database principals now exist only
-   as inert prerequisites; freshness and SQL replay detection are implemented,
-   while production credential custody is not. Keep audit metadata minimal;
-   do not store secrets. Tenant-isolated tamper-evident export independent of
-   estate cascade deletion, the non-deployed exporter endpoint, independent
-   verifier, local archival primitive and completeness anchor are prerequisites only. Still establish
-   production archival credentials, scheduling, immutable transport and reviewed
-   retention/purge semantics.
+   as inert prerequisites; freshness and SQL replay detection are implemented.
+   Internal command, dispatcher-preflight and audit-export callers now have a
+   one-previous-secret rotation-overlap primitive, while production credential
+   custody, provisioning, JWT rotation, retirement timing and secure transport
+   are not established. Keep audit metadata minimal; do not store secrets.
+   Tenant-isolated tamper-evident export independent of estate cascade
+   deletion, the non-deployed exporter endpoint, independent verifier, local
+   archival primitive and completeness anchor are prerequisites only. Still
+   establish production archival credentials, scheduling, immutable transport
+   and reviewed retention/purge semantics.
 
 ## Gate D — native firewall first
 

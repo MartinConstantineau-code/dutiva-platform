@@ -110,6 +110,7 @@ function fixture(options: {
         SUPABASE_URL: 'https://db.example',
         SENTINEL_AUDIT_EXPORTER_JWT: 'audit-exporter-jwt',
         SENTINEL_AUDIT_EXPORT_SECRET: 'internal-secret',
+        SENTINEL_AUDIT_EXPORT_SECRET_PREVIOUS: 'previous-secret',
       })[name],
     fetch: fetchImpl,
     now: () => 1_100_000,
@@ -143,6 +144,12 @@ describe('managed audit export endpoint', () => {
       expect(res.status).toBe(403)
       expect(calls).toEqual([])
     }
+  })
+
+  it('accepts the previous internal caller secret during a rotation overlap', async () => {
+    const { res, calls } = await handle(body(), {}, 'previous-secret')
+    expect(res.status).toBe(200)
+    expect(calls.length).toBeGreaterThan(0)
   })
 
   it('refuses malformed input before any database call', async () => {
@@ -289,6 +296,22 @@ describe('managed audit export endpoint', () => {
       env: (name) => name === 'SENTINEL_AUDIT_EXPORT_SECRET' ? 'internal-secret' : undefined,
     }
     const res = await handleManagedAuditExport(request(body()), deps, minuteLimiter(10))
+    expect(res.status).toBe(500)
+    expect(f.calls).toEqual([])
+  })
+
+  it('does not let a previous secret become the primary configuration', async () => {
+    const f = fixture()
+    const deps: ManagedAuditExportDeps = {
+      ...f.deps,
+      env: (name) =>
+        name === 'SENTINEL_AUDIT_EXPORT_SECRET_PREVIOUS' ? 'previous-secret' : undefined,
+    }
+    const res = await handleManagedAuditExport(
+      request(body(), 'previous-secret'),
+      deps,
+      minuteLimiter(10),
+    )
     expect(res.status).toBe(500)
     expect(f.calls).toEqual([])
   })

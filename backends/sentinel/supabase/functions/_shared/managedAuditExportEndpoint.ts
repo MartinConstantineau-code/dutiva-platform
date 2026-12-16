@@ -18,7 +18,7 @@ import {
   verifierRestConfig,
   verifierRpc,
 } from './managedVerifierTransport.ts'
-import { secretEquals } from './secretEqual.ts'
+import { rotatingSecrets, secretEqualsAny } from './secretEqual.ts'
 
 export type ManagedAuditExportDeps = ManagedVerifierDeps
 export type { RateLimiter }
@@ -146,9 +146,12 @@ export async function handleManagedAuditExport(
   allow: RateLimiter,
 ): Promise<Response> {
   if (req.method !== 'POST') return fail('method_not_allowed', 405)
-  const secret = deps.env('SENTINEL_AUDIT_EXPORT_SECRET') ?? ''
-  if (!secret) return fail('server_misconfigured', 500)
-  if (!secretEquals(req.headers.get('x-sentinel-audit-export-secret') ?? '', secret)) {
+  const secrets = rotatingSecrets(
+    deps.env('SENTINEL_AUDIT_EXPORT_SECRET'),
+    deps.env('SENTINEL_AUDIT_EXPORT_SECRET_PREVIOUS'),
+  )
+  if (!secrets) return fail('server_misconfigured', 500)
+  if (!secretEqualsAny(req.headers.get('x-sentinel-audit-export-secret') ?? '', secrets)) {
     return fail('forbidden', 403)
   }
   const nowSeconds = Math.floor((deps.now?.() ?? Date.now()) / 1000)

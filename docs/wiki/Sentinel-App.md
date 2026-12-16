@@ -25,7 +25,7 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0056): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0058): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
@@ -78,30 +78,31 @@ internal command admission and device receipt evidence, plus non-deployed
 dispatcher-preflight and internal audit-export endpoints, with separate
 no-login database roles. SQL does not verify Ed25519: the proof-bearing
 endpoints validate the canonical envelopes before calling the database. The
-dispatcher preflight endpoint requires its internal caller secret, uses the
-isolated distributed dispatcher ceiling, claims or reconciles one command,
-validates the exact work package and key fingerprints, verifies its canonical
+internal command-admission, dispatcher-preflight and audit-export endpoints
+each require their own internal caller secret or one optional previous
+rotation-overlap secret. The dispatcher preflight uses the isolated
+distributed dispatcher ceiling, claims or reconciles one command, validates
+the exact work package and key fingerprints, verifies its canonical
 signature/payload/freshness, then rechecks authority immediately before
 answering `verified_at_recheck`. That response carries no parameters,
 signature or device keys and is evidence only about the recheck instant, never
-network dispatch or execution. The audit-export endpoint requires its own
-internal caller secret and exporter JWT, uses the isolated distributed
-audit-export ceiling, validates the exact bounded request and export-page
-shape, writes or reconciles a retry-safe completeness anchor when explicitly
-requested on a retrieval, and returns one page through the exporter database
-principal. It does not independently verify hashes and is not an archival
-schedule, immutable transport or retention policy. The verifier, dispatcher
-and audit-export endpoints have database-backed distributed fixed-minute
-defensive ceilings behind their instance-local prefilters. Migration 0039 adds
-append-only hash-chained audit evidence for those dispatcher database actions: every
-claim/retry/refusal, recheck outcome and work lookup outcome is recorded with
-the machine-boundary principal, linked to the tenant's preceding audit hash,
-and closed to direct table or audit-writer access. The evidence is immutable
+network dispatch or execution. The audit-export endpoint uses the exporter JWT
+and isolated distributed audit-export ceiling, validates the exact bounded
+request and export-page shape, writes or reconciles a retry-safe completeness
+anchor when explicitly requested on a retrieval, and returns one page through
+the exporter database principal. It does not independently verify hashes and
+is not an archival schedule, immutable transport or retention policy. The
+verifier, dispatcher and audit-export endpoints have database-backed
+distributed fixed-minute defensive ceilings behind their instance-local prefilters. Migration 0039 adds
+append-only hash-chained audit evidence for those dispatcher database actions:
+every claim/retry/refusal, recheck outcome and work lookup outcome is recorded
+with the machine-boundary principal, linked to the tenant's preceding audit
+hash, and closed to direct table or audit-writer access. The evidence is immutable
 inside the database boundary and proves only the recorded database outcome, not
 network dispatch or execution. Migration 0040 adds a bounded read-only export
-of that evidence: tenant owners/admins are limited to their exact organization,
-while a separate no-login audit-exporter principal has only a parallel guarded
-service RPC without table, sequence or writer access. The evidence rows are
+of that evidence: tenant owners/admins are limited to their exact
+organization, while a separate no-login audit-exporter principal has only a
+parallel guarded service RPC without table, sequence or writer access. The evidence rows are
 independent of estate cascade deletion. Pages carry exact resume cursors and
 the exact detail text needed for independent hash verification;
 `tool/sentinel_audit_verify.py` reproduces every row hash and chain link in
@@ -148,19 +149,17 @@ secrets or token digests. Migration 0054 audits enrollment withdrawal and its
 invitation side effects without embedding auth user identifiers. Migration
 0055 audits successful erasure-triggering managed-authority changes as
 aggregate per-tenant counts without copying user or authority-row identifiers.
-They remain inert prerequisites, not production integration. Still absent are a deployed
-verifier or dispatcher credential/JWT, production credential provisioning or
-rotation,
-a reviewed production edge/WAF/rate-budget policy, rollout budgets,
-production audit-archival credentials, scheduling, immutable transport and
-retention surfaces, an
+They remain inert prerequisites, not production integration. Still absent are
+a deployed verifier or dispatcher credential/JWT, production credential
+provisioning, custody or a reviewed rotation procedure, a reviewed production
+edge/WAF/rate-budget policy, rollout budgets, production audit-archival
+credentials, scheduling, immutable transport and retention surfaces, an
 execution-channel routing design, a production-shaped channel caller,
 recovery/offboarding beyond administrative withdrawal, unknown-outcome
-reconciliation, production per-capability
-parameter schemas or validation, a device executor, a native adapter, production operation
-schemas, production migration and permission to change a client device. These
-tables, RPCs and endpoint implementations do not authorize or perform any
-client change.
+reconciliation, production per-capability parameter schemas or validation, a
+device executor, a native adapter, production operation schemas, production
+migration and permission to change a client device. These tables, RPCs and
+endpoint implementations do not authorize or perform any client change.
 
 ## What it shows
 

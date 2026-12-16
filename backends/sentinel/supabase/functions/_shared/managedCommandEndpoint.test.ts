@@ -108,6 +108,7 @@ function fixture(options: {
         SUPABASE_URL: 'https://db.example',
         SENTINEL_COMMAND_VERIFIER_JWT: 'verifier-jwt',
         SENTINEL_COMMAND_SECRET: 'internal-secret',
+        SENTINEL_COMMAND_SECRET_PREVIOUS: 'previous-secret',
       })[name],
     fetch: fetchImpl,
     now: () => 1_100_000,
@@ -159,6 +160,12 @@ describe('managed command admission endpoint', () => {
       expect(res.status).toBe(403)
       expect(calls).toEqual([])
     }
+  })
+
+  it('accepts the previous internal caller secret during a rotation overlap', async () => {
+    const { res, calls } = await handle(commandBody(), {}, 'previous-secret')
+    expect(res.status).toBe(200)
+    expect(calls.length).toBeGreaterThan(0)
   })
 
   it('refuses malformed schema, uppercase UUIDs, extras and oversized parameters', async () => {
