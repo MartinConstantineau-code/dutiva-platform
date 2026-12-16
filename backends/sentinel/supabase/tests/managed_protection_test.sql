@@ -1973,7 +1973,7 @@ select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
 -- The rows prove only which database boundary outcomes were recorded; they do
 -- not prove network dispatch or execution.
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 85,
+  where organization_id=:'maple'), 96,
   'every dispatcher, grant-administration and plan-administration outcome in the regression is audited once');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='issue_grant' and outcome='issued'), 1,
@@ -2115,6 +2115,53 @@ select pg_temp.eq((select detail->>'actor_membership_id' from public.sentinel_ma
     and actor_role='tenant_member'),
   (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'mia'),
   'an ordinary-member plan-creation refusal attributes membership evidence');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='reserve_review' and outcome='reserved_for_review'), 8,
+  'every accepted review reservation is audited once');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='reserve_review' and outcome='already_reserved'), 1,
+  'the exact review-reservation retry is audited as already reserved');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='reserve_review' and outcome='refused'), 2,
+  'every refused review reservation is audited');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='reserve_review' and actor_role='service_role'), 11,
+  'review-reservation audit rows truthfully name the current broad service principal');
+select pg_temp.eq((select string_agg(outcome,'>' order by sequence)
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='reserve_review'
+    and detail->>'target_plan_id'=:'managed_plan'),
+  'reserved_for_review>already_reserved>refused',
+  'review-reservation audit outcomes preserve exact retry and revocation order');
+select pg_temp.eq((select detail->>'evidence_approval_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='reserve_review' and outcome='reserved_for_review'
+    and detail->>'target_plan_id'=:'managed_plan'), :'managed_approval',
+  'the review-reservation audit references its approval evidence');
+select pg_temp.eq((select detail->>'evidence_reservation_plan_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='reserve_review' and outcome='reserved_for_review'
+    and detail->>'target_plan_id'=:'managed_plan'), :'managed_plan',
+  'the review-reservation audit references its durable reservation key');
+select pg_temp.eq((select detail->>'target_asset_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='reserve_review' and outcome='reserved_for_review'
+    and detail->>'target_plan_id'=:'managed_plan'), :'host',
+  'the review-reservation audit names its target asset');
+select pg_temp.eq((select detail->>'policy_capability' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='reserve_review' and outcome='reserved_for_review'
+    and detail->>'target_plan_id'=:'managed_plan'), 'host_firewall',
+  'the review-reservation audit names its policy capability');
+select pg_temp.eq((select detail->>'subject_membership_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='reserve_review' and outcome='reserved_for_review'
+    and detail->>'target_plan_id'=:'managed_plan'),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'ada'),
+  'the review-reservation audit attributes the plan actor by membership evidence');
+select pg_temp.eq((select detail ? 'actor_membership_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='reserve_review' and outcome='reserved_for_review'
+    and detail->>'target_plan_id'=:'managed_plan'), false,
+  'the machine review reservation has no tenant-member actor attribution');
+select pg_temp.eq((select detail::text like '%'||:'ada'||'%' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='reserve_review' and outcome='reserved_for_review'
+    and detail->>'target_plan_id'=:'managed_plan'), false,
+  'the review-reservation audit does not embed the plan actor auth user id');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='approve_plan' and outcome='approved'), 9,
   'every accepted plan approval is audited once');
@@ -2298,7 +2345,7 @@ select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_empty_page')::jsonb->'r
 select pg_temp.eq((:'audit_empty_page')::jsonb->>'has_more', 'false',
   'an audit export beyond the chain is complete');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 85,
+  where organization_id=:'maple'), 96,
   'audit export does not append or remove evidence');
 
 -- Audit evidence is intentionally independent of estate cascade deletion. The

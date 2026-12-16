@@ -925,17 +925,48 @@ one.
 Fresh disposable PostgreSQL 18 validation passed serial exact create/approval
 retries, post-withdrawal approval reconciliation, no duplicate rows,
 preservation of a distinct operation when its expiry differs, exact audit
-outcomes/evidence references and the complete race. The race now runs
-four concurrent identical plan-creation calls and reconciles one UUID with
+outcomes/evidence references and the complete race. The race now runs four
+concurrent identical plan-creation calls and reconciles one UUID with
 one `created` and three `already_created` audit rows. Live disposable
 PostgreSQL 18 + PostgREST 14.1 validation passed exact create retry,
 post-withdrawal approval retry and independent export/hash verification. The
 post-fix probes reconcile both retries (`exact_create_retry_reconciled:
 true`, `exact_create_rows: 1`, `post_withdraw_exact_retry_reconciled: true`).
 
-Still absent is audit coverage for review reservation, enrollment lifecycle
-actions, emergency pause, command admission, receipt and cancellation, and
-erasure-triggering authority changes.
+### 2026-12-16 managed review-reservation audit prerequisite
+
+The pre-fix probe reproduced `reserve_review_audit_rows: 0` even though the
+same service calls returned `reserved_for_review` and then `already_reserved`.
+Review consumption therefore had no protected evidence.
+
+Migration 0045 instruments the existing reservation function. It records
+`reserved_for_review`, exact-retry `already_reserved` or `refused` atomically
+with the reservation decision. Details carry target plan/asset/enrollment/
+grant, parameters digest, capability/policy version, approval evidence, the
+reservation's plan key and the plan actor's membership-row reference. Because
+the present caller really is the broad service role, the audit actor is
+truthfully `service_role`; this is evidence of the current boundary, not a
+production credential or trust design. Direct person auth UUIDs are not
+embedded.
+
+Exact reservation retries reconcile only while authority remains admissible.
+The pre-existing authority rule is deliberate: after revocation, even an
+existing reservation is superseded and a later call is `refused` rather than
+misrepresented as currently usable authority. The regression preserves that
+order as `reserved_for_review>already_reserved>refused` for the same plan.
+
+Fresh disposable PostgreSQL 18 validation passed exact outcome counts (8
+reserved, 1 exact retry, 2 refused), service actor attribution, membership
+subject attribution, target/policy/evidence references, canonical chain/export
+validation and the complete managed race. The race now runs four concurrent
+identical reservation calls and requires one `reserved_for_review` plus three
+`already_reserved` responses and audit rows. Live disposable PostgreSQL 18 +
+PostgREST 14.1 validation passed service reservation, exact retry, exact audit
+order/detail and independent export/hash verification.
+
+Still absent is audit coverage for enrollment lifecycle actions, emergency
+pause, command admission, receipt and cancellation, and erasure-triggering
+authority changes.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -1017,7 +1048,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0044; no separate candidate SQL copy remains the source of truth. The
+0015–0045; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database

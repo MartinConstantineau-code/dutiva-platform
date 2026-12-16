@@ -113,7 +113,26 @@ if [ "$approval_successes" != "4" ] || [ "$approval_unique" != "1" ] || [ "$appr
   echo "managed approval race failed: $approval_successes successes, $approval_unique unique, $approved_audit approved audits, $already_approved_audit retry audits" >&2
   exit 1
 fi
-review=$(psql -qAt -c "set role service_role; select public.sentinel_managed_reserve_review('$org','$plan','$owner','$plan_digest')" | tail -1)
+for i in 1 2 3 4; do
+  psql -qAt -c "set role service_role; select public.sentinel_managed_reserve_review('$org','$plan','$owner','$plan_digest')" \
+    | tail -1 >"$tmp/review-$i" 2>"$tmp/review-$i.err" &
+done
+wait
+if grep -h . "$tmp"/review-{1,2,3,4}.err >/dev/null 2>&1; then
+  echo "managed review-reservation race produced PostgreSQL errors" >&2
+  cat "$tmp"/review-{1,2,3,4}.err >&2
+  exit 1
+fi
+review_successes=$(cat "$tmp"/review-{1,2,3,4} 2>/dev/null | grep -Ec '^(reserved_for_review|already_reserved)$' || true)
+review_reserved=$(cat "$tmp"/review-{1,2,3,4} 2>/dev/null | grep -Ec '^reserved_for_review$' || true)
+review_already=$(cat "$tmp"/review-{1,2,3,4} 2>/dev/null | grep -Ec '^already_reserved$' || true)
+review_audit_reserved=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='reserve_review' and outcome='reserved_for_review' and detail->>'target_plan_id'='$plan'")
+review_audit_already=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='reserve_review' and outcome='already_reserved' and detail->>'target_plan_id'='$plan'")
+if [ "$review_successes" != "4" ] || [ "$review_reserved" != "1" ] || [ "$review_already" != "3" ] || [ "$review_audit_reserved" != "1" ] || [ "$review_audit_already" != "3" ]; then
+  echo "managed review-reservation race failed: $review_successes successes, $review_reserved reserved, $review_already already, $review_audit_reserved/$review_audit_already audits" >&2
+  exit 1
+fi
+review=reserved_for_review
 if ! printf '%s' "$approval" | grep -Eq '^[0-9a-f-]{36}$' || [ "$review" != "reserved_for_review" ]; then
   echo "managed command race fixture could not prepare approval/review" >&2
   exit 1
