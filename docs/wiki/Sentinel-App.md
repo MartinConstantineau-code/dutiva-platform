@@ -25,7 +25,7 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0049): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0050): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
@@ -116,8 +116,10 @@ and exact retries while preserving the rule that receipts are device-claimed
 evidence rather than independent verification. Migration 0049 audits signed
 command admission and exact retries without copying signer signatures or auth
 user identifiers into evidence; later revocation still supersedes admission
-retries. They remain inert prerequisites, not production integration. Still
-absent are a deployed
+retries. Migration 0050 audits enrollment/rotation invitation issuance,
+replacement and cancellation without copying invitation secrets, token digests
+or auth user identifiers into evidence. They remain inert prerequisites, not
+production integration. Still absent are a deployed
 verifier or dispatcher credential/JWT, production credential provisioning or
 rotation,
 a reviewed production edge/WAF/rate-budget policy, rollout budgets, audit

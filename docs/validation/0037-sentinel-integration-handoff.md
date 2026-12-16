@@ -1086,8 +1086,39 @@ validation passed first admission, exact retry reconciliation, order
 subject attribution without auth-user UUIDs or signature duplication and
 independent export/hash verification.
 
-Still absent is audit coverage for enrollment lifecycle actions and
-erasure-triggering authority changes.
+### 2026-12-16 invitation-administration audit prerequisite
+
+The pre-fix probe reproduced `invitation_audit_rows: 0` while six enrollment
+invitations and five rotation invitations existed. Invitation issuance,
+replacement and cancellation were therefore invisible to protected evidence.
+
+Migration 0050 instruments enrollment-invitation and rotation-invitation
+administration. Issuance records `issued` or `refused`; cancellation records
+`withdrawn`, `already_withdrawn` or `refused`. Replacement issuance also audits
+each superseded outstanding invitation and names the replacement invitation.
+Details carry target organization/asset/enrollment/invitation references,
+membership-row issuer/caller attribution and exact issuance/expiry/withdrawal
+evidence. Invitation plaintext secrets and token digests are never copied into
+audit detail, and auth user UUIDs are not duplicated. The rows remain inert
+administration evidence only: no proof validation, device possession, key
+rotation, dispatch, execution, device stop/rollback, data access or production
+connectivity.
+
+Fresh disposable PostgreSQL 18 validation passed exact Maple counts (4 issued
+and 3 refused enrollment invitations; 2 withdrawn, 1 already-withdrawn and
+3 refused enrollment-invitation withdrawals; 4 issued and 2 refused rotation
+invitations; 2 withdrawn, 1 already-withdrawn and 3 refused rotation-invitation
+withdrawals), exact cancellation/replacement order, exact timestamp evidence,
+membership-only attribution, refusal evidence boundaries, forced audit-writer
+rollback and the complete managed race. Concurrent exact cancellation races for
+both invitation kinds serialize four calls into one `withdrawn` row and three
+`already_withdrawn` rows. Live disposable PostgreSQL 18 + PostgREST 14.1
+validation passed ordinary-member refusal, first issuance, explicit cancellation
+and retry, replacement withdrawal, rotation replacement/cancellation order,
+secret/digest non-disclosure and independent export/hash verification.
+
+Still absent is audit coverage for invitation consumption, enrollment renewal,
+key rotation, enrollment withdrawal and erasure-triggering authority changes.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -1169,7 +1200,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0049; no separate candidate SQL copy remains the source of truth. The
+0015–0050; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database

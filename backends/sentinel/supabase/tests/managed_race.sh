@@ -474,8 +474,10 @@ if grep -h . "$tmp"/cancel-invite-{1,2,3,4}.err >/dev/null 2>&1; then
 fi
 cancel_trues=$(cat "$tmp"/cancel-invite-{1,2,3,4} 2>/dev/null | grep -c '^t$' || true)
 cancel_evidence=$(psql -qAtc "select count(*) from public.sentinel_managed_invitations where id='$cancel_invitation' and withdrawn_at is not null and withdrawn_by='$owner'")
-if [ "$cancel_trues" != "4" ] || [ "$cancel_evidence" != "1" ]; then
-  echo "managed invitation-cancellation race failed: $cancel_trues true, evidence $cancel_evidence" >&2
+cancel_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='withdraw_invitation' and outcome='withdrawn' and detail->>'target_invitation_id'='$cancel_invitation'")
+cancel_retry_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='withdraw_invitation' and outcome='already_withdrawn' and detail->>'target_invitation_id'='$cancel_invitation'")
+if [ "$cancel_trues" != "4" ] || [ "$cancel_evidence" != "1" ] || [ "$cancel_audit" != "1" ] || [ "$cancel_retry_audit" != "3" ]; then
+  echo "managed invitation-cancellation race failed: $cancel_trues true, evidence $cancel_evidence, audits $cancel_audit/$cancel_retry_audit" >&2
   exit 1
 fi
 
@@ -497,8 +499,10 @@ if grep -h . "$tmp"/cancel-rotation-{1,2,3,4}.err >/dev/null 2>&1; then
 fi
 rotation_cancel_trues=$(cat "$tmp"/cancel-rotation-{1,2,3,4} 2>/dev/null | grep -c '^t$' || true)
 rotation_cancel_evidence=$(psql -qAtc "select count(*) from public.sentinel_managed_rotation_invitations where id='$rotation_cancel_invitation' and withdrawn_at is not null and withdrawn_by='$owner'")
-if [ "$rotation_cancel_trues" != "4" ] || [ "$rotation_cancel_evidence" != "1" ]; then
-  echo "managed rotation-cancellation race failed: $rotation_cancel_trues true, evidence $rotation_cancel_evidence" >&2
+rotation_cancel_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='withdraw_rotation_invitation' and outcome='withdrawn' and detail->>'target_invitation_id'='$rotation_cancel_invitation'")
+rotation_cancel_retry_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='withdraw_rotation_invitation' and outcome='already_withdrawn' and detail->>'target_invitation_id'='$rotation_cancel_invitation'")
+if [ "$rotation_cancel_trues" != "4" ] || [ "$rotation_cancel_evidence" != "1" ] || [ "$rotation_cancel_audit" != "1" ] || [ "$rotation_cancel_retry_audit" != "3" ]; then
+  echo "managed rotation-cancellation race failed: $rotation_cancel_trues true, evidence $rotation_cancel_evidence, audits $rotation_cancel_audit/$rotation_cancel_retry_audit" >&2
   exit 1
 fi
 

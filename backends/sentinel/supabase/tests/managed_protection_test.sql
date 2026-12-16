@@ -610,6 +610,111 @@ select pg_temp.eq(public.sentinel_managed_withdraw_invitation(:'maple',:'host',:
   false, 'a consumed enrollment invitation cannot be cancelled');
 reset role;
 select pg_temp.as_user('');
+
+-- Invitation administration is protected evidence. The secret itself and its
+-- digest remain outside audit detail; issuer/caller attribution uses
+-- membership-row identifiers rather than auth user identifiers.
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_invitation' and outcome='issued'), 4,
+  'every accepted enrollment invitation is audited once');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_invitation' and outcome='refused'), 3,
+  'every refused enrollment invitation is audited');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_invitation' and outcome='withdrawn'), 2,
+  'every first enrollment-invitation withdrawal is audited once');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_invitation' and outcome='already_withdrawn'), 1,
+  'the enrollment-invitation cancellation retry is audited as already withdrawn');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_invitation' and outcome='refused'), 3,
+  'every refused enrollment-invitation cancellation is audited');
+select pg_temp.eq((select string_agg(outcome,'>' order by sequence)
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_invitation'
+    and detail->>'target_invitation_id'=:'cancel_invitation'),
+  'refused>refused>withdrawn>already_withdrawn',
+  'enrollment-invitation cancellation audit outcomes preserve exact order');
+select pg_temp.eq((select string_agg(action||':'||outcome,'>' order by sequence)
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple'
+    and detail->>'target_invitation_id'=:'replaced_invitation'),
+  'issue_invitation:issued>withdraw_invitation:withdrawn',
+  'a replacement invitation audit preserves issuance before superseding withdrawal');
+select pg_temp.eq((select detail->>'superseded_by_invitation_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_invitation' and outcome='withdrawn'
+    and detail->>'target_invitation_id'=:'replaced_invitation'),
+  (:'replacement_invitation_result')::jsonb->>'invitation',
+  'the replacement withdrawal audit names the invitation that superseded it');
+select pg_temp.eq((select detail->>'actor_membership_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_invitation' and outcome='withdrawn'
+    and detail->>'target_invitation_id'=:'replaced_invitation'),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'adam'),
+  'the replacement withdrawal audit attributes the replacing administrator by membership evidence');
+select pg_temp.eq((select detail->>'issuer_membership_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_invitation' and outcome='withdrawn'
+    and detail->>'target_invitation_id'=:'replaced_invitation'),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'ada'),
+  'the replacement withdrawal audit attributes the original issuer by membership evidence');
+select pg_temp.eq((select detail->>'evidence_invitation_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_invitation' and outcome='issued'
+    and detail->>'target_invitation_id'=:'managed_invitation'), :'managed_invitation',
+  'the enrollment-invitation issuance audit references its durable invitation');
+select pg_temp.eq((select detail->>'evidence_issued_at'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_invitation' and outcome='issued'
+    and detail->>'target_invitation_id'=:'managed_invitation'),
+  (select created_at::text from public.sentinel_managed_invitations where id=:'managed_invitation'),
+  'the enrollment-invitation issuance audit carries the exact issuance timestamp');
+select pg_temp.eq((select detail->>'evidence_expires_at'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_invitation' and outcome='issued'
+    and detail->>'target_invitation_id'=:'managed_invitation'),
+  (select expires_at::text from public.sentinel_managed_invitations where id=:'managed_invitation'),
+  'the enrollment-invitation issuance audit carries the exact expiry timestamp');
+select pg_temp.eq((select detail->>'evidence_withdrawn_at'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_invitation' and outcome='already_withdrawn'
+    and detail->>'target_invitation_id'=:'cancel_invitation'),
+  (select withdrawn_at::text from public.sentinel_managed_invitations where id=:'cancel_invitation'),
+  'the enrollment-invitation retry audit preserves the first withdrawal timestamp');
+select pg_temp.eq((select detail->>'actor_membership_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_invitation' and outcome='withdrawn'
+    and detail->>'target_invitation_id'=:'cancel_invitation'),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'ada'),
+  'the enrollment-invitation withdrawal audit attributes the caller by membership evidence');
+select pg_temp.eq((select detail->>'issuer_membership_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_invitation' and outcome='withdrawn'
+    and detail->>'target_invitation_id'=:'cancel_invitation'),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'ada'),
+  'the enrollment-invitation withdrawal audit attributes the issuer by membership evidence');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action in ('issue_invitation','withdraw_invitation')
+    and (detail ? 'token' or detail ? 'token_digest')), 0,
+  'enrollment-invitation audit detail never carries the secret or its digest');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action in ('issue_invitation','withdraw_invitation')
+    and actor_role='tenant_member'), 2,
+  'ordinary-member enrollment-invitation refusals name the tenant-member actor class');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action in ('issue_invitation','withdraw_invitation')
+    and actor_role='authenticated_caller'), 2,
+  'foreign enrollment-invitation refusals name only the authenticated-caller actor class');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action in ('issue_invitation','withdraw_invitation')
+    and (detail::text like '%'||:'ada'||'%' or detail::text like '%'||:'adam'||'%')), 0,
+  'enrollment-invitation audit detail never embeds admin auth user ids');
+select pg_temp.eq((select detail ? 'evidence_withdrawn_at'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_invitation' and outcome='refused'
+    and detail->>'target_invitation_id'=:'managed_invitation'), false,
+  'a consumed enrollment-invitation cancellation refusal does not invent withdrawal evidence');
 update public.sentinel_managed_invitations
   set created_at=now()-interval '20 minutes', expires_at=now()-interval '10 minutes'
   where id=:'managed_invitation';
@@ -897,6 +1002,90 @@ select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host'
   repeat('b',64),:'expired_rotation_token_digest',repeat('c',128),repeat('d',128),
   :'expired_rotation_issued_at'::timestamptz,:'expired_rotation_expires_at'::timestamptz), null::jsonb,
   'a never-admitted expired rotation proof is refused');
+
+-- Rotation-invitation administration has the same protected-evidence boundary.
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_rotation_invitation' and outcome='issued'), 4,
+  'every accepted rotation invitation is audited once');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_rotation_invitation' and outcome='refused'), 2,
+  'every refused rotation invitation is audited');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_rotation_invitation' and outcome='withdrawn'), 2,
+  'every first rotation-invitation withdrawal is audited once');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_rotation_invitation' and outcome='already_withdrawn'), 1,
+  'the rotation-invitation cancellation retry is audited as already withdrawn');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_rotation_invitation' and outcome='refused'), 3,
+  'every refused rotation-invitation cancellation is audited');
+select pg_temp.eq((select string_agg(outcome,'>' order by sequence)
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_rotation_invitation'
+    and detail->>'target_invitation_id'=:'cancel_rotation_invitation'),
+  'refused>refused>withdrawn>already_withdrawn',
+  'rotation-invitation cancellation audit outcomes preserve exact order');
+select pg_temp.eq((select string_agg(action||':'||outcome,'>' order by sequence)
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple'
+    and detail->>'target_invitation_id'=:'rotation_back_invitation'),
+  'issue_rotation_invitation:issued>withdraw_rotation_invitation:withdrawn',
+  'a replacement rotation-invitation audit preserves issuance before superseding withdrawal');
+select pg_temp.eq((select detail->>'superseded_by_invitation_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_rotation_invitation' and outcome='withdrawn'
+    and detail->>'target_invitation_id'=:'rotation_back_invitation'), :'cancel_rotation_invitation',
+  'the replacement rotation withdrawal audit names the invitation that superseded it');
+select pg_temp.eq((select detail->>'target_enrollment_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_rotation_invitation' and outcome='issued'
+    and detail->>'target_invitation_id'=:'rotation_invitation'), :'managed_enrollment',
+  'the rotation-invitation issuance audit names its target enrollment');
+select pg_temp.eq((select detail->>'evidence_issued_at'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_rotation_invitation' and outcome='issued'
+    and detail->>'target_invitation_id'=:'rotation_invitation'),
+  (select created_at::text from public.sentinel_managed_rotation_invitations where id=:'rotation_invitation'),
+  'the rotation-invitation issuance audit carries the exact issuance timestamp');
+select pg_temp.eq((select detail->>'evidence_withdrawn_at'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_rotation_invitation' and outcome='already_withdrawn'
+    and detail->>'target_invitation_id'=:'cancel_rotation_invitation'),
+  (select withdrawn_at::text from public.sentinel_managed_rotation_invitations where id=:'cancel_rotation_invitation'),
+  'the rotation-invitation retry audit preserves the first withdrawal timestamp');
+select pg_temp.eq((select detail->>'actor_membership_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_rotation_invitation' and outcome='withdrawn'
+    and detail->>'target_invitation_id'=:'cancel_rotation_invitation'),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'ada'),
+  'the rotation-invitation withdrawal audit attributes the caller by membership evidence');
+select pg_temp.eq((select detail->>'issuer_membership_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_rotation_invitation' and outcome='withdrawn'
+    and detail->>'target_invitation_id'=:'cancel_rotation_invitation'),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'ada'),
+  'the rotation-invitation withdrawal audit attributes the issuer by membership evidence');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action in ('issue_rotation_invitation','withdraw_rotation_invitation')
+    and (detail ? 'token' or detail ? 'token_digest')), 0,
+  'rotation-invitation audit detail never carries the secret or its digest');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action in ('issue_rotation_invitation','withdraw_rotation_invitation')
+    and actor_role='tenant_member'), 2,
+  'ordinary-member rotation-invitation refusals name the tenant-member actor class');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action in ('issue_rotation_invitation','withdraw_rotation_invitation')
+    and actor_role='authenticated_caller'), 2,
+  'foreign rotation-invitation refusals name only the authenticated-caller actor class');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action in ('issue_rotation_invitation','withdraw_rotation_invitation')
+    and detail::text like '%'||:'ada'||'%'), 0,
+  'rotation-invitation audit detail never embeds admin auth user ids');
+select pg_temp.eq((select detail ? 'evidence_withdrawn_at'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_rotation_invitation' and outcome='refused'
+    and detail->>'target_invitation_id'=:'rotation_invitation'), false,
+  'a consumed rotation-invitation cancellation refusal does not invent withdrawal evidence');
 
 -- ── Authenticated grant, exact plan and approval ────────────────────────────
 
@@ -1915,6 +2104,46 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_event
   where organization_id=:'maple' and action='record_receipt'
     and detail->>'target_command_id'=:'audit_atomic_command'), 0,
   'an audit-writer failure leaves no partial receipt audit row');
+select count(*)::int as audit_atomic_cancel_host_invitations
+  from public.sentinel_managed_invitations
+  where organization_id=:'maple' and asset_id=:'cancel_host' \gset
+select (:'replacement_invitation_result')::jsonb->>'invitation' as audit_atomic_existing_invitation \gset
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.sentinel_managed_invite(%L,%L)', :'maple', :'cancel_host'),
+  'managed audit events are immutable'), 'refused',
+  'an audit-writer failure refuses enrollment-invitation issuance');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_invitations
+  where organization_id=:'maple' and asset_id=:'cancel_host'), :'audit_atomic_cancel_host_invitations'::int,
+  'an audit-writer failure rolls back enrollment-invitation issuance');
+select pg_temp.eq((select withdrawn_at is null from public.sentinel_managed_invitations
+  where id=:'audit_atomic_existing_invitation'), true,
+  'an audit-writer failure rolls back replacement-invitation withdrawal');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action in ('issue_invitation','withdraw_invitation')
+    and detail->>'target_asset_id'=:'cancel_host'
+    and sequence>(select max(sequence) from public.sentinel_managed_audit_events
+      where organization_id=:'maple' and action='record_receipt')), 0,
+  'an audit-writer failure leaves no partial enrollment-invitation audit row');
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.sentinel_managed_withdraw_rotation_invitation(%L,%L,%L,%L)',
+  :'maple', :'host', :'managed_enrollment', :'expired_rotation_invitation'),
+  'managed audit events are immutable'), 'refused',
+  'an audit-writer failure refuses rotation-invitation withdrawal');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select withdrawn_at is null from public.sentinel_managed_rotation_invitations
+  where id=:'expired_rotation_invitation'), true,
+  'an audit-writer failure rolls back rotation-invitation withdrawal');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='withdraw_rotation_invitation'
+    and detail->>'target_invitation_id'=:'expired_rotation_invitation'), 0,
+  'an audit-writer failure leaves no partial rotation-withdrawal audit row');
 drop trigger sentinel_managed_audit_events_test_block on public.sentinel_managed_audit_events;
 set role sentinel_dispatcher;
 select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'audit_atomic_command'),
@@ -2027,7 +2256,7 @@ select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
 -- The rows prove only which database boundary outcomes were recorded; they do
 -- not prove network dispatch or execution.
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 157,
+  where organization_id=:'maple'), 182,
   'every dispatcher, grant-administration and plan-administration outcome in the regression is audited once');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='issue_grant' and outcome='issued'), 1,
@@ -2704,7 +2933,7 @@ select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_empty_page')::jsonb->'r
 select pg_temp.eq((:'audit_empty_page')::jsonb->>'has_more', 'false',
   'an audit export beyond the chain is complete');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 157,
+  where organization_id=:'maple'), 182,
   'audit export does not append or remove evidence');
 
 -- Audit evidence is intentionally independent of estate cascade deletion. The
