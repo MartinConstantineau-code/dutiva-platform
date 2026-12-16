@@ -33,6 +33,12 @@ import { draftComms, draftDocument, draftPlan, reviewMemories, summary } from '.
 import { confirmProposal, dismissProposal } from './proposals.ts'
 import { toolsFor } from './tools.ts'
 
+/** Hard outer transport bound for one Helm request envelope. The largest
+    legitimate payload is four image data URLs just under their existing
+    7,000,000-character caps plus bounded text/context/routing fields. This
+    is an edge-memory ceiling, not a message-length or attachment policy. */
+export const OPS_AI_REQUEST_LIMIT = 32 * 1024 * 1024
+
 export const KINDS = [
   'chat',
   'chat_regenerate',
@@ -57,7 +63,7 @@ export const KINDS = [
 
 export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok')
-  const body = await readBody(req)
+  const body = await readBody(req, OPS_AI_REQUEST_LIMIT)
   if (body instanceof Response) return body
   const kind = body.kind === 'feedback' ? 'chat_feedback' : body.kind
   if (typeof kind !== 'string' || !(KINDS as readonly string[]).includes(kind)) {

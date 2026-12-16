@@ -23,9 +23,14 @@ import { runPasses } from './sweep.ts'
 export const LOCK_JOB = 'ops-sweep'
 export const LOCK_TTL_SECONDS = 300
 
+/** Hard outer transport bound for the cron envelope. Its legitimate body is
+    only the fixed `run-all` action; this is an edge-memory ceiling, not an
+    input policy. */
+export const OPS_SWEEP_REQUEST_LIMIT = 64 * 1024
+
 export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok')
-  const body = await readBody(req)
+  const body = await readBody(req, OPS_SWEEP_REQUEST_LIMIT)
   if (body instanceof Response) return body
   if (body.action !== 'run-all') return fail('unknown_action', 400)
   const secret = deps.env('OPS_SWEEP_SECRET') ?? ''
