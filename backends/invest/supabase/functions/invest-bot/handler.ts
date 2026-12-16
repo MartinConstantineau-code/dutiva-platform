@@ -86,7 +86,9 @@ import {
 } from "../_shared/market.ts";
 import {
   assessBankImplied,
+  assessCyclicalImplied,
   assessInsurerImplied,
+  assessReitImplied,
   assessReverseImplied,
   mergeExpectationInputs,
 } from "../../../src/data/expectations.ts";
@@ -228,6 +230,8 @@ async function syncMarks(
         fundamentals.reverseImpliedShadow = reverseImpliedShadow;
         fundamentals.bankResidualIncomeShadow = assessBankImplied(fundamentals);
         fundamentals.insurerResidualIncomeShadow = assessInsurerImplied(fundamentals);
+        fundamentals.reitDistributionShadow = assessReitImplied(fundamentals);
+        fundamentals.cyclicalNormalizedEarningsShadow = assessCyclicalImplied(fundamentals);
         fundamentals.deepGapShadow = assessDeepGap(fundamentals, reverseImpliedShadow);
         const snapshot = expectationSnapshotRow({
           assetClass,
@@ -246,7 +250,7 @@ async function syncMarks(
         /* A miss is cached too; otherwise the first few broken symbols would
            consume the bounded scrape budget on every sweep. */
         fundamentals.estimatesCheckedAt = now.toISOString();
-        fundamentals.estimatesSource = "yahoo_analysis";
+        fundamentals.estimatesSource = "yahoo_analysis_key_statistics_quote_summary";
       }
     }
     // Feed rows key (asset_class, symbol, source='feed'); the feed_key

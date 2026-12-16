@@ -33,6 +33,8 @@ function fundamentals(): Record<string, unknown> {
     reverseImpliedShadow: { transitional: true },
     bankResidualIncomeShadow: { transitional: true },
     insurerResidualIncomeShadow: { transitional: true },
+    reitDistributionShadow: { transitional: true },
+    cyclicalNormalizedEarningsShadow: { transitional: true },
     deepGapShadow: { transitional: true },
   };
 }
@@ -65,6 +67,8 @@ Deno.test("expectation snapshot freezes dated inputs, assessment and evidence", 
   assertEquals(row?.inputs.reverseImpliedShadow, undefined);
   assertEquals(row?.inputs.bankResidualIncomeShadow, undefined);
   assertEquals(row?.inputs.insurerResidualIncomeShadow, undefined);
+  assertEquals(row?.inputs.reitDistributionShadow, undefined);
+  assertEquals(row?.inputs.cyclicalNormalizedEarningsShadow, undefined);
   assertEquals(row?.inputs.deepGapShadow, undefined);
   const deepGap = row?.assessment.deepGap as Record<string, unknown>;
   assertEquals(deepGap.modelVersion, "deep_gap_shadow_v2");
@@ -246,5 +250,66 @@ Deno.test("expectation snapshot freezes insurer inputs and the insurer shadow ar
   assertEquals(insurer.requiredReturnOnEquityLowPct, 12);
   assertEquals(insurer.requiredReturnOnEquityHighPct, 17.5);
   assertEquals(insurer.bookValueCurrency, "CAD");
+  assertEquals(row?.implied.status, "unsupported");
+});
+
+Deno.test("expectation snapshot freezes REIT inputs and the distribution shadow artifact", () => {
+  const row = expectationSnapshotRow({
+    assetClass: "equity",
+    symbol: "rei.un.to",
+    quotePrice: 20,
+    quotePriceAsOf: "2026-12-01T15:05:00Z",
+    fundamentals: {
+      ...fundamentals(),
+      sector: "Real Estate",
+      industry: "REIT - Retail",
+      quoteCurrency: "CAD",
+      financialCurrency: "CAD",
+      dividendYield: 5,
+    },
+    now,
+  });
+  assertEquals(row?.inputs.dividendYield, 5);
+  const reit = row?.implied.reitDistribution as Record<string, unknown>;
+  assertEquals(reit.modelVersion, "reit_distribution_shadow_v1");
+  assertEquals(reit.status, "supported");
+  assertEquals(reit.requiredDistributionGrowthPct, 3);
+  assertEquals(reit.requiredDistributionGrowthLowPct, 2);
+  assertEquals(reit.requiredDistributionGrowthHighPct, 5);
+  assertEquals(row?.implied.status, "unsupported");
+});
+
+Deno.test("expectation snapshot freezes cyclical inputs and the normalized-earnings artifact", () => {
+  const row = expectationSnapshotRow({
+    assetClass: "equity",
+    symbol: "cnq.to",
+    quotePrice: 45,
+    quotePriceAsOf: "2026-12-01T15:05:00Z",
+    fundamentals: {
+      ...fundamentals(),
+      sector: "Energy",
+      industry: "Oil & Gas Integrated",
+      quoteCurrency: "CAD",
+      financialCurrency: "CAD",
+      marketCap: 20_000_000_000,
+      annualFinancials: [
+        { year: 2022, earnings: 800_000_000, currency: "CAD" },
+        { year: 2023, earnings: 1_200_000_000, currency: "CAD" },
+        { year: 2024, earnings: 900_000_000, currency: "CAD" },
+        { year: 2025, earnings: 1_500_000_000, currency: "CAD" },
+      ],
+    },
+    now,
+  });
+  assertEquals(Array.isArray(row?.inputs.annualFinancials), true);
+  const cyclical = row?.implied.cyclicalNormalizedEarnings as Record<
+    string,
+    unknown
+  >;
+  assertEquals(cyclical.modelVersion, "cyclical_normalized_earnings_shadow_v1");
+  assertEquals(cyclical.status, "supported");
+  assertEquals(cyclical.requiredNormalizedEarningsGrowthPct, 3.3);
+  assertEquals(cyclical.normalizedEarnings, 1_100_000_000);
+  assertEquals(cyclical.normalizedPriceToEarnings, 18.18);
   assertEquals(row?.implied.status, "unsupported");
 });

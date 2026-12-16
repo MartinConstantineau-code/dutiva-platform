@@ -462,6 +462,120 @@ class IdeaDetails extends StatelessWidget {
       );
     }
 
+    final reitRows = <Widget>[];
+    if (decoded['reitImpliedStatus'] is String) {
+      reitRows.add(
+        rowText(
+          '${context.t(InvestExpectations.status)}: '
+          '${context.t(investReitImpliedStatusLabel(decoded['reitImpliedStatus']?.toString() ?? ''))}',
+        ),
+      );
+      final required = _pctText(decoded['reitRequiredDistributionGrowthPct'], french: french);
+      if (required != null) {
+        reitRows.add(
+          rowText(context.tf(InvestExpectations.requiredDistributionGrowth, {'value': required})),
+        );
+      }
+      final low = _pctText(decoded['reitRequiredDistributionGrowthLowPct'], french: french);
+      final high = _pctText(decoded['reitRequiredDistributionGrowthHighPct'], french: french);
+      final range = low != null && high != null
+          ? '$low–$high'
+          : decoded['reitRequiredDistributionGrowthRange']?.toString();
+      if (range != null && range.isNotEmpty) {
+        reitRows.add(rowText('${context.t(InvestExpectations.sensitivity)}: $range'));
+      }
+      final cost = _pctText(decoded['reitCostOfEquityPct'], french: french);
+      if (cost != null) {
+        reitRows.add(rowText(context.tf(InvestExpectations.reitAssumptions, {'cost': cost})));
+      }
+      final yieldValue = _pctText(decoded['reitDividendYieldPct'], french: french);
+      if (yieldValue != null) {
+        reitRows.add(
+          rowText(context.tf(InvestExpectations.distributionYield, {'value': yieldValue})),
+        );
+      }
+      reitRows.add(
+        rowText(
+          '${context.t(InvestExpectations.confidence)}: '
+          '${context.t(investEvidenceConfidenceLabel(decoded['reitImpliedConfidence']?.toString() ?? ''))}',
+        ),
+      );
+    }
+
+    final cyclicalRows = <Widget>[];
+    if (decoded['cyclicalImpliedStatus'] is String) {
+      cyclicalRows.add(
+        rowText(
+          '${context.t(InvestExpectations.status)}: '
+          '${context.t(investCyclicalImpliedStatusLabel(decoded['cyclicalImpliedStatus']?.toString() ?? ''))}',
+        ),
+      );
+      final required = _pctText(
+        decoded['cyclicalRequiredNormalizedEarningsGrowthPct'],
+        french: french,
+      );
+      if (required != null) {
+        cyclicalRows.add(
+          rowText(
+            context.tf(InvestExpectations.requiredNormalizedEarningsGrowth, {'value': required}),
+          ),
+        );
+      }
+      final low = _pctText(
+        decoded['cyclicalRequiredNormalizedEarningsGrowthLowPct'],
+        french: french,
+      );
+      final high = _pctText(
+        decoded['cyclicalRequiredNormalizedEarningsGrowthHighPct'],
+        french: french,
+      );
+      final range = low != null && high != null
+          ? '$low–$high'
+          : decoded['cyclicalRequiredNormalizedEarningsGrowthRange']?.toString();
+      if (range != null && range.isNotEmpty) {
+        cyclicalRows.add(rowText('${context.t(InvestExpectations.sensitivity)}: $range'));
+      }
+      final cost = _pctText(decoded['cyclicalCostOfEquityPct'], french: french);
+      if (cost != null) {
+        cyclicalRows.add(
+          rowText(context.tf(InvestExpectations.cyclicalAssumptions, {'cost': cost})),
+        );
+      }
+      final normalized = _numberText(decoded['cyclicalNormalizedEarnings']);
+      final normalizedCurrency = decoded['cyclicalNormalizedEarningsCurrency']?.toString() ?? '';
+      if (normalized != null && normalizedCurrency.length == 3) {
+        cyclicalRows.add(
+          rowText(
+            context.tf(InvestExpectations.normalizedEarnings, {
+              'value': formatMoney(normalized, normalizedCurrency, french: french),
+            }),
+          ),
+        );
+      }
+      final normalizedPe = _numberText(decoded['cyclicalNormalizedPriceToEarnings']);
+      if (normalizedPe != null) {
+        cyclicalRows.add(
+          rowText(
+            context.tf(InvestExpectations.normalizedPriceToEarnings, {
+              'value': _decimalText(normalizedPe, french: french),
+            }),
+          ),
+        );
+      }
+      final years = _numberText(decoded['cyclicalNormalizedEarningsYearCount']);
+      if (years != null) {
+        cyclicalRows.add(
+          rowText(context.tf(InvestExpectations.normalizedEarningsYears, {'n': years})),
+        );
+      }
+      cyclicalRows.add(
+        rowText(
+          '${context.t(InvestExpectations.confidence)}: '
+          '${context.t(investEvidenceConfidenceLabel(decoded['cyclicalImpliedConfidence']?.toString() ?? ''))}',
+        ),
+      );
+    }
+
     final evidenceRows = <Widget>[];
     for (final raw in atoms.take(7)) {
       if (raw is! Map) continue;
@@ -517,6 +631,14 @@ class IdeaDetails extends StatelessWidget {
               InvestExpectations.insurerImplied,
               InvestExpectations.insurerImpliedHint,
               insurerRows,
+            ),
+          if (reitRows.isNotEmpty)
+            section(InvestExpectations.reitImplied, InvestExpectations.reitImpliedHint, reitRows),
+          if (cyclicalRows.isNotEmpty)
+            section(
+              InvestExpectations.cyclicalImplied,
+              InvestExpectations.cyclicalImpliedHint,
+              cyclicalRows,
             ),
           if (evidenceRows.isNotEmpty)
             section(

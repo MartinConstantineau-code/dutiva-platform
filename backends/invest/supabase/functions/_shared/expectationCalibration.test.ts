@@ -24,6 +24,14 @@ function snapshot(overrides: Record<string, unknown> = {}) {
         modelVersion: "insurer_residual_income_shadow_v1",
         status: "unsupported",
       },
+      reitDistribution: {
+        modelVersion: "reit_distribution_shadow_v1",
+        status: "unsupported",
+      },
+      cyclicalNormalizedEarnings: {
+        modelVersion: "cyclical_normalized_earnings_shadow_v1",
+        status: "unsupported",
+      },
     },
     assessment: {
       shallow: { expectationGap: "favorable" },
@@ -70,6 +78,14 @@ Deno.test("calibration report aggregates coverage and shallow/deep outcome bucke
       insurerResidualIncome: {
         modelVersion: "insurer_residual_income_shadow_v1",
         status: "unsupported",
+      },
+      reitDistribution: {
+        modelVersion: "reit_distribution_shadow_v1",
+        status: "supported",
+      },
+      cyclicalNormalizedEarnings: {
+        modelVersion: "cyclical_normalized_earnings_shadow_v1",
+        status: "supported",
       },
     },
     assessment: {
@@ -128,6 +144,16 @@ Deno.test("calibration report aggregates coverage and shallow/deep outcome bucke
     report.coverage.find((row) => row.model === "insurer_residual_income")
       ?.assessedCount,
     0,
+  );
+  assertEquals(
+    report.coverage.find((row) => row.model === "reit_distribution")
+      ?.assessedCount,
+    1,
+  );
+  assertEquals(
+    report.coverage.find((row) => row.model === "cyclical_normalized_earnings")
+      ?.assessedCount,
+    1,
   );
   assertEquals(report.buckets.length, 2);
   assertEquals(report.buckets[0], {

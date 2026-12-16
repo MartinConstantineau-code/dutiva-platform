@@ -37,16 +37,16 @@ For a supported equity, the deep assessment has five separate parts:
 
 ## Inputs
 
-The same Yahoo analysis page already used by the first slice supplies the additional input-expansion fields. Verified available shapes include current/next-year estimate averages, low/high ranges, analyst counts, EPS estimate history, revision counts, revenue estimates, trailing financial history, margins, cash flow, debt, cash, and four quarters of earnings surprises. Long-horizon consensus growth, sector, and industry aggregates are not consistently populated and must be optional.
+The same Yahoo analysis page already used by the first slice supplies the additional input-expansion fields. Because Yahoo sometimes omits that embedded payload from Canadian pages, the scraper now uses the same cookie/crumb-backed quoteSummary payload already used for asset identity as an explicit fallback; provenance records which of the analysis page, key-statistics page and quoteSummary endpoint contributed. Verified available shapes include current/next-year estimate averages, low/high ranges, analyst counts, EPS estimate history, revision counts, revenue estimates, trailing financial history, margins, cash flow, debt, cash, and four quarters of earnings surprises. Long-horizon consensus growth, sector, and industry aggregates are not consistently populated and must be optional.
 
 | Input group         | Examples                                                                   | Initial source posture                                                           |
 | ------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | Market identity     | symbol, currency, exchange, quote type, sector, industry, quote date       | Existing quote feed plus best-effort crumb-backed Yahoo asset profile            |
-| Valuation           | market cap, forward/trailing P/E, price/sales                              | Yahoo embedded quote summary                                                     |
-| Consensus estimates | current/next-year EPS and revenue average/low/high, analyst counts         | Yahoo embedded quote summary                                                     |
-| Estimate revisions  | 7/30/60/90-day EPS trend, up/down revision counts                          | Yahoo embedded quote summary                                                     |
-| Cash economics      | operating cash flow, free cash flow, margins, cash, debt, returns          | Yahoo embedded quote summary, treated as approximate and sometimes stale         |
-| Realized history    | annual revenue/earnings/margin, quarterly estimate-versus-actual surprises | Yahoo embedded quote summary                                                     |
+| Valuation           | market cap, forward/trailing P/E, price/sales                              | Yahoo embedded quote summary plus provenance-tagged quoteSummary fallback        |
+| Consensus estimates | current/next-year EPS and revenue average/low/high, analyst counts         | Yahoo embedded quote summary plus provenance-tagged quoteSummary fallback        |
+| Estimate revisions  | 7/30/60/90-day EPS trend, up/down revision counts                          | Yahoo embedded quote summary plus provenance-tagged quoteSummary fallback        |
+| Cash economics      | operating cash flow, free cash flow, margins, cash, debt, returns          | Yahoo embedded quote summary plus provenance-tagged quoteSummary fallback, approximate and sometimes stale |
+| Realized history    | annual revenue/earnings/margin, quarterly estimate-versus-actual surprises | Yahoo embedded quote summary plus provenance-tagged quoteSummary fallback        |
 | Sector context      | sector/industry valuation and growth                                       | Optional; Yahoo's rows are often empty, so another source is required before use |
 | Official guidance   | revenue, margin, capex, volume, backlog or milestone guidance              | Later filing/press-release ingestion; never inferred from news alone             |
 | Demand evidence     | backlog, bookings, adoption, pricing, unit volume, regulatory milestones   | Later cited extraction, weighted only when relevant and dated                    |
@@ -113,7 +113,7 @@ Important constraints:
 - Negative, near-zero, or highly volatile cash flow is not forced through the formula. The output is unknown or a clearly labeled alternate model.
 - Loss-to-profit and negative-to-positive crossovers never become meaningful percentages.
 - Share dilution, buybacks, stock compensation, leases, pensions, minority interests, and acquisition effects are not invented. Missing adjustments lower confidence.
-- Banks, insurers, REITs, early-stage biotech, and deep cyclicals need different models. Until those models exist they are `unsupported`, not mis-scored.
+- Banks, insurers, REITs, early-stage biotech, and deep cyclicals need different models. A shape without an implemented model is `unsupported`, never forced through owner-cash-flow valuation.
 
 Implemented initial exclusions use Yahoo `quoteType`, `sector`, and `industry` only. Non-equity ETFs/indexes/mutual funds are `etf_index`; bank and insurance industries, other financial-services companies, REITs and other real-estate asset owners, energy/basic-materials and commodity industries, and biotechnology companies are unsupported model families. The biotechnology rule is deliberately conservative: it does not try to distinguish a cash-generative platform company from a milestone-dependent one in v1. Missing identity is `unknown`, so the reverse-implied output fails closed rather than guessing. This is model-fit classification only — never a quality judgment.
 
@@ -121,15 +121,19 @@ Implemented `bank_residual_income_shadow_v1` covers only the deterministic bank-
 
 Implemented `insurer_residual_income_shadow_v1` covers only the deterministic insurer-shaped subset. For a verified equity whose industry is insurance-like, it uses the same residual-income expectations translation as the bank model, but with insurer-specific assumptions: a 10% cost of equity and 2% book-value compounding in the base case; sensitivity crosses 9%, 10% and 12% cost of equity with 1%, 2% and 3% compounding. The higher cost and lower compounding range make underwriting, reserve, catastrophe and investment-portfolio risk visible rather than pretending insurer book value is bank book value. The output reports price/book, current return on equity, book value per share and fiscal date when Yahoo supplies them, tagged with the listing quote currency. It is not fair value, a target price, evidence that the requirement will be met, proof about underwriting or reserves, a deep gap, or a call input. Missing price/book is `unknown`; non-insurer shapes, non-positive book value, or price/book outside a broad 0.1–6 sanity envelope are `unsupported`. Confidence stays low because reserve quality, underwriting profitability, investment leverage, payout capacity, capital rules and dilution are not modeled. Insurer-shaped companies remain unsupported by the owner-cash-flow model rather than being forced through the wrong formula.
 
+Implemented `reit_distribution_shadow_v1` covers only the deterministic REIT-shaped subset. For a verified equity whose industry is REIT-like, it translates the visible distribution yield into required perpetual distribution growth with the constant-growth approximation `yield ≈ r − g`, hence `g = r − yield`. The base cost of equity is 8%, with 7%, 8% and 10% sensitivity. This is deliberately narrow: it does not treat distributions as FFO or AFFO, does not prove payout safety, and does not model leverage, asset quality, maintenance capital or reinvestment. It is not fair value, a target price, evidence that the requirement will be met, a deep gap, or a call input. Missing yield is `unknown`; non-REIT shapes or yields outside a broad 0.1%–15% sanity envelope are `unsupported`. Confidence stays low.
+
+Implemented `cyclical_normalized_earnings_shadow_v1` covers only the deterministic deep-cyclical subset. It averages realized accounting earnings over up to six visible annual rows, requiring at least four distinct fiscal years and one consistent currency matching the listing currency. Market cap divided by that normalized earnings base becomes a normalized price/earnings multiple, translated into required perpetual normalized-earnings growth with `P/E = (1 + g) / (r − g)`, solved as `g = ((P/E)r − 1) / ((P/E) + 1)`. The base cost of equity is 9%, with 8%, 9% and 11% sensitivity. The normalized multiple must remain inside a broad 2–100 sanity envelope. The visible window is not proven to span a full cycle; commodity prices, share-count change, accounting quality and reinvestment are unmodeled, and normalized accounting earnings are not cash flow. It is not fair value, a target price, evidence that the requirement will be met, a deep gap, or a call input. Missing or short history and currency mismatch are `unknown`; non-cyclical shapes, non-positive normalized earnings, mixed currencies or out-of-envelope multiples are `unsupported`. Confidence stays low.
+
 Candidate later model families:
 
 | Business shape                    | Model family                                                                         |
 | --------------------------------- | ------------------------------------------------------------------------------------ |
 | Cash-generative operating company | Two-stage owner-cash-flow requirement                                                |
 | Bank                              | Implemented residual-income return-on-equity requirement shadow                       |
-| Insurer                           | Earnings power versus required equity return and book-value compounding              |
-| REIT/asset owner                  | Recurring asset cash flow and reinvestment requirement                               |
-| Deep cyclical                     | Mid-cycle normalized earnings/cash flow                                              |
+| Insurer                           | Implemented insurer residual-income return-on-equity requirement shadow               |
+| REIT/asset owner                  | Implemented REIT distribution shadow; recurring asset cash flow/AFFO remains later work |
+| Deep cyclical                     | Implemented normalized-earnings shadow; full-cycle cash-flow normalization remains later work |
 | Milestone biotech/venture         | Milestone requirement tree: required milestones versus evidence, never a precise DCF |
 | ETF/index                         | Not a company expectation model; use sleeve/benchmark logic instead                  |
 
@@ -168,7 +172,7 @@ Confidence is deterministic and separate from the gap. Inputs:
 
 ## Persistence and versioning
 
-The first slices store inputs in `invest_market_snapshots.fundamentals`; `reverse_implied_shadow_v1` also writes its complete output there as a nested transitional artifact. Canonical migration `0052_expectation_snapshots.sql` adds the versioned snapshot table:
+The first slices store inputs in `invest_market_snapshots.fundamentals`; the reverse-implied and business-shape shadow models also write their complete outputs there as nested transitional artifacts. Canonical migration `0052_expectation_snapshots.sql` adds the versioned snapshot table:
 
 ```sql
 invest_expectation_snapshots (
@@ -277,14 +281,15 @@ The report separates shallow and deep buckets, keeps model versions and coverage
 | 4 — persistence/calibration | Versioned expectation snapshots, benchmark outcome measurement and deterministic aggregate reports | Implemented research-only shadow                  |
 | 5 — evidence atoms          | Official guidance/history extraction with citations and validation                                  | Narrow US/cross-listed SEC and Canadian GlobeNewswire slices implemented research-only; licensed distributor feeds pending |
 | 6 — deep-gap shadow         | Explicit low-confidence revenue, margin and cash-conversion scenario range versus reverse-implied owner-cash-flow requirement | Implemented research-only shadow; no call effect    |
-| 7 — business-shape models   | Initial exclusions active; bank and insurer residual-income shadows implemented; REITs, cyclicals, milestone companies and ETFs remain phased | Partially implemented research-only shadow          |
+| 7 — business-shape models   | Initial exclusions active; bank, insurer, REIT and deep-cyclical shadows implemented; other asset owners, milestone companies and ETFs remain phased | Partially implemented research-only shadow          |
 | 8 — activation              | High-confidence gaps affect sizing/gates only after measured benefit                                | Requires a new D44 decision update                |
 
 ## Test requirements
 
+- Parser tests prove embedded-page and quoteSummary-fallback extraction keep the same units and shape, and merged provenance names every contributing Yahoo surface.
 - Golden numeric cases for stable growth, high growth, negative cash flow, cash-rich, highly indebted, loss-to-profit crossover, zero terminal growth, and missing analyst breadth.
 - No `NaN`, infinite, or sign-flipped percentages; mismatched currencies and units fail closed.
-- Model-fit tests prove unsupported business shapes are not forced through owner-cash-flow valuation; bank and insurer tests include golden residual-income arithmetic, sensitivity ranges and fail-closed inputs.
+- Model-fit tests prove unsupported business shapes are not forced through owner-cash-flow valuation; bank and insurer tests include golden residual-income arithmetic, REIT and cyclical tests include golden distribution/normalized-earnings arithmetic, and all shape tests cover sensitivity ranges and fail-closed inputs.
 - Evidence-atom validation tests prove uncited, uncommensurable, stale, or malformed atoms cannot affect the score.
 - Deep-gap golden tests prove revenue/EPS/margin inputs are not silently substituted, scenario conversion assumptions stay visible, missing evidence fails closed, and favorable/balanced/fragile thresholds use the combined uncertainty rule.
 - Snapshot tests prove model versions and inputs are reproducible.

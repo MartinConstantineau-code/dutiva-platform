@@ -1,8 +1,10 @@
 import { describe, expect, it } from "./testExpect.ts";
 import {
   assessBankImplied,
+  assessCyclicalImplied,
   assessExpectations,
   assessInsurerImplied,
+  assessReitImplied,
   assessReverseImplied,
   classifyBusinessShape,
   expectationLevel,
@@ -12,12 +14,15 @@ import {
   parseYahooAnalysisHtml,
   parseYahooBusinessProfileJson,
   parseYahooKeyStatisticsHtml,
+  parseYahooQuoteSummaryJson,
 } from "../../../src/data/expectations.ts";
 
 const NOW = new Date("2026-12-15T12:00:00Z");
 
 function embeddedAnalysis(quoteSummary: Record<string, unknown>): string {
-  const body = JSON.stringify({ quoteSummary: { result: [quoteSummary], error: null } });
+  const body = JSON.stringify({
+    quoteSummary: { result: [quoteSummary], error: null },
+  });
   const outer = JSON.stringify({ status: 200, body }).replaceAll('"', "&quot;");
   return `<html><script type="application/json" data-sveltekit-fetched data-url="x">${outer}</script></html>`;
 }
@@ -141,6 +146,25 @@ describe("parseYahooAnalysisHtml", () => {
     });
   });
 
+  it("extracts the same quote-summary payload from the endpoint fallback", () => {
+    const parsed = parseYahooQuoteSummaryJson(
+      { quoteSummary: { result: [quoteSummary], error: null } },
+      NOW,
+    );
+    expect(parsed).toMatchObject({
+      marketCap: 4_000_000_000_000,
+      quoteCurrency: "USD",
+      quoteType: "EQUITY",
+      dividendYield: 0.32,
+      freeCashflow: 105_658_376_192,
+      financialCurrency: "USD",
+      estimatesSource: "yahoo_quote_summary",
+    });
+    expect(parsed?.annualFinancials?.length).toBe(2);
+    expect(parseYahooQuoteSummaryJson({ quoteSummary: { result: [] } }, NOW))
+      .toBeNull();
+  });
+
   it("extracts the deep input set with units, ranges, revisions, cash economics and history", () => {
     const parsed = parseYahooAnalysisHtml(embeddedAnalysis(quoteSummary), NOW);
     expect(parsed).toMatchObject({
@@ -243,7 +267,8 @@ describe("parseYahooAnalysisHtml", () => {
   });
 
   it("extracts labelled key-statistics rows when the embedded quote summary is absent", () => {
-    const html = `<table><tr><td class="yf-lx8xrs">Price/Book</td> <td class="yf-lx8xrs">2.17 </td><td>2.53</td></tr></table>
+    const html =
+      `<table><tr><td class="yf-lx8xrs">Price/Book</td> <td class="yf-lx8xrs">2.17 </td><td>2.53</td></tr></table>
       <table><tr><td class="label">Book Value Per Share  (mrq)</td> <td class="value">31.25</td></tr></table>`;
     expect(parseYahooKeyStatisticsHtml(html, NOW)).toMatchObject({
       priceToBook: 2.17,
@@ -252,7 +277,12 @@ describe("parseYahooAnalysisHtml", () => {
       estimatesAsOf: NOW.toISOString(),
       estimatesSource: "yahoo_key_statistics",
     });
-    expect(parseYahooKeyStatisticsHtml("<table><tr><td>Price/Book</td><td>--</td></tr></table>", NOW))
+    expect(
+      parseYahooKeyStatisticsHtml(
+        "<table><tr><td>Price/Book</td><td>--</td></tr></table>",
+        NOW,
+      ),
+    )
       .toBeNull();
   });
 
@@ -269,6 +299,17 @@ describe("parseYahooAnalysisHtml", () => {
     expect(merged?.estimatesSource).toBe("yahoo_analysis_key_statistics");
     expect(merged?.forwardPE).toBe(31.5);
     expect(mergeEquityExpectations(null, stats)?.forwardPE).toBe(31.5);
+    const endpoint = parseYahooQuoteSummaryJson(
+      { quoteSummary: { result: [quoteSummary], error: null } },
+      NOW,
+    );
+    expect(
+      mergeEquityExpectations(
+        mergeEquityExpectations(analysis, stats),
+        endpoint,
+      )
+        ?.estimatesSource,
+    ).toBe("yahoo_analysis_key_statistics_quote_summary");
   });
 
   it("keeps negative cash flow negative and never invents a margin from zero revenue", () => {
@@ -282,7 +323,8 @@ describe("parseYahooAnalysisHtml", () => {
 
   it("replaces scrape-owned fields atomically so stale inputs cannot keep a fresh date", () => {
     const thinner = structuredClone(quoteSummary);
-    (thinner.earningsTrend.trend[0].earningsEstimate as Record<string, unknown>).avg = {};
+    (thinner.earningsTrend.trend[0].earningsEstimate as Record<string, unknown>)
+      .avg = {};
     thinner.earnings.financialsChart.yearly = [];
     const parsed = parseYahooAnalysisHtml(embeddedAnalysis(thinner), NOW);
     expect(parsed).not.toBeNull();
@@ -320,7 +362,10 @@ describe("parseYahooAnalysisHtml", () => {
     const row = crossing.earningsTrend.trend[0];
     row.epsTrend.current.raw = 0.1;
     row.epsTrend["30daysAgo"].raw = -0.1;
-    expect(parseYahooAnalysisHtml(embeddedAnalysis(crossing), NOW)?.epsRevision30dPct).toBeNull();
+    expect(
+      parseYahooAnalysisHtml(embeddedAnalysis(crossing), NOW)
+        ?.epsRevision30dPct,
+    ).toBeNull();
   });
 });
 
@@ -409,10 +454,14 @@ describe("business shape inputs", () => {
         industry: "Biotechnology",
       }),
     ).toBe("milestone_biotech");
-    expect(classifyBusinessShape({ quoteType: "ETF", sector: null, industry: null })).toBe(
+    expect(
+      classifyBusinessShape({ quoteType: "ETF", sector: null, industry: null }),
+    ).toBe(
       "etf_index",
     );
-    expect(classifyBusinessShape({ quoteType: null, sector: null, industry: null })).toBe(
+    expect(
+      classifyBusinessShape({ quoteType: null, sector: null, industry: null }),
+    ).toBe(
       "unknown",
     );
   });
@@ -449,12 +498,14 @@ describe("assessReverseImplied", () => {
   });
 
   it("does not force unsupported business shapes through owner-cash-flow valuation", () => {
-    for (const [sector, industry, businessShape] of [
+    for (
+      const [sector, industry, businessShape] of [
       ["Financial Services", "Banks - Diversified", "bank"],
       ["Real Estate", "REIT - Retail", "reit"],
       ["Energy", "Oil & Gas Integrated", "deep_cyclical"],
       ["Healthcare", "Biotechnology", "milestone_biotech"],
-    ] as const) {
+      ] as const
+    ) {
       const a = assessReverseImplied({ ...inputs, sector, industry });
       expect(a).toMatchObject({
         status: "unsupported",
@@ -513,7 +564,11 @@ describe("assessReverseImplied", () => {
   });
 
   it("records material capitalization effects without blocking the shadow output", () => {
-    const a = assessReverseImplied({ ...inputs, totalCash: 0, totalDebt: 700_000_000 });
+    const a = assessReverseImplied({
+      ...inputs,
+      totalCash: 0,
+      totalDebt: 700_000_000,
+    });
     expect(a).toMatchObject({ status: "cash_generative", confidence: "low" });
     expect(a.warnings).toContain("material_capitalization_effect");
   });
@@ -644,13 +699,22 @@ describe("assessInsurerImplied", () => {
       status: "unsupported",
       requiredReturnOnEquityPct: null,
     });
-    const missing = assessInsurerImplied({ ...insurerInputs, priceToBook: null });
+    const missing = assessInsurerImplied({
+      ...insurerInputs,
+      priceToBook: null,
+    });
     expect(missing.status).toBe("unknown");
     expect(missing.missing).toContain("price_to_book");
-    const negative = assessInsurerImplied({ ...insurerInputs, bookValuePerShare: -1 });
+    const negative = assessInsurerImplied({
+      ...insurerInputs,
+      bookValuePerShare: -1,
+    });
     expect(negative.status).toBe("unsupported");
     expect(negative.warnings).toContain("nonpositive_book_value");
-    const implausible = assessInsurerImplied({ ...insurerInputs, priceToBook: 7 });
+    const implausible = assessInsurerImplied({
+      ...insurerInputs,
+      priceToBook: 7,
+    });
     expect(implausible.status).toBe("unsupported");
     expect(implausible.warnings).toContain("price_to_book_out_of_range");
   });
@@ -676,6 +740,160 @@ describe("assessInsurerImplied", () => {
     });
     expect(payload.bankImpliedStatus).toBeNull();
     expect(payload.deepGapStatus).toBeNull();
+  });
+});
+
+describe("assessReitImplied", () => {
+  const reitInputs = {
+    quoteType: "EQUITY",
+    sector: "Real Estate",
+    industry: "REIT - Retail",
+    dividendYield: 5,
+  };
+
+  it("translates distribution yield into required perpetual distribution growth", () => {
+    const a = assessReitImplied(reitInputs);
+    expect(a).toMatchObject({
+      modelVersion: "reit_distribution_shadow_v1",
+      status: "supported",
+      confidence: "low",
+      requiredDistributionGrowthPct: 3,
+      requiredDistributionGrowthLowPct: 2,
+      requiredDistributionGrowthHighPct: 5,
+      costOfEquityPct: 8,
+      dividendYieldPct: 5,
+    });
+    expect(a.warnings).toContain("distribution_is_not_ffo_or_affo");
+    expect(a.warnings).toContain("payout_ratio_unverified");
+  });
+
+  it("fails closed for non-REITs, missing yield and implausible yield", () => {
+    expect(assessReitImplied({
+      ...reitInputs,
+      sector: "Technology",
+      industry: "Consumer Electronics",
+    })).toMatchObject({
+      status: "unsupported",
+      requiredDistributionGrowthPct: null,
+    });
+    const missing = assessReitImplied({ ...reitInputs, dividendYield: null });
+    expect(missing.status).toBe("unknown");
+    expect(missing.missing).toContain("dividend_yield");
+    const implausible = assessReitImplied({ ...reitInputs, dividendYield: 18 });
+    expect(implausible.status).toBe("unsupported");
+    expect(implausible.warnings).toContain("distribution_yield_out_of_range");
+  });
+
+  it("flattens REIT shadow fields for internal review without forcing owner cash flow", () => {
+    const payload = expectationPayload({
+      ...reitInputs,
+      estimatesAsOf: NOW.toISOString(),
+      expectationsInputVersion: "deep_inputs_v2",
+    });
+    expect(payload).toMatchObject({
+      impliedStatus: "unsupported",
+      reitImpliedStatus: "supported",
+      reitRequiredDistributionGrowthPct: 3,
+      reitRequiredDistributionGrowthRange: "2%–5%",
+      reitCostOfEquityPct: 8,
+      reitDividendYieldPct: 5,
+    });
+    expect(payload.deepGapStatus).toBeNull();
+    expect(payload.cyclicalImpliedStatus).toBeNull();
+  });
+});
+
+describe("assessCyclicalImplied", () => {
+  const cyclicalInputs = {
+    quoteType: "EQUITY",
+    sector: "Energy",
+    industry: "Oil & Gas Integrated",
+    quoteCurrency: "CAD",
+    financialCurrency: "CAD",
+    marketCap: 20_000_000_000,
+    annualFinancials: [
+      { year: 2022, earnings: 800_000_000, currency: "CAD" },
+      { year: 2023, earnings: 1_200_000_000, currency: "CAD" },
+      { year: 2024, earnings: 900_000_000, currency: "CAD" },
+      { year: 2025, earnings: 1_500_000_000, currency: "CAD" },
+    ],
+  };
+
+  it("translates market cap over normalized earnings into required perpetual growth", () => {
+    const a = assessCyclicalImplied(cyclicalInputs);
+    expect(a).toMatchObject({
+      modelVersion: "cyclical_normalized_earnings_shadow_v1",
+      status: "supported",
+      confidence: "low",
+      requiredNormalizedEarningsGrowthPct: 3.3,
+      requiredNormalizedEarningsGrowthLowPct: 2.4,
+      requiredNormalizedEarningsGrowthHighPct: 5.2,
+      costOfEquityPct: 9,
+      normalizedEarnings: 1_100_000_000,
+      normalizedEarningsCurrency: "CAD",
+      normalizedEarningsYearCount: 4,
+      normalizedPriceToEarnings: 18.18,
+    });
+    expect(a.warnings).toContain(
+      "normalization_window_not_verified_full_cycle",
+    );
+    expect(a.warnings).toContain(
+      "normalized_accounting_earnings_not_cash_flow",
+    );
+  });
+
+  it("fails closed for wrong shapes, short history, negative normalized earnings and currency mismatch", () => {
+    expect(assessCyclicalImplied({
+      ...cyclicalInputs,
+      sector: "Technology",
+      industry: "Consumer Electronics",
+    })).toMatchObject({
+      status: "unsupported",
+      requiredNormalizedEarningsGrowthPct: null,
+    });
+    const short = assessCyclicalImplied({
+      ...cyclicalInputs,
+      annualFinancials: cyclicalInputs.annualFinancials.slice(0, 3),
+    });
+    expect(short.status).toBe("unknown");
+    expect(short.missing).toContain("normalized_earnings_history");
+    const negative = assessCyclicalImplied({
+      ...cyclicalInputs,
+      annualFinancials: cyclicalInputs.annualFinancials.map((row) => ({
+        ...row,
+        earnings: -row.earnings,
+      })),
+    });
+    expect(negative.status).toBe("unsupported");
+    expect(negative.warnings).toContain("nonpositive_normalized_earnings");
+    const mismatched = assessCyclicalImplied({
+      ...cyclicalInputs,
+      quoteCurrency: "USD",
+    });
+    expect(mismatched.status).toBe("unknown");
+    expect(mismatched.requiredNormalizedEarningsGrowthPct).toBeNull();
+    expect(mismatched.warnings).toContain("currency_mismatch");
+  });
+
+  it("flattens cyclical shadow fields for internal review without forcing owner cash flow", () => {
+    const payload = expectationPayload({
+      ...cyclicalInputs,
+      estimatesAsOf: NOW.toISOString(),
+      expectationsInputVersion: "deep_inputs_v2",
+    });
+    expect(payload).toMatchObject({
+      impliedStatus: "unsupported",
+      cyclicalImpliedStatus: "supported",
+      cyclicalRequiredNormalizedEarningsGrowthPct: 3.3,
+      cyclicalRequiredNormalizedEarningsGrowthRange: "2.4%–5.2%",
+      cyclicalCostOfEquityPct: 9,
+      cyclicalNormalizedEarnings: 1_100_000_000,
+      cyclicalNormalizedEarningsCurrency: "CAD",
+      cyclicalNormalizedEarningsYearCount: 4,
+      cyclicalNormalizedPriceToEarnings: 18.18,
+    });
+    expect(payload.deepGapStatus).toBeNull();
+    expect(payload.reitImpliedStatus).toBeNull();
   });
 });
 
@@ -828,7 +1046,9 @@ describe("assessExpectations", () => {
           (atom) =>
             typeof atom === "object" &&
             atom !== null &&
-            (atom as { sourceIds?: string[] }).sourceIds?.includes("expectations:AAPL"),
+            (atom as { sourceIds?: string[] }).sourceIds?.includes(
+              "expectations:AAPL",
+            ),
         ),
     ).toBe(true);
   });
