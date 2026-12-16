@@ -791,10 +791,58 @@ linked. Live disposable PostgreSQL 18 + PostgREST 14.1 + Deno validation
 passed with exact endpoint/direct-RPC audit order, dispatcher actor
 attribution, linked chain evidence, owner/exporter export parity, dispatcher
 export refusal and independent Python recomputation of an exported row hash.
-Still absent are production archival credentials, scheduling, secure transport,
-reviewed retention/purge semantics and audit coverage for non-dispatcher
-managed actions. Execution-channel routing, a production dispatcher,
-unknown-outcome reconciliation, execution and merge remain absent.
+Still absent are production archival credentials, scheduling, secure transport
+and reviewed retention/purge semantics. Execution-channel routing, a
+production dispatcher, unknown-outcome reconciliation, execution and merge
+remain absent.
+
+### 2026-12-16 grant administration audit prerequisite
+
+A pre-fix probe after the complete migrated fixture reproduced the missing
+non-dispatcher coverage: `grant_issue_audit_rows: 0` and
+`grant_revoke_audit_rows: 0` even though the fixture had exercised foreign,
+ordinary-member, invalid-policy, accepted, revocation and idempotent-retry
+paths.
+
+Migration 0041 expands the audit action/outcome constraint and instruments
+the existing grant administration functions themselves, so direct private-RPC
+use cannot bypass evidence. Every tenant-scoped refusal is recorded together
+with the target asset/enrollment/grant and capability/policy version when
+those inputs are present. Successful issuance records the durable grant row;
+first revocation is distinguished from an exact `already_revoked` retry. Audit
+failure aborts grant revocation in the same transaction. The actor class is
+truthful (`tenant_admin`, `tenant_member`, `authenticated_caller` or
+`unknown_caller`), while details use membership-row identifiers for
+actor/subject attribution and tests prove they do not embed the caller's auth
+user UUID. Implementing those assertions exposed a fixture defect: Mia was
+still described as an ordinary member after the team-lifecycle test had her
+leave, so the managed fixture now restores both Adam's admin membership and
+Mia's ordinary membership before exercising managed authorization. The audit
+attribution is deliberately minimal and pseudonymous: long-term actor identity
+semantics, erasure interaction and retention remain part of the unresolved
+privacy decision.
+
+The same migration corrects a verification defect found once details became
+non-empty: a decoded JSON object is not the exact PostgreSQL `jsonb::text`
+hash preimage. Audit export rows therefore now carry both `detail` and exact
+`detail_text`; independent verifiers must use `detail_text` in the canonical
+hash preimage.
+
+Fresh disposable PostgreSQL 18 validation passed with exact grant outcome
+counts/order, actor-class and membership-reference attribution, evidence-row
+references, canonical chain recomputation, export key shape/detail-text
+parity, audit-writer rollback of revocation and the complete managed race, including
+four concurrent exact revocation retries. Live disposable PostgreSQL 18 +
+PostgREST 14.1 validation passed an ordinary-member issue refusal, owner
+issuance, first revocation, exact retry, absence of auth user IDs in detail
+and independent exported-row hash recomputation.
+
+Still absent is audit coverage for the remaining non-dispatcher managed
+actions: review reservation, enrollment invitation, consumption, renewal,
+rotation, cancellation and withdrawal; plan creation, approval and withdrawal;
+emergency pause; command admission, receipt and cancellation; and
+erasure-triggering authority changes. Production archival credentials, scheduling, secure transport and
+reviewed retention/purge semantics also remain absent.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -876,7 +924,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0040; no separate candidate SQL copy remains the source of truth. The
+0015–0041; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database

@@ -191,6 +191,28 @@ if [ "$revocations" != "1" ]; then
   echo "managed grant race stored $revocations revocations" >&2
   exit 1
 fi
+
+# Exact revocation retries are also serialization-safe: four independent
+# sessions reconcile the already-revoked state without a second authority row,
+# while the protected chain distinguishes the first revocation from retries.
+for i in 1 2 3 4; do
+  psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_revoke_grant('$org','$grant')" \
+    | tail -1 >"$tmp/revoke-retry-$i" 2>"$tmp/revoke-retry-$i.err" &
+done
+wait
+if grep -h . "$tmp"/revoke-retry-{1,2,3,4}.err >/dev/null 2>&1; then
+  echo "managed grant revocation retry race produced PostgreSQL errors" >&2
+  cat "$tmp"/revoke-retry-{1,2,3,4}.err >&2
+  exit 1
+fi
+retry_successes=$(cat "$tmp"/revoke-retry-{1,2,3,4} 2>/dev/null | grep -Ec '^t$' || true)
+revocations_after=$(psql -qAtc "select count(*) from public.sentinel_managed_grant_revocations where organization_id='$org' and grant_id='$grant'")
+audit_revoked=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='revoke_grant' and outcome='revoked' and detail->>'target_grant_id'='$grant'")
+audit_already=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='revoke_grant' and outcome='already_revoked' and detail->>'target_grant_id'='$grant'")
+if [ "$retry_successes" != "4" ] || [ "$revocations_after" != "1" ] || [ "$audit_revoked" != "1" ] || [ "$audit_already" != "4" ]; then
+  echo "grant revocation retry race failed: $retry_successes successes, $revocations_after rows, $audit_revoked revoked audits, $audit_already retry audits" >&2
+  exit 1
+fi
 while IFS= read -r plan; do
   [ -n "$plan" ] || continue
   outcome=$(psql -qAtc "set role service_role; select public.sentinel_managed_reserve_review('$org','$plan','$owner',(select parameters_digest from public.sentinel_managed_plans where id='$plan'))" | tail -1)

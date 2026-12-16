@@ -125,7 +125,7 @@ Before any deployed enrollment endpoint or dispatch path:
 4. define and evidence production per-capability policy schemas; migration
    0029's immutable registry and disposable laboratory format are inert
    prerequisites, not production firewall semantics or executable authority;
-5. implement rollout budgets, audit coverage for non-dispatcher
+5. implement rollout budgets, audit coverage for the remaining non-dispatcher
    accepted/refused actions, production audit-archival credentials, transport
    and retention surfaces, execution-channel routing and explicit
    unknown-outcome reconciliation before any retry; the inert admission,

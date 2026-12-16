@@ -253,6 +253,12 @@ select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
 select pg_temp.eq(has_function_privilege('service_role',
   'sentinel_private.sentinel_managed_audit_append(uuid,uuid,text,text,text,jsonb)','execute'), false,
   'the broad service role cannot call the audit writer directly');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'sentinel_private.sentinel_managed_grant_audit(uuid,text,text,text,uuid,uuid,uuid,uuid,uuid,text,bigint,uuid)','execute'), false,
+  'members cannot call the grant audit helper directly');
+select pg_temp.eq(has_function_privilege('service_role',
+  'sentinel_private.sentinel_managed_grant_audit(uuid,text,text,text,uuid,uuid,uuid,uuid,uuid,text,bigint,uuid)','execute'), false,
+  'the broad service role cannot call the grant audit helper directly');
 select pg_temp.eq(has_table_privilege('sentinel_audit_exporter','public.sentinel_managed_audit_events','SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
   false, 'the audit exporter has no managed audit table privileges');
 select pg_temp.eq(has_sequence_privilege('sentinel_audit_exporter','public.sentinel_managed_audit_events_sequence_seq','USAGE,SELECT,UPDATE'),
@@ -501,12 +507,14 @@ select pg_temp.eq((select count(*)::int from pg_proc p join pg_namespace n on n.
 
 -- ── Enrollment invitation and proof-consumption boundary ────────────────────
 
--- Adam was removed while proving the team lifecycle above. Restore him as an
--- admin fixture so exact grantee/approver separation is tested with a live
--- membership; this is disposable fixture state, not production data.
+-- Adam was removed and Mia left while proving the team lifecycle above.
+-- Restore their intended admin/member fixtures so exact grantee/approver and
+-- ordinary-member authorization boundaries are tested with live memberships;
+-- this is disposable fixture state, not production data.
 set role service_role;
 insert into public.organization_members (organization_id,user_id,role,invited_by)
-values (:'maple',:'adam','admin',:'ada') on conflict (organization_id,user_id) do nothing;
+values (:'maple',:'adam','admin',:'ada'),(:'maple',:'mia','member',:'ada')
+on conflict (organization_id,user_id) do nothing;
 
 set role authenticated;
 select pg_temp.as_user(:'eve');
@@ -1756,6 +1764,20 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_dispatch_cl
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and command_id=:'audit_atomic_command'), 0,
   'an audit-writer failure leaves no partial audit row');
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.sentinel_managed_revoke_grant(%L,%L)', :'maple', :'managed_grant'),
+  'managed audit events are immutable'), 'refused',
+  'an audit-writer failure refuses grant revocation');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_grant_revocations
+  where organization_id=:'maple' and grant_id=:'managed_grant'), 0,
+  'an audit-writer failure rolls back the grant revocation');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='revoke_grant'), 0,
+  'an audit-writer failure leaves no partial grant revocation audit row');
 drop trigger sentinel_managed_audit_events_test_block on public.sentinel_managed_audit_events;
 set role sentinel_dispatcher;
 select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'audit_atomic_command'),
@@ -1868,8 +1890,75 @@ select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
 -- The rows prove only which database boundary outcomes were recorded; they do
 -- not prove network dispatch or execution.
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 26,
-  'every dispatcher boundary outcome in the regression is audited once');
+  where organization_id=:'maple'), 38,
+  'every dispatcher and grant-administration outcome in the regression is audited once');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_grant' and outcome='issued'), 1,
+  'the accepted grant issuance is audited once');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_grant' and outcome='refused'), 8,
+  'every refused grant issuance is audited');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='revoke_grant' and outcome='revoked'), 1,
+  'the first grant revocation is audited once');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='revoke_grant' and outcome='already_revoked'), 1,
+  'the exact revocation retry is audited as already revoked');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='revoke_grant' and outcome='refused'), 1,
+  'the foreign grant revocation refusal is audited');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action in ('issue_grant','revoke_grant')
+    and actor_role='tenant_admin'), 9,
+  'grant audit rows performed by owners or admins name the tenant-admin actor class');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action in ('issue_grant','revoke_grant')
+    and actor_role='tenant_member'), 1,
+  'an ordinary-member grant refusal names the tenant-member actor class');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action in ('issue_grant','revoke_grant')
+    and actor_role='authenticated_caller'), 2,
+  'foreign grant refusals name only the authenticated-caller actor class');
+select pg_temp.eq((select string_agg(outcome,'>' order by sequence)
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='revoke_grant'),
+  'refused>revoked>already_revoked',
+  'grant revocation audit outcomes preserve their exact order');
+select pg_temp.eq((select detail->>'evidence_grant_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_grant' and outcome='issued'), :'managed_grant',
+  'the issued-grant audit references its durable authority row');
+select pg_temp.eq((select detail->>'target_asset_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_grant' and outcome='issued'), :'host',
+  'the issued-grant audit names its target asset');
+select pg_temp.eq((select detail->>'target_enrollment_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_grant' and outcome='issued'), :'managed_enrollment',
+  'the issued-grant audit names its target enrollment');
+select pg_temp.eq((select detail->>'policy_capability' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_grant' and outcome='issued'), 'host_firewall',
+  'the issued-grant audit names its policy capability');
+select pg_temp.eq((select (detail->>'policy_version')::bigint from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_grant' and outcome='issued'), 1::bigint,
+  'the issued-grant audit names its policy version');
+select pg_temp.eq((select detail->>'actor_membership_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_grant' and outcome='issued'),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'ada'),
+  'the issued-grant audit attributes the caller by membership evidence rather than auth user id');
+select pg_temp.eq((select detail->>'subject_membership_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_grant' and outcome='issued'),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'ada'),
+  'the issued-grant audit attributes its subject by membership evidence rather than auth user id');
+select pg_temp.eq((select detail ? 'actor_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_grant' and outcome='issued'), false,
+  'the issued-grant audit does not duplicate a direct actor user field');
+select pg_temp.eq((select detail::text like '%'||:'ada'||'%' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='issue_grant' and outcome='issued'), false,
+  'the issued-grant audit does not embed the caller auth user id');
+select pg_temp.eq((select detail ? 'actor_membership_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='revoke_grant' and outcome='refused'), false,
+  'a foreign caller refusal has no tenant membership attribution');
+select pg_temp.eq((select detail->>'evidence_grant_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='revoke_grant' and outcome='revoked'), :'managed_grant',
+  'the grant-revocation audit references its durable authority evidence');
 select pg_temp.eq((select string_agg(action||':'||outcome,' ' order by sequence)
   from public.sentinel_managed_audit_events
   where organization_id=:'maple' and command_id=:'rotation_command'),
@@ -1959,8 +2048,12 @@ select pg_temp.eq(((:'audit_owner_page1')::jsonb->'rows'->0->>'sequence'),
   'the first audit export row is the first chain row');
 select pg_temp.eq((select string_agg(key,' ' order by key)
   from pg_catalog.jsonb_object_keys(((:'audit_owner_page1')::jsonb->'rows')->0) as keys(key)),
-  'action actor_role command_id created_at_epoch_microseconds detail id organization_id outcome previous_hash row_hash sequence',
+  'action actor_role command_id created_at_epoch_microseconds detail detail_text id organization_id outcome previous_hash row_hash sequence',
   'each audit export row carries exactly the independent verification fields');
+select pg_temp.eq((:'audit_owner_page1')::jsonb->'rows'->0->>'detail_text',
+  (select detail::text from public.sentinel_managed_audit_events
+    where organization_id=:'maple' order by sequence limit 1),
+  'the audit export preserves the exact canonical detail text');
 set role authenticated;
 select pg_temp.as_user(:'ada');
 select public.sentinel_managed_audit_export(:'maple',
@@ -1984,7 +2077,7 @@ select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_empty_page')::jsonb->'r
 select pg_temp.eq((:'audit_empty_page')::jsonb->>'has_more', 'false',
   'an audit export beyond the chain is complete');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 26,
+  where organization_id=:'maple'), 38,
   'audit export does not append or remove evidence');
 
 -- Audit evidence is intentionally independent of estate cascade deletion. The
