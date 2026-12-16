@@ -691,3 +691,31 @@ The founder asked (2026-11-22) that the web app have what the phone has
 - **Open:** a threaded build for slower devices (the page is already
   cross-origin isolated for the core's own worker pool); WebGPU needs
   `q8` GGUF weights, which aren't the approved file.
+
+## Validation repair (2026-12-16): browser voice regression executes
+
+The browser player/capability regression existed but was not executable release
+evidence. Focused default-platform discovery returned `No tests ran` / `No
+tests were found` (exit `79`) because the file is `@TestOn('browser')`; the
+normal package suite passed its `28` VM tests without loading that file. The
+full gates also had no real-Chrome command (`browser_voice_gate_present=false`).
+
+Running the file in real Chrome exposed two defects. First it failed before
+capability evaluation because the test touched the speech singleton before
+initializing Flutter's test binding. After that test correction it failed
+again on a stale expectation: Chrome now truthfully reports the model-backed
+on-device ear for English (`onDeviceEar=true`) while still never offering the
+platform recognizer that sends audio away.
+
+The regression now initializes the test binding, asserts the current
+privacy/capability boundary (platform recognizer refused; English on-device ear
+reported; unsupported German not reported), and keeps the four Web Audio
+queue/cancellation tests. `tool/gates.sh` runs it in real Chrome during the
+full gates and fails when no Chrome executable is available; the toolchain
+documentation names that requirement. Evidence here used Chrome for Testing
+`156.0.8078.47`: all `5/5` browser checks passed.
+
+This proves browser capability reporting and Web Audio queue/callback behaviour
+with silence-level PCM. It does not prove audible output, microphone capture,
+real speech-model execution, browser voices, Firefox/WebKit/mobile-browser
+compatibility, or production deployment.

@@ -109,6 +109,24 @@ if $dart; then
         if [[ -d test ]]; then flutter test; fi
       )
     done
+    chrome="${CHROME_EXECUTABLE:-}"
+    if [[ -z "$chrome" ]]; then
+      for candidate in google-chrome chromium chromium-browser; do
+        if command -v "$candidate" >/dev/null 2>&1; then
+          chrome="$(command -v "$candidate")"
+          break
+        fi
+      done
+    fi
+    if [[ -z "$chrome" ]]; then
+      echo "Chrome is required for packages/dutiva_voice/test/browser_speech_test.dart" >&2
+      exit 1
+    fi
+    step "packages/dutiva_voice: browser speech tests (real Chrome)"
+    (
+      cd packages/dutiva_voice
+      CHROME_EXECUTABLE="$chrome" flutter test --platform chrome test/browser_speech_test.dart
+    )
   fi
 fi
 

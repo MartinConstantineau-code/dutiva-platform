@@ -16,6 +16,7 @@ table, not this page, when a version moves.
 | The core for the web (`wasm32-unknown-unknown`) | WSL Ubuntu | The check runs on stable; SQLCipher compiles from C with the system clang (ADR-0008). |
 | Invest browser-vault regression | GitLab CI's pinned Playwright image, or Linux locally | Uses a virtual WebAuthn authenticator; the manual rollout matrix still needs real browsers and authenticators. |
 | Acceptance-index and pure Dart static/generated-file checks | GitLab CI's shared runner, or Linux locally | They are seconds-long merge contracts and do not wait for the optional full-gates runner; Flutter-dependent generation checks remain in the full gates. |
+| Browser voice/player regression | Linux with Chrome, through the full gates | Runs `packages/dutiva_voice/test/browser_speech_test.dart` in real Chrome; the normal VM package suite does not execute it. |
 | Kotlin binding check | Any JDK machine | `:core-check` needs no Android SDK. |
 | Swift binding check | Linux or macOS | Swift 6.4.2 on Linux. |
 | iOS | macOS | Xcode 26.6 and CocoaPods 1.17.0; debug builds run here. A simulator runtime check needs the normal signed debug build: `--no-codesign` compiles, but its keychain use fails with `errSecMissingEntitlement`. The wasm gate needs Homebrew LLVM because Apple clang has no wasm target. |
@@ -28,7 +29,7 @@ table, not this page, when a version moves.
   Android SDK lives at `C:\Users\Marti\src\android-sdk` on the
   development laptop; Java is Corretto 25.
 - **WSL / Linux:** `clang cmake ninja-build pkg-config libgtk-3-dev
-  libsecret-1-dev`, Flutter and Rust. The keyring needs a login
+  libsecret-1-dev`, Flutter, Rust and Chrome. The keyring needs a login
   collection (`gnome-keyring-daemon --login`, as a desktop session
   provides); without one the app waits at "Waiting for this device's key
   store".

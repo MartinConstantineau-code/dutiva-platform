@@ -165,6 +165,7 @@ cargo clippy -p dutiva-jxl -p dutiva-core --features dutiva-core/shelf_jxl --all
 cargo clippy -p dutiva-speech --features local-voice,dutiva-core/wellness --all-targets -- -D warnings && cargo test -p dutiva-speech --features local-voice,dutiva-core/wellness   # the on-device engine in its Wellness composition — never skip when local-voice code moved
 dart format --set-exit-if-changed lib test   # per app/package; width 100, set in analysis_options.yaml
 flutter analyze && flutter test   # per app/package
+flutter test --platform chrome test/browser_speech_test.dart   # the browser voice/player in real Chrome, from packages/dutiva_voice
 dart run tool/check_docs.dart     # from the repo root
 python3 tool/backend_edge_config_test.py   # reviewed public/in-band edge deployment auth boundaries
 python3 tool/sentinel_config_test.py   # Sentinel managed/probe in-band deployment auth boundaries

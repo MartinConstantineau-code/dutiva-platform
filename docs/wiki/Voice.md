@@ -353,9 +353,16 @@ line's end (or a change of rate) the track is drained: until its
 timestamp says the last frame was heard, or, with no timestamp, until
 the playback head has passed the last frame and then the known output
 latency; at most the time still to play, that latency and 2 s.
-`played` (line, finished) ends a line once. Elsewhere `caps` reports no
-player, so the app reports no pack and no June. Nothing it plays is
-written anywhere.
+`played` (line, finished) ends a line once. Outside Android and the
+browser, `caps` reports no player, so the app reports no pack and no June.
+Nothing it plays is written anywhere.
+
+`packages/dutiva_voice/test/browser_speech_test.dart` is part of the full
+gates and runs five checks in real Chrome: browser capabilities refuse the
+platform recognizer while allowing the model-backed on-device ear for
+English, ordered playback, cancellation, stop and invalid input. It uses
+silence-level PCM: it proves the browser queue/callback behaviour, not
+audible output, phone microphones, browser voices or the real speech model.
 
 Audio focus is held only while a line is open (`FocusLedger`, pure
 Kotlin, JVM-tested): the first utterance or player line asks for

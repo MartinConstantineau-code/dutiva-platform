@@ -83,6 +83,11 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('PRODUCT: [ops, press, sentinel]', ci)
         self.assertNotIn('backend-sentinel-deno:', ci)
 
+    def test_local_full_gates_execute_the_real_browser_voice_contract(self):
+        gates = (ROOT / 'tool' / 'gates.sh').read_text()
+        self.assertIn('CHROME_EXECUTABLE="$chrome"', gates)
+        self.assertIn('flutter test --platform chrome test/browser_speech_test.dart', gates)
+
     def test_local_gates_execute_every_backend_static_contract(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
         for contract in BACKEND_CONTRACTS:
