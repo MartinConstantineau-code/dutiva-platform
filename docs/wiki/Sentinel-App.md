@@ -96,7 +96,11 @@ of that evidence: tenant owners/admins are limited to their exact organization,
 while a separate no-login audit-exporter principal has only a parallel guarded
 service RPC without table, sequence or writer access. The evidence rows are
 independent of estate cascade deletion. Pages carry exact resume cursors and
-the exact detail text needed for independent hash verification. Migration 0041
+the exact detail text needed for independent hash verification;
+`tool/sentinel_audit_verify.py` reproduces every row hash and chain link in
+Python rather than asking PostgreSQL to check its own evidence; it proves the
+supplied ordered pages, not whether rows after the final exported cursor exist.
+Migration 0041
 adds the first non-dispatcher action coverage for grant issuance/refusal and
 grant revocation/retry/refusal, atomically with the authority write, truthful
 actor classes, and membership-reference rather than auth-user actor details.

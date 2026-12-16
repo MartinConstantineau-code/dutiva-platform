@@ -88,9 +88,13 @@ Current database boundary, still inert:
   organization, and a separate no-login `sentinel_audit_exporter` principal can
   use a parallel read-only service RPC without membership. Neither receives
   table, sequence or audit-writer privileges. The export carries exact resume
-  cursors and independent hash-verification fields. Evidence rows survive
-  estate cascade deletion for service export; production archival credentials,
-  scheduling, transport and retention remain absent.
+  cursors and independent hash-verification fields;
+  `tool/sentinel_audit_verify.py` independently reproduces every row hash and
+  chain link with Python rather than asking PostgreSQL to check its own
+  evidence. The verifier proves the supplied ordered pages; it cannot know by
+  itself whether rows after the final exported cursor exist. Evidence rows
+  survive estate cascade deletion for service export; production archival
+  credentials, scheduling, transport and retention remain absent.
 
 Disposable PostgreSQL 18 validation passed the complete migration chain, the
 final managed-authority tests, and multi-session invitation, authority,
@@ -125,9 +129,8 @@ Before any deployed enrollment endpoint or dispatch path:
 4. define and evidence production per-capability policy schemas; migration
    0029's immutable registry and disposable laboratory format are inert
    prerequisites, not production firewall semantics or executable authority;
-5. implement rollout budgets, audit coverage for the remaining non-dispatcher
-   accepted/refused actions, production audit-archival credentials, transport
-   and retention surfaces, execution-channel routing and explicit
+5. implement rollout budgets, production audit-archival credentials,
+   transport and retention surfaces, execution-channel routing and explicit
    unknown-outcome reconciliation before any retry; the inert admission,
    receipt, cancellation-evidence, first-claim, recheck, work-lookup and
    preflight boundaries are prerequisites only;

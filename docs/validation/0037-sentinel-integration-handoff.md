@@ -1277,6 +1277,38 @@ credentials/scheduling/transport and reviewed retention semantics remain
 unresolved privacy/operational decisions rather than implemented production
 controls.
 
+### 2026-12-16 independent audit-export verifier prerequisite
+
+The audit export already carried PostgreSQL's exact `detail_text`, but the
+validation evidence still recomputed hashes inside PostgreSQL. That did not
+independently protect an archive or an exported page from a database-side or
+export-pipeline implementation defect.
+
+`tool/sentinel_audit_verify.py` now verifies ordered export pages with
+Python's SHA-256 implementation: exact page/row contract keys, cursor bounds
+and continuity, lowercase UUID shape, detail/detail-text correspondence,
+integer-microsecond timestamps, actor/hash shape, genesis handling, per-row
+canonical hash reproduction and hash-chain linkage. Verification is strict by
+default from the chain genesis; `--allow-middle` explicitly labels a partial
+export. The verifier proves only the supplied ordered pages. It cannot know by
+itself whether rows after the final exported cursor exist, and it never proves
+dispatch, execution, connectivity or rollback.
+
+Regression coverage in `tool/sentinel_audit_verify_test.py` passes 14/14 and
+includes tampered row hash, whitespace-only canonical detail tampering,
+detail mismatch, broken chain link, page cursor gaps, middle-export refusal,
+genesis previous-hash refusal, wrong domain, out-of-order rows, organization
+mismatch and uppercase-UUID canonicalization resistance. The complete Sentinel
+Python validation mode passes 78/78. A live disposable PostgreSQL 18 service
+export of 80 rows verified as a genesis chain with terminal hash
+`fad37aa78d5cece71adaf61beeb21377adaae5b8e6b3aebb7d9fda34b14db50c`; a
+whitespace-only `detail_text` tamper in that exported copy failed with `row
+hash does not reproduce independently`.
+
+Production archival credentials, scheduling, secure transport, immutable
+retention/purge semantics and a completeness anchor remain absent. This is a
+verification prerequisite only.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
