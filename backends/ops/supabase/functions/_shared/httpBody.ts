@@ -53,3 +53,23 @@ export async function readJsonObjectAtMost(req: Request, max: number): Promise<J
     return { kind: 'bad_json' }
   }
 }
+
+export type JsonValueRead =
+  | { kind: 'ok'; value: unknown }
+  | { kind: 'too_large' }
+  | { kind: 'bad_json' }
+
+/** Reads one upstream JSON value within `max` bytes. An over-ceiling
+    declared wire length is refused before reading; otherwise the stream is
+    counted as the edge receives it. This is a transport memory/cost ceiling
+    for provider-controlled data, not response policy. */
+export async function readJsonResponseAtMost(res: Response, max: number): Promise<JsonValueRead> {
+  if (declaredOver(res.headers, max)) return { kind: 'too_large' }
+  const bytes = await readStreamAtMost(res.body, max)
+  if (bytes === null) return { kind: 'too_large' }
+  try {
+    return { kind: 'ok', value: JSON.parse(new TextDecoder().decode(bytes)) }
+  } catch {
+    return { kind: 'bad_json' }
+  }
+}

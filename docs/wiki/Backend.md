@@ -569,7 +569,13 @@ Every routed server-side OpenAI-compatible model completion goes through
 target can receive member prompt content or a configured bearer key; only
 the provider authority written in the route table may answer the request.
 The law monitor's separate fixed Hugging Face inference calls refuse
-redirects for the same reason.
+redirects for the same reason. Press, Ops and Sentinel completion responses
+are also read through a 1 MiB declared/streamed byte ceiling before JSON
+parsing; oversize, malformed or unreadable upstream data remains an ordinary
+upstream failure. This is an edge memory/cost ceiling for a malformed,
+compromised or hostile provider, not an output-length policy. HR's separate
+stream-capable upstream path does not yet have that complete response
+boundary.
 
 Careers' candidate-facing writes are narrow. `candidate-ai` is the only
 writer of server Claire threads/messages; migration
