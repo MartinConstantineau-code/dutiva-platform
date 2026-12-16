@@ -236,4 +236,32 @@ void main() {
     expect(find.textContaining('Croissance du chiffre d’affaires'), findsOneWidget);
     expect(find.textContaining('operating_company'), findsNothing);
   });
+  testWidgets('a partial expectation scrape still shows its dated inputs', (tester) async {
+    final payload = jsonEncode({
+      'case': 'Partial public estimates are visible.',
+      'proveWrong': 'Growth slows.',
+      'expectationGap': 'unknown',
+      'expectationsMissing': true,
+      'forwardPE': 45,
+      'nextYearEpsGrowthPct': 4,
+      'estimatesAsOf': '2026-12-15T12:00:00Z',
+      'sources': const [],
+    });
+    final core = FakeCore()
+      ..inbox.add(
+        TallySuggestion(
+          id: 'idea-partial-expectations',
+          kind: 'idea',
+          title: 'PART: partial estimates',
+          payload: payload,
+          createdAt: '2026-12-01T00:00:00Z',
+        ),
+      );
+    await pumpApp(tester, core: core);
+    await openTally(tester);
+    await tap(tester, find.byKey(const ValueKey('tally-inbox')));
+    expect(find.text('Forward P/E 45 · EPS growth 4% · revenue growth —'), findsOneWidget);
+    expect(find.text('Expectation gap: Unknown'), findsOneWidget);
+    expect(find.text(InvestExpectations.missing.en), findsNothing);
+  });
 }
