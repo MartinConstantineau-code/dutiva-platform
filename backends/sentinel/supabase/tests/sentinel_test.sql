@@ -15,7 +15,8 @@ do $$ begin create role service_role nologin bypassrls; exception when others th
 alter role service_role bypassrls;
 create schema auth;
 create schema extensions;
-create extension pgcrypto with schema extensions;
+-- Migration 0001 must install or move pgcrypto in this schema; do not mask
+-- that prerequisite by installing the extension in the test stand-in.
 create table auth.users (id uuid primary key, email text);
 create function auth.jwt_claims() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $$;
 create function auth.uid() returns uuid language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''), nullif(auth.jwt_claims() ->> 'sub', ''))::uuid $$;
@@ -91,6 +92,10 @@ begin
   if got is distinct from want then raise exception 'FAIL %: got %, want %', what, got, want; end if;
   raise notice 'ok %', what;
 end $$;
+select pg_temp.eq((select n.nspname from pg_extension e
+  join pg_namespace n on n.oid=e.extnamespace
+  where e.extname='pgcrypto'), 'extensions',
+  'pgcrypto is installed in the extensions schema');
 create function pg_temp.as_user(u text) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claim.sub', u, false);

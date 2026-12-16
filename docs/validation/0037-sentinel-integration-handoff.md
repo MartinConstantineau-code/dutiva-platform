@@ -1418,6 +1418,30 @@ suite followed by the updated `managed_race.sh` passed. This is validation
 coverage only; it does not add dispatch, execution, deployment or production
 migration readiness.
 
+### 2026-12-16 pgcrypto extension-schema correction
+
+Removing the test stand-in's pre-installed pgcrypto reproduced a fresh-chain
+failure at migration 0018: `function extensions.digest(bytea, unknown) does
+not exist`. The root cause was migration 0001 using unqualified
+`create extension if not exists pgcrypto`, which leaves the extension in
+whatever schema the database chooses while managed migrations resolve
+`extensions.digest` explicitly. The test stand-in had masked that mismatch by
+installing pgcrypto correctly before running the migrations.
+
+Migration 0001 now creates the extensions schema when needed, installs
+pgcrypto there, or moves an existing installation there. Migration 0015
+reasserts the same invariant before the managed chain because existing
+Sentinel projects may already have applied the pre-correction 0001. The test
+stand-in no longer installs pgcrypto itself, and the SQL suite explicitly
+asserts that the final extension schema is `extensions`.
+
+Validation passed on fresh disposable PostgreSQL 18 both with no pre-installed
+pgcrypto and with pgcrypto deliberately pre-installed in `public`; in the
+second drill the extension schema changed from `public` to `extensions` and
+the complete suite passed. `managed_race.sh` also passed after the correction.
+This is schema-compatibility evidence only. No production migration was
+applied, and none is authorized.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -1508,8 +1532,8 @@ production.
 Concurrent multi-session coverage now includes replacement invitations,
 overlapping role removal, organization deletion and asset archival, and
 enrollment withdrawal. Still required before dispatch design is considered
-backend-complete: review pgcrypto schema, role inheritance, security-definer
-ownership, privileges, foreign-key lock behavior and Supabase API exposure;
+backend-complete: review role inheritance, security-definer ownership,
+privileges, foreign-key lock behavior and Supabase API exposure;
 and test migration/rollback failure behavior. Existing enrollment rows must
 never be silently migrated across incompatible key or proof formats.
 

@@ -6,7 +6,25 @@
    config, not business data: no member reads or writes these, except their
    own profile. */
 
-create extension if not exists pgcrypto;
+-- pgcrypto supplies managed-enrollment digests and invitation randomness.
+-- Supabase keeps extensions in the extensions schema; move an existing
+-- installation there rather than depending on whichever schema happened to
+-- hold it. The managed migrations reference extensions.digest explicitly.
+create schema if not exists extensions;
+do $$
+declare
+  v_ext_schema text;
+begin
+  select n.nspname into v_ext_schema
+    from pg_extension e
+    join pg_namespace n on n.oid = e.extnamespace
+   where e.extname = 'pgcrypto';
+  if v_ext_schema is null then
+    execute 'create extension pgcrypto with schema extensions';
+  elsif v_ext_schema <> 'extensions' then
+    execute 'alter extension pgcrypto set schema extensions';
+  end if;
+end $$;
 
 create or replace function public.set_updated_at()
 returns trigger

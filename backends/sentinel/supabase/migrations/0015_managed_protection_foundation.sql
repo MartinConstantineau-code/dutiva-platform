@@ -2,6 +2,26 @@
 -- This migration alone has no authorization endpoint, authenticated writes or
 -- execution path; the following migrations define the narrow RPC boundary.
 
+-- Existing Sentinel projects may already have applied a pre-correction 0001
+-- that installed pgcrypto outside the extensions schema. Reassert the schema
+-- here before managed migrations create constraints and functions that resolve
+-- extensions.digest explicitly.
+create schema if not exists extensions;
+do $$
+declare
+  v_ext_schema text;
+begin
+  select n.nspname into v_ext_schema
+    from pg_extension e
+    join pg_namespace n on n.oid = e.extnamespace
+   where e.extname = 'pgcrypto';
+  if v_ext_schema is null then
+    execute 'create extension pgcrypto with schema extensions';
+  elsif v_ext_schema <> 'extensions' then
+    execute 'alter extension pgcrypto set schema extensions';
+  end if;
+end $$;
+
 create table public.sentinel_managed_enrollments (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null,
