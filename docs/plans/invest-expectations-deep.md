@@ -176,7 +176,7 @@ invest_expectation_snapshots (
 )
 ```
 
-This table is shared market/research data, contains no holder-private notes or positions, and is written only by the service role. User-specific synthesis stays in user-scoped tables or review payloads. Every numeric object carries units and provenance so older rows remain interpretable. The first write for a key wins; duplicate sweeps do not rewrite that day/model snapshot.
+This table is shared market/research data, contains no holder-private notes or positions, and is written only by the service role. User-specific synthesis stays in user-scoped tables or review payloads. Every numeric object carries units and provenance so older rows remain interpretable. Inputs are whitelisted scrape-owned market fields rather than a blind copy of `fundamentals`; the first write for a key wins, and duplicate sweeps do not rewrite that day/model snapshot.
 
 `invest_expectation_outcomes` measures each frozen snapshot at 1, 3, 6 and 12 months against the fixed calibration benchmark `XEQT.TO`. It stores raw symbol and benchmark returns plus excess return, bucketed later by shallow gap and confidence. This is a calibration harness only: it does not score evidence, compute a deep gap, or alter calls. Version 1 compares percentage returns in each instrument’s quote currency and does not FX-normalize them; that limitation is acceptable for shadow measurement but must be resolved or explicitly weighted before any activation decision. Guidance atoms validated in weekly idea review currently persist in the user-scoped review payload with their citations; shared guidance-document persistence is later work.
 

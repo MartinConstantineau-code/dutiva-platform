@@ -26,6 +26,8 @@ function fundamentals(): Record<string, unknown> {
     quoteType: "EQUITY",
     sector: "Technology",
     industry: "Consumer Electronics",
+    holderNote: "never shared",
+    reverseImpliedShadow: { transitional: true },
   };
 }
 
@@ -53,6 +55,8 @@ Deno.test("expectation snapshot freezes dated inputs, assessment and evidence", 
     activation: "research_only",
   });
   assertEquals(row?.implied.modelVersion, "reverse_implied_shadow_v1");
+  assertEquals(row?.inputs.holderNote, undefined);
+  assertEquals(row?.inputs.reverseImpliedShadow, undefined);
   assertEquals(Array.isArray(row?.evidence.atoms), true);
   assertEquals((row?.evidence.atoms as unknown[]).length > 0, true);
 });

@@ -33,6 +33,74 @@ function jsonCopy<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
+/* The snapshot input object is a whitelist, not a copy of the whole
+   fundamentals JSONB blob. Feed rows can inherit arbitrary prior keys when a
+   manual row exists for the same symbol; only scrape-owned market inputs may
+   enter this shared research table. */
+const FUNDAMENTAL_INPUT_KEYS = [
+  "forwardPE",
+  "trailingPE",
+  "dividendYield",
+  "marketCap",
+  "currency",
+  "quoteCurrency",
+  "quoteType",
+  "sector",
+  "industry",
+  "targetMeanPrice",
+  "numberOfAnalystOpinions",
+  "nextYearEpsGrowthPct",
+  "nextYearRevenueGrowthPct",
+  "epsRevision30dPct",
+  "nextYearEpsAvg",
+  "nextYearEpsLow",
+  "nextYearEpsHigh",
+  "nextYearEpsAnalystCount",
+  "nextYearRevenueAvg",
+  "nextYearRevenueLow",
+  "nextYearRevenueHigh",
+  "nextYearRevenueAnalystCount",
+  "epsRevision60dPct",
+  "epsRevision90dPct",
+  "epsRevisionUp7dCount",
+  "epsRevisionDown7dCount",
+  "epsRevisionUp30dCount",
+  "epsRevisionDown30dCount",
+  "epsRevisionDown90dCount",
+  "earningsCurrency",
+  "revenueCurrency",
+  "freeCashflow",
+  "operatingCashflow",
+  "totalCash",
+  "totalDebt",
+  "totalRevenue",
+  "ebitda",
+  "grossMarginPct",
+  "operatingMarginPct",
+  "profitMarginPct",
+  "returnOnAssetsPct",
+  "returnOnEquityPct",
+  "revenueGrowthTTMPct",
+  "earningsGrowthTTMPct",
+  "freeCashflowMarginPct",
+  "financialCurrency",
+  "annualFinancials",
+  "quarterlyEarningsSurprises",
+  "expectationsInputVersion",
+  "estimatesAsOf",
+  "estimatesSource",
+] as const;
+
+function expectationInputs(
+  fundamentals: Record<string, unknown>,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const key of FUNDAMENTAL_INPUT_KEYS) {
+    if (fundamentals[key] !== undefined) out[key] = jsonCopy(fundamentals[key]);
+  }
+  return out;
+}
+
 export interface ExpectationSnapshotDbRow {
   asset_class: string;
   symbol: string;
@@ -82,7 +150,7 @@ export function expectationSnapshotRow(args: {
     sourceId,
   );
   const inputs = {
-    ...jsonCopy(fundamentals),
+    ...expectationInputs(fundamentals),
     quotePrice: price,
     quotePriceAsOf: args.quotePriceAsOf,
     calibrationBenchmark: EXPECTATION_CALIBRATION_BENCHMARK,
