@@ -93,8 +93,8 @@ abstract final class InvestExpectations {
     'Écart d’attentes approfondi',
   ); // [FR self-authored]
   static const deepGapHint = Msg(
-    'A low-confidence shadow comparison using revenue growth as a cash-flow proxy — not proof, a probability, or advice.',
-    'Une comparaison exploratoire à confiance faible utilisant la croissance du chiffre d’affaires comme approximation des flux de trésorerie — ni preuve, ni probabilité, ni conseil.',
+    'A low-confidence shadow comparison translating revenue growth through explicit margin and cash-conversion scenarios — not proof, a probability, or advice.',
+    'Une comparaison exploratoire à confiance faible traduisant la croissance du chiffre d’affaires au moyen de scénarios explicites de marge et de conversion en trésorerie — ni preuve, ni probabilité, ni conseil.',
   ); // [FR self-authored]
   static const evidenceRange = Msg('Evidence range', 'Plage des données'); // [FR self-authored]
   static const evidenceBase = Msg(
@@ -117,9 +117,17 @@ abstract final class InvestExpectations {
     'Inputs: next-year consensus {consensus} · trailing {trailing} · latest annual {annual}',
     'Données : consensus de l’année prochaine {consensus} · derniers douze mois {trailing} · dernière année {annual}',
   ); // [FR self-authored]
+  static const conversionInputValues = Msg(
+    'Cash-economics inputs: free-cash-flow margin {fcf} · operating margin {operating} · cash conversion {conversion}',
+    'Données d’économie de trésorerie : marge de flux de trésorerie disponibles {fcf} · marge d’exploitation {operating} · conversion en trésorerie {conversion}',
+  ); // [FR self-authored]
+  static const conversionScenarioValues = Msg(
+    'Cautious five-year compression: margin down {margin} · cash conversion down {conversion}',
+    'Compression prudente sur cinq ans : marge en baisse de {margin} · conversion en trésorerie en baisse de {conversion}',
+  ); // [FR self-authored]
   static const deepConversionAssumptions = Msg(
-    'Assumptions: revenue growth is only a proxy; margins and cash conversion stay stable; one-year evidence is repeated for five years; uncertainty is at least ±5 percentage points.',
-    'Hypothèses : la croissance du chiffre d’affaires est seulement une approximation; les marges et la conversion en trésorerie restent stables; les données d’un an sont répétées pendant cinq ans; l’incertitude est d’au moins ±5 points de pourcentage.',
+    'Assumptions: base margins and cash conversion stay stable; the cautious case compresses them over five years; one-year evidence is repeated for five years; uncertainty is at least ±5 percentage points.',
+    'Hypothèses : les marges et la conversion en trésorerie de base restent stables; le cas prudent les comprime sur cinq ans; les données d’un an sont répétées pendant cinq ans; l’incertitude est d’au moins ±5 points de pourcentage.',
   ); // [FR self-authored]
   static const statusAssessed = Msg('Assessed', 'Évalué'); // [FR self-authored]
   static const statusInsufficientEvidence = Msg(

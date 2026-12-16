@@ -21,6 +21,9 @@ function fundamentals(): Record<string, unknown> {
     numberOfAnalystOpinions: 8,
     marketCap: 1_000_000_000_000,
     freeCashflow: 20_000_000_000,
+    operatingCashflow: 25_000_000_000,
+    totalRevenue: 100_000_000_000,
+    operatingMarginPct: 30,
     quoteCurrency: "USD",
     financialCurrency: "USD",
     quoteType: "EQUITY",
@@ -64,7 +67,7 @@ Deno.test("expectation snapshot freezes dated inputs, assessment and evidence", 
   assertEquals(row?.inputs.insurerResidualIncomeShadow, undefined);
   assertEquals(row?.inputs.deepGapShadow, undefined);
   const deepGap = row?.assessment.deepGap as Record<string, unknown>;
-  assertEquals(deepGap.modelVersion, "deep_gap_shadow_v1");
+  assertEquals(deepGap.modelVersion, "deep_gap_shadow_v2");
   assertEquals(deepGap.status, "assessed");
   assertEquals(deepGap.evidenceOwnerCashFlowGrowthPct, 8);
   assertEquals(Array.isArray(row?.evidence.atoms), true);

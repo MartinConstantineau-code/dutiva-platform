@@ -264,6 +264,38 @@ class IdeaDetails extends StatelessWidget {
           ),
         );
       }
+      final fcfMargin = _pctText(decoded['deepFreeCashflowMarginPct'], french: french);
+      final operatingMargin = _pctText(decoded['deepOperatingMarginPct'], french: french);
+      final profitMargin = _pctText(decoded['deepProfitMarginPct'], french: french);
+      final cashConversion = _pctText(decoded['deepCashConversionPct'], french: french);
+      if (fcfMargin != null || operatingMargin != null || cashConversion != null) {
+        deepRows.add(
+          rowText(
+            context.tf(InvestExpectations.conversionInputValues, {
+              'fcf': fcfMargin ?? '—',
+              'operating': operatingMargin ?? profitMargin ?? '—',
+              'conversion': cashConversion ?? '—',
+            }),
+          ),
+        );
+      }
+      final marginCompression = _pctText(decoded['deepMarginDownsideScenarioPct'], french: french);
+      final conversionCompression = _pctText(
+        decoded['deepCashConversionDownsideScenarioPct'],
+        french: french,
+      );
+      if (decoded['deepGapStatus'] == 'assessed' &&
+          marginCompression != null &&
+          conversionCompression != null) {
+        deepRows.add(
+          rowText(
+            context.tf(InvestExpectations.conversionScenarioValues, {
+              'margin': marginCompression,
+              'conversion': conversionCompression,
+            }),
+          ),
+        );
+      }
       deepRows.add(rowText(context.t(InvestExpectations.deepConversionAssumptions)));
       deepRows.add(
         rowText(

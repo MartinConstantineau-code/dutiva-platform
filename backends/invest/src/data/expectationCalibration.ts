@@ -88,7 +88,7 @@ const REPORT_LIMITATIONS = [
   "low_counts_are_not_statistically_significant",
   "survivorship_corporate_actions_and_costs_unmodeled",
   "fx_adjusted_returns_missing_when_dated_fx_missing",
-  "deep_gap_uses_revenue_growth_proxies",
+  "deep_gap_uses_uncalibrated_cash_flow_conversion",
   "shallow_gap_confidence_is_unscored",
   "bank_and_insurer_models_have_no_gap_bucket",
 ] as const;
