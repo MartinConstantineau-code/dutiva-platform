@@ -29,6 +29,10 @@ export function htmlToText(html: string): string {
     .replace(/&#8216;|&#8217;/gi, "'")
     .replace(/&#8220;|&#8221;/gi, '"')
     .replace(/&#8212;|&#8211;/gi, "—")
+    .replace(/&middot;/gi, ". ")
+    .replace(/&[lr]dquo;/gi, '"')
+    .replace(/&[lr]squo;/gi, "'")
+    .replace(/&ndash;|&mdash;/gi, "—")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
     .replace(/&#(x?[0-9a-f]+);/gi, (_, n) => {
@@ -53,34 +57,114 @@ function sentences(text: string): string[] {
 }
 
 const GUIDANCE_WORDS =
-  /\b(?:we\s+(?:now\s+)?expect|expects?|anticipates?|forecast(?:s|ing)?|projects?|targets?\s+(?:revenue|sales|eps|earnings|margin|cash\s+flow)|guidance\s+(?:of|for|now|is|calls?)|outlook\s+(?:of|for|is|calls?))\b/i;
+  /\b(?:we\s+(?:now\s+)?expect|expects?|anticipates?|forecast(?:s|ing)?|projects?\s+(?:[^.]{0,25}\s+)?(?:revenue|sales|eps|earnings|margin|cash\s+flow|growth)|targets?\s+(?:revenue|sales|eps|earnings|margin|cash\s+flow)|guidance\s+(?:of|for|now|is|calls?)|outlook\s+(?:of|for|is|calls?))\b/i;
 const OPERATING_METRIC_WORDS =
   /\b(?:revenue|sales|eps|earnings\s+per\s+share|margin|cash\s+flow|capex|capital\s+expenditures?|backlog|bookings|growth)\b/i;
 const NUMERIC_GUIDANCE =
   /(?:\d+(?:\.\d+)?\s*(?:%|percent|percentage\s+points?)|\$\s*\d+(?:\.\d+)?\s*(?:billion|million|thousand)?|\b\d+(?:\.\d+)?\s*(?:billion|million)\b)/i;
 const DISCLAIMER_WORDS =
   /\bforward-looking\s+statements?|safe\s+harbor|private\s+securities\s+litigation\s+reform\s+act|actual\s+results\s+(?:may|could)\s+differ\b/i;
+const MACROECONOMIC_COMMENTARY =
+  /\b(?:unemployment|inflation|gdp|interest\s+rates?|economic\s+growth|economy|recession|consumer\s+spending)\b/i;
 
 /** Extract only sentences that look like explicit numeric operating guidance.
     Returns null when the document merely contains forward-looking boilerplate. */
 export function guidanceExcerpt(text: string, maxChars = 1800): string | null {
   const picked: string[] = [];
+  let pendingLead: string | null = null;
+  let guidanceListWindow = 0;
   for (const sentence of sentences(text)) {
-    if (
+    const clean = !DISCLAIMER_WORDS.test(sentence) &&
+      !MACROECONOMIC_COMMENTARY.test(sentence);
+    const directGuidance = clean &&
       GUIDANCE_WORDS.test(sentence) &&
       OPERATING_METRIC_WORDS.test(sentence) &&
-      NUMERIC_GUIDANCE.test(sentence) &&
-      !DISCLAIMER_WORDS.test(sentence)
+      NUMERIC_GUIDANCE.test(sentence);
+    const guidanceLead = clean &&
+      GUIDANCE_WORDS.test(sentence) &&
+      /(?:expect|guidance|outlook|forecast|project)/i.test(sentence) &&
+      /(?::|as follows)\.?\s*$/i.test(sentence) &&
+      !NUMERIC_GUIDANCE.test(sentence);
+    if (directGuidance) {
+      if (pendingLead && !picked.includes(pendingLead)) {
+        picked.push(pendingLead);
+      }
+      pendingLead = null;
+      guidanceListWindow = 0;
+      picked.push(sentence);
+    } else if (guidanceLead) {
+      /* A later forward-looking boilerplate sentence can also say "expect".
+         Once numeric guidance has been captured, do not append another bare
+         lead; it would contaminate the excerpt rather than add evidence. */
+      if (!picked.length) {
+        pendingLead = sentence;
+        guidanceListWindow = 4;
+      }
+    } else if (
+      pendingLead !== null &&
+      guidanceListWindow > 0 &&
+      clean &&
+      OPERATING_METRIC_WORDS.test(sentence) &&
+      NUMERIC_GUIDANCE.test(sentence)
     ) {
+      if (!picked.includes(pendingLead)) picked.push(pendingLead);
+      pendingLead = null;
+      guidanceListWindow = 0;
       picked.push(sentence);
     }
-    if (picked.length >= 4) break;
+    if (guidanceListWindow > 0) {
+      guidanceListWindow -= 1;
+      if (guidanceListWindow === 0 && pendingLead !== null && !picked.length) {
+        pendingLead = null;
+      }
+    }
+    if (picked.length >= 5) break;
   }
-  if (!picked.length) return null;
+  const usable = picked.filter((sentence) =>
+    OPERATING_METRIC_WORDS.test(sentence) && NUMERIC_GUIDANCE.test(sentence)
+  );
+  if (!usable.length) return null;
   const out = picked.join(" ").replace(/\s+/g, " ").trim();
   return out.length > maxChars
     ? `${out.slice(0, maxChars - 1).trimEnd()}…`
     : out;
+}
+
+const NAME_NOISE = new Set([
+  "inc",
+  "corp",
+  "corporation",
+  "ltd",
+  "limited",
+  "co",
+  "company",
+  "the",
+  "trust",
+  "fund",
+  "reit",
+  "bank",
+  "group",
+  "holdings",
+  "holding",
+  "plc",
+  "sa",
+]);
+
+function nameKeys(value: string): string[] {
+  return value
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .split(/\s+/)
+    .filter((word) => word.length >= 4 && !NAME_NOISE.has(word));
+}
+
+/** Conservative issuer/source match. Exact legal-name equality is not
+    required, but at least one distinctive issuer word must appear in the
+    release or filer name. A missing quote name fails closed. */
+export function issuerNameMatches(author: string, quoteName: string): boolean {
+  const authorKeys = new Set(nameKeys(author));
+  return nameKeys(quoteName).some((word) => authorKeys.has(word));
 }
 
 function numberAppears(n: number, text: string): boolean {

@@ -265,10 +265,12 @@ repo owns only the client contract. The feed-specific rules are:
   receive the same deterministic rows before the model turn; their payloads
   carry curated expectation and evidence-input fields, while advice-like
   wording and citations outside the supplied rows are rejected. Official SEC
-  8-K guidance excerpts and issuer-verified Canadian GlobeNewswire guidance
-  excerpts may ground model-proposed guidance atoms, but atoms survive only
-  when deterministic validation proves their citations, shape, independence,
-  horizon, units and explicit excerpt numbers.
+  8-K guidance excerpts, verified cross-listed Canadian SEC 8-K/6-K excerpts,
+  and issuer-verified Canadian GlobeNewswire guidance excerpts may ground
+  model-proposed guidance atoms, but atoms survive only when deterministic
+  validation proves their citations, shape, independence, horizon, units and
+  explicit excerpt numbers. PR Newswire, Business Wire and SEDAR+ are not
+  scraped; they require authorized full-text access before ingestion.
 
 ## Configuration
 

@@ -1,10 +1,15 @@
 /**
  * Best-effort SEC EDGAR official-guidance document lookup for US-reporting
- * equities. This is deliberately narrow: recent 8-K exhibits only, bounded
- * fetches, explicit numeric operating-guidance sentences only. Failure means
- * no guidance row — never an inferred or filled-in row.
+ * equities. This is deliberately narrow: recent 8-K exhibits, plus verified
+ * cross-listed Canadian 6-K/8-K filings, bounded fetches, and explicit numeric
+ * operating-guidance sentences only. Failure means no guidance row — never an
+ * inferred or filled-in row.
  */
-import { guidanceExcerpt, htmlToText } from "../../../src/data/guidance.ts";
+import {
+  guidanceExcerpt,
+  htmlToText,
+  issuerNameMatches,
+} from "../../../src/data/guidance.ts";
 
 const SEC_USER_AGENT = "Dutiva Invest expectation research contact@dutiva.ca";
 const SEC_TIMEOUT_MS = 10_000;
@@ -26,7 +31,12 @@ interface SecTickerRow {
   title?: unknown;
 }
 
-let tickerMapPromise: Promise<Map<string, number>> | null = null;
+interface SecTickerIdentity {
+  cik: number;
+  title: string;
+}
+
+let tickerMapPromise: Promise<Map<string, SecTickerIdentity>> | null = null;
 
 async function fetchJson(url: string): Promise<unknown> {
   const res = await fetch(url, {
@@ -46,18 +56,20 @@ async function fetchText(url: string): Promise<string> {
   return await res.text();
 }
 
-async function secTickerMap(): Promise<Map<string, number>> {
+async function secTickerMap(): Promise<Map<string, SecTickerIdentity>> {
   tickerMapPromise ??= (async () => {
     const data = await fetchJson(
       "https://www.sec.gov/files/company_tickers.json",
     );
-    const out = new Map<string, number>();
+    const out = new Map<string, SecTickerIdentity>();
     for (
       const row of Object.values((data ?? {}) as Record<string, SecTickerRow>)
     ) {
       const ticker = String(row.ticker ?? "").trim().toUpperCase();
       const cik = Number(row.cik_str);
-      if (ticker && Number.isInteger(cik) && cik > 0) out.set(ticker, cik);
+      if (ticker && Number.isInteger(cik) && cik > 0) {
+        out.set(ticker, { cik, title: String(row.title ?? "").trim() });
+      }
     }
     return out;
   })().catch((e) => {
@@ -72,7 +84,7 @@ function isoDayAge(date: string, now: Date): number {
 }
 
 /** Rank filing HTML documents toward earnings-release exhibits, while keeping
-    the primary 8-K as a fallback. Deterministic and deliberately conservative. */
+    the primary report as a fallback. Deterministic and deliberately conservative. */
 export function secDocumentCandidates(
   names: string[],
   primaryDocument: string | null,
@@ -100,20 +112,41 @@ export function secDocumentCandidates(
     .map((row) => row.name);
 }
 
+function canadianLookupSymbol(symbol: string): string | null {
+  if (!symbol.endsWith(".TO") && !symbol.endsWith(".V")) return null;
+  const base = symbol.replace(/\.(?:TO|V)$/, "");
+  return /^[A-Z][A-Z0-9.-]{0,14}$/.test(base) ? base : null;
+}
+
 /** Fetch one recent official SEC guidance document for a ticker, if a recent
-    8-K exhibit contains explicit numeric operating guidance. */
+    exhibit contains explicit numeric operating guidance. Canadian-listed
+    symbols use the US-reporting base ticker only when the SEC filer name also
+    verifies against the quote name; otherwise they fail closed. */
 export async function fetchSecGuidanceDocument(
   symbolInput: string,
   now = new Date(),
+  quoteName?: string,
 ): Promise<GuidanceDocumentRow | null> {
   const symbol = symbolInput.trim().toUpperCase();
-  if (!/^[A-Z][A-Z0-9.-]{0,14}$/.test(symbol) || symbol.includes(".TO")) {
+  const canadianBase = canadianLookupSymbol(symbol);
+  const lookupSymbol = canadianBase ?? symbol;
+  if (
+    !/^[A-Z][A-Z0-9.-]{0,14}$/.test(lookupSymbol) ||
+    (canadianBase !== null && !quoteName)
+  ) {
     return null;
   }
   try {
     const tickers = await secTickerMap();
-    const cik = tickers.get(symbol);
-    if (!cik) return null;
+    const identity = tickers.get(lookupSymbol);
+    if (!identity) return null;
+    if (
+      canadianBase !== null &&
+      !issuerNameMatches(identity.title, quoteName ?? "")
+    ) {
+      return null;
+    }
+    const cik = identity.cik;
     const submissions = await fetchJson(
       `https://data.sec.gov/submissions/CIK${
         String(cik).padStart(10, "0")
@@ -136,7 +169,9 @@ export async function fetchSecGuidanceDocument(
       accession: String(recent.accessionNumber?.[i] ?? ""),
       primaryDocument: String(recent.primaryDocument?.[i] ?? ""),
     })).filter((row) =>
-      row.form === "8-K" &&
+      (canadianBase === null
+        ? row.form === "8-K"
+        : ["8-K", "6-K"].includes(row.form)) &&
       /^\d{4}-\d{2}-\d{2}$/.test(row.filingDate) &&
       isoDayAge(row.filingDate, now) >= 0 &&
       isoDayAge(row.filingDate, now) <= SEC_FILING_LOOKBACK_DAYS &&
@@ -165,7 +200,8 @@ export async function fetchSecGuidanceDocument(
             return {
               id: `guidance:${symbol}:${filing.accession}`,
               symbol,
-              title: `SEC 8-K guidance exhibit, ${filing.filingDate}`,
+              title:
+                `SEC ${filing.form} guidance exhibit, ${filing.filingDate}`,
               url,
               publishedAt: `${filing.filingDate}T00:00:00Z`,
               excerpt,

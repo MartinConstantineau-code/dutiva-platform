@@ -3234,11 +3234,14 @@ async function weeklyIdeas(
   ].filter((symbol, index, all) => TICKER.test(symbol) && all.indexOf(symbol) === index);
   const guidanceRows = (
     await Promise.all(
-      guidanceCandidates.slice(0, 3).map((symbol) =>
-        symbol.endsWith(".TO") || symbol.endsWith(".V")
-          ? fetchCanadianGuidanceDocument(symbol, quoteNames.get(symbol))
-          : fetchSecGuidanceDocument(symbol)
-      ),
+      guidanceCandidates.slice(0, 3).map(async (symbol) => {
+        if (symbol.endsWith(".TO") || symbol.endsWith(".V")) {
+          const quoteName = quoteNames.get(symbol);
+          return await fetchSecGuidanceDocument(symbol, new Date(), quoteName) ??
+            await fetchCanadianGuidanceDocument(symbol, quoteName);
+        }
+        return await fetchSecGuidanceDocument(symbol);
+      }),
     )
   )
     .filter((row): row is NonNullable<typeof row> => row !== null)

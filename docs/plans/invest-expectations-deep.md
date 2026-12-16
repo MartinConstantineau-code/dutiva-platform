@@ -1,8 +1,8 @@
 # Plan: deep Invest expectation engine
 
-**Status:** active canonical research plan (2026-12-16). Input expansion, the first reverse-implied shadow model, conservative business-shape exclusions, citation-checked deterministic evidence atoms, versioned research snapshots, a shadow outcome harness, and narrow SEC/GlobeNewswire official-guidance extraction slices are implemented for internal research review only. The shallow first-pass heuristic in [the port plan](invest-expectations.md) remains the only active expectation assessment in call gates; the shadow model, snapshots, outcomes and guidance atoms have no call effect.
+**Status:** active canonical research plan (2026-12-16). Input expansion, the first reverse-implied shadow model, conservative business-shape exclusions, citation-checked deterministic evidence atoms, versioned research snapshots, a shadow outcome harness, and narrow SEC/cross-listed-SEC/GlobeNewswire official-guidance extraction slices are implemented for internal research review only. The shallow first-pass heuristic in [the port plan](invest-expectations.md) remains the only active expectation assessment in call gates; the shadow model, snapshots, outcomes and guidance atoms have no call effect.
 
-This canonical implementation stores shared market/research rows only. Guidance extraction currently covers US-reporting companies through official SEC EDGAR 8-K exhibits and Canadian-listed companies through bounded GlobeNewswire release lookup. Canadian rows require exact ticker metadata, an issuer-name match, a recent dated release, and explicit numeric operating guidance; otherwise no row exists. Extraction is model-proposed but deterministically citation/shape/excerpt validated before use.
+This canonical implementation stores shared market/research rows only. Guidance extraction currently covers US-reporting companies through official SEC EDGAR 8-K exhibits, verified cross-listed Canadian companies through SEC EDGAR 8-K/6-K exhibits, and other Canadian-listed companies through bounded GlobeNewswire release lookup. Canadian rows require exact ticker metadata or SEC filer identity plus an issuer-name match, a recent dated release/filing, and explicit numeric operating guidance; otherwise no row exists. Extraction is model-proposed but deterministically citation/shape/excerpt validated before use.
 
 ## Purpose
 
@@ -182,6 +182,22 @@ This table is shared market/research data, contains no holder-private notes or p
 
 The assessment itself carries `modelVersion`. Any threshold, weight, formula, or normalization change requires a new version; history is never silently rewritten.
 
+
+## Canadian guidance source boundary
+
+Implemented ingestion is intentionally limited to sources whose full text can be used without bypassing access controls:
+
+- SEC EDGAR for US-reporting companies and verified cross-listed Canadian issuers. For `.TO`/`.V` symbols the lookup uses the US-reporting base ticker only when the SEC filer name also matches the market-data quote name; foreign private issuer `6-K` filings are included only for those verified Canadian symbols.
+- GlobeNewswire for Canadian releases with exact TSX/TSXV ticker metadata and an issuer-name match.
+
+Not implemented yet:
+
+- PR Newswire Canada/CNW. Its public RSS provides headlines and summaries rather than complete release text; direct article pages are access-controlled to automated clients, and full-text content APIs/feeds are commercial content products requiring authorization.
+- Business Wire. Public RSS is explicitly a headline feed; full-text Atom/NX/FTP feeds are media-partner/licensed products. Automated collection of article pages is not a substitute for that license.
+- SEDAR+. CSA materials do not document a public filing API equivalent to EDGAR. SEDAR+ terms restrict automated access/scraping and product/database construction from public information without authorization, so Invest must not scrape or bypass it.
+
+The correct expansion path for those distributors is an authorized full-text feed/API with documented retention and redistribution rights, not CAPTCHA avoidance, undocumented endpoints, or page scraping. Until then absence of a row is correct behavior.
+
 ## Model boundary
 
 The model may:
@@ -239,7 +255,7 @@ The initial activation bar is directional evidence across enough independent epi
 | 2 — input expansion         | Parse verified cash-flow, history, revision-count, estimate-range fields with units/provenance      | Active data collection; no scoring or call effect |
 | 3 — reverse-implied shadow  | Deterministic owner-cash-flow requirement for supported companies                                   | Active internal shadow review; no call effect     |
 | 4 — persistence/calibration | Versioned expectation snapshots and benchmark outcome measurement                               | Implemented research-only shadow                  |
-| 5 — evidence atoms          | Official guidance/history extraction with citations and validation                                  | Narrow US SEC and Canadian GlobeNewswire slices implemented research-only; broader ingestion pending |
+| 5 — evidence atoms          | Official guidance/history extraction with citations and validation                                  | Narrow US/cross-listed SEC and Canadian GlobeNewswire slices implemented research-only; licensed distributor feeds pending |
 | 6 — business-shape models   | Initial exclusions active; banks, REITs, cyclicals, milestone companies and ETFs separately modeled | Phased                                            |
 | 7 — activation              | High-confidence gaps affect sizing/gates only after measured benefit                                | Requires a new D44 decision update                |
 

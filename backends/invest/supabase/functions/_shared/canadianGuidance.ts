@@ -4,7 +4,13 @@
  * name match are required before a release can become evidence. Failure means
  * no guidance row — never an inferred, third-party, or loosely matched row.
  */
-import { guidanceExcerpt, htmlToText } from "../../../src/data/guidance.ts";
+import {
+  guidanceExcerpt,
+  htmlToText,
+  issuerNameMatches,
+} from "../../../src/data/guidance.ts";
+
+export { issuerNameMatches } from "../../../src/data/guidance.ts";
 import type { GuidanceDocumentRow } from "./secGuidance.ts";
 
 const GNW_USER_AGENT = "Dutiva Invest expectation research contact@dutiva.ca";
@@ -72,42 +78,6 @@ function metaContent(html: string, name: string): string | null {
 
 const tickerKey = (value: string): string =>
   value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-
-const NAME_NOISE = new Set([
-  "inc",
-  "corp",
-  "corporation",
-  "ltd",
-  "limited",
-  "co",
-  "company",
-  "the",
-  "trust",
-  "fund",
-  "reit",
-  "group",
-  "holdings",
-  "holding",
-  "plc",
-  "sa",
-]);
-
-function nameKeys(value: string): string[] {
-  return value
-    .toLowerCase()
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9]+/g, " ")
-    .split(/\s+/)
-    .filter((word) => word.length >= 4 && !NAME_NOISE.has(word));
-}
-
-/** Conservative issuer/source match. Exact legal-name equality is not
-    required, but at least one distinctive issuer word must appear in the
-    release author/source. A missing quote name fails closed. */
-export function issuerNameMatches(author: string, quoteName: string): boolean {
-  const authorKeys = new Set(nameKeys(author));
-  return nameKeys(quoteName).some((word) => authorKeys.has(word));
-}
 
 export function canadianBaseSymbol(symbol: string): string | null {
   const upper = symbol.trim().toUpperCase();

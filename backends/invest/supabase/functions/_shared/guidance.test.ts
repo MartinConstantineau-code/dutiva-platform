@@ -163,3 +163,34 @@ Deno.test("Canadian guidance matching requires exact normalized ticker and issue
     false,
   );
 });
+
+Deno.test("guidanceExcerpt rejects macroeconomic commentary as company guidance", () => {
+  const text =
+    "TD Economics expects that unemployment will decline over the coming quarters, supported by an improvement in economic growth of 2%.";
+  assertEquals(guidanceExcerpt(htmlToText(text)), null);
+});
+
+Deno.test("guidanceExcerpt keeps numeric operating bullets after an explicit outlook lead", () => {
+  const html = `<p>For the fourth quarter of 2026, we expect:</p>
+    <p>Revenue to grow at a low-thirties percentage rate on a year-over-year basis;</p>
+    <p>Operating expenses as a percentage of revenue to be 29% to 30%;</p>`;
+  const excerpt = guidanceExcerpt(htmlToText(html));
+  assertEquals(excerpt?.includes("we expect"), true);
+  assertEquals(excerpt?.includes("29% to 30%"), true);
+});
+
+Deno.test("guidanceExcerpt does not treat narrative expectations as a bullet-list lead", () => {
+  const text =
+    "We expect another year of predictable growth, supported by strong utilization of our assets. " +
+    "Growth will be supported by roughly $18 billion of secured growth projects.";
+  assertEquals(guidanceExcerpt(htmlToText(text)), null);
+});
+
+Deno.test("guidanceExcerpt accepts an outlook lead naming the operating metric", () => {
+  const text =
+    "For the fourth quarter of 2026, we expect revenue as follows. " +
+    "Revenue to be $2.0 billion to $2.2 billion.";
+  const excerpt = guidanceExcerpt(htmlToText(text));
+  assertEquals(excerpt?.includes("we expect revenue"), true);
+  assertEquals(excerpt?.includes("$2.0 billion"), true);
+});
