@@ -182,6 +182,78 @@ class IdeaDetails extends StatelessWidget {
       );
     }
 
+    final bankRows = <Widget>[];
+    if (decoded['bankImpliedStatus'] is String) {
+      bankRows.add(
+        rowText(
+          '${context.t(InvestExpectations.status)}: '
+          '${context.t(investBankImpliedStatusLabel(decoded['bankImpliedStatus']?.toString() ?? ''))}',
+        ),
+      );
+      final required = _pctText(decoded['bankRequiredReturnOnEquityPct'], french: french);
+      if (required != null) {
+        bankRows.add(rowText('${context.t(InvestExpectations.requiredReturnOnEquity)}: $required'));
+      }
+      final low = _pctText(decoded['bankRequiredReturnOnEquityLowPct'], french: french);
+      final high = _pctText(decoded['bankRequiredReturnOnEquityHighPct'], french: french);
+      final range = low != null && high != null
+          ? '$low–$high'
+          : decoded['bankRequiredReturnOnEquityRange']?.toString();
+      if (range != null && range.isNotEmpty) {
+        bankRows.add(rowText('${context.t(InvestExpectations.sensitivity)}: $range'));
+      }
+      final cost = _pctText(decoded['bankCostOfEquityPct'], french: french);
+      final compounding = _pctText(decoded['bankBookCompoundingGrowthPct'], french: french);
+      if (cost != null && compounding != null) {
+        bankRows.add(
+          rowText(
+            context.tf(InvestExpectations.bankAssumptions, {'cost': cost, 'growth': compounding}),
+          ),
+        );
+      }
+      final currentRoe = _pctText(decoded['bankCurrentReturnOnEquityPct'], french: french);
+      if (currentRoe != null) {
+        bankRows.add(
+          rowText('${context.t(InvestExpectations.currentReturnOnEquity)}: $currentRoe'),
+        );
+      }
+      final priceToBookNumber = _numberText(decoded['bankPriceToBook']);
+      if (priceToBookNumber != null) {
+        bankRows.add(
+          rowText(
+            '${context.t(InvestExpectations.priceToBook)}: '
+            '${_decimalText(priceToBookNumber, french: french)}',
+          ),
+        );
+      }
+      final bookValueNumber = _numberText(decoded['bankBookValuePerShare']);
+      final bookValueCurrency = decoded['bankBookValueCurrency']?.toString() ?? '';
+      if (bookValueNumber != null && bookValueCurrency.length == 3) {
+        bankRows.add(
+          rowText(
+            '${context.t(InvestExpectations.bookValuePerShare)}: '
+            '${formatMoney(bookValueNumber, bookValueCurrency, french: french)}',
+          ),
+        );
+      }
+      final bookValueAsOf = decoded['bankBookValueAsOf'];
+      if (bookValueAsOf is String && bookValueAsOf.length >= 10) {
+        bankRows.add(
+          rowText(
+            context.tf(InvestExpectations.bookValueAsOf, {
+              'date': formatDay(bookValueAsOf.substring(0, 10), french: french),
+            }),
+          ),
+        );
+      }
+      bankRows.add(
+        rowText(
+          '${context.t(InvestExpectations.confidence)}: '
+          '${context.t(investEvidenceConfidenceLabel(decoded['bankImpliedConfidence']?.toString() ?? ''))}',
+        ),
+      );
+    }
+
     final evidenceRows = <Widget>[];
     for (final raw in atoms.take(7)) {
       if (raw is! Map) continue;
@@ -228,6 +300,8 @@ class IdeaDetails extends StatelessWidget {
             section(InvestExpectations.market, InvestExpectations.marketHint, expectationRows),
           if (impliedRows.isNotEmpty)
             section(InvestExpectations.implied, InvestExpectations.impliedHint, impliedRows),
+          if (bankRows.isNotEmpty)
+            section(InvestExpectations.bankImplied, InvestExpectations.bankImpliedHint, bankRows),
           if (evidenceRows.isNotEmpty)
             section(
               InvestExpectations.evidenceInputs,

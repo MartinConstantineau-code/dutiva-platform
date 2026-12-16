@@ -1,6 +1,6 @@
 # Plan: deep Invest expectation engine
 
-**Status:** active canonical research plan (2026-12-16). Input expansion, the first reverse-implied shadow model, conservative business-shape exclusions, citation-checked deterministic evidence atoms, versioned research snapshots, a shadow outcome harness, and narrow SEC/cross-listed-SEC/GlobeNewswire official-guidance extraction slices are implemented for internal research review only. The shallow first-pass heuristic in [the port plan](invest-expectations.md) remains the only active expectation assessment in call gates; the shadow model, snapshots, outcomes and guidance atoms have no call effect.
+**Status:** active canonical research plan (2026-12-16). Input expansion, the first reverse-implied shadow model, the bank residual-income shadow model, conservative business-shape exclusions, citation-checked deterministic evidence atoms, versioned research snapshots, a shadow outcome harness, and narrow SEC/cross-listed-SEC/GlobeNewswire official-guidance extraction slices are implemented for internal research review only. The shallow first-pass heuristic in [the port plan](invest-expectations.md) remains the only active expectation assessment in call gates; the shadow model, snapshots, outcomes and guidance atoms have no call effect.
 
 This canonical implementation stores shared market/research rows only. Guidance extraction currently covers US-reporting companies through official SEC EDGAR 8-K exhibits, verified cross-listed Canadian companies through SEC EDGAR 8-K/6-K exhibits, and other Canadian-listed companies through bounded GlobeNewswire release lookup. Canadian rows require exact ticker metadata or SEC filer identity plus an issuer-name match, a recent dated release/filing, and explicit numeric operating guidance; otherwise no row exists. Extraction is model-proposed but deterministically citation/shape/excerpt validated before use. Public document rows are also persisted in `invest_guidance_documents` with source, extractor version, canonical URL, publication time and excerpt as first-write-wins internal citation evidence; they contain no holder-private fact.
 
@@ -117,12 +117,15 @@ Important constraints:
 
 Implemented initial exclusions use Yahoo `quoteType`, `sector`, and `industry` only. Non-equity ETFs/indexes/mutual funds are `etf_index`; bank and insurance industries, other financial-services companies, REITs and other real-estate asset owners, energy/basic-materials and commodity industries, and biotechnology companies are unsupported model families. The biotechnology rule is deliberately conservative: it does not try to distinguish a cash-generative platform company from a milestone-dependent one in v1. Missing identity is `unknown`, so the reverse-implied output fails closed rather than guessing. This is model-fit classification only — never a quality judgment.
 
+Implemented `bank_residual_income_shadow_v1` covers only the deterministic bank-shaped subset. For a verified equity whose industry is bank-like, it translates price/book into a perpetual return-on-equity requirement with the constant-growth residual-income approximation `P/B = (ROE − g) / (r − g)`, solved as `ROE = P/B × (r − g) + g`. Base assumptions are a 9% cost of equity and 2.5% book-value compounding; sensitivity crosses 8%, 9% and 11% cost of equity with 2%, 2.5% and 3% compounding. The output reports price/book, current return on equity, book value per share and fiscal date when Yahoo supplies them, tagged with the listing quote currency. It is still only a price-expectations translation: not fair value, a target price, evidence that the requirement will be met, a deep gap, or a call input. Missing price/book is `unknown`; non-bank shapes, non-positive book value, or price/book outside a broad 0.1–10 sanity envelope are `unsupported`. Confidence stays low because tangible book, payout capacity, credit-cycle normalization, capital rules and dilution are not modeled. Bank-shaped companies remain unsupported by the owner-cash-flow model rather than being forced through the wrong formula.
+
 Candidate later model families:
 
 | Business shape                    | Model family                                                                         |
 | --------------------------------- | ------------------------------------------------------------------------------------ |
 | Cash-generative operating company | Two-stage owner-cash-flow requirement                                                |
-| Bank or insurer                   | Earnings power versus required equity return and book-value compounding              |
+| Bank                              | Implemented residual-income return-on-equity requirement shadow                       |
+| Insurer                           | Earnings power versus required equity return and book-value compounding              |
 | REIT/asset owner                  | Recurring asset cash flow and reinvestment requirement                               |
 | Deep cyclical                     | Mid-cycle normalized earnings/cash flow                                              |
 | Milestone biotech/venture         | Milestone requirement tree: required milestones versus evidence, never a precise DCF |
@@ -180,7 +183,7 @@ invest_expectation_snapshots (
 
 This table is shared market/research data, contains no holder-private notes or positions, and is written only by the service role. User-specific synthesis stays in user-scoped tables or review payloads. Every numeric object carries units and provenance so older rows remain interpretable. Inputs are whitelisted scrape-owned market fields rather than a blind copy of `fundamentals`; the first write for a key wins, and duplicate sweeps do not rewrite that day/model snapshot.
 
-`invest_expectation_outcomes` measures each frozen snapshot at 1, 3, 6 and 12 months against the fixed calibration benchmark `XEQT.TO`. It stores raw symbol and benchmark returns plus excess return, bucketed later by shallow gap and confidence. This is a calibration harness only: it does not score evidence, compute a deep gap, or alter calls. Version 1 also stores the quote currency, dated FX endpoints, CAD-normalized symbol return, and CAD-normalized excess return when a dated Yahoo FX series is available; missing history leaves the normalized fields empty rather than substituting a current rate. Guidance atoms validated in weekly idea review currently persist in the user-scoped review payload with their citations; shared guidance-document persistence is later work.
+`invest_expectation_outcomes` measures each frozen snapshot at 1, 3, 6 and 12 months against the fixed calibration benchmark `XEQT.TO`. It stores raw symbol and benchmark returns plus excess return, bucketed later by shallow gap and confidence. This is a calibration harness only: it does not score evidence, compute a deep gap, or alter calls. Version 1 also stores the quote currency, dated FX endpoints, CAD-normalized symbol return, and CAD-normalized excess return when a dated Yahoo FX series is available; missing history leaves the normalized fields empty rather than substituting a current rate. Official guidance excerpts also persist in shared `invest_guidance_documents` rows keyed by document/extractor version; review payloads keep their citations, and divergence atoms remain derived comparison inputs.
 
 The assessment itself carries `modelVersion`. Any threshold, weight, formula, or normalization change requires a new version; history is never silently rewritten.
 
@@ -258,14 +261,14 @@ The initial activation bar is directional evidence across enough independent epi
 | 3 — reverse-implied shadow  | Deterministic owner-cash-flow requirement for supported companies                                   | Active internal shadow review; no call effect     |
 | 4 — persistence/calibration | Versioned expectation snapshots and benchmark outcome measurement                               | Implemented research-only shadow                  |
 | 5 — evidence atoms          | Official guidance/history extraction with citations and validation                                  | Narrow US/cross-listed SEC and Canadian GlobeNewswire slices implemented research-only; licensed distributor feeds pending |
-| 6 — business-shape models   | Initial exclusions active; banks, REITs, cyclicals, milestone companies and ETFs separately modeled | Phased                                            |
+| 6 — business-shape models   | Initial exclusions active; bank residual-income shadow implemented; REITs, insurers, cyclicals, milestone companies and ETFs remain phased | Partially implemented research-only shadow          |
 | 7 — activation              | High-confidence gaps affect sizing/gates only after measured benefit                                | Requires a new D44 decision update                |
 
 ## Test requirements
 
 - Golden numeric cases for stable growth, high growth, negative cash flow, cash-rich, highly indebted, loss-to-profit crossover, zero terminal growth, and missing analyst breadth.
 - No `NaN`, infinite, or sign-flipped percentages; mismatched currencies and units fail closed.
-- Model-fit tests prove unsupported business shapes are not forced through owner-cash-flow valuation.
+- Model-fit tests prove unsupported business shapes are not forced through owner-cash-flow valuation; bank tests include golden residual-income arithmetic, sensitivity ranges and fail-closed inputs.
 - Evidence-atom validation tests prove uncited, uncommensurable, stale, or malformed atoms cannot affect the score.
 - Snapshot tests prove model versions and inputs are reproducible.
 - Bilingual vocabulary tests for every user-facing label.

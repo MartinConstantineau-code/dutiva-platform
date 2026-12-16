@@ -1,13 +1,16 @@
 import { describe, expect, it } from "./testExpect.ts";
 import {
+  assessBankImplied,
   assessExpectations,
   assessReverseImplied,
   classifyBusinessShape,
   expectationLevel,
   expectationPayload,
+  mergeEquityExpectations,
   mergeExpectationInputs,
   parseYahooAnalysisHtml,
   parseYahooBusinessProfileJson,
+  parseYahooKeyStatisticsHtml,
 } from "../../../src/data/expectations.ts";
 
 const NOW = new Date("2026-12-15T12:00:00Z");
@@ -199,6 +202,58 @@ describe("parseYahooAnalysisHtml", () => {
         currency: "USD",
       },
     ]);
+  });
+
+  it("extracts bank book-value inputs from the key-statistics page", () => {
+    const bankSummary = {
+      summaryDetail: {
+        forwardPE: { raw: 12.2 },
+        marketCap: { raw: 245_000_000_000 },
+      },
+      price: {
+        currency: "CAD",
+        quoteType: "EQUITY",
+      },
+      financialData: {
+        returnOnEquity: { raw: 0.1353 },
+        financialCurrency: "CAD",
+      },
+      defaultKeyStatistics: {
+        bookValue: { raw: 75.197 },
+        priceToBook: { raw: 2.0115 },
+        mostRecentQuarter: { raw: 1_793_404_800 },
+      },
+    };
+    const parsed = parseYahooKeyStatisticsHtml(
+      embeddedAnalysis(bankSummary),
+      NOW,
+    );
+    expect(parsed).toMatchObject({
+      forwardPE: 12.2,
+      marketCap: 245_000_000_000,
+      quoteCurrency: "CAD",
+      returnOnEquityPct: 13.53,
+      bookValuePerShare: 75.197,
+      priceToBook: 2.0115,
+      bookValueAsOf: "2026-10-31",
+      financialCurrency: "CAD",
+      estimatesSource: "yahoo_key_statistics",
+    });
+  });
+
+  it("merges key statistics underneath non-null analysis inputs with explicit provenance", () => {
+    const stats = parseYahooKeyStatisticsHtml(
+      embeddedAnalysis(quoteSummary),
+      NOW,
+    );
+    const analysis = parseYahooAnalysisHtml(
+      embeddedAnalysis(quoteSummary),
+      NOW,
+    );
+    const merged = mergeEquityExpectations(analysis, stats);
+    expect(merged?.estimatesSource).toBe("yahoo_analysis_key_statistics");
+    expect(merged?.forwardPE).toBe(31.5);
+    expect(mergeEquityExpectations(null, stats)?.forwardPE).toBe(31.5);
   });
 
   it("keeps negative cash flow negative and never invents a margin from zero revenue", () => {
@@ -457,6 +512,79 @@ describe("assessReverseImplied", () => {
     expect(a.requiredOwnerCashFlowGrowthPct).toBeNull();
     expect(a.warnings).toContain("required_growth_out_of_range");
     expect(Number.isNaN(a.requiredOwnerCashFlowGrowthPct)).toBe(false);
+  });
+});
+
+describe("assessBankImplied", () => {
+  const bankInputs = {
+    quoteType: "EQUITY",
+    sector: "Financial Services",
+    industry: "Banks - Diversified",
+    priceToBook: 2,
+    quoteCurrency: "CAD",
+    returnOnEquityPct: 13.5,
+    bookValuePerShare: 75,
+    bookValueAsOf: "2026-10-31",
+  };
+
+  it("translates price/book into required return on equity with sensitivity", () => {
+    const a = assessBankImplied(bankInputs);
+    expect(a).toMatchObject({
+      modelVersion: "bank_residual_income_shadow_v1",
+      status: "supported",
+      confidence: "low",
+      requiredReturnOnEquityPct: 15.5,
+      requiredReturnOnEquityLowPct: 13,
+      requiredReturnOnEquityHighPct: 20,
+      costOfEquityPct: 9,
+      bookCompoundingGrowthPct: 2.5,
+      priceToBook: 2,
+      currentReturnOnEquityPct: 13.5,
+      bookValueCurrency: "CAD",
+    });
+    expect(a.warnings).toContain("tangible_book_unverified");
+  });
+
+  it("does not force non-bank shapes, missing price/book or negative book through the model", () => {
+    expect(assessBankImplied({
+      ...bankInputs,
+      sector: "Technology",
+      industry: "Consumer Electronics",
+    })).toMatchObject({
+      status: "unsupported",
+      requiredReturnOnEquityPct: null,
+    });
+    const missing = assessBankImplied({ ...bankInputs, priceToBook: null });
+    expect(missing.status).toBe("unknown");
+    expect(missing.missing).toContain("price_to_book");
+    const negative = assessBankImplied({
+      ...bankInputs,
+      bookValuePerShare: -1,
+    });
+    expect(negative.status).toBe("unsupported");
+    expect(negative.warnings).toContain("nonpositive_book_value");
+    const implausible = assessBankImplied({ ...bankInputs, priceToBook: -0.5 });
+    expect(implausible.status).toBe("unsupported");
+    expect(implausible.warnings).toContain("price_to_book_out_of_range");
+  });
+
+  it("flattens bank shadow fields for internal review without changing owner-cash-flow status", () => {
+    const payload = expectationPayload({
+      ...bankInputs,
+      estimatesAsOf: NOW.toISOString(),
+      expectationsInputVersion: "deep_inputs_v2",
+    });
+    expect(payload).toMatchObject({
+      impliedStatus: "unsupported",
+      bankImpliedStatus: "supported",
+      bankRequiredReturnOnEquityPct: 15.5,
+      bankRequiredReturnOnEquityRange: "13%–20%",
+      bankPriceToBook: 2,
+      bankCurrentReturnOnEquityPct: 13.5,
+      bankBookValuePerShare: 75,
+      bankBookValueCurrency: "CAD",
+      bankBookValueAsOf: "2026-10-31",
+    });
   });
 });
 

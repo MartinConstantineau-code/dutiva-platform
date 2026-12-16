@@ -84,7 +84,11 @@ import {
   type Quote,
   type YahooRange,
 } from "../_shared/market.ts";
-import { assessReverseImplied, mergeExpectationInputs } from "../../../src/data/expectations.ts";
+import {
+  assessBankImplied,
+  assessReverseImplied,
+  mergeExpectationInputs,
+} from "../../../src/data/expectations.ts";
 import { expectationSnapshotRow } from "../../../src/data/expectationSnapshots.ts";
 import {
   expectationOutcomesPass,
@@ -218,6 +222,7 @@ async function syncMarks(
         /* Transitional shadow artifact plus the frozen research snapshot.
            Call evaluation reads neither artifact. */
         fundamentals.reverseImpliedShadow = assessReverseImplied(fundamentals);
+        fundamentals.bankResidualIncomeShadow = assessBankImplied(fundamentals);
         const snapshot = expectationSnapshotRow({
           assetClass,
           symbol,

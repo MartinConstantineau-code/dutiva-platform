@@ -45,6 +45,37 @@ abstract final class InvestExpectations {
   static const status = Msg('Status', 'Statut'); // [FR self-authored]
   static const confidence = Msg('Confidence', 'Confiance'); // [FR self-authored]
 
+  static const bankImplied = Msg(
+    'Bank price-implied requirement',
+    'Exigence bancaire implicite du cours',
+  ); // [FR self-authored]
+  static const bankImpliedHint = Msg(
+    'A rough residual-income translation of price into required return on equity — not fair value, a target, or proof.',
+    'Une traduction approximative par revenu résiduel du cours en rendement des capitaux propres exigé — ni juste valeur, ni cible, ni preuve.',
+  ); // [FR self-authored]
+  static const requiredReturnOnEquity = Msg(
+    'Required return on equity',
+    'Rendement des capitaux propres exigé',
+  ); // [FR self-authored]
+  static const currentReturnOnEquity = Msg(
+    'Current return on equity',
+    'Rendement actuel des capitaux propres',
+  ); // [FR self-authored]
+  static const priceToBook = Msg('Price/book', 'Cours/valeur comptable'); // [FR self-authored]
+  static const bookValuePerShare = Msg(
+    'Book value per share',
+    'Valeur comptable par action',
+  ); // [FR self-authored]
+  static const bankAssumptions = Msg(
+    'Assumptions: {cost} cost of equity · {growth} book compounding',
+    'Hypothèses : coût des capitaux propres {cost} · croissance de la valeur comptable {growth}',
+  ); // [FR self-authored]
+  static const bookValueAsOf = Msg(
+    'Book value as of {date}',
+    'Valeur comptable en date du {date}',
+  ); // [FR self-authored]
+  static const statusSupported = Msg('Model supported', 'Modèle adapté'); // [FR self-authored]
+
   static const evidenceInputs = Msg('Evidence inputs', 'Données probantes'); // [FR self-authored]
   static const evidenceHint = Msg(
     'Dated facts only — signs do not prove required cash-flow growth or a complete gap.',
@@ -156,6 +187,12 @@ Msg investBusinessShapeLabel(String code) => switch (code) {
 
 Msg investImpliedStatusLabel(String code) => switch (code) {
   'cash_generative' => InvestExpectations.statusCashGenerative,
+  'unsupported' => InvestExpectations.statusUnsupported,
+  _ => InvestExpectations.statusUnknown,
+};
+
+Msg investBankImpliedStatusLabel(String code) => switch (code) {
+  'supported' => InvestExpectations.statusSupported,
   'unsupported' => InvestExpectations.statusUnsupported,
   _ => InvestExpectations.statusUnknown,
 };
