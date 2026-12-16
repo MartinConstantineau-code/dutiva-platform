@@ -69,10 +69,21 @@ export function overTextCap(text: string, chars = 2000): boolean {
     16-bit mono it still covers more than four minutes of audio. */
 export const TRANSCRIPTION_AUDIO_LIMIT = 25 * 1024 * 1024
 
-async function readAudioAtMost(req: Request, max: number): Promise<Uint8Array<ArrayBuffer> | null> {
-  if (!req.body) return new Uint8Array(new ArrayBuffer(0))
-  const reader = req.body.getReader()
-  const chunks: Uint8Array<ArrayBuffer>[] = []
+/** A generated-speech JSON envelope needs room for the 2,000-character
+    text cap in UTF-8 plus its small permit/language/voice fields. */
+export const SPEAK_REQUEST_LIMIT = 16 * 1024
+
+/** Transcription JSON is text-only metadata; one MiB is a generous outer
+    memory bound for a response whose useful payload is one transcript. */
+export const TRANSCRIPTION_RESPONSE_LIMIT = 1024 * 1024
+
+async function readStreamAtMost(
+  body: ReadableStream<Uint8Array> | null,
+  max: number,
+): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (!body) return new Uint8Array(new ArrayBuffer(0))
+  const reader = body.getReader()
+  const chunks: Uint8Array<ArrayBufferLike>[] = []
   let total = 0
   for (;;) {
     const { done, value } = await reader.read()
@@ -93,8 +104,17 @@ async function readAudioAtMost(req: Request, max: number): Promise<Uint8Array<Ar
   return out
 }
 
+function declaredOver(headers: Headers, max: number): boolean {
+  const declared = headers.get('content-length')
+  return declared !== null && /^\d+$/.test(declared) && Number(declared) > max
+}
+
 function audioTooLarge() {
   return json({ error: 'audio_too_large' }, 413)
+}
+
+function requestTooLarge() {
+  return json({ error: 'request_too_large' }, 413)
 }
 
 function permitRefusal() {
@@ -163,11 +183,8 @@ export async function handleVoiceRequest(req: Request, deps: VoiceDeps): Promise
   if (action === 'transcribe') {
     if (!STT_URL || !STT_KEY) return json({ error: 'cloud_off' }, 503)
     const lang = url.searchParams.get('lang') === 'fr' ? 'fr' : 'en'
-    const declared = req.headers.get('content-length')
-    if (declared !== null && /^\d+$/.test(declared) && Number(declared) > TRANSCRIPTION_AUDIO_LIMIT) {
-      return audioTooLarge()
-    }
-    const bytes = await readAudioAtMost(req, TRANSCRIPTION_AUDIO_LIMIT)
+    if (declaredOver(req.headers, TRANSCRIPTION_AUDIO_LIMIT)) return audioTooLarge()
+    const bytes = await readStreamAtMost(req.body, TRANSCRIPTION_AUDIO_LIMIT)
     if (bytes === null) return audioTooLarge()
     if (!bytes.byteLength) return json({ error: 'empty audio' }, 400)
     const ct = req.headers.get('content-type') ?? ''
@@ -185,12 +202,32 @@ export async function handleVoiceRequest(req: Request, deps: VoiceDeps): Promise
       signal: AbortSignal.timeout(90_000),
     })
     if (!res.ok) return json({ error: `stt upstream ${res.status}` }, 502)
-    const { text } = (await res.json()) as { text?: string }
-    return json({ text: text ?? '' })
+    if (declaredOver(res.headers, TRANSCRIPTION_RESPONSE_LIMIT)) {
+      await res.body?.cancel().catch(() => {})
+      return json({ error: 'stt upstream too large' }, 502)
+    }
+    const responseBytes = await readStreamAtMost(res.body, TRANSCRIPTION_RESPONSE_LIMIT)
+    if (responseBytes === null) return json({ error: 'stt upstream too large' }, 502)
+    let payload: { text?: string }
+    try {
+      payload = JSON.parse(new TextDecoder().decode(responseBytes)) as { text?: string }
+    } catch {
+      return json({ error: 'stt upstream invalid' }, 502)
+    }
+    return json({ text: payload.text ?? '' })
   }
 
   if (action === 'speak') {
-    const body = (await req.json().catch(() => ({}))) as {
+    if (declaredOver(req.headers, SPEAK_REQUEST_LIMIT)) return requestTooLarge()
+    const requestBytes = await readStreamAtMost(req.body, SPEAK_REQUEST_LIMIT)
+    if (requestBytes === null) return requestTooLarge()
+    let parsed: unknown = {}
+    try {
+      parsed = JSON.parse(new TextDecoder().decode(requestBytes))
+    } catch {
+      parsed = {}
+    }
+    const body = parsed as {
       text?: string
       lang?: string
       format?: string

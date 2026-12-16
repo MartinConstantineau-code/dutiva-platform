@@ -8,7 +8,12 @@
  */
 import { describe, it } from 'jsr:@std/testing/bdd'
 import { expect } from 'jsr:@std/expect'
-import { handleVoiceRequest, TRANSCRIPTION_AUDIO_LIMIT } from './handler.ts'
+import {
+  handleVoiceRequest,
+  SPEAK_REQUEST_LIMIT,
+  TRANSCRIPTION_AUDIO_LIMIT,
+  TRANSCRIPTION_RESPONSE_LIMIT,
+} from './handler.ts'
 import type { VoiceDeps } from './handler.ts'
 import type { VoiceEngine } from './speech/engine.ts'
 import { testEngine } from './speech/testEngine.ts'
@@ -52,14 +57,17 @@ const lines = async (res: Response) =>
     .split('\n')
     .map((l) => JSON.parse(l) as Record<string, unknown>)
 
-async function withUpstream<T>(run: () => Promise<T>): Promise<{ result: T; upstream: number; urls: string[] }> {
+async function withUpstream<T>(
+  run: () => Promise<T>,
+  upstreamResponse: () => Response = () => new Response(JSON.stringify({ text: 'x' }), { status: 200 }),
+): Promise<{ result: T; upstream: number; urls: string[] }> {
   const original = globalThis.fetch
   let upstream = 0
   const urls: string[] = []
   globalThis.fetch = ((input: RequestInfo | URL, _init?: RequestInit) => {
     upstream += 1
     urls.push(String(input))
-    return Promise.resolve(new Response(JSON.stringify({ text: 'x' }), { status: 200 }))
+    return Promise.resolve(upstreamResponse())
   }) as typeof fetch
   try {
     return { result: await run(), upstream, urls }
@@ -276,6 +284,94 @@ describe('transcription input is bounded before the upstream', () => {
       await voiceServer.shutdown()
       await upstreamServer.shutdown()
     }
+  })
+
+  it('a declared over-limit transcription response is an upstream failure', async () => {
+    const { result: res, upstream } = await withUpstream(
+      () => handleVoiceRequest(transcribe('abc'), transcribeDeps()),
+      () =>
+        new Response('x', {
+          status: 200,
+          headers: { 'content-length': String(TRANSCRIPTION_RESPONSE_LIMIT + 1) },
+        }),
+    )
+    expect(res.status).toBe(502)
+    expect(await res.json()).toEqual({ error: 'stt upstream too large' })
+    expect(upstream).toBe(1)
+  })
+
+  it('a false small length cannot stream an over-limit transcription response', async () => {
+    const { result: res } = await withUpstream(
+      () => handleVoiceRequest(transcribe('abc'), transcribeDeps()),
+      () =>
+        new Response('x'.repeat(TRANSCRIPTION_RESPONSE_LIMIT + 1), {
+          status: 200,
+          headers: { 'content-length': '4' },
+        }),
+    )
+    expect(res.status).toBe(502)
+    expect(await res.json()).toEqual({ error: 'stt upstream too large' })
+  })
+
+  it('malformed transcription JSON is an upstream failure, not an edge exception', async () => {
+    const { result: res } = await withUpstream(
+      () => handleVoiceRequest(transcribe('abc'), transcribeDeps()),
+      () => new Response('not json', { status: 200 }),
+    )
+    expect(res.status).toBe(502)
+    expect(await res.json()).toEqual({ error: 'stt upstream invalid' })
+  })
+})
+
+describe('generated-speech request JSON is bounded', () => {
+  const speakTtsDeps = () => deps({}, { MIRA_TTS_URL: 'https://tts.example', MIRA_TTS_KEY: 'k' })
+
+  const speakRequest = (body: BodyInit, headers: Record<string, string> = {}) =>
+    new Request('https://fn.local/?action=speak', {
+      method: 'POST',
+      headers: { authorization: 'Bearer good', 'content-type': 'application/json', ...headers },
+      body,
+    })
+
+  const exactSpeakBody = () => {
+    const base = JSON.stringify({ text: 'Hi.', permitId: PERMIT_ID, pad: '' })
+    const pad = 'x'.repeat(SPEAK_REQUEST_LIMIT - base.length)
+    return base.replace('"pad":""', `"pad":"${pad}"`)
+  }
+
+  it('a declared over-limit JSON body is refused before any upstream call', async () => {
+    const { result: res, upstream } = await withUpstream(() =>
+      handleVoiceRequest(
+        speakRequest('{}', { 'content-length': String(SPEAK_REQUEST_LIMIT + 1) }),
+        speakTtsDeps(),
+      )
+    )
+    expect(res.status).toBe(413)
+    expect(await res.json()).toEqual({ error: 'request_too_large' })
+    expect(upstream).toBe(0)
+  })
+
+  it('a valid envelope exactly at the request ceiling can still speak', async () => {
+    const body = exactSpeakBody()
+    expect(body.length).toBe(SPEAK_REQUEST_LIMIT)
+    const { result: res, upstream } = await withUpstream(() =>
+      handleVoiceRequest(speakRequest(body), speakTtsDeps())
+    )
+    expect(res.status).toBe(200)
+    expect(upstream).toBe(1)
+  })
+
+  it('a false small length cannot stream past the JSON ceiling', async () => {
+    const body = `${exactSpeakBody()} `
+    const { result: res, upstream } = await withUpstream(() =>
+      handleVoiceRequest(
+        speakRequest(body, { 'content-length': '4' }),
+        speakTtsDeps(),
+      )
+    )
+    expect(res.status).toBe(413)
+    expect(await res.json()).toEqual({ error: 'request_too_large' })
+    expect(upstream).toBe(0)
   })
 })
 

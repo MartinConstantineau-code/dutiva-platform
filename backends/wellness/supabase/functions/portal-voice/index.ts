@@ -25,9 +25,11 @@
  *   MIRA_VOICE_TIMEOUT_MS — per-sentence deadline, default 20000
  *   MIRA_VOICE_TOTAL_TIMEOUT_MS — whole-request budget, default 120000,
  *     safely under the Supabase wall clock (150 s free / 400 s paid)
- * Audio is proxied, never stored. Generated speech requires the one-use
- * permit issued by mira-chat; permits carry digests and routing metadata,
- * never text.
+ * Audio is proxied, never stored. Transcription input is capped at 25 MiB
+ * before any upstream call; generated-speech JSON is capped at 16 KiB; a
+ * transcription response is capped at 1 MiB and must parse. Generated speech
+ * requires the one-use permit issued by mira-chat; permits carry digests and
+ * routing metadata, never text.
  *
  * format:"parts" streams one JSON object per line
  * (application/x-ndjson), a part per sentence as the core's

@@ -786,3 +786,37 @@ including no issuance for the invalid legacy provider. The canonical Wellness
 backend contract passes 34/34 tests (51 steps), and every Wellness edge
 entrypoint type-checks. This does not activate a hosted speech provider and does not prove upstream/provider
 production integration.
+
+## Security repair (2026-12-16): voice request and upstream bodies are bounded
+
+`portal-voice` had two further memory/copying boundaries after the first
+transcription-input repair. A generated-speech request was parsed with
+`req.json()` regardless of size even though the useful envelope is a
+2,000-character-maximum text plus small routing fields. A disposable
+reproduction sent 65,621 bytes of valid JSON with a large irrelevant padding
+field and observed `{"status":200,"upstream":1,"bytes":65621}`. The same
+reproduction now returns `{"status":413,"upstream":0,"bytes":65621}`.
+
+The transcription upstream response was likewise parsed with `res.json()`
+without a byte ceiling or malformed-JSON handling. A pre-fix source-copy
+reproduction returned a valid transcription JSON document over one MiB and
+observed `{"status":200,"bytes":1048587,"error":null}`. The current handler
+returns `{"status":502,"bytes":34,"error":"stt upstream too large"}`. This is
+not a transcript-length product policy; it is an outer edge-memory boundary
+for a text-only response, and malformed JSON is now a controlled 502 upstream
+failure rather than an unhandled edge exception.
+
+The generated-speech envelope is capped at 16 KiB, enough for the
+2,000-character cap in four-byte UTF-8 plus permit, language, voice and
+format fields. Both request-side ceilings use the declared numeric length
+when present and a streaming counter otherwise; neither a missing nor a false
+small length can bypass the cap. The transcription response is capped at
+1 MiB by the same rule. Exact-ceiling valid input remains accepted.
+
+Regression evidence: focused `portal-voice` Deno validation passes 7/7
+suites (27 steps), including declared-over-limit refusal before upstream,
+exact-ceiling request acceptance, false-small-length streamed refusal,
+declared and streamed over-limit transcription-response refusal, malformed
+upstream JSON, and the real loopback HTTP transcription-input boundary. This
+does not activate a hosted speech provider and does not prove upstream or
+production-provider integration.

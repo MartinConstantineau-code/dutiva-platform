@@ -32,7 +32,12 @@ checked from `content-length` when present and again while streaming so
 a missing or false length cannot bypass it. Larger input is refused with
 413 `audio_too_large` before any upstream call. That ceiling is an
 edge-function memory/cost boundary, not the product's recording-length
-policy; a dictated phrase is far shorter.
+policy; a dictated phrase is far shorter. A generated-speech JSON envelope
+is likewise capped at 16 KiB (enough for the 2,000-character text cap in
+UTF-8 plus its small routing fields) and answered 413 `request_too_large`;
+larger padding cannot consume edge memory before authorization. A
+transcription upstream's JSON is capped at 1 MiB and must parse: oversize or
+malformed JSON is a 502 upstream failure, never an unhandled edge exception.
 
 Every `portal-voice` provider base URL — transcription, legacy speech and
 the exact-speech engine — must parse exactly, use HTTPS outside loopback,
