@@ -94,6 +94,20 @@ def row_digest(row: dict[str, Any]) -> str:
     return hashlib.sha256(canonical_row(row).encode("utf-8")).hexdigest()
 
 
+def export_anchor(row: dict[str, Any], organization: str) -> tuple[int, str] | None:
+    """Return the completeness-anchor identity carried by one verified row."""
+    if (
+        row["command_id"] is None
+        and row["action"] == "anchor_export"
+        and row["outcome"] == "anchored"
+        and row["actor_role"] == "sentinel_audit_exporter"
+        and row["detail"]
+        == {"anchor_version": 1, "target_organization_id": organization}
+    ):
+        return row["sequence"], row["row_hash"]
+    return None
+
+
 def verify_page(page: dict[str, Any], label: str) -> list[dict[str, Any]]:
     if set(page) != PAGE_KEYS:
         _fail(f"{label}: page keys are not exactly the export contract")

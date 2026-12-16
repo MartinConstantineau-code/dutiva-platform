@@ -87,9 +87,10 @@ signature or device keys and is evidence only about the recheck instant, never
 network dispatch or execution. The audit-export endpoint requires its own
 internal caller secret and exporter JWT, uses the isolated distributed
 audit-export ceiling, validates the exact bounded request and export-page
-shape, and returns one page through the exporter database principal. It does
-not independently verify hashes and is not an archival schedule, immutable
-transport, retention policy or completeness anchor. The verifier, dispatcher
+shape, writes or reconciles a retry-safe completeness anchor when explicitly
+requested on a retrieval, and returns one page through the exporter database
+principal. It does not independently verify hashes and is not an archival
+schedule, immutable transport or retention policy. The verifier, dispatcher
 and audit-export endpoints have database-backed distributed fixed-minute
 defensive ceilings behind their instance-local prefilters. Migration 0039 adds
 append-only hash-chained audit evidence for those dispatcher database actions: every
@@ -105,13 +106,19 @@ independent of estate cascade deletion. Pages carry exact resume cursors and
 the exact detail text needed for independent hash verification;
 `tool/sentinel_audit_verify.py` reproduces every row hash and chain link in
 Python rather than asking PostgreSQL to check its own evidence; it proves the
-supplied ordered pages, not whether rows after the final exported cursor exist.
-`tool/sentinel_audit_archive.py` is a non-deployed local archival primitive that
-requires verified HTTPS outside loopback tests, holds a per-organization lock,
-independently verifies each export page before writing its exact bytes,
-writes pages and cursor state atomically, resumes after interruption, and never
-stores the endpoint secret. It is not a production scheduler, immutable object
-store, retention policy or completeness anchor. Migration 0041
+supplied ordered pages. Migration 0058 adds retry-safe exporter-written
+completeness-anchor rows: because an anchor's previous-hash link commits the
+chain head when written, a verified export containing that anchor proves
+continuity through it rather than relying only on the server's transient
+`has_more` answer. `tool/sentinel_audit_archive.py` is a non-deployed local
+archival primitive that requires verified HTTPS outside loopback tests, holds a
+per-organization lock, independently verifies each export page before writing
+its exact bytes, writes pages and cursor state atomically, resumes after
+interruption, records the newest verified completeness anchor in versioned
+cursor state, fails closed when a supposedly complete export has no current
+verified anchor (newer than the run’s starting cursor, or the unchanged chain
+head was already that anchor), and never stores the endpoint secret. It is not
+a production scheduler, immutable object store or retention policy. Migration 0041
 adds the first non-dispatcher action coverage for grant issuance/refusal and
 grant revocation/retry/refusal, atomically with the authority write, truthful
 actor classes, and membership-reference rather than auth-user actor details.

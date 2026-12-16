@@ -1,9 +1,10 @@
 /* Internal audit-export endpoint. It admits only the archival machine caller,
-   enforces the isolated distributed audit-export ceiling, and returns one
-   bounded evidence page through the dedicated exporter database principal.
-   Shape validation is transport hygiene only; independent hash verification
-   remains the archival consumer's job. This endpoint is not an archival
-   schedule, immutable transport, retention policy or completeness anchor. */
+   enforces the isolated distributed audit-export ceiling, can write one
+   retry-safe completeness anchor before a retrieval, and returns one bounded
+   evidence page through the dedicated exporter database principal. Shape
+   validation is transport hygiene only; independent hash verification remains
+   the archival consumer's job. This endpoint is not an archival schedule,
+   immutable transport or retention policy. */
 
 import { fail, json } from './http.ts'
 import {
@@ -29,7 +30,7 @@ const STRICT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 const HASH = /^[0-9a-f]{64}$/
 const ACTOR = /^[a-z0-9_]{1,64}$/
 const DOMAIN = 'DUTIVA-SENTINEL-MANAGED-AUDIT-V1'
-const TRANSPORT_FIELDS = ['organization_id', 'after_sequence', 'limit']
+const TRANSPORT_FIELDS = ['organization_id', 'after_sequence', 'limit', 'anchor']
 const PAGE_FIELDS = [
   'export_version',
   'hash_domain',
@@ -39,6 +40,14 @@ const PAGE_FIELDS = [
   'next_after_sequence',
   'has_more',
   'rows',
+]
+const ANCHOR_FIELDS = [
+  'anchor_version',
+  'organization_id',
+  'sequence',
+  'id',
+  'row_hash',
+  'appended',
 ]
 const ROW_FIELDS = [
   'sequence',
@@ -67,6 +76,18 @@ function integerIn(value: unknown, minimum: number, maximum: number): value is n
 
 function validHash(value: unknown): boolean {
   return typeof value === 'string' && HASH.test(value)
+}
+
+function validAnchor(value: unknown, organization: string): value is Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
+  const anchor = value as Record<string, unknown>
+  return exactKeys(anchor, ANCHOR_FIELDS) &&
+    anchor.anchor_version === 1 &&
+    anchor.organization_id === organization &&
+    integerIn(anchor.sequence, 1, Number.MAX_SAFE_INTEGER) &&
+    typeof anchor.id === 'string' && STRICT_UUID.test(anchor.id) &&
+    validHash(anchor.row_hash) &&
+    typeof anchor.appended === 'boolean'
 }
 
 function validExportRow(
@@ -152,13 +173,27 @@ export async function handleManagedAuditExport(
   if (
     typeof organization !== 'string' || !STRICT_UUID.test(organization) ||
     !integerIn(after, 0, Number.MAX_SAFE_INTEGER) ||
-    !integerIn(limit, 1, 100)
+    !integerIn(limit, 1, 100) ||
+    typeof body.anchor !== 'boolean'
   ) {
     return fail('bad_request', 400)
   }
 
   const config = verifierRestConfig(deps, 'SENTINEL_AUDIT_EXPORTER_JWT')
   if (!config) return fail('server_misconfigured', 500)
+  if (body.anchor === true) {
+    const anchored = await verifierRpc(
+      deps,
+      config.restUrl,
+      config.jwt,
+      'sentinel_managed_audit_anchor_export',
+      { p_org: organization },
+      4096,
+    )
+    if (!anchored.ok || !validAnchor(anchored.data, organization)) {
+      return fail('exporter_unavailable', 503)
+    }
+  }
   const exported = await verifierRpc(
     deps,
     config.restUrl,

@@ -91,27 +91,35 @@ Current database boundary, still inert:
   cursors and independent hash-verification fields;
   `tool/sentinel_audit_verify.py` independently reproduces every row hash and
   chain link with Python rather than asking PostgreSQL to check its own
-  evidence. The verifier proves the supplied ordered pages; it cannot know by
-  itself whether rows after the final exported cursor exist. Evidence rows
+  evidence. The verifier proves the supplied ordered pages. Migration 0058 adds
+  retry-safe exporter-written completeness-anchor rows: because an anchor's
+  previous-hash link commits the chain head when it is written, a verified
+  export containing that anchor proves continuity through the anchor rather
+  than relying only on the server's transient `has_more` answer. Evidence rows
   survive estate cascade deletion for service export; production archival
   credentials, scheduling, immutable transport and retention remain absent.
 - the non-deployed `sentinel-managed-audit-export` endpoint admits only its
   internal caller secret, uses the dedicated exporter JWT and isolated
   distributed `audit_export` fixed-minute ceiling, validates the exact bounded
-  request/export-page shape, and returns one page through the exporter
-  database principal. It performs no independent hash verification and is not
-  an archival schedule, immutable transport, retention policy or completeness
-  anchor.
+  request/export-page shape, writes or reconciles the retry-safe completeness
+  anchor only when the caller explicitly asks on a retrieval, and returns one
+  page through the exporter database principal. It performs no independent
+  hash verification and is not an archival schedule, immutable transport or
+  retention policy.
 - `tool/sentinel_audit_archive.py` is a non-deployed local archival primitive:
   verified HTTPS outside loopback tests, a per-organization lock, independent
   page verification before writing, exact response bytes, atomic page/state
-  writes, crash-resume adoption and no endpoint-secret persistence. It is not
-  a production scheduler, immutable object store, retention policy or
-  completeness anchor.
+  writes, crash-resume adoption and no endpoint-secret persistence. It requests
+  a completeness anchor on the first retrieval of each run, records the newest
+  verified anchor sequence/hash in versioned cursor state, recovers that
+  metadata when upgrading a version-one state file, and fails closed when a
+  supposedly complete export contains no current verified anchor (newer than the
+  run’s starting cursor, or the unchanged chain head was already that anchor).
+  It is not a production scheduler, immutable object store or retention policy.
 
 Disposable PostgreSQL 18 validation passed the complete migration chain, the
 final managed-authority tests, and multi-session invitation, authority,
-cancellation and first-dispatch claim races. This is not production
+cancellation, first-dispatch claim and audit-anchor races. This is not production
 integration evidence and does not authorize managed execution.
 
 ## Remaining production blockers

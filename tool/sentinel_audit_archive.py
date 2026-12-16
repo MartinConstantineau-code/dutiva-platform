@@ -4,9 +4,9 @@
 This is a local evidence-preservation primitive only: it verifies every page
 independently before writing it, makes crash recovery idempotent, and never
 stores the endpoint secret. It is not a production scheduler, immutable object
-store, retention/purge policy or proof that rows after a final cursor can never
-exist. Production credentials, scheduling, immutable transport and reviewed
-retention remain separate release work.
+store, retention/purge policy or proof that rows after the newest verified
+completeness anchor can never exist. Production credentials, scheduling, immutable transport and
+reviewed retention remain separate release work.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from sentinel_audit_verify import AuditVerificationError, verify_page
+from sentinel_audit_verify import AuditVerificationError, export_anchor, verify_page
 
 MAX_RESPONSE_BYTES = 768 * 1024
 UUID_RE = re.compile(
@@ -34,12 +34,16 @@ UUID_RE = re.compile(
     r"[0-9a-f]{4}-[0-9a-f]{12}$"
 )
 PAGE_NAME_RE = re.compile(r"^(\d{20})-(\d{20})-([0-9a-f]{64})\.json$")
-STATE_KEYS = {
+STATE_KEYS_V1 = {
     "state_version",
     "organization_id",
     "next_after_sequence",
     "terminal_hash",
     "rows_archived",
+}
+STATE_KEYS = STATE_KEYS_V1 | {
+    "completeness_anchor_sequence",
+    "completeness_anchor_hash",
 }
 HASH_RE = re.compile(r"^[0-9a-f]{64}$")
 
@@ -130,6 +134,20 @@ def validate_page_continuity(
     return expected
 
 
+def apply_export_anchor(
+    state: dict[str, Any], rows: list[dict[str, Any]], organization: str
+) -> dict[str, Any]:
+    for row in rows:
+        anchor = export_anchor(row, organization)
+        if anchor is not None:
+            state = {
+                **state,
+                "completeness_anchor_sequence": anchor[0],
+                "completeness_anchor_hash": anchor[1],
+            }
+    return state
+
+
 def _fsync_directory(path: Path) -> None:
     descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
     try:
@@ -197,12 +215,44 @@ def _state_path(root: Path, organization: str) -> Path:
 
 def _initial_state(organization: str) -> dict[str, Any]:
     return {
-        "state_version": 1,
+        "state_version": 2,
         "organization_id": organization,
         "next_after_sequence": 0,
         "terminal_hash": None,
         "rows_archived": 0,
+        "completeness_anchor_sequence": None,
+        "completeness_anchor_hash": None,
     }
+
+
+def recover_durable_anchor(
+    root: Path, organization: str, state: dict[str, Any]
+) -> dict[str, Any]:
+    """Recover anchor metadata from exact verified pages after a v1 state upgrade."""
+    best_sequence = 0
+    best_hash = None
+    for versions in scan_durable_pages(root, organization).values():
+        for next_cursor, _digest, path in versions:
+            if next_cursor > state["next_after_sequence"]:
+                continue
+            page = parse_export_bytes(path.read_bytes())
+            try:
+                verify_page(page, f"archive page {path.name}")
+            except AuditVerificationError as error:
+                raise ArchiveError(str(error)) from error
+            if page["organization_id"] != organization:
+                raise ArchiveError("archive page organization differs from its directory")
+            for row in page["rows"]:
+                anchor = export_anchor(row, organization)
+                if anchor is not None and anchor[0] > best_sequence:
+                    best_sequence, best_hash = anchor
+    if best_hash is not None:
+        state = {
+            **state,
+            "completeness_anchor_sequence": best_sequence,
+            "completeness_anchor_hash": best_hash,
+        }
+    return state
 
 
 def load_state(root: Path, organization: str) -> dict[str, Any]:
@@ -213,10 +263,22 @@ def load_state(root: Path, organization: str) -> dict[str, Any]:
         state = json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_json_constant)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
         raise ArchiveError("archiver state is unreadable") from error
-    if not isinstance(state, dict) or set(state) != STATE_KEYS:
+    if not isinstance(state, dict) or set(state) not in (STATE_KEYS_V1, STATE_KEYS):
         raise ArchiveError("archiver state does not have the exact contract keys")
-    if state["state_version"] != 1 or state["organization_id"] != organization:
+    if state["state_version"] not in (1, 2) or state["organization_id"] != organization:
         raise ArchiveError("archiver state version or organization is wrong")
+    if set(state) == STATE_KEYS and state["state_version"] != 2:
+        raise ArchiveError("archiver state version or organization is wrong")
+    if set(state) == STATE_KEYS_V1:
+        if state["state_version"] != 1:
+            raise ArchiveError("archiver state version or organization is wrong")
+        state = {
+            **state,
+            "state_version": 2,
+            "completeness_anchor_sequence": None,
+            "completeness_anchor_hash": None,
+        }
+        state = recover_durable_anchor(root, organization, state)
     if not _integer(state["next_after_sequence"]) or state["next_after_sequence"] < 0:
         raise ArchiveError("archiver state cursor is malformed")
     if not _integer(state["rows_archived"]) or state["rows_archived"] < 0:
@@ -228,6 +290,18 @@ def load_state(root: Path, organization: str) -> dict[str, Any]:
         raise ArchiveError("archiver genesis state cannot carry a terminal hash")
     if state["next_after_sequence"] != 0 and terminal is None:
         raise ArchiveError("archiver advanced state is missing its terminal hash")
+    anchor_sequence = state["completeness_anchor_sequence"]
+    anchor_hash = state["completeness_anchor_hash"]
+    if anchor_sequence is None or anchor_hash is None:
+        if anchor_sequence is not None or anchor_hash is not None:
+            raise ArchiveError("archiver completeness anchor is partial")
+    elif (
+        not _integer(anchor_sequence)
+        or not 1 <= anchor_sequence <= state["next_after_sequence"]
+        or not isinstance(anchor_hash, str)
+        or not HASH_RE.fullmatch(anchor_hash)
+    ):
+        raise ArchiveError("archiver completeness anchor is malformed")
     return state
 
 
@@ -302,6 +376,7 @@ def adopt_durable_pages(
             raise ArchiveError(f"empty archive page was durably written: {path.name}")
         if page["next_after_sequence"] != next_cursor:
             raise ArchiveError(f"archive page cursor does not match its filename: {path.name}")
+        state = apply_export_anchor(state, page["rows"], organization)
         state = {
             **state,
             "next_after_sequence": page["next_after_sequence"],
@@ -343,12 +418,14 @@ def fetch_export_page(
     organization: str,
     after: int,
     limit: int,
+    anchor: bool,
 ) -> bytes:
     body = json.dumps(
         {
             "organization_id": organization,
             "after_sequence": after,
             "limit": limit,
+            "anchor": anchor,
         },
         separators=(",", ":"),
     ).encode("utf-8")
@@ -417,14 +494,27 @@ def _archive_once_unlocked(
 ) -> dict[str, Any]:
     state = load_state(root, organization)
     state, adopted = adopt_durable_pages(root, organization, state)
+    state_path = _state_path(root, organization)
+    state_existed = state_path.exists()
+    try:
+        durable_state = json.loads(state_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        durable_state = None
+    if state_existed and durable_state != state:
+        _write_state(state_path, state)
     pages_fetched = 0
     pages_written = 0
     rows_written = 0
     server_reported_end = False
+    run_start_cursor = state["next_after_sequence"]
+    request_anchor = True
 
     for _ in range(max_pages):
         cursor = state["next_after_sequence"]
-        raw = fetch_export_page(endpoint_url, secret, organization, cursor, limit)
+        raw = fetch_export_page(
+            endpoint_url, secret, organization, cursor, limit, request_anchor
+        )
+        request_anchor = False
         pages_fetched += 1
         page = parse_export_bytes(raw)
         terminal = validate_page_continuity(
@@ -438,6 +528,7 @@ def _archive_once_unlocked(
         if not rows:
             server_reported_end = not page["has_more"]
             break
+        state = apply_export_anchor(state, rows, organization)
         if write_durable_page(root, organization, page, raw):
             pages_written += 1
             rows_written += len(rows)
@@ -454,10 +545,24 @@ def _archive_once_unlocked(
     else:
         raise ArchiveError("maximum page count reached before the server-reported end")
 
+    anchor_sequence = state["completeness_anchor_sequence"]
+    anchor_is_current = anchor_sequence is not None and (
+        anchor_sequence > run_start_cursor
+        or (
+            anchor_sequence == run_start_cursor
+            and state["next_after_sequence"] == run_start_cursor
+        )
+    )
+    if server_reported_end and not anchor_is_current:
+        raise ArchiveError("export completed without a current verified completeness anchor")
+
     return {
         "organization_id": organization,
         "next_after_sequence": state["next_after_sequence"],
         "terminal_hash": state["terminal_hash"],
+        "completeness_anchor_sequence": state["completeness_anchor_sequence"],
+        "completeness_anchor_hash": state["completeness_anchor_hash"],
+        "completeness_anchored": state["completeness_anchor_sequence"] is not None,
         "rows_archived_total": state["rows_archived"],
         "rows_written": rows_written,
         "pages_fetched": pages_fetched,

@@ -1525,6 +1525,69 @@ returned 200, direct registry scan and authenticated verifier lookup returned
 403, and every one of the five internal roles returned `200 true` through its
 own rate-limit RPC. No production migration was applied or authorized.
 
+### 2026-12-16 audit-export completeness anchor
+
+The remaining audit-archival completeness defect was structural: an archiver
+could verify every exported row and chain link, but `has_more=false` was only
+the server's assertion at the response instant. If the export ended before the
+real chain head, no later row existed in the export to reveal the omission
+through its `previous_hash` link.
+
+Migration 0058 adds the `anchor_export` audit action and a narrow
+`sentinel_managed_audit_anchor_export` RPC granted only to
+`sentinel_audit_exporter`. The RPC uses the same per-organization chain lock as
+the audit writer. It appends a privacy-minimized machine row whose detail is
+only the target organization and anchor version; while the current chain head
+is already an anchor, exact retries reconcile that row instead of duplicating
+it. Once newer evidence exists, a new anchor is appended. Because the anchor's
+own `previous_hash` commits the chain head at the write instant, a verified
+export containing it proves continuity through that anchor rather than relying
+on `has_more` alone. It is evidence only, not dispatch, execution, immutable
+transport or retention proof.
+
+The non-deployed audit-export endpoint now requires an explicit boolean
+`anchor` transport field. On the first retrieval of an archive run the local
+archiver passes `anchor=true`; subsequent pages use `false`. The endpoint
+validates the exact anchor RPC result before exporting. The archiver records
+the newest verified anchor sequence/hash in version-two cursor state, recovers
+anchor metadata from already durable pages when upgrading a version-one state
+file, treats a supposedly complete export without a current verified anchor as
+fail-closed, and still never stores the endpoint secret. Current means the
+anchor is newer than the cursor at the start of the run, or the unchanged
+chain head was already that anchor; a stale anchor does not cover newly
+exported tail rows.
+
+Validation passed on fresh disposable PostgreSQL 18 for the complete
+`sentinel_test.sql` suite and `managed_race.sh`. The race included six
+concurrent exact anchor calls: exactly one appended, five reconciled the same
+sequence/hash, one anchor row existed afterward, and the audit chain had no
+broken link. Endpoint unit validation passed in Deno `56/56` tests (`84`
+steps), including exact anchor-success, unavailable/malformed-anchor refusal
+before export, and the existing rate/page shape coverage. The focused archive
+suite passed `11/11`, covering anchored multi-page archive/resume, crash
+adoption, version-one state recovery, stale/unanchored-completion refusal,
+tamper and overlap behavior; the complete Sentinel Python discovery suite passed
+`93/93`, and the migration contract passed `4/4`. The migration rollback
+drill passed, backend blob integrity verified `952/952`, and full
+`tool/gates.sh` passed.
+
+Live disposable PostgreSQL 18 + PostgREST 14.1 + Deno validation passed with
+the authenticator-shaped exporter principal. Twenty synthetic fixture rows plus
+their completeness anchor were archived through the real internal endpoint; the
+first run wrote three exact pages, appended/reconciled the anchor, ended at
+global sequence `277` despite only 21 tenant rows (confirming tolerance
+for sequence gaps), reported the terminal hash as the verified
+completeness-anchor hash
+`9999598a130336a5f2baf24f5fe7c6dd4bc6cda639cf2d9d38715a801990e16c`, and the
+second run fetched one empty page without duplicate writes. Independent Python
+verification reported `21 row(s) verified` for the genesis chain with the same
+terminal hash. The internal secret did not appear in the archive and evidence
+files remained mode `0600`.
+
+Production archival credentials, scheduling, immutable transport and reviewed
+retention/purge semantics remain absent. No production migration or deployment
+was applied or authorized.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -1605,7 +1668,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0057; no separate candidate SQL copy remains the source of truth. The
+0015–0058; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
@@ -1618,7 +1681,7 @@ enrollment withdrawal. Migration transaction rollback/failure behavior is
 covered by the static migration contract and `managed_migration_rollback.sh`.
 Role inheritance, security-definer ownership/search paths, privileges,
 foreign-key lock behavior and Supabase API exposure are reviewed and pinned by
-catalog assertions through migration 0057. Gate B's disposable backend-transfer
+catalog assertions through migration 0058. Gate B's disposable backend-transfer
 review is therefore complete; it is not production migration, deployment or
 execution approval. Existing enrollment rows must never be silently migrated
 across incompatible key or proof formats.
@@ -1681,9 +1744,9 @@ The following are blockers, not future optional polish:
    while production credential custody is not. Keep audit metadata minimal;
    do not store secrets. Tenant-isolated tamper-evident export independent of
    estate cascade deletion, the non-deployed exporter endpoint, independent
-   verifier and local archival primitive are prerequisites only. Still establish
-   production archival credentials, scheduling, immutable transport, reviewed
-   retention/purge semantics and a completeness anchor.
+   verifier, local archival primitive and completeness anchor are prerequisites only. Still establish
+   production archival credentials, scheduling, immutable transport and reviewed
+   retention/purge semantics.
 
 ## Gate D — native firewall first
 

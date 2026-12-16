@@ -28,6 +28,15 @@ const row = Object.freeze({
   row_hash: hashA,
 })
 
+const anchor = Object.freeze({
+  anchor_version: 1,
+  organization_id: org,
+  sequence: 1,
+  id: '00000000-0000-0000-0000-000000000005',
+  row_hash: hashA,
+  appended: true,
+})
+
 const page = Object.freeze({
   export_version: 1,
   hash_domain: 'DUTIVA-SENTINEL-MANAGED-AUDIT-V1',
@@ -53,10 +62,12 @@ function request(body: unknown, secret = 'internal-secret', method = 'POST'): Re
 }
 
 function body(changes: Record<string, unknown> = {}) {
-  return { organization_id: org, after_sequence: 0, limit: 10, ...changes }
+  return { organization_id: org, after_sequence: 0, limit: 10, anchor: false, ...changes }
 }
 
 function fixture(options: {
+  anchored?: unknown
+  anchorStatus?: number
   exported?: unknown
   exportStatus?: number
   rateResult?: unknown
@@ -72,6 +83,14 @@ function fixture(options: {
         new Response(
           JSON.stringify(options.rateResult === undefined ? true : options.rateResult),
           { status: options.rateStatus ?? 200 },
+        ),
+      )
+    }
+    if (url.endsWith('/rpc/sentinel_managed_audit_anchor_export')) {
+      return Promise.resolve(
+        new Response(
+          JSON.stringify(options.anchored === undefined ? anchor : options.anchored),
+          { status: options.anchorStatus ?? 200 },
         ),
       )
     }
@@ -135,6 +154,7 @@ describe('managed audit export endpoint', () => {
       JSON.stringify(body({ after_sequence: 0.5 })),
       JSON.stringify(body({ limit: 0 })),
       JSON.stringify(body({ limit: 101 })),
+      JSON.stringify(body({ anchor: 'true' })),
       JSON.stringify({ organization_id: org, after_sequence: 0 }),
     ]
     for (const input of inputs) {
@@ -202,6 +222,35 @@ describe('managed audit export endpoint', () => {
     ) {
       const { res } = await handle(body(), { exported })
       expect(res.status).toBe(503)
+    }
+  })
+
+  it('writes and validates a completeness anchor before the first page when requested', async () => {
+    const { res, calls } = await handle(body({ anchor: true }))
+    expect(res.status).toBe(200)
+    expect(calls).toHaveLength(2)
+    expect(calls[0].url.endsWith('/rpc/sentinel_managed_audit_anchor_export')).toBe(true)
+    expect(calls[0].args).toEqual({ p_org: org })
+    expect(calls[1].url.endsWith('/rpc/sentinel_managed_audit_service_export')).toBe(true)
+  })
+
+  it('fails closed when the completeness-anchor RPC is unavailable or malformed', async () => {
+    const malformed = [
+      { anchorStatus: 500 },
+      { anchored: null },
+      { anchored: { ...anchor, extra: true } },
+      { anchored: { ...anchor, anchor_version: 2 } },
+      { anchored: { ...anchor, organization_id: '00000000-0000-0000-0000-000000000009' } },
+      { anchored: { ...anchor, sequence: 0 } },
+      { anchored: { ...anchor, id: 'AAAAAAAA-0000-0000-0000-000000000005' } },
+      { anchored: { ...anchor, row_hash: 'zz' } },
+      { anchored: { ...anchor, appended: 'true' } },
+    ]
+    for (const options of malformed) {
+      const { res, calls } = await handle(body({ anchor: true }), options)
+      expect(res.status).toBe(503)
+      expect(calls).toHaveLength(1)
+      expect(calls[0].url.endsWith('/rpc/sentinel_managed_audit_anchor_export')).toBe(true)
     }
   })
 

@@ -831,4 +831,27 @@ if [ "$withdrawal_trues" != "4" ] || [ "$withdrawal_rows" != "1" ] || [ "$withdr
   exit 1
 fi
 
+# Concurrent exact export-anchor calls serialize on the same organization
+# chain lock. One call appends the anchor; the others reconcile that same row
+# instead of duplicating evidence.
+anchor_before=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='anchor_export'")
+for i in 1 2 3 4 5 6; do
+  psql -qAt -c "set role sentinel_audit_exporter; with once as (select public.sentinel_managed_audit_anchor_export('$org') as a) select (a->>'appended')||'|'||(a->>'sequence')||'|'||(a->>'row_hash') from once"     | tail -1 >"$tmp/audit-anchor-$i" 2>"$tmp/audit-anchor-$i.err" &
+done
+wait
+if grep -h . "$tmp"/audit-anchor-{1,2,3,4,5,6}.err >/dev/null 2>&1; then
+  echo "managed audit-anchor race produced PostgreSQL errors" >&2
+  cat "$tmp"/audit-anchor-{1,2,3,4,5,6}.err >&2
+  exit 1
+fi
+anchor_appended=$(cat "$tmp"/audit-anchor-{1,2,3,4,5,6} 2>/dev/null | grep -c '^true|' || true)
+anchor_reconciled=$(cat "$tmp"/audit-anchor-{1,2,3,4,5,6} 2>/dev/null | grep -c '^false|' || true)
+anchor_identities=$(cat "$tmp"/audit-anchor-{1,2,3,4,5,6} 2>/dev/null | sed 's/^[^|]*|//' | sort -u | wc -l | tr -d ' ')
+anchor_after=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='anchor_export'")
+anchor_chain_broken=$(psql -qAtc "select count(*) from (select lag(row_hash) over (order by sequence) expected,previous_hash from public.sentinel_managed_audit_events where organization_id='$org') links where coalesce(expected,'') is distinct from coalesce(previous_hash,'')")
+if [ "$anchor_before" != "0" ] || [ "$anchor_appended" != "1" ] || [ "$anchor_reconciled" != "5" ] || [ "$anchor_identities" != "1" ] || [ "$anchor_after" != "1" ] || [ "$anchor_chain_broken" != "0" ]; then
+  echo "managed audit-anchor race failed: before $anchor_before, appended $anchor_appended, reconciled $anchor_reconciled, identities $anchor_identities, rows $anchor_after, broken $anchor_chain_broken" >&2
+  exit 1
+fi
+
 echo "MANAGED AUTHORITY RACE PASSED"

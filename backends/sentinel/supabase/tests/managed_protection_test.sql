@@ -117,8 +117,32 @@ select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
 select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
   from pg_proc p join pg_namespace n on n.oid=p.pronamespace
   where n.nspname='public' and has_function_privilege('sentinel_audit_exporter',p.oid,'execute')),
-  'sentinel_audit_export_rate_limit sentinel_managed_audit_service_export',
+  'sentinel_audit_export_rate_limit sentinel_managed_audit_anchor_export sentinel_managed_audit_service_export',
   'the audit exporter public API allowlist is exact');
+select pg_temp.eq((select string_agg(role||'='||count::text, ' ' order by role)
+  from (
+    select 'audit_exporter' as role, count(*) as count
+      from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+      where n.nspname='public' and has_function_privilege('sentinel_audit_exporter',p.oid,'execute')
+    union all
+    select 'command_verifier', count(*)
+      from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+      where n.nspname='public' and has_function_privilege('sentinel_command_verifier',p.oid,'execute')
+    union all
+    select 'dispatcher', count(*)
+      from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+      where n.nspname='public' and has_function_privilege('sentinel_dispatcher',p.oid,'execute')
+    union all
+    select 'enrollment_verifier', count(*)
+      from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+      where n.nspname='public' and has_function_privilege('sentinel_enrollment_verifier',p.oid,'execute')
+    union all
+    select 'receipt_verifier', count(*)
+      from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+      where n.nspname='public' and has_function_privilege('sentinel_receipt_verifier',p.oid,'execute')
+  ) counts),
+  'audit_exporter=3 command_verifier=3 dispatcher=4 enrollment_verifier=4 receipt_verifier=3',
+  'the internal public API allowlists count exact function signatures, including overloads');
 select pg_temp.eq(has_function_privilege('authenticated',
   'public.sentinel_managed_invite(uuid,uuid)','execute'), true, 'an authenticated admin may request an invitation');
 select pg_temp.eq(has_function_privilege('authenticated',
@@ -362,6 +386,30 @@ select pg_temp.eq(has_function_privilege('sentinel_audit_exporter',
 select pg_temp.eq(has_function_privilege('sentinel_audit_exporter',
   'public.sentinel_managed_audit_service_export(uuid,bigint,integer)','execute'), true,
   'the audit exporter can reach its narrow audit export boundary');
+select pg_temp.eq(has_function_privilege('sentinel_audit_exporter',
+  'public.sentinel_managed_audit_anchor_export(uuid)','execute'), true,
+  'the audit exporter can reach its completeness-anchor boundary');
+select pg_temp.eq(has_function_privilege('sentinel_audit_exporter',
+  'sentinel_private.sentinel_managed_audit_anchor_export(uuid)','execute'), true,
+  'the audit exporter can reach the wrapped completeness-anchor implementation');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_audit_anchor_export(uuid)','execute'), false,
+  'members cannot write audit completeness anchors');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_audit_anchor_export(uuid)','execute'), false,
+  'the broad service role cannot write audit completeness anchors');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_managed_audit_anchor_export(uuid)','execute'), false,
+  'the dispatcher cannot write audit completeness anchors');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_managed_audit_anchor_export(uuid)','execute'), false,
+  'the command verifier cannot write audit completeness anchors');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_managed_audit_anchor_export(uuid)','execute'), false,
+  'the receipt verifier cannot write audit completeness anchors');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_managed_audit_anchor_export(uuid)','execute'), false,
+  'the enrollment verifier cannot write audit completeness anchors');
 select pg_temp.eq(has_function_privilege('authenticated',
   'public.sentinel_managed_audit_service_export(uuid,bigint,integer)','execute'), false,
   'authenticated callers cannot use the machine audit export boundary');
@@ -3456,6 +3504,82 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_event
   where organization_id=:'maple'), 217,
   'audit export does not append or remove evidence');
 
+-- A completeness anchor is the only audit row the machine exporter may write.
+-- It is retry-safe while it is still the chain head; once newer evidence
+-- exists, another anchor is required so the new head is covered.
+set role sentinel_audit_exporter;
+select public.sentinel_managed_audit_anchor_export(:'maple') as audit_anchor_first \gset
+select public.sentinel_managed_audit_anchor_export(:'maple') as audit_anchor_retry \gset
+reset role;
+select pg_temp.eq((:'audit_anchor_first')::jsonb->>'anchor_version', '1',
+  'the audit anchor names its version');
+select pg_temp.eq((:'audit_anchor_first')::jsonb->>'organization_id', :'maple',
+  'the audit anchor is scoped to the requested tenant');
+select pg_temp.eq((:'audit_anchor_first')::jsonb->>'appended', 'true',
+  'the first audit anchor appends a chain row');
+select pg_temp.eq((:'audit_anchor_retry')::jsonb->>'appended', 'false',
+  'an exact audit-anchor retry does not duplicate the chain head');
+select pg_temp.eq((:'audit_anchor_retry')::jsonb->>'sequence',
+  (:'audit_anchor_first')::jsonb->>'sequence',
+  'an exact audit-anchor retry returns the original anchor sequence');
+select pg_temp.eq((:'audit_anchor_retry')::jsonb->>'row_hash',
+  (:'audit_anchor_first')::jsonb->>'row_hash',
+  'an exact audit-anchor retry returns the original anchor hash');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple'), 218,
+  'the retry-safe audit anchor appends exactly one row');
+select pg_temp.eq((select string_agg(key,' ' order by key)
+  from pg_catalog.jsonb_object_keys((:'audit_anchor_first')::jsonb) as keys(key)),
+  'anchor_version appended id organization_id row_hash sequence',
+  'the audit anchor result carries exactly its bounded transport fields');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple'
+    and sequence=((:'audit_anchor_first')::jsonb->>'sequence')::bigint
+    and command_id is null
+    and action='anchor_export'
+    and outcome='anchored'
+    and actor_role='sentinel_audit_exporter'
+    and detail=pg_catalog.jsonb_build_object(
+      'target_organization_id',:'maple','anchor_version',1)), 1,
+  'the audit anchor row is privacy-minimized machine evidence');
+select pg_temp.eq((select string_agg(key,' ' order by key)
+  from public.sentinel_managed_audit_events e,
+       lateral pg_catalog.jsonb_object_keys(e.detail) as keys(key)
+  where e.organization_id=:'maple'
+    and e.sequence=((:'audit_anchor_first')::jsonb->>'sequence')::bigint
+  group by e.sequence),
+  'anchor_version target_organization_id',
+  'the audit anchor detail contains no actor, secret, key or member identifier');
+select pg_temp.eq((select e.previous_hash=(select prior.row_hash
+    from public.sentinel_managed_audit_events prior
+   where prior.organization_id=:'maple' and prior.sequence<e.sequence
+   order by prior.sequence desc limit 1)
+  from public.sentinel_managed_audit_events e
+  where e.organization_id=:'maple'
+    and e.sequence=((:'audit_anchor_first')::jsonb->>'sequence')::bigint), true,
+  'the audit anchor links over every prior chain row');
+
+select sentinel_private.sentinel_managed_audit_append(
+  :'maple',null,'recheck_execution','refused','sentinel_dispatcher','{}'::jsonb);
+set role sentinel_audit_exporter;
+select public.sentinel_managed_audit_anchor_export(:'maple') as audit_anchor_newer \gset
+reset role;
+select pg_temp.eq((:'audit_anchor_newer')::jsonb->>'appended', 'true',
+  'newer evidence requires and receives another audit anchor');
+select pg_temp.eq((:'audit_anchor_newer')::jsonb->>'sequence' <> (:'audit_anchor_first')::jsonb->>'sequence',
+  true, 'the newer audit anchor is a new chain row');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple'), 220,
+  'the newer audit anchor appends one row after the intervening evidence');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events e
+  join public.sentinel_managed_audit_events prior
+    on prior.organization_id=e.organization_id and prior.sequence<e.sequence
+  where e.organization_id=:'maple'
+    and e.sequence=((:'audit_anchor_newer')::jsonb->>'sequence')::bigint
+    and prior.action='recheck_execution'
+    and e.previous_hash=prior.row_hash), 1,
+  'the newer audit anchor links through the intervening evidence');
+
 -- Audit evidence is intentionally independent of estate cascade deletion. The
 -- service exporter can still preserve the row after the organization row is
 -- gone; tenant access naturally ends with membership authority.
@@ -3479,3 +3603,26 @@ select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_orphan_page')::jsonb->'
   'audit evidence survives estate cascade deletion for independent service export');
 select pg_temp.eq(((:'audit_orphan_page')::jsonb->'rows'->0->>'previous_hash') is null, true,
   'the deleted-estate audit fixture starts its own hash chain');
+
+-- A malformed anchor-like head cannot suppress a valid completeness anchor.
+-- Direct fixture insertion is artificial strict-schema hardening; legitimate
+-- RPC callers cannot write audit rows directly.
+select sentinel_private.sentinel_managed_audit_append(
+  :'audit_orphan_org',null,'anchor_export','anchored','sentinel_audit_exporter','{}'::jsonb);
+set role sentinel_audit_exporter;
+select public.sentinel_managed_audit_anchor_export(:'audit_orphan_org') as audit_anchor_repair \gset
+select public.sentinel_managed_audit_anchor_export(:'audit_orphan_org') as audit_anchor_repair_retry \gset
+reset role;
+select pg_temp.eq((:'audit_anchor_repair')::jsonb->>'appended', 'true',
+  'a malformed anchor-like chain head is not accepted as completeness evidence');
+select pg_temp.eq((:'audit_anchor_repair_retry')::jsonb->>'appended', 'false',
+  'the repaired audit anchor is itself retry-safe');
+select pg_temp.eq((:'audit_anchor_repair_retry')::jsonb->>'row_hash',
+  (:'audit_anchor_repair')::jsonb->>'row_hash',
+  'the repaired audit-anchor retry returns the same row');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'audit_orphan_org'
+    and action='anchor_export'
+    and detail=pg_catalog.jsonb_build_object(
+      'target_organization_id',:'audit_orphan_org','anchor_version',1)), 1,
+  'the malformed anchor-like row is covered by exactly one valid anchor');

@@ -67,6 +67,7 @@
 \ir ../migrations/0055_erasure_authority_audit.sql
 \ir ../migrations/0056_audit_export_rate_limits.sql
 \ir ../migrations/0057_internal_role_hardening.sql
+\ir ../migrations/0058_audit_export_anchor.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin

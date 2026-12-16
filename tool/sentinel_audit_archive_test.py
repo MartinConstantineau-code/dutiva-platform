@@ -36,6 +36,30 @@ def make_row(sequence, previous_hash, *, detail_text=None):
     return row
 
 
+def make_anchor_row(sequence, previous_hash):
+    detail = {"anchor_version": 1, "target_organization_id": ORG}
+    row = {
+        "sequence": sequence,
+        "id": f"00000000-0000-0000-0000-{sequence:012d}",
+        "organization_id": ORG,
+        "command_id": None,
+        "action": "anchor_export",
+        "outcome": "anchored",
+        "actor_role": "sentinel_audit_exporter",
+        "detail": detail,
+        "detail_text": json.dumps(detail, separators=(", ", ": ")),
+        "created_at_epoch_microseconds": 1_700_000_000_000_000 + sequence,
+        "previous_hash": previous_hash,
+        "row_hash": "",
+    }
+    row["row_hash"] = hashlib.sha256(canonical_row(row).encode("utf-8")).hexdigest()
+    return row
+
+
+def is_anchor(row):
+    return row["action"] == "anchor_export"
+
+
 def make_rows(count, *, bad_link=False):
     rows = []
     previous = None
@@ -91,6 +115,10 @@ class ExportHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b'{"error":"forbidden"}')
             return
+        if body.get("anchor") is True and getattr(self.server, "auto_anchor", True):
+            rows = self.server.rows
+            if not rows or not is_anchor(rows[-1]):
+                rows.append(make_anchor_row(len(rows) + 1, rows[-1]["row_hash"] if rows else None))
         after = body.get("after_sequence", 0)
         limit = body.get("limit", 100)
         raw = page_bytes(self.server.rows, after, limit)
@@ -104,12 +132,14 @@ class ExportHandler(BaseHTTPRequestHandler):
 
 
 class ExportServer:
-    def __init__(self, rows):
-        self.rows = list(rows)
+    def __init__(self, rows, *, auto_anchor=True):
+        self.rows = rows
+        self.auto_anchor = auto_anchor
         self.requests = []
         self.replace_first_page = None
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), ExportHandler)
         self.httpd.rows = self.rows
+        self.httpd.auto_anchor = auto_anchor
         self.httpd.requests = self.requests
         self.httpd.replace_first_page = None
         self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
@@ -147,22 +177,28 @@ class ArchiveTests(unittest.TestCase):
         server = ExportServer(rows)
         self.addCleanup(server.close)
         first = self.run_archive(server, limit=2)
-        self.assertEqual(first["next_after_sequence"], 4)
-        self.assertEqual(first["pages_written"], 2)
-        self.assertEqual(first["rows_written"], 4)
+        self.assertEqual(first["next_after_sequence"], 5)
+        self.assertEqual(first["pages_written"], 3)
+        self.assertEqual(first["rows_written"], 5)
         self.assertTrue(first["server_reported_end"])
-        self.assertEqual(len(self.archived_page_bytes()), 2)
+        self.assertTrue(first["completeness_anchored"])
+        self.assertEqual(first["completeness_anchor_sequence"], 5)
+        self.assertEqual(first["completeness_anchor_hash"], rows[-1]["row_hash"])
+        self.assertEqual(len(self.archived_page_bytes()), 3)
+        self.assertTrue(server.requests[0]["anchor"])
+        self.assertFalse(server.requests[1]["anchor"])
 
-        rows.append(make_row(5, rows[-1]["row_hash"]))
+        rows.append(make_row(len(rows) + 1, rows[-1]["row_hash"]))
         server.rows[:] = rows
         second = self.run_archive(server, limit=2)
-        self.assertEqual(second["next_after_sequence"], 5)
+        self.assertEqual(second["next_after_sequence"], 7)
         self.assertEqual(second["pages_written"], 1)
-        self.assertEqual(second["rows_written"], 1)
+        self.assertEqual(second["rows_written"], 2)
+        self.assertEqual(second["completeness_anchor_sequence"], 7)
 
         before = self.archived_page_bytes()
         third = self.run_archive(server, limit=2)
-        self.assertEqual(third["next_after_sequence"], 5)
+        self.assertEqual(third["next_after_sequence"], 7)
         self.assertEqual(third["pages_written"], 0)
         self.assertEqual(third["rows_written"], 0)
         self.assertEqual(self.archived_page_bytes(), before)
@@ -170,7 +206,7 @@ class ArchiveTests(unittest.TestCase):
         pages = [json.loads(raw) for raw in self.archived_page_bytes()]
         organization, rows_verified, terminal = verify_pages(pages)
         self.assertEqual(organization, ORG)
-        self.assertEqual(rows_verified, 5)
+        self.assertEqual(rows_verified, 7)
         self.assertEqual(terminal, rows[-1]["row_hash"])
         for path in (self.root / ORG / "pages").glob("*.json"):
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
@@ -189,8 +225,9 @@ class ArchiveTests(unittest.TestCase):
         self.addCleanup(server.close)
         result = self.run_archive(server, limit=2)
         self.assertEqual(result["pages_adopted"], 1)
-        self.assertEqual(result["pages_written"], 0)
-        self.assertEqual(result["next_after_sequence"], 2)
+        self.assertEqual(result["pages_written"], 1)
+        self.assertEqual(result["next_after_sequence"], 3)
+        self.assertEqual(result["completeness_anchor_sequence"], 3)
         self.assertFalse(interrupted.exists())
         state = json.loads((self.root / ORG / "state.json").read_text())
         self.assertEqual(state["terminal_hash"], rows[-1]["row_hash"])
@@ -223,7 +260,7 @@ class ArchiveTests(unittest.TestCase):
             self.run_archive(server, limit=10)
         self.assertEqual(self.archived_page_bytes(), before)
         state = json.loads((self.root / ORG / "state.json").read_text())
-        self.assertEqual(state["next_after_sequence"], 1)
+        self.assertEqual(state["next_after_sequence"], 2)
 
     def test_refusals_and_transport_rules_fail_closed(self):
         with self.assertRaisesRegex(archive.ArchiveError, "HTTPS"):
@@ -269,8 +306,67 @@ class ArchiveTests(unittest.TestCase):
         state = json.loads((self.root / ORG / "state.json").read_text())
         self.assertEqual(state["next_after_sequence"], 1)
         result = self.run_archive(server, limit=1, max_pages=10)
-        self.assertEqual(result["next_after_sequence"], 3)
-        self.assertEqual(len(self.archived_page_bytes()), 3)
+        self.assertEqual(result["next_after_sequence"], 4)
+        self.assertEqual(result["completeness_anchor_sequence"], 4)
+        self.assertEqual(len(self.archived_page_bytes()), 4)
+
+    def test_completion_without_a_verified_anchor_fails_closed(self):
+        server = ExportServer(make_rows(1), auto_anchor=False)
+        self.addCleanup(server.close)
+        with self.assertRaisesRegex(archive.ArchiveError, "current verified completeness anchor"):
+            self.run_archive(server, limit=10)
+        state = json.loads((self.root / ORG / "state.json").read_text())
+        self.assertEqual(state["next_after_sequence"], 1)
+        self.assertIsNone(state["completeness_anchor_sequence"])
+
+        server.httpd.auto_anchor = True
+        recovered = self.run_archive(server, limit=10)
+        self.assertEqual(recovered["next_after_sequence"], 2)
+        self.assertEqual(recovered["completeness_anchor_sequence"], 2)
+        self.assertTrue(recovered["completeness_anchored"])
+
+    def test_stale_anchor_does_not_cover_new_tail_rows(self):
+        rows = make_rows(1)
+        server = ExportServer(rows)
+        self.addCleanup(server.close)
+        first = self.run_archive(server, limit=10)
+        self.assertEqual(first["completeness_anchor_sequence"], 2)
+
+        rows.append(make_row(len(rows) + 1, rows[-1]["row_hash"]))
+        server.httpd.auto_anchor = False
+        with self.assertRaisesRegex(archive.ArchiveError, "current verified completeness anchor"):
+            self.run_archive(server, limit=10)
+        state = json.loads((self.root / ORG / "state.json").read_text())
+        self.assertEqual(state["next_after_sequence"], 3)
+        self.assertEqual(state["completeness_anchor_sequence"], 2)
+
+        server.httpd.auto_anchor = True
+        recovered = self.run_archive(server, limit=10)
+        self.assertEqual(recovered["next_after_sequence"], 4)
+        self.assertEqual(recovered["completeness_anchor_sequence"], 4)
+        self.assertEqual(recovered["terminal_hash"], rows[-1]["row_hash"])
+
+    def test_version_one_state_recovers_anchor_metadata_from_durable_pages(self):
+        server = ExportServer(make_rows(1))
+        self.addCleanup(server.close)
+        first = self.run_archive(server, limit=10)
+        self.assertEqual(first["completeness_anchor_sequence"], 2)
+        state_path = self.root / ORG / "state.json"
+        state = json.loads(state_path.read_text())
+        v1 = {
+            "state_version": 1,
+            "organization_id": state["organization_id"],
+            "next_after_sequence": state["next_after_sequence"],
+            "terminal_hash": state["terminal_hash"],
+            "rows_archived": state["rows_archived"],
+        }
+        state_path.write_text(json.dumps(v1), encoding="utf-8")
+
+        second = self.run_archive(server, limit=10)
+        self.assertEqual(second["completeness_anchor_sequence"], 2)
+        upgraded = json.loads(state_path.read_text())
+        self.assertEqual(upgraded["state_version"], 2)
+        self.assertEqual(upgraded["completeness_anchor_sequence"], 2)
 
     def test_overlapping_archiver_fails_closed(self):
         server = ExportServer(make_rows(1))
