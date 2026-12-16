@@ -62,6 +62,40 @@ export function overTextCap(text: string, chars = 2000): boolean {
   return !textWithinCap(text, chars)
 }
 
+/** Hard outer transport bound for one dictated phrase. It is not the
+    product's recording-length policy; it keeps a member-controlled body
+    bounded before the edge function copies it into memory. At 48 kHz,
+    16-bit mono it still covers more than four minutes of audio. */
+export const TRANSCRIPTION_AUDIO_LIMIT = 25 * 1024 * 1024
+
+async function readAudioAtMost(req: Request, max: number): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (!req.body) return new Uint8Array(new ArrayBuffer(0))
+  const reader = req.body.getReader()
+  const chunks: Uint8Array<ArrayBuffer>[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > max) {
+      await reader.cancel().catch(() => {})
+      return null
+    }
+    chunks.push(value)
+  }
+  const out = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    out.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return out
+}
+
+function audioTooLarge() {
+  return json({ error: 'audio_too_large' }, 413)
+}
+
 function permitRefusal() {
   return json({ error: 'voice_permit_refused' }, 403)
 }
@@ -128,12 +162,17 @@ export async function handleVoiceRequest(req: Request, deps: VoiceDeps): Promise
   if (action === 'transcribe') {
     if (!STT_URL || !STT_KEY) return json({ error: 'cloud_off' }, 503)
     const lang = url.searchParams.get('lang') === 'fr' ? 'fr' : 'en'
-    const audio = await req.arrayBuffer()
-    if (!audio.byteLength) return json({ error: 'empty audio' }, 400)
+    const declared = req.headers.get('content-length')
+    if (declared !== null && /^\d+$/.test(declared) && Number(declared) > TRANSCRIPTION_AUDIO_LIMIT) {
+      return audioTooLarge()
+    }
+    const bytes = await readAudioAtMost(req, TRANSCRIPTION_AUDIO_LIMIT)
+    if (bytes === null) return audioTooLarge()
+    if (!bytes.byteLength) return json({ error: 'empty audio' }, 400)
     const ct = req.headers.get('content-type') ?? ''
     const ext = ct.includes('wav') ? 'wav' : ct.includes('mp4') ? 'mp4' : 'webm'
     const form = new FormData()
-    form.set('file', new File([audio], `clip.${ext}`, { type: ct || undefined }))
+    form.set('file', new File([bytes], `clip.${ext}`, { type: ct || undefined }))
     form.set('model', STT_MODEL)
     form.set('language', lang)
     const res = await fetch(`${STT_URL}/audio/transcriptions`, {

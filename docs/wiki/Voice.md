@@ -27,6 +27,13 @@ The core decides, and every app asks it (`voice_listen_route`;
 | `platform` | The platform's own recognizer, which may send audio to Google or Apple: only when the member has said yes to "Let Mira use services outside Canada" (`cloud_ai_consent`). |
 | none | No mic is shown anywhere. |
 
+A `server` transcription body has a hard 25 MiB transport ceiling,
+checked from `content-length` when present and again while streaming so
+a missing or false length cannot bypass it. Larger input is refused with
+413 `audio_too_large` before any upstream call. That ceiling is an
+edge-function memory/cost boundary, not the product's recording-length
+policy; a dictated phrase is far shorter.
+
 Speaking follows [ADR-0004](../adr/0004-voice-sources.md) (proposed).
 Wellness reports facts for the call's language (`SpeakFacts`, built in
 `Speech`: the recorded pack's voice when the pack has the language, the

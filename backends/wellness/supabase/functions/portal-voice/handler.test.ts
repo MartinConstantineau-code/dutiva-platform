@@ -8,7 +8,7 @@
  */
 import { describe, it } from 'jsr:@std/testing/bdd'
 import { expect } from 'jsr:@std/expect'
-import { handleVoiceRequest } from './handler.ts'
+import { handleVoiceRequest, TRANSCRIPTION_AUDIO_LIMIT } from './handler.ts'
 import type { VoiceDeps } from './handler.ts'
 import type { VoiceEngine } from './speech/engine.ts'
 import { testEngine } from './speech/testEngine.ts'
@@ -159,6 +159,118 @@ describe('the stream itself', () => {
     }
     await lines(await speak({ text: 'One. Two.', format: 'parts' }, deps({ engineFor: () => spy })))
     expect(seen).toEqual(['One.', 'Two.'])
+  })
+})
+
+describe('transcription input is bounded before the upstream', () => {
+  const transcribeDeps = (sttUrl = 'https://stt.example') =>
+    deps({}, { MIRA_STT_URL: sttUrl, MIRA_STT_KEY: 'k' })
+
+  const transcribe = (body: BodyInit | ReadableStream<Uint8Array>, headers: Record<string, string> = {}) =>
+    new Request('https://fn.local/?action=transcribe&lang=en', {
+      method: 'POST',
+      headers: {
+        authorization: 'Bearer good',
+        'content-type': 'audio/webm',
+        ...headers,
+      },
+      body,
+      duplex: 'half',
+    } as RequestInit)
+
+  async function withUpstream<T>(run: () => Promise<T>): Promise<{ result: T; upstream: number }> {
+    const original = globalThis.fetch
+    let upstream = 0
+    globalThis.fetch = ((_input: RequestInfo | URL, _init?: RequestInit) => {
+      upstream += 1
+      return Promise.resolve(new Response(JSON.stringify({ text: 'x' }), { status: 200 }))
+    }) as typeof fetch
+    try {
+      return { result: await run(), upstream }
+    } finally {
+      globalThis.fetch = original
+    }
+  }
+
+  it('a declared over-limit body is refused before any upstream call', async () => {
+    const { result: res, upstream } = await withUpstream(() =>
+      handleVoiceRequest(
+        transcribe('tiny', { 'content-length': String(TRANSCRIPTION_AUDIO_LIMIT + 1) }),
+        transcribeDeps(),
+      )
+    )
+    expect(res.status).toBe(413)
+    expect(await res.json()).toEqual({ error: 'audio_too_large' })
+    expect(upstream).toBe(0)
+  })
+
+  const mibStream = (count: number) => {
+    const mib = new Uint8Array(1024 * 1024)
+    return new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (let i = 0; i < count; i++) controller.enqueue(mib)
+        controller.close()
+      },
+    })
+  }
+
+  it('the declared ceiling is not rejected early', async () => {
+    const { result: res, upstream } = await withUpstream(() =>
+      handleVoiceRequest(
+        transcribe('tiny', { 'content-length': String(TRANSCRIPTION_AUDIO_LIMIT) }),
+        transcribeDeps(),
+      )
+    )
+    expect(res.status).toBe(200)
+    expect(upstream).toBe(1)
+  })
+
+  it('an actual body at the ceiling can still transcribe', async () => {
+    const { result: res, upstream } = await withUpstream(() =>
+      handleVoiceRequest(transcribe(mibStream(25)), transcribeDeps())
+    )
+    expect(res.status).toBe(200)
+    expect(upstream).toBe(1)
+  })
+
+  it('a lying or absent length cannot stream past the same cap', async () => {
+    const lengths: Record<string, string>[] = [{}, { 'content-length': '4' }]
+    for (const headers of lengths) {
+      const { result: res, upstream } = await withUpstream(() =>
+        handleVoiceRequest(transcribe(mibStream(26), headers), transcribeDeps())
+      )
+      expect(res.status).toBe(413)
+      expect(await res.json()).toEqual({ error: 'audio_too_large' })
+      expect(upstream).toBe(0)
+    }
+  })
+
+  it('a real loopback HTTP request over the cap never reaches the upstream', async () => {
+    let upstreamHits = 0
+    const upstreamServer = Deno.serve({ hostname: '127.0.0.1', port: 0 }, () => {
+      upstreamHits += 1
+      return Response.json({ text: 'x' })
+    })
+    const upstreamPort = upstreamServer.addr.transport === 'tcp' ? upstreamServer.addr.port : 0
+    const voiceServer = Deno.serve(
+      { hostname: '127.0.0.1', port: 0 },
+      (request) => handleVoiceRequest(request, transcribeDeps(`http://127.0.0.1:${upstreamPort}`)),
+    )
+    const voicePort = voiceServer.addr.transport === 'tcp' ? voiceServer.addr.port : 0
+    try {
+      const res = await fetch(`http://127.0.0.1:${voicePort}/?action=transcribe&lang=en`, {
+        method: 'POST',
+        headers: { authorization: 'Bearer good', 'content-type': 'audio/webm' },
+        body: mibStream(26),
+        duplex: 'half',
+      } as RequestInit)
+      expect(res.status).toBe(413)
+      expect(await res.json()).toEqual({ error: 'audio_too_large' })
+      expect(upstreamHits).toBe(0)
+    } finally {
+      await voiceServer.shutdown()
+      await upstreamServer.shutdown()
+    }
   })
 })
 

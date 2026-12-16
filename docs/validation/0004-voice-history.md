@@ -719,3 +719,30 @@ This proves browser capability reporting and Web Audio queue/callback behaviour
 with silence-level PCM. It does not prove audible output, microphone capture,
 real speech-model execution, browser voices, Firefox/WebKit/mobile-browser
 compatibility, or production deployment.
+
+## Security repair (2026-12-16): server transcription input is bounded
+
+`portal-voice`'s transcription route previously read the member-controlled
+request body with `arrayBuffer()` before any size boundary. A disposable
+handler reproduction sent a tiny body with `content-length` one byte over 25
+MiB and observed `status=200` with one upstream transcription call, proving a
+large or falsely declared body could be copied into edge-function memory and
+forwarded before refusal.
+
+The route now enforces a hard 25 MiB transport ceiling twice: from a numeric
+`content-length` when present, and again while streaming so a missing or false
+length cannot bypass it. Over-limit input returns 413 `audio_too_large` before
+any upstream call. This is not a recording-duration policy; it is an outer
+memory/cost boundary. At 48 kHz, 16-bit mono it still covers more than four
+minutes of audio, far beyond the short dictated phrases the member client sends.
+
+Regression evidence: the same reproduction now returns
+`{"status":413,"upstream":0,"body":"{\"error\":\"audio_too_large\"}"}`.
+Focused Wellness Deno evidence passes `portal-voice` 5/5 suites (16 steps),
+including declared-over-limit refusal, boundary acceptance, and a streamed
+26 MiB body both without a content length and with a false small one, plus a
+real loopback HTTP request whose 26 MiB stream never reached the upstream
+fixture. The full Wellness backend Deno suite passes 32/32 suites (46 steps),
+and every Wellness edge entrypoint type-checks through the canonical
+`wellness-deno` contract. This does not activate a hosted speech provider and
+does not prove upstream/provider production integration.
