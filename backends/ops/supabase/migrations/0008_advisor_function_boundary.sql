@@ -7,8 +7,6 @@
    private implementation. The public wrappers preserve the intentional RPC API
    while the privileged bodies are no longer directly exposed through PostgREST. */
 
-begin;
-
 alter function public.can_delete_module(p_org uuid, p_module text) set schema ops_private;
 
 create or replace function public.can_delete_module(p_org uuid, p_module text)
@@ -510,5 +508,3 @@ revoke all on function public.ops_update_org(p_org uuid, p_name text, p_legal_na
 grant execute on function public.ops_update_org(p_org uuid, p_name text, p_legal_name text, p_country text, p_default_locale text) to authenticated, service_role;
 
 grant usage on schema ops_private to authenticated, service_role;
-
-commit;

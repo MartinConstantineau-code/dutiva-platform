@@ -2,7 +2,6 @@
 -- write carries the server revision it was based on; a stale base is a
 -- conflict, never silent last-arrival overwrite. New clients use one atomic
 -- operation-identified RPC so a lost response can retry exactly.
-begin;
 
 create sequence if not exists public.press_sync_revision_seq;
 
@@ -26,7 +25,6 @@ end;
 $$;
 
 revoke execute on function public.press_row_sync_guard() from public, anon, authenticated;
-
 
 -- ---------- revisions and stale whole-row protection -----------------------
 do $$
@@ -260,5 +258,3 @@ grant execute on function public.press_row_sync_write(uuid, text, uuid, uuid, bi
 
 comment on function public.press_row_sync_write(uuid, text, uuid, uuid, bigint, jsonb, boolean) is
   'Atomic operation-identified compare-and-write admission for mutable Press desk rows.';
-
-commit;

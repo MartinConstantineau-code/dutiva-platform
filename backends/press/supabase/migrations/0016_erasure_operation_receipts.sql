@@ -1,5 +1,4 @@
 -- Durable operation receipts for Press erasure retries after lost responses.
-begin;
 
 drop function if exists public.press_erase_account(uuid, text);
 
@@ -186,5 +185,3 @@ grant execute on function public.press_erase_account(uuid, text, uuid) to servic
 
 comment on function public.press_erase_account(uuid, text, uuid) is
   'Atomic Press erasure with an operation receipt: serialized ownership admission, member rows and the auth user in one transaction, with exact attachment keys preserved for storage cleanup.';
-
-commit;

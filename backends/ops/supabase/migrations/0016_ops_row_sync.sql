@@ -9,8 +9,6 @@
    lifecycle triggers, and records an exact replay receipt. A deleted key is
    tombstoned so a later insert cannot resurrect it as a new row. */
 
-begin;
-
 create schema if not exists ops_private;
 revoke all on schema ops_private from public, anon;
 grant usage on schema ops_private to authenticated, service_role;
@@ -69,7 +67,6 @@ begin
   return new;
 end;
 $$;
-
 
 do $$
 declare
@@ -516,5 +513,3 @@ revoke all on function public.ops_row_sync_guard() from public, anon, authentica
 
 comment on function public.ops_row_sync_write(uuid, text, uuid, uuid, bigint, text, jsonb) is
   'Admits one collaborative Ops row insert, update or delete by exact server revision and durable operation receipt.';
-
-commit;

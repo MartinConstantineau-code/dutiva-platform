@@ -39,6 +39,15 @@ functions without that requirement stay on the gateway JWT path.
 the reviewed inventory. Source configuration is not evidence that production
 has been redeployed.
 
+Migration files do not open, commit, roll back or savepoint their own outer
+transaction: the migration runner owns that boundary, and an embedded `COMMIT`
+would make a runner failure look applied while leaving partial schema or data
+changes. Press, Ops and Sentinel are covered by migration-contract regressions;
+other ledgers still need the same cleanup before their boundary is claimed.
+The contract also rejects statements that cannot run inside the runner's
+transaction, such as concurrent indexes, `VACUUM` and database-level role or
+system operations.
+
 Each product's people live only in its own project. There is no shared
 account, and nothing queries, replicates or keys across projects
 ([ADR-0002](../adr/0002-identity-and-cross-domain-memory.md), accepted).

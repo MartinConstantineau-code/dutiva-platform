@@ -1,24 +1,10 @@
-import re
 import unittest
 from pathlib import Path
 
+from migration_contract import PIPELINE_INCOMPATIBLE, TRANSACTION_CONTROL
+
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATIONS = ROOT / "backends" / "sentinel" / "supabase" / "migrations"
-
-TRANSACTION_CONTROL = re.compile(
-    r"^\s*(?:begin(?:\s+(?:transaction|work))?\s*;|"
-    r"commit(?:\s+(?:transaction|work))?\s*;|"
-    r"rollback(?:\s+(?:transaction|work))?(?:\s+to(?:\s+savepoint)?\s+\w+)?\s*;|"
-    r"savepoint\s+\w+\s*;|release(?:\s+savepoint)?\s+\w+\s*;|"
-    r"start\s+transaction\s*;|end\s+transaction\s*;|abort\s*;)",
-    re.IGNORECASE,
-)
-PIPELINE_INCOMPATIBLE = re.compile(
-    r"\b(?:create\s+(?:unique\s+)?index\s+concurrently|drop\s+index\s+concurrently|"
-    r"reindex\s+(?:database|table|index)\s+concurrently|vacuum\b|alter\s+system\b|"
-    r"cluster\b|create\s+database\b|drop\s+database\b)",
-    re.IGNORECASE,
-)
 
 
 class SentinelMigrationContractTest(unittest.TestCase):

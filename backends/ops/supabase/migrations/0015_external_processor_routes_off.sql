@@ -5,8 +5,6 @@
 -- `custom`, is treated as external here because a first-party deployment
 -- already has the explicit `self_hosted` classification.
 
-begin;
-
 update public.ai_model_routes r
    set status = 'inactive'
   from public.ai_model_providers p
@@ -57,5 +55,3 @@ create constraint trigger ops_ai_providers_external_guard
 
 comment on function public.ops_guard_external_ai_routes() is
   'Fail closed: active external-processor model routes are impossible while member/organization processor consent is undefined.';
-
-commit;

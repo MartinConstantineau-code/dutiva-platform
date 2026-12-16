@@ -11,8 +11,6 @@
 -- tenancy boundary. Existing legacy rows are deliberately not rewritten or
 -- deleted: account erasure already records their exact keys for cleanup.
 
-begin;
-
 create or replace function press_private.press_chat_attachment_key_guard()
 returns trigger
 language plpgsql
@@ -44,5 +42,3 @@ create policy "A member reads their attachments" on public.press_chat_attachment
 
 comment on table public.press_chat_attachments is
   'Legacy/server-written Press attachment metadata. Members may read their rows but cannot write them; future storage keys are scoped to organization/user/attachment so account-erasure cleanup cannot name another tenant''s object.';
-
-commit;

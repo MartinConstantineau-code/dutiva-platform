@@ -1,5 +1,4 @@
 -- Durable operation receipts for Ops erasure retries after lost responses.
-begin;
 
 drop function if exists public.ops_erase_account(uuid, text);
 
@@ -247,5 +246,3 @@ grant execute on function public.ops_erase_account(uuid, text, uuid) to service_
 
 comment on function public.ops_erase_account(uuid, text, uuid) is
   'Atomic Ops erasure with an operation receipt: ownership admission, organization closure, member rows and the auth user in one transaction, with exact attachment keys preserved for storage cleanup.';
-
-commit;

@@ -9,8 +9,6 @@
    proposal; the proposal executor still decides whether a recovered row is the
    same operation. */
 
-begin;
-
 alter table public.helm_proposals
   add column if not exists execution_id uuid;
 
@@ -149,5 +147,3 @@ revoke all on function public.ops_start_workflow(uuid, text, uuid, uuid) from pu
 revoke all on function public.ops_start_workflow(uuid, text, uuid, uuid) from anon;
 grant execute on function public.ops_start_workflow(uuid, text, uuid, uuid)
   to authenticated, service_role;
-
-commit;

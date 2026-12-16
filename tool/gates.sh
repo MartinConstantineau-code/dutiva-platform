@@ -78,6 +78,8 @@ if $dart; then
   run python3 tool/test_acceptance_index.py
   run python3 tool/backend_edge_config_test.py
   run python3 tool/sentinel_config_test.py
+  run python3 tool/press_ops_migration_contract_test.py
+  run python3 tool/sentinel_migration_contract_test.py
   run dart run tool/check_assistant.dart
   run dart run tool/check_wording.dart
   run dart run tool/gen_tokens.dart --check

@@ -168,6 +168,8 @@ flutter analyze && flutter test   # per app/package
 dart run tool/check_docs.dart     # from the repo root
 python3 tool/backend_edge_config_test.py   # reviewed public/in-band edge deployment auth boundaries
 python3 tool/sentinel_config_test.py   # Sentinel managed/probe in-band deployment auth boundaries
+python3 tool/press_ops_migration_contract_test.py   # Press/Ops migration runner transaction boundary
+python3 tool/sentinel_migration_contract_test.py   # Sentinel migration runner transaction boundary
 dart run tool/check_assistant.dart
 dart run tool/gen_tokens.dart --check
 dart run tool/gen_mira.dart --check   # Mira's generated art (packages/dutiva_mira)
