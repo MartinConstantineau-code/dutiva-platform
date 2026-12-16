@@ -187,6 +187,7 @@ abstract final class InvestTally {
     'rule_tune': Msg('Rule change', 'Ajustement'),
     'thesis': Msg('Why I own it', 'Pourquoi je le détiens'),
     'goal': Msg('Goal', 'Objectif'),
+    'idea': Msg('Research idea', 'Idée de recherche'), // [FR self-authored]
     'scan': Msg('Topic', 'Sujet suivi'),
     'swot': Msg('Strengths & risks', 'Forces et risques'),
     'profile': Msg('Profile', 'Profil'),

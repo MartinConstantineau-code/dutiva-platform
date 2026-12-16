@@ -111,6 +111,8 @@ void main() {
     await pumpApp(tester, core: core);
     await openTally(tester);
     await tap(tester, find.byKey(const ValueKey('tally-inbox')));
+    expect(find.text('Research idea'), findsOneWidget);
+    expect(find.text('idea'), findsNothing);
     expect(find.text('Backlog and power demand support the research case.'), findsOneWidget);
     expect(find.text('Backlog conversion slows.'), findsOneWidget);
     expect(find.text('Company backlog update'), findsOneWidget);
@@ -312,6 +314,7 @@ void main() {
     await pumpApp(tester, core: core, language: 'fr', theme: ThemeMode.dark);
     await openTally(tester, french: true);
     await tap(tester, find.byKey(const ValueKey('tally-inbox')));
+    expect(find.text('Idée de recherche'), findsOneWidget);
     expect(find.text(InvestExpectations.market.fr), findsOneWidget);
     expect(find.text(InvestExpectations.implied.fr), findsOneWidget);
     expect(find.text(InvestExpectations.evidenceInputs.fr), findsOneWidget);

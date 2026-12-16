@@ -79,8 +79,8 @@ export interface EquityExpectations {
   revenueGrowthTTMPct: number | null;
   earningsGrowthTTMPct: number | null;
   freeCashflowMarginPct: number | null;
-  /** Per-share book value in listing currency, price/book ratio, share count,
-      and the fiscal date attached to that book value when Yahoo supplies them. */
+  /** Per-share book value in listing currency, price/book ratio, and the fiscal
+      date attached to that book value when Yahoo supplies them. */
   bookValuePerShare: number | null;
   priceToBook: number | null;
   bookValueAsOf: string | null;
