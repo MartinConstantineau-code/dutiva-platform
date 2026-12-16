@@ -227,7 +227,8 @@ Map<String, String> workerHeaders() => {
 
 /// The model store's policy (ADR-0030): no page behaviour, no fetch out
 /// (the files arrive from the apps themselves), and only dutiva.ca may
-/// frame it. `same-site` answers the apps' `require-corp` embedding.
+/// frame it. `same-site` and the frame's own `require-corp` answer the
+/// apps' isolated embedding requirements.
 Map<String, String> modelHeaders({required bool page}) {
   return {
     'Content-Security-Policy':
@@ -235,6 +236,9 @@ Map<String, String> modelHeaders({required bool page}) {
         "script-src 'self'; style-src 'self' 'unsafe-inline'; "
         "frame-ancestors 'self' https://*.dutiva.ca https://dutiva.ca",
     'Cross-Origin-Resource-Policy': 'same-site',
+    // A COEP-isolated app may embed this cross-origin frame only when the
+    // frame's own response is isolated too; CORP alone is not enough.
+    'Cross-Origin-Embedder-Policy': 'require-corp',
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
@@ -294,6 +298,34 @@ void validateModelFramePolicies(List<String> appNames, List<Map<String, Object>>
     }
     if (policies == 0) fail("$app has no /app Content-Security-Policy");
   }
+}
+
+/// The model store's own frame must be embeddable by the isolated app
+/// pages: frame ancestors permit the product hosts, CORP marks it
+/// same-site, and COEP isolates the frame itself.
+void validateModelStorePolicy(List<Map<String, Object>> rules) {
+  var policies = 0;
+  for (final rule in rules) {
+    final conditions = (rule['has'] as List?) ?? const [];
+    final onStore = conditions.any((c) => c is Map && c['value'] == host(modelHost));
+    if (!onStore || !const {'/', '/(.*)'}.contains(rule['source'])) continue;
+    final byKey = <Object?, Object?>{
+      for (final header in (rule['headers'] as List?) ?? const [])
+        if (header is Map) header['key']: header['value'],
+    };
+    final csp = byKey['Content-Security-Policy'] as String? ?? '';
+    policies += 1;
+    if (!csp.contains('frame-ancestors') || !csp.contains('https://*.dutiva.ca')) {
+      fail("the model store policy does not allow Dutiva's app frames");
+    }
+    if (byKey['Cross-Origin-Resource-Policy'] != 'same-site') {
+      fail('the model store policy is not same-site embeddable');
+    }
+    if (byKey['Cross-Origin-Embedder-Policy'] != 'require-corp') {
+      fail('the model store frame is not isolated for embedding apps');
+    }
+  }
+  if (policies < 2) fail('the model store does not have both page and file policies');
 }
 
 void main(List<String> args) {
@@ -479,6 +511,7 @@ void main(List<String> args) {
     {'source': '/', ...onHost(modelHost), 'headers': hdrs(modelHeaders(page: true))},
   ];
   validateModelFramePolicies([...present, ...hostedPresent], headers);
+  validateModelStorePolicy(headers);
 
   final rewrites = <Map<String, Object>>[
     // The model store's host: its files under the private prefix.

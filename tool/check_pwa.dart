@@ -22,7 +22,9 @@
 //   keeps the app's own files, takes a share in a POST, and never touches
 //   another origin;
 // - a model on this device: `web/device_ai.js`, where an app has it, is
-//   the dutiva_device_ai package's own (ADR-0018);
+//   the dutiva_device_ai package's own (ADR-0018), and opens the shared
+//   store's clean `/frame` address in deployment while keeping the file
+//   address for a laptop's static test server;
 // - the images: each manifest icon and `favicon.png` is a real PNG (the
 //   8-byte signature, then an IHDR), each icon at the size the manifest
 //   states; and every PNG staged in git, in any app or package, starts
@@ -155,6 +157,15 @@ void _must(bool ok, String app, String what) {
 String _read(String path) => File(path).readAsStringSync();
 
 Future<void> main() async {
+  final sharedDeviceAi = _read('packages/dutiva_device_ai/web/device_ai.js');
+  _must(
+    sharedDeviceAi.contains('modelsFramePath()') &&
+        sharedDeviceAi.contains("return '/frame';") &&
+        sharedDeviceAi.contains("return '/frame.html';") &&
+        sharedDeviceAi.contains('modelsOrigin() + modelsFramePath()'),
+    'dutiva_device_ai',
+    'the shared model frame does not distinguish the deployed clean address from a local file',
+  );
   for (final MapEntry(key: app, value: token) in _apps.entries) {
     final web = 'apps/$app/web';
     if (!Directory(web).existsSync()) {

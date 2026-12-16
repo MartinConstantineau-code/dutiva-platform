@@ -334,11 +334,17 @@ On **the web** the store is one origin, `models.dutiva.ca`
 (`deploy/models/`, staged under `/_models` by `tool/deploy_web.sh` and
 routed by `deploy/vercel.dart`): a static site that keeps the files in
 its own OPFS (`models/<sha256>` + `manifest.json`) and answers only
-`*.dutiva.ca` pages, which may frame it (`frame-ancestors`; `same-site`
-answers the apps' `require-corp`). Each app page's own policy also names
-the store in `frame-src`; deployment generation and the live smoke refuse
-a policy that omits it. `device_ai.js` opens a hidden frame
-and hands each worker a `MessagePort`; the worker asks `want`, `send`
+`*.dutiva.ca` pages, which may frame it (`frame-ancestors`). The frame's
+responses carry `Cross-Origin-Resource-Policy: same-site` and their own
+`Cross-Origin-Embedder-Policy: require-corp`; CORP alone does not make a
+cross-origin frame embeddable inside an isolated app page. Each app page's
+own policy also names the store in `frame-src`; deployment generation and
+the live smoke refuse a policy that omits it. `device_ai.js` opens the
+hidden frame at its clean `/frame` address in deployment; asking the
+deployed host for `/frame.html` instead pays the host's clean-URL redirect,
+which does not carry the frame isolation headers. A laptop's static test
+server still uses the file address. The frame hands each worker a
+`MessagePort`; the worker asks `want`, `send`
 (the file as a transferable stream, from a byte offset so a partial
 copy resumes), `give` (its own verified bytes out), `use`, `unuse` and
 `apps`. The store hashes every `give` itself before keeping it, and the
