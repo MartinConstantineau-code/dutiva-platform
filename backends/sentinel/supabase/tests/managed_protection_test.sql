@@ -1863,6 +1863,21 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_event
   where organization_id=:'maple' and action='withdraw_approval'
     and detail->>'target_plan_id'=:'audit_atomic_plan'), 0,
   'an audit-writer failure leaves no partial approval-withdrawal audit row');
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.sentinel_managed_cancel_command(%L,%L)', :'maple', :'audit_atomic_command'),
+  'managed audit events are immutable'), 'refused',
+  'an audit-writer failure refuses command cancellation');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_command_cancellations
+  where organization_id=:'maple' and command_id=:'audit_atomic_command'), 0,
+  'an audit-writer failure rolls back command cancellation');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command'
+    and detail->>'target_command_id'=:'audit_atomic_command'), 0,
+  'an audit-writer failure leaves no partial command-cancellation audit row');
 drop trigger sentinel_managed_audit_events_test_block on public.sentinel_managed_audit_events;
 set role sentinel_dispatcher;
 select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'audit_atomic_command'),
@@ -1975,7 +1990,7 @@ select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
 -- The rows prove only which database boundary outcomes were recorded; they do
 -- not prove network dispatch or execution.
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 106,
+  where organization_id=:'maple'), 113,
   'every dispatcher, grant-administration and plan-administration outcome in the regression is audited once');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='issue_grant' and outcome='issued'), 1,
@@ -2117,6 +2132,79 @@ select pg_temp.eq((select detail->>'actor_membership_id' from public.sentinel_ma
     and actor_role='tenant_member'),
   (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'mia'),
   'an ordinary-member plan-creation refusal attributes membership evidence');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command' and outcome='cancelled'), 3,
+  'every first managed-command cancellation is audited once');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command' and outcome='already_cancelled'), 1,
+  'the exact command-cancellation retry is audited as already cancelled');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command' and outcome='refused'), 3,
+  'foreign, ordinary-member and terminal-outcome command-cancellation refusals are audited');
+select pg_temp.eq((select string_agg(outcome,'>' order by sequence) from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command'),
+  'refused>refused>cancelled>already_cancelled>cancelled>cancelled>refused',
+  'command-cancellation audit outcomes preserve their exact order');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command' and actor_role='tenant_admin'), 5,
+  'administrator command-cancellation audit rows name the tenant-admin actor class');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command' and actor_role='tenant_member'), 1,
+  'the ordinary-member command-cancellation refusal names the tenant-member actor class');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command' and actor_role='authenticated_caller'), 1,
+  'the foreign command-cancellation refusal names only the authenticated-caller actor class');
+select pg_temp.eq((select detail->>'target_command_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command' and outcome='cancelled'
+    order by sequence limit 1), :'managed_command',
+  'the command-cancellation audit names its target command');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command' and command_id=:'managed_command'), 4,
+  'command-cancellation audit rows populate their command evidence reference');
+select pg_temp.eq((select detail->>'target_asset_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command' and outcome='cancelled'
+    and detail->>'target_command_id'=:'managed_command'), :'host',
+  'the command-cancellation audit names its target asset');
+select pg_temp.eq((select detail->>'target_enrollment_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command' and outcome='cancelled'
+    and detail->>'target_command_id'=:'managed_command'), :'managed_enrollment',
+  'the command-cancellation audit names its target enrollment');
+select pg_temp.eq((select detail->>'target_plan_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command' and outcome='cancelled'
+    and detail->>'target_command_id'=:'managed_command'), :'managed_plan',
+  'the command-cancellation audit names its target plan');
+select pg_temp.eq((select detail->>'evidence_approval_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command' and outcome='cancelled'
+    and detail->>'target_command_id'=:'managed_command'), :'managed_approval',
+  'the command-cancellation audit references its approval evidence');
+select pg_temp.eq((select detail->>'evidence_cancelled_at' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command' and outcome='cancelled'
+    and detail->>'target_command_id'=:'managed_command'),
+  (select cancelled_at::text from public.sentinel_managed_command_cancellations
+   where organization_id=:'maple' and command_id=:'managed_command'),
+  'the command-cancellation audit carries the exact first cancellation timestamp');
+select pg_temp.eq((select detail->>'evidence_cancelled_at' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command' and outcome='already_cancelled'
+    and detail->>'target_command_id'=:'managed_command'),
+  (select cancelled_at::text from public.sentinel_managed_command_cancellations
+   where organization_id=:'maple' and command_id=:'managed_command'),
+  'the cancellation retry audit preserves the first cancellation timestamp');
+select pg_temp.eq((select detail->>'actor_membership_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command' and outcome='cancelled'
+    and detail->>'target_command_id'=:'managed_command'),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'ada'),
+  'the command-cancellation audit attributes the caller by membership evidence');
+select pg_temp.eq((select detail::text like '%'||:'ada'||'%' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command' and outcome='cancelled'
+    and detail->>'target_command_id'=:'managed_command'), false,
+  'the command-cancellation audit does not embed the caller auth user id');
+select pg_temp.eq((select detail ? 'actor_membership_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command' and actor_role='authenticated_caller'), false,
+  'a foreign command-cancellation refusal has no tenant membership attribution');
+select pg_temp.eq((select detail ? 'evidence_cancelled_at' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='cancel_command' and outcome='refused'
+    and detail->>'target_command_id'=:'post_receipt_command'), false,
+  'a terminal-outcome cancellation refusal does not invent cancellation evidence');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='set_execution_paused' and outcome='paused'), 3,
   'every first emergency pause is audited once');
@@ -2413,7 +2501,7 @@ select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_empty_page')::jsonb->'r
 select pg_temp.eq((:'audit_empty_page')::jsonb->>'has_more', 'false',
   'an audit export beyond the chain is complete');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 106,
+  where organization_id=:'maple'), 113,
   'audit export does not append or remove evidence');
 
 -- Audit evidence is intentionally independent of estate cascade deletion. The

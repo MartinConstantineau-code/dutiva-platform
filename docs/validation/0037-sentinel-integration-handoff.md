@@ -991,8 +991,38 @@ refusal, pause, exact pause retry, resume, exact resume retry, exact order
 `refused>paused>already_paused>resumed>already_resumed` and independent
 export/hash verification.
 
+### 2026-12-16 command-cancellation audit prerequisite
+
+The pre-fix probe reproduced `cancel_audit_rows: 0` while four cancellation
+evidence rows existed. Administrator cancellation therefore had no protected
+evidence.
+
+Migration 0047 instruments the existing administrator control. It records
+`cancelled`, `already_cancelled` or `refused` atomically with the cancellation
+decision. Details carry the target command, organization, asset, enrollment,
+plan and approval references, exact first cancellation timestamp, truthful
+actor class and membership-row actor reference rather than auth user UUIDs.
+Command-related rows now also populate the audit row's command reference.
+Cancellation remains authority-reduction evidence only: it does not prove
+device stop, rollback, network delivery, execution, data access or production
+connectivity, and truthful terminal receipt evidence remains admissible after
+cancellation.
+
+Fresh disposable PostgreSQL 18 validation passed exact counts (3 `cancelled`,
+1 `already_cancelled`, 3 `refused`), exact outcome order
+`refused>refused>cancelled>already_cancelled>cancelled>cancelled>refused`,
+foreign/ordinary-member actor classes, target-chain references, exact first
+timestamp preservation across retry, membership attribution, forced
+audit-writer rollback and the complete managed race. The cancellation race
+serializes four concurrent calls into one `cancelled` and three
+`already_cancelled` audit rows while preserving one immutable cancellation
+record. Live disposable PostgreSQL 18 + PostgREST 14.1 validation passed
+first cancellation, exact retry reconciliation, order
+`cancelled>already_cancelled`, dispatcher refusal after cancellation and
+independent export/hash verification.
+
 Still absent is audit coverage for enrollment lifecycle actions, command
-admission, receipt and cancellation, and erasure-triggering authority changes.
+admission and receipt, and erasure-triggering authority changes.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -1074,7 +1104,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0046; no separate candidate SQL copy remains the source of truth. The
+0015–0047; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database

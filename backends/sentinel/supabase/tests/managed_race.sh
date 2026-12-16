@@ -478,8 +478,10 @@ if grep -h . "$tmp"/cancel-command-{1,2,3,4}.err >/dev/null 2>&1; then
 fi
 command_cancel_trues=$(cat "$tmp"/cancel-command-{1,2,3,4} 2>/dev/null | grep -c '^t$' || true)
 command_cancel_evidence=$(psql -qAtc "select count(*) from public.sentinel_managed_command_cancellations where organization_id='$org' and command_id='$admitted' and cancelled_by='$owner'")
-if [ "$command_cancel_trues" != "4" ] || [ "$command_cancel_evidence" != "1" ]; then
-  echo "managed command-cancellation race failed: $command_cancel_trues true, evidence $command_cancel_evidence" >&2
+command_cancel_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='cancel_command' and outcome='cancelled' and detail->>'target_command_id'='$admitted'")
+command_cancel_retry_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='cancel_command' and outcome='already_cancelled' and detail->>'target_command_id'='$admitted'")
+if [ "$command_cancel_trues" != "4" ] || [ "$command_cancel_evidence" != "1" ] || [ "$command_cancel_audit" != "1" ] || [ "$command_cancel_retry_audit" != "3" ]; then
+  echo "managed command-cancellation race failed: $command_cancel_trues true, evidence $command_cancel_evidence, audits $command_cancel_audit/$command_cancel_retry_audit" >&2
   exit 1
 fi
 
