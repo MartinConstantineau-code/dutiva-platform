@@ -22,6 +22,14 @@ select pg_temp.eq((select count(*)::int from pg_class c join pg_namespace n
     'sentinel_managed_audit_events')
   and c.relrowsecurity), 19, 'every managed table enables row security');
 
+select pg_temp.eq((select count(*)::int from pg_constraint constraint_row
+  join pg_class table_row on table_row.oid=constraint_row.conrelid
+  join pg_namespace schema_row on schema_row.oid=table_row.relnamespace
+  where schema_row.nspname='public'
+    and table_row.relname='sentinel_managed_audit_events'
+    and constraint_row.contype='f'),
+  0, 'managed audit evidence stays outside the estate foreign-key lock graph');
+
 select pg_temp.eq((select count(*)::int from pg_class c join pg_namespace n
   on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'
   and c.relname like 'sentinel_managed%'
@@ -38,6 +46,79 @@ select pg_temp.eq((select string_agg(c.relname, ' ' order by c.relname)
 
 select pg_temp.eq(has_table_privilege('service_role','public.sentinel_managed_invitations','SELECT,INSERT'),
   false, 'even invitations are only written through the invitation RPC');
+
+-- Internal API principals are terminal roles. Authenticator may become them
+-- for a verified request, but they neither inherit nor belong to another role.
+select pg_temp.eq((select string_agg(rolname, ' ' order by rolname)
+  from pg_roles
+  where rolname in ('sentinel_command_verifier','sentinel_enrollment_verifier',
+    'sentinel_receipt_verifier','sentinel_dispatcher','sentinel_audit_exporter')
+    and rolinherit),
+  null::text,
+  'managed service principals do not inherit role privileges');
+select pg_temp.eq((select string_agg(member.rolname || '>' || parent.rolname, ' ' order by member.rolname || '>' || parent.rolname)
+  from pg_auth_members membership
+  join pg_roles member on member.oid=membership.member
+  join pg_roles parent on parent.oid=membership.roleid
+  where member.rolname in ('sentinel_command_verifier','sentinel_enrollment_verifier',
+    'sentinel_receipt_verifier','sentinel_dispatcher','sentinel_audit_exporter')),
+  null::text,
+  'managed service principals are not members of any other role');
+select pg_temp.eq((select string_agg(parent.rolname, ' ' order by parent.rolname)
+  from pg_auth_members membership
+  join pg_roles member on member.oid=membership.member
+  join pg_roles parent on parent.oid=membership.roleid
+  where member.rolname='authenticator'
+    and parent.rolname in ('sentinel_command_verifier','sentinel_enrollment_verifier',
+      'sentinel_receipt_verifier','sentinel_dispatcher','sentinel_audit_exporter')),
+  'sentinel_audit_exporter sentinel_command_verifier sentinel_dispatcher sentinel_enrollment_verifier sentinel_receipt_verifier',
+  'authenticator can assume exactly the managed service principals');
+
+-- Security-definer functions share the migration owner, never an API or custom
+-- service principal, and carry an empty fixed search path. The row-sync writer
+-- is included even though it uses dynamic SQL because its object names are
+-- schema-qualified before execution.
+select pg_temp.eq((select string_agg(n.nspname || '.' || p.proname || ':' || pg_get_userbyid(p.proowner), ' ' order by n.nspname || '.' || p.proname)
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname in ('public','sentinel_private') and p.prosecdef
+    and pg_get_userbyid(p.proowner) <> current_user),
+  null::text,
+  'security-definer functions share the migration owner');
+select pg_temp.eq((select string_agg(n.nspname || '.' || p.proname, ' ' order by n.nspname || '.' || p.proname)
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname in ('public','sentinel_private') and p.prosecdef
+    and p.proconfig is distinct from array['search_path=""']::text[]),
+  null::text,
+  'security-definer functions all use an empty fixed search path');
+
+-- The PostgREST-visible public wrapper allowlists are exact for each internal
+-- principal. A future endpoint must deliberately change this test and the
+-- accompanying privilege review rather than appearing through default grants.
+select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and has_function_privilege('sentinel_command_verifier',p.oid,'execute')),
+  'sentinel_command_rate_limit sentinel_managed_admit_command sentinel_managed_signer_key',
+  'the command verifier public API allowlist is exact');
+select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and has_function_privilege('sentinel_enrollment_verifier',p.oid,'execute')),
+  'sentinel_enrollment_rate_limit sentinel_managed_consume_invite sentinel_managed_renew_enrollment sentinel_managed_rotate_enrollment_key',
+  'the enrollment verifier public API allowlist is exact');
+select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and has_function_privilege('sentinel_receipt_verifier',p.oid,'execute')),
+  'sentinel_managed_receipt_device_key sentinel_managed_record_receipt sentinel_receipt_rate_limit',
+  'the receipt verifier public API allowlist is exact');
+select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and has_function_privilege('sentinel_dispatcher',p.oid,'execute')),
+  'sentinel_dispatcher_rate_limit sentinel_managed_begin_dispatch sentinel_managed_dispatch_work sentinel_managed_recheck_execution',
+  'the dispatcher public API allowlist is exact');
+select pg_temp.eq((select string_agg(distinct p.proname, ' ' order by p.proname)
+  from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='public' and has_function_privilege('sentinel_audit_exporter',p.oid,'execute')),
+  'sentinel_audit_export_rate_limit sentinel_managed_audit_service_export',
+  'the audit exporter public API allowlist is exact');
 select pg_temp.eq(has_function_privilege('authenticated',
   'public.sentinel_managed_invite(uuid,uuid)','execute'), true, 'an authenticated admin may request an invitation');
 select pg_temp.eq(has_function_privilege('authenticated',

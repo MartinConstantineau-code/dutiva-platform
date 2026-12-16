@@ -1478,6 +1478,53 @@ globally unique fixtures; each race run requires a fresh disposable database.
 This is rollback/failure behavior evidence only. No production migration was
 applied or authorized.
 
+### 2026-12-16 internal role, security-definer and API exposure review
+
+The Gate B catalog review reproduced three hardening defects before the fix.
+The five internal principals (`sentinel_command_verifier`,
+`sentinel_enrollment_verifier`, `sentinel_receipt_verifier`,
+`sentinel_dispatcher` and `sentinel_audit_exporter`) still had PostgreSQL's
+default `INHERIT` attribute. The test stand-in also lacked Supabase's
+`authenticator` role, so the grants that let the API become those principals
+were not represented in disposable validation. Finally, the security-definer
+`sentinel_private.sentinel_row_sync_write` function still ran with
+`search_path=public` even though its dynamic object names are schema-qualified.
+
+Migration 0057 now makes the five internal principals `NOINHERIT` and gives the
+row-sync writer an empty fixed search path. The stand-in includes
+`authenticator`; the conditional role grants therefore execute in validation as
+they would in Supabase. Regression assertions now require the internal
+principals to be terminal (no memberships and no inheritance), require
+`authenticator` to hold the five intended Sentinel role memberships, require
+all security-definer functions in `public`/`sentinel_private` to share
+the migration owner and use an empty fixed search path, and pin the exact
+PostgREST-visible public wrapper allowlist for authenticated callers and each
+internal principal. A new endpoint or privilege now fails the disposable suite
+unless the API review changes deliberately.
+
+The foreign-key lock review found no additional defect. Child rows can cause
+PostgreSQL to take key-share locks on referenced parents, so the managed RPCs
+explicitly serialize parent rows before child writes in the consistent relative
+order organization, asset, enrollment, grant, plan, approval and then the
+command, invitation or evidence row being written. Functions that need only a
+prefix of that chain keep the same relative order. Protected audit evidence is
+deliberately outside that estate foreign-key lock graph; a regression assertion
+now requires `sentinel_managed_audit_events` to have no foreign keys. The
+existing multi-session race covers overlapping authority loss, admission,
+receipts, cancellation, renewal, rotation, dispatch claiming, revocation and
+plan creation. It validates ordering evidence in disposable PostgreSQL; it is
+not production concurrency proof.
+
+Validation passed on fresh disposable PostgreSQL 18: the complete
+`sentinel_test.sql` suite and `managed_race.sh` both passed after the change.
+The post-fix catalog shows all five internal principals as `noinherit`, exact
+one-way `authenticator` memberships into those roles, and no security-definer
+function with a non-empty search path. Authenticator-shaped disposable
+PostgREST 14.1 validation also passed: a command-verifier signer lookup
+returned 200, direct registry scan and authenticated verifier lookup returned
+403, and every one of the five internal roles returned `200 true` through its
+own rate-limit RPC. No production migration was applied or authorized.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -1558,7 +1605,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0056; no separate candidate SQL copy remains the source of truth. The
+0015–0057; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
@@ -1569,10 +1616,12 @@ Concurrent multi-session coverage now includes replacement invitations,
 overlapping role removal, organization deletion and asset archival, and
 enrollment withdrawal. Migration transaction rollback/failure behavior is
 covered by the static migration contract and `managed_migration_rollback.sh`.
-Still required before dispatch design is considered backend-complete: review
-role inheritance, security-definer ownership, privileges, foreign-key lock
-behavior and Supabase API exposure. Existing enrollment rows must never be
-silently migrated across incompatible key or proof formats.
+Role inheritance, security-definer ownership/search paths, privileges,
+foreign-key lock behavior and Supabase API exposure are reviewed and pinned by
+catalog assertions through migration 0057. Gate B's disposable backend-transfer
+review is therefore complete; it is not production migration, deployment or
+execution approval. Existing enrollment rows must never be silently migrated
+across incompatible key or proof formats.
 
 ## Gate C — close authorization gaps before dispatch
 

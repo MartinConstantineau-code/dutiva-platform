@@ -2,6 +2,7 @@
 do $$ begin create role anon nologin; exception when others then null; end $$;
 do $$ begin create role authenticated nologin; exception when others then null; end $$;
 do $$ begin create role service_role nologin bypassrls; exception when others then null; end $$;
+do $$ begin create role authenticator nologin; exception when others then null; end $$;
 alter role service_role bypassrls;
 create schema auth;
 create schema extensions;
