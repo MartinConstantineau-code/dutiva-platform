@@ -85,6 +85,11 @@ import {
   type YahooRange,
 } from "../_shared/market.ts";
 import { assessReverseImplied, mergeExpectationInputs } from "../../../src/data/expectations.ts";
+import { expectationSnapshotRow } from "../../../src/data/expectationSnapshots.ts";
+import {
+  expectationOutcomesPass,
+  writeExpectationSnapshot,
+} from "../_shared/expectationOutcomes.ts";
 import {
   answerDecision,
   charterPass,
@@ -210,9 +215,22 @@ async function syncMarks(
       const estimates = await fetchEquityExpectations(symbol);
       if (estimates) {
         fundamentals = mergeExpectationInputs(fundamentals, estimates);
-        /* Shadow-only persistence until the versioned snapshot table exists:
-           a reproducible assessment call evaluation never reads. */
+        /* Transitional shadow artifact plus the frozen research snapshot.
+           Call evaluation reads neither artifact. */
         fundamentals.reverseImpliedShadow = assessReverseImplied(fundamentals);
+        const snapshot = expectationSnapshotRow({
+          assetClass,
+          symbol,
+          quotePrice: q.price,
+          quotePriceAsOf: q.fetchedAt,
+          fundamentals,
+          now,
+        });
+        /* Duplicate users may refresh the same public input on the same day;
+           ignoreDuplicates keeps the first frozen row instead of rewriting it. */
+        if (snapshot && !(await writeExpectationSnapshot(sb, snapshot))) {
+          warnings.push(`expectation_snapshot_write_failed:${symbol}`);
+        }
       } else {
         /* A miss is cached too; otherwise the first few broken symbols would
            consume the bounded scrape budget on every sweep. */
@@ -2738,6 +2756,11 @@ async function sweepAll(sb: SupabaseClient): Promise<{
     if (batch.length < PER_PAGE) break;
   }
   const benchmarkWarnings = await syncBenchmarks(sb).catch(() => ["benchmark_sync_failed"]);
+  const expectationOutcomes = await expectationOutcomesPass(sb).catch(() => ({
+    measured: 0,
+    warnings: ["expectation_outcomes_failed"],
+  }));
+  benchmarkWarnings.push(...expectationOutcomes.warnings);
   const totals = { users: 0, succeeded: 0, failed: 0, signals: 0, drafts: 0 };
   for (const u of users ?? []) {
     totals.users++;

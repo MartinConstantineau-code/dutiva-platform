@@ -125,7 +125,13 @@ import {
 } from "../../../src/data/thesisSpec.ts";
 import { snapKey, type StrategyRule } from "../../../src/data/types.ts";
 import { expectationPayload } from "../../../src/data/expectations.ts";
+import {
+  type EvidenceAtom,
+  isEvidenceAtomCommensurable,
+} from "../../../src/data/evidenceAtoms.ts";
+import { normalizeGuidanceAtoms } from "../../../src/data/guidance.ts";
 import { fetchEquityExpectations } from "../_shared/market.ts";
+import { fetchSecGuidanceDocument } from "../_shared/secGuidance.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { GENAI_OFF } from "../../../src/data/genai.ts";
 
@@ -3216,6 +3222,20 @@ async function weeklyIdeas(
       } as Record<string, unknown>;
     })
     .filter((row) => row.expectationsMissing !== true || row.impliedStatus === "cash_generative");
+  const guidanceCandidates = [
+    ...expectationRows
+      .filter((row) => row.impliedStatus === "cash_generative")
+      .map((row) => String(row.symbol ?? "")),
+    ...newsSymbols,
+  ].filter((symbol, index, all) => TICKER.test(symbol) && all.indexOf(symbol) === index);
+  const guidanceRows = (
+    await Promise.all(
+      guidanceCandidates.slice(0, 3).map((symbol) => fetchSecGuidanceDocument(symbol)),
+    )
+  )
+    .filter((row): row is NonNullable<typeof row> => row !== null)
+    .slice(0, 2);
+  const guidanceTextById = new Map(guidanceRows.map((row) => [row.id, row.excerpt]));
   const sources = (news ?? []).slice(0, 24).map((n, i) => ({
     id: `news:${i + 1}`,
     symbol: n.symbol,
@@ -3223,11 +3243,12 @@ async function weeklyIdeas(
     url: n.url,
     publishedAt: n.published_at,
   }));
-  const system = `You research investment ideas for the holder's own internal book. Reply JSON only: an array of at most 3 ideas. Each object: {"symbol":"TICKER","assetClass":"equity|etf|crypto|bond|other","theme":"English theme","themeFr":"thème français","case":"English case with citations","caseFr":"French case with citations","proveWrong":"what would prove it wrong","proveWrongFr":"ce qui le réfuterait","betKind":"compounder|index|cyclical|priced_for_perfection|cash_option|crypto_network|milestone","citations":["news:1"]}. Rules: never set a price, target, size, account, or a buy/sell instruction; every material claim needs a citation id from the supplied sources; cite only supplied news or expectations ids; no markdown. When an expectations row is supplied for the symbol, the case must explain what the market appears to expect, what evidence supports or contradicts it, and what must happen beyond that priced-in case; never contradict its deterministic expectationGap. When implied* fields are supplied, treat them only as a rough translation of price into required owner-cash-flow growth under the stated assumptions — never as fair value, a target, evidence, or a verdict — never contradict the deterministic impliedBusinessShape or unsupported status, never invent a missing sector or industry, and never compare required owner-cash-flow growth directly with revenue or EPS growth without naming the different metrics. Treat evidenceAtoms as dated, cited input facts only — never as a computed deep expectation gap, never as proof that the price-implied requirement is met, and never treat revenue, EPS, margin or cash-conversion atoms as owner-cash-flow evidence. When no row exists, say estimates are missing rather than inferring valuation.`;
+  const system = `You research investment ideas for the holder's own internal book. Reply JSON only: an array of at most 3 ideas. Each object: {"symbol":"TICKER","assetClass":"equity|etf|crypto|bond|other","theme":"English theme","themeFr":"thème français","case":"English case with citations","caseFr":"French case with citations","proveWrong":"what would prove it wrong","proveWrongFr":"ce qui le réfuterait","betKind":"compounder|index|cyclical|priced_for_perfection|cash_option|crypto_network|milestone","citations":["news:1"],"guidanceAtoms":[{"kind":"guidance","metric":"revenue_growth|eps_growth|owner_cash_flow_growth|margin|cash_conversion|milestone","horizonYears":1,"direction":"supports|contradicts|neutral","value":null,"unit":"pct","range":{"low":0,"base":0,"high":0},"asOf":"ISO date","sourceIds":["guidance:SYMBOL:ACCESSION"],"independence":"company","confidence":"low|medium|high"}]}. Rules: never set a price, target, size, account, or a buy/sell instruction; every material claim needs a citation id from the supplied sources; cite only supplied news, expectations, or guidance ids; no markdown. When an expectations row is supplied for the symbol, the case must explain what the market appears to expect, what evidence supports or contradicts it, and what must happen beyond that priced-in case; never contradict its deterministic expectationGap. When implied* fields are supplied, treat them only as a rough translation of price into required owner-cash-flow growth under the stated assumptions — never as fair value, a target, evidence, or a verdict — never contradict the deterministic impliedBusinessShape or unsupported status, never invent a missing sector or industry, and never compare required owner-cash-flow growth directly with revenue or EPS growth without naming the different metrics. Treat evidenceAtoms as dated, cited input facts only — never as a computed deep expectation gap, never as proof that the price-implied requirement is met, and never treat revenue, EPS, margin or cash-conversion atoms as owner-cash-flow evidence. guidanceAtoms are optional model-proposed atoms, only for explicit forward-looking company statements in supplied SEC guidance rows: copy only numbers and horizons stated there, use independence company, cite the guidance row id, omit the array when no exact guidance is present, and never infer guidance from realized results, analyst estimates, news commentary, or forward-looking-risk boilerplate. When no row exists, say estimates are missing rather than inferring valuation.`;
   const user = JSON.stringify({
     themes: useThemes,
     alreadyWatching: (watch ?? []).map((w) => `${w.asset_class}:${w.symbol}`),
     expectations: expectationRows,
+    guidance: guidanceRows,
     sources,
   });
   let filed = 0;
@@ -3254,6 +3275,7 @@ async function weeklyIdeas(
       const validSourceIds = new Set([
         ...sources.map((s) => s.id),
         ...expectationRows.map((row) => String(row.id)),
+        ...guidanceRows.map((row) => row.id),
       ]);
       const ideas = (jsonArray(out.text) ?? []).slice(0, 3).flatMap((raw) => {
         if (!raw || typeof raw !== "object") return [];
@@ -3263,6 +3285,11 @@ async function weeklyIdeas(
           .toUpperCase();
         const assetClass = String(r.assetClass ?? "");
         const citations = Array.isArray(r.citations) ? r.citations.map(String) : [];
+        const guidanceAtoms = normalizeGuidanceAtoms(
+          r.guidanceAtoms,
+          [...validSourceIds],
+          guidanceTextById,
+        );
         const required = [r.case, r.caseFr, r.proveWrong, r.proveWrongFr, r.theme, r.themeFr].every(
           (x) => typeof x === "string" && String(x).trim().length >= 12,
         );
@@ -3295,6 +3322,7 @@ async function weeklyIdeas(
             proveWrongFr: String(r.proveWrongFr).slice(0, 800),
             betKind: r.betKind,
             citations,
+            guidanceAtoms,
           },
         ];
       });
@@ -3305,6 +3333,19 @@ async function weeklyIdeas(
       }
       for (const idea of ideas) {
         const title = `${idea.symbol}: ${idea.theme}`;
+        const key = `${idea.assetClass}:${idea.symbol}`;
+        const expectationData = ideaExpectations.get(key) ?? { expectationsMissing: true };
+        const deterministicAtoms = Array.isArray(expectationData.evidenceAtoms)
+          ? (expectationData.evidenceAtoms as EvidenceAtom[])
+          : [];
+        /* Model-proposed guidance atoms have already passed deterministic
+           citation/shape/excerpt validation; invalid ones never reach here. */
+        const evidenceAtoms = [...deterministicAtoms, ...idea.guidanceAtoms].slice(0, 12);
+        const citedIds = new Set([
+          ...idea.citations,
+          ...deterministicAtoms.flatMap((atom) => atom.sourceIds),
+          ...idea.guidanceAtoms.flatMap((atom) => atom.sourceIds),
+        ]);
         const { error } = await sb.from("agent_suggestions").insert({
           user_id: userId,
           kind: "idea",
@@ -3313,14 +3354,16 @@ async function weeklyIdeas(
           title_fr: `${idea.symbol} : ${idea.themeFr}`,
           payload: {
             ...idea,
-            ...(ideaExpectations.get(`${idea.assetClass}:${idea.symbol}`) ?? {
-              expectationsMissing: true,
-            }),
+            ...expectationData,
+            evidenceAtoms,
+            evidenceAtomCount: evidenceAtoms.length,
+            commensurateEvidenceAtomCount: evidenceAtoms.filter(isEvidenceAtomCommensurable).length,
             thesis: idea.case,
             thesisFr: idea.caseFr,
             sources: [
-              ...sources.filter((source) => idea.citations.includes(source.id)),
-              ...expectationRows.filter((row) => idea.citations.includes(String(row.id))),
+              ...sources.filter((source) => citedIds.has(source.id)),
+              ...expectationRows.filter((row) => citedIds.has(String(row.id))),
+              ...guidanceRows.filter((row) => citedIds.has(row.id)),
             ],
           },
           dedupe_key: `idea:${idea.assetClass}:${idea.symbol}`,

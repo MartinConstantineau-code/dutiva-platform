@@ -1,0 +1,173 @@
+/**
+ * Official-guidance evidence extraction support. The model may propose
+ * guidance atoms only from cited official document rows; deterministic code
+ * validates shape, citation, independence, horizon, units, and whether the
+ * numeric value is actually present in the supplied excerpt. Invalid atoms
+ * are dropped before they reach review payloads or snapshots.
+ */
+import { type EvidenceAtom, validateEvidenceAtom } from "./evidenceAtoms.ts";
+
+const GUIDANCE_KIND = "guidance" as const;
+const MAX_GUIDANCE_HORIZON_YEARS = 5;
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  v !== null && typeof v === "object" && !Array.isArray(v);
+const finite = (v: unknown): v is number =>
+  typeof v === "number" && Number.isFinite(v);
+
+/** Small HTML-to-text normalizer for filing exhibits. It deliberately keeps
+    words and numbers, not tables or layout fidelity. */
+export function htmlToText(html: string): string {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<\/(?:p|div|tr|li|h[1-6])>/gi, ". ")
+    .replace(/<br\s*\/?>/gi, ". ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#0?39;|&apos;/gi, "'")
+    .replace(/&#0?34;|&quot;/gi, '"')
+    .replace(/&#8216;|&#8217;/gi, "'")
+    .replace(/&#8220;|&#8221;/gi, '"')
+    .replace(/&#8212;|&#8211;/gi, "—")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&#(x?[0-9a-f]+);/gi, (_, n) => {
+      const code = n.toLowerCase().startsWith("x")
+        ? parseInt(n.slice(1), 16)
+        : Number(n);
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff
+        ? String.fromCodePoint(code)
+        : " ";
+    })
+    .replace(/[•●▪]/g, ". ")
+    .replace(/(?:\.\s*){2,}/g, ". ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function sentences(text: string): string[] {
+  return text
+    .split(/(?<=[.!?])\s+(?=[A-Z0-9“"'])/)
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 30);
+}
+
+const GUIDANCE_WORDS =
+  /\b(?:we\s+(?:now\s+)?expect|expects?|anticipates?|forecast(?:s|ing)?|target(?:ing|s)?|projects?|guidance\s+(?:of|for|now|is|calls?)|outlook\s+(?:of|for|is|calls?))\b/i;
+const OPERATING_METRIC_WORDS =
+  /\b(?:revenue|sales|eps|earnings\s+per\s+share|margin|cash\s+flow|capex|capital\s+expenditures?|backlog|bookings|growth)\b/i;
+const NUMERIC_GUIDANCE =
+  /(?:\d+(?:\.\d+)?\s*(?:%|percent|percentage\s+points?)|\$\s*\d+(?:\.\d+)?\s*(?:billion|million|thousand)?|\b\d+(?:\.\d+)?\s*(?:billion|million)\b)/i;
+const DISCLAIMER_WORDS =
+  /\bforward-looking\s+statements?|safe\s+harbor|private\s+securities\s+litigation\s+reform\s+act|actual\s+results\s+(?:may|could)\s+differ\b/i;
+
+/** Extract only sentences that look like explicit numeric operating guidance.
+    Returns null when the document merely contains forward-looking boilerplate. */
+export function guidanceExcerpt(text: string, maxChars = 1800): string | null {
+  const picked: string[] = [];
+  for (const sentence of sentences(text)) {
+    if (
+      GUIDANCE_WORDS.test(sentence) &&
+      OPERATING_METRIC_WORDS.test(sentence) &&
+      NUMERIC_GUIDANCE.test(sentence) &&
+      !DISCLAIMER_WORDS.test(sentence)
+    ) {
+      picked.push(sentence);
+    }
+    if (picked.length >= 4) break;
+  }
+  if (!picked.length) return null;
+  const out = picked.join(" ").replace(/\s+/g, " ").trim();
+  return out.length > maxChars
+    ? `${out.slice(0, maxChars - 1).trimEnd()}…`
+    : out;
+}
+
+function numberAppears(n: number, text: string): boolean {
+  if (!Number.isFinite(n)) return false;
+  const rounded = Math.abs(n) < 10
+    ? n.toFixed(1).replace(/\.0$/, "")
+    : String(Math.round(n * 10) / 10);
+  const candidates = new Set([
+    String(n),
+    rounded,
+    String(Math.round(n)),
+    n.toFixed(1).replace(/\.0$/, ""),
+    n.toFixed(2).replace(/0+$/, "").replace(/\.$/, ""),
+  ]);
+  return [...candidates].some((raw) => {
+    if (!raw || raw === "NaN") return false;
+    const escaped = raw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(?<![\\d.])${escaped}(?![\\d.])`).test(text);
+  });
+}
+
+function numericValues(atom: Partial<EvidenceAtom>): number[] {
+  const out: number[] = [];
+  if (finite(atom.value)) out.push(atom.value);
+  if (isRecord(atom.range)) {
+    for (const key of ["low", "base", "high"] as const) {
+      const value = atom.range[key];
+      if (finite(value)) out.push(value);
+    }
+  }
+  return out;
+}
+
+/** Validate model-proposed guidance atoms. `sourceTextById` must contain the
+    exact excerpts supplied to the model for guidance source ids; percentage
+    atoms with numbers absent from those excerpts are rejected. */
+export function normalizeGuidanceAtoms(
+  raw: unknown,
+  citedSourceIds: readonly string[],
+  sourceTextById: ReadonlyMap<string, string>,
+  now = new Date(),
+): EvidenceAtom[] {
+  if (!Array.isArray(raw)) return [];
+  const atoms: EvidenceAtom[] = [];
+  for (const item of raw.slice(0, 8)) {
+    if (!isRecord(item) || item.kind !== GUIDANCE_KIND) continue;
+    const atom = item as unknown as EvidenceAtom;
+    if (atom.independence !== "company") continue;
+    if (
+      !finite(atom.horizonYears) || atom.horizonYears <= 0 ||
+      atom.horizonYears > MAX_GUIDANCE_HORIZON_YEARS
+    ) {
+      continue;
+    }
+    const guidanceSourceIds = Array.isArray(atom.sourceIds)
+      ? atom.sourceIds.filter((id) => id.startsWith("guidance:"))
+      : [];
+    if (!guidanceSourceIds.length) continue;
+    const validation = validateEvidenceAtom(atom, citedSourceIds, now);
+    if (!validation.valid) continue;
+    const text = guidanceSourceIds.map((id) => sourceTextById.get(id) ?? "")
+      .join("\n");
+    if (text) {
+      let numbersVerified = true;
+      if (finite(atom.value) && !numberAppears(atom.value, text)) {
+        numbersVerified = false;
+      }
+      if (isRecord(atom.range)) {
+        const low = atom.range.low;
+        const base = atom.range.base;
+        const high = atom.range.high;
+        /* A base equal to the midpoint is deterministic arithmetic, not an
+           invented number; endpoints themselves must still be explicit. */
+        const baseAllowed = finite(low) && finite(high) && finite(base) &&
+          (numberAppears(base, text) ||
+            Math.abs(base - (low + high) / 2) < 0.005);
+        if (
+          !finite(low) || !finite(high) || !finite(base) ||
+          !numberAppears(low, text) || !numberAppears(high, text) ||
+          !baseAllowed
+        ) {
+          numbersVerified = false;
+        }
+      }
+      if (!numbersVerified && numericValues(atom).length) continue;
+    }
+    atoms.push(atom);
+  }
+  return atoms;
+}

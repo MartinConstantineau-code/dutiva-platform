@@ -252,14 +252,21 @@ repo owns only the client contract. The feed-specific rules are:
 - **Invest expectation research is deterministic before it is modelled.**
   Market sync keeps estimate inputs in `invest_market_snapshots.fundamentals`
   as one dated scrape-owned snapshot, refreshed best-effort and bounded per
-  sweep. `reverseImpliedShadow` there is a reproducible shadow artifact only;
-  call evaluation never reads it. Equity calls use only the shallow
-  expectation gap as positioning evidence: a fragile gap stops a fresh entry,
-  a favorable one only supports it, and unknown inputs are named missing.
-  Weekly internal ideas receive the same deterministic rows before the model
-  turn; their payloads carry curated expectation and evidence-input fields,
-  while advice-like wording and citations outside the supplied rows are
-  rejected.
+  sweep. `reverseImpliedShadow` there is a transitional shadow artifact only;
+  call evaluation never reads it. Successful estimate refreshes also write the
+  first frozen row for that date/model into `invest_expectation_snapshots`;
+  `invest_expectation_outcomes` later measures those frozen rows at 1, 3, 6
+  and 12 months against `XEQT.TO` as research-only calibration evidence.
+  Neither table contains holder-private positions, theses or notes, and neither
+  changes a stance. Equity calls use only the shallow expectation gap as
+  positioning evidence: a fragile gap stops a fresh entry, a favorable one only
+  supports it, and unknown inputs are named missing. Weekly internal ideas
+  receive the same deterministic rows before the model turn; their payloads
+  carry curated expectation and evidence-input fields, while advice-like
+  wording and citations outside the supplied rows are rejected. Official SEC
+  8-K guidance excerpts may ground model-proposed guidance atoms, but atoms
+  survive only when deterministic validation proves their citations, shape,
+  independence, horizon, units and explicit excerpt numbers.
 
 ## Configuration
 

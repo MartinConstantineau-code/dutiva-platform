@@ -2147,9 +2147,9 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `InvestTally.call988` | Call 9‑8‑8 | Appeler le 9‑8‑8 | Invest: tally_screen |
 | `InvestTally.text988` | Text 9‑8‑8 | Texter le 9‑8‑8 | Invest: tally_screen |
 | `InvestTally.call911` | Call 911 | Appeler le 911 | Invest: tally_screen |
-| `InvestTally.extractionRowCost` | {symbol} — {quantity} units · cost {cost} | {symbol} — {quantity} unités · coût {cost} | Invest: tally_screen |
-| `InvestTally.extractionRowNoCost` | {symbol} — {quantity} units · cost not read — priced when accepted | {symbol} — {quantity} unités · coût non lu — évalué à l’acceptation | Invest: tally_screen |
-| `InvestTally.extractionMore` | {n} more rows | {n} autres lignes | Invest: tally_screen |
+| `InvestTally.extractionRowCost` | {symbol} — {quantity} units · cost {cost} | {symbol} — {quantity} unités · coût {cost} | Invest: idea_details |
+| `InvestTally.extractionRowNoCost` | {symbol} — {quantity} units · cost not read — priced when accepted | {symbol} — {quantity} unités · coût non lu — évalué à l’acceptation | Invest: idea_details |
+| `InvestTally.extractionMore` | {n} more rows | {n} autres lignes | Invest: idea_details |
 | `InvestCharter.title` | Your Charter | Votre charte | Invest: charter_screen |
 | `InvestCharter.intro` | The plan you wrote for your money while things were calm, so a hard day can be checked against it. | Le plan que vous avez écrit pour votre argent à tête reposée, pour qu’une journée difficile se compare à lui. | Invest: charter_screen |
 | `InvestCharter.states['none']` | Not written yet | Pas encore écrite | Invest: charter_screen |
