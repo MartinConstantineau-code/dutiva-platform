@@ -29,6 +29,16 @@ prunes functions or pushes schema migrations; production migration pushes
 are a separate reviewed operation, with HR's duplicate-prefix archaeology
 handled by `tool/backend_hr_migration_workdir.sh`.
 
+Each product `supabase/config.toml` is deployment input, not reference
+commentary: a public endpoint, cron worker authenticated by its own secret,
+provider webhook, or member endpoint that must accept a durable erasure
+receipt after JWT expiry explicitly pins `verify_jwt = false`. The in-handler
+public/secret/member authentication remains the real boundary; member-facing
+functions without that requirement stay on the gateway JWT path.
+`tool/backend_edge_config_test.py` and `tool/sentinel_config_test.py` guard
+the reviewed inventory. Source configuration is not evidence that production
+has been redeployed.
+
 Each product's people live only in its own project. There is no shared
 account, and nothing queries, replicates or keys across projects
 ([ADR-0002](../adr/0002-identity-and-cross-domain-memory.md), accepted).

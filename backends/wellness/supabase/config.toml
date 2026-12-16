@@ -5,3 +5,13 @@ project_id = "oxvlggxlovwcdrzfgmcm"
 # that receipt permits only finishing the erasure it names.
 [functions.portal-account]
 verify_jwt = false
+
+# community-moderate is a cron worker authenticated by its in-band community
+# secret; no member JWT exists on that path.
+[functions.community-moderate]
+verify_jwt = false
+
+# portal-notify is a cron worker authenticated by its in-band notify secret;
+# no member JWT exists on that path.
+[functions.portal-notify]
+verify_jwt = false

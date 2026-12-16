@@ -14,3 +14,8 @@ verify_jwt = false
 # that receipt permits only finishing the erasure it names.
 [functions.press-ai]
 verify_jwt = false
+
+# press-desk authenticates member-triggered desk work itself and cron `run-all`
+# calls with its in-band sweep secret; no member JWT exists on the cron path.
+[functions.press-desk]
+verify_jwt = false

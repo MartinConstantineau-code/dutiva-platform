@@ -7,3 +7,8 @@ project_id = "gihgqwxcrpvnlabnhfdx"
 # response; that receipt permits only finishing the erasure it names.
 [functions.ops-ai]
 verify_jwt = false
+
+# ops-sweep authenticates cron `run-all` calls with its in-band sweep secret;
+# no member JWT exists on that path.
+[functions.ops-sweep]
+verify_jwt = false

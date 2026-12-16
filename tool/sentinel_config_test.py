@@ -2,6 +2,8 @@
 import unittest
 from pathlib import Path
 
+from edge_config import function_sections, missing_false
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "backends" / "sentinel" / "supabase" / "config.toml"
 FUNCTIONS = ROOT / "backends" / "sentinel" / "supabase" / "functions"
@@ -16,21 +18,8 @@ class SentinelConfigTest(unittest.TestCase):
         )
         expected = sorted(["sentinel-bot", "sentinel-probe", *managed])
         self.assertGreater(len(managed), 0)
-        sections = {}
-        current = None
-        for raw in CONFIG.read_text().splitlines():
-            line = raw.strip()
-            if line.startswith("[functions.") and line.endswith("]"):
-                current = line[len("[functions."):-1]
-                sections[current] = {}
-            elif current and line.startswith("verify_jwt"):
-                sections[current]["verify_jwt"] = line.split("=", 1)[1].split("#", 1)[0].strip()
-            elif line.startswith("["):
-                current = None
-        problems = []
-        for name in expected:
-            if sections.get(name, {}).get("verify_jwt") != "false":
-                problems.append(f"{name}: verify_jwt is not false")
+        problems = missing_false(CONFIG, expected)
+        sections = function_sections(CONFIG)
         stale = sorted(
             name for name in sections
             if name not in managed and name.startswith("sentinel-managed-")

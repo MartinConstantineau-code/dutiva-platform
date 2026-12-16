@@ -67,6 +67,11 @@ verify_jwt = false
 [functions.support-call-scheduler]
 verify_jwt = false
 
+# candidate-job-agent authenticates interactive scans/submissions itself and
+# its nightly scan-all sweep with the trigger secret or service key in-band.
+[functions.candidate-job-agent]
+verify_jwt = false
+
 [functions.support-attachment-scan]
 verify_jwt = false
 
