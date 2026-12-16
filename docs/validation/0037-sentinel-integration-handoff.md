@@ -745,6 +745,42 @@ and cancellation/partial-outcome refusal. Deployment, production dispatcher
 credentials, execution-channel routing, a device executor, unknown-outcome
 reconciliation, execution and merge remain absent.
 
+### 2026-12-16 dispatcher action audit prerequisite
+
+A pre-fix probe reproduced the missing evidence boundary:
+`managed_audit_table_exists: 0` and `dispatch_actions_audited: 0`. Dispatcher
+claims, rechecks and work lookups could therefore commit without protected
+evidence of the accepted or refused database action.
+
+Migration 0039 adds an append-only hash-chained `sentinel_managed_audit_events`
+table for the dispatcher database boundary. Each row carries organization,
+optional command, action/outcome, machine-boundary principal, object detail,
+timestamp, previous hash and canonical row hash. Direct table and sequence
+privileges are revoked from public, member, broad-service, verifier and
+dispatcher roles; the dispatcher cannot call the private writer directly.
+Update, delete and truncate triggers refuse rewriting. The three dispatcher
+RPCs audit `begin_dispatch` as `claimed`, `already_claimed` or `refused`,
+`recheck_execution` as `ready` or `refused`, and `dispatch_work` as `returned`
+or `refused`; audit failure aborts the privileged action's transaction. These
+rows are evidence only. They do not authorize dispatch or prove network
+delivery, device execution, stop/rollback, data access or production
+connectivity.
+
+Fresh disposable PostgreSQL 18 validation passed the exact dispatcher action
+order/outcomes for a claimed command, canonical row-hash recomputation,
+per-organization previous-hash linkage, machine-boundary actor attribution,
+immutability, privilege closure and rollback of a first claim when audit
+writing is forced to fail. The managed race now also proves that six
+concurrent first-dispatch calls produce six audit rows with one `claimed` and
+five `already_claimed` outcomes while the organization hash chain remains
+linked. Live disposable PostgreSQL 18 + PostgREST 14.1 + Deno validation
+passed with exact endpoint/direct-RPC audit order, dispatcher actor attribution
+and linked chain evidence. Still absent are tenant or service read/export
+surfaces, audit coverage for non-dispatcher managed actions, reviewed
+retention/purge semantics and independent archival outside the database.
+Execution-channel routing, a production dispatcher, unknown-outcome
+reconciliation, execution and merge remain absent.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -825,7 +861,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0038; no separate candidate SQL copy remains the source of truth. The
+0015–0039; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
@@ -879,7 +915,8 @@ The following are blockers, not future optional polish:
    and the non-deployed preflight endpoint now validate the required claim,
    exact work-package verification and immediate recheck ordering in disposable
    integration, plus a distributed dispatcher defensive ceiling. Still required:
-   rollout budgets, protected audit of accepted/refused actions, production
+   rollout budgets, audit coverage for non-dispatcher accepted/refused actions,
+   tenant/service audit read-export and retention surfaces, production
    dispatcher credentials/service identity, an execution-channel routing
    design, a channel caller that performs the same verification/recheck atomically
    enough for its transport, and explicit unknown-outcome reconciliation before

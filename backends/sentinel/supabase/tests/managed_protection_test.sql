@@ -18,8 +18,9 @@ select pg_temp.eq((select count(*)::int from pg_class c join pg_namespace n
     'sentinel_managed_command_receipts','sentinel_managed_signer_keys',
     'sentinel_managed_verifier_rate_windows','sentinel_managed_enrollment_renewals',
     'sentinel_managed_rotation_invitations','sentinel_managed_enrollment_key_rotations',
-    'sentinel_managed_command_cancellations','sentinel_managed_dispatch_claims')
-  and c.relrowsecurity), 18, 'every managed table enables row security');
+    'sentinel_managed_command_cancellations','sentinel_managed_dispatch_claims',
+    'sentinel_managed_audit_events')
+  and c.relrowsecurity), 19, 'every managed table enables row security');
 
 select pg_temp.eq((select count(*)::int from pg_class c join pg_namespace n
   on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r'
@@ -236,6 +237,22 @@ select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
   'the enrollment verifier cannot use the claimed-work lookup boundary');
 select pg_temp.eq(has_schema_privilege('sentinel_dispatcher','sentinel_private','USAGE'),
   true, 'the dispatcher can reach its wrapped private implementation');
+select pg_temp.eq(has_table_privilege('sentinel_dispatcher','public.sentinel_managed_audit_events','SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  false, 'the dispatcher has no managed audit table privileges');
+select pg_temp.eq(has_table_privilege('service_role','public.sentinel_managed_audit_events','SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  false, 'the broad service role has no managed audit table privileges');
+select pg_temp.eq(has_table_privilege('authenticated','public.sentinel_managed_audit_events','SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
+  false, 'members have no managed audit table privileges');
+select pg_temp.eq(has_sequence_privilege('sentinel_dispatcher','public.sentinel_managed_audit_events_sequence_seq','USAGE,SELECT,UPDATE'),
+  false, 'the dispatcher cannot advance or inspect the audit sequence');
+select pg_temp.eq(has_sequence_privilege('service_role','public.sentinel_managed_audit_events_sequence_seq','USAGE,SELECT,UPDATE'),
+  false, 'the broad service role cannot advance or inspect the audit sequence');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'sentinel_private.sentinel_managed_audit_append(uuid,uuid,text,text,text,jsonb)','execute'), false,
+  'the dispatcher cannot call the audit writer directly');
+select pg_temp.eq(has_function_privilege('service_role',
+  'sentinel_private.sentinel_managed_audit_append(uuid,uuid,text,text,text,jsonb)','execute'), false,
+  'the broad service role cannot call the audit writer directly');
 select pg_temp.eq(has_table_privilege('sentinel_dispatcher','public.sentinel_managed_dispatch_claims','SELECT,INSERT,UPDATE,DELETE'),
   false, 'the dispatcher has no dispatch-claim table privileges');
 select pg_temp.eq(has_table_privilege('service_role','public.sentinel_managed_dispatch_claims','SELECT,INSERT,UPDATE,DELETE'),
@@ -1652,6 +1669,54 @@ select pg_temp.eq((select withdrawn_by from public.sentinel_managed_approval_wit
   where organization_id=:'maple' and plan_id=:'withdrawn_plan'), :'adam'::uuid,
   'the withdrawer is the authenticated caller');
 
+-- Audit failure is part of the dispatcher action's transaction. A forced
+-- writer failure must roll back the first claim rather than leaving
+-- dispatch evidence or authority state half-written.
+reset role;
+select pg_temp.as_user('');
+select '00000000-0000-0000-0000-000000000701'::uuid as audit_atomic_command \gset
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select public.sentinel_managed_create_plan(:'maple',:'host',:'managed_enrollment',:'managed_grant',
+  :'rotation_parameters_hex',:'rotation_parameters_digest',now()+interval '20 minutes') as audit_atomic_plan \gset
+select pg_temp.as_user(:'adam');
+select public.sentinel_managed_approve_plan(:'maple',:'audit_atomic_plan',:'rotation_parameters_digest',
+  now()+interval '10 minutes') as audit_atomic_approval \gset
+set role service_role;
+select pg_temp.as_user('');
+select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'audit_atomic_plan',:'ada',:'rotation_parameters_digest'),
+  'reserved_for_review', 'the audit-atomicity fixture can be review-reserved');
+reset role;
+select public.sentinel_managed_admit_command(:'maple',:'audit_atomic_plan',:'audit_atomic_command',
+  :'host',:'managed_enrollment',:'ada',:'managed_grant',:'audit_atomic_approval',
+  'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('9a',32),repeat('9a',32),repeat('9b',64),
+  :'successor_signer_key_fingerprint',pg_catalog.date_trunc('second',now()),
+  pg_catalog.date_trunc('second',now())+interval '5 minutes') as audit_atomic_admitted \gset
+select pg_temp.eq(:'audit_atomic_admitted'::uuid, :'audit_atomic_command'::uuid,
+  'the audit-atomicity fixture command is admitted');
+create trigger sentinel_managed_audit_events_test_block
+  before insert on public.sentinel_managed_audit_events
+  for each row execute function sentinel_private.sentinel_managed_audit_immutable();
+set role sentinel_dispatcher;
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.sentinel_managed_begin_dispatch(%L,%L)', :'maple', :'audit_atomic_command'),
+  'managed audit events are immutable'), 'refused',
+  'an audit-writer failure refuses the dispatcher action');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_dispatch_claims
+  where organization_id=:'maple' and command_id=:'audit_atomic_command'), 0,
+  'an audit-writer failure rolls back the first dispatch claim');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and command_id=:'audit_atomic_command'), 0,
+  'an audit-writer failure leaves no partial audit row');
+drop trigger sentinel_managed_audit_events_test_block on public.sentinel_managed_audit_events;
+set role sentinel_dispatcher;
+select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'audit_atomic_command'),
+  'claimed', 'the same command claims once audit writing is restored');
+reset role;
+select pg_temp.as_user('');
+
 -- Grant and enrollment revocation remain authenticated member acts and close
 -- downstream authority without deleting the historical records.
 set role authenticated;
@@ -1752,3 +1817,44 @@ select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
     from public.sentinel_managed_rotation_invitations
   where id=:'rotation_back_invitation'), true,
   'enrollment withdrawal withdraws outstanding rotation invitations and preserves its actor');
+
+-- Dispatcher audit evidence is append-only, tenant-scoped and hash-chained.
+-- The rows prove only which database boundary outcomes were recorded; they do
+-- not prove network dispatch or execution.
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple'), 26,
+  'every dispatcher boundary outcome in the regression is audited once');
+select pg_temp.eq((select string_agg(action||':'||outcome,' ' order by sequence)
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and command_id=:'rotation_command'),
+  'recheck_execution:refused dispatch_work:refused begin_dispatch:refused begin_dispatch:claimed begin_dispatch:already_claimed recheck_execution:ready dispatch_work:returned recheck_execution:refused dispatch_work:refused recheck_execution:ready begin_dispatch:already_claimed recheck_execution:refused dispatch_work:refused',
+  'the claimed command audit preserves exact dispatcher action order and outcomes');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and actor_role='sentinel_dispatcher'), 26,
+  'dispatcher audit rows name only the machine boundary principal');
+select pg_temp.eq((select count(*)::int from (
+    select lag(row_hash) over (order by sequence) as expected, previous_hash
+      from public.sentinel_managed_audit_events
+     where organization_id=:'maple'
+  ) links where coalesce(expected,'') is distinct from coalesce(previous_hash,'')), 0,
+  'every managed audit row links to the preceding row hash');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events e
+  where e.organization_id=:'maple' and e.row_hash is distinct from
+    pg_catalog.encode(extensions.digest(pg_catalog.convert_to(
+      'DUTIVA-SENTINEL-MANAGED-AUDIT-V1' || chr(10)
+      || e.organization_id::text || chr(10)
+      || coalesce(e.command_id::text,'') || chr(10)
+      || e.action || chr(10)
+      || e.outcome || chr(10)
+      || e.actor_role || chr(10)
+      || e.detail::text || chr(10)
+      || (pg_catalog.floor(extract(epoch from e.created_at) * 1000000)::bigint)::text || chr(10)
+      || coalesce(e.previous_hash,'')
+    ,'UTF8'),'sha256'),'hex')), 0,
+  'every managed audit row hash is canonical and reproducible');
+select pg_temp.eq(pg_temp.refused($$update public.sentinel_managed_audit_events set outcome='refused'$$,
+  'managed audit events are immutable'), 'refused', 'managed audit rows cannot be rewritten');
+select pg_temp.eq(pg_temp.refused($$delete from public.sentinel_managed_audit_events$$,
+  'managed audit events are immutable'), 'refused', 'managed audit rows cannot be deleted');
+select pg_temp.eq(pg_temp.refused($$truncate public.sentinel_managed_audit_events$$,
+  'managed audit events are immutable'), 'refused', 'managed audit rows cannot be truncated');

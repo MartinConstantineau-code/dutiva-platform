@@ -405,5 +405,13 @@ if [ "$dispatch_claimed" != "1" ] || [ "$dispatch_reconciled" != "5" ] || [ "$di
   echo "managed dispatch race failed: $dispatch_claimed claimed, $dispatch_reconciled reconciled, $dispatch_rows rows" >&2
   exit 1
 fi
+dispatch_audit_rows=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and command_id='$disp_command' and action='begin_dispatch'")
+dispatch_audit_claimed=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and command_id='$disp_command' and action='begin_dispatch' and outcome='claimed'")
+dispatch_audit_reconciled=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and command_id='$disp_command' and action='begin_dispatch' and outcome='already_claimed'")
+audit_chain_broken=$(psql -qAtc "select count(*) from (select lag(row_hash) over (order by sequence) expected,previous_hash from public.sentinel_managed_audit_events where organization_id='$org') links where coalesce(expected,'') is distinct from coalesce(previous_hash,'')")
+if [ "$dispatch_audit_rows" != "6" ] || [ "$dispatch_audit_claimed" != "1" ] || [ "$dispatch_audit_reconciled" != "5" ] || [ "$audit_chain_broken" != "0" ]; then
+  echo "managed dispatch audit race failed: $dispatch_audit_rows rows, $dispatch_audit_claimed claimed, $dispatch_audit_reconciled reconciled, $audit_chain_broken broken links" >&2
+  exit 1
+fi
 
 echo "MANAGED AUTHORITY RACE PASSED"

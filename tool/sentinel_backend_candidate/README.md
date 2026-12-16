@@ -78,6 +78,12 @@ Current database boundary, still inert:
   verification, then immediate preflight recheck. Its `verified_at_recheck`
   answer carries no work material and is not dispatch, execution or continuing
   authority.
+- dispatcher claim, recheck and work-lookup RPC outcomes are written to an
+  append-only hash-chained audit table with the machine-boundary principal.
+  Direct table/sequence and audit-writer access are revoked from the exposed
+  roles, update/delete/truncate are refused, and audit failure aborts the
+  dispatcher action. The rows are evidence only and never prove network
+  dispatch, execution, device stop/rollback or data access.
 
 Disposable PostgreSQL 18 validation passed the complete migration chain, the
 final managed-authority tests, and multi-session invitation, authority,
@@ -112,9 +118,11 @@ Before any deployed enrollment endpoint or dispatch path:
 4. define and evidence production per-capability policy schemas; migration
    0029's immutable registry and disposable laboratory format are inert
    prerequisites, not production firewall semantics or executable authority;
-5. implement rollout budgets, protected accepted/refused audit,
-   execution-channel routing and explicit unknown-outcome reconciliation
-   before any retry; the inert admission, receipt, cancellation-evidence,
+5. implement rollout budgets, audit coverage for non-dispatcher
+   accepted/refused actions, tenant/service audit read-export and retention
+   surfaces, execution-channel routing and explicit unknown-outcome
+   reconciliation before any retry; the inert admission, receipt,
+   cancellation-evidence,
    first-claim, recheck, work-lookup and preflight boundaries are prerequisites
    only;
 6. provision production dispatcher credentials/service identity and make the
