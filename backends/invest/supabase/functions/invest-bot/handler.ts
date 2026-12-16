@@ -110,6 +110,7 @@ import {
   parseRssItems,
 } from "../_shared/news.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { readJsonObjectAtMost } from "../_shared/httpBody.ts";
 
 const MARK_TTL_MS = 6 * 3_600_000;
 /* A forced sync re-quotes every referenced pair — one per holder per
@@ -2970,6 +2971,11 @@ async function secretMatches(given: string | null, expected: string | undefined)
   return diff === 0;
 }
 
+/** Hard outer transport bound for one deterministic-engine envelope.
+    Legitimate bodies are ids, exact decimal text, dates, notes and small
+    rule/symbol arrays; this is an edge-memory ceiling, not input policy. */
+export const INVEST_BOT_REQUEST_LIMIT = 256 * 1024;
+
 export interface InvestBotHandlerDeps {
   client?: ReturnType<typeof serviceClient>;
   sweepAll?: typeof sweepAll;
@@ -2983,7 +2989,8 @@ export async function investBotHandler(
   if (req.method === "OPTIONS") return corsPreflight();
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   const sb = deps.client ?? serviceClient();
-  const body = await req.json().catch(() => ({}));
+  const body = await readJsonObjectAtMost(req, INVEST_BOT_REQUEST_LIMIT);
+  if (body === null) return json({ error: "request_too_large" }, 413);
   const action = String(body.action ?? "");
 
   // Cron entry: run-all with the sweep secret, no user context.

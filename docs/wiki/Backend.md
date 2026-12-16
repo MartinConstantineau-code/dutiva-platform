@@ -346,7 +346,13 @@ decision, not assumed here.
 ## What the core calls (Invest)
 
 All through `core/dutiva-core/src/supabase.rs`
-([Sync](Sync.md#over-supabase) has the request and error handling):
+([Sync](Sync.md#over-supabase) has the request and error handling). Edge
+JSON envelopes have transport memory ceilings before parsing: `invest-ai`
+reads at most 8 MiB (room for one attachment at its existing
+6,000,000-character base64 cap plus bounded text/routing fields), while
+`invest-bot` reads at most 256 KiB for its ids, exact decimal text, dates,
+notes and small rule/symbol arrays. Oversize input is 413
+`request_too_large`; these are not message-length product policies.
 
 | Call | Endpoint | Body or query |
 |---|---|---|

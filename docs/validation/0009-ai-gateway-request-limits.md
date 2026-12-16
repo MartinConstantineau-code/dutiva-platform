@@ -4,7 +4,7 @@ This is regression evidence for an implemented edge-memory boundary. It is
 not hosted-provider activation, production-provider integration evidence or
 production deployment evidence.
 
-## Defect reproduced
+## invest-ai defect reproduced
 
 `invest-ai` parsed each holder-controlled request with `req.json()` before
 checking the fields inside it. The handler already capped chat text and each
@@ -21,7 +21,7 @@ Thus the oversized envelope was accepted as input rather than refused at the
 transport boundary. This is a memory/cost boundary defect independent of
 whether any provider is configured.
 
-## Correction
+## invest-ai correction
 
 `invest-ai` now reads at most 8 MiB of JSON through a bounded streaming
 reader. The limit is a transport ceiling, not a message-length policy: it
@@ -41,12 +41,50 @@ server-side verdicts. The tiny transport helper is product-local under
 `backends/invest/supabase/functions/_shared/`; it is intentionally copied
 rather than made a cross-product backend dependency.
 
-## Evidence
+## invest-ai evidence
 
 Focused Deno validation passes 5/5 tests: the four new envelope cases plus
 the existing `cloud_off` regression. The cases cover declared over-limit
 refusal before a usage claim, exact-ceiling acceptance, false-small
 streamed-length refusal, and malformed/non-object ordinary validation.
-Canonical `tool/backend_checks_local.sh invest-deno` validation passes
-296/296 tests and type-checks every Invest edge entrypoint. Full
-`tool/gates.sh` evidence is recorded with the commit evidence.
+Canonical `tool/backend_checks_local.sh invest-deno` validation passed
+296/296 tests and type-checked every Invest edge entrypoint for the
+`invest-ai` slice. Full `tool/gates.sh` passed for that commit.
+
+## invest-bot defect reproduced
+
+`invest-bot` had the same outer-envelope defect even though its legitimate
+bodies are small. Before the correction, a valid 1,048,605-byte `run-all`
+envelope with irrelevant padding and the synthetic sweep secret was parsed,
+dispatched the sweep and returned:
+
+```json
+{"status":200,"bytes":1048605,"sweeps":1,"body":"{\"ok\":true,\"users\":1}"}
+```
+
+That proves the padding was accepted before action dispatch. It was not a
+legitimate large cron payload: ordinary bodies carry ids, exact decimal
+text, dates, notes and small rule/symbol arrays.
+
+## invest-bot correction and evidence
+
+`invest-bot` now uses the same product-local bounded streaming reader with
+a 256 KiB outer transport ceiling. This is deliberately generous for the
+endpoint's legitimate bodies and is not a new product input-length policy.
+The declared numeric length and actual streamed byte count are both
+enforced. Over-limit input returns 413 `request_too_large` before sweep
+secret comparison, sweep dispatch, member authorization or deterministic
+engine work. A valid envelope exactly at the ceiling still runs.
+
+Malformed JSON, JSON null and JSON arrays normalize to the existing
+empty-object path and therefore still fail ordinary authorization or action
+validation rather than throwing during property access.
+
+Focused Deno validation passes 9/9 tests: the four new envelope cases plus
+the five existing sweep-auth regressions. The cases cover declared
+over-limit refusal before sweep dispatch, exact-ceiling acceptance,
+false-small streamed-length refusal, and malformed/non-object ordinary
+authorization validation. Canonical
+`tool/backend_checks_local.sh invest-deno` validation passes 300/300 tests
+and type-checks every Invest edge entrypoint. Full-gate evidence is
+recorded with the commit evidence.
