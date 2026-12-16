@@ -379,6 +379,45 @@ select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
 select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
   'sentinel_private.sentinel_verifier_rate_limit_at(text,integer,timestamptz)','execute'), false,
   'the receipt verifier cannot reach the cross-bucket rate implementation');
+select pg_temp.eq(sentinel_private.sentinel_dispatcher_rate_limit_at(1,'2100-01-01 00:00:52+00'::timestamptz),
+  true, 'the dispatcher rate ceiling has an independent bucket');
+select pg_temp.eq(sentinel_private.sentinel_dispatcher_rate_limit_at(1,'2100-01-01 00:00:53+00'::timestamptz),
+  false, 'the dispatcher rate ceiling refuses over its independent bucket');
+select pg_temp.eq(has_table_privilege('sentinel_dispatcher','public.sentinel_managed_verifier_rate_windows','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the dispatcher has no rate-window table privileges');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_dispatcher_rate_limit(integer)','execute'), true,
+  'the dispatcher can use its own distributed rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'sentinel_private.sentinel_dispatcher_rate_limit_at(integer,timestamptz)','execute'), true,
+  'the dispatcher can reach its pinned rate-ceiling implementation');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'sentinel_private.sentinel_verifier_rate_limit_at(text,integer,timestamptz)','execute'), false,
+  'the dispatcher cannot reach the cross-bucket rate implementation');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_command_rate_limit(integer)','execute'), false,
+  'the dispatcher cannot use the command verifier rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_enrollment_rate_limit(integer)','execute'), false,
+  'the dispatcher cannot use the enrollment verifier rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_receipt_rate_limit(integer)','execute'), false,
+  'the dispatcher cannot use the receipt verifier rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_dispatcher_rate_limit(integer)','execute'), false,
+  'the command verifier cannot use the dispatcher rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_dispatcher_rate_limit(integer)','execute'), false,
+  'the receipt verifier cannot use the dispatcher rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_dispatcher_rate_limit(integer)','execute'), false,
+  'the enrollment verifier cannot use the dispatcher rate ceiling');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_dispatcher_rate_limit(integer)','execute'), false,
+  'a member cannot use the dispatcher rate ceiling');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_dispatcher_rate_limit(integer)','execute'), false,
+  'the broad service role cannot use the dispatcher rate ceiling');
 select pg_temp.eq(has_function_privilege('service_role',
   'public.sentinel_managed_receipt_device_key(uuid,uuid)','execute'), false,
   'the broad service role cannot use the receipt device-key lookup');

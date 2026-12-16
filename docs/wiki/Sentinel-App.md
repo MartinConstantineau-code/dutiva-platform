@@ -25,7 +25,7 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0037): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0038): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
@@ -74,21 +74,28 @@ record receipts.
 
 The source tree also has non-deployed verifier endpoint implementations for
 enrollment, enrollment renewal, administrator-authorized key rotation,
-internal command admission and device receipt evidence, with separate no-login
-verifier database roles. SQL does not verify
-Ed25519: those endpoints validate the canonical envelopes before calling the
-database. The verifier endpoints also have database-backed distributed
-fixed-minute defensive ceilings behind their instance-local prefilters.
-They remain inert prerequisites, not production integration. Still absent
-are a deployed verifier credential/JWT, production credential provisioning or
-rotation, a reviewed production edge/WAF/rate-budget policy, an actual
-dispatcher service that uses the claim, work lookup and pre-execution recheck,
-an execution-channel routing design, recovery/offboarding beyond administrative
-withdrawal, production
-per-capability parameter schemas or validation, a device executor, a native
-adapter, production operation schemas, production migration and permission to
-change a client device. These tables, RPCs and endpoint implementations do not
-authorize or perform any client change.
+internal command admission and device receipt evidence, plus a non-deployed
+dispatcher preflight endpoint, with separate no-login database roles. SQL does
+not verify Ed25519: those endpoints validate the canonical envelopes before
+calling the database. The dispatcher preflight endpoint requires its internal
+caller secret, uses the isolated distributed dispatcher ceiling, claims or
+reconciles one command, validates the exact work package and key fingerprints,
+verifies its canonical signature/payload/freshness, then rechecks authority
+immediately before answering `verified_at_recheck`. That response carries no
+parameters, signature or device keys and is evidence only about the recheck
+instant, never network dispatch or execution. The verifier and dispatcher
+endpoints have database-backed distributed fixed-minute defensive ceilings
+behind their instance-local prefilters. They remain inert prerequisites, not
+production integration. Still absent are a deployed verifier or dispatcher
+credential/JWT, production credential provisioning or rotation, a reviewed
+production edge/WAF/rate-budget policy, rollout budgets, protected
+accepted/refused managed-action audit, an execution-channel routing design, a
+production-shaped channel caller, recovery/offboarding beyond administrative
+withdrawal, unknown-outcome reconciliation, production per-capability parameter
+schemas or validation, a device executor, a native adapter, production operation
+schemas, production migration and permission to change a client device. These
+tables, RPCs and endpoint implementations do not authorize or perform any
+client change.
 
 ## What it shows
 

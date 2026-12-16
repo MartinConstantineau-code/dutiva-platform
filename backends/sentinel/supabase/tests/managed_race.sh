@@ -280,6 +280,24 @@ if [ "$rate_allowed" != "3" ] || [ "$rate_count" != "3" ]; then
   exit 1
 fi
 
+# The dispatcher ceiling shares the counter table but remains an isolated
+# bucket. Eight concurrent sessions may produce exactly three admissions.
+for i in 1 2 3 4 5 6 7 8; do
+  psql -qAt -c "select sentinel_private.sentinel_dispatcher_rate_limit_at(3,'2101-01-01 00:00:00+00'::timestamptz)"     >"$tmp/dispatch-rate-$i" 2>"$tmp/dispatch-rate-$i.err" &
+done
+wait
+if grep -h . "$tmp"/dispatch-rate-{1,2,3,4,5,6,7,8}.err >/dev/null 2>&1; then
+  echo "distributed dispatcher rate race produced PostgreSQL errors" >&2
+  cat "$tmp"/dispatch-rate-{1,2,3,4,5,6,7,8}.err >&2
+  exit 1
+fi
+dispatch_rate_allowed=$(cat "$tmp"/dispatch-rate-{1,2,3,4,5,6,7,8} 2>/dev/null | grep -Ec '^t$' || true)
+dispatch_rate_count=$(psql -qAtc "select request_count from public.sentinel_managed_verifier_rate_windows where bucket='dispatcher' and window_start='2101-01-01 00:00:00+00'::timestamptz")
+if [ "$dispatch_rate_allowed" != "3" ] || [ "$dispatch_rate_count" != "3" ]; then
+  echo "distributed dispatcher rate race failed: $dispatch_rate_allowed allowed, count $dispatch_rate_count" >&2
+  exit 1
+fi
+
 # Concurrent exact cancellation of outstanding invitations converges without
 # rewriting the first withdrawal evidence. Cancellation is administrator
 # authority reduction only; it does not alter device state.

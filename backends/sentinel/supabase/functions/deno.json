@@ -22,7 +22,7 @@
     }
   },
   "tasks": {
-    "check": "deno check sentinel-ai/index.ts sentinel-bot/index.ts sentinel-probe/index.ts sentinel-managed-command/index.ts sentinel-managed-receipt/index.ts sentinel-managed-enrollment/index.ts sentinel-managed-enrollment-renewal/index.ts sentinel-managed-enrollment-rotation/index.ts",
+    "check": "deno check sentinel-ai/index.ts sentinel-bot/index.ts sentinel-probe/index.ts sentinel-managed-command/index.ts sentinel-managed-receipt/index.ts sentinel-managed-enrollment/index.ts sentinel-managed-enrollment-renewal/index.ts sentinel-managed-enrollment-rotation/index.ts sentinel-managed-dispatch/index.ts",
     "test": "deno test --allow-env --allow-read=. --allow-net=127.0.0.1 ."
   }
 }

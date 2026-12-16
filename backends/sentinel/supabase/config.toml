@@ -23,3 +23,8 @@ verify_jwt = false
 # of the enrolled device key; no member JWT is part of that boundary.
 [functions.sentinel-managed-enrollment]
 verify_jwt = false
+
+# Internal dispatch preflight authenticates its in-band service secret itself;
+# no member JWT is part of that trust boundary. It performs no execution.
+[functions.sentinel-managed-dispatch]
+verify_jwt = false

@@ -707,6 +707,44 @@ validation returned `null` before claim, an exact package after claim, and
 HTTP 403 from the dispatcher boundaries. Deployment, a production dispatcher,
 execution-channel routing, execution and merge remain absent.
 
+### 2026-12-16 inert dispatcher preflight prerequisite
+
+A pre-fix probe reproduced the missing orchestration boundary:
+`dispatch_preflight_endpoint_exists: 0` and
+`dispatcher_rate_limit_rpc_exists: 0`. Claim, work lookup and recheck RPCs
+existed, but no backend caller demonstrated their required ordering or verified
+the returned package before rechecking.
+
+Migration 0038 extends the distributed fixed-minute defensive ceilings with an
+isolated `dispatcher` bucket and a pinned `sentinel_dispatcher_rate_limit` RPC
+for the existing no-login dispatcher principal. It shares the verifier counter
+table without sharing allowance across buckets; it is not a production rollout
+budget or WAF policy. The source-tree, non-deployed
+`sentinel-managed-dispatch` edge endpoint requires its own internal caller
+secret, applies instance-local plus database-backed ceilings, accepts exactly
+one organization/command pair, calls `begin_dispatch`, accepts `claimed` or
+exact-retry `already_claimed`, obtains the exact work package, validates its
+schema and key fingerprints, verifies the canonical Ed25519 signature, payload
+digest and freshness, then calls `sentinel_managed_recheck_execution` before
+answering. A successful response is only
+`{status: "verified_at_recheck", command_id}`: it carries no parameters,
+signature or device keys and does not mean dispatch, execution or continuing
+authority after that instant.
+
+Deno unit tests pass for exact RPC ordering, exact-retry continuation, wrong
+caller secret refusal before database access, malformed input, claim/work/
+recheck refusals, malformed work shape/key material/signature/payload, database
+unavailability and local/distributed rate-limit failure. Fresh PostgreSQL 18
+validation passes the new bucket privileges, independent bucket behavior and an
+eight-session concurrent dispatcher-rate race with exactly three admissions for
+a limit of three. Live disposable PostgreSQL 18 + PostgREST 14.1 + Deno
+validation passed with wrong-secret HTTP 403, preflight HTTP 200
+`verified_at_recheck` over a real signed package, a post-preflight direct
+claim reconciling as `already_claimed`, one claim row, exact work verification,
+and cancellation/partial-outcome refusal. Deployment, production dispatcher
+credentials, execution-channel routing, a device executor, unknown-outcome
+reconciliation, execution and merge remain absent.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -787,7 +825,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0037; no separate candidate SQL copy remains the source of truth. The
+0015–0038; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
@@ -837,13 +875,17 @@ The following are blockers, not future optional polish:
    signer state, expiry and receipt absence in the claim transaction; partial
    or unknown receipts fail closed rather than being automatically retried.
    Migration 0036 adds the dispatcher-only pre-execution authority recheck;
-   `ready` is only a serialized database check at that instant. Still required:
-   rollout budgets, protected audit of accepted/refused actions, an actual
-   dispatcher service that claims, obtains the exact work package, verifies it
-   and rechecks immediately before execution, plus an execution-channel routing
-   design and explicit unknown-outcome reconciliation before any retry.
+   `ready` is only a serialized database check at that instant. Migration 0038
+   and the non-deployed preflight endpoint now validate the required claim,
+   exact work-package verification and immediate recheck ordering in disposable
+   integration, plus a distributed dispatcher defensive ceiling. Still required:
+   rollout budgets, protected audit of accepted/refused actions, production
+   dispatcher credentials/service identity, an execution-channel routing
+   design, a channel caller that performs the same verification/recheck atomically
+   enough for its transport, and explicit unknown-outcome reconciliation before
+   any retry.
    Migration 0034 records cancellation evidence and preserves truthful terminal outcomes,
-   but no dispatcher exists to act on it. Reservation for review is not
+   but no deployed dispatcher or execution channel acts on it. Reservation for review is not
    permission to execute, and neither a database claim nor a `ready` recheck is
    network dispatch or device execution.
 4. Establish scoped release trust, production service identity, distributed

@@ -37,7 +37,8 @@ Current database boundary, still inert:
   signer trust anchors;
 - the verifier endpoints combine instance-local prefilters with database-backed
   distributed fixed-minute defensive ceilings in separate enrollment, command
-  and receipt buckets, not production rollout budgets or WAF policy;
+  and receipt buckets; the dispatcher preflight endpoint has its own isolated
+  dispatcher bucket. None is a production rollout budget or WAF policy;
 - proof-bound enrollment renewal now has immutable evidence, atomic lifetime
   extension and exact-retry reconciliation through the enrollment verifier;
 - administrator-authorized enrollment-key rotation now has one-use digested
@@ -69,7 +70,14 @@ Current database boundary, still inert:
   exact signed work package without broad table access. The package carries the
   canonical envelope, signature, approved parameter bytes and public device /
   signer keys, but deliberately no asset network identifier. SQL does not
-  verify the signature; the future dispatcher must do so before any channel use.
+  verify the signature; the dispatcher must do so before any channel use.
+- the non-deployed `sentinel-managed-dispatch` preflight endpoint demonstrates
+  that ordering: internal-secret caller admission, distributed/local ceilings,
+  first claim or exact `already_claimed` continuation, exact work-package shape
+  and key-fingerprint validation, canonical signature/payload/freshness
+  verification, then immediate preflight recheck. Its `verified_at_recheck`
+  answer carries no work material and is not dispatch, execution or continuing
+  authority.
 
 Disposable PostgreSQL 18 validation passed the complete migration chain, the
 final managed-authority tests, and multi-session invitation, authority,
@@ -104,14 +112,16 @@ Before any deployed enrollment endpoint or dispatch path:
 4. define and evidence production per-capability policy schemas; migration
    0029's immutable registry and disposable laboratory format are inert
    prerequisites, not production firewall semantics or executable authority;
-5. implement rollout budgets, protected accepted/refused audit, an actual
-   dispatcher service, execution-channel routing and explicit unknown-outcome
-   reconciliation before any retry; the inert admission, receipt,
-   cancellation-evidence, first-claim, recheck and work-lookup boundaries are
-   prerequisites only;
-6. make that dispatcher verify the signed work package and call the
-   pre-execution recheck immediately before execution; the RPCs now exist, but
-   no production-shaped caller uses them yet;
+5. implement rollout budgets, protected accepted/refused audit,
+   execution-channel routing and explicit unknown-outcome reconciliation
+   before any retry; the inert admission, receipt, cancellation-evidence,
+   first-claim, recheck, work-lookup and preflight boundaries are prerequisites
+   only;
+6. provision production dispatcher credentials/service identity and make the
+   real channel caller use the same verified package plus immediate
+   pre-execution recheck in a production-shaped transport; the non-deployed
+   preflight endpoint demonstrates the ordering but neither dispatches nor
+   executes;
 7. pass the native firewall recovery/rollback laboratory and later release
    gates in `docs/validation/0037-sentinel-integration-handoff.md`.
 
