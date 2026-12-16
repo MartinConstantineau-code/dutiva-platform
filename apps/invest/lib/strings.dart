@@ -565,7 +565,7 @@ abstract final class S {
     'Display preferences',
     'Préférences d’affichage',
   ); // [FR self-authored]
-  static const densityFocus = Msg('Focus', 'Concentration'); // [FR self-authored]
+  static const densityFocus = Msg('Focus', 'Compact'); // [FR self-authored]
   static const densityComfortable = Msg('Comfortable', 'Confortable'); // [FR self-authored]
   static const densityDetailed = Msg('Detailed', 'Détaillé'); // [FR self-authored]
   static const showHoldingPerformance = Msg(

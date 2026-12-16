@@ -76,11 +76,11 @@ abstract final class InvestExpectations {
   ); // [FR self-authored]
   static const insurerImplied = Msg(
     'Insurer price-implied requirement',
-    'Exigence d’assureur implicite du cours',
+    'Exigence implicite du cours pour un assureur',
   ); // [FR self-authored]
   static const insurerImpliedHint = Msg(
     'A rough insurer residual-income translation of price into required return on equity — not proof about underwriting, reserves, investments, or capital.',
-    'Une traduction approximative par revenu résiduel d’assureur du cours en rendement des capitaux propres exigé — pas une preuve sur la souscription, les réserves, les placements ou le capital.',
+    'Une traduction approximative du cours, propre aux assureurs et fondée sur le revenu résiduel, en rendement des capitaux propres exigé — pas une preuve sur la souscription, les réserves, les placements ou le capital.',
   ); // [FR self-authored]
   static const insurerAssumptions = Msg(
     'Assumptions: {cost} cost of equity · {growth} book compounding',

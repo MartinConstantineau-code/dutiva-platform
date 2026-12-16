@@ -2175,8 +2175,8 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `InvestExpectations.bookValuePerShare` | Book value per share | Valeur comptable par action | Invest: idea_details |
 | `InvestExpectations.bankAssumptions` | Assumptions: {cost} cost of equity · {growth} book compounding | Hypothèses : coût des capitaux propres {cost} · croissance de la valeur comptable {growth} | Invest: idea_details |
 | `InvestExpectations.bookValueAsOf` | Book value as of {date} | Valeur comptable en date du {date} | Invest: idea_details |
-| `InvestExpectations.insurerImplied` | Insurer price-implied requirement | Exigence d’assureur implicite du cours | Invest: idea_details |
-| `InvestExpectations.insurerImpliedHint` | A rough insurer residual-income translation of price into required return on equity — not proof about underwriting, reserves, investments, or capital. | Une traduction approximative par revenu résiduel d’assureur du cours en rendement des capitaux propres exigé — pas une preuve sur la souscription, les réserves, les placements ou le capital. | Invest: idea_details |
+| `InvestExpectations.insurerImplied` | Insurer price-implied requirement | Exigence implicite du cours pour un assureur | Invest: idea_details |
+| `InvestExpectations.insurerImpliedHint` | A rough insurer residual-income translation of price into required return on equity — not proof about underwriting, reserves, investments, or capital. | Une traduction approximative du cours, propre aux assureurs et fondée sur le revenu résiduel, en rendement des capitaux propres exigé — pas une preuve sur la souscription, les réserves, les placements ou le capital. | Invest: idea_details |
 | `InvestExpectations.insurerAssumptions` | Assumptions: {cost} cost of equity · {growth} book compounding | Hypothèses : coût des capitaux propres {cost} · croissance de la valeur comptable {growth} | Invest: idea_details |
 | `InvestExpectations.statusSupported` | Model supported | Modèle adapté | _not shown yet_ |
 | `InvestExpectations.deepGap` | Deep expectation gap | Écart d’attentes approfondi | Invest: idea_details |
@@ -2499,7 +2499,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `S.english` | English | English | Invest: You: preferences |
 | `S.french` | Français | Français | Invest: You: preferences |
 | `S.displayPreferences` | Display preferences | Préférences d’affichage | Invest: You: preferences; Invest: portfolio_view |
-| `S.densityFocus` | Focus | Concentration | Invest: You: preferences |
+| `S.densityFocus` | Focus | Compact | Invest: You: preferences |
 | `S.densityComfortable` | Comfortable | Confortable | Invest: You: preferences |
 | `S.densityDetailed` | Detailed | Détaillé | Invest: You: preferences |
 | `S.showHoldingPerformance` | Show investment performance | Afficher la performance des placements | Invest: You: preferences |
