@@ -25,7 +25,7 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0055): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0056): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
@@ -74,19 +74,25 @@ record receipts.
 
 The source tree also has non-deployed verifier endpoint implementations for
 enrollment, enrollment renewal, administrator-authorized key rotation,
-internal command admission and device receipt evidence, plus a non-deployed
-dispatcher preflight endpoint, with separate no-login database roles. SQL does
-not verify Ed25519: those endpoints validate the canonical envelopes before
-calling the database. The dispatcher preflight endpoint requires its internal
-caller secret, uses the isolated distributed dispatcher ceiling, claims or
-reconciles one command, validates the exact work package and key fingerprints,
-verifies its canonical signature/payload/freshness, then rechecks authority
-immediately before answering `verified_at_recheck`. That response carries no
-parameters, signature or device keys and is evidence only about the recheck
-instant, never network dispatch or execution. The verifier and dispatcher
-endpoints have database-backed distributed fixed-minute defensive ceilings
-behind their instance-local prefilters. Migration 0039 adds append-only
-hash-chained audit evidence for those dispatcher database actions: every
+internal command admission and device receipt evidence, plus non-deployed
+dispatcher-preflight and internal audit-export endpoints, with separate
+no-login database roles. SQL does not verify Ed25519: the proof-bearing
+endpoints validate the canonical envelopes before calling the database. The
+dispatcher preflight endpoint requires its internal caller secret, uses the
+isolated distributed dispatcher ceiling, claims or reconciles one command,
+validates the exact work package and key fingerprints, verifies its canonical
+signature/payload/freshness, then rechecks authority immediately before
+answering `verified_at_recheck`. That response carries no parameters,
+signature or device keys and is evidence only about the recheck instant, never
+network dispatch or execution. The audit-export endpoint requires its own
+internal caller secret and exporter JWT, uses the isolated distributed
+audit-export ceiling, validates the exact bounded request and export-page
+shape, and returns one page through the exporter database principal. It does
+not independently verify hashes and is not an archival schedule, immutable
+transport, retention policy or completeness anchor. The verifier, dispatcher
+and audit-export endpoints have database-backed distributed fixed-minute
+defensive ceilings behind their instance-local prefilters. Migration 0039 adds
+append-only hash-chained audit evidence for those dispatcher database actions: every
 claim/retry/refusal, recheck outcome and work lookup outcome is recorded with
 the machine-boundary principal, linked to the tenant's preceding audit hash,
 and closed to direct table or audit-writer access. The evidence is immutable
@@ -134,7 +140,8 @@ They remain inert prerequisites, not production integration. Still absent are a 
 verifier or dispatcher credential/JWT, production credential provisioning or
 rotation,
 a reviewed production edge/WAF/rate-budget policy, rollout budgets,
-production audit-archival credentials, transport and retention surfaces, an
+production audit-archival credentials, scheduling, immutable transport and
+retention surfaces, an
 execution-channel routing design, a production-shaped channel caller,
 recovery/offboarding beyond administrative withdrawal, unknown-outcome
 reconciliation, production per-capability

@@ -501,6 +501,24 @@ if [ "$dispatch_rate_allowed" != "3" ] || [ "$dispatch_rate_count" != "3" ]; the
   exit 1
 fi
 
+# The audit-export ceiling is isolated in the same counter table. Eight
+# concurrent sessions may produce exactly three admissions.
+for i in 1 2 3 4 5 6 7 8; do
+  psql -qAt -c "select sentinel_private.sentinel_audit_export_rate_limit_at(3,'2101-01-01 00:00:00+00'::timestamptz)"     >"$tmp/audit-rate-$i" 2>"$tmp/audit-rate-$i.err" &
+done
+wait
+if grep -h . "$tmp"/audit-rate-{1,2,3,4,5,6,7,8}.err >/dev/null 2>&1; then
+  echo "distributed audit-export rate race produced PostgreSQL errors" >&2
+  cat "$tmp"/audit-rate-{1,2,3,4,5,6,7,8}.err >&2
+  exit 1
+fi
+audit_rate_allowed=$(cat "$tmp"/audit-rate-{1,2,3,4,5,6,7,8} 2>/dev/null | grep -Ec '^t$' || true)
+audit_rate_count=$(psql -qAtc "select request_count from public.sentinel_managed_verifier_rate_windows where bucket='audit_export' and window_start='2101-01-01 00:00:00+00'::timestamptz")
+if [ "$audit_rate_allowed" != "3" ] || [ "$audit_rate_count" != "3" ]; then
+  echo "distributed audit-export rate race failed: $audit_rate_allowed allowed, count $audit_rate_count" >&2
+  exit 1
+fi
+
 # Concurrent exact cancellation of outstanding invitations converges without
 # rewriting the first withdrawal evidence. Cancellation is administrator
 # authority reduction only; it does not alter device state.

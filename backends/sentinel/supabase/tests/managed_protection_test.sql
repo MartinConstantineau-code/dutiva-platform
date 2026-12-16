@@ -493,6 +493,51 @@ select pg_temp.eq(has_function_privilege('authenticated',
 select pg_temp.eq(has_function_privilege('service_role',
   'public.sentinel_dispatcher_rate_limit(integer)','execute'), false,
   'the broad service role cannot use the dispatcher rate ceiling');
+select pg_temp.eq(sentinel_private.sentinel_audit_export_rate_limit_at(1,'2100-01-01 00:00:54+00'::timestamptz),
+  true, 'the audit-export rate ceiling has an independent bucket');
+select pg_temp.eq(sentinel_private.sentinel_audit_export_rate_limit_at(1,'2100-01-01 00:00:55+00'::timestamptz),
+  false, 'the audit-export rate ceiling refuses over its independent bucket');
+select pg_temp.eq((select request_count from public.sentinel_managed_verifier_rate_windows
+  where bucket='audit_export' and window_start='2100-01-01 00:00:00+00'::timestamptz), 1::bigint,
+  'a refused audit-export request does not rewrite the shared window count');
+select pg_temp.eq(sentinel_private.sentinel_audit_export_rate_limit_at(1,'2100-01-01 00:01:00+00'::timestamptz),
+  true, 'the next fixed minute has its own audit-export window');
+select pg_temp.eq(sentinel_private.sentinel_audit_export_rate_limit_at(0,'2100-01-01 00:02:00+00'::timestamptz),
+  false, 'a zero audit-export rate limit fails closed');
+select pg_temp.eq(sentinel_private.sentinel_audit_export_rate_limit_at(null,null),
+  false, 'a null audit-export rate limit or clock fails closed');
+select pg_temp.eq(has_table_privilege('sentinel_audit_exporter','public.sentinel_managed_verifier_rate_windows','SELECT,INSERT,UPDATE,DELETE'),
+  false, 'the audit exporter has no rate-window table privileges');
+select pg_temp.eq(has_function_privilege('sentinel_audit_exporter',
+  'public.sentinel_audit_export_rate_limit(integer)','execute'), true,
+  'the audit exporter can use its own distributed rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_audit_exporter',
+  'sentinel_private.sentinel_audit_export_rate_limit_at(integer,timestamptz)','execute'), true,
+  'the audit exporter can reach its pinned rate-ceiling implementation');
+select pg_temp.eq(has_function_privilege('sentinel_audit_exporter',
+  'sentinel_private.sentinel_verifier_rate_limit_at(text,integer,timestamptz)','execute'), false,
+  'the audit exporter cannot reach the cross-bucket rate implementation');
+select pg_temp.eq(has_function_privilege('sentinel_audit_exporter',
+  'public.sentinel_dispatcher_rate_limit(integer)','execute'), false,
+  'the audit exporter cannot use the dispatcher rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_audit_export_rate_limit(integer)','execute'), false,
+  'the dispatcher cannot use the audit-export rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_audit_export_rate_limit(integer)','execute'), false,
+  'the command verifier cannot use the audit-export rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_audit_export_rate_limit(integer)','execute'), false,
+  'the receipt verifier cannot use the audit-export rate ceiling');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_audit_export_rate_limit(integer)','execute'), false,
+  'the enrollment verifier cannot use the audit-export rate ceiling');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_audit_export_rate_limit(integer)','execute'), false,
+  'a member cannot use the audit-export rate ceiling');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_audit_export_rate_limit(integer)','execute'), false,
+  'the broad service role cannot use the audit-export rate ceiling');
 select pg_temp.eq(has_function_privilege('service_role',
   'public.sentinel_managed_receipt_device_key(uuid,uuid)','execute'), false,
   'the broad service role cannot use the receipt device-key lookup');

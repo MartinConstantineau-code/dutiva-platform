@@ -94,7 +94,14 @@ Current database boundary, still inert:
   evidence. The verifier proves the supplied ordered pages; it cannot know by
   itself whether rows after the final exported cursor exist. Evidence rows
   survive estate cascade deletion for service export; production archival
-  credentials, scheduling, transport and retention remain absent.
+  credentials, scheduling, immutable transport and retention remain absent.
+- the non-deployed `sentinel-managed-audit-export` endpoint admits only its
+  internal caller secret, uses the dedicated exporter JWT and isolated
+  distributed `audit_export` fixed-minute ceiling, validates the exact bounded
+  request/export-page shape, and returns one page through the exporter
+  database principal. It performs no independent hash verification and is not
+  an archival schedule, immutable transport, retention policy or completeness
+  anchor.
 
 Disposable PostgreSQL 18 validation passed the complete migration chain, the
 final managed-authority tests, and multi-session invitation, authority,
@@ -130,10 +137,10 @@ Before any deployed enrollment endpoint or dispatch path:
    0029's immutable registry and disposable laboratory format are inert
    prerequisites, not production firewall semantics or executable authority;
 5. implement rollout budgets, production audit-archival credentials,
-   transport and retention surfaces, execution-channel routing and explicit
-   unknown-outcome reconciliation before any retry; the inert admission,
-   receipt, cancellation-evidence, first-claim, recheck, work-lookup and
-   preflight boundaries are prerequisites only;
+   scheduling, immutable transport and retention surfaces, execution-channel
+   routing and explicit unknown-outcome reconciliation before any retry; the
+   inert admission, receipt, cancellation-evidence, first-claim, recheck,
+   work-lookup and preflight boundaries are prerequisites only;
 6. provision production dispatcher credentials/service identity and make the
    real channel caller use the same verified package plus immediate
    pre-execution recheck in a production-shaped transport; the non-deployed

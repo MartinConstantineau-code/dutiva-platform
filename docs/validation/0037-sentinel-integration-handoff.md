@@ -1309,6 +1309,46 @@ Production archival credentials, scheduling, secure transport, immutable
 retention/purge semantics and a completeness anchor remain absent. This is a
 verification prerequisite only.
 
+### 2026-12-16 internal audit-export endpoint prerequisite
+
+Before implementation, the pre-existing schema probe reported
+`to_regproc('public.sentinel_audit_export_rate_limit(integer)') is null` and
+`to_regproc('sentinel_private.sentinel_audit_export_rate_limit_at(integer,timestamptz)') is null`
+as `t|t`, and the source tree had no internal audit-export endpoint. The
+least-privilege export RPC existed, but there was no production-shaped machine
+caller boundary for a future archival service.
+
+Migration 0056 adds an isolated `audit_export` bucket to the distributed
+fixed-minute counter implementation, pinned private/public rate-limit wrappers
+and grants only to `sentinel_audit_exporter`. The non-deployed
+`sentinel-managed-audit-export` endpoint requires its own internal caller
+secret, uses `SENTINEL_AUDIT_EXPORTER_JWT`, enforces the instance-local and
+distributed ceilings before parsing, requires exact lowercase UUID/integer
+transport fields, calls only `sentinel_managed_audit_service_export`, validates
+the exact bounded export-page/row shape and cursor ordering, and returns that
+one page. It does not independently verify hashes and is not an archival
+schedule, immutable transport, retention policy or completeness anchor.
+
+Fresh disposable PostgreSQL 18 validation passed the complete migration chain
+and privilege/deterministic rate-window regressions. The managed race passed,
+including eight concurrent audit-export ceiling calls admitting exactly three
+under a limit of three with no over-limit counter rewrite. Deno validation
+passed `deno task check` and `56/56` tests (`82` steps), covering success,
+secret refusal, malformed input, method refusal, RPC failure/null, malformed
+or mismatched pages, broken cursors/ordering, isolated distributed-ceiling
+ordering/refusal and missing configuration. Live disposable PostgreSQL 18 +
+PostgREST 14.1 + Deno validation passed: a wrong internal secret returned 403
+without consuming the bucket; two valid two-row pages and two exact retries
+consumed exactly four allowed requests; a fifth returned 429; page one matched
+the direct service RPC exactly; the independent Python verifier validated the
+continuous four-row genesis chain with terminal hash
+`237c49d91953f2d199dc56307bf4e2614c51d63b28060df47b926f8cafd866f5`; and a
+whitespace-only exported detail tamper failed closed.
+
+Production archival credentials, scheduling, immutable transport, retention
+semantics and a completeness anchor remain absent. This endpoint is only a
+non-deployed machine-caller prerequisite.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -1389,7 +1429,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0055; no separate candidate SQL copy remains the source of truth. The
+0015–0056; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
@@ -1443,8 +1483,8 @@ The following are blockers, not future optional polish:
    and the non-deployed preflight endpoint now validate the required claim,
    exact work-package verification and immediate recheck ordering in disposable
    integration, plus a distributed dispatcher defensive ceiling. Still required:
-   rollout budgets, production audit-archival credentials/transport and
-   retention surfaces,
+   rollout budgets, production audit-archival credentials, scheduling,
+   immutable transport and retention surfaces,
    production dispatcher credentials/service identity, an execution-channel
    routing design, a channel caller that performs the same verification/recheck atomically
    enough for its transport, and explicit unknown-outcome reconciliation before
@@ -1459,10 +1499,12 @@ The following are blockers, not future optional polish:
    command-admission endpoint, device receipt endpoint and enrollment endpoint
    with separate command/receipt/enrollment database principals now exist only
    as inert prerequisites; freshness and SQL replay detection are implemented,
-   while production credential custody is not. Keep audit
-   metadata minimal; do not store secrets. Establish retention/export with
-   tenant isolation and tamper-evident records independent of estate
-   cascade deletion.
+   while production credential custody is not. Keep audit metadata minimal;
+   do not store secrets. Tenant-isolated tamper-evident export independent of
+   estate cascade deletion, the non-deployed exporter endpoint and the
+   independent verifier are prerequisites only. Still establish production
+   archival credentials, scheduling, immutable transport, reviewed
+   retention/purge semantics and a completeness anchor.
 
 ## Gate D — native firewall first
 
