@@ -76,6 +76,45 @@ abstract final class InvestExpectations {
   ); // [FR self-authored]
   static const statusSupported = Msg('Model supported', 'Modèle adapté'); // [FR self-authored]
 
+  static const deepGap = Msg(
+    'Deep expectation gap',
+    'Écart d’attentes approfondi',
+  ); // [FR self-authored]
+  static const deepGapHint = Msg(
+    'A low-confidence shadow comparison using revenue growth as a cash-flow proxy — not proof, a probability, or advice.',
+    'Une comparaison exploratoire à confiance faible utilisant la croissance du chiffre d’affaires comme approximation des flux de trésorerie — ni preuve, ni probabilité, ni conseil.',
+  ); // [FR self-authored]
+  static const evidenceRange = Msg('Evidence range', 'Plage des données'); // [FR self-authored]
+  static const evidenceBase = Msg(
+    'Evidence base',
+    'Niveau central des données',
+  ); // [FR self-authored]
+  static const differenceFromRequirement = Msg(
+    'Difference from requirement: {delta} percentage points',
+    'Écart par rapport à l’exigence : {delta} points de pourcentage',
+  ); // [FR self-authored]
+  static const uncertaintyMargin = Msg(
+    'Uncertainty margin: {margin} percentage points',
+    'Marge d’incertitude : {margin} points de pourcentage',
+  ); // [FR self-authored]
+  static const revenueGrowthInputs = Msg(
+    'Revenue-growth inputs: {n}',
+    'Données de croissance du chiffre d’affaires : {n}',
+  ); // [FR self-authored]
+  static const revenueGrowthInputValues = Msg(
+    'Inputs: next-year consensus {consensus} · trailing {trailing} · latest annual {annual}',
+    'Données : consensus de l’année prochaine {consensus} · derniers douze mois {trailing} · dernière année {annual}',
+  ); // [FR self-authored]
+  static const deepConversionAssumptions = Msg(
+    'Assumptions: revenue growth is only a proxy; margins and cash conversion stay stable; one-year evidence is repeated for five years; uncertainty is at least ±5 percentage points.',
+    'Hypothèses : la croissance du chiffre d’affaires est seulement une approximation; les marges et la conversion en trésorerie restent stables; les données d’un an sont répétées pendant cinq ans; l’incertitude est d’au moins ±5 points de pourcentage.',
+  ); // [FR self-authored]
+  static const statusAssessed = Msg('Assessed', 'Évalué'); // [FR self-authored]
+  static const statusInsufficientEvidence = Msg(
+    'Insufficient evidence',
+    'Données insuffisantes',
+  ); // [FR self-authored]
+
   static const evidenceInputs = Msg('Evidence inputs', 'Données probantes'); // [FR self-authored]
   static const evidenceHint = Msg(
     'Dated facts only — signs do not prove required cash-flow growth or a complete gap.',
@@ -193,6 +232,13 @@ Msg investImpliedStatusLabel(String code) => switch (code) {
 
 Msg investBankImpliedStatusLabel(String code) => switch (code) {
   'supported' => InvestExpectations.statusSupported,
+  'unsupported' => InvestExpectations.statusUnsupported,
+  _ => InvestExpectations.statusUnknown,
+};
+
+Msg investDeepGapStatusLabel(String code) => switch (code) {
+  'assessed' => InvestExpectations.statusAssessed,
+  'insufficient_evidence' => InvestExpectations.statusInsufficientEvidence,
   'unsupported' => InvestExpectations.statusUnsupported,
   _ => InvestExpectations.statusUnknown,
 };

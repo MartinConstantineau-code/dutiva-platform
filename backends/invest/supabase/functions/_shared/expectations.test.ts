@@ -585,6 +585,7 @@ describe("assessBankImplied", () => {
       bankBookValueCurrency: "CAD",
       bankBookValueAsOf: "2026-10-31",
     });
+    expect(payload.deepGapStatus).toBeNull();
   });
 });
 
@@ -708,6 +709,19 @@ describe("assessExpectations", () => {
       impliedHorizonYears: 5,
       impliedDiscountRatePct: 9,
       impliedTerminalGrowthPct: 2.5,
+      deepGapModelVersion: "deep_gap_shadow_v1",
+      deepGapStatus: "assessed",
+      deepGapConfidence: "low",
+      deepExpectationGap: "balanced",
+      deepEvidenceOwnerCashFlowGrowthPct: 14,
+      deepEvidenceOwnerCashFlowGrowthRange: "9%–19%",
+      deepRequiredOwnerCashFlowGrowthPct: 8.1,
+      deepDeltaPct: 5.9,
+      deepUncertaintyMarginPct: 12,
+      deepEvidenceInputCount: 1,
+      deepConsensusRevenueGrowthPct: 14,
+      deepTrailingRevenueGrowthPct: null,
+      deepAnnualRevenueGrowthPct: null,
       evidenceAtomsVersion: "evidence_atoms_v1",
       evidenceAtomCount: 5,
       commensurateEvidenceAtomCount: 0,

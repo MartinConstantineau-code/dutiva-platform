@@ -28,6 +28,14 @@ String? _pctText(Object? value, {required bool french}) {
 
 String _decimalText(String n, {required bool french}) => french ? n.replaceAll('.', ',') : n;
 
+String? _signedDecimalText(Object? value, {required bool french}) {
+  final number = value is num ? value.toDouble() : double.tryParse(value?.toString() ?? '');
+  final text = _numberText(value);
+  if (number == null || text == null) return null;
+  final signed = number > 0 ? '+$text' : text;
+  return _decimalText(signed, french: french);
+}
+
 String _dayText(Object? value, {required bool french}) {
   final raw = value?.toString() ?? '';
   if (raw.length < 10) return raw;
@@ -182,6 +190,89 @@ class IdeaDetails extends StatelessWidget {
       );
     }
 
+    final deepRows = <Widget>[];
+    if (decoded['deepGapStatus'] is String) {
+      deepRows.add(
+        rowText(
+          '${context.t(InvestExpectations.status)}: '
+          '${context.t(investDeepGapStatusLabel(decoded['deepGapStatus']?.toString() ?? ''))}',
+        ),
+      );
+      if (decoded['deepExpectationGap'] is String) {
+        deepRows.add(
+          rowText(
+            '${context.t(InvestExpectations.gap)}: '
+            '${context.t(investExpectationGapLabel(decoded['deepExpectationGap']?.toString() ?? ''))}',
+          ),
+        );
+      }
+      final evidenceBase = _pctText(decoded['deepEvidenceOwnerCashFlowGrowthPct'], french: french);
+      if (evidenceBase != null) {
+        deepRows.add(rowText('${context.t(InvestExpectations.evidenceBase)}: $evidenceBase'));
+      }
+      final evidenceLow = _pctText(
+        decoded['deepEvidenceOwnerCashFlowGrowthLowPct'],
+        french: french,
+      );
+      final evidenceHigh = _pctText(
+        decoded['deepEvidenceOwnerCashFlowGrowthHighPct'],
+        french: french,
+      );
+      final evidenceRange = evidenceLow != null && evidenceHigh != null
+          ? '$evidenceLow–$evidenceHigh'
+          : decoded['deepEvidenceOwnerCashFlowGrowthRange']?.toString();
+      if (evidenceRange != null && evidenceRange.isNotEmpty) {
+        deepRows.add(rowText('${context.t(InvestExpectations.evidenceRange)}: $evidenceRange'));
+      }
+      final deepRequired = _pctText(decoded['deepRequiredOwnerCashFlowGrowthPct'], french: french);
+      if (deepRequired != null) {
+        deepRows.add(rowText('${context.t(InvestExpectations.requiredGrowth)}: $deepRequired'));
+      }
+      final delta = _signedDecimalText(decoded['deepDeltaPct'], french: french);
+      if (delta != null) {
+        deepRows.add(
+          rowText(context.tf(InvestExpectations.differenceFromRequirement, {'delta': delta})),
+        );
+      }
+      final marginNumber = _numberText(decoded['deepUncertaintyMarginPct']);
+      if (marginNumber != null) {
+        deepRows.add(
+          rowText(
+            context.tf(InvestExpectations.uncertaintyMargin, {
+              'margin': _decimalText(marginNumber, french: french),
+            }),
+          ),
+        );
+      }
+      final inputCount = _numberText(decoded['deepEvidenceInputCount']);
+      if (inputCount != null) {
+        deepRows.add(
+          rowText(context.tf(InvestExpectations.revenueGrowthInputs, {'n': inputCount})),
+        );
+      }
+      final consensusInput = _pctText(decoded['deepConsensusRevenueGrowthPct'], french: french);
+      final trailingInput = _pctText(decoded['deepTrailingRevenueGrowthPct'], french: french);
+      final annualInput = _pctText(decoded['deepAnnualRevenueGrowthPct'], french: french);
+      if (consensusInput != null || trailingInput != null || annualInput != null) {
+        deepRows.add(
+          rowText(
+            context.tf(InvestExpectations.revenueGrowthInputValues, {
+              'consensus': consensusInput ?? '—',
+              'trailing': trailingInput ?? '—',
+              'annual': annualInput ?? '—',
+            }),
+          ),
+        );
+      }
+      deepRows.add(rowText(context.t(InvestExpectations.deepConversionAssumptions)));
+      deepRows.add(
+        rowText(
+          '${context.t(InvestExpectations.confidence)}: '
+          '${context.t(investEvidenceConfidenceLabel(decoded['deepGapConfidence']?.toString() ?? ''))}',
+        ),
+      );
+    }
+
     final bankRows = <Widget>[];
     if (decoded['bankImpliedStatus'] is String) {
       bankRows.add(
@@ -300,6 +391,8 @@ class IdeaDetails extends StatelessWidget {
             section(InvestExpectations.market, InvestExpectations.marketHint, expectationRows),
           if (impliedRows.isNotEmpty)
             section(InvestExpectations.implied, InvestExpectations.impliedHint, impliedRows),
+          if (deepRows.isNotEmpty)
+            section(InvestExpectations.deepGap, InvestExpectations.deepGapHint, deepRows),
           if (bankRows.isNotEmpty)
             section(InvestExpectations.bankImplied, InvestExpectations.bankImpliedHint, bankRows),
           if (evidenceRows.isNotEmpty)
