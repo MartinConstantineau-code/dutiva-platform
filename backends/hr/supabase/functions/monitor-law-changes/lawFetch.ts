@@ -4,6 +4,7 @@
  */
 import type { PageConfig } from './pages.ts'
 import type { RangeFetcher } from './zipRange.ts'
+import { declaredOver, readStreamAtMost, readTextAtMost } from '../_shared/httpBody.ts'
 
 export const LAW_MONITOR_UA =
   'Dutiva-LawMonitor/2.1 (compliance@dutiva.ca; Canadian employment law compliance platform)'
@@ -45,6 +46,17 @@ export async function sha256(text: string): Promise<string> {
  */
 export const XML_HEAD_BYTES = 16384
 
+/* Government legislation pages and XML statutes are public/provider-controlled
+   memory input. HTML pages are ordinarily far below 2 MiB. The XML path asks
+   for only the 16 KiB identification head; the 8 MiB fallback ceiling bounds
+   a server that ignores Range and returns the whole Act instead. */
+export const LAW_HTML_RESPONSE_LIMIT = 2 * 1024 * 1024
+export const LAW_XML_RESPONSE_LIMIT = 8 * 1024 * 1024
+/* The Québec archive is documented at about 45 MiB. Keep fallback whole-file
+   reads bounded rather than accepting an unlimited response when a host does
+   not honour Range. */
+export const LAW_ZIP_FALLBACK_RESPONSE_LIMIT = 64 * 1024 * 1024
+
 export async function fetchWithTimeout(
   url: string,
   timeoutMs = 18000,
@@ -63,9 +75,11 @@ export async function fetchWithTimeout(
       },
     })
     clearTimeout(timer)
-    const text = res.ok ? await res.text() : null
+    const maxBytes = rangeBytes === undefined ? LAW_HTML_RESPONSE_LIMIT : LAW_XML_RESPONSE_LIMIT
+    const text = res.ok ? await readTextAtMost(res, maxBytes) : null
+    const withinCeiling = text !== null
     return {
-      ok: res.ok,
+      ok: res.ok && withinCeiling,
       text,
       finalUrl: res.url,
       wasRedirected: res.url !== url && res.url !== '',
@@ -104,7 +118,14 @@ export function zipRangeFetcher(url: string): RangeFetcher {
       headers: { Range: `bytes=${start}-${end}`, 'User-Agent': LAW_MONITOR_UA },
     })
     if (!res.ok && res.status !== 206) throw new Error(`range fetch failed: HTTP ${res.status}`)
-    const buf = new Uint8Array(await res.arrayBuffer())
+    const wanted = end - start + 1
+    const maxBytes = res.status === 206 ? wanted : LAW_ZIP_FALLBACK_RESPONSE_LIMIT
+    if (declaredOver(res.headers, maxBytes)) {
+      throw new Error('range fetch exceeded its byte ceiling')
+    }
+    const bytes = await readStreamAtMost(res.body, maxBytes)
+    if (bytes === null) throw new Error('range fetch exceeded its byte ceiling')
+    const buf = new Uint8Array(bytes)
     return res.status === 200 ? buf.subarray(start, end + 1) : buf
   }
 }

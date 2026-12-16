@@ -599,6 +599,15 @@ cancelling stream. A regression contract forbids direct unbounded
 `req.json()`, `req.text()`, `req.arrayBuffer()`, `req.blob()` or
 `req.formData()` parsing across product edge functions.
 
+HR's public legislation and job-board upstreams are also bounded before
+parsing or decompression. Law-monitor HTML reads at most 2 MiB and Justice
+XML fallback bodies at most 8 MiB; Québec zip fallback reads at most
+64 MiB, while a zip central directory or compressed entry is refused past
+4 MiB and inflated entry output past 8 MiB. Candidate board posting feeds
+read at most 8 MiB and one Greenhouse application form at most 256 KiB.
+These are edge memory/cost ceilings for provider-controlled input, not law,
+job-discovery or application policy.
+
 Every routed server-side OpenAI-compatible model completion goes through
 `_shared/modelUpstream.ts`. That upstream call refuses redirects before a
 target can receive member prompt content or a configured bearer key; only

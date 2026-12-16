@@ -14,21 +14,22 @@ import {
   parseModelResponse,
 } from '../candidate-ai/handlers.ts'
 import {
-  boardJobsUrl,
   decideAction,
   greenhouseSubmitUrl,
   mapSettingsRow,
   matchesPreferences,
-  normalizeGreenhouse,
-  normalizeLever,
   resolveSubmitChannel,
   validateAction,
   unsupportedRequiredGreenhouseFields,
   validateApplicationId,
   type AgentSettings,
-  type BoardConfig,
   type DiscoveredPosting,
 } from './handlers.ts'
+import {
+  BOARD_FETCH_TIMEOUT_MS,
+  fetchBoardPostings,
+  fetchGreenhouseApplicationForm,
+} from './boardFetch.ts'
 import { sendReservedApplication, type SubmissionOutcome } from './submission-outcome.ts'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 import { secretEquals } from '../_shared/secretEqual.ts'
@@ -65,7 +66,7 @@ const CORS = {
 const corsHeaders = makeCorsHeaders(CORS)
 
 const MAX_JOBS_PER_SCAN = 25
-const FETCH_TIMEOUT_MS = 15000
+const FETCH_TIMEOUT_MS = BOARD_FETCH_TIMEOUT_MS
 /* One scannable job costs one scoring completion and, when it passes the
    candidate's threshold, two package completions. Seventy-five is therefore
    one full scan's worst case, shared with the interactive assistant's daily
@@ -207,46 +208,7 @@ async function callModel(
   return parsed.value as Record<string, unknown>
 }
 
-/* ── Board fetch ─────────────────────────────────────────────────────────── */
-
-async function fetchBoardPostings(board: BoardConfig): Promise<DiscoveredPosting[]> {
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
-  try {
-    const res = await fetch(boardJobsUrl(board), {
-      signal: controller.signal,
-      redirect: 'error',
-      headers: { Accept: 'application/json', 'User-Agent': 'dutiva-candidate-agent/1.0' },
-    })
-    if (!res.ok) return []
-    const payload = await res.json()
-    return board.ats === 'greenhouse'
-      ? normalizeGreenhouse(payload, board.slug)
-      : normalizeLever(payload, board.slug)
-  } catch {
-    return []
-  } finally {
-    clearTimeout(timer)
-  }
-}
-
 /* ── Submission ──────────────────────────────────────────────────────────── */
-
-async function fetchGreenhouseApplicationForm(boardSlug: string, externalId: string) {
-  try {
-    const res = await fetch(
-      `https://boards-api.greenhouse.io/v1/boards/${boardSlug}/jobs/${externalId}?questions=true`,
-      {
-        redirect: 'error',
-        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-        headers: { Accept: 'application/json', 'User-Agent': 'dutiva-candidate-agent/1.0' },
-      },
-    )
-    return res.ok ? await res.json() : null
-  } catch {
-    return null
-  }
-}
 
 interface ApplicationRow {
   id: string
