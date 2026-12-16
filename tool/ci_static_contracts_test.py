@@ -88,6 +88,25 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('CHROME_EXECUTABLE="$chrome"', gates)
         self.assertIn('flutter test --platform chrome test/browser_speech_test.dart', gates)
 
+    def test_shared_runner_jobs_execute_own_transport_contracts(self):
+        ci = (ROOT / '.gitlab-ci.yml').read_text()
+        self.assertEqual(ci.count('browser-own-transport:'), 1)
+        browser = ci_job(ci, 'browser-own-transport')
+        self.assertIsNotNone(browser)
+        self.assertIn('image: mcr.microsoft.com/playwright/python:v1.65.3-noble', browser)
+        self.assertIn('- core/dutiva-core/src/own_transport_worker.js\n', browser)
+        self.assertIn('- tool/test_own_transport_browser.py\n', browser)
+        self.assertIn('- python3 tool/test_own_transport_browser.py --browser chromium\n', browser)
+        self.assertIn('- python3 tool/test_own_transport_browser.py --browser webkit\n', browser)
+
+        self.assertEqual(ci.count('own-transport-node:'), 1)
+        node = ci_job(ci, 'own-transport-node')
+        self.assertIsNotNone(node)
+        self.assertIn('image: node:22.16.0', node)
+        self.assertIn('- core/dutiva-core/src/own_transport_worker.js\n', node)
+        self.assertIn('- tool/test_own_transport_lifecycle.mjs\n', node)
+        self.assertIn('- node --test tool/test_own_transport_lifecycle.mjs\n', node)
+
     def test_local_gates_execute_every_backend_static_contract(self):
         gates = (ROOT / 'tool' / 'gates.sh').read_text()
         for contract in BACKEND_CONTRACTS:

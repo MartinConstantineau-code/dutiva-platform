@@ -274,3 +274,37 @@ cancellation posted before any transport worker has even subscribed to the
 same-origin channel cannot be retroactively delivered by that channel; real core
 startup prewarms the transport, and cancellation once a request is active is the
 evidence above.
+
+### Shared-runner transport gates (2026-12-16)
+
+A further validation defect was reproduced without changing product code:
+`browser-own-transport`, the Chromium command, the WebKit command and the
+Node lifecycle command were all absent from `.gitlab-ci.yml`, while
+`tool/gates.sh` also did not execute them. The direct browser evidence above
+was therefore repeatable manually but was not an executable merge contract.
+
+The correction adds two scoped shared-runner jobs. `browser-own-transport`
+uses the pinned Playwright image already recorded in the toolchain table and
+runs the exact embedded worker in Chromium and WebKit against loopback-only
+synthetic fixtures. `own-transport-node` runs the same worker's Node lifecycle
+harness in the pinned Node image. Both are input-scoped because the browser
+image is large; `.gitlab-ci.yml`, the worker and the relevant harness are the
+inputs. `tool/ci_static_contracts_test.py` now fails if either job or command
+is removed.
+
+Current evidence, before commit:
+
+- `python3 tool/test_own_transport_browser.py --browser chromium --executable
+  /home/ubuntu/.local/bin/google-chrome`: exit `0`, `25` cases, no failures,
+  zero redirect-target contacts.
+- `python3 tool/test_own_transport_browser.py --browser webkit`: exit `0`,
+  `25` cases, no failures, zero redirect-target contacts.
+- `node --test tool/test_own_transport_lifecycle.mjs`: exit `0`, `12/12`
+  passed.
+- `python3 tool/ci_static_contracts_test.py`: `7/7` passed.
+- GitLab CI lint for the merged YAML: valid, with no errors or warnings.
+
+This is wiring for existing synthetic loopback validation, not new production,
+provider, credential, physical-device or hosted-service evidence. Actual
+pipeline execution still depends on the unresolved GitLab shared-runner quota
+recorded in the release-validation work item.

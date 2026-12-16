@@ -17,6 +17,7 @@ table, not this page, when a version moves.
 | Invest browser-vault regression | GitLab CI's pinned Playwright image, or Linux locally | Uses a virtual WebAuthn authenticator; the manual rollout matrix still needs real browsers and authenticators. |
 | Acceptance-index and pure Dart static/generated-file checks | GitLab CI's shared runner, or Linux locally | They are seconds-long merge contracts and do not wait for the optional full-gates runner; Flutter-dependent generation checks remain in the full gates. |
 | Browser voice/player regression | Linux with Chrome, through the full gates | Runs `packages/dutiva_voice/test/browser_speech_test.dart` in real Chrome; the normal VM package suite does not execute it. |
+| Browser own-endpoint transport regression | GitLab CI's pinned Playwright image, or Linux with Playwright browsers locally | Runs the exact embedded worker against synthetic loopback fixtures in Chromium and WebKit, plus the Node lifecycle harness in its own shared-runner job. |
 | Kotlin binding check | Any JDK machine | `:core-check` needs no Android SDK. |
 | Swift binding check | Linux or macOS | Swift 6.4.2 on Linux. |
 | iOS | macOS | Xcode 26.6 and CocoaPods 1.17.0; debug builds run here. A simulator runtime check needs the normal signed debug build: `--no-codesign` compiles, but its keychain use fails with `errSecMissingEntitlement`. The wasm gate needs Homebrew LLVM because Apple clang has no wasm target. |
@@ -33,10 +34,12 @@ table, not this page, when a version moves.
   collection (`gnome-keyring-daemon --login`, as a desktop session
   provides); without one the app waits at "Waiting for this device's key
   store".
-- **Invest browser-vault regression (ADR-0032):** `python3 -m pip install
+- **Browser regressions (ADR-0008 and ADR-0032):** `python3 -m pip install
   --user playwright==1.65.3`, plus Chrome for the manual rollout check;
-  without Chrome the suite uses Playwright's Chromium. Run `python3
-  apps/invest/test/browser_vault.py`. CI uses the pinned image in the
+  without Chrome the vault suite uses Playwright's Chromium. Run `python3
+  apps/invest/test/browser_vault.py`, `python3
+  tool/test_own_transport_browser.py --browser chromium` and the same
+  transport check with `--browser webkit`. CI uses the pinned image in the
   toolchain table.
 - **JPEG XL for Library (ADR-0029, step 3):** the core's `shelf_jxl`
   feature (and the bindings' `shelf_jxl`, which turn it on) builds

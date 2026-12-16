@@ -18,8 +18,9 @@ secret_detection:
 # AGENTS.md's gates. Two kinds of job:
 #
 # - The light checks below run on GitLab's shared runners: seconds to a few
-#   minutes. They run in branch and merge-request pipelines; browser-vault
-#   runs only when its vault/passkey inputs change. Jobs need the explicit
+#   minutes. They run in branch and merge-request pipelines; the browser-vault
+#   and own-transport jobs run only when their regression inputs change. Jobs
+#   need the explicit
 #   rules below: without them GitLab silently excludes no-rule jobs from
 #   merge-request pipelines, leaving a green but empty pipeline.
 # - The full gates (`gates-rust`, `gates-dart`) run `tool/gates.sh`, the
@@ -165,6 +166,36 @@ browser-vault:
   script:
   - python3 -m pip install --quiet --user --no-warn-script-location --root-user-action=ignore playwright==1.65.3
   - python3 apps/invest/test/browser_vault.py
+
+# ADR-0008's exact embedded browser transport, with synthetic loopback
+# fixtures only. The pinned image carries matching Chromium and WebKit
+# binaries; scoped to the worker/transport regression inputs because the
+# image is large.
+browser-own-transport:
+  stage: test
+  image: mcr.microsoft.com/playwright/python:v1.65.3-noble
+  rules:
+  - changes:
+    - .gitlab-ci.yml
+    - core/dutiva-core/src/own_transport_worker.js
+    - tool/test_own_transport_browser.py
+  script:
+  - python3 -m pip install --quiet --user --no-warn-script-location --root-user-action=ignore playwright==1.65.3
+  - python3 tool/test_own_transport_browser.py --browser chromium
+  - python3 tool/test_own_transport_browser.py --browser webkit
+
+# The same worker under Node's adapter-shaped harness: quick lifecycle
+# evidence without waiting for the optional local runner.
+own-transport-node:
+  stage: test
+  image: node:22.16.0
+  rules:
+  - changes:
+    - .gitlab-ci.yml
+    - core/dutiva-core/src/own_transport_worker.js
+    - tool/test_own_transport_lifecycle.mjs
+  script:
+  - node --test tool/test_own_transport_lifecycle.mjs
 
 # The core's exported data: what the products' servers are checked
 # against. A stale export means the server and the core disagree, so the
