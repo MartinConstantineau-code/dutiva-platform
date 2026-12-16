@@ -1737,6 +1737,30 @@ service uninstall/removal, production-agent crash recovery, external-network
 loss, kernel/power interruption, independent remote observation, deployment,
 execution and production migration remain absent or unauthorized.
 
+### 2026-12-16 verifier transport configuration hardening
+
+The internal verifier transport boundary was reproducibly permissive before
+implementation: `verifierRestConfig` accepted
+`http://db.example.com/rest/v1` with a configured verifier credential
+(`plaintext_remote_accepted=true`). That misconfiguration could have placed
+verifier credentials and managed proof traffic on plaintext non-loopback
+transport if a deployment or local environment supplied the wrong base URL.
+
+The shared source-tree configuration now parses and validates the exact REST
+base before any managed verifier endpoint uses it. HTTPS is required outside
+loopback; plaintext HTTP is accepted only for loopback disposable validation
+(`127.0.0.0/8`, `localhost` or `::1`). Credentials, query strings, fragments,
+surrounding whitespace, malformed URLs and non-HTTP schemes are refused, and
+the same validation applies whether `SUPABASE_REST_URL` is explicit or the
+REST address is derived from `SUPABASE_URL`. The focused probe now reports
+`plaintext_remote_accepted=false`; the new transport regression suite passes
+five direct cases plus a command-endpoint regression proving no database call
+occurs after insecure configuration, `deno task check` passes, and the
+complete Sentinel Deno suite passes `58/58` tests (`96` steps). This is
+configuration validation in source, not evidence of production TLS
+termination, certificate chains, edge routing, credential custody or a
+reviewed deployment/WAF policy.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -1845,8 +1869,9 @@ The following are blockers, not future optional polish:
    against disposable PostgreSQL/PostgREST; enrollment, renewal and rotation
    verify their exact canonical proofs. Source configuration now pins
    `verify_jwt = false` for every in-band proof/secret-authenticated function,
-   but that is not deployed evidence. Before any real deployment, still
-   required are verified TLS transport and deployment configuration,
+   but that is not deployed evidence. Source configuration now also refuses
+   plaintext non-loopback verifier REST transport, while still requiring
+   verified production TLS termination/deployment configuration,
    production credential provisioning/custody and a reviewed rotation
    procedure, a reviewed production edge/WAF/rate-budget policy and the
    remaining device lifecycle:
@@ -1894,9 +1919,11 @@ The following are blockers, not future optional polish:
    with separate command/receipt/enrollment database principals now exist only
    as inert prerequisites; freshness and SQL replay detection are implemented.
    Internal command, dispatcher-preflight and audit-export callers now have a
-   one-previous-secret rotation-overlap primitive, while production credential
-   custody, provisioning, JWT rotation, retirement timing and secure transport
-   are not established. Keep audit metadata minimal; do not store secrets.
+   one-previous-secret rotation-overlap primitive, and their shared REST
+   configuration fails closed for plaintext non-loopback transport. Production
+   credential custody, provisioning, JWT rotation, retirement timing and
+   verified TLS termination/deployment transport are not established. Keep
+   audit metadata minimal; do not store secrets.
    Tenant-isolated tamper-evident export independent of estate cascade
    deletion, the non-deployed exporter endpoint, independent verifier, local
    archival primitive and completeness anchor are prerequisites only. Still

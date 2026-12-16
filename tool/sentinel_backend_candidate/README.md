@@ -85,6 +85,11 @@ Current database boundary, still inert:
   verification, then immediate preflight recheck. Its `verified_at_recheck`
   answer carries no work material and is not dispatch, execution or continuing
   authority.
+- the shared verifier REST configuration now fails closed unless its base URL
+  is well formed and uses HTTPS outside loopback. Plaintext HTTP is retained
+  only for loopback disposable validation; URL credentials, queries, fragments
+  and non-HTTP schemes are refused. This is source configuration validation,
+  not production TLS termination or deployment evidence.
 - dispatcher claim, recheck and work-lookup RPC outcomes are written to an
   append-only hash-chained audit table with the machine-boundary principal.
   Direct table/sequence and audit-writer access are revoked from the exposed
@@ -154,9 +159,11 @@ Before any deployed enrollment endpoint or dispatch path:
 1. verify TLS termination/deployment configuration and the reviewed
    production edge/WAF/rate-budget policy. Source configuration now pins
    `verify_jwt = false` for every in-band proof/secret-authenticated function
-   because its own secret/proof is the boundary, and the endpoints have
-   bounded parsing, instance-local prefilters and database-backed distributed fixed-minute
-   defensive ceilings; neither fact is production deployment evidence;
+   because its own secret/proof is the boundary; the endpoints have bounded
+   parsing, instance-local prefilters and database-backed distributed
+   fixed-minute defensive ceilings; and malformed or plaintext non-loopback
+   verifier REST configuration fails closed. None of those facts is production
+   TLS termination or deployment evidence;
 2. provision production verifier JWTs/credentials and operate a reviewed
    credential-rotation procedure. The internal command, dispatcher-preflight
    and audit-export endpoints now accept the active shared secret plus one

@@ -105,7 +105,13 @@ anchor when explicitly requested on a retrieval, and returns one page through
 the exporter database principal. It does not independently verify hashes and
 is not an archival schedule, immutable transport or retention policy. The
 verifier, dispatcher and audit-export endpoints have database-backed
-distributed fixed-minute defensive ceilings behind their instance-local prefilters. Migration 0039 adds
+distributed fixed-minute defensive ceilings behind their instance-local prefilters.
+Their shared verifier REST configuration fails closed unless the base URL is
+well formed; HTTPS is required outside loopback disposable validation.
+Plaintext HTTP is accepted only for loopback validation, while URL
+credentials, queries, fragments and non-HTTP schemes are refused. This source
+validation is not production TLS termination or deployment evidence.
+Migration 0039 adds
 append-only hash-chained audit evidence for those dispatcher database actions:
 every claim/retry/refusal, recheck outcome and work lookup outcome is recorded
 with the machine-boundary principal, linked to the tenant's preceding audit
@@ -165,7 +171,8 @@ Migration 0059 audits managed-asset offboarding and its enrollment/invitation
 side effects without embedding auth user identifiers.
 They remain inert prerequisites, not production integration. Still absent are
 a deployed verifier or dispatcher credential/JWT, production credential
-provisioning, custody or a reviewed rotation procedure, a reviewed production
+provisioning, custody or a reviewed rotation procedure, verified production
+TLS termination/deployment configuration, a reviewed production
 edge/WAF/rate-budget policy, rollout budgets, production audit-archival
 credentials, scheduling, immutable transport and retention surfaces, an
 execution-channel routing design, a production-shaped channel caller,

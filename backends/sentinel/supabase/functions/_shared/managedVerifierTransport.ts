@@ -144,6 +144,27 @@ export async function verifierRpc(
   return await responseJsonLimited(res, maxResponseBytes)
 }
 
+function loopbackHostname(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, '')
+  if (host === 'localhost' || host === '[::1]' || host === '::1') return true
+  const parts = host.split('.')
+  return parts.length === 4 && parts.every((part) => /^\d+$/.test(part)) &&
+    Number(parts[0]) === 127 && parts.every((part) => Number(part) <= 255)
+}
+
+function validRestBase(base: string): boolean {
+  if (!base || base.trim() !== base) return false
+  let url: URL
+  try {
+    url = new URL(base)
+  } catch {
+    return false
+  }
+  if (url.username || url.password || url.search || url.hash) return false
+  if (url.protocol === 'https:') return true
+  return url.protocol === 'http:' && loopbackHostname(url.hostname)
+}
+
 export function verifierRestConfig(
   deps: ManagedVerifierDeps,
   jwtEnv = 'SENTINEL_COMMAND_VERIFIER_JWT',
@@ -151,7 +172,7 @@ export function verifierRestConfig(
   const base = deps.env('SUPABASE_REST_URL') ??
     (deps.env('SUPABASE_URL') ? `${deps.env('SUPABASE_URL')!.replace(/\/+$/, '')}/rest/v1` : '')
   const jwt = deps.env(jwtEnv) ?? ''
-  if (!base || !jwt) return null
+  if (!base || !jwt || !validRestBase(base)) return null
   return { restUrl: base, jwt }
 }
 

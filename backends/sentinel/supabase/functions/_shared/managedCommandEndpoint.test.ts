@@ -168,6 +168,23 @@ describe('managed command admission endpoint', () => {
     expect(calls.length).toBeGreaterThan(0)
   })
 
+  it('fails closed for plaintext non-loopback verifier transport before any database call', async () => {
+    const f = fixture()
+    const deps: ManagedCommandDeps = {
+      ...f.deps,
+      env: (name) =>
+        ({
+          SUPABASE_URL: 'http://db.example.com',
+          SENTINEL_COMMAND_VERIFIER_JWT: 'verifier-jwt',
+          SENTINEL_COMMAND_SECRET: 'internal-secret',
+        })[name],
+    }
+    const res = await handleManagedCommand(request(commandBody()), deps, minuteLimiter(10))
+    expect(res.status).toBe(500)
+    expect(await res.json()).toEqual({ error: 'server_misconfigured' })
+    expect(f.calls).toEqual([])
+  })
+
   it('refuses malformed schema, uppercase UUIDs, extras and oversized parameters', async () => {
     const bodies = [
       '{',
