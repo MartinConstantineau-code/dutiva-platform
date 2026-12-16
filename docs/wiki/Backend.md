@@ -456,6 +456,16 @@ calls refuse redirects before a target can receive member text or audio,
 a search query or a configured bearer key; the configured provider
 authority must answer the request itself.
 
+`portal-account`, `portal-embed`, `community-submit` and
+`community-review` read at most 64 KiB of request JSON. Their legitimate
+bodies are operation/source ids, actions, short member or staff text and
+small routing fields; community media bytes use storage, not these JSON
+envelopes. Oversize input is 413 `request_too_large` before authentication
+or database work. This is an edge-memory ceiling, not a product input-size
+policy. `community-submit` and `community-review` keep their testable
+handlers in `handler.ts`; each `index.ts` is only the thin `Deno.serve`
+adapter.
+
 ## Wellness personal erasure
 
 Wellness erasure is the authenticated `POST /functions/v1/portal-account`

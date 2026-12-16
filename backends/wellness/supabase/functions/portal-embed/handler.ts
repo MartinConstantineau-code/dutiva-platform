@@ -14,6 +14,7 @@
  * path.
  */
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { allow, LIMITS, RATE_LIMITED } from '../_shared/rateLimit.ts'
 import {
   EMBED_TIMEOUT_MS,
@@ -223,6 +224,11 @@ async function indexSource(
   return { indexed: rows.length, consented: true }
 }
 
+/** Hard outer transport bound for indexing requests. Legitimate bodies are
+    actions, source ids and small batch numbers; this is an edge-memory
+    ceiling, not an input policy. */
+export const PORTAL_EMBED_REQUEST_LIMIT = 64 * 1024
+
 export async function portalEmbedHandler(
   req: Request,
   makeClient: typeof createClient = createClient,
@@ -230,10 +236,11 @@ export async function portalEmbedHandler(
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405)
 
+  const body = await readJsonObjectAtMost(req, PORTAL_EMBED_REQUEST_LIMIT)
+  if (body === null) return json({ error: 'request_too_large' }, 413)
   const authHeader = req.headers.get('authorization')
   if (!authHeader) return json({ error: 'unauthorized' }, 401)
   const bearer = authHeader.replace(/^Bearer\s+/i, '')
-  const body = await req.json().catch(() => ({}))
   const action = String(body.action ?? 'index')
 
   /* Corpus and 1024 backfills are maintenance — service-role only,

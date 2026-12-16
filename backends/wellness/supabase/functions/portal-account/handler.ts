@@ -18,6 +18,7 @@ import {
   finishWellnessErasureCleanup,
   removeWellnessMediaPrefix,
 } from '../_shared/erasureCleanup.ts'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!
@@ -33,6 +34,11 @@ const json = (body: unknown, status = 200) =>
     headers: { ...CORS, 'content-type': 'application/json' },
   })
 
+
+/** Hard outer transport bound for erasure requests. Legitimate bodies are
+    only an optional operation id; this is an edge-memory ceiling, not an
+    input policy. */
+export const PORTAL_ACCOUNT_REQUEST_LIMIT = 64 * 1024
 
 const OPERATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const operationIdFrom = (value: unknown) => {
@@ -101,7 +107,8 @@ export async function portalAccountHandler(
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405)
 
-  const body = await req.json().catch(() => ({}))
+  const body = await readJsonObjectAtMost(req, PORTAL_ACCOUNT_REQUEST_LIMIT)
+  if (body === null) return json({ error: 'request_too_large' }, 413)
   const operationId = body.operationId === undefined ? null : operationIdFrom(body.operationId)
   if (body.operationId !== undefined && operationId == null) {
     return json({ error: 'invalid_operation_id' }, 400)
