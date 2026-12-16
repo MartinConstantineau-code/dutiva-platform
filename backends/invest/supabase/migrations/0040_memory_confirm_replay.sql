@@ -1,6 +1,5 @@
 -- ADR-0001/0002: a repeated confirmation must never restore withdrawn consent.
 -- Keep the RPC signature and grants; explicit set_consent remains separate.
-begin;
 create or replace function public.invest_memory_confirm(memory_id uuid) returns void
 language plpgsql security definer set search_path = public
 as $$
@@ -25,4 +24,3 @@ begin
            case when kind in ('plan', 'goal') then now() + interval '90 days' end)
    where id = memory_id and user_id = auth.uid() and deleted_at is null;
 end $$;
-commit;

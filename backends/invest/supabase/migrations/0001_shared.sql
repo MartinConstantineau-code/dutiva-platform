@@ -3,7 +3,6 @@
 -- Re-scoped from the portal's shared lineage: profiles is per-holder, and
 -- the ai_* tables drop organization_id with the organization layer.
 
-begin;
 
 -- ---------- profiles: holder prefs -------------------------------------
 create table if not exists public.profiles (
@@ -113,5 +112,3 @@ create or replace function public.ai_finalize_usage(p_id uuid) returns void
 language sql security definer set search_path = public as $$
   update ai_usage_claims set state = 'finalized', finalized_at = now() where id = p_id;
 $$;
-
-commit;

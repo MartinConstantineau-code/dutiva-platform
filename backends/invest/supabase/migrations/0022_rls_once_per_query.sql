@@ -8,7 +8,6 @@
 -- The indexes cover foreign keys with none. They help the user_id filter every
 -- personal read makes, and deleting an account or a thread.
 
-begin;
 
 alter policy agent_suggestions_self on public.agent_suggestions
   using (((select auth.uid()) = user_id) AND (select invest_has_access()))
@@ -121,5 +120,3 @@ create index if not exists invest_scan_items_user_idx on public.invest_scan_item
 create index if not exists invest_signals_strategy_idx on public.invest_signals (strategy_id);
 create index if not exists invest_strategies_user_idx on public.invest_strategies (user_id);
 create index if not exists invest_stress_scenarios_user_idx on public.invest_stress_scenarios (user_id);
-
-commit;

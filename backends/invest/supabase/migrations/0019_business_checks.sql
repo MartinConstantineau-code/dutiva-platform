@@ -8,7 +8,6 @@
 -- answer lands in the check-up's history; a changed question is an
 -- 'edited' event like any rule change.
 
-begin;
 
 alter table public.invest_theses
   add column if not exists checks jsonb not null default '[]'::jsonb;
@@ -134,5 +133,3 @@ begin
   end if;
   return new;
 end $$;
-
-commit;

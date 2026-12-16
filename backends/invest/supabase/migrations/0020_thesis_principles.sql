@@ -15,7 +15,6 @@
 --    rules — and the check-up keeps only business triggers. The move is
 --    logged in the check-up's history with the rules it had.
 
-begin;
 
 alter table public.invest_theses
   add column if not exists archetype text check (archetype in
@@ -180,5 +179,3 @@ set break_rules = '[]'::jsonb,
     status = case when jsonb_array_length(t.checks) > 0 then t.status else 'unscanned' end,
     last_evaluated_at = case when jsonb_array_length(t.checks) > 0 then t.last_evaluated_at else null end
 where jsonb_array_length(t.break_rules) + jsonb_array_length(t.drift_rules) > 0;
-
-commit;

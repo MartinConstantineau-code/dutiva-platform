@@ -3,7 +3,6 @@
 -- permanent admin grant re-asserted on any future signup under it.
 -- External holders still need a manually inserted grant.
 
-begin;
 
 drop trigger if exists invest_grant_owner_access on auth.users;
 drop function if exists public.invest_grant_owner_access();
@@ -32,5 +31,3 @@ $$;
 create trigger invest_grant_internal_access
   after insert on auth.users
   for each row execute function public.invest_grant_internal_access();
-
-commit;

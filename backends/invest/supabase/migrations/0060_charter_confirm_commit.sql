@@ -5,7 +5,6 @@
 -- a confirm that wins first makes withdraw's own predicate fail. Superseding
 -- the version previously in force is committed with the confirmation.
 
-begin;
 
 create or replace function public.invest_charter_confirm_commit(
   p_user_id uuid,
@@ -116,5 +115,3 @@ grant execute on function public.invest_charter_confirm_commit(uuid, uuid, uuid)
 
 comment on function public.invest_charter_confirm_commit(uuid, uuid, uuid) is
   'Atomic state-checked confirmation of a waiting Charter stress edit.';
-
-commit;

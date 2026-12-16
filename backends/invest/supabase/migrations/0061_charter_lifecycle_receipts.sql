@@ -6,7 +6,6 @@
 -- Replaying the same operation returns the committed response even after the
 -- draft/row can no longer pass the action's first-time precondition.
 
-begin;
 
 create table if not exists public.invest_charter_lifecycle_operations (
   user_id uuid not null references auth.users (id) on delete cascade,
@@ -344,5 +343,3 @@ comment on function public.invest_charter_lifecycle_replay(uuid, uuid, text, jso
   'Returns a committed Charter lifecycle receipt when its exact client input matches.';
 comment on function public.invest_charter_lifecycle_commit(uuid, uuid, text, jsonb) is
   'Atomically commits a Charter lifecycle mutation and its exact retry receipt.';
-
-commit;

@@ -4,7 +4,6 @@
 -- Mar 28). The engine now advances from anchor_day; existing rows take
 -- their current next_run_on day, the best record left of the original.
 
-begin;
 
 alter table public.invest_recurring_contributions
   add column if not exists anchor_day smallint check (anchor_day between 1 and 31);
@@ -12,5 +11,3 @@ alter table public.invest_recurring_contributions
 update public.invest_recurring_contributions
   set anchor_day = extract(day from next_run_on)::smallint
   where anchor_day is null;
-
-commit;

@@ -3,7 +3,6 @@
 -- at the server page size. Return one JSON scalar instead: all rows still
 -- come from one consistent SQL statement, while the HTTP response is one
 -- JSON array with no row cap. Numerics and timestamps remain exact text.
-begin;
 
 drop function if exists public.invest_realized_fills_export(timestamptz, timestamptz);
 
@@ -42,5 +41,3 @@ grant execute on function public.invest_realized_fills_export(timestamptz, times
 
 comment on function public.invest_realized_fills_export(timestamptz, timestamptz) is
   'Member-scoped snapshot-consistent annual realized-fill export as one JSON array; numerics and timestamp as text.';
-
-commit;

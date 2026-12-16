@@ -3,7 +3,6 @@
 -- are written concurrently; this security-invoker RPC keeps RLS in force
 -- while giving the export one consistent query snapshot. Numerics and the
 -- timestamp cross the client boundary as text.
-begin;
 
 create or replace function public.invest_realized_fills_export(
   p_start timestamptz,
@@ -51,5 +50,3 @@ grant execute on function public.invest_realized_fills_export(timestamptz, times
 
 comment on function public.invest_realized_fills_export(timestamptz, timestamptz) is
   'Member-scoped snapshot-consistent annual realized-fill export; numerics and timestamp as text.';
-
-commit;

@@ -6,7 +6,6 @@
 -- that distinction. They remain replayable only for the same table and row;
 -- new receipts carry the exact request fingerprint.
 
-begin;
 
 alter table public.invest_sync_operations
   add column if not exists request_fingerprint text;
@@ -168,5 +167,3 @@ grant execute on function public.invest_row_sync_write(uuid, text, uuid, text, j
 
 comment on function public.invest_row_sync_write(uuid, text, uuid, text, jsonb) is
   'Atomic member-row admission with server ordering and exact durable operation receipts.';
-
-commit;

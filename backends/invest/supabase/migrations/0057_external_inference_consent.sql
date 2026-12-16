@@ -8,7 +8,6 @@
 -- routes are disabled by this migration rather than left one config flip
 -- away from serving.
 
-begin;
 
 update public.ai_model_routes r
    set enabled = false
@@ -66,5 +65,3 @@ create constraint trigger invest_ai_providers_external_guard
 
 comment on function public.invest_guard_external_ai_routes() is
   'Fail closed: enabled external cloud/Bedrock model routes must be member-facing and explicitly consent-gated.';
-
-commit;

@@ -4,7 +4,6 @@
 -- PostgREST writes were whole-row last-writer-wins: a device saving a body
 -- read before another device's save silently replaced it. Admission is now
 -- one RPC with a server-owned revision and a durable exact-operation receipt.
-begin;
 
 alter table public.invest_charters
   add column if not exists sync_revision bigint;
@@ -161,5 +160,3 @@ grant execute on function public.invest_charter_draft_sync_write(uuid, uuid, big
 
 comment on function public.invest_charter_draft_sync_write(uuid, uuid, bigint, jsonb, text) is
   'Atomic idempotent compare-and-write admission for the holder''s one Charter draft.';
-
-commit;

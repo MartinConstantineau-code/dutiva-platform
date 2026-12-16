@@ -2,7 +2,6 @@
 -- its sleeve benchmark's mark at issue, and the sweep measures the call at
 -- 1, 3, 6 and 12 months. Owner reads only; the sweep writes.
 
-begin;
 
 -- The row's owner check is not enough: calls are internal-tier only. The
 -- same server-side tier the sweep uses is admin access or a confirmed
@@ -72,5 +71,3 @@ create policy invest_call_scores_self on public.invest_call_scores
 
 revoke all on public.invest_call_scores from anon;
 revoke insert, update, delete on public.invest_call_scores from authenticated;
-
-commit;

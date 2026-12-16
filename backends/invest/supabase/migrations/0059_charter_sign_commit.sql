@@ -5,7 +5,6 @@
 -- version in force and then fail before signing the draft, and a review sign
 -- could overwrite a newer draft save with the older body it had read.
 
-begin;
 
 create or replace function public.invest_charter_sign_commit(
   p_user_id uuid,
@@ -122,5 +121,3 @@ comment on function public.invest_charter_sign_commit(
   timestamptz, text, jsonb, timestamptz, uuid, text, text, jsonb
 ) is
   'Atomic compare-and-sign commit for a Charter draft, serialized with draft writes.';
-
-commit;

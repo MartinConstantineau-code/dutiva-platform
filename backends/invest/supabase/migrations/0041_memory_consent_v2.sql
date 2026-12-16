@@ -7,7 +7,6 @@
 -- Also adds a monotonically ordered change sequence for version-aware pull.
 -- The legacy (updated_at,id) feed remains for old readers during cutover.
 
-begin;
 
 -- pgcrypto supplies the per-account keyed receipt digest. Supabase keeps
 -- extensions in the extensions schema; move an existing installation there
@@ -484,5 +483,3 @@ grant execute on function public.invest_memory_v2_state(uuid) to authenticated;
 grant execute on function public.invest_memory_v2_apply(uuid,text,uuid,bigint,bigint,boolean) to authenticated;
 grant execute on function public.invest_memory_v2_create(uuid,uuid,bigint,boolean,jsonb) to authenticated;
 grant execute on function public.invest_memory_v2_changes(bigint,int) to authenticated;
-
-commit;

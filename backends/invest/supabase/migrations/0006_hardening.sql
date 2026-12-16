@@ -10,7 +10,6 @@
 --    covers every writer uniformly — a message insert always moves its
 --    thread.
 
-begin;
 
 drop policy if exists snapshots_manual_self on public.invest_market_snapshots;
 
@@ -47,5 +46,3 @@ drop trigger if exists invest_chat_messages_touch on public.invest_chat_messages
 create trigger invest_chat_messages_touch
   after insert on public.invest_chat_messages
   for each row execute function public.invest_thread_touch();
-
-commit;

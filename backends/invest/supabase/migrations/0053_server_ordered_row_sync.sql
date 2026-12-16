@@ -3,7 +3,6 @@
 -- server's monotonically increasing revision and timestamp. Writes are
 -- admitted atomically through one RPC with a durable operation receipt, so a
 -- retried request is replayed and a delete plus tombstone cannot split.
-begin;
 
 create sequence if not exists public.invest_sync_revision_seq;
 
@@ -228,5 +227,3 @@ grant execute on function public.invest_row_sync_write(uuid, text, uuid, text, j
 
 comment on function public.invest_row_sync_write(uuid, text, uuid, text, jsonb) is
   'Atomic idempotent server-ordered upsert/delete admission for replicated Invest member rows.';
-
-commit;

@@ -3,7 +3,6 @@
 -- the row changes to account_deleted in the same transaction as auth deletion,
 -- never afterwards, so post-commit state cannot be mistaken for a pre-commit
 -- failure.
-begin;
 
 drop function if exists public.invest_erase_account(uuid, text);
 
@@ -190,5 +189,3 @@ grant execute on function public.invest_erase_account(uuid, text, uuid) to servi
 
 comment on function public.invest_erase_account(uuid, text, uuid) is
   'Atomic Invest erasure with an operation receipt: lock member tables, purge rows, delete the auth user and verify no member-keyed rows remain in one transaction.';
-
-commit;

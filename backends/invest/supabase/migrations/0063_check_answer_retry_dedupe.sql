@@ -8,7 +8,6 @@
 -- after that lock, not at transaction start, so concurrent answers order in
 -- the order they were admitted.
 
-begin;
 
 create or replace function public.invest_check_answer_retry_dedup()
 returns trigger
@@ -51,5 +50,3 @@ create trigger invest_check_answers_retry_dedup
 
 comment on function public.invest_check_answer_retry_dedup() is
   'Folds exact repeated business-check answers inside the correction window so a retry after a lost response does not duplicate history; changed or later readings remain.';
-
-commit;

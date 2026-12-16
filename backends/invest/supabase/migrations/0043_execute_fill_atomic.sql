@@ -14,7 +14,6 @@
 -- different account, kind, amount or note is op_id_conflict instead of a
 -- false success.
 
-begin;
 
 create or replace function public.invest_post_cash_once(
   p_user uuid,
@@ -241,5 +240,3 @@ revoke execute on function public.invest_execute_fill(
   uuid, uuid, numeric, numeric, timestamptz, text, numeric, uuid, numeric, numeric,
   numeric, numeric, numeric, text
 ) from public, anon, authenticated;
-
-commit;

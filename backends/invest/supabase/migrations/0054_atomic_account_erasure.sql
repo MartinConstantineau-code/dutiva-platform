@@ -4,7 +4,6 @@
 -- and the account delete. Storage objects are outside SQL, so the minimal
 -- prefix receipt commits in the same transaction and is removed only after
 -- the bytes are gone.
-begin;
 
 create table if not exists public.invest_erasure_cleanups (
   erased_user_id uuid primary key,
@@ -174,5 +173,3 @@ grant execute on function public.invest_erase_account(uuid, text) to service_rol
 
 comment on function public.invest_erase_account(uuid, text) is
   'Atomic Invest erasure: lock member tables, purge rows, delete the auth user and verify no member-keyed rows remain in one transaction.';
-
-commit;
