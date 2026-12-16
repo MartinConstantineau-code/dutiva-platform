@@ -183,6 +183,7 @@ browser-own-transport:
   - python3 -m pip install --quiet --user --no-warn-script-location --root-user-action=ignore playwright==1.65.3
   - python3 tool/test_own_transport_browser.py --browser chromium
   - python3 tool/test_own_transport_browser.py --browser webkit
+  - python3 tool/test_own_transport_browser.py --browser firefox
 
 # The same worker under Node's adapter-shaped harness: quick lifecycle
 # evidence without waiting for the optional local runner.

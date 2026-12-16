@@ -39,7 +39,8 @@ table, not this page, when a version moves.
   without Chrome the vault suite uses Playwright's Chromium. Run `python3
   apps/invest/test/browser_vault.py`, `python3
   tool/test_own_transport_browser.py --browser chromium` and the same
-  transport check with `--browser webkit`. CI uses the pinned image in the
+  transport check with `--browser webkit` and `--browser firefox`. CI uses
+  the pinned image in the
   toolchain table.
 - **JPEG XL for Library (ADR-0029, step 3):** the core's `shelf_jxl`
   feature (and the bindings' `shelf_jxl`, which turn it on) builds

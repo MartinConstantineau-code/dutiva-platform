@@ -285,8 +285,8 @@ was therefore repeatable manually but was not an executable merge contract.
 
 The correction adds two scoped shared-runner jobs. `browser-own-transport`
 uses the pinned Playwright image already recorded in the toolchain table and
-runs the exact embedded worker in Chromium and WebKit against loopback-only
-synthetic fixtures. `own-transport-node` runs the same worker's Node lifecycle
+initially ran the exact embedded worker in Chromium and WebKit against
+loopback-only synthetic fixtures. `own-transport-node` runs the same worker's Node lifecycle
 harness in the pinned Node image. Both are input-scoped because the browser
 image is large; `.gitlab-ci.yml`, the worker and the relevant harness are the
 inputs. `tool/ci_static_contracts_test.py` now fails if either job or command
@@ -308,3 +308,27 @@ This is wiring for existing synthetic loopback validation, not new production,
 provider, credential, physical-device or hosted-service evidence. Actual
 pipeline execution still depends on the unresolved GitLab shared-runner quota
 recorded in the release-validation work item.
+
+### Firefox transport coverage (2026-12-16)
+
+Firefox was reproducibly absent from the executable browser matrix: before the
+correction, `python3 tool/test_own_transport_browser.py --browser firefox`
+exited `2` with argparse's invalid-choice error (`choose from 'chromium',
+'webkit'`), and `.gitlab-ci.yml` contained no `--browser firefox` command.
+
+The harness now accepts Firefox, and the scoped shared-runner job executes it
+with the same loopback-only synthetic fixtures. In the pinned Playwright image
+(Firefox 159.0 at `/ms-playwright/firefox-1572/firefox/firefox`), the exact
+embedded worker passed 25 cases with no failures and zero redirect-target
+contacts:
+
+```json
+{"browser": "firefox", "cases": 25, "failures": [], "targetContacts": 0}
+```
+
+`python3 tool/ci_static_contracts_test.py` passes 7/7 and now fails if the
+Firefox command is removed. GitLab CI lint for the merged YAML is valid with
+no errors or warnings. This expands browser-engine coverage for the same
+synthetic worker contract; it is not production, provider, credential,
+physical-device or hosted-service evidence, and actual shared-runner execution
+still depends on the unresolved GitLab compute quota.

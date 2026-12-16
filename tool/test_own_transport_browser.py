@@ -1,7 +1,8 @@
 """Browser execution checks for the exact embedded own-endpoint transport worker.
 
 Loopback-only synthetic fixtures. The browser never needs a real provider,
-member content or credentials. Run with `--browser chromium` or `--browser webkit`.
+member content or credentials. Run with `--browser chromium`, `--browser webkit`
+or `--browser firefox`.
 """
 
 import argparse
@@ -328,7 +329,7 @@ def run(browser_name, executable=None):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--browser', choices=['chromium', 'webkit'], default='chromium')
+    parser.add_argument('--browser', choices=['chromium', 'webkit', 'firefox'], default='chromium')
     parser.add_argument('--executable')
     args = parser.parse_args()
     raise SystemExit(0 if run(args.browser, args.executable) else 1)

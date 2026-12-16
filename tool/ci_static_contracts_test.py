@@ -98,6 +98,7 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('- tool/test_own_transport_browser.py\n', browser)
         self.assertIn('- python3 tool/test_own_transport_browser.py --browser chromium\n', browser)
         self.assertIn('- python3 tool/test_own_transport_browser.py --browser webkit\n', browser)
+        self.assertIn('- python3 tool/test_own_transport_browser.py --browser firefox\n', browser)
 
         self.assertEqual(ci.count('own-transport-node:'), 1)
         node = ci_job(ci, 'own-transport-node')
