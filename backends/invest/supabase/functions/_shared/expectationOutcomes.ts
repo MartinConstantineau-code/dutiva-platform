@@ -71,14 +71,38 @@ export async function expectationOutcomesPass(
     )
     .lte("as_of", firstDue)
     .order("as_of")
-    .limit(150);
+    .limit(500);
   if (error) {
     return { measured: 0, warnings: ["expectation_outcomes_read_failed"] };
   }
   const rows = (snapshots ?? []) as unknown as ExpectationSnapshotDbRow[];
   if (!rows.length) return { measured: 0, warnings };
 
-  const symbols = [...new Set(rows.map((row) => row.symbol))];
+  /* A snapshot with its 12-month row is finished. Skip those keys before
+     fetching marks so completed research rows do not consume the mark and write budget on every sweep. */
+  const completed = new Set<string>();
+  const { data: completedRows, error: completedError } = await sb
+    .from("invest_expectation_outcomes")
+    .select("asset_class,symbol,as_of,model_version")
+    .eq("horizon_months", 12)
+    .gte("as_of", rows[0]?.as_of ?? firstDue)
+    .limit(1000);
+  if (completedError) {
+    warnings.push("expectation_outcomes_completed_read_failed");
+  }
+  for (const row of completedRows ?? []) {
+    completed.add(
+      `${row.asset_class}:${row.symbol}:${row.as_of}:${row.model_version}`,
+    );
+  }
+  const pendingRows = rows.filter((row) =>
+    !completed.has(
+      `${row.asset_class}:${row.symbol}:${row.as_of}:${row.model_version}`,
+    )
+  );
+  if (!pendingRows.length) return { measured: 0, warnings };
+
+  const symbols = [...new Set(pendingRows.map((row) => row.symbol))];
   const { data: markRows, error: markError } = await sb
     .from("invest_market_snapshots")
     .select("asset_class,symbol,price")
@@ -115,14 +139,14 @@ export async function expectationOutcomesPass(
 
   const issued = await benchmarkIssuedMarks(
     sb,
-    rows.map((row) => row.as_of),
+    pendingRows.map((row) => row.as_of),
   );
   if (issued.failed) {
     warnings.push("expectation_outcomes_benchmark_history_failed");
   }
 
   const outcomes: ExpectationOutcomeDbRow[] = [];
-  for (const snapshot of rows) {
+  for (const snapshot of pendingRows) {
     const closing = closingMarks.get(
       `${snapshot.asset_class}:${snapshot.symbol}`,
     );
