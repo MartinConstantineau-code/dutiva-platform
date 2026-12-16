@@ -4,6 +4,7 @@
  * that keeps a suggestion from pointing the fetch anywhere else.
  */
 import type { PageConfig } from './pages.ts'
+import { readUpstreamJson } from '../_shared/modelUpstream.ts'
 
 /** Ask the model to suggest a likely current URL for a legislation page that moved. */
 export async function findNewUrl(
@@ -44,8 +45,11 @@ export async function findNewUrl(
       }),
     })
     if (!res.ok) return null
-    const data = await res.json()
-    const suggested = data.choices?.[0]?.message?.content?.trim()
+    const data = (await readUpstreamJson(res)) as {
+      choices?: { message?: { content?: unknown } }[]
+    }
+    const rawSuggested = data.choices?.[0]?.message?.content
+    const suggested = typeof rawSuggested === 'string' ? rawSuggested.trim() : null
     if (suggested && /^https?:\/\/.+\..+/.test(suggested)) return suggested
     return null
   } catch {
@@ -89,9 +93,12 @@ export async function summarizeChange(
       }),
     })
     if (!res.ok) return `Change detected on ${lawName}. Review the legislation page.`
-    const data = await res.json()
+    const data = (await readUpstreamJson(res)) as {
+      choices?: { message?: { content?: unknown } }[]
+    }
+    const content = data.choices?.[0]?.message?.content
     return (
-      data.choices?.[0]?.message?.content?.trim() ??
+      (typeof content === 'string' ? content.trim() : null) ??
       `Change detected on ${lawName}. Review the legislation page.`
     )
   } catch {

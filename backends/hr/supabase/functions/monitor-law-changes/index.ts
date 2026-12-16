@@ -2,7 +2,7 @@ import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { activeModelRoute, routeApiKey } from '../_shared/aiRoute.ts'
-import { postChatCompletion } from '../_shared/modelUpstream.ts'
+import { postChatCompletion, readUpstreamJson } from '../_shared/modelUpstream.ts'
 import {
   buildBackfillFacts,
   buildLawAnalysisMessages,
@@ -135,8 +135,11 @@ Deno.serve(async (req) => {
         60_000,
       )
       if (!res.ok) return null
-      const data = await res.json()
-      return parseLawAnalysis(data.choices?.[0]?.message?.content)
+      const data = (await readUpstreamJson(res)) as {
+        choices?: { message?: { content?: unknown } }[]
+      }
+      const content = data.choices?.[0]?.message?.content
+      return parseLawAnalysis(typeof content === 'string' ? content : null)
     } catch {
       return null
     }

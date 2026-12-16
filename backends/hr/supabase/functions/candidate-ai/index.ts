@@ -6,6 +6,8 @@ import type { Database } from '../_shared/database.types.ts'
 import {
   postChatCompletion,
   readUpstreamCompletion,
+  readUpstreamErrorText,
+  readUpstreamJson,
   resolveApiKey,
   routeBodyExtras,
   routeMaxTokens,
@@ -176,11 +178,11 @@ async function callModel(
       ...routeBodyExtras(route.config),
     })
     if (!upstream.ok) {
-      const errText = await upstream.text()
+      const errText = await readUpstreamErrorText(upstream)
       console.error('candidate-ai: upstream error', upstream.status, errText.slice(0, 500))
       return json({ error: 'The AI service is temporarily unavailable.' }, 502)
     }
-    return { completion: await upstream.json() }
+    return { completion: (await readUpstreamJson(upstream)) as Completion }
   } catch (error) {
     console.error('candidate-ai: model call failed', error)
     return json({ error: 'The AI service is temporarily unavailable.' }, 502)
@@ -563,7 +565,7 @@ async function runChat(
       )
       return { parsed: parseCandidateChatReply(text), reasoning }
     }
-    const completion = (await upstream.json()) as {
+    const completion = (await readUpstreamJson(upstream)) as {
       choices?: { message?: { content?: string; reasoning_content?: string } }[]
     }
     const msg = completion?.choices?.[0]?.message ?? {}
@@ -630,7 +632,7 @@ async function runChat(
         let webResults: WebResult[] = []
         const res1 = await callUpstream(null, true)
         if (!res1.ok) {
-          const errText = await res1.text()
+          const errText = await readUpstreamErrorText(res1)
           console.error('candidate-ai chat: upstream error', res1.status, errText.slice(0, 500))
           sse.send({ type: 'error', error: 'The AI service is temporarily unavailable.', code: 'upstream' })
           return
@@ -710,7 +712,7 @@ async function runChat(
     return json({ error: 'The AI service is temporarily unavailable.' }, 502)
   }
   if (!res1.ok) {
-    const errText = await res1.text()
+    const errText = await readUpstreamErrorText(res1)
     console.error('candidate-ai chat: upstream error', res1.status, errText.slice(0, 500))
     return json({ error: 'The AI service is temporarily unavailable.' }, 502)
   }

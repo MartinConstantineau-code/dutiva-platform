@@ -74,6 +74,11 @@ Press, Ops and Sentinel dispatch server-side model completions through
 their shared `_shared/modelUpstream.ts` shape. Those calls refuse redirects
 before a target can receive organization context or a configured bearer
 key; the provider authority written in the route row must answer itself.
+Successful non-streamed completion responses are read through a 1 MiB
+declared/streamed byte ceiling before JSON parsing; oversize, malformed or
+unreadable upstream data remains an ordinary upstream failure. This is an
+edge memory/cost ceiling for a malformed, compromised or hostile provider,
+not an output-length policy.
 
 Press, Ops and Sentinel member/cron JSON envelopes also have transport
 memory ceilings before parsing. `press-ai`, `ops-ai` and `sentinel-ai` read
@@ -569,13 +574,12 @@ Every routed server-side OpenAI-compatible model completion goes through
 target can receive member prompt content or a configured bearer key; only
 the provider authority written in the route table may answer the request.
 The law monitor's separate fixed Hugging Face inference calls refuse
-redirects for the same reason. Press, Ops and Sentinel completion responses
-are also read through a 1 MiB declared/streamed byte ceiling before JSON
-parsing; oversize, malformed or unreadable upstream data remains an ordinary
-upstream failure. This is an edge memory/cost ceiling for a malformed,
-compromised or hostile provider, not an output-length policy. HR's separate
-stream-capable upstream path does not yet have that complete response
-boundary.
+redirects for the same reason. Plain and server-sent-event completion
+responses are read through the same 1 MiB transport ceiling before parsing
+or accumulation, and short upstream error diagnostics are capped at 16 KiB
+rather than being buffered whole for a log prefix. These are edge memory/cost
+ceilings, not output-length policies. Wellness's Mira and Invest's provider
+response paths still need separate sizing evidence.
 
 Careers' candidate-facing writes are narrow. `candidate-ai` is the only
 writer of server Claire threads/messages; migration

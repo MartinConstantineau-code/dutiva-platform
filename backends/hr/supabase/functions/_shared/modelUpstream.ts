@@ -14,6 +14,8 @@
  * parts are unit-testable under Vitest — the functions inject `Deno.env.get`.
  */
 
+import { readJsonAtMost, readTextAtMost } from './httpBody.ts'
+
 /* ── Types ─────────────────────────────────────────────────────────────── */
 
 export interface UpstreamProvider {
@@ -100,6 +102,15 @@ export function upstreamHeaders(apiKey: string | null): Record<string, string> {
 }
 
 export const DEFAULT_UPSTREAM_TIMEOUT_MS = 120_000
+
+/* Hard outer transport bound for one completion response, plain or SSE.
+   Current routed replies are orders of magnitude smaller; this is an edge
+   memory/cost ceiling for a malformed, compromised or hostile upstream, not
+   output-length policy. */
+export const MODEL_UPSTREAM_RESPONSE_LIMIT = 1024 * 1024
+/* Error details are only logged/metered as a short prefix. This bounds the
+   body read while preserving that diagnostic. */
+export const MODEL_UPSTREAM_ERROR_LIMIT = 16 * 1024
 
 /** Provider params a route's `config.params` may forward verbatim into the
  *  chat/completions body — model behaviour knobs only (reasoning effort,
@@ -222,6 +233,23 @@ export function createSseDeltaParser(
   }
 }
 
+/** Reads a bounded upstream error body for diagnostics. An oversized body is
+    itself the diagnostic; it is never buffered whole for a slice. */
+export async function readUpstreamErrorText(upstream: Response): Promise<string> {
+  const text = await readTextAtMost(upstream, MODEL_UPSTREAM_ERROR_LIMIT)
+  return text ?? '[upstream error body exceeded its byte ceiling]'
+}
+
+/** Reads one non-streamed completion JSON body within the outer transport
+    ceiling. Malformed, oversized and unreadable bodies all throw so callers
+    keep their existing upstream-failure path. */
+export async function readUpstreamJson(upstream: Response): Promise<unknown> {
+  const read = await readJsonAtMost(upstream, MODEL_UPSTREAM_RESPONSE_LIMIT)
+  if (read.kind === 'too_large') throw new Error('upstream response exceeded its byte ceiling')
+  if (read.kind === 'bad_json') throw new Error('upstream response was not valid JSON')
+  return read.value
+}
+
 /**
  * Read an upstream response to completion — streamed or plain JSON —
  * forwarding each reply piece to `onDelta` and each reasoning piece to
@@ -237,7 +265,7 @@ export async function readUpstreamCompletion(
 ): Promise<{ text: string; reasoning: string }> {
   const contentType = upstream.headers.get('content-type') ?? ''
   if (!contentType.includes('text/event-stream') || !upstream.body) {
-    const payload = (await upstream.json()) as {
+    const payload = (await readUpstreamJson(upstream)) as {
       choices?: { message?: { content?: string; reasoning_content?: string } }[]
     }
     const message = payload.choices?.[0]?.message ?? {}
@@ -250,9 +278,15 @@ export async function readUpstreamCompletion(
   const parser = createSseDeltaParser(onDelta, onReasoning)
   const reader = upstream.body.getReader()
   const decoder = new TextDecoder()
+  let received = 0
   for (;;) {
     const { done, value } = await reader.read()
     if (done) break
+    received += value.byteLength
+    if (received > MODEL_UPSTREAM_RESPONSE_LIMIT) {
+      await reader.cancel().catch(() => {})
+      throw new Error('upstream stream exceeded its byte ceiling')
+    }
     parser.push(decoder.decode(value, { stream: true }))
   }
   parser.push(decoder.decode())

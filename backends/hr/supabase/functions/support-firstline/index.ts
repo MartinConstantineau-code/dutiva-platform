@@ -7,7 +7,12 @@ import {
   supportFirstLinePolicy,
   usageLimitBody,
 } from '../_shared/aiUsage.ts'
-import { postChatCompletion, resolveApiKey } from '../_shared/modelUpstream.ts'
+import {
+  postChatCompletion,
+  readUpstreamErrorText,
+  readUpstreamJson,
+  resolveApiKey,
+} from '../_shared/modelUpstream.ts'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 import { findSupportAdvisorRoute } from './modelRoute.ts'
 
@@ -179,10 +184,10 @@ const handler = async (req: Request) => {
       temperature: 0.2,
     })
     if (!upstream.ok) {
-      const errText = await upstream.text()
+      const errText = await readUpstreamErrorText(upstream)
       throw new Error(`Upstream ${upstream.status}: ${errText.slice(0, 300)}`)
     }
-    completion = await upstream.json()
+    completion = (await readUpstreamJson(upstream)) as typeof completion
   } catch (error) {
     await finalizeAiUsage(admin, decision.claimId, {
       status: 'failed',

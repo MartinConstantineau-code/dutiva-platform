@@ -6,12 +6,15 @@ import {
   MAX_DOCUMENT_TEXT_CHARS,
   MAX_IMAGE_DATA_URL_CHARS,
   MAX_TOTAL_DOCUMENT_CHARS,
+  MODEL_UPSTREAM_ERROR_LIMIT,
+  MODEL_UPSTREAM_RESPONSE_LIMIT,
   chatCompletionsUrl,
   createSseDeltaParser,
   missingModality,
   parseAttachments,
   persistedUserContent,
   readUpstreamCompletion,
+  readUpstreamErrorText,
   resolveApiKey,
   routeBodyExtras,
   routeMaxTokens,
@@ -364,5 +367,64 @@ describe('readUpstreamCompletion', () => {
     )
     const out = await readUpstreamCompletion(res, () => {})
     expect(out).toEqual({ text: 'answer', reasoning: '' })
+  })
+})
+
+describe('upstream response byte ceilings', () => {
+  const completionBody = (content: string) =>
+    JSON.stringify({ choices: [{ message: { content } }] })
+
+  it('accepts a plain JSON completion exactly at the ceiling', async () => {
+    const base = completionBody('')
+    const padding = MODEL_UPSTREAM_RESPONSE_LIMIT - new TextEncoder().encode(base).length
+    const content = 'x'.repeat(padding)
+    const body = completionBody(content)
+    expect(new TextEncoder().encode(body).length).toBe(MODEL_UPSTREAM_RESPONSE_LIMIT)
+    const out = await readUpstreamCompletion(
+      new Response(body, { headers: { 'content-type': 'application/json' } }),
+      () => {},
+    )
+    expect(out.text).toBe(content)
+  })
+
+  it('rejects a plain JSON completion over the ceiling', async () => {
+    const body = completionBody('x'.repeat(MODEL_UPSTREAM_RESPONSE_LIMIT))
+    await expect(
+      readUpstreamCompletion(
+        new Response(body, { headers: { 'content-type': 'application/json' } }),
+        () => {},
+      ),
+    ).rejects.toThrow('byte ceiling')
+  })
+
+  it('rejects a declared over-ceiling JSON completion before reading', async () => {
+    await expect(
+      readUpstreamCompletion(
+        new Response(completionBody('small'), {
+          headers: {
+            'content-type': 'application/json',
+            'content-length': String(MODEL_UPSTREAM_RESPONSE_LIMIT + 1),
+          },
+        }),
+        () => {},
+      ),
+    ).rejects.toThrow('byte ceiling')
+  })
+
+  it('rejects an SSE stream that crosses the ceiling', async () => {
+    const event = `data: ${JSON.stringify({ choices: [{ delta: { content: 'x'.repeat(MODEL_UPSTREAM_RESPONSE_LIMIT) } }] })}\n`
+    await expect(
+      readUpstreamCompletion(
+        new Response(event, { headers: { 'content-type': 'text/event-stream' } }),
+        () => {},
+      ),
+    ).rejects.toThrow('byte ceiling')
+  })
+
+  it('bounds upstream error text instead of buffering it for a slice', async () => {
+    const text = await readUpstreamErrorText(
+      new Response('x'.repeat(MODEL_UPSTREAM_ERROR_LIMIT + 1), { status: 500 }),
+    )
+    expect(text).toBe('[upstream error body exceeded its byte ceiling]')
   })
 })

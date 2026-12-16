@@ -36,9 +36,9 @@ export async function readStreamAtMost(
 /** Reads one text body within `max` bytes. Null means only that the outer
     transport ceiling was crossed; decoding remains the endpoint's existing
     webhook-body representation. */
-export async function readTextAtMost(req: Request, max: number): Promise<string | null> {
-  if (declaredOver(req.headers, max)) return null
-  const bytes = await readStreamAtMost(req.body, max)
+export async function readTextAtMost(source: Request | Response, max: number): Promise<string | null> {
+  if (declaredOver(source.headers, max)) return null
+  const bytes = await readStreamAtMost(source.body, max)
   if (bytes === null) return null
   return new TextDecoder().decode(bytes)
 }
@@ -50,9 +50,9 @@ export type JsonRead =
 
 /** Reads one JSON value within `max` bytes, distinguishing only the outer
     transport refusal. Endpoint validation still owns shape and field rules. */
-export async function readJsonAtMost(req: Request, max: number): Promise<JsonRead> {
-  if (declaredOver(req.headers, max)) return { kind: 'too_large' }
-  const bytes = await readStreamAtMost(req.body, max)
+export async function readJsonAtMost(source: Request | Response, max: number): Promise<JsonRead> {
+  if (declaredOver(source.headers, max)) return { kind: 'too_large' }
+  const bytes = await readStreamAtMost(source.body, max)
   if (bytes === null) return { kind: 'too_large' }
   try {
     return { kind: 'ok', value: JSON.parse(new TextDecoder().decode(bytes)) }

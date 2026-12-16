@@ -3,7 +3,11 @@ import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import type { SupabaseClient as SbClient } from 'npm:@supabase/supabase-js@2'
 import type { Database } from '../_shared/database.types.ts'
-import { postChatCompletion, resolveApiKey } from '../_shared/modelUpstream.ts'
+import {
+  postChatCompletion,
+  readUpstreamJson,
+  resolveApiKey,
+} from '../_shared/modelUpstream.ts'
 import {
   SYSTEM_PROMPTS,
   buildUserMessage,
@@ -194,9 +198,11 @@ async function callModel(
   if (!upstream.ok) {
     return { error: `upstream_${upstream.status}` }
   }
-  const completion = await upstream.json()
-  const content = completion?.choices?.[0]?.message?.content ?? ''
-  const parsed = parseModelResponse(feature, content)
+  const completion = (await readUpstreamJson(upstream)) as {
+    choices?: { message?: { content?: unknown } }[]
+  }
+  const rawContent = completion?.choices?.[0]?.message?.content
+  const parsed = parseModelResponse(feature, typeof rawContent === 'string' ? rawContent : '')
   if (!parsed.ok) return { error: parsed.error }
   return parsed.value as Record<string, unknown>
 }
