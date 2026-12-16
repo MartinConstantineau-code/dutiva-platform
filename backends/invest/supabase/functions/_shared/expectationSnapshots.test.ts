@@ -29,6 +29,7 @@ function fundamentals(): Record<string, unknown> {
     holderNote: "never shared",
     reverseImpliedShadow: { transitional: true },
     bankResidualIncomeShadow: { transitional: true },
+    insurerResidualIncomeShadow: { transitional: true },
     deepGapShadow: { transitional: true },
   };
 }
@@ -60,6 +61,7 @@ Deno.test("expectation snapshot freezes dated inputs, assessment and evidence", 
   assertEquals(row?.inputs.holderNote, undefined);
   assertEquals(row?.inputs.reverseImpliedShadow, undefined);
   assertEquals(row?.inputs.bankResidualIncomeShadow, undefined);
+  assertEquals(row?.inputs.insurerResidualIncomeShadow, undefined);
   assertEquals(row?.inputs.deepGapShadow, undefined);
   const deepGap = row?.assessment.deepGap as Record<string, unknown>;
   assertEquals(deepGap.modelVersion, "deep_gap_shadow_v1");
@@ -210,5 +212,36 @@ Deno.test("expectation snapshot freezes bank inputs and the bank shadow artifact
   assertEquals(bank.status, "supported");
   assertEquals(bank.requiredReturnOnEquityPct, 15.5);
   assertEquals(bank.bookValueCurrency, "CAD");
+  assertEquals(row?.implied.status, "unsupported");
+});
+
+Deno.test("expectation snapshot freezes insurer inputs and the insurer shadow artifact", () => {
+  const row = expectationSnapshotRow({
+    assetClass: "equity",
+    symbol: "ifu.to",
+    quotePrice: 150,
+    quotePriceAsOf: "2026-12-01T15:05:00Z",
+    fundamentals: {
+      ...fundamentals(),
+      sector: "Financial Services",
+      industry: "Insurance - Diversified",
+      quoteCurrency: "CAD",
+      financialCurrency: "CAD",
+      priceToBook: 1.5,
+      returnOnEquityPct: 13,
+      bookValuePerShare: 50,
+      bookValueAsOf: "2026-09-30",
+    },
+    now,
+  });
+  assertEquals(row?.inputs.priceToBook, 1.5);
+  assertEquals(row?.inputs.bookValuePerShare, 50);
+  const insurer = row?.implied.insurerResidualIncome as Record<string, unknown>;
+  assertEquals(insurer.modelVersion, "insurer_residual_income_shadow_v1");
+  assertEquals(insurer.status, "supported");
+  assertEquals(insurer.requiredReturnOnEquityPct, 14);
+  assertEquals(insurer.requiredReturnOnEquityLowPct, 12);
+  assertEquals(insurer.requiredReturnOnEquityHighPct, 17.5);
+  assertEquals(insurer.bookValueCurrency, "CAD");
   assertEquals(row?.implied.status, "unsupported");
 });

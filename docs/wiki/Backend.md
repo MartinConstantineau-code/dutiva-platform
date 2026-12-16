@@ -252,13 +252,16 @@ repo owns only the client contract. The feed-specific rules are:
 - **Invest expectation research is deterministic before it is modelled.**
   Market sync keeps estimate inputs in `invest_market_snapshots.fundamentals`
   as one dated scrape-owned snapshot, refreshed best-effort and bounded per
-  sweep. `reverseImpliedShadow`, `bankResidualIncomeShadow` and
-  `deepGapShadow` there are transitional shadow artifacts only; call evaluation
-  reads none of them. Bank-shaped equities additionally carry the deterministic
-  `bank_residual_income_shadow_v1` artifact: dated Yahoo
+  sweep. `reverseImpliedShadow`, `bankResidualIncomeShadow`,
+  `insurerResidualIncomeShadow` and `deepGapShadow` there are transitional
+  shadow artifacts only; call evaluation reads none of them. Bank-shaped
+  equities additionally carry the deterministic
+  `bank_residual_income_shadow_v1` artifact and insurer-shaped equities the
+  deterministic `insurer_residual_income_shadow_v1` artifact: dated Yahoo
   key-statistics inputs are translated through explicit residual-income
-  assumptions into required return on equity, never fair value or a target,
-  while the owner-cash-flow model remains unsupported for banks. Supported
+  assumptions into required return on equity, never fair value, a target,
+  evidence, or proof about bank/insurer operations, while the owner-cash-flow
+  model remains unsupported for those shapes. Supported
   operating companies additionally carry the deterministic
   `deep_gap_shadow_v1` artifact: dated revenue-growth inputs are converted only
   through visible stable-margin/stable-cash-conversion proxy assumptions into

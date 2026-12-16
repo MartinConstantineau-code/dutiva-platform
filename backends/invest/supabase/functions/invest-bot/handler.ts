@@ -86,6 +86,7 @@ import {
 } from "../_shared/market.ts";
 import {
   assessBankImplied,
+  assessInsurerImplied,
   assessReverseImplied,
   mergeExpectationInputs,
 } from "../../../src/data/expectations.ts";
@@ -225,6 +226,7 @@ async function syncMarks(
         const reverseImpliedShadow = assessReverseImplied(fundamentals);
         fundamentals.reverseImpliedShadow = reverseImpliedShadow;
         fundamentals.bankResidualIncomeShadow = assessBankImplied(fundamentals);
+        fundamentals.insurerResidualIncomeShadow = assessInsurerImplied(fundamentals);
         fundamentals.deepGapShadow = assessDeepGap(fundamentals, reverseImpliedShadow);
         const snapshot = expectationSnapshotRow({
           assetClass,

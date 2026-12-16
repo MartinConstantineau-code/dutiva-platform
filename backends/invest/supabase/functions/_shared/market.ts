@@ -278,8 +278,8 @@ async function fetchYahooHtml(symbol: string, page: "analysis" | "key-statistics
 }
 
 /** Best-effort public estimate scrape for equities; null means unknown, never zero.
-    Bank book-value inputs come only from the separate key-statistics page, so
-    that page is fetched for bank-shaped or otherwise incomplete scrapes. */
+    Bank and insurer book-value inputs come only from the separate key-statistics
+    page, so that page is fetched for those shapes or otherwise incomplete scrapes. */
 export async function fetchEquityExpectations(symbol: string): Promise<EquityExpectations | null> {
   try {
     const [analysisHtml, profile] = await Promise.all([
@@ -293,7 +293,9 @@ export async function fetchEquityExpectations(symbol: string): Promise<EquityExp
       industry: profile?.industry ?? null,
     });
     let keyStatistics: EquityExpectations | null = null;
-    if (!analysis || !profile || preliminaryShape === "bank") {
+    if (
+      !analysis || !profile || preliminaryShape === "bank" || preliminaryShape === "insurer"
+    ) {
       const keyStatisticsHtml = await fetchYahooHtml(symbol, "key-statistics").catch(() => null);
       keyStatistics = keyStatisticsHtml ? parseYahooKeyStatisticsHtml(keyStatisticsHtml) : null;
     }

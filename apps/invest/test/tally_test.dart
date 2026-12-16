@@ -284,6 +284,54 @@ void main() {
     expect(find.textContaining('bankPriceToBook'), findsNothing);
   });
 
+  testWidgets('an insurer idea renders the insurer shadow model inputs', (tester) async {
+    final payload = jsonEncode({
+      'case': 'Underwriting discipline supports the research case.',
+      'proveWrong': 'Reserve releases reverse or catastrophe losses rise.',
+      'expectationGap': 'unknown',
+      'expectationsMissing': true,
+      'impliedBusinessShape': 'insurer',
+      'impliedStatus': 'unsupported',
+      'impliedConfidence': 'low',
+      'insurerImpliedStatus': 'supported',
+      'insurerImpliedConfidence': 'low',
+      'insurerRequiredReturnOnEquityPct': 14,
+      'insurerRequiredReturnOnEquityLowPct': 12,
+      'insurerRequiredReturnOnEquityHighPct': 17.5,
+      'insurerCostOfEquityPct': 10,
+      'insurerBookCompoundingGrowthPct': 2,
+      'insurerPriceToBook': 1.5,
+      'insurerBookValuePerShare': 50.2,
+      'insurerBookValueCurrency': 'CAD',
+      'insurerCurrentReturnOnEquityPct': 13,
+      'insurerBookValueAsOf': '2026-09-30',
+      'sources': const [],
+    });
+    final core = FakeCore()
+      ..inbox.add(
+        TallySuggestion(
+          id: 'idea-insurer-expectations',
+          kind: 'idea',
+          title: 'IFU.TO: Canadian insurer research',
+          payload: payload,
+          createdAt: '2026-12-01T00:00:00Z',
+        ),
+      );
+    await pumpApp(tester, core: core);
+    await openTally(tester);
+    await tap(tester, find.byKey(const ValueKey('tally-inbox')));
+    expect(find.text(InvestExpectations.insurerImplied.en), findsOneWidget);
+    expect(find.text('Status: Model supported'), findsOneWidget);
+    expect(find.text('Required return on equity: 14%'), findsOneWidget);
+    expect(find.text('Sensitivity range: 12%–17.5%'), findsOneWidget);
+    expect(find.text('Assumptions: 10% cost of equity · 2% book compounding'), findsOneWidget);
+    expect(find.text('Current return on equity: 13%'), findsOneWidget);
+    expect(find.text('Price/book: 1.5'), findsOneWidget);
+    expect(find.text('Book value per share: CA\$50.20'), findsOneWidget);
+    expect(find.text('Book value as of Sep 30, 2026'), findsOneWidget);
+    expect(find.textContaining('insurerPriceToBook'), findsNothing);
+  });
+
   testWidgets('an unassessed deep gap fails closed without false precision', (tester) async {
     final payload = jsonEncode({
       'case': 'The operating case needs more cash-flow evidence.',
@@ -346,6 +394,18 @@ void main() {
       'bankBookValueCurrency': 'CAD',
       'bankCurrentReturnOnEquityPct': 13.5,
       'bankBookValueAsOf': '2026-10-31',
+      'insurerImpliedStatus': 'supported',
+      'insurerImpliedConfidence': 'low',
+      'insurerRequiredReturnOnEquityPct': 14,
+      'insurerRequiredReturnOnEquityLowPct': 12,
+      'insurerRequiredReturnOnEquityHighPct': 17.5,
+      'insurerCostOfEquityPct': 10,
+      'insurerBookCompoundingGrowthPct': 2,
+      'insurerPriceToBook': 1.5,
+      'insurerBookValuePerShare': 50.2,
+      'insurerBookValueCurrency': 'CAD',
+      'insurerCurrentReturnOnEquityPct': 13,
+      'insurerBookValueAsOf': '2026-09-30',
       'deepGapStatus': 'assessed',
       'deepGapConfidence': 'low',
       'deepExpectationGap': 'balanced',
@@ -391,6 +451,7 @@ void main() {
     expect(find.text(InvestExpectations.implied.fr), findsOneWidget);
     expect(find.text(InvestExpectations.evidenceInputs.fr), findsOneWidget);
     expect(find.text(InvestExpectations.bankImplied.fr), findsOneWidget);
+    expect(find.text(InvestExpectations.insurerImplied.fr), findsOneWidget);
     expect(find.text(InvestExpectations.deepGap.fr), findsOneWidget);
     expect(
       find.text('Niveau central des données: ${formatPct('14', french: true)}'),
@@ -416,12 +477,19 @@ void main() {
       find.textContaining('la croissance du chiffre d’affaires est seulement une approximation'),
       findsOneWidget,
     );
-    expect(find.text('Statut: Modèle adapté'), findsOneWidget);
-    expect(find.textContaining('Rendement des capitaux propres exigé'), findsOneWidget);
+    expect(find.text('Statut: Modèle adapté'), findsNWidgets(2));
+    expect(find.textContaining('Rendement des capitaux propres exigé'), findsWidgets);
     expect(find.textContaining('15,5'), findsWidgets);
     expect(find.text('Cours/valeur comptable: 2,01'), findsOneWidget);
-    expect(find.textContaining('Valeur comptable par action'), findsOneWidget);
-    expect(find.textContaining('Valeur comptable en date du'), findsOneWidget);
+    expect(find.text('Cours/valeur comptable: 1,5'), findsOneWidget);
+    expect(
+      find.text(
+        'Hypothèses : coût des capitaux propres ${formatPct('10', french: true)} · croissance de la valeur comptable ${formatPct('2', french: true)}',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Valeur comptable par action'), findsWidgets);
+    expect(find.textContaining('Valeur comptable en date du'), findsWidgets);
     expect(find.textContaining('Signe positif'), findsOneWidget);
     expect(find.textContaining('Croissance du chiffre d’affaires'), findsOneWidget);
     expect(find.textContaining('operating_company'), findsNothing);
