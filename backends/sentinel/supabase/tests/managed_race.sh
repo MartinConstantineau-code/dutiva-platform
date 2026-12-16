@@ -185,8 +185,10 @@ if grep -h . "$tmp"/command-{1,2,3,4,5,6}.err >/dev/null 2>&1; then
 fi
 winners=$(cat "$tmp"/command-{1,2,3,4,5,6} 2>/dev/null | grep -Ec '^[0-9a-f-]{36}$' || true)
 stored_commands=$(psql -qAtc "select count(*) from public.sentinel_managed_commands where organization_id='$org' and plan_id='$plan'")
-if [ "$winners" != "1" ] || [ "$stored_commands" != "1" ]; then
-  echo "managed command race failed: $winners winners, $stored_commands stored" >&2
+admission_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='admit_command' and outcome='admitted'")
+admission_refusals=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='admit_command' and outcome='refused'")
+if [ "$winners" != "1" ] || [ "$stored_commands" != "1" ] || [ "$admission_audit" != "1" ] || [ "$admission_refusals" != "5" ]; then
+  echo "managed command race failed: $winners winners, $stored_commands stored, audits $admission_audit/$admission_refusals" >&2
   exit 1
 fi
 
@@ -221,6 +223,41 @@ receipt_recorded_audit=$(psql -qAtc "select count(*) from public.sentinel_manage
 receipt_retry_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and command_id='$admitted' and action='record_receipt' and outcome='already_recorded'")
 if [ "$receipt_winners" != "6" ] || [ "$stored_receipts" != "1" ] || [ "$receipt_recorded_audit" != "1" ] || [ "$receipt_retry_audit" != "5" ]; then
   echo "managed receipt race failed: $receipt_winners reconciled, $stored_receipts stored, audits $receipt_recorded_audit/$receipt_retry_audit" >&2
+  exit 1
+fi
+
+# Four independent sessions race the exact same first admission. Whether they
+# reconcile through the precheck or the unique-violation recovery path, every
+# retry names the same command and audit evidence distinguishes first admission
+# from reconciliation.
+exact_plan_payload=$(firewall_payload_hex 45111)
+exact_plan_digest=$(payload_digest "$exact_plan_payload")
+exact_plan=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_create_plan('$org','$asset','$enrollment','$grant','$exact_plan_payload','$exact_plan_digest',now()+interval '20 minutes')::text,'')" | tail -1)
+exact_approval=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_approve_plan('$org','$exact_plan','$exact_plan_digest',now()+interval '10 minutes')::text,'')" | tail -1)
+exact_review=$(psql -qAt -c "set role service_role; select public.sentinel_managed_reserve_review('$org','$exact_plan','$owner','$exact_plan_digest')" | tail -1)
+exact_command=$(cat /proc/sys/kernel/random/uuid)
+exact_nonce=$(printf '%064x' 600)
+exact_digest="$exact_nonce"
+if ! printf '%s' "$exact_approval" | grep -Eq '^[0-9a-f-]{36}$' || [ "$exact_review" != "reserved_for_review" ]; then
+  echo "managed exact-admission race fixture could not prepare approval/review" >&2
+  exit 1
+fi
+for i in 1 2 3 4; do
+  psql -qAt -c "select coalesce(public.sentinel_managed_admit_command('$org','$exact_plan','$exact_command','$asset','$enrollment','$owner','$grant','$exact_approval','host_firewall',1,'$exact_plan_digest','$signer_key_id','$exact_nonce','$exact_digest','$command_signature','$signer_fingerprint',pg_catalog.date_trunc('second',now()),pg_catalog.date_trunc('second',now())+interval '5 minutes')::text,'')"     >"$tmp/exact-admit-$i" 2>"$tmp/exact-admit-$i.err" &
+done
+wait
+if grep -h . "$tmp"/exact-admit-{1,2,3,4}.err >/dev/null 2>&1; then
+  echo "managed exact-admission race produced PostgreSQL errors" >&2
+  cat "$tmp"/exact-admit-{1,2,3,4}.err >&2
+  exit 1
+fi
+exact_winners=$(cat "$tmp"/exact-admit-{1,2,3,4} 2>/dev/null | grep -Ec '^[0-9a-f-]{36}$' || true)
+exact_unique=$(cat "$tmp"/exact-admit-{1,2,3,4} 2>/dev/null | sort -u | grep -Ec '^[0-9a-f-]{36}$' || true)
+exact_stored=$(psql -qAtc "select count(*) from public.sentinel_managed_commands where organization_id='$org' and id='$exact_command'")
+exact_admitted_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and command_id='$exact_command' and action='admit_command' and outcome='admitted'")
+exact_retry_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and command_id='$exact_command' and action='admit_command' and outcome='already_admitted'")
+if [ "$exact_winners" != "4" ] || [ "$exact_unique" != "1" ] || [ "$exact_stored" != "1" ] || [ "$exact_admitted_audit" != "1" ] || [ "$exact_retry_audit" != "3" ]; then
+  echo "managed exact-admission race failed: $exact_winners winners, $exact_unique unique, $exact_stored stored, audits $exact_admitted_audit/$exact_retry_audit" >&2
   exit 1
 fi
 

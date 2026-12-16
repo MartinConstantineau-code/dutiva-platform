@@ -1051,8 +1051,43 @@ reconciliation, order `recorded>already_recorded`, narrow verifier
 attribution, recording evidence without duplicated signature bytes and
 independent export/hash verification.
 
-Still absent is audit coverage for enrollment lifecycle actions, command
-admission and erasure-triggering authority changes.
+### 2026-12-16 command-admission audit prerequisite
+
+The pre-fix probe reproduced `admission_audit_rows: 0` while nine immutable
+command reservations existed. Signed-command admission therefore had no
+protected evidence.
+
+Migration 0049 instruments the existing narrow verifier database boundary. It
+records `admitted`, `already_admitted` or `refused` atomically with the
+admission decision. Details carry target command/organization/plan/asset,
+enrollment/grant/approval references, capability/version and parameters digest,
+signer identity/fingerprint, command nonce/digest and envelope timestamps,
+subject membership-row attribution and exact admission evidence. Auth user UUIDs
+and signature bytes are not copied into audit detail. The rows remain inert
+admission evidence only: no dispatch authorization, network delivery, device
+execution, device stop/rollback, data access or production connectivity.
+Admission deliberately differs from receipt reconciliation: revocation,
+withdrawal, emergency stop or expiry still supersedes even an exact admission
+retry, so `already_admitted` is evidence reconciliation only while current
+authority remains admissible.
+
+Fresh disposable PostgreSQL 18 validation passed exact counts (8 `admitted`,
+1 `already_admitted`, 19 `refused`), exact outcome order, machine-boundary
+actor attribution, command references, target-chain references, membership-row
+subject attribution without auth-user UUIDs, exact admission timestamps,
+signer/digest evidence, wrong-key/rebinding/expiry/refusal coverage, forced
+audit-writer rollback and the complete managed race. The distinct-command race
+serializes six competing admissions into one stored command, one `admitted`
+row and five `refused` rows. A separate exact race serializes four identical
+first-admission calls into one stored command, one `admitted` row and three
+`already_admitted` rows. Live disposable PostgreSQL 18 + PostgREST 14.1
+validation passed first admission, exact retry reconciliation, order
+`admitted>already_admitted`, narrow verifier attribution, membership-row
+subject attribution without auth-user UUIDs or signature duplication and
+independent export/hash verification.
+
+Still absent is audit coverage for enrollment lifecycle actions and
+erasure-triggering authority changes.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -1134,7 +1169,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0048; no separate candidate SQL copy remains the source of truth. The
+0015–0049; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database

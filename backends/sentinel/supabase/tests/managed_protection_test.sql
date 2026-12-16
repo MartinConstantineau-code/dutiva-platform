@@ -1788,6 +1788,27 @@ select pg_temp.as_user('');
 select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'audit_atomic_plan',:'ada',:'rotation_parameters_digest'),
   'reserved_for_review', 'the audit-atomicity fixture can be review-reserved');
 reset role;
+create trigger sentinel_managed_audit_events_test_block
+  before insert on public.sentinel_managed_audit_events
+  for each row execute function sentinel_private.sentinel_managed_audit_immutable();
+set role sentinel_command_verifier;
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.sentinel_managed_admit_command(%L,%L,%L,%L,%L,%L,%L,%L,''host_firewall'',1,%L,''rotation-successor'',repeat(''9a'',32),repeat(''9a'',32),repeat(''9b'',64),%L,pg_catalog.date_trunc(''second'',now()),pg_catalog.date_trunc(''second'',now())+interval ''5 minutes'')',
+  :'maple', :'audit_atomic_plan', :'audit_atomic_command', :'host', :'managed_enrollment',
+  :'ada', :'managed_grant', :'audit_atomic_approval', :'rotation_parameters_digest',
+  :'successor_signer_key_fingerprint'),
+  'managed audit events are immutable'), 'refused',
+  'an audit-writer failure refuses command admission');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_commands
+  where organization_id=:'maple' and id=:'audit_atomic_command'), 0,
+  'an audit-writer failure rolls back command admission');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command'
+    and detail->>'target_command_id'=:'audit_atomic_command'), 0,
+  'an audit-writer failure leaves no partial command-admission audit row');
+drop trigger sentinel_managed_audit_events_test_block on public.sentinel_managed_audit_events;
 select public.sentinel_managed_admit_command(:'maple',:'audit_atomic_plan',:'audit_atomic_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'audit_atomic_approval',
   'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('9a',32),repeat('9a',32),repeat('9b',64),
@@ -1809,7 +1830,8 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_dispatch_cl
   where organization_id=:'maple' and command_id=:'audit_atomic_command'), 0,
   'an audit-writer failure rolls back the first dispatch claim');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple' and command_id=:'audit_atomic_command'), 0,
+  where organization_id=:'maple' and command_id=:'audit_atomic_command'
+    and action='begin_dispatch'), 0,
   'an audit-writer failure leaves no partial audit row');
 set role authenticated;
 select pg_temp.as_user(:'ada');
@@ -2005,7 +2027,7 @@ select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
 -- The rows prove only which database boundary outcomes were recorded; they do
 -- not prove network dispatch or execution.
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 129,
+  where organization_id=:'maple'), 157,
   'every dispatcher, grant-administration and plan-administration outcome in the regression is audited once');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='issue_grant' and outcome='issued'), 1,
@@ -2147,6 +2169,91 @@ select pg_temp.eq((select detail->>'actor_membership_id' from public.sentinel_ma
     and actor_role='tenant_member'),
   (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'mia'),
   'an ordinary-member plan-creation refusal attributes membership evidence');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and outcome='admitted'), 8,
+  'every first command admission is audited once');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and outcome='already_admitted'), 1,
+  'the exact command-admission retry is audited as already admitted');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and outcome='refused'), 19,
+  'every refused command admission is audited');
+select pg_temp.eq((select string_agg(outcome,'>' order by sequence) from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command'),
+  'refused>refused>refused>refused>refused>refused>admitted>already_admitted>refused>refused>refused>refused>refused>refused>refused>refused>refused>refused>refused>admitted>admitted>admitted>refused>admitted>admitted>admitted>admitted>refused',
+  'command-admission audit outcomes preserve their exact order');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and actor_role='sentinel_command_verifier'), 28,
+  'command-admission audit rows truthfully name the narrow verifier boundary');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and command_id is not null), 28,
+  'command-admission audit rows populate their command evidence reference');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and detail ? 'actor_membership_id'), 0,
+  'command-admission audit rows do not invent a human actor for machine admission');
+select pg_temp.eq((select detail->>'target_command_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and outcome='admitted'
+    and detail->>'target_plan_id'=:'managed_plan'), :'managed_command',
+  'the command-admission audit names its target command');
+select pg_temp.eq((select detail->>'target_asset_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and outcome='admitted'
+    and detail->>'target_command_id'=:'managed_command'), :'host',
+  'the command-admission audit names its target asset');
+select pg_temp.eq((select detail->>'target_enrollment_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and outcome='admitted'
+    and detail->>'target_command_id'=:'managed_command'), :'managed_enrollment',
+  'the command-admission audit names its target enrollment');
+select pg_temp.eq((select detail->>'target_grant_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and outcome='admitted'
+    and detail->>'target_command_id'=:'managed_command'), :'managed_grant',
+  'the command-admission audit names its target grant');
+select pg_temp.eq((select detail->>'target_approval_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and outcome='admitted'
+    and detail->>'target_command_id'=:'managed_command'), :'managed_approval',
+  'the command-admission audit names its target approval');
+select pg_temp.eq((select detail->>'subject_membership_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and outcome='admitted'
+    and detail->>'target_command_id'=:'managed_command'),
+  (select id::text from public.organization_members where organization_id=:'maple' and user_id=:'ada'),
+  'the command-admission audit attributes its plan subject by membership evidence');
+select pg_temp.eq((select detail::text like '%'||:'ada'||'%' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and outcome='admitted'
+    and detail->>'target_command_id'=:'managed_command'), false,
+  'the command-admission audit does not embed the plan actor auth user id');
+select pg_temp.eq((select detail->>'command_digest' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and outcome='admitted'
+    and detail->>'target_command_id'=:'managed_command'), repeat('2',64),
+  'the command-admission audit preserves the command digest');
+select pg_temp.eq((select detail->>'signer_key_id' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and outcome='admitted'
+    and detail->>'target_command_id'=:'managed_command'), 'fixture-release-signer',
+  'the command-admission audit preserves the signer key identity');
+select pg_temp.eq((select detail->>'evidence_admitted_at' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and outcome='admitted'
+    and detail->>'target_command_id'=:'managed_command'),
+  (select admitted_at::text from public.sentinel_managed_commands
+   where organization_id=:'maple' and id=:'managed_command'),
+  'the command-admission audit carries exact admission evidence');
+select pg_temp.eq((select detail->>'evidence_admitted_at' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and outcome='already_admitted'
+    and detail->>'target_command_id'=:'managed_command'),
+  (select admitted_at::text from public.sentinel_managed_commands
+   where organization_id=:'maple' and id=:'managed_command'),
+  'the exact command-admission retry preserves the first admission evidence');
+select pg_temp.eq((select detail ? 'signature_hex' from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and outcome='admitted'
+    and detail->>'target_command_id'=:'managed_command'), false,
+  'the command-admission audit does not duplicate signature bytes');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command' and outcome='refused'
+    and detail->>'target_command_id'=:'managed_command'
+    and detail ? 'evidence_command_id'), 0,
+  'refused command-admission attempts do not invent admission evidence');
+select pg_temp.eq((select outcome from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='admit_command'
+    and detail->>'target_command_id'=:'managed_command'
+    order by sequence desc limit 1), 'refused',
+  'revocation still supersedes even an exact command-admission retry');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='record_receipt' and outcome='recorded'), 6,
   'every first device-receipt recording is audited once');
@@ -2480,7 +2587,8 @@ select pg_temp.eq((select detail->>'evidence_approval_id' from public.sentinel_m
   'the withdrawal audit references its withdrawn approval evidence');
 select pg_temp.eq((select string_agg(action||':'||outcome,' ' order by sequence)
   from public.sentinel_managed_audit_events
-  where organization_id=:'maple' and command_id=:'rotation_command'),
+  where organization_id=:'maple' and command_id=:'rotation_command'
+    and action in ('begin_dispatch','recheck_execution','dispatch_work')),
   'recheck_execution:refused dispatch_work:refused begin_dispatch:refused begin_dispatch:claimed begin_dispatch:already_claimed recheck_execution:ready dispatch_work:returned recheck_execution:refused dispatch_work:refused recheck_execution:ready begin_dispatch:already_claimed recheck_execution:refused dispatch_work:refused',
   'the claimed command audit preserves exact dispatcher action order and outcomes');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
@@ -2596,7 +2704,7 @@ select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_empty_page')::jsonb->'r
 select pg_temp.eq((:'audit_empty_page')::jsonb->>'has_more', 'false',
   'an audit export beyond the chain is complete');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 129,
+  where organization_id=:'maple'), 157,
   'audit export does not append or remove evidence');
 
 -- Audit evidence is intentionally independent of estate cascade deletion. The
