@@ -25,7 +25,7 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0036): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0037): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
@@ -59,7 +59,11 @@ designed. The claim is only a database reservation, not network dispatch or
 execution. The same dispatcher principal can recheck that claim immediately
 before execution; `ready` only means the authority chain was current at that
 serialized database instant, and cancellation, pause, revocation, expiry or any
-receipt outcome fails closed. Enrollment withdrawal, expiry or asset archival
+receipt outcome fails closed. For a currently authorized claimed command, the
+dispatcher can look up exactly one signed work package: canonical envelope,
+signature, approved parameter bytes and public device/signer keys, without
+asset network identifiers or broader authority-table access. That lookup is not
+dispatch or execution. Enrollment withdrawal, expiry or asset archival
 prevents new receipt evidence from that device identity.
 Verified account erasure removes the erased grantee's inert grant chain and
 pseudonymizes other managed-authority personnel references so they fail
@@ -78,8 +82,9 @@ fixed-minute defensive ceilings behind their instance-local prefilters.
 They remain inert prerequisites, not production integration. Still absent
 are a deployed verifier credential/JWT, production credential provisioning or
 rotation, a reviewed production edge/WAF/rate-budget policy, an actual
-dispatcher service that uses the claim and pre-execution recheck,
-recovery/offboarding beyond administrative withdrawal, production
+dispatcher service that uses the claim, work lookup and pre-execution recheck,
+an execution-channel routing design, recovery/offboarding beyond administrative
+withdrawal, production
 per-capability parameter schemas or validation, a device executor, a native
 adapter, production operation schemas, production migration and permission to
 change a client device. These tables, RPCs and endpoint implementations do not

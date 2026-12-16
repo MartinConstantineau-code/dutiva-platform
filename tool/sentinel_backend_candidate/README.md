@@ -65,6 +65,11 @@ Current database boundary, still inert:
   execution. `ready` is only a serialized database authority check at that
   instant; unclaimed, cancelled, paused, revoked, expired or receipt-bearing
   commands refuse. No execution is performed.
+- for a currently authorized claimed command, the dispatcher can look up the
+  exact signed work package without broad table access. The package carries the
+  canonical envelope, signature, approved parameter bytes and public device /
+  signer keys, but deliberately no asset network identifier. SQL does not
+  verify the signature; the future dispatcher must do so before any channel use.
 
 Disposable PostgreSQL 18 validation passed the complete migration chain, the
 final managed-authority tests, and multi-session invitation, authority,
@@ -100,11 +105,13 @@ Before any deployed enrollment endpoint or dispatch path:
    0029's immutable registry and disposable laboratory format are inert
    prerequisites, not production firewall semantics or executable authority;
 5. implement rollout budgets, protected accepted/refused audit, an actual
-   dispatcher service and explicit unknown-outcome reconciliation before any
-   retry; the inert admission, receipt, cancellation-evidence, first-claim and
-   recheck boundaries are prerequisites only;
-6. make that dispatcher call the pre-execution recheck immediately before
-   execution; the RPC now exists, but no production-shaped caller uses it yet;
+   dispatcher service, execution-channel routing and explicit unknown-outcome
+   reconciliation before any retry; the inert admission, receipt,
+   cancellation-evidence, first-claim, recheck and work-lookup boundaries are
+   prerequisites only;
+6. make that dispatcher verify the signed work package and call the
+   pre-execution recheck immediately before execution; the RPCs now exist, but
+   no production-shaped caller uses them yet;
 7. pass the native firewall recovery/rollback laboratory and later release
    gates in `docs/validation/0037-sentinel-integration-handoff.md`.
 

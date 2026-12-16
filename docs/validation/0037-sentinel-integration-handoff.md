@@ -675,7 +675,37 @@ still passes after the shared-validation refactor. Live disposable PostgreSQL
 dispatcher RPCs, `refused` before claim, `claimed`/`already_claimed`/`ready`
 for the dispatcher, and `refused` after cancellation or partial outcome
 evidence. Deployment, production dispatcher credentials, network dispatch,
-execution and merge remain absent.
+execution and merge remained absent at that point.
+
+### 2026-12-15 exact claimed-work lookup prerequisite
+
+A pre-fix probe reproduced the missing boundary: `dispatch_work_rpc_exists: 0`,
+and calling `public.sentinel_managed_dispatch_work(uuid,uuid)` as the
+dispatcher failed because the function did not exist. The dispatcher could
+claim and recheck a command but had no least-privilege way to obtain the exact
+signed work package without broad authority-table access.
+
+Migration 0037 adds the dispatcher-only `sentinel_managed_dispatch_work` RPC.
+It reuses the shared current-authority validation, refuses unclaimed,
+cancelled, paused, revoked, expired or receipt-bearing commands, and returns
+one JSON work package only for a currently authorized claimed command. That
+package contains exactly the canonical command envelope fields, command
+signature, approved parameter bytes, current enrolled device public key and
+signer public key/fingerprint. Asset network identifiers are deliberately
+absent because execution-channel routing remains undecided. SQL does not
+verify Ed25519; the future dispatcher must still verify the signature and
+parameter digest before handing work to any execution channel. The lookup is
+not network dispatch, execution, data access or production connectivity.
+
+Disposable PostgreSQL 18 regressions pass for dispatcher least privilege,
+unclaimed/cancellation/partial-outcome/emergency-stop/grant-revocation refusal,
+exact canonical field reconstruction, exact parameter/signature/key carriage,
+whole-second timestamps and the absence of asset routing identifiers. The
+managed race still passes. Live disposable PostgreSQL 18 + PostgREST 14.1
+validation returned `null` before claim, an exact package after claim, and
+`null` after cancellation or partial outcome evidence; ordinary members receive
+HTTP 403 from the dispatcher boundaries. Deployment, a production dispatcher,
+execution-channel routing, execution and merge remain absent.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -757,7 +787,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0036; no separate candidate SQL copy remains the source of truth. The
+0015–0037; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
@@ -809,9 +839,10 @@ The following are blockers, not future optional polish:
    Migration 0036 adds the dispatcher-only pre-execution authority recheck;
    `ready` is only a serialized database check at that instant. Still required:
    rollout budgets, protected audit of accepted/refused actions, an actual
-   dispatcher service that claims and rechecks immediately before execution,
-   and explicit unknown-outcome reconciliation before any retry. Migration
-   0034 records cancellation evidence and preserves truthful terminal outcomes,
+   dispatcher service that claims, obtains the exact work package, verifies it
+   and rechecks immediately before execution, plus an execution-channel routing
+   design and explicit unknown-outcome reconciliation before any retry.
+   Migration 0034 records cancellation evidence and preserves truthful terminal outcomes,
    but no dispatcher exists to act on it. Reservation for review is not
    permission to execute, and neither a database claim nor a `ready` recheck is
    network dispatch or device execution.

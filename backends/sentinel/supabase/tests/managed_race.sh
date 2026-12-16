@@ -361,7 +361,7 @@ disp_approval=$(psql -qAt -c "set role authenticated; select set_config('request
 disp_review=$(psql -qAt -c "set role service_role; select public.sentinel_managed_reserve_review('$org','$disp_plan','$owner','$disp_plan_digest')" | tail -1)
 disp_command=$(cat /proc/sys/kernel/random/uuid)
 disp_nonce=$(printf '%064x' 800)
-disp_digest=$(printf '%064x' 801)
+disp_digest="$disp_nonce"
 if ! printf '%s' "$disp_approval" | grep -Eq '^[0-9a-f-]{36}$' || [ "$disp_review" != "reserved_for_review" ]; then
   echo "managed dispatch race fixture could not prepare approval/review" >&2
   exit 1

@@ -213,6 +213,27 @@ select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
 select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
   'public.sentinel_managed_recheck_execution(uuid,uuid)','execute'), false,
   'the enrollment verifier cannot use the pre-execution recheck boundary');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'public.sentinel_managed_dispatch_work(uuid,uuid)','execute'), true,
+  'the dedicated dispatcher can use the claimed-work lookup boundary');
+select pg_temp.eq(has_function_privilege('sentinel_dispatcher',
+  'sentinel_private.sentinel_managed_dispatch_work(uuid,uuid)','execute'), true,
+  'the dispatcher can reach the wrapped claimed-work lookup implementation');
+select pg_temp.eq(has_function_privilege('authenticated',
+  'public.sentinel_managed_dispatch_work(uuid,uuid)','execute'), false,
+  'a member cannot use the claimed-work lookup boundary');
+select pg_temp.eq(has_function_privilege('service_role',
+  'public.sentinel_managed_dispatch_work(uuid,uuid)','execute'), false,
+  'the broad service role cannot use the claimed-work lookup boundary');
+select pg_temp.eq(has_function_privilege('sentinel_command_verifier',
+  'public.sentinel_managed_dispatch_work(uuid,uuid)','execute'), false,
+  'the command verifier cannot use the claimed-work lookup boundary');
+select pg_temp.eq(has_function_privilege('sentinel_receipt_verifier',
+  'public.sentinel_managed_dispatch_work(uuid,uuid)','execute'), false,
+  'the receipt verifier cannot use the claimed-work lookup boundary');
+select pg_temp.eq(has_function_privilege('sentinel_enrollment_verifier',
+  'public.sentinel_managed_dispatch_work(uuid,uuid)','execute'), false,
+  'the enrollment verifier cannot use the claimed-work lookup boundary');
 select pg_temp.eq(has_schema_privilege('sentinel_dispatcher','sentinel_private','USAGE'),
   true, 'the dispatcher can reach its wrapped private implementation');
 select pg_temp.eq(has_table_privilege('sentinel_dispatcher','public.sentinel_managed_dispatch_claims','SELECT,INSERT,UPDATE,DELETE'),
@@ -1349,7 +1370,7 @@ select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'rotation_pla
 reset role;
 select public.sentinel_managed_admit_command(:'maple',:'rotation_plan',:'rotation_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'rotation_approval',
-  'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('a',64),repeat('2',64),repeat('3',128),
+  'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('a',64),repeat('a',64),repeat('3',128),
   :'successor_signer_key_fingerprint',pg_catalog.date_trunc('second',now()),
   pg_catalog.date_trunc('second',now())+interval '5 minutes') as admitted_rotation_command \gset
 select pg_temp.eq(:'admitted_rotation_command'::uuid, :'rotation_command'::uuid,
@@ -1372,7 +1393,7 @@ select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'dispatch_cla
 reset role;
 select public.sentinel_managed_admit_command(:'maple',:'dispatch_claimed_cancel_plan',:'dispatch_claimed_cancel_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'dispatch_claimed_cancel_approval',
-  'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('0123456789abcdef',4),repeat('fedcba9876543210',4),repeat('3',128),
+  'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('0123456789abcdef',4),repeat('0123456789abcdef',4),repeat('3',128),
   :'successor_signer_key_fingerprint',pg_catalog.date_trunc('second',now()),
   pg_catalog.date_trunc('second',now())+interval '5 minutes') as admitted_dispatch_claimed_cancel \gset
 select pg_temp.eq(:'admitted_dispatch_claimed_cancel'::uuid, :'dispatch_claimed_cancel_command'::uuid,
@@ -1392,7 +1413,7 @@ select pg_temp.eq(public.sentinel_managed_reserve_review(:'maple',:'dispatch_cla
 reset role;
 select public.sentinel_managed_admit_command(:'maple',:'dispatch_claimed_receipt_plan',:'dispatch_claimed_receipt_command',
   :'host',:'managed_enrollment',:'ada',:'managed_grant',:'dispatch_claimed_receipt_approval',
-  'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('abcdef0123456789',4),repeat('0123456789abcdef',4),repeat('3',128),
+  'host_firewall',1,:'rotation_parameters_digest','rotation-successor',repeat('abcdef0123456789',4),repeat('abcdef0123456789',4),repeat('3',128),
   :'successor_signer_key_fingerprint',pg_catalog.date_trunc('second',now()),
   pg_catalog.date_trunc('second',now())+interval '5 minutes') as admitted_dispatch_claimed_receipt \gset
 select pg_temp.eq(:'admitted_dispatch_claimed_receipt'::uuid, :'dispatch_claimed_receipt_command'::uuid,
@@ -1411,6 +1432,8 @@ select pg_temp.eq(public.sentinel_managed_cancel_command(:'maple',:'dispatch_cla
 set role sentinel_dispatcher;
 select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'dispatch_claimed_cancel_command'),
   'refused', 'pre-execution recheck refuses after command cancellation');
+select pg_temp.eq(public.sentinel_managed_dispatch_work(:'maple',:'dispatch_claimed_cancel_command'),
+  null::jsonb, 'the work lookup refuses after command cancellation');
 select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'dispatch_claimed_cancel_command'),
   'already_claimed', 'the cancelled claimed command still has exact claim retry reconciliation');
 reset role;
@@ -1431,6 +1454,8 @@ select pg_temp.eq(:'dispatch_claimed_partial_receipt' is not null, true,
 set role sentinel_dispatcher;
 select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'dispatch_claimed_receipt_command'),
   'refused', 'pre-execution recheck refuses after partial outcome evidence');
+select pg_temp.eq(public.sentinel_managed_dispatch_work(:'maple',:'dispatch_claimed_receipt_command'),
+  null::jsonb, 'the work lookup refuses after partial outcome evidence');
 reset role;
 select pg_temp.as_user('');
 
@@ -1448,6 +1473,8 @@ select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'post_receipt
   'refused', 'signer revocation refuses a new dispatch claim');
 select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'rotation_command'),
   'refused', 'pre-execution recheck refuses an unclaimed command');
+select pg_temp.eq(public.sentinel_managed_dispatch_work(:'maple',:'rotation_command'),
+  null::jsonb, 'the work lookup refuses an unclaimed command');
 reset role;
 set role authenticated;
 select pg_temp.as_user(:'ada');
@@ -1469,7 +1496,62 @@ select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'rotation_com
   'already_claimed', 'a lost dispatch response reconciles the existing claim');
 select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'rotation_command'),
   'ready', 'pre-execution recheck accepts a currently authorized claimed command');
+create temporary table rotation_dispatch_work as
+select public.sentinel_managed_dispatch_work(:'maple',:'rotation_command') as work;
 reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select work is not null from pg_temp.rotation_dispatch_work), true,
+  'the work lookup returns one package for a currently authorized claimed command');
+select pg_temp.eq((select string_agg(key,' ' order by key) from pg_catalog.jsonb_object_keys((select work from pg_temp.rotation_dispatch_work)) as keys(key)),
+  'device_key_fingerprint device_public_key_hex envelope parameters_hex signature_hex signer_key_fingerprint signer_public_key_hex',
+  'the work lookup exposes only the exact carrier package, not asset routing identifiers');
+select pg_temp.eq((select string_agg(key,' ' order by key) from pg_catalog.jsonb_object_keys(((select work from pg_temp.rotation_dispatch_work) -> 'envelope')) as keys(key)),
+  'actor_id approval_id asset_id capability command_id enrollment_id expires_at grant_id issued_at key_id parameters_sha256 policy_version tenant_id',
+  'the work envelope has exactly the canonical command fields');
+select pg_temp.eq((((select work from pg_temp.rotation_dispatch_work) -> 'envelope') ->> 'key_id'),
+  'rotation-successor', 'the work envelope carries the exact signer key id');
+select pg_temp.eq((((select work from pg_temp.rotation_dispatch_work) -> 'envelope') ->> 'command_id'),
+  :'rotation_command', 'the work envelope carries the exact command id');
+select pg_temp.eq((((select work from pg_temp.rotation_dispatch_work) -> 'envelope') ->> 'tenant_id'),
+  :'maple', 'the work envelope carries the exact tenant id');
+select pg_temp.eq((((select work from pg_temp.rotation_dispatch_work) -> 'envelope') ->> 'asset_id'),
+  :'host', 'the work envelope carries the exact asset id');
+select pg_temp.eq((((select work from pg_temp.rotation_dispatch_work) -> 'envelope') ->> 'enrollment_id'),
+  :'managed_enrollment', 'the work envelope carries the exact enrollment id');
+select pg_temp.eq((((select work from pg_temp.rotation_dispatch_work) -> 'envelope') ->> 'actor_id'),
+  :'ada', 'the work envelope carries the exact actor id');
+select pg_temp.eq((((select work from pg_temp.rotation_dispatch_work) -> 'envelope') ->> 'grant_id'),
+  :'managed_grant', 'the work envelope carries the exact grant id');
+select pg_temp.eq((((select work from pg_temp.rotation_dispatch_work) -> 'envelope') ->> 'approval_id'),
+  :'rotation_approval', 'the work envelope carries the exact approval id');
+select pg_temp.eq((((select work from pg_temp.rotation_dispatch_work) -> 'envelope') ->> 'capability'),
+  'host_firewall', 'the work envelope carries the exact capability');
+select pg_temp.eq((((select work from pg_temp.rotation_dispatch_work) -> 'envelope') ->> 'policy_version'),
+  '1', 'the work envelope carries the canonical policy version text');
+select pg_temp.eq((((select work from pg_temp.rotation_dispatch_work) -> 'envelope') ->> 'parameters_sha256'),
+  :'rotation_parameters_digest', 'the work envelope carries the exact parameter digest');
+select pg_temp.eq((((select work from pg_temp.rotation_dispatch_work) -> 'envelope') ->> 'issued_at'),
+  (select pg_catalog.floor(extract(epoch from issued_at))::bigint::text from public.sentinel_managed_commands
+    where organization_id=:'maple' and id=:'rotation_command'),
+  'the work envelope carries the whole-second issue time');
+select pg_temp.eq((((select work from pg_temp.rotation_dispatch_work) -> 'envelope') ->> 'expires_at'),
+  (select pg_catalog.floor(extract(epoch from expires_at))::bigint::text from public.sentinel_managed_commands
+    where organization_id=:'maple' and id=:'rotation_command'),
+  'the work envelope carries the whole-second expiry time');
+select pg_temp.eq(((select work from pg_temp.rotation_dispatch_work) ->> 'signature_hex'),
+  repeat('3',128), 'the work lookup carries the exact command signature');
+select pg_temp.eq(((select work from pg_temp.rotation_dispatch_work) ->> 'parameters_hex'),
+  :'rotation_parameters_hex', 'the work lookup carries the exact approved parameter bytes');
+select pg_temp.eq(((select work from pg_temp.rotation_dispatch_work) ->> 'device_public_key_hex'),
+  (select public_key_hex from public.sentinel_managed_enrollments where organization_id=:'maple' and id=:'managed_enrollment'),
+  'the work lookup carries the current enrolled device public key');
+select pg_temp.eq(((select work from pg_temp.rotation_dispatch_work) ->> 'device_key_fingerprint'),
+  (select key_fingerprint from public.sentinel_managed_enrollments where organization_id=:'maple' and id=:'managed_enrollment'),
+  'the work lookup carries the current enrolled device fingerprint');
+select pg_temp.eq(((select work from pg_temp.rotation_dispatch_work) ->> 'signer_public_key_hex'),
+  repeat('01',32), 'the work lookup carries the exact signer public key');
+select pg_temp.eq(((select work from pg_temp.rotation_dispatch_work) ->> 'signer_key_fingerprint'),
+  :'successor_signer_key_fingerprint', 'the work lookup carries the exact signer fingerprint');
 set role authenticated;
 select pg_temp.as_user(:'ada');
 select pg_temp.eq(public.sentinel_managed_set_execution_paused(:'maple',true),
@@ -1477,6 +1559,8 @@ select pg_temp.eq(public.sentinel_managed_set_execution_paused(:'maple',true),
 set role sentinel_dispatcher;
 select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'rotation_command'),
   'refused', 'pre-execution recheck refuses while the emergency stop is active');
+select pg_temp.eq(public.sentinel_managed_dispatch_work(:'maple',:'rotation_command'),
+  null::jsonb, 'the work lookup refuses while the emergency stop is active');
 reset role;
 set role authenticated;
 select pg_temp.as_user(:'ada');
@@ -1551,6 +1635,8 @@ select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'rotation_com
   'already_claimed', 'an existing dispatch claim still reconciles after grant revocation');
 select pg_temp.eq(public.sentinel_managed_recheck_execution(:'maple',:'rotation_command'),
   'refused', 'pre-execution recheck refuses the claimed command after grant revocation');
+select pg_temp.eq(public.sentinel_managed_dispatch_work(:'maple',:'rotation_command'),
+  null::jsonb, 'the work lookup refuses the claimed command after grant revocation');
 reset role;
 select pg_temp.as_user('');
 
