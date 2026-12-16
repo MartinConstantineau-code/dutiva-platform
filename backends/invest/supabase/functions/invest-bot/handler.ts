@@ -110,7 +110,8 @@ import {
   parseRssItems,
 } from "../_shared/news.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
-import { readJsonObjectAtMost } from "../_shared/httpBody.ts";
+import { readJsonObjectAtMost, readTextAtMost } from "../_shared/httpBody.ts";
+import { INVEST_LIVE_WEB_RESPONSE_LIMIT } from "../_shared/toolExec.ts";
 
 const MARK_TTL_MS = 6 * 3_600_000;
 /* A forced sync re-quotes every referenced pair — one per holder per
@@ -129,11 +130,11 @@ function pause(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-async function fetchText(url: string): Promise<string | null> {
+export async function fetchText(url: string): Promise<string | null> {
   try {
     const res = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(15_000) });
     if (!res.ok) return null;
-    return await res.text();
+    return await readTextAtMost(res, INVEST_LIVE_WEB_RESPONSE_LIMIT);
   } catch {
     return null;
   }

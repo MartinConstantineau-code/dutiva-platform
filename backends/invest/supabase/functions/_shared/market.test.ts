@@ -1,6 +1,8 @@
 import { assert, assertEquals } from "jsr:@std/assert";
 import {
   annualizedVol,
+  fetchQuote,
+  MARKET_RESPONSE_LIMIT,
   benchmarkBackfillRows,
   benchmarkRowsForSync,
   dailyStats,
@@ -200,4 +202,53 @@ Deno.test("benchmark backfill carries the newest prior close through weekends", 
     { symbol: "XEQT.TO", mark_date: "2026-11-16", close: "10" },
     { symbol: "XEQT.TO", mark_date: "2026-11-17", close: "11" },
   ]);
+});
+
+const chartBody = (pad: string) =>
+  JSON.stringify({
+    chart: {
+      result: [{
+        meta: {
+          regularMarketPrice: 123.45,
+          currency: "USD",
+          regularMarketTime: Math.floor(Date.now() / 1000),
+          shortName: "Fixture",
+          pad,
+        },
+        timestamp: [Math.floor(Date.now() / 1000)],
+        indicators: { quote: [{ close: [123.45] }] },
+      }],
+    },
+  });
+
+Deno.test("fetchQuote accepts exactly the market response ceiling and refuses one byte more", async () => {
+  const originalFetch = globalThis.fetch;
+  const baseLength = new TextEncoder().encode(chartBody("")).length;
+  const exact = chartBody("x".repeat(MARKET_RESPONSE_LIMIT - baseLength));
+  assertEquals(new TextEncoder().encode(exact).length, MARKET_RESPONSE_LIMIT);
+  const over = chartBody("x".repeat(MARKET_RESPONSE_LIMIT - baseLength + 1));
+  try {
+    globalThis.fetch = (() => Promise.resolve(new Response(exact))) as typeof fetch;
+    assertEquals((await fetchQuote("FIX", "equity"))?.price, "123.45");
+    globalThis.fetch = (() => Promise.resolve(new Response(over))) as typeof fetch;
+    assertEquals(await fetchQuote("FIX", "equity"), null);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+Deno.test("fetchQuote refuses an oversized CoinGecko response before parsing", async () => {
+  const originalFetch = globalThis.fetch;
+  const over = JSON.stringify({ bitcoin: { usd: 50000, pad: "x".repeat(MARKET_RESPONSE_LIMIT) } });
+  let calls = 0;
+  try {
+    globalThis.fetch = (() => {
+      calls += 1;
+      return Promise.resolve(new Response(over));
+    }) as typeof fetch;
+    assertEquals(await fetchQuote("BTC", "crypto"), null);
+    assertEquals(calls, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

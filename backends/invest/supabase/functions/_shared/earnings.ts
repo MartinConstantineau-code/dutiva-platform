@@ -9,6 +9,7 @@
  * sweep and reused for every symbol.
  */
 import type { NextReview } from "../../../src/data/types.ts";
+import { readJsonResponseAtMost, readTextAtMost } from "./httpBody.ts";
 
 export interface EarningsDate {
   /** YYYY-MM-DD, the exchange's calendar day. */
@@ -21,6 +22,23 @@ const UA = "Mozilla/5.0 (compatible; dutiva-invest/1.0)";
 const DAY = 86_400_000;
 /** A market estimate this close is fetched again — companies confirm late. */
 const REFRESH_WITHIN_DAYS = 21;
+/* Yahoo's crumb is normally a few bytes; calendarEvents for one symbol is
+   small. Both ceilings are outer transport memory/cost bounds, not product
+   policy. */
+export const YAHOO_CRUMB_RESPONSE_LIMIT = 4 * 1024;
+export const YAHOO_EARNINGS_RESPONSE_LIMIT = 64 * 1024;
+
+async function readCrumbText(res: Response): Promise<string> {
+  const text = await readTextAtMost(res, YAHOO_CRUMB_RESPONSE_LIMIT);
+  if (text === null) throw new Error("crumb_response_too_large");
+  return text;
+}
+
+async function readEarningsJson(res: Response): Promise<unknown> {
+  const read = await readJsonResponseAtMost(res, YAHOO_EARNINGS_RESPONSE_LIMIT);
+  if (read.kind !== "ok") throw new Error(`earnings_response_${read.kind}`);
+  return read.value;
+}
 
 /** quoteSummary(calendarEvents) JSON → the next report on or after today. */
 export function earningsFromSummary(j: unknown, today: string): EarningsDate | null {
@@ -102,7 +120,7 @@ async function yahooSession(): Promise<{ cookie: string; crumb: string } | null>
     headers: { "user-agent": UA, cookie },
     signal: AbortSignal.timeout(10_000),
   });
-  const crumb = res.ok ? (await res.text()).trim() : "";
+  const crumb = res.ok ? (await readCrumbText(res)).trim() : "";
   return crumb && !crumb.includes("<") ? { cookie, crumb } : null;
 }
 
@@ -143,7 +161,7 @@ export async function fetchEarningsDates(
         failed = true;
         continue;
       }
-      const found = earningsFromSummary(await res.json(), today);
+      const found = earningsFromSummary(await readEarningsJson(res), today);
       if (found) dates.set(symbol, found);
     } catch {
       failed = true;

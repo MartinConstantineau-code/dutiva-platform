@@ -14,6 +14,7 @@ import {
   decSub,
 } from "../../../src/data/fx.ts";
 import type { AssetClass } from "../../../src/data/types.ts";
+import { readTextAtMost } from "./httpBody.ts";
 
 /** JSON.parse erases decimal text before a mapper can see it. Quote feeds are
     parsed through this scanner: JSON numeric literals become strings while
@@ -233,6 +234,17 @@ const COINGECKO_IDS: Record<string, string> = {
 
 export type YahooRange = "1y" | "2y";
 
+/* Public market-feed responses are provider-controlled memory/cost input.
+   One MiB is an outer transport ceiling, not quote/parsing policy; ordinary
+   Yahoo chart and CoinGecko price payloads are far below it. */
+export const MARKET_RESPONSE_LIMIT = 1024 * 1024;
+
+async function readMarketText(res: Response): Promise<string> {
+  const text = await readTextAtMost(res, MARKET_RESPONSE_LIMIT);
+  if (text === null) throw new Error("market_response_too_large");
+  return text;
+}
+
 async function yahooQuote(symbol: string, range: YahooRange = "1y"): Promise<Quote | null> {
   /* range=1y: the same meta fields as the 1d call plus the daily close
      series every technical column is derived from — one fetch fills the
@@ -246,7 +258,7 @@ async function yahooQuote(symbol: string, range: YahooRange = "1y"): Promise<Quo
     signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) return null;
-  return quoteFromChart(symbol, parseJsonDecimals(await res.text()));
+  return quoteFromChart(symbol, parseJsonDecimals(await readMarketText(res)));
 }
 
 const finitePositive = (v: unknown): v is number | string => {
@@ -314,7 +326,7 @@ async function coingeckoQuote(symbol: string): Promise<Quote | null> {
   const url = `https://api.coingecko.com/api/v3/simple/price?ids=${id}&vs_currencies=usd&include_last_updated_at=true&include_24hr_change=true`;
   const res = await fetch(url, { redirect: "error" });
   if (!res.ok) return null;
-  const j = parseJsonDecimals(await res.text()) as
+  const j = parseJsonDecimals(await readMarketText(res)) as
     | Record<string, Record<string, unknown>>
     | null;
   const price = j?.[id]?.usd;

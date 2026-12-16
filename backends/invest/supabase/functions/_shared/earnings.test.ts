@@ -1,5 +1,12 @@
 import { assertEquals } from "jsr:@std/assert";
-import { earningsFromSummary, wantsEarningsDate, withEarningsDate } from "./earnings.ts";
+import {
+  earningsFromSummary,
+  fetchEarningsDates,
+  wantsEarningsDate,
+  withEarningsDate,
+  YAHOO_CRUMB_RESPONSE_LIMIT,
+  YAHOO_EARNINGS_RESPONSE_LIMIT,
+} from "./earnings.ts";
 
 const summary = (dates: { raw?: number; fmt?: string }[], estimate?: boolean) => ({
   quoteSummary: {
@@ -102,4 +109,73 @@ Deno.test("withEarningsDate: writes the market's date, null when unchanged", () 
     null,
   );
   assertEquals(withEarningsDate({ kind: "earnings" }, null), null);
+});
+
+const earningsBody = (pad: string) =>
+  JSON.stringify({
+    quoteSummary: {
+      result: [{
+        calendarEvents: {
+          earnings: {
+            earningsDate: [{ fmt: "2027-02-02" }],
+            isEarningsDateEstimate: true,
+            pad,
+          },
+        },
+      }],
+    },
+  });
+
+function installYahooFetch(crumb: string, calendar: string) {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = ((input: Request | URL | string) => {
+    const url = String(input);
+    if (url.startsWith("https://fc.yahoo.com")) {
+      return Promise.resolve(
+        new Response("", { headers: { "set-cookie": "fixture=one; Path=/" } }),
+      );
+    }
+    if (url.includes("/v1/test/getcrumb")) return Promise.resolve(new Response(crumb));
+    if (url.includes("/v10/finance/quoteSummary/")) return Promise.resolve(new Response(calendar));
+    return Promise.reject(new Error(`unexpected fetch ${url}`));
+  }) as typeof fetch;
+  return originalFetch;
+}
+
+Deno.test("fetchEarningsDates accepts exact crumb and calendar response ceilings", async () => {
+  const baseLength = new TextEncoder().encode(earningsBody("")).length;
+  const calendar = earningsBody("x".repeat(YAHOO_EARNINGS_RESPONSE_LIMIT - baseLength));
+  assertEquals(new TextEncoder().encode(calendar).length, YAHOO_EARNINGS_RESPONSE_LIMIT);
+  const originalFetch = installYahooFetch("x".repeat(YAHOO_CRUMB_RESPONSE_LIMIT), calendar);
+  try {
+    const result = await fetchEarningsDates(["AAPL"], "2026-11-04");
+    assertEquals(result.failed, false);
+    assertEquals(result.dates.get("AAPL"), { date: "2027-02-02", estimate: true });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+Deno.test("fetchEarningsDates refuses one byte over the calendar response ceiling", async () => {
+  const baseLength = new TextEncoder().encode(earningsBody("")).length;
+  const calendar = earningsBody("x".repeat(YAHOO_EARNINGS_RESPONSE_LIMIT - baseLength + 1));
+  const originalFetch = installYahooFetch("crumb", calendar);
+  try {
+    const result = await fetchEarningsDates(["AAPL"], "2026-11-04");
+    assertEquals(result.failed, true);
+    assertEquals(result.dates.size, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+Deno.test("fetchEarningsDates refuses one byte over the crumb response ceiling", async () => {
+  const originalFetch = installYahooFetch("x".repeat(YAHOO_CRUMB_RESPONSE_LIMIT + 1), earningsBody(""));
+  try {
+    const result = await fetchEarningsDates(["AAPL"], "2026-11-04");
+    assertEquals(result.failed, true);
+    assertEquals(result.dates.size, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

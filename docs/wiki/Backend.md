@@ -299,6 +299,15 @@ This is edge-memory headroom for malformed, compromised or hostile provider
 data, not output policy. SDK-managed Bedrock event/body decoding remains a
 separate boundary.
 
+Invest's public market and live-web upstreams have separate outer transport
+ceilings. Yahoo chart and CoinGecko quote bodies read at most 1 MiB before
+decimal-preserving JSON parsing; Google News RSS and Brave result bodies
+read at most 256 KiB before extraction; Yahoo's crumb body reads at most
+4 KiB and each quoteSummary calendar body at most 64 KiB. These are
+edge-memory ceilings for provider-controlled data, not quote, news or
+calendar policy; only small shaped quote fields, five results or one
+earnings date are used.
+
 ## Invest's exact decimal arithmetic
 
 Invest's TypeScript money path (`backends/invest/src/data/fx.ts`) keeps
