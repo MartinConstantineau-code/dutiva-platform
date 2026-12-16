@@ -1349,6 +1349,49 @@ Production archival credentials, scheduling, immutable transport, retention
 semantics and a completeness anchor remain absent. This endpoint is only a
 non-deployed machine-caller prerequisite.
 
+### 2026-12-16 local audit-archive primitive
+
+Before implementation, the exporter endpoint could answer verified pages only
+for the duration of one HTTP response: the source tree had no consumer-side
+durable cursor, crash-safe page write, overlap exclusion, resume mechanism or
+archive tamper check. That made even a correct endpoint insufficient evidence
+for a future archival service.
+
+`tool/sentinel_audit_archive.py` is the non-deployed local archival primitive.
+It requires verified HTTPS except loopback test transport; rejects endpoint
+URLs with credentials, query strings or fragments; reads the internal secret
+only from the operator's environment; holds a nonblocking per-organization
+`fcntl` lock; bounds response size; rejects redirects and non-200 answers;
+independently verifies each page's shape, hashes, cursor ordering,
+partial-page/`has_more` consistency and continuity with the locally archived
+terminal hash before writing; stores the exact response bytes under a
+content-digest filename with private permissions; writes cursor state
+atomically; adopts valid already-written pages after interruption; treats the
+page budget as fail-closed but resumable; and never writes the endpoint secret.
+Empty poll responses are not archived as rows. This is still not a production
+scheduler, immutable object store, retention policy or completeness anchor.
+
+Focused validation passed 8/8 archive tests: multi-page archive and later-row
+resume, no duplicate write on an empty poll, adoption of a verified page
+written before a simulated crash while discarding an interrupted temporary
+write, independent hash tampering refused before any write, broken middle-chain
+continuity refused before any write, plaintext non-loopback/credentialed
+transport, redirects and missing/wrong secrets refused, overlapping archiver
+exclusion, fail-closed resumable page budgets and malformed partial-page
+consistency. The complete Sentinel Python discovery suite passed
+86/86 after the change. Live disposable PostgreSQL 18 + PostgREST 14.1 + Deno
+endpoint validation archived 217 rows in three exact response pages through
+the real internal endpoint; independent verification reported `217 row(s)
+verified` for the genesis chain with terminal hash
+`3507b92ada45801a0e6406ac5bd1442091a4131ac2876fb5bbb07c1c9817dea1`. A second
+run fetched one empty page, wrote no duplicate and retained the same cursor
+and terminal hash. The internal secret did not appear in the archive, page and
+state files were mode `0600`, and a byte-level archive tamper with an unchanged
+filename failed on digest verification before reuse.
+
+Production archival credentials, scheduling, immutable transport, reviewed
+retention/purge semantics and a completeness anchor remain absent.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -1501,9 +1544,9 @@ The following are blockers, not future optional polish:
    as inert prerequisites; freshness and SQL replay detection are implemented,
    while production credential custody is not. Keep audit metadata minimal;
    do not store secrets. Tenant-isolated tamper-evident export independent of
-   estate cascade deletion, the non-deployed exporter endpoint and the
-   independent verifier are prerequisites only. Still establish production
-   archival credentials, scheduling, immutable transport, reviewed
+   estate cascade deletion, the non-deployed exporter endpoint, independent
+   verifier and local archival primitive are prerequisites only. Still establish
+   production archival credentials, scheduling, immutable transport, reviewed
    retention/purge semantics and a completeness anchor.
 
 ## Gate D — native firewall first

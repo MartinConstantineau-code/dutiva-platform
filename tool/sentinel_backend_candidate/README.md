@@ -102,6 +102,12 @@ Current database boundary, still inert:
   database principal. It performs no independent hash verification and is not
   an archival schedule, immutable transport, retention policy or completeness
   anchor.
+- `tool/sentinel_audit_archive.py` is a non-deployed local archival primitive:
+  verified HTTPS outside loopback tests, a per-organization lock, independent
+  page verification before writing, exact response bytes, atomic page/state
+  writes, crash-resume adoption and no endpoint-secret persistence. It is not
+  a production scheduler, immutable object store, retention policy or
+  completeness anchor.
 
 Disposable PostgreSQL 18 validation passed the complete migration chain, the
 final managed-authority tests, and multi-session invitation, authority,

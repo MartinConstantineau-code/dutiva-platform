@@ -106,7 +106,12 @@ the exact detail text needed for independent hash verification;
 `tool/sentinel_audit_verify.py` reproduces every row hash and chain link in
 Python rather than asking PostgreSQL to check its own evidence; it proves the
 supplied ordered pages, not whether rows after the final exported cursor exist.
-Migration 0041
+`tool/sentinel_audit_archive.py` is a non-deployed local archival primitive that
+requires verified HTTPS outside loopback tests, holds a per-organization lock,
+independently verifies each export page before writing its exact bytes,
+writes pages and cursor state atomically, resumes after interruption, and never
+stores the endpoint secret. It is not a production scheduler, immutable object
+store, retention policy or completeness anchor. Migration 0041
 adds the first non-dispatcher action coverage for grant issuance/refusal and
 grant revocation/retry/refusal, atomically with the authority write, truthful
 actor classes, and membership-reference rather than auth-user actor details.
