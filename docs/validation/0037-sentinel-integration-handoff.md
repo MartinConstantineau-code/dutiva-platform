@@ -1411,8 +1411,8 @@ The following are blockers, not future optional polish:
    and the non-deployed preflight endpoint now validate the required claim,
    exact work-package verification and immediate recheck ordering in disposable
    integration, plus a distributed dispatcher defensive ceiling. Still required:
-   rollout budgets, audit coverage for non-dispatcher accepted/refused actions,
-   production audit-archival credentials/transport and retention surfaces,
+   rollout budgets, production audit-archival credentials/transport and
+   retention surfaces,
    production dispatcher credentials/service identity, an execution-channel
    routing design, a channel caller that performs the same verification/recheck atomically
    enough for its transport, and explicit unknown-outcome reconciliation before

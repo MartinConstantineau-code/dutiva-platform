@@ -47,6 +47,11 @@ abstract final class FrameText {
     'Repartir à neuf efface seulement la copie chiffrée de ce navigateur. Tout ce qui n’a pas atteint le serveur du produit, ou qui est conservé seulement sur cet appareil, sera perdu. Vous pourrez ensuite vous reconnecter ou utiliser l’application de nouveau.',
   );
   // [FR self-authored]
+  static const startFreshBrowserFailed = Msg(
+    'Starting fresh did not finish. Try again. If it still does not work, use another browser or device and keep anything you cannot lose.',
+    'Repartir à neuf n’a pas abouti. Réessayez. Si cela ne fonctionne toujours pas, utilisez un autre navigateur ou appareil et conservez ce que vous ne pouvez pas perdre.',
+  );
+  // [FR self-authored]
   static const cancel = Msg('Cancel', 'Annuler');
 
   /// A browser vault write failed; the open tab still holds the changes.

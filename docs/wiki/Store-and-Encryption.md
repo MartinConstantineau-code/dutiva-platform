@@ -145,8 +145,11 @@ carrying only the product vault name and diagnostic cause type. Each app then
 offers the shared bilingual "start fresh" recovery action, which erases only
 that browser's encrypted copy after explicit confirmation; it never resets
 automatically and never treats an unrelated startup failure as permission to
-erase. Native snapshot restore writes to a sibling temporary file, fsyncs it,
-publishes it without replacing an existing vault, and fsyncs the containing
+erase. An unexpected erasure failure is caught and shown beside the action in
+the member's language instead of disappearing as an unhandled asynchronous
+error, without claiming whether the copy was erased, and the action can be
+tried again. Native snapshot restore writes to a sibling temporary file,
+fsyncs it, publishes it without replacing an existing vault, and fsyncs the containing
 directory. Native snapshot export uses SQLite's online backup API so committed
 transactions stay atomic while WAL readers and writers continue; browser
 snapshot export still refuses an incomplete checkpoint. A failed browser save
