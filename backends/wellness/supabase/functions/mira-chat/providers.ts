@@ -21,11 +21,24 @@ import {
   resolveProviders,
   type Provider,
 } from '../_shared/providerChain.ts'
+import { readJsonResponseAtMost } from '../_shared/httpBody.ts'
 import { bedrockCredentials, bedrockEmbed, converseStream } from './bedrock.ts'
 import { bedrockCanadaError, type EmbedInputType } from './bedrockConverse.ts'
 
 export { resolveProviders }
 export type { Provider }
+
+/* Outer transport ceiling for one model-provider response. Routed Mira
+   replies request at most 450 tokens and embeddings are small numeric
+   arrays; 1 MiB is generous edge-memory headroom, not output policy. */
+export const MIRA_MODEL_RESPONSE_LIMIT = 1024 * 1024
+
+async function readProviderJson(res: Response): Promise<unknown> {
+  const read = await readJsonResponseAtMost(res, MIRA_MODEL_RESPONSE_LIMIT)
+  if (read.kind === 'too_large') throw new Error('model_response_too_large')
+  if (read.kind === 'bad_json') throw new Error('model_response_bad_json')
+  return read.value
+}
 
 export interface ToolCall {
   id: string
@@ -98,7 +111,15 @@ async function callModel(p: Provider, messages: ChatMessage[], tools: unknown[])
       }),
     })
     if (!res.ok) throw new Error(`model_http_${res.status}`)
-    const body = await res.json()
+    const body = (await readProviderJson(res)) as {
+      result?: {
+        message?: {
+          content?: unknown
+          tool_calls?: { id: string; function: { name: string; arguments: string } }[]
+        }
+        usage?: Record<string, unknown>
+      }
+    }
     const msg = body?.result?.message ?? {}
     const toolCalls: ToolCall[] = (msg.tool_calls ?? []).map(
       (c: { id: string; function: { name: string; arguments: string } }) => ({
@@ -107,7 +128,11 @@ async function callModel(p: Provider, messages: ChatMessage[], tools: unknown[])
         args: parseArgs(c.function.arguments),
       }),
     )
-    return { content: msg.content ?? '', toolCalls, usage: puterUsage(body?.result?.usage) }
+    return {
+      content: typeof msg.content === 'string' ? msg.content : '',
+      toolCalls,
+      usage: puterUsage(body?.result?.usage),
+    }
   }
   const res = await fetch(`${p.endpoint.replace(/\/$/, '')}/v1/chat/completions`, {
     method: 'POST',
@@ -125,7 +150,15 @@ async function callModel(p: Provider, messages: ChatMessage[], tools: unknown[])
     signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
   })
   if (!res.ok) throw new Error(`model_http_${res.status}`)
-  const body = await res.json()
+  const body = (await readProviderJson(res)) as {
+    choices?: {
+      message?: {
+        content?: unknown
+        tool_calls?: { id: string; function: { name: string; arguments: string } }[]
+      }
+    }[]
+    usage?: { prompt_tokens?: number; completion_tokens?: number }
+  }
   const choice = body.choices?.[0]?.message ?? {}
   const toolCalls: ToolCall[] = (choice.tool_calls ?? []).map(
     (c: { id: string; function: { name: string; arguments: string } }) => ({
@@ -134,7 +167,11 @@ async function callModel(p: Provider, messages: ChatMessage[], tools: unknown[])
       args: parseArgs(c.function.arguments),
     }),
   )
-  return { content: choice.content ?? '', toolCalls, usage: body.usage ?? undefined }
+  return {
+    content: typeof choice.content === 'string' ? choice.content : '',
+    toolCalls,
+    usage: body.usage ?? undefined,
+  }
 }
 
 /** Streaming variant — reads the provider's SSE feed, accumulating
@@ -186,6 +223,7 @@ async function callModelStream(
   const reader = res.body.getReader()
   const dec = new TextDecoder()
   let buf = ''
+  let received = 0
   for (;;) {
     let step: ReadableStreamReadResult<Uint8Array>
     try {
@@ -197,6 +235,12 @@ async function callModelStream(
     const { done, value } = step
     if (done) break
     stall.bump()
+    received += value.byteLength
+    if (received > MIRA_MODEL_RESPONSE_LIMIT) {
+      stall.done()
+      await reader.cancel().catch(() => {})
+      throw new Error('model_response_too_large')
+    }
     buf += dec.decode(value, { stream: true })
     let cut: number
     while ((cut = buf.indexOf('\n\n')) >= 0) {
@@ -368,7 +412,8 @@ async function embedAttempt(
     signal: AbortSignal.timeout(EMBED_TIMEOUT_MS),
   })
   if (!res.ok) throw new Error(`embed_http_${res.status}`)
-  const vector = (await res.json()).data?.[0]?.embedding
+  const body = (await readProviderJson(res)) as { data?: { embedding?: unknown }[] }
+  const vector = body.data?.[0]?.embedding
   if (!Array.isArray(vector)) throw new Error('embed_empty')
   return { vector: vector as number[] }
 }

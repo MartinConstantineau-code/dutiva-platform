@@ -41,6 +41,7 @@ import {
   parseInvestChatAction,
   parseVoiceLine,
   postChatCompletion,
+  readInvestModelJson,
   proseLevels,
   REACTION_VOCABULARY,
   ReplyContractError,
@@ -270,7 +271,10 @@ async function callVisionModel(
   });
   const latencyMs = Date.now() - started;
   if (!res.ok) throw new Error(`vision_http_${res.status}`);
-  const j = await res.json();
+  const j = (await readInvestModelJson(res)) as {
+    choices?: { message?: { content?: unknown } }[];
+    usage?: { prompt_tokens?: unknown; completion_tokens?: unknown };
+  };
   const text = j?.choices?.[0]?.message?.content;
   if (typeof text !== "string") throw new Error("vision_empty");
   const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);

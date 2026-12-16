@@ -3,6 +3,7 @@
  * proposes inside a declared grammar; these functions parse and gate it.
  * No DB access lives here — every export is testable without a client.
  */
+import { readJsonResponseAtMost } from "./httpBody.ts";
 import { DEPTH_VOICE } from "./depth.ts";
 
 export const CHAT_ACTION_KINDS = [
@@ -1436,6 +1437,19 @@ export function routingPrefs(endpoint: string): Record<string, unknown> {
   }
 }
 
+/* Outer transport ceiling for one model-provider response. Chat and vision
+   callers pass explicit token caps far below this wire allowance; 1 MiB is
+   edge-memory headroom for malformed/compromised provider data, not output
+   policy. */
+export const INVEST_MODEL_RESPONSE_LIMIT = 1024 * 1024;
+
+export async function readInvestModelJson(res: Response): Promise<unknown> {
+  const read = await readJsonResponseAtMost(res, INVEST_MODEL_RESPONSE_LIMIT);
+  if (read.kind === "too_large") throw new Error("model_response_too_large");
+  if (read.kind === "bad_json") throw new Error("model_response_bad_json");
+  return read.value;
+}
+
 /* One call for both wires — the provider table decides which shape a rung
    speaks; the caller only sees text and token usage. */
 export async function postChatCompletion(opts: {
@@ -1496,7 +1510,11 @@ export async function postChatCompletion(opts: {
         }),
       });
   if (!res.ok) throw new Error(`model_http_${res.status}`);
-  const j = await res.json();
+  const j = (await readInvestModelJson(res)) as {
+    result?: { message?: { content?: unknown }; usage?: Record<string, unknown> };
+    choices?: { message?: { content?: unknown } }[];
+    usage?: Record<string, unknown>;
+  };
   const puter = isPuterEndpoint(base);
   const text = puter ? j?.result?.message?.content : j?.choices?.[0]?.message?.content;
   if (typeof text !== "string") throw new Error("model_empty");

@@ -292,6 +292,11 @@ local records intact.
 Invest's server-side model calls refuse redirects before a target can
 receive holder context, an image or a configured bearer key; the provider
 authority written in the route row must answer the request itself.
+OpenAI-compatible/Puter text completions and vision completions are read
+through a 1 MiB declared/streamed transport ceiling before JSON parsing.
+This is edge-memory headroom for malformed, compromised or hostile provider
+data, not output policy. SDK-managed Bedrock event/body decoding remains a
+separate boundary.
 
 ## Invest's exact decimal arithmetic
 
@@ -462,7 +467,12 @@ exactly the minimum operational state needed to finish the erasure.
 Wellness's server-side inference, embedding, speech and search-provider
 calls refuse redirects before a target can receive member text or audio,
 a search query or a configured bearer key; the configured provider
-authority must answer the request itself.
+authority must answer the request itself. Mira's OpenAI-compatible/Puter
+completions and embeddings are read through a 1 MiB declared/streamed
+transport ceiling before JSON parsing, and the same ceiling is counted
+across streamed SSE bytes before accumulation. This is edge-memory headroom
+for malformed, compromised or hostile provider data, not output policy.
+SDK-managed Bedrock event/body decoding remains a separate boundary.
 
 `portal-account`, `portal-embed`, `community-submit` and
 `community-review` read at most 64 KiB of request JSON. Their legitimate
@@ -578,8 +588,7 @@ redirects for the same reason. Plain and server-sent-event completion
 responses are read through the same 1 MiB transport ceiling before parsing
 or accumulation, and short upstream error diagnostics are capped at 16 KiB
 rather than being buffered whole for a log prefix. These are edge memory/cost
-ceilings, not output-length policies. Wellness's Mira and Invest's provider
-response paths still need separate sizing evidence.
+ceilings, not output-length policies.
 
 Careers' candidate-facing writes are narrow. `candidate-ai` is the only
 writer of server Claire threads/messages; migration
