@@ -1392,6 +1392,32 @@ filename failed on digest verification before reuse.
 Production archival credentials, scheduling, immutable transport, reviewed
 retention/purge semantics and a completeness anchor remain absent.
 
+### 2026-12-16 concurrent invitation and authority-loss coverage
+
+The remaining Gate B concurrency gap was missing real multi-session evidence
+for replacement invitations and for authority loss overlapping invitation
+administration. `managed_race.sh` now runs four independent administrator
+sessions against replacement invitations for one asset. Validation requires
+four unique invitation rows, exactly one outstanding invitation, four issuance
+audit rows, three withdrawal audit rows and a non-branching supersession chain
+whose terminal edge is the one outstanding invitation.
+
+The same race suite now starts overlapping role-removal,
+organization-deletion and asset-archival transactions that hold their row
+locks while an administrator attempts an invitation. Each invitation attempt
+must fail closed after the competing authority change commits: no invitation
+row, no issuance audit row and exactly one refusal audit row. These cases cover
+the authority-change-first overlap; they do not claim that the reverse ordering
+must refuse an invitation that completed before authority was lost. Existing
+single-session evidence separately covers exact enrollment retry after issuer
+offboarding, organization-deletion marking and asset archival, and existing
+multi-session evidence covers concurrent enrollment withdrawal.
+
+A fresh disposable PostgreSQL 18 run of the complete `sentinel_test.sql`
+suite followed by the updated `managed_race.sh` passed. This is validation
+coverage only; it does not add dispatch, execution, deployment or production
+migration readiness.
+
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
 migration, disposable PostgreSQL 18 passed the complete Sentinel suite,
@@ -1479,13 +1505,13 @@ included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 with the product's normal `sentinel-sql` check. Do not apply any migration to
 production.
 
-Still required before dispatch design is considered backend-complete: review
-pgcrypto schema, role inheritance, security-definer ownership, privileges,
-foreign-key lock behavior and Supabase API exposure; add concurrent
-multi-session coverage for replacement invitations, role removal, withdrawal,
-organization deletion and asset archival; and test migration/rollback
-failure behavior. Existing enrollment rows must never be silently migrated
-across incompatible key or proof formats.
+Concurrent multi-session coverage now includes replacement invitations,
+overlapping role removal, organization deletion and asset archival, and
+enrollment withdrawal. Still required before dispatch design is considered
+backend-complete: review pgcrypto schema, role inheritance, security-definer
+ownership, privileges, foreign-key lock behavior and Supabase API exposure;
+and test migration/rollback failure behavior. Existing enrollment rows must
+never be silently migrated across incompatible key or proof formats.
 
 ## Gate C — close authorization gaps before dispatch
 

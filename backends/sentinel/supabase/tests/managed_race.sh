@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Against a disposable database already migrated by sentinel_test.sql: race
-# managed enrollment consumption, command/receipt authority, enrollment
-# renewal, key rotation, invitation/command cancellation, dispatch claiming
-# and grant revocation/plan creation in real concurrent PostgreSQL sessions.
-# No managed execution is involved.
+# managed enrollment consumption, replacement/authority-losing invitation
+# administration, command/receipt authority, enrollment renewal, key rotation,
+# invitation/command cancellation, dispatch claiming and grant revocation/plan
+# creation in real concurrent PostgreSQL sessions. No managed execution is
+# involved.
 set -euo pipefail
 
 tmp=$(mktemp -d)
@@ -91,6 +92,165 @@ exact_consumed_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_
 exact_retry_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='consume_invitation' and outcome='already_consumed' and detail->>'target_invitation_id'='$exact_invitation'")
 if [ "$exact_winners" != "4" ] || [ "$exact_unique" != "1" ] || [ "$exact_stored" != "1" ] || [ "$exact_consumed_audit" != "1" ] || [ "$exact_retry_audit" != "3" ]; then
   echo "managed exact-enrollment race failed: $exact_winners winners, $exact_unique unique, $exact_stored stored, audits $exact_consumed_audit/$exact_retry_audit" >&2
+  exit 1
+fi
+
+# Four independent administrator sessions race replacement invitations for one
+# asset. Asset-row locking must serialize replacement into one withdrawal
+# chain: no duplicated outstanding invitation, no lost superseding edge and no
+# branch in the protected audit evidence.
+admin2=$(psql -qAtc "insert into auth.users(id,email) values (gen_random_uuid(),'managed-race-admin-' || gen_random_uuid() || '@example.test') returning id")
+psql -qAtc "insert into public.organization_members(organization_id,user_id,role,invited_by) values ('$org','$admin2','admin','$owner')" >/dev/null
+replace_asset=$(psql -qAtc "insert into public.sentinel_assets(organization_id,kind,identifier,created_by) values ('$org','host','198.51.100.79','$owner') returning id")
+for i in 1 2 3 4; do
+  caller=$owner
+  if [ $((i % 2)) -eq 0 ]; then caller=$admin2; fi
+  psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$caller',false); select public.sentinel_managed_invite('$org','$replace_asset')" \
+    | tail -1 >"$tmp/replace-invite-$i" 2>"$tmp/replace-invite-$i.err" &
+done
+wait
+if grep -h . "$tmp"/replace-invite-{1,2,3,4}.err >/dev/null 2>&1; then
+  echo "managed replacement-invitation race produced PostgreSQL errors" >&2
+  cat "$tmp"/replace-invite-{1,2,3,4}.err >&2
+  exit 1
+fi
+for i in 1 2 3 4; do
+  sed -n 's/.*"invitation": "\([^"]*\)".*/\1/p' "$tmp/replace-invite-$i" >"$tmp/replace-invitation-$i"
+done
+replace_successes=$(cat "$tmp"/replace-invitation-{1,2,3,4} 2>/dev/null | grep -Ec '^[0-9a-f-]{36}$' || true)
+replace_unique=$(cat "$tmp"/replace-invitation-{1,2,3,4} 2>/dev/null | sort -u | grep -Ec '^[0-9a-f-]{36}$' || true)
+replace_rows=$(psql -qAtc "select count(*) from public.sentinel_managed_invitations where organization_id='$org' and asset_id='$replace_asset'")
+replace_outstanding=$(psql -qAtc "select count(*) from public.sentinel_managed_invitations where organization_id='$org' and asset_id='$replace_asset' and consumed_at is null and withdrawn_at is null")
+replace_issue_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='issue_invitation' and outcome='issued' and detail->>'target_asset_id'='$replace_asset'")
+replace_withdraw_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='withdraw_invitation' and outcome='withdrawn' and detail->>'target_asset_id'='$replace_asset'")
+replace_chain_ok=$(psql -qAt <<SQL
+with edges as (
+  select distinct detail->>'target_invitation_id' as older,
+    detail->>'superseded_by_invitation_id' as newer
+    from public.sentinel_managed_audit_events
+   where organization_id='$org' and action='withdraw_invitation' and outcome='withdrawn'
+     and detail->>'target_asset_id'='$replace_asset'
+), initial as (
+  select older from edges except select newer from edges
+), terminal as (
+  select newer from edges except select older from edges
+), outstanding as (
+  select id::text from public.sentinel_managed_invitations
+   where organization_id='$org' and asset_id='$replace_asset'
+     and consumed_at is null and withdrawn_at is null
+)
+select (select count(*) from edges)=3
+  and (select count(distinct older) from edges)=3
+  and (select count(distinct newer) from edges)=3
+  and (select count(*) from initial)=1
+  and (select count(*) from terminal)=1
+  and (select count(*) from outstanding)=1
+  and (select count(*) from outstanding o join terminal t on o.id=t.newer)=1
+SQL
+)
+if [ "$replace_successes" != "4" ] || [ "$replace_unique" != "4" ] || [ "$replace_rows" != "4" ] || [ "$replace_outstanding" != "1" ] || [ "$replace_issue_audit" != "4" ] || [ "$replace_withdraw_audit" != "3" ] || [ "$replace_chain_ok" != "t" ]; then
+  echo "managed replacement-invitation race failed: $replace_successes success, $replace_unique unique, rows $replace_rows, outstanding $replace_outstanding, audits $replace_issue_audit/$replace_withdraw_audit, chain $replace_chain_ok" >&2
+  exit 1
+fi
+
+# Authority loss overlapping invitation administration is serialized rather
+# than half-visible. Each authority-changing transaction holds its row lock
+# across the overlap; the invitation attempt must wait, then fail closed with
+# one truthful refusal and no usable invitation row.
+role_asset=$(psql -qAtc "insert into public.sentinel_assets(organization_id,kind,identifier,created_by) values ('$org','host','198.51.100.80','$owner') returning id")
+psql -qAt -c "begin; delete from public.organization_members where organization_id='$org' and user_id='$admin2'; select pg_sleep(0.75); commit;" \
+  >"$tmp/role-removal-lock" 2>"$tmp/role-removal-lock.err" &
+role_lock_pid=$!
+sleep 0.2
+role_invite_start=$(date +%s%N)
+psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$admin2',false); select public.sentinel_managed_invite('$org','$role_asset')" \
+  | tail -1 >"$tmp/role-removal-invite" 2>"$tmp/role-removal-invite.err"
+role_invite_end=$(date +%s%N)
+wait "$role_lock_pid"
+if [ -s "$tmp/role-removal-lock.err" ] || [ -s "$tmp/role-removal-invite.err" ]; then
+  echo "managed role-removal invitation race produced PostgreSQL errors" >&2
+  cat "$tmp/role-removal-lock.err" "$tmp/role-removal-invite.err" >&2
+  exit 1
+fi
+role_invite_rows=$(psql -qAtc "select count(*) from public.sentinel_managed_invitations where organization_id='$org' and asset_id='$role_asset'")
+role_issue_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='issue_invitation' and outcome='issued' and detail->>'target_asset_id'='$role_asset'")
+role_refusal_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='issue_invitation' and outcome='refused' and detail->>'target_asset_id'='$role_asset'")
+role_elapsed_ms=$(( (role_invite_end - role_invite_start) / 1000000 ))
+if [ "$role_elapsed_ms" -lt 250 ]; then
+  echo "managed role-removal invitation race did not overlap the authority lock ($role_elapsed_ms ms)" >&2
+  exit 1
+fi
+if [ -n "$(cat "$tmp/role-removal-invite")" ] && [ "$(cat "$tmp/role-removal-invite")" != "null" ]; then
+  echo "managed role-removal invitation race unexpectedly issued an invitation" >&2
+  exit 1
+fi
+if [ "$role_invite_rows" != "0" ] || [ "$role_issue_audit" != "0" ] || [ "$role_refusal_audit" != "1" ]; then
+  echo "managed role-removal invitation race failed: rows $role_invite_rows, audits $role_issue_audit/$role_refusal_audit" >&2
+  exit 1
+fi
+
+delete_asset=$(psql -qAtc "insert into public.sentinel_assets(organization_id,kind,identifier,created_by) values ('$org','host','198.51.100.81','$owner') returning id")
+psql -qAt -c "begin; update public.organizations set deletion_requested_at=now() where id='$org'; select pg_sleep(0.75); commit;" \
+  >"$tmp/org-delete-lock" 2>"$tmp/org-delete-lock.err" &
+org_lock_pid=$!
+sleep 0.2
+org_invite_start=$(date +%s%N)
+psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_invite('$org','$delete_asset')" \
+  | tail -1 >"$tmp/org-delete-invite" 2>"$tmp/org-delete-invite.err"
+org_invite_end=$(date +%s%N)
+wait "$org_lock_pid"
+if [ -s "$tmp/org-delete-lock.err" ] || [ -s "$tmp/org-delete-invite.err" ]; then
+  echo "managed organization-deletion invitation race produced PostgreSQL errors" >&2
+  cat "$tmp/org-delete-lock.err" "$tmp/org-delete-invite.err" >&2
+  exit 1
+fi
+delete_invite_rows=$(psql -qAtc "select count(*) from public.sentinel_managed_invitations where organization_id='$org' and asset_id='$delete_asset'")
+delete_issue_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='issue_invitation' and outcome='issued' and detail->>'target_asset_id'='$delete_asset'")
+delete_refusal_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='issue_invitation' and outcome='refused' and detail->>'target_asset_id'='$delete_asset'")
+org_elapsed_ms=$(( (org_invite_end - org_invite_start) / 1000000 ))
+if [ "$org_elapsed_ms" -lt 250 ]; then
+  echo "managed organization-deletion invitation race did not overlap the authority lock ($org_elapsed_ms ms)" >&2
+  exit 1
+fi
+if [ -n "$(cat "$tmp/org-delete-invite")" ] && [ "$(cat "$tmp/org-delete-invite")" != "null" ]; then
+  echo "managed organization-deletion invitation race unexpectedly issued an invitation" >&2
+  exit 1
+fi
+if [ "$delete_invite_rows" != "0" ] || [ "$delete_issue_audit" != "0" ] || [ "$delete_refusal_audit" != "1" ]; then
+  echo "managed organization-deletion invitation race failed: rows $delete_invite_rows, audits $delete_issue_audit/$delete_refusal_audit" >&2
+  exit 1
+fi
+psql -qAtc "update public.organizations set deletion_requested_at=null where id='$org'" >/dev/null
+
+archive_asset=$(psql -qAtc "insert into public.sentinel_assets(organization_id,kind,identifier,created_by) values ('$org','host','198.51.100.82','$owner') returning id")
+psql -qAt -c "begin; update public.sentinel_assets set archived_at=now() where organization_id='$org' and id='$archive_asset'; select pg_sleep(0.75); commit;" \
+  >"$tmp/asset-archive-lock" 2>"$tmp/asset-archive-lock.err" &
+asset_lock_pid=$!
+sleep 0.2
+asset_invite_start=$(date +%s%N)
+psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select public.sentinel_managed_invite('$org','$archive_asset')" \
+  | tail -1 >"$tmp/asset-archive-invite" 2>"$tmp/asset-archive-invite.err"
+asset_invite_end=$(date +%s%N)
+wait "$asset_lock_pid"
+if [ -s "$tmp/asset-archive-lock.err" ] || [ -s "$tmp/asset-archive-invite.err" ]; then
+  echo "managed asset-archival invitation race produced PostgreSQL errors" >&2
+  cat "$tmp/asset-archive-lock.err" "$tmp/asset-archive-invite.err" >&2
+  exit 1
+fi
+archive_invite_rows=$(psql -qAtc "select count(*) from public.sentinel_managed_invitations where organization_id='$org' and asset_id='$archive_asset'")
+archive_issue_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='issue_invitation' and outcome='issued' and detail->>'target_asset_id'='$archive_asset'")
+archive_refusal_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='issue_invitation' and outcome='refused' and detail->>'target_asset_id'='$archive_asset'")
+asset_elapsed_ms=$(( (asset_invite_end - asset_invite_start) / 1000000 ))
+if [ "$asset_elapsed_ms" -lt 250 ]; then
+  echo "managed asset-archival invitation race did not overlap the authority lock ($asset_elapsed_ms ms)" >&2
+  exit 1
+fi
+if [ -n "$(cat "$tmp/asset-archive-invite")" ] && [ "$(cat "$tmp/asset-archive-invite")" != "null" ]; then
+  echo "managed asset-archival invitation race unexpectedly issued an invitation" >&2
+  exit 1
+fi
+if [ "$archive_invite_rows" != "0" ] || [ "$archive_issue_audit" != "0" ] || [ "$archive_refusal_audit" != "1" ]; then
+  echo "managed asset-archival invitation race failed: rows $archive_invite_rows, audits $archive_issue_audit/$archive_refusal_audit" >&2
   exit 1
 fi
 
