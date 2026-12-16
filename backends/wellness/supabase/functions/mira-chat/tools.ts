@@ -7,6 +7,7 @@ import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { fetchTarget, normalizeFetchUrl } from './fetchGuard.ts'
 import { dayKeyIn } from './day.ts'
 import { embed } from './providers.ts'
+import { readJsonResponseAtMost } from '../_shared/httpBody.ts'
 import { MIRA_CLOSED, SECTION_KINDS, SECTIONS } from '../_shared/guide.ts'
 import type { GuideSection, LineKind } from '../_shared/guide.ts'
 
@@ -30,6 +31,17 @@ export interface ToolResult {
 /** Tools whose calls leave Canada (Ollama's US-hosted web API) — offered
     and executed only with the member's cloud consent. */
 export const OUTSIDE_CANADA_TOOLS = new Set(['web_search', 'web_fetch'])
+
+/* Search/fetch responses are provider-controlled even though only short
+   excerpts enter the prompt. 256 KiB is far above the few KiB Mira uses,
+   without buffering arbitrary page/search payloads first. */
+export const MIRA_WEB_RESPONSE_LIMIT = 256 * 1024
+
+async function readWebJson(res: Response): Promise<unknown> {
+  const read = await readJsonResponseAtMost(res, MIRA_WEB_RESPONSE_LIMIT)
+  if (read.kind !== 'ok') throw new Error(`web_response_${read.kind}`)
+  return read.value
+}
 
 export const TOOL_DEFS = [
   {
@@ -423,8 +435,10 @@ export async function executeTool(
           signal: AbortSignal.timeout(15_000),
         })
         if (!res.ok) return { text: `search failed (${res.status})` }
-        const json = await res.json()
-        const hits: { title?: string; url?: string; content?: string }[] = (json.results ?? []).slice(0, 5)
+        const json = (await readWebJson(res)) as {
+          results?: { title?: string; url?: string; content?: string }[]
+        }
+        const hits = (json.results ?? []).slice(0, 5)
         // Only pages surfaced here (or allowlisted public-health hosts)
         // are fetchable later this turn — see fetchGuard.ts.
         for (const r of hits) {
@@ -465,7 +479,11 @@ export async function executeTool(
           signal: AbortSignal.timeout(20_000),
         })
         if (!res.ok) return { text: `fetch failed (${res.status})` }
-        const json = await res.json()
+        const json = (await readWebJson(res)) as {
+          title?: unknown
+          content?: unknown
+          markdown?: unknown
+        }
         const title = json.title ? `${json.title}\n` : ''
         const content = String(json.content ?? json.markdown ?? '').slice(0, 2400)
         // Same untrusted marker as search — page text can carry

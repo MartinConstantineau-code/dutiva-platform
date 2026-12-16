@@ -78,7 +78,8 @@ Successful non-streamed completion responses are read through a 1 MiB
 declared/streamed byte ceiling before JSON parsing; oversize, malformed or
 unreadable upstream data remains an ordinary upstream failure. This is an
 edge memory/cost ceiling for a malformed, compromised or hostile provider,
-not an output-length policy.
+not an output-length policy. Press's live-web Brave, Google News RSS and Wikipedia responses are
+also read through a 256 KiB ceiling before parsing.
 
 Press, Ops and Sentinel member/cron JSON envelopes also have transport
 memory ceilings before parsing. `press-ai`, `ops-ai` and `sentinel-ai` read
@@ -472,7 +473,9 @@ completions and embeddings are read through a 1 MiB declared/streamed
 transport ceiling before JSON parsing, and the same ceiling is counted
 across streamed SSE bytes before accumulation. This is edge-memory headroom
 for malformed, compromised or hostile provider data, not output policy.
-SDK-managed Bedrock event/body decoding remains a separate boundary.
+Mira's search/fetch provider responses are likewise capped at 256 KiB
+before parsing; only short excerpts enter the prompt. SDK-managed Bedrock
+event/body decoding remains a separate boundary.
 
 `portal-account`, `portal-embed`, `community-submit` and
 `community-review` read at most 64 KiB of request JSON. Their legitimate
@@ -582,7 +585,9 @@ cancelling stream. A regression contract forbids direct unbounded
 Every routed server-side OpenAI-compatible model completion goes through
 `_shared/modelUpstream.ts`. That upstream call refuses redirects before a
 target can receive member prompt content or a configured bearer key; only
-the provider authority written in the route table may answer the request.
+the provider authority written in the route table may answer the request. Live-web Brave, Google News RSS and Wikipedia responses are read
+through a 256 KiB ceiling before parsing; only short snippets enter the
+model prompt.
 The law monitor's separate fixed Hugging Face inference calls refuse
 redirects for the same reason. Plain and server-sent-event completion
 responses are read through the same 1 MiB transport ceiling before parsing

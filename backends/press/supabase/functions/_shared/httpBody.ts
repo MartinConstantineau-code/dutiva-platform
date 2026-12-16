@@ -33,6 +33,16 @@ export async function readStreamAtMost(
   return out
 }
 
+
+/** Reads one upstream text body within `max` bytes. Null means only that
+    the outer transport ceiling was crossed. */
+export async function readTextResponseAtMost(res: Response, max: number): Promise<string | null> {
+  if (declaredOver(res.headers, max)) return null
+  const bytes = await readStreamAtMost(res.body, max)
+  if (bytes === null) return null
+  return new TextDecoder().decode(bytes)
+}
+
 export type JsonObjectRead =
   | { kind: 'ok'; value: Record<string, unknown> }
   | { kind: 'too_large' }
