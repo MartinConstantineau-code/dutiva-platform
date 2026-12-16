@@ -57,6 +57,7 @@ class _HomeShellState extends State<HomeShell> with PlacesShell<HomeShell> {
   String appName(BuildContext context) => context.t(S.appName);
 
   static const _names = [S.todayTab, S.portfolioTab, S.checkupsTab, S.tallyTab, S.youTab];
+  static const _bottomNames = [S.todayNav, S.portfolioTab, S.checkupsTab, S.tallyTab, S.youTab];
 
   /// Ctrl+K: a destination, by name.
   Future<void> _find(List<IconData> icons, List<String> labels) => showQuickFind(
@@ -169,6 +170,7 @@ class _HomeShellState extends State<HomeShell> with PlacesShell<HomeShell> {
           LucideIcons.compass,
         ];
         final labels = [for (final m in _names) context.t(m)];
+        final bottomLabels = [for (final m in _bottomNames) context.t(m)];
         final keyed = DesktopKeys(
           onBack: () => currentStack?.maybePop(),
           onFind: () => _find(icons, labels),
@@ -219,7 +221,10 @@ class _HomeShellState extends State<HomeShell> with PlacesShell<HomeShell> {
                   ),
                   items: [
                     for (var i = 0; i < _tabs; i++)
-                      BottomNavigationBarItem(icon: badged(i, Icon(icons[i])), label: labels[i]),
+                      BottomNavigationBarItem(
+                        icon: badged(i, Icon(icons[i])),
+                        label: bottomLabels[i],
+                      ),
                   ],
                 )
               : BottomBarEdge(
@@ -229,7 +234,10 @@ class _HomeShellState extends State<HomeShell> with PlacesShell<HomeShell> {
                     onDestinationSelected: _select,
                     destinations: [
                       for (var i = 0; i < _tabs; i++)
-                        NavigationDestination(icon: badged(i, Icon(icons[i])), label: labels[i]),
+                        NavigationDestination(
+                          icon: badged(i, Icon(icons[i])),
+                          label: bottomLabels[i],
+                        ),
                     ],
                   ),
                 ),

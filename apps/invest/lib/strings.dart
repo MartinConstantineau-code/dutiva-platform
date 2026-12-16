@@ -31,6 +31,9 @@ abstract final class S {
 
   // The five destinations, in the web's words where it has them.
   static const todayTab = InvestCommon.brief;
+  // The bottom bar has five narrow destinations; French uses the standard
+  // abbreviation there while titles and wide navigation keep the full word.
+  static const todayNav = Msg('Today', 'Auj.'); // [FR self-authored]
   static const portfolioTab = InvestCommon.book;
   static const checkupsTab = InvestCommon.intelligence;
   static const tallyTab = InvestCommon.tally;
