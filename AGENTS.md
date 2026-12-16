@@ -174,6 +174,7 @@ python3 tool/hr_migration_contract_test.py   # HR migration runner transaction b
 python3 tool/invest_migration_contract_test.py   # Invest migration runner transaction boundary
 python3 tool/wellness_migration_contract_test.py   # Wellness migration runner transaction boundary
 python3 tool/migration_contract_scanner_test.py   # SQL-aware migration contract scanning
+python3 tool/request_envelope_contract_test.py   # no unbounded edge request JSON parsing
 python3 tool/sentinel_migration_contract_test.py   # Sentinel migration runner transaction boundary
 python3 tool/ci_static_contracts_test.py   # static contracts are executable local and shared-runner merge gates
 dart run tool/check_assistant.dart

@@ -15,6 +15,7 @@ BACKEND_CONTRACTS = (
     'tool/invest_migration_contract_test.py',
     'tool/wellness_migration_contract_test.py',
     'tool/migration_contract_scanner_test.py',
+    'tool/request_envelope_contract_test.py',
     'tool/sentinel_migration_contract_test.py',
 )
 

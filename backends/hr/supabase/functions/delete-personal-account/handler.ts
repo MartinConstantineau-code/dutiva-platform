@@ -1,5 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 import {
   completePersonalErasureOperations,
@@ -100,6 +101,11 @@ async function resume(admin: any, operation: ErasureOperation) {
   return done.ok ? json({ deleted: true, replayed: true }) : incomplete()
 }
 
+/* Hard outer transport bound for erasure requests. Legitimate bodies are
+   only an optional operation id; this is an edge-memory ceiling, not input
+   policy. */
+export const DELETE_PERSONAL_ACCOUNT_REQUEST_LIMIT = 64 * 1024
+
 export const deletePersonalAccountHandler = async (
   req: Request,
   createDbClient: typeof createClient = createClient,
@@ -112,7 +118,8 @@ export const deletePersonalAccountHandler = async (
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
   if (!supabaseUrl || !anonKey || !serviceRoleKey) return json({ error: 'Server configuration missing' }, 500)
 
-  const body = await req.json().catch(() => ({}))
+  const body = await readJsonObjectAtMost(req, DELETE_PERSONAL_ACCOUNT_REQUEST_LIMIT)
+  if (body === null) return json({ error: 'request_too_large' }, 413)
   const operationId = body.operationId === undefined ? null : operationIdFrom(body.operationId)
   if (body.operationId !== undefined && operationId == null) {
     return json({ error: 'invalid_operation_id' }, 400)

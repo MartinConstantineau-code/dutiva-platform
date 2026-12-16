@@ -1,4 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 import {
@@ -41,6 +42,11 @@ function isAuthorizedInternal(req: Request): boolean {
   return (serviceKey !== '' && secretEquals(token, serviceKey)) || (secretKey !== '' && secretEquals(token, secretKey))
 }
 
+/* Hard outer transport bound for this endpoint's JSON envelope. Legitimate
+   fields are bounded by the endpoint's own validation; this is an
+   edge-memory ceiling, not input policy. */
+export const SEND_SIGNING_INVITE_REQUEST_LIMIT = 64 * 1024
+
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
@@ -52,12 +58,8 @@ const handler = async (req: Request) => {
     return json({ error: 'Server configuration missing' }, 500)
   }
 
-  let body: Record<string, unknown> = {}
-  try {
-    body = await req.json()
-  } catch {
-    body = {}
-  }
+  const body = await readJsonObjectAtMost(req, SEND_SIGNING_INVITE_REQUEST_LIMIT)
+  if (body === null) return json({ error: 'request_too_large' }, 413)
 
   const organizationId = typeof body.organization_id === 'string' ? body.organization_id : ''
   const documentId = typeof body.document_id === 'string' ? body.document_id : ''

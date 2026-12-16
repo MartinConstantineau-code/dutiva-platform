@@ -1,4 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { resendSend } from '../_shared/resendSend.ts'
 import { renderSigningStatusEmail, type SigningStatusEvent } from '../_shared/signingStatusEmail.ts'
@@ -43,6 +44,11 @@ function isAuthorizedInternal(req: Request): boolean {
   )
 }
 
+/* Hard outer transport bound for this endpoint's JSON envelope. Legitimate
+   fields are bounded by the endpoint's own validation; this is an
+   edge-memory ceiling, not input policy. */
+export const NOTIFY_SIGNING_STATUS_REQUEST_LIMIT = 64 * 1024
+
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
@@ -52,12 +58,8 @@ const handler = async (req: Request) => {
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
   if (!supabaseUrl || !serviceRoleKey) return json({ error: 'Server configuration missing' }, 500)
 
-  let body: Record<string, unknown> = {}
-  try {
-    body = await req.json()
-  } catch {
-    body = {}
-  }
+  const body = await readJsonObjectAtMost(req, NOTIFY_SIGNING_STATUS_REQUEST_LIMIT)
+  if (body === null) return json({ error: 'request_too_large' }, 413)
 
   const organizationId = typeof body.organization_id === 'string' ? body.organization_id : ''
   const documentId = typeof body.document_id === 'string' ? body.document_id : ''

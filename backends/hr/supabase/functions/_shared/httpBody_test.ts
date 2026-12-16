@@ -1,0 +1,41 @@
+import { assertEquals } from "jsr:@std/assert";
+import { readJsonAtMost, readJsonObjectAtMost } from "./httpBody.ts";
+
+function request(body: string, headers: Record<string, string> = {}): Request {
+  return new Request("https://functions.example/hr", {
+    method: "POST",
+    headers: { "content-type": "application/json", ...headers },
+    body,
+  });
+}
+
+Deno.test("a declared over-limit JSON body is refused before reading", async () => {
+  const read = await readJsonAtMost(request("{}", { "content-length": "65" }), 64);
+  assertEquals(read, { kind: "too_large" });
+});
+
+Deno.test("an exact-ceiling JSON object still parses", async () => {
+  const base = '{"pad":""}';
+  const body = base.replace('"pad":""', `"pad":"${"x".repeat(64 - base.length)}"`);
+  assertEquals(body.length, 64);
+  const read = await readJsonAtMost(request(body), 64);
+  assertEquals(read.kind, "ok");
+});
+
+Deno.test("a false small length cannot stream past the ceiling", async () => {
+  const read = await readJsonAtMost(
+    request(`${"x".repeat(65)}`, { "content-length": "4" }),
+    64,
+  );
+  assertEquals(read, { kind: "too_large" });
+});
+
+Deno.test("malformed JSON is distinguished from the transport refusal", async () => {
+  assertEquals(await readJsonAtMost(request("not json"), 64), { kind: "bad_json" });
+});
+
+Deno.test("non-object JSON uses the ordinary empty-object validation path", async () => {
+  for (const body of ["null", "[]", "true", '"text"']) {
+    assertEquals(await readJsonObjectAtMost(request(body), 64), {});
+  }
+});

@@ -1,5 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { activeModelRoute, routeApiKey } from '../_shared/aiRoute.ts'
 import { postChatCompletion } from '../_shared/modelUpstream.ts'
 import {
@@ -53,6 +54,11 @@ import { secretEquals } from '../_shared/secretEqual.ts'
  *                                 else `advisor_chat`). Absent: rows file
  *                                 with both columns null.
  */
+
+/* Hard outer transport bound for the cron/maintenance envelope. Legitimate
+   bodies are empty or one boolean flag; this is an edge-memory ceiling, not
+   input policy. */
+export const MONITOR_LAW_CHANGES_REQUEST_LIMIT = 64 * 1024
 
 const CRON_LOCK_JOB = 'monitor-law-changes'
 /** Longer than any expected run — a full sweep is ~19 pages of network I/O. */
@@ -143,8 +149,14 @@ Deno.serve(async (req) => {
      brief rather than invented detail. Runs before the cron lock: it only
      writes the analysis columns, which no sweep row races on. Batches of
      five so the whole backfill fits in one function run. */
-  const body = await req.json().catch(() => null) as { backfill_analysis?: unknown } | null
-  if (body?.backfill_analysis === true) {
+  const body = await readJsonObjectAtMost(req, MONITOR_LAW_CHANGES_REQUEST_LIMIT)
+  if (body === null) {
+    return new Response(JSON.stringify({ error: 'request_too_large' }), {
+      status: 413,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
+  if (body.backfill_analysis === true) {
     const { data: pending, error: pendingError } = await db
       .from('law_updates')
       .select('id, law_name, jurisdiction, change_summary, raw_diff')

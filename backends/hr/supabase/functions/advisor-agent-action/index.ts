@@ -1,4 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readJsonObjectResultAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
@@ -449,6 +450,11 @@ async function execute(
   }
 }
 
+/* Hard outer transport bound for this endpoint's JSON envelope. Legitimate
+   fields are bounded by the endpoint's own validation; this is an
+   edge-memory ceiling, not input policy. */
+export const ADVISOR_AGENT_ACTION_REQUEST_LIMIT = 64 * 1024
+
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
@@ -456,12 +462,10 @@ const handler = async (req: Request) => {
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
   if (!supabaseUrl || !anonKey || !serviceRoleKey) return json({ error: 'server_config' }, 500)
-  let body: Row
-  try {
-    body = await req.json()
-  } catch {
-    return json({ error: 'bad_json' }, 400)
-  }
+  const read = await readJsonObjectResultAtMost(req, ADVISOR_AGENT_ACTION_REQUEST_LIMIT)
+  if (read.kind === 'too_large') return json({ error: 'request_too_large' }, 413)
+  if (read.kind === 'bad_json') return json({ error: 'bad_json' }, 400)
+  const body = read.value as Row
   const orgId = str(body.organization_id)
   const proposalId = str(body.proposal_id)
   const lang = str(body.lang) === 'fr' ? 'fr' : 'en'

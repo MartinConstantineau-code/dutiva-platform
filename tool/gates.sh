@@ -83,6 +83,7 @@ if $dart; then
   run python3 tool/invest_migration_contract_test.py
   run python3 tool/wellness_migration_contract_test.py
   run python3 tool/migration_contract_scanner_test.py
+  run python3 tool/request_envelope_contract_test.py
   run python3 tool/sentinel_migration_contract_test.py
   run python3 tool/ci_static_contracts_test.py
   run dart run tool/check_assistant.dart

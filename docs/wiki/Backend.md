@@ -83,7 +83,8 @@ Press kit upload is smaller than that. `sentinel-bot` reads at most 16 MiB,
 room for the worst UTF-8 encoding of an nmap report at its existing
 five-million-code-unit cap plus ids and small routing fields. `press-desk`
 and `ops-sweep` read at most 64 KiB for their action, ids and small routing
-fields. Oversize input is 413 `request_too_large`; these are edge-memory
+fields. `sentinel-probe` reads at most 64 KiB for one asset id and check
+kind. Oversize input is 413 `request_too_large`; these are edge-memory
 ceilings, not product input-size policies.
 
 ## Ops Helm execution recovery
@@ -538,6 +539,18 @@ precede any archive/export/delete migration.
 check: no new `invest_*`, `health_*` or `pr_*` table may be added to HR.
 
 ## HR/Careers candidate-agent contract and spend rail
+
+HR and Careers JSON endpoint envelopes have transport memory ceilings before
+parsing. `advisor-chat` reads at most 32 MiB, room for four image data URLs
+at their existing 7,000,000-character caps plus bounded document text and
+routing fields. Support tickets and staff replies read at most 128 KiB for
+their existing 20,000-character description/message caps; support analytics
+batches read at most 256 KiB for at most fifty small events. The other HR
+and Careers JSON endpoints read at most 64 KiB for ids, actions, checkout
+or integration choices, bounded operational text and small routing fields.
+Oversize input is 413 `request_too_large`; these are edge-memory ceilings,
+not product input-size policies. A regression contract forbids direct
+unbounded `req.json()` parsing across product edge functions.
 
 Every routed server-side OpenAI-compatible model completion goes through
 `_shared/modelUpstream.ts`. That upstream call refuses redirects before a

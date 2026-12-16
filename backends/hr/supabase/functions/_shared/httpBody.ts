@@ -1,0 +1,84 @@
+/* Bounded member-controlled request bodies. These are transport memory
+   ceilings, not product input-length policy. */
+
+export function declaredOver(headers: Headers, max: number): boolean {
+  const declared = headers.get('content-length')
+  return declared !== null && /^\d+$/.test(declared) && Number(declared) > max
+}
+
+export async function readStreamAtMost(
+  body: ReadableStream<Uint8Array> | null,
+  max: number,
+): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (!body) return new Uint8Array(new ArrayBuffer(0))
+  const reader = body.getReader()
+  const chunks: Uint8Array<ArrayBufferLike>[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > max) {
+      await reader.cancel().catch(() => {})
+      return null
+    }
+    chunks.push(value)
+  }
+  const out = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    out.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return out
+}
+
+export type JsonRead =
+  | { kind: 'ok'; value: unknown }
+  | { kind: 'too_large' }
+  | { kind: 'bad_json' }
+
+/** Reads one JSON value within `max` bytes, distinguishing only the outer
+    transport refusal. Endpoint validation still owns shape and field rules. */
+export async function readJsonAtMost(req: Request, max: number): Promise<JsonRead> {
+  if (declaredOver(req.headers, max)) return { kind: 'too_large' }
+  const bytes = await readStreamAtMost(req.body, max)
+  if (bytes === null) return { kind: 'too_large' }
+  try {
+    return { kind: 'ok', value: JSON.parse(new TextDecoder().decode(bytes)) }
+  } catch {
+    return { kind: 'bad_json' }
+  }
+}
+
+export type JsonObjectRead =
+  | { kind: 'ok'; value: Record<string, unknown> }
+  | { kind: 'too_large' }
+  | { kind: 'bad_json' }
+
+/** Reads one JSON object within `max` bytes while preserving the endpoint's
+    existing malformed-input branch. Non-object JSON is malformed input for
+    these object-envelope endpoints. */
+export async function readJsonObjectResultAtMost(
+  req: Request,
+  max: number,
+): Promise<JsonObjectRead> {
+  const read = await readJsonAtMost(req, max)
+  if (read.kind !== 'ok') return read
+  const value = read.value
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return { kind: 'bad_json' }
+  return { kind: 'ok', value: value as Record<string, unknown> }
+}
+
+/** The object endpoint pattern most functions use: malformed JSON and
+    non-objects take the existing empty-object validation path; null here
+    means only that the transport ceiling was crossed. */
+export async function readJsonObjectAtMost(
+  req: Request,
+  max: number,
+): Promise<Record<string, unknown> | null> {
+  const read = await readJsonObjectResultAtMost(req, max)
+  if (read.kind === 'too_large') return null
+  if (read.kind !== 'ok') return {}
+  return read.value
+}

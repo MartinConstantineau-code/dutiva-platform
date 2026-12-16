@@ -436,6 +436,7 @@ backend-static-contracts:
   - python3 tool/invest_migration_contract_test.py
   - python3 tool/wellness_migration_contract_test.py
   - python3 tool/migration_contract_scanner_test.py
+  - python3 tool/request_envelope_contract_test.py
   - python3 tool/sentinel_migration_contract_test.py
   - python3 tool/ci_static_contracts_test.py
 
