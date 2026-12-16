@@ -127,6 +127,7 @@ import {
 import { snapKey, type StrategyRule } from "../../../src/data/types.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { GENAI_OFF } from "../../../src/data/genai.ts";
+import { readJsonObjectAtMost } from "../_shared/httpBody.ts";
 
 const ROUTE_CHAT = "invest_ai";
 const ROUTE_VISION = "invest_ai_vision";
@@ -148,6 +149,12 @@ const MODEL_ACTIONS = new Set([
 /* The edge function's wall clock — 150 s on Supabase's free plan, 400 s
    on paid. Every model call and the draft batch finish inside it. */
 const EDGE_WALL_MS = Number(Deno.env.get("EDGE_WALL_MS") ?? "") || 150_000;
+
+/** Hard outer transport bound for one Tally request envelope. The useful
+    payload is at most one attachment whose existing base64 cap is
+    6,000,000 characters plus bounded text and small routing fields; this
+    is an edge-memory ceiling, not a message-length policy. */
+export const INVEST_AI_REQUEST_LIMIT = 8 * 1024 * 1024;
 
 /* Burst and daily ceilings on model calls, per holder, across routes. */
 const USAGE_BURST_PER_MIN = 8;
@@ -3251,7 +3258,8 @@ export async function investAiHandler(req: Request, client?: SupabaseClient): Pr
   if (req.method === "OPTIONS") return corsPreflight();
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   const sb = client ?? serviceClient();
-  const body = await req.json().catch(() => ({}));
+  const body = await readJsonObjectAtMost(req, INVEST_AI_REQUEST_LIMIT);
+  if (body === null) return json({ error: "request_too_large" }, 413);
   const preaction = String(body.action ?? "chat");
   if (
     preaction === "weekly-ideas" &&

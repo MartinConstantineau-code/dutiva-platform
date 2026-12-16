@@ -177,12 +177,14 @@ those items.
 - **Member-controlled envelopes are bounded before parsing.** In
   Wellness, `mira-chat` reads at most 16 MiB of JSON before authorization
   or turn work, using the declared numeric length when present and a
-  streaming counter otherwise. That is an edge-memory transport ceiling,
-  not a message-length policy: it still leaves room for three member
+  streaming counter otherwise; it still leaves room for three member
   images just under their existing 4,000,000-character data-URL cap plus
-  the bounded text, context and routing fields. Oversize input is 413
-  `request_too_large`; malformed or non-object JSON stays on the
-  endpoint's ordinary validation path.
+  bounded text, context and routing fields. In Invest, `invest-ai` reads
+  at most 8 MiB, leaving room for one attachment at its existing
+  6,000,000-character base64 cap plus bounded text and routing fields.
+  These are edge-memory transport ceilings, not message-length policies.
+  Oversize input is 413 `request_too_large`; malformed or non-object JSON
+  stays on the endpoint's ordinary validation path.
 - **Providers are data.** Each is an OpenAI-compatible row (`endpoint`,
   `model`, `api_key_env`, `enabled`, `kind`) in the product's provider
   chain tables. OpenRouter is the first cloud provider, staged and
