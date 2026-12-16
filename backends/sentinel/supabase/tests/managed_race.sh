@@ -413,8 +413,10 @@ fi
 renewal_outcomes=$(cat "$tmp"/renewal-{1,2,3,4,5,6,7,8} 2>/dev/null | grep -c '"renewal"' || true)
 renewal_unique=$(cat "$tmp"/renewal-{1,2,3,4,5,6,7,8} 2>/dev/null | sort -u | grep -c '"renewal"' || true)
 renewal_rows=$(psql -qAtc "select count(*) from public.sentinel_managed_enrollment_renewals where organization_id='$org' and enrollment_id='$enrollment' and id='$renewal_id'")
-if [ "$renewal_outcomes" != "8" ] || [ "$renewal_unique" != "1" ] || [ "$renewal_rows" != "1" ]; then
-  echo "managed renewal race failed: $renewal_outcomes outcomes, $renewal_unique unique, $renewal_rows rows" >&2
+renewal_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='renew_enrollment' and outcome='renewed' and detail->>'target_renewal_id'='$renewal_id'")
+renewal_retry_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='renew_enrollment' and outcome='already_renewed' and detail->>'target_renewal_id'='$renewal_id'")
+if [ "$renewal_outcomes" != "8" ] || [ "$renewal_unique" != "1" ] || [ "$renewal_rows" != "1" ] || [ "$renewal_audit" != "1" ] || [ "$renewal_retry_audit" != "7" ]; then
+  echo "managed renewal race failed: $renewal_outcomes outcomes, $renewal_unique unique, $renewal_rows rows, audits $renewal_audit/$renewal_retry_audit" >&2
   exit 1
 fi
 

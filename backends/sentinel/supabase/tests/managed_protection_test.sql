@@ -2246,6 +2246,29 @@ select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_event
   where organization_id=:'maple' and action='consume_invitation'
     and detail->>'target_invitation_id'=:'audit_atomic_existing_invitation'), 0,
   'an audit-writer failure leaves no partial consumption audit row');
+select expires_at as audit_atomic_enrollment_expiry
+  from public.sentinel_managed_enrollments where id=:'managed_enrollment' \gset
+select pg_catalog.date_trunc('second',clock_timestamp()) as audit_atomic_renewal_issued,
+  pg_catalog.date_trunc('second',clock_timestamp())+interval '240 seconds' as audit_atomic_renewal_expires \gset
+set role sentinel_enrollment_verifier;
+select pg_temp.eq(pg_temp.refused(format(
+  'select public.sentinel_managed_renew_enrollment(%L,%L,%L,''00000000-0000-0000-0000-000000000703'',%L,repeat(''ab'',32),repeat(''ac'',64),%L,%L)',
+  :'maple', :'host', :'managed_enrollment', :'renewal_device_key_fingerprint',
+  :'audit_atomic_renewal_issued', :'audit_atomic_renewal_expires'),
+  'managed audit events are immutable'), 'refused',
+  'an audit-writer failure refuses enrollment renewal');
+reset role;
+select pg_temp.as_user('');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_enrollment_renewals
+  where organization_id=:'maple' and id='00000000-0000-0000-0000-000000000703'), 0,
+  'an audit-writer failure rolls back enrollment-renewal evidence');
+select pg_temp.eq((select expires_at from public.sentinel_managed_enrollments
+  where id=:'managed_enrollment'), :'audit_atomic_enrollment_expiry'::timestamptz,
+  'an audit-writer failure rolls back enrollment lifetime extension');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='renew_enrollment'
+    and detail->>'target_renewal_id'='00000000-0000-0000-0000-000000000703'), 0,
+  'an audit-writer failure leaves no partial renewal audit row');
 drop trigger sentinel_managed_audit_events_test_block on public.sentinel_managed_audit_events;
 set role sentinel_dispatcher;
 select pg_temp.eq(public.sentinel_managed_begin_dispatch(:'maple',:'audit_atomic_command'),
@@ -2340,6 +2363,81 @@ select pg_temp.eq(public.sentinel_managed_renew_enrollment(:'maple',:'host',:'ma
   :'renewal_device_key_fingerprint',
   repeat('4',64),repeat('5',128),:'renewal_issued_at'::timestamptz,:'renewal_expires_at'::timestamptz),
   null::jsonb, 'a withdrawn enrollment cannot renew again');
+
+reset role;
+select pg_temp.as_user('');
+
+-- Renewal recording is protected machine evidence. Signature bytes remain in
+-- the immutable proof row but are not duplicated into audit detail.
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='renew_enrollment' and outcome='renewed'), 2,
+  'every first enrollment renewal is audited once');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='renew_enrollment' and outcome='already_renewed'), 3,
+  'every exact enrollment-renewal retry is audited as already renewed');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='renew_enrollment' and outcome='refused'), 6,
+  'every refused enrollment renewal is audited');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='renew_enrollment'
+    and actor_role='sentinel_enrollment_verifier'), 11,
+  'enrollment-renewal audit rows name only the narrow verifier boundary');
+select pg_temp.eq((select string_agg(outcome,'>' order by sequence)
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='renew_enrollment'),
+  'refused>refused>refused>renewed>already_renewed>refused>renewed>already_renewed>refused>already_renewed>refused',
+  'enrollment-renewal audit outcomes preserve exact order');
+select pg_temp.eq((select detail->>'target_enrollment_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='renew_enrollment' and outcome='renewed'
+    and detail->>'target_renewal_id'='00000000-0000-0000-0000-000000000301'), :'managed_enrollment',
+  'the enrollment-renewal audit names its target enrollment');
+select pg_temp.eq((select detail->>'evidence_renewal_id'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='renew_enrollment' and outcome='renewed'
+    and detail->>'target_renewal_id'='00000000-0000-0000-0000-000000000301'),
+  '00000000-0000-0000-0000-000000000301',
+  'the enrollment-renewal audit references its durable renewal');
+select pg_temp.eq((select detail->>'evidence_recorded_at'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='renew_enrollment' and outcome='renewed'
+    and detail->>'target_renewal_id'='00000000-0000-0000-0000-000000000301'),
+  (select recorded_at::text from public.sentinel_managed_enrollment_renewals
+   where organization_id=:'maple' and id='00000000-0000-0000-0000-000000000301'),
+  'the enrollment-renewal audit carries the exact recording timestamp');
+select pg_temp.eq((select detail->>'evidence_renewed_through'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='renew_enrollment' and outcome='already_renewed'
+    and detail->>'target_renewal_id'='00000000-0000-0000-0000-000000000301' order by sequence limit 1),
+  (select renewed_through::text from public.sentinel_managed_enrollment_renewals
+   where organization_id=:'maple' and id='00000000-0000-0000-0000-000000000301'),
+  'the exact renewal retry preserves the original renewed-through evidence');
+select pg_temp.eq((select detail->>'provided_device_key_fingerprint'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='renew_enrollment' and outcome='renewed'
+    and detail->>'target_renewal_id'='00000000-0000-0000-0000-000000000301'),
+  :'renewal_device_key_fingerprint',
+  'the enrollment-renewal audit carries the device-key fingerprint');
+select pg_temp.eq((select detail->>'renewal_digest'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='renew_enrollment' and outcome='renewed'
+    and detail->>'target_renewal_id'='00000000-0000-0000-0000-000000000301'), repeat('1',64),
+  'the enrollment-renewal audit carries the proof digest');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='renew_enrollment'
+    and (detail ? 'signature_hex' or detail ? 'old_signature_hex' or detail ? 'new_signature_hex')), 0,
+  'enrollment-renewal audit detail never duplicates signature bytes');
+select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='renew_enrollment' and outcome='refused'
+    and detail ? 'evidence_renewal_id'), 0,
+  'refused enrollment renewals do not invent renewal evidence');
+select pg_temp.eq((select detail->>'evidence_renewed_through'
+  from public.sentinel_managed_audit_events
+  where organization_id=:'maple' and action='renew_enrollment' and outcome='renewed'
+    and detail->>'target_renewal_id'='00000000-0000-0000-0000-000000000304'),
+  :'protected_renewal_expiry',
+  'the no-shortening renewal audit preserves the longer existing lifetime');
+set role sentinel_enrollment_verifier;
 select pg_temp.eq(public.sentinel_managed_rotate_enrollment_key(:'maple',:'host',:'managed_enrollment',
   :'rotation_invitation','00000000-0000-0000-0000-000000000501',
   :'rotation_old_key_fingerprint',:'rotation_new_key_fingerprint',repeat('a',64),repeat('b',64),
@@ -2358,7 +2456,7 @@ select pg_temp.eq((select withdrawn_at is not null and withdrawn_by=:'ada'
 -- The rows prove only which database boundary outcomes were recorded; they do
 -- not prove network dispatch or execution.
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 191,
+  where organization_id=:'maple'), 202,
   'every dispatcher, grant-administration and plan-administration outcome in the regression is audited once');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
   where organization_id=:'maple' and action='issue_grant' and outcome='issued'), 1,
@@ -3035,7 +3133,7 @@ select pg_temp.eq(pg_catalog.jsonb_array_length((:'audit_empty_page')::jsonb->'r
 select pg_temp.eq((:'audit_empty_page')::jsonb->>'has_more', 'false',
   'an audit export beyond the chain is complete');
 select pg_temp.eq((select count(*)::int from public.sentinel_managed_audit_events
-  where organization_id=:'maple'), 191,
+  where organization_id=:'maple'), 202,
   'audit export does not append or remove evidence');
 
 -- Audit evidence is intentionally independent of estate cascade deletion. The

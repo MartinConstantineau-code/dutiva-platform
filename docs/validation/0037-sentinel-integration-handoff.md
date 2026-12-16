@@ -1148,8 +1148,35 @@ validation passed wrong-secret refusal, first consumption, exact retry, narrow
 verifier attribution, exact evidence and secret/digest/public-key/auth-user
 non-disclosure.
 
-Still absent is audit coverage for enrollment renewal, key rotation,
-enrollment withdrawal and erasure-triggering authority changes.
+### 2026-12-16 enrollment-renewal audit prerequisite
+
+The pre-fix probe reproduced `renewal_audit_rows: 0` while three immutable
+renewal rows existed. Enrollment lifetime maintenance was therefore invisible
+to protected evidence.
+
+Migration 0052 instruments the narrow enrollment-verifier renewal boundary.
+It records `renewed`, `already_renewed` or `refused` atomically with the
+database decision. Details carry target organization/asset/enrollment/renewal
+references, the device-key fingerprint, renewal digest, proof timing, exact
+recording time and renewed-through evidence. Signature bytes are not duplicated
+into audit detail. The rows remain inert database evidence only: they do not
+prove that the verifier validated device possession correctly, and they do not
+prove dispatch, execution, device stop/rollback, data access or production
+connectivity. Exact reconciliation remains evidence reconciliation even after
+proof expiry or enrollment withdrawal; it does not create fresh authority.
+
+Fresh disposable PostgreSQL 18 validation passed exact Maple counts (2
+`renewed`, 3 `already_renewed`, 6 `refused`), exact outcome order, narrow
+verifier attribution, exact recording/renewed-through evidence, digest and
+key-fingerprint evidence, signature non-duplication, refusal evidence
+boundaries, no-shortening behavior and forced audit-writer rollback. The exact
+renewal race serializes eight identical calls into one immutable renewal row,
+one `renewed` row and seven `already_renewed` rows. Live disposable
+PostgreSQL 18 + PostgREST 14.1 validation passed first renewal, exact retry,
+narrow verifier attribution, exact evidence and signature non-disclosure.
+
+Still absent is audit coverage for enrollment-key rotation, enrollment
+withdrawal and erasure-triggering authority changes.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -1231,7 +1258,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0051; no separate candidate SQL copy remains the source of truth. The
+0015–0052; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
