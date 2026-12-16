@@ -358,6 +358,25 @@ backend-scratch-sql:
       *) exit 1 ;;
     esac
 
+# Backend static contracts are seconds-long Python checks, so they must not
+# wait for the optional local gates runner. They pin the reviewed deployment
+# authentication boundary and migration-runner transaction ownership on every
+# branch and merge-request pipeline.
+backend-static-contracts:
+  rules: *branch-or-merge-request
+  stage: test
+  image: python:3.13.5
+  script:
+  - python3 tool/backend_edge_config_test.py
+  - python3 tool/sentinel_config_test.py
+  - python3 tool/press_ops_migration_contract_test.py
+  - python3 tool/hr_migration_contract_test.py
+  - python3 tool/invest_migration_contract_test.py
+  - python3 tool/wellness_migration_contract_test.py
+  - python3 tool/migration_contract_scanner_test.py
+  - python3 tool/sentinel_migration_contract_test.py
+  - python3 tool/ci_static_contracts_test.py
+
 # These three products and the Press newsroom have source-owned Deno tasks
 # and lockfiles. Tests run without real service credentials or network
 # permissions. HR, Invest and Wellness use their explicit lock/import surfaces

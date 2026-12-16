@@ -46,7 +46,11 @@ changes. Every product backend ledger (Press, Ops, HR, Invest, Wellness and
 Sentinel) is covered by migration-contract regressions.
 The contract also rejects statements that cannot run inside the runner's
 transaction, such as concurrent indexes, `VACUUM` and database-level role or
-system operations.
+system operations. These static deployment-auth and migration contracts run in
+`tool/gates.sh` and in the shared-runner `backend-static-contracts` branch and
+merge-request job; `tool/ci_static_contracts_test.py` pins that executable
+coverage. The job does not prove a pipeline ran: GitLab runner quota and the
+optional local gates runner remain separate release-readiness evidence gaps.
 
 Each product's people live only in its own project. There is no shared
 account, and nothing queries, replicates or keys across projects

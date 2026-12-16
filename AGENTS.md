@@ -174,6 +174,7 @@ python3 tool/invest_migration_contract_test.py   # Invest migration runner trans
 python3 tool/wellness_migration_contract_test.py   # Wellness migration runner transaction boundary
 python3 tool/migration_contract_scanner_test.py   # SQL-aware migration contract scanning
 python3 tool/sentinel_migration_contract_test.py   # Sentinel migration runner transaction boundary
+python3 tool/ci_static_contracts_test.py   # backend static contracts are executable local and shared-runner merge gates
 dart run tool/check_assistant.dart
 dart run tool/gen_tokens.dart --check
 dart run tool/gen_mira.dart --check   # Mira's generated art (packages/dutiva_mira)
