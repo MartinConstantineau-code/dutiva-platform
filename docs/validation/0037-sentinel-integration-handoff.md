@@ -868,9 +868,9 @@ Live disposable PostgreSQL 18 + PostgREST 14.1 validation passed an
 ordinary-member refusal, owner creation, exact outcome order/evidence detail
 and independent exported-row hash recomputation.
 
-This is mutation evidence, not exact retry reconciliation: plan creation still
-has no client-supplied idempotency identity. That residual remains open and
-must not be hidden by the audit row.
+At that point this was mutation evidence, not exact retry reconciliation.
+Migration 0044 closes that residual below; the audit row alone must not be
+read as idempotency evidence.
 
 ### 2026-12-16 plan approval audit prerequisite
 
@@ -901,11 +901,41 @@ withdrawal, withdrawal retry, exact audit outcome order and independent
 exported-row hash recomputation. The post-fix probe reconciles the exact
 approval retry (`exact_approval_retry_reconciled: true`).
 
+### 2026-12-16 exact managed plan retry reconciliation
+
+Two concrete retry defects were then reproduced before correction. Two
+identical plan-creation calls with the same digest and expiry committed two
+plan rows (`exact_create_retry_reconciled: false`, `exact_create_rows: 2`).
+An exact approval retry also returned null after the original approval had
+been withdrawn (`post_withdraw_exact_retry_reconciled: false`), even though
+retrying the already committed write creates no new authority.
+
+Migration 0044 enforces one immutable plan for the same tenant grant, actor,
+canonical parameter digest and expiry. Exact create retries reconcile that
+plan and audit `already_created`; concurrent exact retries use the unique key
+rather than time-of-check state. Exact approval reconciliation now happens
+before current expiry/revocation/withdrawal authority checks and audits
+`already_approved`. This is evidence reconciliation, not fresh authority:
+review reservation, command admission, dispatch and execution checks still
+enforce current withdrawal, revocation, expiry, cancellation and emergency
+state independently. If legacy duplicate exact plans ever exist, index
+creation fails the migration closed for review rather than silently choosing
+one.
+
+Fresh disposable PostgreSQL 18 validation passed serial exact create/approval
+retries, post-withdrawal approval reconciliation, no duplicate rows,
+preservation of a distinct operation when its expiry differs, exact audit
+outcomes/evidence references and the complete race. The race now runs
+four concurrent identical plan-creation calls and reconciles one UUID with
+one `created` and three `already_created` audit rows. Live disposable
+PostgreSQL 18 + PostgREST 14.1 validation passed exact create retry,
+post-withdrawal approval retry and independent export/hash verification. The
+post-fix probes reconcile both retries (`exact_create_retry_reconciled:
+true`, `exact_create_rows: 1`, `post_withdraw_exact_retry_reconciled: true`).
+
 Still absent is audit coverage for review reservation, enrollment lifecycle
 actions, emergency pause, command admission, receipt and cancellation, and
-erasure-triggering authority changes. Plan creation still has no
-client-supplied idempotency identity, separate from the exact natural-key
-approval retry fixed here.
+erasure-triggering authority changes.
 
 Before implementation, the migrated Sentinel database had no command-admission
 function or command/receipt tables (`f|f|f` in the pre-fix probe). After the
@@ -987,7 +1017,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0043; no separate candidate SQL copy remains the source of truth. The
+0015–0044; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database

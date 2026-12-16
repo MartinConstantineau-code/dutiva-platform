@@ -73,7 +73,26 @@ firewall_payload_hex() {
 # database: six independent sessions race, exactly one reservation may exist.
 plan_payload=$(firewall_payload_hex 45001)
 plan_digest=$(payload_digest "$plan_payload")
-plan=$(psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_create_plan('$org','$asset','$enrollment','$grant','$plan_payload','$plan_digest',now()+interval '20 minutes')::text,'')" | tail -1)
+plan_expiry=$(psql -qAtc "select now()+interval '20 minutes'")
+for i in 1 2 3 4; do
+  psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_create_plan('$org','$asset','$enrollment','$grant','$plan_payload','$plan_digest','$plan_expiry')::text,'')" \
+    | tail -1 >"$tmp/plan-create-$i" 2>"$tmp/plan-create-$i.err" &
+done
+wait
+if grep -h . "$tmp"/plan-create-{1,2,3,4}.err >/dev/null 2>&1; then
+  echo "managed plan-creation race produced PostgreSQL errors" >&2
+  cat "$tmp"/plan-create-{1,2,3,4}.err >&2
+  exit 1
+fi
+plan=$(cat "$tmp/plan-create-1")
+plan_successes=$(cat "$tmp"/plan-create-{1,2,3,4} 2>/dev/null | grep -Ec '^[0-9a-f-]{36}$' || true)
+plan_unique=$(cat "$tmp"/plan-create-{1,2,3,4} 2>/dev/null | sort -u | grep -Ec '^[0-9a-f-]{36}$' || true)
+created_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='create_plan' and outcome='created' and detail->>'target_plan_id'='$plan'")
+already_created_audit=$(psql -qAtc "select count(*) from public.sentinel_managed_audit_events where organization_id='$org' and action='create_plan' and outcome='already_created' and detail->>'target_plan_id'='$plan'")
+if [ "$plan_successes" != "4" ] || [ "$plan_unique" != "1" ] || [ "$created_audit" != "1" ] || [ "$already_created_audit" != "3" ]; then
+  echo "managed plan-creation race failed: $plan_successes successes, $plan_unique unique, $created_audit created audits, $already_created_audit retry audits" >&2
+  exit 1
+fi
 approval_expiry=$(psql -qAtc "select now()+interval '10 minutes'")
 for i in 1 2 3 4; do
   psql -qAt -c "set role authenticated; select set_config('request.jwt.claim.sub','$owner',false); select coalesce(public.sentinel_managed_approve_plan('$org','$plan','$plan_digest','$approval_expiry')::text,'')" \
