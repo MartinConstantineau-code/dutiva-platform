@@ -171,6 +171,8 @@ python3 tool/sentinel_config_test.py   # Sentinel managed/probe in-band deployme
 python3 tool/press_ops_migration_contract_test.py   # Press/Ops migration runner transaction boundary
 python3 tool/hr_migration_contract_test.py   # HR migration runner transaction boundary
 python3 tool/invest_migration_contract_test.py   # Invest migration runner transaction boundary
+python3 tool/wellness_migration_contract_test.py   # Wellness migration runner transaction boundary
+python3 tool/migration_contract_scanner_test.py   # SQL-aware migration contract scanning
 python3 tool/sentinel_migration_contract_test.py   # Sentinel migration runner transaction boundary
 dart run tool/check_assistant.dart
 dart run tool/gen_tokens.dart --check

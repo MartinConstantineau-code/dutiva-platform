@@ -1,7 +1,6 @@
 -- Durable operation receipts for Wellness erasure retries after lost
 -- responses. The operation row commits in the same transaction as the auth
 -- deletion, so a retry can tell post-commit recovery from a pre-commit failure.
-begin;
 
 drop function if exists public.erase_member(uuid);
 
@@ -295,5 +294,3 @@ grant execute on function public.erase_member(uuid, uuid) to service_role;
 
 comment on function public.erase_member(uuid, uuid) is
   'Atomic Wellness erasure with an operation receipt: lock member tables, purge rows, delete the auth user and verify no member-keyed rows remain in one transaction.';
-
-commit;

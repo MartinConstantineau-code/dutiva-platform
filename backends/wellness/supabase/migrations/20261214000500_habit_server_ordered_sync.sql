@@ -2,7 +2,6 @@
 -- delete-like archive ordering without making an archive a content tombstone;
 -- ticks are naturally re-tickable, so their ordering comes from durable
 -- operation receipts rather than permanent tombstones.
-begin;
 
 -- ---------- shared receipt ledger widened to composite row keys -------------
 alter table public.portal_member_sync_operations
@@ -243,5 +242,3 @@ comment on function public.portal_habit_sync_write(uuid, uuid, text, text, integ
   'Atomic idempotent server-ordered habit upsert admission; archived habits cannot be silently reopened.';
 comment on function public.portal_habit_tick_write(uuid, uuid, date, boolean) is
   'Atomic idempotent server-ordered habit tick/untick admission; a later tick intentionally remains possible after an untick.';
-
-commit;

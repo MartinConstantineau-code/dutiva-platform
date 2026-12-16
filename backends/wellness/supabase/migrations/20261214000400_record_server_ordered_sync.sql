@@ -1,7 +1,6 @@
 -- Server-ordered, idempotent health-record admission. This also generalizes
 -- the journal operation receipt ledger and row-admission triggers instead of
 -- multiplying one metadata table and three trigger bodies per collection.
-begin;
 
 -- ---------- shared server-order machinery ---------------------------------
 create or replace function public.portal_member_row_sync_stamp()
@@ -604,5 +603,3 @@ grant execute on function public.erase_member(uuid, uuid) to service_role;
 
 comment on function public.erase_member(uuid, uuid) is
   'Atomic Wellness erasure with an operation receipt: lock member tables, purge rows and sync metadata, delete the auth user and verify no member-keyed rows remain in one transaction.';
-
-commit;

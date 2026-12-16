@@ -2,7 +2,6 @@
 -- independent client queues, so each operation carries its own durable
 -- identity. A mode-only row is deleted when the mode is cleared; no other
 -- member hard delete is part of the product.
-begin;
 
 alter table public.portal_member_sync_operations
   drop constraint if exists portal_member_sync_operations_coll_check;
@@ -222,5 +221,3 @@ comment on function public.portal_checkin_sync_write(uuid, date, integer, intege
   'Atomic idempotent server-ordered check-in content admission; the day mode is preserved.';
 comment on function public.portal_checkin_mode_write(uuid, date, text) is
   'Atomic idempotent server-ordered day-mode admission; clearing a mode-only day removes its otherwise empty row.';
-
-commit;

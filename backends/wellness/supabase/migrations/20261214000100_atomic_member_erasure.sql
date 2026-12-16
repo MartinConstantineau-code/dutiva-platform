@@ -6,7 +6,6 @@
 -- half-erased. The auth delete now commits in the same transaction, member
 -- tables are locked first, schema drift fails closed, and storage gets a
 -- minimal durable cleanup receipt because object bytes are outside SQL.
-begin;
 
 create table if not exists public.portal_erasure_cleanups (
   erased_user_id uuid primary key,
@@ -293,5 +292,3 @@ grant execute on function public.erase_member(uuid) to service_role;
 
 comment on function public.erase_member(uuid) is
   'Atomic Wellness erasure: lock member tables, purge rows, delete the auth user and verify no member-keyed rows remain in one transaction.';
-
-commit;

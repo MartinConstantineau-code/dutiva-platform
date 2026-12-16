@@ -2,7 +2,6 @@
 -- server: its tombstone blocks later upserts, while a retry of an admission
 -- that committed before the delete replays only its durable receipt. This
 -- closes the lost-response resurrection race without trusting device clocks.
-begin;
 
 create sequence if not exists public.portal_sync_revision_seq;
 
@@ -494,5 +493,3 @@ grant execute on function public.erase_member(uuid, uuid) to service_role;
 
 comment on function public.erase_member(uuid, uuid) is
   'Atomic Wellness erasure with an operation receipt: lock member tables, purge rows and sync metadata, delete the auth user and verify no member-keyed rows remain in one transaction.';
-
-commit;

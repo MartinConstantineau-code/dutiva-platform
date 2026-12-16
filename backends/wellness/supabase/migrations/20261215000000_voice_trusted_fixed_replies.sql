@@ -3,7 +3,6 @@
 -- model text while still allowing those fixed answers to carry speech
 -- authority.
 
-begin;
 
 create or replace function public.portal_voice_record_trusted_text(
   p_user_id uuid,
@@ -49,5 +48,3 @@ begin
   return v_id;
 end;
 $$;
-
-commit;
