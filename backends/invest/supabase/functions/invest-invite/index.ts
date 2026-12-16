@@ -5,6 +5,7 @@
  * be used to learn who has asked.
  */
 import { corsPreflight, json, serviceClient } from "../_shared/db.ts";
+import { readTextAtMost } from "../_shared/httpBody.ts";
 import {
   clientIp,
   hashSource,
@@ -14,11 +15,18 @@ import {
   parseInvite,
 } from "../_shared/invite.ts";
 
+/* Hard outer transport bound derived from the existing 4,000-UTF-16-unit
+   invite-body product cap. Valid text needs no more than three UTF-8 bytes
+   per unit, and 16 KiB leaves margin; this is an edge-memory ceiling, not a
+   new invite policy. */
+export const INVEST_INVITE_REQUEST_LIMIT = 16 * 1024;
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return corsPreflight();
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
-  const text = await req.text().catch(() => "");
+  const text = await readTextAtMost(req, INVEST_INVITE_REQUEST_LIMIT).catch(() => "");
+  if (text === null) return json({ error: "request_too_large" }, 413);
   if (text.length > INVITE_MAX_BODY_CHARS) return json({ error: "invite_invalid" }, 400);
   let body: unknown = null;
   try {

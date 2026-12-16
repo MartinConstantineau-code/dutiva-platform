@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert";
-import { readJsonAtMost, readJsonObjectAtMost } from "./httpBody.ts";
+import { readJsonAtMost, readJsonObjectAtMost, readTextAtMost } from "./httpBody.ts";
 
 function request(body: string, headers: Record<string, string> = {}): Request {
   return new Request("https://functions.example/hr", {
@@ -38,4 +38,18 @@ Deno.test("non-object JSON uses the ordinary empty-object validation path", asyn
   for (const body of ["null", "[]", "true", '"text"']) {
     assertEquals(await readJsonObjectAtMost(request(body), 64), {});
   }
+});
+
+Deno.test("a declared over-limit raw text body is refused before reading", async () => {
+  assertEquals(await readTextAtMost(request("x", { "content-length": "65" }), 64), null);
+});
+
+Deno.test("a false small length cannot stream raw text past the ceiling", async () => {
+  assertEquals(await readTextAtMost(request("x".repeat(65), { "content-length": "4" }), 64), null);
+});
+
+Deno.test("exact-ceiling raw text keeps its bytes for signature verification", async () => {
+  const body = "é".repeat(32); // 64 UTF-8 bytes, decoded as 32 text characters.
+  assertEquals(new TextEncoder().encode(body).length, 64);
+  assertEquals(await readTextAtMost(request(body), 64), body);
 });

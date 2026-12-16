@@ -1,4 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
+import { readTextAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { extractEmailKey } from './addressKey.ts'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
@@ -114,6 +115,10 @@ function truncate(value: string | null, max: number): string | null {
   return value.length > max ? value.slice(0, max) : value
 }
 
+/* Hard outer transport bound for inbound email metadata. This is an edge-memory
+   ceiling, not input policy. */
+export const INBOUND_EMAIL_REQUEST_LIMIT = 1024 * 1024
+
 const handler = async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(req) })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405)
@@ -127,7 +132,8 @@ const handler = async (req: Request) => {
     Deno.env.get('RESEND_INBOUND_WEBHOOK_SECRET') ?? Deno.env.get('RESEND_WEBHOOK_SECRET')
   if (!secret) return json({ error: 'Webhook signing secret is not configured.' }, 503)
 
-  const raw = await req.text()
+  const raw = await readTextAtMost(req, INBOUND_EMAIL_REQUEST_LIMIT)
+  if (raw === null) return json({ error: 'request_too_large' }, 413)
   const signed = await verifySvix(
     secret,
     {

@@ -363,7 +363,9 @@ JSON envelopes have transport memory ceilings before parsing: `invest-ai`
 reads at most 8 MiB (room for one attachment at its existing
 6,000,000-character base64 cap plus bounded text/routing fields), while
 `invest-bot` reads at most 256 KiB for its ids, exact decimal text, dates,
-notes and small rule/symbol arrays. Oversize input is 413
+notes and small rule/symbol arrays. The public `invest-invite` raw text
+envelope reads at most 16 KiB, a conservative byte ceiling derived from its
+existing 4,000-UTF-16-unit product cap. Oversize input is 413
 `request_too_large`; these are not message-length product policies.
 
 | Call | Endpoint | Body or query |
@@ -549,8 +551,18 @@ batches read at most 256 KiB for at most fifty small events. The other HR
 and Careers JSON endpoints read at most 64 KiB for ids, actions, checkout
 or integration choices, bounded operational text and small routing fields.
 Oversize input is 413 `request_too_large`; these are edge-memory ceilings,
-not product input-size policies. A regression contract forbids direct
-unbounded `req.json()` parsing across product edge functions.
+not product input-size policies.
+
+Raw-text webhook envelopes have the same outer memory boundary before
+signature verification or storage. Stripe event objects, inbound-email
+metadata and integration event payloads read at most 1 MiB; Resend delivery
+event metadata reads at most 256 KiB. The caps are deliberately above the
+small signed event envelopes these endpoints are meant to accept; inbound
+email content itself is fetched separately and remains separately truncated.
+`report-error` already reads its public telemetry envelope through a 64 KiB
+cancelling stream. A regression contract forbids direct unbounded
+`req.json()`, `req.text()`, `req.arrayBuffer()`, `req.blob()` or
+`req.formData()` parsing across product edge functions.
 
 Every routed server-side OpenAI-compatible model completion goes through
 `_shared/modelUpstream.ts`. That upstream call refuses redirects before a

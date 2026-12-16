@@ -33,6 +33,15 @@ export async function readStreamAtMost(
   return out;
 }
 
+/** Reads one text body within `max` bytes. Null means only that the outer
+    transport ceiling was crossed. */
+export async function readTextAtMost(req: Request, max: number): Promise<string | null> {
+  if (declaredOver(req.headers, max)) return null;
+  const bytes = await readStreamAtMost(req.body, max);
+  if (bytes === null) return null;
+  return new TextDecoder().decode(bytes);
+}
+
 /** Reads one expected JSON object within `max` bytes. Null means over the
     transport ceiling; malformed JSON or a non-object keeps the endpoint's
     existing empty-object validation path rather than throwing at access. */
