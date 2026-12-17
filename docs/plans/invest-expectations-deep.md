@@ -1,6 +1,6 @@
 # Plan: deep Invest expectation engine
 
-**Status:** active canonical research plan (2026-12-16). Input expansion, the first reverse-implied shadow model, the bank residual-income shadow model, conservative business-shape exclusions, citation-checked deterministic evidence atoms, versioned research snapshots, a shadow outcome harness, and narrow SEC/cross-listed-SEC/GlobeNewswire official-guidance extraction slices are implemented for internal research review only. The shallow first-pass heuristic in [the port plan](invest-expectations.md) remains the only active expectation assessment in call gates; the shadow model, snapshots, outcomes and guidance atoms have no call effect.
+**Status:** active canonical research plan (2026-12-16). Input expansion, the first reverse-implied shadow model, the bank residual-income shadow model, the first deep-gap evidence-range shadow, conservative business-shape exclusions, citation-checked deterministic evidence atoms, versioned research snapshots, a shadow outcome harness, and narrow SEC/cross-listed-SEC/GlobeNewswire official-guidance extraction slices are implemented for internal research review only. The shallow first-pass heuristic in [the port plan](invest-expectations.md) remains the only active expectation assessment in call gates; the shadow model, snapshots, outcomes and guidance atoms have no call effect.
 
 This canonical implementation stores shared market/research rows only. Guidance extraction currently covers US-reporting companies through official SEC EDGAR 8-K exhibits, verified cross-listed Canadian companies through SEC EDGAR 8-K/6-K exhibits, and other Canadian-listed companies through bounded GlobeNewswire release lookup. Canadian rows require exact ticker metadata or SEC filer identity plus an issuer-name match, a recent dated release/filing, and explicit numeric operating guidance; otherwise no row exists. Extraction is model-proposed but deterministically citation/shape/excerpt validated before use. Public document rows are also persisted in `invest_guidance_documents` with source, extractor version, canonical URL, publication time and excerpt as first-write-wins internal citation evidence; they contain no holder-private fact.
 
@@ -146,6 +146,8 @@ otherwise        → balanced
 
 The margin is a starting calibration prior. It is not a significance test. Low confidence never becomes high conviction by widening or narrowing this formula.
 
+Implemented `deep_gap_shadow_v1` is the first deliberately narrow version of that comparison. It uses only three dated revenue-growth inputs when present: next-year consensus revenue growth, trailing twelve-month revenue growth, and the latest positive-to-positive annual revenue growth. It takes their median as the base, widens the range by the larger of five percentage points or half the input spread, clamps the range inside the same −80% to +150% annual envelope, and compares the base with `reverse_implied_shadow_v1` only when that model is `cash_generative` for an operating company. The conversion assumptions are explicit and visible: revenue growth is a proxy for owner-cash-flow growth, current margins and cash conversion are assumed stable, and one-year evidence is extrapolated over five years. EPS, margin, cash conversion, guidance-divergence atoms, and prose never enter the numeric range as substitutes. Confidence is always low because this is not direct owner-cash-flow evidence and the conversion is uncalibrated. Missing revenue-growth evidence is `insufficient_evidence`; unsupported or unknown reverse-implied models fail closed in the same direction. The output is research-only and never a verdict, probability, target, or call input.
+
 The engine must also report the largest contradiction, not only the net result. Example: strong backlog may support revenue while falling cash conversion contradicts owner-cash-flow growth. A single net score must not hide that conflict.
 
 ## Confidence
@@ -222,7 +224,7 @@ The model may not:
 
 ## Product integration
 
-1. **Research cards** show what the price appears to require and the cited evidence inputs gathered so far; the evidence range and largest contradiction remain later work.
+1. **Research cards** show what the price appears to require, the first low-confidence evidence range, and the cited evidence inputs gathered so far; the largest contradiction remains later work.
 2. **Thesis review** links the evidence atoms back to drivers and falsification criteria. A thesis that cannot name evidence capable of beating the implied requirement is incomplete, not automatically false.
 3. **Internal calls** begin in shadow mode: deep results are stored and shown but do not change stance. After calibration, only high-confidence fragile gaps may tighten or block fresh entries. Favorable gaps still never force a buy.
 4. **External tier** receives educational wording only, never a posture that reads as personalized advice.
@@ -261,8 +263,9 @@ The initial activation bar is directional evidence across enough independent epi
 | 3 — reverse-implied shadow  | Deterministic owner-cash-flow requirement for supported companies                                   | Active internal shadow review; no call effect     |
 | 4 — persistence/calibration | Versioned expectation snapshots and benchmark outcome measurement                               | Implemented research-only shadow                  |
 | 5 — evidence atoms          | Official guidance/history extraction with citations and validation                                  | Narrow US/cross-listed SEC and Canadian GlobeNewswire slices implemented research-only; licensed distributor feeds pending |
-| 6 — business-shape models   | Initial exclusions active; bank residual-income shadow implemented; REITs, insurers, cyclicals, milestone companies and ETFs remain phased | Partially implemented research-only shadow          |
-| 7 — activation              | High-confidence gaps affect sizing/gates only after measured benefit                                | Requires a new D44 decision update                |
+| 6 — deep-gap shadow         | Explicit low-confidence revenue-proxy evidence range versus reverse-implied owner-cash-flow requirement | Implemented research-only shadow; no call effect    |
+| 7 — business-shape models   | Initial exclusions active; bank residual-income shadow implemented; REITs, insurers, cyclicals, milestone companies and ETFs remain phased | Partially implemented research-only shadow          |
+| 8 — activation              | High-confidence gaps affect sizing/gates only after measured benefit                                | Requires a new D44 decision update                |
 
 ## Test requirements
 
@@ -270,6 +273,7 @@ The initial activation bar is directional evidence across enough independent epi
 - No `NaN`, infinite, or sign-flipped percentages; mismatched currencies and units fail closed.
 - Model-fit tests prove unsupported business shapes are not forced through owner-cash-flow valuation; bank tests include golden residual-income arithmetic, sensitivity ranges and fail-closed inputs.
 - Evidence-atom validation tests prove uncited, uncommensurable, stale, or malformed atoms cannot affect the score.
+- Deep-gap golden tests prove revenue/EPS/margin inputs are not silently substituted, proxy conversion assumptions stay visible, missing evidence fails closed, and favorable/balanced/fragile thresholds use the combined uncertainty rule.
 - Snapshot tests prove model versions and inputs are reproducible.
 - Bilingual vocabulary tests for every user-facing label.
 - Mobile review-card tests in dark and light themes.

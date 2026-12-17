@@ -29,6 +29,7 @@ function fundamentals(): Record<string, unknown> {
     holderNote: "never shared",
     reverseImpliedShadow: { transitional: true },
     bankResidualIncomeShadow: { transitional: true },
+    deepGapShadow: { transitional: true },
   };
 }
 
@@ -59,6 +60,11 @@ Deno.test("expectation snapshot freezes dated inputs, assessment and evidence", 
   assertEquals(row?.inputs.holderNote, undefined);
   assertEquals(row?.inputs.reverseImpliedShadow, undefined);
   assertEquals(row?.inputs.bankResidualIncomeShadow, undefined);
+  assertEquals(row?.inputs.deepGapShadow, undefined);
+  const deepGap = row?.assessment.deepGap as Record<string, unknown>;
+  assertEquals(deepGap.modelVersion, "deep_gap_shadow_v1");
+  assertEquals(deepGap.status, "assessed");
+  assertEquals(deepGap.evidenceOwnerCashFlowGrowthPct, 8);
   assertEquals(Array.isArray(row?.evidence.atoms), true);
   assertEquals((row?.evidence.atoms as unknown[]).length > 0, true);
 });

@@ -9,6 +9,7 @@ import {
   EVIDENCE_ATOMS_VERSION,
   isEvidenceAtomCommensurable,
 } from "./evidenceAtoms.ts";
+import { assessDeepGap } from "./deepGap.ts";
 
 export type ExpectationLevel = "low" | "moderate" | "high" | "very_high" | "unknown";
 export type EvidenceSupport = "weak" | "mixed" | "strong" | "unknown";
@@ -903,6 +904,7 @@ export function expectationPayload(
   const a = assessExpectations(fundamentals);
   const implied = assessReverseImplied(fundamentals);
   const bankImplied = assessBankImplied(fundamentals);
+  const deepGap = assessDeepGap(fundamentals, implied);
   const evidenceAtoms = evidenceSourceId?.trim()
     ? buildExpectationEvidenceAtoms(
         (fundamentals ?? {}) as Partial<EquityExpectations>,
@@ -919,7 +921,13 @@ export function expectationPayload(
     bankImplied.requiredReturnOnEquityHighPct !== null
       ? `${bankImplied.requiredReturnOnEquityLowPct}%–${bankImplied.requiredReturnOnEquityHighPct}%`
       : null;
+  const deepRange =
+    deepGap.evidenceOwnerCashFlowGrowthLowPct !== null &&
+    deepGap.evidenceOwnerCashFlowGrowthHighPct !== null
+      ? `${deepGap.evidenceOwnerCashFlowGrowthLowPct}%–${deepGap.evidenceOwnerCashFlowGrowthHighPct}%`
+      : null;
   const showBankImplied = bankImplied.businessShape === "bank";
+  const showDeepGap = implied.businessShape === "operating_company";
   return {
     expectationLevel: a.expectationLevel,
     evidenceSupport: a.evidenceSupport,
@@ -948,6 +956,32 @@ export function expectationPayload(
     impliedDiscountRatePct: implied.status === "cash_generative" ? implied.discountRatePct : null,
     impliedTerminalGrowthPct:
       implied.status === "cash_generative" ? implied.terminalGrowthPct : null,
+    deepGapModelVersion: showDeepGap ? deepGap.modelVersion : null,
+    deepGapStatus: showDeepGap ? deepGap.status : null,
+    deepGapConfidence: showDeepGap ? deepGap.confidence : null,
+    deepExpectationGap: showDeepGap ? deepGap.expectationGap : null,
+    deepEvidenceOwnerCashFlowGrowthPct:
+      showDeepGap && deepGap.status === "assessed" ? deepGap.evidenceOwnerCashFlowGrowthPct : null,
+    deepEvidenceOwnerCashFlowGrowthRange:
+      showDeepGap && deepGap.status === "assessed" ? deepRange : null,
+    deepEvidenceOwnerCashFlowGrowthLowPct:
+      showDeepGap && deepGap.status === "assessed" ? deepGap.evidenceOwnerCashFlowGrowthLowPct : null,
+    deepEvidenceOwnerCashFlowGrowthHighPct:
+      showDeepGap && deepGap.status === "assessed" ? deepGap.evidenceOwnerCashFlowGrowthHighPct : null,
+    deepRequiredOwnerCashFlowGrowthPct:
+      showDeepGap && deepGap.status === "assessed" ? deepGap.requiredOwnerCashFlowGrowthPct : null,
+    deepDeltaPct: showDeepGap && deepGap.status === "assessed" ? deepGap.deltaPct : null,
+    deepUncertaintyMarginPct:
+      showDeepGap && deepGap.status === "assessed" ? deepGap.uncertaintyMarginPct : null,
+    deepEvidenceInputCount: showDeepGap ? deepGap.evidenceInputCount : null,
+    deepConsensusRevenueGrowthPct:
+      showDeepGap ? deepGap.evidenceInputs.nextYearConsensusRevenueGrowthPct : null,
+    deepTrailingRevenueGrowthPct:
+      showDeepGap ? deepGap.evidenceInputs.trailingRevenueGrowthPct : null,
+    deepAnnualRevenueGrowthPct:
+      showDeepGap ? deepGap.evidenceInputs.latestAnnualRevenueGrowthPct : null,
+    deepEvidenceAsOf: showDeepGap ? deepGap.evidenceAsOf : null,
+    deepGapAssumptions: showDeepGap ? deepGap.assumptions : null,
     bankImpliedModelVersion: showBankImplied ? bankImplied.modelVersion : null,
     bankImpliedStatus: showBankImplied ? bankImplied.status : null,
     bankImpliedConfidence: showBankImplied ? bankImplied.confidence : null,

@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:dutiva_bridge/invest.dart';
 import 'package:dutiva_invest/strings.dart';
 import 'package:dutiva_invest/tally_screen.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/invest.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -138,6 +139,19 @@ void main() {
       'impliedHorizonYears': 5,
       'impliedDiscountRatePct': 9,
       'impliedTerminalGrowthPct': 2.5,
+      'deepGapStatus': 'assessed',
+      'deepGapConfidence': 'low',
+      'deepExpectationGap': 'balanced',
+      'deepEvidenceOwnerCashFlowGrowthPct': 14,
+      'deepEvidenceOwnerCashFlowGrowthLowPct': 9,
+      'deepEvidenceOwnerCashFlowGrowthHighPct': 19,
+      'deepRequiredOwnerCashFlowGrowthPct': 8.1,
+      'deepDeltaPct': 5.9,
+      'deepUncertaintyMarginPct': 12,
+      'deepEvidenceInputCount': 1,
+      'deepConsensusRevenueGrowthPct': 14,
+      'deepTrailingRevenueGrowthPct': null,
+      'deepAnnualRevenueGrowthPct': null,
       'evidenceAtoms': [
         {
           'kind': 'consensus',
@@ -190,6 +204,17 @@ void main() {
     expect(find.text('Expectation gap: Expectations stretched'), findsOneWidget);
     expect(find.text(InvestExpectations.implied.en), findsOneWidget);
     expect(find.text('Required owner cash-flow growth: 8.1% · 5 years'), findsOneWidget);
+    expect(find.text(InvestExpectations.deepGap.en), findsOneWidget);
+    expect(find.text('Evidence base: 14%'), findsOneWidget);
+    expect(find.text('Evidence range: 9%–19%'), findsOneWidget);
+    expect(find.text('Difference from requirement: +5.9 percentage points'), findsOneWidget);
+    expect(find.text('Uncertainty margin: 12 percentage points'), findsOneWidget);
+    expect(find.text('Revenue-growth inputs: 1'), findsOneWidget);
+    expect(
+      find.text('Inputs: next-year consensus 14% · trailing — · latest annual —'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('revenue growth is only a proxy'), findsOneWidget);
     expect(find.text(InvestExpectations.evidenceInputs.en), findsOneWidget);
     expect(
       find.text(
@@ -259,6 +284,40 @@ void main() {
     expect(find.textContaining('bankPriceToBook'), findsNothing);
   });
 
+  testWidgets('an unassessed deep gap fails closed without false precision', (tester) async {
+    final payload = jsonEncode({
+      'case': 'The operating case needs more cash-flow evidence.',
+      'proveWrong': 'Revenue growth does not convert to cash flow.',
+      'impliedBusinessShape': 'operating_company',
+      'impliedStatus': 'cash_generative',
+      'impliedConfidence': 'low',
+      'deepGapStatus': 'insufficient_evidence',
+      'deepGapConfidence': 'low',
+      'deepExpectationGap': 'unknown',
+      'deepEvidenceInputCount': 0,
+      'sources': const [],
+    });
+    final core = FakeCore()
+      ..inbox.add(
+        TallySuggestion(
+          id: 'idea-deep-insufficient',
+          kind: 'idea',
+          title: 'OPCO: incomplete evidence',
+          payload: payload,
+          createdAt: '2026-12-01T00:00:00Z',
+        ),
+      );
+    await pumpApp(tester, core: core);
+    await openTally(tester);
+    await tap(tester, find.byKey(const ValueKey('tally-inbox')));
+    expect(find.text(InvestExpectations.deepGap.en), findsOneWidget);
+    expect(find.text('Status: Insufficient evidence'), findsOneWidget);
+    expect(find.textContaining('revenue growth is only a proxy'), findsOneWidget);
+    expect(find.textContaining('Evidence base:'), findsNothing);
+    expect(find.textContaining('Difference from requirement:'), findsNothing);
+    expect(find.textContaining('deepGapStatus'), findsNothing);
+  });
+
   testWidgets('expectation inputs render in French dark mode', (tester) async {
     final payload = jsonEncode({
       'case': 'English case.',
@@ -287,6 +346,19 @@ void main() {
       'bankBookValueCurrency': 'CAD',
       'bankCurrentReturnOnEquityPct': 13.5,
       'bankBookValueAsOf': '2026-10-31',
+      'deepGapStatus': 'assessed',
+      'deepGapConfidence': 'low',
+      'deepExpectationGap': 'balanced',
+      'deepEvidenceOwnerCashFlowGrowthPct': 14,
+      'deepEvidenceOwnerCashFlowGrowthLowPct': 9,
+      'deepEvidenceOwnerCashFlowGrowthHighPct': 19,
+      'deepRequiredOwnerCashFlowGrowthPct': 8.1,
+      'deepDeltaPct': 5.9,
+      'deepUncertaintyMarginPct': 12,
+      'deepEvidenceInputCount': 1,
+      'deepConsensusRevenueGrowthPct': 14,
+      'deepTrailingRevenueGrowthPct': null,
+      'deepAnnualRevenueGrowthPct': null,
       'evidenceAtoms': [
         {
           'kind': 'consensus',
@@ -319,6 +391,31 @@ void main() {
     expect(find.text(InvestExpectations.implied.fr), findsOneWidget);
     expect(find.text(InvestExpectations.evidenceInputs.fr), findsOneWidget);
     expect(find.text(InvestExpectations.bankImplied.fr), findsOneWidget);
+    expect(find.text(InvestExpectations.deepGap.fr), findsOneWidget);
+    expect(
+      find.text('Niveau central des données: ${formatPct('14', french: true)}'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Plage des données: ${formatPct('9', french: true)}–${formatPct('19', french: true)}',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Écart par rapport à l’exigence : +5,9 points de pourcentage'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Données : consensus de l’année prochaine ${formatPct('14', french: true)} · derniers douze mois — · dernière année —',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('la croissance du chiffre d’affaires est seulement une approximation'),
+      findsOneWidget,
+    );
     expect(find.text('Statut: Modèle adapté'), findsOneWidget);
     expect(find.textContaining('Rendement des capitaux propres exigé'), findsOneWidget);
     expect(find.textContaining('15,5'), findsWidgets);

@@ -89,6 +89,7 @@ import {
   assessReverseImplied,
   mergeExpectationInputs,
 } from "../../../src/data/expectations.ts";
+import { assessDeepGap } from "../../../src/data/deepGap.ts";
 import { expectationSnapshotRow } from "../../../src/data/expectationSnapshots.ts";
 import {
   expectationOutcomesPass,
@@ -221,8 +222,10 @@ async function syncMarks(
         fundamentals = mergeExpectationInputs(fundamentals, estimates);
         /* Transitional shadow artifact plus the frozen research snapshot.
            Call evaluation reads neither artifact. */
-        fundamentals.reverseImpliedShadow = assessReverseImplied(fundamentals);
+        const reverseImpliedShadow = assessReverseImplied(fundamentals);
+        fundamentals.reverseImpliedShadow = reverseImpliedShadow;
         fundamentals.bankResidualIncomeShadow = assessBankImplied(fundamentals);
+        fundamentals.deepGapShadow = assessDeepGap(fundamentals, reverseImpliedShadow);
         const snapshot = expectationSnapshotRow({
           assetClass,
           symbol,

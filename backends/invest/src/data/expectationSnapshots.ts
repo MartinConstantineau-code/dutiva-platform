@@ -11,6 +11,7 @@ import {
   assessReverseImplied,
   type EquityExpectations,
 } from "./expectations.ts";
+import { assessDeepGap } from "./deepGap.ts";
 import {
   buildExpectationEvidenceAtoms,
   EVIDENCE_ATOMS_VERSION,
@@ -150,6 +151,7 @@ export function expectationSnapshotRow(args: {
   const shallow = assessExpectations(fundamentals);
   const implied = assessReverseImplied(fundamentals);
   const bankImplied = assessBankImplied(fundamentals);
+  const deepGap = assessDeepGap(fundamentals, implied);
   const sourceId = `expectations:${symbol}`;
   const atoms = buildExpectationEvidenceAtoms(
     fundamentals as Partial<EquityExpectations>,
@@ -180,6 +182,7 @@ export function expectationSnapshotRow(args: {
     assessment: {
       snapshotVersion: EXPECTATION_SNAPSHOT_VERSION,
       shallow: jsonCopy(shallow),
+      deepGap: jsonCopy(deepGap),
       confidence: implied.confidence,
       calibration: {
         benchmarkSymbol: EXPECTATION_CALIBRATION_BENCHMARK,
