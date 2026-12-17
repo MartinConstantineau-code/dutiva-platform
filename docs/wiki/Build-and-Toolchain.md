@@ -38,6 +38,7 @@ table, not this page, when a version moves.
   --user playwright==1.65.3`, plus Chrome for the manual rollout check;
   without Chrome the vault suite uses Playwright's Chromium. Run `python3
   apps/invest/test/browser_vault.py`, `python3
+  apps/invest/test/browser_vault_matrix.py`, `python3
   tool/test_own_transport_browser.py --browser chromium` and the same
   transport check with `--browser webkit` and `--browser firefox`. CI uses
   the pinned image in the

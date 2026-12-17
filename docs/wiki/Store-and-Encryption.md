@@ -157,6 +157,8 @@ is retried and shown as a persistent bilingual warning until a write succeeds.
 Real Chromium regression overrides the origin's storage quota, observes the
 over-quota write fail as `QuotaExceededError`, verifies the prior vault bytes
 remain intact, verifies a small replacement still writes under the same quota,
-resets the override and verifies a later write succeeds.
+resets the override and verifies a later write succeeds. Browser-shaped smoke
+also saves and reloads vault bytes and the wrapped key in Chromium, Firefox and
+WebKit persistent profiles, then verifies erasure and key replacement.
 These safeguards require native and browser regression execution before
 release.
