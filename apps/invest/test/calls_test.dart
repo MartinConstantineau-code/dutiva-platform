@@ -8,6 +8,20 @@ import 'app_test.dart' show laptop, phone, pumpApp;
 import 'fake_core.dart';
 
 void main() {
+  const nbsp = '\u00A0';
+
+  test('placement account keys render bilingual labels, never machine keys', () {
+    expect(investCallAccountType('tfsa')?.en, 'TFSA');
+    expect(investCallAccountType('tfsa')?.fr, 'CELI');
+    expect(investCallAccountType('rrsp')?.en, 'RRSP');
+    expect(investCallAccountType('rrsp')?.fr, 'REER');
+    expect(investCallAccountType('fhsa')?.en, 'FHSA');
+    expect(investCallAccountType('fhsa')?.fr, 'CELIAPP');
+    expect(investCallAccountType('nonreg')?.en, 'Non-registered');
+    expect(investCallAccountType('nonreg')?.fr, 'Non enregistré');
+    expect(investCallAccountType('unknown'), isNull);
+  });
+
   testWidgets('Today opens the server calls surface', (tester) async {
     await pumpApp(tester, size: phone);
     await tester.scrollUntilVisible(
@@ -21,6 +35,8 @@ void main() {
     expect(find.byType(CallsScreen), findsOneWidget);
     expect(find.text('XEQT.TO'), findsWidgets);
     expect(find.text(InvestCallCopy.stanceHold.en), findsWidgets);
+    expect(find.textContaining('Non-registered'), findsOneWidget);
+    expect(find.textContaining('nonreg'), findsNothing);
     expect(find.text(InvestCallCopy.askIdeas.en), findsOneWidget);
     expect(find.text(InvestCallCopy.editThemes.en), findsOneWidget);
     await tester.scrollUntilVisible(
@@ -36,6 +52,11 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text(InvestCallCopy.trackRecord.en), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text(InvestCallCopy.totals.en),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text(InvestCallCopy.totals.en), findsOneWidget);
     expect(find.text(InvestCallCopy.byStance.en), findsOneWidget);
     expect(find.text(InvestCallCopy.byRule.en), findsOneWidget);
@@ -66,6 +87,8 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text(InvestCallCopy.trackRecord.fr), findsOneWidget);
+    expect(find.textContaining('1 mesuré,'), findsWidgets);
+    expect(find.textContaining('1 mesurés,'), findsNothing);
   });
   testWidgets('missing call inputs render in holder-facing words', (tester) async {
     final core = FakeCore()..callMissing = const ['estimates'];
@@ -103,9 +126,14 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('12 snapshots · 8 outcomes · 7 matched · 1 unmatched'), findsOneWidget);
     expect(
-      find.text('First-pass expectations (shallow_expectation_v1): 8/12 assessed (66.67%)'),
+      find.text('12${nbsp}snapshots · 8${nbsp}outcomes · 7${nbsp}matched · 1${nbsp}unmatched'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'First-pass expectations (shallow_expectation_v1): 8/12${nbsp}assessed${nbsp}(66.67%)',
+      ),
       findsOneWidget,
     );
     await tester.scrollUntilVisible(
@@ -115,10 +143,15 @@ void main() {
     );
     expect(find.text('Deep expectation gap (deep_gap_shadow_v2)'), findsOneWidget);
     expect(find.text('Fragile · low confidence · 3 months'), findsOneWidget);
-    expect(find.text('2 measurements · 2 symbols · 2 benchmarked'), findsOneWidget);
-    expect(find.text('Mean symbol return −1.5% · benchmark +1.7%'), findsOneWidget);
     expect(
-      find.text('Mean excess −3.2% · FX-adjusted mean excess −3.5% from 2 measurements'),
+      find.text('2${nbsp}measurements · 2${nbsp}symbols · 2${nbsp}benchmarked'),
+      findsOneWidget,
+    );
+    expect(find.text('Mean symbol return${nbsp}−1.5% · benchmark${nbsp}+1.7%'), findsOneWidget);
+    expect(
+      find.text(
+        'Mean excess${nbsp}−3.2% · FX-adjusted mean excess${nbsp}−3.5% from${nbsp}2${nbsp}measurements',
+      ),
       findsOneWidget,
     );
     await tester.scrollUntilVisible(
@@ -150,7 +183,7 @@ void main() {
     expect(find.text('Calibrage des attentes'), findsOneWidget);
     expect(
       find.text(
-        'Attentes de premier niveau (shallow_expectation_v1) : 8/12 évalués (${formatPct('66.67', french: true)})',
+        'Attentes de premier niveau (shallow_expectation_v1) : 8/12${nbsp}évalués${nbsp}(${formatPct('66.67', french: true)})',
       ),
       findsOneWidget,
     );

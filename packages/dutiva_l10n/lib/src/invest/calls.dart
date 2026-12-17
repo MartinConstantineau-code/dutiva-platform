@@ -98,6 +98,10 @@ abstract final class InvestCallCopy {
   static const totals = Msg('Totals', 'Totaux'); // [FR self-authored]
   static const byStance = Msg('By stance', 'Par position'); // [FR self-authored]
   static const byRule = Msg('By rule', 'Par règle'); // [FR self-authored]
+  static const totalLineOne = Msg(
+    '{name}: {count} measured, {excess} on average against doing nothing',
+    '{name} : {count} mesuré, {excess} en moyenne par rapport à l’inaction',
+  ); // [FR self-authored]
   static const totalLine = Msg(
     '{name}: {count} measured, {excess} on average against doing nothing',
     '{name} : {count} mesurés, {excess} en moyenne par rapport à l’inaction',
@@ -252,16 +256,16 @@ abstract final class InvestCallCopy {
     'Données au {date} · généré le {time}',
   ); // [FR self-authored]
   static const calibrationSummary = Msg(
-    '{snapshots} snapshots · {outcomes} outcomes · {matched} matched · {unmatched} unmatched',
-    '{snapshots} instantanés · {outcomes} résultats · {matched} rattachés · {unmatched} non rattachés',
+    '{snapshots}\u00A0snapshots · {outcomes}\u00A0outcomes · {matched}\u00A0matched · {unmatched}\u00A0unmatched',
+    '{snapshots}\u00A0instantanés · {outcomes}\u00A0résultats · {matched}\u00A0rattachés · {unmatched}\u00A0non\u00A0rattachés',
   ); // [FR self-authored]
   static const calibrationCoverage = Msg(
     'Model coverage',
     'Couverture des modèles',
   ); // [FR self-authored]
   static const calibrationCoverageLine = Msg(
-    '{model} ({version}): {assessed}/{total} assessed ({coverage})',
-    '{model} ({version}) : {assessed}/{total} évalués ({coverage})',
+    '{model} ({version}): {assessed}/{total}\u00A0assessed\u00A0({coverage})',
+    '{model} ({version}) : {assessed}/{total}\u00A0évalués\u00A0({coverage})',
   ); // [FR self-authored]
   static const calibrationOutcomes = Msg(
     'Outcome buckets',
@@ -272,16 +276,16 @@ abstract final class InvestCallCopy {
     '{gap} · {confidence} · {horizon}',
   ); // [FR self-authored]
   static const calibrationBucketCounts = Msg(
-    '{count} measurements · {symbols} symbols · {benchmarked} benchmarked',
-    '{count} mesures · {symbols} titres · {benchmarked} avec indice',
+    '{count}\u00A0measurements · {symbols}\u00A0symbols · {benchmarked}\u00A0benchmarked',
+    '{count}\u00A0mesures · {symbols}\u00A0titres · {benchmarked}\u00A0avec\u00A0indice',
   ); // [FR self-authored]
   static const calibrationBucketMeanReturns = Msg(
-    'Mean symbol return {symbolMean} · benchmark {benchmarkMean}',
-    'Rendement moyen du titre {symbolMean} · indice {benchmarkMean}',
+    'Mean symbol return\u00A0{symbolMean} · benchmark\u00A0{benchmarkMean}',
+    'Rendement moyen du titre\u00A0{symbolMean} · indice\u00A0{benchmarkMean}',
   ); // [FR self-authored]
   static const calibrationBucketReturns = Msg(
-    'Mean excess {excess} · FX-adjusted mean excess {fx} from {fxCount} measurements',
-    'Excédent moyen {excess} · excédent moyen ajusté au change {fx} sur {fxCount} mesures',
+    'Mean excess\u00A0{excess} · FX-adjusted mean excess\u00A0{fx} from\u00A0{fxCount}\u00A0measurements',
+    'Excédent moyen\u00A0{excess} · excédent moyen ajusté au change\u00A0{fx} sur\u00A0{fxCount}\u00A0mesures',
   ); // [FR self-authored]
   static const calibrationLimitations = Msg('Limitations', 'Limites'); // [FR self-authored]
 
@@ -368,6 +372,17 @@ abstract final class InvestCallCopy {
     'Une autre limite de mesure.',
   ); // [FR self-authored]
 }
+
+/// The bilingual label for a server placement account-type key. Unknown
+/// keys stay hidden rather than leaking machine text onto the card.
+Msg? investCallAccountType(String code) => switch (code) {
+  'tfsa' => InvestCharterArticles.tfsa,
+  'rrsp' => InvestCharterArticles.rrsp,
+  'fhsa' => InvestCharterArticles.fhsa,
+  'lira' => InvestCharterArticles.lira,
+  'nonreg' => InvestCharterArticles.nonreg,
+  _ => null,
+};
 
 /// The holder-facing words for one missing input a server call names.
 Msg investCallMissingLabel(String code) => switch (code) {
