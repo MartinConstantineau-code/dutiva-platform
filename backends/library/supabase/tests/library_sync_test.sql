@@ -10,6 +10,7 @@
 \ir ../migrations/20261217050000_library_export_erasure.sql
 \ir ../migrations/20261217060000_library_erasure_reprovision.sql
 \ir ../migrations/20261217070000_library_lifecycle.sql
+\ir ../migrations/20261217080000_library_recovery_key.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin

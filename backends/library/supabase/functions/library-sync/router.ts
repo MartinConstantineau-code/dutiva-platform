@@ -172,6 +172,12 @@ function validDeviceLabel(value: unknown): value is string {
   return bytes >= 40 && bytes <= 1024
 }
 
+function validRecoveryKeyCiphertext(value: unknown): value is string {
+  if (!canonicalBase64(value)) return false
+  const bytes = base64Bytes(value)
+  return bytes >= 32 && bytes <= 4096
+}
+
 async function registerDevice(
   body: Record<string, unknown>,
   caller: Caller,
@@ -206,6 +212,30 @@ async function requireActiveDevice(
     return rpcFailure(err, false)
   }
   return active ? null : fail('device_not_registered', 403)
+}
+
+async function putRecoveryKey(
+  body: Record<string, unknown>,
+  caller: Caller,
+  deps: SyncDeps,
+): Promise<Response> {
+  if (!isUuid(body.opId) || !validRecoveryKeyCiphertext(body.ciphertext)) return invalid()
+  const rateLimited = await limited(deps, caller.userId, 'put_recovery_key')
+  if (rateLimited) return rateLimited
+  const payloadHash = await sha256Hex(decodeCanonicalBase64(body.ciphertext as string))
+  try {
+    const result = await deps.backend.rpc<Record<string, unknown>>('shelf_put_recovery_key', {
+      p_user_id: caller.userId,
+      p_operation_id: (body.opId as string).toLowerCase(),
+      p_ciphertext_base64: body.ciphertext,
+      p_payload_sha256: payloadHash,
+    })
+    const outcome = result?.outcome
+    if (outcome !== 'inserted' && outcome !== 'replaced') return fail('sync_write_failed', 503)
+    return ok({ stored: true, outcome })
+  } catch (err) {
+    return rpcFailure(err, true)
+  }
 }
 
 async function write(
@@ -421,11 +451,14 @@ export async function handle(req: Request, deps: SyncDeps): Promise<Response> {
   if (read.value.action === 'register_device') return await registerDevice(read.value, caller, deps)
   if (
     read.value.action !== 'write' && read.value.action !== 'feed' &&
-    read.value.action !== 'export'
+    read.value.action !== 'export' && read.value.action !== 'put_recovery_key'
   ) return invalid()
   const deviceFailure = await requireActiveDevice(read.value, caller, deps)
   if (deviceFailure) return deviceFailure
   if (read.value.action === 'write') return await write(read.value, caller, deps)
+  if (read.value.action === 'put_recovery_key') {
+    return await putRecoveryKey(read.value, caller, deps)
+  }
   if (read.value.action === 'export') return await exportSnapshot(read.value, caller, deps)
   return await feed(read.value, caller, deps)
 }

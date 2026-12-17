@@ -1,0 +1,48 @@
+# `library-sweep`
+
+Library's internal ciphertext-object lifecycle edge function. This source is local-only: there is
+no Supabase project, deployed scheduler, Backblaze B2 bucket or production evidence yet.
+
+The sweep is not a member endpoint. It requires the `x-library-sweep` secret before reading the
+request body or doing database/object work. Its Supabase configuration disables gateway member-JWT
+verification because an internal scheduler cannot authenticate as a member; the function's own
+secret check is the boundary.
+
+## Configuration
+
+Required secrets/environment:
+
+- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
+- `LIBRARY_SWEEP_SECRET`
+- `LIBRARY_S3_ENDPOINT` — canonical HTTPS origin, or loopback HTTP only for a disposable local
+  store; no userinfo, path, query or fragment
+- `LIBRARY_S3_BUCKET`
+- `LIBRARY_S3_REGION`
+- `LIBRARY_S3_ACCESS_KEY_ID`
+- `LIBRARY_S3_SECRET_ACCESS_KEY`
+
+No real value belongs in the repository.
+
+## Request and answer
+
+POST an empty body or a JSON object with optional bounded integers `itemLimit`, `manifestLimit`,
+`userLimit` and `deleteBatch` (each defaulting below the database maxima) plus optional boolean
+`prepare`. The request envelope is capped at 16 KiB.
+
+With `prepare` not false, the sweep first aborts bounded expired uploads and prepares bounded
+30-day tombstoned-item object deletion. It then reads a bounded keyset page of user identities with
+durable deletion work, claims due object rows, verifies that every row is the canonical
+`owner/<user id>/chunks/<chunk id>` object key, sends a short-lived signed DELETE, and confirms the
+row only after 200, 202, 204 or 404. Finally it finishes pending erasure receipts whose outboxes
+are empty.
+
+A successful answer has `ok: true` plus truthful counts and completion booleans. External object or
+database failure returns retryable `sweep_incomplete`; a non-canonical deletion row fails closed
+before object mutation. Chunks with signed-PUT evidence are not claimable until their database
+`not_before` drain boundary.
+
+## Deliberate boundaries
+
+- This is a worker primitive, not proof of production scheduling, latency or B2 behavior.
+- It processes bounded pages per invocation and relies on repeated scheduling.
+- It never receives plaintext metadata, a library key or a recovery code.

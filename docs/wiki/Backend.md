@@ -65,16 +65,17 @@ account, and nothing queries, replicates or keys across projects
 ## Library's local hosted ciphertext path
 
 Library's hosted `synced` backend is local source only. `library-sync`
-registers ciphertext-labelled device ids exactly once, admits sealed
-item/collection writes once per `opId`, exposes a server-revision feed, exports
-ciphertext rows plus ciphertext-only account metadata, and requires an active
-registered `deviceId` for those member actions. `library-storage` requires the
+registers ciphertext-labelled device ids exactly once, stores wrapped
+recovery-code envelopes once per `opId`, admits sealed item/collection writes
+once per `opId`, exposes a server-revision feed, exports ciphertext rows plus
+ciphertext-only account metadata, and requires an active registered `deviceId`
+for those member actions. `library-storage` requires the
 same device identity before opening resumable chunk manifests, signing
 per-chunk PUT/GET/DELETE object operations, exporting bounded chunk-object
 pages, verifying landed sizes or committing deletion. Neither endpoint receives
-plaintext titles, file names, notes, search text, thumbnails, library keys or
-pairing keys. Registration is inventory/enforcement, not the ADR-0028
-invitation/check-code key transfer.
+plaintext titles, file names, notes, search text, thumbnails, unwrapped
+library keys, recovery codes or pairing keys. Registration is
+inventory/enforcement, not the ADR-0028 invitation/check-code key transfer.
 
 Before `library-storage` signs a chunk PUT, `shelf_mark_chunk_sign` records
 database-side issuance evidence under the per-user lifecycle lock. The signed
@@ -112,8 +113,9 @@ accepted only for loopback disposable validation; production-shaped
 configuration must be canonical HTTPS. `tool/backend_checks_local.sh
 library-supabase` is the authoritative local end-to-end drill: `supabase
 start`/`db reset`, real GoTrue sign-in, a pinned VersityGW S3-compatible
-container, two registered device identities, an interrupted/resumed ciphertext
-upload, second-device download, exact shelf@2 decryption, ciphertext export and
+container, two registered device identities, an exact-retry wrapped
+recovery-envelope write, an interrupted/resumed ciphertext upload,
+second-device download, exact shelf@2 decryption, ciphertext export and
 row/object erasure. It is not Supabase Storage, B2, edge-runtime deployment or
 production evidence.
 

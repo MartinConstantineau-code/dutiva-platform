@@ -547,6 +547,26 @@ def main():
                     deviceId=device, labelCiphertext=DEVICE_LABEL,
                 )
                 assert status == 200 and retried_registration == registered, (status, retried_registration)
+            recovery_ciphertext = base64.b64encode(b"\x51" * 100).decode()
+            recovery_body = dict(
+                opId="00000000-0000-0000-0000-000000000305", ciphertext=recovery_ciphertext,
+            )
+            status, recovery = edge_request(
+                "put_recovery_key", member, SYNC_EDGE_PORT, **recovery_body,
+            )
+            assert status == 200 and recovery["stored"] and recovery["outcome"] == "inserted", (status, recovery)
+            status, recovery_retry = edge_request(
+                "put_recovery_key", member, SYNC_EDGE_PORT, **recovery_body,
+            )
+            assert status == 200 and recovery_retry == recovery, (status, recovery_retry)
+            status, recovery_conflict = edge_request(
+                "put_recovery_key", member, SYNC_EDGE_PORT,
+                opId="00000000-0000-0000-0000-000000000305",
+                ciphertext=base64.b64encode(b"\x52" * 100).decode(),
+            )
+            assert (status, recovery_conflict.get("error")) == (409, "operation_conflict"), (status, recovery_conflict)
+            print("LIBRARY LIVE RECOVERY ENVELOPE PASSED")
+
             op = "00000000-0000-0000-0000-000000000401"
             item = fixture["item_id"]
             chunk_ids = [chunk["id"] for chunk in fixture["chunks"]]
@@ -731,6 +751,8 @@ def main():
             assert exported["allowanceBytes"] == 5000000000, exported
             assert exported["storedBytes"] == total_sealed + 400, exported
             assert len(exported["devices"]) == 2, exported
+            assert exported["recoveryKey"]["format"] == 1, exported
+            assert exported["recoveryKey"]["ciphertext"] == recovery_ciphertext, exported
             exported_chunks = {}
             after_chunk = None
             while True:

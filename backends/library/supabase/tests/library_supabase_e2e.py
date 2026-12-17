@@ -172,6 +172,7 @@ def main():
             "20261217050000_library_export_erasure.sql",
             "20261217060000_library_erasure_reprovision.sql",
             "20261217070000_library_lifecycle.sql",
+            "20261217080000_library_recovery_key.sql",
         ):
             if migration not in reset.stdout:
                 raise RuntimeError(f"supabase db reset did not apply {migration}\n{reset.stdout}")
@@ -269,6 +270,26 @@ def main():
             )
             assert status_code == 200 and retried_registration == registered, (status_code, retried_registration)
         print("LIBRARY SUPABASE DEVICE IDENTITIES PASSED")
+
+        recovery_ciphertext = base64.b64encode(b"\x51" * 100).decode()
+        recovery_body = dict(
+            opId="00000000-0000-0000-0000-000000000305", ciphertext=recovery_ciphertext,
+        )
+        status_code, recovery = edge_request(
+            SYNC_EDGE_PORT, "put_recovery_key", member, **recovery_body,
+        )
+        assert status_code == 200 and recovery["stored"] and recovery["outcome"] == "inserted", (status_code, recovery)
+        status_code, recovery_retry = edge_request(
+            SYNC_EDGE_PORT, "put_recovery_key", member, **recovery_body,
+        )
+        assert status_code == 200 and recovery_retry == recovery, (status_code, recovery_retry)
+        status_code, recovery_conflict = edge_request(
+            SYNC_EDGE_PORT, "put_recovery_key", member,
+            opId="00000000-0000-0000-0000-000000000305",
+            ciphertext=base64.b64encode(b"\x52" * 100).decode(),
+        )
+        assert (status_code, recovery_conflict.get("error")) == (409, "operation_conflict"), (status_code, recovery_conflict)
+        print("LIBRARY SUPABASE RECOVERY ENVELOPE PASSED")
 
         item = fixture["item_id"]
         chunk_ids = [chunk["id"] for chunk in fixture["chunks"]]
@@ -388,6 +409,8 @@ def main():
         assert exported["allowanceBytes"] == 5000000000, exported
         assert exported["storedBytes"] == total_sealed, exported
         assert len(exported["devices"]) == 2, exported
+        assert exported["recoveryKey"]["format"] == 1, exported
+        assert exported["recoveryKey"]["ciphertext"] == recovery_ciphertext, exported
         exported_chunks = {}
         after_chunk = None
         while True:

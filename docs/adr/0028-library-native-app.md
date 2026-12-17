@@ -31,6 +31,8 @@ Decision 11's first schema implementation (2026-12-17) is local source only, wit
 
 The local hosted-sync implementation added later the same day uses conditional server admission order, not client clocks, because sealed `updated_at` fields cannot be inspected and device clocks are not authority. That rule applies only to the hosted `synced` route; the person-owned S3 route's sealed-timestamp merge remains separate, and no client integration or deployment exists.
 
+The local recovery-envelope endpoint added later the same day stores or replaces only the wrapped recovery-code envelope exactly once per operation id, with durable receipts independent of the mutable latest envelope. Neither the recovery code nor an unwrapped library key enters the server. This is not the interactive invitation/check-code transfer, client integration or a decision about whether recovery-code rotation is exposed in the product.
+
 The dated text below preserves decision history; later accepted amendments govern where they explicitly supersede earlier text.
 
 ## Context

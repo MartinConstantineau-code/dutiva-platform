@@ -47,9 +47,11 @@ id with a different byte count is `operation_conflict`.
 
 Body: `manifestId`, `chunkId`.
 
-Returns `alreadyPresent: true` when the exact chunk is already ledgered. Otherwise returns a
-presigned PUT URL valid for 900 seconds. A different ledgered size for the same chunk id is
-`chunk_size_conflict`; hosted recompaction is deliberately not implemented by this slice.
+Returns `alreadyPresent: true` when the exact chunk is already ledgered. Otherwise the database
+first records signing evidence, then the function returns a presigned PUT URL valid for 900
+seconds. That evidence delays later object deletion until the non-revocable signed PUT can no
+longer land. A different ledgered size for the same chunk id is `chunk_size_conflict`; hosted
+recompaction is deliberately not implemented by this slice.
 
 ### `complete_chunk`
 
@@ -110,7 +112,8 @@ product plan limits; stored bytes remain governed by the fixed 5 GB allowance.
 
 - No plaintext item metadata ever enters this function.
 - No cross-member object key exists; objects remain `owner/<user id>/chunks/<chunk id>`.
-- Hosted recompaction/overwrite semantics, incomplete-object garbage collection, account-erasure
-  orchestration, production lifecycle rules, Canada-region evidence and real B2 integration remain
-  open release work.
+- Local expired-upload/incomplete-object cleanup and erasure object orchestration exist through
+  the deletion outbox and `library-sweep`. Hosted recompaction/overwrite semantics, production
+  lifecycle rules/scheduler deployment, Canada-region evidence and real B2 integration remain open
+  release work.
 - A successful local mock or synthetic loopback object is not production B2 evidence.

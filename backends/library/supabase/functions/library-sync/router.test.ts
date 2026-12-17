@@ -18,6 +18,7 @@ class FakeBackend implements SyncBackend {
   rate = true
   writeResult: Record<string, unknown> = { outcome: 'applied', serverRevision: 7 }
   registerResult: unknown = 'registered'
+  recoveryResult: unknown = { outcome: 'inserted' }
   feedRows: Array<Record<string, unknown>> = []
   exportMetadata: unknown = null
   errors: Record<string, Error> = {}
@@ -37,6 +38,7 @@ class FakeBackend implements SyncBackend {
     if (name === 'shelf_claim_storage_rate') return Promise.resolve(this.rate as T)
     if (name === 'shelf_apply_sync_write') return Promise.resolve(this.writeResult as T)
     if (name === 'shelf_register_device') return Promise.resolve(this.registerResult as T)
+    if (name === 'shelf_put_recovery_key') return Promise.resolve(this.recoveryResult as T)
     if (name === 'shelf_sync_feed') return Promise.resolve(this.feedRows as T)
     if (name === 'shelf_export_metadata') return Promise.resolve(this.exportMetadata as T)
     return Promise.reject(new Error(`unexpected rpc ${name}`))
@@ -158,6 +160,45 @@ Deno.test('register_device validates and writes an exact ciphertext label', asyn
     p_device_id: DEVICE,
     p_label_ciphertext_base64: CIPHER,
   })
+})
+
+Deno.test('put_recovery_key writes only a canonical ciphertext envelope with exact retry evidence', async () => {
+  const backend = new FakeBackend()
+  const bad = await handle(
+    request({ action: 'put_recovery_key', opId: OP, ciphertext: 'not-base64' }),
+    deps(backend),
+  )
+  assertEquals(bad.status, 400)
+  assertEquals((await bad.json()).error, 'invalid_request')
+  assertEquals(backend.calls, [])
+
+  const res = await handle(
+    request({ action: 'put_recovery_key', opId: OP.toUpperCase(), ciphertext: CIPHER }),
+    deps(backend),
+  )
+  assertEquals(res.status, 200)
+  assertEquals(await res.json(), { ok: true, stored: true, outcome: 'inserted' })
+  assertEquals(backend.calls[0], {
+    name: 'shelf_claim_storage_rate',
+    args: { p_user_id: USER, p_action: 'put_recovery_key' },
+  })
+  assertEquals(backend.calls[1], {
+    name: 'shelf_put_recovery_key',
+    args: {
+      p_user_id: USER,
+      p_operation_id: OP,
+      p_ciphertext_base64: CIPHER,
+      p_payload_sha256: 'bd913ff68243d41b9611b2690dfbf2b0f6e42ea14536a98232af60e9f64ffdaa',
+    },
+  })
+
+  backend.errors.shelf_put_recovery_key = new RpcError('operation_conflict')
+  const conflict = await handle(
+    request({ action: 'put_recovery_key', opId: OP, ciphertext: CIPHER }),
+    deps(backend),
+  )
+  assertEquals(conflict.status, 409)
+  assertEquals((await conflict.json()).error, 'operation_conflict')
 })
 
 Deno.test('write sends exact conditional write shape and payload fingerprint', async () => {
