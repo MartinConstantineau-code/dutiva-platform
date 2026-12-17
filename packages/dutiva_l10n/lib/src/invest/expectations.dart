@@ -74,6 +74,18 @@ abstract final class InvestExpectations {
     'Book value as of {date}',
     'Valeur comptable en date du {date}',
   ); // [FR self-authored]
+  static const insurerImplied = Msg(
+    'Insurer price-implied requirement',
+    'Exigence implicite du cours pour un assureur',
+  ); // [FR self-authored]
+  static const insurerImpliedHint = Msg(
+    'A rough insurer residual-income translation of price into required return on equity — not proof about underwriting, reserves, investments, or capital.',
+    'Une traduction approximative du cours, propre aux assureurs et fondée sur le revenu résiduel, en rendement des capitaux propres exigé — pas une preuve sur la souscription, les réserves, les placements ou le capital.',
+  ); // [FR self-authored]
+  static const insurerAssumptions = Msg(
+    'Assumptions: {cost} cost of equity · {growth} book compounding',
+    'Hypothèses : coût des capitaux propres {cost} · croissance de la valeur comptable {growth}',
+  ); // [FR self-authored]
   static const statusSupported = Msg('Model supported', 'Modèle adapté'); // [FR self-authored]
 
   static const deepGap = Msg(
@@ -239,6 +251,12 @@ Msg investBankImpliedStatusLabel(String code) => switch (code) {
 Msg investDeepGapStatusLabel(String code) => switch (code) {
   'assessed' => InvestExpectations.statusAssessed,
   'insufficient_evidence' => InvestExpectations.statusInsufficientEvidence,
+  'unsupported' => InvestExpectations.statusUnsupported,
+  _ => InvestExpectations.statusUnknown,
+};
+
+Msg investInsurerImpliedStatusLabel(String code) => switch (code) {
+  'supported' => InvestExpectations.statusSupported,
   'unsupported' => InvestExpectations.statusUnsupported,
   _ => InvestExpectations.statusUnknown,
 };

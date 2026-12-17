@@ -345,6 +345,83 @@ class IdeaDetails extends StatelessWidget {
       );
     }
 
+    final insurerRows = <Widget>[];
+    if (decoded['insurerImpliedStatus'] is String) {
+      insurerRows.add(
+        rowText(
+          '${context.t(InvestExpectations.status)}: '
+          '${context.t(investInsurerImpliedStatusLabel(decoded['insurerImpliedStatus']?.toString() ?? ''))}',
+        ),
+      );
+      final required = _pctText(decoded['insurerRequiredReturnOnEquityPct'], french: french);
+      if (required != null) {
+        insurerRows.add(
+          rowText('${context.t(InvestExpectations.requiredReturnOnEquity)}: $required'),
+        );
+      }
+      final low = _pctText(decoded['insurerRequiredReturnOnEquityLowPct'], french: french);
+      final high = _pctText(decoded['insurerRequiredReturnOnEquityHighPct'], french: french);
+      final range = low != null && high != null
+          ? '$low–$high'
+          : decoded['insurerRequiredReturnOnEquityRange']?.toString();
+      if (range != null && range.isNotEmpty) {
+        insurerRows.add(rowText('${context.t(InvestExpectations.sensitivity)}: $range'));
+      }
+      final cost = _pctText(decoded['insurerCostOfEquityPct'], french: french);
+      final compounding = _pctText(decoded['insurerBookCompoundingGrowthPct'], french: french);
+      if (cost != null && compounding != null) {
+        insurerRows.add(
+          rowText(
+            context.tf(InvestExpectations.insurerAssumptions, {
+              'cost': cost,
+              'growth': compounding,
+            }),
+          ),
+        );
+      }
+      final currentRoe = _pctText(decoded['insurerCurrentReturnOnEquityPct'], french: french);
+      if (currentRoe != null) {
+        insurerRows.add(
+          rowText('${context.t(InvestExpectations.currentReturnOnEquity)}: $currentRoe'),
+        );
+      }
+      final priceToBookNumber = _numberText(decoded['insurerPriceToBook']);
+      if (priceToBookNumber != null) {
+        insurerRows.add(
+          rowText(
+            '${context.t(InvestExpectations.priceToBook)}: '
+            '${_decimalText(priceToBookNumber, french: french)}',
+          ),
+        );
+      }
+      final bookValueNumber = _numberText(decoded['insurerBookValuePerShare']);
+      final bookValueCurrency = decoded['insurerBookValueCurrency']?.toString() ?? '';
+      if (bookValueNumber != null && bookValueCurrency.length == 3) {
+        insurerRows.add(
+          rowText(
+            '${context.t(InvestExpectations.bookValuePerShare)}: '
+            '${formatMoney(bookValueNumber, bookValueCurrency, french: french)}',
+          ),
+        );
+      }
+      final bookValueAsOf = decoded['insurerBookValueAsOf'];
+      if (bookValueAsOf is String && bookValueAsOf.length >= 10) {
+        insurerRows.add(
+          rowText(
+            context.tf(InvestExpectations.bookValueAsOf, {
+              'date': formatDay(bookValueAsOf.substring(0, 10), french: french),
+            }),
+          ),
+        );
+      }
+      insurerRows.add(
+        rowText(
+          '${context.t(InvestExpectations.confidence)}: '
+          '${context.t(investEvidenceConfidenceLabel(decoded['insurerImpliedConfidence']?.toString() ?? ''))}',
+        ),
+      );
+    }
+
     final evidenceRows = <Widget>[];
     for (final raw in atoms.take(7)) {
       if (raw is! Map) continue;
@@ -395,6 +472,12 @@ class IdeaDetails extends StatelessWidget {
             section(InvestExpectations.deepGap, InvestExpectations.deepGapHint, deepRows),
           if (bankRows.isNotEmpty)
             section(InvestExpectations.bankImplied, InvestExpectations.bankImpliedHint, bankRows),
+          if (insurerRows.isNotEmpty)
+            section(
+              InvestExpectations.insurerImplied,
+              InvestExpectations.insurerImpliedHint,
+              insurerRows,
+            ),
           if (evidenceRows.isNotEmpty)
             section(
               InvestExpectations.evidenceInputs,

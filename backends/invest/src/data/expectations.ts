@@ -154,6 +154,29 @@ export interface BankImpliedAssessment {
   warnings: string[];
 }
 
+export type InsurerImpliedStatus = "supported" | "unsupported" | "unknown";
+
+export interface InsurerImpliedAssessment {
+  modelVersion: "insurer_residual_income_shadow_v1";
+  status: InsurerImpliedStatus;
+  confidence: ReverseImpliedConfidence;
+  /** Perpetual return on equity required by the current price/book ratio under
+      insurer-specific residual-income assumptions, percent. */
+  requiredReturnOnEquityPct: number | null;
+  requiredReturnOnEquityLowPct: number | null;
+  requiredReturnOnEquityHighPct: number | null;
+  costOfEquityPct: 10;
+  bookCompoundingGrowthPct: 2;
+  priceToBook: number | null;
+  currentReturnOnEquityPct: number | null;
+  bookValuePerShare: number | null;
+  bookValueCurrency: string | null;
+  bookValueAsOf: string | null;
+  businessShape: BusinessShape;
+  missing: string[];
+  warnings: string[];
+}
+
 export interface ReverseImpliedAssessment {
   modelVersion: "reverse_implied_shadow_v1";
   status: ReverseImpliedStatus;
@@ -430,14 +453,42 @@ export function parseYahooAnalysisHtml(html: string, now = new Date()): EquityEx
   return result ? expectationsFromQuoteSummary(result, now, "yahoo_analysis") : null;
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function firstRenderedStatistic(html: string, label: string): number | null {
+  const pattern = new RegExp(
+    `${escapeRegExp(label)}(?:\\s*\\([^)]*\\))?\\s*</td>\\s*<td[^>]*>\\s*(-?\\d+(?:\\.\\d+)?)`,
+    "i",
+  );
+  const match = html.match(pattern);
+  return match ? num(Number(match[1])) : null;
+}
+
 /** Parse Yahoo's public key-statistics page. It carries book-value inputs the
-    analysis page omits, especially for banks; provenance stays explicit. */
+    analysis page omits, especially for banks and insurers; provenance stays
+    explicit. Some responses render the statistic table without the embedded
+    quoteSummary payload, so price/book has a narrow labelled-row fallback. */
 export function parseYahooKeyStatisticsHtml(
   html: string,
   now = new Date(),
 ): EquityExpectations | null {
   const result = quoteSummaryFromHtml(html);
-  return result ? expectationsFromQuoteSummary(result, now, "yahoo_key_statistics") : null;
+  if (result) return expectationsFromQuoteSummary(result, now, "yahoo_key_statistics");
+  const priceToBook = firstRenderedStatistic(html, "Price/Book");
+  const bookValuePerShare = firstRenderedStatistic(html, "Book Value Per Share");
+  if (priceToBook === null && bookValuePerShare === null) return null;
+  return expectationsFromQuoteSummary(
+    {
+      defaultKeyStatistics: {
+        priceToBook: priceToBook === null ? undefined : { raw: priceToBook },
+        bookValue: bookValuePerShare === null ? undefined : { raw: bookValuePerShare },
+      },
+    },
+    now,
+    "yahoo_key_statistics",
+  );
 }
 
 /** Merge two same-symbol Yahoo scrape fragments. Non-null analysis values win;
@@ -691,8 +742,14 @@ const BANK_COST_OF_EQUITY_RANGE = [0.08, 0.09, 0.11] as const;
 const BANK_BOOK_COMPOUNDING_RANGE = [0.02, 0.025, 0.03] as const;
 const BANK_MIN_PRICE_TO_BOOK = 0.1 as const;
 const BANK_MAX_PRICE_TO_BOOK = 10 as const;
+const INSURER_BASE_COST_OF_EQUITY = 0.1 as const;
+const INSURER_BASE_BOOK_COMPOUNDING = 0.02 as const;
+const INSURER_COST_OF_EQUITY_RANGE = [0.09, 0.1, 0.12] as const;
+const INSURER_BOOK_COMPOUNDING_RANGE = [0.01, 0.02, 0.03] as const;
+const INSURER_MIN_PRICE_TO_BOOK = 0.1 as const;
+const INSURER_MAX_PRICE_TO_BOOK = 6 as const;
 
-function requiredBankRoeRatio(
+function requiredResidualIncomeRoeRatio(
   priceToBook: number,
   costOfEquity: number,
   bookCompoundingGrowth: number,
@@ -774,14 +831,14 @@ export function assessBankImplied(
     priceToBook <= BANK_MAX_PRICE_TO_BOOK &&
     (bookValuePerShare === null || bookValuePerShare > 0)
   ) {
-    required = requiredBankRoeRatio(
+    required = requiredResidualIncomeRoeRatio(
       priceToBook,
       BANK_BASE_COST_OF_EQUITY,
       BANK_BASE_BOOK_COMPOUNDING,
     );
     const sensitivity = BANK_COST_OF_EQUITY_RANGE.flatMap((costOfEquity) =>
       BANK_BOOK_COMPOUNDING_RANGE.map((bookCompoundingGrowth) =>
-        requiredBankRoeRatio(priceToBook, costOfEquity, bookCompoundingGrowth)
+        requiredResidualIncomeRoeRatio(priceToBook, costOfEquity, bookCompoundingGrowth)
       )
     );
     low = Math.min(...sensitivity);
@@ -798,6 +855,116 @@ export function assessBankImplied(
     requiredReturnOnEquityHighPct: growthPct(high),
     costOfEquityPct: 9,
     bookCompoundingGrowthPct: 2.5,
+    priceToBook,
+    currentReturnOnEquityPct: currentRoe,
+    bookValuePerShare,
+    bookValueCurrency,
+    bookValueAsOf,
+    businessShape,
+    missing,
+    warnings,
+  };
+}
+
+/**
+ * Insurer-specific shadow assessment. Owner cash flow is also the wrong model
+ * family for an insurer: underwriting, reserve quality, investment leverage
+ * and regulation drive earnings power. This first shadow only translates
+ * price/book into required return on equity under explicit insurer residual-
+ * income assumptions. It never produces fair value, a target, evidence, or a
+ * call input.
+ */
+export function assessInsurerImplied(
+  fundamentals: Record<string, unknown> | null | undefined,
+): InsurerImpliedAssessment {
+  const quoteType = uppercaseValue(fundamentals?.quoteType);
+  const sector = stringValue(fundamentals?.sector);
+  const industry = stringValue(fundamentals?.industry);
+  const businessShape = classifyBusinessShape({ quoteType, sector, industry });
+  const priceToBook = num(fundamentals?.priceToBook);
+  const currentRoe = num(fundamentals?.returnOnEquityPct);
+  const bookValuePerShare = num(fundamentals?.bookValuePerShare);
+  const bookValueCurrency = currencyValue(fundamentals?.quoteCurrency) ??
+    currencyValue(fundamentals?.currency);
+  const bookValueAsOf = stringValue(fundamentals?.bookValueAsOf);
+  const missing: string[] = [];
+  const warnings = [
+    "approximate_book_value",
+    "reserve_quality_unverified",
+    "underwriting_profitability_unmodeled",
+    "investment_portfolio_risk_unmodeled",
+    "payout_and_capital_rules_unmodeled",
+  ];
+  if (businessShape === "unknown") {
+    missing.push("business_shape");
+    warnings.push("business_shape_unclassified");
+  }
+  const insurerInputsRelevant = businessShape === "insurer" || businessShape === "unknown";
+  if (insurerInputsRelevant && priceToBook === null) missing.push("price_to_book");
+  if (insurerInputsRelevant && currentRoe === null) {
+    warnings.push("missing_current_return_on_equity");
+  }
+  if (insurerInputsRelevant && bookValuePerShare === null) {
+    warnings.push("missing_book_value_per_share");
+  }
+  if (insurerInputsRelevant && bookValuePerShare !== null && !bookValueCurrency) {
+    warnings.push("missing_book_value_currency");
+  }
+  if (insurerInputsRelevant && bookValueAsOf === null) {
+    warnings.push("missing_book_value_date");
+  }
+
+  let status: InsurerImpliedStatus = "unknown";
+  if (businessShape !== "unknown" && businessShape !== "insurer") {
+    status = "unsupported";
+    warnings.push("not_insurer_business_shape");
+  }
+  if (bookValuePerShare !== null && bookValuePerShare <= 0) {
+    status = "unsupported";
+    warnings.push("nonpositive_book_value");
+  }
+  if (
+    priceToBook !== null &&
+    (priceToBook < INSURER_MIN_PRICE_TO_BOOK || priceToBook > INSURER_MAX_PRICE_TO_BOOK)
+  ) {
+    status = "unsupported";
+    warnings.push("price_to_book_out_of_range");
+  }
+
+  let required: number | null = null;
+  let low: number | null = null;
+  let high: number | null = null;
+  if (
+    businessShape === "insurer" &&
+    priceToBook !== null &&
+    priceToBook >= INSURER_MIN_PRICE_TO_BOOK &&
+    priceToBook <= INSURER_MAX_PRICE_TO_BOOK &&
+    (bookValuePerShare === null || bookValuePerShare > 0)
+  ) {
+    required = requiredResidualIncomeRoeRatio(
+      priceToBook,
+      INSURER_BASE_COST_OF_EQUITY,
+      INSURER_BASE_BOOK_COMPOUNDING,
+    );
+    const sensitivity = INSURER_COST_OF_EQUITY_RANGE.flatMap((costOfEquity) =>
+      INSURER_BOOK_COMPOUNDING_RANGE.map((bookCompoundingGrowth) =>
+        requiredResidualIncomeRoeRatio(priceToBook, costOfEquity, bookCompoundingGrowth)
+      )
+    );
+    low = Math.min(...sensitivity);
+    high = Math.max(...sensitivity);
+    status = "supported";
+  }
+
+  return {
+    modelVersion: "insurer_residual_income_shadow_v1",
+    status,
+    confidence: "low",
+    requiredReturnOnEquityPct: growthPct(required),
+    requiredReturnOnEquityLowPct: growthPct(low),
+    requiredReturnOnEquityHighPct: growthPct(high),
+    costOfEquityPct: 10,
+    bookCompoundingGrowthPct: 2,
     priceToBook,
     currentReturnOnEquityPct: currentRoe,
     bookValuePerShare,
@@ -904,6 +1071,7 @@ export function expectationPayload(
   const a = assessExpectations(fundamentals);
   const implied = assessReverseImplied(fundamentals);
   const bankImplied = assessBankImplied(fundamentals);
+  const insurerImplied = assessInsurerImplied(fundamentals);
   const deepGap = assessDeepGap(fundamentals, implied);
   const evidenceAtoms = evidenceSourceId?.trim()
     ? buildExpectationEvidenceAtoms(
@@ -926,7 +1094,13 @@ export function expectationPayload(
     deepGap.evidenceOwnerCashFlowGrowthHighPct !== null
       ? `${deepGap.evidenceOwnerCashFlowGrowthLowPct}%–${deepGap.evidenceOwnerCashFlowGrowthHighPct}%`
       : null;
+  const insurerRange =
+    insurerImplied.requiredReturnOnEquityLowPct !== null &&
+    insurerImplied.requiredReturnOnEquityHighPct !== null
+      ? `${insurerImplied.requiredReturnOnEquityLowPct}%–${insurerImplied.requiredReturnOnEquityHighPct}%`
+      : null;
   const showBankImplied = bankImplied.businessShape === "bank";
+  const showInsurerImplied = insurerImplied.businessShape === "insurer";
   const showDeepGap = implied.businessShape === "operating_company";
   return {
     expectationLevel: a.expectationLevel,
@@ -1006,6 +1180,32 @@ export function expectationPayload(
     bankBookValuePerShare: showBankImplied ? bankImplied.bookValuePerShare : null,
     bankBookValueCurrency: showBankImplied ? bankImplied.bookValueCurrency : null,
     bankBookValueAsOf: showBankImplied ? bankImplied.bookValueAsOf : null,
+    insurerImpliedModelVersion: showInsurerImplied ? insurerImplied.modelVersion : null,
+    insurerImpliedStatus: showInsurerImplied ? insurerImplied.status : null,
+    insurerImpliedConfidence: showInsurerImplied ? insurerImplied.confidence : null,
+    insurerRequiredReturnOnEquityPct:
+      showInsurerImplied && insurerImplied.status === "supported"
+        ? insurerImplied.requiredReturnOnEquityPct
+        : null,
+    insurerRequiredReturnOnEquityRange:
+      showInsurerImplied && insurerImplied.status === "supported" ? insurerRange : null,
+    insurerRequiredReturnOnEquityLowPct:
+      showInsurerImplied && insurerImplied.status === "supported"
+        ? insurerImplied.requiredReturnOnEquityLowPct
+        : null,
+    insurerRequiredReturnOnEquityHighPct:
+      showInsurerImplied && insurerImplied.status === "supported"
+        ? insurerImplied.requiredReturnOnEquityHighPct
+        : null,
+    insurerCostOfEquityPct: showInsurerImplied ? insurerImplied.costOfEquityPct : null,
+    insurerBookCompoundingGrowthPct:
+      showInsurerImplied ? insurerImplied.bookCompoundingGrowthPct : null,
+    insurerPriceToBook: showInsurerImplied ? insurerImplied.priceToBook : null,
+    insurerCurrentReturnOnEquityPct:
+      showInsurerImplied ? insurerImplied.currentReturnOnEquityPct : null,
+    insurerBookValuePerShare: showInsurerImplied ? insurerImplied.bookValuePerShare : null,
+    insurerBookValueCurrency: showInsurerImplied ? insurerImplied.bookValueCurrency : null,
+    insurerBookValueAsOf: showInsurerImplied ? insurerImplied.bookValueAsOf : null,
     evidenceAtomsVersion: EVIDENCE_ATOMS_VERSION,
     evidenceAtomCount: evidenceAtoms.length,
     commensurateEvidenceAtomCount: evidenceAtoms.filter(isEvidenceAtomCommensurable).length,

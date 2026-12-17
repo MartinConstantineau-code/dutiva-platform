@@ -2,6 +2,7 @@ import { describe, expect, it } from "./testExpect.ts";
 import {
   assessBankImplied,
   assessExpectations,
+  assessInsurerImplied,
   assessReverseImplied,
   classifyBusinessShape,
   expectationLevel,
@@ -239,6 +240,20 @@ describe("parseYahooAnalysisHtml", () => {
       financialCurrency: "CAD",
       estimatesSource: "yahoo_key_statistics",
     });
+  });
+
+  it("extracts labelled key-statistics rows when the embedded quote summary is absent", () => {
+    const html = `<table><tr><td class="yf-lx8xrs">Price/Book</td> <td class="yf-lx8xrs">2.17 </td><td>2.53</td></tr></table>
+      <table><tr><td class="label">Book Value Per Share  (mrq)</td> <td class="value">31.25</td></tr></table>`;
+    expect(parseYahooKeyStatisticsHtml(html, NOW)).toMatchObject({
+      priceToBook: 2.17,
+      bookValuePerShare: 31.25,
+      expectationsInputVersion: "deep_inputs_v2",
+      estimatesAsOf: NOW.toISOString(),
+      estimatesSource: "yahoo_key_statistics",
+    });
+    expect(parseYahooKeyStatisticsHtml("<table><tr><td>Price/Book</td><td>--</td></tr></table>", NOW))
+      .toBeNull();
   });
 
   it("merges key statistics underneath non-null analysis inputs with explicit provenance", () => {
@@ -585,6 +600,81 @@ describe("assessBankImplied", () => {
       bankBookValueCurrency: "CAD",
       bankBookValueAsOf: "2026-10-31",
     });
+    expect(payload.deepGapStatus).toBeNull();
+  });
+});
+
+describe("assessInsurerImplied", () => {
+  const insurerInputs = {
+    quoteType: "EQUITY",
+    sector: "Financial Services",
+    industry: "Insurance - Diversified",
+    priceToBook: 1.5,
+    quoteCurrency: "CAD",
+    returnOnEquityPct: 13,
+    bookValuePerShare: 50,
+    bookValueAsOf: "2026-09-30",
+  };
+
+  it("translates insurer price/book into required return on equity with sensitivity", () => {
+    const a = assessInsurerImplied(insurerInputs);
+    expect(a).toMatchObject({
+      modelVersion: "insurer_residual_income_shadow_v1",
+      status: "supported",
+      confidence: "low",
+      requiredReturnOnEquityPct: 14,
+      requiredReturnOnEquityLowPct: 12,
+      requiredReturnOnEquityHighPct: 17.5,
+      costOfEquityPct: 10,
+      bookCompoundingGrowthPct: 2,
+      priceToBook: 1.5,
+      currentReturnOnEquityPct: 13,
+      bookValueCurrency: "CAD",
+    });
+    expect(a.warnings).toContain("reserve_quality_unverified");
+    expect(a.warnings).toContain("underwriting_profitability_unmodeled");
+  });
+
+  it("does not force non-insurer shapes, missing price/book or bad book inputs through the model", () => {
+    expect(assessInsurerImplied({
+      ...insurerInputs,
+      sector: "Technology",
+      industry: "Consumer Electronics",
+    })).toMatchObject({
+      status: "unsupported",
+      requiredReturnOnEquityPct: null,
+    });
+    const missing = assessInsurerImplied({ ...insurerInputs, priceToBook: null });
+    expect(missing.status).toBe("unknown");
+    expect(missing.missing).toContain("price_to_book");
+    const negative = assessInsurerImplied({ ...insurerInputs, bookValuePerShare: -1 });
+    expect(negative.status).toBe("unsupported");
+    expect(negative.warnings).toContain("nonpositive_book_value");
+    const implausible = assessInsurerImplied({ ...insurerInputs, priceToBook: 7 });
+    expect(implausible.status).toBe("unsupported");
+    expect(implausible.warnings).toContain("price_to_book_out_of_range");
+  });
+
+  it("flattens insurer shadow fields for internal review without changing owner-cash-flow status", () => {
+    const payload = expectationPayload({
+      ...insurerInputs,
+      estimatesAsOf: NOW.toISOString(),
+      expectationsInputVersion: "deep_inputs_v2",
+    });
+    expect(payload).toMatchObject({
+      impliedStatus: "unsupported",
+      insurerImpliedStatus: "supported",
+      insurerRequiredReturnOnEquityPct: 14,
+      insurerRequiredReturnOnEquityRange: "12%–17.5%",
+      insurerCostOfEquityPct: 10,
+      insurerBookCompoundingGrowthPct: 2,
+      insurerPriceToBook: 1.5,
+      insurerCurrentReturnOnEquityPct: 13,
+      insurerBookValuePerShare: 50,
+      insurerBookValueCurrency: "CAD",
+      insurerBookValueAsOf: "2026-09-30",
+    });
+    expect(payload.bankImpliedStatus).toBeNull();
     expect(payload.deepGapStatus).toBeNull();
   });
 });
