@@ -19,7 +19,7 @@
     }
   },
   "tasks": {
-    "check": "deno check library-storage/index.ts library-storage/live_server.ts library-storage/live_backend_check.ts",
+    "check": "deno check library-storage/index.ts library-storage/live_server.ts library-storage/live_backend_check.ts library-sync/index.ts library-sync/live_server.ts",
     "test": "deno test --allow-env --allow-read=. --allow-net=127.0.0.1 ."
   }
 }

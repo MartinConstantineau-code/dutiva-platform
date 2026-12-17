@@ -1,5 +1,5 @@
 import { liveDeps } from './backend.ts'
-import { withCors } from './cors.ts'
+import { withCors } from '../_shared/cors.ts'
 import { handle } from './router.ts'
 
 const deps = liveDeps()

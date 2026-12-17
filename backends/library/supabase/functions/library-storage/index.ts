@@ -1,6 +1,6 @@
 import { liveDeps } from './backend.ts'
-import { withCors } from './cors.ts'
-import { fail } from './http.ts'
+import { withCors } from '../_shared/cors.ts'
+import { fail } from '../_shared/http.ts'
 import { handle } from './router.ts'
 
 Deno.serve(async (req) => {

@@ -1,6 +1,7 @@
-import { type LibraryBackend, RpcError } from './backend.ts'
-import { bearer, fail, isChunkId, isUuid, ok } from './http.ts'
-import { readJsonObjectAtMost } from './httpBody.ts'
+import { type LibraryBackend } from './backend.ts'
+import { RpcError } from '../_shared/rpc.ts'
+import { bearer, fail, isChunkId, isUuid, ok } from '../_shared/http.ts'
+import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { libraryObjectKey, presignObject, type S3Config, s3Config } from './s3.ts'
 
 export interface StorageDeps {

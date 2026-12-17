@@ -1,6 +1,6 @@
 import { assertEquals, assertStringIncludes } from '@std/assert'
 import type { ChunkRow, LibraryBackend, ManifestChunkRow, ManifestRow } from './backend.ts'
-import { RpcError } from './backend.ts'
+import { RpcError } from '../_shared/rpc.ts'
 import { handle, type StorageDeps } from './router.ts'
 
 const USER = '00000000-0000-0000-0000-000000000001'

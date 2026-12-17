@@ -23,6 +23,7 @@ REST_PORT = 43187
 PROXY_PORT = 43188
 OBJECT_PORT = 43190
 EDGE_PORT = 43189
+SYNC_EDGE_PORT = 43191
 DENO = os.environ.get("DENO") or shutil.which("deno") or "/home/ubuntu/toolchain/deno/deno"
 
 
@@ -240,11 +241,11 @@ class ObjectStore(BaseHTTPRequestHandler):
         return
 
 
-def edge_request(action, token, **fields):
+def edge_request(action, token, port=EDGE_PORT, **fields):
     body = dict(fields)
     body["action"] = action
     req = urllib.request.Request(
-        f"http://127.0.0.1:{EDGE_PORT}/",
+        f"http://127.0.0.1:{port}/",
         data=json.dumps(body).encode(),
         method="POST",
         headers={"content-type": "application/json", "authorization": f"Bearer {token}"},
@@ -388,6 +389,11 @@ def main():
             str(ROOT / "backends/library/supabase/functions/library-storage/live_server.ts"),
         ], cwd=ROOT / "backends/library/supabase/functions", env=edge_env,
            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        sync_edge = subprocess.Popen([
+            DENO, "run", "--allow-env", "--allow-net=127.0.0.1",
+            str(ROOT / "backends/library/supabase/functions/library-sync/live_server.ts"),
+        ], cwd=ROOT / "backends/library/supabase/functions", env=edge_env,
+           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         try:
             for _ in range(50):
                 if edge.poll() is not None:
@@ -402,6 +408,19 @@ def main():
                 time.sleep(0.2)
             else:
                 raise RuntimeError("edge server did not become ready")
+            for _ in range(50):
+                if sync_edge.poll() is not None:
+                    output = sync_edge.stdout.read() if sync_edge.stdout else ""
+                    raise RuntimeError(f"sync edge server exited\n{output}")
+                try:
+                    status, body = edge_request("feed", "bad-token", SYNC_EDGE_PORT)
+                    if status == 401:
+                        break
+                except Exception:
+                    pass
+                time.sleep(0.2)
+            else:
+                raise RuntimeError("sync edge server did not become ready")
 
             status, body = edge_request("open_upload", "bad-token")
             assert (status, body.get("error")) == (401, "not_signed_in")
@@ -449,23 +468,66 @@ def main():
             get_status, got, _ = object_request("GET", download["url"])
             assert get_status == 200 and got == ciphertexts[chunk_a], (get_status, len(got))
 
+            # The committed object session can now be admitted as a server-ordered
+            # ciphertext sync row. Fixture tombstones already occupy revisions 1
+            # and 2, so this first write is revision 3.
+            sync_ciphertext = base64.b64encode(b"live-sealed-record" + b"\0" * 22).decode()
+            sync_op = "00000000-0000-0000-0000-000000000701"
+            write_body = dict(
+                opId=sync_op, targetKind="item", targetId=item, writeKind="upsert",
+                baseRevision=None, ciphertext=sync_ciphertext, manifestId=manifest,
+            )
+            status, written = edge_request("write", member, SYNC_EDGE_PORT, **write_body)
+            assert status == 200 and written["outcome"] == "applied" and written["serverRevision"] == 3, (status, written)
+            status, retried = edge_request("write", member, SYNC_EDGE_PORT, **write_body)
+            assert status == 200 and retried == written, (status, retried)
+            changed = dict(write_body)
+            changed["ciphertext"] = base64.b64encode(b"changed-sealed-record" + b"\0" * 21).decode()
+            status, changed_retry = edge_request("write", member, SYNC_EDGE_PORT, **changed)
+            assert (status, changed_retry.get("error")) == (409, "operation_conflict"), (status, changed_retry)
+
+            stale_body = dict(changed)
+            stale_body.update(opId="00000000-0000-0000-0000-000000000702", baseRevision=1)
+            status, stale = edge_request("write", member, SYNC_EDGE_PORT, **stale_body)
+            assert status == 200 and stale["outcome"] == "conflict" and stale["serverRevision"] is None, (status, stale)
+            status, stale_retry = edge_request("write", member, SYNC_EDGE_PORT, **stale_body)
+            assert status == 200 and stale_retry == stale, (status, stale_retry)
+
+            tomb_body = dict(write_body)
+            tomb_body.update(
+                opId="00000000-0000-0000-0000-000000000703", writeKind="delete",
+                baseRevision=3, manifestId=None,
+            )
+            status, tombed = edge_request("write", member, SYNC_EDGE_PORT, **tomb_body)
+            assert status == 200 and tombed["outcome"] == "applied" and tombed["serverRevision"] == 4, (status, tombed)
+            status, feed = edge_request("feed", member, SYNC_EDGE_PORT, cursor=0, limit=50)
+            assert status == 200 and feed["cursor"] == 4 and feed["complete"], (status, feed)
+            assert [row["serverRevision"] for row in feed["rows"]] == [1, 2, 4], feed
+            latest = feed["rows"][-1]
+            assert latest["targetKind"] == "item" and latest["targetId"] == item and latest["tombstoned"], latest
+            assert latest["ciphertext"] == sync_ciphertext, latest
+            status, second_page = edge_request("feed", member, SYNC_EDGE_PORT, cursor=4, limit=50)
+            assert status == 200 and second_page["rows"] == [] and second_page["cursor"] == 4 and second_page["complete"], (status, second_page)
+
             status, deleted = edge_request(
                 "delete_item_chunks", member, itemId="00000000-0000-0000-0000-000000000204",
             )
             assert status == 200 and deleted["deleted"] == 1 and deleted["remaining"] == 0, (status, deleted)
             assert delete_key not in ObjectStore.objects, "object delete did not reach the object store"
         finally:
-            edge.terminate()
-            try:
-                edge.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                edge.kill()
+            for process in (edge, sync_edge):
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
             objects.shutdown()
             objects.server_close()
         proxy.shutdown()
         proxy.server_close()
         print("LIBRARY LIVE POSTGREST PASSED")
         print("LIBRARY LIVE EDGE OBJECT PASSED")
+        print("LIBRARY LIVE SYNC PASSED")
     finally:
         subprocess.run(["docker", "rm", "-f", REST], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
         subprocess.run(["docker", "rm", "-f", PG], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)

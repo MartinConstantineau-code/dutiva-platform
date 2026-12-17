@@ -29,6 +29,8 @@ Decision 3's first implementation (2026-12-13) is deliberately independent of th
 
 Decision 11's first schema implementation (2026-12-17) is local source only, with `shelf_keys` as the wrapped recovery-code envelope table and no project, bucket, function or hosted second-device flow yet. ADR-0029's within-library deduplication supersedes the dated item-scoped object path below: chunk objects use `owner/<user id>/chunks/<chunk id>`, because one keyed chunk can be shared by several of the same person's items. This preserves the privacy boundary while making the owner and opaque chunk id the object path.
 
+The local hosted-sync implementation added later the same day uses conditional server admission order, not client clocks, because sealed `updated_at` fields cannot be inspected and device clocks are not authority. That rule applies only to the hosted `synced` route; the person-owned S3 route's sealed-timestamp merge remains separate, and no client integration or deployment exists.
+
 The dated text below preserves decision history; later accepted amendments govern where they explicitly supersede earlier text.
 
 ## Context

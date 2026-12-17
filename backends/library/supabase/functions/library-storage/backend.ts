@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { firstErrorMessage, RpcError } from '../_shared/rpc.ts'
 
 /* Narrow database surface used by library-storage. The member JWT is used
    only to authenticate; ciphertext ledger writes are service-role RPCs because
@@ -40,20 +41,6 @@ export interface LibraryBackend {
   chunk(userId: string, chunkId: string): Promise<ChunkRow | null>
   deletionPending(userId: string, chunkId: string): Promise<boolean>
   pendingDeletions(userId: string): Promise<number>
-}
-
-export class RpcError extends Error {
-  constructor(message: string) {
-    super(message)
-    this.name = 'RpcError'
-  }
-}
-
-function firstErrorMessage(error: unknown): string {
-  if (error && typeof error === 'object' && 'message' in error) {
-    return String((error as { message: unknown }).message)
-  }
-  return String(error)
 }
 
 export class SupabaseLibraryBackend implements LibraryBackend {

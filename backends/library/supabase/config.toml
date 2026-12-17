@@ -3,7 +3,10 @@
 # project and reconcile this value before any deployment.
 project_id = "library-local"
 
-# library-storage verifies the member JWT itself through Supabase Auth before
-# using service-role RPCs. Keep gateway JWT verification enabled.
+# Library functions verify the member JWT themselves through Supabase Auth
+# before using service-role RPCs. Keep gateway JWT verification enabled.
 [functions.library-storage]
+verify_jwt = true
+
+[functions.library-sync]
 verify_jwt = true
