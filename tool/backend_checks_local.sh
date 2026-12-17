@@ -47,8 +47,8 @@ case "$mode" in
     (
       cd backends/invest
       mapfile -t entrypoints < <(find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts | sort)
-      deno test --allow-all --import-map=../../tool/backend-deno-imports.json --lock=../../tool/backend-deno-invest.lock supabase/functions/
-      deno check --import-map=../../tool/backend-deno-imports.json --lock=../../tool/backend-deno-invest.lock "${entrypoints[@]}"
+      deno test --allow-all --import-map=../../tool/backend-deno-imports.json --lock=../../tool/backend-deno-invest.lock supabase/functions/ scripts/backfillHttp_test.ts
+      deno check --import-map=../../tool/backend-deno-imports.json --lock=../../tool/backend-deno-invest.lock "${entrypoints[@]}" scripts/backfill-alert-text.ts scripts/backfillHttp.ts
     )
     ;;
   wellness-deno)
