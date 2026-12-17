@@ -241,13 +241,16 @@ Deno.test("fetchQuote refuses an oversized CoinGecko response before parsing", a
   const originalFetch = globalThis.fetch;
   const over = JSON.stringify({ bitcoin: { usd: 50000, pad: "x".repeat(MARKET_RESPONSE_LIMIT) } });
   let calls = 0;
+  let sawTimeoutSignal = false;
   try {
-    globalThis.fetch = (() => {
+    globalThis.fetch = ((_input: unknown, init?: RequestInit) => {
       calls += 1;
+      sawTimeoutSignal = init?.signal instanceof AbortSignal;
       return Promise.resolve(new Response(over));
     }) as typeof fetch;
     assertEquals(await fetchQuote("BTC", "crypto"), null);
     assertEquals(calls, 1);
+    assertEquals(sawTimeoutSignal, true);
   } finally {
     globalThis.fetch = originalFetch;
   }

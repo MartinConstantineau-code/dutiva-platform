@@ -313,10 +313,13 @@ Invest's public market and live-web upstreams have separate outer transport
 ceilings. Yahoo chart and CoinGecko quote bodies read at most 1 MiB before
 decimal-preserving JSON parsing; Google News RSS and Brave result bodies
 read at most 256 KiB before extraction; Yahoo's crumb body reads at most
-4 KiB and each quoteSummary calendar body at most 64 KiB. These are
-edge-memory ceilings for provider-controlled data, not quote, news or
+4 KiB and each quoteSummary calendar body at most 64 KiB. CoinGecko quote
+calls stop waiting after 15 seconds. These are edge-memory ceilings and
+wall-clock backstops for provider-controlled data, not quote, news or
 calendar policy; only small shaped quote fields, five results or one
-earnings date are used.
+earnings date are used. The cron sweep dispatch likewise stops waiting for
+acceptance after 15 seconds, while the internal weekly-ideas generation call
+has a 120 second transport backstop rather than generation policy.
 
 ## Invest's exact decimal arithmetic
 
@@ -497,7 +500,9 @@ before parsing; only short excerpts enter the prompt. Ambient judge
 completions and non-Bedrock embedding responses are also read through the
 1 MiB model transport ceiling before parsing. APNs, FCM OAuth and FCM
 send error metadata are capped at 64 KiB; over-ceiling metadata is absent
-evidence, never dead-token evidence. SDK-managed Bedrock event/body
+evidence, never dead-token evidence. Web-push, APNs, FCM OAuth and FCM send
+calls stop waiting after 10 seconds; a stalled provider is transient
+evidence, not proof that a token is dead. SDK-managed Bedrock event/body
 decoding remains a separate boundary.
 
 `portal-account`, `portal-embed`, `community-submit` and
@@ -619,8 +624,12 @@ log-prefix use. Captcha verdicts, GitHub/GitLab account probes, Stripe
 checkout/portal/meter responses, Resend send/error output, Google OAuth
 and Calendar output, and support-scanner output read at most 64 KiB. The
 Resend inbound-email Receiving API reads at most 4 MiB before its separate
-text/HTML storage truncation. These caps are outer memory/cost ceilings
-for provider-controlled output, not provider payload policy.
+text/HTML storage truncation. Fixed-provider calls stop waiting after 15
+seconds; the support scanner keeps its own explicit scanner timeout. The
+law monitor's Hugging Face inference calls use the model's 120 second
+budget and its zip range fetches use 18 seconds. These caps and
+wall-clock backstops bound provider-controlled output/stalls; they are not
+provider payload policy or generation policy.
 
 Every routed server-side OpenAI-compatible model completion goes through
 `_shared/modelUpstream.ts`. That upstream call refuses redirects before a

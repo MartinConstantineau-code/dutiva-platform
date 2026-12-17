@@ -5,6 +5,7 @@
  */
 import type { PageConfig } from './pages.ts'
 import { readUpstreamJson } from '../_shared/modelUpstream.ts'
+import { providerFetch } from '../_shared/providerFetch.ts'
 
 /** Ask the model to suggest a likely current URL for a legislation page that moved. */
 export async function findNewUrl(
@@ -14,7 +15,7 @@ export async function findNewUrl(
 ): Promise<string | null> {
   if (!hfToken) return null
   try {
-    const res = await fetch('https://api-inference.huggingface.co/v1/chat/completions', {
+    const res = await providerFetch('https://api-inference.huggingface.co/v1/chat/completions', {
       method: 'POST',
       headers: { Authorization: `Bearer ${hfToken}`, 'Content-Type': 'application/json' },
       redirect: 'error',
@@ -43,7 +44,7 @@ export async function findNewUrl(
         max_tokens: 80,
         temperature: 0.1,
       }),
-    })
+    }, 120_000)
     if (!res.ok) return null
     const data = (await readUpstreamJson(res)) as {
       choices?: { message?: { content?: unknown } }[]
@@ -66,7 +67,7 @@ export async function summarizeChange(
 ): Promise<string> {
   if (!hfToken) return `Change detected on ${lawName}. Review the legislation page directly.`
   try {
-    const res = await fetch('https://api-inference.huggingface.co/v1/chat/completions', {
+    const res = await providerFetch('https://api-inference.huggingface.co/v1/chat/completions', {
       method: 'POST',
       headers: { Authorization: `Bearer ${hfToken}`, 'Content-Type': 'application/json' },
       redirect: 'error',
@@ -91,7 +92,7 @@ export async function summarizeChange(
         max_tokens: 220,
         temperature: 0.2,
       }),
-    })
+    }, 120_000)
     if (!res.ok) return `Change detected on ${lawName}. Review the legislation page.`
     const data = (await readUpstreamJson(res)) as {
       choices?: { message?: { content?: unknown } }[]

@@ -1,4 +1,5 @@
 import { readProviderTextAtMost } from './httpBody.ts'
+import { providerFetch } from './providerFetch.ts'
 
 /**
  * Stripe Billing Meter event for an Advisor reply billed as commercial overage.
@@ -18,7 +19,7 @@ export async function reportAdvisorOverageMeter(input: {
     return { ok: false, reason: 'missing meter event name or customer' }
   }
 
-  const fetchImpl = input.fetchImpl ?? fetch
+  const fetchImpl = input.fetchImpl ?? providerFetch
   try {
     const res = await fetchImpl('https://api.stripe.com/v1/billing/meter_events', {
       method: 'POST',

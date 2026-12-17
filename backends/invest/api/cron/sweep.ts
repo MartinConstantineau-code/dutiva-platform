@@ -59,6 +59,9 @@ export default async function handler(req: Request, ctx?: EdgeCtx): Promise<Resp
       "x-invest-sweep": sweepSecret,
     },
     body: JSON.stringify({ action: "run-all" }),
+    // Dispatch acceptance is quick; a stalled route is a failed dispatch,
+    // not a reason to consume the cron invocation indefinitely.
+    signal: AbortSignal.timeout(15_000),
   })
     .then((r) => r.status)
     .catch(() => null);

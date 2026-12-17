@@ -1,5 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { readJsonObjectResultAtMost, readProviderJsonAtMost } from '../_shared/httpBody.ts'
+import { providerFetch } from '../_shared/providerFetch.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 
@@ -103,7 +104,7 @@ async function probeProvider(
   const headers = { 'User-Agent': 'dutiva-workspace-integration' }
   try {
     if (provider === 'github') {
-      const res = await fetch('https://api.github.com/user', {
+      const res = await providerFetch('https://api.github.com/user', {
         redirect: 'error',
         headers: {
           ...headers,
@@ -121,7 +122,7 @@ async function probeProvider(
         typeof config?.instance_url === 'string' ? config.instance_url : 'https://gitlab.com'
       const base = raw.replace(/\/+$/, '')
       if (!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(base)) return { ok: false, providerStatus: 0 }
-      const res = await fetch(`${base}/api/v4/user`, {
+      const res = await providerFetch(`${base}/api/v4/user`, {
         redirect: 'error',
         headers: { ...headers, 'PRIVATE-TOKEN': secret },
       })

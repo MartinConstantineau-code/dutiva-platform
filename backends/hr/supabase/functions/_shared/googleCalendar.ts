@@ -1,4 +1,5 @@
 import { readProviderJsonAtMost, readProviderTextAtMost } from './httpBody.ts'
+import { providerFetch } from './providerFetch.ts'
 
 /**
  * Minimal Google Calendar API v3 client for the support call-scheduling flow
@@ -96,7 +97,7 @@ async function getAccessToken(key: ServiceAccountKey, scope: string): Promise<st
   )
   const jwt = `${unsigned}.${base64url(signature)}`
 
-  const res = await fetch('https://oauth2.googleapis.com/token', {
+  const res = await providerFetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     redirect: 'error',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -157,7 +158,7 @@ export async function createCalendarEvent(
   const url =
     `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(input.calendarId)}/events` +
     '?conferenceDataVersion=1&sendUpdates=all'
-  const res = await fetch(url, {
+  const res = await providerFetch(url, {
     method: 'POST',
     redirect: 'error',
     headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },

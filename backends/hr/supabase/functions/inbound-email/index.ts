@@ -1,5 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { readJsonAtMost, readTextAtMost } from '../_shared/httpBody.ts'
+import { providerFetch } from '../_shared/providerFetch.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { extractEmailKey } from './addressKey.ts'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
@@ -180,7 +181,7 @@ const handler = async (req: Request) => {
   const apiKey = Deno.env.get('RESEND_API_KEY')
   if (apiKey) {
     try {
-      const res = await fetch(
+      const res = await providerFetch(
         `https://api.resend.com/emails/receiving/${encodeURIComponent(data.email_id)}`,
         { redirect: 'error', headers: { Authorization: `Bearer ${apiKey}` } },
       )

@@ -1,4 +1,5 @@
 import { readProviderJsonAtMost, readProviderTextAtMost } from './httpBody.ts'
+import { providerFetch } from './providerFetch.ts'
 
 /**
  * Minimal Resend send, shared by support-notify and send-law-updates so the
@@ -22,7 +23,7 @@ export async function resendSend(
     'Content-Type': 'application/json',
   }
   if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey
-  const res = await fetch('https://api.resend.com/emails', {
+  const res = await providerFetch('https://api.resend.com/emails', {
     method: 'POST',
     redirect: 'error',
     headers,

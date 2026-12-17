@@ -1,5 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { readJsonObjectAtMost, readProviderJsonAtMost } from '../_shared/httpBody.ts'
+import { providerFetch } from '../_shared/providerFetch.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 import {
@@ -82,7 +83,7 @@ async function verifyCaptcha(token: string, remoteIp: string): Promise<CaptchaRe
   const form = new URLSearchParams({ secret: CAPTCHA_SECRET, response: token })
   if (remoteIp && remoteIp !== 'unknown') form.set('remoteip', remoteIp)
   try {
-    const response = await fetch(CAPTCHA_VERIFY_ENDPOINTS[CAPTCHA_PROVIDER]!, {
+    const response = await providerFetch(CAPTCHA_VERIFY_ENDPOINTS[CAPTCHA_PROVIDER]!, {
       method: 'POST',
       redirect: 'error',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

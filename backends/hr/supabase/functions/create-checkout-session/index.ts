@@ -1,5 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { readJsonObjectResultAtMost, readProviderJsonAtMost } from '../_shared/httpBody.ts'
+import { providerFetch } from '../_shared/providerFetch.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { bypassesPaywall } from '../_shared/adminAccess.ts'
 import { readStripeSecretKey, stripeSecretDiagnostic } from '../_shared/stripeSecret.ts'
@@ -70,7 +71,7 @@ function normalizePeriod(value: unknown): BillingPeriod {
 
 async function stripePost(path: string, params: Record<string, string>, secretKey: string) {
   const body = new URLSearchParams(params).toString()
-  const res = await fetch(`https://api.stripe.com/v1${path}`, {
+  const res = await providerFetch(`https://api.stripe.com/v1${path}`, {
     method: 'POST',
     redirect: 'error',
     headers: {

@@ -324,7 +324,7 @@ async function coingeckoQuote(symbol: string): Promise<Quote | null> {
   const id = COINGECKO_IDS[symbol.toUpperCase()];
   if (!id) return null;
   const url = `https://api.coingecko.com/api/v3/simple/price?ids=${id}&vs_currencies=usd&include_last_updated_at=true&include_24hr_change=true`;
-  const res = await fetch(url, { redirect: "error" });
+  const res = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(15_000) });
   if (!res.ok) return null;
   const j = parseJsonDecimals(await readMarketText(res)) as
     | Record<string, Record<string, unknown>>

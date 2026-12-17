@@ -1,6 +1,6 @@
 import { describe, it } from 'jsr:@std/testing/bdd'
 import { expect } from 'jsr:@std/expect'
-import { apnsDead, apnsPayload, fcmDead, fcmMessage, localeLang, PUSH_PROVIDER_RESPONSE_LIMIT, readPushJson, WAKE_TAG, WAKE_TITLE } from './push.ts'
+import { apnsDead, apnsPayload, fcmDead, fcmMessage, localeLang, PUSH_PROVIDER_RESPONSE_LIMIT, pushProviderFetch, readPushJson, WAKE_TAG, WAKE_TITLE } from './push.ts'
 
 describe('the fixed wake', () => {
   it('is the service worker’s own pair — same words, same collapse tag', () => {
@@ -72,4 +72,23 @@ describe('push provider response boundaries', () => {
     const parsed = await readPushJson(new Response('x'.repeat(PUSH_PROVIDER_RESPONSE_LIMIT + 1)))
     expect(parsed).toEqual({})
   })
+})
+
+Deno.test('pushProviderFetch aborts a stalled provider at the requested ceiling', async () => {
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = ((_input: unknown, init?: RequestInit) =>
+    new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))
+    })) as typeof fetch
+  try {
+    let message = ''
+    try {
+      await pushProviderFetch('https://push.invalid', {}, 20)
+    } catch (error) {
+      message = error instanceof Error ? error.name : String(error)
+    }
+    expect(message).toBe('AbortError')
+  } finally {
+    globalThis.fetch = originalFetch
+  }
 })

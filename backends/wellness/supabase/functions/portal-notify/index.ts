@@ -22,7 +22,7 @@
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { isDue, type NotifyPref } from './due.ts'
-import { apnsDead, apnsPayload, fcmDead, fcmMessage, readPushJson } from './push.ts'
+import { apnsDead, apnsPayload, fcmDead, fcmMessage, pushProviderFetch, readPushJson } from './push.ts'
 import { secretEquals } from '../_shared/secretEqual.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
@@ -95,7 +95,7 @@ async function vapidJwt(endpoint: string): Promise<string> {
 async function push(endpoint: string): Promise<number> {
   try {
     const jwt = await vapidJwt(endpoint)
-    const res = await fetch(endpoint, {
+    const res = await pushProviderFetch(endpoint, {
       method: 'POST',
       redirect: 'error',
       headers: {
@@ -157,7 +157,7 @@ async function apnsJwt(): Promise<string> {
 async function pushApns(token: string, locale: string | null | undefined): Promise<{ status: number; reason: string | null }> {
   try {
     const host = APNS_SANDBOX ? 'api.sandbox.push.apple.com' : 'api.push.apple.com'
-    const res = await fetch(`https://${host}/3/device/${token}`, {
+    const res = await pushProviderFetch(`https://${host}/3/device/${token}`, {
       method: 'POST',
       redirect: 'error',
       headers: {
@@ -210,7 +210,7 @@ async function fcmAccessToken(): Promise<string> {
     fcmKey,
     new TextEncoder().encode(input),
   )
-  const res = await fetch('https://oauth2.googleapis.com/token', {
+  const res = await pushProviderFetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     redirect: 'error',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
@@ -226,7 +226,7 @@ async function fcmAccessToken(): Promise<string> {
     decides whether the token is dead. */
 async function pushFcm(token: string, locale: string | null | undefined): Promise<{ status: number; errorStatus: string | null }> {
   try {
-    const res = await fetch(
+    const res = await pushProviderFetch(
       `https://fcm.googleapis.com/v1/projects/${FCM_PROJECT_ID}/messages:send`,
       {
         method: 'POST',

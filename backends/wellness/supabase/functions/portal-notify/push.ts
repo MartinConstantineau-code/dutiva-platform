@@ -13,6 +13,20 @@ import { readJsonResponseAtMost } from '../_shared/httpBody.ts'
     ceiling bounds memory/cost if the provider path is hostile or broken. */
 export const PUSH_PROVIDER_RESPONSE_LIMIT = 64 * 1024
 
+/** Push-provider/OAuth calls use one short wall-clock ceiling. A stalled
+    provider is transient evidence, never proof that a token is dead. */
+export const PUSH_PROVIDER_TIMEOUT_MS = 10_000
+
+/** Fetches a push provider with a timeout while preserving a caller signal. */
+export function pushProviderFetch(
+  input: string | URL | Request,
+  init: RequestInit = {},
+  timeoutMs = PUSH_PROVIDER_TIMEOUT_MS,
+): Promise<Response> {
+  if (init.signal) return fetch(input, init)
+  return fetch(input, { ...init, signal: AbortSignal.timeout(timeoutMs) })
+}
+
 /** Bounded provider JSON. An over-ceiling or malformed body deliberately
     reads as absent metadata: transient, never dead-token evidence. */
 export async function readPushJson(res: Response): Promise<unknown> {

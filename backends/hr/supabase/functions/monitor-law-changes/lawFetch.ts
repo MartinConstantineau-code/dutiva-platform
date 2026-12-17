@@ -5,6 +5,7 @@
 import type { PageConfig } from './pages.ts'
 import type { RangeFetcher } from './zipRange.ts'
 import { declaredOver, readStreamAtMost, readTextAtMost } from '../_shared/httpBody.ts'
+import { providerFetch } from '../_shared/providerFetch.ts'
 
 export const LAW_MONITOR_UA =
   'Dutiva-LawMonitor/2.1 (compliance@dutiva.ca; Canadian employment law compliance platform)'
@@ -113,10 +114,10 @@ export async function headContentLength(url: string): Promise<number | null> {
  */
 export function zipRangeFetcher(url: string): RangeFetcher {
   return async (start: number, end: number) => {
-    const res = await fetch(url, {
+    const res = await providerFetch(url, {
       redirect: 'follow',
       headers: { Range: `bytes=${start}-${end}`, 'User-Agent': LAW_MONITOR_UA },
-    })
+    }, 18_000)
     if (!res.ok && res.status !== 206) throw new Error(`range fetch failed: HTTP ${res.status}`)
     const wanted = end - start + 1
     const maxBytes = res.status === 206 ? wanted : LAW_ZIP_FALLBACK_RESPONSE_LIMIT

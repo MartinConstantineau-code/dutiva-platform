@@ -3,6 +3,7 @@ import { readJsonObjectResultAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
+import { providerFetch } from '../_shared/providerFetch.ts'
 import { proposalAccessError } from '../_shared/proposalAccess.ts'
 import {
   actionKindOf,
@@ -589,7 +590,7 @@ const handler = async (req: Request) => {
 
   const invite = async (inviteBody: Row) => {
     try {
-      const res = await fetch(
+      const res = await providerFetch(
         `${supabaseUrl.replace(/\/+$/, '')}/functions/v1/send-signing-invite`,
         {
           method: 'POST',

@@ -2861,6 +2861,9 @@ async function maybeRequestIdeas(
         "x-invest-sweep": secret,
       },
       body: JSON.stringify({ action: "weekly-ideas", userId }),
+      // Weekly generation can occupy most of the model budget; the ceiling
+      // is a transport backstop, not generation policy.
+      signal: AbortSignal.timeout(120_000),
     });
     details.ideasStatus = res.status;
     if (!res.ok) details.ideasWarning = "ideas_unavailable";
