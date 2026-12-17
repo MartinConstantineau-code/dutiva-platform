@@ -133,17 +133,14 @@ export interface BedrockWire {
     },
     signal?: AbortSignal,
   ): AsyncIterable<Record<string, unknown>>;
-  invokeImage(
+  streamImage(
     args: {
       modelId: string;
       messages: { role: string; content: { text?: string; image?: unknown }[] }[];
       inferenceConfig: { maxTokens: number; temperature: number };
     },
     signal?: AbortSignal,
-  ): Promise<{
-    output?: { message?: { content?: { text?: string }[] } };
-    usage?: Record<string, number>;
-  }>;
+  ): AsyncIterable<Record<string, unknown>>;
 }
 
 async function bedrockWire(p: {
@@ -152,7 +149,7 @@ async function bedrockWire(p: {
 }): Promise<BedrockWire> {
   const creds = bedrockCreds(p.apiKeyEnv);
   if (!creds) throw new Error("bedrock_credentials");
-  const { BedrockRuntimeClient, ConverseCommand, ConverseStreamCommand } = await sdk();
+  const { BedrockRuntimeClient, ConverseStreamCommand } = await sdk();
   const client = new BedrockRuntimeClient({
     region: bedrockRegion(p.endpoint) ?? "ca-central-1",
     credentials: creds,
@@ -164,15 +161,85 @@ async function bedrockWire(p: {
       } as never);
       for await (const ev of res.stream ?? []) yield ev as unknown as Record<string, unknown>;
     },
-    invokeImage(args, signal?: AbortSignal) {
-      return client.send(new ConverseCommand(args as never), {
+    async *streamImage(args, signal?: AbortSignal) {
+      const res = await client.send(new ConverseStreamCommand(args as never), {
         abortSignal: signal,
-      } as never) as never;
+      } as never);
+      for await (const ev of res.stream ?? []) yield ev as unknown as Record<string, unknown>;
     },
   };
 }
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+/** The largest model text the adapter accumulates. This is edge-memory
+    headroom for malformed or hostile upstream events, not output policy. */
+export const BEDROCK_TEXT_RESPONSE_LIMIT = 1024 * 1024;
+
+interface BedrockStreamRead {
+  text: string;
+  promptTokens: number | null;
+  completionTokens: number | null;
+  ttftMs: number | null;
+}
+
+const utf8 = new TextEncoder();
+
+async function readBedrockStream(
+  stream: AsyncIterable<Record<string, unknown>>,
+  timeoutMs: number,
+  started: number,
+  deadline: AbortSignal,
+): Promise<BedrockStreamRead> {
+  let text = "";
+  let textBytes = 0;
+  let ttftMs: number | null = null;
+  let promptTokens: number | null = null;
+  let completionTokens: number | null = null;
+  const it = stream[Symbol.asyncIterator]();
+  /* One timeout for the whole stream, raced on every read — a fresh
+     timer+listener per read would leak one pair per delta. */
+  let timeoutReject: (e: Error) => void = () => {};
+  const timer = setTimeout(
+    () => timeoutReject(new Error("model_timeout")),
+    Math.max(1, timeoutMs - (Date.now() - started)),
+  );
+  const onAbort = () => timeoutReject(new Error("model_timeout"));
+  const timeout = new Promise<never>((_, rej) => {
+    timeoutReject = rej;
+  });
+  deadline.addEventListener("abort", onAbort, { once: true });
+  try {
+    for (;;) {
+      const { done, value: ev } = await Promise.race([it.next(), timeout]);
+      if (done) break;
+      const delta = (ev as { contentBlockDelta?: { delta?: { text?: string } } }).contentBlockDelta
+        ?.delta?.text;
+      if (typeof delta === "string" && delta) {
+        const deltaBytes = utf8.encode(delta).byteLength;
+        if (textBytes + deltaBytes > BEDROCK_TEXT_RESPONSE_LIMIT) {
+          throw new Error("model_response_too_large");
+        }
+        if (ttftMs === null) ttftMs = Date.now() - started;
+        textBytes += deltaBytes;
+        text += delta;
+      }
+      const usage = (ev as { metadata?: { usage?: Record<string, number> } }).metadata?.usage;
+      if (usage) {
+        promptTokens = num(usage.inputTokens) ?? promptTokens;
+        completionTokens = num(usage.outputTokens) ?? completionTokens;
+      }
+    }
+  } finally {
+    clearTimeout(timer);
+    deadline.removeEventListener("abort", onAbort);
+    /* An early exit (timeout, error) closes the stream — fire-and-forget:
+       awaiting return() on a generator suspended on a stalled await
+       would hang past the deadline. */
+    void it.return?.().catch(() => {});
+  }
+  return { text, promptTokens, completionTokens, ttftMs };
+}
 
 /* A hung upstream gets the same bound every rung gets — the caller passes
    the turn's remaining budget. The signal reaches client.send, and each
@@ -198,49 +265,9 @@ export async function bedrockConverse(
     },
     deadline,
   );
-  let text = "";
-  let ttftMs: number | null = null;
-  let promptTokens: number | null = null;
-  let completionTokens: number | null = null;
-  const it = stream[Symbol.asyncIterator]();
-  /* One timeout for the whole stream, raced on every read — a fresh
-     timer+listener per read would leak one pair per delta. */
-  let timeoutReject: (e: Error) => void = () => {};
-  const timer = setTimeout(
-    () => timeoutReject(new Error("model_timeout")),
-    Math.max(1, timeoutMs - (Date.now() - started)),
-  );
-  const onAbort = () => timeoutReject(new Error("model_timeout"));
-  const timeout = new Promise<never>((_, rej) => {
-    timeoutReject = rej;
-  });
-  deadline.addEventListener("abort", onAbort, { once: true });
-  try {
-    for (;;) {
-      const { done, value: ev } = await Promise.race([it.next(), timeout]);
-      if (done) break;
-      const delta = (ev as { contentBlockDelta?: { delta?: { text?: string } } }).contentBlockDelta
-        ?.delta?.text;
-      if (typeof delta === "string" && delta) {
-        if (ttftMs === null) ttftMs = Date.now() - started;
-        text += delta;
-      }
-      const usage = (ev as { metadata?: { usage?: Record<string, number> } }).metadata?.usage;
-      if (usage) {
-        promptTokens = num(usage.inputTokens) ?? promptTokens;
-        completionTokens = num(usage.outputTokens) ?? completionTokens;
-      }
-    }
-  } finally {
-    clearTimeout(timer);
-    deadline.removeEventListener("abort", onAbort);
-    /* An early exit (timeout, error) closes the stream — fire-and-forget:
-       awaiting return() on a generator suspended on a stalled await
-       would hang past the deadline. */
-    void it.return?.().catch(() => {});
-  }
-  if (!text) throw new Error("model_empty");
-  return { text, promptTokens, completionTokens, ttftMs, latencyMs: Date.now() - started };
+  const read = await readBedrockStream(stream, timeoutMs, started, deadline);
+  if (!read.text) throw new Error("model_empty");
+  return { ...read, latencyMs: Date.now() - started };
 }
 
 /** Vision through the same API: the image rides a Converse content block. */
@@ -257,30 +284,22 @@ export async function bedrockConverseImage(
   const format = m[2].replace("jpg", "jpeg") as "png" | "jpeg" | "webp" | "gif";
   const bytes = Uint8Array.from(atob(m[3]), (c) => c.charCodeAt(0));
   const started = Date.now();
+  const deadline = AbortSignal.timeout(timeoutMs);
   const w = wire ?? (await bedrockWire(p));
-  const res = await Promise.race([
-    w.invokeImage(
-      {
-        modelId: p.model,
-        messages: [
-          {
-            role: "user",
-            content: [{ text: prompt }, { image: { format, source: { bytes } } }],
-          },
-        ],
-        inferenceConfig: { maxTokens, temperature: 0.1 },
-      },
-      AbortSignal.timeout(timeoutMs),
-    ),
-    new Promise<never>((_, rej) => setTimeout(() => rej(new Error("model_timeout")), timeoutMs)),
-  ]);
-  const text = res?.output?.message?.content?.map((c) => c.text ?? "").join("");
-  if (!text) throw new Error("vision_empty");
-  return {
-    text,
-    promptTokens: num(res?.usage?.inputTokens),
-    completionTokens: num(res?.usage?.outputTokens),
-    ttftMs: null,
-    latencyMs: Date.now() - started,
-  };
+  const stream = await w.streamImage(
+    {
+      modelId: p.model,
+      messages: [
+        {
+          role: "user",
+          content: [{ text: prompt }, { image: { format, source: { bytes } } }],
+        },
+      ],
+      inferenceConfig: { maxTokens, temperature: 0.1 },
+    },
+    deadline,
+  );
+  const read = await readBedrockStream(stream, timeoutMs, started, deadline);
+  if (!read.text) throw new Error("vision_empty");
+  return { ...read, latencyMs: Date.now() - started };
 }

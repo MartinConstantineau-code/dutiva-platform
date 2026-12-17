@@ -313,9 +313,11 @@ receive holder context, an image or a configured bearer key; the provider
 authority written in the route row must answer the request itself.
 OpenAI-compatible/Puter text completions and vision completions are read
 through a 1 MiB declared/streamed transport ceiling before JSON parsing.
-This is edge-memory headroom for malformed, compromised or hostile provider
-data, not output policy. SDK-managed Bedrock event/body decoding remains a
-separate boundary.
+Bedrock text and vision both use ConverseStream; the adapter accumulates at
+most 1 MiB of decoded model text and fails closed beyond it. This is
+edge-memory headroom for malformed, compromised or hostile provider data,
+not output policy. SDK-managed event/frame decoding before the adapter can
+inspect it remains a separate boundary.
 
 Invest's public market and live-web upstreams have separate outer transport
 ceilings. Yahoo chart and CoinGecko quote bodies read at most 1 MiB before
@@ -517,7 +519,10 @@ credentials, a non-default port, an IP literal, a single-label or obvious
 internal host; DNS rebinding remains outside the edge runtime's boundary.
 Web-push, APNs, FCM OAuth and FCM send calls stop waiting after 10 seconds;
 a stalled provider is transient evidence, not proof that a token is dead.
-SDK-managed Bedrock event/body decoding remains a separate boundary.
+Mira's Bedrock ConverseStream accumulator counts text and tool arguments
+toward one 1 MiB decoded-output ceiling and fails closed beyond it.
+SDK-managed event/frame decoding before the adapter can inspect it, and
+InvokeModel embedding body buffering, remain separate boundaries.
 
 `portal-account`, `portal-embed`, `community-submit` and
 `community-review` read at most 64 KiB of request JSON. Their legitimate
