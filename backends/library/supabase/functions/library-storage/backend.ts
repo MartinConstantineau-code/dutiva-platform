@@ -136,13 +136,10 @@ export class SupabaseLibraryBackend implements LibraryBackend {
   }
 
   async deletionPending(userId: string, chunkId: string): Promise<boolean> {
-    const { count, error } = await this.admin
-      .from('shelf_object_deletions')
-      .select('chunk_id', { count: 'exact', head: true })
-      .eq('user_id', userId)
-      .eq('chunk_id', chunkId)
-    if (error) throw new RpcError(firstErrorMessage(error))
-    return (count ?? 0) > 0
+    return await this.rpc<boolean>('shelf_chunk_deletion_pending', {
+      p_user_id: userId,
+      p_chunk_id: chunkId,
+    }) === true
   }
 
   async pendingDeletions(userId: string): Promise<number> {

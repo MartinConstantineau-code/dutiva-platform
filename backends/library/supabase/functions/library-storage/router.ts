@@ -58,6 +58,15 @@ function errorCode(err: unknown): string | null {
     'erasure_not_found',
     'erasure_incomplete',
     'deletion_incomplete',
+    'invalid_rewrite',
+    'chunk_not_found',
+    'rewrite_not_referenced',
+    'rewrite_in_progress',
+    'rewrite_not_found',
+    'rewrite_cancelled',
+    'rewrite_expired',
+    'rewrite_size_conflict',
+    'chunk_upload_in_progress',
   ]
   return known.find((code) => message.includes(code)) ?? null
 }
@@ -67,11 +76,12 @@ function rpcFailure(err: unknown): Response {
   if (code) {
     const status = code === 'account_required'
       ? 403
-      : code === 'manifest_not_found' || code === 'item_not_found' || code === 'erasure_not_found'
+      : code === 'manifest_not_found' || code === 'item_not_found' || code === 'erasure_not_found' ||
+          code === 'chunk_not_found' || code === 'rewrite_not_found'
       ? 404
       : code === 'invalid_manifest' || code === 'invalid_chunk_batch' ||
           code === 'invalid_deletion_claim' || code === 'invalid_export' ||
-          code === 'invalid_erasure'
+          code === 'invalid_erasure' || code === 'invalid_rewrite'
       ? 400
       : 409
     return fail(code, status)
@@ -115,6 +125,14 @@ function validChunkBatch(value: unknown): value is Array<{ chunkId: string; seal
     (row as Record<string, number>).sealedBytes >= 43 &&
     (row as Record<string, number>).sealedBytes <= 262186
   )
+}
+
+function validChunkObjectKey(userId: string, chunkId: string, objectKey: string): boolean {
+  const canonical = libraryObjectKey(userId, chunkId)
+  if (objectKey === canonical) return true
+  const prefix = `${canonical}/rewrite/`
+  return objectKey.startsWith(prefix) && isUuid(objectKey.slice(prefix.length)) &&
+    objectKey.slice(prefix.length) === objectKey.slice(prefix.length).toLowerCase()
 }
 
 async function headObject(
@@ -212,10 +230,10 @@ async function signUpload(
     }
     const existing = await deps.backend.chunk(caller.userId, body.chunkId)
     if (existing) {
-      if (existing.sealed_bytes === declared.sealed_bytes) {
-        return ok({ alreadyPresent: true, sealedBytes: existing.sealed_bytes })
-      }
-      return fail('chunk_size_conflict', 409)
+      // Recompaction permits several valid sealed byte lengths for the same
+      // plaintext chunk id. A ledgered copy is already deduplicated regardless
+      // of which compression generation the device is holding.
+      return ok({ alreadyPresent: true, sealedBytes: existing.sealed_bytes })
     }
     // Record issuance in the database before creating the URL. Erasure and
     // lifecycle cleanup use this evidence to delay deletion until the signed
@@ -263,6 +281,20 @@ async function completeChunk(
     }
     if (await deps.backend.deletionPending(caller.userId, body.chunkId)) {
       return fail('chunk_deleting', 409)
+    }
+    const existing = await deps.backend.chunk(caller.userId, body.chunkId)
+    if (existing) {
+      // An already-ledgered chunk id is successful deduplication even when the
+      // hosted generation is rewrite-specific. The database completion path is
+      // still used so it can queue any obsolete canonical first-upload object
+      // for object-only cleanup; no canonical HEAD is required.
+      await deps.backend.rpc('shelf_complete_chunk', {
+        p_user_id: caller.userId,
+        p_manifest_id: body.manifestId,
+        p_chunk_id: body.chunkId,
+        p_sealed_bytes: existing.sealed_bytes,
+      })
+      return ok({ completed: true, sealedBytes: existing.sealed_bytes })
     }
     const key = libraryObjectKey(caller.userId, body.chunkId)
     const landed = await headObject(deps, config, key)
@@ -323,6 +355,132 @@ async function signDownload(
   }
 }
 
+interface RewriteOperation {
+  state: 'signing' | 'completed' | 'cancelled'
+  objectKey: string
+  declaredSealedBytes: number
+  expiresAt: string
+}
+
+function rewriteOperation(value: unknown): RewriteOperation | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const row = value as Record<string, unknown>
+  const objectKey = row.objectKey ?? row.object_key
+  const declaredSealedBytes = row.declaredSealedBytes ?? row.declared_sealed_bytes
+  const expiresAt = row.expiresAt ?? row.expires_at
+  if (
+    !(row.state === 'signing' || row.state === 'completed' || row.state === 'cancelled') ||
+    typeof objectKey !== 'string' ||
+    !Number.isSafeInteger(declaredSealedBytes) ||
+    (declaredSealedBytes as number) < 43 ||
+    (declaredSealedBytes as number) > 262186 ||
+    typeof expiresAt !== 'string'
+  ) return null
+  return {
+    state: row.state,
+    objectKey,
+    declaredSealedBytes: declaredSealedBytes as number,
+    expiresAt,
+  }
+}
+
+async function signRewrite(
+  body: Record<string, unknown>,
+  caller: Caller,
+  deps: StorageDeps,
+  config: S3Config,
+): Promise<Response> {
+  if (!isUuid(body.opId) || !isChunkId(body.chunkId) || !Number.isInteger(body.sealedBytes)) {
+    return invalid()
+  }
+  const rateLimited = await limited(deps, caller.userId, 'sign_rewrite')
+  if (rateLimited) return rateLimited
+  try {
+    const operation = await deps.backend.rpc<unknown>('shelf_sign_rewrite', {
+      p_user_id: caller.userId,
+      p_operation_id: (body.opId as string).toLowerCase(),
+      p_chunk_id: body.chunkId,
+      p_declared_sealed_bytes: body.sealedBytes,
+    })
+    const rewrite = rewriteOperation(operation)
+    if (!rewrite) return fail('storage_write_failed', 503)
+    if (rewrite.state !== 'signing') {
+      return fail(rewrite.state === 'cancelled' ? 'rewrite_cancelled' : 'operation_conflict', 409)
+    }
+    if (!validChunkObjectKey(caller.userId, body.chunkId, rewrite.objectKey)) {
+      return fail('storage_write_failed', 503)
+    }
+    const url = await presignObject(config, 'PUT', rewrite.objectKey, deps.now(), SIGN_SECONDS)
+    return ok({
+      url,
+      expiresIn: SIGN_SECONDS,
+      objectKey: rewrite.objectKey,
+      declaredSealedBytes: rewrite.declaredSealedBytes,
+    })
+  } catch (err) {
+    return rpcFailure(err)
+  }
+}
+
+async function completeRewrite(
+  body: Record<string, unknown>,
+  caller: Caller,
+  deps: StorageDeps,
+  config: S3Config,
+): Promise<Response> {
+  if (!isUuid(body.opId) || !isChunkId(body.chunkId)) return invalid()
+  const operationId = (body.opId as string).toLowerCase()
+  const rateLimited = await limited(deps, caller.userId, 'complete_rewrite')
+  if (rateLimited) return rateLimited
+  try {
+    const rows = await deps.backend.rpc<Array<unknown>>('shelf_rewrite_operation', {
+      p_user_id: caller.userId,
+      p_operation_id: operationId,
+      p_chunk_id: body.chunkId,
+    })
+    const operation = rewriteOperation(Array.isArray(rows) && rows.length === 1 ? rows[0] : null)
+    if (!operation) return fail('rewrite_not_found', 404)
+    if (!validChunkObjectKey(caller.userId, body.chunkId, operation.objectKey)) {
+      return fail('storage_read_failed', 503)
+    }
+    if (operation.state === 'completed') {
+      return ok({ completed: true, sealedBytes: operation.declaredSealedBytes })
+    }
+    if (operation.state === 'cancelled') return fail('rewrite_cancelled', 409)
+    if (Date.parse(operation.expiresAt) <= deps.now().getTime()) {
+      return fail('rewrite_expired', 409)
+    }
+
+    const landed = await headObject(deps, config, operation.objectKey)
+    if (landed.kind === 'unavailable') return fail('storage_unavailable', 503)
+    if (landed.kind === 'missing') {
+      await deps.backend.rpc('shelf_cancel_rewrite', {
+        p_user_id: caller.userId,
+        p_operation_id: operationId,
+        p_chunk_id: body.chunkId,
+      })
+      return fail('rewrite_incomplete', 409)
+    }
+    if (landed.bytes !== operation.declaredSealedBytes) {
+      await deps.backend.rpc('shelf_cancel_rewrite', {
+        p_user_id: caller.userId,
+        p_operation_id: operationId,
+        p_chunk_id: body.chunkId,
+      })
+      return fail('rewrite_size_conflict', 409)
+    }
+    await deps.backend.rpc('shelf_complete_rewrite', {
+      p_user_id: caller.userId,
+      p_operation_id: operationId,
+      p_chunk_id: body.chunkId,
+      p_sealed_bytes: landed.bytes,
+    })
+    return ok({ completed: true, sealedBytes: landed.bytes })
+  } catch (err) {
+    return rpcFailure(err)
+  }
+}
+
 function validErasureResult(value: unknown): value is {
   stage: 'objects_pending' | 'finished'
   chunkCount: number
@@ -359,7 +517,7 @@ async function exportChunks(
     for (const row of rows) {
       if (
         !isChunkId(row.chunk_id) || typeof row.object_key !== 'string' ||
-        row.object_key !== libraryObjectKey(caller.userId, row.chunk_id) ||
+        !validChunkObjectKey(caller.userId, row.chunk_id, row.object_key) ||
         !Number.isSafeInteger(row.sealed_bytes) ||
         (row.sealed_bytes as number) < 43 || (row.sealed_bytes as number) > 262186 ||
         typeof row.has_more !== 'boolean'
@@ -456,11 +614,62 @@ async function eraseAccount(
         await deps.backend.rpc('shelf_finish_object_deletion', {
           p_user_id: caller.userId,
           p_chunk_id: row.chunk_id,
+          p_object_key: row.object_key,
           p_lease_token: leaseToken,
         })
       } catch {
         // The object operation already happened. Exact retry treats a missing
         // object as success and then completes the durable deletion row.
+        return incomplete(deletedObjects)
+      }
+      deletedObjects += 1
+    }
+  }
+
+  for (;;) {
+    let claimedRewrites: Array<{ operation_id: string; chunk_id: string; object_key: string }>
+    try {
+      claimedRewrites = await deps.backend.rpc<
+        Array<{ operation_id: string; chunk_id: string; object_key: string }>
+      >(
+        'shelf_claim_rewrite_cleanups',
+        {
+          p_user_id: caller.userId,
+          p_lease_token: leaseToken,
+          p_limit: DELETE_BATCH,
+          p_lease_seconds: 300,
+        },
+      )
+    } catch {
+      return incomplete(deletedObjects)
+    }
+    if (!Array.isArray(claimedRewrites)) return incomplete(deletedObjects)
+    if (claimedRewrites.length === 0) break
+    for (const row of claimedRewrites) {
+      if (
+        !isUuid(row.operation_id) || !isChunkId(row.chunk_id) ||
+        typeof row.object_key !== 'string' ||
+        !validChunkObjectKey(caller.userId, row.chunk_id, row.object_key)
+      ) {
+        return incomplete(deletedObjects)
+      }
+      let res: Response
+      try {
+        const url = await presignObject(config, 'DELETE', row.object_key, deps.now(), 300)
+        res = await deps.fetch(url, { method: 'DELETE' })
+      } catch {
+        return incomplete(deletedObjects)
+      }
+      if (!(res.status === 200 || res.status === 202 || res.status === 204 || res.status === 404)) {
+        return incomplete(deletedObjects)
+      }
+      try {
+        await deps.backend.rpc('shelf_finish_rewrite_cleanup', {
+          p_user_id: caller.userId,
+          p_operation_id: row.operation_id.toLowerCase(),
+          p_lease_token: leaseToken,
+        })
+      } catch {
         return incomplete(deletedObjects)
       }
       deletedObjects += 1
@@ -534,6 +743,7 @@ async function deleteItemChunks(
         await deps.backend.rpc('shelf_finish_object_deletion', {
           p_user_id: caller.userId,
           p_chunk_id: row.chunk_id,
+          p_object_key: row.object_key,
           p_lease_token: leaseToken,
         })
       } catch {
@@ -597,6 +807,10 @@ export async function handle(req: Request, deps: StorageDeps): Promise<Response>
       return await commitUpload(body, caller, deps)
     case 'sign_download':
       return await signDownload(body, caller, deps, config)
+    case 'sign_rewrite':
+      return await signRewrite(body, caller, deps, config)
+    case 'complete_rewrite':
+      return await completeRewrite(body, caller, deps, config)
     case 'export_chunks':
       return await exportChunks(body, caller, deps, config)
     case 'erase_account':

@@ -185,7 +185,9 @@ ADR-0028 step 4 has local schema, object-session and ciphertext-sync foundations
 [Validation 0054](0054-library-lifecycle-sweep.md) and
 [Validation 0055](0055-library-recovery-envelope.md),
 [Validation 0056](0056-library-cors-founder-actions.md) and
-[Validation 0057](0057-library-sweep-scheduler.md). The hosted `synced` backend
+[Validation 0057](0057-library-sweep-scheduler.md) and
+[Validation 0058](0058-library-recompaction.md). The hosted `synced` backend
 still has no project, bucket, edge deployment, client integration, interactive
-hosted transfer flow, Auth identity erasure or production evidence. The exact unauthorized founder actions are listed in
+hosted transfer flow, hosted client recompaction orchestration, Auth identity
+erasure or production evidence. The exact unauthorized founder actions are listed in
 [`backends/library/README.md`](../../backends/library/README.md).

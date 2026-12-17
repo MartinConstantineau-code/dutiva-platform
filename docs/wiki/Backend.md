@@ -90,21 +90,38 @@ Library account-data erasure is exact-retry by operation id: the database first
 queues the union of ledgered chunks and chunks expected by upload manifests in
 the durable deletion outbox and atomically removes the member's product rows.
 The union is required because a signed PUT may have landed while its completion
-response was lost. `library-storage` confirms due object DELETEs and returns an
-honest `202`/`objects_pending` result while rows remain; it finishes the minimal
-erasure receipt only when the outbox is empty. An exact retry may continue after
-device/account rows are gone, without widening to any other storage action.
+response was lost. `library-storage` confirms due object DELETEs and cancelled
+rewrite-generation cleanup, then returns an honest `202`/`objects_pending`
+result while rows remain; it finishes the minimal erasure receipt only when the
+object outbox and rewrite cleanup rows are empty. An exact retry may continue
+after device/account rows are gone, without widening to any other storage action.
 Because Auth-user deletion is not yet represented, the same auth identity cannot
 re-provision over the erasure receipt while object cleanup is pending or after
 it finishes. This local slice does not delete the Supabase Auth user identity or
 purge the minimal erasure receipt.
 
+Hosted recompaction is a server-admitted object-generation protocol, not an
+overwrite. `sign_rewrite` requires a smaller declared ciphertext size and a
+live item reference, then signs a rewrite-specific
+`owner/<user id>/chunks/<chunk id>/rewrite/<operation id>` PUT. `complete_rewrite`
+HEAD-verifies exact landed size before the database atomically switches the
+chunk ledger key/size and queues only the superseded object. The object outbox
+is keyed by object key rather than chunk id because several superseded
+generations can exist for one logical chunk; only the current generation may
+carry ledger deletion. Ordinary uploads deduplicate an already-hosted chunk id
+across compression generations instead of overwriting it. Different-sized
+first uploads cannot race the canonical object across open upload manifests;
+same-length concurrent first uploads may share it because the plaintext chunk id
+and accounting length agree. Obsolete canonical duplicates left by an upload
+that raced a rewrite are object-only cleanup, never logical chunk deletion.
+
 `library-sweep` is the local internal lifecycle worker, not a member endpoint.
 It is secret-authenticated, prepares bounded expired-upload and 30-day
 Recently-deleted work, protects chunks still used by items or open uploads,
 refuses to let new upload batches depend on chunks already entering deletion,
-drains leased deletion rows through signed DELETEs, and finishes pending
-erasure receipts. Migration `20261217090000_library_sweep_schedule.sql`
+drains leased deletion rows through signed DELETEs, deletes drained cancelled
+rewrite generations, and finishes pending erasure receipts. Migration
+`20261217090000_library_sweep_schedule.sql`
 installs a private pg_cron/pg_net caller scheduled every five minutes when the
 extensions are available; it reads only Vault names `library-sweep-url` and
 `library-sweep-secret`, fails closed without a request when they are missing
@@ -113,7 +130,9 @@ scheduling and production execution evidence remain open.
 
 Loopback browser origins are never implicit production CORS origins; exact
 additional origins come from `LIBRARY_WEB_ORIGINS`. Chunks use the keyed
-ADR-0029 object path `owner/<user id>/chunks/<chunk id>`. Plaintext HTTP object endpoints are
+ADR-0029 object path `owner/<user id>/chunks/<chunk id>` for first upload and
+its rewrite-specific `.../rewrite/<operation id>` descendants for admitted
+recompaction generations. Plaintext HTTP object endpoints are
 accepted only for loopback disposable validation; production-shaped
 configuration must be canonical HTTPS. `tool/backend_checks_local.sh
 library-supabase` is the authoritative local end-to-end drill: `supabase

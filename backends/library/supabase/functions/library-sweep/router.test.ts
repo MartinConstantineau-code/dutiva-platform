@@ -18,6 +18,7 @@ class FakeBackend implements SweepBackend {
   rpcs: Array<{ name: string; args: Record<string, unknown> }> = []
   lifecycle: unknown = { expiredUploads: 0, retentionItems: 0, queuedChunks: 0, hasMore: false }
   deletions = new Map<string, Array<{ chunk_id: string; object_key: string }>>()
+  rewriteCleanups = new Map<string, Array<{ operation_id: string; chunk_id: string; object_key: string }>>()
   pending = new Map<string, ErasureOperationRow>()
   finishErasure: unknown = { stage: 'finished', chunkCount: 0, sealedBytes: 0 }
   failFinishErasure = false
@@ -28,10 +29,10 @@ class FakeBackend implements SweepBackend {
     if (name === 'shelf_object_deletion_users') {
       const after = args.p_after_user as string | null
       const limit = args.p_limit as number
-      const all = [...this.deletions.entries()]
-        .filter(([, rows]) => rows.length > 0)
-        .map(([user]) => user)
-        .sort()
+      const all = [...new Set([
+        ...[...this.deletions.entries()].filter(([, rows]) => rows.length > 0).map(([user]) => user),
+        ...[...this.rewriteCleanups.entries()].filter(([, rows]) => rows.length > 0).map(([user]) => user),
+      ])].sort()
         .filter((user) => after === null || user > after)
       const candidates = all.slice(0, limit + 1)
       const page = candidates.slice(0, limit)
@@ -49,7 +50,19 @@ class FakeBackend implements SweepBackend {
       const chunk = args.p_chunk_id as string
       this.deletions.set(
         user,
-        (this.deletions.get(user) ?? []).filter((row) => row.chunk_id !== chunk),
+        (this.deletions.get(user) ?? []).filter((row) => row.object_key !== args.p_object_key),
+      )
+      return Promise.resolve(null as T)
+    }
+    if (name === 'shelf_claim_rewrite_cleanups') {
+      const rows = this.rewriteCleanups.get(args.p_user_id as string) ?? []
+      return Promise.resolve(rows.slice(0, args.p_limit as number) as T)
+    }
+    if (name === 'shelf_finish_rewrite_cleanup') {
+      const user = args.p_user_id as string
+      this.rewriteCleanups.set(
+        user,
+        (this.rewriteCleanups.get(user) ?? []).filter((row) => row.operation_id !== args.p_operation_id),
       )
       return Promise.resolve(null as T)
     }
@@ -186,6 +199,28 @@ Deno.test('sweep prepares lifecycle work, deletes objects and finishes pending e
     ),
     true,
   )
+})
+
+Deno.test('sweep deletes drained rewrite-specific objects and finishes their cleanup rows', async () => {
+  const { deps, backend, calls } = harness()
+  const objectKey = `${key(USER_ONE, CHUNK_A)}/rewrite/${OP}`
+  backend.rewriteCleanups.set(USER_ONE, [
+    { operation_id: OP, chunk_id: CHUNK_A, object_key: objectKey },
+  ])
+  const response = await handle(request(), deps)
+  assertEquals(response.status, 200)
+  const body = await responseBody(response)
+  assertEquals(body.swept, true)
+  assertEquals(body.deletedObjects, 1)
+  assertEquals(calls.length, 1)
+  assertEquals(calls[0].url.includes(objectKey.split('/').map(encodeURIComponent).join('/')), true)
+  assertEquals(
+    backend.rpcs.some((row) =>
+      row.name === 'shelf_finish_rewrite_cleanup' && row.args.p_operation_id === OP
+    ),
+    true,
+  )
+  assertEquals(backend.rewriteCleanups.get(USER_ONE), [])
 })
 
 Deno.test('object DELETE failure is explicit, retryable and does not finish that row', async () => {

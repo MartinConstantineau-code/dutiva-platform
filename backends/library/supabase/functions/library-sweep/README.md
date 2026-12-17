@@ -35,13 +35,15 @@ POST an empty body or a JSON object with optional bounded integers `itemLimit`, 
 
 With `prepare` not false, the sweep first aborts bounded expired uploads and prepares bounded
 30-day tombstoned-item object deletion. It then reads a bounded keyset page of user identities with
-durable deletion work, claims due object rows, verifies that every row is the canonical
-`owner/<user id>/chunks/<chunk id>` object key, sends a short-lived signed DELETE, and confirms the
-row only after 200, 202, 204 or 404. Finally it finishes pending erasure receipts whose outboxes
-are empty.
+durable deletion work, claims due object rows, verifies that every row is either the canonical
+`owner/<user id>/chunks/<chunk id>` object key or that member/chunk's rewrite-specific
+`.../rewrite/<operation id>` generation, sends a short-lived signed DELETE, and confirms the exact
+object row only after 200, 202, 204 or 404. It separately drains cancelled recompaction objects
+after their 16-minute signed-PUT drain and removes their rewrite cleanup rows after object evidence.
+Finally it finishes pending erasure receipts whose object outbox and rewrite cleanup rows are empty.
 
 A successful answer has `ok: true` plus truthful counts and completion booleans. External object or
-database failure returns retryable `sweep_incomplete`; a non-canonical deletion row fails closed
+database failure returns retryable `sweep_incomplete`; a deletion row outside the canonical/rewrite object-key shapes fails closed
 before object mutation. Chunks with signed-PUT evidence are not claimable until their database
 `not_before` drain boundary.
 

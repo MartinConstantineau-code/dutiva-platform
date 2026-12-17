@@ -9,6 +9,8 @@
 \ir ../migrations/20261217060000_library_erasure_reprovision.sql
 \ir ../migrations/20261217070000_library_lifecycle.sql
 \ir ../migrations/20261217080000_library_recovery_key.sql
+\ir ../migrations/20261217090000_library_sweep_schedule.sql
+\ir ../migrations/20261217100000_library_recompaction.sql
 
 do $$ begin
   create role authenticator login password 'postgrest-local' noinherit;

@@ -635,9 +635,56 @@ def main():
             get_status, got, _ = object_request("GET", download["url"])
             assert get_status == 200 and got == ciphertexts[chunk_a], (get_status, len(got))
 
+            # Hosted recompaction uses a rewrite-specific object generation. The
+            # backend-check chunk is live-referenced here, rewritten from 100 to
+            # 43 bytes through the member endpoint, and then downloaded through
+            # its new ledger key. The bytes are opaque ciphertext to the server;
+            # this backend boundary validates object/version/accounting safety,
+            # while the core's own recompaction tests validate ciphertext format.
+            psql_execute(pg_port, f"""
+              insert into public.shelf_items(user_id, item_id, record_version, ciphertext, operation_id)
+              values ('{user}', '00000000-0000-0000-0000-000000000202', 2,
+                decode(repeat('14', 40), 'hex'), '00000000-0000-0000-0000-000000000308');
+              insert into public.shelf_item_chunks(user_id, item_id, chunk_id)
+              values ('{user}', '00000000-0000-0000-0000-000000000202', '{backend_chunk_a}');
+            """)
+            rewrite_op = "00000000-0000-0000-0000-000000000411"
+            status, rewrite_signed = edge_request(
+                "sign_rewrite", member, opId=rewrite_op, chunkId=backend_chunk_a, sealedBytes=43,
+            )
+            assert status == 200 and rewrite_signed["ok"], (status, rewrite_signed)
+            rewrite_key = rewrite_signed["objectKey"]
+            assert rewrite_key.endswith(f"/rewrite/{rewrite_op}"), rewrite_signed
+            rewrite_bytes = b"r" * 43
+            put_status, _, _ = object_request("PUT", rewrite_signed["url"], rewrite_bytes)
+            assert put_status == 200, put_status
+            status, rewrite_done = edge_request(
+                "complete_rewrite", member, opId=rewrite_op, chunkId=backend_chunk_a,
+            )
+            assert status == 200 and rewrite_done["sealedBytes"] == 43, (status, rewrite_done)
+            status, rewrite_retry = edge_request(
+                "complete_rewrite", member, opId=rewrite_op, chunkId=backend_chunk_a,
+            )
+            assert status == 200 and rewrite_retry == rewrite_done, (status, rewrite_retry)
+            status, rewritten_download = edge_request("sign_download", member, chunkId=backend_chunk_a)
+            assert status == 200 and rewritten_download["sealedBytes"] == 43, (status, rewritten_download)
+            get_status, rewritten_got, _ = object_request("GET", rewritten_download["url"])
+            assert get_status == 200 and rewritten_got == rewrite_bytes, (get_status, len(rewritten_got))
+            print("LIBRARY LIVE RECOMPACTION PASSED")
+
             # The committed object session can now be admitted as a server-ordered
-            # ciphertext sync row. Fixture tombstones already occupy revisions 1
-            # and 2, so this first write is revision 3.
+            # ciphertext sync row. The rewrite fixture's live item is itself a
+            # sealed sync row, so derive the next server admission order rather
+            # than depending on a hard-coded sequence number.
+            base_revision = int(psql_scalar(pg_port, """
+              select coalesce(max(server_revision), 0) from (
+                select server_revision from public.shelf_items
+                union all
+                select server_revision from public.shelf_collections
+              ) revisions
+            """))
+            write_revision = base_revision + 1
+            tombstone_revision = write_revision + 1
             sync_ciphertext = base64.b64encode((packed_path / "record.bin").read_bytes()).decode()
             sync_op = "00000000-0000-0000-0000-000000000701"
             write_body = dict(
@@ -645,7 +692,7 @@ def main():
                 baseRevision=None, ciphertext=sync_ciphertext, manifestId=manifest,
             )
             status, written = edge_request("write", member, SYNC_EDGE_PORT, **write_body)
-            assert status == 200 and written["outcome"] == "applied" and written["serverRevision"] == 3, (status, written)
+            assert status == 200 and written["outcome"] == "applied" and written["serverRevision"] == write_revision, (status, written)
             status, retried = edge_request("write", member, SYNC_EDGE_PORT, **write_body)
             assert status == 200 and retried == written, (status, retried)
             changed = dict(write_body)
@@ -663,22 +710,22 @@ def main():
             tomb_body = dict(write_body)
             tomb_body.update(
                 opId="00000000-0000-0000-0000-000000000703", writeKind="delete",
-                baseRevision=3, manifestId=None,
+                baseRevision=write_revision, manifestId=None,
             )
             status, tombed = edge_request("write", member, SYNC_EDGE_PORT, **tomb_body)
-            assert status == 200 and tombed["outcome"] == "applied" and tombed["serverRevision"] == 4, (status, tombed)
+            assert status == 200 and tombed["outcome"] == "applied" and tombed["serverRevision"] == tombstone_revision, (status, tombed)
             status, feed = edge_request(
                 "feed", member, SYNC_EDGE_PORT, cursor=0, limit=50, deviceId=DEVICE_SECOND,
             )
-            assert status == 200 and feed["cursor"] == 4 and feed["complete"], (status, feed)
-            assert [row["serverRevision"] for row in feed["rows"]] == [1, 2, 4], feed
+            assert status == 200 and feed["cursor"] == tombstone_revision and feed["complete"], (status, feed)
+            assert [row["serverRevision"] for row in feed["rows"]] == [1, 2, base_revision, tombstone_revision], feed
             latest = feed["rows"][-1]
             assert latest["targetKind"] == "item" and latest["targetId"] == item and latest["tombstoned"], latest
             assert latest["ciphertext"] == sync_ciphertext, latest
             status, second_page = edge_request(
-                "feed", member, SYNC_EDGE_PORT, cursor=4, limit=50, deviceId=DEVICE_SECOND,
+                "feed", member, SYNC_EDGE_PORT, cursor=tombstone_revision, limit=50, deviceId=DEVICE_SECOND,
             )
-            assert status == 200 and second_page["rows"] == [] and second_page["cursor"] == 4 and second_page["complete"], (status, second_page)
+            assert status == 200 and second_page["rows"] == [] and second_page["cursor"] == tombstone_revision and second_page["complete"], (status, second_page)
 
             # A second registered key-holding device identity downloads the
             # sealed record and chunks through member/device-scoped endpoints;
@@ -732,7 +779,7 @@ def main():
             status, swept = sweep_request(itemLimit=10, manifestLimit=10, userLimit=4, deleteBatch=1)
             assert status == 200 and swept["swept"], (status, swept)
             assert swept["expiredUploads"] == 1 and swept["retentionItems"] == 1, swept
-            assert swept["queuedChunks"] == 2 and swept["deletedObjects"] == 2, swept
+            assert swept["queuedChunks"] == 2 and swept["deletedObjects"] == 3, swept
             assert swept["finishedErasures"] == 0 and swept["preparationComplete"], swept
             assert owner_root + lifecycle_chunk not in ObjectStore.objects, "retention object remains"
             assert owner_root + orphan_chunk not in ObjectStore.objects, "expired-upload orphan object remains"
@@ -743,13 +790,19 @@ def main():
             # Export is paginated ciphertext/object evidence: sync rows carry
             # sealed records, while the object pages carry only opaque chunk ids,
             # sizes and short-lived signed GET URLs.
+            lifecycle_revision = int(psql_scalar(pg_port, """
+              select max(server_revision) from public.shelf_items
+              where user_id = '00000000-0000-0000-0000-000000000001'
+            """))
             status, exported = edge_request(
                 "export", member, SYNC_EDGE_PORT, cursor=0, limit=50, deviceId=DEVICE_SECOND,
             )
             assert status == 200 and exported["complete"], (status, exported)
-            assert [row["serverRevision"] for row in exported["rows"]] == [1, 2, 4, 5], exported
+            assert [row["serverRevision"] for row in exported["rows"]] == [
+                1, 2, base_revision, tombstone_revision, lifecycle_revision,
+            ], exported
             assert exported["allowanceBytes"] == 5000000000, exported
-            assert exported["storedBytes"] == total_sealed + 400, exported
+            assert exported["storedBytes"] == total_sealed + 343, exported
             assert len(exported["devices"]) == 2, exported
             assert exported["recoveryKey"]["format"] == 1, exported
             assert exported["recoveryKey"]["ciphertext"] == recovery_ciphertext, exported
@@ -809,7 +862,7 @@ def main():
             expected_erasure_chunks = len(chunk_ids) + 4
             assert status == 202 and erased["erased"] and erased["stage"] == "objects_pending", (status, erased)
             assert erased["chunkCount"] == expected_erasure_chunks, erased
-            assert erased["deletedObjects"] == 3, erased
+            assert erased["deletedObjects"] == 2, erased
             owner_prefix = f"/library-live/owner/{user}/chunks/"
             assert any(key.startswith(owner_prefix) for key in ObjectStore.objects), "signed chunks were deleted before their PUT drain window"
 
@@ -820,6 +873,17 @@ def main():
             assert put_status == 200, put_status
             assert owner_root + erasure_orphan_chunk in ObjectStore.objects, "in-flight signed PUT did not land"
 
+            remaining_object_rows = int(psql_scalar(pg_port, f"""
+              select count(*) from public.shelf_object_deletions where user_id = '{user}'
+            """))
+            canonical_orphans = int(psql_scalar(pg_port, f"""
+              select count(*) from public.shelf_object_deletions
+              where user_id = '{user}' and chunk_id = '{backend_chunk_a}'
+                and object_key = 'owner/{user}/chunks/{backend_chunk_a}'
+                and not delete_ledger
+            """))
+            assert canonical_orphans == 1, "erasure must include the orphaned canonical duplicate beside the live rewrite object"
+
             psql_execute(pg_port, f"""
               update public.shelf_object_deletions
               set not_before = now() - interval '1 minute'
@@ -828,7 +892,7 @@ def main():
             status, erasure_retry = edge_request("erase_account", member, operationId=erasure_op)
             assert status == 200 and erasure_retry["erased"] and erasure_retry["stage"] == "finished", (status, erasure_retry)
             assert erasure_retry["chunkCount"] == expected_erasure_chunks, erasure_retry
-            assert erasure_retry["deletedObjects"] == expected_erasure_chunks - 3, erasure_retry
+            assert erasure_retry["deletedObjects"] == remaining_object_rows, erasure_retry
             assert not any(key.startswith(owner_prefix) for key in ObjectStore.objects), "erasure left a chunk object"
             status, erasure_retry = edge_request("erase_account", member, operationId=erasure_op)
             assert status == 200 and erasure_retry["erased"] and erasure_retry["stage"] == "finished", (status, erasure_retry)
@@ -852,6 +916,7 @@ def main():
                 + (select count(*) from public.shelf_usage where user_id = '{erased_user}')
                 + (select count(*) from public.shelf_rate_windows where user_id = '{erased_user}')
                 + (select count(*) from public.shelf_object_deletions where user_id = '{erased_user}')
+                + (select count(*) from public.shelf_chunk_rewrites where user_id = '{erased_user}')
             """)
             assert remaining_rows == "0", remaining_rows
             receipts = psql_scalar(pg_port, f"""

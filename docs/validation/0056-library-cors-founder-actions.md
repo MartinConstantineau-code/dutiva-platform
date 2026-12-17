@@ -82,7 +82,7 @@ No skipped test was counted as passed.
 - The runbook cannot prove real B2 behavior, Canada-region evidence, browser
   preflight behavior or provider cost before the bucket and deployment exist.
 - Hosted client sign-in/sync integration, interactive hosted device transfer,
-  recompaction overwrite semantics, Auth-user deletion, erasure-receipt
+  hosted client recompaction orchestration, Auth-user deletion, erasure-receipt
   retention/purge and production scheduler implementation remain open.
 - The B2 application-key capabilities are least-privilege for the current
   object operations. If a future implementation lists object versions or uses

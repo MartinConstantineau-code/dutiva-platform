@@ -45,7 +45,8 @@ finished only when the outbox is empty.
 `library-sweep` is an internal secret-authenticated edge function, not a member
 endpoint. It validates a streamed request envelope before database work,
 optionally prepares lifecycle work, reads a bounded deletion-user page, claims
-leased outbox rows, verifies every row's canonical object key before mutation,
+leased outbox rows, verifies every row's canonical or rewrite-generation object key before mutation
+(the latter shape was added by [Validation 0058](0058-library-recompaction.md)),
 sends short-lived signed DELETEs, confirms rows only after 200/202/204/404, and
 then finishes a pending erasure receipt. Object or database failure returns
 retryable `sweep_incomplete` rather than hiding an uncertain external effect.

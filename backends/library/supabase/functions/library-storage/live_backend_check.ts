@@ -100,6 +100,7 @@ assertEquals(await backend.pendingDeletions(USER), 1)
 await backend.rpc('shelf_finish_object_deletion', {
   p_user_id: USER,
   p_chunk_id: CHUNK_DELETE,
+  p_object_key: `owner/${USER}/chunks/${CHUNK_DELETE}`,
   p_lease_token: lease,
 })
 assertEquals(await backend.pendingDeletions(USER), 0)

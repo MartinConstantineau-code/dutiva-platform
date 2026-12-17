@@ -149,6 +149,8 @@ case "$mode" in
         scratch psql -X -v ON_ERROR_STOP=1 -d backend_recovery_test -f backends/library/supabase/tests/library_recovery_key_test.sql
         scratch createdb backend_sweep_schedule_test
         scratch psql -X -v ON_ERROR_STOP=1 -d backend_sweep_schedule_test -f backends/library/supabase/tests/library_sweep_schedule_test.sql
+        scratch createdb backend_recompaction_test
+        scratch psql -X -v ON_ERROR_STOP=1 -d backend_recompaction_test -f backends/library/supabase/tests/library_recompaction_test.sql
         scratch bash backends/library/supabase/tests/library_migration_rollback.sh
         scratch bash backends/library/supabase/tests/library_quota_race.sh
         scratch bash backends/library/supabase/tests/library_sync_race.sh

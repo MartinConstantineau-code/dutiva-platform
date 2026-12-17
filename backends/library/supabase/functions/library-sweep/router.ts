@@ -77,6 +77,14 @@ function validErasureResult(value: unknown): value is {
     Number.isSafeInteger(row.sealedBytes) && (row.sealedBytes as number) >= 0
 }
 
+function validChunkObjectKey(userId: string, chunkId: string, objectKey: string): boolean {
+  const canonical = libraryObjectKey(userId, chunkId)
+  if (objectKey === canonical) return true
+  const prefix = `${canonical}/rewrite/`
+  return objectKey.startsWith(prefix) && isUuid(objectKey.slice(prefix.length)) &&
+    objectKey.slice(prefix.length) === objectKey.slice(prefix.length).toLowerCase()
+}
+
 async function drainUserObjects(
   userId: string,
   deleteBatch: number,
@@ -105,7 +113,7 @@ async function drainUserObjects(
     for (const row of claimed) {
       if (
         !isChunkId(row.chunk_id) || typeof row.object_key !== 'string' ||
-        row.object_key !== libraryObjectKey(userId, row.chunk_id)
+        !validChunkObjectKey(userId, row.chunk_id, row.object_key)
       ) {
         return { ok: false, deleted, erasureFinished: false }
       }
@@ -132,6 +140,66 @@ async function drainUserObjects(
         await deps.backend.rpc('shelf_finish_object_deletion', {
           p_user_id: userId,
           p_chunk_id: row.chunk_id,
+          p_object_key: row.object_key,
+          p_lease_token: leaseToken,
+        })
+      } catch {
+        return { ok: false, deleted, erasureFinished: false }
+      }
+      deleted += 1
+    }
+  }
+
+  for (;;) {
+    let claimedRewrites: Array<{ operation_id: string; chunk_id: string; object_key: string }>
+    try {
+      claimedRewrites = await deps.backend.rpc<
+        Array<{ operation_id: string; chunk_id: string; object_key: string }>
+      >(
+        'shelf_claim_rewrite_cleanups',
+        {
+          p_user_id: userId,
+          p_lease_token: leaseToken,
+          p_limit: deleteBatch,
+          p_lease_seconds: DELETE_LEASE_SECONDS,
+        },
+      )
+    } catch {
+      return { ok: false, deleted, erasureFinished: false }
+    }
+    if (!Array.isArray(claimedRewrites)) return { ok: false, deleted, erasureFinished: false }
+    if (claimedRewrites.length === 0) break
+    for (const row of claimedRewrites) {
+      if (
+        !isUuid(row.operation_id) || !isChunkId(row.chunk_id) ||
+        typeof row.object_key !== 'string' ||
+        !validChunkObjectKey(userId, row.chunk_id, row.object_key)
+      ) {
+        return { ok: false, deleted, erasureFinished: false }
+      }
+      let response: Response
+      try {
+        const url = await presignObject(
+          config,
+          'DELETE',
+          row.object_key,
+          deps.now(),
+          DELETE_LEASE_SECONDS,
+        )
+        response = await deps.fetch(url, { method: 'DELETE' })
+      } catch {
+        return { ok: false, deleted, erasureFinished: false }
+      }
+      if (
+        !(response.status === 200 || response.status === 202 || response.status === 204 ||
+          response.status === 404)
+      ) {
+        return { ok: false, deleted, erasureFinished: false }
+      }
+      try {
+        await deps.backend.rpc('shelf_finish_rewrite_cleanup', {
+          p_user_id: userId,
+          p_operation_id: row.operation_id.toLowerCase(),
           p_lease_token: leaseToken,
         })
       } catch {

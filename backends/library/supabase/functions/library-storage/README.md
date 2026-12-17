@@ -41,33 +41,63 @@ Body: `manifestId`, `chunks`, where each entry is
 batch.
 
 Adds chunk declarations transactionally. Replaying identical entries is idempotent; a repeated chunk
-id with a different byte count is `operation_conflict`.
+id with a different byte count is `operation_conflict`. While another open first upload is already
+holding the same chunk id at a different byte count, the batch is `chunk_upload_in_progress`:
+same-length concurrent first uploads may share the canonical object because the plaintext chunk id
+and accounting length agree, but a different compression generation must wait for ledgered dedupe
+rather than overwrite that object with uncertain size accounting.
 
 ### `sign_upload`
 
 Body: `manifestId`, `chunkId`.
 
-Returns `alreadyPresent: true` when the exact chunk is already ledgered. Otherwise the database
-first records signing evidence, then the function returns a presigned PUT URL valid for 900
-seconds. That evidence delays later object deletion until the non-revocable signed PUT can no
-longer land. A different ledgered size for the same chunk id is `chunk_size_conflict`; hosted
-recompaction is deliberately not implemented by this slice.
+Returns `alreadyPresent: true` when the chunk id is already ledgered, regardless of which valid
+recompression generation produced the device's sealed copy; the server never overwrites that object
+through an ordinary upload. Otherwise the database first records signing evidence, then the
+function returns a presigned PUT URL valid for 900 seconds. That evidence delays later object
+deletion until the non-revocable signed PUT can no longer land.
 
 ### `complete_chunk`
 
 Body: `manifestId`, `chunkId`.
 
-HEADs the object through a server-side signed URL and ledgers it only when the landed
-`content-length` exactly equals the declared sealed size. Missing or wrong-sized objects are
-`upload_incomplete`; database quota refusal is `quota_exceeded`.
+When the chunk is not already ledgered, HEADs the canonical object through a server-side signed URL
+and ledgers it only when the landed `content-length` exactly equals the declared sealed size.
+Missing or wrong-sized objects are `upload_incomplete`; database quota refusal is `quota_exceeded`.
+When any valid generation is already ledgered, completion is successful deduplication without a
+canonical-object HEAD; the database completion path can instead queue an obsolete canonical duplicate
+for object-only cleanup.
 
 ### `commit_upload`
 
 Body: `manifestId`.
 
-Atomically verifies that every declared chunk is ledgered at exact size, that their byte sum is the
-manifest total, and then marks the upload committed. Retry after a successful commit is idempotent.
-Missing, wrong-sized or wrong-total chunks are `upload_incomplete`.
+Atomically verifies that every declared chunk id is ledgered, that the declared byte sum is the
+manifest total, and then marks the upload committed. A chunk already hosted in another recompression
+generation is successful deduplication, not an overwrite. Retry after a successful commit is
+idempotent. Missing or wrong-total chunks are `upload_incomplete`.
+
+### `sign_rewrite`
+
+Body: `opId`, `chunkId`, `sealedBytes`.
+
+Starts an exact-once hosted recompaction write for a live-referenced chunk. The declared rewritten
+size must be smaller than the ledgered size. The database creates one signing operation per chunk
+and returns a rewrite-specific object key,
+`owner/<user id>/chunks/<chunk id>/rewrite/<operation id>`; the function signs a 900-second PUT for
+that key. Versioned keys avoid overwriting the currently readable object while signed PUTs are still
+outstanding.
+
+### `complete_rewrite`
+
+Body: `opId`, `chunkId`.
+
+Reads the durable rewrite operation, HEADs its rewrite-specific object, and completes only when the
+landed size exactly equals the declared size. Completion atomically switches the ledger object key
+and size, deducts the byte delta through the existing usage trigger, and queues only the superseded
+object for deletion after signed-URL drainage. Missing or wrong-sized object evidence cancels the
+rewrite without changing accounting; cancelled rewrite objects are deleted through the same lifecycle
+boundary after their 16-minute drain. Exact completion retry uses the durable completed receipt.
 
 ### `sign_download`
 
@@ -97,23 +127,30 @@ remains counted until confirmed removal.
   `manifest_overflow` (409)
 - `unexpected_chunk` (409), `upload_incomplete` (409), `quota_exceeded` (409), `chunk_deleting`
   (409), `chunk_size_conflict` (409), `item_not_tombstoned` (409), `deletion_lease_mismatch` (409),
-  `chunk_referenced` (409)
+  `chunk_referenced` (409), `chunk_upload_in_progress` (409), `rewrite_not_referenced` (409),
+  `rewrite_in_progress` (409),
+  `rewrite_cancelled` (409), `rewrite_expired` (409), `rewrite_size_conflict` (409),
+  `rewrite_incomplete` (409)
 - `rate_limited` (429)
 - `server_misconfigured` (500), `storage_unavailable` (503), `storage_write_failed` (503),
   `deletion_incomplete` (503)
 
 ## Fixed hourly abuse ceilings
 
-Per member: 60 open uploads, 600 chunk batches, 5,000 upload signatures, 5,000 completions, 120
-commits, 10,000 download signatures and 120 deletion actions per hour. These are abuse ceilings, not
+Per member: 60 open uploads, 600 chunk batches, 5,000 upload signatures, 5,000 completions, 5,000
+rewrite signatures, 5,000 rewrite completions, 120 commits, 10,000 download signatures and 120
+deletion actions per hour. These are abuse ceilings, not
 product plan limits; stored bytes remain governed by the fixed 5 GB allowance.
 
 ## Deliberate boundaries
 
 - No plaintext item metadata ever enters this function.
-- No cross-member object key exists; objects remain `owner/<user id>/chunks/<chunk id>`.
-- Local expired-upload/incomplete-object cleanup and erasure object orchestration exist through
-  the deletion outbox and `library-sweep`. Hosted recompaction/overwrite semantics, production
-  lifecycle rules/scheduler deployment, Canada-region evidence and real B2 integration remain open
-  release work.
+- No cross-member object key exists; objects are either canonical
+  `owner/<user id>/chunks/<chunk id>` or that member/chunk's rewrite-specific
+  `.../rewrite/<operation id>` generation. Once a rewrite generation is ledgered, obsolete
+  canonical first-upload duplicates are object-only cleanup and never logical chunk deletion.
+- Local expired-upload/incomplete-object cleanup, rewrite-generation cleanup and erasure object
+  orchestration exist through the deletion outbox and `library-sweep`. Hosted client recompaction
+  orchestration, production lifecycle rules/scheduler deployment, Canada-region evidence and real
+  B2 integration remain open release work.
 - A successful local mock or synthetic loopback object is not production B2 evidence.

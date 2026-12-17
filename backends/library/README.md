@@ -204,5 +204,5 @@ measurements.
 
 The founder actions above do not authorize production migration, deployment, hosted AI, member-data
 access, object-provider substitution, paid-plan activation or client release. Hosted client sign-in,
-second-device transfer integration, recompaction overwrite semantics, Auth-user deletion and
-erasure-receipt retention/purge remain separate engineering or founder-decision work.
+second-device transfer integration, hosted client recompaction orchestration, Auth-user deletion
+and erasure-receipt retention/purge remain separate engineering or founder-decision work.

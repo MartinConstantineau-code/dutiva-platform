@@ -84,5 +84,5 @@ No skipped test was counted as passed.
 - The founder still must store the exact Vault values after an authorized
   deployment; until then the caller deliberately does nothing.
 - Hosted client sign-in/sync integration, interactive hosted device transfer,
-  recompaction overwrite semantics, Auth-user deletion, erasure-receipt
+  hosted client recompaction orchestration, Auth-user deletion, erasure-receipt
   retention/purge and production smoke evidence remain open.

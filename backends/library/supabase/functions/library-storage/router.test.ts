@@ -44,6 +44,12 @@ class FakeBackend implements LibraryBackend {
 
   rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
     this.rpcs.push({ name, args })
+    if (name === 'shelf_claim_rewrite_cleanups' && !(name in this.rpcAnswers) && !this.rpcQueues[name]) {
+      return Promise.resolve([] as T)
+    }
+    if (name === 'shelf_finish_rewrite_cleanup' && !(name in this.rpcAnswers)) {
+      return Promise.resolve(null as T)
+    }
     if (this.rpcErrors[name]) return Promise.reject(this.rpcErrors[name])
     const queue = this.rpcQueues[name]
     if (queue?.length) return Promise.resolve(queue.shift() as T)
@@ -616,4 +622,206 @@ Deno.test('erase_account conflict and object failure stay retryable and explicit
   const body = await res.json()
   assertEquals(body.error, 'erasure_incomplete')
   assertEquals(body.retryable, true)
+})
+
+Deno.test('sign_rewrite signs only the versioned rewrite object key', async () => {
+  const { deps, backend } = harness()
+  const objectKey = `owner/${USER}/chunks/${CHUNK_A}/rewrite/${OP}`
+  backend.rpcAnswers['shelf_sign_rewrite'] = {
+    state: 'signing',
+    objectKey,
+    declaredSealedBytes: 80,
+    expiresAt: '2026-01-02T04:04:05Z',
+  }
+  const res = await handle(
+    request({ action: 'sign_rewrite', opId: OP, chunkId: CHUNK_A, sealedBytes: 80 }),
+    deps,
+  )
+  assertEquals(res.status, 200)
+  const body = await res.json()
+  assertEquals(body.objectKey, objectKey)
+  assertEquals(body.declaredSealedBytes, 80)
+  assertStringIncludes(body.url, '/rewrite/')
+  assertEquals(backend.rpcs.find((row) => row.name === 'shelf_sign_rewrite')?.args, {
+    p_user_id: USER,
+    p_operation_id: OP,
+    p_chunk_id: CHUNK_A,
+    p_declared_sealed_bytes: 80,
+  })
+  assertEquals(
+    backend.rpcs.some((row) =>
+      row.name === 'shelf_claim_storage_rate' && row.args.p_action === 'sign_rewrite'
+    ),
+    true,
+  )
+})
+
+Deno.test('complete_rewrite requires exact rewrite object evidence before accounting', async () => {
+  const { deps, backend, calls } = harness()
+  const objectKey = `owner/${USER}/chunks/${CHUNK_A}/rewrite/${OP}`
+  backend.rpcAnswers['shelf_rewrite_operation'] = [{
+    state: 'signing',
+    object_key: objectKey,
+    declared_sealed_bytes: 100,
+    expires_at: '2026-01-02T04:04:05Z',
+  }]
+  backend.rpcAnswers['shelf_complete_rewrite'] = 100
+  const res = await handle(
+    request({ action: 'complete_rewrite', opId: OP, chunkId: CHUNK_A }),
+    deps,
+  )
+  assertEquals(res.status, 200)
+  assertEquals((await res.json()).sealedBytes, 100)
+  assertEquals(calls.map((call) => call.method), ['HEAD'])
+  assertEquals(backend.rpcs.find((row) => row.name === 'shelf_complete_rewrite')?.args, {
+    p_user_id: USER,
+    p_operation_id: OP,
+    p_chunk_id: CHUNK_A,
+    p_sealed_bytes: 100,
+  })
+})
+
+Deno.test('complete_rewrite cancels after contradictory object evidence and stays explicit', async () => {
+  const { deps, backend } = harness((input, init) => {
+    return Promise.resolve(new Response(null, { status: 200, headers: { 'content-length': '79' } }))
+  })
+  const objectKey = `owner/${USER}/chunks/${CHUNK_A}/rewrite/${OP}`
+  backend.rpcAnswers['shelf_rewrite_operation'] = [{
+    state: 'signing',
+    object_key: objectKey,
+    declared_sealed_bytes: 100,
+    expires_at: '2026-01-02T04:04:05Z',
+  }]
+  backend.rpcAnswers['shelf_cancel_rewrite'] = null
+  const res = await handle(
+    request({ action: 'complete_rewrite', opId: OP, chunkId: CHUNK_A }),
+    deps,
+  )
+  assertEquals(res.status, 409)
+  assertEquals(await errorOf(res), 'rewrite_size_conflict')
+  assertEquals(backend.rpcs.some((row) => row.name === 'shelf_cancel_rewrite'), true)
+  assertEquals(backend.rpcs.some((row) => row.name === 'shelf_complete_rewrite'), false)
+})
+
+Deno.test('complete_rewrite exact retry uses durable completed evidence', async () => {
+  const { deps, backend, calls } = harness()
+  const objectKey = `owner/${USER}/chunks/${CHUNK_A}/rewrite/${OP}`
+  backend.rpcAnswers['shelf_rewrite_operation'] = [{
+    state: 'completed',
+    object_key: objectKey,
+    declared_sealed_bytes: 80,
+    expires_at: '2026-01-02T04:04:05Z',
+  }]
+  const res = await handle(
+    request({ action: 'complete_rewrite', opId: OP, chunkId: CHUNK_A }),
+    deps,
+  )
+  assertEquals(res.status, 200)
+  assertEquals((await res.json()).sealedBytes, 80)
+  assertEquals(calls, [])
+  assertEquals(backend.rpcs.some((row) => row.name === 'shelf_complete_rewrite'), false)
+})
+
+Deno.test('export_chunks accepts a valid rewrite object key but rejects foreign shape', async () => {
+  const { deps, backend } = harness()
+  const objectKey = `owner/${USER}/chunks/${CHUNK_A}/rewrite/${OP}`
+  backend.rpcAnswers['shelf_export_chunks'] = [{
+    chunk_id: CHUNK_A,
+    object_key: objectKey,
+    sealed_bytes: 80,
+    has_more: false,
+  }]
+  const res = await handle(request({ action: 'export_chunks' }), deps)
+  assertEquals(res.status, 200)
+  assertEquals((await res.json()).chunks.length, 1)
+
+  backend.rpcAnswers['shelf_export_chunks'] = [{
+    chunk_id: CHUNK_A,
+    object_key: `owner/${USER}/chunks/${CHUNK_A}/rewrite/not-a-uuid`,
+    sealed_bytes: 80,
+    has_more: false,
+  }]
+  const bad = await handle(request({ action: 'export_chunks' }), deps)
+  assertEquals(bad.status, 503)
+  assertEquals(await errorOf(bad), 'storage_read_failed')
+})
+
+Deno.test('sign_upload deduplicates an older recompaction generation already hosted', async () => {
+  const { deps, backend } = harness()
+  backend.manifests.set(`${USER}:${MANIFEST}`, manifest())
+  backend.manifestChunks.set(`${USER}:${MANIFEST}:${CHUNK_A}`, {
+    chunk_id: CHUNK_A,
+    sealed_bytes: 200,
+  })
+  backend.chunks.set(`${USER}:${CHUNK_A}`, {
+    chunk_id: CHUNK_A,
+    object_key: `owner/${USER}/chunks/${CHUNK_A}/rewrite/${OP}`,
+    sealed_bytes: 80,
+  })
+  const res = await handle(
+    request({ action: 'sign_upload', manifestId: MANIFEST, chunkId: CHUNK_A }),
+    deps,
+  )
+  assertEquals(res.status, 200)
+  const body = await res.json()
+  assertEquals(body.alreadyPresent, true)
+  assertEquals(body.sealedBytes, 80)
+  assertEquals(backend.rpcs.some((row) => row.name === 'shelf_mark_chunk_sign'), false)
+})
+
+Deno.test('complete_chunk accepts an already hosted rewrite generation without canonical object evidence', async () => {
+  const { deps, backend, calls } = harness()
+  backend.manifests.set(`${USER}:${MANIFEST}`, manifest())
+  backend.manifestChunks.set(`${USER}:${MANIFEST}:${CHUNK_A}`, {
+    chunk_id: CHUNK_A,
+    sealed_bytes: 200,
+  })
+  backend.chunks.set(`${USER}:${CHUNK_A}`, {
+    chunk_id: CHUNK_A,
+    object_key: `owner/${USER}/chunks/${CHUNK_A}/rewrite/${OP}`,
+    sealed_bytes: 80,
+  })
+  backend.rpcAnswers['shelf_complete_chunk'] = null
+  const res = await handle(
+    request({ action: 'complete_chunk', manifestId: MANIFEST, chunkId: CHUNK_A }),
+    deps,
+  )
+  assertEquals(res.status, 200)
+  assertEquals(await res.json(), { ok: true, completed: true, sealedBytes: 80 })
+  assertEquals(calls.length, 0)
+  const completion = backend.rpcs.find((row) => row.name === 'shelf_complete_chunk')
+  assertEquals(completion?.args.p_sealed_bytes, 80)
+})
+
+Deno.test('erase_account drains rewrite-specific ciphertext objects before finishing', async () => {
+  const { deps, backend, calls } = harness()
+  backend.rpcAnswers['shelf_begin_account_erasure'] = {
+    stage: 'objects_pending',
+    chunkCount: 1,
+    sealedBytes: 100,
+  }
+  backend.rpcQueues['shelf_claim_object_deletions'] = [[]]
+  backend.rpcQueues['shelf_claim_rewrite_cleanups'] = [
+    [{
+      operation_id: OP,
+      chunk_id: CHUNK_A,
+      object_key: `owner/${USER}/chunks/${CHUNK_A}/rewrite/${OP}`,
+    }],
+    [],
+  ]
+  backend.rpcAnswers['shelf_finish_account_erasure'] = {
+    stage: 'finished',
+    chunkCount: 1,
+    sealedBytes: 100,
+  }
+  const res = await handle(request({ action: 'erase_account', operationId: OP }), deps)
+  assertEquals(res.status, 200)
+  assertEquals((await res.json()).erased, true)
+  assertEquals(calls.filter((call) => call.method === 'DELETE').length, 1)
+  assertEquals(
+    backend.rpcs.some((row) =>
+      row.name === 'shelf_finish_rewrite_cleanup' && row.args.p_operation_id === OP
+    ),
+    true,
+  )
 })
