@@ -263,11 +263,13 @@ repo owns only the client contract. The feed-specific rules are:
   evidence, or proof about bank/insurer operations, while the owner-cash-flow
   model remains unsupported for those shapes. Supported
   operating companies additionally carry the deterministic
-  `deep_gap_shadow_v1` artifact: dated revenue-growth inputs are converted only
-  through visible stable-margin/stable-cash-conversion proxy assumptions into
-  a low-confidence owner-cash-flow evidence range, then compared with the
-  reverse-implied requirement using combined uncertainty. It is never direct
-  cash-flow evidence, proof, a probability, or a call input. Successful
+  `deep_gap_shadow_v2` artifact: dated revenue-growth inputs are translated
+  through visible margin and cash-conversion scenario assumptions into a
+  low-confidence owner-cash-flow evidence range, then compared with the
+  reverse-implied requirement using combined uncertainty. The cautious case
+  applies bounded five-year margin/conversion compression; the base and strong
+  cases assume stable economics rather than inventing improvement. It is never
+  direct cash-flow evidence, proof, a probability, or a call input. Successful
   estimate refreshes also write the
   first frozen row for that date/model into `invest_expectation_snapshots`;
   `invest_expectation_outcomes` later measures those frozen rows at 1, 3, 6

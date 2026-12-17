@@ -1148,12 +1148,22 @@ export function expectationPayload(
     deepUncertaintyMarginPct:
       showDeepGap && deepGap.status === "assessed" ? deepGap.uncertaintyMarginPct : null,
     deepEvidenceInputCount: showDeepGap ? deepGap.evidenceInputCount : null,
+    deepConversionInputCount: showDeepGap ? deepGap.conversionInputCount : null,
     deepConsensusRevenueGrowthPct:
       showDeepGap ? deepGap.evidenceInputs.nextYearConsensusRevenueGrowthPct : null,
     deepTrailingRevenueGrowthPct:
       showDeepGap ? deepGap.evidenceInputs.trailingRevenueGrowthPct : null,
     deepAnnualRevenueGrowthPct:
       showDeepGap ? deepGap.evidenceInputs.latestAnnualRevenueGrowthPct : null,
+    deepFreeCashflowMarginPct:
+      showDeepGap ? deepGap.evidenceInputs.freeCashflowMarginPct : null,
+    deepOperatingMarginPct: showDeepGap ? deepGap.evidenceInputs.operatingMarginPct : null,
+    deepProfitMarginPct: showDeepGap ? deepGap.evidenceInputs.profitMarginPct : null,
+    deepCashConversionPct: showDeepGap ? deepGap.evidenceInputs.cashConversionPct : null,
+    deepMarginDownsideScenarioPct:
+      showDeepGap && deepGap.status === "assessed" ? deepGap.marginDownsideScenarioPct : null,
+    deepCashConversionDownsideScenarioPct:
+      showDeepGap && deepGap.status === "assessed" ? deepGap.cashConversionDownsideScenarioPct : null,
     deepEvidenceAsOf: showDeepGap ? deepGap.evidenceAsOf : null,
     deepGapAssumptions: showDeepGap ? deepGap.assumptions : null,
     bankImpliedModelVersion: showBankImplied ? bankImplied.modelVersion : null,

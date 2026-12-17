@@ -253,18 +253,58 @@ class IdeaDetails extends StatelessWidget {
       final consensusInput = _pctText(decoded['deepConsensusRevenueGrowthPct'], french: french);
       final trailingInput = _pctText(decoded['deepTrailingRevenueGrowthPct'], french: french);
       final annualInput = _pctText(decoded['deepAnnualRevenueGrowthPct'], french: french);
-      if (consensusInput != null || trailingInput != null || annualInput != null) {
+      if (consensusInput != null) {
         deepRows.add(
           rowText(
-            context.tf(InvestExpectations.revenueGrowthInputValues, {
-              'consensus': consensusInput ?? '—',
-              'trailing': trailingInput ?? '—',
-              'annual': annualInput ?? '—',
+            context.tf(InvestExpectations.nextYearConsensusRevenueInput, {'value': consensusInput}),
+          ),
+        );
+      }
+      if (trailingInput != null) {
+        deepRows.add(
+          rowText(context.tf(InvestExpectations.trailingRevenueInput, {'value': trailingInput})),
+        );
+      }
+      if (annualInput != null) {
+        deepRows.add(
+          rowText(context.tf(InvestExpectations.latestAnnualRevenueInput, {'value': annualInput})),
+        );
+      }
+      final fcfMargin = _pctText(decoded['deepFreeCashflowMarginPct'], french: french);
+      final operatingMargin = _pctText(decoded['deepOperatingMarginPct'], french: french);
+      final profitMargin = _pctText(decoded['deepProfitMarginPct'], french: french);
+      final cashConversion = _pctText(decoded['deepCashConversionPct'], french: french);
+      if (fcfMargin != null || operatingMargin != null || cashConversion != null) {
+        deepRows.add(
+          rowText(
+            context.tf(InvestExpectations.conversionInputValues, {
+              'fcf': fcfMargin ?? '—',
+              'operating': operatingMargin ?? profitMargin ?? '—',
+              'conversion': cashConversion ?? '—',
             }),
           ),
         );
       }
-      deepRows.add(rowText(context.t(InvestExpectations.deepConversionAssumptions)));
+      final marginCompression = _pctText(decoded['deepMarginDownsideScenarioPct'], french: french);
+      final conversionCompression = _pctText(
+        decoded['deepCashConversionDownsideScenarioPct'],
+        french: french,
+      );
+      if (decoded['deepGapStatus'] == 'assessed' &&
+          marginCompression != null &&
+          conversionCompression != null) {
+        deepRows.add(
+          rowText(
+            context.tf(InvestExpectations.conversionScenarioValues, {
+              'margin': marginCompression,
+              'conversion': conversionCompression,
+            }),
+          ),
+        );
+      }
+      if (decoded['deepGapStatus'] == 'assessed') {
+        deepRows.add(rowText(context.t(InvestExpectations.deepConversionAssumptions)));
+      }
       deepRows.add(
         rowText(
           '${context.t(InvestExpectations.confidence)}: '

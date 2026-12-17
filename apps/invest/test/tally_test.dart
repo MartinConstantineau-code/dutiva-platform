@@ -143,12 +143,18 @@ void main() {
       'deepGapConfidence': 'low',
       'deepExpectationGap': 'balanced',
       'deepEvidenceOwnerCashFlowGrowthPct': 14,
-      'deepEvidenceOwnerCashFlowGrowthLowPct': 9,
+      'deepEvidenceOwnerCashFlowGrowthLowPct': 4.4,
       'deepEvidenceOwnerCashFlowGrowthHighPct': 19,
       'deepRequiredOwnerCashFlowGrowthPct': 8.1,
       'deepDeltaPct': 5.9,
-      'deepUncertaintyMarginPct': 12,
+      'deepUncertaintyMarginPct': 14.3,
       'deepEvidenceInputCount': 1,
+      'deepConversionInputCount': 3,
+      'deepFreeCashflowMarginPct': 20,
+      'deepOperatingMarginPct': 24,
+      'deepCashConversionPct': 80,
+      'deepMarginDownsideScenarioPct': 15,
+      'deepCashConversionDownsideScenarioPct': 5,
       'deepConsensusRevenueGrowthPct': 14,
       'deepTrailingRevenueGrowthPct': null,
       'deepAnnualRevenueGrowthPct': null,
@@ -206,15 +212,24 @@ void main() {
     expect(find.text('Required owner cash-flow growth: 8.1% · 5 years'), findsOneWidget);
     expect(find.text(InvestExpectations.deepGap.en), findsOneWidget);
     expect(find.text('Evidence base: 14%'), findsOneWidget);
-    expect(find.text('Evidence range: 9%–19%'), findsOneWidget);
+    expect(find.text('Evidence range: 4.4%–19%'), findsOneWidget);
     expect(find.text('Difference from requirement: +5.9 percentage points'), findsOneWidget);
-    expect(find.text('Uncertainty margin: 12 percentage points'), findsOneWidget);
+    expect(find.text('Uncertainty margin: 14.3 percentage points'), findsOneWidget);
     expect(find.text('Revenue-growth inputs: 1'), findsOneWidget);
+    expect(find.text('Next-year consensus revenue growth: 14%'), findsOneWidget);
+    expect(find.textContaining('Twelve-month revenue growth:'), findsNothing);
+    expect(find.textContaining('Latest annual revenue growth:'), findsNothing);
     expect(
-      find.text('Inputs: next-year consensus 14% · trailing — · latest annual —'),
+      find.text(
+        'Cash-economics inputs: free-cash-flow margin 20% · operating margin 24% · cash conversion 80%',
+      ),
       findsOneWidget,
     );
-    expect(find.textContaining('revenue growth is only a proxy'), findsOneWidget);
+    expect(
+      find.text('Cautious five-year compression: margin down 15% · cash conversion down 5%'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('base margins and cash conversion stay stable'), findsOneWidget);
     expect(find.text(InvestExpectations.evidenceInputs.en), findsOneWidget);
     expect(
       find.text(
@@ -360,7 +375,9 @@ void main() {
     await tap(tester, find.byKey(const ValueKey('tally-inbox')));
     expect(find.text(InvestExpectations.deepGap.en), findsOneWidget);
     expect(find.text('Status: Insufficient evidence'), findsOneWidget);
-    expect(find.textContaining('revenue growth is only a proxy'), findsOneWidget);
+    expect(find.textContaining('base margins and cash conversion stay stable'), findsNothing);
+    expect(find.textContaining('Cash-economics inputs:'), findsNothing);
+    expect(find.textContaining('Cautious five-year compression:'), findsNothing);
     expect(find.textContaining('Evidence base:'), findsNothing);
     expect(find.textContaining('Difference from requirement:'), findsNothing);
     expect(find.textContaining('deepGapStatus'), findsNothing);
@@ -410,12 +427,18 @@ void main() {
       'deepGapConfidence': 'low',
       'deepExpectationGap': 'balanced',
       'deepEvidenceOwnerCashFlowGrowthPct': 14,
-      'deepEvidenceOwnerCashFlowGrowthLowPct': 9,
+      'deepEvidenceOwnerCashFlowGrowthLowPct': 4.4,
       'deepEvidenceOwnerCashFlowGrowthHighPct': 19,
       'deepRequiredOwnerCashFlowGrowthPct': 8.1,
       'deepDeltaPct': 5.9,
-      'deepUncertaintyMarginPct': 12,
+      'deepUncertaintyMarginPct': 14.3,
       'deepEvidenceInputCount': 1,
+      'deepConversionInputCount': 3,
+      'deepFreeCashflowMarginPct': 20,
+      'deepOperatingMarginPct': 24,
+      'deepCashConversionPct': 80,
+      'deepMarginDownsideScenarioPct': 15,
+      'deepCashConversionDownsideScenarioPct': 5,
       'deepConsensusRevenueGrowthPct': 14,
       'deepTrailingRevenueGrowthPct': null,
       'deepAnnualRevenueGrowthPct': null,
@@ -459,7 +482,7 @@ void main() {
     );
     expect(
       find.text(
-        'Plage des données: ${formatPct('9', french: true)}–${formatPct('19', french: true)}',
+        'Plage des données: ${formatPct('4.4', french: true)}–${formatPct('19', french: true)}',
       ),
       findsOneWidget,
     );
@@ -469,12 +492,24 @@ void main() {
     );
     expect(
       find.text(
-        'Données : consensus de l’année prochaine ${formatPct('14', french: true)} · derniers douze mois — · dernière année —',
+        'Croissance du chiffre d’affaires attendue l’an prochain : ${formatPct('14', french: true)}',
       ),
       findsOneWidget,
     );
     expect(
-      find.textContaining('la croissance du chiffre d’affaires est seulement une approximation'),
+      find.text(
+        'Données d’économie de trésorerie : marge de flux de trésorerie disponibles ${formatPct('20', french: true)} · marge d’exploitation ${formatPct('24', french: true)} · conversion en trésorerie ${formatPct('80', french: true)}',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Compression prudente sur cinq ans : marge en baisse de ${formatPct('15', french: true)} · conversion en trésorerie en baisse de ${formatPct('5', french: true)}',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('les marges et la conversion en trésorerie de base restent stables'),
       findsOneWidget,
     );
     expect(find.text('Statut: Modèle adapté'), findsNWidgets(2));
@@ -491,7 +526,12 @@ void main() {
     expect(find.textContaining('Valeur comptable par action'), findsWidgets);
     expect(find.textContaining('Valeur comptable en date du'), findsWidgets);
     expect(find.textContaining('Signe positif'), findsOneWidget);
-    expect(find.textContaining('Croissance du chiffre d’affaires'), findsOneWidget);
+    expect(
+      find.text(
+        'Croissance du chiffre d’affaires · ${formatPct('8.07', french: true)} · Consensus · Signe positif · Moyenne · 1 an · 15 déc. 2026',
+      ),
+      findsOneWidget,
+    );
     expect(find.textContaining('operating_company'), findsNothing);
   });
   testWidgets('a partial expectation scrape still shows its dated inputs', (tester) async {
