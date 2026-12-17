@@ -160,6 +160,8 @@ function validRestBase(base: string): boolean {
   } catch {
     return false
   }
+  const authority = /^[A-Za-z][A-Za-z0-9+.-]*:\/\/([^/?#]+)/.exec(base)?.[1]
+  if (!authority || authority.includes('@')) return false
   if (url.username || url.password || url.search || url.hash) return false
   if (url.protocol === 'https:') return true
   return url.protocol === 'http:' && loopbackHostname(url.hostname)

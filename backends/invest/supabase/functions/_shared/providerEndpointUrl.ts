@@ -20,8 +20,8 @@ export function providerBaseUrlOk(url: string): boolean {
   } catch {
     return false;
   }
-  const authority = /^[A-Za-z][A-Za-z0-9+.-]*:\/\/([^/?#]*)/.exec(url)?.[1] ?? "";
-  if (authority.includes("@")) return false;
+  const authority = /^[A-Za-z][A-Za-z0-9+.-]*:\/\/([^/?#]+)/.exec(url)?.[1];
+  if (!authority || authority.includes("@")) return false;
   if (parsed.username || parsed.password || parsed.search || parsed.hash) return false;
   if (parsed.protocol === "https:") return true;
   return parsed.protocol === "http:" && loopbackHostname(parsed.hostname);

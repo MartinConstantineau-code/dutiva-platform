@@ -90,8 +90,8 @@ export function modelProviderBaseUrl(raw: string | null | undefined): string | n
   } catch {
     return null
   }
-  const authority = /^[A-Za-z][A-Za-z0-9+.-]*:\/\/([^/?#]*)/.exec(url)?.[1] ?? ''
-  if (authority.includes('@')) return null
+  const authority = /^[A-Za-z][A-Za-z0-9+.-]*:\/\/([^/?#]+)/.exec(url)?.[1]
+  if (!authority || authority.includes('@')) return null
   if (parsed.username || parsed.password || parsed.search || parsed.hash) return null
   if (parsed.protocol === 'https:') return url.replace(/\/+$/, '')
   if (parsed.protocol !== 'http:' || !loopbackHostname(parsed.hostname)) return null

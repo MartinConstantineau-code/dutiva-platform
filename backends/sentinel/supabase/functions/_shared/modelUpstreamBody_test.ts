@@ -18,6 +18,8 @@ Deno.test("model provider endpoints require HTTPS outside loopback validation", 
     " https://models.example/v1",
     "ftp://models.example/v1",
     "not a url",
+    "https:models.example/v1",
+    "https:////models.example/v1",
   ]) {
     assertEquals(modelProviderBaseUrl(bad), null, bad);
   }

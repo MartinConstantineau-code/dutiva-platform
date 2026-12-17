@@ -27,6 +27,8 @@ Deno.test("operator endpoint refuses plaintext non-loopback and smuggled URL par
     "https://scanner.example/scan ",
     "ftp://scanner.example/scan",
     "not-a-url",
+    "https:scanner.example/scan",
+    "https:////scanner.example/scan",
     "",
   ]) {
     assertEquals(operatorEndpointUrlOk(url), false, url);

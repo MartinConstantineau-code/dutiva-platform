@@ -70,6 +70,7 @@ fn reachable(url: &str) -> Result<String> {
         .unwrap_or_default();
     if parsed.scheme() != "https"
         || parsed.host_str().is_none_or(str::is_empty)
+        || authority.is_empty()
         || authority.contains('@')
         || !parsed.username().is_empty()
         || parsed.password().is_some()
@@ -371,6 +372,8 @@ mod tests {
             "https://user@llm.maple.ca/v1",
             "https://llm.maple.ca/v1?token=x",
             "https://llm.maple.ca/v1#token",
+            "https:llm.maple.ca/v1",
+            "https:////llm.maple.ca/v1",
         ] {
             assert_eq!(code(reachable(bad)), "bad_address", "{bad}");
         }

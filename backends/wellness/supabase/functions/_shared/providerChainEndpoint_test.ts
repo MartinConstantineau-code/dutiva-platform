@@ -1,5 +1,6 @@
 import { assertEquals } from 'jsr:@std/assert'
 import { resolveProviders } from './providerChain.ts'
+import { providerBaseUrl } from './providerEndpointUrl.ts'
 
 function queryResult(rows: Record<string, unknown>[]) {
   return {
@@ -23,6 +24,16 @@ function dbFixture(
     },
   }
 }
+
+Deno.test('provider endpoints require a canonical absolute URL authority', () => {
+  assertEquals(providerBaseUrl('https://models.example/v1/'), 'https://models.example/v1')
+  for (const bad of [
+    'https:models.example/v1',
+    'https:////models.example/v1',
+  ]) {
+    assertEquals(providerBaseUrl(bad), null, bad)
+  }
+})
 
 Deno.test('provider resolution refuses invalid HTTP endpoints and preserves bedrock regions', async () => {
   const routes = [

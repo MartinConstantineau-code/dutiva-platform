@@ -1,5 +1,6 @@
 import { assertEquals, assertRejects } from "jsr:@std/assert";
 import { INVEST_MODEL_RESPONSE_LIMIT, postChatCompletion } from "./chat.ts";
+import { providerBaseUrl } from "./providerEndpointUrl.ts";
 import { readJsonResponseAtMost } from "./httpBody.ts";
 
 function completionBody(content: string): string {
@@ -34,6 +35,16 @@ function call(port: number): Promise<{ text: string }> {
     maxTokens: 8,
   });
 }
+
+Deno.test("invest provider endpoints require a canonical absolute URL authority", () => {
+  assertEquals(providerBaseUrl("https://models.example/v1/"), "https://models.example/v1");
+  for (const bad of [
+    "https:models.example/v1",
+    "https:////models.example/v1",
+  ]) {
+    assertEquals(providerBaseUrl(bad), null, bad);
+  }
+});
 
 Deno.test("invest model refuses a credentialed provider endpoint before any upstream call", async () => {
   let hits = 0;

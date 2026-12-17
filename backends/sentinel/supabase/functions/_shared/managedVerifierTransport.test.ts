@@ -46,6 +46,8 @@ describe('verifierRestConfig transport boundary', () => {
         'postgres://db.example.com/rest/v1',
         ' https://db.example.com/rest/v1',
         'not a url',
+        'https:db.example.com/rest/v1',
+        'https:////db.example.com/rest/v1',
       ]
     ) {
       expect(verifierRestConfig(deps({
