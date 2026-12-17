@@ -4,7 +4,8 @@
 explored in legacy `dutiva-canada/invest` merge request 21; this plan is
 the canonical `dutiva-platform` port. The legacy merge request is
 reference material only and must not be merged or deployed as the
-production path.
+production path. The deeper research contract and follow-up phases live in
+[invest-expectations-deep.md](invest-expectations-deep.md).
 
 ## Decision frame
 

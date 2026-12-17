@@ -118,6 +118,10 @@ abstract final class InvestExpectations {
     'Prévisions de la société',
   ); // [FR self-authored]
   static const kindRisk = Msg('Risk context', 'Contexte de risque'); // [FR self-authored]
+  static const kindGuidanceConsensus = Msg(
+    'Guidance vs consensus',
+    'Prévisions contre consensus',
+  ); // [FR self-authored]
 
   static const directionSupports = Msg('Positive sign', 'Signe positif'); // [FR self-authored]
   static const directionContradicts = Msg('Negative sign', 'Signe négatif'); // [FR self-authored]
@@ -170,6 +174,7 @@ Msg investEvidenceKindLabel(String code) => switch (code) {
   'revision' => InvestExpectations.kindRevision,
   'history' => InvestExpectations.kindHistory,
   'guidance' => InvestExpectations.kindGuidance,
+  'guidance_vs_consensus' => InvestExpectations.kindGuidanceConsensus,
   'risk' => InvestExpectations.kindRisk,
   _ => InvestExpectations.gapUnknown,
 };

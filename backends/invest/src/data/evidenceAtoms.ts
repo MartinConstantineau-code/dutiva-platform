@@ -8,7 +8,14 @@ import type { EquityExpectations } from "./expectations.ts";
 export const EVIDENCE_ATOMS_VERSION = "evidence_atoms_v1" as const;
 
 export type EvidenceAtomKind =
-  "consensus" | "revision" | "history" | "guidance" | "demand" | "risk" | "thesis_driver";
+  | "consensus"
+  | "revision"
+  | "history"
+  | "guidance"
+  | "guidance_vs_consensus"
+  | "demand"
+  | "risk"
+  | "thesis_driver";
 export type EvidenceAtomMetric =
   | "revenue_growth"
   | "eps_growth"
@@ -17,7 +24,12 @@ export type EvidenceAtomMetric =
   | "cash_conversion"
   | "milestone";
 export type EvidenceAtomDirection = "supports" | "contradicts" | "neutral";
-export type EvidenceAtomIndependence = "market" | "company" | "realized" | "holder";
+export type EvidenceAtomIndependence =
+  | "market"
+  | "company"
+  | "realized"
+  | "holder"
+  | "derived";
 export type EvidenceAtomConfidence = "low" | "medium" | "high";
 
 export interface EvidenceAtom {
@@ -45,6 +57,7 @@ const KINDS = new Set<EvidenceAtomKind>([
   "revision",
   "history",
   "guidance",
+  "guidance_vs_consensus",
   "demand",
   "risk",
   "thesis_driver",
@@ -57,8 +70,18 @@ const METRICS = new Set<EvidenceAtomMetric>([
   "cash_conversion",
   "milestone",
 ]);
-const DIRECTIONS = new Set<EvidenceAtomDirection>(["supports", "contradicts", "neutral"]);
-const INDEPENDENCE = new Set<EvidenceAtomIndependence>(["market", "company", "realized", "holder"]);
+const DIRECTIONS = new Set<EvidenceAtomDirection>([
+  "supports",
+  "contradicts",
+  "neutral",
+]);
+const INDEPENDENCE = new Set<EvidenceAtomIndependence>([
+  "market",
+  "company",
+  "realized",
+  "holder",
+  "derived",
+]);
 const CONFIDENCE = new Set<EvidenceAtomConfidence>(["low", "medium", "high"]);
 const PCT_METRICS = new Set<EvidenceAtomMetric>([
   "revenue_growth",
@@ -70,7 +93,8 @@ const PCT_METRICS = new Set<EvidenceAtomMetric>([
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   v !== null && typeof v === "object" && !Array.isArray(v);
-const finite = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const finite = (v: unknown): v is number =>
+  typeof v === "number" && Number.isFinite(v);
 const round = (n: number, dp = 2) => Number(n.toFixed(dp));
 
 function numericOutcome(atom: Pick<EvidenceAtom, "value" | "range">): boolean {
@@ -81,7 +105,10 @@ function numericOutcome(atom: Pick<EvidenceAtom, "value" | "range">): boolean {
 
 /** Only the same metric, horizon and unit can enter the eventual numeric gap. */
 export function isEvidenceAtomCommensurable(
-  atom: Pick<EvidenceAtom, "metric" | "horizonYears" | "unit" | "value" | "range">,
+  atom: Pick<
+    EvidenceAtom,
+    "metric" | "horizonYears" | "unit" | "value" | "range"
+  >,
 ): boolean {
   return (
     atom.metric === "owner_cash_flow_growth" &&
@@ -104,27 +131,32 @@ export function validateEvidenceAtom(
   const atom = isRecord(raw) ? (raw as Partial<EvidenceAtom>) : {};
   if (!isRecord(raw)) errors.push("invalid_shape");
   if (!KINDS.has(atom.kind as EvidenceAtomKind)) errors.push("invalid_kind");
-  if (!METRICS.has(atom.metric as EvidenceAtomMetric)) errors.push("invalid_metric");
+  if (!METRICS.has(atom.metric as EvidenceAtomMetric)) {
+    errors.push("invalid_metric");
+  }
   if (!finite(atom.horizonYears) || atom.horizonYears < 0) {
     errors.push("invalid_horizon");
   }
-  if (!DIRECTIONS.has(atom.direction as EvidenceAtomDirection)) errors.push("invalid_direction");
+  if (!DIRECTIONS.has(atom.direction as EvidenceAtomDirection)) {
+    errors.push("invalid_direction");
+  }
   if (!INDEPENDENCE.has(atom.independence as EvidenceAtomIndependence)) {
     errors.push("invalid_independence");
   }
   if (!CONFIDENCE.has(atom.confidence as EvidenceAtomConfidence)) {
     errors.push("invalid_confidence");
   }
-  const independenceRole =
-    atom.kind === "consensus" || atom.kind === "revision"
-      ? "market"
-      : atom.kind === "guidance"
-        ? "company"
-        : atom.kind === "history"
-          ? "realized"
-          : atom.kind === "thesis_driver"
-            ? "holder"
-            : null;
+  const independenceRole = atom.kind === "consensus" || atom.kind === "revision"
+    ? "market"
+    : atom.kind === "guidance"
+    ? "company"
+    : atom.kind === "guidance_vs_consensus"
+    ? "derived"
+    : atom.kind === "history"
+    ? "realized"
+    : atom.kind === "thesis_driver"
+    ? "holder"
+    : null;
   if (independenceRole && atom.independence !== independenceRole) {
     errors.push("inconsistent_independence");
   }
@@ -134,13 +166,16 @@ export function validateEvidenceAtom(
     errors.push("future_as_of");
   }
   const sourceIds = Array.isArray(atom.sourceIds)
-    ? atom.sourceIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0)
+    ? atom.sourceIds.filter((id): id is string =>
+      typeof id === "string" && id.trim().length > 0
+    )
     : [];
   const cited = new Set(citedSourceIds);
   if (!sourceIds.length || sourceIds.some((id) => !cited.has(id))) {
     errors.push("uncited_source");
   }
-  const hasStringValue = typeof atom.value === "string" && atom.value.trim().length > 0;
+  const hasStringValue = typeof atom.value === "string" &&
+    atom.value.trim().length > 0;
   const range = isRecord(atom.range)
     ? (atom.range as { low?: unknown; base?: unknown; high?: unknown })
     : null;
@@ -149,11 +184,13 @@ export function validateEvidenceAtom(
   );
   const orderedRange = Boolean(
     numericRange &&
-    range &&
-    (range.low as number) <= (range.base as number) &&
-    (range.base as number) <= (range.high as number),
+      range &&
+      (range.low as number) <= (range.base as number) &&
+      (range.base as number) <= (range.high as number),
   );
-  if (!finite(atom.value) && !hasStringValue && !orderedRange) errors.push("missing_value");
+  if (!finite(atom.value) && !hasStringValue && !orderedRange) {
+    errors.push("missing_value");
+  }
   if (range && !orderedRange) errors.push("invalid_range");
   if (PCT_METRICS.has(atom.metric as EvidenceAtomMetric) && hasStringValue) {
     errors.push("invalid_value_type");
@@ -171,10 +208,18 @@ export function validateEvidenceAtom(
     unit: atom.unit ?? null,
     value: atom.value ?? null,
     range: orderedRange
-      ? { low: range!.low as number, base: range!.base as number, high: range!.high as number }
+      ? {
+        low: range!.low as number,
+        base: range!.base as number,
+        high: range!.high as number,
+      }
       : undefined,
   });
-  return { valid: errors.length === 0, errors, commensurableWithOwnerCashFlow: commensurable };
+  return {
+    valid: errors.length === 0,
+    errors,
+    commensurableWithOwnerCashFlow: commensurable,
+  };
 }
 
 /** Parse persisted atoms for review without trusting malformed payload shapes. */
@@ -187,18 +232,19 @@ export function normalizeEvidenceAtoms(raw: unknown): EvidenceAtom[] {
       metric: item.metric,
       horizonYears: item.horizonYears,
       direction: item.direction,
-      value:
-        finite(item.value) || typeof item.value === "string" || item.value === null
-          ? (item.value as number | string | null)
-          : null,
-      unit:
-        typeof item.unit === "string" || item.unit === null ? (item.unit as string | null) : null,
+      value: finite(item.value) || typeof item.value === "string" ||
+          item.value === null
+        ? (item.value as number | string | null)
+        : null,
+      unit: typeof item.unit === "string" || item.unit === null
+        ? (item.unit as string | null)
+        : null,
       range: isRecord(item.range)
         ? {
-            low: item.range.low,
-            base: item.range.base,
-            high: item.range.high,
-          }
+          low: item.range.low,
+          base: item.range.base,
+          high: item.range.high,
+        }
         : undefined,
       asOf: item.asOf,
       sourceIds: Array.isArray(item.sourceIds)
@@ -207,7 +253,11 @@ export function normalizeEvidenceAtoms(raw: unknown): EvidenceAtom[] {
       independence: item.independence,
       confidence: item.confidence,
     } as EvidenceAtom;
-    const shape = validateEvidenceAtom(atom, atom.sourceIds, new Date("2999-01-01T00:00:00Z"));
+    const shape = validateEvidenceAtom(
+      atom,
+      atom.sourceIds,
+      new Date("2999-01-01T00:00:00Z"),
+    );
     return shape.valid ? [atom] : [];
   });
 }
@@ -219,7 +269,9 @@ const consensusConfidence = (count: unknown): EvidenceAtomConfidence =>
   finite(count) && count >= 5 ? "medium" : "low";
 
 function dated(input: Partial<EquityExpectations>, sourceId: string) {
-  const asOf = typeof input.estimatesAsOf === "string" ? input.estimatesAsOf : "";
+  const asOf = typeof input.estimatesAsOf === "string"
+    ? input.estimatesAsOf
+    : "";
   return { asOf, sourceIds: [sourceId] };
 }
 
@@ -276,8 +328,8 @@ export function buildExpectationEvidenceAtoms(
   const margin = finite(input.operatingMarginPct)
     ? input.operatingMarginPct
     : finite(input.profitMarginPct)
-      ? input.profitMarginPct
-      : null;
+    ? input.profitMarginPct
+    : null;
   if (margin !== null) {
     add({
       kind: "history",
@@ -353,4 +405,81 @@ export function buildExpectationEvidenceAtoms(
     break;
   }
   return atoms.filter((atom) => validateEvidenceAtom(atom, [sourceId]).valid);
+}
+
+function numericBase(atom: EvidenceAtom): number | null {
+  if (finite(atom.value)) return atom.value;
+  const range = atom.range;
+  return range && finite(range.low) && finite(range.base) && finite(range.high)
+    ? range.base
+    : null;
+}
+
+function oldestIsoDate(left: string, right: string): string {
+  const a = Date.parse(left);
+  const b = Date.parse(right);
+  if (!Number.isFinite(a)) return right;
+  if (!Number.isFinite(b)) return left;
+  return new Date(Math.min(a, b)).toISOString();
+}
+
+/**
+ * Compare model-proposed company guidance with deterministic market consensus
+ * only when metric, horizon and unit are the same. The resulting atom is a
+ * derived percentage-point difference, not independent evidence and not a
+ * thesis verdict: positive means guidance is above consensus, negative means
+ * guidance is below it, and a range crossing consensus stays neutral.
+ */
+export function buildGuidanceConsensusDivergenceAtoms(
+  atoms: EvidenceAtom[],
+): EvidenceAtom[] {
+  const out: EvidenceAtom[] = [];
+  const consensusAtoms = atoms.filter((atom) => atom.kind === "consensus");
+  for (const guidance of atoms.filter((atom) => atom.kind === "guidance")) {
+    if (guidance.unit !== "pct") continue;
+    const guidanceBase = numericBase(guidance);
+    if (guidanceBase === null) continue;
+    for (const consensus of consensusAtoms) {
+      if (
+        consensus.metric !== guidance.metric ||
+        consensus.horizonYears !== guidance.horizonYears ||
+        consensus.unit !== guidance.unit ||
+        !finite(consensus.value)
+      ) {
+        continue;
+      }
+      const base = round(guidanceBase - consensus.value);
+      const range = guidance.range
+        ? {
+          low: round(guidance.range.low - consensus.value),
+          base,
+          high: round(guidance.range.high - consensus.value),
+        }
+        : undefined;
+      const direction = range && range.low < 0 && range.high > 0
+        ? "neutral"
+        : base > 0.05
+        ? "supports"
+        : base < -0.05
+        ? "contradicts"
+        : "neutral";
+      const atom: EvidenceAtom = {
+        kind: "guidance_vs_consensus",
+        metric: guidance.metric,
+        horizonYears: guidance.horizonYears,
+        direction,
+        value: base,
+        unit: "pct",
+        range,
+        asOf: oldestIsoDate(guidance.asOf, consensus.asOf),
+        sourceIds: [
+          ...new Set([...guidance.sourceIds, ...consensus.sourceIds]),
+        ],
+        independence: "derived",
+        confidence: "low",
+      };
+      out.push(atom);
+    }
+  }
+  return out.filter((atom) => validateEvidenceAtom(atom, atom.sourceIds).valid);
 }
