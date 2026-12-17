@@ -61,21 +61,46 @@ case "$mode" in
     )
     ;;
   invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql)
-    # A fresh cluster is initialized under a private temporary directory.
-    # Force Unix-domain sockets only; no TCP listener or external connection.
-    for command in initdb pg_ctl psql createdb; do require "$command"; done
-    require mktemp
-    cluster="$(mktemp -d /tmp/dutiva-backend-test.XXXXXXXX)"
-    chmod 700 "$cluster"
-    mkdir "$cluster/socket"
-    cleanup() {
-      clean pg_ctl -D "$cluster/data" -m immediate stop >/dev/null 2>&1 || true
-      rm -rf -- "$cluster"
-    }
-    trap cleanup EXIT
-    clean initdb -D "$cluster/data" -U postgres -A trust --encoding=UTF8 --locale=en_US.utf8 > /dev/null
-    clean pg_ctl -D "$cluster/data" -l "$cluster/postgres.log" -o "-c listen_addresses='' -c unix_socket_directories=$cluster/socket" -w start > /dev/null
-    scratch() { env -i PATH="$PATH" HOME="${HOME:-/tmp}" PGHOST="$cluster/socket" PGPORT=5432 PGUSER=postgres PGDATABASE=postgres "$@"; }
+    # Use a local PostgreSQL 18 cluster when one is installed. Older local
+    # clusters cannot replay security-invoker migrations, so fall back to a
+    # disposable loopback-only PostgreSQL 18 container. Either way the test
+    # database is fresh and nothing touches a real project.
+    require psql
+    require createdb
+    pg_major=0
+    if command -v initdb >/dev/null 2>&1; then
+      pg_major="$(initdb --version | sed -n 's/^initdb (PostgreSQL) \([0-9][0-9]*\).*/\1/p')"
+      pg_major="${pg_major:-0}"
+    fi
+    container=""
+    if [[ "$pg_major" -ge 18 ]]; then
+      for command in initdb pg_ctl; do require "$command"; done
+      require mktemp
+      cluster="$(mktemp -d /tmp/dutiva-backend-test.XXXXXXXX)"
+      chmod 700 "$cluster"
+      mkdir "$cluster/socket"
+      cleanup() {
+        clean pg_ctl -D "$cluster/data" -m immediate stop >/dev/null 2>&1 || true
+        rm -rf -- "$cluster"
+      }
+      trap cleanup EXIT
+      clean initdb -D "$cluster/data" -U postgres -A trust --encoding=UTF8 --locale=en_US.utf8 > /dev/null
+      clean pg_ctl -D "$cluster/data" -l "$cluster/postgres.log" -o "-c listen_addresses='' -c unix_socket_directories=$cluster/socket" -w start > /dev/null
+      scratch() { env -i PATH="$PATH" HOME="${HOME:-/tmp}" PGHOST="$cluster/socket" PGPORT=5432 PGUSER=postgres PGDATABASE=postgres "$@"; }
+    else
+      require docker
+      container="dutiva-backend-test-$$"
+      docker run --rm -d --name "$container" -e POSTGRES_PASSWORD=test -p 127.0.0.1::5432 postgres:18 >/dev/null
+      cleanup() { docker rm -f "$container" >/dev/null 2>&1 || true; }
+      trap cleanup EXIT
+      for _ in $(seq 1 30); do
+        docker exec "$container" pg_isready -U postgres >/dev/null 2>&1 && break
+        sleep 1
+      done
+      docker exec "$container" pg_isready -U postgres >/dev/null
+      pg_port="$(docker port "$container" 5432/tcp | sed -n 's/.*://p' | head -1)"
+      scratch() { env -i PATH="$PATH" HOME="${HOME:-/tmp}" PGHOST=127.0.0.1 PGPORT="$pg_port" PGUSER=postgres PGPASSWORD=test PGDATABASE=postgres "$@"; }
+    fi
     product="${mode%-sql}"
     case "$product" in
       invest) require node; scratch node backends/invest/scripts/test-rls.mjs ;;

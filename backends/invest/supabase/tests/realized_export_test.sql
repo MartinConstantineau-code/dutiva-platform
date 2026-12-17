@@ -28,7 +28,7 @@ select
   25.125,
   20.00,
   '2026-01-01T00:00:00Z'::timestamptz + (g || ' minutes')::interval
-from generate_series(1, 1201) as g
+from generate_series(1, 2001) as g
 on conflict do nothing;
 
 insert into public.invest_order_fills (
@@ -38,6 +38,10 @@ insert into public.invest_order_fills (
   ('55555555-5555-4555-8555-555555555551', 'buy', 2, 30, 20, '2026-02-01T00:00:00Z'),
   -- Outside the requested year.
   ('55555555-5555-4555-8555-555555555551', 'sell', 2, 30, 20, '2025-12-31T23:59:59Z'),
+  -- Included exactly at the inclusive lower bound.
+  ('55555555-5555-4555-8555-555555555551', 'sell', 1.5, 25.125, 20.00, '2026-01-01T00:00:00Z'),
+  -- Excluded exactly at the exclusive upper bound.
+  ('55555555-5555-4555-8555-555555555551', 'sell', 2, 30, 20, '2027-01-01T00:00:00Z'),
   -- Another member's row must never be returned.
   ('55555555-5555-4555-8555-555555555552', 'sell', 9, 30, 20, '2026-02-01T00:00:00Z')
 on conflict do nothing;
@@ -62,8 +66,8 @@ begin
   end if;
 
   n := json_array_length(export);
-  if n <> 1201 then
-    raise exception 'realized export expected 1201 member rows, got %', n;
+  if n <> 2002 then
+    raise exception 'realized export expected 2002 member rows, got %', n;
   end if;
 
   select value into first_row
@@ -77,6 +81,15 @@ begin
   end if;
   if first_row->>'filled_at' !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{6}Z$' then
     raise exception 'realized export timestamp is not RFC 3339 UTC text: %', first_row->>'filled_at';
+  end if;
+
+  if (select count(*) from json_array_elements(export)
+      where value->>'filled_at' = '2026-01-01T00:00:00.000000Z') <> 1 then
+    raise exception 'inclusive lower year boundary was not exported exactly once';
+  end if;
+  if (select count(*) from json_array_elements(export)
+      where value->>'filled_at' = '2027-01-01T00:00:00.000000Z') <> 0 then
+    raise exception 'exclusive upper year boundary leaked into the export';
   end if;
 
   select count(*) = 0 into ordered

@@ -44,6 +44,12 @@ transaction: the migration runner owns that boundary, and an embedded `COMMIT`
 would make a runner failure look applied while leaving partial schema or data
 changes. Every product backend ledger (Press, Ops, HR, Invest, Wellness and
 Sentinel) is covered by migration-contract regressions.
+
+Disposable SQL validation uses a local PostgreSQL 18 or newer cluster when one
+is installed. Older local PostgreSQL cannot replay the current migration
+syntax, so `tool/backend_checks_local.sh` instead starts a loopback-only
+`postgres:18` Docker container and removes it at exit. Both paths use a fresh
+synthetic database; neither touches a real project.
 The contract also rejects statements that cannot run inside the runner's
 transaction, such as concurrent indexes, `VACUUM` and database-level role or
 system operations. These static deployment-auth and migration contracts run in

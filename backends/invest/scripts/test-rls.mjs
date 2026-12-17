@@ -150,6 +150,7 @@ try {
   // 6. The annual export RPC: complete beyond the old page size,
   // member-scoped under RLS, exact at the client boundary.
   psql(join(testsDir, "realized_export_test.sql"));
+  process.stdout.write("realized export regression passed\n");
 
   // 7. Server-ordered row replication: replay, atomic tombstones, caller-clock
   // rejection, malformed-write atomicity, tenant isolation and access gates.
