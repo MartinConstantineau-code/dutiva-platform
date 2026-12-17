@@ -107,8 +107,9 @@ already entering deletion, drains leased deletion rows through signed DELETEs,
 and finishes pending erasure receipts. Production scheduling/deployment remains
 open.
 
-Chunks use the keyed ADR-0029 object path
-`owner/<user id>/chunks/<chunk id>`. Plaintext HTTP object endpoints are
+Loopback browser origins are never implicit production CORS origins; exact
+additional origins come from `LIBRARY_WEB_ORIGINS`. Chunks use the keyed
+ADR-0029 object path `owner/<user id>/chunks/<chunk id>`. Plaintext HTTP object endpoints are
 accepted only for loopback disposable validation; production-shaped
 configuration must be canonical HTTPS. `tool/backend_checks_local.sh
 library-supabase` is the authoritative local end-to-end drill: `supabase

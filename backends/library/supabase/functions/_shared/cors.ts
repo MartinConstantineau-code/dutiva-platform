@@ -1,12 +1,12 @@
+/* Exact loopback development origins may be named in LIBRARY_WEB_ORIGINS,
+   but loopback is never a production-default browser origin. */
 export const CORS_FALLBACK_ORIGIN = 'https://library.dutiva.ca'
-
-const ORIGIN_PATTERNS = [/^http:\/\/localhost(?::\d+)?$/, /^http:\/\/127\.0\.0\.1(?::\d+)?$/]
 
 function allowed(origin: string): boolean {
   if (origin === '') return false
   if (origin === CORS_FALLBACK_ORIGIN) return true
   const extra = (Deno.env.get('LIBRARY_WEB_ORIGINS') ?? '').split(',').map((s) => s.trim())
-  return extra.includes(origin) || ORIGIN_PATTERNS.some((p) => p.test(origin))
+  return extra.includes(origin)
 }
 
 export function withCors(req: Request, res: Response): Response {
