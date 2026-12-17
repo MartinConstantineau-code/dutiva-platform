@@ -4,9 +4,12 @@
  */
 import { fromScaled, SCALE, toScaled } from "../../../src/data/fx.ts";
 import {
+  classifyBusinessShape,
   type EquityExpectations,
+  mergeEquityExpectations,
   parseYahooAnalysisHtml,
   parseYahooBusinessProfileJson,
+  parseYahooKeyStatisticsHtml,
 } from "../../../src/data/expectations.ts";
 import type { AssetClass } from "../../../src/data/types.ts";
 
@@ -265,18 +268,37 @@ async function fetchYahooBusinessProfile(symbol: string) {
   }
 }
 
-/** Best-effort public estimate scrape for equities; null means unknown, never zero. */
+async function fetchYahooHtml(symbol: string, page: "analysis" | "key-statistics") {
+  const url = `https://finance.yahoo.com/quote/${encodeURIComponent(symbol)}/${page}/`;
+  const res = await fetch(url, {
+    headers: { "user-agent": "Mozilla/5.0 dutiva-invest/1.0" },
+    signal: AbortSignal.timeout(10_000),
+  });
+  return res.ok ? await res.text() : null;
+}
+
+/** Best-effort public estimate scrape for equities; null means unknown, never zero.
+    Bank book-value inputs come only from the separate key-statistics page, so
+    that page is fetched for bank-shaped or otherwise incomplete scrapes. */
 export async function fetchEquityExpectations(symbol: string): Promise<EquityExpectations | null> {
   try {
-    const url = `https://finance.yahoo.com/quote/${encodeURIComponent(symbol)}/analysis/`;
-    const res = await fetch(url, {
-      headers: { "user-agent": "Mozilla/5.0 dutiva-invest/1.0" },
-      signal: AbortSignal.timeout(10_000),
+    const [analysisHtml, profile] = await Promise.all([
+      fetchYahooHtml(symbol, "analysis").catch(() => null),
+      fetchYahooBusinessProfile(symbol),
+    ]);
+    const analysis = analysisHtml ? parseYahooAnalysisHtml(analysisHtml) : null;
+    const preliminaryShape = classifyBusinessShape({
+      quoteType: analysis?.quoteType ?? profile?.quoteType ?? null,
+      sector: profile?.sector ?? null,
+      industry: profile?.industry ?? null,
     });
-    if (!res.ok) return null;
-    const parsed = parseYahooAnalysisHtml(await res.text());
+    let keyStatistics: EquityExpectations | null = null;
+    if (!analysis || !profile || preliminaryShape === "bank") {
+      const keyStatisticsHtml = await fetchYahooHtml(symbol, "key-statistics").catch(() => null);
+      keyStatistics = keyStatisticsHtml ? parseYahooKeyStatisticsHtml(keyStatisticsHtml) : null;
+    }
+    const parsed = mergeEquityExpectations(analysis, keyStatistics);
     if (!parsed) return null;
-    const profile = await fetchYahooBusinessProfile(symbol);
     if (!profile) return parsed;
     return {
       ...parsed,

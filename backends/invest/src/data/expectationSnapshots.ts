@@ -6,6 +6,7 @@
  * later prices against those frozen inputs and never changes a call gate.
  */
 import {
+  assessBankImplied,
   assessExpectations,
   assessReverseImplied,
   type EquityExpectations,
@@ -84,6 +85,9 @@ const FUNDAMENTAL_INPUT_KEYS = [
   "revenueGrowthTTMPct",
   "earningsGrowthTTMPct",
   "freeCashflowMarginPct",
+  "bookValuePerShare",
+  "priceToBook",
+  "bookValueAsOf",
   "financialCurrency",
   "annualFinancials",
   "quarterlyEarningsSurprises",
@@ -145,6 +149,7 @@ export function expectationSnapshotRow(args: {
   const asOf = new Date(estimateMs).toISOString().slice(0, 10);
   const shallow = assessExpectations(fundamentals);
   const implied = assessReverseImplied(fundamentals);
+  const bankImplied = assessBankImplied(fundamentals);
   const sourceId = `expectations:${symbol}`;
   const atoms = buildExpectationEvidenceAtoms(
     fundamentals as Partial<EquityExpectations>,
@@ -162,7 +167,10 @@ export function expectationSnapshotRow(args: {
     as_of: asOf,
     model_version: EXPECTATION_SNAPSHOT_VERSION,
     inputs,
-    implied: jsonCopy(implied) as unknown as Record<string, unknown>,
+    implied: {
+      ...(jsonCopy(implied) as unknown as Record<string, unknown>),
+      bankResidualIncome: jsonCopy(bankImplied),
+    },
     evidence: {
       version: EVIDENCE_ATOMS_VERSION,
       sourceIds: [sourceId],

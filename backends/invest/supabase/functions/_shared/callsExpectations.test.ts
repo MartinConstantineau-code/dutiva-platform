@@ -109,3 +109,33 @@ Deno.test("unknown equity expectations are named as missing data", () => {
   const c = computeCall(input());
   assertEquals(c.missing.includes("estimates"), true);
 });
+
+Deno.test("bank shadow artifacts never change the shallow call gate", () => {
+  const fundamentals = {
+    forwardPE: 18,
+    nextYearEpsGrowthPct: 18,
+    numberOfAnalystOpinions: 8,
+  };
+  const withoutBank = computeCall(input({ snap: snap({ fundamentals }) }));
+  const withBank = computeCall(
+    input({
+      snap: snap({
+        fundamentals: {
+          ...fundamentals,
+          quoteType: "EQUITY",
+          sector: "Financial Services",
+          industry: "Banks - Diversified",
+          priceToBook: 2,
+          returnOnEquityPct: 8,
+          bankResidualIncomeShadow: {
+            modelVersion: "bank_residual_income_shadow_v1",
+            status: "supported",
+            requiredReturnOnEquityPct: 15.5,
+          },
+        },
+      }),
+    }),
+  );
+  assertEquals(withBank.stance, withoutBank.stance);
+  assertEquals(codes(withBank), codes(withoutBank));
+});

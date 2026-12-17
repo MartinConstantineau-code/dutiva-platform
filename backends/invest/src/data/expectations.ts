@@ -79,12 +79,20 @@ export interface EquityExpectations {
   revenueGrowthTTMPct: number | null;
   earningsGrowthTTMPct: number | null;
   freeCashflowMarginPct: number | null;
+  /** Per-share book value in listing currency, price/book ratio, and the fiscal
+      date attached to that book value when Yahoo supplies them. */
+  bookValuePerShare: number | null;
+  priceToBook: number | null;
+  bookValueAsOf: string | null;
   financialCurrency: string | null;
   annualFinancials: AnnualFinancialInput[] | null;
   quarterlyEarningsSurprises: EarningsSurpriseInput[] | null;
   expectationsInputVersion: "deep_inputs_v2";
   estimatesAsOf: string;
-  estimatesSource: "yahoo_analysis";
+  estimatesSource:
+    | "yahoo_analysis"
+    | "yahoo_key_statistics"
+    | "yahoo_analysis_key_statistics";
 }
 
 export interface ExpectationAssessment {
@@ -120,6 +128,29 @@ export interface BusinessProfileInput {
   quoteType: string | null;
   sector: string | null;
   industry: string | null;
+}
+
+export type BankImpliedStatus = "supported" | "unsupported" | "unknown";
+
+export interface BankImpliedAssessment {
+  modelVersion: "bank_residual_income_shadow_v1";
+  status: BankImpliedStatus;
+  confidence: ReverseImpliedConfidence;
+  /** Perpetual return on equity required by the current price/book ratio under
+      the visible constant-growth residual-income approximation, percent. */
+  requiredReturnOnEquityPct: number | null;
+  requiredReturnOnEquityLowPct: number | null;
+  requiredReturnOnEquityHighPct: number | null;
+  costOfEquityPct: 9;
+  bookCompoundingGrowthPct: 2.5;
+  priceToBook: number | null;
+  currentReturnOnEquityPct: number | null;
+  bookValuePerShare: number | null;
+  bookValueCurrency: string | null;
+  bookValueAsOf: string | null;
+  businessShape: BusinessShape;
+  missing: string[];
+  warnings: string[];
 }
 
 export interface ReverseImpliedAssessment {
@@ -288,10 +319,12 @@ function earningsSurprisesFromSummary(
 function expectationsFromQuoteSummary(
   quoteSummary: Record<string, unknown>,
   now: Date,
+  source: EquityExpectations["estimatesSource"] = "yahoo_analysis",
 ): EquityExpectations {
   const summary = asRecord(quoteSummary.summaryDetail);
   const financial = asRecord(quoteSummary.financialData);
   const price = asRecord(quoteSummary.price);
+  const keyStatistics = asRecord(quoteSummary.defaultKeyStatistics);
   const trend = trendRow(quoteSummary) ?? {};
   const earnings = asRecord(trend.earningsEstimate);
   const revenue = asRecord(trend.revenueEstimate);
@@ -352,21 +385,21 @@ function expectationsFromQuoteSummary(
       freeCashflow !== null && totalRevenue !== null && totalRevenue > 0
         ? round((freeCashflow / totalRevenue) * 100)
         : null,
+    bookValuePerShare: num(rawNumber(keyStatistics.bookValue)),
+    priceToBook: num(rawNumber(keyStatistics.priceToBook)),
+    bookValueAsOf:
+      isoDateFromEpoch(keyStatistics.mostRecentQuarter) ??
+      isoDateFromEpoch(keyStatistics.lastFiscalYearEnd),
     financialCurrency,
     annualFinancials: annualFinancialsFromSummary(quoteSummary, financialCurrency),
     quarterlyEarningsSurprises: earningsSurprisesFromSummary(quoteSummary),
     expectationsInputVersion: "deep_inputs_v2",
     estimatesAsOf: now.toISOString(),
-    estimatesSource: "yahoo_analysis",
+    estimatesSource: source,
   };
 }
 
-/**
- * Yahoo's public analysis page embeds the otherwise-authenticated quoteSummary
- * response in data-sveltekit-fetched script tags. Parse that embedded JSON;
- * malformed or missing scripts return null rather than partial guessed data.
- */
-export function parseYahooAnalysisHtml(html: string, now = new Date()): EquityExpectations | null {
+function quoteSummaryFromHtml(html: string): Record<string, unknown> | null {
   const scripts = html.matchAll(
     /<script\b(?=[^>]*data-sveltekit-fetched)[^>]*>([\s\S]*?)<\/script>/gi,
   );
@@ -378,14 +411,48 @@ export function parseYahooAnalysisHtml(html: string, now = new Date()): EquityEx
         quoteSummary?: { result?: unknown[] };
       };
       const result = body.quoteSummary?.result?.[0];
-      if (result && typeof result === "object") {
-        return expectationsFromQuoteSummary(result as Record<string, unknown>, now);
-      }
+      if (result && typeof result === "object") return result as Record<string, unknown>;
     } catch {
       /* Other embedded scripts are unrelated or malformed; keep looking. */
     }
   }
   return null;
+}
+
+/**
+ * Yahoo's public analysis page embeds the otherwise-authenticated quoteSummary
+ * response in data-sveltekit-fetched script tags. Parse that embedded JSON;
+ * malformed or missing scripts return null rather than partial guessed data.
+ */
+export function parseYahooAnalysisHtml(html: string, now = new Date()): EquityExpectations | null {
+  const result = quoteSummaryFromHtml(html);
+  return result ? expectationsFromQuoteSummary(result, now, "yahoo_analysis") : null;
+}
+
+/** Parse Yahoo's public key-statistics page. It carries book-value inputs the
+    analysis page omits, especially for banks; provenance stays explicit. */
+export function parseYahooKeyStatisticsHtml(
+  html: string,
+  now = new Date(),
+): EquityExpectations | null {
+  const result = quoteSummaryFromHtml(html);
+  return result ? expectationsFromQuoteSummary(result, now, "yahoo_key_statistics") : null;
+}
+
+/** Merge two same-symbol Yahoo scrape fragments. Non-null analysis values win;
+    key statistics fill gaps rather than overwriting fresher estimate detail. */
+export function mergeEquityExpectations(
+  analysis: EquityExpectations | null,
+  keyStatistics: EquityExpectations | null,
+): EquityExpectations | null {
+  if (!analysis) return keyStatistics;
+  if (!keyStatistics) return analysis;
+  const merged = { ...keyStatistics } as Record<string, unknown>;
+  for (const [key, value] of Object.entries(analysis)) {
+    if (value !== null && value !== undefined) merged[key] = value;
+  }
+  merged.estimatesSource = "yahoo_analysis_key_statistics";
+  return merged as unknown as EquityExpectations;
 }
 
 /** Structured Yahoo asset-profile JSON; missing identity stays null rather than guessed. */
@@ -617,6 +684,130 @@ export function assessReverseImplied(
   };
 }
 
+const BANK_BASE_COST_OF_EQUITY = 0.09 as const;
+const BANK_BASE_BOOK_COMPOUNDING = 0.025 as const;
+const BANK_COST_OF_EQUITY_RANGE = [0.08, 0.09, 0.11] as const;
+const BANK_BOOK_COMPOUNDING_RANGE = [0.02, 0.025, 0.03] as const;
+const BANK_MIN_PRICE_TO_BOOK = 0.1 as const;
+const BANK_MAX_PRICE_TO_BOOK = 10 as const;
+
+function requiredBankRoeRatio(
+  priceToBook: number,
+  costOfEquity: number,
+  bookCompoundingGrowth: number,
+): number {
+  /* Constant-growth residual income: P/B = (ROE − g) / (r − g), solved for
+     the perpetual ROE the current P/B requires. This is an expectations
+     translation, not a fair-value model. */
+  return priceToBook * (costOfEquity - bookCompoundingGrowth) + bookCompoundingGrowth;
+}
+
+/**
+ * Bank-specific shadow assessment. Owner cash flow is the wrong model family
+ * for a bank, so this translates price/book into required return on equity
+ * under explicit residual-income assumptions. It never produces fair value,
+ * a target, evidence, or a call input.
+ */
+export function assessBankImplied(
+  fundamentals: Record<string, unknown> | null | undefined,
+): BankImpliedAssessment {
+  const quoteType = uppercaseValue(fundamentals?.quoteType);
+  const sector = stringValue(fundamentals?.sector);
+  const industry = stringValue(fundamentals?.industry);
+  const businessShape = classifyBusinessShape({ quoteType, sector, industry });
+  const priceToBook = num(fundamentals?.priceToBook);
+  const currentRoe = num(fundamentals?.returnOnEquityPct);
+  const bookValuePerShare = num(fundamentals?.bookValuePerShare);
+  const bookValueCurrency = currencyValue(fundamentals?.quoteCurrency) ??
+    currencyValue(fundamentals?.currency);
+  const bookValueAsOf = stringValue(fundamentals?.bookValueAsOf);
+  const missing: string[] = [];
+  const warnings = [
+    "approximate_book_value",
+    "tangible_book_unverified",
+    "payout_and_capital_rules_unmodeled",
+  ];
+  if (businessShape === "unknown") {
+    missing.push("business_shape");
+    warnings.push("business_shape_unclassified");
+  }
+  const bankInputsRelevant = businessShape === "bank" || businessShape === "unknown";
+  if (bankInputsRelevant && priceToBook === null) missing.push("price_to_book");
+  if (bankInputsRelevant && currentRoe === null) {
+    warnings.push("missing_current_return_on_equity");
+  }
+  if (bankInputsRelevant && bookValuePerShare === null) {
+    warnings.push("missing_book_value_per_share");
+  }
+  if (bankInputsRelevant && bookValuePerShare !== null && !bookValueCurrency) {
+    warnings.push("missing_book_value_currency");
+  }
+  if (bankInputsRelevant && bookValueAsOf === null) {
+    warnings.push("missing_book_value_date");
+  }
+
+  let status: BankImpliedStatus = "unknown";
+  if (businessShape !== "unknown" && businessShape !== "bank") {
+    status = "unsupported";
+    warnings.push("not_bank_business_shape");
+  }
+  if (bookValuePerShare !== null && bookValuePerShare <= 0) {
+    status = "unsupported";
+    warnings.push("nonpositive_book_value");
+  }
+  if (
+    priceToBook !== null &&
+    (priceToBook < BANK_MIN_PRICE_TO_BOOK || priceToBook > BANK_MAX_PRICE_TO_BOOK)
+  ) {
+    status = "unsupported";
+    warnings.push("price_to_book_out_of_range");
+  }
+
+  let required: number | null = null;
+  let low: number | null = null;
+  let high: number | null = null;
+  if (
+    businessShape === "bank" &&
+    priceToBook !== null &&
+    priceToBook >= BANK_MIN_PRICE_TO_BOOK &&
+    priceToBook <= BANK_MAX_PRICE_TO_BOOK &&
+    (bookValuePerShare === null || bookValuePerShare > 0)
+  ) {
+    required = requiredBankRoeRatio(
+      priceToBook,
+      BANK_BASE_COST_OF_EQUITY,
+      BANK_BASE_BOOK_COMPOUNDING,
+    );
+    const sensitivity = BANK_COST_OF_EQUITY_RANGE.flatMap((costOfEquity) =>
+      BANK_BOOK_COMPOUNDING_RANGE.map((bookCompoundingGrowth) =>
+        requiredBankRoeRatio(priceToBook, costOfEquity, bookCompoundingGrowth)
+      )
+    );
+    low = Math.min(...sensitivity);
+    high = Math.max(...sensitivity);
+    status = "supported";
+  }
+
+  return {
+    modelVersion: "bank_residual_income_shadow_v1",
+    status,
+    confidence: "low",
+    requiredReturnOnEquityPct: growthPct(required),
+    requiredReturnOnEquityLowPct: growthPct(low),
+    requiredReturnOnEquityHighPct: growthPct(high),
+    costOfEquityPct: 9,
+    bookCompoundingGrowthPct: 2.5,
+    priceToBook,
+    currentReturnOnEquityPct: currentRoe,
+    bookValuePerShare,
+    bookValueCurrency,
+    bookValueAsOf,
+    businessShape,
+    missing,
+    warnings,
+  };
+}
+
 /** Expectation level is valuation pressure alone; evidence is assessed separately. */
 export function expectationLevel(forwardPE: number | null): ExpectationLevel {
   if (forwardPE === null || forwardPE <= 0) return "unknown";
@@ -711,6 +902,7 @@ export function expectationPayload(
 ): Record<string, unknown> {
   const a = assessExpectations(fundamentals);
   const implied = assessReverseImplied(fundamentals);
+  const bankImplied = assessBankImplied(fundamentals);
   const evidenceAtoms = evidenceSourceId?.trim()
     ? buildExpectationEvidenceAtoms(
         (fundamentals ?? {}) as Partial<EquityExpectations>,
@@ -722,6 +914,12 @@ export function expectationPayload(
     implied.requiredOwnerCashFlowGrowthHighPct !== null
       ? `${implied.requiredOwnerCashFlowGrowthLowPct}%–${implied.requiredOwnerCashFlowGrowthHighPct}%`
       : null;
+  const bankRange =
+    bankImplied.requiredReturnOnEquityLowPct !== null &&
+    bankImplied.requiredReturnOnEquityHighPct !== null
+      ? `${bankImplied.requiredReturnOnEquityLowPct}%–${bankImplied.requiredReturnOnEquityHighPct}%`
+      : null;
+  const showBankImplied = bankImplied.businessShape === "bank";
   return {
     expectationLevel: a.expectationLevel,
     evidenceSupport: a.evidenceSupport,
@@ -750,6 +948,30 @@ export function expectationPayload(
     impliedDiscountRatePct: implied.status === "cash_generative" ? implied.discountRatePct : null,
     impliedTerminalGrowthPct:
       implied.status === "cash_generative" ? implied.terminalGrowthPct : null,
+    bankImpliedModelVersion: showBankImplied ? bankImplied.modelVersion : null,
+    bankImpliedStatus: showBankImplied ? bankImplied.status : null,
+    bankImpliedConfidence: showBankImplied ? bankImplied.confidence : null,
+    bankRequiredReturnOnEquityPct:
+      showBankImplied && bankImplied.status === "supported"
+        ? bankImplied.requiredReturnOnEquityPct
+        : null,
+    bankRequiredReturnOnEquityRange:
+      showBankImplied && bankImplied.status === "supported" ? bankRange : null,
+    bankRequiredReturnOnEquityLowPct:
+      showBankImplied && bankImplied.status === "supported"
+        ? bankImplied.requiredReturnOnEquityLowPct
+        : null,
+    bankRequiredReturnOnEquityHighPct:
+      showBankImplied && bankImplied.status === "supported"
+        ? bankImplied.requiredReturnOnEquityHighPct
+        : null,
+    bankCostOfEquityPct: showBankImplied ? bankImplied.costOfEquityPct : null,
+    bankBookCompoundingGrowthPct: showBankImplied ? bankImplied.bookCompoundingGrowthPct : null,
+    bankPriceToBook: showBankImplied ? bankImplied.priceToBook : null,
+    bankCurrentReturnOnEquityPct: showBankImplied ? bankImplied.currentReturnOnEquityPct : null,
+    bankBookValuePerShare: showBankImplied ? bankImplied.bookValuePerShare : null,
+    bankBookValueCurrency: showBankImplied ? bankImplied.bookValueCurrency : null,
+    bankBookValueAsOf: showBankImplied ? bankImplied.bookValueAsOf : null,
     evidenceAtomsVersion: EVIDENCE_ATOMS_VERSION,
     evidenceAtomCount: evidenceAtoms.length,
     commensurateEvidenceAtomCount: evidenceAtoms.filter(isEvidenceAtomCommensurable).length,

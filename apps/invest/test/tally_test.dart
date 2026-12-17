@@ -111,6 +111,8 @@ void main() {
     await pumpApp(tester, core: core);
     await openTally(tester);
     await tap(tester, find.byKey(const ValueKey('tally-inbox')));
+    expect(find.text('Research idea'), findsOneWidget);
+    expect(find.text('idea'), findsNothing);
     expect(find.text('Backlog and power demand support the research case.'), findsOneWidget);
     expect(find.text('Backlog conversion slows.'), findsOneWidget);
     expect(find.text('Company backlog update'), findsOneWidget);
@@ -209,6 +211,54 @@ void main() {
     expect(find.textContaining('operating_company'), findsNothing);
   });
 
+  testWidgets('a bank idea renders the bank shadow model inputs', (tester) async {
+    final payload = jsonEncode({
+      'case': 'Canadian deposit growth supports the research case.',
+      'proveWrong': 'Credit losses rise faster than expected.',
+      'expectationGap': 'unknown',
+      'expectationsMissing': true,
+      'impliedBusinessShape': 'bank',
+      'impliedStatus': 'unsupported',
+      'impliedConfidence': 'low',
+      'bankImpliedStatus': 'supported',
+      'bankImpliedConfidence': 'low',
+      'bankRequiredReturnOnEquityPct': 15.5,
+      'bankRequiredReturnOnEquityLowPct': 13,
+      'bankRequiredReturnOnEquityHighPct': 20,
+      'bankCostOfEquityPct': 9,
+      'bankBookCompoundingGrowthPct': 2.5,
+      'bankPriceToBook': 2.01,
+      'bankBookValuePerShare': 75.2,
+      'bankBookValueCurrency': 'CAD',
+      'bankCurrentReturnOnEquityPct': 13.5,
+      'bankBookValueAsOf': '2026-10-31',
+      'sources': const [],
+    });
+    final core = FakeCore()
+      ..inbox.add(
+        TallySuggestion(
+          id: 'idea-bank-expectations',
+          kind: 'idea',
+          title: 'TD.TO: Canadian bank research',
+          payload: payload,
+          createdAt: '2026-12-01T00:00:00Z',
+        ),
+      );
+    await pumpApp(tester, core: core);
+    await openTally(tester);
+    await tap(tester, find.byKey(const ValueKey('tally-inbox')));
+    expect(find.text(InvestExpectations.bankImplied.en), findsOneWidget);
+    expect(find.text('Status: Model supported'), findsOneWidget);
+    expect(find.text('Required return on equity: 15.5%'), findsOneWidget);
+    expect(find.text('Sensitivity range: 13%–20%'), findsOneWidget);
+    expect(find.text('Assumptions: 9% cost of equity · 2.5% book compounding'), findsOneWidget);
+    expect(find.text('Current return on equity: 13.5%'), findsOneWidget);
+    expect(find.text('Price/book: 2.01'), findsOneWidget);
+    expect(find.text('Book value per share: CA\$75.20'), findsOneWidget);
+    expect(find.text('Book value as of Oct 31, 2026'), findsOneWidget);
+    expect(find.textContaining('bankPriceToBook'), findsNothing);
+  });
+
   testWidgets('expectation inputs render in French dark mode', (tester) async {
     final payload = jsonEncode({
       'case': 'English case.',
@@ -222,16 +272,21 @@ void main() {
       'nextYearRevenueGrowthPct': 8,
       'epsRevision30dPct': -2,
       'estimatesAsOf': '2026-12-15T12:00:00Z',
-      'impliedBusinessShape': 'operating_company',
-      'impliedStatus': 'cash_generative',
+      'impliedBusinessShape': 'bank',
+      'impliedStatus': 'unsupported',
       'impliedConfidence': 'low',
-      'impliedRequiredCashFlowGrowthPct': 8.1,
-      'impliedRequiredCashFlowGrowthRange': '2.3%–16.2%',
-      'impliedRequiredCashFlowGrowthLowPct': 2.3,
-      'impliedRequiredCashFlowGrowthHighPct': 16.2,
-      'impliedHorizonYears': 5,
-      'impliedDiscountRatePct': 9,
-      'impliedTerminalGrowthPct': 2.5,
+      'bankImpliedStatus': 'supported',
+      'bankImpliedConfidence': 'low',
+      'bankRequiredReturnOnEquityPct': 15.5,
+      'bankRequiredReturnOnEquityLowPct': 13,
+      'bankRequiredReturnOnEquityHighPct': 20,
+      'bankCostOfEquityPct': 9,
+      'bankBookCompoundingGrowthPct': 2.5,
+      'bankPriceToBook': 2.01,
+      'bankBookValuePerShare': 75.2,
+      'bankBookValueCurrency': 'CAD',
+      'bankCurrentReturnOnEquityPct': 13.5,
+      'bankBookValueAsOf': '2026-10-31',
       'evidenceAtoms': [
         {
           'kind': 'consensus',
@@ -259,9 +314,17 @@ void main() {
     await pumpApp(tester, core: core, language: 'fr', theme: ThemeMode.dark);
     await openTally(tester, french: true);
     await tap(tester, find.byKey(const ValueKey('tally-inbox')));
+    expect(find.text('Idée de recherche'), findsOneWidget);
     expect(find.text(InvestExpectations.market.fr), findsOneWidget);
     expect(find.text(InvestExpectations.implied.fr), findsOneWidget);
     expect(find.text(InvestExpectations.evidenceInputs.fr), findsOneWidget);
+    expect(find.text(InvestExpectations.bankImplied.fr), findsOneWidget);
+    expect(find.text('Statut: Modèle adapté'), findsOneWidget);
+    expect(find.textContaining('Rendement des capitaux propres exigé'), findsOneWidget);
+    expect(find.textContaining('15,5'), findsWidgets);
+    expect(find.text('Cours/valeur comptable: 2,01'), findsOneWidget);
+    expect(find.textContaining('Valeur comptable par action'), findsOneWidget);
+    expect(find.textContaining('Valeur comptable en date du'), findsOneWidget);
     expect(find.textContaining('Signe positif'), findsOneWidget);
     expect(find.textContaining('Croissance du chiffre d’affaires'), findsOneWidget);
     expect(find.textContaining('operating_company'), findsNothing);

@@ -28,6 +28,7 @@ function fundamentals(): Record<string, unknown> {
     industry: "Consumer Electronics",
     holderNote: "never shared",
     reverseImpliedShadow: { transitional: true },
+    bankResidualIncomeShadow: { transitional: true },
   };
 }
 
@@ -57,6 +58,7 @@ Deno.test("expectation snapshot freezes dated inputs, assessment and evidence", 
   assertEquals(row?.implied.modelVersion, "reverse_implied_shadow_v1");
   assertEquals(row?.inputs.holderNote, undefined);
   assertEquals(row?.inputs.reverseImpliedShadow, undefined);
+  assertEquals(row?.inputs.bankResidualIncomeShadow, undefined);
   assertEquals(Array.isArray(row?.evidence.atoms), true);
   assertEquals((row?.evidence.atoms as unknown[]).length > 0, true);
 });
@@ -173,4 +175,34 @@ Deno.test("calibration summary buckets outcomes without activating a gate", () =
   assertEquals(favorable?.fxAdjustedCount, 2);
   assertEquals(favorable?.meanFxAdjustedSymbolReturnPct, 8);
   assertEquals(favorable?.meanFxAdjustedExcessVsBenchmarkPct, 6);
+});
+
+Deno.test("expectation snapshot freezes bank inputs and the bank shadow artifact", () => {
+  const row = expectationSnapshotRow({
+    assetClass: "equity",
+    symbol: "td.to",
+    quotePrice: 151.2,
+    quotePriceAsOf: "2026-12-01T15:05:00Z",
+    fundamentals: {
+      ...fundamentals(),
+      sector: "Financial Services",
+      industry: "Banks - Diversified",
+      quoteCurrency: "CAD",
+      financialCurrency: "CAD",
+      priceToBook: 2,
+      returnOnEquityPct: 13.5,
+      bookValuePerShare: 75,
+      bookValueAsOf: "2026-10-31",
+    },
+    now,
+  });
+  assertEquals(row?.inputs.priceToBook, 2);
+  assertEquals(row?.inputs.bookValuePerShare, 75);
+  assertEquals(row?.inputs.bookValueAsOf, "2026-10-31");
+  const bank = row?.implied.bankResidualIncome as Record<string, unknown>;
+  assertEquals(bank.modelVersion, "bank_residual_income_shadow_v1");
+  assertEquals(bank.status, "supported");
+  assertEquals(bank.requiredReturnOnEquityPct, 15.5);
+  assertEquals(bank.bookValueCurrency, "CAD");
+  assertEquals(row?.implied.status, "unsupported");
 });
