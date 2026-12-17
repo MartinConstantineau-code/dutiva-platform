@@ -2125,7 +2125,7 @@ mod tests {
     use super::*;
     use crate::ledger::{PendingCash, ServerAccount, ServerCashEvent};
     use crate::remote::{AuthUser, Remote};
-    use std::collections::BTreeMap;
+    use std::collections::{BTreeMap, BTreeSet};
     use std::sync::{Arc, Mutex};
 
     const USER: &str = "6f1c1f9e-3b55-4d8a-9a52-0c7d1f0d4a11";
@@ -2181,6 +2181,13 @@ mod tests {
         agent_withdrawals: Vec<String>,
         /// The immutable organization behind each server-filed proposal.
         agent_action_orgs: BTreeMap<String, String>,
+        /// A signature-send execution whose response is lost after its
+        /// durable envelope fact. The next exact retry must reconcile it.
+        drop_signature_response_for: Option<String>,
+        /// How many signature envelopes this fixture actually created.
+        signature_send_effects: u32,
+        /// Server executions whose outcome is still uncertain locally.
+        agent_uncertain_executions: BTreeSet<String>,
         /// Durable application-status receipts: operation -> exact facts and result.
         status_sync_ops: BTreeMap<String, (String, Value)>,
         /// Drop the next admitted application-status response after committing it.
@@ -2976,6 +2983,9 @@ mod tests {
                     return Err(CoreError::Rejected("not_found".into()));
                 };
                 if body["withdraw"] == true {
+                    if s.agent_uncertain_executions.contains(id) {
+                        return Err(CoreError::Rejected("not_pending".into()));
+                    }
                     if consumed {
                         return Ok(json!({"status":"already"}));
                     }
@@ -2985,7 +2995,7 @@ mod tests {
                     s.agent_withdrawals.push(id.to_owned());
                     return Ok(json!({"status":"withdrawn"}));
                 }
-                if consumed {
+                if consumed && tool != "documents.send_for_signature" {
                     return Err(CoreError::Rejected("replayed".into()));
                 }
                 if let Some(row) = s.agent_actions.get_mut(id) {
@@ -2998,6 +3008,8 @@ mod tests {
                 } else {
                     "hr_generated_documents"
                 };
+                let drop_signature_response = s.drop_signature_response_for.as_deref() == Some(id);
+                let mut signature_effect_created = false;
                 let rows = s.tables.entry(table.into()).or_default();
                 let target = payload["targetId"].as_str().map(str::to_owned);
                 let found = target.and_then(|id| {
@@ -3087,16 +3099,31 @@ mod tests {
                         let Some(row) = doc else {
                             return Err(CoreError::Rejected("not_found".into()));
                         };
-                        if row["signature_status"] != "not_sent" {
-                            return Err(CoreError::Rejected("already_sent".into()));
+                        if row["signature_status"] == "not_sent" {
+                            row["status"] = json!("sent_for_signature");
+                            row["signature_status"] = json!("sent");
+                            signature_effect_created = true;
+                            json!({"status":"done","entity_id":row["id"],"count":0,
+                                   "items":[{"title":row["ref"]}]})
+                        } else {
+                            if !consumed {
+                                return Err(CoreError::Rejected("already_sent".into()));
+                            }
+                            json!({"status":"done","entity_id":row["id"],"count":0,
+                                   "items":[{"title":row["ref"]}]})
                         }
-                        row["status"] = json!("sent_for_signature");
-                        row["signature_status"] = json!("sent");
-                        json!({"status":"done","entity_id":row["id"],"count":0,
-                               "items":[{"title":row["ref"]}]})
                     }
                     _ => return Err(CoreError::Rejected("unknown_tool".into())),
                 };
+                if signature_effect_created {
+                    s.signature_send_effects += 1;
+                    if drop_signature_response {
+                        s.drop_signature_response_for = None;
+                        s.agent_uncertain_executions.insert(id.to_owned());
+                        return Err(CoreError::Offline);
+                    }
+                }
+                s.agent_uncertain_executions.remove(id);
                 return Ok(outcome);
             }
             assert_eq!(name, "advisor-chat");
@@ -7005,6 +7032,204 @@ Leave: two weeks.
                     .unwrap()
                     .status,
                 "cancelled"
+            );
+        }
+
+        #[test]
+        fn a_partial_plan_keeps_external_facts_and_undoes_only_reversible_steps() {
+            use crate::hr_actions::HR_ADVISOR_PLAN;
+            let fake = Fake::default();
+            let core = core(&fake);
+            core.hr().hr_create_organization("Maple", None).unwrap();
+            let org = core
+                .hr()
+                .hr_active_membership()
+                .unwrap()
+                .unwrap()
+                .organization_id;
+            fake.0
+                .lock()
+                .unwrap()
+                .tables
+                .entry("hr_generated_documents".into())
+                .or_default()
+                .insert(
+                    "22222222-2222-4222-8222-222222222222".into(),
+                    json!({"id":"22222222-2222-4222-8222-222222222222","organization_id":org,"ref":"DOC-1","title_en":"Offer","title_fr":"Offre","status":"approved","signature_status":"not_sent","current_version":1}),
+                );
+            let gone = core
+                .hr()
+                .hr_save_task(HrTask {
+                    title: "Gone before approval".into(),
+                    category: "general".into(),
+                    priority: "medium".into(),
+                    status: "open".into(),
+                    ..HrTask::default()
+                })
+                .unwrap();
+            core.sync().unwrap();
+            fake.0.lock().unwrap().advisor_extra = Some(json!({
+                "route": {"responseMode": "hr", "actionsAllowed": true},
+                "proposedActions": [
+                    {"toolId": "documents.send_for_signature", "summary": "Send the offer",
+                     "params": {"title": "Offer", "name": "Ada Lovelace", "email": "ada@example.ca"}},
+                    {"toolId": "tasks.create", "summary": "Add the filing task",
+                     "params": {"title": "File the signed offer"}},
+                    {"toolId": "tasks.complete", "summary": "Finish a missing task",
+                     "params": {"title": "Gone before approval"}},
+                    {"toolId": "tasks.create", "summary": "Add a step that must not run",
+                     "params": {"title": "Never reached"}}
+                ]
+            }));
+            core.agent_set_level("prepare").unwrap();
+            core.hr()
+                .hr_advisor_send(None, "Send the offer and file it", "en")
+                .unwrap();
+            fake.0
+                .lock()
+                .unwrap()
+                .tables
+                .get_mut("compliance_tasks")
+                .unwrap()
+                .remove(&gone);
+            let plan = core.agent_proposals().unwrap().remove(0);
+            assert_eq!(plan.action, HR_ADVISOR_PLAN);
+
+            let done = core.agent_approve(&plan.id).unwrap();
+            assert_eq!(done.state, "done");
+            assert!(done.undoable);
+            {
+                let server = fake.0.lock().unwrap();
+                let doc = &server.tables["hr_generated_documents"]["22222222-2222-4222-8222-222222222222"];
+                assert_eq!(doc["signature_status"], json!("sent"));
+                let tasks = &server.tables["compliance_tasks"];
+                assert!(
+                    tasks
+                        .values()
+                        .any(|row| row["title"] == "File the signed offer")
+                );
+                assert!(!tasks.values().any(|row| row["title"] == "Never reached"));
+            }
+
+            core.agent_undo(&done.id).unwrap();
+            let tasks = core.hr().hr_tasks().unwrap();
+            assert_eq!(
+                tasks
+                    .iter()
+                    .find(|t| t.title == "File the signed offer")
+                    .unwrap()
+                    .status,
+                "cancelled"
+            );
+            let server = fake.0.lock().unwrap();
+            let doc =
+                &server.tables["hr_generated_documents"]["22222222-2222-4222-8222-222222222222"];
+            assert_eq!(
+                doc["signature_status"],
+                json!("sent"),
+                "the external signature request is evidence, not a reversible task write"
+            );
+        }
+
+        #[test]
+        fn a_lost_signature_response_recovers_without_a_second_external_effect() {
+            let fake = Fake::default();
+            let core = core(&fake);
+            core.hr().hr_create_organization("Maple", None).unwrap();
+            let org = core
+                .hr()
+                .hr_active_membership()
+                .unwrap()
+                .unwrap()
+                .organization_id;
+            fake.0
+                .lock()
+                .unwrap()
+                .tables
+                .entry("hr_generated_documents".into())
+                .or_default()
+                .insert(
+                    "22222222-2222-4222-8222-222222222222".into(),
+                    json!({"id":"22222222-2222-4222-8222-222222222222","organization_id":org,"ref":"DOC-1","title_en":"Offer","title_fr":"Offre","status":"approved","signature_status":"not_sent","current_version":1}),
+                );
+            core.sync().unwrap();
+            fake.0.lock().unwrap().advisor_extra = Some(json!({
+                "route": {"responseMode": "hr", "actionsAllowed": true},
+                "proposedActions": [
+                    {"toolId": "documents.send_for_signature", "summary": "Send the offer",
+                     "params": {"title": "Offer", "name": "Ada Lovelace", "email": "ada@example.ca"}},
+                    {"toolId": "tasks.create", "summary": "Add the filing task",
+                     "params": {"title": "File the signed offer"}}
+                ]
+            }));
+            core.agent_set_level("prepare").unwrap();
+            core.hr()
+                .hr_advisor_send(None, "Send the offer and file it", "en")
+                .unwrap();
+            let plan = core.agent_proposals().unwrap().remove(0);
+            let signature_proposal = {
+                let server = fake.0.lock().unwrap();
+                server
+                    .agent_actions
+                    .iter()
+                    .find(|(_, (tool, _, _))| tool == "documents.send_for_signature")
+                    .map(|(id, _)| id.clone())
+                    .unwrap()
+            };
+            fake.0.lock().unwrap().drop_signature_response_for = Some(signature_proposal);
+
+            assert!(matches!(
+                core.agent_approve(&plan.id),
+                Err(CoreError::Offline)
+            ));
+            assert!(
+                core.agent_proposals()
+                    .unwrap()
+                    .iter()
+                    .any(|p| p.id == plan.id),
+                "an uncertain execution stays pending for recovery"
+            );
+            {
+                let server = fake.0.lock().unwrap();
+                let doc = &server.tables["hr_generated_documents"]["22222222-2222-4222-8222-222222222222"];
+                assert_eq!(doc["signature_status"], json!("sent"));
+                assert_eq!(server.signature_send_effects, 1);
+                assert!(
+                    !server
+                        .tables
+                        .get("compliance_tasks")
+                        .into_iter()
+                        .flat_map(|rows| rows.values())
+                        .any(|row| row["title"] == "File the signed offer")
+                );
+            }
+
+            assert!(
+                matches!(
+                    core.agent_decline(&plan.id),
+                    Err(CoreError::Rejected(refusal)) if refusal == "not_pending"
+                ),
+                "a decline must not hide an uncertain executing server proposal"
+            );
+            assert!(
+                core.agent_proposals()
+                    .unwrap()
+                    .iter()
+                    .any(|p| p.id == plan.id),
+                "the refused decline leaves the proposal pending for recovery"
+            );
+
+            let done = core.agent_approve(&plan.id).unwrap();
+            assert_eq!(done.state, "done");
+            let server = fake.0.lock().unwrap();
+            assert_eq!(
+                server.signature_send_effects, 1,
+                "exact recovery reconciles the envelope instead of sending again"
+            );
+            assert!(
+                server.tables["compliance_tasks"]
+                    .values()
+                    .any(|row| row["title"] == "File the signed offer")
             );
         }
 

@@ -268,7 +268,10 @@ each member's section then says what the organization lowers, and the
 lower of the two holds. A change Ellis proposes in a conversation
 also waits here (`hr.advisor_action`), done from either its card or the
 suggestions; declining asks the server to withdraw the one-use proposal
-when the network allows it. When one answer proposes two or more writes
+first, and the local refusal stands only when withdrawal is confirmed. If
+the server is unreachable or says the row is no longer pending, the
+proposal stays pending for recovery instead of hiding an uncertain
+execution as declined. When one answer proposes two or more writes
 the member may run, they wait as one `hr.advisor_plan`: its steps are
 listed together, one approval runs them in order through the server, the
 run stops at the first refusal, and Undo takes back the steps that still

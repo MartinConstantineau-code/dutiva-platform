@@ -1049,50 +1049,48 @@ impl HrCoreRef<'_> {
         Ok(now)
     }
 
-    /// Best-effort withdrawal of the server-filed row behind wire params.
-    /// The local decline is already the user's decision; when offline the
-    /// server row simply reaches its expiry or a fresh-authority refusal.
-    /// Nothing here claims a remote withdrawal that did not happen.
-    fn hr_withdraw_server_params(&self, params: &str) {
+    /// Withdrawal of the server-filed row behind wire params. A missing or
+    /// failed withdrawal is uncertainty the caller must not hide behind a
+    /// local refusal.
+    fn hr_withdraw_server_params(&self, params: &str) -> Result<()> {
         let (server, _) = server_identity(params);
         let Some((proposal_id, organization_id)) = server else {
-            return;
+            return Ok(());
         };
-        let Ok(mut session) = self.fresh_session() else {
-            return;
-        };
+        let mut session = self.fresh_session()?;
         let body = serde_json::json!({
             "organization_id": organization_id,
             "proposal_id": proposal_id,
             "withdraw": true,
         });
-        let answer =
+        let mut answer =
             self.remote
                 .call_function(&session.access_token, "advisor-agent-action", &body);
-        if matches!(answer, Err(crate::error::CoreError::SignedOut))
-            && let Ok(renewed) = self.renew(&session)
-        {
-            session = renewed;
-            let _ = self
-                .remote
-                .call_function(&session.access_token, "advisor-agent-action", &body);
+        if matches!(answer, Err(crate::error::CoreError::SignedOut)) {
+            session = self.renew(&session)?;
+            answer =
+                self.remote
+                    .call_function(&session.access_token, "advisor-agent-action", &body);
         }
+        answer?;
+        Ok(())
     }
 
     /// A declined Advisor suggestion withdraws its server-filed proposal
-    /// when the network allows it. A plan withdraws each step independently;
-    /// one unreachable or already-settled row never keeps the person's local
-    /// refusal from standing.
-    #[allow(clippy::unnecessary_wraps)] // the agent decline hook is fallible across products
+    /// before the local refusal stands. If the server is unreachable or says
+    /// the row is no longer pending, the execution state is uncertain and the
+    /// local proposal stays pending for recovery instead of being hidden as
+    /// declined. A plan withdraws each step independently; the first failure
+    /// stops the local decline.
     pub(crate) fn hr_agent_declined(&self, action: &str, payload: &Value) -> Result<()> {
         if action == HR_ADVISOR_ACTION {
             if let Some(params) = payload["params"].as_str() {
-                self.hr_withdraw_server_params(params);
+                self.hr_withdraw_server_params(params)?;
             }
         } else if action == HR_ADVISOR_PLAN {
             for step in payload["steps"].as_array().into_iter().flatten() {
                 if let Some(params) = step["params"].as_str() {
-                    self.hr_withdraw_server_params(params);
+                    self.hr_withdraw_server_params(params)?;
                 }
             }
         }
