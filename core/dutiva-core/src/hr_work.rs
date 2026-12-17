@@ -2188,6 +2188,8 @@ mod tests {
         signature_send_effects: u32,
         /// Server executions whose outcome is still uncertain locally.
         agent_uncertain_executions: BTreeSet<String>,
+        /// A proposal whose execution lease is deliberately still held.
+        hold_execution_for: Option<String>,
         /// Durable application-status receipts: operation -> exact facts and result.
         status_sync_ops: BTreeMap<String, (String, Value)>,
         /// Drop the next admitted application-status response after committing it.
@@ -2997,6 +2999,9 @@ mod tests {
                 }
                 if consumed && tool != "documents.send_for_signature" {
                     return Err(CoreError::Rejected("replayed".into()));
+                }
+                if s.hold_execution_for.as_deref() == Some(id) {
+                    return Err(CoreError::Rejected("execution_in_progress".into()));
                 }
                 if let Some(row) = s.agent_actions.get_mut(id) {
                     row.2 = true;
@@ -7264,6 +7269,58 @@ Leave: two weeks.
                 server.tables["compliance_tasks"]
                     .values()
                     .any(|row| row["title"] == "File the signed offer")
+            );
+        }
+
+        #[test]
+        fn an_execution_in_progress_answer_stays_pending_for_exact_retry() {
+            let fake = Fake::default();
+            let core = core(&fake);
+            core.hr().hr_create_organization("Maple", None).unwrap();
+            core.sync().unwrap();
+            fake.0.lock().unwrap().advisor_extra = Some(json!({
+                "route": {"responseMode": "hr", "actionsAllowed": true},
+                "proposedActions": [
+                    {"toolId": "tasks.create", "summary": "Add a task",
+                     "params": {"title": "Post the poster"}}
+                ]
+            }));
+            core.agent_set_level("prepare").unwrap();
+            core.hr().hr_advisor_send(None, "Add a task", "en").unwrap();
+            let proposal = core.agent_proposals().unwrap().remove(0);
+            let server_proposal = fake
+                .0
+                .lock()
+                .unwrap()
+                .agent_actions
+                .keys()
+                .next()
+                .cloned()
+                .unwrap();
+            fake.0.lock().unwrap().hold_execution_for = Some(server_proposal.clone());
+
+            assert!(
+                matches!(
+                    core.agent_approve(&proposal.id),
+                    Err(CoreError::Server(state)) if state == "execution_in_progress"
+                ),
+                "an in-progress execution is uncertain, not a terminal refusal"
+            );
+            assert!(
+                core.agent_proposals()
+                    .unwrap()
+                    .iter()
+                    .any(|p| p.id == proposal.id),
+                "the proposal remains pending for exact retry"
+            );
+
+            fake.0.lock().unwrap().hold_execution_for = None;
+            let done = core.agent_approve(&proposal.id).unwrap();
+            assert_eq!(done.state, "done");
+            assert!(
+                fake.0.lock().unwrap().tables["compliance_tasks"]
+                    .values()
+                    .any(|row| row["title"] == "Post the poster")
             );
         }
 

@@ -33,6 +33,19 @@ const MOST: usize = 3;
 /// A read names at most this many records; the count says the rest.
 const SHOWN: usize = 5;
 
+/// `execution_in_progress` is concurrent execution uncertainty, not a
+/// domain refusal. Keeping it out of `Rejected` stops the generic agent
+/// lifecycle from writing a false terminal failure while the server row
+/// may still be executing.
+fn advisor_execution_error(error: crate::error::CoreError) -> crate::error::CoreError {
+    match error {
+        crate::error::CoreError::Rejected(code) if code == "execution_in_progress" => {
+            crate::error::CoreError::Server(code)
+        }
+        other => other,
+    }
+}
+
 #[derive(Clone, Copy)]
 enum Ty {
     Str(usize),
@@ -491,7 +504,8 @@ impl HrCoreRef<'_> {
                         .call_function(&session.access_token, "advisor-agent-action", &body)
                 }
                 other => other,
-            }?;
+            }
+            .map_err(advisor_execution_error)?;
         // Reflect the server-written record in the local cache when the
         // network allows it. The mutation is already authoritative; a sync
         // failure must not turn its receipt into a failure.
