@@ -505,9 +505,13 @@ send error metadata are capped at 64 KiB; over-ceiling metadata is absent
 evidence, never dead-token evidence. Generated-speech provider audio is
 capped at 8 MiB while streaming; a declared over-ceiling body fails before
 streaming and a lying stream errors after the ceiling rather than continuing
-unbounded. Web-push, APNs, FCM OAuth and FCM send calls stop waiting after
-10 seconds; a stalled provider is transient evidence, not proof that a token
-is dead. SDK-managed Bedrock event/body decoding remains a separate boundary.
+unbounded. Member-supplied web-push endpoints are not contacted unless they
+are public-shaped HTTPS hostnames at most 2,048 characters long, without
+credentials, a non-default port, an IP literal, a single-label or obvious
+internal host; DNS rebinding remains outside the edge runtime's boundary.
+Web-push, APNs, FCM OAuth and FCM send calls stop waiting after 10 seconds;
+a stalled provider is transient evidence, not proof that a token is dead.
+SDK-managed Bedrock event/body decoding remains a separate boundary.
 
 `portal-account`, `portal-embed`, `community-submit` and
 `community-review` read at most 64 KiB of request JSON. Their legitimate

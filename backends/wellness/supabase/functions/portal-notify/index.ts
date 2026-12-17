@@ -22,7 +22,7 @@
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { isDue, type NotifyPref } from './due.ts'
-import { apnsDead, apnsPayload, fcmDead, fcmMessage, pushProviderFetch, readPushJson } from './push.ts'
+import { apnsDead, apnsPayload, fcmDead, fcmMessage, pushProviderFetch, pushWeb, readPushJson } from './push.ts'
 import { secretEquals } from '../_shared/secretEqual.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
@@ -63,53 +63,12 @@ const b64u = (buf: ArrayBuffer | Uint8Array | string) => {
   return btoa(s).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
 }
 
-let vapidKey: CryptoKey | null = null
-
-/** ES256-signed VAPID JWT for one push endpoint. */
-async function vapidJwt(endpoint: string): Promise<string> {
-  if (!vapidKey) {
-    const jwk = JSON.parse(VAPID_PRIVATE_JWK)
-    vapidKey = await crypto.subtle.importKey(
-      'jwk',
-      jwk,
-      { name: 'ECDSA', namedCurve: 'P-256' },
-      false,
-      ['sign'],
-    )
-  }
-  const claims = {
-    aud: new URL(endpoint).origin,
-    exp: Math.floor(Date.now() / 1000) + 12 * 3600,
-    sub: VAPID_SUBJECT,
-  }
-  const input = `${b64u('{"typ":"JWT","alg":"ES256"}')}.${b64u(JSON.stringify(claims))}`
-  const sig = await crypto.subtle.sign(
-    { name: 'ECDSA', hash: 'SHA-256' },
-    vapidKey,
-    new TextEncoder().encode(input),
-  )
-  return `${input}.${b64u(sig)}`
-}
-
-/** One payload-free push. Returns the HTTP status (0 on network error). */
-async function push(endpoint: string): Promise<number> {
-  try {
-    const jwt = await vapidJwt(endpoint)
-    const res = await pushProviderFetch(endpoint, {
-      method: 'POST',
-      redirect: 'error',
-      headers: {
-        authorization: `vapid t=${jwt}, k=${VAPID_PUBLIC_KEY}`,
-        ttl: '0',
-        urgency: 'low',
-        'content-length': '0',
-      },
-    })
-    return res.status
-  } catch {
-    return 0
-  }
-}
+const push = (endpoint: string) =>
+  pushWeb(endpoint, {
+    privateJwk: VAPID_PRIVATE_JWK,
+    publicKey: VAPID_PUBLIC_KEY,
+    subject: VAPID_SUBJECT,
+  })
 
 /** PEM text (with or without armour) → DER bytes for importKey. */
 function pemBytes(pem: string): Uint8Array {

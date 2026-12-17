@@ -9,6 +9,106 @@
 
 import { readJsonResponseAtMost } from '../_shared/httpBody.ts'
 
+const PRIVATE_PUSH_SUFFIXES = ['.localhost', '.internal', '.local', '.lan', '.home.arpa', '.intranet']
+const PRIVATE_PUSH_HOSTS = new Set(['localhost', 'localhost.localdomain', 'metadata.google.internal'])
+export const PUSH_ENDPOINT_MAX_LENGTH = 2048
+
+/** Browser push endpoints are member-supplied network targets. They must be
+    public-shaped HTTPS hostnames before the server signs or sends anything.
+    DNS rebinding remains outside this boundary because the edge runtime has
+    no resolver hook; literal and obvious internal targets fail closed. */
+export function pushEndpointUrl(raw: string): URL | null {
+  if (raw.length > PUSH_ENDPOINT_MAX_LENGTH) return null
+  let url: URL
+  try {
+    url = new URL(raw.trim())
+  } catch {
+    return null
+  }
+  if (url.protocol !== 'https:' || url.username !== '' || url.password !== '') return null
+  if (url.port !== '' && url.port !== '443') return null
+  const host = url.hostname.toLowerCase().replace(/\.$/, '')
+  if (host === '' || PRIVATE_PUSH_HOSTS.has(host)) return null
+  if (PRIVATE_PUSH_SUFFIXES.some((suffix) => host.endsWith(suffix))) return null
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return null
+  if (host.startsWith('[') || host.includes(':') || !host.includes('.')) return null
+  return url
+}
+
+export interface VapidConfig {
+  privateJwk: string
+  publicKey: string
+  subject: string
+}
+
+const b64u = (buf: ArrayBuffer | Uint8Array | string) => {
+  const bytes =
+    typeof buf === 'string' ? new TextEncoder().encode(buf) : new Uint8Array(buf)
+  let s = ''
+  for (const b of bytes) s += String.fromCharCode(b)
+  return btoa(s).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
+}
+
+let vapidKey: { key: CryptoKey; privateJwk: string } | null = null
+
+/** ES256-signed VAPID JWT for one push endpoint. */
+async function vapidJwt(endpoint: string, config: VapidConfig): Promise<string> {
+  if (!vapidKey || vapidKey.privateJwk !== config.privateJwk) {
+    const jwk = JSON.parse(config.privateJwk)
+    vapidKey = {
+      privateJwk: config.privateJwk,
+      key: await crypto.subtle.importKey(
+        'jwk',
+        jwk,
+        { name: 'ECDSA', namedCurve: 'P-256' },
+        false,
+        ['sign'],
+      ),
+    }
+  }
+  const claims = {
+    aud: new URL(endpoint).origin,
+    exp: Math.floor(Date.now() / 1000) + 12 * 3600,
+    sub: config.subject,
+  }
+  const input = `${b64u('{"typ":"JWT","alg":"ES256"}')}.${b64u(JSON.stringify(claims))}`
+  const sig = await crypto.subtle.sign(
+    { name: 'ECDSA', hash: 'SHA-256' },
+    vapidKey.key,
+    new TextEncoder().encode(input),
+  )
+  return `${input}.${b64u(sig)}`
+}
+
+export type PushFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>
+
+/** One payload-free web push. Returns the HTTP status (0 on network error). */
+export async function pushWeb(
+  endpoint: string,
+  config: VapidConfig,
+  fetchImpl: PushFetch = pushProviderFetch,
+): Promise<number> {
+  try {
+    const target = pushEndpointUrl(endpoint)
+    if (!target) return 0
+    const targetUrl = target.toString()
+    const jwt = await vapidJwt(targetUrl, config)
+    const res = await fetchImpl(targetUrl, {
+      method: 'POST',
+      redirect: 'error',
+      headers: {
+        authorization: `vapid t=${jwt}, k=${config.publicKey}`,
+        ttl: '0',
+        urgency: 'low',
+        'content-length': '0',
+      },
+    })
+    return res.status
+  } catch {
+    return 0
+  }
+}
+
 /** APNs/FCM error metadata is small structured provider output. This
     ceiling bounds memory/cost if the provider path is hostile or broken. */
 export const PUSH_PROVIDER_RESPONSE_LIMIT = 64 * 1024

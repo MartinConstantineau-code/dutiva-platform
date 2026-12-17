@@ -1,6 +1,6 @@
 import { describe, it } from 'jsr:@std/testing/bdd'
 import { expect } from 'jsr:@std/expect'
-import { apnsDead, apnsPayload, fcmDead, fcmMessage, localeLang, PUSH_PROVIDER_RESPONSE_LIMIT, pushProviderFetch, readPushJson, WAKE_TAG, WAKE_TITLE } from './push.ts'
+import { apnsDead, apnsPayload, fcmDead, fcmMessage, localeLang, PUSH_ENDPOINT_MAX_LENGTH, PUSH_PROVIDER_RESPONSE_LIMIT, pushEndpointUrl, pushProviderFetch, pushWeb, readPushJson, WAKE_TAG, WAKE_TITLE } from './push.ts'
 
 describe('the fixed wake', () => {
   it('is the service worker’s own pair — same words, same collapse tag', () => {
@@ -71,6 +71,51 @@ describe('push provider response boundaries', () => {
   it('treats an over-ceiling body as absent metadata, not dead-token evidence', async () => {
     const parsed = await readPushJson(new Response('x'.repeat(PUSH_PROVIDER_RESPONSE_LIMIT + 1)))
     expect(parsed).toEqual({})
+  })
+})
+
+
+
+describe('web push endpoint validation', () => {
+  const config = async () => {
+    const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign'])
+    return {
+      privateJwk: JSON.stringify(await crypto.subtle.exportKey('jwk', pair.privateKey)),
+      publicKey: 'test-public',
+      subject: 'mailto:test@example.ca',
+    }
+  }
+
+  it('accepts a public HTTPS push endpoint and sends only there', async () => {
+    const calls: string[] = []
+    const status = await pushWeb('https://push.example/endpoint', await config(), ((input: unknown) => {
+      calls.push(String(input))
+      return Promise.resolve(new Response(null, { status: 201 }))
+    }) as typeof fetch)
+    expect(status).toBe(201)
+    expect(calls).toEqual(['https://push.example/endpoint'])
+  })
+
+  it('refuses internal, credentialed, non-web-port and oversized endpoints before signing or sending', async () => {
+    const invalid = [
+      'http://127.0.0.1:8080/push',
+      'https://127.0.0.1/push',
+      'https://localhost/push',
+      'https://user:pass@push.example/push',
+      'https://push.example:444/push',
+      'https://intranet/push',
+      `https://push.example/${'x'.repeat(PUSH_ENDPOINT_MAX_LENGTH)}`,
+    ]
+    for (const endpoint of invalid) {
+      expect(pushEndpointUrl(endpoint)).toBeNull()
+      let calls = 0
+      const status = await pushWeb(endpoint, await config(), (() => {
+        calls += 1
+        return Promise.resolve(new Response(null, { status: 201 }))
+      }) as typeof fetch)
+      expect(status).toBe(0)
+      expect(calls).toBe(0)
+    }
   })
 })
 
