@@ -154,5 +154,9 @@ directory. Native snapshot export uses SQLite's online backup API so committed
 transactions stay atomic while WAL readers and writers continue; browser
 snapshot export still refuses an incomplete checkpoint. A failed browser save
 is retried and shown as a persistent bilingual warning until a write succeeds.
+Real Chromium regression overrides the origin's storage quota, observes the
+over-quota write fail as `QuotaExceededError`, verifies the prior vault bytes
+remain intact, verifies a small replacement still writes under the same quota,
+resets the override and verifies a later write succeeds.
 These safeguards require native and browser regression execution before
 release.
