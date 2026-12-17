@@ -79,6 +79,21 @@ class CiStaticContractsTest(unittest.TestCase):
         for contract in DART_CONTRACTS:
             self.assertIn(f'- {contract}\n', job)
 
+    def test_hr_sql_job_executes_advisor_proposal_and_race_contracts(self):
+        ci = (ROOT / '.gitlab-ci.yml').read_text()
+        job = ci_job(ci, 'backend-hr-sql')
+        self.assertIsNotNone(job)
+        self.assertIn('scratch createdb backend_proposals\n', job)
+        self.assertIn(
+            'scratch env PGDATABASE=backend_proposals psql -X -v ON_ERROR_STOP=1 '
+            '-f backends/hr/supabase/tests/advisor_agent_proposals.test.sql\n',
+            job,
+        )
+        self.assertIn(
+            'scratch env PGDATABASE=backend_proposals bash backends/hr/supabase/tests/advisor_proposal_race.sh\n',
+            job,
+        )
+
     def test_sentinel_deno_contract_is_not_duplicated(self):
         ci = (ROOT / '.gitlab-ci.yml').read_text()
         self.assertIn('PRODUCT: [ops, press, sentinel]', ci)

@@ -525,9 +525,12 @@ backend-hr-sql:
     scratch createdb backend_verify
     scratch createdb backend_candidates
     scratch createdb backend_hiring
+    scratch createdb backend_proposals
     scratch env PGDATABASE=backend_verify python3 tool/backend_hr_apply_sql.py verify
     scratch env PGDATABASE=backend_candidates python3 tool/backend_hr_apply_sql.py candidate-reservations
     scratch env PGDATABASE=backend_hiring psql -X -v ON_ERROR_STOP=1 -f backends/hr/supabase/tests/hiring_rls_and_membership_expiry.test.sql
+    scratch env PGDATABASE=backend_proposals psql -X -v ON_ERROR_STOP=1 -f backends/hr/supabase/tests/advisor_agent_proposals.test.sql
+    scratch env PGDATABASE=backend_proposals bash backends/hr/supabase/tests/advisor_proposal_race.sh
 
 # HR's Vitest contracts and attachment-scanner harness run without the React
 # app, production credentials or network services beyond package installation.

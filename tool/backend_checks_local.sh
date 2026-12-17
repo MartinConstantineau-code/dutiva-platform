@@ -105,7 +105,11 @@ case "$mode" in
     case "$product" in
       invest) require node; scratch node backends/invest/scripts/test-rls.mjs ;;
       wellness) require node; scratch node backends/wellness/scripts/test-db.mjs ;;
-      hr-proposal) scratch createdb backend_test; scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f backends/hr/supabase/tests/advisor_agent_proposals.test.sql ;;
+      hr-proposal)
+        scratch createdb backend_test
+        scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f backends/hr/supabase/tests/advisor_agent_proposals.test.sql
+        scratch env PGDATABASE=backend_test bash backends/hr/supabase/tests/advisor_proposal_race.sh
+        ;;
       hr-full) scratch createdb backend_test; scratch env PGDATABASE=backend_test python3 tool/backend_hr_apply_sql.py verify ;;
       hr-candidate) scratch createdb backend_test; scratch env PGDATABASE=backend_test python3 tool/backend_hr_apply_sql.py candidate-reservations ;;
       sentinel)
