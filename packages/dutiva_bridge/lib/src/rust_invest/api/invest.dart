@@ -2945,6 +2945,10 @@ class InvestCalls {
 
   /// Whether the holder edited the themes.
   final bool ideaThemesCustomized;
+
+  /// The latest internal expectation-calibration report envelope as
+  /// server-written JSON, or none when no usable report has been read.
+  final String? calibrationReportJson;
   final String? readAt;
 
   const InvestCalls({
@@ -2952,6 +2956,7 @@ class InvestCalls {
     required this.scores,
     required this.ideaThemes,
     required this.ideaThemesCustomized,
+    this.calibrationReportJson,
     this.readAt,
   });
 
@@ -2961,6 +2966,7 @@ class InvestCalls {
       scores.hashCode ^
       ideaThemes.hashCode ^
       ideaThemesCustomized.hashCode ^
+      calibrationReportJson.hashCode ^
       readAt.hashCode;
 
   @override
@@ -2972,6 +2978,7 @@ class InvestCalls {
           scores == other.scores &&
           ideaThemes == other.ideaThemes &&
           ideaThemesCustomized == other.ideaThemesCustomized &&
+          calibrationReportJson == other.calibrationReportJson &&
           readAt == other.readAt;
 }
 

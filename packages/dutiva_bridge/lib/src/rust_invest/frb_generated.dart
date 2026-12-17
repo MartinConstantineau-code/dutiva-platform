@@ -5985,13 +5985,14 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
   InvestCalls dco_decode_invest_calls(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 6) throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return InvestCalls(
       current: dco_decode_list_invest_call(arr[0]),
       scores: dco_decode_list_invest_call_score(arr[1]),
       ideaThemes: dco_decode_list_String(arr[2]),
       ideaThemesCustomized: dco_decode_bool(arr[3]),
-      readAt: dco_decode_opt_String(arr[4]),
+      calibrationReportJson: dco_decode_opt_String(arr[4]),
+      readAt: dco_decode_opt_String(arr[5]),
     );
   }
 
@@ -8488,12 +8489,14 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
     var var_scores = sse_decode_list_invest_call_score(deserializer);
     var var_ideaThemes = sse_decode_list_String(deserializer);
     var var_ideaThemesCustomized = sse_decode_bool(deserializer);
+    var var_calibrationReportJson = sse_decode_opt_String(deserializer);
     var var_readAt = sse_decode_opt_String(deserializer);
     return InvestCalls(
       current: var_current,
       scores: var_scores,
       ideaThemes: var_ideaThemes,
       ideaThemesCustomized: var_ideaThemesCustomized,
+      calibrationReportJson: var_calibrationReportJson,
       readAt: var_readAt,
     );
   }
@@ -11120,6 +11123,7 @@ class RustLibInvestApiImpl extends RustLibInvestApiImplPlatform implements RustL
     sse_encode_list_invest_call_score(self.scores, serializer);
     sse_encode_list_String(self.ideaThemes, serializer);
     sse_encode_bool(self.ideaThemesCustomized, serializer);
+    sse_encode_opt_String(self.calibrationReportJson, serializer);
     sse_encode_opt_String(self.readAt, serializer);
   }
 

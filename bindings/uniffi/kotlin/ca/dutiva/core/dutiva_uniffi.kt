@@ -52302,6 +52302,12 @@ data class InvestCalls (
      */
     var `ideaThemesCustomized`: kotlin.Boolean
     , 
+    /**
+     * The latest internal expectation-calibration report envelope as
+     * server-written JSON, or none when no usable report has been read.
+     */
+    var `calibrationReportJson`: kotlin.String?
+    , 
     var `readAt`: kotlin.String?
     
 ){
@@ -52324,6 +52330,7 @@ public object FfiConverterTypeInvestCalls: FfiConverterRustBuffer<InvestCalls> {
             FfiConverterSequenceString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -52332,6 +52339,7 @@ public object FfiConverterTypeInvestCalls: FfiConverterRustBuffer<InvestCalls> {
             FfiConverterSequenceTypeInvestCallScore.allocationSize(value.`scores`) +
             FfiConverterSequenceString.allocationSize(value.`ideaThemes`) +
             FfiConverterBoolean.allocationSize(value.`ideaThemesCustomized`) +
+            FfiConverterOptionalString.allocationSize(value.`calibrationReportJson`) +
             FfiConverterOptionalString.allocationSize(value.`readAt`)
     )
 
@@ -52340,6 +52348,7 @@ public object FfiConverterTypeInvestCalls: FfiConverterRustBuffer<InvestCalls> {
             FfiConverterSequenceTypeInvestCallScore.write(value.`scores`, buf)
             FfiConverterSequenceString.write(value.`ideaThemes`, buf)
             FfiConverterBoolean.write(value.`ideaThemesCustomized`, buf)
+            FfiConverterOptionalString.write(value.`calibrationReportJson`, buf)
             FfiConverterOptionalString.write(value.`readAt`, buf)
     }
 }

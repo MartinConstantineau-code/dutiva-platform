@@ -83,6 +83,100 @@ export interface ExpectationCalibrationReport {
   limitations: string[];
 }
 
+export interface ExpectationCalibrationReportDbRow {
+  as_of: string;
+  report_version: string;
+  generated_at: string;
+  report: unknown;
+}
+
+function finiteNumberOrNull(value: unknown): boolean {
+  return value === null ||
+    (typeof value === "number" && Number.isFinite(value));
+}
+
+function nonNegativeInteger(value: unknown): boolean {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
+}
+
+function validCalibrationCoverageRow(value: unknown): boolean {
+  const row = asRecord(value);
+  return text(row.model) !== null &&
+    text(row.modelVersion) !== null &&
+    nonNegativeInteger(row.snapshotCount) &&
+    nonNegativeInteger(row.assessedCount) &&
+    nonNegativeInteger(row.unassessedCount) &&
+    finiteNumberOrNull(row.coveragePct);
+}
+
+function validCalibrationBucket(value: unknown): boolean {
+  const row = asRecord(value);
+  const confidence = text(row.confidence);
+  const gap = text(row.expectationGap);
+  return text(row.model) !== null &&
+    text(row.modelVersion) !== null &&
+    typeof row.horizonMonths === "number" &&
+    Number.isInteger(row.horizonMonths) &&
+    row.horizonMonths > 0 &&
+    gap !== null && VALID_GAPS.has(gap) &&
+    confidence !== null &&
+    (VALID_CONFIDENCE.has(confidence) || confidence === "unscored") &&
+    nonNegativeInteger(row.count) &&
+    nonNegativeInteger(row.uniqueSymbolCount) &&
+    nonNegativeInteger(row.benchmarkedCount) &&
+    nonNegativeInteger(row.fxAdjustedCount) &&
+    finiteNumberOrNull(row.meanSymbolReturnPct) &&
+    finiteNumberOrNull(row.meanBenchmarkReturnPct) &&
+    finiteNumberOrNull(row.meanExcessVsBenchmarkPct) &&
+    finiteNumberOrNull(row.meanFxAdjustedSymbolReturnPct) &&
+    finiteNumberOrNull(row.meanFxAdjustedExcessVsBenchmarkPct);
+}
+
+/** The report crosses process and storage boundaries as measurement evidence.
+    It is valid only as the complete deterministic shape; partial rows are not
+    rendered as if they were weaker-but-valid measurements. */
+function validExpectationCalibrationReport(report: JsonRecord): boolean {
+  return report.reportVersion === EXPECTATION_CALIBRATION_REPORT_VERSION &&
+    report.activation === "research_only" &&
+    text(report.generatedAt) !== null &&
+    nonNegativeInteger(report.snapshotCount) &&
+    nonNegativeInteger(report.outcomeCount) &&
+    nonNegativeInteger(report.matchedOutcomeCount) &&
+    nonNegativeInteger(report.unmatchedOutcomeCount) &&
+    Array.isArray(report.coverage) &&
+    report.coverage.every(validCalibrationCoverageRow) &&
+    Array.isArray(report.buckets) &&
+    report.buckets.every(validCalibrationBucket) &&
+    Array.isArray(report.limitations) &&
+    report.limitations.every((key) => text(key) !== null);
+}
+
+/** Wire envelope for the internal inspection surface. The report is shared,
+    server-written measurement evidence; malformed rows fail closed and a read
+    failure is explicit instead of looking like an absent report. */
+export function expectationCalibrationReportEnvelope(
+  row: ExpectationCalibrationReportDbRow | null | undefined,
+  readFailed = false,
+): Record<string, unknown> | null {
+  if (readFailed) return { error: "read_failed" };
+  if (!row) return null;
+  const report = asRecord(row.report);
+  if (
+    row.report_version !== EXPECTATION_CALIBRATION_REPORT_VERSION ||
+    !validExpectationCalibrationReport(report) ||
+    !text(row.as_of) ||
+    !text(row.generated_at)
+  ) {
+    return { error: "invalid_report" };
+  }
+  return {
+    asOf: row.as_of,
+    reportVersion: row.report_version,
+    generatedAt: row.generated_at,
+    report,
+  };
+}
+
 const VALID_GAPS = new Set(["favorable", "balanced", "fragile", "unknown"]);
 const VALID_CONFIDENCE = new Set(["low", "medium", "high"]);
 const REPORT_LIMITATIONS = [

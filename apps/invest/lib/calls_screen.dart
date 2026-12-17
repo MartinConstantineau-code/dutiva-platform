@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'amounts.dart';
 import 'book.dart';
+import 'calibration_report.dart';
 import 'failures.dart';
 
 InvestCall? callFor(Book book, String assetClass, String symbol) {
@@ -144,6 +145,7 @@ class CallsScreen extends StatelessWidget {
             _Empty()
           else
             for (final c in ordered) _CallCard(book: book, call: c),
+          CalibrationReportCard(reportJson: book.calls?.calibrationReportJson),
           const SizedBox(height: Space.lg),
           Text(
             context.t(InvestCallCopy.trackRecord),

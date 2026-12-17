@@ -634,7 +634,93 @@ class FakeCore implements CorePort {
 
   /// Tests can empty this to stand in for the external tier.
   bool withCalls = true;
+  bool withCalibrationReport = true;
+  String? calibrationReportJsonOverride;
   List<String> callMissing = const [];
+
+  String get _calibrationReportJson => jsonEncode({
+    'asOf': '2026-12-16',
+    'reportVersion': 'expectation_calibration_report_v1',
+    'generatedAt': '2026-12-16T12:00:00Z',
+    'report': {
+      'reportVersion': 'expectation_calibration_report_v1',
+      'generatedAt': '2026-12-16T12:00:00Z',
+      'activation': 'research_only',
+      'snapshotCount': 12,
+      'outcomeCount': 8,
+      'matchedOutcomeCount': 7,
+      'unmatchedOutcomeCount': 1,
+      'coverage': [
+        {
+          'model': 'shallow',
+          'modelVersion': 'shallow_expectation_v1',
+          'snapshotCount': 12,
+          'assessedCount': 8,
+          'coveragePct': 66.67,
+          'unassessedCount': 4,
+        },
+        {
+          'model': 'deep_gap',
+          'modelVersion': 'deep_gap_shadow_v2',
+          'snapshotCount': 12,
+          'assessedCount': 5,
+          'coveragePct': 41.67,
+          'unassessedCount': 7,
+        },
+        {
+          'model': 'reit_distribution',
+          'modelVersion': 'reit_distribution_shadow_v1',
+          'snapshotCount': 12,
+          'assessedCount': 2,
+          'coveragePct': 16.67,
+          'unassessedCount': 10,
+        },
+      ],
+      'buckets': [
+        {
+          'model': 'deep_gap',
+          'modelVersion': 'deep_gap_shadow_v2',
+          'horizonMonths': 3,
+          'expectationGap': 'fragile',
+          'confidence': 'low',
+          'count': 2,
+          'uniqueSymbolCount': 2,
+          'benchmarkedCount': 2,
+          'meanSymbolReturnPct': -1.5,
+          'meanBenchmarkReturnPct': 1.7,
+          'meanExcessVsBenchmarkPct': -3.2,
+          'fxAdjustedCount': 2,
+          'meanFxAdjustedSymbolReturnPct': -1.8,
+          'meanFxAdjustedExcessVsBenchmarkPct': -3.5,
+        },
+        {
+          'model': 'shallow',
+          'modelVersion': 'shallow_expectation_v1',
+          'horizonMonths': 1,
+          'expectationGap': 'favorable',
+          'confidence': 'unscored',
+          'count': 3,
+          'uniqueSymbolCount': 3,
+          'benchmarkedCount': 3,
+          'meanSymbolReturnPct': 4.2,
+          'meanBenchmarkReturnPct': 1.1,
+          'meanExcessVsBenchmarkPct': 3.1,
+          'fxAdjustedCount': 3,
+          'meanFxAdjustedSymbolReturnPct': 4,
+          'meanFxAdjustedExcessVsBenchmarkPct': 2.9,
+        },
+      ],
+      'limitations': [
+        'research_only_not_activation',
+        'low_counts_are_not_statistically_significant',
+        'survivorship_corporate_actions_and_costs_unmodeled',
+        'fx_adjusted_returns_missing_when_dated_fx_missing',
+        'deep_gap_uses_uncalibrated_cash_flow_conversion',
+        'shallow_gap_confidence_is_unscored',
+        'shape_models_have_no_gap_bucket',
+      ],
+    },
+  });
 
   @override
   Future<InvestCalls> investCalls() async => InvestCalls(
@@ -701,6 +787,9 @@ class FakeCore implements CorePort {
             ),
           ]
         : const [],
+    calibrationReportJson: !withCalls
+        ? null
+        : calibrationReportJsonOverride ?? (withCalibrationReport ? _calibrationReportJson : null),
     readAt: '2026-12-01T08:00:00Z',
   );
 

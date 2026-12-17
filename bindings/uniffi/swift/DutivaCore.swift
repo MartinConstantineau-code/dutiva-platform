@@ -41883,6 +41883,11 @@ public struct InvestCalls: Equatable, Hashable {
      * Whether the holder edited the themes.
      */
     public var ideaThemesCustomized: Bool
+    /**
+     * The latest internal expectation-calibration report envelope as
+     * server-written JSON, or none when no usable report has been read.
+     */
+    public var calibrationReportJson: String?
     public var readAt: String?
 
     // Default memberwise initializers are never public by default, so we
@@ -41893,11 +41898,16 @@ public struct InvestCalls: Equatable, Hashable {
          */ideaThemes: [String], 
         /**
          * Whether the holder edited the themes.
-         */ideaThemesCustomized: Bool, readAt: String?) {
+         */ideaThemesCustomized: Bool, 
+        /**
+         * The latest internal expectation-calibration report envelope as
+         * server-written JSON, or none when no usable report has been read.
+         */calibrationReportJson: String?, readAt: String?) {
         self.current = current
         self.scores = scores
         self.ideaThemes = ideaThemes
         self.ideaThemesCustomized = ideaThemesCustomized
+        self.calibrationReportJson = calibrationReportJson
         self.readAt = readAt
     }
 
@@ -41921,6 +41931,7 @@ public struct FfiConverterTypeInvestCalls: FfiConverterRustBuffer {
                 scores: FfiConverterSequenceTypeInvestCallScore.read(from: &buf), 
                 ideaThemes: FfiConverterSequenceString.read(from: &buf), 
                 ideaThemesCustomized: FfiConverterBool.read(from: &buf), 
+                calibrationReportJson: FfiConverterOptionString.read(from: &buf), 
                 readAt: FfiConverterOptionString.read(from: &buf)
         )
     }
@@ -41930,6 +41941,7 @@ public struct FfiConverterTypeInvestCalls: FfiConverterRustBuffer {
         FfiConverterSequenceTypeInvestCallScore.write(value.scores, into: &buf)
         FfiConverterSequenceString.write(value.ideaThemes, into: &buf)
         FfiConverterBool.write(value.ideaThemesCustomized, into: &buf)
+        FfiConverterOptionString.write(value.calibrationReportJson, into: &buf)
         FfiConverterOptionString.write(value.readAt, into: &buf)
     }
 }

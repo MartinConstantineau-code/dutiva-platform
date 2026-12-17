@@ -293,7 +293,12 @@ repo owns only the client contract. The feed-specific rules are:
   `unscored` rather than borrowing the reverse-implied input-fit confidence.
   It is generated deterministically
   from bounded frozen rows, carries explicit research-only limitations, and is
-  internal-read/service-write like the source rows. None of these tables
+  internal-read/service-write like the source rows. The internal `invest-ai`
+  calls read returns the newest same-version report as a server-written JSON
+  envelope (`calibrationReport`) beside calls and scores. A read failure or a
+  malformed/non-research report is explicit, never silently treated as a good
+  report; the device caches the envelope as opaque evidence and does not
+  recompute any aggregate or activation rule from it. None of these tables
   contains holder-private positions, theses or notes, and none changes a
   stance. Equity calls use only the shallow expectation gap as
   positioning evidence: a fragile gap stops a fresh entry, a favorable one only
