@@ -3,6 +3,8 @@
 \ir ../migrations/20261217000000_library_schema.sql
 \ir ../migrations/20261217010000_library_storage.sql
 \ir ../migrations/20261217020000_library_sync.sql
+\ir ../migrations/20261217030000_library_sync_base64.sql
+\ir ../migrations/20261217040000_library_devices.sql
 
 do $$ begin
   create role authenticator login password 'postgrest-local' noinherit;

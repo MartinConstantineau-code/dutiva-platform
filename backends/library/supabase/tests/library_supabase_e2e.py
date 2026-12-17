@@ -1,0 +1,394 @@
+#!/usr/bin/env python3
+"""End-to-end Library ciphertext evidence against `supabase start`.
+
+The database, Auth, Kong and PostgREST are the CLI's real local stack. The two
+edge handlers run from source on the host so the plaintext local object-store
+endpoint remains loopback-only, as the endpoint's production fail-closed S3
+configuration requires. The object store is a pinned VersityGW POSIX-backed
+S3-compatible server in a disposable Docker container and volume. It is not
+Supabase Storage and is not evidence about B2 behavior.
+"""
+import base64
+import http.client
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from library_live_postgrest import crypto_fixture, object_request  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[4]
+PROJECT = ROOT / "backends/library"
+FUNCTIONS = PROJECT / "supabase/functions"
+OBJECT_PORT = 43190
+STORAGE_EDGE_PORT = 44189
+SYNC_EDGE_PORT = 44191
+DEVICE_FIRST = "00000000-0000-0000-0000-000000000101"
+DEVICE_SECOND = "00000000-0000-0000-0000-000000000102"
+DEVICE_LABEL = base64.b64encode(b"\x41" * 40).decode()
+DENO = os.environ.get("DENO") or shutil.which("deno") or "/home/ubuntu/toolchain/deno/deno"
+VGW_IMAGE = os.environ.get(
+    "LIBRARY_E2E_S3_IMAGE",
+    "versity/versitygw@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158",
+)
+
+
+def docker(args, check=True):
+    result = subprocess.run(
+        ["docker", *args], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    )
+    if check and result.returncode != 0:
+        raise RuntimeError(f"docker {' '.join(args)} failed\n{result.stdout}")
+    return result
+
+
+def wait_s3():
+    url = f"http://127.0.0.1:{OBJECT_PORT}/"
+    for _ in range(100):
+        try:
+            urllib.request.urlopen(url, timeout=2)
+            return
+        except urllib.error.HTTPError:
+            return
+        except Exception:
+            time.sleep(0.2)
+    raise RuntimeError("local S3-compatible server did not become ready")
+
+
+def supabase_cli():
+    if os.environ.get("SUPABASE_CLI"):
+        return os.environ["SUPABASE_CLI"]
+    found = shutil.which("supabase")
+    if found:
+        return found
+    local = Path(
+        "/home/ubuntu/toolchain/supabase-cli/node_modules/@supabase/cli-linux-x64/bin/supabase"
+    )
+    if local.exists():
+        return str(local)
+    raise RuntimeError("Supabase CLI 3.7.0+ is required for this disposable local-stack test")
+
+
+def cli(args, check=True):
+    env = os.environ.copy()
+    node = "/home/ubuntu/.nvm/versions/node/v24.22.3/bin"
+    env["PATH"] = node + os.pathsep + env.get("PATH", "")
+    result = subprocess.run(
+        [supabase_cli(), *args], cwd=PROJECT, env=env,
+        text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    )
+    if check and result.returncode != 0:
+        raise RuntimeError(f"supabase {' '.join(args)} failed\n{result.stdout}")
+    return result
+
+
+def status_or_none():
+    result = cli(["status", "-o", "json"], check=False)
+    if result.returncode != 0:
+        return None
+    try:
+        return json.loads(result.stdout)
+    except json.JSONDecodeError:
+        return None
+
+
+def http_json(method, url, body=None, headers=None, timeout=10):
+    payload = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(
+        url, data=payload, method=method,
+        headers={"content-type": "application/json", **(headers or {})},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as res:
+            raw = res.read()
+            return res.status, json.loads(raw) if raw else {}
+    except urllib.error.HTTPError as err:
+        raw = err.read()
+        try:
+            parsed = json.loads(raw)
+        except json.JSONDecodeError:
+            parsed = {"raw": raw.decode(errors="replace")}
+        return err.code, parsed
+
+
+def edge_request(port, action, token, **fields):
+    body = dict(fields)
+    body["action"] = action
+    if action != "register_device":
+        body.setdefault("deviceId", DEVICE_FIRST)
+    req = urllib.request.Request(
+        f"http://127.0.0.1:{port}/",
+        data=json.dumps(body).encode(), method="POST",
+        headers={"content-type": "application/json", "authorization": f"Bearer {token}"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as res:
+            return res.status, json.loads(res.read())
+    except urllib.error.HTTPError as err:
+        return err.code, json.loads(err.read())
+
+
+def wait_edge(port, token):
+    for _ in range(80):
+        try:
+            status, _ = edge_request(port, "feed" if port == SYNC_EDGE_PORT else "open_upload", token)
+            if status in {400, 401}:
+                return
+        except Exception:
+            pass
+        time.sleep(0.2)
+    raise RuntimeError(f"edge server on {port} did not become ready")
+
+
+def main():
+    started_stack = False
+    crypto_temp = None
+    storage_edge = None
+    sync_edge = None
+    s3_container = None
+    s3_volume = None
+    try:
+        status = status_or_none()
+        if status is None:
+            cli(["start"])
+            started_stack = True
+            status = status_or_none()
+        if not status:
+            raise RuntimeError("supabase start did not report a local status")
+
+        reset = cli(["db", "reset"])
+        for migration in (
+            "20261217000000_library_schema.sql",
+            "20261217010000_library_storage.sql",
+            "20261217020000_library_sync.sql",
+            "20261217030000_library_sync_base64.sql",
+            "20261217040000_library_devices.sql",
+        ):
+            if migration not in reset.stdout:
+                raise RuntimeError(f"supabase db reset did not apply {migration}\n{reset.stdout}")
+        print("SUPABASE LOCAL DB RESET PASSED")
+
+        password = "library-local-e2e-password"
+        email = "library-e2e@example.test"
+        headers = {
+            "apikey": status["SERVICE_ROLE_KEY"],
+            "authorization": f"Bearer {status['SERVICE_ROLE_KEY']}",
+        }
+        code, created = http_json(
+            "POST", f"{status['API_URL']}/auth/v1/admin/users",
+            {"email": email, "password": password, "email_confirm": True}, headers,
+        )
+        if code not in {200, 201} or not created.get("id"):
+            raise RuntimeError(f"local Auth user creation failed: {code} {created}")
+        user_id = created["id"]
+        code, session = http_json(
+            "POST", f"{status['API_URL']}/auth/v1/token?grant_type=password",
+            {"email": email, "password": password},
+            {"apikey": status["ANON_KEY"]},
+        )
+        if code != 200 or not session.get("access_token"):
+            raise RuntimeError(f"local Auth password sign-in failed: {code} {session}")
+        member = session["access_token"]
+        print("SUPABASE LOCAL AUTH PASSED")
+
+        code, account = http_json(
+            "POST", f"{status['REST_URL']}/shelf_accounts", {"user_id": user_id},
+            {
+                "apikey": status["SERVICE_ROLE_KEY"],
+                "authorization": f"Bearer {status['SERVICE_ROLE_KEY']}",
+                "prefer": "return=minimal",
+            },
+        )
+        if code not in {201, 204, 409}:
+            raise RuntimeError(f"service-role account provisioning failed: {code} {account}")
+
+        crypto_temp, source_path, packed_path, fixture = crypto_fixture()
+        suffix = f"{os.getpid()}-{int(time.time())}"
+        s3_container = f"library-s3-e2e-{suffix}"
+        s3_volume = f"library-s3-e2e-{suffix}"
+        docker(["volume", "create", s3_volume])
+        docker([
+            "run", "-d", "--name", s3_container,
+            "-p", f"127.0.0.1:{OBJECT_PORT}:7070",
+            "-v", f"{s3_volume}:/data", VGW_IMAGE,
+            "--access", "localkey", "--secret", "localsecret", "--region", "ca-east-1",
+            "posix", "/data",
+        ])
+        wait_s3()
+        docker(["exec", s3_container, "mkdir", "-p", "/data/library-live"])
+
+        edge_env = os.environ.copy()
+        edge_env.update({
+            "SUPABASE_URL": status["API_URL"],
+            "SUPABASE_SERVICE_ROLE_KEY": status["SERVICE_ROLE_KEY"],
+            "SUPABASE_ANON_KEY": status["ANON_KEY"],
+            "LIBRARY_S3_ENDPOINT": f"http://127.0.0.1:{OBJECT_PORT}",
+            "LIBRARY_S3_BUCKET": "library-live",
+            "LIBRARY_S3_REGION": "ca-east-1",
+            "LIBRARY_S3_ACCESS_KEY_ID": "localkey",
+            "LIBRARY_S3_SECRET_ACCESS_KEY": "localsecret",
+            "LIBRARY_LIVE_EDGE_PORT": str(STORAGE_EDGE_PORT),
+            "LIBRARY_SYNC_LIVE_EDGE_PORT": str(SYNC_EDGE_PORT),
+        })
+        storage_edge = subprocess.Popen([
+            DENO, "run", "--allow-env", "--allow-net=127.0.0.1",
+            str(FUNCTIONS / "library-storage/live_server.ts"),
+        ], cwd=FUNCTIONS, env=edge_env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        sync_edge = subprocess.Popen([
+            DENO, "run", "--allow-env", "--allow-net=127.0.0.1",
+            str(FUNCTIONS / "library-sync/live_server.ts"),
+        ], cwd=FUNCTIONS, env=edge_env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        wait_edge(STORAGE_EDGE_PORT, "bad-token")
+        wait_edge(SYNC_EDGE_PORT, "bad-token")
+
+        status_code, unregistered = edge_request(
+            STORAGE_EDGE_PORT, "open_upload", member,
+            opId="00000000-0000-0000-0000-000000000399",
+            itemId="00000000-0000-0000-0000-000000000299",
+            expectedChunks=1, totalSealedBytes=43,
+        )
+        assert (status_code, unregistered.get("error")) == (403, "device_not_registered"), (status_code, unregistered)
+        for device in (DEVICE_FIRST, DEVICE_SECOND):
+            status_code, registered = edge_request(
+                SYNC_EDGE_PORT, "register_device", member,
+                deviceId=device, labelCiphertext=DEVICE_LABEL,
+            )
+            assert status_code == 200 and registered["registered"], (status_code, registered)
+            status_code, retried_registration = edge_request(
+                SYNC_EDGE_PORT, "register_device", member,
+                deviceId=device, labelCiphertext=DEVICE_LABEL,
+            )
+            assert status_code == 200 and retried_registration == registered, (status_code, retried_registration)
+        print("LIBRARY SUPABASE DEVICE IDENTITIES PASSED")
+
+        item = fixture["item_id"]
+        chunk_ids = [chunk["id"] for chunk in fixture["chunks"]]
+        ciphertexts = {chunk: (packed_path / "chunks" / chunk).read_bytes() for chunk in chunk_ids}
+        total_sealed = sum(len(ciphertext) for ciphertext in ciphertexts.values())
+        op = "00000000-0000-0000-0000-000000000401"
+        status_code, opened = edge_request(
+            STORAGE_EDGE_PORT, "open_upload", member, opId=op, itemId=item,
+            expectedChunks=len(chunk_ids), totalSealedBytes=total_sealed,
+        )
+        assert status_code == 200 and opened["ok"], (status_code, opened)
+        manifest = opened["manifestId"]
+        status_code, retry = edge_request(
+            STORAGE_EDGE_PORT, "open_upload", member, opId=op, itemId=item,
+            expectedChunks=len(chunk_ids), totalSealedBytes=total_sealed,
+        )
+        assert status_code == 200 and retry["manifestId"] == manifest, (status_code, retry)
+        status_code, added = edge_request(
+            STORAGE_EDGE_PORT, "add_chunks", member, manifestId=manifest,
+            chunks=[
+                {"chunkId": chunk, "sealedBytes": len(ciphertexts[chunk])}
+                for chunk in chunk_ids
+            ],
+        )
+        assert status_code == 200 and added["inserted"] == len(chunk_ids), (status_code, added)
+
+        for index, (chunk, ciphertext) in enumerate(ciphertexts.items()):
+            status_code, signed = edge_request(
+                STORAGE_EDGE_PORT, "sign_upload", member, manifestId=manifest, chunkId=chunk,
+            )
+            assert status_code == 200 and signed["ok"] and not signed["alreadyPresent"], (status_code, signed)
+            tampered = signed["url"][:-1] + ("0" if signed["url"][-1] != "0" else "1")
+            tampered_status, _, _ = object_request("PUT", tampered, ciphertext)
+            assert tampered_status == 403, tampered_status
+            if index == 0:
+                # Stop the real object server between signing and landing, then
+                # retry the same signed operation after restart. This is a
+                # service/network cut, not a discarded partial-object fixture.
+                docker(["stop", s3_container])
+                cut = False
+                try:
+                    object_request("PUT", signed["url"], ciphertext)
+                except (urllib.error.URLError, ConnectionError, http.client.HTTPException):
+                    cut = True
+                assert cut, "stopping the object server did not fail the first PUT"
+                docker(["start", s3_container])
+                wait_s3()
+            put_status, _, _ = object_request("PUT", signed["url"], ciphertext)
+            assert put_status == 200, put_status
+            status_code, completed = edge_request(
+                STORAGE_EDGE_PORT, "complete_chunk", member, manifestId=manifest, chunkId=chunk,
+            )
+            assert status_code == 200 and completed["sealedBytes"] == len(ciphertext), (status_code, completed)
+            status_code, completed_retry = edge_request(
+                STORAGE_EDGE_PORT, "complete_chunk", member, manifestId=manifest, chunkId=chunk,
+            )
+            assert status_code == 200 and completed_retry == completed, (status_code, completed_retry)
+        status_code, committed = edge_request(
+            STORAGE_EDGE_PORT, "commit_upload", member, manifestId=manifest,
+        )
+        assert status_code == 200 and committed["committed"], (status_code, committed)
+        print("LIBRARY SUPABASE RESUMABLE UPLOAD PASSED")
+
+        record_ciphertext = base64.b64encode((packed_path / "record.bin").read_bytes()).decode()
+        write_body = dict(
+            opId="00000000-0000-0000-0000-000000000701", targetKind="item", targetId=item,
+            writeKind="upsert", baseRevision=None, ciphertext=record_ciphertext, manifestId=manifest,
+        )
+        status_code, written = edge_request(SYNC_EDGE_PORT, "write", member, **write_body)
+        assert status_code == 200 and written["outcome"] == "applied" and written["serverRevision"] == 1, (status_code, written)
+        status_code, retried = edge_request(SYNC_EDGE_PORT, "write", member, **write_body)
+        assert status_code == 200 and retried == written, (status_code, retried)
+        status_code, feed = edge_request(
+            SYNC_EDGE_PORT, "feed", member, cursor=0, limit=50, deviceId=DEVICE_SECOND,
+        )
+        assert status_code == 200 and feed["complete"] and len(feed["rows"]) == 1, (status_code, feed)
+        row = feed["rows"][0]
+        assert row["serverRevision"] == 1 and row["targetId"] == item and not row["tombstoned"], row
+        assert row["ciphertext"] == record_ciphertext, "feed ciphertext is not canonical byte-for-byte transport"
+
+        # The receiving device is a fresh registered key-holding client context:
+        # it has no local plaintext or chunk files and reconstructs only from
+        # the sync row plus short-lived object URLs. The pairing/check-code flow
+        # that carries the library key to it remains future product scope; this
+        # fixture injects the packed fixture key only to validate the backend path.
+        download_dir = crypto_temp / "second-device"
+        (download_dir / "chunks").mkdir(parents=True)
+        (download_dir / "record.bin").write_bytes(base64.b64decode(row["ciphertext"]))
+        for chunk in chunk_ids:
+            status_code, signed_download = edge_request(
+                STORAGE_EDGE_PORT, "sign_download", member, chunkId=chunk,
+                deviceId=DEVICE_SECOND,
+            )
+            assert status_code == 200 and signed_download["sealedBytes"] == len(ciphertexts[chunk]), (status_code, signed_download)
+            get_status, sealed, _ = object_request("GET", signed_download["url"])
+            assert get_status == 200 and sealed == ciphertexts[chunk], (chunk, get_status)
+            (download_dir / "chunks" / chunk).write_bytes(sealed)
+        cargo = shutil.which("cargo") or "/home/ubuntu/.cargo/bin/cargo"
+        verify = subprocess.run([
+            cargo, "run", "-q", "-p", "dutiva-core", "--features", "library",
+            "--example", "library-hosted-e2e-crypto", "--", "verify",
+            str(source_path), str(packed_path / "fixture.json"), str(download_dir),
+        ], cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        assert verify.returncode == 0 and "CRYPTO VERIFY PASSED" in verify.stdout, verify.stdout
+        print("LIBRARY SUPABASE SECOND DEVICE DECRYPT PASSED")
+        print("LIBRARY SUPABASE END TO END PASSED")
+    finally:
+        for process in (storage_edge, sync_edge):
+            if process is not None:
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+        if s3_container is not None:
+            docker(["rm", "-f", s3_container], check=False)
+        if s3_volume is not None:
+            docker(["volume", "rm", s3_volume], check=False)
+        if crypto_temp is not None:
+            shutil.rmtree(crypto_temp, ignore_errors=True)
+        if started_stack:
+            cli(["stop"], check=False)
+
+
+if __name__ == "__main__":
+    main()

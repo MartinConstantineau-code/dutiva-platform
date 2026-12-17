@@ -7,6 +7,7 @@ const USER = '00000000-0000-0000-0000-000000000001'
 const ITEM = '00000000-0000-0000-0000-000000000201'
 const MANIFEST = '00000000-0000-0000-0000-000000000501'
 const OP = '00000000-0000-0000-0000-000000000301'
+const DEVICE = '00000000-0000-0000-0000-000000000101'
 const CHUNK_A = 'a'.repeat(64)
 const CHUNK_B = 'b'.repeat(64)
 
@@ -18,10 +19,15 @@ class FakeBackend implements LibraryBackend {
   manifestChunks = new Map<string, ManifestChunkRow>()
   chunks = new Map<string, ChunkRow>()
   deleting = new Set<string>()
+  devices = new Set([`${USER}:${DEVICE}`])
   pending = 0
 
   userId(token: string): Promise<string | null> {
     return Promise.resolve(token === 'member-token' ? USER : null)
+  }
+
+  deviceActive(userId: string, deviceId: string): Promise<boolean> {
+    return Promise.resolve(this.devices.has(`${userId}:${deviceId}`))
   }
 
   rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
@@ -97,10 +103,14 @@ function harness(
 }
 
 function request(body: unknown, token = 'member-token'): Request {
+  const payload = body && typeof body === 'object' && !Array.isArray(body) &&
+      (body as Record<string, unknown>).deviceId === undefined
+    ? { deviceId: DEVICE, ...(body as Record<string, unknown>) }
+    : body
   return new Request('https://fn.example/library-storage', {
     method: 'POST',
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify(payload),
   })
 }
 
@@ -113,6 +123,20 @@ Deno.test('requires a verified member JWT', async () => {
   const res = await handle(request({ action: 'open_upload' }, 'bad-token'), deps)
   assertEquals(res.status, 401)
   assertEquals(await errorOf(res), 'not_signed_in')
+})
+
+Deno.test('storage actions require a registered active device identity', async () => {
+  const { deps } = harness()
+  const missing = await handle(request({ action: 'open_upload', deviceId: null }), deps)
+  assertEquals(missing.status, 400)
+  assertEquals(await errorOf(missing), 'invalid_request')
+
+  const unknown = await handle(
+    request({ action: 'open_upload', deviceId: '00000000-0000-0000-0000-000000000199' }),
+    deps,
+  )
+  assertEquals(unknown.status, 403)
+  assertEquals(await errorOf(unknown), 'device_not_registered')
 })
 
 Deno.test('opens an upload through the exact database RPC', async () => {

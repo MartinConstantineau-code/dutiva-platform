@@ -371,9 +371,17 @@ export async function handle(req: Request, deps: StorageDeps): Promise<Response>
   if (read.kind === 'bad_json') return fail('bad_json', 400)
   const caller = await authenticate(req, deps)
   if (caller instanceof Response) return caller
+  const body = read.value
+  if (!isUuid(body.deviceId)) return invalid()
+  try {
+    if (!await deps.backend.deviceActive(caller.userId, (body.deviceId as string).toLowerCase())) {
+      return fail('device_not_registered', 403)
+    }
+  } catch (err) {
+    return rpcFailure(err)
+  }
   const config = s3Config(deps.env)
   if (!config) return fail('server_misconfigured', 500)
-  const body = read.value
   switch (body.action) {
     case 'open_upload':
       return await openUpload(body, caller, deps)

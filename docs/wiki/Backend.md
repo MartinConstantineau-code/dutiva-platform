@@ -62,6 +62,28 @@ Each product's people live only in its own project. There is no shared
 account, and nothing queries, replicates or keys across projects
 ([ADR-0002](../adr/0002-identity-and-cross-domain-memory.md), accepted).
 
+## Library's local hosted ciphertext path
+
+Library's hosted `synced` backend is local source only. `library-sync`
+registers ciphertext-labelled device ids exactly once, admits sealed
+item/collection writes once per `opId`, exposes a server-revision feed, and
+requires an active registered `deviceId` for writes and feeds. `library-storage`
+requires the same device identity before opening resumable chunk manifests,
+signing per-chunk PUT/GET/DELETE object operations, verifying landed sizes or
+committing deletion. Neither endpoint receives plaintext titles, file names,
+notes, search text, thumbnails, library keys or pairing keys. Registration is
+inventory/enforcement, not the ADR-0028 invitation/check-code key transfer.
+
+Chunks use the keyed ADR-0029 object path
+`owner/<user id>/chunks/<chunk id>`. Plaintext HTTP object endpoints are
+accepted only for loopback disposable validation; production-shaped
+configuration must be canonical HTTPS. `tool/backend_checks_local.sh
+library-supabase` is the authoritative local end-to-end drill: `supabase
+start`/`db reset`, real GoTrue sign-in, a pinned VersityGW S3-compatible
+container, two registered device identities, an interrupted/resumed ciphertext
+upload, second-device download and exact shelf@2 decryption. It is not
+Supabase Storage, B2, edge-runtime deployment or production evidence.
+
 ## Outbound redirect boundary
 
 Server-side outbound calls name their redirect behaviour. Credentialed,

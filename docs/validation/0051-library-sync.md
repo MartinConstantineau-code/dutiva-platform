@@ -91,7 +91,7 @@ Commands run locally on 2026-12-17:
 - `bash tool/backend_checks_local.sh library-sql`: passed, including
   `LIBRARY PASSED`, `LIBRARY STORAGE PASSED`, `LIBRARY SYNC PASSED`,
   migration rollback, quota race and `LIBRARY SYNC RACE PASSED`. The sync SQL
-  suite has 57 assertions covering exact retry, payload mismatch, conditional
+  suite has 59 assertions covering exact retry, payload mismatch, conditional
   conflict and retry, update/delete/restore ordering, collection sharing of the
   sequence, base64 exactness, feed ordering/paging/byte budget/completion,
   invalid/null shapes, missing chunks, deletion resurrection prevention,

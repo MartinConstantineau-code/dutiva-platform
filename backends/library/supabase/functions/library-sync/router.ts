@@ -40,6 +40,9 @@ function errorCode(err: unknown): string | null {
     'manifest_not_found',
     'upload_incomplete',
     'chunk_deleting',
+    'invalid_device',
+    'device_conflict',
+    'device_revoked',
   ]
   return known.find((code) => err.message.includes(code)) ?? null
 }
@@ -51,8 +54,10 @@ function rpcFailure(err: unknown, write: boolean): Response {
       ? 403
       : code === 'manifest_not_found'
       ? 404
-      : code === 'invalid_write' || code === 'invalid_feed'
+      : code === 'invalid_write' || code === 'invalid_feed' || code === 'invalid_device'
       ? 400
+      : code === 'device_revoked'
+      ? 403
       : 409
     return fail(code, status)
   }
@@ -159,6 +164,50 @@ export async function syncPayloadHash(write: {
   return await sha256Hex(new TextEncoder().encode(canonical))
 }
 
+function validDeviceLabel(value: unknown): value is string {
+  if (!canonicalBase64(value)) return false
+  const bytes = base64Bytes(value)
+  // An XChaCha20-Poly1305 shelf ciphertext is nonce plus authentication tag
+  // even for a one-byte label; 1024 bytes is the database envelope ceiling.
+  return bytes >= 40 && bytes <= 1024
+}
+
+async function registerDevice(
+  body: Record<string, unknown>,
+  caller: Caller,
+  deps: SyncDeps,
+): Promise<Response> {
+  if (!isUuid(body.deviceId) || !validDeviceLabel(body.labelCiphertext)) return invalid()
+  const rateLimited = await limited(deps, caller.userId, 'register_device')
+  if (rateLimited) return rateLimited
+  try {
+    const result = await deps.backend.rpc<string>('shelf_register_device', {
+      p_user_id: caller.userId,
+      p_device_id: (body.deviceId as string).toLowerCase(),
+      p_label_ciphertext_base64: body.labelCiphertext,
+    })
+    if (result !== 'registered') return fail('sync_write_failed', 503)
+    return ok({ registered: true })
+  } catch (err) {
+    return rpcFailure(err, true)
+  }
+}
+
+async function requireActiveDevice(
+  body: Record<string, unknown>,
+  caller: Caller,
+  deps: SyncDeps,
+): Promise<Response | null> {
+  if (!isUuid(body.deviceId)) return invalid()
+  let active = false
+  try {
+    active = await deps.backend.deviceActive(caller.userId, (body.deviceId as string).toLowerCase())
+  } catch (err) {
+    return rpcFailure(err, false)
+  }
+  return active ? null : fail('device_not_registered', 403)
+}
+
 async function write(
   body: Record<string, unknown>,
   caller: Caller,
@@ -256,7 +305,8 @@ async function feed(
       if (
         (row.target_kind !== 'item' && row.target_kind !== 'collection') ||
         !isUuid(row.target_id) || typeof row.record_version !== 'number' ||
-        typeof row.ciphertext !== 'string' || typeof row.tombstoned !== 'boolean' ||
+        typeof row.ciphertext !== 'string' || !canonicalBase64(row.ciphertext) ||
+        typeof row.tombstoned !== 'boolean' ||
         typeof revision !== 'number' || !Number.isSafeInteger(revision) ||
         typeof row.server_updated_at !== 'string' || typeof row.has_more !== 'boolean'
       ) {
@@ -293,7 +343,10 @@ export async function handle(req: Request, deps: SyncDeps): Promise<Response> {
   const read = await readJsonObjectAtMost(req, REQUEST_BYTES)
   if (read.kind === 'too_large') return fail('too_large', 413)
   if (read.kind === 'bad_json') return fail('bad_json', 400)
+  if (read.value.action === 'register_device') return await registerDevice(read.value, caller, deps)
+  if (read.value.action !== 'write' && read.value.action !== 'feed') return invalid()
+  const deviceFailure = await requireActiveDevice(read.value, caller, deps)
+  if (deviceFailure) return deviceFailure
   if (read.value.action === 'write') return await write(read.value, caller, deps)
-  if (read.value.action === 'feed') return await feed(read.value, caller, deps)
-  return invalid()
+  return await feed(read.value, caller, deps)
 }

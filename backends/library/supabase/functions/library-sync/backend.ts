@@ -5,6 +5,7 @@ export { RpcError }
 
 export interface SyncBackend {
   userId(token: string): Promise<string | null>
+  deviceActive(userId: string, deviceId: string): Promise<boolean>
   rpc<T>(name: string, args: Record<string, unknown>): Promise<T>
 }
 
@@ -22,6 +23,18 @@ class SupabaseSyncBackend implements SyncBackend {
     } catch {
       return null
     }
+  }
+
+  async deviceActive(userId: string, deviceId: string): Promise<boolean> {
+    const { data, error } = await this.admin
+      .from('shelf_devices')
+      .select('device_id')
+      .eq('user_id', userId)
+      .eq('device_id', deviceId)
+      .is('revoked_at', null)
+      .maybeSingle()
+    if (error) throw new RpcError(firstErrorMessage(error))
+    return data !== null
   }
 
   async rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {

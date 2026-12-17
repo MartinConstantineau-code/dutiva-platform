@@ -179,6 +179,7 @@ paths were exercised instead.
 ADR-0028 step 4 has local schema, object-session and ciphertext-sync foundations
 (2026-12-17): see [Validation 0049](0049-library-schema.md),
 [Validation 0050](0050-library-storage.md) and
-[Validation 0051](0051-library-sync.md). The hosted `synced` backend still
-has no project, bucket, sign-in or edge deployment, client integration,
-export/erasure path or production evidence.
+[Validation 0051](0051-library-sync.md) and
+[Validation 0052](0052-library-local-end-to-end.md). The hosted `synced` backend
+still has no project, bucket, edge deployment, client integration, export/erasure
+path or production evidence.

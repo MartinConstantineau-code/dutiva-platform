@@ -5,6 +5,8 @@
 \ir ../migrations/20261217000000_library_schema.sql
 \ir ../migrations/20261217010000_library_storage.sql
 \ir ../migrations/20261217020000_library_sync.sql
+\ir ../migrations/20261217030000_library_sync_base64.sql
+\ir ../migrations/20261217040000_library_devices.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -83,6 +85,10 @@ select pg_temp.eq((
 select pg_temp.eq((select count(*) from public.shelf_sync_operations), 1::bigint, 'exact retry writes one durable receipt');
 select pg_temp.eq((select count(*) from public.shelf_item_chunks where item_id = '00000000-0000-0000-0000-000000000201'), 2::bigint, 'item sync copies committed chunk references');
 select pg_temp.eq((select ciphertext from public.shelf_items where item_id = '00000000-0000-0000-0000-000000000201'), decode(repeat('21', 40), 'hex'), 'item ciphertext is stored byte for byte');
+select pg_temp.eq(octet_length(public.shelf_valid_ciphertext(
+  'item',
+  replace(encode(decode(repeat('31', 100), 'hex'), 'base64'), chr(10), '')
+)), 100, 'canonical base64 longer than PostgreSQL MIME lines is accepted');
 select pg_temp.eq(pg_temp.refused_error($q$
   select public.shelf_apply_sync_write(
     '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000311',
@@ -211,6 +217,9 @@ select pg_temp.eq((select bool_and(has_more) from public.shelf_sync_feed(
 select pg_temp.eq((select bool_and(not has_more) from public.shelf_sync_feed(
   '00000000-0000-0000-0000-000000000001', 14, 50
 )), true, 'final byte-budget page truthfully reports completion');
+select pg_temp.eq((select bool_and(position(chr(10) in ciphertext) = 0) from public.shelf_sync_feed(
+  '00000000-0000-0000-0000-000000000001', 6, 50
+)), true, 'large feed ciphertext is continuous canonical base64');
 
 -- A page must not straddle the byte budget merely because the next row is
 -- smaller than the single-record maximum. Only a first oversize record may
@@ -377,6 +386,46 @@ select pg_temp.eq(pg_temp.refused_error($q$
 $q$, 'chunk_deleting'), 'refused', 'a deleting chunk cannot be referenced by a new live item');
 delete from public.shelf_object_deletions where user_id = '00000000-0000-0000-0000-000000000001';
 
+-- Device registration is exact-retry by client-generated device id. Repeating
+-- the same ciphertext label is stable; borrowing the id for a different label
+-- or registering without an account fails closed.
+select pg_temp.eq(public.shelf_register_device(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000101',
+  encode(decode(repeat('41', 40), 'hex'), 'base64')
+), 'registered', 'first device registration applies');
+select pg_temp.eq(public.shelf_register_device(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000101',
+  encode(decode(repeat('41', 40), 'hex'), 'base64')
+), 'registered', 'exact device registration retry applies once');
+select pg_temp.eq((select count(*) from public.shelf_devices), 1::bigint, 'exact device retry writes one row');
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_register_device(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000101',
+    encode(decode(repeat('42', 40), 'hex'), 'base64')
+  )
+$q$, 'device_conflict'), 'refused', 'same device id with a different label conflicts');
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_register_device(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000102',
+    encode(decode(repeat('43', 39), 'hex'), 'base64')
+  )
+$q$, 'invalid_device'), 'refused', 'device label shorter than a sealed ciphertext is invalid');
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_register_device(
+    '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000103',
+    encode(decode(repeat('44', 40), 'hex'), 'base64')
+  )
+$q$, 'account_required'), 'refused', 'device registration requires a provisioned account');
+insert into public.shelf_devices(user_id, device_id, label_ciphertext, revoked_at) values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000104',
+   decode(repeat('45', 40), 'hex'), now());
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_register_device(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000104',
+    encode(decode(repeat('45', 40), 'hex'), 'base64')
+  )
+$q$, 'device_revoked'), 'refused', 'a revoked device id cannot be re-registered');
+
 -- Service-only execution and account preconditions.
 select pg_temp.eq(pg_temp.refused_error($q$
   select public.shelf_apply_sync_write(
@@ -402,13 +451,13 @@ reset role;
 select pg_temp.eq((select count(*)
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public'
-    and p.proname in ('shelf_valid_ciphertext', 'shelf_apply_sync_write', 'shelf_sync_feed')
+    and p.proname in ('shelf_valid_ciphertext', 'shelf_apply_sync_write', 'shelf_sync_feed', 'shelf_register_device')
     and has_function_privilege('service_role', p.oid, 'execute')),
-  3::bigint, 'service can execute exactly the sync helper/writer/feed functions');
+  4::bigint, 'service can execute exactly the sync helper/writer/feed/device functions');
 select pg_temp.eq((select count(*)
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public'
-    and p.proname in ('shelf_valid_ciphertext', 'shelf_apply_sync_write', 'shelf_sync_feed')
+    and p.proname in ('shelf_valid_ciphertext', 'shelf_apply_sync_write', 'shelf_sync_feed', 'shelf_register_device')
     and has_function_privilege('authenticated', p.oid, 'execute')),
   0::bigint, 'members cannot execute sync RPCs or their helper directly');
 

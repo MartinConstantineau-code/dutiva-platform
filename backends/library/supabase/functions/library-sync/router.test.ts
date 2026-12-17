@@ -7,19 +7,26 @@ const ITEM = '00000000-0000-0000-0000-000000000201'
 const COLLECTION = '00000000-0000-0000-0000-000000000401'
 const MANIFEST = '00000000-0000-0000-0000-000000000501'
 const OP = '00000000-0000-0000-0000-000000000601'
+const DEVICE = '00000000-0000-0000-0000-000000000101'
 const CIPHER = 'eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eA=='
 const HASH = '5c231d1e4d00fd9e909d450289a3f4a6bcd6b5c43f62e8fcc0587a980e006e0a'
 
 class FakeBackend implements SyncBackend {
   calls: Array<{ name: string; args: Record<string, unknown> }> = []
   user: string | null = USER
+  devices = new Set([`${USER}:${DEVICE}`])
   rate = true
   writeResult: Record<string, unknown> = { outcome: 'applied', serverRevision: 7 }
+  registerResult: unknown = 'registered'
   feedRows: Array<Record<string, unknown>> = []
   errors: Record<string, Error> = {}
 
   userId(_token: string): Promise<string | null> {
     return Promise.resolve(this.user)
+  }
+
+  deviceActive(userId: string, deviceId: string): Promise<boolean> {
+    return Promise.resolve(this.devices.has(`${userId}:${deviceId}`))
   }
 
   rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
@@ -28,6 +35,7 @@ class FakeBackend implements SyncBackend {
     if (error) return Promise.reject(error)
     if (name === 'shelf_claim_storage_rate') return Promise.resolve(this.rate as T)
     if (name === 'shelf_apply_sync_write') return Promise.resolve(this.writeResult as T)
+    if (name === 'shelf_register_device') return Promise.resolve(this.registerResult as T)
     if (name === 'shelf_sync_feed') return Promise.resolve(this.feedRows as T)
     return Promise.reject(new Error(`unexpected rpc ${name}`))
   }
@@ -38,10 +46,18 @@ function deps(backend: FakeBackend): SyncDeps {
 }
 
 function request(body: unknown, token = 'member-token', method = 'POST'): Request {
+  let payload = body
+  if (
+    payload && typeof payload === 'object' && !Array.isArray(payload) &&
+    (payload as Record<string, unknown>).action !== 'register_device' &&
+    (payload as Record<string, unknown>).deviceId === undefined
+  ) {
+    payload = { deviceId: DEVICE, ...(payload as Record<string, unknown>) }
+  }
   return new Request('http://localhost/', {
     method,
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: typeof body === 'string' ? body : JSON.stringify(body),
+    body: typeof payload === 'string' ? payload : JSON.stringify(payload),
   })
 }
 
@@ -88,6 +104,58 @@ Deno.test('write validates shape before rate or writer work', async () => {
   assertEquals(res.status, 400)
   assertEquals((await res.json()).error, 'invalid_request')
   assertEquals(backend.calls, [])
+})
+
+Deno.test('write and feed require a registered active device identity', async () => {
+  const backend = new FakeBackend()
+  const missing = await handle(request(writeBody({ deviceId: null })), deps(backend))
+  assertEquals(missing.status, 400)
+  assertEquals((await missing.json()).error, 'invalid_request')
+
+  const unknown = await handle(
+    request({ action: 'feed', deviceId: '00000000-0000-0000-0000-000000000199', cursor: 0 }),
+    deps(backend),
+  )
+  assertEquals(unknown.status, 403)
+  assertEquals((await unknown.json()).error, 'device_not_registered')
+  assertEquals(backend.calls, [])
+})
+
+Deno.test('register_device validates and writes an exact ciphertext label', async () => {
+  const backend = new FakeBackend()
+  backend.errors['shelf_register_device'] = new Error('missing fake RPC answer')
+  const bad = await handle(
+    request({
+      action: 'register_device',
+      deviceId: DEVICE,
+      labelCiphertext: 'not-base64',
+    }),
+    deps(backend),
+  )
+  assertEquals(bad.status, 400)
+  assertEquals((await bad.json()).error, 'invalid_request')
+  assertEquals(backend.calls, [])
+
+  backend.errors = {}
+  const res = await handle(
+    request({
+      action: 'register_device',
+      deviceId: DEVICE.toUpperCase(),
+      labelCiphertext: CIPHER,
+    }),
+    deps(backend),
+  )
+  assertEquals(res.status, 200)
+  assertEquals(await res.json(), { ok: true, registered: true })
+  assertEquals(backend.calls.map((c) => c.name), [
+    'shelf_claim_storage_rate',
+    'shelf_register_device',
+  ])
+  assertEquals(backend.calls[1].args, {
+    p_user_id: USER,
+    p_device_id: DEVICE,
+    p_label_ciphertext_base64: CIPHER,
+  })
 })
 
 Deno.test('write sends exact conditional write shape and payload fingerprint', async () => {

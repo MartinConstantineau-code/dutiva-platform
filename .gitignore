@@ -64,3 +64,7 @@ node_modules/
 # Python test harness bytecode
 __pycache__/
 *.py[cod]
+
+# Supabase CLI local disposable state
+backends/*/supabase/.branches/
+backends/*/supabase/.temp/

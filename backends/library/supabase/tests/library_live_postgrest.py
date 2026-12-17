@@ -10,6 +10,9 @@ import time
 import urllib.request
 import urllib.parse
 import shutil
+import random
+import tempfile
+import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import threading
 from datetime import datetime, timedelta, timezone
@@ -24,6 +27,9 @@ PROXY_PORT = 43188
 OBJECT_PORT = 43190
 EDGE_PORT = 43189
 SYNC_EDGE_PORT = 43191
+DEVICE_FIRST = "00000000-0000-0000-0000-000000000101"
+DEVICE_SECOND = "00000000-0000-0000-0000-000000000102"
+DEVICE_LABEL = base64.b64encode(b"\x41" * 40).decode()
 DENO = os.environ.get("DENO") or shutil.which("deno") or "/home/ubuntu/toolchain/deno/deno"
 
 
@@ -111,6 +117,7 @@ class ObjectStore(BaseHTTPRequestHandler):
     """
 
     objects = {}
+    cut_once = set()
     access_key = "localkey"
     secret_key = "localsecret"
     region = "ca-east-1"
@@ -195,7 +202,14 @@ class ObjectStore(BaseHTTPRequestHandler):
             self.refuse()
             return
         length = int(self.headers.get("content-length") or "0")
-        self.objects[self.object_path()] = self.rfile.read(length)
+        key = self.object_path()
+        if key in self.cut_once and self.headers.get("x-test-cut-once") == "1":
+            self.cut_once.remove(key)
+            self.rfile.read(min(length, 4096))
+            self.close_connection = True
+            self.connection.close()
+            return
+        self.objects[key] = self.rfile.read(length)
         self.send_response(200)
         self.send_header("content-length", "0")
         self.end_headers()
@@ -244,6 +258,8 @@ class ObjectStore(BaseHTTPRequestHandler):
 def edge_request(action, token, port=EDGE_PORT, **fields):
     body = dict(fields)
     body["action"] = action
+    if action != "register_device":
+        body.setdefault("deviceId", DEVICE_FIRST)
     req = urllib.request.Request(
         f"http://127.0.0.1:{port}/",
         data=json.dumps(body).encode(),
@@ -257,8 +273,10 @@ def edge_request(action, token, port=EDGE_PORT, **fields):
         return err.code, json.loads(err.read())
 
 
-def object_request(method, url, payload=None):
+def object_request(method, url, payload=None, headers=None):
     req = urllib.request.Request(url, data=payload, method=method)
+    for name, value in (headers or {}).items():
+        req.add_header(name, value)
     try:
         with urllib.request.urlopen(req, timeout=10) as res:
             return res.status, res.read(), dict(res.headers)
@@ -296,7 +314,35 @@ def psql(port, sql):
     ], env=env, stdout=subprocess.DEVNULL)
 
 
+def crypto_fixture():
+    """Build a real shelf@2 ciphertext fixture with the core's format code."""
+    tempdir = Path(tempfile.mkdtemp(prefix="library-live-e2e-"))
+    try:
+        source = tempdir / "sample book.txt"
+        randomness = random.Random(20261217)
+        source.write_text(
+            "\n".join(
+                f"{line:06d} {randomness.randbytes(48).hex()}"
+                for line in range(4200)
+            )
+        )
+        packed = tempdir / "packed"
+        cargo = shutil.which("cargo") or "/home/ubuntu/.cargo/bin/cargo"
+        result = subprocess.run([
+            cargo, "run", "-q", "-p", "dutiva-core", "--features", "library",
+            "--example", "library-hosted-e2e-crypto", "--", "pack", str(source), str(packed),
+        ], cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if result.returncode != 0 or "CRYPTO PACK PASSED" not in result.stdout:
+            raise RuntimeError(f"crypto fixture packing failed\n{result.stdout}")
+        fixture = json.loads((packed / "fixture.json").read_text())
+        return tempdir, source, packed, fixture
+    except Exception:
+        shutil.rmtree(tempdir, ignore_errors=True)
+        raise
+
+
 def main():
+    crypto_temp, source_path, packed_path, fixture = crypto_fixture()
     subprocess.run(["docker", "rm", "-f", PG], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
     subprocess.run(["docker", "rm", "-f", REST], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
     try:
@@ -424,17 +470,40 @@ def main():
 
             status, body = edge_request("open_upload", "bad-token")
             assert (status, body.get("error")) == (401, "not_signed_in")
+            status, unregistered = edge_request(
+                "open_upload", member, opId="00000000-0000-0000-0000-000000000399",
+                itemId="00000000-0000-0000-0000-000000000299",
+                expectedChunks=1, totalSealedBytes=43,
+            )
+            assert (status, unregistered.get("error")) == (403, "device_not_registered"), (status, unregistered)
+            for device in (DEVICE_FIRST, DEVICE_SECOND):
+                status, registered = edge_request(
+                    "register_device", member, SYNC_EDGE_PORT,
+                    deviceId=device, labelCiphertext=DEVICE_LABEL,
+                )
+                assert status == 200 and registered["registered"], (status, registered)
+                status, retried_registration = edge_request(
+                    "register_device", member, SYNC_EDGE_PORT,
+                    deviceId=device, labelCiphertext=DEVICE_LABEL,
+                )
+                assert status == 200 and retried_registration == registered, (status, retried_registration)
             op = "00000000-0000-0000-0000-000000000401"
-            item = "00000000-0000-0000-0000-000000000203"
-            chunk_a = "e" * 64
-            chunk_b = "f" * 64
+            item = fixture["item_id"]
+            chunk_ids = [chunk["id"] for chunk in fixture["chunks"]]
+            ciphertexts = {
+                chunk: (packed_path / "chunks" / chunk).read_bytes()
+                for chunk in chunk_ids
+            }
+            total_sealed = sum(len(ciphertext) for ciphertext in ciphertexts.values())
             status, opened = edge_request(
-                "open_upload", member, opId=op, itemId=item, expectedChunks=2, totalSealedBytes=300,
+                "open_upload", member, opId=op, itemId=item,
+                expectedChunks=len(chunk_ids), totalSealedBytes=total_sealed,
             )
             assert status == 200 and opened["ok"], (status, opened)
             manifest = opened["manifestId"]
             status, retry = edge_request(
-                "open_upload", member, opId=op, itemId=item, expectedChunks=2, totalSealedBytes=300,
+                "open_upload", member, opId=op, itemId=item,
+                expectedChunks=len(chunk_ids), totalSealedBytes=total_sealed,
             )
             assert status == 200 and retry["manifestId"] == manifest, (status, retry)
             status, conflict = edge_request(
@@ -444,34 +513,52 @@ def main():
             status, added = edge_request(
                 "add_chunks", member, manifestId=manifest,
                 chunks=[
-                    {"chunkId": chunk_a, "sealedBytes": 100},
-                    {"chunkId": chunk_b, "sealedBytes": 200},
+                    {"chunkId": chunk, "sealedBytes": len(ciphertexts[chunk])}
+                    for chunk in chunk_ids
                 ],
             )
-            assert status == 200 and added["inserted"] == 2, (status, added)
+            assert status == 200 and added["inserted"] == len(chunk_ids), (status, added)
 
-            ciphertexts = {chunk_a: b"a" * 100, chunk_b: b"b" * 200}
-            for chunk, ciphertext in ciphertexts.items():
+            user = "00000000-0000-0000-0000-000000000001"
+            for index, (chunk, ciphertext) in enumerate(ciphertexts.items()):
                 status, signed = edge_request("sign_upload", member, manifestId=manifest, chunkId=chunk)
                 assert status == 200 and signed["ok"] and not signed["alreadyPresent"], (status, signed)
                 tampered = signed["url"][:-1] + ("0" if signed["url"][-1] != "0" else "1")
                 tampered_status, _, _ = object_request("PUT", tampered, ciphertext)
                 assert tampered_status == 403, tampered_status
+                if index == 0:
+                    cut_key = f"/library-live/owner/{user}/chunks/{chunk}"
+                    ObjectStore.cut_once.add(cut_key)
+                    cut = False
+                    try:
+                        object_request(
+                            "PUT", signed["url"], ciphertext,
+                            headers={"x-test-cut-once": "1"},
+                        )
+                    except (urllib.error.URLError, ConnectionError, http.client.HTTPException):
+                        cut = True
+                    assert cut, "simulated object-upload cut did not fail the first PUT"
+                    assert cut_key not in ObjectStore.objects, "cut PUT left a partial object"
                 put_status, _, _ = object_request("PUT", signed["url"], ciphertext)
                 assert put_status == 200, put_status
+                object_key = f"/library-live/owner/{user}/chunks/{chunk}"
+                assert ObjectStore.objects[object_key] == ciphertext, "stored object bytes differ"
                 status, completed = edge_request("complete_chunk", member, manifestId=manifest, chunkId=chunk)
                 assert status == 200 and completed["sealedBytes"] == len(ciphertext), (status, completed)
+                status, completed_retry = edge_request("complete_chunk", member, manifestId=manifest, chunkId=chunk)
+                assert status == 200 and completed_retry == completed, (status, completed_retry)
             status, committed = edge_request("commit_upload", member, manifestId=manifest)
             assert status == 200 and committed["committed"], (status, committed)
+            chunk_a = chunk_ids[0]
             status, download = edge_request("sign_download", member, chunkId=chunk_a)
-            assert status == 200 and download["sealedBytes"] == 100, (status, download)
+            assert status == 200 and download["sealedBytes"] == len(ciphertexts[chunk_a]), (status, download)
             get_status, got, _ = object_request("GET", download["url"])
             assert get_status == 200 and got == ciphertexts[chunk_a], (get_status, len(got))
 
             # The committed object session can now be admitted as a server-ordered
             # ciphertext sync row. Fixture tombstones already occupy revisions 1
             # and 2, so this first write is revision 3.
-            sync_ciphertext = base64.b64encode(b"live-sealed-record" + b"\0" * 22).decode()
+            sync_ciphertext = base64.b64encode((packed_path / "record.bin").read_bytes()).decode()
             sync_op = "00000000-0000-0000-0000-000000000701"
             write_body = dict(
                 opId=sync_op, targetKind="item", targetId=item, writeKind="upsert",
@@ -500,14 +587,40 @@ def main():
             )
             status, tombed = edge_request("write", member, SYNC_EDGE_PORT, **tomb_body)
             assert status == 200 and tombed["outcome"] == "applied" and tombed["serverRevision"] == 4, (status, tombed)
-            status, feed = edge_request("feed", member, SYNC_EDGE_PORT, cursor=0, limit=50)
+            status, feed = edge_request(
+                "feed", member, SYNC_EDGE_PORT, cursor=0, limit=50, deviceId=DEVICE_SECOND,
+            )
             assert status == 200 and feed["cursor"] == 4 and feed["complete"], (status, feed)
             assert [row["serverRevision"] for row in feed["rows"]] == [1, 2, 4], feed
             latest = feed["rows"][-1]
             assert latest["targetKind"] == "item" and latest["targetId"] == item and latest["tombstoned"], latest
             assert latest["ciphertext"] == sync_ciphertext, latest
-            status, second_page = edge_request("feed", member, SYNC_EDGE_PORT, cursor=4, limit=50)
+            status, second_page = edge_request(
+                "feed", member, SYNC_EDGE_PORT, cursor=4, limit=50, deviceId=DEVICE_SECOND,
+            )
             assert status == 200 and second_page["rows"] == [] and second_page["cursor"] == 4 and second_page["complete"], (status, second_page)
+
+            # A second registered key-holding device identity downloads the
+            # sealed record and chunks through member/device-scoped endpoints;
+            # core shelf@2 code opens the record, manifest, chunks and original.
+            download_dir = crypto_temp / "downloaded-second-device"
+            (download_dir / "chunks").mkdir(parents=True)
+            (download_dir / "record.bin").write_bytes(base64.b64decode(latest["ciphertext"]))
+            for chunk in chunk_ids:
+                status, signed_download = edge_request(
+                    "sign_download", member, chunkId=chunk, deviceId=DEVICE_SECOND,
+                )
+                assert status == 200 and signed_download["sealedBytes"] == len(ciphertexts[chunk]), (status, signed_download)
+                get_status, sealed, _ = object_request("GET", signed_download["url"])
+                assert get_status == 200, (chunk, get_status)
+                (download_dir / "chunks" / chunk).write_bytes(sealed)
+            cargo = shutil.which("cargo") or "/home/ubuntu/.cargo/bin/cargo"
+            verify = subprocess.run([
+                cargo, "run", "-q", "-p", "dutiva-core", "--features", "library",
+                "--example", "library-hosted-e2e-crypto", "--", "verify",
+                str(source_path), str(packed_path / "fixture.json"), str(download_dir),
+            ], cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            assert verify.returncode == 0 and "CRYPTO VERIFY PASSED" in verify.stdout, verify.stdout
 
             status, deleted = edge_request(
                 "delete_item_chunks", member, itemId="00000000-0000-0000-0000-000000000204",
@@ -528,9 +641,11 @@ def main():
         print("LIBRARY LIVE POSTGREST PASSED")
         print("LIBRARY LIVE EDGE OBJECT PASSED")
         print("LIBRARY LIVE SYNC PASSED")
+        print("LIBRARY LIVE END TO END PASSED")
     finally:
         subprocess.run(["docker", "rm", "-f", REST], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
         subprocess.run(["docker", "rm", "-f", PG], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+        shutil.rmtree(crypto_temp, ignore_errors=True)
 
 
 if __name__ == "__main__":
