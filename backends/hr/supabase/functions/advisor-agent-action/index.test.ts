@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { proposalAccessError } from '../_shared/proposalAccess.ts'
 import {
+  approvedExecutionAuthorityError,
   executionFailureHttpStatus,
   executionLeaseInProgress,
   transientExecutionFailure,
@@ -56,5 +58,38 @@ describe('proposal execution recovery decisions', () => {
     expect(transientExecutionFailure('key_conflict')).toBe(false)
     expect(executionFailureHttpStatus('invite_failed', true)).toBe(502)
     expect(executionFailureHttpStatus('key_conflict', false)).toBe(409)
+  })
+})
+
+describe('approved execution authority barrier', () => {
+  const authority = { role: 'member', ceiling: { record: 'prepare' }, moduleAllowed: true }
+
+  it('permits only live role, module and organization-ceiling authority', () => {
+    expect(approvedExecutionAuthorityError(authority, 'tasks.create', 'record')).toBeNull()
+    expect(approvedExecutionAuthorityError(null, 'tasks.create', 'record')).toBe(
+      'authority_unavailable',
+    )
+    expect(
+      approvedExecutionAuthorityError({ ...authority, moduleAllowed: false }, 'tasks.create', 'record'),
+    ).toBe('not_allowed')
+    expect(
+      approvedExecutionAuthorityError({ ...authority, role: 'viewer' }, 'tasks.create', 'record'),
+    ).toBe('not_allowed')
+    expect(
+      approvedExecutionAuthorityError(
+        { ...authority, ceiling: { record: 'suggest' } },
+        'tasks.create',
+        'record',
+      ),
+    ).toBe('org_ceiling')
+  })
+
+  it('runs before either a first execution claim or a crash-recovery lease in the handler', () => {
+    const source = readFileSync(new URL('./index.ts', import.meta.url), 'utf8')
+    const barrier = source.indexOf('const authorityError = approvedExecutionAuthorityError')
+    const branch = source.indexOf("if (p.status === 'pending')")
+    expect(barrier).toBeGreaterThan(-1)
+    expect(branch).toBeGreaterThan(-1)
+    expect(barrier).toBeLessThan(branch)
   })
 })

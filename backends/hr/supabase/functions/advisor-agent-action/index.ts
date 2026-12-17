@@ -8,13 +8,12 @@ import { proposalAccessError } from '../_shared/proposalAccess.ts'
 import {
   actionKindOf,
   advisorAuthority,
-  ceilingAllows,
   moduleOf,
   proposalDigest,
-  roleWrites,
 } from '../_shared/agentAuthorization.ts'
 import { validAgentActionPayload } from '../_shared/agentActionPayload.ts'
 import {
+  approvedExecutionAuthorityError,
   executionFailureHttpStatus,
   executionLeaseInProgress,
   transientExecutionFailure,
@@ -25,7 +24,10 @@ import {
    supplies only its id; the server derives the actor from the JWT, rereads
    membership/role/module scope/access expiry/ceiling, verifies expiry and
    exact payload identity, claims the row once, then writes through the
-   approver's own RLS session. */
+   approver's own RLS session. The same fresh membership/module/role/ceiling
+   barrier runs before a recovery lease after a crash or uncertain external
+   effect; if it no longer authorizes the write, the executing row remains for
+   explicit reconciliation rather than becoming a false terminal receipt. */
 
 const CORS = { allowHeaders: 'authorization, x-client-info, apikey, content-type' }
 const corsHeaders = makeCorsHeaders(CORS)
@@ -541,17 +543,12 @@ const handler = async (req: Request) => {
 
   const nowDate = new Date()
   const now = nowDate.toISOString()
+  const authority = await advisorAuthority(userClient, orgId, user.id, module)
+  const authorityError = approvedExecutionAuthorityError(authority, toolId, actionKind)
+  if (authorityError) {
+    return json({ error: authorityError }, authorityError === 'authority_unavailable' ? 503 : 403)
+  }
   if (p.status === 'pending') {
-    const authority = await advisorAuthority(userClient, orgId, user.id, module)
-    if (!authority || !authority.moduleAllowed || !roleWrites(toolId, authority.role)) {
-      return json(
-        { error: authority ? 'not_allowed' : 'authority_unavailable' },
-        authority ? 403 : 503,
-      )
-    }
-    if (!ceilingAllows(authority.ceiling, actionKind, 'approved_execution')) {
-      return json({ error: 'org_ceiling' }, 403)
-    }
     const { data: claimed, error: claimError } = await admin
       .from('advisor_agent_proposals')
       .update({
