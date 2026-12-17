@@ -5,6 +5,7 @@
  */
 import { readJsonResponseAtMost } from "./httpBody.ts";
 import { DEPTH_VOICE } from "./depth.ts";
+import { providerBaseUrl } from "./providerEndpointUrl.ts";
 
 export const CHAT_ACTION_KINDS = [
   "add_watchlist",
@@ -1464,7 +1465,8 @@ export async function postChatCompletion(opts: {
   /** 0.2 unless set — the corpus teacher runs warmer for variety. */
   temperature?: number;
 }): Promise<ChatCompletion> {
-  const base = opts.endpoint.replace(/\/$/, "");
+  const base = providerBaseUrl(opts.endpoint);
+  if (!base) throw new Error("provider_endpoint_invalid");
   const headers: Record<string, string> = {
     "content-type": "application/json",
   };

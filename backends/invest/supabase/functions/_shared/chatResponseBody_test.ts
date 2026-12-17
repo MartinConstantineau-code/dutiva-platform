@@ -35,6 +35,36 @@ function call(port: number): Promise<{ text: string }> {
   });
 }
 
+Deno.test("invest model refuses a credentialed provider endpoint before any upstream call", async () => {
+  let hits = 0;
+  const server = Deno.serve({ hostname: "127.0.0.1", port: 0 }, () => {
+    hits += 1;
+    return new Response(completionBody("contacted"), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  });
+  const port = server.addr.transport === "tcp" ? server.addr.port : 0;
+  try {
+    await assertRejects(
+      () =>
+        postChatCompletion({
+          endpoint: `http://user@127.0.0.1:${port}`,
+          apiKey: "synthetic-key",
+          model: "fixture",
+          system: "synthetic system",
+          user: "synthetic prompt",
+          maxTokens: 8,
+        }),
+      Error,
+      "provider_endpoint_invalid",
+    );
+    assertEquals(hits, 0);
+  } finally {
+    await server.shutdown();
+  }
+});
+
 Deno.test("invest model accepts a completion exactly at the response ceiling", async () => {
   const base = completionBody("");
   const padding = INVEST_MODEL_RESPONSE_LIMIT - new TextEncoder().encode(base).length;

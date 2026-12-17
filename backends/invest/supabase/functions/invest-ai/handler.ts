@@ -55,6 +55,7 @@ import {
   WRITE_EVENT_VOCABULARY,
 } from "../_shared/chat.ts";
 import { digestLinkWord, shapeChatContext } from "../_shared/context.ts";
+import { providerBaseUrl } from "../_shared/providerEndpointUrl.ts";
 import { SYSTEM_DIGEST, SYSTEM_DIGEST_LINKS, SYSTEM_VOICE } from "../_shared/ambient.ts";
 import { replyVoiceIssues } from "../_shared/plainVoice.ts";
 import { DEPTH_MAX_SENTENCES, isDepthAsk } from "../_shared/depth.ts";
@@ -245,7 +246,9 @@ async function callVisionModel(
     return await bedrockConverseImage(p, prompt, imageDataUrl, MAX_TOKENS.vision, timeout);
   }
   const key = p.apiKeyEnv ? Deno.env.get(p.apiKeyEnv) : undefined;
-  const res = await fetch(`${p.endpoint.replace(/\/$/, "")}/v1/chat/completions`, {
+  const endpoint = providerBaseUrl(p.endpoint);
+  if (!endpoint) throw new Error("provider_endpoint_invalid");
+  const res = await fetch(`${endpoint}/v1/chat/completions`, {
     method: "POST",
     redirect: "error",
     headers: {
@@ -257,7 +260,7 @@ async function callVisionModel(
       model: p.model,
       temperature: 0.1,
       max_tokens: MAX_TOKENS.vision,
-      ...routingPrefs(p.endpoint),
+      ...routingPrefs(endpoint),
       messages: [
         {
           role: "user",
@@ -598,10 +601,12 @@ async function resolveProviders(
         continue;
       }
     }
+    const endpoint = p.kind === "bedrock" ? p.endpoint : providerBaseUrl(p.endpoint);
+    if (!endpoint) continue;
     out.push({
       id: p.id,
       kind: String(p.kind ?? "cloud"),
-      endpoint: p.endpoint,
+      endpoint,
       model: p.model,
       apiKeyEnv: p.api_key_env,
       requiresConsent: r.requires_consent,

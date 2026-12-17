@@ -189,11 +189,11 @@ those items.
   `model`, `api_key_env`, `enabled`, `kind`) in the product's provider
   chain tables. OpenRouter is the first cloud provider, staged and
   disabled. A cheaper aggregator is another row, promoted by changing
-  routes. Wellness refuses an invalid OpenAI-compatible endpoint before
-  resolution or use: HTTPS outside loopback-only validation, with no
-  userinfo, query, fragment or surrounding whitespace; Bedrock rows are
-  the deliberate exception because their `endpoint` is an AWS region,
-  not a URL.
+  routes. Wellness and Invest refuse an invalid OpenAI-compatible
+  endpoint before resolution or use: HTTPS outside loopback-only
+  validation, with no userinfo, query, fragment or surrounding
+  whitespace; Bedrock rows are the deliberate exception because their
+  `endpoint` is an AWS region, not a URL.
 - **Eligibility bar.** A provider is enabled only if every call can
   require that the upstream does not keep or train on prompts
   (OpenRouter: `provider.data_collection: "deny"`). No such guarantee, no
