@@ -4,11 +4,12 @@
  * Every dutiva-* function that completes against `ai_model_routes` /
  * `ai_model_providers` calls `{base_url}/chat/completions`. Until now each
  * function carried its own copy of that call — and each copy required a
- * bearer secret, which ruled out the local/LAN providers the route table
- * already allows (`provider_type` 'local' / 'custom': Ollama, LM Studio,
- * llama.cpp, vLLM — docs/LOCAL_INFERENCE.md §7 shape (a), "completion-only
- * local": RAG, prompts and metering stay server-side, only this POST goes to
- * the tenant endpoint).
+ * bearer secret, which ruled out keyless providers the route table already
+ * allows (`provider_type` 'local' / 'custom': tenant-controlled
+ * OpenAI-compatible endpoints in the docs/LOCAL_INFERENCE.md §7 shape (a),
+ * "completion-only local": RAG, prompts and metering stay server-side,
+ * only this POST goes to the tenant endpoint). The endpoint still must be
+ * valid HTTPS outside loopback-only disposable validation.
  *
  * Kept dependency-free (no npm:/jsr: imports, no Deno globals) so the pure
  * parts are unit-testable under Vitest — the functions inject `Deno.env.get`.
@@ -68,6 +69,34 @@ const MAX_ATTACHMENT_NAME_CHARS = 120
 export const IMAGE_MIME_ALLOWLIST = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
 
 /* ── Provider plumbing ─────────────────────────────────────────────────── */
+
+function loopbackHostname(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, '')
+  if (host === 'localhost' || host === '[::1]' || host === '::1') return true
+  const parts = host.split('.')
+  return parts.length === 4 && parts.every((part) => /^\d+$/.test(part)) &&
+    Number(parts[0]) === 127 && parts.every((part) => Number(part) <= 255)
+}
+
+/** A provider base URL that may receive member content or a bearer. HTTPS
+ *  outside loopback-only validation; no userinfo, query, fragment or
+ *  surrounding whitespace may smuggle another authority into the row. */
+export function modelProviderBaseUrl(raw: string | null | undefined): string | null {
+  const url = raw ?? ''
+  if (!url || url.trim() !== url) return null
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch {
+    return null
+  }
+  const authority = /^[A-Za-z][A-Za-z0-9+.-]*:\/\/([^/?#]*)/.exec(url)?.[1] ?? ''
+  if (authority.includes('@')) return null
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) return null
+  if (parsed.protocol === 'https:') return url.replace(/\/+$/, '')
+  if (parsed.protocol !== 'http:' || !loopbackHostname(parsed.hostname)) return null
+  return url.replace(/\/+$/, '')
+}
 
 /** `{base}/chat/completions` — tolerates a configured trailing slash and a
  *  `/v1`-style root, which is what every local server exposes. */
@@ -155,8 +184,9 @@ export async function postChatCompletion(
   body: Record<string, unknown>,
   timeoutMs: number = DEFAULT_UPSTREAM_TIMEOUT_MS,
 ): Promise<Response> {
-  const base = (provider.base_url ?? '').trim()
-  if (!base) throw new Error('provider has no base_url')
+  if (!(provider.base_url ?? '').trim()) throw new Error('provider has no base_url')
+  const base = modelProviderBaseUrl(provider.base_url)
+  if (!base) throw new Error('provider_endpoint_invalid')
   return await fetch(chatCompletionsUrl(base), {
     method: 'POST',
     headers: upstreamHeaders(apiKey),

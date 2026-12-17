@@ -1,5 +1,52 @@
 import { assert, assertEquals, assertRejects } from "jsr:@std/assert";
-import { postChatCompletion } from "./modelUpstream.ts";
+import { modelProviderBaseUrl, postChatCompletion } from "./modelUpstream.ts";
+
+Deno.test("model provider endpoints require HTTPS outside loopback validation", () => {
+  assertEquals(modelProviderBaseUrl("https://models.example/v1/"), "https://models.example/v1");
+  assertEquals(modelProviderBaseUrl("http://127.0.0.1:11434/v1"), "http://127.0.0.1:11434/v1");
+  for (const bad of [
+    "http://models.example/v1",
+    "https://user@models.example/v1",
+    "https://models.example/v1?x=1",
+    "https://models.example/v1#x",
+    " https://models.example/v1",
+    "ftp://models.example/v1",
+    "not a url",
+  ]) {
+    assertEquals(modelProviderBaseUrl(bad), null, bad);
+  }
+});
+
+Deno.test("model upstream refuses a credentialed provider endpoint before any upstream call", async () => {
+  let hits = 0;
+  const server = Deno.serve({ hostname: "127.0.0.1", port: 0 }, () => {
+    hits += 1;
+    return Response.json({ choices: [] });
+  });
+  const port = server.addr.transport === "tcp" ? server.addr.port : 0;
+  try {
+    await assertRejects(
+      () =>
+        postChatCompletion(
+          {
+            base_url: `http://user@127.0.0.1:${port}/v1`,
+            secret_ref: "SYNTHETIC_KEY",
+          },
+          "sk-synthetic-fixture",
+          {
+            model: "fixture",
+            messages: [{ role: "user", content: "synthetic prompt" }],
+          },
+          2_000,
+        ),
+      Error,
+      "provider_endpoint_invalid",
+    );
+    assertEquals(hits, 0);
+  } finally {
+    await server.shutdown();
+  }
+});
 
 Deno.test("model upstream refuses a redirect before its target is contacted", async () => {
   let targetHits = 0;

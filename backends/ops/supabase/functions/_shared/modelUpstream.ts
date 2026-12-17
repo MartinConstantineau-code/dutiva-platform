@@ -44,6 +44,34 @@ export function resolveApiKey(
   return { apiKey: key }
 }
 
+function loopbackHostname(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, '')
+  if (host === 'localhost' || host === '[::1]' || host === '::1') return true
+  const parts = host.split('.')
+  return parts.length === 4 && parts.every((part) => /^\d+$/.test(part)) &&
+    Number(parts[0]) === 127 && parts.every((part) => Number(part) <= 255)
+}
+
+/** A provider base URL that may receive organization content or a bearer.
+    HTTPS outside loopback-only validation; no userinfo, query, fragment or
+    surrounding whitespace may smuggle another authority into the row. */
+export function modelProviderBaseUrl(raw: string | null | undefined): string | null {
+  const url = raw ?? ''
+  if (!url || url.trim() !== url) return null
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch {
+    return null
+  }
+  const authority = /^[A-Za-z][A-Za-z0-9+.-]*:\/\/([^/?#]*)/.exec(url)?.[1] ?? ''
+  if (authority.includes('@')) return null
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) return null
+  if (parsed.protocol === 'https:') return url.replace(/\/+$/, '')
+  if (parsed.protocol !== 'http:' || !loopbackHostname(parsed.hostname)) return null
+  return url.replace(/\/+$/, '')
+}
+
 export function chatCompletionsUrl(baseUrl: string): string {
   return `${baseUrl.replace(/\/+$/, '')}/chat/completions`
 }
@@ -103,7 +131,7 @@ export async function complete(
   timeoutMs: number,
   fetchImpl: FetchImpl = fetch,
 ): Promise<CompletionResult> {
-  const base = (provider.base_url ?? '').trim()
+  const base = modelProviderBaseUrl(provider.base_url)
   if (!base) return { ok: false, error: 'upstream' }
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
   if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`

@@ -1,11 +1,51 @@
 import { assertEquals } from "@std/assert";
-import { complete, MODEL_UPSTREAM_RESPONSE_LIMIT } from "./modelUpstream.ts";
+import { complete, MODEL_UPSTREAM_RESPONSE_LIMIT, modelProviderBaseUrl } from "./modelUpstream.ts";
 
 const provider = { base_url: "http://127.0.0.1:9", secret_ref: null };
 
 function completionBody(content: string): string {
   return JSON.stringify({ choices: [{ message: { content } }] });
 }
+
+Deno.test("model provider endpoints require HTTPS outside loopback validation", () => {
+  assertEquals(modelProviderBaseUrl("https://models.example/v1/"), "https://models.example/v1");
+  assertEquals(modelProviderBaseUrl("http://127.0.0.1:11434/v1"), "http://127.0.0.1:11434/v1");
+  for (const bad of [
+    "http://models.example/v1",
+    "https://user@models.example/v1",
+    "https://models.example/v1?x=1",
+    "https://models.example/v1#x",
+    " https://models.example/v1",
+    "ftp://models.example/v1",
+    "not a url",
+  ]) {
+    assertEquals(modelProviderBaseUrl(bad), null, bad);
+  }
+});
+
+Deno.test("model upstream refuses a credentialed provider endpoint before any upstream call", async () => {
+  let hits = 0;
+  const server = Deno.serve({ hostname: "127.0.0.1", port: 0 }, () => {
+    hits += 1;
+    return new Response(completionBody("contacted"), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  });
+  const port = server.addr.transport === "tcp" ? server.addr.port : 0;
+  try {
+    const result = await complete(
+      { base_url: `http://user@127.0.0.1:${port}`, secret_ref: null },
+      "synthetic-key",
+      { model: "fixture", messages: [] },
+      1_000,
+    );
+    assertEquals(result, { ok: false, error: "upstream" });
+    assertEquals(hits, 0);
+  } finally {
+    await server.shutdown();
+  }
+});
 
 function staticResponse(body: string, headers: Record<string, string> = {}): Promise<Response> {
   return Promise.resolve(
