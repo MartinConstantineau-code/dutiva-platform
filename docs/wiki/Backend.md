@@ -64,9 +64,11 @@ a redirect must not carry member or organization content, a signed URL,
 an access token or a provider key to a host the route did not select.
 Canonical public market, threat-intelligence, DNS and certificate feeds
 also fail rather than silently accepting an unselected host. The law
-monitor deliberately follows public legislation-page moves and records the
-final address; Press's member-chosen public URL reader follows redirects
-manually, revalidating every hop as public HTTP(S) before contact.
+monitor follows at most three public legislation-page moves manually,
+revalidating every target as credentialless HTTPS on the reviewed
+law-authority host set before contact and recording the final address;
+Press's member-chosen public URL reader follows redirects manually,
+revalidating every hop as public HTTP(S) before contact.
 
 ## Organization assistant upstreams
 
@@ -500,10 +502,12 @@ before parsing; only short excerpts enter the prompt. Ambient judge
 completions and non-Bedrock embedding responses are also read through the
 1 MiB model transport ceiling before parsing. APNs, FCM OAuth and FCM
 send error metadata are capped at 64 KiB; over-ceiling metadata is absent
-evidence, never dead-token evidence. Web-push, APNs, FCM OAuth and FCM send
-calls stop waiting after 10 seconds; a stalled provider is transient
-evidence, not proof that a token is dead. SDK-managed Bedrock event/body
-decoding remains a separate boundary.
+evidence, never dead-token evidence. Generated-speech provider audio is
+capped at 8 MiB while streaming; a declared over-ceiling body fails before
+streaming and a lying stream errors after the ceiling rather than continuing
+unbounded. Web-push, APNs, FCM OAuth and FCM send calls stop waiting after
+10 seconds; a stalled provider is transient evidence, not proof that a token
+is dead. SDK-managed Bedrock event/body decoding remains a separate boundary.
 
 `portal-account`, `portal-embed`, `community-submit` and
 `community-review` read at most 64 KiB of request JSON. Their legitimate

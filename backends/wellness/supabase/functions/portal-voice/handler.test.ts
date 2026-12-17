@@ -11,6 +11,7 @@ import { expect } from 'jsr:@std/expect'
 import {
   handleVoiceRequest,
   SPEAK_REQUEST_LIMIT,
+  TTS_AUDIO_RESPONSE_LIMIT,
   TRANSCRIPTION_AUDIO_LIMIT,
   TRANSCRIPTION_RESPONSE_LIMIT,
 } from './handler.ts'
@@ -372,6 +373,71 @@ describe('generated-speech request JSON is bounded', () => {
     expect(res.status).toBe(413)
     expect(await res.json()).toEqual({ error: 'request_too_large' })
     expect(upstream).toBe(0)
+  })
+})
+
+
+describe('generated-speech upstream audio is bounded', () => {
+  const ttsDeps = () => deps({}, { MIRA_TTS_URL: 'https://tts.example', MIRA_TTS_KEY: 'k' })
+  const mibStream = (count: number) => {
+    const mib = new Uint8Array(1024 * 1024)
+    return new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (let i = 0; i < count; i++) controller.enqueue(mib)
+        controller.close()
+      },
+    })
+  }
+  const speakRequest = () => req({ text: 'Hi.', permitId: PERMIT_ID })
+
+  it('accepts generated audio exactly at the transport ceiling', async () => {
+    const { result: res } = await withUpstream(
+      () => handleVoiceRequest(speakRequest(), ttsDeps()),
+      () => new Response(mibStream(TTS_AUDIO_RESPONSE_LIMIT / (1024 * 1024)), {
+        status: 200,
+        headers: { 'content-type': 'audio/mpeg' },
+      }),
+    )
+    expect(res.status).toBe(200)
+    const bytes = new Uint8Array(await res.arrayBuffer())
+    expect(bytes.byteLength).toBe(TTS_AUDIO_RESPONSE_LIMIT)
+  })
+
+  it('refuses a declared over-ceiling generated-audio body before streaming it', async () => {
+    const { result: res } = await withUpstream(
+      () => handleVoiceRequest(speakRequest(), ttsDeps()),
+      () => new Response('small', {
+        status: 200,
+        headers: { 'content-length': String(TTS_AUDIO_RESPONSE_LIMIT + 1) },
+      }),
+    )
+    expect(res.status).toBe(502)
+    expect(await res.json()).toEqual({ error: 'tts upstream too large' })
+  })
+
+  it('a false small length cannot stream unbounded generated audio', async () => {
+    const { result: res } = await withUpstream(
+      () => handleVoiceRequest(speakRequest(), ttsDeps()),
+      () => new Response(mibStream(TTS_AUDIO_RESPONSE_LIMIT / (1024 * 1024) + 1), {
+        status: 200,
+        headers: { 'content-length': '4', 'content-type': 'audio/mpeg' },
+      }),
+    )
+    expect(res.status).toBe(200)
+    let bytes = 0
+    let failed = false
+    try {
+      const reader = res.body!.getReader()
+      for (;;) {
+        const step = await reader.read()
+        if (step.done) break
+        bytes += step.value.byteLength
+      }
+    } catch {
+      failed = true
+    }
+    expect(failed).toBe(true)
+    expect(bytes).toBe(TTS_AUDIO_RESPONSE_LIMIT)
   })
 })
 

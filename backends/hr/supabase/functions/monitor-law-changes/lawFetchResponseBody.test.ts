@@ -38,6 +38,41 @@ describe('law monitor response byte ceilings', () => {
     expect(refused.text).toBeNull()
   })
 
+
+  it('follows a redirect only when the target stays in the reviewed law authority set', async () => {
+    const calls: string[] = []
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+      const url = String(input)
+      calls.push(url)
+      if (calls.length === 1) {
+        return new Response(null, {
+          status: 302,
+          headers: { location: 'https://www.ontario.ca/laws/statute/00e41' },
+        })
+      }
+      return new Response('consolidated act', { status: 200 })
+    })
+    const result = await fetchWithTimeout('https://ontario.ca/laws/api/v2/legislation/en/act-versions/statute/00e41')
+    expect(result.ok).toBe(true)
+    expect(result.wasRedirected).toBe(true)
+    expect(result.finalUrl).toBe('https://www.ontario.ca/laws/statute/00e41')
+    expect(calls).toHaveLength(2)
+  })
+
+  it('refuses an arbitrary redirect target before contacting it', async () => {
+    const calls: string[] = []
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+      calls.push(String(input))
+      return new Response(null, {
+        status: 302,
+        headers: { location: 'http://127.0.0.1:8080/internal' },
+      })
+    })
+    const result = await fetchWithTimeout('https://www.ontario.ca/laws/statute/00e41')
+    expect(result.ok).toBe(false)
+    expect(calls).toEqual(['https://www.ontario.ca/laws/statute/00e41'])
+  })
+
   it('bounds a 206 range answer to the requested window', async () => {
     vi.stubGlobal('fetch', async () => new Response('x'.repeat(10), { status: 206 }))
     await expect(zipRangeFetcher('https://data.example.ca/laws.zip')(0, 9)).resolves.toHaveLength(10)

@@ -74,6 +74,42 @@ export const TRANSCRIPTION_AUDIO_LIMIT = 25 * 1024 * 1024
     text cap in UTF-8 plus its small permit/language/voice fields. */
 export const SPEAK_REQUEST_LIMIT = 16 * 1024
 
+/** Generated audio for at most 2,000 characters should remain far below
+    8 MiB. This is an outer transport cost ceiling for provider-controlled
+    audio, not a speech-length policy. */
+export const TTS_AUDIO_RESPONSE_LIMIT = 8 * 1024 * 1024
+
+/** Pass provider audio through while counting bytes. Bytes already sent
+    cannot be withdrawn when a lying stream crosses the ceiling, but the
+    invocation and client never accept an unbounded stream. */
+export function capStreamAtMost(body: ReadableStream<Uint8Array>, max: number) {
+  const reader = body.getReader()
+  let total = 0
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        const { done, value } = await reader.read()
+        if (done) {
+          controller.close()
+          return
+        }
+        total += value.byteLength
+        if (total > max) {
+          await reader.cancel().catch(() => {})
+          controller.error(new Error('response_too_large'))
+          return
+        }
+        controller.enqueue(value)
+      } catch (error) {
+        controller.error(error)
+      }
+    },
+    cancel(reason) {
+      return reader.cancel(reason)
+    },
+  })
+}
+
 /** Transcription JSON is text-only metadata; one MiB is a generous outer
     memory bound for a response whose useful payload is one transcript. */
 export const TRANSCRIPTION_RESPONSE_LIMIT = 1024 * 1024
@@ -321,7 +357,11 @@ export async function handleVoiceRequest(req: Request, deps: VoiceDeps): Promise
       signal: AbortSignal.timeout(60_000),
     })
     if (!res.ok || !res.body) return json({ error: `tts upstream ${res.status}` }, 502)
-    return new Response(res.body, {
+    if (declaredOver(res.headers, TTS_AUDIO_RESPONSE_LIMIT)) {
+      await res.body.cancel().catch(() => {})
+      return json({ error: 'tts upstream too large' }, 502)
+    }
+    return new Response(capStreamAtMost(res.body, TTS_AUDIO_RESPONSE_LIMIT), {
       headers: {
         ...CORS,
         'content-type': res.headers.get('content-type') ?? 'audio/mpeg',
