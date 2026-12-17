@@ -169,8 +169,14 @@ transfer check, showed exactly the same check on sender and receiver,
 completed transfer, showed that exact recovery confirmation, reloaded to
 the shelf and decrypted an imported text item.
 
-This does not implement the future hosted `synced` backend or its
-server-side tables; malicious-host availability remains impossible to repair
-cryptographically when the only valid copy is withheld. Actual camera
-scanning remains untested here because no camera-backed Android/iOS device
-is available; scanless Linux and Chromium paths were exercised instead.
+This does not implement the future hosted `synced` backend's functions,
+client sync, object-store path or production deployment; malicious-host
+availability remains impossible to repair cryptographically when the only
+valid copy is withheld. Actual camera scanning remains untested here because
+no camera-backed Android/iOS device is available; scanless Linux and Chromium
+paths were exercised instead.
+
+ADR-0028 step 4 has its first local schema foundation (2026-12-17): see
+[Validation 0049](0049-library-schema.md). The hosted `synced` backend still
+has no project, bucket, edge function, sign-in deployment, client integration,
+export/erasure path or production evidence.

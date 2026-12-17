@@ -154,10 +154,12 @@ the file length. The 33-byte header: `"DSH1"`, version 1, chunk size
 ### What the server sees
 
 Per library: chunk ids, sealed chunk sizes, which manifests exist and
-their sealed sizes. Not: names, kinds, contents, or which chunks belong
-to which item (the manifest is sealed). Through upload timing it can
-infer which chunks were sent together; the privacy notice says so
-(ADR-0029, decision 3).
+their sealed sizes. For the hosted Dutiva backend, ADR-0029 expressly
+accepts the deduplication disclosure that the service can see
+which of one person's items share chunks; plaintext item/chunk positions
+and offsets still belong only inside the sealed manifest. Not: names,
+kinds or contents. Through upload timing it can also infer which chunks
+were sent together; the privacy notice says so (ADR-0029, decision 3).
 
 ### Deleting
 

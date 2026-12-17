@@ -10,7 +10,7 @@
 | `press/` | Press backend and public newsroom handler |
 | `ops/` | Ops backend |
 | `sentinel/` | Sentinel backend |
-| Library | Device-local by current ADR; no new backend is created |
+| `library/` | Library local schema/RLS foundation only; no project, function, bucket or hosted sync yet |
 
 Each product keeps its original `supabase/migrations`, `functions`, `tests`, configuration and relative imports. Migration numbers and order are preserved per project. Do not combine migration ledgers, service roles, databases, secrets, authorization policies or model budgets. HR/Careers retains its recorded exception.
 
@@ -31,7 +31,7 @@ python3 tool/import_backends.py --source-root ../backend-checkouts --verify
 - Never copy live secrets, generated builds, node_modules, database exports, training artifacts or member data into this repository.
 - Check each changed product's database tests on an isolated disposable environment and run its Deno typecheck/lint/tests. Preserve historical migration ordering and already-applied migration identities. Do not run production migrations, change cron schedules or deploy functions merely because source moved or merged.
 - Keep the product's environment templates, deployment manifests, test dependencies, knowledge/eval tooling and legacy public routes required by `tool/deploy_web.sh` accurate. The Invest sweep and Press newsroom routing are already cut over; changes still require host routing and authentication smoke.
-- Library has no new server and the contributions fork remains a development workflow.
+- Library has no Supabase project, edge function, object bucket or hosted sync deployment; `library/` is local disposable-database preparation only. The contributions fork remains a development workflow.
 - No change to database content, credentials, inference activation, legal/privacy gates, or product boundaries is authorized merely by editing backend source.
 
 This is the post-cutover operating tree. Migration or function changes still require their own validation, deployment and post-deploy smoke; import parity alone is never proof of production behavior.

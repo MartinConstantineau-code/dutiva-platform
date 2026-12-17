@@ -63,7 +63,7 @@ case "$mode" in
       deno check --import-map=../../tool/backend-deno-imports.json --lock=../../tool/backend-deno-wellness.lock "${entrypoints[@]}"
     )
     ;;
-  invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql)
+  invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|library-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql)
     # Use a local PostgreSQL 18 cluster when one is installed. Older local
     # clusters cannot replay security-invoker migrations, so fall back to a
     # disposable loopback-only PostgreSQL 18 container. Either way the test
@@ -121,6 +121,12 @@ case "$mode" in
         scratch env PGDATABASE=backend_test bash backends/sentinel/supabase/tests/managed_race.sh
         scratch env PGDATABASE=backend_test bash backends/sentinel/supabase/tests/managed_migration_rollback.sh
         ;;
+      library)
+        scratch createdb backend_test
+        scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f backends/library/supabase/tests/library_test.sql
+        scratch bash backends/library/supabase/tests/library_migration_rollback.sh
+        scratch bash backends/library/supabase/tests/library_quota_race.sh
+        ;;
       *) scratch createdb backend_test; scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f "backends/$product/supabase/tests/${product}_test.sql" ;;
     esac
     ;;
@@ -137,7 +143,7 @@ case "$mode" in
     fi
     ;;
   *)
-    echo "Usage: bash tool/backend_checks_local.sh {integrity|hr-legacy-boundary|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|hr-vitest|hr-scanner|hr-deno|invest-deno|wellness-deno|ops-deno|press-deno|sentinel-deno}" >&2
+    echo "Usage: bash tool/backend_checks_local.sh {integrity|hr-legacy-boundary|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|library-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|hr-vitest|hr-scanner|hr-deno|invest-deno|wellness-deno|ops-deno|press-deno|sentinel-deno}" >&2
     exit 2
     ;;
 esac

@@ -21,7 +21,7 @@ history; they are no longer the backend source of truth.
 | Press | `backends/press` | `eaiznmniqpqajmxjipnm` | migrations, RLS and edge functions |
 | Ops | `backends/ops` | `gihgqwxcrpvnlabnhfdx` | migrations, RLS and edge functions |
 | Sentinel | `backends/sentinel` | `jtvclevrecfdfsszodyl` | migrations, RLS and edge functions |
-| Library | none | none | a local/testing encrypted vault only (ADR-0028) |
+| Library | `backends/library` | none | local schema/RLS foundation only; no project, function, bucket or hosted sync yet (ADR-0028) |
 
 `tool/backend_deploy.sh` inventories and deploys product-scoped edge
 functions through Supabase's server-side bundler. It deliberately never
@@ -42,8 +42,8 @@ has been redeployed.
 Migration files do not open, commit, roll back or savepoint their own outer
 transaction: the migration runner owns that boundary, and an embedded `COMMIT`
 would make a runner failure look applied while leaving partial schema or data
-changes. Every product backend ledger (Press, Ops, HR, Invest, Wellness and
-Sentinel) is covered by migration-contract regressions.
+changes. Every product backend ledger (Press, Ops, HR, Invest, Wellness, Sentinel
+and Library) is covered by migration-contract regressions.
 
 Disposable SQL validation uses a local PostgreSQL 18 or newer cluster when one
 is installed. Older local PostgreSQL cannot replay the current migration

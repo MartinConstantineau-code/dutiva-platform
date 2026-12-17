@@ -400,7 +400,7 @@ backend-scratch-sql:
     PGDATABASE: postgres
   parallel:
     matrix:
-    - PRODUCT: [invest, wellness, ops, press, sentinel]
+    - PRODUCT: [invest, wellness, ops, press, sentinel, library]
   before_script:
   - apt-get update -qq && apt-get install -y -qq postgresql-client
   - for i in $(seq 1 60); do pg_isready -h postgres -p 5432 && break; sleep 1; done
@@ -415,9 +415,13 @@ backend-scratch-sql:
     case "$PRODUCT" in
       invest) scratch node backends/invest/scripts/test-rls.mjs ;;
       wellness) scratch node backends/wellness/scripts/test-db.mjs ;;
-      ops|press|sentinel)
+      ops|press|sentinel|library)
         scratch createdb backend_test
         scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f "backends/$PRODUCT/supabase/tests/${PRODUCT}_test.sql"
+        if [ "$PRODUCT" = library ]; then
+          scratch bash backends/library/supabase/tests/library_migration_rollback.sh
+          scratch bash backends/library/supabase/tests/library_quota_race.sh
+        fi
         ;;
       *) exit 1 ;;
     esac
@@ -437,6 +441,7 @@ backend-static-contracts:
   - python3 tool/hr_migration_contract_test.py
   - python3 tool/invest_migration_contract_test.py
   - python3 tool/wellness_migration_contract_test.py
+  - python3 tool/library_migration_contract_test.py
   - python3 tool/migration_contract_scanner_test.py
   - python3 tool/request_envelope_contract_test.py
   - python3 tool/sentinel_migration_contract_test.py
