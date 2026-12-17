@@ -2021,6 +2021,9 @@ pub struct InvestCalls {
     pub idea_themes: Vec<String>,
     /// Whether the holder edited the themes.
     pub idea_themes_customized: bool,
+    /// The latest internal expectation-calibration report envelope as
+    /// server-written JSON, or none when no usable report has been read.
+    pub calibration_report_json: Option<String>,
     pub read_at: Option<String>,
 }
 
@@ -2031,6 +2034,7 @@ fn invest_calls(v: dutiva_core::InvestCallsView) -> InvestCalls {
         scores: v.scores.into_iter().map(invest_score).collect(),
         idea_themes: v.idea_themes,
         idea_themes_customized: v.idea_themes_customized,
+        calibration_report_json: v.calibration_report_json,
         read_at: v.read_at,
     }
 }

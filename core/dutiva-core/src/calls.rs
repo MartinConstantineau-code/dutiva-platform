@@ -14,6 +14,7 @@ use crate::store::Store;
 const READ_AT: &str = "calls.read_at";
 const IDEA_THEMES: &str = "calls.idea_themes";
 const IDEA_THEMES_CUSTOMIZED: &str = "calls.idea_themes_customized";
+const CALIBRATION_REPORT: &str = "calls.expectation_calibration_report";
 
 fn now() -> String {
     OffsetDateTime::now_utc()
@@ -224,6 +225,10 @@ pub struct InvestCallsView {
     pub idea_themes: Vec<String>,
     /// Whether the themes are the holder's own list.
     pub idea_themes_customized: bool,
+    /// The latest internal expectation-calibration report envelope, as
+    /// server-written JSON. It is opaque measurement evidence, never a rule
+    /// the device recomputes.
+    pub calibration_report_json: Option<String>,
     /// The read at.
     pub read_at: Option<String>,
 }
@@ -342,6 +347,28 @@ fn placement_view(placement: &Value) -> CallPlacementView {
 
 fn empty_object() -> Value {
     Value::Object(serde_json::Map::new())
+}
+
+fn calibration_report_json(value: &Value) -> Option<String> {
+    let object = value.as_object()?;
+    let explicit_error = object
+        .get("error")
+        .and_then(Value::as_str)
+        .is_some_and(|code| matches!(code, "read_failed" | "invalid_report"));
+    let valid_envelope = ["asOf", "reportVersion", "generatedAt"].iter().all(|key| {
+        object
+            .get(*key)
+            .and_then(Value::as_str)
+            .is_some_and(|s| !s.is_empty())
+    });
+    let research_report = valid_envelope
+        && object
+            .get("report")
+            .and_then(Value::as_object)
+            .is_some_and(|report| {
+                report.get("activation").and_then(Value::as_str) == Some("research_only")
+            });
+    (explicit_error || research_report).then(|| serde_json::to_string(value).unwrap_or_default())
 }
 
 fn call_view(v: &Value) -> Option<InvestCallView> {
@@ -560,6 +587,7 @@ impl InvestCoreRef<'_> {
             self.db().replace_calls(&[], &[])?;
             self.db().meta_set(IDEA_THEMES, None)?;
             self.db().meta_set(IDEA_THEMES_CUSTOMIZED, None)?;
+            self.db().meta_set(CALIBRATION_REPORT, None)?;
             return Ok(());
         }
         if !(200..=299).contains(&status) {
@@ -603,6 +631,11 @@ impl InvestCoreRef<'_> {
                 },
             ),
         )?;
+        let calibration = answer
+            .get("calibrationReport")
+            .and_then(calibration_report_json);
+        self.db()
+            .meta_set(CALIBRATION_REPORT, calibration.as_deref())?;
         Ok(())
     }
 
@@ -617,6 +650,7 @@ impl InvestCoreRef<'_> {
                 .and_then(|raw| serde_json::from_str::<Vec<String>>(&raw).ok())
                 .unwrap_or_default(),
             idea_themes_customized: db.meta_get(IDEA_THEMES_CUSTOMIZED)?.as_deref() == Some("1"),
+            calibration_report_json: db.meta_get(CALIBRATION_REPORT)?,
             read_at: db.meta_get(READ_AT)?,
         })
     }
@@ -712,5 +746,31 @@ mod tests {
             .unwrap();
         assert_eq!(store.stored_calls().unwrap().len(), 0);
         assert_eq!(store.stored_scores().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn calibration_report_transport_keeps_only_research_or_explicit_errors() {
+        let report = json!({
+            "asOf":"2026-12-16",
+            "reportVersion":"expectation_calibration_report_v1",
+            "generatedAt":"2026-12-16T12:00:00Z",
+            "report":{"reportVersion":"expectation_calibration_report_v1","generatedAt":"2026-12-16T12:00:00Z","activation":"research_only","coverage":[],"buckets":[]}
+        });
+        let kept = calibration_report_json(&report).unwrap();
+        assert_eq!(serde_json::from_str::<Value>(&kept).unwrap(), report);
+        assert_eq!(
+            calibration_report_json(&json!({"error":"read_failed"})).as_deref(),
+            Some("{\"error\":\"read_failed\"}")
+        );
+        assert_eq!(
+            calibration_report_json(&json!({"report":{"activation":"active_gate"}})),
+            None
+        );
+        assert_eq!(calibration_report_json(&json!({"error":"other"})), None);
+        assert_eq!(
+            calibration_report_json(&json!({"report":{"activation":"research_only"}})),
+            None
+        );
+        assert_eq!(calibration_report_json(&json!(null)), None);
     }
 }

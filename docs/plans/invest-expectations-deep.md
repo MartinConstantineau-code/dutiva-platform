@@ -259,7 +259,7 @@ The deep engine is not “accurate” because its math is more elaborate. Before
 
 The initial activation bar is directional evidence across enough independent episodes to be meaningful, not one good or bad stock. If deep and shallow disagree, shadow-mode outcomes decide which gate changes.
 
-Implemented reporting writes one derived row per day/version in `invest_expectation_calibration_reports`. Internal review can inspect the latest JSON report with:
+Implemented reporting writes one derived row per day/version in `invest_expectation_calibration_reports`. The internal Calls surface exposes the newest same-version report through `invest-ai`'s calls read as an opaque server-written envelope, then renders coverage, outcome buckets, counts and limitations bilingually. This is inspection only: the app does not recompute aggregates and nothing reads the report to change a call, size, or gate. Internal review can also inspect the latest JSON report directly with:
 
 ```sql
 select report

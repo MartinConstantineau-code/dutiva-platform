@@ -177,6 +177,16 @@ cargo run -p dutiva-uniffi-bindgen -- generate --library target/debug/libdutiva_
 cargo run -p dutiva-uniffi-bindgen -- generate --library target/debug/libdutiva_uniffi.so --language swift --out-dir bindings/uniffi/swift
 ```
 
+Invest Wear also commits its product-only Kotlin binding. Regenerate it after
+the all-products binding, then rebuild the default library so host checks link
+the all-products surface again:
+
+```bash
+cargo build -p dutiva-uniffi --no-default-features --features invest,preview
+cargo run -p dutiva-uniffi-bindgen -- generate --library target/debug/libdutiva_uniffi.so --language kotlin --out-dir bindings/uniffi/kotlin-invest
+cargo build -p dutiva-uniffi
+```
+
 The library path is the Linux one; on macOS it is `libdutiva_uniffi.dylib`.
 
 ## How each binding is checked

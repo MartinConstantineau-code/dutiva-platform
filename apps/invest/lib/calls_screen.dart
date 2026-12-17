@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'amounts.dart';
 import 'book.dart';
+import 'calibration_report.dart';
 import 'failures.dart';
 
 InvestCall? callFor(Book book, String assetClass, String symbol) {
@@ -144,6 +145,7 @@ class CallsScreen extends StatelessWidget {
             _Empty()
           else
             for (final c in ordered) _CallCard(book: book, call: c),
+          CalibrationReportCard(reportJson: book.calls?.calibrationReportJson),
           const SizedBox(height: Space.lg),
           Text(
             context.t(InvestCallCopy.trackRecord),
@@ -275,6 +277,8 @@ class _CallCard extends StatelessWidget {
     final currency = call.placement.listingCurrency.isEmpty
         ? 'CAD'
         : call.placement.listingCurrency;
+    final accountTypeKey = call.placement.accountType;
+    final accountType = accountTypeKey == null ? null : investCallAccountType(accountTypeKey);
     return Card(
       key: ValueKey('call-${call.symbol}'),
       margin: const EdgeInsets.only(bottom: Space.md),
@@ -390,7 +394,7 @@ class _CallCard extends StatelessWidget {
             Text(context.t(InvestCallCopy.account), style: label),
             Text(
               [
-                if (call.placement.accountType != null) call.placement.accountType!,
+                if (accountType != null) context.t(accountType),
                 if (call.placement.rule != null) call.placement.rule!,
                 if (call.placement.conversion) context.t(InvestCallCopy.conversion),
                 if (!call.placement.orderable) context.t(InvestCallCopy.notOrderable),
@@ -435,8 +439,14 @@ class _TaxDetails extends StatelessWidget {
         if (tax.superficialLossStart != null && tax.superficialLossEnd != null)
           Text(
             context.tf(InvestCallCopy.superficialLossWindow, {
-              'start': formatDay(tax.superficialLossStart!, french: context.isFrench),
-              'end': formatDay(tax.superficialLossEnd!, french: context.isFrench),
+              'start': formatDay(
+                tax.superficialLossStart!,
+                french: context.isFrench,
+              ).replaceAll(' ', '\u00A0'),
+              'end': formatDay(
+                tax.superficialLossEnd!,
+                french: context.isFrench,
+              ).replaceAll(' ', '\u00A0'),
             }),
             style: body,
           ),
@@ -477,11 +487,14 @@ class _ScoreTotals extends StatelessWidget {
       yield Padding(
         padding: const EdgeInsets.only(top: 2),
         child: Text(
-          context.tf(InvestCallCopy.totalLine, {
-            'name': name,
-            'count': '${group.value.length}',
-            'excess': formatPct(average.toString(), french: context.isFrench),
-          }),
+          context.tf(
+            plural(group.value.length, InvestCallCopy.totalLineOne, InvestCallCopy.totalLine),
+            {
+              'name': name,
+              'count': '${group.value.length}',
+              'excess': formatPct(average.toString(), french: context.isFrench),
+            },
+          ),
           style: TextStyle(color: DutivaTokens.of(context).text2, fontSize: TypeScale.bodySmall),
         ),
       );

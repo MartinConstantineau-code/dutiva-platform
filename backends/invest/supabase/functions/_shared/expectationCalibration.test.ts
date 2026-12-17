@@ -2,6 +2,7 @@ import { assertEquals } from "jsr:@std/assert";
 import {
   buildExpectationCalibrationReport,
   EXPECTATION_CALIBRATION_REPORT_VERSION,
+  expectationCalibrationReportEnvelope,
   SHALLOW_EXPECTATION_MODEL_VERSION,
 } from "../../../src/data/expectationCalibration.ts";
 
@@ -259,4 +260,50 @@ Deno.test("calibration report is order-independent and drops invalid deep gaps",
   assertEquals(one.buckets[0].model, "shallow");
   assertEquals(one.buckets[0].expectationGap, "balanced");
   assertEquals(one.buckets[0].confidence, "unscored");
+});
+
+Deno.test("calibration report envelope is explicit and fails closed", () => {
+  const report = buildExpectationCalibrationReport({
+    snapshots: [snapshot()],
+    outcomes: [],
+    now,
+  });
+  assertEquals(
+    expectationCalibrationReportEnvelope({
+      as_of: "2026-12-16",
+      report_version: EXPECTATION_CALIBRATION_REPORT_VERSION,
+      generated_at: now.toISOString(),
+      report,
+    }),
+    {
+      asOf: "2026-12-16",
+      reportVersion: EXPECTATION_CALIBRATION_REPORT_VERSION,
+      generatedAt: now.toISOString(),
+      report: report as unknown as Record<string, unknown>,
+    },
+  );
+  assertEquals(expectationCalibrationReportEnvelope(null), null);
+  assertEquals(expectationCalibrationReportEnvelope(null, true), {
+    error: "read_failed",
+  });
+  assertEquals(
+    expectationCalibrationReportEnvelope({
+      as_of: "2026-12-16",
+      report_version: EXPECTATION_CALIBRATION_REPORT_VERSION,
+      generated_at: now.toISOString(),
+      report: { activation: "active_gate" },
+    }),
+    { error: "invalid_report" },
+  );
+  const incomplete = { ...report } as Record<string, unknown>;
+  delete incomplete.snapshotCount;
+  assertEquals(
+    expectationCalibrationReportEnvelope({
+      as_of: "2026-12-16",
+      report_version: EXPECTATION_CALIBRATION_REPORT_VERSION,
+      generated_at: now.toISOString(),
+      report: incomplete,
+    }),
+    { error: "invalid_report" },
+  );
 });

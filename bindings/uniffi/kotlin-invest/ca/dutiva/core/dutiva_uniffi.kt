@@ -10365,9 +10365,9 @@ data class CareersClaireReply (
     var `suggests`: List<kotlin.String>
     , 
     /**
-     * Where her answer came from, as the server named it.
+     * Where her answer came from, with its link when there is one.
      */
-    var `sources`: List<kotlin.String>
+    var `sources`: List<CareersClaireSource>
     
 ){
     
@@ -10389,7 +10389,7 @@ public object FfiConverterTypeCareersClaireReply: FfiConverterRustBuffer<Careers
             FfiConverterString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterSequenceString.read(buf),
-            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceTypeCareersClaireSource.read(buf),
         )
     }
 
@@ -10399,7 +10399,7 @@ public object FfiConverterTypeCareersClaireReply: FfiConverterRustBuffer<Careers
             FfiConverterString.allocationSize(value.`reply`) +
             FfiConverterBoolean.allocationSize(value.`others`) +
             FfiConverterSequenceString.allocationSize(value.`suggests`) +
-            FfiConverterSequenceString.allocationSize(value.`sources`)
+            FfiConverterSequenceTypeCareersClaireSource.allocationSize(value.`sources`)
     )
 
     override fun write(value: CareersClaireReply, buf: ByteBuffer) {
@@ -10408,7 +10408,54 @@ public object FfiConverterTypeCareersClaireReply: FfiConverterRustBuffer<Careers
             FfiConverterString.write(value.`reply`, buf)
             FfiConverterBoolean.write(value.`others`, buf)
             FfiConverterSequenceString.write(value.`suggests`, buf)
-            FfiConverterSequenceString.write(value.`sources`, buf)
+            FfiConverterSequenceTypeCareersClaireSource.write(value.`sources`, buf)
+    }
+}
+
+
+
+/**
+ * One source Claire's answer named.
+ */
+data class CareersClaireSource (
+    /**
+     * What it is, in plain words.
+     */
+    var `label`: kotlin.String
+    , 
+    /**
+     * Where it opens, when there is a link.
+     */
+    var `url`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCareersClaireSource: FfiConverterRustBuffer<CareersClaireSource> {
+    override fun read(buf: ByteBuffer): CareersClaireSource {
+        return CareersClaireSource(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CareersClaireSource) = (
+            FfiConverterString.allocationSize(value.`label`) +
+            FfiConverterOptionalString.allocationSize(value.`url`)
+    )
+
+    override fun write(value: CareersClaireSource, buf: ByteBuffer) {
+            FfiConverterString.write(value.`label`, buf)
+            FfiConverterOptionalString.write(value.`url`, buf)
     }
 }
 
@@ -22558,6 +22605,12 @@ data class InvestCalls (
      */
     var `ideaThemesCustomized`: kotlin.Boolean
     , 
+    /**
+     * The latest internal expectation-calibration report envelope as
+     * server-written JSON, or none when no usable report has been read.
+     */
+    var `calibrationReportJson`: kotlin.String?
+    , 
     var `readAt`: kotlin.String?
     
 ){
@@ -22580,6 +22633,7 @@ public object FfiConverterTypeInvestCalls: FfiConverterRustBuffer<InvestCalls> {
             FfiConverterSequenceString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -22588,6 +22642,7 @@ public object FfiConverterTypeInvestCalls: FfiConverterRustBuffer<InvestCalls> {
             FfiConverterSequenceTypeInvestCallScore.allocationSize(value.`scores`) +
             FfiConverterSequenceString.allocationSize(value.`ideaThemes`) +
             FfiConverterBoolean.allocationSize(value.`ideaThemesCustomized`) +
+            FfiConverterOptionalString.allocationSize(value.`calibrationReportJson`) +
             FfiConverterOptionalString.allocationSize(value.`readAt`)
     )
 
@@ -22596,6 +22651,7 @@ public object FfiConverterTypeInvestCalls: FfiConverterRustBuffer<InvestCalls> {
             FfiConverterSequenceTypeInvestCallScore.write(value.`scores`, buf)
             FfiConverterSequenceString.write(value.`ideaThemes`, buf)
             FfiConverterBoolean.write(value.`ideaThemesCustomized`, buf)
+            FfiConverterOptionalString.write(value.`calibrationReportJson`, buf)
             FfiConverterOptionalString.write(value.`readAt`, buf)
     }
 }
@@ -32740,6 +32796,69 @@ public object FfiConverterTypePressGeoPrompt: FfiConverterRustBuffer<PressGeoPro
 
 
 /**
+ * An invitation waiting to be claimed.
+ */
+data class PressInvitation (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The address invited.
+     */
+    var `email`: kotlin.String
+    , 
+    /**
+     * `admin` or `member`.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * When it was sent.
+     */
+    var `createdAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressInvitation: FfiConverterRustBuffer<PressInvitation> {
+    override fun read(buf: ByteBuffer): PressInvitation {
+        return PressInvitation(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressInvitation) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`email`) +
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`)
+    )
+
+    override fun write(value: PressInvitation, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`email`, buf)
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+    }
+}
+
+
+
+/**
  * A tracked search keyword.
  */
 data class PressKeyword (
@@ -33075,6 +33194,16 @@ data class PressMembership (
      * Whether this member manages the team.
      */
     var `manages`: kotlin.Boolean
+    , 
+    /**
+     * Whether the organization is closed, waiting for its purge day.
+     */
+    var `closing`: kotlin.Boolean
+    , 
+    /**
+     * After when the server purges it unless an owner takes the closing back.
+     */
+    var `purgeAfter`: kotlin.String?
     
 ){
     
@@ -33096,6 +33225,8 @@ public object FfiConverterTypePressMembership: FfiConverterRustBuffer<PressMembe
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -33104,7 +33235,9 @@ public object FfiConverterTypePressMembership: FfiConverterRustBuffer<PressMembe
             FfiConverterString.allocationSize(value.`name`) +
             FfiConverterString.allocationSize(value.`slug`) +
             FfiConverterString.allocationSize(value.`role`) +
-            FfiConverterBoolean.allocationSize(value.`manages`)
+            FfiConverterBoolean.allocationSize(value.`manages`) +
+            FfiConverterBoolean.allocationSize(value.`closing`) +
+            FfiConverterOptionalString.allocationSize(value.`purgeAfter`)
     )
 
     override fun write(value: PressMembership, buf: ByteBuffer) {
@@ -33113,6 +33246,8 @@ public object FfiConverterTypePressMembership: FfiConverterRustBuffer<PressMembe
             FfiConverterString.write(value.`slug`, buf)
             FfiConverterString.write(value.`role`, buf)
             FfiConverterBoolean.write(value.`manages`, buf)
+            FfiConverterBoolean.write(value.`closing`, buf)
+            FfiConverterOptionalString.write(value.`purgeAfter`, buf)
     }
 }
 
@@ -34383,6 +34518,69 @@ public object FfiConverterTypePressSuggestion: FfiConverterRustBuffer<PressSugge
             FfiConverterString.write(value.`payload`, buf)
             FfiConverterString.write(value.`source`, buf)
             FfiConverterOptionalString.write(value.`createdAt`, buf)
+    }
+}
+
+
+
+/**
+ * Someone on the active organization's team.
+ */
+data class PressTeamMember (
+    /**
+     * Their auth user id.
+     */
+    var `userId`: kotlin.String
+    , 
+    /**
+     * Their sign-in email.
+     */
+    var `email`: kotlin.String
+    , 
+    /**
+     * `owner`, `admin` or `member`.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * When they joined.
+     */
+    var `joinedAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePressTeamMember: FfiConverterRustBuffer<PressTeamMember> {
+    override fun read(buf: ByteBuffer): PressTeamMember {
+        return PressTeamMember(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PressTeamMember) = (
+            FfiConverterString.allocationSize(value.`userId`) +
+            FfiConverterString.allocationSize(value.`email`) +
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterOptionalString.allocationSize(value.`joinedAt`)
+    )
+
+    override fun write(value: PressTeamMember, buf: ByteBuffer) {
+            FfiConverterString.write(value.`userId`, buf)
+            FfiConverterString.write(value.`email`, buf)
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterOptionalString.write(value.`joinedAt`, buf)
     }
 }
 
@@ -43441,6 +43639,34 @@ public object FfiConverterSequenceTypeCareersChatLine: FfiConverterRustBuffer<Li
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeCareersChatLine.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCareersClaireSource: FfiConverterRustBuffer<List<CareersClaireSource>> {
+    override fun read(buf: ByteBuffer): List<CareersClaireSource> {
+        val len = buf.getInt()
+        return List<CareersClaireSource>(len) {
+            FfiConverterTypeCareersClaireSource.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CareersClaireSource>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCareersClaireSource.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CareersClaireSource>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCareersClaireSource.write(it, buf)
         }
     }
 }

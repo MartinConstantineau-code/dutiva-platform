@@ -126,6 +126,10 @@ import {
 import { snapKey, type StrategyRule } from "../../../src/data/types.ts";
 import { expectationPayload } from "../../../src/data/expectations.ts";
 import {
+  EXPECTATION_CALIBRATION_REPORT_VERSION,
+  expectationCalibrationReportEnvelope,
+} from "../../../src/data/expectationCalibration.ts";
+import {
   buildGuidanceConsensusDivergenceAtoms,
   type EvidenceAtom,
   isEvidenceAtomCommensurable,
@@ -3518,25 +3522,34 @@ export async function investAiHandler(req: Request, client?: SupabaseClient): Pr
         return await modelStatus(sb, me.id, consent, internal);
       case "calls": {
         if (!internal) return json({ error: "forbidden" }, 403);
-        const [{ data: calls, error: callsErr }, { data: scores, error: scoresErr }] =
-          await Promise.all([
-            sb
-              .from("invest_calls")
-              .select(
-                "id,symbol,asset_class,stance,reasons,entry,exit,size,placement,defaults_used,missing,mark::text,mark_as_of,sleeve,benchmark_symbol,benchmark_mark::text,issued_at",
-              )
-              .eq("user_id", me.id)
-              .is("superseded_at", null)
-              .order("issued_at", { ascending: false }),
-            sb
-              .from("invest_call_scores")
-              .select(
-                "call_id,horizon_months,symbol,asset_class,stance,reasons,sleeve,benchmark_symbol,symbol_return_pct::text,benchmark_return_pct::text,excess_vs_benchmark_pct::text,excess_vs_doing_nothing_pct::text,measured_at",
-              )
-              .eq("user_id", me.id)
-              .order("measured_at", { ascending: false })
-              .limit(500),
-          ]);
+        const [
+          { data: calls, error: callsErr },
+          { data: scores, error: scoresErr },
+          { data: calibrationRows, error: calibrationErr },
+        ] = await Promise.all([
+          sb
+            .from("invest_calls")
+            .select(
+              "id,symbol,asset_class,stance,reasons,entry,exit,size,placement,defaults_used,missing,mark::text,mark_as_of,sleeve,benchmark_symbol,benchmark_mark::text,issued_at",
+            )
+            .eq("user_id", me.id)
+            .is("superseded_at", null)
+            .order("issued_at", { ascending: false }),
+          sb
+            .from("invest_call_scores")
+            .select(
+              "call_id,horizon_months,symbol,asset_class,stance,reasons,sleeve,benchmark_symbol,symbol_return_pct::text,benchmark_return_pct::text,excess_vs_benchmark_pct::text,excess_vs_doing_nothing_pct::text,measured_at",
+            )
+            .eq("user_id", me.id)
+            .order("measured_at", { ascending: false })
+            .limit(500),
+          sb
+            .from("invest_expectation_calibration_reports")
+            .select("as_of,report_version,generated_at,report")
+            .eq("report_version", EXPECTATION_CALIBRATION_REPORT_VERSION)
+            .order("as_of", { ascending: false })
+            .limit(1),
+        ]);
         if (callsErr || scoresErr) return json({ error: "read_failed" }, 500);
         const themeState = await readIdeaThemes(sb, me.id);
         return json({
@@ -3545,6 +3558,10 @@ export async function investAiHandler(req: Request, client?: SupabaseClient): Pr
           scores: scores ?? [],
           ideaThemes: themeState.themes,
           ideaThemesCustomized: themeState.customized,
+          calibrationReport: expectationCalibrationReportEnvelope(
+            calibrationRows?.[0] ?? null,
+            calibrationErr !== null,
+          ),
         });
       }
       case "idea-themes": {
