@@ -1,7 +1,9 @@
 # `library-sweep`
 
 Library's internal ciphertext-object lifecycle edge function. This source is local-only: there is
-no Supabase project, deployed scheduler, Backblaze B2 bucket or production evidence yet.
+no Supabase project, deployed scheduler, Backblaze B2 bucket or production evidence yet. The
+`20261217090000_library_sweep_schedule.sql` migration installs the database-side pg_cron/pg_net
+caller for a future authorized deployment.
 
 The sweep is not a member endpoint. It requires the `x-library-sweep` secret before reading the
 request body or doing database/object work. Its Supabase configuration disables gateway member-JWT
@@ -21,7 +23,9 @@ Required secrets/environment:
 - `LIBRARY_S3_ACCESS_KEY_ID`
 - `LIBRARY_S3_SECRET_ACCESS_KEY`
 
-No real value belongs in the repository.
+No real value belongs in the repository. The database scheduler separately reads Vault secrets
+`library-sweep-url` and `library-sweep-secret`; missing or malformed values fail closed without an
+HTTP request.
 
 ## Request and answer
 
@@ -43,6 +47,6 @@ before object mutation. Chunks with signed-PUT evidence are not claimable until 
 
 ## Deliberate boundaries
 
-- This is a worker primitive, not proof of production scheduling, latency or B2 behavior.
+- This worker plus its database caller is not proof of deployed scheduling, latency or B2 behavior.
 - It processes bounded pages per invocation and relies on repeated scheduling.
 - It never receives plaintext metadata, a library key or a recovery code.

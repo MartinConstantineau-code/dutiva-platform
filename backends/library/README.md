@@ -6,8 +6,10 @@ Do not create or mutate production resources merely because this source is prese
 
 The local backend is ciphertext-only. `library-sync` handles device inventory, wrapped recovery
 envelopes, sync rows, export and erasure metadata; `library-storage` signs per-chunk object
-operations; `library-sweep` is the internal object-lifecycle worker primitive. The authoritative
-local end-to-end drill is:
+operations; `library-sweep` is the internal object-lifecycle worker primitive. Migration
+`20261217090000_library_sweep_schedule.sql` installs a private pg_cron/pg_net caller that posts to it
+every five minutes after the founder stores the deployed URL and shared secret in Vault. The
+authoritative local end-to-end drill is:
 
 ```sh
 bash tool/backend_checks_local.sh library-supabase
@@ -117,7 +119,7 @@ supabase secrets set --remote="$PROJECT_REF" \
 ```
 
 `LIBRARY_WEB_ORIGINS` is a CORS origin, so it deliberately has no `/app` path. Store
-`LIBRARY_SWEEP_SECRET` in the approved secret store for the future scheduler; it is not a member
+`LIBRARY_SWEEP_SECRET` in the approved secret store for the database scheduler; it is not a member
 credential. For local browser development, set `LIBRARY_WEB_ORIGINS` to the exact loopback origin
 and port (for example `http://localhost:5173`) in the local environment only. Loopback is not
 accepted by default and must never be added to the production value.
@@ -145,7 +147,24 @@ supabase migration list --remote="$PROJECT_REF" --workdir backends/library --out
 supabase functions list --remote="$PROJECT_REF" --workdir backends/library --output-format json
 ```
 
-### 5. Configure Auth redirect addresses
+### 5. Store scheduler configuration in Vault
+
+After the function deployment exists, use the Supabase Vault UI, or another approved secret path
+that does not retain secret-bearing SQL in editor history, to create exactly these two Vault
+secrets:
+
+- name `library-sweep-url`, value `https://<project-ref>.supabase.co/functions/v1/library-sweep`
+  (or the approved custom-domain equivalent with the same `/functions/v1/library-sweep` path);
+- name `library-sweep-secret`, the same generated `LIBRARY_SWEEP_SECRET` value configured as an
+  edge-function secret.
+
+Migration `20261217090000_library_sweep_schedule.sql` schedules `library-sweep` every five minutes
+when pg_cron and pg_net are available. Missing or malformed Vault values fail closed without a
+request. A queued pg_net request id is not execution evidence. Do not dump `net.http_request_queue`
+or response rows into evidence because request metadata can carry the shared secret; record only
+non-secret counts/statuses and the endpoint/object evidence.
+
+### 6. Configure Auth redirect addresses
 
 In the Supabase project's **Authentication → URL Configuration** page:
 
@@ -156,7 +175,7 @@ In the Supabase project's **Authentication → URL Configuration** page:
 
 This does not implement hosted sign-in in Library; it only prepares the required allow-list entry.
 
-### 6. Complete the production smoke before release
+### 7. Complete the production smoke before release
 
 After the authorized deployment, and before any member use, record synthetic-fixture evidence for:
 
@@ -166,12 +185,14 @@ After the authorized deployment, and before any member use, record synthetic-fix
   CORS preflight from `https://library.dutiva.ca`;
 - deployed edge-function behavior for auth refusal, quota refusal, exact retry, sync, export,
   erasure and object cleanup;
-- repeated production scheduling of `library-sweep` once its production scheduler is implemented;
+- repeated production scheduling of `library-sweep`: the active `cron.job` row exists, pg_net
+  responses show recent non-secret request status/count evidence, and endpoint/object cleanup
+  evidence proves actual execution;
 - provider storage/egress cost evidence sufficient for the allowance/plan decision.
 
 A successful local VersityGW drill is not a substitute for any of these checks.
 
-### 7. Finish legal/commercial review before launch
+### 8. Finish legal/commercial review before launch
 
 ADR-0028 requires legal review before launch covering what a provider of private encrypted storage
 must do in Canada, including mandatory reporting. That review must also consider the B2 versioning
@@ -183,6 +204,5 @@ measurements.
 
 The founder actions above do not authorize production migration, deployment, hosted AI, member-data
 access, object-provider substitution, paid-plan activation or client release. Hosted client sign-in,
-second-device transfer integration, recompaction overwrite semantics, production scheduler
-implementation, Auth-user deletion and erasure-receipt retention/purge remain separate engineering
-or founder-decision work.
+second-device transfer integration, recompaction overwrite semantics, Auth-user deletion and
+erasure-receipt retention/purge remain separate engineering or founder-decision work.

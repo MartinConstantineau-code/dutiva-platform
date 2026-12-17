@@ -99,13 +99,17 @@ re-provision over the erasure receipt while object cleanup is pending or after
 it finishes. This local slice does not delete the Supabase Auth user identity or
 purge the minimal erasure receipt.
 
-`library-sweep` is the local internal lifecycle worker primitive, not a member
-endpoint or deployed scheduler. It is secret-authenticated, prepares bounded
-expired-upload and 30-day Recently-deleted work, protects chunks still used by
-items or open uploads, refuses to let new upload batches depend on chunks
-already entering deletion, drains leased deletion rows through signed DELETEs,
-and finishes pending erasure receipts. Production scheduling/deployment remains
-open.
+`library-sweep` is the local internal lifecycle worker, not a member endpoint.
+It is secret-authenticated, prepares bounded expired-upload and 30-day
+Recently-deleted work, protects chunks still used by items or open uploads,
+refuses to let new upload batches depend on chunks already entering deletion,
+drains leased deletion rows through signed DELETEs, and finishes pending
+erasure receipts. Migration `20261217090000_library_sweep_schedule.sql`
+installs a private pg_cron/pg_net caller scheduled every five minutes when the
+extensions are available; it reads only Vault names `library-sweep-url` and
+`library-sweep-secret`, fails closed without a request when they are missing
+or malformed, and treats a queued request id only as queue evidence. Deployed
+scheduling and production execution evidence remain open.
 
 Loopback browser origins are never implicit production CORS origins; exact
 additional origins come from `LIBRARY_WEB_ORIGINS`. Chunks use the keyed

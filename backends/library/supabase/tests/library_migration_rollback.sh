@@ -36,8 +36,9 @@ fi
 table_missing=$(psql -X -qAt -d "$scratch" -c "select to_regclass('public.shelf_accounts') is null")
 sequence_missing=$(psql -X -qAt -d "$scratch" -c "select to_regclass('public.shelf_change_seq') is null")
 outbox_missing=$(psql -X -qAt -d "$scratch" -c "select to_regclass('public.shelf_object_deletions') is null")
-if [ "$table_missing" != "t" ] || [ "$sequence_missing" != "t" ] || [ "$outbox_missing" != "t" ]; then
-  echo "library migration rollback left partial changes: table_missing=$table_missing sequence_missing=$sequence_missing outbox_missing=$outbox_missing" >&2
+scheduler_missing=$(psql -X -qAt -d "$scratch" -c "select to_regprocedure('shelf_private.shelf_run_sweep()') is null")
+if [ "$table_missing" != "t" ] || [ "$sequence_missing" != "t" ] || [ "$outbox_missing" != "t" ] || [ "$scheduler_missing" != "t" ]; then
+  echo "library migration rollback left partial changes: table_missing=$table_missing sequence_missing=$sequence_missing outbox_missing=$outbox_missing scheduler_missing=$scheduler_missing" >&2
   exit 1
 fi
 
@@ -46,7 +47,8 @@ for migration in "$migrations"/*.sql; do
 done
 table_present=$(psql -X -qAt -d "$scratch" -c "select to_regclass('public.shelf_accounts') is not null")
 outbox_present=$(psql -X -qAt -d "$scratch" -c "select to_regclass('public.shelf_object_deletions') is not null")
-if [ "$table_present" != "t" ] || [ "$outbox_present" != "t" ]; then
+scheduler_present=$(psql -X -qAt -d "$scratch" -c "select to_regprocedure('shelf_private.shelf_run_sweep()') is not null")
+if [ "$table_present" != "t" ] || [ "$outbox_present" != "t" ] || [ "$scheduler_present" != "t" ]; then
   echo "library migration did not reapply after rollback" >&2
   exit 1
 fi
