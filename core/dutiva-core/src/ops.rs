@@ -4014,6 +4014,8 @@ pub(crate) mod testkit {
         pub helm_messages: Vec<Value>,
         /// A confirm that fails with this database code.
         pub helm_fail: Option<String>,
+        /// Whether the fake server is holding Helm's execution lease.
+        pub helm_in_progress: bool,
         /// The next account deletion's refusal.
         pub delete_account_refusal: Option<String>,
         /// Closing organizations and their purge time.
@@ -4618,6 +4620,9 @@ pub(crate) mod testkit {
                         return Err(CoreError::Rejected("not_pending".into()));
                     }
                     let confirm = kind == "confirm-proposal";
+                    if confirm && self.helm_in_progress {
+                        return Err(CoreError::Rejected("execution_in_progress".into()));
+                    }
                     let gated = matches!(tier, "viewer" | "consultant");
                     if gated && (confirm || p["member_id"].is_null()) {
                         let code = if confirm {

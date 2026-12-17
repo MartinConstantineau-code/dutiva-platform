@@ -1032,7 +1032,8 @@ delegate_product! {
     ///
     /// # Errors
     /// `Rejected` (`not_in_tier` for a viewer or a consultant, `not_pending`,
-    /// `not_found`, `bad_params`, `unknown_tool`, `not_a_commit`); `Offline`.
+    /// `not_found`, `bad_params`, `unknown_tool`, `not_a_commit`); `Server`
+    /// (`execution_in_progress` while its lease is still uncertain); `Offline`.
     pub fn ops_helm_confirm(&self, proposal_id: &str) -> Result<OpsHelmSettled>;
     /// Dismisses one of Helm's proposals (online, `dismiss-proposal`): a
     /// member's own, or an organization-wide one unless they are a viewer or

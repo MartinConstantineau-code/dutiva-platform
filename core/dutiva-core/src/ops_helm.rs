@@ -601,6 +601,16 @@ impl OpsCoreRef<'_> {
 
     // ------------------------------------------------- the server's Helm
 
+    /// `execution_in_progress` is a recoverable execution lease, not a
+    /// domain refusal. Keeping it out of `Rejected` leaves the proposal
+    /// truthfully retryable while the server converges on the first effect.
+    fn helm_execution_error(error: CoreError) -> CoreError {
+        match error {
+            CoreError::Rejected(code) if code == "execution_in_progress" => CoreError::Server(code),
+            other => other,
+        }
+    }
+
     /// One call to `ops-ai` for the active organization; its refusal is
     /// `Rejected` with the function's code.
     fn ops_ai(&self, body: Value) -> Result<Value> {
@@ -1372,7 +1382,8 @@ impl OpsCoreRef<'_> {
     ///
     /// # Errors
     /// `Rejected` (`not_in_tier` for a viewer or a consultant, `not_pending`,
-    /// `not_found`, `bad_params`, `unknown_tool`, `not_a_commit`); `Offline`.
+    /// `not_found`, `bad_params`, `unknown_tool`, `not_a_commit`); `Server`
+    /// (`execution_in_progress` while its lease is still uncertain); `Offline`.
     pub(crate) fn ops_helm_confirm(&self, proposal_id: &str) -> Result<OpsHelmSettled> {
         let id = uuid_of(proposal_id)?;
         let m = self.ops_active()?;
@@ -1383,7 +1394,9 @@ impl OpsCoreRef<'_> {
         self.ops_sync_now(&mut session)?;
         let body = json!({ "kind": "confirm-proposal", "proposal_id": id,
                            "org_id": m.organization_id });
-        let answer = self.ops_ai_answer(&body)?;
+        let answer = self
+            .ops_ai_answer(&body)
+            .map_err(Self::helm_execution_error)?;
         if answer.get("status").is_none()
             && let Some(code) = answer.get("error").and_then(Value::as_str)
         {
@@ -2198,6 +2211,51 @@ mod tests {
             refused(core.ops().ops_helm_draft_plan("Next quarter", None, "en")),
             "not_allowed"
         );
+    }
+
+    #[test]
+    fn an_execution_in_progress_confirm_stays_retryable() {
+        let fake = Fake::default();
+        let (core, org_id) = org(&fake);
+        let mine = fake.0.lock().unwrap().member(&org_id, USER).unwrap()["id"].clone();
+        let proposal = Uuid::new_v4().to_string();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("helm_proposals".into())
+            .or_default()
+            .insert(
+                proposal.clone(),
+                json!({"id": proposal, "organization_id": org_id, "member_id": mine,
+                       "tool_id": "tasks.create", "summary_en": "Create “Call Ada”",
+                       "summary_fr": "Créer « Call Ada »", "params": {"title": "Call Ada"},
+                       "status": "proposed", "origin": "chat",
+                       "created_at": "2026-11-23T10:00:00Z"}),
+            );
+        core.sync().unwrap();
+
+        fake.0.lock().unwrap().helm_in_progress = true;
+        assert!(
+            matches!(
+                core.ops().ops_helm_confirm(&proposal),
+                Err(CoreError::Server(state)) if state == "execution_in_progress"
+            ),
+            "a held execution lease is uncertainty, not a domain refusal"
+        );
+        assert!(
+            core.ops()
+                .ops_helm_inbox()
+                .unwrap()
+                .iter()
+                .any(|p| p.id == proposal),
+            "the proposal remains confirmable after the uncertain answer"
+        );
+
+        fake.0.lock().unwrap().helm_in_progress = false;
+        let done = core.ops().ops_helm_confirm(&proposal).unwrap();
+        assert_eq!(done.status, "executed");
+        assert_eq!(core.ops().ops_tasks().unwrap().len(), 1);
     }
 
     #[test]
