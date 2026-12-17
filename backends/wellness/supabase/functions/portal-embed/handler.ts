@@ -20,6 +20,7 @@ import {
   EMBED_TIMEOUT_MS,
   type Provider,
   providerHeaders,
+  providerHttpEndpoint,
   recordTelemetry,
   resolveProviders,
 } from '../_shared/providerChain.ts'
@@ -103,7 +104,9 @@ async function embedText(
         vector = out.vector
         inputTokens = out.inputTokens
       } else {
-        const res = await fetch(`${p.endpoint.replace(/\/$/, '')}/v1/embeddings`, {
+        const endpoint = providerHttpEndpoint(p)
+        if (!endpoint) throw new Error('provider_endpoint_invalid')
+        const res = await fetch(`${endpoint}/v1/embeddings`, {
           method: 'POST',
           headers: providerHeaders(p),
           redirect: 'error',

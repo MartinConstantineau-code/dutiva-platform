@@ -14,6 +14,7 @@ import {
   isPuter,
   MODEL_TIMEOUT_MS,
   providerHeaders,
+  providerHttpEndpoint,
   puterUsage,
   recordTelemetry,
   resolveProviders,
@@ -51,9 +52,11 @@ export async function ambientCall(
       ...(job.json ? { response_format: { type: 'json_object' } } : {}),
     }
     try {
-      const puter = isPuter(p.endpoint)
+      const endpoint = providerHttpEndpoint(p)
+      if (!endpoint) throw new Error('provider_endpoint_invalid')
+      const puter = isPuter(endpoint)
       const res = await fetch(
-        `${p.endpoint.replace(/\/$/, '')}${puter ? '/drivers/call' : '/v1/chat/completions'}`,
+        `${endpoint}${puter ? '/drivers/call' : '/v1/chat/completions'}`,
         {
           method: 'POST',
           headers: providerHeaders(p),

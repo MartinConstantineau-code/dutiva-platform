@@ -7,11 +7,11 @@ import {
 } from './providers.ts'
 import { readJsonResponseAtMost } from '../_shared/httpBody.ts'
 
-function provider(port: number): Provider {
+function provider(port: number, endpoint = `http://127.0.0.1:${port}`): Provider {
   return {
     id: 'provider-fixture',
     kind: 'openai',
-    endpoint: `http://127.0.0.1:${port}`,
+    endpoint,
     model: 'fixture',
     apiKeyEnv: null,
     secretKeyEnv: null,
@@ -59,6 +59,34 @@ async function withJsonResponse<T>(
     await server.shutdown()
   }
 }
+
+Deno.test('mira model refuses a credentialed provider endpoint before any upstream call', async () => {
+  let hits = 0
+  const server = Deno.serve({ hostname: '127.0.0.1', port: 0 }, () => {
+    hits += 1
+    return new Response(completionBody('contacted'), { headers: { 'content-type': 'application/json' } })
+  })
+  const port = server.addr.transport === 'tcp' ? server.addr.port : 0
+  const telemetry = telemetryDb()
+  try {
+    const result = await runModel(
+      telemetry.db as never,
+      'user-fixture',
+      'mira_chat',
+      [provider(port, `http://user@127.0.0.1:${port}`)],
+      [{ role: 'user', content: 'synthetic prompt' }],
+      [],
+    )
+    assertEquals(result, null)
+    assertEquals(hits, 0)
+    assertEquals(
+      (telemetry.rows.at(-1)?.detail as { err?: string } | undefined)?.err,
+      'provider_endpoint_invalid',
+    )
+  } finally {
+    await server.shutdown()
+  }
+})
 
 Deno.test('mira model accepts a completion exactly at the response ceiling', async () => {
   const base = completionBody('')

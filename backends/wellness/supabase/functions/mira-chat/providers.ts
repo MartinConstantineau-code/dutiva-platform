@@ -14,6 +14,7 @@ import {
   isPuter,
   MODEL_TIMEOUT_MS,
   providerHeaders,
+  providerHttpEndpoint,
   providerRoute,
   puterUsage,
   routingPrefs,
@@ -93,8 +94,10 @@ async function callBedrock(
 
 async function callModel(p: Provider, messages: ChatMessage[], tools: unknown[]): Promise<ModelReply> {
   if (p.kind === 'bedrock') return callBedrock(p, messages, tools, null)
-  if (isPuter(p.endpoint)) {
-    const res = await fetch(`${p.endpoint.replace(/\/$/, '')}/drivers/call`, {
+  const endpoint = providerHttpEndpoint(p)
+  if (!endpoint) throw new Error('provider_endpoint_invalid')
+  if (isPuter(endpoint)) {
+    const res = await fetch(`${endpoint}/drivers/call`, {
       method: 'POST',
       headers: providerHeaders(p),
       redirect: 'error',
@@ -134,7 +137,7 @@ async function callModel(p: Provider, messages: ChatMessage[], tools: unknown[])
       usage: puterUsage(body?.result?.usage),
     }
   }
-  const res = await fetch(`${p.endpoint.replace(/\/$/, '')}/v1/chat/completions`, {
+  const res = await fetch(`${endpoint}/v1/chat/completions`, {
     method: 'POST',
     headers: providerHeaders(p),
     redirect: 'error',
@@ -145,7 +148,7 @@ async function callModel(p: Provider, messages: ChatMessage[], tools: unknown[])
       messages,
       tools: tools.length ? tools : undefined,
       max_tokens: 450,
-      ...routingPrefs(p.endpoint),
+      ...routingPrefs(endpoint),
     }),
     signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
   })
@@ -184,20 +187,22 @@ async function callModelStream(
   tools: unknown[],
   onDelta: ((acc: ModelReply) => void) | null,
 ): Promise<ModelReply> {
+  if (p.kind === 'bedrock') return callBedrock(p, messages, tools, onDelta)
+  const endpoint = providerHttpEndpoint(p)
+  if (!endpoint) throw new Error('provider_endpoint_invalid')
   /* The driver wire is request/response — no SSE to forward. One call,
      one delta: the reply arrives whole rather than typing out. */
-  if (isPuter(p.endpoint)) {
+  if (isPuter(endpoint)) {
     const reply = await callModel(p, messages, tools)
     onDelta?.(reply)
     return reply
   }
-  if (p.kind === 'bedrock') return callBedrock(p, messages, tools, onDelta)
   // A stall timer, not a total deadline: the first token gets the full
   // model budget (prefill on a long prompt is slow), then every chunk
   // resets a shorter idle window. A healthy 450-token reply at ~4 tok/s
   // used to be killed at 90s mid-sentence.
   const stall = stallTimer(MODEL_TIMEOUT_MS, STREAM_IDLE_MS)
-  const res = await fetch(`${p.endpoint.replace(/\/$/, '')}/v1/chat/completions`, {
+  const res = await fetch(`${endpoint}/v1/chat/completions`, {
     method: 'POST',
     headers: providerHeaders(p),
     redirect: 'error',
@@ -210,7 +215,7 @@ async function callModelStream(
       // Ollama omits the usage chunk on streams unless asked — without
       // it telemetry loses prompt/completion counts for every call.
       stream_options: { include_usage: true },
-      ...routingPrefs(p.endpoint),
+      ...routingPrefs(endpoint),
     }),
     signal: stall.signal,
   })
@@ -404,7 +409,9 @@ async function embedAttempt(
     const creds = bedrockCredentials(p, env)
     return await bedrockEmbed(p, creds, text, inputType, AbortSignal.timeout(EMBED_TIMEOUT_MS))
   }
-  const res = await fetch(`${p.endpoint.replace(/\/$/, '')}/v1/embeddings`, {
+  const endpoint = providerHttpEndpoint(p)
+  if (!endpoint) throw new Error('provider_endpoint_invalid')
+  const res = await fetch(`${endpoint}/v1/embeddings`, {
     method: 'POST',
     headers: providerHeaders(p),
     redirect: 'error',
