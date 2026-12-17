@@ -43,7 +43,9 @@ export interface ExpectationCoverageRow {
     | "reverse_implied"
     | "deep_gap"
     | "bank_residual_income"
-    | "insurer_residual_income";
+    | "insurer_residual_income"
+    | "reit_distribution"
+    | "cyclical_normalized_earnings";
   modelVersion: string;
   snapshotCount: number;
   assessedCount: number;
@@ -90,7 +92,7 @@ const REPORT_LIMITATIONS = [
   "fx_adjusted_returns_missing_when_dated_fx_missing",
   "deep_gap_uses_uncalibrated_cash_flow_conversion",
   "shallow_gap_confidence_is_unscored",
-  "bank_and_insurer_models_have_no_gap_bucket",
+  "shape_models_have_no_gap_bucket",
 ] as const;
 
 const round = (n: number) => Number(n.toFixed(2));
@@ -289,6 +291,25 @@ export function buildExpectationCalibrationReport(args: {
         text(asRecord(snapshot.implied.insurerResidualIncome).modelVersion),
       assessed: (snapshot) =>
         asRecord(snapshot.implied.insurerResidualIncome).status === "supported",
+    }),
+    ...coverageRows({
+      model: "reit_distribution",
+      snapshots,
+      versionOf: (snapshot) =>
+        text(asRecord(snapshot.implied.reitDistribution).modelVersion),
+      assessed: (snapshot) =>
+        asRecord(snapshot.implied.reitDistribution).status === "supported",
+    }),
+    ...coverageRows({
+      model: "cyclical_normalized_earnings",
+      snapshots,
+      versionOf: (snapshot) =>
+        text(
+          asRecord(snapshot.implied.cyclicalNormalizedEarnings).modelVersion,
+        ),
+      assessed: (snapshot) =>
+        asRecord(snapshot.implied.cyclicalNormalizedEarnings).status ===
+          "supported",
     }),
   ];
 

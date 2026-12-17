@@ -31,6 +31,15 @@ export interface EarningsSurpriseInput {
   currency: string | null;
 }
 
+export type ExpectationsEstimatesSource =
+  | "yahoo_analysis"
+  | "yahoo_key_statistics"
+  | "yahoo_quote_summary"
+  | "yahoo_analysis_key_statistics"
+  | "yahoo_analysis_quote_summary"
+  | "yahoo_key_statistics_quote_summary"
+  | "yahoo_analysis_key_statistics_quote_summary";
+
 export interface EquityExpectations {
   forwardPE: number | null;
   trailingPE: number | null;
@@ -90,10 +99,7 @@ export interface EquityExpectations {
   quarterlyEarningsSurprises: EarningsSurpriseInput[] | null;
   expectationsInputVersion: "deep_inputs_v2";
   estimatesAsOf: string;
-  estimatesSource:
-    | "yahoo_analysis"
-    | "yahoo_key_statistics"
-    | "yahoo_analysis_key_statistics";
+  estimatesSource: ExpectationsEstimatesSource;
 }
 
 export interface ExpectationAssessment {
@@ -172,6 +178,46 @@ export interface InsurerImpliedAssessment {
   bookValuePerShare: number | null;
   bookValueCurrency: string | null;
   bookValueAsOf: string | null;
+  businessShape: BusinessShape;
+  missing: string[];
+  warnings: string[];
+}
+
+export type ReitImpliedStatus = "supported" | "unsupported" | "unknown";
+
+export interface ReitImpliedAssessment {
+  modelVersion: "reit_distribution_shadow_v1";
+  status: ReitImpliedStatus;
+  confidence: ReverseImpliedConfidence;
+  /** Perpetual distribution growth implied by the current distribution yield
+      under the constant-growth cost-of-equity approximation, percent. */
+  requiredDistributionGrowthPct: number | null;
+  requiredDistributionGrowthLowPct: number | null;
+  requiredDistributionGrowthHighPct: number | null;
+  costOfEquityPct: 8;
+  dividendYieldPct: number | null;
+  businessShape: BusinessShape;
+  missing: string[];
+  warnings: string[];
+}
+
+export type CyclicalImpliedStatus = "supported" | "unsupported" | "unknown";
+
+export interface CyclicalImpliedAssessment {
+  modelVersion: "cyclical_normalized_earnings_shadow_v1";
+  status: CyclicalImpliedStatus;
+  confidence: ReverseImpliedConfidence;
+  /** Perpetual normalized-earnings growth implied by market cap over the
+      average realized earnings in the visible cycle window, percent. */
+  requiredNormalizedEarningsGrowthPct: number | null;
+  requiredNormalizedEarningsGrowthLowPct: number | null;
+  requiredNormalizedEarningsGrowthHighPct: number | null;
+  costOfEquityPct: 9;
+  normalizedEarnings: number | null;
+  normalizedEarningsCurrency: string | null;
+  normalizedEarningsYearCount: number;
+  normalizedPriceToEarnings: number | null;
+  marketCap: number | null;
   businessShape: BusinessShape;
   missing: string[];
   warnings: string[];
@@ -453,6 +499,21 @@ export function parseYahooAnalysisHtml(html: string, now = new Date()): EquityEx
   return result ? expectationsFromQuoteSummary(result, now, "yahoo_analysis") : null;
 }
 
+/** Parse the cookie/crumb-backed Yahoo quote-summary endpoint JSON.
+    This is the same public quoteSummary payload embedded in Yahoo pages; using
+    it as a fallback keeps provenance explicit without guessing missing inputs. */
+export function parseYahooQuoteSummaryJson(
+  value: unknown,
+  now = new Date(),
+): EquityExpectations | null {
+  const summary = asRecord(value).quoteSummary;
+  const rows = asObjects(asRecord(summary).result);
+  const first = rows[0];
+  return first
+    ? expectationsFromQuoteSummary(first, now, "yahoo_quote_summary")
+    : null;
+}
+
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -491,8 +552,40 @@ export function parseYahooKeyStatisticsHtml(
   );
 }
 
-/** Merge two same-symbol Yahoo scrape fragments. Non-null analysis values win;
-    key statistics fill gaps rather than overwriting fresher estimate detail. */
+export function combinedExpectationsSource(
+  fragments: Array<EquityExpectations | null>,
+): ExpectationsEstimatesSource | null {
+  const sources = new Set(
+    fragments.filter(Boolean).map((fragment) => fragment!.estimatesSource),
+  );
+  const hasAnalysis = sources.has("yahoo_analysis") ||
+    sources.has("yahoo_analysis_key_statistics") ||
+    sources.has("yahoo_analysis_quote_summary") ||
+    sources.has("yahoo_analysis_key_statistics_quote_summary");
+  const hasKeyStatistics = sources.has("yahoo_key_statistics") ||
+    sources.has("yahoo_analysis_key_statistics") ||
+    sources.has("yahoo_key_statistics_quote_summary") ||
+    sources.has("yahoo_analysis_key_statistics_quote_summary");
+  const hasQuoteSummary = sources.has("yahoo_quote_summary") ||
+    sources.has("yahoo_analysis_quote_summary") ||
+    sources.has("yahoo_key_statistics_quote_summary") ||
+    sources.has("yahoo_analysis_key_statistics_quote_summary");
+  if (hasAnalysis && hasKeyStatistics && hasQuoteSummary) {
+    return "yahoo_analysis_key_statistics_quote_summary";
+  }
+  if (hasAnalysis && hasKeyStatistics) return "yahoo_analysis_key_statistics";
+  if (hasAnalysis && hasQuoteSummary) return "yahoo_analysis_quote_summary";
+  if (hasKeyStatistics && hasQuoteSummary) {
+    return "yahoo_key_statistics_quote_summary";
+  }
+  if (hasAnalysis) return "yahoo_analysis";
+  if (hasKeyStatistics) return "yahoo_key_statistics";
+  if (hasQuoteSummary) return "yahoo_quote_summary";
+  return null;
+}
+
+/** Merge two same-symbol Yahoo scrape fragments. Non-null primary values win;
+    secondary fragments fill gaps rather than overwriting fresher estimate detail. */
 export function mergeEquityExpectations(
   analysis: EquityExpectations | null,
   keyStatistics: EquityExpectations | null,
@@ -503,7 +596,8 @@ export function mergeEquityExpectations(
   for (const [key, value] of Object.entries(analysis)) {
     if (value !== null && value !== undefined) merged[key] = value;
   }
-  merged.estimatesSource = "yahoo_analysis_key_statistics";
+  merged.estimatesSource = combinedExpectationsSource([analysis, keyStatistics]) ??
+    keyStatistics.estimatesSource;
   return merged as unknown as EquityExpectations;
 }
 
@@ -976,6 +1070,266 @@ export function assessInsurerImplied(
   };
 }
 
+const REIT_BASE_COST_OF_EQUITY = 0.08 as const;
+const REIT_COST_OF_EQUITY_RANGE = [0.07, 0.08, 0.1] as const;
+const REIT_MIN_DISTRIBUTION_YIELD = 0.001 as const;
+const REIT_MAX_DISTRIBUTION_YIELD = 0.15 as const;
+const CYCLICAL_BASE_COST_OF_EQUITY = 0.09 as const;
+const CYCLICAL_COST_OF_EQUITY_RANGE = [0.08, 0.09, 0.11] as const;
+const CYCLICAL_MIN_HISTORY_YEARS = 4 as const;
+const CYCLICAL_MIN_NORMALIZED_PE = 2 as const;
+const CYCLICAL_MAX_NORMALIZED_PE = 100 as const;
+
+/**
+ * REIT-specific shadow assessment. Owner cash flow is the wrong model family
+ * because FFO/AFFO, payout policy, leverage, asset recycling and maintenance
+ * capital drive distribution capacity. This first shadow uses only the visible
+ * distribution yield: under a constant-growth cost-of-equity approximation,
+ * yield roughly equals r − g, so g = r − yield. It never treats distributions
+ * as FFO/AFFO, never produces fair value, a target, evidence, or a call input.
+ */
+export function assessReitImplied(
+  fundamentals: Record<string, unknown> | null | undefined,
+): ReitImpliedAssessment {
+  const quoteType = uppercaseValue(fundamentals?.quoteType);
+  const sector = stringValue(fundamentals?.sector);
+  const industry = stringValue(fundamentals?.industry);
+  const businessShape = classifyBusinessShape({ quoteType, sector, industry });
+  const dividendYieldPct = num(fundamentals?.dividendYield);
+  const missing: string[] = [];
+  const warnings = [
+    "distribution_is_not_ffo_or_affo",
+    "payout_ratio_unverified",
+    "leverage_and_asset_quality_unmodeled",
+    "perpetual_distribution_growth_proxy",
+  ];
+  if (businessShape === "unknown") {
+    missing.push("business_shape");
+    warnings.push("business_shape_unclassified");
+  }
+  const relevant = businessShape === "reit" || businessShape === "unknown";
+  if (relevant && dividendYieldPct === null) missing.push("dividend_yield");
+
+  const yieldRatio = dividendYieldPct === null ? null : dividendYieldPct / 100;
+  let status: ReitImpliedStatus = "unknown";
+  if (businessShape !== "unknown" && businessShape !== "reit") {
+    status = "unsupported";
+    warnings.push("not_reit_business_shape");
+  }
+  if (
+    yieldRatio !== null &&
+    (yieldRatio < REIT_MIN_DISTRIBUTION_YIELD ||
+      yieldRatio > REIT_MAX_DISTRIBUTION_YIELD)
+  ) {
+    status = "unsupported";
+    warnings.push("distribution_yield_out_of_range");
+  }
+
+  let required: number | null = null;
+  let low: number | null = null;
+  let high: number | null = null;
+  if (
+    businessShape === "reit" &&
+    yieldRatio !== null &&
+    yieldRatio >= REIT_MIN_DISTRIBUTION_YIELD &&
+    yieldRatio <= REIT_MAX_DISTRIBUTION_YIELD
+  ) {
+    required = REIT_BASE_COST_OF_EQUITY - yieldRatio;
+    const sensitivity = REIT_COST_OF_EQUITY_RANGE.map((costOfEquity) =>
+      costOfEquity - yieldRatio
+    );
+    low = Math.min(...sensitivity);
+    high = Math.max(...sensitivity);
+    status = "supported";
+  }
+
+  return {
+    modelVersion: "reit_distribution_shadow_v1",
+    status,
+    confidence: "low",
+    requiredDistributionGrowthPct: growthPct(required),
+    requiredDistributionGrowthLowPct: growthPct(low),
+    requiredDistributionGrowthHighPct: growthPct(high),
+    costOfEquityPct: 8,
+    dividendYieldPct,
+    businessShape,
+    missing,
+    warnings,
+  };
+}
+
+function cyclicalAnnualRows(
+  value: unknown,
+): { year: number; earnings: number; currency: string | null }[] {
+  if (!Array.isArray(value)) return [];
+  const byYear = new Map<
+    number,
+    { year: number; earnings: number; currency: string | null }
+  >();
+  for (const raw of value) {
+    if (!raw || typeof raw !== "object") continue;
+    const row = raw as Record<string, unknown>;
+    const year = num(row.year);
+    const earnings = num(row.earnings);
+    if (
+      year === null || !Number.isInteger(year) || year < 1900 || year > 2100
+    ) continue;
+    if (earnings === null) continue;
+    byYear.set(year, {
+      year,
+      earnings,
+      currency: currencyValue(row.currency),
+    });
+  }
+  return [...byYear.values()].sort((a, b) => b.year - a.year).slice(0, 6);
+}
+
+function requiredConstantGrowthRatio(
+  priceToEarnings: number,
+  costOfEquity: number,
+): number {
+  /* Constant-growth earnings capitalization: P/E = (1 + g) / (r − g), solved
+     for the perpetual normalized-earnings growth implied by the current
+     market-cap/normalized-earnings multiple. */
+  return (priceToEarnings * costOfEquity - 1) / (priceToEarnings + 1);
+}
+
+/**
+ * Deep-cyclical shadow assessment. A single year of cash flow is especially
+ * unstable for commodity and cyclical companies, so this uses average realized
+ * accounting earnings over the visible multi-year window as a rough normalized
+ * earnings base. It does not prove that the window spans a full cycle, does not
+ * normalize commodity prices or share count, and never produces fair value, a
+ * target, evidence, or a call input.
+ */
+export function assessCyclicalImplied(
+  fundamentals: Record<string, unknown> | null | undefined,
+): CyclicalImpliedAssessment {
+  const quoteType = uppercaseValue(fundamentals?.quoteType);
+  const sector = stringValue(fundamentals?.sector);
+  const industry = stringValue(fundamentals?.industry);
+  const businessShape = classifyBusinessShape({ quoteType, sector, industry });
+  const marketCap = positive(fundamentals?.marketCap);
+  const quoteCurrency = currencyValue(fundamentals?.currency) ??
+    currencyValue(fundamentals?.quoteCurrency);
+  const financialCurrency = currencyValue(fundamentals?.financialCurrency);
+  const rows = cyclicalAnnualRows(fundamentals?.annualFinancials);
+  const currencies = new Set(
+    rows.map((row) => row.currency ?? financialCurrency).filter(Boolean),
+  );
+  const normalizedEarningsCurrency = currencies.size === 1
+    ? [...currencies][0] ?? null
+    : financialCurrency && currencies.size === 0
+    ? financialCurrency
+    : null;
+  const missing: string[] = [];
+  const warnings = [
+    "normalization_window_not_verified_full_cycle",
+    "commodity_price_cycle_unmodeled",
+    "share_count_change_unmodeled",
+    "normalized_accounting_earnings_not_cash_flow",
+  ];
+  if (businessShape === "unknown") {
+    missing.push("business_shape");
+    warnings.push("business_shape_unclassified");
+  }
+  const relevant = businessShape === "deep_cyclical" ||
+    businessShape === "unknown";
+  if (relevant && marketCap === null) missing.push("market_cap");
+  if (relevant && rows.length < CYCLICAL_MIN_HISTORY_YEARS) {
+    missing.push("normalized_earnings_history");
+  }
+  if (
+    relevant && rows.length >= CYCLICAL_MIN_HISTORY_YEARS &&
+    normalizedEarningsCurrency === null
+  ) {
+    missing.push("normalized_earnings_currency");
+  }
+  if (relevant && !quoteCurrency) missing.push("quote_currency");
+  if (rows.some((row) => row.earnings < 0)) {
+    warnings.push("negative_cycle_earnings_present");
+  }
+  if (currencies.size > 1) warnings.push("mixed_earnings_currencies");
+
+  let status: CyclicalImpliedStatus = "unknown";
+  if (businessShape !== "unknown" && businessShape !== "deep_cyclical") {
+    status = "unsupported";
+    warnings.push("not_deep_cyclical_business_shape");
+  }
+
+  const normalizedEarnings = rows.length >= CYCLICAL_MIN_HISTORY_YEARS
+    ? rows.reduce((sum, row) => sum + row.earnings, 0) / rows.length
+    : null;
+  if (normalizedEarnings !== null && normalizedEarnings <= 0) {
+    status = "unsupported";
+    warnings.push("nonpositive_normalized_earnings");
+  }
+
+  const currenciesMatch = Boolean(
+    quoteCurrency && normalizedEarningsCurrency &&
+      quoteCurrency === normalizedEarningsCurrency,
+  );
+  if (
+    relevant && quoteCurrency && normalizedEarningsCurrency && !currenciesMatch
+  ) {
+    warnings.push("currency_mismatch");
+  }
+
+  const normalizedPriceToEarnings =
+    marketCap !== null && normalizedEarnings !== null && normalizedEarnings > 0
+      ? round(marketCap / normalizedEarnings, 2)
+      : null;
+  if (
+    normalizedPriceToEarnings !== null &&
+    (normalizedPriceToEarnings < CYCLICAL_MIN_NORMALIZED_PE ||
+      normalizedPriceToEarnings > CYCLICAL_MAX_NORMALIZED_PE)
+  ) {
+    status = "unsupported";
+    warnings.push("normalized_price_to_earnings_out_of_range");
+  }
+
+  let required: number | null = null;
+  let low: number | null = null;
+  let high: number | null = null;
+  if (
+    businessShape === "deep_cyclical" &&
+    normalizedPriceToEarnings !== null &&
+    normalizedPriceToEarnings >= CYCLICAL_MIN_NORMALIZED_PE &&
+    normalizedPriceToEarnings <= CYCLICAL_MAX_NORMALIZED_PE &&
+    currenciesMatch &&
+    status !== "unsupported"
+  ) {
+    required = requiredConstantGrowthRatio(
+      normalizedPriceToEarnings,
+      CYCLICAL_BASE_COST_OF_EQUITY,
+    );
+    const sensitivity = CYCLICAL_COST_OF_EQUITY_RANGE.map((costOfEquity) =>
+      requiredConstantGrowthRatio(normalizedPriceToEarnings, costOfEquity)
+    );
+    low = Math.min(...sensitivity);
+    high = Math.max(...sensitivity);
+    status = "supported";
+  }
+
+  return {
+    modelVersion: "cyclical_normalized_earnings_shadow_v1",
+    status,
+    confidence: "low",
+    requiredNormalizedEarningsGrowthPct: growthPct(required),
+    requiredNormalizedEarningsGrowthLowPct: growthPct(low),
+    requiredNormalizedEarningsGrowthHighPct: growthPct(high),
+    costOfEquityPct: 9,
+    normalizedEarnings,
+    normalizedEarningsCurrency,
+    normalizedEarningsYearCount: rows.length,
+    normalizedPriceToEarnings,
+    marketCap,
+    businessShape,
+    missing,
+    warnings,
+  };
+}
+
 /** Expectation level is valuation pressure alone; evidence is assessed separately. */
 export function expectationLevel(forwardPE: number | null): ExpectationLevel {
   if (forwardPE === null || forwardPE <= 0) return "unknown";
@@ -1072,6 +1426,8 @@ export function expectationPayload(
   const implied = assessReverseImplied(fundamentals);
   const bankImplied = assessBankImplied(fundamentals);
   const insurerImplied = assessInsurerImplied(fundamentals);
+  const reitImplied = assessReitImplied(fundamentals);
+  const cyclicalImplied = assessCyclicalImplied(fundamentals);
   const deepGap = assessDeepGap(fundamentals, implied);
   const evidenceAtoms = evidenceSourceId?.trim()
     ? buildExpectationEvidenceAtoms(
@@ -1099,8 +1455,20 @@ export function expectationPayload(
     insurerImplied.requiredReturnOnEquityHighPct !== null
       ? `${insurerImplied.requiredReturnOnEquityLowPct}%–${insurerImplied.requiredReturnOnEquityHighPct}%`
       : null;
+  const reitRange =
+    reitImplied.requiredDistributionGrowthLowPct !== null &&
+    reitImplied.requiredDistributionGrowthHighPct !== null
+      ? `${reitImplied.requiredDistributionGrowthLowPct}%–${reitImplied.requiredDistributionGrowthHighPct}%`
+      : null;
+  const cyclicalRange =
+    cyclicalImplied.requiredNormalizedEarningsGrowthLowPct !== null &&
+    cyclicalImplied.requiredNormalizedEarningsGrowthHighPct !== null
+      ? `${cyclicalImplied.requiredNormalizedEarningsGrowthLowPct}%–${cyclicalImplied.requiredNormalizedEarningsGrowthHighPct}%`
+      : null;
   const showBankImplied = bankImplied.businessShape === "bank";
   const showInsurerImplied = insurerImplied.businessShape === "insurer";
+  const showReitImplied = reitImplied.businessShape === "reit";
+  const showCyclicalImplied = cyclicalImplied.businessShape === "deep_cyclical";
   const showDeepGap = implied.businessShape === "operating_company";
   return {
     expectationLevel: a.expectationLevel,
@@ -1216,6 +1584,50 @@ export function expectationPayload(
     insurerBookValuePerShare: showInsurerImplied ? insurerImplied.bookValuePerShare : null,
     insurerBookValueCurrency: showInsurerImplied ? insurerImplied.bookValueCurrency : null,
     insurerBookValueAsOf: showInsurerImplied ? insurerImplied.bookValueAsOf : null,
+    reitImpliedModelVersion: showReitImplied ? reitImplied.modelVersion : null,
+    reitImpliedStatus: showReitImplied ? reitImplied.status : null,
+    reitImpliedConfidence: showReitImplied ? reitImplied.confidence : null,
+    reitRequiredDistributionGrowthPct:
+      showReitImplied && reitImplied.status === "supported"
+        ? reitImplied.requiredDistributionGrowthPct
+        : null,
+    reitRequiredDistributionGrowthRange:
+      showReitImplied && reitImplied.status === "supported" ? reitRange : null,
+    reitRequiredDistributionGrowthLowPct:
+      showReitImplied && reitImplied.status === "supported"
+        ? reitImplied.requiredDistributionGrowthLowPct
+        : null,
+    reitRequiredDistributionGrowthHighPct:
+      showReitImplied && reitImplied.status === "supported"
+        ? reitImplied.requiredDistributionGrowthHighPct
+        : null,
+    reitCostOfEquityPct: showReitImplied ? reitImplied.costOfEquityPct : null,
+    reitDividendYieldPct: showReitImplied ? reitImplied.dividendYieldPct : null,
+    cyclicalImpliedModelVersion: showCyclicalImplied ? cyclicalImplied.modelVersion : null,
+    cyclicalImpliedStatus: showCyclicalImplied ? cyclicalImplied.status : null,
+    cyclicalImpliedConfidence: showCyclicalImplied ? cyclicalImplied.confidence : null,
+    cyclicalRequiredNormalizedEarningsGrowthPct:
+      showCyclicalImplied && cyclicalImplied.status === "supported"
+        ? cyclicalImplied.requiredNormalizedEarningsGrowthPct
+        : null,
+    cyclicalRequiredNormalizedEarningsGrowthRange:
+      showCyclicalImplied && cyclicalImplied.status === "supported" ? cyclicalRange : null,
+    cyclicalRequiredNormalizedEarningsGrowthLowPct:
+      showCyclicalImplied && cyclicalImplied.status === "supported"
+        ? cyclicalImplied.requiredNormalizedEarningsGrowthLowPct
+        : null,
+    cyclicalRequiredNormalizedEarningsGrowthHighPct:
+      showCyclicalImplied && cyclicalImplied.status === "supported"
+        ? cyclicalImplied.requiredNormalizedEarningsGrowthHighPct
+        : null,
+    cyclicalCostOfEquityPct: showCyclicalImplied ? cyclicalImplied.costOfEquityPct : null,
+    cyclicalNormalizedEarnings: showCyclicalImplied ? cyclicalImplied.normalizedEarnings : null,
+    cyclicalNormalizedEarningsCurrency:
+      showCyclicalImplied ? cyclicalImplied.normalizedEarningsCurrency : null,
+    cyclicalNormalizedEarningsYearCount:
+      showCyclicalImplied ? cyclicalImplied.normalizedEarningsYearCount : null,
+    cyclicalNormalizedPriceToEarnings:
+      showCyclicalImplied ? cyclicalImplied.normalizedPriceToEarnings : null,
     evidenceAtomsVersion: EVIDENCE_ATOMS_VERSION,
     evidenceAtomCount: evidenceAtoms.length,
     commensurateEvidenceAtomCount: evidenceAtoms.filter(isEvidenceAtomCommensurable).length,

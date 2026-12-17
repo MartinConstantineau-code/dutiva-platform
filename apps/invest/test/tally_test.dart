@@ -347,6 +347,90 @@ void main() {
     expect(find.textContaining('insurerPriceToBook'), findsNothing);
   });
 
+  testWidgets('a REIT idea renders the distribution shadow inputs', (tester) async {
+    final payload = jsonEncode({
+      'case': 'Retail occupancy supports the research case.',
+      'proveWrong': 'Financing costs rise faster than rent.',
+      'impliedBusinessShape': 'reit',
+      'impliedStatus': 'unsupported',
+      'impliedConfidence': 'low',
+      'reitImpliedStatus': 'supported',
+      'reitImpliedConfidence': 'low',
+      'reitRequiredDistributionGrowthPct': 3,
+      'reitRequiredDistributionGrowthLowPct': 2,
+      'reitRequiredDistributionGrowthHighPct': 5,
+      'reitCostOfEquityPct': 8,
+      'reitDividendYieldPct': 5,
+      'sources': const [],
+    });
+    final core = FakeCore()
+      ..inbox.add(
+        TallySuggestion(
+          id: 'idea-reit-expectations',
+          kind: 'idea',
+          title: 'REI-UN.TO: Canadian REIT research',
+          payload: payload,
+          createdAt: '2026-12-01T00:00:00Z',
+        ),
+      );
+    await pumpApp(tester, core: core);
+    await openTally(tester);
+    await tap(tester, find.byKey(const ValueKey('tally-inbox')));
+    expect(find.text(InvestExpectations.reitImplied.en), findsOneWidget);
+    expect(find.text('Status: Model supported'), findsOneWidget);
+    expect(find.text('Required distribution growth: 3%'), findsOneWidget);
+    expect(find.text('Sensitivity range: 2%–5%'), findsOneWidget);
+    expect(find.text('Assumptions: 8% cost of equity · perpetual constant growth'), findsOneWidget);
+    expect(find.text('Distribution yield: 5%'), findsOneWidget);
+    expect(find.textContaining('reitDividendYieldPct'), findsNothing);
+  });
+
+  testWidgets('a cyclical idea renders the normalized-earnings shadow inputs', (tester) async {
+    final payload = jsonEncode({
+      'case': 'Normalized earnings power supports the research case.',
+      'proveWrong': 'The visible window proves to be cyclically inflated.',
+      'impliedBusinessShape': 'deep_cyclical',
+      'impliedStatus': 'unsupported',
+      'impliedConfidence': 'low',
+      'cyclicalImpliedStatus': 'supported',
+      'cyclicalImpliedConfidence': 'low',
+      'cyclicalRequiredNormalizedEarningsGrowthPct': 3.3,
+      'cyclicalRequiredNormalizedEarningsGrowthLowPct': 2.4,
+      'cyclicalRequiredNormalizedEarningsGrowthHighPct': 5.2,
+      'cyclicalCostOfEquityPct': 9,
+      'cyclicalNormalizedEarnings': 1100000000,
+      'cyclicalNormalizedEarningsCurrency': 'CAD',
+      'cyclicalNormalizedEarningsYearCount': 4,
+      'cyclicalNormalizedPriceToEarnings': 18.18,
+      'sources': const [],
+    });
+    final core = FakeCore()
+      ..inbox.add(
+        TallySuggestion(
+          id: 'idea-cyclical-expectations',
+          kind: 'idea',
+          title: 'CNQ.TO: cyclical research',
+          payload: payload,
+          createdAt: '2026-12-01T00:00:00Z',
+        ),
+      );
+    await pumpApp(tester, core: core);
+    await openTally(tester);
+    await tap(tester, find.byKey(const ValueKey('tally-inbox')));
+    expect(find.text(InvestExpectations.cyclicalImplied.en), findsOneWidget);
+    expect(find.text('Status: Model supported'), findsOneWidget);
+    expect(find.text('Required normalized-earnings growth: 3.3%'), findsOneWidget);
+    expect(find.text('Sensitivity range: 2.4%–5.2%'), findsOneWidget);
+    expect(find.text('Assumptions: 9% cost of equity · perpetual constant growth'), findsOneWidget);
+    expect(
+      find.text('Normalized earnings: ${formatMoney('1100000000', 'CAD', french: false)}'),
+      findsOneWidget,
+    );
+    expect(find.text('Normalized price/earnings ratio: 18.18'), findsOneWidget);
+    expect(find.text('Years of visible earnings: 4'), findsOneWidget);
+    expect(find.textContaining('cyclicalNormalizedEarnings'), findsNothing);
+  });
+
   testWidgets('an unassessed deep gap fails closed without false precision', (tester) async {
     final payload = jsonEncode({
       'case': 'The operating case needs more cash-flow evidence.',
@@ -423,6 +507,23 @@ void main() {
       'insurerBookValueCurrency': 'CAD',
       'insurerCurrentReturnOnEquityPct': 13,
       'insurerBookValueAsOf': '2026-09-30',
+      'reitImpliedStatus': 'supported',
+      'reitImpliedConfidence': 'low',
+      'reitRequiredDistributionGrowthPct': 3,
+      'reitRequiredDistributionGrowthLowPct': 2,
+      'reitRequiredDistributionGrowthHighPct': 5,
+      'reitCostOfEquityPct': 8,
+      'reitDividendYieldPct': 5,
+      'cyclicalImpliedStatus': 'supported',
+      'cyclicalImpliedConfidence': 'low',
+      'cyclicalRequiredNormalizedEarningsGrowthPct': 3.3,
+      'cyclicalRequiredNormalizedEarningsGrowthLowPct': 2.4,
+      'cyclicalRequiredNormalizedEarningsGrowthHighPct': 5.2,
+      'cyclicalCostOfEquityPct': 9,
+      'cyclicalNormalizedEarnings': 1100000000,
+      'cyclicalNormalizedEarningsCurrency': 'CAD',
+      'cyclicalNormalizedEarningsYearCount': 4,
+      'cyclicalNormalizedPriceToEarnings': 18.18,
       'deepGapStatus': 'assessed',
       'deepGapConfidence': 'low',
       'deepExpectationGap': 'balanced',
@@ -475,6 +576,8 @@ void main() {
     expect(find.text(InvestExpectations.evidenceInputs.fr), findsOneWidget);
     expect(find.text(InvestExpectations.bankImplied.fr), findsOneWidget);
     expect(find.text(InvestExpectations.insurerImplied.fr), findsOneWidget);
+    expect(find.text(InvestExpectations.reitImplied.fr), findsOneWidget);
+    expect(find.text(InvestExpectations.cyclicalImplied.fr), findsOneWidget);
     expect(find.text(InvestExpectations.deepGap.fr), findsOneWidget);
     expect(
       find.text('Niveau central des données: ${formatPct('14', french: true)}'),
@@ -512,7 +615,25 @@ void main() {
       find.textContaining('les marges et la conversion en trésorerie de base restent stables'),
       findsOneWidget,
     );
-    expect(find.text('Statut: Modèle adapté'), findsNWidgets(2));
+    expect(find.text('Statut: Modèle adapté'), findsNWidgets(4));
+    expect(
+      find.text('Croissance exigée des distributions : ${formatPct('3', french: true)}'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Rendement des distributions : ${formatPct('5', french: true)}'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Croissance exigée des bénéfices normalisés : ${formatPct('3.3', french: true)}'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Bénéfices normalisés : ${formatMoney('1100000000', 'CAD', french: true)}'),
+      findsOneWidget,
+    );
+    expect(find.text('Ratio cours/bénéfices normalisés : 18,18'), findsOneWidget);
+    expect(find.text('Années de bénéfices visibles : 4'), findsOneWidget);
     expect(find.textContaining('Rendement des capitaux propres exigé'), findsWidgets);
     expect(find.textContaining('15,5'), findsWidgets);
     expect(find.text('Cours/valeur comptable: 2,01'), findsOneWidget);

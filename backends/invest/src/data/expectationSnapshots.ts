@@ -7,8 +7,10 @@
  */
 import {
   assessBankImplied,
+  assessCyclicalImplied,
   assessExpectations,
   assessInsurerImplied,
+  assessReitImplied,
   assessReverseImplied,
   type EquityExpectations,
 } from "./expectations.ts";
@@ -153,6 +155,8 @@ export function expectationSnapshotRow(args: {
   const implied = assessReverseImplied(fundamentals);
   const bankImplied = assessBankImplied(fundamentals);
   const insurerImplied = assessInsurerImplied(fundamentals);
+  const reitImplied = assessReitImplied(fundamentals);
+  const cyclicalImplied = assessCyclicalImplied(fundamentals);
   const deepGap = assessDeepGap(fundamentals, implied);
   const sourceId = `expectations:${symbol}`;
   const atoms = buildExpectationEvidenceAtoms(
@@ -175,6 +179,8 @@ export function expectationSnapshotRow(args: {
       ...(jsonCopy(implied) as unknown as Record<string, unknown>),
       bankResidualIncome: jsonCopy(bankImplied),
       insurerResidualIncome: jsonCopy(insurerImplied),
+      reitDistribution: jsonCopy(reitImplied),
+      cyclicalNormalizedEarnings: jsonCopy(cyclicalImplied),
     },
     evidence: {
       version: EVIDENCE_ATOMS_VERSION,

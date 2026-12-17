@@ -88,6 +88,56 @@ abstract final class InvestExpectations {
   ); // [FR self-authored]
   static const statusSupported = Msg('Model supported', 'Modèle adapté'); // [FR self-authored]
 
+  static const reitImplied = Msg(
+    'REIT price-implied requirement',
+    'Exigence implicite du cours pour une FPI',
+  ); // [FR self-authored]
+  static const reitImpliedHint = Msg(
+    'A rough translation of distribution yield into required perpetual distribution growth — not FFO/AFFO evidence, payout safety, fair value, or a target.',
+    'Une traduction approximative du rendement des distributions en croissance perpétuelle exigée — ni données sur les FFO/AFFO, ni sécurité du versement, ni juste valeur, ni cible.',
+  ); // [FR self-authored]
+  static const requiredDistributionGrowth = Msg(
+    'Required distribution growth: {value}',
+    'Croissance exigée des distributions : {value}',
+  ); // [FR self-authored]
+  static const distributionYield = Msg(
+    'Distribution yield: {value}',
+    'Rendement des distributions : {value}',
+  ); // [FR self-authored]
+  static const reitAssumptions = Msg(
+    'Assumptions: {cost} cost of equity · perpetual constant growth',
+    'Hypothèses : coût des capitaux propres {cost} · croissance constante perpétuelle',
+  ); // [FR self-authored]
+
+  static const cyclicalImplied = Msg(
+    'Cyclical price-implied requirement',
+    'Exigence implicite du cours pour une cyclique',
+  ); // [FR self-authored]
+  static const cyclicalImpliedHint = Msg(
+    'A rough translation of market value over normalized multi-year accounting earnings into required perpetual normalized-earnings growth — not cash-flow evidence, proof of a full cycle, fair value, or a target.',
+    'Une traduction approximative de la valeur boursière par rapport aux bénéfices comptables normalisés sur plusieurs années en croissance perpétuelle exigée des bénéfices normalisés — ni données sur les flux de trésorerie, ni preuve d’un cycle complet, ni juste valeur, ni cible.',
+  ); // [FR self-authored]
+  static const requiredNormalizedEarningsGrowth = Msg(
+    'Required normalized-earnings growth: {value}',
+    'Croissance exigée des bénéfices normalisés : {value}',
+  ); // [FR self-authored]
+  static const normalizedEarnings = Msg(
+    'Normalized earnings: {value}',
+    'Bénéfices normalisés : {value}',
+  ); // [FR self-authored]
+  static const normalizedPriceToEarnings = Msg(
+    'Normalized price/earnings ratio: {value}',
+    'Ratio cours/bénéfices normalisés : {value}',
+  ); // [FR self-authored]
+  static const normalizedEarningsYears = Msg(
+    'Years of visible earnings: {n}',
+    'Années de bénéfices visibles : {n}',
+  ); // [FR self-authored]
+  static const cyclicalAssumptions = Msg(
+    'Assumptions: {cost} cost of equity · perpetual constant growth',
+    'Hypothèses : coût des capitaux propres {cost} · croissance constante perpétuelle',
+  ); // [FR self-authored]
+
   static const deepGap = Msg(
     'Deep expectation gap',
     'Écart d’attentes approfondi',
@@ -272,6 +322,18 @@ Msg investDeepGapStatusLabel(String code) => switch (code) {
 };
 
 Msg investInsurerImpliedStatusLabel(String code) => switch (code) {
+  'supported' => InvestExpectations.statusSupported,
+  'unsupported' => InvestExpectations.statusUnsupported,
+  _ => InvestExpectations.statusUnknown,
+};
+
+Msg investReitImpliedStatusLabel(String code) => switch (code) {
+  'supported' => InvestExpectations.statusSupported,
+  'unsupported' => InvestExpectations.statusUnsupported,
+  _ => InvestExpectations.statusUnknown,
+};
+
+Msg investCyclicalImpliedStatusLabel(String code) => switch (code) {
   'supported' => InvestExpectations.statusSupported,
   'unsupported' => InvestExpectations.statusUnsupported,
   _ => InvestExpectations.statusUnknown,

@@ -110,7 +110,7 @@ Deno.test("unknown equity expectations are named as missing data", () => {
   assertEquals(c.missing.includes("estimates"), true);
 });
 
-Deno.test("bank, insurer and deep shadow artifacts never change the shallow call gate", () => {
+Deno.test("shape and deep shadow artifacts never change the shallow call gate", () => {
   const fundamentals = {
     forwardPE: 18,
     nextYearEpsGrowthPct: 18,
@@ -136,6 +136,16 @@ Deno.test("bank, insurer and deep shadow artifacts never change the shallow call
             modelVersion: "insurer_residual_income_shadow_v1",
             status: "supported",
             requiredReturnOnEquityPct: 14,
+          },
+          reitDistributionShadow: {
+            modelVersion: "reit_distribution_shadow_v1",
+            status: "supported",
+            requiredDistributionGrowthPct: 3,
+          },
+          cyclicalNormalizedEarningsShadow: {
+            modelVersion: "cyclical_normalized_earnings_shadow_v1",
+            status: "supported",
+            requiredNormalizedEarningsGrowthPct: 3.3,
           },
           deepGapShadow: {
             modelVersion: "deep_gap_shadow_v1",

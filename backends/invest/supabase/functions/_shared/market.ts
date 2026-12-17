@@ -5,11 +5,13 @@
 import { fromScaled, SCALE, toScaled } from "../../../src/data/fx.ts";
 import {
   classifyBusinessShape,
+  combinedExpectationsSource,
   type EquityExpectations,
   mergeEquityExpectations,
   parseYahooAnalysisHtml,
   parseYahooBusinessProfileJson,
   parseYahooKeyStatisticsHtml,
+  parseYahooQuoteSummaryJson,
 } from "../../../src/data/expectations.ts";
 import type { AssetClass } from "../../../src/data/types.ts";
 
@@ -250,11 +252,11 @@ async function yahooSession(): Promise<YahooSession | null> {
   return session;
 }
 
-async function fetchYahooBusinessProfile(symbol: string) {
+async function fetchYahooQuoteSummary(symbol: string) {
   try {
     const session = await yahooSession();
     if (!session) return null;
-    const modules = encodeURIComponent("assetProfile,price");
+    const modules = encodeURIComponent("assetProfile,price,summaryDetail,financialData,defaultKeyStatistics,earnings,earningsTrend");
     const crumb = encodeURIComponent(session.crumb);
     const url = `https://query2.finance.yahoo.com/v10/finance/quoteSummary/${encodeURIComponent(symbol)}?modules=${modules}&crumb=${crumb}`;
     const res = await fetch(url, {
@@ -262,7 +264,7 @@ async function fetchYahooBusinessProfile(symbol: string) {
       signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) return null;
-    return parseYahooBusinessProfileJson(await res.json());
+    return await res.json();
   } catch {
     return null;
   }
@@ -278,15 +280,19 @@ async function fetchYahooHtml(symbol: string, page: "analysis" | "key-statistics
 }
 
 /** Best-effort public estimate scrape for equities; null means unknown, never zero.
-    Bank and insurer book-value inputs come only from the separate key-statistics
-    page, so that page is fetched for those shapes or otherwise incomplete scrapes. */
+    The public analysis page wins when it supplies a value, the key-statistics
+    page fills gaps, and the same cookie/crumb quoteSummary payload used for
+    asset identity fills fields Yahoo omits from those pages. Provenance records
+    every contributing source. */
 export async function fetchEquityExpectations(symbol: string): Promise<EquityExpectations | null> {
   try {
-    const [analysisHtml, profile] = await Promise.all([
+    const [analysisHtml, quoteSummaryJson] = await Promise.all([
       fetchYahooHtml(symbol, "analysis").catch(() => null),
-      fetchYahooBusinessProfile(symbol),
+      fetchYahooQuoteSummary(symbol),
     ]);
     const analysis = analysisHtml ? parseYahooAnalysisHtml(analysisHtml) : null;
+    const quoteSummary = quoteSummaryJson ? parseYahooQuoteSummaryJson(quoteSummaryJson) : null;
+    const profile = quoteSummaryJson ? parseYahooBusinessProfileJson(quoteSummaryJson) : null;
     const preliminaryShape = classifyBusinessShape({
       quoteType: analysis?.quoteType ?? profile?.quoteType ?? null,
       sector: profile?.sector ?? null,
@@ -294,13 +300,17 @@ export async function fetchEquityExpectations(symbol: string): Promise<EquityExp
     });
     let keyStatistics: EquityExpectations | null = null;
     if (
-      !analysis || !profile || preliminaryShape === "bank" || preliminaryShape === "insurer"
+      !analysis || !profile || preliminaryShape === "bank" || preliminaryShape === "insurer" ||
+      preliminaryShape === "reit" || preliminaryShape === "deep_cyclical"
     ) {
       const keyStatisticsHtml = await fetchYahooHtml(symbol, "key-statistics").catch(() => null);
       keyStatistics = keyStatisticsHtml ? parseYahooKeyStatisticsHtml(keyStatisticsHtml) : null;
     }
-    const parsed = mergeEquityExpectations(analysis, keyStatistics);
+    const pageParsed = mergeEquityExpectations(analysis, keyStatistics);
+    const parsed = mergeEquityExpectations(pageParsed, quoteSummary);
     if (!parsed) return null;
+    const combinedSource = combinedExpectationsSource([analysis, keyStatistics, quoteSummary]);
+    if (combinedSource) parsed.estimatesSource = combinedSource;
     if (!profile) return parsed;
     return {
       ...parsed,

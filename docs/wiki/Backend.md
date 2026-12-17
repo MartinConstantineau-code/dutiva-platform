@@ -252,16 +252,28 @@ repo owns only the client contract. The feed-specific rules are:
 - **Invest expectation research is deterministic before it is modelled.**
   Market sync keeps estimate inputs in `invest_market_snapshots.fundamentals`
   as one dated scrape-owned snapshot, refreshed best-effort and bounded per
-  sweep. `reverseImpliedShadow`, `bankResidualIncomeShadow`,
-  `insurerResidualIncomeShadow` and `deepGapShadow` there are transitional
+  sweep. The public analysis page wins field by field, key statistics fill
+  gaps, and the cookie/crumb quoteSummary payload already used for asset
+  identity fills omitted inputs; `estimatesSource` records which of those
+  Yahoo surfaces contributed rather than hiding the mixed provenance.
+  `reverseImpliedShadow`, `bankResidualIncomeShadow`,
+  `insurerResidualIncomeShadow`, `reitDistributionShadow`,
+  `cyclicalNormalizedEarningsShadow` and `deepGapShadow` there are transitional
   shadow artifacts only; call evaluation reads none of them. Bank-shaped
   equities additionally carry the deterministic
   `bank_residual_income_shadow_v1` artifact and insurer-shaped equities the
   deterministic `insurer_residual_income_shadow_v1` artifact: dated Yahoo
-  key-statistics inputs are translated through explicit residual-income
-  assumptions into required return on equity, never fair value, a target,
+  inputs are translated through explicit residual-income assumptions into
+  required return on equity, never fair value, a target,
   evidence, or proof about bank/insurer operations, while the owner-cash-flow
-  model remains unsupported for those shapes. Supported
+  model remains unsupported for those shapes. REIT-shaped equities carry
+  `reit_distribution_shadow_v1`, translating visible distribution yield into
+  required perpetual distribution growth without treating distributions as
+  FFO/AFFO or proving payout safety. Deep-cyclical equities carry
+  `cyclical_normalized_earnings_shadow_v1`, translating market value over at
+  least four years of consistently denominated average accounting earnings
+  into required perpetual normalized-earnings growth without claiming the
+  window spans a full cycle or that accounting earnings are cash flow. Supported
   operating companies additionally carry the deterministic
   `deep_gap_shadow_v2` artifact: dated revenue-growth inputs are translated
   through visible margin and cash-conversion scenario assumptions into a
