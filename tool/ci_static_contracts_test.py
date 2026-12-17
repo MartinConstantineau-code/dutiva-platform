@@ -79,6 +79,20 @@ class CiStaticContractsTest(unittest.TestCase):
         for contract in DART_CONTRACTS:
             self.assertIn(f'- {contract}\n', job)
 
+    def test_hr_deno_job_executes_edge_transport_contracts(self):
+        ci = (ROOT / '.gitlab-ci.yml').read_text()
+        job = ci_job(ci, 'backend-hr-deno')
+        self.assertIsNotNone(job)
+        for contract in (
+            '_shared/cloudOff_test.ts',
+            '_shared/modelUpstreamRedirect_test.ts',
+            '_shared/httpBody_test.ts',
+            '_shared/requestEnvelope_test.ts',
+            'support-attachment-scan/scanUrl_test.ts',
+        ):
+            self.assertIn(contract, job)
+        self.assertIn('--allow-net=127.0.0.1', job)
+
     def test_hr_sql_job_executes_advisor_proposal_and_race_contracts(self):
         ci = (ROOT / '.gitlab-ci.yml').read_text()
         job = ci_job(ci, 'backend-hr-sql')

@@ -52,7 +52,14 @@ the container then fails its health check, and every attachment comes back
 ## Verify the service logic (no Docker needed)
 
 ```bash
-node services/attachment-scanner/harness.cjs
+bash tool/backend_checks_local.sh hr-scanner
+```
+
+That canonical mode runs this service harness plus the edge-worker's loopback
+URL-validation harness. To run only the service contract:
+
+```bash
+node backends/hr/services/attachment-scanner/harness.cjs
 ```
 
 Starts a mock `clamd` that speaks the real INSTREAM wire protocol, a local file
@@ -97,7 +104,7 @@ in-container health check only exists under Docker.
 ## Build and test locally
 
 ```bash
-docker build -t attachment-scanner services/attachment-scanner
+docker build -t attachment-scanner backends/hr/services/attachment-scanner
 ```
 
 First build downloads ~250 MB of signatures. Then:
@@ -165,6 +172,13 @@ read the URL:
 ```bash
 npx supabase secrets set SUPPORT_ATTACHMENT_SCAN_URL=https://<your-app>/scan SUPPORT_ATTACHMENT_SCAN_KEY=<the SCAN_TOKEN> --project-ref khtwpxnvziiyplaflwru
 ```
+
+The worker refuses a configured scanner URL unless it is HTTPS, has no
+embedded credentials, query string or fragment, and has no surrounding
+whitespace. Plaintext HTTP is accepted only for loopback-only disposable
+validation (`127.0.0.0/8`, `localhost` or `[::1]`); a malformed or otherwise
+unusable configured URL is a `server_config` failure, not an unconfigured
+scanner.
 
 > **Setting the URL arms the download gate, not just the worker.**
 > `support-attachment-action` refuses to sign a download for anything not

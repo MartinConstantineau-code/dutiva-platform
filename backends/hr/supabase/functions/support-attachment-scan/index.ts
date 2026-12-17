@@ -2,6 +2,7 @@ import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 import { readProviderTextAtMost } from '../_shared/httpBody.ts'
+import { operatorEndpointUrl } from '../_shared/operatorEndpointUrl.ts'
 import { secretEquals } from '../_shared/secretEqual.ts'
 
 /**
@@ -25,8 +26,12 @@ import { secretEquals } from '../_shared/secretEqual.ts'
  *     stay so the founder can hand them to an incident responder; destroying
  *     the only copy of the evidence is not the worker's call to make.
  *
- * The scanner never receives a bearer token or ticket content — only a
- * 5-minute signed URL for the object, plus its declared name/type/size.
+ * The scanner never receives a project credential or ticket content — only
+ * its configured scan credential, a 5-minute signed URL for the object, plus
+ * the declared name/type/size. Its
+ * own endpoint is HTTPS outside loopback-only validation, with no URL
+ * credentials, query or fragment, because the scan bearer and signed object
+ * address are both sensitive in transit.
  *
  * Keep in sync with (the tested source of truth):
  *   • src/features/support/attachmentScan.ts  (verdict + status + release rules)
@@ -135,7 +140,8 @@ const handler = async (req: Request) => {
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
   if (!supabaseUrl || !serviceRoleKey) return json({ error: 'Server configuration missing' }, 500)
 
-  const scanUrl = Deno.env.get('SUPPORT_ATTACHMENT_SCAN_URL') ?? ''
+  const configuredScanUrl = Deno.env.get('SUPPORT_ATTACHMENT_SCAN_URL') ?? ''
+  const scanUrl = operatorEndpointUrl(configuredScanUrl)
   const scanKey = Deno.env.get('SUPPORT_ATTACHMENT_SCAN_KEY') ?? ''
 
   // Always authenticated — one of two credentials, never neither. The pg_cron
@@ -162,7 +168,11 @@ const handler = async (req: Request) => {
 
   const queue = pending ?? []
   if (!scanUrl) {
-    // Inert until configured — the backlog stays pending on purpose.
+    // Inert until configured — the backlog stays pending on purpose. A
+    // malformed or plaintext non-loopback scanner is a configuration error,
+    // not an unconfigured scanner: the signed object URL and scan bearer
+    // must never leave through it.
+    if (configuredScanUrl) return json({ error: 'server_config' }, 500)
     return json({ processed: 0, pending: queue.length, note: 'no_scanner' })
   }
   if (queue.length === 0) return json({ processed: 0, pending: 0 })

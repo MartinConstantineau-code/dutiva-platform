@@ -479,7 +479,7 @@ backend-hr-deno:
   - cd backends/hr/supabase/functions
   - entrypoints=$(find . -mindepth 2 -maxdepth 2 -name index.ts | sort | tr '\n' ' ')
   - env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno check $entrypoints
-  - env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno test --allow-env --allow-read=. _shared/cloudOff_test.ts
+  - env -i PATH="$PATH" HOME="$HOME" DENO_DIR=/tmp/backend-deno deno test --allow-env --allow-read=. --allow-net=127.0.0.1 _shared/cloudOff_test.ts _shared/modelUpstreamRedirect_test.ts _shared/httpBody_test.ts _shared/requestEnvelope_test.ts support-attachment-scan/scanUrl_test.ts
 
 # Invest and Wellness keep their canonical Deno lockfiles at the repository
 # root because their functions' test suites are broader than the app-shell

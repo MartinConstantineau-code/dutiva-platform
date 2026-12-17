@@ -31,7 +31,10 @@ case "$mode" in
     ;;
   hr-scanner)
     require node
+    require python3
+    require deno
     node backends/hr/services/attachment-scanner/harness.cjs
+    clean python3 backends/hr/supabase/tests/attachment_scan_url_harness.py
     ;;
   hr-deno)
     require deno
@@ -39,7 +42,7 @@ case "$mode" in
       cd backends/hr/supabase/functions
       mapfile -t entrypoints < <(find . -mindepth 2 -maxdepth 2 -name index.ts | sort)
       deno check "${entrypoints[@]}"
-      deno test --allow-env --allow-read=. --allow-net=127.0.0.1 _shared/cloudOff_test.ts _shared/modelUpstreamRedirect_test.ts _shared/httpBody_test.ts _shared/requestEnvelope_test.ts
+      deno test --allow-env --allow-read=. --allow-net=127.0.0.1 _shared/cloudOff_test.ts _shared/modelUpstreamRedirect_test.ts _shared/httpBody_test.ts _shared/requestEnvelope_test.ts support-attachment-scan/scanUrl_test.ts
     )
     ;;
   invest-deno)
