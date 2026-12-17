@@ -19,6 +19,7 @@ class FakeBackend implements SyncBackend {
   writeResult: Record<string, unknown> = { outcome: 'applied', serverRevision: 7 }
   registerResult: unknown = 'registered'
   feedRows: Array<Record<string, unknown>> = []
+  exportMetadata: unknown = null
   errors: Record<string, Error> = {}
 
   userId(_token: string): Promise<string | null> {
@@ -37,6 +38,7 @@ class FakeBackend implements SyncBackend {
     if (name === 'shelf_apply_sync_write') return Promise.resolve(this.writeResult as T)
     if (name === 'shelf_register_device') return Promise.resolve(this.registerResult as T)
     if (name === 'shelf_sync_feed') return Promise.resolve(this.feedRows as T)
+    if (name === 'shelf_export_metadata') return Promise.resolve(this.exportMetadata as T)
     return Promise.reject(new Error(`unexpected rpc ${name}`))
   }
 }
@@ -389,4 +391,71 @@ Deno.test('unknown action and non-POST methods are explicit refusals', async () 
   assertEquals(method.status, 405)
   const text = await method.text()
   assertStringIncludes(text, 'method_not_allowed')
+})
+
+function feedRow(revision = 7, hasMore = false): Record<string, unknown> {
+  return {
+    target_kind: 'item',
+    target_id: ITEM,
+    record_version: 2,
+    ciphertext: CIPHER,
+    tombstoned: false,
+    server_revision: revision,
+    server_updated_at: '2026-12-17T00:00:00+00:00',
+    has_more: hasMore,
+  }
+}
+
+function exportMetadata(): Record<string, unknown> {
+  return {
+    allowanceBytes: 5000000000,
+    storedBytes: 300,
+    usageUpdatedAt: '2026-12-17T00:00:00+00:00',
+    devices: [{
+      deviceId: DEVICE,
+      labelCiphertext: CIPHER,
+      registeredAt: '2026-12-17T00:00:00+00:00',
+      revokedAt: null,
+    }],
+    recoveryKey: {
+      format: 1,
+      ciphertext: CIPHER,
+      createdAt: '2026-12-17T00:00:00+00:00',
+      updatedAt: '2026-12-17T00:00:00+00:00',
+    },
+  }
+}
+
+Deno.test('export returns ciphertext feed rows plus ciphertext-only account metadata', async () => {
+  const backend = new FakeBackend()
+  backend.feedRows = [feedRow(7)]
+  backend.exportMetadata = exportMetadata()
+  const res = await handle(request({ action: 'export', cursor: 0, limit: 10 }), deps(backend))
+  assertEquals(res.status, 200)
+  const body = await res.json()
+  assertEquals(body.allowanceBytes, 5000000000)
+  assertEquals(body.storedBytes, 300)
+  assertEquals(body.devices[0].deviceId, DEVICE)
+  assertEquals(body.recoveryKey.format, 1)
+  assertEquals(body.rows.length, 1)
+  assertEquals(body.rows[0].ciphertext, CIPHER)
+  assertEquals(body.cursor, 7)
+  assertEquals(body.complete, true)
+  const rate = backend.calls.find((call) => call.name === 'shelf_claim_storage_rate')
+  assertEquals(rate?.args.p_action, 'export')
+})
+
+Deno.test('export fails closed for malformed metadata or feed rows', async () => {
+  const backend = new FakeBackend()
+  backend.feedRows = [feedRow(7)]
+  backend.exportMetadata = { allowanceBytes: '5000000000' }
+  const badMetadata = await handle(request({ action: 'export', cursor: 0 }), deps(backend))
+  assertEquals(badMetadata.status, 503)
+  assertEquals((await badMetadata.json()).error, 'sync_read_failed')
+
+  backend.exportMetadata = exportMetadata()
+  backend.feedRows = [{ ...feedRow(7), ciphertext: 'not canonical!' }]
+  const badFeed = await handle(request({ action: 'export', cursor: 0 }), deps(backend))
+  assertEquals(badFeed.status, 503)
+  assertEquals((await badFeed.json()).error, 'sync_read_failed')
 })

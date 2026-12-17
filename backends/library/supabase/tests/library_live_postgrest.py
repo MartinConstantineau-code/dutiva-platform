@@ -314,6 +314,15 @@ def psql(port, sql):
     ], env=env, stdout=subprocess.DEVNULL)
 
 
+def psql_scalar(port, sql):
+    env = os.environ.copy()
+    env["PGPASSWORD"] = "test"
+    return subprocess.check_output([
+        "psql", "-X", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1", "-p", str(port),
+        "-U", "postgres", "-d", "postgres", "-c", sql,
+    ], env=env, text=True).strip()
+
+
 def crypto_fixture():
     """Build a real shelf@2 ciphertext fixture with the core's format code."""
     tempdir = Path(tempfile.mkdtemp(prefix="library-live-e2e-"))
@@ -417,6 +426,11 @@ def main():
         delete_chunk = "c" * 64
         delete_key = f"/library-live/owner/00000000-0000-0000-0000-000000000001/chunks/{delete_chunk}"
         ObjectStore.objects[delete_key] = b"x" * 100
+        backend_chunk_a = "a" * 64
+        backend_chunk_b = "b" * 64
+        owner_root = "/library-live/owner/00000000-0000-0000-0000-000000000001/chunks/"
+        ObjectStore.objects[owner_root + backend_chunk_a] = b"a" * 100
+        ObjectStore.objects[owner_root + backend_chunk_b] = b"b" * 200
 
         edge_env = test_env.copy()
         edge_env.update({
@@ -622,11 +636,81 @@ def main():
             ], cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             assert verify.returncode == 0 and "CRYPTO VERIFY PASSED" in verify.stdout, verify.stdout
 
+            # Export is paginated ciphertext/object evidence: sync rows carry
+            # sealed records, while the object pages carry only opaque chunk ids,
+            # sizes and short-lived signed GET URLs.
+            status, exported = edge_request(
+                "export", member, SYNC_EDGE_PORT, cursor=0, limit=50, deviceId=DEVICE_SECOND,
+            )
+            assert status == 200 and exported["complete"], (status, exported)
+            assert [row["serverRevision"] for row in exported["rows"]] == [1, 2, 4], exported
+            assert exported["allowanceBytes"] == 5000000000, exported
+            assert exported["storedBytes"] == total_sealed + 400, exported
+            assert len(exported["devices"]) == 2, exported
+            exported_chunks = {}
+            after_chunk = None
+            while True:
+                page_fields = {"limit": 2}
+                if after_chunk is not None:
+                    page_fields["afterChunkId"] = after_chunk
+                status, page = edge_request("export_chunks", member, **page_fields)
+                assert status == 200, (status, page)
+                for entry in page["chunks"]:
+                    chunk = entry["chunkId"]
+                    assert chunk not in exported_chunks, "export repeated a chunk"
+                    get_status, sealed, _ = object_request("GET", entry["url"])
+                    assert get_status == 200 and len(sealed) == entry["sealedBytes"], (chunk, get_status)
+                    exported_chunks[chunk] = sealed
+                if page["complete"]:
+                    break
+                after_chunk = page["cursor"]
+            assert set(exported_chunks) == set(chunk_ids) | {delete_chunk, backend_chunk_a, backend_chunk_b}, exported_chunks.keys()
+            for chunk in chunk_ids:
+                assert exported_chunks[chunk] == ciphertexts[chunk], "export object bytes differ"
+
             status, deleted = edge_request(
                 "delete_item_chunks", member, itemId="00000000-0000-0000-0000-000000000204",
             )
             assert status == 200 and deleted["deleted"] == 1 and deleted["remaining"] == 0, (status, deleted)
             assert delete_key not in ObjectStore.objects, "object delete did not reach the object store"
+
+            erasure_op = "00000000-0000-0000-0000-000000000901"
+            status, erased = edge_request("erase_account", member, operationId=erasure_op)
+            expected_erasure_chunks = len(chunk_ids) + 2
+            assert status == 200 and erased["erased"] and erased["stage"] == "finished", (status, erased)
+            assert erased["chunkCount"] == expected_erasure_chunks, erased
+            assert erased["deletedObjects"] == expected_erasure_chunks, erased
+            owner_prefix = f"/library-live/owner/{user}/chunks/"
+            assert not any(key.startswith(owner_prefix) for key in ObjectStore.objects), "erasure left a chunk object"
+            status, erasure_retry = edge_request("erase_account", member, operationId=erasure_op)
+            assert status == 200 and erasure_retry["erased"] and erasure_retry["stage"] == "finished", (status, erasure_retry)
+            assert erasure_retry["chunkCount"] == expected_erasure_chunks and erasure_retry["deletedObjects"] == 0, erasure_retry
+            status, erasure_conflict = edge_request(
+                "erase_account", member, operationId="00000000-0000-0000-0000-000000000902",
+            )
+            assert (status, erasure_conflict.get("error")) == (409, "operation_conflict"), (status, erasure_conflict)
+            erased_user = "00000000-0000-0000-0000-000000000001"
+            remaining_rows = psql_scalar(pg_port, f"""
+              select (select count(*) from public.shelf_accounts where user_id = '{erased_user}')
+                + (select count(*) from public.shelf_devices where user_id = '{erased_user}')
+                + (select count(*) from public.shelf_keys where user_id = '{erased_user}')
+                + (select count(*) from public.shelf_items where user_id = '{erased_user}')
+                + (select count(*) from public.shelf_collections where user_id = '{erased_user}')
+                + (select count(*) from public.shelf_sync_operations where user_id = '{erased_user}')
+                + (select count(*) from public.shelf_chunks where user_id = '{erased_user}')
+                + (select count(*) from public.shelf_item_chunks where user_id = '{erased_user}')
+                + (select count(*) from public.shelf_manifests where user_id = '{erased_user}')
+                + (select count(*) from public.shelf_manifest_chunks where user_id = '{erased_user}')
+                + (select count(*) from public.shelf_usage where user_id = '{erased_user}')
+                + (select count(*) from public.shelf_rate_windows where user_id = '{erased_user}')
+                + (select count(*) from public.shelf_object_deletions where user_id = '{erased_user}')
+            """)
+            assert remaining_rows == "0", remaining_rows
+            receipts = psql_scalar(pg_port, f"""
+              select count(*) from public.shelf_erasure_operations
+              where user_id = '{erased_user}' and stage = 'finished'
+            """)
+            assert receipts == "1", receipts
         finally:
             for process in (edge, sync_edge):
                 process.terminate()
@@ -642,6 +726,7 @@ def main():
         print("LIBRARY LIVE EDGE OBJECT PASSED")
         print("LIBRARY LIVE SYNC PASSED")
         print("LIBRARY LIVE END TO END PASSED")
+        print("LIBRARY LIVE EXPORT ERASURE PASSED")
     finally:
         subprocess.run(["docker", "rm", "-f", REST], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
         subprocess.run(["docker", "rm", "-f", PG], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)

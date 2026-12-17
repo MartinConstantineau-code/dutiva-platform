@@ -169,6 +169,8 @@ def main():
             "20261217020000_library_sync.sql",
             "20261217030000_library_sync_base64.sql",
             "20261217040000_library_devices.sql",
+            "20261217050000_library_export_erasure.sql",
+            "20261217060000_library_erasure_reprovision.sql",
         ):
             if migration not in reset.stdout:
                 raise RuntimeError(f"supabase db reset did not apply {migration}\n{reset.stdout}")
@@ -371,6 +373,82 @@ def main():
         ], cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         assert verify.returncode == 0 and "CRYPTO VERIFY PASSED" in verify.stdout, verify.stdout
         print("LIBRARY SUPABASE SECOND DEVICE DECRYPT PASSED")
+
+        # Export is the member-visible ciphertext path, not plaintext server
+        # access: sync rows carry sealed records, metadata carries encrypted
+        # labels/recovery material, and object pages carry opaque chunk ids with
+        # short-lived signed GET URLs.
+        status_code, exported = edge_request(
+            SYNC_EDGE_PORT, "export", member, cursor=0, limit=50, deviceId=DEVICE_SECOND,
+        )
+        assert status_code == 200 and exported["complete"], (status_code, exported)
+        assert [row["serverRevision"] for row in exported["rows"]] == [1], exported
+        assert exported["rows"][0]["ciphertext"] == record_ciphertext, exported
+        assert exported["allowanceBytes"] == 5000000000, exported
+        assert exported["storedBytes"] == total_sealed, exported
+        assert len(exported["devices"]) == 2, exported
+        exported_chunks = {}
+        after_chunk = None
+        while True:
+            page_fields = {"limit": 2}
+            if after_chunk is not None:
+                page_fields["afterChunkId"] = after_chunk
+            status_code, page = edge_request(STORAGE_EDGE_PORT, "export_chunks", member, **page_fields)
+            assert status_code == 200, (status_code, page)
+            for entry in page["chunks"]:
+                chunk = entry["chunkId"]
+                assert chunk not in exported_chunks, "export repeated a chunk"
+                get_status, sealed, _ = object_request("GET", entry["url"])
+                assert get_status == 200, (chunk, get_status)
+                assert sealed == ciphertexts[chunk] and len(sealed) == entry["sealedBytes"], chunk
+                exported_chunks[chunk] = entry["url"]
+            if page["complete"]:
+                break
+            after_chunk = page["cursor"]
+        assert set(exported_chunks) == set(chunk_ids), exported_chunks.keys()
+        print("LIBRARY SUPABASE EXPORT PASSED")
+
+        erasure_op = "00000000-0000-0000-0000-000000000901"
+        status_code, erased = edge_request(
+            STORAGE_EDGE_PORT, "erase_account", member, operationId=erasure_op,
+        )
+        assert status_code == 200 and erased["erased"] and erased["stage"] == "finished", (status_code, erased)
+        assert erased["chunkCount"] == len(chunk_ids) and erased["sealedBytes"] == total_sealed, erased
+        assert erased["deletedObjects"] == len(chunk_ids), erased
+        for chunk, url in exported_chunks.items():
+            get_status, _, _ = object_request("GET", url)
+            assert get_status in {403, 404}, (chunk, get_status)
+        status_code, erasure_retry = edge_request(
+            STORAGE_EDGE_PORT, "erase_account", member, operationId=erasure_op,
+        )
+        assert status_code == 200 and erasure_retry["erased"] and erasure_retry["stage"] == "finished", (status_code, erasure_retry)
+        assert erasure_retry["chunkCount"] == len(chunk_ids) and erasure_retry["deletedObjects"] == 0, erasure_retry
+        status_code, erasure_conflict = edge_request(
+            STORAGE_EDGE_PORT, "erase_account", member,
+            operationId="00000000-0000-0000-0000-000000000902",
+        )
+        assert (status_code, erasure_conflict.get("error")) == (409, "operation_conflict"), (status_code, erasure_conflict)
+        service_headers = {
+            "apikey": status["SERVICE_ROLE_KEY"],
+            "authorization": f"Bearer {status['SERVICE_ROLE_KEY']}",
+        }
+        for table in (
+            "shelf_accounts", "shelf_devices", "shelf_keys", "shelf_items",
+            "shelf_collections", "shelf_sync_operations", "shelf_chunks",
+            "shelf_item_chunks", "shelf_manifests", "shelf_manifest_chunks",
+            "shelf_usage", "shelf_rate_windows", "shelf_object_deletions",
+        ):
+            code, rows = http_json(
+                "GET", f"{status['REST_URL']}/{table}?user_id=eq.{user_id}",
+                None, service_headers,
+            )
+            assert code == 200 and rows == [], (table, code, rows)
+        code, receipts = http_json(
+            "GET", f"{status['REST_URL']}/shelf_erasure_operations?user_id=eq.{user_id}",
+            None, service_headers,
+        )
+        assert code == 200 and len(receipts) == 1 and receipts[0]["stage"] == "finished", (code, receipts)
+        print("LIBRARY SUPABASE ERASURE PASSED")
         print("LIBRARY SUPABASE END TO END PASSED")
     finally:
         for process in (storage_edge, sync_edge):

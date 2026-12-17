@@ -280,16 +280,23 @@ function feedLimit(value: unknown): number | null {
   return value
 }
 
-async function feed(
+type FeedPage = {
+  rows: Array<Record<string, unknown>>
+  cursor: number
+  complete: boolean
+}
+
+async function feedPage(
   body: Record<string, unknown>,
   caller: Caller,
   deps: SyncDeps,
-): Promise<Response> {
+  rateAction: 'sync_feed' | 'export',
+): Promise<FeedPage | Response> {
   const cursor = body.cursor === undefined ? 0 : body.cursor
   if (typeof cursor !== 'number' || !Number.isSafeInteger(cursor) || cursor < 0) return invalid()
   const limit = feedLimit(body.limit)
   if (limit === null) return invalid()
-  const rateLimited = await limited(deps, caller.userId, 'sync_feed')
+  const rateLimited = await limited(deps, caller.userId, rateAction)
   if (rateLimited) return rateLimited
   try {
     const rows = await deps.backend.rpc<Array<Record<string, unknown>>>('shelf_sync_feed', {
@@ -323,11 +330,79 @@ async function feed(
         serverUpdatedAt: row.server_updated_at,
       })
     }
-    return ok({
+    return {
       rows: mapped,
       cursor: mapped.length ? mapped[mapped.length - 1].serverRevision : cursor,
       complete: mapped.length === 0 ? true : !hasMore,
+    }
+  } catch (err) {
+    return rpcFailure(err, false)
+  }
+}
+
+async function feed(
+  body: Record<string, unknown>,
+  caller: Caller,
+  deps: SyncDeps,
+): Promise<Response> {
+  const page = await feedPage(body, caller, deps, 'sync_feed')
+  if (page instanceof Response) return page
+  return ok(page)
+}
+
+function validExportMetadata(value: unknown): value is Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const metadata = value as Record<string, unknown>
+  if (
+    !Number.isSafeInteger(metadata.allowanceBytes) || (metadata.allowanceBytes as number) < 0 ||
+    !Number.isSafeInteger(metadata.storedBytes) || (metadata.storedBytes as number) < 0 ||
+    (metadata.usageUpdatedAt !== null && typeof metadata.usageUpdatedAt !== 'string') ||
+    !Array.isArray(metadata.devices)
+  ) {
+    return false
+  }
+  for (const device of metadata.devices) {
+    if (!device || typeof device !== 'object' || Array.isArray(device)) return false
+    const row = device as Record<string, unknown>
+    if (
+      !isUuid(row.deviceId) || !validDeviceLabel(row.labelCiphertext) ||
+      typeof row.registeredAt !== 'string' ||
+      (row.revokedAt !== null && typeof row.revokedAt !== 'string')
+    ) {
+      return false
+    }
+  }
+  if (metadata.recoveryKey === null) return true
+  if (
+    !metadata.recoveryKey || typeof metadata.recoveryKey !== 'object' ||
+    Array.isArray(metadata.recoveryKey)
+  ) {
+    return false
+  }
+  const key = metadata.recoveryKey as Record<string, unknown>
+  if (
+    key.format !== 1 || !canonicalBase64(key.ciphertext) ||
+    typeof key.createdAt !== 'string' || typeof key.updatedAt !== 'string'
+  ) {
+    return false
+  }
+  const bytes = base64Bytes(key.ciphertext as string)
+  return bytes >= 32 && bytes <= 4096
+}
+
+async function exportSnapshot(
+  body: Record<string, unknown>,
+  caller: Caller,
+  deps: SyncDeps,
+): Promise<Response> {
+  const page = await feedPage(body, caller, deps, 'export')
+  if (page instanceof Response) return page
+  try {
+    const metadata = await deps.backend.rpc<unknown>('shelf_export_metadata', {
+      p_user_id: caller.userId,
     })
+    if (!validExportMetadata(metadata)) return fail('sync_read_failed', 503)
+    return ok({ ...metadata, rows: page.rows, cursor: page.cursor, complete: page.complete })
   } catch (err) {
     return rpcFailure(err, false)
   }
@@ -344,9 +419,13 @@ export async function handle(req: Request, deps: SyncDeps): Promise<Response> {
   if (read.kind === 'too_large') return fail('too_large', 413)
   if (read.kind === 'bad_json') return fail('bad_json', 400)
   if (read.value.action === 'register_device') return await registerDevice(read.value, caller, deps)
-  if (read.value.action !== 'write' && read.value.action !== 'feed') return invalid()
+  if (
+    read.value.action !== 'write' && read.value.action !== 'feed' &&
+    read.value.action !== 'export'
+  ) return invalid()
   const deviceFailure = await requireActiveDevice(read.value, caller, deps)
   if (deviceFailure) return deviceFailure
   if (read.value.action === 'write') return await write(read.value, caller, deps)
+  if (read.value.action === 'export') return await exportSnapshot(read.value, caller, deps)
   return await feed(read.value, caller, deps)
 }

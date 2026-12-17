@@ -66,13 +66,26 @@ account, and nothing queries, replicates or keys across projects
 
 Library's hosted `synced` backend is local source only. `library-sync`
 registers ciphertext-labelled device ids exactly once, admits sealed
-item/collection writes once per `opId`, exposes a server-revision feed, and
-requires an active registered `deviceId` for writes and feeds. `library-storage`
-requires the same device identity before opening resumable chunk manifests,
-signing per-chunk PUT/GET/DELETE object operations, verifying landed sizes or
-committing deletion. Neither endpoint receives plaintext titles, file names,
-notes, search text, thumbnails, library keys or pairing keys. Registration is
-inventory/enforcement, not the ADR-0028 invitation/check-code key transfer.
+item/collection writes once per `opId`, exposes a server-revision feed, exports
+ciphertext rows plus ciphertext-only account metadata, and requires an active
+registered `deviceId` for those member actions. `library-storage` requires the
+same device identity before opening resumable chunk manifests, signing
+per-chunk PUT/GET/DELETE object operations, exporting bounded chunk-object
+pages, verifying landed sizes or committing deletion. Neither endpoint receives
+plaintext titles, file names, notes, search text, thumbnails, library keys or
+pairing keys. Registration is inventory/enforcement, not the ADR-0028
+invitation/check-code key transfer.
+
+Library account-data erasure is exact-retry by operation id: the database first
+queues every chunk object in the durable deletion outbox and atomically removes
+the member's product rows; `library-storage` then confirms object DELETEs and
+finishes the minimal erasure receipt only when the outbox is empty. An exact
+retry may continue after device/account rows are gone, without widening to any
+other storage action. Because Auth-user deletion is not yet represented, the
+same auth identity cannot re-provision over the erasure receipt while object
+cleanup is pending or after it finishes. This local slice does not delete the
+Supabase Auth user identity, purge the minimal erasure receipt or provide a
+production cleanup worker.
 
 Chunks use the keyed ADR-0029 object path
 `owner/<user id>/chunks/<chunk id>`. Plaintext HTTP object endpoints are
@@ -81,8 +94,9 @@ configuration must be canonical HTTPS. `tool/backend_checks_local.sh
 library-supabase` is the authoritative local end-to-end drill: `supabase
 start`/`db reset`, real GoTrue sign-in, a pinned VersityGW S3-compatible
 container, two registered device identities, an interrupted/resumed ciphertext
-upload, second-device download and exact shelf@2 decryption. It is not
-Supabase Storage, B2, edge-runtime deployment or production evidence.
+upload, second-device download, exact shelf@2 decryption, ciphertext export and
+row/object erasure. It is not Supabase Storage, B2, edge-runtime deployment or
+production evidence.
 
 ## Outbound redirect boundary
 

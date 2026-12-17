@@ -39,6 +39,8 @@ function errorCode(err: unknown): string | null {
     'invalid_manifest',
     'invalid_chunk_batch',
     'invalid_deletion_claim',
+    'invalid_export',
+    'invalid_erasure',
     'operation_conflict',
     'manifest_not_found',
     'manifest_not_open',
@@ -53,6 +55,9 @@ function errorCode(err: unknown): string | null {
     'item_not_tombstoned',
     'deletion_lease_mismatch',
     'chunk_referenced',
+    'erasure_not_found',
+    'erasure_incomplete',
+    'deletion_incomplete',
   ]
   return known.find((code) => message.includes(code)) ?? null
 }
@@ -62,10 +67,11 @@ function rpcFailure(err: unknown): Response {
   if (code) {
     const status = code === 'account_required'
       ? 403
-      : code === 'manifest_not_found' || code === 'item_not_found'
+      : code === 'manifest_not_found' || code === 'item_not_found' || code === 'erasure_not_found'
       ? 404
       : code === 'invalid_manifest' || code === 'invalid_chunk_batch' ||
-          code === 'invalid_deletion_claim'
+          code === 'invalid_deletion_claim' || code === 'invalid_export' ||
+          code === 'invalid_erasure'
       ? 400
       : 409
     return fail(code, status)
@@ -308,6 +314,170 @@ async function signDownload(
   }
 }
 
+function validErasureResult(value: unknown): value is {
+  stage: 'objects_pending' | 'finished'
+  chunkCount: number
+  sealedBytes: number
+} {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const row = value as Record<string, unknown>
+  return (row.stage === 'objects_pending' || row.stage === 'finished') &&
+    Number.isSafeInteger(row.chunkCount) && (row.chunkCount as number) >= 0 &&
+    Number.isSafeInteger(row.sealedBytes) && (row.sealedBytes as number) >= 0
+}
+
+async function exportChunks(
+  body: Record<string, unknown>,
+  caller: Caller,
+  deps: StorageDeps,
+  config: S3Config,
+): Promise<Response> {
+  const after = body.afterChunkId ?? null
+  const limit = body.limit ?? 128
+  if ((after !== null && !isChunkId(after)) || !Number.isInteger(limit)) return invalid()
+  if ((limit as number) < 1 || (limit as number) > 256) return invalid()
+  const rateLimited = await limited(deps, caller.userId, 'export_chunks')
+  if (rateLimited) return rateLimited
+  try {
+    const rows = await deps.backend.rpc<Array<Record<string, unknown>>>('shelf_export_chunks', {
+      p_user_id: caller.userId,
+      p_after_chunk: after,
+      p_limit: limit,
+    })
+    if (!Array.isArray(rows)) return fail('storage_read_failed', 503)
+    const chunks = []
+    let hasMore = false
+    for (const row of rows) {
+      if (
+        !isChunkId(row.chunk_id) || typeof row.object_key !== 'string' ||
+        row.object_key !== libraryObjectKey(caller.userId, row.chunk_id) ||
+        !Number.isSafeInteger(row.sealed_bytes) ||
+        (row.sealed_bytes as number) < 43 || (row.sealed_bytes as number) > 262186 ||
+        typeof row.has_more !== 'boolean'
+      ) {
+        return fail('storage_read_failed', 503)
+      }
+      hasMore = row.has_more
+      chunks.push({
+        chunkId: row.chunk_id,
+        sealedBytes: row.sealed_bytes,
+        url: await presignObject(config, 'GET', row.object_key, deps.now(), SIGN_SECONDS),
+        expiresIn: SIGN_SECONDS,
+      })
+    }
+    return ok({
+      chunks,
+      cursor: chunks.length ? chunks[chunks.length - 1].chunkId : after,
+      complete: chunks.length === 0 ? true : !hasMore,
+    })
+  } catch (err) {
+    return rpcFailure(err)
+  }
+}
+
+async function eraseAccount(
+  body: Record<string, unknown>,
+  caller: Caller,
+  deps: StorageDeps,
+  config: S3Config,
+): Promise<Response> {
+  if (!isUuid(body.operationId)) return invalid()
+  const operationId = (body.operationId as string).toLowerCase()
+  let existing: Awaited<ReturnType<LibraryBackend['erasureOperation']>>
+  try {
+    existing = await deps.backend.erasureOperation(caller.userId)
+  } catch (err) {
+    return rpcFailure(err)
+  }
+  if (!existing) {
+    const rateLimited = await limited(deps, caller.userId, 'erase_account')
+    if (rateLimited) return rateLimited
+  } else if (existing.operation_id !== operationId) {
+    return fail('operation_conflict', 409)
+  }
+
+  let began: { stage: 'objects_pending' | 'finished'; chunkCount: number; sealedBytes: number }
+  try {
+    const value = await deps.backend.rpc<unknown>('shelf_begin_account_erasure', {
+      p_user_id: caller.userId,
+      p_operation_id: operationId,
+    })
+    if (!validErasureResult(value)) return fail('erasure_incomplete', 503, { retryable: true })
+    began = value
+  } catch (err) {
+    return rpcFailure(err)
+  }
+
+  const incomplete = (deletedObjects: number) =>
+    fail('erasure_incomplete', 503, { retryable: true, deletedObjects })
+  const leaseToken = await deletionLeaseToken(caller.userId, operationId)
+  let deletedObjects = 0
+  for (;;) {
+    let claimed: Array<{ chunk_id: string; object_key: string }>
+    try {
+      claimed = await deps.backend.rpc<Array<{ chunk_id: string; object_key: string }>>(
+        'shelf_claim_object_deletions',
+        {
+          p_user_id: caller.userId,
+          p_lease_token: leaseToken,
+          p_limit: DELETE_BATCH,
+          p_lease_seconds: 300,
+        },
+      )
+    } catch {
+      return incomplete(deletedObjects)
+    }
+    if (!Array.isArray(claimed)) return incomplete(deletedObjects)
+    if (claimed.length === 0) break
+    for (const row of claimed) {
+      if (!isChunkId(row.chunk_id) || typeof row.object_key !== 'string') {
+        return incomplete(deletedObjects)
+      }
+      let res: Response
+      try {
+        const url = await presignObject(config, 'DELETE', row.object_key, deps.now(), 300)
+        res = await deps.fetch(url, { method: 'DELETE' })
+      } catch {
+        return incomplete(deletedObjects)
+      }
+      if (!(res.status === 200 || res.status === 202 || res.status === 204 || res.status === 404)) {
+        return incomplete(deletedObjects)
+      }
+      try {
+        await deps.backend.rpc('shelf_finish_object_deletion', {
+          p_user_id: caller.userId,
+          p_chunk_id: row.chunk_id,
+          p_lease_token: leaseToken,
+        })
+      } catch {
+        // The object operation already happened. Exact retry treats a missing
+        // object as success and then completes the durable deletion row.
+        return incomplete(deletedObjects)
+      }
+      deletedObjects += 1
+    }
+  }
+
+  try {
+    const finished = await deps.backend.rpc<unknown>('shelf_finish_account_erasure', {
+      p_user_id: caller.userId,
+      p_operation_id: operationId,
+    })
+    if (!validErasureResult(finished) || finished.stage !== 'finished') {
+      return incomplete(deletedObjects)
+    }
+    return ok({
+      erased: true,
+      stage: finished.stage,
+      chunkCount: finished.chunkCount,
+      sealedBytes: finished.sealedBytes,
+      deletedObjects,
+    })
+  } catch {
+    return incomplete(deletedObjects)
+  }
+}
+
 async function deleteItemChunks(
   body: Record<string, unknown>,
   caller: Caller,
@@ -322,7 +492,10 @@ async function deleteItemChunks(
       p_user_id: caller.userId,
       p_item_id: body.itemId,
     })
-    const leaseToken = await deletionLeaseToken(caller.userId, body.itemId)
+    const leaseToken = await deletionLeaseToken(
+      caller.userId,
+      (body.itemId as string).toLowerCase(),
+    )
     const claimed = await deps.backend.rpc<Array<{ chunk_id: string; object_key: string }>>(
       'shelf_claim_object_deletions',
       {
@@ -373,12 +546,28 @@ export async function handle(req: Request, deps: StorageDeps): Promise<Response>
   if (caller instanceof Response) return caller
   const body = read.value
   if (!isUuid(body.deviceId)) return invalid()
-  try {
-    if (!await deps.backend.deviceActive(caller.userId, (body.deviceId as string).toLowerCase())) {
-      return fail('device_not_registered', 403)
+  // Erasure removes device rows atomically before object cleanup. An exact
+  // retry of that already-admitted operation must still be able to finish the
+  // cleanup; it cannot widen the operation because the receipt is checked again
+  // inside eraseAccount.
+  let skipDeviceForErasureRetry = false
+  if (body.action === 'erase_account') {
+    try {
+      skipDeviceForErasureRetry = await deps.backend.erasureOperation(caller.userId) !== null
+    } catch (err) {
+      return rpcFailure(err)
     }
-  } catch (err) {
-    return rpcFailure(err)
+  }
+  if (!skipDeviceForErasureRetry) {
+    try {
+      if (
+        !await deps.backend.deviceActive(caller.userId, (body.deviceId as string).toLowerCase())
+      ) {
+        return fail('device_not_registered', 403)
+      }
+    } catch (err) {
+      return rpcFailure(err)
+    }
   }
   const config = s3Config(deps.env)
   if (!config) return fail('server_misconfigured', 500)
@@ -395,6 +584,10 @@ export async function handle(req: Request, deps: StorageDeps): Promise<Response>
       return await commitUpload(body, caller, deps)
     case 'sign_download':
       return await signDownload(body, caller, deps, config)
+    case 'export_chunks':
+      return await exportChunks(body, caller, deps, config)
+    case 'erase_account':
+      return await eraseAccount(body, caller, deps, config)
     case 'delete_item_chunks':
       return await deleteItemChunks(body, caller, deps, config)
     default:

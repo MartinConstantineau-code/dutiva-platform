@@ -1,0 +1,238 @@
+-- Library ciphertext export and account-data erasure validation against plain
+-- PostgreSQL with Supabase stand-ins.
+\set ON_ERROR_STOP on
+\ir supabase_standin.sql
+\ir ../migrations/20261217000000_library_schema.sql
+\ir ../migrations/20261217010000_library_storage.sql
+\ir ../migrations/20261217020000_library_sync.sql
+\ir ../migrations/20261217030000_library_sync_base64.sql
+\ir ../migrations/20261217040000_library_devices.sql
+\ir ../migrations/20261217050000_library_export_erasure.sql
+\ir ../migrations/20261217060000_library_erasure_reprovision.sql
+
+create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
+begin
+  if got is distinct from want then raise exception 'FAIL %: got %, want %', what, got, want; end if;
+  raise notice 'ok %', what;
+end $$;
+create function pg_temp.as_user(u text) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claim.sub', u, false);
+  perform set_config('request.jwt.claims', json_build_object('sub', u)::text, false);
+end $$;
+create function pg_temp.refused(q text, state text) returns text language plpgsql as $$
+begin
+  begin
+    execute q;
+  exception when others then
+    if sqlstate = state then return 'refused'; end if;
+    return 'other ' || sqlstate || ': ' || sqlerrm;
+  end;
+  return 'FAIL ran';
+end $$;
+create function pg_temp.refused_error(q text, message text) returns text language plpgsql as $$
+begin
+  begin
+    execute q;
+  exception when others then
+    if sqlerrm = message then return 'refused'; end if;
+    return 'other ' || sqlstate || ': ' || sqlerrm;
+  end;
+  return 'FAIL ran';
+end $$;
+
+insert into auth.users values
+  ('00000000-0000-0000-0000-000000000001', 'export@example.test'),
+  ('00000000-0000-0000-0000-000000000002', 'other@example.test');
+insert into public.shelf_accounts(user_id) values
+  ('00000000-0000-0000-0000-000000000001'),
+  ('00000000-0000-0000-0000-000000000002');
+
+-- Export metadata is ciphertext plus quota/lifecycle data only. Long bytea
+-- values exercise PostgreSQL's MIME base64 encoder; export must emit the same
+-- continuous canonical representation as sync.
+insert into public.shelf_devices(user_id, device_id, label_ciphertext) values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000101',
+   decode(repeat('51', 100), 'hex'));
+insert into public.shelf_keys(user_id, format, ciphertext) values
+  ('00000000-0000-0000-0000-000000000001', 1, decode(repeat('52', 100), 'hex'));
+insert into public.shelf_chunks(user_id, chunk_id, object_key, sealed_bytes) values
+  ('00000000-0000-0000-0000-000000000001', repeat('a', 64),
+   'owner/00000000-0000-0000-0000-000000000001/chunks/' || repeat('a', 64), 100),
+  ('00000000-0000-0000-0000-000000000001', repeat('b', 64),
+   'owner/00000000-0000-0000-0000-000000000001/chunks/' || repeat('b', 64), 200),
+  ('00000000-0000-0000-0000-000000000001', repeat('c', 64),
+   'owner/00000000-0000-0000-0000-000000000001/chunks/' || repeat('c', 64), 300),
+  ('00000000-0000-0000-0000-000000000002', repeat('d', 64),
+   'owner/00000000-0000-0000-0000-000000000002/chunks/' || repeat('d', 64), 400);
+
+select pg_temp.eq((public.shelf_export_metadata('00000000-0000-0000-0000-000000000001') ->> 'allowanceBytes')::bigint,
+  5000000000::bigint, 'export metadata carries the fixed launch allowance');
+select pg_temp.eq((public.shelf_export_metadata('00000000-0000-0000-0000-000000000001') ->> 'storedBytes')::bigint,
+  600::bigint, 'export metadata carries stored ciphertext bytes');
+select pg_temp.eq(public.shelf_export_metadata('00000000-0000-0000-0000-000000000001') #>> '{devices,0,deviceId}',
+  '00000000-0000-0000-0000-000000000101', 'export metadata carries the opaque device id');
+select pg_temp.eq(public.shelf_export_metadata('00000000-0000-0000-0000-000000000001') #>> '{devices,0,labelCiphertext}',
+  replace(encode(decode(repeat('51', 100), 'hex'), 'base64'), chr(10), ''),
+  'device label export is continuous canonical base64');
+select pg_temp.eq(public.shelf_export_metadata('00000000-0000-0000-0000-000000000001') #>> '{recoveryKey,ciphertext}',
+  replace(encode(decode(repeat('52', 100), 'hex'), 'base64'), chr(10), ''),
+  'recovery ciphertext export is continuous canonical base64');
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_export_metadata('00000000-0000-0000-0000-000000000099')
+$q$, 'account_required'), 'refused', 'metadata export requires a provisioned account');
+
+select pg_temp.eq((select count(*) from public.shelf_export_chunks(
+  '00000000-0000-0000-0000-000000000001', null, 2
+)), 2::bigint, 'chunk export returns the requested bounded page');
+select pg_temp.eq((select bool_and(has_more) from public.shelf_export_chunks(
+  '00000000-0000-0000-0000-000000000001', null, 2
+)), true, 'chunk export truthfully marks a following page');
+select pg_temp.eq((select array_agg(chunk_id order by chunk_id) from public.shelf_export_chunks(
+  '00000000-0000-0000-0000-000000000001', null, 2
+)), array[repeat('a', 64), repeat('b', 64)], 'chunk export uses opaque chunk-id order');
+select pg_temp.eq((select array_agg(chunk_id order by chunk_id) from public.shelf_export_chunks(
+  '00000000-0000-0000-0000-000000000001', repeat('b', 64), 2
+)), array[repeat('c', 64)], 'chunk export resumes after the cursor');
+select pg_temp.eq((select bool_and(not has_more) from public.shelf_export_chunks(
+  '00000000-0000-0000-0000-000000000001', repeat('b', 64), 2
+)), true, 'chunk export truthfully marks completion');
+select pg_temp.eq(pg_temp.refused_error($q$
+  select * from public.shelf_export_chunks(
+    '00000000-0000-0000-0000-000000000001', 'not-a-chunk', 2
+  )
+$q$, 'invalid_export'), 'refused', 'chunk export rejects a malformed cursor');
+select pg_temp.eq(pg_temp.refused_error($q$
+  select * from public.shelf_export_chunks(
+    '00000000-0000-0000-0000-000000000099', null, 2
+  )
+$q$, 'account_required'), 'refused', 'chunk export requires a provisioned account');
+
+-- Erasure queues every chunk object before atomically removing every database
+-- row for the member. The second member's rows remain intact.
+select pg_temp.eq(public.shelf_begin_account_erasure(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000901'
+) ->> 'stage', 'objects_pending', 'erasure begins with object cleanup pending');
+select pg_temp.eq((select count(*) from public.shelf_erasure_operations), 1::bigint,
+  'erasure writes one exact-retry receipt');
+select pg_temp.eq((select count(*) from public.shelf_object_deletions where user_id = '00000000-0000-0000-0000-000000000001'),
+  3::bigint, 'erasure queues every chunk object');
+select pg_temp.eq((select count(*) from public.shelf_accounts where user_id = '00000000-0000-0000-0000-000000000001'),
+  0::bigint, 'erasure removes the account row');
+select pg_temp.eq((select count(*) from public.shelf_devices where user_id = '00000000-0000-0000-0000-000000000001'),
+  0::bigint, 'erasure removes device rows');
+select pg_temp.eq((select count(*) from public.shelf_keys where user_id = '00000000-0000-0000-0000-000000000001'),
+  0::bigint, 'erasure removes recovery ciphertext');
+select pg_temp.eq((select count(*) from public.shelf_chunks where user_id = '00000000-0000-0000-0000-000000000001'),
+  0::bigint, 'erasure removes chunk ledger rows');
+select pg_temp.eq((select count(*) from public.shelf_usage where user_id = '00000000-0000-0000-0000-000000000001'),
+  0::bigint, 'erasure removes usage rows');
+select pg_temp.eq((select count(*) from public.shelf_accounts where user_id = '00000000-0000-0000-0000-000000000002'),
+  1::bigint, 'erasure leaves another member account intact');
+select pg_temp.eq((select count(*) from public.shelf_chunks where user_id = '00000000-0000-0000-0000-000000000002'),
+  1::bigint, 'erasure leaves another member chunk intact');
+select pg_temp.eq(public.shelf_begin_account_erasure(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000901'
+) ->> 'stage', 'objects_pending', 'exact erasure retry returns the original pending receipt');
+select pg_temp.eq((select count(*) from public.shelf_object_deletions where user_id = '00000000-0000-0000-0000-000000000001'),
+  3::bigint, 'exact erasure retry does not duplicate object rows');
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_begin_account_erasure(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000902'
+  )
+$q$, 'operation_conflict'), 'refused', 'a different erasure operation id conflicts');
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_finish_account_erasure(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000901'
+  )
+$q$, 'deletion_incomplete'), 'refused', 'erasure cannot finish while object rows remain');
+
+-- While object cleanup is pending the erased identity cannot silently create
+-- a replacement account row that would make the erasure receipt impossible to
+-- finish. This guard must apply to the member's direct self-provisioning path,
+-- not only to service RPCs.
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000001');
+select pg_temp.eq(pg_temp.refused_error($q$
+  insert into public.shelf_accounts(user_id)
+  values ('00000000-0000-0000-0000-000000000001')
+$q$, 'erasure_in_progress'), 'refused', 'pending erasure blocks account re-provisioning');
+reset role;
+
+-- Confirm every queued object through the same deletion outbox contract the
+-- endpoint uses. Only then can the exact erasure receipt become finished.
+select pg_temp.eq((select count(*) from public.shelf_claim_object_deletions(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000910', 64, 300
+)), 3::bigint, 'erasure deletion lease claims every queued object');
+select public.shelf_finish_object_deletion(
+  '00000000-0000-0000-0000-000000000001', chunk_id, '00000000-0000-0000-0000-000000000910'
+) from public.shelf_object_deletions
+where user_id = '00000000-0000-0000-0000-000000000001';
+select pg_temp.eq((select count(*) from public.shelf_object_deletions where user_id = '00000000-0000-0000-0000-000000000001'),
+  0::bigint, 'confirmed object removal empties the erasure outbox');
+select pg_temp.eq(public.shelf_finish_account_erasure(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000901'
+) ->> 'stage', 'finished', 'erasure finishes after object cleanup');
+select pg_temp.eq(public.shelf_finish_account_erasure(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000901'
+) ->> 'stage', 'finished', 'finishing erasure is exactly retryable');
+select pg_temp.eq(public.shelf_begin_account_erasure(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000901'
+) ->> 'stage', 'finished', 'exact retry after cleanup returns the finished receipt');
+select pg_temp.eq((select count(*) from public.shelf_erasure_operations where user_id = '00000000-0000-0000-0000-000000000001'),
+  1::bigint, 'finished erasure leaves one minimal receipt');
+
+-- A finished receipt also blocks direct re-provisioning of the same auth
+-- identity. Library does not yet delete the Supabase Auth user, so permitting
+-- recreation here would silently reverse the erasure lifecycle. A genuinely
+-- later signup must have a distinct auth identity.
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000001');
+select pg_temp.eq(pg_temp.refused_error($q$
+  insert into public.shelf_accounts(user_id)
+  values ('00000000-0000-0000-0000-000000000001')
+$q$, 'account_erased'), 'refused', 'finished erasure blocks same-identity re-provisioning');
+reset role;
+select pg_temp.eq((select count(*) from public.shelf_accounts where user_id = '00000000-0000-0000-0000-000000000001'),
+  0::bigint, 'erased account remains absent after the re-provisioning refusal');
+
+-- Export/erasure writes are service-only even though members can read their
+-- ordinary ciphertext ledger rows through RLS.
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000002');
+select pg_temp.eq(pg_temp.refused($q$
+  select public.shelf_export_metadata('00000000-0000-0000-0000-000000000002')
+$q$, '42501'), 'refused', 'member cannot execute metadata export RPC directly');
+select pg_temp.eq(pg_temp.refused($q$
+  select * from public.shelf_export_chunks('00000000-0000-0000-0000-000000000002', null, 1)
+$q$, '42501'), 'refused', 'member cannot execute chunk export RPC directly');
+select pg_temp.eq(pg_temp.refused($q$
+  select public.shelf_begin_account_erasure(
+    '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000903'
+  )
+$q$, '42501'), 'refused', 'member cannot execute erasure RPC directly');
+select pg_temp.eq(pg_temp.refused(
+  'select count(*) from public.shelf_erasure_operations', '42501'
+), 'refused', 'member cannot read erasure receipts directly');
+reset role;
+
+select pg_temp.eq((select count(*)
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public'
+    and p.proname in (
+      'shelf_export_metadata', 'shelf_export_chunks',
+      'shelf_begin_account_erasure', 'shelf_finish_account_erasure'
+    )
+    and has_function_privilege('service_role', p.oid, 'execute')),
+  4::bigint, 'service can execute exactly the export and erasure RPCs');
+select pg_temp.eq((select count(*)
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public'
+    and p.proname in (
+      'shelf_export_metadata', 'shelf_export_chunks',
+      'shelf_begin_account_erasure', 'shelf_finish_account_erasure'
+    )
+    and has_function_privilege('authenticated', p.oid, 'execute')),
+  0::bigint, 'members cannot execute export or erasure RPCs directly');
+
+select pg_temp.eq(1, 1, 'LIBRARY EXPORT ERASURE PASSED');

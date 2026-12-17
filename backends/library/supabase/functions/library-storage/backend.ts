@@ -29,9 +29,17 @@ export interface RpcFailure {
   message: string
 }
 
+export interface ErasureOperationRow {
+  operation_id: string
+  stage: 'objects_pending' | 'finished'
+  chunk_count: number
+  sealed_bytes: number
+}
+
 export interface LibraryBackend {
   userId(token: string): Promise<string | null>
   deviceActive(userId: string, deviceId: string): Promise<boolean>
+  erasureOperation(userId: string): Promise<ErasureOperationRow | null>
   rpc<T>(name: string, args: Record<string, unknown>): Promise<T>
   manifest(userId: string, manifestId: string): Promise<ManifestRow | null>
   manifestChunk(
@@ -71,6 +79,16 @@ export class SupabaseLibraryBackend implements LibraryBackend {
       .maybeSingle()
     if (error) throw new RpcError(firstErrorMessage(error))
     return data !== null
+  }
+
+  async erasureOperation(userId: string): Promise<ErasureOperationRow | null> {
+    const { data, error } = await this.admin
+      .from('shelf_erasure_operations')
+      .select('operation_id,stage,chunk_count,sealed_bytes')
+      .eq('user_id', userId)
+      .maybeSingle()
+    if (error) throw new RpcError(firstErrorMessage(error))
+    return (data as ErasureOperationRow | null) ?? null
   }
 
   async rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {

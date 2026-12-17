@@ -1,5 +1,11 @@
 import { assertEquals, assertStringIncludes } from '@std/assert'
-import type { ChunkRow, LibraryBackend, ManifestChunkRow, ManifestRow } from './backend.ts'
+import type {
+  ChunkRow,
+  ErasureOperationRow,
+  LibraryBackend,
+  ManifestChunkRow,
+  ManifestRow,
+} from './backend.ts'
 import { RpcError } from '../_shared/rpc.ts'
 import { handle, type StorageDeps } from './router.ts'
 
@@ -14,6 +20,8 @@ const CHUNK_B = 'b'.repeat(64)
 class FakeBackend implements LibraryBackend {
   rpcs: Array<{ name: string; args: Record<string, unknown> }> = []
   rpcAnswers: Record<string, unknown> = {}
+  rpcQueues: Record<string, unknown[]> = {}
+  erasureRow: ErasureOperationRow | null = null
   rpcErrors: Record<string, RpcError> = {}
   manifests = new Map<string, ManifestRow>()
   manifestChunks = new Map<string, ManifestChunkRow>()
@@ -30,9 +38,15 @@ class FakeBackend implements LibraryBackend {
     return Promise.resolve(this.devices.has(`${userId}:${deviceId}`))
   }
 
+  erasureOperation(): Promise<ErasureOperationRow | null> {
+    return Promise.resolve(this.erasureRow)
+  }
+
   rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
     this.rpcs.push({ name, args })
     if (this.rpcErrors[name]) return Promise.reject(this.rpcErrors[name])
+    const queue = this.rpcQueues[name]
+    if (queue?.length) return Promise.resolve(queue.shift() as T)
     if (!(name in this.rpcAnswers)) {
       return Promise.reject(new Error(`missing fake RPC answer: ${name}`))
     }
@@ -412,4 +426,148 @@ Deno.test('rate limiting and request envelopes fail closed', async () => {
   const padded = JSON.stringify({ action: 'bad', pad: 'x'.repeat(1024 * 1024) })
   const tooLarge = await handle(request(padded), deps)
   assertEquals(tooLarge.status, 413)
+})
+
+Deno.test('export_chunks signs a bounded opaque object page', async () => {
+  const { deps, backend } = harness()
+  backend.rpcAnswers['shelf_export_chunks'] = [
+    {
+      chunk_id: CHUNK_A,
+      object_key: `owner/${USER}/chunks/${CHUNK_A}`,
+      sealed_bytes: 100,
+      has_more: true,
+    },
+    {
+      chunk_id: CHUNK_B,
+      object_key: `owner/${USER}/chunks/${CHUNK_B}`,
+      sealed_bytes: 200,
+      has_more: true,
+    },
+  ]
+  const res = await handle(request({ action: 'export_chunks', limit: 2 }), deps)
+  assertEquals(res.status, 200)
+  const body = await res.json()
+  assertEquals(body.chunks.length, 2)
+  assertEquals(body.cursor, CHUNK_B)
+  assertEquals(body.complete, false)
+  assertStringIncludes(body.chunks[0].url, 'X-Amz-Signature=')
+  assertEquals(body.chunks[0].expiresIn, 900)
+  const rpc = backend.rpcs.find((r) => r.name === 'shelf_export_chunks')
+  assertEquals(rpc?.args.p_after_chunk, null)
+  assertEquals(rpc?.args.p_limit, 2)
+})
+
+Deno.test('export_chunks fails closed for malformed input or ledger rows', async () => {
+  const { deps, backend } = harness()
+  const badInput = await handle(request({ action: 'export_chunks', afterChunkId: 'bad' }), deps)
+  assertEquals(badInput.status, 400)
+  assertEquals(await errorOf(badInput), 'invalid_request')
+
+  backend.rpcAnswers['shelf_export_chunks'] = [
+    { chunk_id: CHUNK_A, object_key: 'unexpected/key', sealed_bytes: 100, has_more: false },
+  ]
+  const res = await handle(request({ action: 'export_chunks' }), deps)
+  assertEquals(res.status, 503)
+  assertEquals(await errorOf(res), 'storage_read_failed')
+})
+
+Deno.test('erase_account removes every claimed object and finishes exactly', async () => {
+  const { deps, backend, calls } = harness(undefined)
+  backend.rpcAnswers['shelf_begin_account_erasure'] = {
+    stage: 'objects_pending',
+    chunkCount: 2,
+    sealedBytes: 300,
+  }
+  backend.rpcQueues['shelf_claim_object_deletions'] = [
+    [
+      { chunk_id: CHUNK_A, object_key: `owner/${USER}/chunks/${CHUNK_A}` },
+      { chunk_id: CHUNK_B, object_key: `owner/${USER}/chunks/${CHUNK_B}` },
+    ],
+    [],
+  ]
+  backend.rpcAnswers['shelf_finish_object_deletion'] = null
+  backend.rpcAnswers['shelf_finish_account_erasure'] = {
+    stage: 'finished',
+    chunkCount: 2,
+    sealedBytes: 300,
+  }
+  const res = await handle(
+    request({ action: 'erase_account', operationId: OP.toUpperCase() }),
+    deps,
+  )
+  assertEquals(res.status, 200)
+  const body = await res.json()
+  assertEquals(body.erased, true)
+  assertEquals(body.deletedObjects, 2)
+  assertEquals(body.chunkCount, 2)
+  assertEquals(calls.filter((call) => call.method === 'DELETE').length, 2)
+  const begin = backend.rpcs.find((r) => r.name === 'shelf_begin_account_erasure')
+  assertEquals(begin?.args.p_operation_id, OP)
+  assertEquals(
+    backend.rpcs.filter((r) => r.name === 'shelf_finish_object_deletion').length,
+    2,
+  )
+})
+
+Deno.test('erase_account exact retry skips rate work after the account row is gone', async () => {
+  const { deps, backend } = harness()
+  backend.erasureRow = {
+    operation_id: OP,
+    stage: 'finished',
+    chunk_count: 0,
+    sealed_bytes: 0,
+  }
+  backend.devices.clear()
+  backend.rpcAnswers['shelf_begin_account_erasure'] = {
+    stage: 'finished',
+    chunkCount: 0,
+    sealedBytes: 0,
+  }
+  backend.rpcQueues['shelf_claim_object_deletions'] = [[]]
+  backend.rpcAnswers['shelf_finish_account_erasure'] = {
+    stage: 'finished',
+    chunkCount: 0,
+    sealedBytes: 0,
+  }
+  const res = await handle(request({ action: 'erase_account', operationId: OP }), deps)
+  assertEquals(res.status, 200)
+  assertEquals((await res.json()).erased, true)
+  assertEquals(
+    backend.rpcs.some((r) =>
+      r.name === 'shelf_claim_storage_rate' && r.args.p_action === 'erase_account'
+    ),
+    false,
+  )
+})
+
+Deno.test('erase_account conflict and object failure stay retryable and explicit', async () => {
+  const first = harness()
+  first.backend.erasureRow = {
+    operation_id: '00000000-0000-0000-0000-000000000399',
+    stage: 'objects_pending',
+    chunk_count: 1,
+    sealed_bytes: 100,
+  }
+  first.backend.devices.clear()
+  const conflict = await handle(
+    request({ action: 'erase_account', operationId: OP }),
+    first.deps,
+  )
+  assertEquals(conflict.status, 409)
+  assertEquals(await errorOf(conflict), 'operation_conflict')
+
+  const { deps, backend } = harness(() => Promise.resolve(new Response(null, { status: 500 })))
+  backend.rpcAnswers['shelf_begin_account_erasure'] = {
+    stage: 'objects_pending',
+    chunkCount: 1,
+    sealedBytes: 100,
+  }
+  backend.rpcQueues['shelf_claim_object_deletions'] = [
+    [{ chunk_id: CHUNK_A, object_key: `owner/${USER}/chunks/${CHUNK_A}` }],
+  ]
+  const res = await handle(request({ action: 'erase_account', operationId: OP }), deps)
+  assertEquals(res.status, 503)
+  const body = await res.json()
+  assertEquals(body.error, 'erasure_incomplete')
+  assertEquals(body.retryable, true)
 })
