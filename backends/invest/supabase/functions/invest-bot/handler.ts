@@ -96,6 +96,7 @@ import {
   expectationOutcomesPass,
   writeExpectationSnapshot,
 } from "../_shared/expectationOutcomes.ts";
+import { writeExpectationCalibrationReport } from "../_shared/expectationCalibrationReport.ts";
 import {
   answerDecision,
   charterPass,
@@ -2771,6 +2772,11 @@ async function sweepAll(sb: SupabaseClient): Promise<{
     warnings: ["expectation_outcomes_failed"],
   }));
   benchmarkWarnings.push(...expectationOutcomes.warnings);
+  const calibrationReport = await writeExpectationCalibrationReport(sb).catch(() => ({
+    written: false,
+    warnings: ["expectation_calibration_report_failed"],
+  }));
+  benchmarkWarnings.push(...calibrationReport.warnings);
   const totals = { users: 0, succeeded: 0, failed: 0, signals: 0, drafts: 0 };
   for (const u of users ?? []) {
     totals.users++;
