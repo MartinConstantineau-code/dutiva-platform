@@ -61,4 +61,17 @@ void main() {
     expect(find.text(InvestCallCopy.trackRecord.fr), findsOneWidget);
     expect(find.text(InvestCallCopy.editThemes.fr), findsOneWidget);
   });
+  testWidgets('missing call inputs render in holder-facing words', (tester) async {
+    final core = FakeCore()..callMissing = const ['estimates'];
+    await pumpApp(tester, core: core, size: phone);
+    await tester.scrollUntilVisible(
+      find.text(InvestCallCopy.thisWeek.en),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text(InvestCallCopy.thisWeek.en));
+    await tester.pumpAndSettle();
+    expect(find.text('Missing: Public estimates'), findsOneWidget);
+    expect(find.text('Missing: estimates'), findsNothing);
+  });
 }

@@ -3,6 +3,11 @@
  * a failed feed becomes a warning on the run, never a silent stale mark.
  */
 import { fromScaled, SCALE, toScaled } from "../../../src/data/fx.ts";
+import {
+  type EquityExpectations,
+  parseYahooAnalysisHtml,
+  parseYahooBusinessProfileJson,
+} from "../../../src/data/expectations.ts";
 import type { AssetClass } from "../../../src/data/types.ts";
 
 export interface Quote {
@@ -195,6 +200,93 @@ async function yahooQuote(symbol: string, range: YahooRange = "1y"): Promise<Quo
   });
   if (!res.ok) return null;
   return quoteFromChart(symbol, await res.json());
+}
+
+interface YahooSession {
+  cookie: string;
+  crumb: string;
+}
+
+const YAHOO_SESSION_TTL_MS = 30 * 60 * 1000;
+const YAHOO_SESSION_FAILURE_TTL_MS = 60 * 1000;
+let yahooSessionCache: { at: number; session: YahooSession | null } | null = null;
+
+/* Yahoo's public quote-summary endpoint requires a cookie+crumb pair. The
+   pair is cached only inside this edge isolate and never persisted. */
+async function yahooSession(): Promise<YahooSession | null> {
+  const now = Date.now();
+  if (yahooSessionCache) {
+    const ttl = yahooSessionCache.session ? YAHOO_SESSION_TTL_MS : YAHOO_SESSION_FAILURE_TTL_MS;
+    if (now - yahooSessionCache.at < ttl) return yahooSessionCache.session;
+  }
+  let session: YahooSession | null = null;
+  try {
+    const home = await fetch("https://fc.yahoo.com", {
+      headers: { "user-agent": "Mozilla/5.0 dutiva-invest/1.0" },
+      signal: AbortSignal.timeout(8_000),
+    });
+    await home.body?.cancel();
+    const cookie = (
+      (home.headers as Headers & { getSetCookie?: () => string[] }).getSetCookie?.() ?? []
+    )
+      .map((part) => part.split(";")[0])
+      .filter(Boolean)
+      .join("; ");
+    if (cookie) {
+      const crumbRes = await fetch("https://query2.finance.yahoo.com/v1/test/getcrumb", {
+        headers: { "user-agent": "Mozilla/5.0 dutiva-invest/1.0", cookie },
+        signal: AbortSignal.timeout(8_000),
+      });
+      const crumb = crumbRes.ok ? (await crumbRes.text()).trim() : "";
+      if (crumb) session = { cookie, crumb };
+    }
+  } catch {
+    session = null;
+  }
+  yahooSessionCache = { at: now, session };
+  return session;
+}
+
+async function fetchYahooBusinessProfile(symbol: string) {
+  try {
+    const session = await yahooSession();
+    if (!session) return null;
+    const modules = encodeURIComponent("assetProfile,price");
+    const crumb = encodeURIComponent(session.crumb);
+    const url = `https://query2.finance.yahoo.com/v10/finance/quoteSummary/${encodeURIComponent(symbol)}?modules=${modules}&crumb=${crumb}`;
+    const res = await fetch(url, {
+      headers: { "user-agent": "Mozilla/5.0 dutiva-invest/1.0", cookie: session.cookie },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return null;
+    return parseYahooBusinessProfileJson(await res.json());
+  } catch {
+    return null;
+  }
+}
+
+/** Best-effort public estimate scrape for equities; null means unknown, never zero. */
+export async function fetchEquityExpectations(symbol: string): Promise<EquityExpectations | null> {
+  try {
+    const url = `https://finance.yahoo.com/quote/${encodeURIComponent(symbol)}/analysis/`;
+    const res = await fetch(url, {
+      headers: { "user-agent": "Mozilla/5.0 dutiva-invest/1.0" },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return null;
+    const parsed = parseYahooAnalysisHtml(await res.text());
+    if (!parsed) return null;
+    const profile = await fetchYahooBusinessProfile(symbol);
+    if (!profile) return parsed;
+    return {
+      ...parsed,
+      quoteType: parsed.quoteType ?? profile.quoteType,
+      sector: profile.sector,
+      industry: profile.industry,
+    };
+  } catch {
+    return null;
+  }
 }
 
 const finitePositive = (v: unknown): v is number =>

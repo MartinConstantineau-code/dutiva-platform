@@ -124,6 +124,8 @@ import {
   type ThesisShape,
 } from "../../../src/data/thesisSpec.ts";
 import { snapKey, type StrategyRule } from "../../../src/data/types.ts";
+import { expectationPayload } from "../../../src/data/expectations.ts";
+import { fetchEquityExpectations } from "../_shared/market.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { GENAI_OFF } from "../../../src/data/genai.ts";
 
@@ -3139,7 +3141,81 @@ async function weeklyIdeas(
       .order("published_at", { ascending: false })
       .limit(24),
   ]);
+  const estimateSymbols = [
+    ...new Set(
+      [...(watch ?? []), ...(news ?? [])]
+        .map((row) =>
+          String(row.symbol ?? "")
+            .trim()
+            .toUpperCase(),
+        )
+        .filter((symbol) => TICKER.test(symbol)),
+    ),
+  ].slice(0, 80);
+  const { data: estimateRows } = estimateSymbols.length
+    ? await sb
+        .from("invest_market_snapshots")
+        .select("asset_class,symbol,fundamentals")
+        .eq("source", "feed")
+        .eq("asset_class", "equity")
+        .in("symbol", estimateSymbols)
+    : { data: [] };
   const useThemes = themeState.themes;
+  const expectationsByKey = new Map<string, Record<string, unknown>>();
+  for (const row of estimateRows ?? []) {
+    const assetClass = String(row.asset_class ?? "");
+    const symbol = String(row.symbol ?? "").toUpperCase();
+    if (!assetClass || !TICKER.test(symbol)) continue;
+    const fundamentals =
+      row.fundamentals && typeof row.fundamentals === "object"
+        ? (row.fundamentals as Record<string, unknown>)
+        : null;
+    expectationsByKey.set(
+      `${assetClass}:${symbol}`,
+      expectationPayload(fundamentals, `expectations:${symbol}`),
+    );
+  }
+  /* Ideas usually come from the fresh headlines. Scrape at most three of
+     those symbols before the model turn so the model can reason from the
+     same deterministic rows the card will carry; the price sync remains the
+     persistent cache for watched symbols. */
+  const newsSymbols = [
+    ...new Set(
+      (news ?? [])
+        .map((row) =>
+          String(row.symbol ?? "")
+            .trim()
+            .toUpperCase(),
+        )
+        .filter((symbol) => TICKER.test(symbol)),
+    ),
+  ];
+  await Promise.all(
+    newsSymbols
+      .filter((symbol) => !expectationsByKey.has(`equity:${symbol}`))
+      .slice(0, 3)
+      .map(async (symbol) => {
+        const fetched = await fetchEquityExpectations(symbol);
+        if (fetched) {
+          expectationsByKey.set(
+            `equity:${symbol}`,
+            expectationPayload({ ...fetched }, `expectations:${symbol}`),
+          );
+        }
+      }),
+  );
+  const expectationRows: Record<string, unknown>[] = [...expectationsByKey.entries()]
+    .map(([key, payload]) => {
+      const [assetClass, symbol] = key.split(":");
+      return {
+        key,
+        id: `expectations:${symbol}`,
+        assetClass,
+        symbol,
+        ...payload,
+      } as Record<string, unknown>;
+    })
+    .filter((row) => row.expectationsMissing !== true || row.impliedStatus === "cash_generative");
   const sources = (news ?? []).slice(0, 24).map((n, i) => ({
     id: `news:${i + 1}`,
     symbol: n.symbol,
@@ -3147,10 +3223,11 @@ async function weeklyIdeas(
     url: n.url,
     publishedAt: n.published_at,
   }));
-  const system = `You research investment ideas for the holder's own internal book. Reply JSON only: an array of at most 3 ideas. Each object: {"symbol":"TICKER","assetClass":"equity|etf|crypto|bond|other","theme":"English theme","themeFr":"thème français","case":"English case with citations","caseFr":"French case with citations","proveWrong":"what would prove it wrong","proveWrongFr":"ce qui le réfuterait","betKind":"compounder|index|cyclical|priced_for_perfection|cash_option|crypto_network|milestone","citations":["news:1"]}. Rules: never set a price, target, size, account, or a buy/sell instruction; every material claim needs a citation id from the supplied sources; cite only supplied ids; no markdown.`;
+  const system = `You research investment ideas for the holder's own internal book. Reply JSON only: an array of at most 3 ideas. Each object: {"symbol":"TICKER","assetClass":"equity|etf|crypto|bond|other","theme":"English theme","themeFr":"thème français","case":"English case with citations","caseFr":"French case with citations","proveWrong":"what would prove it wrong","proveWrongFr":"ce qui le réfuterait","betKind":"compounder|index|cyclical|priced_for_perfection|cash_option|crypto_network|milestone","citations":["news:1"]}. Rules: never set a price, target, size, account, or a buy/sell instruction; every material claim needs a citation id from the supplied sources; cite only supplied news or expectations ids; no markdown. When an expectations row is supplied for the symbol, the case must explain what the market appears to expect, what evidence supports or contradicts it, and what must happen beyond that priced-in case; never contradict its deterministic expectationGap. When implied* fields are supplied, treat them only as a rough translation of price into required owner-cash-flow growth under the stated assumptions — never as fair value, a target, evidence, or a verdict — never contradict the deterministic impliedBusinessShape or unsupported status, never invent a missing sector or industry, and never compare required owner-cash-flow growth directly with revenue or EPS growth without naming the different metrics. Treat evidenceAtoms as dated, cited input facts only — never as a computed deep expectation gap, never as proof that the price-implied requirement is met, and never treat revenue, EPS, margin or cash-conversion atoms as owner-cash-flow evidence. When no row exists, say estimates are missing rather than inferring valuation.`;
   const user = JSON.stringify({
     themes: useThemes,
     alreadyWatching: (watch ?? []).map((w) => `${w.asset_class}:${w.symbol}`),
+    expectations: expectationRows,
     sources,
   });
   let filed = 0;
@@ -3174,7 +3251,10 @@ async function weeklyIdeas(
         outcome: "ok",
         detail: { kind: "weekly_ideas" },
       });
-      const validSourceIds = new Set(sources.map((s) => s.id));
+      const validSourceIds = new Set([
+        ...sources.map((s) => s.id),
+        ...expectationRows.map((row) => String(row.id)),
+      ]);
       const ideas = (jsonArray(out.text) ?? []).slice(0, 3).flatMap((raw) => {
         if (!raw || typeof raw !== "object") return [];
         const r = raw as Record<string, unknown>;
@@ -3189,11 +3269,15 @@ async function weeklyIdeas(
         const forbidden = ["price", "target", "size", "account", "quantity"].some(
           (k) => r[k] !== undefined,
         );
+        const adviceLike = [r.case, r.caseFr, r.proveWrong, r.proveWrongFr].some(
+          (x) => adviceTier(String(x ?? "")) === "advice_like",
+        );
         if (
           !TICKER.test(symbol) ||
           !IDEA_ASSET_CLASSES.has(assetClass) ||
           !required ||
           forbidden ||
+          adviceLike ||
           !isArchetype(r.betKind) ||
           citations.length === 0 ||
           citations.some((c) => !validSourceIds.has(c))
@@ -3214,6 +3298,11 @@ async function weeklyIdeas(
           },
         ];
       });
+      const ideaExpectations = new Map<string, Record<string, unknown>>();
+      for (const idea of ideas) {
+        const key = `${idea.assetClass}:${idea.symbol}`;
+        ideaExpectations.set(key, expectationsByKey.get(key) ?? { expectationsMissing: true });
+      }
       for (const idea of ideas) {
         const title = `${idea.symbol}: ${idea.theme}`;
         const { error } = await sb.from("agent_suggestions").insert({
@@ -3224,9 +3313,15 @@ async function weeklyIdeas(
           title_fr: `${idea.symbol} : ${idea.themeFr}`,
           payload: {
             ...idea,
+            ...(ideaExpectations.get(`${idea.assetClass}:${idea.symbol}`) ?? {
+              expectationsMissing: true,
+            }),
             thesis: idea.case,
             thesisFr: idea.caseFr,
-            sources: sources.filter((source) => idea.citations.includes(source.id)),
+            sources: [
+              ...sources.filter((source) => idea.citations.includes(source.id)),
+              ...expectationRows.filter((row) => idea.citations.includes(String(row.id))),
+            ],
           },
           dedupe_key: `idea:${idea.assetClass}:${idea.symbol}`,
         });

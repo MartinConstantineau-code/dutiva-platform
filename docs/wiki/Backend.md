@@ -249,6 +249,17 @@ repo owns only the client contract. The feed-specific rules are:
   stamp. Row conflicts are last-writer-wins, server wins ties.
 - **The server computes balances** and writes `balance_after`. The
   device only shows them.
+- **Invest expectation research is deterministic before it is modelled.**
+  Market sync keeps estimate inputs in `invest_market_snapshots.fundamentals`
+  as one dated scrape-owned snapshot, refreshed best-effort and bounded per
+  sweep. `reverseImpliedShadow` there is a reproducible shadow artifact only;
+  call evaluation never reads it. Equity calls use only the shallow
+  expectation gap as positioning evidence: a fragile gap stops a fresh entry,
+  a favorable one only supports it, and unknown inputs are named missing.
+  Weekly internal ideas receive the same deterministic rows before the model
+  turn; their payloads carry curated expectation and evidence-input fields,
+  while advice-like wording and citations outside the supplied rows are
+  rejected.
 
 ## Configuration
 
@@ -277,13 +288,14 @@ configuration drift.
 
 As of 2026-12-06:
 
-- **Invest's backend implementation is present, but live rollout is not
-  verified here.** The Invest repository carries `record-cash` with
-  `opId` handling in `invest-bot`, the memory vault in migration
-  `0030_invest_memory_vault`, its housekeeping schedule in `0034`, and
-  `invest-ai` reading `invest_memory_items`. Confirming that these
-  migrations and functions are applied/deployed, then running a sync with
-  an invited signed-in holder, remains open.
+- **Invest's backend implementation is present in `backends/invest`, but
+  live rollout is not verified here.** The canonical tree carries
+  `record-cash` with `opId` handling in `invest-bot`, the memory vault in
+  migration `0030_invest_memory_vault`, its housekeeping schedule in `0034`,
+  and `invest-ai` reading `invest_memory_items`. The legacy Invest
+  repository is historical reference only. Confirming that these migrations
+  and functions are applied/deployed, then running a sync with an invited
+  signed-in holder, remains open.
 - **Wellness's memory vault is live.** `portal_memory_items` has been
   applied since 2026-11-20 and `mira-chat` reads
   `portal_memory_context`. The housekeeping and device-token migrations

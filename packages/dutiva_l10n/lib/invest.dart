@@ -21,6 +21,7 @@ part 'src/invest/charter_builder.dart';
 part 'src/invest/checkups.dart';
 part 'src/invest/common.dart';
 part 'src/invest/errors.dart';
+part 'src/invest/expectations.dart';
 part 'src/invest/ledger.dart';
 part 'src/invest/memories.dart';
 part 'src/invest/news.dart';

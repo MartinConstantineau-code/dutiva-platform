@@ -9,8 +9,6 @@
 // when it stopped too soon; on a computer Enter sends (the Advisor audit,
 // 2026-11-30, for every assistant).
 
-import 'dart:convert';
-
 import 'package:dutiva_assistant/dutiva_assistant.dart'
     show AnswerWidth, ConversationFollow, ReplyTools, SendOnEnter;
 import 'package:dutiva_bridge/invest.dart';
@@ -28,6 +26,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'adaptive.dart';
 import 'book.dart';
 import 'failures.dart';
+import 'idea_details.dart';
 import 'memories_screen.dart';
 import 'strings.dart';
 import 'tally_thinks.dart';
@@ -796,134 +795,6 @@ class CrisisCard extends StatelessWidget {
   }
 }
 
-class _IdeaDetails extends StatelessWidget {
-  const _IdeaDetails({required this.payload});
-  final String payload;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = DutivaTokens.of(context);
-    final decoded = () {
-      try {
-        return jsonDecode(payload);
-      } on FormatException {
-        return null;
-      }
-    }();
-    if (decoded is! Map) return const SizedBox.shrink();
-    final french = context.isFrench;
-    String localized(String en, String fr) {
-      final frValue = decoded[fr];
-      final enValue = decoded[en];
-      if (french && frValue is String && frValue.trim().isNotEmpty) return frValue;
-      return enValue is String ? enValue : '';
-    }
-
-    final body = localized('case', 'caseFr');
-    final wrong = localized('proveWrong', 'proveWrongFr');
-    final sources = decoded['sources'] is List ? decoded['sources'] as List : const [];
-    final bodyStyle = TextStyle(color: t.text2, fontSize: TypeScale.bodySmall, height: 1.35);
-    final label = TextStyle(color: t.text3, fontSize: TypeScale.label);
-    void Function()? linkFor(Object? value) {
-      if (value is! String) return null;
-      final uri = Uri.tryParse(value);
-      if (uri == null || !(uri.isScheme('http') || uri.isScheme('https'))) return null;
-      return () => launchUrl(uri);
-    }
-
-    return Padding(
-      padding: const EdgeInsets.only(top: Space.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (body.isNotEmpty) Text(body, style: bodyStyle),
-          if (wrong.isNotEmpty) ...[
-            const SizedBox(height: Space.sm),
-            Text(context.t(InvestCallCopy.ideaProveWrong), style: label),
-            Text(wrong, style: bodyStyle),
-          ],
-          if (sources.isNotEmpty) ...[
-            const SizedBox(height: Space.sm),
-            Text(context.t(InvestCallCopy.ideaSources), style: label),
-            for (final source in sources.take(3))
-              if (source is Map && source['title'] is String)
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: InkWell(
-                    onTap: linkFor(source['url']),
-                    child: Text(
-                      source['title'] as String,
-                      style: bodyStyle.copyWith(color: t.signal),
-                    ),
-                  ),
-                ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _ExtractionDetails extends StatelessWidget {
-  const _ExtractionDetails({required this.payload});
-  final String payload;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = DutivaTokens.of(context);
-    final decoded = () {
-      try {
-        return jsonDecode(payload);
-      } on FormatException {
-        return null;
-      }
-    }();
-    if (decoded is! Map || decoded['positions'] is! List) return const SizedBox.shrink();
-    final rows = (decoded['positions'] as List).whereType<Map>().toList();
-    final style = TextStyle(color: t.text2, fontSize: TypeScale.bodySmall, height: 1.35);
-    String line(Map row) {
-      final symbol = row['symbol']?.toString() ?? '';
-      final quantity = row['quantity']?.toString() ?? '';
-      final cost = row['avgCost']?.toString() ?? '';
-      final currency = row['currency']?.toString() ?? '';
-      if (cost.isEmpty) {
-        return context.tf(InvestTally.extractionRowNoCost, {
-          'symbol': symbol,
-          'quantity': quantity,
-        });
-      }
-      var shownCost = cost;
-      if (currency.length == 3) {
-        try {
-          shownCost = formatMoney(cost, currency, french: context.isFrench);
-        } on FormatException {
-          // A malformed stored card still renders its raw digits; it must not
-          // take the review inbox down.
-        } on ArgumentError {
-          // An unknown currency code is malformed card data, not a crash.
-        }
-      }
-      return context.tf(InvestTally.extractionRowCost, {
-        'symbol': symbol,
-        'quantity': quantity,
-        'cost': shownCost,
-      });
-    }
-
-    return Padding(
-      padding: const EdgeInsets.only(top: Space.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final row in rows.take(6)) Text(line(row), style: style),
-          if (rows.length > 6)
-            Text(context.tf(InvestTally.extractionMore, {'n': '${rows.length - 6}'}), style: style),
-        ],
-      ),
-    );
-  }
-}
-
 /// The review inbox: everything Tally or the daily check proposed,
 /// waiting for a yes. Nothing applies until the holder accepts it.
 class InboxScreen extends StatelessWidget {
@@ -979,8 +850,8 @@ class InboxScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: Space.xs),
                         Text(s.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                        if (s.kind == 'idea') _IdeaDetails(payload: s.payload),
-                        if (s.kind == 'extraction') _ExtractionDetails(payload: s.payload),
+                        if (s.kind == 'idea') IdeaDetails(payload: s.payload),
+                        if (s.kind == 'extraction') ExtractionDetails(payload: s.payload),
                         const SizedBox(height: Space.md),
                         Wrap(
                           spacing: Space.sm,

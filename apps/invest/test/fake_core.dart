@@ -634,11 +634,12 @@ class FakeCore implements CorePort {
 
   /// Tests can empty this to stand in for the external tier.
   bool withCalls = true;
+  List<String> callMissing = const [];
 
   @override
   Future<InvestCalls> investCalls() async => InvestCalls(
     current: withCalls
-        ? const [
+        ? [
             InvestCall(
               id: 'call-1',
               symbol: 'XEQT.TO',
@@ -669,7 +670,7 @@ class FakeCore implements CorePort {
                 rule: 'held',
               ),
               defaultsUsed: true,
-              missing: [],
+              missing: callMissing,
               mark: '31.20',
               markAsOf: '2026-12-01',
               sleeve: 'core',
