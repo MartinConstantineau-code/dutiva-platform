@@ -1,0 +1,475 @@
+#!/usr/bin/env python3
+"""Disposable PostgreSQL + PostgREST integration evidence for library-storage."""
+import base64
+import hashlib
+import hmac
+import json
+import os
+import subprocess
+import time
+import urllib.request
+import urllib.parse
+import shutil
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import threading
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[4]
+PG = "dutiva-library-live-pg"
+REST = "dutiva-library-live-rest"
+JWT_SECRET = "disposable-library-live-secret-32b"
+REST_PORT = 43187
+PROXY_PORT = 43188
+OBJECT_PORT = 43190
+EDGE_PORT = 43189
+DENO = os.environ.get("DENO") or shutil.which("deno") or "/home/ubuntu/toolchain/deno/deno"
+
+
+class SupabaseShapeProxy(BaseHTTPRequestHandler):
+    """Local test-only `/rest/v1` adapter in front of bare PostgREST."""
+
+    member_token = ""
+
+    def do_POST(self):
+        self.forward()
+
+    def do_GET(self):
+        if self.path.startswith("/auth/v1/user"):
+            self.auth_user()
+            return
+        self.forward()
+
+    def do_HEAD(self):
+        self.forward()
+
+    def auth_user(self):
+        token = (self.headers.get("authorization") or "").removeprefix("Bearer ")
+        if token != self.member_token:
+            payload = json.dumps({"message": "invalid JWT"}).encode()
+            self.send_response(401)
+        else:
+            payload = json.dumps({
+                "id": "00000000-0000-0000-0000-000000000001",
+                "aud": "authenticated",
+                "role": "authenticated",
+                "email": "live@example.test",
+            }).encode()
+            self.send_response(200)
+        self.send_header("content-type", "application/json")
+        self.send_header("content-length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def forward(self):
+        length = int(self.headers.get("content-length") or "0")
+        body = self.rfile.read(length) if length else None
+        path = self.path
+        if path.startswith("/rest/v1"):
+            path = path[len("/rest/v1"):] or "/"
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{REST_PORT}{path}",
+            data=body,
+            method=self.command,
+        )
+        for name, value in self.headers.items():
+            if name.lower() not in {"host", "content-length", "connection"}:
+                req.add_header(name, value)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as upstream:
+                payload = upstream.read()
+                self.send_response(upstream.status)
+                for name, value in upstream.headers.items():
+                    if name.lower() not in {"connection", "transfer-encoding", "content-length"}:
+                        self.send_header(name, value)
+                self.send_header("content-length", str(len(payload)))
+                self.end_headers()
+                if self.command != "HEAD":
+                    self.wfile.write(payload)
+        except urllib.error.HTTPError as upstream:
+            payload = upstream.read()
+            self.send_response(upstream.code)
+            for name, value in upstream.headers.items():
+                if name.lower() not in {"connection", "transfer-encoding", "content-length"}:
+                    self.send_header(name, value)
+            self.send_header("content-length", str(len(payload)))
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(payload)
+
+    def log_message(self, fmt, *args):
+        return
+
+
+
+class ObjectStore(BaseHTTPRequestHandler):
+    """Small local SigV4-validating S3 subset used only by this disposable test.
+
+    It implements exactly PUT/GET/HEAD/DELETE object operations needed by the
+    endpoint. It is not evidence about Backblaze B2 or Canada-region behavior.
+    """
+
+    objects = {}
+    access_key = "localkey"
+    secret_key = "localsecret"
+    region = "ca-east-1"
+
+    @staticmethod
+    def aws_quote(value):
+        return urllib.parse.quote(value, safe="~-._")
+
+    def signing_key(self, date):
+        def sign(key, value):
+            return hmac.new(key, value.encode(), hashlib.sha256).digest()
+        key = sign(("AWS4" + self.secret_key).encode(), date)
+        key = sign(key, self.region)
+        key = sign(key, "s3")
+        return sign(key, "aws4_request")
+
+    def authorized(self):
+        split = urllib.parse.urlsplit(self.path)
+        pairs = urllib.parse.parse_qsl(split.query, keep_blank_values=True)
+        query = dict(pairs)
+        signature = query.pop("X-Amz-Signature", None)
+        required = {
+            "X-Amz-Algorithm", "X-Amz-Credential", "X-Amz-Date", "X-Amz-Expires",
+            "X-Amz-SignedHeaders",
+        }
+        if not signature or set(query) != required:
+            return False
+        if query["X-Amz-Algorithm"] != "AWS4-HMAC-SHA256" or query["X-Amz-SignedHeaders"] != "host":
+            return False
+        credential = query["X-Amz-Credential"].split("/")
+        if len(credential) != 5 or credential[0] != self.access_key or credential[2] != self.region:
+            return False
+        if credential[3] != "s3" or credential[4] != "aws4_request" or credential[1] != query["X-Amz-Date"][:8]:
+            return False
+        try:
+            signed_at = datetime.strptime(query["X-Amz-Date"], "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+            expires = int(query["X-Amz-Expires"])
+        except (ValueError, TypeError):
+            return False
+        now = datetime.now(timezone.utc)
+        if expires < 1 or now < signed_at - timedelta(minutes=5) or now > signed_at + timedelta(seconds=expires):
+            return False
+        canonical_query = "&".join(
+            f"{self.aws_quote(k)}={self.aws_quote(v)}" for k, v in sorted(query.items())
+        )
+        host = self.headers.get("host", "").strip().lower()
+        canonical = "\n".join([
+            self.command,
+            split.path,
+            canonical_query,
+            f"host:{host}",
+            "",
+            "host",
+            "UNSIGNED-PAYLOAD",
+        ])
+        scope = "/".join(credential[1:])
+        string_to_sign = "\n".join([
+            "AWS4-HMAC-SHA256",
+            query["X-Amz-Date"],
+            scope,
+            hashlib.sha256(canonical.encode()).hexdigest(),
+        ])
+        expected = hmac.new(
+            self.signing_key(credential[1]), string_to_sign.encode(), hashlib.sha256,
+        ).hexdigest()
+        return hmac.compare_digest(expected, signature)
+
+    def object_path(self):
+        return self.path.split("?", 1)[0]
+
+    def refuse(self):
+        payload = b"SignatureDoesNotMatch"
+        self.send_response(403)
+        self.send_header("content-length", str(len(payload)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(payload)
+
+    def do_PUT(self):
+        if not self.authorized():
+            self.rfile.read(int(self.headers.get("content-length") or "0"))
+            self.refuse()
+            return
+        length = int(self.headers.get("content-length") or "0")
+        self.objects[self.object_path()] = self.rfile.read(length)
+        self.send_response(200)
+        self.send_header("content-length", "0")
+        self.end_headers()
+
+    def do_GET(self):
+        if not self.authorized():
+            self.refuse()
+            return
+        payload = self.objects.get(self.object_path())
+        if payload is None:
+            self.send_response(404)
+            payload = b""
+        else:
+            self.send_response(200)
+        self.send_header("content-length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def do_HEAD(self):
+        if not self.authorized():
+            self.refuse()
+            return
+        payload = self.objects.get(self.object_path())
+        if payload is None:
+            self.send_response(404)
+            size = 0
+        else:
+            self.send_response(200)
+            size = len(payload)
+        self.send_header("content-length", str(size))
+        self.end_headers()
+
+    def do_DELETE(self):
+        if not self.authorized():
+            self.refuse()
+            return
+        existed = self.objects.pop(self.object_path(), None) is not None
+        self.send_response(204 if existed else 404)
+        self.send_header("content-length", "0")
+        self.end_headers()
+
+    def log_message(self, fmt, *args):
+        return
+
+
+def edge_request(action, token, **fields):
+    body = dict(fields)
+    body["action"] = action
+    req = urllib.request.Request(
+        f"http://127.0.0.1:{EDGE_PORT}/",
+        data=json.dumps(body).encode(),
+        method="POST",
+        headers={"content-type": "application/json", "authorization": f"Bearer {token}"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as res:
+            return res.status, json.loads(res.read())
+    except urllib.error.HTTPError as err:
+        return err.code, json.loads(err.read())
+
+
+def object_request(method, url, payload=None):
+    req = urllib.request.Request(url, data=payload, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=10) as res:
+            return res.status, res.read(), dict(res.headers)
+    except urllib.error.HTTPError as err:
+        return err.code, err.read(), dict(err.headers)
+
+
+def run(cmd, **kwargs):
+    return subprocess.run(cmd, check=True, text=True, **kwargs)
+
+
+def jwt(role, sub=None):
+    def part(value):
+        raw = json.dumps(value, separators=(",", ":")).encode()
+        return base64.urlsafe_b64encode(raw).rstrip(b"=")
+    header = part({"alg": "HS256", "typ": "JWT"})
+    payload_data = {"role": role, "iat": 1766000000, "exp": 1899000000}
+    if sub:
+        payload_data["sub"] = sub
+    payload = part(payload_data)
+    sig = hmac.new(JWT_SECRET.encode(), header + b"." + payload, hashlib.sha256).digest()
+    return (header + b"." + payload + b"." + base64.urlsafe_b64encode(sig).rstrip(b"=")).decode()
+
+
+def docker(*args, **kwargs):
+    return run(["docker", *args], **kwargs)
+
+
+def psql(port, sql):
+    env = os.environ.copy()
+    env["PGPASSWORD"] = "test"
+    run([
+        "psql", "-X", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1", "-p", str(port),
+        "-U", "postgres", "-d", "postgres", "-c", sql,
+    ], env=env, stdout=subprocess.DEVNULL)
+
+
+def main():
+    subprocess.run(["docker", "rm", "-f", PG], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+    subprocess.run(["docker", "rm", "-f", REST], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+    try:
+        docker("run", "--rm", "-d", "--name", PG, "-e", "POSTGRES_PASSWORD=test",
+               "-p", "127.0.0.1::5432", "postgres:18", stdout=subprocess.DEVNULL)
+        consecutive_ready = 0
+        for _ in range(80):
+            ready = subprocess.run(["docker", "exec", PG, "pg_isready", "-U", "postgres"],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            # The image's bootstrap server accepts connections briefly, shuts
+            # down, and then starts the real server. Require repeated answers.
+            consecutive_ready = consecutive_ready + 1 if ready.returncode == 0 else 0
+            if consecutive_ready >= 4:
+                break
+            time.sleep(0.5)
+        else:
+            raise RuntimeError("PostgreSQL did not become ready")
+        port_line = subprocess.check_output(["docker", "port", PG, "5432/tcp"], text=True).strip().splitlines()[0]
+        pg_port = int(port_line.rsplit(":", 1)[1])
+        env = os.environ.copy()
+        env["PGPASSWORD"] = "test"
+        run([
+            "psql", "-X", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1", "-p", str(pg_port),
+            "-U", "postgres", "-d", "postgres",
+            "-f", str(ROOT / "backends/library/supabase/tests/library_live_fixture.sql"),
+        ], cwd=ROOT / "backends/library/supabase/tests", env=env, stdout=subprocess.DEVNULL)
+
+        docker(
+            "run", "--rm", "-d", "--name", REST, "--network", "host",
+            "-e", f"PGRST_DB_URI=postgres://authenticator:postgrest-local@127.0.0.1:{pg_port}/postgres",
+            "-e", "PGRST_DB_SCHEMAS=public",
+            "-e", "PGRST_DB_ANON_ROLE=anon",
+            "-e", f"PGRST_JWT_SECRET={JWT_SECRET}",
+            "-e", f"PGRST_SERVER_PORT={REST_PORT}",
+            "postgrest/postgrest:v14.1",
+            stdout=subprocess.DEVNULL,
+        )
+        for _ in range(40):
+            try:
+                urllib.request.urlopen(f"http://127.0.0.1:{REST_PORT}/", timeout=1).close()
+                break
+            except Exception:
+                time.sleep(0.5)
+        else:
+            logs = subprocess.run(["docker", "logs", REST], text=True, stdout=subprocess.PIPE,
+                                  stderr=subprocess.STDOUT).stdout
+            raise RuntimeError(f"PostgREST did not become ready\n{logs}")
+
+        test_env = os.environ.copy()
+        proxy = ThreadingHTTPServer(("127.0.0.1", PROXY_PORT), SupabaseShapeProxy)
+        thread = threading.Thread(target=proxy.serve_forever, daemon=True)
+        thread.start()
+
+        test_env["LIVE_SUPABASE_URL"] = f"http://127.0.0.1:{PROXY_PORT}"
+        test_env["LIVE_SERVICE_JWT"] = jwt("service_role")
+        result = subprocess.run([
+            DENO, "run", "--allow-env", "--allow-net=127.0.0.1",
+            str(ROOT / "backends/library/supabase/functions/library-storage/live_backend_check.ts"),
+        ], cwd=ROOT / "backends/library/supabase/functions", env=test_env, text=True,
+           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        print(result.stdout, end="")
+        if result.returncode != 0:
+            raise RuntimeError(f"live backend check failed with {result.returncode}")
+        if "LIVE BACKEND POSTGREST PASSED" not in result.stdout:
+            raise RuntimeError("live backend completion marker absent")
+
+        member = jwt("authenticated", "00000000-0000-0000-0000-000000000001")
+        SupabaseShapeProxy.member_token = member
+        objects = ThreadingHTTPServer(("127.0.0.1", OBJECT_PORT), ObjectStore)
+        object_thread = threading.Thread(target=objects.serve_forever, daemon=True)
+        object_thread.start()
+        delete_chunk = "c" * 64
+        delete_key = f"/library-live/owner/00000000-0000-0000-0000-000000000001/chunks/{delete_chunk}"
+        ObjectStore.objects[delete_key] = b"x" * 100
+
+        edge_env = test_env.copy()
+        edge_env.update({
+            "SUPABASE_URL": f"http://127.0.0.1:{PROXY_PORT}",
+            "SUPABASE_SERVICE_ROLE_KEY": jwt("service_role"),
+            "SUPABASE_ANON_KEY": jwt("anon"),
+            "LIBRARY_S3_ENDPOINT": f"http://127.0.0.1:{OBJECT_PORT}",
+            "LIBRARY_S3_BUCKET": "library-live",
+            "LIBRARY_S3_REGION": "ca-east-1",
+            "LIBRARY_S3_ACCESS_KEY_ID": "localkey",
+            "LIBRARY_S3_SECRET_ACCESS_KEY": "localsecret",
+            "LIBRARY_LIVE_EDGE_PORT": str(EDGE_PORT),
+        })
+        edge = subprocess.Popen([
+            DENO, "run", "--allow-env", "--allow-net=127.0.0.1",
+            str(ROOT / "backends/library/supabase/functions/library-storage/live_server.ts"),
+        ], cwd=ROOT / "backends/library/supabase/functions", env=edge_env,
+           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        try:
+            for _ in range(50):
+                if edge.poll() is not None:
+                    output = edge.stdout.read() if edge.stdout else ""
+                    raise RuntimeError(f"edge server exited\n{output}")
+                try:
+                    status, body = edge_request("open_upload", "bad-token")
+                    if status == 401:
+                        break
+                except Exception:
+                    pass
+                time.sleep(0.2)
+            else:
+                raise RuntimeError("edge server did not become ready")
+
+            status, body = edge_request("open_upload", "bad-token")
+            assert (status, body.get("error")) == (401, "not_signed_in")
+            op = "00000000-0000-0000-0000-000000000401"
+            item = "00000000-0000-0000-0000-000000000203"
+            chunk_a = "e" * 64
+            chunk_b = "f" * 64
+            status, opened = edge_request(
+                "open_upload", member, opId=op, itemId=item, expectedChunks=2, totalSealedBytes=300,
+            )
+            assert status == 200 and opened["ok"], (status, opened)
+            manifest = opened["manifestId"]
+            status, retry = edge_request(
+                "open_upload", member, opId=op, itemId=item, expectedChunks=2, totalSealedBytes=300,
+            )
+            assert status == 200 and retry["manifestId"] == manifest, (status, retry)
+            status, conflict = edge_request(
+                "open_upload", member, opId=op, itemId=item, expectedChunks=1, totalSealedBytes=100,
+            )
+            assert (status, conflict.get("error")) == (409, "operation_conflict"), (status, conflict)
+            status, added = edge_request(
+                "add_chunks", member, manifestId=manifest,
+                chunks=[
+                    {"chunkId": chunk_a, "sealedBytes": 100},
+                    {"chunkId": chunk_b, "sealedBytes": 200},
+                ],
+            )
+            assert status == 200 and added["inserted"] == 2, (status, added)
+
+            ciphertexts = {chunk_a: b"a" * 100, chunk_b: b"b" * 200}
+            for chunk, ciphertext in ciphertexts.items():
+                status, signed = edge_request("sign_upload", member, manifestId=manifest, chunkId=chunk)
+                assert status == 200 and signed["ok"] and not signed["alreadyPresent"], (status, signed)
+                tampered = signed["url"][:-1] + ("0" if signed["url"][-1] != "0" else "1")
+                tampered_status, _, _ = object_request("PUT", tampered, ciphertext)
+                assert tampered_status == 403, tampered_status
+                put_status, _, _ = object_request("PUT", signed["url"], ciphertext)
+                assert put_status == 200, put_status
+                status, completed = edge_request("complete_chunk", member, manifestId=manifest, chunkId=chunk)
+                assert status == 200 and completed["sealedBytes"] == len(ciphertext), (status, completed)
+            status, committed = edge_request("commit_upload", member, manifestId=manifest)
+            assert status == 200 and committed["committed"], (status, committed)
+            status, download = edge_request("sign_download", member, chunkId=chunk_a)
+            assert status == 200 and download["sealedBytes"] == 100, (status, download)
+            get_status, got, _ = object_request("GET", download["url"])
+            assert get_status == 200 and got == ciphertexts[chunk_a], (get_status, len(got))
+
+            status, deleted = edge_request(
+                "delete_item_chunks", member, itemId="00000000-0000-0000-0000-000000000204",
+            )
+            assert status == 200 and deleted["deleted"] == 1 and deleted["remaining"] == 0, (status, deleted)
+            assert delete_key not in ObjectStore.objects, "object delete did not reach the object store"
+        finally:
+            edge.terminate()
+            try:
+                edge.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                edge.kill()
+            objects.shutdown()
+            objects.server_close()
+        proxy.shutdown()
+        proxy.server_close()
+        print("LIBRARY LIVE POSTGREST PASSED")
+        print("LIBRARY LIVE EDGE OBJECT PASSED")
+    finally:
+        subprocess.run(["docker", "rm", "-f", REST], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+        subprocess.run(["docker", "rm", "-f", PG], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+
+
+if __name__ == "__main__":
+    main()

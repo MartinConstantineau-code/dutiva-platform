@@ -62,6 +62,7 @@ CASES = {
         ["community-review", "community-submit", "mira-chat", "portal-embed", "portal-voice"],
     ),
     "hr": (HR_FALSE, HR_MEMBER_JWT),
+    "library": ([], ["library-storage"]),
 }
 
 

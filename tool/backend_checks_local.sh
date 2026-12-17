@@ -16,6 +16,12 @@ case "$mode" in
     require python3
     python3 tool/verify_backend_blobs.py
     ;;
+  library-live)
+    require python3
+    require docker
+    require deno
+    clean python3 backends/library/supabase/tests/library_live_postgrest.py
+    ;;
   hr-legacy-boundary)
     require python3
     python3 backends/hr/scripts/check_legacy_boundary.py
@@ -124,13 +130,15 @@ case "$mode" in
       library)
         scratch createdb backend_test
         scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f backends/library/supabase/tests/library_test.sql
+        scratch createdb backend_storage_test
+        scratch psql -X -v ON_ERROR_STOP=1 -d backend_storage_test -f backends/library/supabase/tests/library_storage_test.sql
         scratch bash backends/library/supabase/tests/library_migration_rollback.sh
         scratch bash backends/library/supabase/tests/library_quota_race.sh
         ;;
       *) scratch createdb backend_test; scratch psql -X -v ON_ERROR_STOP=1 -d backend_test -f "backends/$product/supabase/tests/${product}_test.sql" ;;
     esac
     ;;
-  ops-deno|press-deno|sentinel-deno)
+  ops-deno|press-deno|sentinel-deno|library-deno)
     require deno
     product="${mode%-deno}"
     cd "backends/$product/supabase/functions"
@@ -143,7 +151,7 @@ case "$mode" in
     fi
     ;;
   *)
-    echo "Usage: bash tool/backend_checks_local.sh {integrity|hr-legacy-boundary|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|library-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|hr-vitest|hr-scanner|hr-deno|invest-deno|wellness-deno|ops-deno|press-deno|sentinel-deno}" >&2
+    echo "Usage: bash tool/backend_checks_local.sh {integrity|library-live|hr-legacy-boundary|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|library-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|hr-vitest|hr-scanner|hr-deno|invest-deno|wellness-deno|ops-deno|press-deno|sentinel-deno|library-deno}" >&2
     exit 2
     ;;
 esac

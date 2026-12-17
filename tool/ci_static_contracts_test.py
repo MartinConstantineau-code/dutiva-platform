@@ -109,9 +109,9 @@ class CiStaticContractsTest(unittest.TestCase):
             job,
         )
 
-    def test_sentinel_deno_contract_is_not_duplicated(self):
+    def test_source_owned_deno_contract_is_not_duplicated(self):
         ci = (ROOT / '.gitlab-ci.yml').read_text()
-        self.assertIn('PRODUCT: [ops, press, sentinel]', ci)
+        self.assertIn('PRODUCT: [ops, press, sentinel, library]', ci)
         self.assertNotIn('backend-sentinel-deno:', ci)
 
     def test_local_full_gates_execute_the_real_browser_voice_contract(self):

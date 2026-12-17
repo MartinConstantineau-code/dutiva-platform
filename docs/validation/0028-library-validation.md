@@ -176,7 +176,8 @@ valid copy is withheld. Actual camera scanning remains untested here because
 no camera-backed Android/iOS device is available; scanless Linux and Chromium
 paths were exercised instead.
 
-ADR-0028 step 4 has its first local schema foundation (2026-12-17): see
-[Validation 0049](0049-library-schema.md). The hosted `synced` backend still
-has no project, bucket, edge function, sign-in deployment, client integration,
-export/erasure path or production evidence.
+ADR-0028 step 4 has local schema and undeployed object-session foundations
+(2026-12-17): see [Validation 0049](0049-library-schema.md) and
+[Validation 0050](0050-library-storage.md). The hosted `synced` backend still
+has no project, bucket, sign-in or edge deployment, sync endpoint, client
+integration, export/erasure path or production evidence.

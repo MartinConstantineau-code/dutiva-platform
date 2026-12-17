@@ -447,7 +447,7 @@ backend-static-contracts:
   - python3 tool/sentinel_migration_contract_test.py
   - python3 tool/ci_static_contracts_test.py
 
-# These three products and the Press newsroom have source-owned Deno tasks
+# These products and the Press newsroom have source-owned Deno tasks
 # and lockfiles. Tests run without real service credentials or network
 # permissions. HR, Invest and Wellness use their explicit lock/import surfaces
 # below rather than the products' task files.
@@ -459,7 +459,7 @@ backend-deno-contracts:
     entrypoint: [""]
   parallel:
     matrix:
-    - PRODUCT: [ops, press, sentinel]
+    - PRODUCT: [ops, press, sentinel, library]
   script:
   - cd "backends/$PRODUCT/supabase/functions"
   - deno --version

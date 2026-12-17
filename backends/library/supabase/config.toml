@@ -1,0 +1,9 @@
+# Library's local backend configuration. No hosted project exists yet; this
+# local id is not production evidence. The founder must create the Canada
+# project and reconcile this value before any deployment.
+project_id = "library-local"
+
+# library-storage verifies the member JWT itself through Supabase Auth before
+# using service-role RPCs. Keep gateway JWT verification enabled.
+[functions.library-storage]
+verify_jwt = true

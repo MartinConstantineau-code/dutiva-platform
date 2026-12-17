@@ -1,0 +1,226 @@
+-- Library storage RPC validation against plain PostgreSQL with Supabase stand-ins.
+\set ON_ERROR_STOP on
+\ir supabase_standin.sql
+\ir ../migrations/20261217000000_library_schema.sql
+\ir ../migrations/20261217010000_library_storage.sql
+
+create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
+begin
+  if got is distinct from want then raise exception 'FAIL %: got %, want %', what, got, want; end if;
+  raise notice 'ok %', what;
+end $$;
+create function pg_temp.refused(q text, state text) returns text language plpgsql as $$
+begin
+  begin
+    execute q;
+  exception when others then
+    if sqlstate = state then return 'refused'; end if;
+    return 'other ' || sqlstate || ': ' || sqlerrm;
+  end;
+  return 'FAIL ran';
+end $$;
+
+insert into auth.users values
+  ('00000000-0000-0000-0000-000000000001', 'ada@example.test'),
+  ('00000000-0000-0000-0000-000000000002', 'eve@example.test');
+insert into public.shelf_accounts(user_id) values
+  ('00000000-0000-0000-0000-000000000001'),
+  ('00000000-0000-0000-0000-000000000002');
+
+-- Opening is small and exact-retry safe; chunk rows are added separately so
+-- even a worst-case shelf@2 import never needs one huge member request.
+set role service_role;
+create temporary table opened(manifest_id uuid);
+insert into opened
+select public.shelf_open_upload(
+  '00000000-0000-0000-0000-000000000001',
+  '00000000-0000-0000-0000-000000000301',
+  '00000000-0000-0000-0000-000000000201',
+  2, 300);
+select pg_temp.eq((select count(*) from opened), 1::bigint, 'open upload returns a manifest');
+select pg_temp.eq((
+  select public.shelf_open_upload(
+    '00000000-0000-0000-0000-000000000001',
+    '00000000-0000-0000-0000-000000000301',
+    '00000000-0000-0000-0000-000000000201',
+    2, 300)
+), (select manifest_id from opened), 'open upload exact retry returns the same manifest');
+select pg_temp.eq(pg_temp.refused(
+  'select public.shelf_open_upload(''00000000-0000-0000-0000-000000000001'', ''00000000-0000-0000-0000-000000000301'', ''00000000-0000-0000-0000-000000000201'', 2, 301)',
+  'P0001'), 'refused', 'open upload retry with different bytes conflicts');
+select pg_temp.eq(pg_temp.refused(
+  'select public.shelf_open_upload(''00000000-0000-0000-0000-000000000001'', ''00000000-0000-0000-0000-000000000302'', ''00000000-0000-0000-0000-000000000202'', 1, 1)',
+  'P0001'), 'refused', 'open upload enforces the sealed byte envelope');
+select pg_temp.eq(pg_temp.refused(
+  'select public.shelf_open_upload(''00000000-0000-0000-0000-000000000099'', ''00000000-0000-0000-0000-000000000399'', ''00000000-0000-0000-0000-000000000299'', 0, 0)',
+  'P0001'), 'refused', 'open upload requires a provisioned account');
+
+-- Batches are transactional and idempotent by chunk identity; conflicting
+-- sizes and overflow fail closed.
+select pg_temp.eq(pg_temp.refused(
+  format('select public.shelf_add_manifest_chunks(%L::uuid, (select manifest_id from opened)::text::uuid, %L::jsonb)',
+    '00000000-0000-0000-0000-000000000001',
+    '[{"chunkId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sealedBytes":100},{"chunkId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sealedBytes":100}]'),
+  'P0001'), 'refused', 'duplicate chunks in one batch are refused');
+select pg_temp.eq(pg_temp.refused(
+  format('select public.shelf_add_manifest_chunks(''00000000-0000-0000-0000-000000000001'', (select manifest_id from opened), jsonb_build_array(jsonb_build_object(''chunkId'', repeat(''z'', 64), ''sealedBytes'', null::int)))'),
+  'P0001'), 'refused', 'a chunk batch without a byte size is refused');
+select pg_temp.eq(pg_temp.refused(
+  format('select public.shelf_add_manifest_chunks(''00000000-0000-0000-0000-000000000001'', (select manifest_id from opened), jsonb_build_array(jsonb_build_object(''chunkId'', repeat(''z'', 64), ''sealedBytes'', ''abc'')))'),
+  'P0001'), 'refused', 'non-numeric sealed bytes are a stable batch refusal');
+select pg_temp.eq((
+  select public.shelf_add_manifest_chunks(
+    '00000000-0000-0000-0000-000000000001',
+    (select manifest_id from opened),
+    jsonb_build_array(
+      jsonb_build_object('chunkId', repeat('a', 64), 'sealedBytes', 100),
+      jsonb_build_object('chunkId', repeat('b', 64), 'sealedBytes', 200)
+    ))
+), 2::integer, 'a valid chunk batch is accepted');
+select pg_temp.eq((
+  select public.shelf_add_manifest_chunks(
+    '00000000-0000-0000-0000-000000000001',
+    (select manifest_id from opened),
+    jsonb_build_array(jsonb_build_object('chunkId', repeat('a', 64), 'sealedBytes', 100)))
+), 0::integer, 'replayed batch chunks are idempotent');
+select pg_temp.eq(pg_temp.refused(
+  format('select public.shelf_add_manifest_chunks(''00000000-0000-0000-0000-000000000001'', (select manifest_id from opened), jsonb_build_array(jsonb_build_object(''chunkId'', repeat(''a'', 64), ''sealedBytes'', 150)))'),
+  'P0001'), 'refused', 'a replayed chunk with different bytes conflicts');
+select pg_temp.eq(pg_temp.refused(
+  format('select public.shelf_add_manifest_chunks(''00000000-0000-0000-0000-000000000001'', (select manifest_id from opened), jsonb_build_array(jsonb_build_object(''chunkId'', repeat(''c'', 64), ''sealedBytes'', 100)))'),
+  'P0001'), 'refused', 'declaring more chunks than expected fails');
+select pg_temp.eq(pg_temp.refused(
+  format('select public.shelf_complete_chunk(''00000000-0000-0000-0000-000000000001'', (select manifest_id from opened), repeat(''c'', 64), 100)'),
+  'P0001'), 'refused', 'undeclared chunks cannot complete');
+select pg_temp.eq(pg_temp.refused(
+  format('select public.shelf_complete_chunk(''00000000-0000-0000-0000-000000000001'', (select manifest_id from opened), repeat(''a'', 64), 150)'),
+  'P0001'), 'refused', 'a mismatched landed size cannot complete');
+select pg_temp.eq(pg_temp.refused(
+  format('select public.shelf_commit_manifest(''00000000-0000-0000-0000-000000000001'', (select manifest_id from opened))'),
+  'P0001'), 'refused', 'commit before every chunk lands is incomplete');
+
+-- Completion is ledgered once at exact size, exact retry succeeds, and commit
+-- is then idempotent.
+select public.shelf_complete_chunk(
+  '00000000-0000-0000-0000-000000000001',
+  (select manifest_id from opened), repeat('a', 64), 100);
+select public.shelf_complete_chunk(
+  '00000000-0000-0000-0000-000000000001',
+  (select manifest_id from opened), repeat('a', 64), 100);
+select public.shelf_complete_chunk(
+  '00000000-0000-0000-0000-000000000001',
+  (select manifest_id from opened), repeat('b', 64), 200);
+select pg_temp.eq((select stored_bytes from public.shelf_usage where user_id = '00000000-0000-0000-0000-000000000001'), 300::bigint, 'completed chunks count once');
+select public.shelf_commit_manifest(
+  '00000000-0000-0000-0000-000000000001',
+  (select manifest_id from opened));
+select public.shelf_commit_manifest(
+  '00000000-0000-0000-0000-000000000001',
+  (select manifest_id from opened));
+select pg_temp.eq((select state from public.shelf_manifests where manifest_id = (select manifest_id from opened)), 'committed', 'committed upload is idempotent');
+
+insert into public.shelf_manifests(user_id, manifest_id, item_id, shelf_format, operation_id, expected_chunks, total_sealed_bytes, expires_at)
+values ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000503', '00000000-0000-0000-0000-000000000203', 2, '00000000-0000-0000-0000-000000000308', 1, 100, now() + interval '10 minutes');
+insert into public.shelf_manifest_chunks(user_id, manifest_id, chunk_id, sealed_bytes)
+values ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000503', repeat('1', 64), 43);
+select public.shelf_complete_chunk(
+  '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000503', repeat('1', 64), 43);
+select pg_temp.eq(pg_temp.refused(
+  'select public.shelf_commit_manifest(''00000000-0000-0000-0000-000000000002'', ''00000000-0000-0000-0000-000000000503'')',
+  'P0001'), 'refused', 'commit rejects a chunk byte total different from the manifest');
+
+-- A chunk-size collision is visible rather than silently overwriting hosted
+-- recompaction bytes before that protocol exists.
+insert into public.shelf_manifests(user_id, manifest_id, item_id, shelf_format, operation_id, expected_chunks, total_sealed_bytes, expires_at)
+values ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000502', '00000000-0000-0000-0000-000000000202', 2, '00000000-0000-0000-0000-000000000305', 1, 150, now() + interval '10 minutes');
+insert into public.shelf_manifest_chunks(user_id, manifest_id, chunk_id, sealed_bytes)
+values ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000502', repeat('a', 64), 150);
+select pg_temp.eq(pg_temp.refused(
+  format('select public.shelf_complete_chunk(''00000000-0000-0000-0000-000000000001'', ''00000000-0000-0000-0000-000000000502'', repeat(''a'', 64), 150)'),
+  'P0001'), 'refused', 'a different sealed size for a stored chunk conflicts');
+
+-- Tombstoned item deletion is prepared transactionally, leases are exact, and
+-- usage leaves only after the object deletion is confirmed.
+insert into public.shelf_items(user_id, item_id, record_version, ciphertext, tombstoned_at, operation_id) values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000201', 2, decode(repeat('17', 40), 'hex'), now(), '00000000-0000-0000-0000-000000000306');
+insert into public.shelf_item_chunks(user_id, item_id, chunk_id) values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000201', repeat('a', 64)),
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000201', repeat('b', 64));
+select pg_temp.eq(pg_temp.refused(
+  'select public.shelf_complete_chunk(''00000000-0000-0000-0000-000000000001'', (select manifest_id from opened)::text::uuid, repeat(''d'', 64), 43)',
+  'P0001'), 'refused', 'completion still rejects an undeclared chunk before deletion');
+select public.shelf_prepare_item_chunk_deletion(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000201');
+select pg_temp.eq((select count(*) from public.shelf_item_chunks where item_id = '00000000-0000-0000-0000-000000000201'), 0::bigint, 'deletion preparation removes the item references');
+select pg_temp.eq((select count(*) from public.shelf_object_deletions where user_id = '00000000-0000-0000-0000-000000000001'), 2::bigint, 'deletion preparation writes durable object evidence');
+select pg_temp.eq((select count(*) from public.shelf_chunks where user_id = '00000000-0000-0000-0000-000000000001'), 2::bigint, 'chunks remain ledgered until object deletion is confirmed');
+select pg_temp.eq((select stored_bytes from public.shelf_usage where user_id = '00000000-0000-0000-0000-000000000001'), 300::bigint, 'usage remains while deletion is pending');
+create temporary table claimed(chunk_id text, object_key text);
+insert into claimed
+select * from public.shelf_claim_object_deletions(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000701', 2, 120);
+select pg_temp.eq((select count(*) from claimed), 2::bigint, 'deletion claim returns both pending objects');
+select pg_temp.eq((select count(*) from public.shelf_object_deletions where lease_token = '00000000-0000-0000-0000-000000000701'), 2::bigint, 'deletion claim records its lease');
+delete from claimed;
+insert into claimed
+select * from public.shelf_claim_object_deletions(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000701', 2, 120);
+select pg_temp.eq((select count(*) from claimed), 2::bigint, 'the same deletion lease can continue before expiry');
+select pg_temp.eq(pg_temp.refused(
+  format('select public.shelf_finish_object_deletion(''00000000-0000-0000-0000-000000000001'', repeat(''a'', 64), ''00000000-0000-0000-0000-000000000702'')'),
+  'P0001'), 'refused', 'the wrong deletion lease token cannot finish');
+select public.shelf_finish_object_deletion(
+  '00000000-0000-0000-0000-000000000001', repeat('a', 64), '00000000-0000-0000-0000-000000000701');
+select public.shelf_finish_object_deletion(
+  '00000000-0000-0000-0000-000000000001', repeat('a', 64), '00000000-0000-0000-0000-000000000701');
+select pg_temp.eq((select count(*) from public.shelf_chunks where chunk_id = repeat('a', 64)), 0::bigint, 'confirmed deletion removes the chunk ledger');
+select pg_temp.eq((select count(*) from public.shelf_object_deletions where chunk_id = repeat('a', 64)), 0::bigint, 'confirmed deletion removes its outbox row');
+select pg_temp.eq((select stored_bytes from public.shelf_usage where user_id = '00000000-0000-0000-0000-000000000001'), 200::bigint, 'usage leaves only after confirmed deletion');
+select pg_temp.eq(pg_temp.refused(
+  format('select public.shelf_complete_chunk(''00000000-0000-0000-0000-000000000001'', (select manifest_id from opened)::text::uuid, repeat(''a'', 64), 100)'),
+  'P0001'), 'refused', 'completion cannot resurrect a deleted chunk after commit');
+
+-- A live item cannot enter physical deletion.
+insert into public.shelf_items(user_id, item_id, record_version, ciphertext, operation_id) values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000203', 2, decode(repeat('18', 40), 'hex'), '00000000-0000-0000-0000-000000000307');
+select pg_temp.eq(pg_temp.refused(
+  'select public.shelf_prepare_item_chunk_deletion(''00000000-0000-0000-0000-000000000001'', ''00000000-0000-0000-0000-000000000203'')',
+  'P0001'), 'refused', 'live item chunks cannot be physically deleted');
+select pg_temp.eq(pg_temp.refused(
+  'select public.shelf_prepare_item_chunk_deletion(''00000000-0000-0000-0000-000000000001'', ''00000000-0000-0000-0000-000000000299'')',
+  'P0001'), 'refused', 'missing item deletion is not falsely successful');
+
+-- Fixed distributed ceilings are exact. The first 60 open requests pass and
+-- the 61st inside the same hour is refused.
+select pg_temp.eq((select bool_and(public.shelf_claim_storage_rate('00000000-0000-0000-0000-000000000002', 'open_upload')) from generate_series(1, 60)), true, 'sixty open-upload claims pass');
+select pg_temp.eq(public.shelf_claim_storage_rate('00000000-0000-0000-0000-000000000002', 'open_upload'), false, 'the sixty-first open-upload claim is refused');
+select pg_temp.eq(public.shelf_claim_storage_rate('00000000-0000-0000-0000-000000000002', 'not_an_action'), false, 'unknown rate actions fail closed');
+select pg_temp.eq(pg_temp.refused(
+  'select public.shelf_claim_storage_rate(''00000000-0000-0000-0000-000000000099'', ''sign_download'')',
+  'P0001'), 'refused', 'rate claiming an unprovisioned account is a stable account refusal');
+update public.shelf_rate_windows
+set request_count = 2147483647
+where user_id = '00000000-0000-0000-0000-000000000002' and action = 'open_upload';
+select pg_temp.eq(public.shelf_claim_storage_rate('00000000-0000-0000-0000-000000000002', 'open_upload'), false, 'rate counters cap instead of overflowing');
+reset role;
+
+-- New tables are private service ledgers, with RLS and exact function grants.
+select pg_temp.eq((select count(*) from pg_tables
+  where schemaname = 'public' and tablename in ('shelf_rate_windows', 'shelf_object_deletions') and rowsecurity),
+  2::bigint, 'storage support tables have row security enabled');
+select pg_temp.eq((select count(*) from pg_tables
+  where schemaname = 'public' and tablename in ('shelf_rate_windows', 'shelf_object_deletions')
+    and (has_table_privilege('authenticated', format('%I.%I', schemaname, tablename), 'select')
+      or has_table_privilege('anon', format('%I.%I', schemaname, tablename), 'select'))),
+  0::bigint, 'members and anonymous callers cannot read storage support ledgers');
+select pg_temp.eq((select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.proname like 'shelf\_%' escape '\'
+    and p.proname in ('shelf_claim_storage_rate', 'shelf_open_upload', 'shelf_add_manifest_chunks', 'shelf_complete_chunk', 'shelf_commit_manifest', 'shelf_prepare_item_chunk_deletion', 'shelf_claim_object_deletions', 'shelf_finish_object_deletion')
+    and has_function_privilege('service_role', p.oid, 'execute')),
+  8::bigint, 'the service role can execute exactly the storage RPCs');
+select pg_temp.eq((select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.proname in ('shelf_claim_storage_rate', 'shelf_open_upload', 'shelf_add_manifest_chunks', 'shelf_complete_chunk', 'shelf_commit_manifest', 'shelf_prepare_item_chunk_deletion', 'shelf_claim_object_deletions', 'shelf_finish_object_deletion')
+    and has_function_privilege('authenticated', p.oid, 'execute')),
+  0::bigint, 'members cannot execute storage RPCs directly');
+
+select pg_temp.eq(1, 1, 'LIBRARY STORAGE PASSED');

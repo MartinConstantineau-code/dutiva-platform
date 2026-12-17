@@ -21,7 +21,7 @@ history; they are no longer the backend source of truth.
 | Press | `backends/press` | `eaiznmniqpqajmxjipnm` | migrations, RLS and edge functions |
 | Ops | `backends/ops` | `gihgqwxcrpvnlabnhfdx` | migrations, RLS and edge functions |
 | Sentinel | `backends/sentinel` | `jtvclevrecfdfsszodyl` | migrations, RLS and edge functions |
-| Library | `backends/library` | none | local schema/RLS foundation only; no project, function, bucket or hosted sync yet (ADR-0028) |
+| Library | `backends/library` | none | local schema/RLS plus undeployed `library-storage` source only; no project, bucket or hosted sync yet (ADR-0028) |
 
 `tool/backend_deploy.sh` inventories and deploys product-scoped edge
 functions through Supabase's server-side bundler. It deliberately never

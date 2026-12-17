@@ -1,0 +1,391 @@
+import { assertEquals, assertStringIncludes } from '@std/assert'
+import type { ChunkRow, LibraryBackend, ManifestChunkRow, ManifestRow } from './backend.ts'
+import { RpcError } from './backend.ts'
+import { handle, type StorageDeps } from './router.ts'
+
+const USER = '00000000-0000-0000-0000-000000000001'
+const ITEM = '00000000-0000-0000-0000-000000000201'
+const MANIFEST = '00000000-0000-0000-0000-000000000501'
+const OP = '00000000-0000-0000-0000-000000000301'
+const CHUNK_A = 'a'.repeat(64)
+const CHUNK_B = 'b'.repeat(64)
+
+class FakeBackend implements LibraryBackend {
+  rpcs: Array<{ name: string; args: Record<string, unknown> }> = []
+  rpcAnswers: Record<string, unknown> = {}
+  rpcErrors: Record<string, RpcError> = {}
+  manifests = new Map<string, ManifestRow>()
+  manifestChunks = new Map<string, ManifestChunkRow>()
+  chunks = new Map<string, ChunkRow>()
+  deleting = new Set<string>()
+  pending = 0
+
+  userId(token: string): Promise<string | null> {
+    return Promise.resolve(token === 'member-token' ? USER : null)
+  }
+
+  rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
+    this.rpcs.push({ name, args })
+    if (this.rpcErrors[name]) return Promise.reject(this.rpcErrors[name])
+    if (!(name in this.rpcAnswers)) {
+      return Promise.reject(new Error(`missing fake RPC answer: ${name}`))
+    }
+    return Promise.resolve(this.rpcAnswers[name] as T)
+  }
+
+  manifest(userId: string, manifestId: string): Promise<ManifestRow | null> {
+    return Promise.resolve(this.manifests.get(`${userId}:${manifestId}`) ?? null)
+  }
+
+  manifestChunk(
+    userId: string,
+    manifestId: string,
+    chunkId: string,
+  ): Promise<ManifestChunkRow | null> {
+    return Promise.resolve(this.manifestChunks.get(`${userId}:${manifestId}:${chunkId}`) ?? null)
+  }
+
+  chunk(userId: string, chunkId: string): Promise<ChunkRow | null> {
+    return Promise.resolve(this.chunks.get(`${userId}:${chunkId}`) ?? null)
+  }
+
+  deletionPending(userId: string, chunkId: string): Promise<boolean> {
+    return Promise.resolve(this.deleting.has(`${userId}:${chunkId}`))
+  }
+
+  pendingDeletions(): Promise<number> {
+    return Promise.resolve(this.pending)
+  }
+}
+
+function manifest(): ManifestRow {
+  return {
+    manifest_id: MANIFEST,
+    item_id: ITEM,
+    expected_chunks: 2,
+    total_sealed_bytes: 300,
+    state: 'open',
+    expires_at: '2027-01-01T00:00:00Z',
+  }
+}
+
+function harness(
+  fetchImpl?: StorageDeps['fetch'],
+): { deps: StorageDeps; backend: FakeBackend; calls: Array<{ url: string; method: string }> } {
+  const backend = new FakeBackend()
+  backend.rpcAnswers['shelf_claim_storage_rate'] = true
+  const calls: Array<{ url: string; method: string }> = []
+  const deps: StorageDeps = {
+    backend,
+    env: (name) =>
+      ({
+        LIBRARY_S3_ENDPOINT: 'http://127.0.0.1:9000',
+        LIBRARY_S3_BUCKET: 'library-test',
+        LIBRARY_S3_REGION: 'ca-east-1',
+        LIBRARY_S3_ACCESS_KEY_ID: 'localkey',
+        LIBRARY_S3_SECRET_ACCESS_KEY: 'localsecret',
+      })[name],
+    fetch: fetchImpl ?? ((input, init) => {
+      calls.push({ url: String(input), method: init?.method ?? 'GET' })
+      return Promise.resolve(
+        new Response(null, { status: 200, headers: { 'content-length': '100' } }),
+      )
+    }),
+    now: () => new Date('2026-01-02T03:04:05Z'),
+  }
+  return { deps, backend, calls }
+}
+
+function request(body: unknown, token = 'member-token'): Request {
+  return new Request('https://fn.example/library-storage', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
+async function errorOf(res: Response): Promise<string> {
+  return (await res.json()).error
+}
+
+Deno.test('requires a verified member JWT', async () => {
+  const { deps } = harness()
+  const res = await handle(request({ action: 'open_upload' }, 'bad-token'), deps)
+  assertEquals(res.status, 401)
+  assertEquals(await errorOf(res), 'not_signed_in')
+})
+
+Deno.test('opens an upload through the exact database RPC', async () => {
+  const { deps, backend } = harness()
+  backend.rpcAnswers['shelf_open_upload'] = MANIFEST
+  backend.manifests.set(`${USER}:${MANIFEST}`, manifest())
+  const res = await handle(
+    request({
+      action: 'open_upload',
+      opId: OP,
+      itemId: ITEM,
+      expectedChunks: 2,
+      totalSealedBytes: 300,
+    }),
+    deps,
+  )
+  assertEquals(res.status, 200)
+  const body = await res.json()
+  assertEquals(body.ok, true)
+  assertEquals(body.manifestId, MANIFEST)
+  const rpc = backend.rpcs.find((r) => r.name === 'shelf_open_upload')
+  assertEquals(rpc?.args.p_operation_id, OP)
+  assertEquals(rpc?.args.p_expected_chunks, 2)
+})
+
+Deno.test('adds a bounded batch with chunk identities intact', async () => {
+  const { deps, backend } = harness()
+  backend.rpcAnswers['shelf_add_manifest_chunks'] = 2
+  const chunks = [
+    { chunkId: CHUNK_A, sealedBytes: 100 },
+    { chunkId: CHUNK_B, sealedBytes: 200 },
+  ]
+  const res = await handle(request({ action: 'add_chunks', manifestId: MANIFEST, chunks }), deps)
+  assertEquals(res.status, 200)
+  assertEquals((await res.json()).inserted, 2)
+  assertEquals(
+    backend.rpcs.find((r) => r.name === 'shelf_add_manifest_chunks')?.args.p_chunks,
+    chunks,
+  )
+})
+
+Deno.test('signs a missing chunk upload without exposing the object secret', async () => {
+  const { deps, backend } = harness()
+  backend.manifests.set(`${USER}:${MANIFEST}`, manifest())
+  backend.manifestChunks.set(`${USER}:${MANIFEST}:${CHUNK_A}`, {
+    chunk_id: CHUNK_A,
+    sealed_bytes: 100,
+  })
+  const res = await handle(
+    request({ action: 'sign_upload', manifestId: MANIFEST, chunkId: CHUNK_A }),
+    deps,
+  )
+  assertEquals(res.status, 200)
+  const body = await res.json()
+  assertEquals(body.alreadyPresent, false)
+  assertStringIncludes(body.url, 'X-Amz-Signature=')
+  assertEquals(body.url.includes('localsecret'), false)
+})
+
+Deno.test('upload signing distinguishes closed and expired manifests truthfully', async () => {
+  for (
+    const [state, expected] of [['committed', 'manifest_not_open'], [
+      'aborted',
+      'manifest_not_open',
+    ]] as const
+  ) {
+    const { deps, backend } = harness()
+    const closed = { ...manifest(), state }
+    backend.manifests.set(`${USER}:${MANIFEST}`, closed)
+    backend.manifestChunks.set(`${USER}:${MANIFEST}:${CHUNK_A}`, {
+      chunk_id: CHUNK_A,
+      sealed_bytes: 100,
+    })
+    const res = await handle(
+      request({ action: 'sign_upload', manifestId: MANIFEST, chunkId: CHUNK_A }),
+      deps,
+    )
+    assertEquals(await errorOf(res), expected)
+  }
+  const { deps, backend } = harness()
+  backend.manifests.set(`${USER}:${MANIFEST}`, {
+    ...manifest(),
+    expires_at: '2026-01-02T03:04:05Z',
+  })
+  backend.manifestChunks.set(`${USER}:${MANIFEST}:${CHUNK_A}`, {
+    chunk_id: CHUNK_A,
+    sealed_bytes: 100,
+  })
+  const expired = await handle(
+    request({ action: 'sign_upload', manifestId: MANIFEST, chunkId: CHUNK_A }),
+    deps,
+  )
+  assertEquals(await errorOf(expired), 'manifest_expired')
+})
+
+Deno.test('an already ledgered exact chunk is not uploaded again', async () => {
+  const { deps, backend } = harness()
+  backend.manifests.set(`${USER}:${MANIFEST}`, manifest())
+  backend.manifestChunks.set(`${USER}:${MANIFEST}:${CHUNK_A}`, {
+    chunk_id: CHUNK_A,
+    sealed_bytes: 100,
+  })
+  backend.chunks.set(`${USER}:${CHUNK_A}`, {
+    chunk_id: CHUNK_A,
+    object_key: `owner/${USER}/chunks/${CHUNK_A}`,
+    sealed_bytes: 100,
+  })
+  const res = await handle(
+    request({ action: 'sign_upload', manifestId: MANIFEST, chunkId: CHUNK_A }),
+    deps,
+  )
+  assertEquals((await res.json()).alreadyPresent, true)
+})
+
+Deno.test('completion requires the exact landed object size before ledgering', async () => {
+  const { deps, backend, calls } = harness()
+  backend.manifests.set(`${USER}:${MANIFEST}`, manifest())
+  backend.manifestChunks.set(`${USER}:${MANIFEST}:${CHUNK_A}`, {
+    chunk_id: CHUNK_A,
+    sealed_bytes: 100,
+  })
+  backend.rpcAnswers['shelf_complete_chunk'] = null
+  const res = await handle(
+    request({ action: 'complete_chunk', manifestId: MANIFEST, chunkId: CHUNK_A }),
+    deps,
+  )
+  assertEquals(res.status, 200)
+  assertEquals((await res.json()).sealedBytes, 100)
+  assertEquals(calls[0]?.method, 'HEAD')
+  assertEquals(
+    backend.rpcs.find((r) => r.name === 'shelf_complete_chunk')?.args.p_sealed_bytes,
+    100,
+  )
+})
+
+Deno.test('completion returns upload_incomplete for a missing or wrong-sized object', async () => {
+  for (const statusAndLength of [[404, '100'], [200, '99']]) {
+    const { deps, backend } = harness(() =>
+      Promise.resolve(
+        new Response(null, {
+          status: statusAndLength[0] as number,
+          headers: { 'content-length': statusAndLength[1] as string },
+        }),
+      )
+    )
+    backend.manifests.set(`${USER}:${MANIFEST}`, manifest())
+    backend.manifestChunks.set(`${USER}:${MANIFEST}:${CHUNK_A}`, {
+      chunk_id: CHUNK_A,
+      sealed_bytes: 100,
+    })
+    const res = await handle(
+      request({ action: 'complete_chunk', manifestId: MANIFEST, chunkId: CHUNK_A }),
+      deps,
+    )
+    assertEquals(res.status, 409)
+    assertEquals(await errorOf(res), 'upload_incomplete')
+  }
+})
+
+Deno.test('completion distinguishes a missing manifest from an undeclared chunk', async () => {
+  const { deps, backend } = harness()
+  backend.manifests.set(`${USER}:${MANIFEST}`, manifest())
+  const res = await handle(
+    request({ action: 'complete_chunk', manifestId: MANIFEST, chunkId: CHUNK_A }),
+    deps,
+  )
+  assertEquals(await errorOf(res), 'unexpected_chunk')
+  const missing = await handle(
+    request({
+      action: 'complete_chunk',
+      manifestId: '00000000-0000-0000-0000-000000000599',
+      chunkId: CHUNK_A,
+    }),
+    deps,
+  )
+  assertEquals(missing.status, 404)
+  assertEquals(await errorOf(missing), 'manifest_not_found')
+})
+
+Deno.test('database quota refusal is surfaced as the stable code', async () => {
+  const { deps, backend } = harness()
+  backend.manifests.set(`${USER}:${MANIFEST}`, manifest())
+  backend.manifestChunks.set(`${USER}:${MANIFEST}:${CHUNK_A}`, {
+    chunk_id: CHUNK_A,
+    sealed_bytes: 100,
+  })
+  backend.rpcErrors['shelf_complete_chunk'] = new RpcError('quota_exceeded')
+  const res = await handle(
+    request({ action: 'complete_chunk', manifestId: MANIFEST, chunkId: CHUNK_A }),
+    deps,
+  )
+  assertEquals(res.status, 409)
+  assertEquals(await errorOf(res), 'quota_exceeded')
+})
+
+Deno.test('commit maps database incompleteness truthfully', async () => {
+  const { deps, backend } = harness()
+  backend.rpcErrors['shelf_commit_manifest'] = new RpcError('upload_incomplete')
+  const res = await handle(request({ action: 'commit_upload', manifestId: MANIFEST }), deps)
+  assertEquals(res.status, 409)
+  assertEquals(await errorOf(res), 'upload_incomplete')
+})
+
+Deno.test('download signing requires a ledgered non-deleting chunk', async () => {
+  const { deps, backend } = harness()
+  backend.chunks.set(`${USER}:${CHUNK_A}`, {
+    chunk_id: CHUNK_A,
+    object_key: `owner/${USER}/chunks/${CHUNK_A}`,
+    sealed_bytes: 100,
+  })
+  const res = await handle(request({ action: 'sign_download', chunkId: CHUNK_A }), deps)
+  assertEquals(res.status, 200)
+  const body = await res.json()
+  assertStringIncludes(body.url, 'X-Amz-Signature=')
+  backend.deleting.add(`${USER}:${CHUNK_A}`)
+  const deleting = await handle(request({ action: 'sign_download', chunkId: CHUNK_A }), deps)
+  assertEquals(await errorOf(deleting), 'chunk_deleting')
+})
+
+Deno.test('deletion claims, deletes, finishes and reports remaining objects', async () => {
+  const { deps, backend, calls } = harness()
+  backend.rpcAnswers['shelf_prepare_item_chunk_deletion'] = 1
+  backend.rpcAnswers['shelf_claim_object_deletions'] = [{
+    chunk_id: CHUNK_A,
+    object_key: `owner/${USER}/chunks/${CHUNK_A}`,
+  }]
+  backend.rpcAnswers['shelf_finish_object_deletion'] = null
+  backend.pending = 1
+  const res = await handle(request({ action: 'delete_item_chunks', itemId: ITEM }), deps)
+  assertEquals(res.status, 200)
+  const body = await res.json()
+  assertEquals(body, { ok: true, prepared: 1, deleted: 1, remaining: 1 })
+  assertEquals(calls[0]?.method, 'DELETE')
+  assertEquals(
+    backend.rpcs.find((r) => r.name === 'shelf_finish_object_deletion')?.args.p_lease_token,
+    '2d8f896b-93e0-8f50-a5d2-47db66d2ad6a',
+  )
+})
+
+Deno.test('a failed object deletion is retryable and does not finish the ledger', async () => {
+  const { deps, backend } = harness(() => Promise.resolve(new Response(null, { status: 500 })))
+  backend.rpcAnswers['shelf_prepare_item_chunk_deletion'] = 1
+  backend.rpcAnswers['shelf_claim_object_deletions'] = [{
+    chunk_id: CHUNK_A,
+    object_key: `owner/${USER}/chunks/${CHUNK_A}`,
+  }]
+  const res = await handle(request({ action: 'delete_item_chunks', itemId: ITEM }), deps)
+  assertEquals(res.status, 503)
+  assertEquals(await errorOf(res), 'deletion_incomplete')
+  assertEquals(backend.rpcs.some((r) => r.name === 'shelf_finish_object_deletion'), false)
+})
+
+Deno.test('a failed deletion receipt remains retryable deletion evidence', async () => {
+  const { deps, backend } = harness()
+  backend.rpcAnswers['shelf_prepare_item_chunk_deletion'] = 1
+  backend.rpcAnswers['shelf_claim_object_deletions'] = [{
+    chunk_id: CHUNK_A,
+    object_key: `owner/${USER}/chunks/${CHUNK_A}`,
+  }]
+  backend.rpcErrors['shelf_finish_object_deletion'] = new RpcError('database vanished')
+  const res = await handle(request({ action: 'delete_item_chunks', itemId: ITEM }), deps)
+  assertEquals(res.status, 503)
+  assertEquals(await errorOf(res), 'deletion_incomplete')
+})
+
+Deno.test('rate limiting and request envelopes fail closed', async () => {
+  const { deps, backend } = harness()
+  backend.rpcAnswers['shelf_claim_storage_rate'] = false
+  const limited = await handle(request({ action: 'commit_upload', manifestId: MANIFEST }), deps)
+  assertEquals(limited.status, 429)
+  assertEquals(await errorOf(limited), 'rate_limited')
+
+  const padded = JSON.stringify({ action: 'bad', pad: 'x'.repeat(1024 * 1024) })
+  const tooLarge = await handle(request(padded), deps)
+  assertEquals(tooLarge.status, 413)
+})
