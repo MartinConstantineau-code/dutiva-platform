@@ -10,3 +10,9 @@ verify_jwt = true
 
 [functions.library-sync]
 verify_jwt = true
+
+# The lifecycle sweep is internal scheduler input only. The gateway cannot use
+# a member JWT for it; the handler authenticates its own secret before any
+# database or object-store work.
+[functions.library-sweep]
+verify_jwt = false

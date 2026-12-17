@@ -9,6 +9,7 @@
 \ir ../migrations/20261217040000_library_devices.sql
 \ir ../migrations/20261217050000_library_export_erasure.sql
 \ir ../migrations/20261217060000_library_erasure_reprovision.sql
+\ir ../migrations/20261217070000_library_lifecycle.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -108,6 +109,22 @@ select pg_temp.eq(pg_temp.refused_error($q$
   )
 $q$, 'account_required'), 'refused', 'chunk export requires a provisioned account');
 
+-- An open upload can have a signed PUT in flight whose completion never
+-- reaches the chunk ledger. Erasure must still queue that deterministic
+-- object key, and deletion must wait until every presigned PUT issued before
+-- erasure can no longer land. The extra manifest chunk is intentionally not
+-- ledgered and therefore does not affect the export assertions above.
+insert into public.shelf_manifests(
+  user_id, manifest_id, item_id, shelf_format, operation_id,
+  expected_chunks, total_sealed_bytes, expires_at
+) values (
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000601',
+  '00000000-0000-0000-0000-000000000201', 2, '00000000-0000-0000-0000-000000000701',
+  1, 100, now() + interval '1 hour'
+);
+insert into public.shelf_manifest_chunks(user_id, manifest_id, chunk_id, sealed_bytes, last_signed_at) values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000601', repeat('e', 64), 100, now());
+
 -- Erasure queues every chunk object before atomically removing every database
 -- row for the member. The second member's rows remain intact.
 select pg_temp.eq(public.shelf_begin_account_erasure(
@@ -116,7 +133,31 @@ select pg_temp.eq(public.shelf_begin_account_erasure(
 select pg_temp.eq((select count(*) from public.shelf_erasure_operations), 1::bigint,
   'erasure writes one exact-retry receipt');
 select pg_temp.eq((select count(*) from public.shelf_object_deletions where user_id = '00000000-0000-0000-0000-000000000001'),
-  3::bigint, 'erasure queues every chunk object');
+  4::bigint, 'erasure queues every ledgered and never-ledgered chunk object');
+select pg_temp.eq((select object_key from public.shelf_object_deletions
+  where user_id = '00000000-0000-0000-0000-000000000001'
+    and chunk_id = repeat('e', 64)),
+  'owner/00000000-0000-0000-0000-000000000001/chunks/' || repeat('e', 64),
+  'erasure queues the deterministic object key for a never-ledgered upload chunk');
+select pg_temp.eq((select not_before > now() + interval '15 minutes'
+  from public.shelf_object_deletions
+  where user_id = '00000000-0000-0000-0000-000000000001'
+    and chunk_id = repeat('e', 64)), true,
+  'erasure delays the signed upload object until its PUT drain window ends');
+select pg_temp.eq((select count(*) from public.shelf_claim_object_deletions(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000909', 64, 300
+)), 3::bigint, 'erasure immediately claims only objects without live signed-PUT evidence');
+select pg_temp.eq((select bool_and(chunk_id <> repeat('e', 64)) from public.shelf_claim_object_deletions(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000909', 64, 300
+)), true, 'the not-yet-due signed upload object is not claimable');
+select public.shelf_finish_object_deletion(
+  '00000000-0000-0000-0000-000000000001', chunk_id, '00000000-0000-0000-0000-000000000909'
+) from public.shelf_object_deletions
+where user_id = '00000000-0000-0000-0000-000000000001'
+  and chunk_id <> repeat('e', 64);
+select pg_temp.eq((select count(*) from public.shelf_object_deletions
+  where user_id = '00000000-0000-0000-0000-000000000001'), 1::bigint,
+  'only the signed upload object remains pending');
 select pg_temp.eq((select count(*) from public.shelf_accounts where user_id = '00000000-0000-0000-0000-000000000001'),
   0::bigint, 'erasure removes the account row');
 select pg_temp.eq((select count(*) from public.shelf_devices where user_id = '00000000-0000-0000-0000-000000000001'),
@@ -135,17 +176,15 @@ select pg_temp.eq(public.shelf_begin_account_erasure(
   '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000901'
 ) ->> 'stage', 'objects_pending', 'exact erasure retry returns the original pending receipt');
 select pg_temp.eq((select count(*) from public.shelf_object_deletions where user_id = '00000000-0000-0000-0000-000000000001'),
-  3::bigint, 'exact erasure retry does not duplicate object rows');
+  1::bigint, 'exact erasure retry does not duplicate object rows');
 select pg_temp.eq(pg_temp.refused_error($q$
   select public.shelf_begin_account_erasure(
     '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000902'
   )
 $q$, 'operation_conflict'), 'refused', 'a different erasure operation id conflicts');
-select pg_temp.eq(pg_temp.refused_error($q$
-  select public.shelf_finish_account_erasure(
-    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000901'
-  )
-$q$, 'deletion_incomplete'), 'refused', 'erasure cannot finish while object rows remain');
+select pg_temp.eq(public.shelf_finish_account_erasure(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000901'
+) ->> 'stage', 'objects_pending', 'erasure honestly remains pending while object rows remain');
 
 -- While object cleanup is pending the erased identity cannot silently create
 -- a replacement account row that would make the erasure receipt impossible to
@@ -159,11 +198,15 @@ select pg_temp.eq(pg_temp.refused_error($q$
 $q$, 'erasure_in_progress'), 'refused', 'pending erasure blocks account re-provisioning');
 reset role;
 
--- Confirm every queued object through the same deletion outbox contract the
--- endpoint uses. Only then can the exact erasure receipt become finished.
+-- Move the disposable clock boundary forward, then confirm every queued
+-- object through the same deletion outbox contract the endpoint uses. Only
+-- then can the exact erasure receipt become finished.
+update public.shelf_object_deletions
+set not_before = now() - interval '1 minute'
+where user_id = '00000000-0000-0000-0000-000000000001';
 select pg_temp.eq((select count(*) from public.shelf_claim_object_deletions(
   '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000910', 64, 300
-)), 3::bigint, 'erasure deletion lease claims every queued object');
+)), 1::bigint, 'erasure deletion lease claims the delayed signed-upload object');
 select public.shelf_finish_object_deletion(
   '00000000-0000-0000-0000-000000000001', chunk_id, '00000000-0000-0000-0000-000000000910'
 ) from public.shelf_object_deletions

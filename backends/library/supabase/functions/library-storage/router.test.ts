@@ -94,6 +94,7 @@ function harness(
 ): { deps: StorageDeps; backend: FakeBackend; calls: Array<{ url: string; method: string }> } {
   const backend = new FakeBackend()
   backend.rpcAnswers['shelf_claim_storage_rate'] = true
+  backend.rpcAnswers['shelf_mark_chunk_sign'] = 100
   const calls: Array<{ url: string; method: string }> = []
   const deps: StorageDeps = {
     backend,
@@ -208,6 +209,29 @@ Deno.test('signs a missing chunk upload without exposing the object secret', asy
   assertEquals(body.alreadyPresent, false)
   assertStringIncludes(body.url, 'X-Amz-Signature=')
   assertEquals(body.url.includes('localsecret'), false)
+  const mark = backend.rpcs.find((row) => row.name === 'shelf_mark_chunk_sign')
+  assertEquals(mark?.args, {
+    p_user_id: USER,
+    p_manifest_id: MANIFEST,
+    p_chunk_id: CHUNK_A,
+  })
+})
+
+Deno.test('sign_upload refuses a chunk already entering deletion before issuing a URL', async () => {
+  const { deps, backend, calls } = harness()
+  backend.manifests.set(`${USER}:${MANIFEST}`, manifest())
+  backend.manifestChunks.set(`${USER}:${MANIFEST}:${CHUNK_A}`, {
+    chunk_id: CHUNK_A,
+    sealed_bytes: 100,
+  })
+  backend.rpcErrors['shelf_mark_chunk_sign'] = new RpcError('chunk_deleting')
+  const res = await handle(
+    request({ action: 'sign_upload', manifestId: MANIFEST, chunkId: CHUNK_A }),
+    deps,
+  )
+  assertEquals(res.status, 409)
+  assertEquals(await errorOf(res), 'chunk_deleting')
+  assertEquals(calls.length, 0)
 })
 
 Deno.test('upload signing distinguishes closed and expired manifests truthfully', async () => {
@@ -507,6 +531,28 @@ Deno.test('erase_account removes every claimed object and finishes exactly', asy
     backend.rpcs.filter((r) => r.name === 'shelf_finish_object_deletion').length,
     2,
   )
+})
+
+Deno.test('erase_account reports pending object cleanup instead of false completion', async () => {
+  const { deps, backend, calls } = harness()
+  backend.rpcAnswers['shelf_begin_account_erasure'] = {
+    stage: 'objects_pending',
+    chunkCount: 2,
+    sealedBytes: 300,
+  }
+  backend.rpcQueues['shelf_claim_object_deletions'] = [[]]
+  backend.rpcAnswers['shelf_finish_account_erasure'] = {
+    stage: 'objects_pending',
+    chunkCount: 2,
+    sealedBytes: 300,
+  }
+  const res = await handle(request({ action: 'erase_account', operationId: OP }), deps)
+  assertEquals(res.status, 202)
+  const body = await res.json()
+  assertEquals(body.erased, true)
+  assertEquals(body.stage, 'objects_pending')
+  assertEquals(body.deletedObjects, 0)
+  assertEquals(calls.filter((call) => call.method === 'DELETE').length, 0)
 })
 
 Deno.test('erase_account exact retry skips rate work after the account row is gone', async () => {

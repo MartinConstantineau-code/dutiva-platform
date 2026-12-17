@@ -171,6 +171,7 @@ def main():
             "20261217040000_library_devices.sql",
             "20261217050000_library_export_erasure.sql",
             "20261217060000_library_erasure_reprovision.sql",
+            "20261217070000_library_lifecycle.sql",
         ):
             if migration not in reset.stdout:
                 raise RuntimeError(f"supabase db reset did not apply {migration}\n{reset.stdout}")
@@ -412,9 +413,24 @@ def main():
         status_code, erased = edge_request(
             STORAGE_EDGE_PORT, "erase_account", member, operationId=erasure_op,
         )
-        assert status_code == 200 and erased["erased"] and erased["stage"] == "finished", (status_code, erased)
+        assert status_code == 202 and erased["erased"] and erased["stage"] == "objects_pending", (status_code, erased)
         assert erased["chunkCount"] == len(chunk_ids) and erased["sealedBytes"] == total_sealed, erased
-        assert erased["deletedObjects"] == len(chunk_ids), erased
+        assert erased["deletedObjects"] == 0, erased
+        service_headers = {
+            "apikey": status["SERVICE_ROLE_KEY"],
+            "authorization": f"Bearer {status['SERVICE_ROLE_KEY']}",
+        }
+        patch_code, patch_rows = http_json(
+            "PATCH", f"{status['REST_URL']}/shelf_object_deletions?user_id=eq.{user_id}",
+            {"not_before": "2000-01-01T00:00:00Z"}, service_headers,
+        )
+        assert patch_code in {200, 204}, (patch_code, patch_rows)
+        status_code, erasure_retry = edge_request(
+            STORAGE_EDGE_PORT, "erase_account", member, operationId=erasure_op,
+        )
+        assert status_code == 200 and erasure_retry["erased"] and erasure_retry["stage"] == "finished", (status_code, erasure_retry)
+        assert erasure_retry["chunkCount"] == len(chunk_ids), erasure_retry
+        assert erasure_retry["deletedObjects"] == len(chunk_ids), erasure_retry
         for chunk, url in exported_chunks.items():
             get_status, _, _ = object_request("GET", url)
             assert get_status in {403, 404}, (chunk, get_status)
@@ -428,10 +444,6 @@ def main():
             operationId="00000000-0000-0000-0000-000000000902",
         )
         assert (status_code, erasure_conflict.get("error")) == (409, "operation_conflict"), (status_code, erasure_conflict)
-        service_headers = {
-            "apikey": status["SERVICE_ROLE_KEY"],
-            "authorization": f"Bearer {status['SERVICE_ROLE_KEY']}",
-        }
         for table in (
             "shelf_accounts", "shelf_devices", "shelf_keys", "shelf_items",
             "shelf_collections", "shelf_sync_operations", "shelf_chunks",

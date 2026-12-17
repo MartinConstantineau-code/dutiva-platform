@@ -105,10 +105,12 @@ No skipped test was counted as passed.
   cleanup worker; those remain release prerequisites. Until Auth deletion is
   represented, the same auth identity cannot re-provision over the erasure
   receipt; a genuinely later signup must be a distinct auth identity.
-- Object deletion is performed synchronously by the member call in the local
-  implementation. A large library can require a background worker/scheduler in
-  production; the durable outbox and exact receipt are the implemented
-  prerequisite, not proof of production completion latency.
+- At the time of the original slice, object deletion was performed
+  synchronously by the member call. Validation 0054 corrects that boundary:
+  objects with live signed-PUT evidence are delayed so an in-flight
+  non-revocable PUT cannot recreate them, and the internal sweep primitive
+  performs later cleanup. Production scheduling and completion latency remain
+  unproven.
 - The finished erasure receipt intentionally retains the user id, operation
   id, object count, byte count and timestamps as minimal operational evidence.
   Its retention/purge period is still an unresolved privacy decision.

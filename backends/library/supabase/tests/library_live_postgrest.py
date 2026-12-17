@@ -27,6 +27,8 @@ PROXY_PORT = 43188
 OBJECT_PORT = 43190
 EDGE_PORT = 43189
 SYNC_EDGE_PORT = 43191
+SWEEP_EDGE_PORT = 43192
+SWEEP_SECRET = "library-live-sweep-secret"
 DEVICE_FIRST = "00000000-0000-0000-0000-000000000101"
 DEVICE_SECOND = "00000000-0000-0000-0000-000000000102"
 DEVICE_LABEL = base64.b64encode(b"\x41" * 40).decode()
@@ -273,6 +275,30 @@ def edge_request(action, token, port=EDGE_PORT, **fields):
         return err.code, json.loads(err.read())
 
 
+def sweep_request(port=SWEEP_EDGE_PORT, secret=SWEEP_SECRET, **fields):
+    payload = json.dumps(fields).encode()
+    req = urllib.request.Request(
+        f"http://127.0.0.1:{port}",
+        data=payload,
+        method="POST",
+        headers={"content-type": "application/json", **({"x-library-sweep": secret} if secret else {})},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as response:
+            return response.status, json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        return error.code, json.loads(error.read())
+
+
+def psql_execute(port, sql):
+    env = os.environ.copy()
+    env["PGPASSWORD"] = "test"
+    subprocess.check_call([
+        "psql", "-X", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1", "-p", str(port),
+        "-U", "postgres", "-d", "postgres", "-c", sql,
+    ], env=env, stdout=subprocess.DEVNULL)
+
+
 def object_request(method, url, payload=None, headers=None):
     req = urllib.request.Request(url, data=payload, method=method)
     for name, value in (headers or {}).items():
@@ -443,6 +469,8 @@ def main():
             "LIBRARY_S3_ACCESS_KEY_ID": "localkey",
             "LIBRARY_S3_SECRET_ACCESS_KEY": "localsecret",
             "LIBRARY_LIVE_EDGE_PORT": str(EDGE_PORT),
+            "LIBRARY_SWEEP_SECRET": SWEEP_SECRET,
+            "LIBRARY_SWEEP_LIVE_EDGE_PORT": str(SWEEP_EDGE_PORT),
         })
         edge = subprocess.Popen([
             DENO, "run", "--allow-env", "--allow-net=127.0.0.1",
@@ -452,6 +480,11 @@ def main():
         sync_edge = subprocess.Popen([
             DENO, "run", "--allow-env", "--allow-net=127.0.0.1",
             str(ROOT / "backends/library/supabase/functions/library-sync/live_server.ts"),
+        ], cwd=ROOT / "backends/library/supabase/functions", env=edge_env,
+           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        sweep_edge = subprocess.Popen([
+            DENO, "run", "--allow-env", "--allow-net=127.0.0.1",
+            str(ROOT / "backends/library/supabase/functions/library-sweep/live_server.ts"),
         ], cwd=ROOT / "backends/library/supabase/functions", env=edge_env,
            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         try:
@@ -481,6 +514,19 @@ def main():
                 time.sleep(0.2)
             else:
                 raise RuntimeError("sync edge server did not become ready")
+            for _ in range(50):
+                if sweep_edge.poll() is not None:
+                    output = sweep_edge.stdout.read() if sweep_edge.stdout else ""
+                    raise RuntimeError(f"sweep edge server exited\n{output}")
+                try:
+                    status, body = sweep_request(secret="wrong-secret")
+                    if status == 401:
+                        break
+                except Exception:
+                    pass
+                time.sleep(0.2)
+            else:
+                raise RuntimeError("sweep edge server did not become ready")
 
             status, body = edge_request("open_upload", "bad-token")
             assert (status, body.get("error")) == (401, "not_signed_in")
@@ -636,6 +682,44 @@ def main():
             ], cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             assert verify.returncode == 0 and "CRYPTO VERIFY PASSED" in verify.stdout, verify.stdout
 
+            # Lifecycle sweep: a 30-day tombstone and an expired upload are
+            # prepared in SQL, including one object that was never ledgered.
+            # The internal sweep endpoint—not a member credential—must delete
+            # both ciphertext objects through the durable outbox.
+            lifecycle_item = "00000000-0000-0000-0000-000000000205"
+            lifecycle_chunk = "9" * 64
+            orphan_chunk = "8" * 64
+            lifecycle_manifest = "00000000-0000-0000-0000-000000000306"
+            ObjectStore.objects[owner_root + lifecycle_chunk] = b"r" * 100
+            ObjectStore.objects[owner_root + orphan_chunk] = b"o" * 100
+            psql_execute(pg_port, f"""
+              insert into public.shelf_items(user_id, item_id, record_version, ciphertext, operation_id, tombstoned_at)
+              values ('00000000-0000-0000-0000-000000000001', '{lifecycle_item}', 2,
+                decode(repeat('13', 40), 'hex'), '00000000-0000-0000-0000-000000000306', now() - interval '31 days');
+              insert into public.shelf_chunks(user_id, chunk_id, object_key, sealed_bytes)
+              values ('00000000-0000-0000-0000-000000000001', '{lifecycle_chunk}',
+                'owner/00000000-0000-0000-0000-000000000001/chunks/{lifecycle_chunk}', 100);
+              insert into public.shelf_item_chunks(user_id, item_id, chunk_id)
+              values ('00000000-0000-0000-0000-000000000001', '{lifecycle_item}', '{lifecycle_chunk}');
+              insert into public.shelf_manifests(user_id, manifest_id, item_id, shelf_format, operation_id,
+                expected_chunks, total_sealed_bytes, created_at, expires_at)
+              values ('00000000-0000-0000-0000-000000000001', '{lifecycle_manifest}',
+                '00000000-0000-0000-0000-000000000206', 2, '00000000-0000-0000-0000-000000000307',
+                1, 100, now() - interval '2 days', now() - interval '17 minutes');
+              insert into public.shelf_manifest_chunks(user_id, manifest_id, chunk_id, sealed_bytes)
+              values ('00000000-0000-0000-0000-000000000001', '{lifecycle_manifest}', '{orphan_chunk}', 100);
+            """)
+            status, swept = sweep_request(itemLimit=10, manifestLimit=10, userLimit=4, deleteBatch=1)
+            assert status == 200 and swept["swept"], (status, swept)
+            assert swept["expiredUploads"] == 1 and swept["retentionItems"] == 1, swept
+            assert swept["queuedChunks"] == 2 and swept["deletedObjects"] == 2, swept
+            assert swept["finishedErasures"] == 0 and swept["preparationComplete"], swept
+            assert owner_root + lifecycle_chunk not in ObjectStore.objects, "retention object remains"
+            assert owner_root + orphan_chunk not in ObjectStore.objects, "expired-upload orphan object remains"
+            status, sweep_denied = sweep_request(secret="wrong-secret")
+            assert (status, sweep_denied.get("error")) == (401, "not_authorized"), (status, sweep_denied)
+            print("LIBRARY LIVE LIFECYCLE SWEEP PASSED")
+
             # Export is paginated ciphertext/object evidence: sync rows carry
             # sealed records, while the object pages carry only opaque chunk ids,
             # sizes and short-lived signed GET URLs.
@@ -643,7 +727,7 @@ def main():
                 "export", member, SYNC_EDGE_PORT, cursor=0, limit=50, deviceId=DEVICE_SECOND,
             )
             assert status == 200 and exported["complete"], (status, exported)
-            assert [row["serverRevision"] for row in exported["rows"]] == [1, 2, 4], exported
+            assert [row["serverRevision"] for row in exported["rows"]] == [1, 2, 4, 5], exported
             assert exported["allowanceBytes"] == 5000000000, exported
             assert exported["storedBytes"] == total_sealed + 400, exported
             assert len(exported["devices"]) == 2, exported
@@ -674,13 +758,55 @@ def main():
             assert status == 200 and deleted["deleted"] == 1 and deleted["remaining"] == 0, (status, deleted)
             assert delete_key not in ObjectStore.objects, "object delete did not reach the object store"
 
+            # Erasure begins while one signed PUT is still usable. The aborted lifecycle
+            # upload also remains as conservative deletion evidence. The object
+            # is deliberately not completed into the ledger: this is the lost
+            # completion/orphaned-object case. Erasure must remain pending
+            # until the signed-PUT drain window has passed, then delete that
+            # deterministic object key too.
+            erasure_orphan_chunk = "7" * 64
+            status, orphan_open = edge_request(
+                "open_upload", member, opId="00000000-0000-0000-0000-000000000410",
+                itemId="00000000-0000-0000-0000-000000000210",
+                expectedChunks=1, totalSealedBytes=43,
+            )
+            assert status == 200, (status, orphan_open)
+            orphan_manifest = orphan_open["manifestId"]
+            status, orphan_added = edge_request(
+                "add_chunks", member, manifestId=orphan_manifest,
+                chunks=[{"chunkId": erasure_orphan_chunk, "sealedBytes": 43}],
+            )
+            assert status == 200 and orphan_added["inserted"] == 1, (status, orphan_added)
+            status, orphan_signed = edge_request(
+                "sign_upload", member, manifestId=orphan_manifest, chunkId=erasure_orphan_chunk,
+            )
+            assert status == 200 and not orphan_signed["alreadyPresent"], (status, orphan_signed)
+
             erasure_op = "00000000-0000-0000-0000-000000000901"
             status, erased = edge_request("erase_account", member, operationId=erasure_op)
-            expected_erasure_chunks = len(chunk_ids) + 2
-            assert status == 200 and erased["erased"] and erased["stage"] == "finished", (status, erased)
+            expected_erasure_chunks = len(chunk_ids) + 4
+            assert status == 202 and erased["erased"] and erased["stage"] == "objects_pending", (status, erased)
             assert erased["chunkCount"] == expected_erasure_chunks, erased
-            assert erased["deletedObjects"] == expected_erasure_chunks, erased
+            assert erased["deletedObjects"] == 3, erased
             owner_prefix = f"/library-live/owner/{user}/chunks/"
+            assert any(key.startswith(owner_prefix) for key in ObjectStore.objects), "signed chunks were deleted before their PUT drain window"
+
+            # The already-signed URL remains valid even though the database
+            # rows that authorized it are gone. This is the external effect the
+            # drain window must outlast.
+            put_status, _, _ = object_request("PUT", orphan_signed["url"], b"z" * 43)
+            assert put_status == 200, put_status
+            assert owner_root + erasure_orphan_chunk in ObjectStore.objects, "in-flight signed PUT did not land"
+
+            psql_execute(pg_port, f"""
+              update public.shelf_object_deletions
+              set not_before = now() - interval '1 minute'
+              where user_id = '{user}';
+            """)
+            status, erasure_retry = edge_request("erase_account", member, operationId=erasure_op)
+            assert status == 200 and erasure_retry["erased"] and erasure_retry["stage"] == "finished", (status, erasure_retry)
+            assert erasure_retry["chunkCount"] == expected_erasure_chunks, erasure_retry
+            assert erasure_retry["deletedObjects"] == expected_erasure_chunks - 3, erasure_retry
             assert not any(key.startswith(owner_prefix) for key in ObjectStore.objects), "erasure left a chunk object"
             status, erasure_retry = edge_request("erase_account", member, operationId=erasure_op)
             assert status == 200 and erasure_retry["erased"] and erasure_retry["stage"] == "finished", (status, erasure_retry)
@@ -712,7 +838,7 @@ def main():
             """)
             assert receipts == "1", receipts
         finally:
-            for process in (edge, sync_edge):
+            for process in (edge, sync_edge, sweep_edge):
                 process.terminate()
                 try:
                     process.wait(timeout=5)
@@ -727,6 +853,7 @@ def main():
         print("LIBRARY LIVE SYNC PASSED")
         print("LIBRARY LIVE END TO END PASSED")
         print("LIBRARY LIVE EXPORT ERASURE PASSED")
+        print("LIBRARY LIVE LIFECYCLE PASSED")
     finally:
         subprocess.run(["docker", "rm", "-f", REST], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
         subprocess.run(["docker", "rm", "-f", PG], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)

@@ -21,7 +21,7 @@ history; they are no longer the backend source of truth.
 | Press | `backends/press` | `eaiznmniqpqajmxjipnm` | migrations, RLS and edge functions |
 | Ops | `backends/ops` | `gihgqwxcrpvnlabnhfdx` | migrations, RLS and edge functions |
 | Sentinel | `backends/sentinel` | `jtvclevrecfdfsszodyl` | migrations, RLS and edge functions |
-| Library | `backends/library` | none | local schema/RLS plus undeployed `library-storage`/`library-sync` source only; no project, bucket or hosted deployment yet (ADR-0028) |
+| Library | `backends/library` | none | local schema/RLS plus undeployed `library-storage`/`library-sync`/`library-sweep` source only; no project, bucket or hosted deployment yet (ADR-0028) |
 
 `tool/backend_deploy.sh` inventories and deploys product-scoped edge
 functions through Supabase's server-side bundler. It deliberately never
@@ -76,16 +76,35 @@ plaintext titles, file names, notes, search text, thumbnails, library keys or
 pairing keys. Registration is inventory/enforcement, not the ADR-0028
 invitation/check-code key transfer.
 
+Before `library-storage` signs a chunk PUT, `shelf_mark_chunk_sign` records
+database-side issuance evidence under the per-user lifecycle lock. The signed
+URL is still non-revocable for up to 900 seconds, so deletion rows derived from
+that chunk carry a `not_before` boundary 16 minutes after the latest recorded
+signing (the extra minute is clock/transport skew margin). This applies to
+ordinary chunk deletion, expired-upload cleanup and erasure; deletion workers
+cannot claim a row early. Without that boundary, an in-flight PUT could recreate
+an orphaned ciphertext object after it was deleted.
+
 Library account-data erasure is exact-retry by operation id: the database first
-queues every chunk object in the durable deletion outbox and atomically removes
-the member's product rows; `library-storage` then confirms object DELETEs and
-finishes the minimal erasure receipt only when the outbox is empty. An exact
-retry may continue after device/account rows are gone, without widening to any
-other storage action. Because Auth-user deletion is not yet represented, the
-same auth identity cannot re-provision over the erasure receipt while object
-cleanup is pending or after it finishes. This local slice does not delete the
-Supabase Auth user identity, purge the minimal erasure receipt or provide a
-production cleanup worker.
+queues the union of ledgered chunks and chunks expected by upload manifests in
+the durable deletion outbox and atomically removes the member's product rows.
+The union is required because a signed PUT may have landed while its completion
+response was lost. `library-storage` confirms due object DELETEs and returns an
+honest `202`/`objects_pending` result while rows remain; it finishes the minimal
+erasure receipt only when the outbox is empty. An exact retry may continue after
+device/account rows are gone, without widening to any other storage action.
+Because Auth-user deletion is not yet represented, the same auth identity cannot
+re-provision over the erasure receipt while object cleanup is pending or after
+it finishes. This local slice does not delete the Supabase Auth user identity or
+purge the minimal erasure receipt.
+
+`library-sweep` is the local internal lifecycle worker primitive, not a member
+endpoint or deployed scheduler. It is secret-authenticated, prepares bounded
+expired-upload and 30-day Recently-deleted work, protects chunks still used by
+items or open uploads, refuses to let new upload batches depend on chunks
+already entering deletion, drains leased deletion rows through signed DELETEs,
+and finishes pending erasure receipts. Production scheduling/deployment remains
+open.
 
 Chunks use the keyed ADR-0029 object path
 `owner/<user id>/chunks/<chunk id>`. Plaintext HTTP object endpoints are

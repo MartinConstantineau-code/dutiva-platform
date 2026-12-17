@@ -181,6 +181,7 @@ ADR-0028 step 4 has local schema, object-session and ciphertext-sync foundations
 [Validation 0050](0050-library-storage.md) and
 [Validation 0051](0051-library-sync.md),
 [Validation 0052](0052-library-local-end-to-end.md) and
-[Validation 0053](0053-library-export-erasure.md). The hosted `synced` backend
+[Validation 0053](0053-library-export-erasure.md) and
+[Validation 0054](0054-library-lifecycle-sweep.md). The hosted `synced` backend
 still has no project, bucket, edge deployment, client integration, Auth identity
-erasure or production evidence.
+erasure, production scheduler or production evidence.

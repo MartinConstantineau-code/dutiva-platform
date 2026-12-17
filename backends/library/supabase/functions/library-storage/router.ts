@@ -1,6 +1,6 @@
 import { type LibraryBackend } from './backend.ts'
 import { RpcError } from '../_shared/rpc.ts'
-import { bearer, fail, isChunkId, isUuid, ok } from '../_shared/http.ts'
+import { bearer, fail, isChunkId, isUuid, json, ok } from '../_shared/http.ts'
 import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
 import { libraryObjectKey, presignObject, type S3Config, s3Config } from './s3.ts'
 
@@ -217,6 +217,15 @@ async function signUpload(
       }
       return fail('chunk_size_conflict', 409)
     }
+    // Record issuance in the database before creating the URL. Erasure and
+    // lifecycle cleanup use this evidence to delay deletion until the signed
+    // PUT can no longer land; if the response is lost after this point, the
+    // delay is conservative rather than missing.
+    await deps.backend.rpc('shelf_mark_chunk_sign', {
+      p_user_id: caller.userId,
+      p_manifest_id: body.manifestId,
+      p_chunk_id: body.chunkId,
+    })
     const url = await presignObject(
       config,
       'PUT',
@@ -463,16 +472,20 @@ async function eraseAccount(
       p_user_id: caller.userId,
       p_operation_id: operationId,
     })
-    if (!validErasureResult(finished) || finished.stage !== 'finished') {
+    if (!validErasureResult(finished)) {
       return incomplete(deletedObjects)
     }
-    return ok({
+    const payload = {
       erased: true,
       stage: finished.stage,
       chunkCount: finished.chunkCount,
       sealedBytes: finished.sealedBytes,
       deletedObjects,
-    })
+    }
+    if (finished.stage !== 'finished') {
+      return json({ ok: true, ...payload }, 202)
+    }
+    return ok(payload)
   } catch {
     return incomplete(deletedObjects)
   }
