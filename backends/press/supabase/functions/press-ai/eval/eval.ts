@@ -31,9 +31,14 @@ import {
   scoreCase,
   summarize,
 } from './scoring.ts'
+import { declaredOver, readStreamAtMost } from '../../_shared/httpBody.ts'
 
 type R = Record<string, unknown>
 const TIMEOUT_MS = 120_000
+
+/* The eval expects small JSON answers. This is a local-runner transport
+   ceiling for a wrong or hostile endpoint, not response policy. */
+export const EVAL_RESPONSE_LIMIT = 1024 * 1024
 
 async function call(cfg: Config, body: R): Promise<Answer> {
   const headers: Record<string, string> = {
@@ -49,18 +54,30 @@ async function call(cfg: Config, body: R): Promise<Answer> {
       body: JSON.stringify({ org_id: cfg.orgId, ...body }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
-    const text = await res.text()
-    let parsed: unknown = null
-    try {
-      parsed = JSON.parse(text)
-    } catch {
-      parsed = { error: 'not_json', text: text.slice(0, 200) }
-    }
-    return { status: res.status, body: parsed }
+    return await readEvalAnswer(res)
   } catch (e) {
     const name = e instanceof Error ? e.name : 'error'
     return { status: 0, body: { error: name === 'TimeoutError' ? 'timeout' : 'network' } }
   }
+}
+
+/** One eval response as an answer. Extracted at the transport seam so the
+    body handling is directly testable without a deployed project. */
+export async function readEvalAnswer(res: Response): Promise<Answer> {
+  if (declaredOver(res.headers, EVAL_RESPONSE_LIMIT)) {
+    await res.body?.cancel().catch(() => {})
+    return { status: res.status, body: { error: 'eval_response_too_large' } }
+  }
+  const bytes = await readStreamAtMost(res.body, EVAL_RESPONSE_LIMIT)
+  if (bytes === null) return { status: res.status, body: { error: 'eval_response_too_large' } }
+  const text = new TextDecoder().decode(bytes)
+  let parsed: unknown = null
+  try {
+    parsed = JSON.parse(text)
+  } catch {
+    parsed = { error: 'not_json', text: text.slice(0, 200) }
+  }
+  return { status: res.status, body: parsed }
 }
 
 const selected = (c: GoldenCase, only: string[]) =>
