@@ -1,5 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
-import { readJsonObjectResultAtMost } from '../_shared/httpBody.ts'
+import { readJsonObjectResultAtMost, readProviderJsonAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 
@@ -112,7 +112,8 @@ async function probeProvider(
         },
       })
       if (!res.ok) return { ok: false, providerStatus: res.status }
-      const body = (await res.json()) as { login?: string }
+      const body = (await readProviderJsonAtMost(res)) as { login?: string } | null
+      if (!body) return { ok: false, providerStatus: res.status }
       return { ok: true, account: body.login ?? 'github' }
     }
     if (provider === 'gitlab') {
@@ -125,7 +126,8 @@ async function probeProvider(
         headers: { ...headers, 'PRIVATE-TOKEN': secret },
       })
       if (!res.ok) return { ok: false, providerStatus: res.status }
-      const body = (await res.json()) as { username?: string }
+      const body = (await readProviderJsonAtMost(res)) as { username?: string } | null
+      if (!body) return { ok: false, providerStatus: res.status }
       return { ok: true, account: body.username ?? 'gitlab' }
     }
     if (provider === 'smtp_email') {

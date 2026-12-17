@@ -18,8 +18,13 @@ import {
   recordTelemetry,
   resolveProviders,
 } from './providerChain.ts'
+import { readJsonResponseAtMost } from './httpBody.ts'
 
 const ROUTE = 'mira_ambient'
+
+/** Outer memory/cost ceiling for one model completion body. Transport
+    evidence, not product output-length policy. */
+export const JUDGE_MODEL_RESPONSE_LIMIT = 1024 * 1024
 
 interface AmbientJob {
   messages: { role: 'system' | 'user'; content: string }[]
@@ -62,7 +67,9 @@ export async function ambientCall(
         },
       )
       if (!res.ok) throw new Error(`model_http_${res.status}`)
-      const data = await res.json()
+      const read = await readJsonResponseAtMost(res, JUDGE_MODEL_RESPONSE_LIMIT)
+      if (read.kind !== 'ok') throw new Error(`model_response_${read.kind}`)
+      const data = read.value as any
       const content = String(
         (puter ? data?.result?.message?.content : data?.choices?.[0]?.message?.content) ?? '',
       ).trim()

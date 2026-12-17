@@ -14,7 +14,7 @@
  * path.
  */
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
-import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
+import { readJsonObjectAtMost, readJsonResponseAtMost } from '../_shared/httpBody.ts'
 import { allow, LIMITS, RATE_LIMITED } from '../_shared/rateLimit.ts'
 import {
   EMBED_TIMEOUT_MS,
@@ -40,7 +40,19 @@ const json = (body: unknown, status = 200) =>
     headers: { ...CORS, 'content-type': 'application/json' },
   })
 
+/** Embedding JSON is small structured output; 1 MiB is a transport
+    memory/cost ceiling for provider-controlled data, not output policy. */
+export const EMBED_MODEL_RESPONSE_LIMIT = 1024 * 1024
+
 const CHUNK = 800
+/** Bounded embedding response JSON; callers treat any transport failure as
+    one failed rung. */
+export async function readEmbeddingResponse(res: Response): Promise<unknown> {
+  const read = await readJsonResponseAtMost(res, EMBED_MODEL_RESPONSE_LIMIT)
+  if (read.kind !== 'ok') throw new Error(`embed_response_${read.kind}`)
+  return read.value
+}
+
 const chunkText = (text: string): string[] => {
   const t = text.trim()
   if (!t) return []
@@ -99,7 +111,7 @@ async function embedText(
           body: JSON.stringify({ model: p.model, input: text }),
         })
         if (!res.ok) throw new Error(`embed_http_${res.status}`)
-        const v = (await res.json()).data?.[0]?.embedding
+        const v = ((await readEmbeddingResponse(res)) as any)?.data?.[0]?.embedding
         if (!Array.isArray(v)) throw new Error('embed_empty')
         vector = v as number[]
       }

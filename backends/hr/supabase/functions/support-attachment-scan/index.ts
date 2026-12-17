@@ -1,6 +1,7 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
+import { readProviderTextAtMost } from '../_shared/httpBody.ts'
 import { secretEquals } from '../_shared/secretEqual.ts'
 
 /**
@@ -209,7 +210,7 @@ const handler = async (req: Request) => {
         clearTimeout(timer)
 
         if (response.ok) {
-          const text = await response.text()
+          const text = await readProviderTextAtMost(response)
           let payload: unknown = text
           try {
             payload = JSON.parse(text)

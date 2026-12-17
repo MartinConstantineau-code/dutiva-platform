@@ -1,3 +1,5 @@
+import { readProviderJsonAtMost, readProviderTextAtMost } from './httpBody.ts'
+
 /**
  * Minimal Resend send, shared by support-notify and send-law-updates so the
  * request shape lives in one place. Mirrors
@@ -27,9 +29,9 @@ export async function resendSend(
     body: JSON.stringify({ from, to: message.to, subject: message.subject, text: message.text }),
   })
   if (!res.ok) {
-    const detail = await res.text().catch(() => '')
+    const detail = await readProviderTextAtMost(res).catch(() => '')
     throw new Error(`Resend send failed (${res.status}): ${detail.slice(0, 300)}`)
   }
-  const body = (await res.json().catch(() => null)) as { id?: string } | null
+  const body = (await readProviderJsonAtMost(res).catch(() => null)) as { id?: string } | null
   return body?.id ?? null
 }

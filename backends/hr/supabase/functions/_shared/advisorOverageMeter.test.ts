@@ -21,11 +21,7 @@ describe('reportAdvisorOverageMeter', () => {
   })
 
   it('fails closed on a Stripe error without throwing', async () => {
-    const fetchImpl = vi.fn().mockResolvedValue({
-      ok: false,
-      status: 400,
-      text: async () => 'bad meter',
-    })
+    const fetchImpl = vi.fn().mockResolvedValue(new Response('bad meter', { status: 400 }))
     const result = await reportAdvisorOverageMeter({
       stripeCustomerId: 'cus_123',
       secretKey: 'sk_test_abc',

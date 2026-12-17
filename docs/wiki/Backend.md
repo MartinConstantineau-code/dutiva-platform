@@ -79,7 +79,9 @@ declared/streamed byte ceiling before JSON parsing; oversize, malformed or
 unreadable upstream data remains an ordinary upstream failure. This is an
 edge memory/cost ceiling for a malformed, compromised or hostile provider,
 not an output-length policy. Press's live-web Brave, Google News RSS and Wikipedia responses are
-also read through a 256 KiB ceiling before parsing.
+also read through a 256 KiB ceiling before parsing. The public newsroom's
+Press RPC reads enforce its 2 MiB answer ceiling while streaming, rather
+than buffering the whole body before comparing its length.
 
 Sentinel's public security-evidence upstreams are bounded before JSON
 parsing. CISA KEV reads at most 8 MiB, NVD's recent-CVE page at most
@@ -491,8 +493,12 @@ transport ceiling before JSON parsing, and the same ceiling is counted
 across streamed SSE bytes before accumulation. This is edge-memory headroom
 for malformed, compromised or hostile provider data, not output policy.
 Mira's search/fetch provider responses are likewise capped at 256 KiB
-before parsing; only short excerpts enter the prompt. SDK-managed Bedrock
-event/body decoding remains a separate boundary.
+before parsing; only short excerpts enter the prompt. Ambient judge
+completions and non-Bedrock embedding responses are also read through the
+1 MiB model transport ceiling before parsing. APNs, FCM OAuth and FCM
+send error metadata are capped at 64 KiB; over-ceiling metadata is absent
+evidence, never dead-token evidence. SDK-managed Bedrock event/body
+decoding remains a separate boundary.
 
 `portal-account`, `portal-embed`, `community-submit` and
 `community-review` read at most 64 KiB of request JSON. Their legitimate
@@ -607,6 +613,14 @@ XML fallback bodies at most 8 MiB; Québec zip fallback reads at most
 read at most 8 MiB and one Greenhouse application form at most 256 KiB.
 These are edge memory/cost ceilings for provider-controlled input, not law,
 job-discovery or application policy.
+
+HR's fixed-provider control-plane responses are bounded before parsing or
+log-prefix use. Captcha verdicts, GitHub/GitLab account probes, Stripe
+checkout/portal/meter responses, Resend send/error output, Google OAuth
+and Calendar output, and support-scanner output read at most 64 KiB. The
+Resend inbound-email Receiving API reads at most 4 MiB before its separate
+text/HTML storage truncation. These caps are outer memory/cost ceilings
+for provider-controlled output, not provider payload policy.
 
 Every routed server-side OpenAI-compatible model completion goes through
 `_shared/modelUpstream.ts`. That upstream call refuses redirects before a

@@ -1,6 +1,6 @@
 import { describe, it } from 'jsr:@std/testing/bdd'
 import { expect } from 'jsr:@std/expect'
-import { apnsDead, apnsPayload, fcmDead, fcmMessage, localeLang, WAKE_TAG, WAKE_TITLE } from './push.ts'
+import { apnsDead, apnsPayload, fcmDead, fcmMessage, localeLang, PUSH_PROVIDER_RESPONSE_LIMIT, readPushJson, WAKE_TAG, WAKE_TITLE } from './push.ts'
 
 describe('the fixed wake', () => {
   it('is the service worker’s own pair — same words, same collapse tag', () => {
@@ -58,5 +58,18 @@ describe('dead tokens', () => {
     expect(fcmDead(429, 'QUOTA_EXCEEDED')).toBe(false)
     expect(fcmDead(500, 'INTERNAL')).toBe(false)
     expect(fcmDead(0, null)).toBe(false)
+  })
+})
+
+
+describe('push provider response boundaries', () => {
+  it('accepts small provider error metadata', async () => {
+    const parsed = await readPushJson(new Response(JSON.stringify({ reason: 'BadDeviceToken' })))
+    expect(parsed).toEqual({ reason: 'BadDeviceToken' })
+  })
+
+  it('treats an over-ceiling body as absent metadata, not dead-token evidence', async () => {
+    const parsed = await readPushJson(new Response('x'.repeat(PUSH_PROVIDER_RESPONSE_LIMIT + 1)))
+    expect(parsed).toEqual({})
   })
 })

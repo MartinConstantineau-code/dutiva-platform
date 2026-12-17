@@ -1,5 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
-import { readJsonObjectAtMost } from '../_shared/httpBody.ts'
+import { readJsonObjectAtMost, readProviderJsonAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
 import {
@@ -89,7 +89,9 @@ async function verifyCaptcha(token: string, remoteIp: string): Promise<CaptchaRe
       body: form.toString(),
     })
     if (!response.ok) return { ok: false, reason: 'provider_error' }
-    return interpretSiteverify(await response.json())
+    const payload = await readProviderJsonAtMost(response)
+    if (payload === null) return { ok: false, reason: 'provider_error' }
+    return interpretSiteverify(payload)
   } catch {
     return { ok: false, reason: 'provider_error' }
   }

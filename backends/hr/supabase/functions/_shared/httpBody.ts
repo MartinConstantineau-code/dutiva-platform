@@ -1,6 +1,29 @@
 /* Bounded member-controlled request bodies. These are transport memory
    ceilings, not product input-length policy. */
 
+/** Small structured fixed-provider API output (OAuth tokens, captcha
+    verdicts, provider error metadata). Transport memory/cost ceiling, not
+    response policy. */
+export const SMALL_PROVIDER_RESPONSE_LIMIT = 64 * 1024
+
+/** Reads bounded JSON or returns null for malformed/over-ceiling provider
+    output. Callers keep their ordinary provider-failure path. */
+export async function readProviderJsonAtMost(
+  res: Response,
+  max: number = SMALL_PROVIDER_RESPONSE_LIMIT,
+): Promise<unknown | null> {
+  const read = await readJsonAtMost(res, max)
+  return read.kind === 'ok' ? read.value : null
+}
+
+/** Reads bounded provider text or a fixed marker when the ceiling is crossed. */
+export async function readProviderTextAtMost(
+  res: Response,
+  max: number = SMALL_PROVIDER_RESPONSE_LIMIT,
+): Promise<string> {
+  return (await readTextAtMost(res, max)) ?? 'response_too_large'
+}
+
 export function declaredOver(headers: Headers, max: number): boolean {
   const declared = headers.get('content-length')
   return declared !== null && /^\d+$/.test(declared) && Number(declared) > max

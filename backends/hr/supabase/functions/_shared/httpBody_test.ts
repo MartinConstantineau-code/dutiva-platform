@@ -1,5 +1,12 @@
 import { assertEquals } from "jsr:@std/assert";
-import { readJsonAtMost, readJsonObjectAtMost, readTextAtMost } from "./httpBody.ts";
+import {
+  readJsonAtMost,
+  readJsonObjectAtMost,
+  readProviderJsonAtMost,
+  readProviderTextAtMost,
+  readTextAtMost,
+  SMALL_PROVIDER_RESPONSE_LIMIT,
+} from "./httpBody.ts";
 
 function request(body: string, headers: Record<string, string> = {}): Request {
   return new Request("https://functions.example/hr", {
@@ -52,4 +59,18 @@ Deno.test("exact-ceiling raw text keeps its bytes for signature verification", a
   const body = "é".repeat(32); // 64 UTF-8 bytes, decoded as 32 text characters.
   assertEquals(new TextEncoder().encode(body).length, 64);
   assertEquals(await readTextAtMost(request(body), 64), body);
+});
+
+Deno.test("fixed-provider JSON accepts a small response and refuses over-ceiling output", async () => {
+  assertEquals(await readProviderJsonAtMost(new Response('{"ok":true}')), { ok: true });
+  const large = `{"pad":"${"x".repeat(SMALL_PROVIDER_RESPONSE_LIMIT)}"}`;
+  assertEquals(await readProviderJsonAtMost(new Response(large)), null);
+});
+
+Deno.test("fixed-provider error text is bounded before slicing or logging", async () => {
+  assertEquals(await readProviderTextAtMost(new Response("bad request")), "bad request");
+  assertEquals(
+    await readProviderTextAtMost(new Response("x".repeat(SMALL_PROVIDER_RESPONSE_LIMIT + 1))),
+    "response_too_large",
+  );
 });

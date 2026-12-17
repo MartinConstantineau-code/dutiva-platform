@@ -1,3 +1,5 @@
+import { readProviderJsonAtMost, readProviderTextAtMost } from './httpBody.ts'
+
 /**
  * Minimal Google Calendar API v3 client for the support call-scheduling flow
  * (TODO.md D3). Service-account JWT-bearer flow (RFC 7523) via Web Crypto —
@@ -104,10 +106,10 @@ async function getAccessToken(key: ServiceAccountKey, scope: string): Promise<st
     }),
   })
   if (!res.ok) {
-    throw new Error(`Google token exchange failed: HTTP ${res.status} ${await res.text()}`)
+    throw new Error(`Google token exchange failed: HTTP ${res.status} ${await readProviderTextAtMost(res)}`)
   }
-  const data = (await res.json()) as { access_token?: string }
-  if (!data.access_token) throw new Error('Google token exchange returned no access_token')
+  const data = (await readProviderJsonAtMost(res)) as { access_token?: string } | null
+  if (!data?.access_token) throw new Error('Google token exchange returned no access_token')
   return data.access_token
 }
 
@@ -162,8 +164,9 @@ export async function createCalendarEvent(
     body: JSON.stringify(body),
   })
   if (!res.ok) {
-    throw new Error(`Google Calendar event creation failed: HTTP ${res.status} ${await res.text()}`)
+    throw new Error(`Google Calendar event creation failed: HTTP ${res.status} ${await readProviderTextAtMost(res)}`)
   }
-  const data = (await res.json()) as { id: string; hangoutLink?: string; htmlLink?: string }
+  const data = (await readProviderJsonAtMost(res)) as { id?: string; hangoutLink?: string; htmlLink?: string } | null
+  if (!data?.id) throw new Error('Google Calendar event creation returned no event id')
   return { eventId: data.id, meetLink: data.hangoutLink ?? null, htmlLink: data.htmlLink ?? null }
 }

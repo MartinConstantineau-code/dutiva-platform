@@ -1,5 +1,5 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
-import { readJsonObjectResultAtMost } from '../_shared/httpBody.ts'
+import { readJsonObjectResultAtMost, readProviderJsonAtMost } from '../_shared/httpBody.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { bypassesPaywall } from '../_shared/adminAccess.ts'
 import { readStripeSecretKey, stripeSecretDiagnostic } from '../_shared/stripeSecret.ts'
@@ -42,7 +42,9 @@ async function stripePost(path: string, params: Record<string, string>, secretKe
     },
     body,
   })
-  return res.json() as Promise<{ id?: string; url?: string; error?: { message?: string } }>
+  const parsed = await readProviderJsonAtMost(res)
+  if (parsed === null) throw new Error('Stripe response invalid')
+  return parsed as { id?: string; url?: string; error?: { message?: string } }
 }
 
 /* Hard outer transport bound for this endpoint's JSON envelope. Legitimate

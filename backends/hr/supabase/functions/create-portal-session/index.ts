@@ -1,5 +1,6 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { readProviderJsonAtMost } from '../_shared/httpBody.ts'
 import { bypassesPaywall } from '../_shared/adminAccess.ts'
 import { readStripeSecretKey } from '../_shared/stripeSecret.ts'
 import { makeCorsHeaders, withCors } from '../_shared/cors.ts'
@@ -31,7 +32,9 @@ async function stripePost(path: string, params: Record<string, string>, secretKe
     },
     body,
   })
-  return res.json()
+  const parsed = await readProviderJsonAtMost(res)
+  if (parsed === null) throw new Error('Stripe response invalid')
+  return parsed as { url?: string }
 }
 
 const handler = async (req: Request) => {
@@ -82,7 +85,7 @@ const handler = async (req: Request) => {
     stripeKey,
   )
 
-  if (!portalSession.url) return json({ error: 'Failed to create portal session.' }, 502)
+  if (!portalSession?.url) return json({ error: 'Failed to create portal session.' }, 502)
 
   return json({ url: portalSession.url })
 }

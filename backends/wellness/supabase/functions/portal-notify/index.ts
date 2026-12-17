@@ -22,7 +22,7 @@
  */
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { isDue, type NotifyPref } from './due.ts'
-import { apnsDead, apnsPayload, fcmDead, fcmMessage } from './push.ts'
+import { apnsDead, apnsPayload, fcmDead, fcmMessage, readPushJson } from './push.ts'
 import { secretEquals } from '../_shared/secretEqual.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
@@ -170,7 +170,7 @@ async function pushApns(token: string, locale: string | null | undefined): Promi
       },
       body: JSON.stringify(apnsPayload(locale)),
     })
-    const reason = res.ok ? null : ((await res.json().catch(() => ({}))) as { reason?: string }).reason ?? null
+    const reason = res.ok ? null : ((await readPushJson(res)) as { reason?: string }).reason ?? null
     return { status: res.status, reason }
   } catch {
     return { status: 0, reason: null }
@@ -216,7 +216,7 @@ async function fcmAccessToken(): Promise<string> {
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: `grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=${input}.${b64u(sig)}`,
   })
-  const body = (await res.json().catch(() => ({}))) as { access_token?: string; expires_in?: number }
+  const body = (await readPushJson(res)) as { access_token?: string; expires_in?: number }
   if (!res.ok || !body.access_token) throw new Error(`fcm_oauth_${res.status}`)
   fcmTokenCached = { token: body.access_token, exp: now + (body.expires_in ?? 3600) }
   return body.access_token
@@ -239,7 +239,7 @@ async function pushFcm(token: string, locale: string | null | undefined): Promis
       },
     )
     if (res.ok) return { status: res.status, errorStatus: null }
-    const body = (await res.json().catch(() => ({}))) as {
+    const body = (await readPushJson(res)) as {
       error?: { status?: string; details?: { errorCode?: string }[] }
     }
     const code = body.error?.details?.find((d) => d.errorCode)?.errorCode ?? body.error?.status ?? null

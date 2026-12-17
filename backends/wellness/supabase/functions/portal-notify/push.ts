@@ -7,6 +7,19 @@
  * tag so at most one wake is ever in flight on a device.
  */
 
+import { readJsonResponseAtMost } from '../_shared/httpBody.ts'
+
+/** APNs/FCM error metadata is small structured provider output. This
+    ceiling bounds memory/cost if the provider path is hostile or broken. */
+export const PUSH_PROVIDER_RESPONSE_LIMIT = 64 * 1024
+
+/** Bounded provider JSON. An over-ceiling or malformed body deliberately
+    reads as absent metadata: transient, never dead-token evidence. */
+export async function readPushJson(res: Response): Promise<unknown> {
+  const read = await readJsonResponseAtMost(res, PUSH_PROVIDER_RESPONSE_LIMIT)
+  return read.kind === 'ok' ? read.value : {}
+}
+
 export const WAKE_TITLE = 'Mira'
 export const WAKE_TAG = 'dutiva-daily'
 
