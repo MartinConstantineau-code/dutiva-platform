@@ -62,7 +62,11 @@ and server verdict authority remain unchanged.
    records, origin and expiry (seven days). Conversation and scheduled
    proposals use the same queue and can be settled from either surface.
    Approval runs through ordinary domain and server checks; decline or
-   expiry leaves the log line. Explain why it exists, when, source
+   expiry leaves the log line. Once application starts, its attempt is
+   durable locally; if the outcome is uncertain after a crash or
+   nonterminal failure, automatic expiry, withdrawal, snoozing or
+   settlement by implication must not hide it before explicit recovery
+   or confirmed withdrawal. Explain why it exists, when, source
    record count, why approval is required and expiry. "Later" snoozes
    for three days by default, at most thirty, without duplicating it;
    it returns with seven days to wait. "Fewer like this" suppresses

@@ -32,7 +32,7 @@ the crate carries no domain rules and no binding-generator dependency.
 | `lib.rs` | none | Re-exports, and `version()`: the crate version, shown in each app's settings. |
 | `error.rs` | none | `CoreError` and `Result`. |
 | `money.rs` | none | Parsing and formatting amounts. Pure; no database. |
-| `agent.rs` | `agent` | How much the assistant may do, chosen by the person ([ADR-0034](../adr/0034-assistant-autonomy.md); store migrations 33 and 34): the level (`off`, `suggest`, `prepare`; `suggest` until chosen) and the kinds allowed to act, in `meta`; every kind's ceiling (`read`, `organize`, `remind`, `draft` may act; `record`, `send`, `money` only prepare; `verdict` stays a suggestion); proposals in `agent_proposals` with their subject, sources, payload, expiry (7 days) and, once done, how to take them back; the log. What each product proposes lives with that product's rules (`shelf.rs`, `hr_agent.rs` and the modules below); this module holds the shared scheme and dispatches to them. See [The assistant's autonomy](#the-assistants-autonomy). |
+| `agent.rs` | `agent` | How much the assistant may do, chosen by the person ([ADR-0034](../adr/0034-assistant-autonomy.md); store migrations 33, 34 and 59): the level (`off`, `suggest`, `prepare`; `suggest` until chosen) and the kinds allowed to act, in `meta`; every kind's ceiling (`read`, `organize`, `remind`, `draft` may act; `record`, `send`, `money` only prepare; `verdict` stays a suggestion); proposals in `agent_proposals` with their subject, sources, payload, expiry (7 days) and, once done, how to take them back; the log. What each product proposes lives with that product's rules (`shelf.rs`, `hr_agent.rs` and the modules below); this module holds the shared scheme and dispatches to them. See [The assistant's autonomy](#the-assistants-autonomy). |
 | `store.rs` | `store` | The encrypted database, its schema and migrations, `meta` rows, `wipe`. See [Store and encryption](Store-and-Encryption.md). |
 | `ledger.rs` | `store` | Accounts, entries, recording, totals, cancelling, and the outbox queries the sync uses; with `portfolio`, adding an account (at a broker or for practice, CAD or USD, no cash until a deposit) and renaming one, straight to the server. |
 | `api.rs` | `sync` | `Core`, the object apps without a product facade hold; sign-in, ledger calls, `sync`. |
@@ -1919,15 +1919,15 @@ action the core would not.
 | Method | What it does | Errors |
 |---|---|---|
 | `agent_settings()` | The level, whether the person has chosen (the first-use question is asked once), paused, the kinds allowed to act, the day's limit for each (25 unless set), and the kinds the organization lowers (`org_caps`). | — |
-| `agent_set_level(level)` | `off`, `suggest` or `prepare`. Leaving `prepare` withdraws what is pending. | `Rejected` (`unknown_level`) |
+| `agent_set_level(level)` | `off`, `suggest` or `prepare`. Leaving `prepare` withdraws what is pending and has never been applied; a proposal whose application outcome is uncertain stays pending for explicit recovery. | `Rejected` (`unknown_level`) |
 | `agent_set_paused(paused)` | Pausing stops runs and acting on its own; what is pending stays for the person. | — |
 | `agent_set_act(kind, on)` / `agent_set_daily_max(max)` | Lets a kind run on its own (applied as soon as it is proposed, logged, undoable), and how many a day (at most 200). | `Rejected` (`unknown_kind`, `above_ceiling`, `org_ceiling`, `out_of_range`) |
 | `agent_effective(kind)` | How far a kind may go now: the level, `act` where allowed, never above the kind's ceiling or the organization's, `suggest` at most while paused. | `Rejected` (`unknown_kind`) |
-| `agent_run()` / `agent_ask()` | A run the person didn't ask for (only at `prepare`, not paused): expires what waited 7 days, makes the proposals it finds, applies those whose kind may act within the day's limit. Asked ("Look now", at `suggest` or above): proposals only, nothing acts. A proposal declined, done or undone is never made again. | — |
+| `agent_run()` / `agent_ask()` | A run the person didn't ask for (only at `prepare`, not paused): expires what waited 7 days and was never applied, makes the proposals it finds, applies those whose kind may act within the day's limit. Asked ("Look now", at `suggest` or above): proposals only, nothing acts. A proposal declined, done or undone is never made again. | — |
 | `agent_proposals()` / `agent_log(limit)` | What waits, oldest first; every decided proposal, newest first (`done` with `decided_by` `person` or `rule`, `declined`, `expired`, `withdrawn`, `undone`, `failed`), `undoable` while the change can still be taken back. | — |
 | `agent_mute(id)` / `agent_unmute(action)` | "Fewer like this": declines the proposal and stops its kind (its action) on this device, even when asked; what else of it waits is withdrawn. `agent_settings().muted` lists each with the words of the one it was said on. Unmuting suggests that kind again; what was declined stays declined. | `Rejected` (`not_found`, `not_pending`) |
 | `agent_set_weekly(day)` | The weekly look's day, 1 (Monday) to 7, or none: on that day the first run looks as "Look now" does (proposals only, origin `weekly`, at `suggest` too; not while paused or at `off`), then as usual; `weekly_last` and `weekly_found` say when and how many. | `Rejected` (`out_of_range`) |
-| `agent_later(id, days)` | "Later": the pending proposal waits out of sight for `days` (3 when 0, at most 30), then comes back, with seven more days before it expires; it is not made again meanwhile and stays out of the log. | `Rejected` (`not_found`, `not_pending`, `out_of_range`) |
+| `agent_later(id, days)` | "Later": the pending proposal waits out of sight for `days` (3 when 0, at most 30), then comes back, with seven more days before it expires; it is not made again meanwhile and stays out of the log. A proposal whose application outcome is uncertain cannot be snoozed out of sight. | `Rejected` (`not_found`, `not_pending`, `execution_uncertain`, `out_of_range`) |
 | `agent_approve(id)` / `agent_decline(id)` / `agent_undo(id)` | Approving applies it through the product's own rules, which check it again: a refusal is kept on the proposal (`failed`, with its code), never half done. Declining changes no domain record; where the product filed server authority for the proposal, the local refusal stands only after that authority is withdrawn or confirmed already withdrawn, so an uncertain execution is not hidden. Undo takes it back. | `Rejected` (`not_found`, `not_pending`, `not_done`, `cannot_undo`, `org_ceiling`); server-backed declines can also return the product's sign-in, network or server errors |
 
 Each proposal also carries its `origin` (`look`, a look the person
@@ -1936,7 +1936,12 @@ offered in a conversation)
 and `later_until` (store migration 34), for "Why this?" and "Later" on
 the shared screens, which build "Why this?" from the proposal alone: how
 it came, the day and how many records it was made from, why its kind
-waits, and when it expires. A **grouped** proposal lists its `steps`
+waits, and when it expires. Store migration 59 adds the durable
+application-attempt marker: once approval starts, a nonterminal failure or
+crash leaves the proposal pending and automatic expiry, withdrawal,
+settlement-by-implication and Later must not hide it; explicit approval
+retries exact recovery, and explicit decline must satisfy the product's
+withdrawal boundary before it stands. A **grouped** proposal lists its `steps`
 (each an action and its words, `AgentStep`), applied together by one
 approval: HR's new person's first weeks (`hr.onboarding`, below) and
 Press's follow-ups of one campaign (`press.follow_ups`).

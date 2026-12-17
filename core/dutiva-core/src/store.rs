@@ -36,7 +36,7 @@ pub(crate) const SQLITE_NEW_UUID: &str = "lower(
 )";
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 58;
+const SCHEMA_VERSION: i64 = 59;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -200,6 +200,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0057_charter_sync_revisions.sql"),
     // 58 — Charter unsent working copies are a meta sidecar, not row edits
     include_str!("migrations/0058_charter_unsent_sidecar.sql"),
+    // 59 — durable approval-attempt markers for uncertain agent execution
+    include_str!("migrations/0059_agent_apply_attempts.sql"),
 ];
 
 /// An open, unlocked database.

@@ -7131,6 +7131,7 @@ Leave: two weeks.
             );
         }
 
+        #[allow(clippy::too_many_lines)] // the crash-recovery drill keeps each state transition explicit
         #[test]
         fn a_lost_signature_response_recovers_without_a_second_external_effect() {
             let fake = Fake::default();
@@ -7189,6 +7190,16 @@ Leave: two weeks.
                     .any(|p| p.id == plan.id),
                 "an uncertain execution stays pending for recovery"
             );
+            let attempted: bool = core
+                .db()
+                .conn
+                .query_row(
+                    "SELECT apply_attempted_at IS NOT NULL FROM agent_proposals WHERE id = ?1",
+                    [plan.id.as_str()],
+                    |row| row.get(0),
+                )
+                .unwrap();
+            assert!(attempted, "the approval attempt is durable across a crash");
             {
                 let server = fake.0.lock().unwrap();
                 let doc = &server.tables["hr_generated_documents"]["22222222-2222-4222-8222-222222222222"];
@@ -7218,6 +7229,29 @@ Leave: two weeks.
                     .any(|p| p.id == plan.id),
                 "the refused decline leaves the proposal pending for recovery"
             );
+            core.agent_set_level("suggest").unwrap();
+            assert!(
+                core.agent_proposals()
+                    .unwrap()
+                    .iter()
+                    .any(|p| p.id == plan.id),
+                "leaving prepare must not withdraw an uncertain execution"
+            );
+            core.agent_set_level("prepare").unwrap();
+            assert!(
+                matches!(
+                    core.agent_later(&plan.id, 1),
+                    Err(CoreError::Rejected(refusal)) if refusal == "execution_uncertain"
+                ),
+                "Later must not hide an uncertain execution"
+            );
+            core.db()
+                .conn
+                .execute(
+                    "UPDATE agent_proposals SET expires_at = '2000-01-01T00:00:00Z' WHERE id = ?1",
+                    [plan.id.as_str()],
+                )
+                .unwrap();
 
             let done = core.agent_approve(&plan.id).unwrap();
             assert_eq!(done.state, "done");
