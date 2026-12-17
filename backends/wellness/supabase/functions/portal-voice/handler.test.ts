@@ -469,6 +469,7 @@ describe('legacy speech provider transport fails closed', () => {
   it('credentials, query, fragment, malformed and whitespace-padded provider URLs refuse', async () => {
     for (const url of [
       'https://user:pass@tts.example',
+      'https://@tts.example',
       'https://tts.example/?x=1',
       'https://tts.example/#fragment',
       ' https://tts.example',

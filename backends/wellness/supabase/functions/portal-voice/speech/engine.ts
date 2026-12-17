@@ -18,6 +18,9 @@
 import { base64Decode } from './b64.ts'
 import { wordTokens } from './sentences.ts'
 import { decodeWav } from './wav.ts'
+import { providerBaseUrlOk } from '../../_shared/providerEndpointUrl.ts'
+
+export { providerBaseUrl, providerBaseUrlOk } from '../../_shared/providerEndpointUrl.ts'
 
 export interface SynthesizeInput {
   /** The spoken text (pronunciation substitutions already applied). */
@@ -105,38 +108,6 @@ export function voiceIdOk(id: string): boolean {
     version.length <= 9 &&
     /^[1-9][0-9]*$/.test(version)
   return nameOk && versionOk && id.indexOf('@', at + 1) === -1
-}
-
-function loopbackHostname(hostname: string): boolean {
-  const host = hostname.toLowerCase().replace(/\.$/, '')
-  if (host === 'localhost' || host === '[::1]' || host === '::1') return true
-  const parts = host.split('.')
-  return parts.length === 4 && parts.every((part) => /^\d+$/.test(part)) &&
-    Number(parts[0]) === 127 && parts.every((part) => Number(part) <= 255)
-}
-
-/** A provider base URL is HTTPS everywhere except a plaintext loopback
-    development/disposable-validation host. Credentials, query strings,
-    fragments and surrounding whitespace are configuration errors: fail
-    closed rather than silently sending member audio or text there. */
-export function providerBaseUrlOk(url: string): boolean {
-  if (!url || url.trim() !== url) return false
-  let u: URL
-  try {
-    u = new URL(url)
-  } catch {
-    return false
-  }
-  if (u.username || u.password || u.search || u.hash) return false
-  if (u.protocol === 'https:') return true
-  return u.protocol === 'http:' && loopbackHostname(u.hostname)
-}
-
-/** The validated provider base in the exact shape endpoint paths are
-    appended to: no trailing slash, or null when it is not trustworthy. */
-export function providerBaseUrl(raw: string | undefined): string | null {
-  if (!raw || !providerBaseUrlOk(raw)) return null
-  return raw.replace(/\/+$/, '')
 }
 
 /** The voice server is always `https:` — `http:` only for local

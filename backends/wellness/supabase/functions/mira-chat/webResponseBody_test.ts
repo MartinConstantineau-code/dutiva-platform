@@ -51,6 +51,53 @@ async function withWebEndpoint<T>(
   }
 }
 
+async function withCredentialedWebEndpoint<T>(
+  envName: 'MIRA_SEARCH_URL' | 'MIRA_SEARCH_FETCH_URL',
+  run: () => Promise<T>,
+): Promise<{ out: T; hits: number }> {
+  let hits = 0
+  const server = Deno.serve({ hostname: '127.0.0.1', port: 0 }, () => {
+    hits += 1
+    return new Response(searchBody('contacted'), { headers: { 'content-type': 'application/json' } })
+  })
+  const port = server.addr.transport === 'tcp' ? server.addr.port : 0
+  const priorUrl = Deno.env.get(envName)
+  const priorKey = Deno.env.get('MIRA_SEARCH_KEY')
+  Deno.env.set(envName, `http://user@127.0.0.1:${port}/`)
+  Deno.env.set('MIRA_SEARCH_KEY', 'fixture')
+  try {
+    return { out: await run(), hits }
+  } finally {
+    if (priorUrl === undefined) {
+      Deno.env.delete(envName)
+    } else {
+      Deno.env.set(envName, priorUrl)
+    }
+    if (priorKey === undefined) {
+      Deno.env.delete('MIRA_SEARCH_KEY')
+    } else {
+      Deno.env.set('MIRA_SEARCH_KEY', priorKey)
+    }
+    await server.shutdown()
+  }
+}
+
+Deno.test('mira web search refuses a credentialed endpoint before any upstream call', async () => {
+  const { out, hits } = await withCredentialedWebEndpoint('MIRA_SEARCH_URL', () =>
+    executeTool('web_search', { query: 'sleep' }, toolContext())
+  )
+  assertEquals(out.text, 'web search not configured — answer from the curated corpus or stay hedged')
+  assertEquals(hits, 0)
+})
+
+Deno.test('mira web fetch refuses a credentialed endpoint before any upstream call', async () => {
+  const { out, hits } = await withCredentialedWebEndpoint('MIRA_SEARCH_FETCH_URL', () =>
+    executeTool('web_fetch', { url: PAGE_URL }, toolContext())
+  )
+  assertEquals(out.text, 'web fetch not configured')
+  assertEquals(hits, 0)
+})
+
 Deno.test('mira web search accepts a response exactly at its byte ceiling', async () => {
   const base = searchBody('')
   const padding = MIRA_WEB_RESPONSE_LIMIT - new TextEncoder().encode(base).length

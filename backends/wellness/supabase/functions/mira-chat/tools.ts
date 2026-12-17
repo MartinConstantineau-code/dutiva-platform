@@ -10,6 +10,7 @@ import { embed } from './providers.ts'
 import { readJsonResponseAtMost } from '../_shared/httpBody.ts'
 import { MIRA_CLOSED, SECTION_KINDS, SECTIONS } from '../_shared/guide.ts'
 import type { GuideSection, LineKind } from '../_shared/guide.ts'
+import { providerBaseUrlOk } from '../_shared/providerEndpointUrl.ts'
 
 export interface Proposal {
   kind: 'memory' | 'exercise' | 'screening' | 'path' | 'guide_line'
@@ -423,8 +424,11 @@ export async function executeTool(
       // The query is model-generated per the tool contract (generic,
       // no member identifiers) — cap it anyway since it leaves our infra.
       const key = Deno.env.get('MIRA_SEARCH_KEY')
-      const base = Deno.env.get('MIRA_SEARCH_URL') ?? 'https://ollama.com/api/web_search'
-      if (!key) return { text: 'web search not configured — answer from the curated corpus or stay hedged' }
+      const configuredBase = Deno.env.get('MIRA_SEARCH_URL') ?? 'https://ollama.com/api/web_search'
+      // This call carries the search bearer; an operator override is HTTPS
+      // outside loopback validation, never a credentialed/query URL.
+      const base = providerBaseUrlOk(configuredBase) ? configuredBase : null
+      if (!key || !base) return { text: 'web search not configured — answer from the curated corpus or stay hedged' }
       const query = String(args.query ?? '').slice(0, 400)
       try {
         const res = await fetch(base, {
@@ -464,8 +468,10 @@ export async function executeTool(
       // a fat page can't flood the next prompt (each call's prefill
       // costs real seconds on the self-hosted rung).
       const key = Deno.env.get('MIRA_SEARCH_KEY')
-      const base = Deno.env.get('MIRA_SEARCH_FETCH_URL') ?? 'https://ollama.com/api/web_fetch'
-      if (!key) return { text: 'web fetch not configured' }
+      const configuredBase = Deno.env.get('MIRA_SEARCH_FETCH_URL') ?? 'https://ollama.com/api/web_fetch'
+      // Same credential-bearing transport rule as web_search.
+      const base = providerBaseUrlOk(configuredBase) ? configuredBase : null
+      if (!key || !base) return { text: 'web fetch not configured' }
       const url = fetchTarget(String(args.url ?? '').slice(0, 800), ctx.searchedUrls)
       if (!url) {
         return { text: 'fetch refused — only pages from this turn’s search results or public health sites; answer from what you have' }
