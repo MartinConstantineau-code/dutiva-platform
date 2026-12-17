@@ -47,7 +47,7 @@ The same Yahoo analysis page already used by the first slice supplies the additi
 | Estimate revisions  | 7/30/60/90-day EPS trend, up/down revision counts                          | Yahoo embedded quote summary plus provenance-tagged quoteSummary fallback        |
 | Cash economics      | operating cash flow, free cash flow, margins, cash, debt, returns          | Yahoo embedded quote summary plus provenance-tagged quoteSummary fallback, approximate and sometimes stale |
 | Realized history    | annual revenue/earnings/margin, quarterly estimate-versus-actual surprises | Yahoo embedded quote summary plus provenance-tagged quoteSummary fallback        |
-| Sector context      | sector/industry valuation and growth                                       | Optional; Yahoo's rows are often empty, so another source is required before use |
+| Sector context      | sector/industry valuation and growth                                       | Not implemented; authoritative licensed-source design is in [the data-source plan](invest-expectation-data-sources.md) |
 | Official guidance   | revenue, margin, capex, volume, backlog or milestone guidance              | Later filing/press-release ingestion; never inferred from news alone             |
 | Demand evidence     | backlog, bookings, adoption, pricing, unit volume, regulatory milestones   | Later cited extraction, weighted only when relevant and dated                    |
 | Thesis evidence     | the holder's drivers, checks, milestones, and falsification criteria       | Existing user-scoped thesis data                                                 |
@@ -301,6 +301,6 @@ The report separates shallow and deep buckets, keeps model versions and coverage
 ## Open decisions
 
 1. Whether the discount-rate assumption is a fixed product constant, a Charter-level hurdle, or a sensitivity-only range.
-2. Which licensed or authoritative data source can supply sector/industry estimates and longer-horizon consensus consistently.
+2. Which licensed or authoritative data source can supply sector/industry estimates and longer-horizon consensus consistently; the evaluation design is now in [the data-source plan](invest-expectation-data-sources.md), with vendor selection pending trial and written rights.
 3. How much company-specific evidence must be quantitative before it can affect the numeric gap.
 4. Whether holders can inspect and override assumptions locally for research, without changing the shared calibrated assessment.
