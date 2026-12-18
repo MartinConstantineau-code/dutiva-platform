@@ -206,16 +206,31 @@ mod tests {
 
     const KEY: [u8; 32] = [7; 32];
 
-    fn temp(name: &str) -> std::path::PathBuf {
-        let dir =
-            std::env::temp_dir().join(format!("dutiva-snapshot-{name}-{}", uuid::Uuid::new_v4()));
-        std::fs::create_dir_all(&dir).unwrap();
-        dir.join("vault.db")
+    struct TestDir(std::path::PathBuf);
+
+    impl TestDir {
+        fn new(name: &str) -> Self {
+            let dir = std::env::temp_dir()
+                .join(format!("dutiva-snapshot-{name}-{}", uuid::Uuid::new_v4()));
+            std::fs::create_dir_all(&dir).unwrap();
+            Self(dir)
+        }
+
+        fn path(&self) -> std::path::PathBuf {
+            self.0.join("vault.db")
+        }
+    }
+
+    impl Drop for TestDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
     }
 
     #[test]
     fn a_snapshot_is_the_file_at_rest_and_opens_only_with_its_key() {
-        let path = temp("rest");
+        let dir = TestDir::new("rest");
+        let path = dir.path();
         let store = Store::open(&path, &KEY).unwrap();
         store
             .conn
@@ -227,7 +242,8 @@ mod tests {
         assert!(!bytes.starts_with(b"SQLite format 3"));
         assert!(!bytes.windows(4).any(|w| w == b"kept"));
 
-        let again = temp("again");
+        let again_dir = TestDir::new("again");
+        let again = again_dir.path();
         Core::restore_vault_snapshot(&again, &bytes).unwrap();
         let back = Store::open(&again, &KEY).unwrap();
         let v: String = back
@@ -243,7 +259,8 @@ mod tests {
 
     #[test]
     fn an_active_wal_reader_does_not_block_a_consistent_snapshot() {
-        let path = temp("busy");
+        let dir = TestDir::new("busy");
+        let path = dir.path();
         let writer = Store::open(&path, &KEY).unwrap();
         writer
             .conn
@@ -262,7 +279,8 @@ mod tests {
         let bytes = writer.at_rest().unwrap();
         reader.conn.execute_batch("ROLLBACK;").unwrap();
 
-        let copy = temp("busy-copy");
+        let copy_dir = TestDir::new("busy-copy");
+        let copy = copy_dir.path();
         Core::restore_vault_snapshot(&copy, &bytes).unwrap();
         let check = Store::open(&copy, &KEY).unwrap();
         let count: i64 = check
@@ -277,7 +295,8 @@ mod tests {
         use std::sync::Arc;
         use std::sync::atomic::{AtomicBool, Ordering};
 
-        let path = temp("concurrent");
+        let dir = TestDir::new("concurrent");
+        let path = dir.path();
         let writer = Store::open(&path, &KEY).unwrap();
         writer
             .conn
@@ -311,7 +330,8 @@ mod tests {
 
             for _ in 0..12 {
                 let bytes = snapshots.at_rest().unwrap();
-                let copy = temp("concurrent-copy");
+                let copy_dir = TestDir::new("concurrent-copy");
+                let copy = copy_dir.path();
                 Core::restore_vault_snapshot(&copy, &bytes).unwrap();
                 let check = Store::open(&copy, &KEY).unwrap();
                 let (a, b): (i64, i64) = check
@@ -336,7 +356,8 @@ mod tests {
 
     #[test]
     fn a_restore_never_writes_over_a_vault_already_there() {
-        let path = temp("there");
+        let dir = TestDir::new("there");
+        let path = dir.path();
         let store = Store::open(&path, &KEY).unwrap();
         store
             .conn
@@ -354,7 +375,8 @@ mod tests {
 
     #[test]
     fn the_change_count_moves_with_each_write_and_never_on_a_read() {
-        let core = Core::open_wellness(&temp("changes"), &KEY, "https://x", "anon").unwrap();
+        let dir = TestDir::new("changes");
+        let core = Core::open_wellness(&dir.path(), &KEY, "https://x", "anon").unwrap();
         let before = core.vault_changes();
         core.db()
             .conn
