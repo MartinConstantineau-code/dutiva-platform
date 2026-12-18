@@ -38,6 +38,8 @@ class FakeCore implements CorePort {
   final hostedObjects = <String, Uint8List>{};
   final hostedDownloaded = <String, Uint8List>{};
   var hostedCommits = 0;
+  var hostedCollectionSyncs = 0;
+  final hostedCalls = <String>[];
   final _items = <String, _Rec>{};
   final _imports = <String, (String, String, String, int, BytesBuilder)>{};
   final _collections = <String, String>{};
@@ -568,15 +570,29 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<List<LibraryHostedUpload>> libraryHostedUploads() async => hostedJobs;
+  Future<LibraryCollectionSync> librarySyncCollections() async {
+    hostedCollectionSyncs++;
+    hostedCalls.add('collections');
+    return const LibraryCollectionSync(pulled: 0, pushed: 0, conflicts: 0);
+  }
+
+  @override
+  Future<List<LibraryHostedUpload>> libraryHostedUploads() async {
+    hostedCalls.add('uploads');
+    return hostedJobs;
+  }
 
   @override
   Future<void> libraryHostedPut(String itemId, String name, Uint8List bytes) async {
+    hostedCalls.add('put:$name');
     hostedPuts[name] = bytes;
   }
 
   @override
-  Future<int> libraryHostedCommitUploads() async => hostedCommits;
+  Future<int> libraryHostedCommitUploads() async {
+    hostedCalls.add('commit');
+    return hostedCommits;
+  }
 
   @override
   Future<Uint8List> libraryHostedDownload(String itemId, String name) async {

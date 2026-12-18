@@ -737,6 +737,29 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     return s;
   }
 
+  Future<int> _hostedObjectSyncOnce() async {
+    Object? unreadableUpload;
+    for (final job in await core.libraryHostedUploads()) {
+      for (final name in job.chunks) {
+        final Uint8List bytes;
+        try {
+          bytes = await files.read(name, 0, 0);
+        } on Object {
+          continue;
+        }
+        try {
+          await core.libraryHostedPut(job.itemId, name, bytes);
+        } on Failure catch (e) {
+          if (e.kind != FailureKind.invalidShelf || e.code != 'unreadable') rethrow;
+          unreadableUpload ??= e;
+        }
+      }
+    }
+    final committed = await core.libraryHostedCommitUploads();
+    if (unreadableUpload case final e?) throw e;
+    return committed;
+  }
+
   /// One hosted object-upload pass. The core owns the manifest, signing,
   /// exact retry and commit decisions; this only reads the sealed chunk
   /// files it names and carries their ciphertext bytes back to it. A chunk
@@ -747,26 +770,25 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     _hostedTurn = turn.future;
     await before;
     try {
-      Object? unreadableUpload;
-      for (final job in await core.libraryHostedUploads()) {
-        for (final name in job.chunks) {
-          final Uint8List bytes;
-          try {
-            bytes = await files.read(name, 0, 0);
-          } on Object {
-            continue;
-          }
-          try {
-            await core.libraryHostedPut(job.itemId, name, bytes);
-          } on Failure catch (e) {
-            if (e.kind != FailureKind.invalidShelf || e.code != 'unreadable') rethrow;
-            unreadableUpload ??= e;
-          }
-        }
-      }
-      final committed = await core.libraryHostedCommitUploads();
-      if (unreadableUpload case final e?) throw e;
-      return committed;
+      return await _hostedObjectSyncOnce();
+    } finally {
+      turn.complete();
+    }
+  }
+
+  /// One serialized hosted pass: the core's collection metadata ordering,
+  /// then the object bytes those metadata records may already name. Item
+  /// metadata joins this same serialized sequence when its core sync exists;
+  /// it must never interleave object bytes with another hosted operation.
+  Future<(LibraryCollectionSync, int)> hostedSync() async {
+    final before = _hostedTurn;
+    final turn = Completer<void>();
+    _hostedTurn = turn.future;
+    await before;
+    try {
+      final metadata = await core.librarySyncCollections();
+      final objects = await _hostedObjectSyncOnce();
+      return (metadata, objects);
     } finally {
       turn.complete();
     }
