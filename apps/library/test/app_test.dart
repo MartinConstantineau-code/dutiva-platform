@@ -513,6 +513,19 @@ void main() {
       expect(core.keptAfterRecompaction, pieces.skip(1));
     });
 
+    test('a durable hosted rewrite repairs a missing piece before reporting it', () async {
+      final w = make(const FakeDevice(true, true));
+      now = now.add(const Duration(minutes: 3));
+      final pieces = await core.files();
+      final repair = Uint8List.fromList([7, 8, 9]);
+      core.durableRecompactions[pieces.first] = repair;
+      files.files.remove(pieces.first);
+
+      expect(await w.recompactNow(), pieces.length);
+      expect(files.files[pieces.first], repair);
+      expect(core.keptAfterRecompaction, pieces);
+    });
+
     test('a device that can\'t tell never recompacts', () async {
       final w = make(const UnknownDevice());
       now = now.add(const Duration(hours: 1));

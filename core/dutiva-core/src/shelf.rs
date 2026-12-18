@@ -25,16 +25,19 @@
 //!   read whole through [`LibraryCore::shelf_original`].
 //! - **Deleting** moves an item to Recently deleted for [`KEEP_DELETED_DAYS`]
 //!   days; [`LibraryCore::shelf_sweep`] removes what is older, and deleting from
-//!   there is final. Both return the files the app removes: a chunk goes
-//!   only when no manifest left lists it (every manifest is on this
-//!   device: there is no sync yet).
+//!   there is final. Both return the files the app removes: locally a chunk
+//!   goes only when no manifest or import left on this device lists it;
+//!   hosted object deletion is separately ordered by the server's live
+//!   references and durable cleanup evidence.
 //! - **Recompaction** (ADR-0029, step 4): while the device is charging,
 //!   on an unmetered network and idle, [`LibraryCore::shelf_recompact_due`] names
 //!   chunks to try; each is rewritten at zstd's high level when that saves
 //!   2% (checked before it is handed out), the app replaces the file, and
-//!   [`LibraryCore::shelf_recompact_kept`] records the new size and, for `own`,
-//!   makes the rewritten object an upload again. The app only reports the
-//!   device's state; the core decides.
+//!   [`LibraryCore::shelf_recompact_kept`] records the new size. For `own`,
+//!   that makes the rewritten object an upload again; for `synced`, the
+//!   durable rewrite operation is exactly signed, written and completed
+//!   against the hosted backend before the local size changes. The app only
+//!   reports the device's state; the core decides.
 //! - **Search** runs on the device: an FTS5 index in the encrypted store.
 
 use std::collections::{HashMap, HashSet};
@@ -48,6 +51,7 @@ use uuid::Uuid;
 use crate::api::{Core, now_rfc3339};
 use crate::error::{CoreError, Result};
 use crate::shelf_crypt::{self, CHUNK, Header, SecretKey, TAG};
+use crate::shelf_hosted::valid_presigned_object_url;
 use crate::shelf_key::KeyProblem;
 #[cfg(feature = "shelf_own")]
 use crate::shelf_own::{OwnSite, OwnSync};
@@ -1018,6 +1022,13 @@ fn pack_problem(p: shelf_pack::PackProblem) -> CoreError {
 /// monolithic core.
 pub(crate) struct LibraryCoreRef<'a> {
     pub(crate) core: &'a Core,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct HostedRewrite {
+    operation_id: String,
+    sealed_len: u32,
+    ciphertext: Vec<u8>,
 }
 
 impl LibraryCoreRef<'_> {
@@ -3379,26 +3390,58 @@ impl LibraryCoreRef<'_> {
             stmt.query_map([RECOMPACT_BATCH], |r| r.get(0))?
                 .collect::<rusqlite::Result<_>>()?
         };
-        // Hosted object upload declarations are byte-length exact, and the
-        // hosted rewrite orchestration does not exist yet. Until it does,
-        // rewriting any chunk a synced item references could make a pending
-        // upload certify the wrong generation or skip the hosted rewrite the
-        // server needs.
-        let mut protected = HashSet::new();
+        // A hosted chunk may rewrite only after at least one clean admitted
+        // item gives the server a live reference to it. Before that point a
+        // rewrite could deadlock the first upload: the server would have no
+        // reference to rewrite, while the rewrite row would block the object
+        // manifest that creates that reference. A row already handed out stays
+        // due so crash recovery can finish its exact operation.
+        let mut blocked = HashSet::new();
         for id in ids.iter().filter_map(|id| ChunkId::try_from(&id[..]).ok()) {
-            if self.synced_chunk_protected(&id)? {
-                protected.insert(id);
+            if self.synced_chunk_protected(&id)?
+                && self.hosted_rewrite(&id)?.is_none()
+                && !self.synced_chunk_rewrite_ready(&id)?
+            {
+                blocked.insert(id);
             }
         }
         Ok(ids
             .iter()
             .filter_map(|id| ChunkId::try_from(&id[..]).ok())
-            .filter(|id| !protected.contains(id))
+            .filter(|id| !blocked.contains(id))
             .map(|id| chunk_file(&id))
             .collect())
     }
 
-    fn synced_chunk_protected(&self, id: &ChunkId) -> Result<bool> {
+    pub(crate) fn hosted_rewrite(&self, id: &ChunkId) -> Result<Option<HostedRewrite>> {
+        let row: Option<(String, i64, Vec<u8>)> = self
+            .db()
+            .conn
+            .query_row(
+                "SELECT operation_id, sealed_len, ciphertext \
+                 FROM shelf_hosted_rewrites WHERE chunk_id = ?1",
+                params![&id[..]],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .optional()?;
+        let Some((operation_id, sealed_len, ciphertext)) = row else {
+            return Ok(None);
+        };
+        let sealed_len =
+            u32::try_from(sealed_len).map_err(|_| CoreError::Store("bad_rewrite".into()))?;
+        if Uuid::parse_str(&operation_id).is_err()
+            || ciphertext.len() != usize::try_from(sealed_len).unwrap_or(0)
+        {
+            return Err(CoreError::Store("bad_rewrite".into()));
+        }
+        Ok(Some(HostedRewrite {
+            operation_id,
+            sealed_len,
+            ciphertext,
+        }))
+    }
+
+    fn synced_items_with_chunk(&self, id: &ChunkId) -> Result<Vec<String>> {
         let items: Vec<String> = {
             let db = self.db();
             let mut stmt = db
@@ -3407,15 +3450,198 @@ impl LibraryCoreRef<'_> {
             stmt.query_map([], |r| r.get(0))?
                 .collect::<rusqlite::Result<_>>()?
         };
+        let mut out = Vec::new();
         for item in items {
             if self
                 .manifest(&item)
                 .is_ok_and(|manifest| manifest.chunks.iter().any(|(chunk, _)| chunk == id))
             {
+                out.push(item);
+            }
+        }
+        Ok(out)
+    }
+
+    fn synced_chunk_protected(&self, id: &ChunkId) -> Result<bool> {
+        Ok(!self.synced_items_with_chunk(id)?.is_empty())
+    }
+
+    fn synced_chunk_rewrite_ready(&self, id: &ChunkId) -> Result<bool> {
+        for item in self.synced_items_with_chunk(id)? {
+            let upload_committed: Option<i64> = self
+                .db()
+                .conn
+                .query_row(
+                    "SELECT committed FROM shelf_hosted_uploads WHERE item_id = ?1",
+                    [&item],
+                    |r| r.get(0),
+                )
+                .optional()?;
+            if upload_committed == Some(0) {
+                continue;
+            }
+            let state: Option<(i64, i64, Option<i64>)> = self
+                .db()
+                .conn
+                .query_row(
+                    "SELECT dirty, deleted, server_revision \
+                     FROM shelf_hosted_items WHERE id = ?1",
+                    [&item],
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                )
+                .optional()?;
+            if let Some((0, 0, Some(_))) = state {
                 return Ok(true);
             }
         }
         Ok(false)
+    }
+
+    fn hosted_recompact_chunk(
+        &self,
+        name: &str,
+        id: &ChunkId,
+        sealed: &[u8],
+    ) -> Result<Option<ShelfFile>> {
+        // Rewrite creation and object-upload preparation are mutually exclusive
+        // through the same hosted sequence locks their network completion uses.
+        let _hosted_sequence = lock(&self.shelf_state().hosted_sync);
+        let _one_at_a_time = lock(&self.shelf_state().hosted_upload);
+        if let Some(rewrite) = self.hosted_rewrite(id)? {
+            // The durable replacement is authority after a crash. Returning it
+            // also repairs a missing or partly written chunk file before the
+            // exact server operation is retried.
+            shelf_pack::open_chunk(&self.pack_keys()?, id, &rewrite.ciphertext)
+                .map_err(|_| CoreError::Store("bad_rewrite".into()))?;
+            lock(&self.shelf_state().recompacted).insert(*id, rewrite.sealed_len);
+            return Ok(Some(ShelfFile {
+                name: name.to_owned(),
+                bytes: rewrite.ciphertext,
+            }));
+        }
+        if !self.synced_chunk_rewrite_ready(id)? {
+            return Err(invalid("not_supported"));
+        }
+        let better = shelf_pack::recompact(&self.pack_keys()?, id, sealed)
+            .map_err(|_| invalid("unreadable"))?;
+        let Some(bytes) = better else {
+            self.db().conn.execute(
+                "UPDATE shelf_chunks SET packed = 1, sealed_len = ?2 WHERE id = ?1",
+                params![&id[..], i64::try_from(sealed.len()).unwrap_or(i64::MAX)],
+            )?;
+            return Ok(None);
+        };
+        let sealed_len = u32::try_from(bytes.len()).map_err(|_| invalid("unreadable"))?;
+        if !(43..=262_186).contains(&sealed_len) {
+            return Err(invalid("unreadable"));
+        }
+        let operation_id = Uuid::new_v4().hyphenated().to_string();
+        // The operation id and exact replacement bytes are durable before the
+        // file is handed to the app and before any rewrite network call. This
+        // is the crash boundary that makes the later server operation exact.
+        self.db().conn.execute(
+            "INSERT INTO shelf_hosted_rewrites \
+             (chunk_id, operation_id, sealed_len, ciphertext) VALUES (?1, ?2, ?3, ?4)",
+            params![&id[..], operation_id, i64::from(sealed_len), bytes],
+        )?;
+        lock(&self.shelf_state().recompacted).insert(*id, sealed_len);
+        let bytes = self
+            .hosted_rewrite(id)?
+            .ok_or_else(|| CoreError::Store("bad_rewrite".into()))?
+            .ciphertext;
+        Ok(Some(ShelfFile {
+            name: name.to_owned(),
+            bytes,
+        }))
+    }
+
+    fn terminal_hosted_rewrite(error: &CoreError) -> bool {
+        matches!(
+            error,
+            CoreError::Rejected(code)
+                if code == "rewrite_cancelled"
+                    || code == "rewrite_expired"
+                    || code == "rewrite_incomplete"
+                    || code == "rewrite_size_conflict"
+        )
+    }
+
+    fn rotate_hosted_rewrite(&self, id: &ChunkId) -> Result<()> {
+        let operation_id = Uuid::new_v4().hyphenated().to_string();
+        self.db().conn.execute(
+            "UPDATE shelf_hosted_rewrites SET operation_id = ?2 WHERE chunk_id = ?1",
+            params![&id[..], operation_id],
+        )?;
+        Ok(())
+    }
+
+    fn hosted_upload_rewrite(&self, id: &ChunkId, rewrite: &HostedRewrite) -> Result<()> {
+        let _hosted_sequence = lock(&self.shelf_state().hosted_sync);
+        let _one_at_a_time = lock(&self.shelf_state().hosted_upload);
+        shelf_pack::open_chunk(&self.pack_keys()?, id, &rewrite.ciphertext)
+            .map_err(|_| CoreError::Store("bad_rewrite".into()))?;
+        let device_id = self.hosted_device_id()?;
+        let mut session = self.core.fresh_session()?;
+        let chunk_hex = hex(id);
+        let signed = match self.hosted_call(&mut session, |token| {
+            self.core.remote.library_sign_rewrite(
+                token,
+                &device_id,
+                &rewrite.operation_id,
+                &chunk_hex,
+                rewrite.sealed_len,
+            )
+        }) {
+            Ok(signed) => signed,
+            Err(error) if matches!(&error, CoreError::Rejected(code) if code == "invalid_rewrite") =>
+            {
+                // The server already holds an equal or smaller valid generation.
+                // Missing only additional compression is not an integrity failure;
+                // the local rewritten copy can be recorded without another object.
+                return Ok(());
+            }
+            Err(error) if matches!(&error, CoreError::Rejected(code) if code == "operation_conflict") =>
+            {
+                // A completion answer can be lost after the server finishes. In
+                // that case signing the same operation is a conflict; completion
+                // is the exact read/retry that proves which side of the boundary
+                // the operation reached.
+                let completed = self.hosted_call(&mut session, |token| {
+                    self.core.remote.library_complete_rewrite(
+                        token,
+                        &device_id,
+                        &rewrite.operation_id,
+                        &chunk_hex,
+                    )
+                })?;
+                return if completed == rewrite.sealed_len {
+                    Ok(())
+                } else {
+                    Err(CoreError::Server("bad_response".into()))
+                };
+            }
+            Err(error) => return Err(error),
+        };
+        if signed.declared_sealed_bytes != rewrite.sealed_len
+            || !valid_presigned_object_url(&signed.url)
+        {
+            return Err(CoreError::Server("bad_response".into()));
+        }
+        self.core
+            .remote
+            .library_put_object(&signed.url, &rewrite.ciphertext)?;
+        let completed = self.hosted_call(&mut session, |token| {
+            self.core.remote.library_complete_rewrite(
+                token,
+                &device_id,
+                &rewrite.operation_id,
+                &chunk_hex,
+            )
+        })?;
+        if completed != rewrite.sealed_len {
+            return Err(CoreError::Server("bad_response".into()));
+        }
+        Ok(())
     }
 
     pub(crate) fn shelf_recompact_chunk(
@@ -3425,8 +3651,18 @@ impl LibraryCoreRef<'_> {
     ) -> Result<Option<ShelfFile>> {
         self.shelf_product()?;
         let id = self.held_chunk(name)?;
-        if self.synced_chunk_protected(&id)? {
-            return Err(invalid("not_supported"));
+        let protected = self.synced_chunk_protected(&id)?;
+        if protected {
+            return self.hosted_recompact_chunk(name, &id, sealed);
+        }
+        if self.hosted_rewrite(&id)?.is_some() {
+            // The chunk is no longer hosted-live here. A signing operation left
+            // on the server expires or is lifecycle-cancelled; locally the file
+            // now follows the ordinary device/own recompaction path.
+            self.db().conn.execute(
+                "DELETE FROM shelf_hosted_rewrites WHERE chunk_id = ?1",
+                params![&id[..]],
+            )?;
         }
         let better = shelf_pack::recompact(&self.pack_keys()?, &id, sealed)
             .map_err(|_| invalid("unreadable"))?;
@@ -3453,6 +3689,38 @@ impl LibraryCoreRef<'_> {
         let len = lock(&self.shelf_state().recompacted)
             .remove(&id)
             .ok_or_else(|| invalid("not_found"))?;
+        if self.synced_chunk_protected(&id)? {
+            let rewrite = self
+                .hosted_rewrite(&id)?
+                .ok_or_else(|| CoreError::Store("bad_rewrite".into()))?;
+            if rewrite.sealed_len != len {
+                return Err(CoreError::Store("bad_rewrite".into()));
+            }
+            match self.hosted_upload_rewrite(&id, &rewrite) {
+                Ok(()) => {}
+                Err(error) if Self::terminal_hosted_rewrite(&error) => {
+                    self.rotate_hosted_rewrite(&id)?;
+                    return Err(error);
+                }
+                Err(error) => return Err(error),
+            }
+            let db = self.db();
+            let tx = db.conn.unchecked_transaction()?;
+            tx.execute(
+                "UPDATE shelf_chunks SET packed = 1, sealed_len = ?2, remote = 0 WHERE id = ?1",
+                params![&id[..], i64::from(len)],
+            )?;
+            tx.execute(
+                "DELETE FROM shelf_hosted_rewrites WHERE chunk_id = ?1",
+                params![&id[..]],
+            )?;
+            tx.commit()?;
+            return Ok(());
+        }
+        self.db().conn.execute(
+            "DELETE FROM shelf_hosted_rewrites WHERE chunk_id = ?1",
+            params![&id[..]],
+        )?;
         self.db().conn.execute(
             "UPDATE shelf_chunks SET packed = 1, sealed_len = ?2, remote = 0 WHERE id = ?1",
             params![&id[..], i64::from(len)],
@@ -3831,6 +4099,12 @@ mod tests {
         declarations: std::collections::BTreeMap<String, u32>,
     }
 
+    struct HostedRewriteOp {
+        chunk_id: String,
+        sealed_bytes: u32,
+        state: String,
+    }
+
     #[derive(Default)]
     struct HostedServer {
         revision: u64,
@@ -3856,6 +4130,12 @@ mod tests {
         delete_item_calls: Vec<String>,
         delete_item_pending: HashMap<String, u64>,
         cleanup_status_calls: Vec<Vec<String>>,
+        rewrite_ops: HashMap<String, HostedRewriteOp>,
+        pending_rewrite_objects: HashMap<String, Vec<u8>>,
+        rewrite_sign_calls: usize,
+        rewrite_complete_calls: usize,
+        offline_after_rewrite_sign: usize,
+        offline_after_rewrite_complete: usize,
         offline_after_open: usize,
         offline_after_add: usize,
         offline_after_put: usize,
@@ -4183,6 +4463,119 @@ mod tests {
             Ok(inserted)
         }
 
+        fn library_sign_rewrite(
+            &self,
+            _: &str,
+            _: &str,
+            operation_id: &str,
+            chunk_id: &str,
+            sealed_bytes: u32,
+        ) -> Result<crate::remote::LibraryHostedRewriteSign> {
+            let mut server = lock(&self.hosted);
+            server.rewrite_sign_calls += 1;
+            let current_len = server
+                .objects
+                .get(chunk_id)
+                .map(|bytes| bytes.len() as u32)
+                .ok_or_else(|| CoreError::Rejected("chunk_not_found".into()))?;
+            if server
+                .rewrite_ops
+                .values()
+                .any(|op| op.chunk_id == chunk_id && op.state == "signing")
+                && !server.rewrite_ops.contains_key(operation_id)
+            {
+                return Err(CoreError::Rejected("rewrite_in_progress".into()));
+            }
+            if let Some(op) = server.rewrite_ops.get(operation_id) {
+                if op.chunk_id != chunk_id || op.sealed_bytes != sealed_bytes {
+                    return Err(CoreError::Rejected("operation_conflict".into()));
+                }
+                return match op.state.as_str() {
+                    "completed" => Err(CoreError::Rejected("operation_conflict".into())),
+                    "cancelled" => Err(CoreError::Rejected("rewrite_cancelled".into())),
+                    _ => {
+                        if server.offline_after_rewrite_sign > 0 {
+                            server.offline_after_rewrite_sign -= 1;
+                            return Err(CoreError::Offline);
+                        }
+                        Ok(crate::remote::LibraryHostedRewriteSign {
+                            url: format!(
+                                "https://objects.test/rewrite/{operation_id}?signature=test"
+                            ),
+                            object_key: format!(
+                                "owner/user/chunks/{chunk_id}/rewrite/{operation_id}"
+                            ),
+                            declared_sealed_bytes: sealed_bytes,
+                        })
+                    }
+                };
+            }
+            if sealed_bytes >= current_len {
+                return Err(CoreError::Rejected("invalid_rewrite".into()));
+            }
+            server.rewrite_ops.insert(
+                operation_id.into(),
+                HostedRewriteOp {
+                    chunk_id: chunk_id.into(),
+                    sealed_bytes,
+                    state: "signing".into(),
+                },
+            );
+            if server.offline_after_rewrite_sign > 0 {
+                server.offline_after_rewrite_sign -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(crate::remote::LibraryHostedRewriteSign {
+                url: format!("https://objects.test/rewrite/{operation_id}?signature=test"),
+                object_key: format!("owner/user/chunks/{chunk_id}/rewrite/{operation_id}"),
+                declared_sealed_bytes: sealed_bytes,
+            })
+        }
+
+        fn library_complete_rewrite(
+            &self,
+            _: &str,
+            _: &str,
+            operation_id: &str,
+            chunk_id: &str,
+        ) -> Result<u32> {
+            let mut server = lock(&self.hosted);
+            server.rewrite_complete_calls += 1;
+            let op = server
+                .rewrite_ops
+                .get(operation_id)
+                .ok_or_else(|| CoreError::Rejected("operation_not_found".into()))?;
+            if op.chunk_id != chunk_id {
+                return Err(CoreError::Rejected("operation_conflict".into()));
+            }
+            if op.state == "completed" {
+                return Ok(op.sealed_bytes);
+            }
+            if op.state == "cancelled" {
+                return Err(CoreError::Rejected("rewrite_cancelled".into()));
+            }
+            let bytes = server
+                .pending_rewrite_objects
+                .get(operation_id)
+                .cloned()
+                .ok_or_else(|| CoreError::Rejected("rewrite_incomplete".into()))?;
+            if bytes.len() as u32 != op.sealed_bytes {
+                return Err(CoreError::Rejected("rewrite_size_conflict".into()));
+            }
+            let len = bytes.len() as u32;
+            server.objects.insert(chunk_id.into(), bytes);
+            server
+                .rewrite_ops
+                .get_mut(operation_id)
+                .ok_or_else(|| CoreError::Server("bad_response".into()))?
+                .state = "completed".into();
+            if server.offline_after_rewrite_complete > 0 {
+                server.offline_after_rewrite_complete -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(len)
+        }
+
         fn library_sign_upload(
             &self,
             _: &str,
@@ -4233,9 +4626,15 @@ mod tests {
                 .next_back()
                 .and_then(|tail| tail.split('?').next())
                 .ok_or_else(|| CoreError::Server("bad_object_url".into()))?;
-            server
-                .pending_objects
-                .insert(chunk_id.to_owned(), bytes.to_vec());
+            if url.contains("/rewrite/") {
+                server
+                    .pending_rewrite_objects
+                    .insert(chunk_id.to_owned(), bytes.to_vec());
+            } else {
+                server
+                    .pending_objects
+                    .insert(chunk_id.to_owned(), bytes.to_vec());
+            }
             if server.offline_after_put > 0 {
                 server.offline_after_put -= 1;
                 return Err(CoreError::Offline);
@@ -5914,6 +6313,342 @@ mod tests {
             Err(CoreError::InvalidShelf(error_code)) if error_code == "unreadable"
         ));
         assert_eq!(lock(&hosted).sign_calls, before);
+    }
+
+    fn hosted_rewrite_fixture() -> (
+        LibraryCore,
+        std::sync::Arc<Mutex<HostedServer>>,
+        Files,
+        String,
+        ShelfFile,
+        String,
+        String,
+    ) {
+        let (core, hosted) = hosted_sync_core();
+        let plain = prose(200_000);
+        let (item, files) = keep(&core, "hosted-retry.txt", &plain);
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        let jobs = core.library_hosted_uploads().unwrap();
+        let job = jobs.into_iter().next().unwrap();
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        core.library_sync_metadata().unwrap();
+        let name = job.chunks[0].clone();
+        let rewritten = core
+            .shelf_recompact_chunk(&name, &files[&name])
+            .unwrap()
+            .expect("the compressible fixture must have a smaller generation");
+        let chunk_hex = name.strip_suffix(".chunk").unwrap().to_owned();
+        let chunk_bytes = unhex(&chunk_hex).unwrap();
+        let operation_id: String = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT operation_id FROM shelf_hosted_rewrites WHERE chunk_id = ?1",
+                [&chunk_bytes[..]],
+                |r| r.get(0),
+            )
+            .unwrap();
+        (
+            core,
+            hosted,
+            files,
+            name,
+            rewritten,
+            chunk_hex,
+            operation_id,
+        )
+    }
+
+    fn hosted_rewrite_operation(core: &LibraryCore, chunk_hex: &str) -> String {
+        let chunk_bytes = unhex(chunk_hex).unwrap();
+        core.borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT operation_id FROM shelf_hosted_rewrites WHERE chunk_id = ?1",
+                [&chunk_bytes[..]],
+                |r| r.get(0),
+            )
+            .unwrap()
+    }
+
+    #[test]
+    fn hosted_synced_chunk_recompaction_uses_the_hosted_rewrite_path() {
+        let (core, hosted) = hosted_sync_core();
+        let plain = prose(200_000);
+        let (item, mut files) = keep(&core, "hosted-packed.txt", &plain);
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        let jobs = core.library_hosted_uploads().unwrap();
+        let job = jobs.into_iter().next().unwrap();
+        for name in &job.chunks {
+            core.library_hosted_put(&item.id, name, &files[name])
+                .unwrap();
+        }
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        core.library_sync_metadata().unwrap();
+
+        let name = job.chunks[0].clone();
+        assert!(
+            core.shelf_recompact_due(true, true, u32::MAX)
+                .unwrap()
+                .contains(&name)
+        );
+        let original_len = files[&name].len();
+        let rewritten = core
+            .shelf_recompact_chunk(&name, &files[&name])
+            .unwrap()
+            .expect("the compressible fixture must have a smaller generation");
+        assert!(rewritten.bytes.len() < original_len);
+        let chunk_hex = name.strip_suffix(".chunk").unwrap().to_owned();
+        let chunk_bytes = unhex(&chunk_hex).unwrap();
+        let (operation_id, stored_len): (String, i64) = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT operation_id, sealed_len FROM shelf_hosted_rewrites WHERE chunk_id = ?1",
+                [&chunk_bytes[..]],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert!(Uuid::parse_str(&operation_id).is_ok());
+        assert_eq!(stored_len, i64::try_from(rewritten.bytes.len()).unwrap());
+
+        files.insert(name.clone(), rewritten.bytes.clone());
+        core.shelf_recompact_kept(&name).unwrap();
+        assert_eq!(lock(&hosted).rewrite_sign_calls, 1);
+        assert_eq!(lock(&hosted).rewrite_complete_calls, 1);
+        assert_eq!(
+            lock(&hosted).objects.get(&chunk_hex),
+            Some(&rewritten.bytes)
+        );
+        let state: (i64, i64, i64) = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT packed, sealed_len,                  (SELECT count(*) FROM shelf_hosted_rewrites WHERE chunk_id = ?1)                  FROM shelf_chunks WHERE id = ?1",
+                [&chunk_bytes[..]],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!(state.0, 1);
+        assert_eq!(state.1, i64::try_from(rewritten.bytes.len()).unwrap());
+        assert_eq!(state.2, 0);
+        assert_eq!(read_back(&core, &item, &files), plain);
+    }
+
+    #[test]
+    fn hosted_rewrite_state_is_erased_with_its_unreferenced_chunk() {
+        let (core, _hosted, _files, _name, _rewritten, chunk_hex, _operation_id) =
+            hosted_rewrite_fixture();
+        let item_id: String = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT id FROM shelf_items", [], |r| r.get(0))
+            .unwrap();
+        core.shelf_delete(&item_id).unwrap();
+        core.shelf_delete_forever(&item_id).unwrap();
+
+        let chunk_bytes = unhex(&chunk_hex).unwrap();
+        let rows: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT count(*) FROM shelf_hosted_rewrites WHERE chunk_id = ?1",
+                [&chunk_bytes[..]],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(rows, 0);
+    }
+
+    #[test]
+    fn hosted_rewrite_blocks_object_upload_shape_until_completed() {
+        let (core, _hosted, _files, _name, _rewritten, _chunk_hex, _operation_id) =
+            hosted_rewrite_fixture();
+
+        assert!(matches!(
+            core.library_hosted_uploads(),
+            Err(CoreError::InvalidShelf(ref error_code)) if error_code == "not_supported"
+        ));
+    }
+
+    #[test]
+    fn hosted_rewrite_recovers_exactly_after_a_lost_completion_answer() {
+        let (core, hosted, mut files, name, rewritten, chunk_hex, operation_id) =
+            hosted_rewrite_fixture();
+        lock(&hosted).offline_after_rewrite_complete = 1;
+
+        assert!(matches!(
+            core.shelf_recompact_kept(&name),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(
+            lock(&hosted).objects.get(&chunk_hex),
+            Some(&rewritten.bytes),
+            "the server completed before its answer was lost"
+        );
+        assert_eq!(hosted_rewrite_operation(&core, &chunk_hex), operation_id);
+
+        // A crash drops the in-memory recompacted map. The durable row alone
+        // hands back the exact replacement bytes even when the chunk file is
+        // unavailable, so the app passes no bytes here.
+        let recovered = core
+            .shelf_recompact_chunk(&name, &[])
+            .unwrap()
+            .expect("the durable rewrite must be recoverable");
+        assert_eq!(recovered.bytes, rewritten.bytes);
+        files.insert(name.clone(), recovered.bytes);
+        core.shelf_recompact_kept(&name).unwrap();
+
+        let server = lock(&hosted);
+        assert_eq!(server.rewrite_sign_calls, 2);
+        assert_eq!(server.rewrite_complete_calls, 2);
+        assert_eq!(server.objects.get(&chunk_hex), Some(&rewritten.bytes));
+        drop(server);
+        let remaining: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT count(*) FROM shelf_hosted_rewrites", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(remaining, 0);
+    }
+
+    #[test]
+    fn hosted_rewrite_retries_the_same_generation_after_a_lost_put_answer() {
+        let (core, hosted, mut files, name, rewritten, chunk_hex, operation_id) =
+            hosted_rewrite_fixture();
+        lock(&hosted).offline_after_put = 1;
+
+        assert!(matches!(
+            core.shelf_recompact_kept(&name),
+            Err(CoreError::Offline)
+        ));
+        assert_ne!(
+            lock(&hosted).objects.get(&chunk_hex).map(Vec::len),
+            Some(rewritten.bytes.len())
+        );
+        assert_eq!(hosted_rewrite_operation(&core, &chunk_hex), operation_id);
+
+        let recovered = core
+            .shelf_recompact_chunk(&name, &[])
+            .unwrap()
+            .expect("the durable rewrite must be recoverable");
+        files.insert(name.clone(), recovered.bytes);
+        core.shelf_recompact_kept(&name).unwrap();
+
+        let server = lock(&hosted);
+        assert_eq!(server.rewrite_sign_calls, 2);
+        assert_eq!(server.rewrite_complete_calls, 1);
+        assert_eq!(server.objects.get(&chunk_hex), Some(&rewritten.bytes));
+        assert_eq!(server.rewrite_ops[&operation_id].state, "completed");
+    }
+
+    #[test]
+    fn hosted_rewrite_reuses_the_operation_after_a_lost_sign_answer() {
+        let (core, hosted, mut files, name, rewritten, chunk_hex, operation_id) =
+            hosted_rewrite_fixture();
+        lock(&hosted).offline_after_rewrite_sign = 1;
+
+        assert!(matches!(
+            core.shelf_recompact_kept(&name),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(hosted_rewrite_operation(&core, &chunk_hex), operation_id);
+
+        let recovered = core
+            .shelf_recompact_chunk(&name, &[])
+            .unwrap()
+            .expect("the durable rewrite must be recoverable");
+        files.insert(name.clone(), recovered.bytes);
+        core.shelf_recompact_kept(&name).unwrap();
+        let server = lock(&hosted);
+        assert_eq!(server.rewrite_sign_calls, 2);
+        assert_eq!(server.rewrite_complete_calls, 1);
+        assert_eq!(server.objects.get(&chunk_hex), Some(&rewritten.bytes));
+    }
+
+    #[test]
+    fn hosted_rewrite_rotates_only_after_definitive_terminal_server_evidence() {
+        let (core, hosted, mut files, name, rewritten, chunk_hex, operation_id) =
+            hosted_rewrite_fixture();
+        lock(&hosted).rewrite_ops.insert(
+            operation_id.clone(),
+            HostedRewriteOp {
+                chunk_id: chunk_hex.clone(),
+                sealed_bytes: rewritten.bytes.len() as u32,
+                state: "cancelled".into(),
+            },
+        );
+
+        assert!(matches!(
+            core.shelf_recompact_kept(&name),
+            Err(CoreError::Rejected(ref refusal)) if refusal == "rewrite_cancelled"
+        ));
+        let rotated = hosted_rewrite_operation(&core, &chunk_hex);
+        assert_ne!(rotated, operation_id);
+
+        let recovered = core
+            .shelf_recompact_chunk(&name, &[])
+            .unwrap()
+            .expect("the rotated operation keeps the same ciphertext");
+        assert_eq!(recovered.bytes, rewritten.bytes);
+        files.insert(name.clone(), recovered.bytes);
+        core.shelf_recompact_kept(&name).unwrap();
+        assert_eq!(lock(&hosted).rewrite_ops[&rotated].state, "completed");
+    }
+
+    #[test]
+    fn hosted_rewrite_defers_to_another_devices_signing_operation() {
+        let (core, hosted, _files, name, rewritten, chunk_hex, operation_id) =
+            hosted_rewrite_fixture();
+        lock(&hosted).rewrite_ops.insert(
+            Uuid::new_v4().hyphenated().to_string(),
+            HostedRewriteOp {
+                chunk_id: chunk_hex.clone(),
+                sealed_bytes: rewritten.bytes.len() as u32,
+                state: "signing".into(),
+            },
+        );
+
+        assert!(matches!(
+            core.shelf_recompact_kept(&name),
+            Err(CoreError::Rejected(ref refusal)) if refusal == "rewrite_in_progress"
+        ));
+        assert_eq!(hosted_rewrite_operation(&core, &chunk_hex), operation_id);
+    }
+
+    #[test]
+    fn hosted_rewrite_accepts_an_equal_or_smaller_server_generation() {
+        let (core, hosted, mut files, name, rewritten, chunk_hex, _operation_id) =
+            hosted_rewrite_fixture();
+        lock(&hosted)
+            .objects
+            .insert(chunk_hex.clone(), rewritten.bytes.clone());
+
+        files.insert(name.clone(), rewritten.bytes.clone());
+        core.shelf_recompact_kept(&name).unwrap();
+        assert_eq!(lock(&hosted).rewrite_sign_calls, 1);
+        assert_eq!(lock(&hosted).rewrite_complete_calls, 0);
+        let len: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT sealed_len FROM shelf_chunks WHERE id = ?1",
+                [&unhex(&chunk_hex).unwrap()[..]],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(len, i64::try_from(rewritten.bytes.len()).unwrap());
     }
 
     #[test]

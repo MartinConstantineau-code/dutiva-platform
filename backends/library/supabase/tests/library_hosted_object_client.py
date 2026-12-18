@@ -2,9 +2,12 @@
 """Core-hosted object-upload evidence against disposable local services.
 
 Auth/PostgREST are the Supabase CLI's local stack. The storage/sync edge
-handlers run from source beside a pinned S3-compatible object server, and a
-loopback reverse proxy routes only Library's function paths there while the
-real core uses one API origin. Nothing here is production or B2 evidence.
+handlers run from source beside the disposable SigV4-validating flat object
+server, and a loopback reverse proxy routes only Library's function paths
+there while the real core uses one API origin. The object namespace must be
+flat like S3/B2: a canonical chunk object key and a rewrite generation beneath
+its textual prefix can coexist, something filesystem-backed emulation cannot
+represent. Nothing here is production or B2 evidence.
 """
 import http.client
 import json
@@ -13,7 +16,6 @@ from pathlib import Path
 import shutil
 import socket
 import subprocess
-import sys
 import threading
 import time
 import urllib.error
@@ -21,14 +23,12 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from library_live_postgrest import ObjectStore
+
 ROOT = Path(__file__).resolve().parents[4]
 PROJECT = ROOT / "backends/library"
 FUNCTIONS = PROJECT / "supabase/functions"
 DENO = os.environ.get("DENO") or shutil.which("deno") or "/home/ubuntu/toolchain/deno/deno"
-VGW_IMAGE = os.environ.get(
-    "LIBRARY_E2E_S3_IMAGE",
-    "versity/versitygw@sha256:6c597c8e9f7aa4ea25ebc1c414349949d1b385a08eac84705e1ec2a876bb8158",
-)
 
 
 def free_port():
@@ -63,23 +63,6 @@ def status_or_none():
         return json.loads(result.stdout)
     except json.JSONDecodeError:
         return None
-
-
-def docker(args, check=True):
-    return run(["docker", *args], check=check)
-
-
-def wait_http(url, timeout=20):
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        try:
-            urllib.request.urlopen(url, timeout=2)
-            return
-        except urllib.error.HTTPError:
-            return
-        except Exception:
-            time.sleep(0.15)
-    raise RuntimeError(f"service did not become ready: {url}")
 
 
 def edge_probe(port):
@@ -167,9 +150,9 @@ class Proxy:
 
 def main():
     started_stack = False
-    container = volume = None
     processes = []
     proxy = None
+    objects = None
     try:
         status = status_or_none()
         if status is None:
@@ -180,22 +163,13 @@ def main():
             raise RuntimeError("local Supabase status unavailable")
         cli(["db", "reset", "--yes"])
 
-        suffix = f"{os.getpid()}-{int(time.time())}"
         object_port = free_port()
         storage_port = free_port()
         sync_port = free_port()
-        container = f"library-object-client-{suffix}"
-        volume = f"library-object-client-{suffix}"
-        docker(["volume", "create", volume])
-        docker([
-            "run", "-d", "--name", container,
-            "-p", f"127.0.0.1:{object_port}:7070",
-            "-v", f"{volume}:/data", VGW_IMAGE,
-            "--access", "localkey", "--secret", "localsecret", "--region", "ca-east-1",
-            "posix", "/data",
-        ])
-        wait_http(f"http://127.0.0.1:{object_port}/")
-        docker(["exec", container, "mkdir", "-p", "/data/library-live"])
+        ObjectStore.objects.clear()
+        objects = ThreadingHTTPServer(("127.0.0.1", object_port), ObjectStore)
+        object_thread = threading.Thread(target=objects.serve_forever, daemon=True)
+        object_thread.start()
 
         edge_env = os.environ.copy()
         edge_env.update({
@@ -250,10 +224,9 @@ def main():
                 process.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 process.kill()
-        if container:
-            docker(["rm", "-f", container], check=False)
-        if volume:
-            docker(["volume", "rm", volume], check=False)
+        if objects:
+            objects.shutdown()
+            objects.server_close()
         if started_stack:
             cli(["stop"], check=False)
 

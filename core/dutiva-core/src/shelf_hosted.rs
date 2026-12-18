@@ -141,7 +141,7 @@ fn terminal_manifest(error: &CoreError) -> bool {
 /// HTTPS, or plaintext HTTP at the loopback/private addresses used by the
 /// reviewed disposable object service; it never sends ciphertext to another
 /// scheme, a credentialed authority, or a malformed host.
-fn valid_presigned_object_url(url: &str) -> bool {
+pub(crate) fn valid_presigned_object_url(url: &str) -> bool {
     if url.is_empty() || !url.is_ascii() || url.bytes().any(|b| !b.is_ascii_graphic()) {
         return false;
     }
@@ -204,6 +204,14 @@ impl LibraryCoreRef<'_> {
         {
             let db = self.db();
             for (chunk, _) in &manifest.chunks {
+                let rewrite_pending: bool = db.conn.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM shelf_hosted_rewrites WHERE chunk_id = ?1)",
+                    params![&chunk[..]],
+                    |r| r.get(0),
+                )?;
+                if rewrite_pending {
+                    return Err(invalid("not_supported"));
+                }
                 let hex = crate::shelf::hex(chunk);
                 let len: i64 = db
                     .conn
@@ -755,7 +763,11 @@ impl LibraryCoreRef<'_> {
 }
 
 impl LibraryCoreRef<'_> {
-    fn hosted_call<T>(&self, session: &mut Session, call: impl Fn(&str) -> Result<T>) -> Result<T> {
+    pub(crate) fn hosted_call<T>(
+        &self,
+        session: &mut Session,
+        call: impl Fn(&str) -> Result<T>,
+    ) -> Result<T> {
         match call(&session.access_token) {
             Err(CoreError::SignedOut) => {
                 *session = self.core.renew(session)?;
@@ -765,7 +777,7 @@ impl LibraryCoreRef<'_> {
         }
     }
 
-    fn hosted_device_id(&self) -> Result<String> {
+    pub(crate) fn hosted_device_id(&self) -> Result<String> {
         let id = self
             .db()
             .meta_get(HOSTED_DEVICE_ID)?

@@ -146,6 +146,15 @@ first uploads cannot race the canonical object across open upload manifests;
 same-length concurrent first uploads may share it because the plaintext chunk id
 and accounting length agree. Obsolete canonical duplicates left by an upload
 that raced a rewrite are object-only cleanup, never logical chunk deletion.
+The core client writes a hosted rewrite operation id and exact replacement
+ciphertext into its encrypted vault before first network use. It creates a
+rewrite only after a clean admitted item gives the server a live reference,
+serializes it with hosted object/metadata sync, exact-retries the same
+sign/PUT/complete operation after uncertainty, rotates only after definitive
+terminal server evidence, and blocks object-upload declarations for that chunk
+while the rewrite is pending. The app's byte carrier writes the replacement
+file before reporting it kept; a missing file can be repaired from the durable
+vault row during that retry.
 
 `library-sweep` is the local internal lifecycle worker, not a member endpoint.
 It is secret-authenticated, prepares bounded expired-open-upload, expired
@@ -177,11 +186,14 @@ accepted only for loopback disposable validation; production-shaped
 configuration must be canonical HTTPS. `tool/backend_checks_local.sh
 library-supabase` is the authoritative local end-to-end drill: `supabase
 start`/`db reset`, real GoTrue sign-in, a pinned VersityGW S3-compatible
-container, two registered device identities, an exact-retry wrapped
-recovery-envelope write, an interrupted/resumed ciphertext upload,
-second-device download, exact shelf@2 decryption, ciphertext export and
-row/object erasure. It is not Supabase Storage, B2, edge-runtime deployment or
-production evidence.
+container for the app-level drill, two registered device identities, an
+exact-retry wrapped recovery-envelope write, an interrupted/resumed ciphertext
+upload, second-device download, exact shelf@2 decryption, ciphertext export and
+row/object erasure. The real-core hosted-object client drill uses the
+repository's disposable SigV4-validating flat object server instead, because
+filesystem-backed emulation cannot represent both an object key and a second
+object key beneath that key's textual prefix; S3/B2 object namespaces are flat.
+It is not Supabase Storage, B2, edge-runtime deployment or production evidence.
 
 ## Outbound redirect boundary
 

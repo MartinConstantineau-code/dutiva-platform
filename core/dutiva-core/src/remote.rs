@@ -112,6 +112,15 @@ pub struct LibraryHostedUploadSign {
     pub(crate) sealed_bytes: u32,
 }
 
+/// The server's answer when signing one hosted rewrite-object upload.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedRewriteSign {
+    pub(crate) url: String,
+    pub(crate) object_key: String,
+    pub(crate) declared_sealed_bytes: u32,
+}
+
 /// Exact cleanup evidence for one item before any object mutation is attempted.
 #[cfg(feature = "shelf")]
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -304,6 +313,49 @@ pub trait Remote: Send + Sync {
         chunk_id: &str,
     ) -> Result<u32> {
         let _ = (access_token, device_id, manifest_id, chunk_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Signs one rewrite-specific object generation for a recompacted hosted
+    /// chunk. `operation_id` is durable before first use, making this call
+    /// exact-retry safe.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_sign_rewrite(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        operation_id: &str,
+        chunk_id: &str,
+        sealed_bytes: u32,
+    ) -> Result<LibraryHostedRewriteSign> {
+        let _ = (
+            access_token,
+            device_id,
+            operation_id,
+            chunk_id,
+            sealed_bytes,
+        );
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Completes one hosted rewrite after object evidence lands. Repeating the
+    /// same operation id is exact retry, including after a lost completion
+    /// answer.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_complete_rewrite(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        operation_id: &str,
+        chunk_id: &str,
+    ) -> Result<u32> {
+        let _ = (access_token, device_id, operation_id, chunk_id);
         Err(crate::CoreError::Offline)
     }
 

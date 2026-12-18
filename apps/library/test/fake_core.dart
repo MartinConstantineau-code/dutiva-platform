@@ -33,6 +33,7 @@ class FakeCore implements CorePort {
   /// two minutes idle, each piece tried once; a "rewrite" is the same bytes.
   final tried = <String>{};
   final keptAfterRecompaction = <String>[];
+  final durableRecompactions = <String, Uint8List>{};
   var hostedJobs = <LibraryHostedUpload>[];
   final hostedPuts = <String, Uint8List>{};
   final hostedObjects = <String, Uint8List>{};
@@ -275,6 +276,11 @@ class FakeCore implements CorePort {
   @override
   Future<ShelfFile?> recompactChunk(String name, Uint8List sealed) async {
     tried.add(name);
+    if (sealed.isEmpty) {
+      final repair = durableRecompactions[name];
+      if (repair == null) throw StateError('unreadable');
+      return ShelfFile(name: name, bytes: repair);
+    }
     return ShelfFile(name: name, bytes: sealed);
   }
 

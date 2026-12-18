@@ -96,7 +96,11 @@ It starts empty; no app ships a demo in any build.
   unmetered network (`device_state.dart`) and how long since the last
   tap, scroll or key; the core says which chunks to try, the app reads
   each, writes the core's checked replacement over it and reports it.
-  Any input stops the pass at the next chunk. In a browser the answers
+  For a hosted chunk the core's report is also the exact rewrite network
+  operation; if the chunk file is missing the app still asks the core with
+  empty input so a durable rewrite row can repair the file before that
+  operation is retried. Any input stops the pass at the next chunk. In a
+  browser the answers
   come from the Battery Status API (Chromium only; elsewhere the answer
   is no) and the Network Information API (cellular or "save data" is
   metered; a browser that gives no type, as a laptop's Chrome, counts as

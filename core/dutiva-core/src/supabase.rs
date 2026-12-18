@@ -754,6 +754,81 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "shelf")]
+    fn library_sign_rewrite(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        operation_id: &str,
+        chunk_id: &str,
+        sealed_bytes: u32,
+    ) -> Result<crate::remote::LibraryHostedRewriteSign> {
+        let (status, answer) = self.post(
+            "/functions/v1/library-storage",
+            Some(access_token),
+            &json!({
+                "action": "sign_rewrite",
+                "deviceId": device_id,
+                "opId": operation_id,
+                "chunkId": chunk_id,
+                "sealedBytes": sealed_bytes,
+            }),
+        )?;
+        let answer = function_status(status, answer)?;
+        let bad = || CoreError::Server("bad_response".into());
+        if answer["ok"] != true {
+            return Err(bad());
+        }
+        let url = answer["url"].as_str().ok_or_else(bad)?.to_owned();
+        let object_key = answer["objectKey"].as_str().ok_or_else(bad)?.to_owned();
+        let declared = answer["declaredSealedBytes"]
+            .as_u64()
+            .and_then(|n| u32::try_from(n).ok())
+            .ok_or_else(bad)?;
+        let suffix = format!("/chunks/{chunk_id}/rewrite/{operation_id}");
+        if url.is_empty()
+            || !object_key.starts_with("owner/")
+            || !object_key.ends_with(&suffix)
+            || declared != sealed_bytes
+        {
+            return Err(bad());
+        }
+        Ok(crate::remote::LibraryHostedRewriteSign {
+            url,
+            object_key,
+            declared_sealed_bytes: declared,
+        })
+    }
+
+    #[cfg(feature = "shelf")]
+    fn library_complete_rewrite(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        operation_id: &str,
+        chunk_id: &str,
+    ) -> Result<u32> {
+        let (status, answer) = self.post(
+            "/functions/v1/library-storage",
+            Some(access_token),
+            &json!({
+                "action": "complete_rewrite",
+                "deviceId": device_id,
+                "opId": operation_id,
+                "chunkId": chunk_id,
+            }),
+        )?;
+        let answer = function_status(status, answer)?;
+        if answer["ok"] == true && answer["completed"] == true {
+            answer["sealedBytes"]
+                .as_u64()
+                .and_then(|n| u32::try_from(n).ok())
+                .ok_or_else(|| CoreError::Server("bad_response".into()))
+        } else {
+            Err(CoreError::Server("bad_response".into()))
+        }
+    }
+
+    #[cfg(feature = "shelf")]
     fn library_commit_upload(
         &self,
         access_token: &str,
@@ -4093,8 +4168,8 @@ mod tests {
             .unwrap()
             .unwrap();
         let sql = format!(
-            "update public.shelf_manifest_chunks set last_signed_at = now() - interval '20 minutes' where user_id = '{}'; update public.shelf_object_deletions set not_before = now() - interval '1 second' where user_id = '{}'",
-            session.user_id, session.user_id
+            "update public.shelf_manifest_chunks set last_signed_at = now() - interval '20 minutes' where user_id = '{}'; update public.shelf_chunk_rewrites set last_signed_at = now() - interval '20 minutes' where user_id = '{}'; update public.shelf_object_deletions set not_before = now() - interval '1 second' where user_id = '{}'",
+            session.user_id, session.user_id, session.user_id
         );
         let output = std::process::Command::new("psql")
             .arg(database)
@@ -4118,6 +4193,35 @@ mod tests {
             .unwrap();
         assert_eq!(done, 1);
         assert!(core.library_hosted_download(&item.id, first).is_err());
+    }
+
+    #[cfg(feature = "shelf")]
+    fn library_live_recompact_hosted_chunk(
+        core: &crate::shelf::LibraryCore,
+        item: &crate::shelf::ShelfItem,
+        files: &mut std::collections::HashMap<String, Vec<u8>>,
+        first: &str,
+    ) -> crate::shelf::ShelfFile {
+        // Once item admission gives the server a live chunk reference,
+        // recompaction uses the rewrite-specific object generation rather than
+        // overwriting the canonical object. The real edge signs it, the real
+        // object server receives it, and completion atomically moves the ledger.
+        assert!(
+            core.shelf_recompact_due(true, true, u32::MAX)
+                .unwrap()
+                .iter()
+                .any(|name| name == first)
+        );
+        let rewritten = core
+            .shelf_recompact_chunk(first, &files[first])
+            .unwrap()
+            .expect("the compressible live fixture must have a smaller generation");
+        assert!(rewritten.bytes.len() < files[first].len());
+        files.insert(first.to_owned(), rewritten.bytes.clone());
+        core.shelf_recompact_kept(first).unwrap();
+        let rewritten_download = core.library_hosted_download(&item.id, first).unwrap();
+        assert_eq!(rewritten_download, rewritten.bytes);
+        rewritten
     }
 
     #[cfg(feature = "shelf")]
@@ -4151,10 +4255,10 @@ mod tests {
             .library_register_device("Live object upload laptop")
             .unwrap();
 
-        let bytes: Vec<u8> = (0..150_000_u32)
-            .map(|n| (n.wrapping_mul(37) % 251) as u8)
-            .collect();
-        let (item, files) = library_live_import_item(&core, &bytes);
+        let phrase = b"Library hosted recompaction evidence keeps ciphertext authenticated. ";
+        let mut bytes = phrase.repeat(3_000);
+        bytes.truncate(150_000);
+        let (item, mut files) = library_live_import_item(&core, &bytes);
         core.shelf_set_place(&item.id, "synced").unwrap();
 
         let jobs = core.library_hosted_uploads().unwrap();
@@ -4179,6 +4283,8 @@ mod tests {
 
         let sync = core.library_sync_metadata().unwrap();
         assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (0, 1, 0));
+
+        let rewritten = library_live_recompact_hosted_chunk(&core, &item, &mut files, &first);
 
         // A second encrypted vault with the same library key is the truthful
         // pre-recovery-envelope shape for a distinct device. It receives the
@@ -4212,7 +4318,7 @@ mod tests {
         assert_eq!(pulled.place, "synced");
         assert_eq!(pulled.title, item.title);
         let second_download = second.library_hosted_download(&item.id, &first).unwrap();
-        assert_eq!(second_download, files[&first]);
+        assert_eq!(second_download, rewritten.bytes);
         second
             .library_hosted_downloaded(&item.id, &first, &second_download)
             .unwrap();

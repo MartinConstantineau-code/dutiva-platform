@@ -36,7 +36,7 @@ pub(crate) const SQLITE_NEW_UUID: &str = "lower(
 )";
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 65;
+const SCHEMA_VERSION: i64 = 66;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -214,6 +214,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0064_library_hosted_object_cleanup.sql"),
     // 65 — pre-existing live hosted items have no replacement cleanup evidence
     include_str!("migrations/0065_library_replacement_cleanup.sql"),
+    // 66 — durable hosted rewrite operation ids and replacement ciphertext
+    include_str!("migrations/0066_library_hosted_rewrites.sql"),
 ];
 
 /// An open, unlocked database.

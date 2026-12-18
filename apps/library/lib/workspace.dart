@@ -256,17 +256,25 @@ class Workspace extends ChangeNotifier implements AssistantHost {
         if (names.isEmpty) break;
         for (final name in names) {
           if (_lastInput != since) return rewritten;
-          final Uint8List sealed;
+          Uint8List sealed = Uint8List(0);
+          var readable = true;
           try {
             sealed = await files.read(name, 0, 0);
           } on Object {
-            // A chunk pulled down only when it opens has no local file.
-            // It takes no space here, so it must not block every chunk
-            // after it; try it again on a later launch.
+            readable = false;
+          }
+          final ShelfFile? better;
+          try {
+            // A hosted rewrite keeps its replacement bytes in the vault, so
+            // asking the core even when the file is missing can repair that
+            // file. Without such a row the core refuses the empty input and
+            // the chunk is retried on a later launch.
+            better = await core.recompactChunk(name, sealed);
+          } on Object {
+            if (readable) rethrow;
             _recompactUnreadable.add(name);
             continue;
           }
-          final better = await core.recompactChunk(name, sealed);
           if (better == null) continue;
           await files.put(better.name, better.bytes);
           await core.recompactKept(better.name);
