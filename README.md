@@ -89,13 +89,13 @@ Always the latest stable release of each tool. Verified 2026-11-27:
   and its host build doesn't link libtomcrypt's Windows random source in
   the right order.
 - **Linux builds:** WSL Ubuntu with `clang cmake ninja-build pkg-config
-  libgtk-3-dev libsecret-1-dev`, Flutter, Rust and Chrome. The keyring must have a
-  login collection (`gnome-keyring-daemon --login`), as a desktop session
-  provides; without one the app waits at "Waiting for this device's key
-  store".
+  libgtk-3-dev libsecret-1-dev`, Flutter, Rust, Chrome and cargo-deny
+  (`cargo install --locked cargo-deny`). The keyring must have a login
+  collection (`gnome-keyring-daemon --login`), as a desktop session provides;
+  without one the app waits at "Waiting for this device's key store".
 - **iOS:** macOS with Xcode and CocoaPods. The full gates also use
-  Homebrew's LLVM (Apple clang has no wasm target) and cargo-deny. watchOS
-  and visionOS still need their own checks.
+  Homebrew's LLVM (Apple clang has no wasm target); cargo-deny is required on
+  every gate host. watchOS and visionOS still need their own checks.
 
 ## Configuration
 

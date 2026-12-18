@@ -119,6 +119,13 @@ class CiStaticContractsTest(unittest.TestCase):
         self.assertIn('CHROME_EXECUTABLE="$chrome"', gates)
         self.assertIn('flutter test --platform chrome test/browser_speech_test.dart', gates)
 
+    def test_dependency_security_gate_cannot_be_skipped(self):
+        gates = (ROOT / 'tool' / 'gates.sh').read_text()
+        self.assertNotIn('skipped: cargo deny', gates)
+        self.assertIn('if ! command -v cargo-deny >/dev/null; then', gates)
+        self.assertIn('missing: cargo-deny (cargo install --locked cargo-deny)', gates)
+        self.assertIn('run cargo deny --workspace check advisories bans sources', gates)
+
     def test_shared_runner_jobs_execute_own_transport_contracts(self):
         ci = (ROOT / '.gitlab-ci.yml').read_text()
         self.assertEqual(ci.count('browser-own-transport:'), 1)

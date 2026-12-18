@@ -46,11 +46,13 @@ if $rust; then
   run cargo test
   run tool/check_product_features.sh
   # Known vulnerabilities, banned crates and where crates come from (deny.toml).
-  if command -v cargo-deny >/dev/null; then
-    run cargo deny --workspace check advisories bans sources
-  else
-    step "skipped: cargo deny (cargo install --locked cargo-deny)"
+  # Dependency security is a required gate: a missing checker is a failed
+  # environment, never a silent pass.
+  if ! command -v cargo-deny >/dev/null; then
+    echo "missing: cargo-deny (cargo install --locked cargo-deny)" >&2
+    exit 1
   fi
+  run cargo deny --workspace check advisories bans sources
   # The core in the browser (ADR-0008).
   if rustup target list --installed 2>/dev/null | grep -q wasm32-unknown-unknown; then
     run cargo clippy -p dutiva-core --target wasm32-unknown-unknown --features preview -- -D warnings
