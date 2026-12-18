@@ -47,6 +47,7 @@ use time::format_description::well_known::Rfc3339;
 use crate::error::{CoreError, Result};
 use crate::shelf::lock;
 use crate::shelf_crypt::SecretKey;
+use crate::shelf_record::{CollRecord, record_json, record_opened};
 use crate::shelf_s3::{HttpS3, S3};
 
 /// Meta keys for the person's own storage: the secret stays in the
@@ -62,59 +63,50 @@ const META_PLACE: &str = "own_place_default";
 
 pub use dutiva_types::shelf_own::{OwnSite, OwnSync};
 
-/// A chunk file the app hands [`LibraryCore::shelf_own_put`] to send.
-pub(crate) const OWN_CHUNK_DIR: &str = "chunks";
-
 /// The sealed item record: `v` pins the shape.
 #[derive(Serialize, Deserialize)]
-struct ItemRecord {
-    v: u8,
-    id: String,
-    kind: String,
-    mime: String,
-    playable: bool,
-    title: String,
-    file_name: String,
-    size: u64,
-    format: u8,
-    transform: i64,
-    header: String,
-    wrapped_key: String,
-    manifest: Option<String>,
-    thumbnail: Option<String>,
-    tags: String,
-    notes: String,
-    author: Option<String>,
-    pages: Option<u32>,
-    locator: Option<String>,
-    fraction: Option<f64>,
-    left_at: Option<String>,
-    added_at: String,
-    updated_at: String,
-    deleted_at: Option<String>,
+pub(crate) struct ItemRecord {
+    pub(crate) v: u8,
+    pub(crate) id: String,
+    pub(crate) kind: String,
+    pub(crate) mime: String,
+    pub(crate) playable: bool,
+    pub(crate) title: String,
+    pub(crate) file_name: String,
+    pub(crate) size: u64,
+    pub(crate) format: u8,
+    pub(crate) transform: i64,
+    pub(crate) header: String,
+    pub(crate) wrapped_key: String,
+    pub(crate) manifest: Option<String>,
+    pub(crate) thumbnail: Option<String>,
+    pub(crate) tags: String,
+    pub(crate) notes: String,
+    pub(crate) author: Option<String>,
+    pub(crate) pages: Option<u32>,
+    pub(crate) locator: Option<String>,
+    pub(crate) fraction: Option<f64>,
+    pub(crate) left_at: Option<String>,
+    pub(crate) added_at: String,
+    pub(crate) updated_at: String,
+    pub(crate) deleted_at: Option<String>,
     /// `shelf_text`: title, meta (author) and body.
-    text_title: String,
-    text_meta: String,
-    text_body: String,
+    pub(crate) text_title: String,
+    pub(crate) text_meta: String,
+    pub(crate) text_body: String,
     /// `(chunk id hex, sealed len)` in manifest order (version 1).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    chunks: Vec<(String, u32)>,
+    pub(crate) chunks: Vec<(String, u32)>,
     /// Sealed lengths in manifest order (version 2): the manifest already
     /// carries the ids, so carrying them again doubled a large film's record.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    chunk_lens: Vec<u32>,
+    pub(crate) chunk_lens: Vec<u32>,
     /// Collection ids this item is in.
-    colls: Vec<String>,
+    pub(crate) colls: Vec<String>,
 }
 
-#[derive(Serialize, Deserialize)]
-struct CollRecord {
-    v: u8,
-    id: String,
-    name: String,
-    created_at: String,
-    updated_at: String,
-}
+/// A chunk file the app hands [`LibraryCore::shelf_own_put`] to send.
+pub(crate) const OWN_CHUNK_DIR: &str = "chunks";
 
 impl crate::shelf::LibraryCoreRef<'_> {
     pub(crate) fn shelf_own(&self) -> Result<Option<OwnSite>> {
@@ -1305,50 +1297,7 @@ pub(crate) fn queue_forget(conn: &rusqlite::Connection, id: &str, chunks: &str) 
 /// action causally after the state they acted on; it does not borrow time
 /// past any genuinely later edit.
 pub(crate) fn forget_at(conn: &rusqlite::Connection, id: &str) -> String {
-    let (table, bare) = id
-        .strip_prefix("coll:")
-        .map_or(("shelf_items", id), |bare| ("shelf_collections", bare));
-    let previous: Option<String> = conn
-        .query_row(
-            &format!("SELECT updated_at FROM {table} WHERE id = ?1"),
-            [bare],
-            |r| r.get(0),
-        )
-        .ok();
-    let now = OffsetDateTime::now_utc();
-    let at = previous
-        .and_then(|p| OffsetDateTime::parse(&p, &Rfc3339).ok())
-        .map_or(now, |p| {
-            std::cmp::max(now, p + time::Duration::nanoseconds(1))
-        });
-    at.format(&Rfc3339).unwrap_or_default()
-}
-
-/// A record's plaintext before sealing. JSON is compressible, and the
-/// hex inside it carries only half its entropy in a byte, so a large
-/// film's manifest would otherwise cross the member-endpoint response
-/// ceiling. `1` marks zstd; an uncompressed record still starts with `{`.
-fn record_json<T: Serialize>(record: &T) -> Result<Vec<u8>> {
-    let json = serde_json::to_vec(record)?;
-    let compressed = zstd::bulk::compress(&json, 3).map_err(|_| CoreError::Store("zstd".into()))?;
-    if compressed.len() + 1 < json.len() {
-        Ok([&[1], compressed.as_slice()].concat())
-    } else {
-        Ok(json)
-    }
-}
-
-/// `record_json`'s inverse. The authenticated encryption has already
-/// proven this came from a key holder before anything decompresses.
-fn record_opened(plain: &[u8]) -> Result<Vec<u8>> {
-    if plain.first() == Some(&1) {
-        // 128 MiB is past a 64 GiB item's manifest encoded as hex. This
-        // is a memory ceiling, not a security boundary: the plaintext was
-        // authenticated before decompression.
-        zstd::bulk::decompress(&plain[1..], 128 * 1024 * 1024).map_err(|_| invalid("unreadable"))
-    } else {
-        Ok(plain.to_vec())
-    }
+    crate::shelf::forget_stamp(conn, id)
 }
 
 /// Seals `plain` under the library key: `nonce (24) ‖ ciphertext`,

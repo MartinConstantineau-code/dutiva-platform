@@ -55,9 +55,9 @@ use crate::shelf_pack::{self, Keys, Manifest, Packer, Transform};
 use crate::shelf_transform;
 
 pub use dutiva_types::shelf::{
-    LibraryDevice, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment,
-    ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan,
-    ShelfStream, ShelfUsage,
+    LibraryCollectionSync, LibraryDevice, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile,
+    ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition,
+    ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
 
 /// `shelf@2` names its chunks by it; `shelf_own` reuses it in keys.
@@ -96,7 +96,7 @@ pub const KEEP_DELETED_DAYS: i64 = 30;
 /// A thumbnail's longest side, in pixels.
 pub const THUMB_SIDE: u32 = 320;
 
-fn invalid(code: &str) -> CoreError {
+pub(crate) fn invalid(code: &str) -> CoreError {
     CoreError::InvalidShelf(code.into())
 }
 
@@ -635,6 +635,10 @@ pub(crate) struct Shelf {
     pub(crate) own_s3: Mutex<Option<std::sync::Arc<dyn crate::shelf_s3::S3>>>,
     #[cfg(feature = "shelf_own")]
     pub(crate) own_sync: Mutex<()>,
+    /// The Dutiva-hosted metadata sync allowed to run at a time. Hosted
+    /// pull/push is one server-ordered sequence; overlapping runs can observe
+    /// admissions in an order neither run wrote.
+    pub(crate) hosted_sync: Mutex<()>,
 }
 
 /// An item's format, `shelf@1` header, wrapped file key and sealed
@@ -688,10 +692,30 @@ const PNG_PIXELS: &str = "shelf_png_pixels";
 /// Hosted registration's durable exact-retry state. The ciphertext is made
 /// once before the first network call: a random nonce regenerated on retry
 /// would look like a different device to the server.
-const HOSTED_DEVICE_ID: &str = "library_hosted_device_id";
+pub(crate) const HOSTED_DEVICE_ID: &str = "library_hosted_device_id";
 const HOSTED_DEVICE_LABEL: &str = "library_hosted_device_label";
 const HOSTED_DEVICE_CIPHER: &str = "library_hosted_device_cipher";
 const MAX_DEVICE_LABEL: usize = 80;
+
+fn hosted_collection_dirty(
+    conn: &rusqlite::Connection,
+    id: &str,
+    name: &str,
+    created_at: &str,
+    stamp: &str,
+    deleted: bool,
+) -> Result<()> {
+    conn.execute(
+        "INSERT INTO shelf_hosted_collections \
+         (id, name, created_at, dirty, deleted, local_stamp) \
+         VALUES (?1, ?2, ?3, 1, ?4, ?5) \
+         ON CONFLICT (id) DO UPDATE SET \
+           name = excluded.name, created_at = excluded.created_at, \
+           dirty = 1, deleted = excluded.deleted, local_stamp = excluded.local_stamp",
+        params![id, name, created_at, i64::from(deleted), stamp],
+    )?;
+    Ok(())
+}
 
 fn parse_id(id: &str) -> Result<Uuid> {
     Uuid::parse_str(id).map_err(|_| invalid("not_found"))
@@ -714,7 +738,7 @@ pub(crate) fn unhex(s: &str) -> Option<Vec<u8>> {
 }
 
 /// Standard base64, padded, for Library's hosted ciphertext transport.
-fn base64(bytes: &[u8]) -> String {
+pub(crate) fn base64(bytes: &[u8]) -> String {
     const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
     for chunk in bytes.chunks(3) {
@@ -736,6 +760,50 @@ fn base64(bytes: &[u8]) -> String {
         });
     }
     out
+}
+
+/// Standard padded base64's inverse, accepting only its canonical form.
+pub(crate) fn unbase64(text: &str) -> Option<Vec<u8>> {
+    if !text.len().is_multiple_of(4) {
+        return None;
+    }
+    let value = |b: u8| -> Option<u32> {
+        match b {
+            b'A'..=b'Z' => Some(u32::from(b - b'A')),
+            b'a'..=b'z' => Some(u32::from(b - b'a') + 26),
+            b'0'..=b'9' => Some(u32::from(b - b'0') + 52),
+            b'+' => Some(62),
+            b'/' => Some(63),
+            _ => None,
+        }
+    };
+    let mut out = Vec::with_capacity(text.len() / 4 * 3);
+    for chunk in text.as_bytes().chunks(4) {
+        if chunk[2] == b'=' && chunk[3] != b'=' {
+            return None;
+        }
+        let padding = if chunk[3] == b'=' {
+            if chunk[2] == b'=' { 2 } else { 1 }
+        } else {
+            0
+        };
+        if chunk[..4 - padding].contains(&b'=') {
+            return None;
+        }
+        let a = value(chunk[0])?;
+        let b = value(chunk[1])?;
+        let c = if padding >= 2 { 0 } else { value(chunk[2])? };
+        let d = if padding >= 1 { 0 } else { value(chunk[3])? };
+        let bits = (a << 18) | (b << 12) | (c << 6) | d;
+        out.push(u8::try_from((bits >> 16) & 0xff).ok()?);
+        if padding < 2 {
+            out.push(u8::try_from((bits >> 8) & 0xff).ok()?);
+        }
+        if padding < 1 {
+            out.push(u8::try_from(bits & 0xff).ok()?);
+        }
+    }
+    (base64(&out) == text).then_some(out)
 }
 
 fn chars(s: &str) -> usize {
@@ -798,6 +866,16 @@ pub(crate) fn next_at(conn: &rusqlite::Connection, table: &str, id: &str) -> Str
             std::cmp::max(now, p + time::Duration::nanoseconds(1))
         });
     at.format(&Rfc3339).unwrap_or_default()
+}
+
+/// The smallest truthful stamp for a collection/item forget made now, using
+/// the same causal rule as the person-hosted mirror but without depending on
+/// that optional feature.
+pub(crate) fn forget_stamp(conn: &rusqlite::Connection, id: &str) -> String {
+    let (table, bare) = id
+        .strip_prefix("coll:")
+        .map_or(("shelf_items", id), |bare| ("shelf_collections", bare));
+    next_at(conn, table, bare)
 }
 
 fn purge_at(deleted_at: &str) -> Option<String> {
@@ -904,7 +982,7 @@ fn pack_problem(p: shelf_pack::PackProblem) -> CoreError {
 /// Library's, and Library's own state; it never dereferences to the whole
 /// monolithic core.
 pub(crate) struct LibraryCoreRef<'a> {
-    core: &'a Core,
+    pub(crate) core: &'a Core,
 }
 
 impl LibraryCoreRef<'_> {
@@ -1123,6 +1201,23 @@ impl LibraryCore {
     /// under this vault's key, or a store/server failure.
     pub fn library_devices(&self) -> Result<Vec<LibraryDevice>> {
         self.borrow().library_devices()
+    }
+
+    /// Synchronizes collection metadata with the hosted Library backend.
+    ///
+    /// This is intentionally only the collection vertical slice: object and
+    /// item synchronization remain separate. If the server feed contains an
+    /// item row, the call fails closed rather than advancing the shared feed
+    /// cursor past a change this client cannot yet apply.
+    ///
+    /// # Errors
+    /// `SignedOut` when sign-in is needed, `device_not_registered` before
+    /// hosted device registration, `name_taken` when applying a remote row
+    /// would violate the local collection-name rule, `unreadable` for
+    /// ciphertext that does not authenticate or decode, `Offline` for an
+    /// uncertain network effect, or a store/server failure.
+    pub fn library_sync_collections(&self) -> Result<LibraryCollectionSync> {
+        self.borrow().library_sync_collections()
     }
 
     pub(crate) fn borrow(&self) -> LibraryCoreRef<'_> {
@@ -1993,6 +2088,7 @@ impl LibraryCoreRef<'_> {
             "shelf_chunks",
             "shelf_own_items",
             "shelf_own_tombs",
+            "shelf_hosted_collections",
         ] {
             let rows: i64 = db.conn.query_row(
                 &format!("SELECT EXISTS(SELECT 1 FROM {table} LIMIT 1)"),
@@ -2010,6 +2106,11 @@ impl LibraryCoreRef<'_> {
         self.shelf_product()?;
         #[cfg(feature = "shelf_own")]
         let _own_sync = match self.shelf_state().own_sync.try_lock() {
+            Ok(guard) => guard,
+            Err(std::sync::TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
+            Err(std::sync::TryLockError::WouldBlock) => return Err(invalid("busy")),
+        };
+        let _hosted_sync = match self.shelf_state().hosted_sync.try_lock() {
             Ok(guard) => guard,
             Err(std::sync::TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
             Err(std::sync::TryLockError::WouldBlock) => return Err(invalid("busy")),
@@ -2944,24 +3045,36 @@ impl LibraryCoreRef<'_> {
         if taken {
             return Err(invalid("name_taken"));
         }
-        let id = if let Some(id) = id {
-            let at = next_at(&self.db().conn, "shelf_collections", id);
-            let n = self.db().conn.execute(
-                "UPDATE shelf_collections SET name = ?2, updated_at = ?3 WHERE id = ?1",
-                params![id, name, at],
-            )?;
-            if n == 0 {
-                return Err(invalid("not_found"));
-            }
-            id.to_owned()
-        } else {
-            let id = Uuid::new_v4().to_string();
-            let now = now_rfc3339();
-            self.db().conn.execute(
-                "INSERT INTO shelf_collections (id, name, created_at, updated_at) \
-                 VALUES (?1, ?2, ?3, ?3)",
-                params![id, name, now],
-            )?;
+        let id = {
+            let db = self.db();
+            let tx = db.conn.unchecked_transaction()?;
+            let id = if let Some(id) = id {
+                let at = next_at(&tx, "shelf_collections", id);
+                let created: String = tx
+                    .query_row(
+                        "SELECT created_at FROM shelf_collections WHERE id = ?1",
+                        [id],
+                        |r| r.get(0),
+                    )
+                    .map_err(|_| invalid("not_found"))?;
+                tx.execute(
+                    "UPDATE shelf_collections SET name = ?2, updated_at = ?3 WHERE id = ?1",
+                    params![id, name, at],
+                )?;
+                hosted_collection_dirty(&tx, id, &name, &created, &at, false)?;
+                id.to_owned()
+            } else {
+                let id = Uuid::new_v4().to_string();
+                let now = now_rfc3339();
+                tx.execute(
+                    "INSERT INTO shelf_collections (id, name, created_at, updated_at) \
+                     VALUES (?1, ?2, ?3, ?3)",
+                    params![id, name, now],
+                )?;
+                hosted_collection_dirty(&tx, &id, &name, &now, &now, false)?;
+                id
+            };
+            tx.commit()?;
             id
         };
         self.shelf_collections()?
@@ -2976,18 +3089,22 @@ impl LibraryCoreRef<'_> {
         let mirror = self.shelf_own()?.is_some();
         let db = self.db();
         let tx = db.conn.unchecked_transaction()?;
-        let exists: bool = tx.query_row(
-            "SELECT EXISTS (SELECT 1 FROM shelf_collections WHERE id = ?1)",
-            [id],
-            |r| r.get(0),
-        )?;
-        if !exists {
+        let existing: Option<(String, String)> = tx
+            .query_row(
+                "SELECT name, created_at FROM shelf_collections WHERE id = ?1",
+                [id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .ok();
+        let Some((name, created)) = existing else {
             return Err(invalid("not_found"));
-        }
+        };
+        let tomb_at = forget_stamp(&tx, id);
         #[cfg(feature = "shelf_own")]
         if mirror {
             crate::shelf_own::queue_forget(&tx, &format!("coll:{id}"), "[]")?;
         }
+        hosted_collection_dirty(&tx, id, &name, &created, &tomb_at, true)?;
         tx.execute("DELETE FROM shelf_collections WHERE id = ?1", [id])?;
         tx.commit()?;
         Ok(())
@@ -3500,12 +3617,37 @@ mod tests {
         }
     }
 
+    #[derive(Clone)]
+    struct HostedRow {
+        kind: String,
+        ciphertext: String,
+        tombstoned: bool,
+        revision: u64,
+    }
+
+    struct HostedReceipt {
+        outcome: crate::remote::LibraryHostedWriteOutcome,
+    }
+
+    #[derive(Default)]
+    struct HostedServer {
+        revision: u64,
+        rows: std::collections::BTreeMap<String, HostedRow>,
+        receipts: HashMap<String, HostedReceipt>,
+        write_calls: Vec<crate::remote::LibraryHostedWrite>,
+        offline_before_apply: usize,
+        offline_after_apply: usize,
+        signed_out_feeds: usize,
+        concurrent_write: Option<(String, String, bool)>,
+    }
+
     #[derive(Default)]
     struct AuthFake {
         requested: Mutex<Vec<String>>,
         registration_calls: std::sync::Arc<Mutex<Vec<(String, String)>>>,
         registration_failures: std::sync::Arc<Mutex<usize>>,
         device_rows: std::sync::Arc<Mutex<Vec<crate::remote::LibraryDeviceRow>>>,
+        hosted: std::sync::Arc<Mutex<HostedServer>>,
     }
 
     impl crate::remote::Remote for AuthFake {
@@ -3540,8 +3682,16 @@ mod tests {
                 .ok_or(CoreError::SignedOut)
         }
 
-        fn refresh(&self, _: &str) -> Result<crate::remote::Session> {
-            Err(CoreError::Offline)
+        fn refresh(&self, refresh_token: &str) -> Result<crate::remote::Session> {
+            (refresh_token == "refresh")
+                .then(|| crate::remote::Session {
+                    access_token: "renewed".into(),
+                    refresh_token: "renewed-refresh".into(),
+                    expires_at: OffsetDateTime::now_utc().unix_timestamp() + 3600,
+                    user_id: "user".into(),
+                    email: "ada@maple.ca".into(),
+                })
+                .ok_or(CoreError::SignedOut)
         }
 
         fn record_cash(&self, _: &str, _: &crate::ledger::PendingCash) -> Result<()> {
@@ -3581,6 +3731,112 @@ mod tests {
             Ok(lock(&self.device_rows).clone())
         }
 
+        fn library_sync_write(
+            &self,
+            _: &str,
+            _: &str,
+            write: &crate::remote::LibraryHostedWrite,
+        ) -> Result<crate::remote::LibraryHostedWriteOutcome> {
+            let mut server = lock(&self.hosted);
+            server.write_calls.push(write.clone());
+            if let Some(receipt) = server.receipts.get(&write.operation_id) {
+                return Ok(receipt.outcome.clone());
+            }
+            if write.target_kind != "collection" || write.manifest_id.is_some() {
+                return Err(CoreError::Server("bad_response".into()));
+            }
+            if server.offline_before_apply > 0 {
+                server.offline_before_apply -= 1;
+                return Err(CoreError::Offline);
+            }
+            if let Some((id, ciphertext, tombstoned)) = server.concurrent_write.take() {
+                server.revision += 1;
+                let revision = server.revision;
+                server.rows.insert(
+                    id.clone(),
+                    HostedRow {
+                        kind: "collection".into(),
+                        ciphertext,
+                        tombstoned,
+                        revision,
+                    },
+                );
+            }
+            let current = server.rows.get(&write.target_id).map(|row| row.revision);
+            let outcome = if write.base_revision == current {
+                server.revision += 1;
+                let revision = server.revision;
+                server.rows.insert(
+                    write.target_id.clone(),
+                    HostedRow {
+                        kind: "collection".into(),
+                        ciphertext: write.ciphertext_base64.clone(),
+                        tombstoned: write.write_kind == "delete",
+                        revision,
+                    },
+                );
+                crate::remote::LibraryHostedWriteOutcome {
+                    outcome: "applied".into(),
+                    server_revision: Some(revision),
+                }
+            } else {
+                crate::remote::LibraryHostedWriteOutcome {
+                    outcome: "conflict".into(),
+                    server_revision: None,
+                }
+            };
+            server.receipts.insert(
+                write.operation_id.clone(),
+                HostedReceipt {
+                    outcome: outcome.clone(),
+                },
+            );
+            if outcome.outcome == "applied" && server.offline_after_apply > 0 {
+                server.offline_after_apply -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(outcome)
+        }
+
+        fn library_sync_feed(
+            &self,
+            _: &str,
+            _: &str,
+            cursor: u64,
+            limit: u32,
+        ) -> Result<crate::remote::LibraryHostedFeedPage> {
+            let mut server = lock(&self.hosted);
+            if server.signed_out_feeds > 0 {
+                server.signed_out_feeds -= 1;
+                return Err(CoreError::SignedOut);
+            }
+            let mut ordered: Vec<(&String, &HostedRow)> = server
+                .rows
+                .iter()
+                .filter(|(_, row)| row.revision > cursor)
+                .collect();
+            ordered.sort_by_key(|(_, row)| row.revision);
+            let rows: Vec<crate::remote::LibraryHostedFeedRow> = ordered
+                .into_iter()
+                .take(limit as usize)
+                .map(|(id, row)| crate::remote::LibraryHostedFeedRow {
+                    target_kind: row.kind.clone(),
+                    target_id: id.clone(),
+                    record_version: 1,
+                    ciphertext_base64: row.ciphertext.clone(),
+                    tombstoned: row.tombstoned,
+                    server_revision: row.revision,
+                    server_updated_at: "2026-12-18T00:00:00Z".into(),
+                })
+                .collect();
+            let next = rows.last().map_or(cursor, |row| row.server_revision);
+            Ok(crate::remote::LibraryHostedFeedPage {
+                complete: rows.len() < limit as usize,
+                rows,
+                cursor: next,
+            })
+        }
+
         #[cfg(feature = "memory")]
         fn push_memory(
             &self,
@@ -3609,6 +3865,300 @@ mod tests {
         fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
             Err(CoreError::Offline)
         }
+    }
+
+    fn hosted_sync_core() -> (LibraryCore, std::sync::Arc<Mutex<HostedServer>>) {
+        let hosted = std::sync::Arc::new(Mutex::new(HostedServer::default()));
+        let fake = AuthFake {
+            hosted: hosted.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        core.library_register_device("Ada’s hosted laptop").unwrap();
+        (core, hosted)
+    }
+
+    fn sealed_collection(core: &LibraryCore, id: &str, name: &str, updated_at: &str) -> String {
+        let record = crate::shelf_record::CollRecord {
+            v: 1,
+            id: id.into(),
+            name: name.into(),
+            created_at: "2026-12-18T00:00:00Z".into(),
+            updated_at: updated_at.into(),
+        };
+        let plain = crate::shelf_record::record_json(&record).unwrap();
+        let sealed = crate::shelf_seal::seal(
+            &core.borrow().library_key().unwrap(),
+            "shelf@own coll",
+            &plain,
+        )
+        .unwrap();
+        base64(&sealed)
+    }
+
+    fn insert_remote_collection(
+        core: &LibraryCore,
+        hosted: &Mutex<HostedServer>,
+        id: &str,
+        name: &str,
+        updated_at: &str,
+        tombstoned: bool,
+    ) -> u64 {
+        let ciphertext = sealed_collection(core, id, name, updated_at);
+        let mut server = lock(hosted);
+        server.revision += 1;
+        let revision = server.revision;
+        server.rows.insert(
+            id.into(),
+            HostedRow {
+                kind: "collection".into(),
+                ciphertext,
+                tombstoned,
+                revision,
+            },
+        );
+        revision
+    }
+
+    #[test]
+    fn hosted_collection_push_retries_the_exact_uncertain_write() {
+        let (core, hosted) = hosted_sync_core();
+        let collection = core.shelf_save_collection(None, "Letters").unwrap();
+        lock(&hosted).offline_after_apply = 1;
+
+        assert!(matches!(
+            core.library_sync_collections(),
+            Err(CoreError::Offline)
+        ));
+        let first = lock(&hosted).write_calls.clone();
+        assert_eq!(first.len(), 1);
+
+        let sync = core.library_sync_collections().unwrap();
+        assert_eq!(sync.pushed, 1);
+        assert_eq!(sync.conflicts, 0);
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 2);
+        assert_eq!(calls[0], calls[1]);
+        assert_eq!(calls[0].target_id, collection.id);
+        assert_eq!(calls[0].write_kind, "upsert");
+
+        let borrowed = core.borrow();
+        let db = borrowed.db();
+        let (dirty, revision): (i64, i64) = db
+            .conn
+            .query_row(
+                "SELECT dirty, server_revision FROM shelf_hosted_collections WHERE id = ?1",
+                [&collection.id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(dirty, 0);
+        assert_eq!(revision, 1);
+    }
+
+    #[test]
+    fn hosted_collection_newer_mutation_survives_an_uncertain_older_write() {
+        let (core, hosted) = hosted_sync_core();
+        let collection = core.shelf_save_collection(None, "First name").unwrap();
+        lock(&hosted).offline_after_apply = 1;
+        assert!(matches!(
+            core.library_sync_collections(),
+            Err(CoreError::Offline)
+        ));
+
+        core.shelf_save_collection(Some(&collection.id), "Second name")
+            .unwrap();
+        let sync = core.library_sync_collections().unwrap();
+        assert_eq!((sync.pushed, sync.conflicts), (2, 0));
+        assert_eq!(core.shelf_collections().unwrap()[0].name, "Second name");
+
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 3);
+        assert_eq!(calls[0], calls[1]);
+        assert_ne!(calls[1].operation_id, calls[2].operation_id);
+        assert_eq!(calls[2].base_revision, Some(1));
+        let server = lock(&hosted);
+        let row = server.rows.get(&collection.id).unwrap();
+        assert_eq!(row.revision, 2);
+        assert!(!row.tombstoned);
+    }
+
+    #[test]
+    fn hosted_collection_sync_renews_once_after_an_expired_session() {
+        let (core, hosted) = hosted_sync_core();
+        core.shelf_save_collection(None, "Letters").unwrap();
+        lock(&hosted).signed_out_feeds = 1;
+
+        let sync = core.library_sync_collections().unwrap();
+        assert_eq!((sync.pushed, sync.conflicts), (1, 0));
+    }
+
+    #[test]
+    fn hosted_collection_pull_applies_remote_upsert_and_delete_idempotently() {
+        let (core, hosted) = hosted_sync_core();
+        let id = Uuid::new_v4().hyphenated().to_string();
+        insert_remote_collection(
+            &core,
+            &hosted,
+            &id,
+            "Remote shelf",
+            "2026-12-18T00:00:01Z",
+            false,
+        );
+
+        let sync = core.library_sync_collections().unwrap();
+        assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (1, 0, 0));
+        let collections = core.shelf_collections().unwrap();
+        assert_eq!(collections.len(), 1);
+        assert_eq!(collections[0].name, "Remote shelf");
+        assert_eq!(core.library_sync_collections().unwrap().pulled, 0);
+
+        insert_remote_collection(
+            &core,
+            &hosted,
+            &id,
+            "Remote shelf",
+            "2026-12-18T00:00:02Z",
+            true,
+        );
+        let sync = core.library_sync_collections().unwrap();
+        assert_eq!(sync.pulled, 1);
+        assert_eq!(core.shelf_collections().unwrap().len(), 0);
+        assert_eq!(core.library_sync_collections().unwrap().pulled, 0);
+    }
+
+    #[test]
+    fn hosted_collection_conflict_rebases_with_a_new_operation() {
+        let (core, hosted) = hosted_sync_core();
+        let collection = core.shelf_save_collection(None, "Local name").unwrap();
+        let concurrent =
+            sealed_collection(&core, &collection.id, "Remote name", "2026-12-18T00:00:01Z");
+        lock(&hosted).concurrent_write = Some((collection.id.clone(), concurrent, false));
+
+        let sync = core.library_sync_collections().unwrap();
+        assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (1, 1, 1));
+        let collections = core.shelf_collections().unwrap();
+        assert_eq!(collections.len(), 1);
+        assert_eq!(collections[0].name, "Local name");
+
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 2);
+        assert_ne!(calls[0].operation_id, calls[1].operation_id);
+        assert_eq!(calls[0].base_revision, None);
+        assert_eq!(calls[1].base_revision, Some(1));
+    }
+
+    #[test]
+    fn hosted_collection_sync_fails_closed_on_tampered_ciphertext_then_recovers() {
+        let (core, hosted) = hosted_sync_core();
+        let id = Uuid::new_v4().hyphenated().to_string();
+        insert_remote_collection(
+            &core,
+            &hosted,
+            &id,
+            "Remote shelf",
+            "2026-12-18T00:00:01Z",
+            false,
+        );
+        let valid = {
+            let mut server = lock(&hosted);
+            let row = server.rows.get_mut(&id).unwrap();
+            let mut bad = row.ciphertext.clone();
+            let first = bad.remove(0);
+            bad.insert(0, if first == 'A' { 'B' } else { 'A' });
+            std::mem::replace(&mut row.ciphertext, bad)
+        };
+
+        assert_eq!(
+            code(core.library_sync_collections().unwrap_err()),
+            "unreadable"
+        );
+        let cursor: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT cursor FROM shelf_hosted_cursor", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(cursor, 0);
+        lock(&hosted).rows.get_mut(&id).unwrap().ciphertext = valid;
+        assert_eq!(core.library_sync_collections().unwrap().pulled, 1);
+    }
+
+    #[test]
+    fn hosted_collection_sync_does_not_skip_an_item_feed_row() {
+        let (core, hosted) = hosted_sync_core();
+        let item = Uuid::new_v4().hyphenated().to_string();
+        {
+            let mut server = lock(&hosted);
+            server.revision = 1;
+            server.rows.insert(
+                item,
+                HostedRow {
+                    kind: "item".into(),
+                    ciphertext: "AAAA".into(),
+                    tombstoned: false,
+                    revision: 1,
+                },
+            );
+        }
+
+        assert!(matches!(
+            core.library_sync_collections(),
+            Err(CoreError::Server(ref refusal)) if refusal == "unsupported_sync_target"
+        ));
+        let cursor: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT cursor FROM shelf_hosted_cursor", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(cursor, 0);
+    }
+
+    #[test]
+    fn hosted_collection_delete_cannot_cancel_a_prepared_uncertain_write() {
+        let (core, hosted) = hosted_sync_core();
+        let coll = core.shelf_save_collection(None, "Letters").unwrap();
+        lock(&hosted).offline_before_apply = 1;
+        assert!(matches!(
+            core.library_sync_collections(),
+            Err(CoreError::Offline)
+        ));
+        core.shelf_delete_collection(&coll.id).unwrap();
+
+        let sync = core.library_sync_collections().unwrap();
+        assert_eq!((sync.pushed, sync.conflicts), (2, 0));
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 3);
+        assert_eq!(calls[0], calls[1]);
+        assert_eq!(calls[1].write_kind, "upsert");
+        assert_eq!(calls[2].write_kind, "delete");
+    }
+
+    #[test]
+    fn hosted_collection_deleted_before_first_admission_sends_nothing() {
+        let (core, hosted) = hosted_sync_core();
+        let collection = core.shelf_save_collection(None, "Temporary").unwrap();
+        core.shelf_delete_collection(&collection.id).unwrap();
+
+        let sync = core.library_sync_collections().unwrap();
+        assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (0, 0, 0));
+        assert_eq!(lock(&hosted).write_calls.len(), 0);
+        let count: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT count(*) FROM shelf_hosted_collections", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(count, 0);
     }
 
     #[test]
@@ -3641,6 +4191,16 @@ mod tests {
         assert_eq!(base64(b"fo"), "Zm8=");
         assert_eq!(base64(b"foo"), "Zm9v");
         assert_eq!(base64(&[0xff, 0xfe, 0x80]), "//6A");
+        assert_eq!(unbase64("Zm9v"), Some(b"foo".to_vec()));
+        assert_eq!(
+            unbase64(
+                "Zm9v
+"
+            ),
+            None
+        );
+        assert_eq!(unbase64("Zm9!"), None);
+        assert_eq!(unbase64("Zh=="), None);
     }
 
     #[test]
@@ -4268,6 +4828,20 @@ mod tests {
         assert_eq!(
             code(target.shelf_adopt_recovery_code(&recovery).unwrap_err()),
             "busy"
+        );
+    }
+
+    #[test]
+    fn hosted_collection_sync_state_counts_as_library_content_for_adoption() {
+        let source = library();
+        let recovery = source.shelf_recovery_code().unwrap();
+        let target =
+            LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
+        let coll = target.shelf_save_collection(None, "Letters").unwrap();
+        target.shelf_delete_collection(&coll.id).unwrap();
+        assert_eq!(
+            code(target.shelf_adopt_recovery_code(&recovery).unwrap_err()),
+            "not_empty"
         );
     }
 

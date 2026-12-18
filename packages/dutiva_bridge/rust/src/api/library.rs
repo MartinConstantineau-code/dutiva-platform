@@ -16,9 +16,9 @@ use dutiva_core::LibraryCore as DutivaLibraryCore;
 pub use dutiva_core::agent::{AgentCap, AgentProposal, AgentRun, AgentSettings, AgentStep};
 
 pub use dutiva_core::shelf::{
-    LibraryDevice, ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter,
-    ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings,
-    ShelfSpan, ShelfStream, ShelfUsage,
+    LibraryCollectionSync, LibraryDevice, ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit,
+    ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece,
+    ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
 pub use dutiva_core::shelf_own::{OwnSite, OwnSync};
 
@@ -123,6 +123,13 @@ pub struct _LibraryDevice {
     pub label: String,
     pub registered_at: String,
     pub revoked: bool,
+}
+
+#[frb(mirror(LibraryCollectionSync))]
+pub struct _LibraryCollectionSync {
+    pub pulled: u32,
+    pub pushed: u32,
+    pub conflicts: u32,
 }
 
 #[frb(mirror(ShelfBox))]
@@ -254,6 +261,12 @@ impl LibraryCore {
     /// Reads hosted devices with their ciphertext labels opened locally.
     pub fn library_devices(&self) -> Result<Vec<LibraryDevice>, Failure> {
         Ok(self.0.library_devices()?)
+    }
+
+    /// Synchronizes collection metadata with the hosted Library backend.
+    /// Object/item synchronization is not claimed by this collection slice.
+    pub fn library_sync_collections(&self) -> Result<LibraryCollectionSync, Failure> {
+        Ok(self.0.library_sync_collections()?)
     }
 
     /// The library key encoded as the person's recovery code.

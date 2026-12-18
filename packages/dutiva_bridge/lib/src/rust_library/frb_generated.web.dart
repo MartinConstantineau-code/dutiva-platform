@@ -105,6 +105,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   int dco_decode_i_32(dynamic raw);
 
   @protected
+  LibraryCollectionSync dco_decode_library_collection_sync(dynamic raw);
+
+  @protected
   LibraryDevice dco_decode_library_device(dynamic raw);
 
   @protected
@@ -321,6 +324,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
+
+  @protected
+  LibraryCollectionSync sse_decode_library_collection_sync(SseDeserializer deserializer);
 
   @protected
   LibraryDevice sse_decode_library_device(SseDeserializer deserializer);
@@ -542,6 +548,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_library_collection_sync(LibraryCollectionSync self, SseSerializer serializer);
 
   @protected
   void sse_encode_library_device(LibraryDevice self, SseSerializer serializer);

@@ -52,6 +52,50 @@ pub struct LibraryDeviceRow {
     pub(crate) revoked_at: Option<String>,
 }
 
+/// One exact hosted Library write envelope. Its operation id, base revision
+/// and ciphertext are durably chosen before the first network send.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedWrite {
+    pub(crate) operation_id: String,
+    pub(crate) target_kind: String,
+    pub(crate) target_id: String,
+    pub(crate) write_kind: String,
+    pub(crate) base_revision: Option<u64>,
+    pub(crate) ciphertext_base64: String,
+    pub(crate) manifest_id: Option<String>,
+}
+
+/// The server's admission answer for [`LibraryHostedWrite`].
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedWriteOutcome {
+    pub(crate) outcome: String,
+    pub(crate) server_revision: Option<u64>,
+}
+
+/// One server-ordered hosted sync row. Its ciphertext remains opaque here.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedFeedRow {
+    pub(crate) target_kind: String,
+    pub(crate) target_id: String,
+    pub(crate) record_version: u16,
+    pub(crate) ciphertext_base64: String,
+    pub(crate) tombstoned: bool,
+    pub(crate) server_revision: u64,
+    pub(crate) server_updated_at: String,
+}
+
+/// One bounded page of hosted sync rows.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedFeedPage {
+    pub(crate) rows: Vec<LibraryHostedFeedRow>,
+    pub(crate) cursor: u64,
+    pub(crate) complete: bool,
+}
+
 /// The backend, as the core sees it.
 ///
 /// Error contract: [`crate::CoreError::Offline`] for anything where the
@@ -122,6 +166,37 @@ pub trait Remote: Send + Sync {
     #[cfg(feature = "shelf")]
     fn library_devices(&self, access_token: &str) -> Result<Vec<LibraryDeviceRow>> {
         let _ = access_token;
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Sends one exact hosted Library sync write.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_sync_write(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        write: &LibraryHostedWrite,
+    ) -> Result<LibraryHostedWriteOutcome> {
+        let _ = (access_token, device_id, write);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Reads one bounded hosted Library sync page after `cursor`.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_sync_feed(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        cursor: u64,
+        limit: u32,
+    ) -> Result<LibraryHostedFeedPage> {
+        let _ = (access_token, device_id, cursor, limit);
         Err(crate::CoreError::Offline)
     }
 

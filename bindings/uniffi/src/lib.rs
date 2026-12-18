@@ -11896,9 +11896,9 @@ pub struct OpsWorkflowRun {
 
 #[cfg(feature = "library")]
 pub use dutiva_core::shelf::{
-    LibraryDevice, ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter,
-    ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings,
-    ShelfSpan, ShelfStream, ShelfUsage,
+    LibraryCollectionSync, LibraryDevice, ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit,
+    ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece,
+    ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
 #[cfg(feature = "library")]
 pub use dutiva_core::shelf_own::{OwnSite, OwnSync};
@@ -12083,6 +12083,19 @@ pub struct LibraryDevice {
     pub registered_at: String,
     /// Whether the server has revoked it.
     pub revoked: bool,
+}
+/// What one hosted collection-sync pass did. Server revisions, not device
+/// clocks, decide the order these counts describe.
+#[cfg(feature = "library")]
+#[uniffi::remote(Record)]
+pub struct LibraryCollectionSync {
+    /// Remote collection changes applied or reconciled locally.
+    pub pulled: u32,
+    /// Local collection writes admitted by the server.
+    pub pushed: u32,
+    /// Writes first refused because the server had newer state; each was
+    /// reconciled by reading that state before any retry.
+    pub conflicts: u32,
 }
 /// A top-level box of an MP4 file, as its header says.
 #[cfg(feature = "library")]
@@ -19409,6 +19422,12 @@ impl LibraryCore {
     /// Reads hosted devices with their ciphertext labels opened locally.
     pub fn library_devices(&self) -> Result<Vec<LibraryDevice>> {
         Ok(self.0.library_devices()?)
+    }
+
+    /// Synchronizes collection metadata with the hosted Library backend.
+    /// Object/item synchronization is not claimed by this collection slice.
+    pub fn library_sync_collections(&self) -> Result<LibraryCollectionSync> {
+        Ok(self.0.library_sync_collections()?)
     }
 
     /// The library key encoded as the person's recovery code.

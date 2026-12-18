@@ -36,7 +36,7 @@ pub(crate) const SQLITE_NEW_UUID: &str = "lower(
 )";
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 59;
+const SCHEMA_VERSION: i64 = 60;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -202,6 +202,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0058_charter_unsent_sidecar.sql"),
     // 59 — durable approval-attempt markers for uncertain agent execution
     include_str!("migrations/0059_agent_apply_attempts.sql"),
+    // 60 — durable hosted collection-sync state and exact operation envelopes
+    include_str!("migrations/0060_library_hosted_collection_sync.sql"),
 ];
 
 /// An open, unlocked database.
@@ -761,6 +763,36 @@ mod tests {
             )
             .unwrap();
         assert_eq!(pushed, 0);
+    }
+
+    #[test]
+    fn migration_60_marks_existing_collections_dirty_without_sending_them() {
+        let s = migrated_from(
+            59,
+            "INSERT INTO shelf_collections (id, name, created_at, updated_at)              VALUES ('c1', 'Letters', '2026-12-01T00:00:00Z', '2026-12-02T00:00:00Z')",
+        );
+        let row: (String, i64, i64, String) = s
+            .conn
+            .query_row(
+                "SELECT name, dirty, deleted, local_stamp                  FROM shelf_hosted_collections WHERE id = 'c1'",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            )
+            .unwrap();
+        assert_eq!(
+            row,
+            (
+                "Letters".to_owned(),
+                1,
+                0,
+                "2026-12-02T00:00:00Z".to_owned()
+            )
+        );
+        let cursor: i64 = s
+            .conn
+            .query_row("SELECT cursor FROM shelf_hosted_cursor", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(cursor, 0);
     }
 
     #[test]

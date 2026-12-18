@@ -1,7 +1,7 @@
 # Library backend
 
 Library's hosted backend source is local preparation only. No Supabase project, Backblaze B2
-bucket, deployed edge function, production migration, scheduler or end-to-end client integration exists yet.
+bucket, deployed edge function, production migration or scheduler exists yet; only disposable local end-to-end client validation exists.
 Do not create or mutate production resources merely because this source is present.
 
 The local backend is ciphertext-only. `library-sync` handles device inventory, wrapped recovery
@@ -204,6 +204,6 @@ measurements.
 
 The founder actions above do not authorize production migration, deployment, hosted AI, member-data
 access, object-provider substitution, paid-plan activation or client release. Hosted app sign-in/registration/device UI,
-metadata/object sync client integration, second-device transfer integration,
+item metadata/object sync client integration, second-device transfer integration,
 hosted client recompaction orchestration, Auth-user deletion and erasure-receipt retention/purge
 remain separate engineering or founder-decision work.

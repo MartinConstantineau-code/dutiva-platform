@@ -178,6 +178,19 @@ pub struct LibraryDevice {
     pub revoked: bool,
 }
 
+/// What one hosted collection-sync pass did. Server revisions, not device
+/// clocks, decide the order these counts describe.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct LibraryCollectionSync {
+    /// Remote collection changes applied or reconciled locally.
+    pub pulled: u32,
+    /// Local collection writes admitted by the server.
+    pub pushed: u32,
+    /// Writes first refused because the server had newer state; each was
+    /// reconciled by reading that state before any retry.
+    pub conflicts: u32,
+}
+
 /// A top-level box of an MP4 file, as its header says.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ShelfBox {

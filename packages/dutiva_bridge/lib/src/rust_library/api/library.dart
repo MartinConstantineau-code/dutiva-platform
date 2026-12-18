@@ -84,6 +84,10 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// Registers this device for Library's hosted ciphertext sync.
   Future<String> libraryRegisterDevice({required String label});
 
+  /// Synchronizes collection metadata with the hosted Library backend.
+  /// Object/item synchronization is not claimed by this collection slice.
+  Future<LibraryCollectionSync> librarySyncCollections();
+
   /// Opens Dutiva Library against its Supabase project. Until a
   /// founder-authorized project exists, callers use a disposable local
   /// project's URL and anon key.
@@ -342,6 +346,30 @@ abstract class LibraryCore implements RustOpaqueInterface {
 
   /// Verifies the emailed sign-in code.
   Future<void> verifyCode({required String email, required String code});
+}
+
+class LibraryCollectionSync {
+  final int pulled;
+  final int pushed;
+  final int conflicts;
+
+  const LibraryCollectionSync({
+    required this.pulled,
+    required this.pushed,
+    required this.conflicts,
+  });
+
+  @override
+  int get hashCode => pulled.hashCode ^ pushed.hashCode ^ conflicts.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LibraryCollectionSync &&
+          runtimeType == other.runtimeType &&
+          pulled == other.pulled &&
+          pushed == other.pushed &&
+          conflicts == other.conflicts;
 }
 
 class LibraryDevice {

@@ -780,6 +780,11 @@ fn save_session(db: &Store, session: Option<&Session>) -> Result<()> {
     db.meta_set(SESSION_KEY, json.as_deref())
 }
 
+#[cfg(all(test, feature = "shelf"))]
+pub(crate) fn save_test_session(db: &Store, session: &Session) -> Result<()> {
+    save_session(db, Some(session))
+}
+
 pub(crate) fn now_rfc3339() -> String {
     OffsetDateTime::now_utc()
         .format(&time::format_description::well_known::Rfc3339)

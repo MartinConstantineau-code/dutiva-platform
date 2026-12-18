@@ -612,6 +612,84 @@ impl Remote for Supabase {
         )
     }
 
+    #[cfg(feature = "shelf")]
+    fn library_sync_write(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        write: &crate::remote::LibraryHostedWrite,
+    ) -> Result<crate::remote::LibraryHostedWriteOutcome> {
+        let (status, answer) = self.post(
+            "/functions/v1/library-sync",
+            Some(access_token),
+            &json!({
+                "action": "write",
+                "deviceId": device_id,
+                "opId": write.operation_id,
+                "targetKind": write.target_kind,
+                "targetId": write.target_id,
+                "writeKind": write.write_kind,
+                "baseRevision": write.base_revision,
+                "ciphertext": write.ciphertext_base64,
+                "manifestId": write.manifest_id,
+            }),
+        )?;
+        let answer = function_status(status, answer)?;
+        let outcome = answer["outcome"].as_str().unwrap_or_default();
+        if answer["ok"] == true && (outcome == "applied" || outcome == "conflict") {
+            Ok(crate::remote::LibraryHostedWriteOutcome {
+                outcome: outcome.to_owned(),
+                server_revision: answer["serverRevision"].as_u64(),
+            })
+        } else {
+            Err(CoreError::Server("bad_response".into()))
+        }
+    }
+
+    #[cfg(feature = "shelf")]
+    fn library_sync_feed(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        cursor: u64,
+        limit: u32,
+    ) -> Result<crate::remote::LibraryHostedFeedPage> {
+        let (status, answer) = self.post(
+            "/functions/v1/library-sync",
+            Some(access_token),
+            &json!({
+                "action": "feed",
+                "deviceId": device_id,
+                "cursor": cursor,
+                "limit": limit,
+            }),
+        )?;
+        let answer = function_status(status, answer)?;
+        let bad = || CoreError::Server("bad_response".into());
+        if answer["ok"] != true {
+            return Err(bad());
+        }
+        let rows = answer["rows"].as_array().ok_or_else(bad)?;
+        let mut out = Vec::with_capacity(rows.len());
+        for row in rows {
+            out.push(crate::remote::LibraryHostedFeedRow {
+                target_kind: row["targetKind"].as_str().ok_or_else(bad)?.to_owned(),
+                target_id: row["targetId"].as_str().ok_or_else(bad)?.to_owned(),
+                record_version: u16::try_from(row["recordVersion"].as_u64().ok_or_else(bad)?)
+                    .map_err(|_| bad())?,
+                ciphertext_base64: row["ciphertext"].as_str().ok_or_else(bad)?.to_owned(),
+                tombstoned: row["tombstoned"].as_bool().ok_or_else(bad)?,
+                server_revision: row["serverRevision"].as_u64().ok_or_else(bad)?,
+                server_updated_at: row["serverUpdatedAt"].as_str().ok_or_else(bad)?.to_owned(),
+            });
+        }
+        Ok(crate::remote::LibraryHostedFeedPage {
+            rows: out,
+            cursor: answer["cursor"].as_u64().ok_or_else(bad)?,
+            complete: answer["complete"].as_bool().ok_or_else(bad)?,
+        })
+    }
+
     fn record_cash(&self, access_token: &str, op: &PendingCash) -> Result<()> {
         let (status, body) = self.post(
             "/functions/v1/invest-bot",
@@ -3487,34 +3565,20 @@ mod tests {
     }
 
     #[cfg(feature = "shelf")]
-    #[test]
-    #[ignore = "needs Library's disposable local Supabase stack; run tool evidence script"]
-    fn library_hosted_sign_in_link_against_local_supabase() {
+    fn library_accept_next_sign_in_link(
+        core: &crate::shelf::LibraryCore,
+        api: &str,
+        anon: &str,
+        mailpit: &str,
+        email: &str,
+    ) {
         fn get(url: &str) -> crate::http::Response {
             crate::http::Client::new(Duration::from_secs(5))
                 .send(crate::http::Request::new(crate::http::Method::Get, url))
                 .unwrap()
         }
 
-        let api = std::env::var("LIBRARY_AUTH_API_URL").expect("LIBRARY_AUTH_API_URL");
-        let anon = std::env::var("LIBRARY_AUTH_ANON_KEY").expect("LIBRARY_AUTH_ANON_KEY");
-        let mailpit = std::env::var("LIBRARY_AUTH_MAILPIT_URL").expect("LIBRARY_AUTH_MAILPIT_URL");
-        let email = format!("library-auth-{}@example.ca", uuid::Uuid::new_v4().simple());
-        let db = std::env::temp_dir().join(format!(
-            "dutiva-library-auth-{}.db",
-            uuid::Uuid::new_v4().simple()
-        ));
-        let db_path = db.to_string_lossy().into_owned();
-        let core = crate::shelf::LibraryCore::open_hosted(
-            std::path::Path::new(&db_path),
-            &[1; 32],
-            &[9; 32],
-            &api,
-            &anon,
-        )
-        .unwrap();
-        crate::remote::Remote::request_code(&Supabase::library(&api, &anon), &email).unwrap();
-
+        crate::remote::Remote::request_code(&Supabase::library(api, anon), email).unwrap();
         let mut verify = None;
         for _ in 0..30 {
             let list: Value = get(&format!("{mailpit}/api/v1/messages"))
@@ -3523,8 +3587,7 @@ mod tests {
             if let Some(row) = list["messages"].as_array().and_then(|messages| {
                 messages.iter().find(|row| {
                     row["To"].as_array().is_some_and(|to| {
-                        to.iter()
-                            .any(|one| one["Address"].as_str() == Some(email.as_str()))
+                        to.iter().any(|one| one["Address"].as_str() == Some(email))
                     })
                 })
             }) {
@@ -3549,6 +3612,37 @@ mod tests {
         assert_eq!(answer.status, 303);
         let landing = answer.header("location").expect("auth redirect").to_owned();
         core.accept_link(&landing).unwrap();
+        let cleanup = crate::http::Client::new(Duration::from_secs(5))
+            .send(crate::http::Request::new(
+                crate::http::Method::Delete,
+                format!("{mailpit}/api/v1/messages"),
+            ))
+            .unwrap();
+        assert!((200..300).contains(&cleanup.status));
+    }
+
+    #[cfg(feature = "shelf")]
+    #[test]
+    #[ignore = "needs Library's disposable local Supabase stack; run tool evidence script"]
+    fn library_hosted_sign_in_link_against_local_supabase() {
+        let api = std::env::var("LIBRARY_AUTH_API_URL").expect("LIBRARY_AUTH_API_URL");
+        let anon = std::env::var("LIBRARY_AUTH_ANON_KEY").expect("LIBRARY_AUTH_ANON_KEY");
+        let mailpit = std::env::var("LIBRARY_AUTH_MAILPIT_URL").expect("LIBRARY_AUTH_MAILPIT_URL");
+        let email = format!("library-auth-{}@example.ca", uuid::Uuid::new_v4().simple());
+        let db = std::env::temp_dir().join(format!(
+            "dutiva-library-auth-{}.db",
+            uuid::Uuid::new_v4().simple()
+        ));
+        let db_path = db.to_string_lossy().into_owned();
+        let core = crate::shelf::LibraryCore::open_hosted(
+            std::path::Path::new(&db_path),
+            &[1; 32],
+            &[9; 32],
+            &api,
+            &anon,
+        )
+        .unwrap();
+        library_accept_next_sign_in_link(&core, &api, &anon, &mailpit, &email);
         assert_eq!(
             core.signed_in_email().unwrap().as_deref(),
             Some(email.as_str())
@@ -3567,10 +3661,74 @@ mod tests {
         assert_eq!(devices[0].label, "Live validation laptop");
         assert_ne!(devices[0].registered_at, "");
         assert!(!devices[0].revoked);
+
+        let collection = core.shelf_save_collection(None, "Live sync shelf").unwrap();
+        let sync = core.library_sync_collections().unwrap();
+        assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (0, 1, 0));
+
+        // A second encrypted vault holding the same library key is the closest
+        // truthful shape available before the hosted recovery-envelope client
+        // flow exists: it is a distinct device and vault, not a database copy.
+        let second_db = std::env::temp_dir().join(format!(
+            "dutiva-library-auth-second-{}.db",
+            uuid::Uuid::new_v4().simple()
+        ));
+        let second_path = second_db.to_string_lossy().into_owned();
+        let second = crate::shelf::LibraryCore::open_hosted(
+            std::path::Path::new(&second_path),
+            &[2; 32],
+            &[9; 32],
+            &api,
+            &anon,
+        )
+        .unwrap();
+        // GoTrue correctly rate-limits repeated email links for one account.
+        // The first device already proved the interactive link flow; for this
+        // sync validation the second vault carries the same account session,
+        // then registers as its own device. The hosted recovery-envelope flow
+        // remains the missing production way to arrive here on a new device.
+        let session = crate::api::load_session(&core.borrow().db())
+            .unwrap()
+            .unwrap();
+        crate::api::save_test_session(&second.borrow().db(), &session).unwrap();
+        assert_eq!(
+            second.signed_in_email().unwrap().as_deref(),
+            Some(email.as_str())
+        );
+        let second_device = second
+            .library_register_device("Live validation tablet")
+            .unwrap();
+        assert_ne!(device, second_device);
+        let sync = second.library_sync_collections().unwrap();
+        assert_eq!(sync.pulled, 1);
+        let pulled = second.shelf_collections().unwrap();
+        assert_eq!(pulled.len(), 1);
+        assert_eq!(pulled[0].id, collection.id);
+        assert_eq!(pulled[0].name, "Live sync shelf");
+
+        second
+            .shelf_save_collection(Some(&collection.id), "Live sync shelf renamed")
+            .unwrap();
+        assert_eq!(second.library_sync_collections().unwrap().pushed, 1);
+        assert_eq!(core.library_sync_collections().unwrap().pulled, 1);
+        assert_eq!(
+            core.shelf_collections().unwrap()[0].name,
+            "Live sync shelf renamed"
+        );
+
+        core.shelf_delete_collection(&collection.id).unwrap();
+        assert_eq!(core.library_sync_collections().unwrap().pushed, 1);
+        assert_eq!(second.library_sync_collections().unwrap().pulled, 1);
+        assert_eq!(second.shelf_collections().unwrap().len(), 0);
+
+        drop(second);
         drop(core);
-        let _ = std::fs::remove_file(&db);
-        let _ = std::fs::remove_file(format!("{db_path}-wal"));
-        let _ = std::fs::remove_file(format!("{db_path}-shm"));
+        for path in [db, second_db] {
+            let text = path.to_string_lossy().into_owned();
+            let _ = std::fs::remove_file(&path);
+            let _ = std::fs::remove_file(format!("{text}-wal"));
+            let _ = std::fs::remove_file(format!("{text}-shm"));
+        }
     }
 
     #[test]
