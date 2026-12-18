@@ -111,6 +111,12 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// Registers this device for Library's hosted ciphertext sync.
   Future<String> libraryRegisterDevice({required String label});
 
+  /// Ends this hosted sign-in without erasing the library.
+  Future<void> librarySignOut();
+
+  /// Counts what a safe sign-out confirmation must distinguish.
+  Future<LibrarySignOutSummary> librarySignOutSummary();
+
   /// Synchronizes collection and item metadata with the hosted Library backend.
   /// Object bytes for a dirty item must be committed before its item upsert.
   Future<LibraryMetadataSync> librarySyncMetadata();
@@ -462,6 +468,34 @@ class LibraryMetadataSync {
           pulled == other.pulled &&
           pushed == other.pushed &&
           conflicts == other.conflicts;
+}
+
+class LibrarySignOutSummary {
+  final int deviceItems;
+  final int ownItems;
+  final int syncedItems;
+  final int waitingWork;
+
+  const LibrarySignOutSummary({
+    required this.deviceItems,
+    required this.ownItems,
+    required this.syncedItems,
+    required this.waitingWork,
+  });
+
+  @override
+  int get hashCode =>
+      deviceItems.hashCode ^ ownItems.hashCode ^ syncedItems.hashCode ^ waitingWork.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LibrarySignOutSummary &&
+          runtimeType == other.runtimeType &&
+          deviceItems == other.deviceItems &&
+          ownItems == other.ownItems &&
+          syncedItems == other.syncedItems &&
+          waitingWork == other.waitingWork;
 }
 
 class OwnSite {

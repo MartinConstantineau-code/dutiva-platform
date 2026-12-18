@@ -16,10 +16,10 @@ use dutiva_core::LibraryCore as DutivaLibraryCore;
 pub use dutiva_core::agent::{AgentCap, AgentProposal, AgentRun, AgentSettings, AgentStep};
 
 pub use dutiva_core::shelf::{
-    LibraryDevice, LibraryDeviceRegistration, LibraryHostedUpload, LibraryMetadataSync, ShelfBox,
-    ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment, ShelfHit,
-    ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream,
-    ShelfUsage,
+    LibraryDevice, LibraryDeviceRegistration, LibraryHostedUpload, LibraryMetadataSync,
+    LibrarySignOutSummary, ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile,
+    ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition,
+    ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
 pub use dutiva_core::shelf_own::{OwnSite, OwnSync};
 
@@ -124,6 +124,14 @@ pub struct _LibraryDevice {
     pub label: String,
     pub registered_at: String,
     pub revoked: bool,
+}
+
+#[frb(mirror(LibrarySignOutSummary))]
+pub struct _LibrarySignOutSummary {
+    pub device_items: u32,
+    pub own_items: u32,
+    pub synced_items: u32,
+    pub waiting_work: u32,
 }
 
 #[frb(mirror(LibraryDeviceRegistration))]
@@ -265,6 +273,16 @@ impl LibraryCore {
     /// The signed-in email, if there is one.
     pub fn signed_in_email(&self) -> Result<Option<String>, Failure> {
         Ok(self.0.signed_in_email()?)
+    }
+
+    /// Counts what a safe sign-out confirmation must distinguish.
+    pub fn library_sign_out_summary(&self) -> Result<LibrarySignOutSummary, Failure> {
+        Ok(self.0.library_sign_out_summary()?)
+    }
+
+    /// Ends this hosted sign-in without erasing the library.
+    pub fn library_sign_out(&self) -> Result<(), Failure> {
+        Ok(self.0.library_sign_out()?)
     }
 
     /// Registers this device for Library's hosted ciphertext sync.

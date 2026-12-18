@@ -257,6 +257,20 @@ abstract final class LibraryCommon {
     'The device list could not be read.',
     'La liste des appareils n’a pas pu être lue.',
   ); // [FR self-authored]
+  static const hostedSignOut = Msg('Sign out', 'Fermer la session'); // [FR self-authored]
+  static const hostedSignOutTitle = Msg(
+    'Sign out of Dutiva sync?',
+    'Fermer la session de synchronisation Dutiva?',
+  ); // [FR self-authored]
+  static const hostedSignOutBody = Msg(
+    'Nothing in this library is deleted. It has {device} on this device only, {own} in your own storage and {synced} in encrypted Dutiva sync; {waiting} sync or cleanup steps are waiting and continue after you sign in again.',
+    'Rien dans cette bibliothèque n’est supprimé. Elle contient {device} seulement sur cet appareil, {own} dans votre propre stockage et {synced} dans la synchronisation chiffrée Dutiva; {waiting} étapes de synchronisation ou de nettoyage attendent et reprennent après votre prochaine connexion.',
+  ); // [FR self-authored]
+  static const hostedSignOutDone = Msg(
+    'Signed out. This library stayed on this device.',
+    'Session fermée. Cette bibliothèque est restée sur cet appareil.',
+  ); // [FR self-authored]
+  static const itemCountNone = Msg('no items', 'aucun élément'); // [FR self-authored]
   static const badEmail = Msg(
     'Enter a valid email.',
     'Entrez un courriel valide.',

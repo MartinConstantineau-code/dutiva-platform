@@ -1553,6 +1553,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_sign_out(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_sign_out_summary(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_sync_metadata(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_request_code(
@@ -3708,6 +3712,10 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_uploads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_register_device(`ptr`: Long,`label`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_sign_out(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_sign_out_summary(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_sync_metadata(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -6533,6 +6541,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device() and 0xFFFF) != 58430) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_sign_out() and 0xFFFF) != 49948) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_sign_out_summary() and 0xFFFF) != 45629) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_sync_metadata() and 0xFFFF) != 53878) {
@@ -18923,6 +18937,17 @@ public interface LibraryCoreInterface {
     fun `libraryRegisterDevice`(`label`: kotlin.String): kotlin.String
     
     /**
+     * Ends this hosted sign-in without erasing the library.
+     */
+    fun `librarySignOut`()
+
+    /**
+     * Counts what a safe sign-out confirmation must distinguish. Works
+     * offline and never decides deletion.
+     */
+    fun `librarySignOutSummary`(): LibrarySignOutSummary
+
+    /**
      * Synchronizes collection and item metadata with the hosted Library backend.
      * Object bytes for a dirty item must be committed before its item upsert.
      */
@@ -19800,6 +19825,40 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
     
 
     
+    /**
+     * Ends this hosted sign-in without erasing the library.
+     */
+    @Throws(DutivaException::class)override fun `librarySignOut`()
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_sign_out(
+        it,
+        _status)
+}
+    }
+
+
+
+
+    /**
+     * Counts what a safe sign-out confirmation must distinguish. Works
+     * offline and never decides deletion.
+     */
+    @Throws(DutivaException::class)override fun `librarySignOutSummary`(): LibrarySignOutSummary {
+            return FfiConverterTypeLibrarySignOutSummary.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_sign_out_summary(
+        it,
+        _status)
+}
+    }
+    )
+    }
+
+
+
     /**
      * Synchronizes collection and item metadata with the hosted Library backend.
      * Object bytes for a dirty item must be committed before its item upsert.
@@ -54437,6 +54496,72 @@ public object FfiConverterTypeLibraryRead: FfiConverterRustBuffer<LibraryRead> {
             FfiConverterOptionalString.write(value.`theme`, buf)
             FfiConverterOptionalString.write(value.`exerciseSlug`, buf)
             FfiConverterUInt.write(value.`minutes`, buf)
+    }
+}
+
+
+
+/**
+ * What a safe Library sign-out confirmation must distinguish. Counts cover
+ * items in the vault, including Recently deleted until its purge; waiting
+ * work is the number of distinct hosted sync, upload, rewrite or object
+ * cleanup units still owed. Nothing here causes deletion.
+ */
+data class LibrarySignOutSummary (
+    /**
+     * Items kept only on this device.
+     */
+    var `deviceItems`: kotlin.UInt
+    ,
+    /**
+     * Items kept through the person's own storage.
+     */
+    var `ownItems`: kotlin.UInt
+    ,
+    /**
+     * Items chosen for Dutiva-hosted encrypted sync.
+     */
+    var `syncedItems`: kotlin.UInt
+    ,
+    /**
+     * Distinct hosted sync/upload/rewrite/cleanup units still owed.
+     */
+    var `waitingWork`: kotlin.UInt
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeLibrarySignOutSummary: FfiConverterRustBuffer<LibrarySignOutSummary> {
+    override fun read(buf: ByteBuffer): LibrarySignOutSummary {
+        return LibrarySignOutSummary(
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: LibrarySignOutSummary) = (
+            FfiConverterUInt.allocationSize(value.`deviceItems`) +
+            FfiConverterUInt.allocationSize(value.`ownItems`) +
+            FfiConverterUInt.allocationSize(value.`syncedItems`) +
+            FfiConverterUInt.allocationSize(value.`waitingWork`)
+    )
+
+    override fun write(value: LibrarySignOutSummary, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`deviceItems`, buf)
+            FfiConverterUInt.write(value.`ownItems`, buf)
+            FfiConverterUInt.write(value.`syncedItems`, buf)
+            FfiConverterUInt.write(value.`waitingWork`, buf)
     }
 }
 

@@ -120,6 +120,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   LibraryMetadataSync dco_decode_library_metadata_sync(dynamic raw);
 
   @protected
+  LibrarySignOutSummary dco_decode_library_sign_out_summary(dynamic raw);
+
+  @protected
   List<int> dco_decode_list_CastedPrimitive_u_64(dynamic raw);
 
   @protected
@@ -356,6 +359,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   LibraryMetadataSync sse_decode_library_metadata_sync(SseDeserializer deserializer);
+
+  @protected
+  LibrarySignOutSummary sse_decode_library_sign_out_summary(SseDeserializer deserializer);
 
   @protected
   List<int> sse_decode_list_CastedPrimitive_u_64(SseDeserializer deserializer);
@@ -603,6 +609,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   void sse_encode_library_metadata_sync(LibraryMetadataSync self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_library_sign_out_summary(LibrarySignOutSummary self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_CastedPrimitive_u_64(List<int> self, SseSerializer serializer);

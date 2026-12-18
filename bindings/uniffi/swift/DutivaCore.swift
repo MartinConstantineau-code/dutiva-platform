@@ -8284,6 +8284,17 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     func libraryRegisterDevice(label: String) throws  -> String
     
     /**
+     * Ends this hosted sign-in without erasing the library.
+     */
+    func librarySignOut() throws
+
+    /**
+     * Counts what a safe sign-out confirmation must distinguish. Works
+     * offline and never decides deletion.
+     */
+    func librarySignOutSummary() throws  -> LibrarySignOutSummary
+
+    /**
      * Synchronizes collection and item metadata with the hosted Library backend.
      * Object bytes for a dirty item must be committed before its item upsert.
      */
@@ -9017,6 +9028,30 @@ open func libraryRegisterDevice(label: String)throws  -> String  {
     uniffi_dutiva_uniffi_fn_method_librarycore_library_register_device(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(label),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Ends this hosted sign-in without erasing the library.
+     */
+open func librarySignOut()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_sign_out(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Counts what a safe sign-out confirmation must distinguish. Works
+     * offline and never decides deletion.
+     */
+open func librarySignOutSummary()throws  -> LibrarySignOutSummary  {
+    return try  FfiConverterTypeLibrarySignOutSummary_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_sign_out_summary(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -43735,6 +43770,98 @@ public func FfiConverterTypeLibraryRead_lift(_ buf: RustBuffer) throws -> Librar
 #endif
 public func FfiConverterTypeLibraryRead_lower(_ value: LibraryRead) -> RustBuffer {
     return FfiConverterTypeLibraryRead.lower(value)
+}
+
+
+/**
+ * What a safe Library sign-out confirmation must distinguish. Counts cover
+ * items in the vault, including Recently deleted until its purge; waiting
+ * work is the number of distinct hosted sync, upload, rewrite or object
+ * cleanup units still owed. Nothing here causes deletion.
+ */
+public struct LibrarySignOutSummary: Equatable, Hashable {
+    /**
+     * Items kept only on this device.
+     */
+    public var deviceItems: UInt32
+    /**
+     * Items kept through the person's own storage.
+     */
+    public var ownItems: UInt32
+    /**
+     * Items chosen for Dutiva-hosted encrypted sync.
+     */
+    public var syncedItems: UInt32
+    /**
+     * Distinct hosted sync/upload/rewrite/cleanup units still owed.
+     */
+    public var waitingWork: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Items kept only on this device.
+         */deviceItems: UInt32,
+        /**
+         * Items kept through the person's own storage.
+         */ownItems: UInt32,
+        /**
+         * Items chosen for Dutiva-hosted encrypted sync.
+         */syncedItems: UInt32,
+        /**
+         * Distinct hosted sync/upload/rewrite/cleanup units still owed.
+         */waitingWork: UInt32) {
+        self.deviceItems = deviceItems
+        self.ownItems = ownItems
+        self.syncedItems = syncedItems
+        self.waitingWork = waitingWork
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension LibrarySignOutSummary: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLibrarySignOutSummary: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LibrarySignOutSummary {
+        return
+            try LibrarySignOutSummary(
+                deviceItems: FfiConverterUInt32.read(from: &buf),
+                ownItems: FfiConverterUInt32.read(from: &buf),
+                syncedItems: FfiConverterUInt32.read(from: &buf),
+                waitingWork: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LibrarySignOutSummary, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.deviceItems, into: &buf)
+        FfiConverterUInt32.write(value.ownItems, into: &buf)
+        FfiConverterUInt32.write(value.syncedItems, into: &buf)
+        FfiConverterUInt32.write(value.waitingWork, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLibrarySignOutSummary_lift(_ buf: RustBuffer) throws -> LibrarySignOutSummary {
+    return try FfiConverterTypeLibrarySignOutSummary.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLibrarySignOutSummary_lower(_ value: LibrarySignOutSummary) -> RustBuffer {
+    return FfiConverterTypeLibrarySignOutSummary.lower(value)
 }
 
 
@@ -81248,6 +81375,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device() != 58430) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_sign_out() != 49948) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_sign_out_summary() != 45629) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_sync_metadata() != 53878) {

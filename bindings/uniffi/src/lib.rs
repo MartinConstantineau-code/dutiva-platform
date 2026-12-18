@@ -11896,10 +11896,10 @@ pub struct OpsWorkflowRun {
 
 #[cfg(feature = "library")]
 pub use dutiva_core::shelf::{
-    LibraryDevice, LibraryDeviceRegistration, LibraryHostedUpload, LibraryMetadataSync, ShelfBox,
-    ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment, ShelfHit,
-    ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream,
-    ShelfUsage,
+    LibraryDevice, LibraryDeviceRegistration, LibraryHostedUpload, LibraryMetadataSync,
+    LibrarySignOutSummary, ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile,
+    ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition,
+    ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
 #[cfg(feature = "library")]
 pub use dutiva_core::shelf_own::{OwnSite, OwnSync};
@@ -12096,6 +12096,23 @@ pub struct LibraryDeviceRegistration {
     pub label: String,
     /// Whether the server has answered this exact registration successfully.
     pub registered: bool,
+}
+
+/// What a safe Library sign-out confirmation must distinguish. Counts cover
+/// items in the vault, including Recently deleted until its purge; waiting
+/// work is the number of distinct hosted sync, upload, rewrite or object
+/// cleanup units still owed. Nothing here causes deletion.
+#[cfg(feature = "library")]
+#[uniffi::remote(Record)]
+pub struct LibrarySignOutSummary {
+    /// Items kept only on this device.
+    pub device_items: u32,
+    /// Items kept through the person's own storage.
+    pub own_items: u32,
+    /// Items chosen for Dutiva-hosted encrypted sync.
+    pub synced_items: u32,
+    /// Distinct hosted sync/upload/rewrite/cleanup units still owed.
+    pub waiting_work: u32,
 }
 
 /// What one hosted collection/item metadata-sync pass did. Server revisions,
@@ -19435,6 +19452,17 @@ impl LibraryCore {
     /// The signed-in email, if there is one. Works offline.
     pub fn signed_in_email(&self) -> Result<Option<String>> {
         Ok(self.0.signed_in_email()?)
+    }
+
+    /// Counts what a safe sign-out confirmation must distinguish. Works
+    /// offline and never decides deletion.
+    pub fn library_sign_out_summary(&self) -> Result<LibrarySignOutSummary> {
+        Ok(self.0.library_sign_out_summary()?)
+    }
+
+    /// Ends this hosted sign-in without erasing the library.
+    pub fn library_sign_out(&self) -> Result<()> {
+        Ok(self.0.library_sign_out()?)
     }
 
     /// Registers this device for Library's hosted ciphertext sync and

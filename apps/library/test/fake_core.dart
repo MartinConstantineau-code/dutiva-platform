@@ -50,6 +50,8 @@ class FakeCore implements CorePort {
   var registrationCalls = 0;
   var registrationFailures = 0;
   String? registrationRefusal;
+  final signOutCalls = <String?>[];
+  var signOutFailures = 0;
   final _items = <String, _Rec>{};
   final _imports = <String, (String, String, String, int, BytesBuilder)>{};
   final _collections = <String, String>{};
@@ -211,6 +213,39 @@ class FakeCore implements CorePort {
         ),
       ...hostedDeviceRows,
     ];
+  }
+
+  @override
+  Future<LibrarySignOutSummary> librarySignOutSummary() async {
+    var device = 0;
+    var own = 0;
+    var synced = 0;
+    for (final rec in _items.values) {
+      switch (rec.item.place) {
+        case 'device':
+          device++;
+        case 'own':
+          own++;
+        case 'synced':
+          synced++;
+      }
+    }
+    return LibrarySignOutSummary(
+      deviceItems: device,
+      ownItems: own,
+      syncedItems: synced,
+      waitingWork: hostedJobs.length,
+    );
+  }
+
+  @override
+  Future<void> librarySignOut() async {
+    signOutCalls.add(email);
+    if (signOutFailures > 0) {
+      signOutFailures--;
+      throw const Failure(kind: FailureKind.offline, code: '');
+    }
+    email = null;
   }
 
   @override

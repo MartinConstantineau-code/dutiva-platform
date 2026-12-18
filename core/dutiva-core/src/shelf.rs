@@ -60,9 +60,9 @@ use crate::shelf_transform;
 
 pub use dutiva_types::shelf::{
     LibraryDevice, LibraryDeviceRegistration, LibraryHostedUpload, LibraryMetadataSync,
-    ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment, ShelfHit,
-    ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream,
-    ShelfUsage,
+    LibrarySignOutSummary, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter,
+    ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings,
+    ShelfSpan, ShelfStream, ShelfUsage,
 };
 
 /// `shelf@2` names its chunks by it; `shelf_own` reuses it in keys.
@@ -1245,6 +1245,29 @@ impl LibraryCore {
         self.core.signed_in_email()
     }
 
+    /// Counts what a safe sign-out confirmation must distinguish. Works
+    /// offline and never decides deletion.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn library_sign_out_summary(&self) -> Result<LibrarySignOutSummary> {
+        self.borrow().library_sign_out_summary()
+    }
+
+    /// Ends this hosted sign-in without erasing the library. Device-only,
+    /// own-storage, synced and not-yet-synced content all remain in the
+    /// encrypted vault; the device registration remains exact-retry evidence
+    /// for a later same-account sign-in. The current auth session is revoked
+    /// server-side first; if that effect is uncertain, the local session is
+    /// kept so sign-out can be retried.
+    ///
+    /// # Errors
+    /// `Offline` for an uncertain network effect, or a store/server failure.
+    /// An already absent session is already signed out and returns `Ok`.
+    pub fn library_sign_out(&self) -> Result<()> {
+        self.borrow().library_sign_out()
+    }
+
     /// Registers this device for Library's hosted ciphertext sync and
     /// returns its stable opaque device id. `label` is encrypted under the
     /// library key before it leaves the device; the first ciphertext is
@@ -2116,6 +2139,48 @@ impl LibraryCoreRef<'_> {
         lock(&self.shelf_state().key)
             .clone()
             .ok_or_else(|| invalid("not_library"))
+    }
+
+    pub(crate) fn library_sign_out_summary(&self) -> Result<LibrarySignOutSummary> {
+        self.shelf_product()?;
+        let db = self.db();
+        let (device, own, synced) = db.conn.query_row(
+            "SELECT \
+             count(*) FILTER (WHERE place = 'device'), \
+             count(*) FILTER (WHERE place = 'own'), \
+             count(*) FILTER (WHERE place = 'synced') \
+             FROM shelf_items",
+            [],
+            |r| {
+                Ok((
+                    r.get::<_, i64>(0)?,
+                    r.get::<_, i64>(1)?,
+                    r.get::<_, i64>(2)?,
+                ))
+            },
+        )?;
+        let waiting: i64 = db.conn.query_row(
+            "SELECT \
+             (SELECT count(*) FROM shelf_hosted_collections WHERE dirty = 1) + \
+             (SELECT count(*) FROM shelf_hosted_items WHERE dirty = 1) + \
+             (SELECT count(*) FROM shelf_hosted_items \
+             WHERE dirty = 0 AND server_revision IS NOT NULL AND object_cleanup_done = 0) + \
+             (SELECT count(*) FROM shelf_hosted_uploads WHERE committed = 0) + \
+             (SELECT count(*) FROM shelf_hosted_rewrites)",
+            [],
+            |r| r.get(0),
+        )?;
+        Ok(LibrarySignOutSummary {
+            device_items: u32::try_from(device).unwrap_or(u32::MAX),
+            own_items: u32::try_from(own).unwrap_or(u32::MAX),
+            synced_items: u32::try_from(synced).unwrap_or(u32::MAX),
+            waiting_work: u32::try_from(waiting).unwrap_or(u32::MAX),
+        })
+    }
+
+    pub(crate) fn library_sign_out(&self) -> Result<()> {
+        self.shelf_product()?;
+        self.core.end_session_preserving_data()
     }
 
     /// Proves the account's existing device ciphertext belongs to this
@@ -4286,6 +4351,9 @@ mod tests {
         registration_failures: std::sync::Arc<Mutex<usize>>,
         device_rows: std::sync::Arc<Mutex<Vec<crate::remote::LibraryDeviceRow>>>,
         registration_race_rows: std::sync::Arc<Mutex<Vec<crate::remote::LibraryDeviceRow>>>,
+        sign_out_calls: std::sync::Arc<Mutex<Vec<String>>>,
+        sign_out_failures: std::sync::Arc<Mutex<usize>>,
+        sign_out_refusals: std::sync::Arc<Mutex<usize>>,
         hosted: std::sync::Arc<Mutex<HostedServer>>,
     }
 
@@ -4335,6 +4403,25 @@ mod tests {
                     user_id: "user".into(),
                     email: "ada@maple.ca".into(),
                 })
+                .ok_or(CoreError::SignedOut)
+        }
+
+        fn sign_out(&self, access_token: &str) -> Result<()> {
+            lock(&self.sign_out_calls).push(access_token.to_owned());
+            let mut failures = lock(&self.sign_out_failures);
+            if *failures > 0 {
+                *failures -= 1;
+                return Err(CoreError::Offline);
+            }
+            drop(failures);
+            let mut refusals = lock(&self.sign_out_refusals);
+            if *refusals > 0 {
+                *refusals -= 1;
+                return Err(CoreError::SignedOut);
+            }
+            drop(refusals);
+            (access_token == "access" || access_token == "renewed")
+                .then_some(())
                 .ok_or(CoreError::SignedOut)
         }
 
@@ -7016,6 +7103,223 @@ mod tests {
         let _ = std::fs::remove_file(&path);
         let _ = std::fs::remove_file(format!("{}-wal", path.display()));
         let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
+    fn library_sign_out_summary_distinguishes_places_and_waiting_work() {
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(AuthFake::default()),
+        )
+        .unwrap();
+        let mut files = Files::new();
+        let device_item = keep_into(&core, "device.txt", b"device only", &mut files);
+        let own_item = keep_into(&core, "own.txt", b"own storage", &mut files);
+        let synced_item = keep_into(&core, "synced.txt", b"dutiva sync", &mut files);
+        core.borrow()
+            .db()
+            .conn
+            .execute(
+                "UPDATE shelf_items SET place = 'own' WHERE id = ?1",
+                [&own_item.id],
+            )
+            .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        core.library_register_device("Ada’s hosted laptop").unwrap();
+        core.shelf_set_place(&synced_item.id, "synced").unwrap();
+        core.borrow()
+            .db()
+            .conn
+            .execute(
+                "INSERT INTO shelf_hosted_uploads \
+                 (item_id, operation_id, expected_chunks, total_sealed_bytes) \
+                 VALUES (?1, '00000000-0000-4000-8000-000000000001', 0, 0)",
+                [&synced_item.id],
+            )
+            .unwrap();
+
+        let summary = core.library_sign_out_summary().unwrap();
+        assert_eq!(summary.device_items, 1);
+        assert_eq!(summary.own_items, 1);
+        assert_eq!(summary.synced_items, 1);
+        assert_eq!(summary.waiting_work, 2);
+        assert_eq!(device_item.place, "device");
+    }
+
+    #[test]
+    fn library_sign_out_preserves_the_vault_and_registration() {
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            sign_out_calls: calls.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let device = core.library_register_device("Ada’s hosted laptop").unwrap();
+        let mut files = Files::new();
+        let item = keep_into(&core, "keep.txt", b"still here", &mut files);
+
+        core.library_sign_out().unwrap();
+
+        assert_eq!(core.signed_in_email().unwrap(), None);
+        assert_eq!(
+            core.library_device_registration().unwrap().unwrap().id,
+            device
+        );
+        assert_eq!(
+            core.shelf_item(&item.id).unwrap().unwrap().file_name,
+            "keep.txt"
+        );
+        assert_eq!(lock(&calls).as_slice(), &["access"]);
+        // Signing out again is already the terminal state, not a failure.
+        core.library_sign_out().unwrap();
+        assert_eq!(lock(&calls).len(), 1);
+        // Preserving the owner marker still fails closed for another account:
+        // safe sign-out must never become a way to overwrite a library that
+        // may hold the only copy.
+        assert!(matches!(
+            core.verify_code("other@maple.ca", "123456").unwrap_err(),
+            CoreError::Rejected(ref refusal) if refusal == "different_account"
+        ));
+    }
+
+    #[test]
+    fn library_sign_out_renews_an_expired_access_token_before_revocation() {
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            sign_out_calls: calls.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let mut session = crate::api::load_session(&core.borrow().db())
+            .unwrap()
+            .unwrap();
+        session.expires_at = OffsetDateTime::now_utc().unix_timestamp() - 1;
+        crate::api::save_test_session(&core.borrow().db(), &session).unwrap();
+
+        core.library_sign_out().unwrap();
+
+        assert_eq!(lock(&calls).as_slice(), &["renewed"]);
+        assert_eq!(core.signed_in_email().unwrap(), None);
+    }
+
+    #[test]
+    fn library_sign_out_renews_when_the_access_token_is_refused() {
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            sign_out_calls: calls.clone(),
+            sign_out_refusals: std::sync::Arc::new(Mutex::new(1)),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+
+        core.library_sign_out().unwrap();
+
+        assert_eq!(lock(&calls).as_slice(), &["access", "renewed"]);
+        assert_eq!(core.signed_in_email().unwrap(), None);
+    }
+
+    #[test]
+    fn library_sign_out_keeps_the_session_when_a_fresh_token_is_still_refused() {
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            sign_out_calls: calls.clone(),
+            sign_out_refusals: std::sync::Arc::new(Mutex::new(2)),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+
+        assert!(matches!(
+            core.library_sign_out().unwrap_err(),
+            CoreError::Server(ref err) if err == "sign_out_refused"
+        ));
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("ada@maple.ca")
+        );
+        assert_eq!(lock(&calls).as_slice(), &["access", "renewed"]);
+    }
+
+    #[test]
+    fn library_sign_out_accepts_an_already_revoked_refresh_token() {
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            sign_out_calls: calls.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let mut session = crate::api::load_session(&core.borrow().db())
+            .unwrap()
+            .unwrap();
+        session.expires_at = OffsetDateTime::now_utc().unix_timestamp() - 1;
+        session.refresh_token = "stale".into();
+        crate::api::save_test_session(&core.borrow().db(), &session).unwrap();
+
+        core.library_sign_out().unwrap();
+
+        assert!(lock(&calls).is_empty());
+        assert_eq!(core.signed_in_email().unwrap(), None);
+    }
+
+    #[test]
+    fn library_sign_out_keeps_the_session_when_revocation_is_uncertain() {
+        let failures = std::sync::Arc::new(Mutex::new(1usize));
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            sign_out_calls: calls.clone(),
+            sign_out_failures: failures,
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+
+        assert!(matches!(
+            core.library_sign_out().unwrap_err(),
+            CoreError::Offline
+        ));
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("ada@maple.ca")
+        );
+
+        core.library_sign_out().unwrap();
+        assert_eq!(core.signed_in_email().unwrap(), None);
+        assert_eq!(lock(&calls).len(), 2);
     }
 
     #[test]

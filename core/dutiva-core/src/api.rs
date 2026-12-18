@@ -364,6 +364,45 @@ impl Core {
         self.db().wipe()
     }
 
+    /// Ends only the auth session, preserving the vault. The server logout
+    /// is idempotent; when its effect is uncertain the local session stays so
+    /// the person can retry rather than abandoning a possibly live refresh
+    /// token. An already absent server session is the same terminal state.
+    ///
+    /// # Errors
+    /// `Offline`/server failures before local removal, or a store failure.
+    pub(crate) fn end_session_preserving_data(&self) -> Result<()> {
+        let Some(session) = load_session(&self.db())? else {
+            return Ok(());
+        };
+        let session =
+            if session.expires_at - REFRESH_MARGIN_S > OffsetDateTime::now_utc().unix_timestamp() {
+                session
+            } else {
+                match self.renew(&session) {
+                    Ok(next) => next,
+                    Err(CoreError::SignedOut) => return save_session(&self.db(), None),
+                    Err(err) => return Err(err),
+                }
+            };
+        match self.remote.sign_out(&session.access_token) {
+            Ok(()) => save_session(&self.db(), None),
+            Err(CoreError::SignedOut) => match self.renew(&session) {
+                Ok(next) => match self.remote.sign_out(&next.access_token) {
+                    Ok(()) => save_session(&self.db(), None),
+                    // A fresh access token must be accepted. If it is not,
+                    // the refresh token may still be live; keep the local
+                    // session rather than declaring revocation uncertainly.
+                    Err(CoreError::SignedOut) => Err(CoreError::Server("sign_out_refused".into())),
+                    Err(err) => Err(err),
+                },
+                Err(CoreError::SignedOut) => save_session(&self.db(), None),
+                Err(err) => Err(err),
+            },
+            Err(err) => Err(err),
+        }
+    }
+
     pub(crate) fn sending_now(&self) -> Option<String> {
         self.sending
             .lock()

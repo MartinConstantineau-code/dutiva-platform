@@ -197,6 +197,18 @@ pub trait Remote: Send + Sync {
     /// See the trait's error contract.
     fn refresh(&self, refresh_token: &str) -> Result<Session>;
 
+    /// Ends the current auth session server-side. Repeating it is safe: an
+    /// already absent session is `SignedOut`, which the caller treats as the
+    /// same terminal state before removing its local copy.
+    ///
+    /// # Errors
+    /// See the trait's error contract. Backends without this primitive answer
+    /// `Offline` rather than pretending revocation happened.
+    fn sign_out(&self, access_token: &str) -> Result<()> {
+        let _ = access_token;
+        Err(crate::CoreError::Offline)
+    }
+
     /// Registers Library's stable device id under ciphertext the client
     /// durably generated before the first send. Replaying the same pair is
     /// exact; the pair is opaque here and the server never sees its label.

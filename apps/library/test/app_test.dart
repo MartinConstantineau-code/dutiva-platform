@@ -540,15 +540,91 @@ void main() {
     expect(find.text('Ada’s tablet'), findsOneWidget);
   });
 
+  testWidgets('hosted sign-out keeps this device’s library and ends the sign-in', (tester) async {
+    final p = await pumpApp(tester, hosted: true, files: [('keep.txt', text('keep'))]);
+    await activateHostedThroughUi(tester);
+
+    expect(find.text('Sign out'), findsOneWidget);
+    await tap(tester, 'hosted-sign-out');
+    expect(find.text(LibraryCommon.hostedSignOutTitle.en), findsOneWidget);
+    expect(find.textContaining('1 item on this device only'), findsOneWidget);
+    expect(find.textContaining('0 sync or cleanup steps are waiting'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.workspace.hostedEmail, isNull);
+    expect(p.workspace.hostedActive, isFalse);
+    expect(p.core.signOutCalls, ['ada@maple.ca']);
+    expect(p.core.deviceLabel, 'Ada’s laptop');
+    expect(p.workspace.items.map((item) => item.fileName), contains('keep.txt'));
+    expect(find.byKey(const ValueKey('hosted-email')), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedSignOutDone.en), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('hosted sign-out cancellation keeps the session', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    await activateHostedThroughUi(tester);
+
+    await tap(tester, 'hosted-sign-out');
+    await tester.tap(find.text(LibraryCommon.cancel.en));
+    await tester.pumpAndSettle();
+
+    expect(p.workspace.hostedEmail, 'ada@maple.ca');
+    expect(p.core.signOutCalls, isEmpty);
+    expect(find.byKey(const ValueKey('hosted-active')), findsOneWidget);
+  });
+
+  testWidgets('uncertain hosted sign-out stays retryable', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    await activateHostedThroughUi(tester);
+    p.core.signOutFailures = 1;
+
+    await tap(tester, 'hosted-sign-out');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(find.text(LibraryCommon.offline.en), findsOneWidget);
+    expect(p.workspace.hostedEmail, 'ada@maple.ca');
+    expect(p.core.signOutCalls, ['ada@maple.ca']);
+
+    await tap(tester, 'hosted-sign-out');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.workspace.hostedEmail, isNull);
+    expect(p.core.signOutCalls, ['ada@maple.ca', 'ada@maple.ca']);
+    expect(find.byKey(const ValueKey('hosted-email')), findsOneWidget);
+  });
+
+  testWidgets('hosted sign-out confirmation is bilingual', (tester) async {
+    await pumpApp(tester, hosted: true, french: true, files: [('garde.txt', text('garde'))]);
+    await activateHostedThroughUi(tester, french: true);
+
+    await tap(tester, 'hosted-sign-out');
+    expect(find.text(LibraryCommon.hostedSignOutTitle.fr), findsOneWidget);
+    expect(find.textContaining('1 élément seulement sur cet appareil'), findsOneWidget);
+    await tester.tap(find.text(LibraryCommon.cancel.fr));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('hosted activation explains an incompatible device key', (tester) async {
     final p = await pumpApp(tester, hosted: true);
     p.core.registrationRefusal = 'incompatible_devices';
     await activateHostedThroughUi(tester);
 
     expect(find.byKey(const ValueKey('hosted-pending')), findsOneWidget);
+    expect(find.text('Sign out'), findsOneWidget);
     expect(find.text(LibraryRules.codes['incompatible_devices']!.en), findsOneWidget);
     expect(p.core.deviceRegistered, isFalse);
     expect(p.workspace.hostedActive, isFalse);
+
+    await tap(tester, 'hosted-sign-out');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+    expect(p.workspace.hostedEmail, isNull);
+    expect(find.byKey(const ValueKey('hosted-email')), findsOneWidget);
   });
 
   testWidgets('hosted sign-in explains a bad email and a bad code', (tester) async {

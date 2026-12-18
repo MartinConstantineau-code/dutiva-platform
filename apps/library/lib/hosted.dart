@@ -98,6 +98,39 @@ class _HostedScreenState extends State<HostedScreen> {
     if (mounted) Feel.commit();
   });
 
+  String _items(BuildContext context, int count) => switch (count) {
+    0 => context.t(LibraryCommon.itemCountNone),
+    1 => context.tf(LibraryCommon.itemOne, {'n': '1'}),
+    _ => context.tf(LibraryCommon.itemMany, {'n': '$count'}),
+  };
+
+  Future<void> _signOut() => _run(() async {
+    final summary = await widget.workspace.hostedSignOutSummary();
+    if (!mounted) return;
+    final yes = await confirm(
+      context,
+      title: context.t(LibraryCommon.hostedSignOutTitle),
+      body: context.tf(LibraryCommon.hostedSignOutBody, {
+        'device': _items(context, summary.deviceItems),
+        'own': _items(context, summary.ownItems),
+        'synced': _items(context, summary.syncedItems),
+        'waiting': '${summary.waitingWork}',
+      }),
+      yes: context.t(LibraryCommon.hostedSignOut),
+    );
+    if (!yes) return;
+    await widget.workspace.hostedSignOut();
+    if (mounted) {
+      setState(() {
+        _devicesFor = null;
+        _devices = null;
+        _sent = false;
+        _code.clear();
+      });
+      say(context, context.t(LibraryCommon.hostedSignOutDone));
+    }
+  });
+
   Future<void> _sync() => _run(() async {
     final pass = await widget.workspace.hostedSyncNow();
     if (mounted) {
@@ -203,6 +236,12 @@ class _HostedScreenState extends State<HostedScreen> {
               icon: const Icon(LucideIcons.refreshCw),
               label: Text(context.t(LibraryCommon.ownSyncNow)),
             ),
+            const SizedBox(height: Space.sm),
+            TextButton(
+              key: const ValueKey('hosted-sign-out'),
+              onPressed: _busy ? null : _signOut,
+              child: Text(context.t(LibraryCommon.hostedSignOut)),
+            ),
             const SizedBox(height: Space.xl),
             Text(
               context.t(LibraryCommon.hostedDevicesTitle),
@@ -233,6 +272,12 @@ class _HostedScreenState extends State<HostedScreen> {
               key: const ValueKey('finish-hosted'),
               onPressed: _busy ? null : _finish,
               child: Text(context.t(LibraryCommon.finishHostedSetup)),
+            ),
+            const SizedBox(height: Space.sm),
+            TextButton(
+              key: const ValueKey('hosted-sign-out'),
+              onPressed: _busy ? null : _signOut,
+              child: Text(context.t(LibraryCommon.hostedSignOut)),
             ),
           ] else if (!_sent) ...[
             TextField(

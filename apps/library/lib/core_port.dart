@@ -20,6 +20,7 @@ export 'package:dutiva_bridge/library.dart'
         LibraryDeviceRegistration,
         LibraryMetadataSync,
         LibraryHostedUpload,
+        LibrarySignOutSummary,
         Failure,
         FailureKind,
         OwnSite,
@@ -144,6 +145,8 @@ abstract interface class CorePort {
   Future<String> libraryRegisterDevice(String label);
   Future<LibraryDeviceRegistration?> libraryDeviceRegistration();
   Future<List<LibraryDevice>> libraryDevices();
+  Future<LibrarySignOutSummary> librarySignOutSummary();
+  Future<void> librarySignOut();
 
   // Dutiva-hosted metadata/object transfer. The core prepares and certifies
   // every server step; the app only reads and writes the sealed chunk files
@@ -372,6 +375,12 @@ class BridgeCore implements CorePort {
 
   @override
   Future<List<LibraryDevice>> libraryDevices() => _core.libraryDevices();
+
+  @override
+  Future<LibrarySignOutSummary> librarySignOutSummary() => _core.librarySignOutSummary();
+
+  @override
+  Future<void> librarySignOut() => _core.librarySignOut();
 
   @override
   Future<LibraryMetadataSync> librarySyncMetadata() => _core.librarySyncMetadata();

@@ -191,6 +191,22 @@ pub struct LibraryDeviceRegistration {
     pub registered: bool,
 }
 
+/// What a safe Library sign-out confirmation must distinguish. Counts cover
+/// items in the vault, including Recently deleted until its purge; waiting
+/// work is the number of distinct hosted sync, upload, rewrite or object
+/// cleanup units still owed. Nothing here causes deletion.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct LibrarySignOutSummary {
+    /// Items kept only on this device.
+    pub device_items: u32,
+    /// Items kept through the person's own storage.
+    pub own_items: u32,
+    /// Items chosen for Dutiva-hosted encrypted sync.
+    pub synced_items: u32,
+    /// Distinct hosted sync/upload/rewrite/cleanup units still owed.
+    pub waiting_work: u32,
+}
+
 /// What one hosted collection/item metadata-sync pass did. Server revisions,
 /// not device clocks, decide the order these counts describe.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

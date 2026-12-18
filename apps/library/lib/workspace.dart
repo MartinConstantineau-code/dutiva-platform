@@ -888,6 +888,17 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   /// opened locally from ciphertext; the server never sees them clear.
   Future<List<LibraryDevice>> hostedDevices() => core.libraryDevices();
 
+  /// Counts what safe sign-out confirmation must distinguish. The core owns
+  /// the local truth; nothing in the confirmation decides deletion.
+  Future<LibrarySignOutSummary> hostedSignOutSummary() => core.librarySignOutSummary();
+
+  /// Ends only this hosted sign-in. The encrypted library, its device
+  /// registration and any owed sync work stay on this device.
+  Future<void> hostedSignOut() async {
+    await core.librarySignOut();
+    await _readHosted();
+  }
+
   /// Starts the emailed sign-in code for Library's own account.
   Future<void> requestHostedCode(String email) => core.requestCode(email);
 

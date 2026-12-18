@@ -162,8 +162,17 @@ It starts empty; no app ships a demo in any build.
   still-waiting message. When active, the screen reads the account's device
   inventory through the core and shows each locally decrypted label, marking
   this device and any revoked device; manual Sync now also refreshes that list.
-  The labels remain ciphertext on the server. Device rename/revocation actions,
-  safe sign-out and the hosted recovery-envelope second-device flow remain open.
+  The labels remain ciphertext on the server. Whenever the vault is signed
+  in, active or still waiting for device setup, its Sign out action first asks
+  with the core's local counts: items only on this device, items in the person's
+  own storage, items chosen for encrypted Dutiva sync, and how many sync or
+  cleanup steps are waiting. Confirming revokes only the current auth session
+  server-side and then removes that session from the encrypted vault. The
+  library, device registration and owed sync work stay on the device; an
+  uncertain revocation keeps the session so the person can retry, and an
+  already absent session is already the terminal state. Device
+  rename/revocation actions and the hosted recovery-envelope second-device flow
+  remain open.
 
   The byte-carrier plumbing is explicit: `Workspace.hostedSync` commits hosted
   object transfer before the core's serialized collection/item metadata pass,

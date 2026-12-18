@@ -567,6 +567,29 @@ impl Remote for Supabase {
         }
     }
 
+    fn sign_out(&self, access_token: &str) -> Result<()> {
+        // GoTrue's documented logout endpoint is bodyless; `scope=local`
+        // ends this session without signing out the person's other devices.
+        let resp = self
+            .agent
+            .send(
+                Request::new(
+                    Method::Post,
+                    format!("{}/auth/v1/logout?scope=local", self.base),
+                )
+                .header("apikey", &self.anon_key)
+                .header("Authorization", format!("Bearer {access_token}")),
+            )
+            .map_err(|()| CoreError::Offline)?;
+        let status = resp.status;
+        resp.discard();
+        match status {
+            204 => Ok(()),
+            401 | 403 => Err(CoreError::SignedOut),
+            s => Err(CoreError::Server(format!("http_{s}"))),
+        }
+    }
+
     #[cfg(feature = "shelf")]
     fn library_register_device(
         &self,
@@ -4019,6 +4042,28 @@ mod tests {
     }
 
     #[cfg(feature = "shelf")]
+    fn library_live_sign_out_preserves_data(
+        core: &crate::shelf::LibraryCore,
+        session: &crate::remote::Session,
+        device: &str,
+        api: &str,
+        anon: &str,
+    ) {
+        core.library_sign_out().unwrap();
+        assert_eq!(core.signed_in_email().unwrap(), None);
+        assert!(
+            core.library_device_registration()
+                .unwrap()
+                .is_some_and(|registration| registration.id == device)
+        );
+        let remote = Supabase::library(api, anon);
+        assert!(matches!(
+            remote.refresh(&session.refresh_token),
+            Err(CoreError::SignedOut)
+        ));
+    }
+
+    #[cfg(feature = "shelf")]
     #[test]
     #[ignore = "needs Library's disposable local Supabase stack; run tool evidence script"]
     fn library_hosted_sign_in_code_against_local_supabase() {
@@ -4129,6 +4174,11 @@ mod tests {
         assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
         assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
         assert_eq!(second.shelf_collections().unwrap().len(), 0);
+
+        // Safe sign-out ends only the auth session. The encrypted vault and
+        // durable device registration remain local, while GoTrue must refuse
+        // the copied refresh token afterward.
+        library_live_sign_out_preserves_data(&second, &session, &second_device, &api, &anon);
 
         drop(second);
         drop(core);
