@@ -616,6 +616,53 @@ void main() {
     expect(core.hostedDownloaded['a.chunk'], bytes);
   });
 
+  test('a missing hosted sealed chunk is repaired before the item opens', () async {
+    final core = FakeCore();
+    final files = MemoryFiles();
+    final w = Workspace(core, files, FakeOut());
+    final plain = Uint8List.fromList(text('hosted repair'));
+    await w.add([XFile.fromData(plain, name: 'a.txt', path: 'a.txt')]);
+    await w.refresh();
+    final item = w.items.single;
+    final piece = (await core.pieces(item.id)).single;
+    final sealed = files.files[piece.file]!;
+    core.hostedObjects[piece.file] = sealed;
+    files.files.remove(piece.file);
+    await core.setPlace(item.id, 'synced');
+    await w.refresh();
+
+    expect(await w.whole(w.items.single), plain);
+    expect(files.files[piece.file], sealed);
+    expect(core.hostedDownloaded[piece.file], sealed);
+  });
+
+  test(
+    'taking a hosted item back downloads every missing piece before the place changes',
+    () async {
+      final core = FakeCore();
+      final files = MemoryFiles();
+      final w = Workspace(core, files, FakeOut());
+      final plain = Uint8List(40);
+      await w.add([XFile.fromData(plain, name: 'a.bin', path: 'a.bin')]);
+      await w.refresh();
+      final item = w.items.single;
+      final pieces = await core.pieces(item.id);
+      expect(pieces.length, greaterThan(1));
+      for (final piece in pieces) {
+        core.hostedObjects[piece.file] = files.files[piece.file]!;
+      }
+      files.files.clear();
+      await core.setPlace(item.id, 'synced');
+      await w.refresh();
+
+      final moved = await w.setPlace(w.items.single, 'device');
+
+      expect(moved.place, 'device');
+      expect(files.files.keys, unorderedEquals(pieces.map((p) => p.file)));
+      expect(core.hostedDownloaded.keys, unorderedEquals(pieces.map((p) => p.file)));
+    },
+  );
+
   group('your own storage (ADR-0028, decision 14)', () {
     /// The pushed screen's own list: its `Scaffold`'s outermost
     /// `Scrollable` — each `TextField` has an inner one too, unmounted

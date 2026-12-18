@@ -407,8 +407,18 @@ class Workspace extends ChangeNotifier implements AssistantHost {
         return _fetchPiece(item, p, i, mustCache: false);
       }
     }
-    final sealed = await files.read(p.file, p.offset.toInt(), p.length);
-    return core.openPiece(item.id, i, sealed);
+    try {
+      final sealed = await files.read(p.file, p.offset.toInt(), p.length);
+      return await core.openPiece(item.id, i, sealed);
+    } on Object {
+      if (item.place != 'synced') rethrow;
+      // A missing or damaged hosted chunk is repaired from the server's
+      // ciphertext. The core signs, authenticates and confirms the bytes
+      // actually written before they are opened here.
+      await hostedChunkDownload(item.id, p.file);
+      final sealed = await files.read(p.file, p.offset.toInt(), p.length);
+      return core.openPiece(item.id, i, sealed);
+    }
   }
 
   /// Fetches one remote piece, validates it before it is trusted, and
@@ -454,7 +464,15 @@ class Workspace extends ChangeNotifier implements AssistantHost {
         // Missing or corrupt: the server copy is the one to trust after
         // the core proves it.
       }
-      if (!here) await _fetchPiece(item, p, i, mustCache: true);
+      if (!here) {
+        if (item.place == 'synced') {
+          await hostedChunkDownload(item.id, p.file);
+          final sealed = await files.read(p.file, p.offset.toInt(), p.length);
+          await core.openPiece(item.id, i, sealed);
+        } else {
+          await _fetchPiece(item, p, i, mustCache: true);
+        }
+      }
     }
   }
 
@@ -807,11 +825,11 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     return Future<void>.value();
   }
 
-  /// Where an item is kept: `device` or `own`. Moving to `own` queues
-  /// its chunks for the server; taking it back first brings every piece
-  /// home, then tells the server to forget it — both on the next pass.
+  /// Where an item is kept. Moving to `own` queues its chunks for the
+  /// person's server; taking any remote item back first brings every piece
+  /// home. For `own`, telling the server to forget is the next pass's write.
   Future<ShelfItem> setPlace(ShelfItem item, String place) async {
-    if (place == 'device' && item.place == 'own') await _download(item);
+    if (place == 'device' && item.place != 'device') await _download(item);
     final done = await core.setPlace(item.id, place);
     unawaited(_ownQuiet());
     await refresh();
