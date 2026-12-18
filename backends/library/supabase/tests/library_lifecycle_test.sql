@@ -11,6 +11,10 @@
 \ir ../migrations/20261217060000_library_erasure_reprovision.sql
 \ir ../migrations/20261217070000_library_lifecycle.sql
 \ir ../migrations/20261217080000_library_recovery_key.sql
+\ir ../migrations/20261217090000_library_sweep_schedule.sql
+\ir ../migrations/20261217100000_library_recompaction.sql
+\ir ../migrations/20261217110000_library_item_chunk_generations.sql
+\ir ../migrations/20261217120000_library_committed_upload_lifecycle.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -332,6 +336,130 @@ select pg_temp.eq((select has_more from public.shelf_object_deletion_users(
 )), false,
   'deletion-user paging truthfully marks completion');
 
+-- Reproduced defect: object bytes from a committed upload whose item metadata
+-- was never admitted used to remain forever. Because sync admission also
+-- accepted an expired committed manifest indefinitely, there was no point at
+-- which the backend could safely classify that upload as orphaned.
+insert into public.shelf_chunks(user_id, chunk_id, object_key, sealed_bytes) values
+  ('00000000-0000-0000-0000-000000000003', repeat('7', 64),
+   pg_temp.key_for('00000000-0000-0000-0000-000000000003', repeat('7', 64)), 100);
+insert into public.shelf_manifests(
+  user_id, manifest_id, item_id, shelf_format, operation_id, expected_chunks,
+  total_sealed_bytes, state, created_at, expires_at, committed_at
+) values (
+  '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000321',
+  '00000000-0000-0000-0000-000000000123', 2, '00000000-0000-0000-0000-000000000223',
+  1, 100, 'committed', now() - interval '2 hours', now() - interval '1 minute',
+  now() - interval '90 minutes'
+);
+insert into public.shelf_manifest_chunks(user_id, manifest_id, chunk_id, sealed_bytes) values
+  ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000321', repeat('7', 64), 100);
+select public.shelf_prepare_lifecycle(10, 10) as lifecycle_committed_orphan \gset
+select pg_temp.eq((:'lifecycle_committed_orphan')::jsonb ->> 'committedUploads', '1',
+  'lifecycle counts the expired committed upload separately');
+select pg_temp.eq((:'lifecycle_committed_orphan')::jsonb ->> 'queuedChunks', '1',
+  'lifecycle queues a committed upload object whose item was never admitted');
+select pg_temp.eq((select count(*) from public.shelf_object_deletions
+  where user_id = '00000000-0000-0000-0000-000000000003'
+    and chunk_id = repeat('7', 64)), 1::bigint,
+  'committed orphan object deletion is durable');
+select pg_temp.eq((select orphan_cleaned_at is not null from public.shelf_manifests
+  where user_id = '00000000-0000-0000-0000-000000000003'
+    and manifest_id = '00000000-0000-0000-0000-000000000321'), true,
+  'committed orphan preparation is recorded before object deletion finishes');
+select pg_temp.eq(public.shelf_prepare_committed_upload(
+  '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000321'
+), 0, 'committed orphan preparation is exactly retryable');
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_apply_sync_write(
+    '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000323',
+    'item', '00000000-0000-0000-0000-000000000123', 'upsert', null,
+    encode(decode(repeat('61', 40), 'hex'), 'base64'),
+    '00000000-0000-0000-0000-000000000321', repeat('23', 32)
+  )
+$q$, 'upload_incomplete'), 'refused', 'expired committed upload cannot be admitted after its object lifetime');
+
+-- Mutually referencing expired committed uploads cannot either delete a chunk
+-- still needed by the other or protect it forever. The first prepared upload
+-- yields to the unprepared one; the last one performs the shared cleanup.
+insert into public.shelf_chunks(user_id, chunk_id, object_key, sealed_bytes) values
+  ('00000000-0000-0000-0000-000000000003', repeat('8', 64),
+   pg_temp.key_for('00000000-0000-0000-0000-000000000003', repeat('8', 64)), 100);
+insert into public.shelf_manifests(
+  user_id, manifest_id, item_id, shelf_format, operation_id, expected_chunks,
+  total_sealed_bytes, state, created_at, expires_at, committed_at
+) values
+  ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000331',
+   '00000000-0000-0000-0000-000000000131', 2, '00000000-0000-0000-0000-000000000231',
+   1, 100, 'committed', now() - interval '2 hours', now() - interval '1 minute', now() - interval '90 minutes'),
+  ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000332',
+   '00000000-0000-0000-0000-000000000132', 2, '00000000-0000-0000-0000-000000000232',
+   1, 100, 'committed', now() - interval '2 hours', now() - interval '1 minute', now() - interval '90 minutes');
+insert into public.shelf_manifest_chunks(user_id, manifest_id, chunk_id, sealed_bytes) values
+  ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000331', repeat('8', 64), 100),
+  ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000332', repeat('8', 64), 100);
+select pg_temp.eq(public.shelf_prepare_committed_upload(
+  '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000331'
+), 0, 'first shared committed orphan yields to the unprepared upload');
+select pg_temp.eq((select count(*) from public.shelf_object_deletions
+  where user_id = '00000000-0000-0000-0000-000000000003'
+    and chunk_id = repeat('8', 64)), 0::bigint,
+  'first shared committed orphan does not delete the still-protected chunk');
+select pg_temp.eq(public.shelf_prepare_committed_upload(
+  '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000332'
+), 1, 'last shared committed orphan queues the shared object');
+select pg_temp.eq((select count(*) from public.shelf_object_deletions
+  where user_id = '00000000-0000-0000-0000-000000000003'
+    and chunk_id = repeat('8', 64)), 1::bigint,
+  'shared committed orphan cleanup produces one object-deletion row');
+
+-- Expiry does not retroactively make an already admitted item orphaned. A
+-- manifest admitted before expiry remains item content; lifecycle preparation
+-- must leave both its object and its cleanup marker alone.
+insert into public.shelf_chunks(user_id, chunk_id, object_key, sealed_bytes) values
+  ('00000000-0000-0000-0000-000000000003', repeat('6', 64),
+   pg_temp.key_for('00000000-0000-0000-0000-000000000003', repeat('6', 64)), 100);
+insert into public.shelf_manifests(
+  user_id, manifest_id, item_id, shelf_format, operation_id, expected_chunks,
+  total_sealed_bytes, state, created_at, expires_at, committed_at
+) values (
+  '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000333',
+  '00000000-0000-0000-0000-000000000133', 2, '00000000-0000-0000-0000-000000000233',
+  1, 100, 'committed', now() - interval '1 hour', now() + interval '10 minutes',
+  now() - interval '50 minutes'
+);
+insert into public.shelf_manifest_chunks(user_id, manifest_id, chunk_id, sealed_bytes) values
+  ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000333', repeat('6', 64), 100);
+select pg_temp.eq((
+  select public.shelf_apply_sync_write(
+    '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000343',
+    'item', '00000000-0000-0000-0000-000000000133', 'upsert', null,
+    encode(decode(repeat('62', 40), 'hex'), 'base64'),
+    '00000000-0000-0000-0000-000000000333', repeat('24', 32)
+  ) ->> 'outcome'
+), 'applied', 'unexpired committed upload remains admissible');
+select pg_temp.eq((select item_admitted_at is not null from public.shelf_manifests
+  where user_id = '00000000-0000-0000-0000-000000000003'
+    and manifest_id = '00000000-0000-0000-0000-000000000333'), true,
+  'applied item admission marks its exact committed manifest');
+update public.shelf_manifests
+set created_at = now() - interval '2 hours',
+  expires_at = now() - interval '1 minute',
+  committed_at = now() - interval '90 minutes'
+where user_id = '00000000-0000-0000-0000-000000000003'
+  and manifest_id = '00000000-0000-0000-0000-000000000333';
+select pg_temp.eq(public.shelf_prepare_committed_upload(
+  '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000333'
+), 0, 'admitted item upload is not treated as an orphan after expiry');
+select pg_temp.eq((select orphan_cleaned_at is null from public.shelf_manifests
+  where user_id = '00000000-0000-0000-0000-000000000003'
+    and manifest_id = '00000000-0000-0000-0000-000000000333'), true,
+  'admitted item upload receives no orphan-cleanup marker');
+select pg_temp.eq((select count(*) from public.shelf_object_deletions
+  where user_id = '00000000-0000-0000-0000-000000000003'
+    and chunk_id = repeat('6', 64)), 0::bigint,
+  'admitted item object is not queued as committed-orphan cleanup');
+
 -- Move the disposable clock boundary forward, then confirm object deletion
 -- through the durable outbox. This removes both rows with ledger entries and
 -- never-ledgered orphan rows.
@@ -341,28 +469,29 @@ select pg_temp.eq((select count(*) from public.shelf_claim_object_deletions(
   '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000901', 64, 300
 )), 1::bigint, 'first user deletion lease claims its object');
 select public.shelf_finish_object_deletion(
-  '00000000-0000-0000-0000-000000000001', chunk_id, '00000000-0000-0000-0000-000000000901'
+  '00000000-0000-0000-0000-000000000001', chunk_id, object_key, '00000000-0000-0000-0000-000000000901'
 ) from public.shelf_object_deletions where user_id = '00000000-0000-0000-0000-000000000001';
 select pg_temp.eq((select count(*) from public.shelf_claim_object_deletions(
   '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000902', 64, 300
 )), 2::bigint, 'second user deletion lease claims its objects');
 select public.shelf_finish_object_deletion(
-  '00000000-0000-0000-0000-000000000002', chunk_id, '00000000-0000-0000-0000-000000000902'
+  '00000000-0000-0000-0000-000000000002', chunk_id, object_key, '00000000-0000-0000-0000-000000000902'
 ) from public.shelf_object_deletions where user_id = '00000000-0000-0000-0000-000000000002';
 select pg_temp.eq((select count(*) from public.shelf_claim_object_deletions(
   '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000903', 64, 300
-)), 3::bigint, 'third user deletion lease claims every queued object');
+)), 5::bigint, 'third user deletion lease claims every queued object');
 select public.shelf_finish_object_deletion(
-  '00000000-0000-0000-0000-000000000003', chunk_id, '00000000-0000-0000-0000-000000000903'
+  '00000000-0000-0000-0000-000000000003', chunk_id, object_key, '00000000-0000-0000-0000-000000000903'
 ) from public.shelf_object_deletions where user_id = '00000000-0000-0000-0000-000000000003';
 select pg_temp.eq((select count(*) from public.shelf_object_deletions), 0::bigint,
   'confirmed lifecycle deletion empties the durable outbox');
 select pg_temp.eq((select count(*) from public.shelf_chunks where chunk_id in (
-  repeat('a', 64), repeat('b', 64), repeat('e', 64), repeat('f', 64), repeat('9', 64)
+  repeat('a', 64), repeat('b', 64), repeat('e', 64), repeat('f', 64), repeat('9', 64),
+  repeat('7', 64), repeat('8', 64)
 )), 0::bigint, 'confirmed lifecycle deletion hard-removes unreferenced ledger rows');
 select pg_temp.eq((select count(*) from public.shelf_chunks where chunk_id in (
-  repeat('c', 64), repeat('d', 64)
-)), 2::bigint, 'referenced and not-yet-due chunks remain in the ledger');
+  repeat('c', 64), repeat('d', 64), repeat('6', 64)
+)), 3::bigint, 'referenced and not-yet-due chunks remain in the ledger');
 
 set role authenticated;
 select pg_temp.as_user('00000000-0000-0000-0000-000000000001');
@@ -372,6 +501,11 @@ $q$, '42501'), 'refused', 'member cannot execute lifecycle preparation directly'
 select pg_temp.eq(pg_temp.refused($q$
   select * from public.shelf_object_deletion_users(null, 1)
 $q$, '42501'), 'refused', 'member cannot enumerate object-deletion users directly');
+select pg_temp.eq(pg_temp.refused($q$
+  select public.shelf_prepare_committed_upload(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000301'
+  )
+$q$, '42501'), 'refused', 'member cannot execute committed-upload lifecycle preparation directly');
 reset role;
 
 select pg_temp.eq((select count(*)
@@ -379,16 +513,18 @@ select pg_temp.eq((select count(*)
   where n.nspname = 'public'
     and p.proname in (
       'shelf_prepare_expired_upload', 'shelf_prepare_item_retention',
-      'shelf_prepare_lifecycle', 'shelf_object_deletion_users'
+      'shelf_prepare_lifecycle', 'shelf_object_deletion_users',
+      'shelf_prepare_committed_upload'
     )
     and has_function_privilege('service_role', p.oid, 'execute')),
-  4::bigint, 'service can execute exactly the lifecycle RPCs');
+  5::bigint, 'service can execute exactly the lifecycle RPCs');
 select pg_temp.eq((select count(*)
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public'
     and p.proname in (
       'shelf_prepare_expired_upload', 'shelf_prepare_item_retention',
-      'shelf_prepare_lifecycle', 'shelf_object_deletion_users'
+      'shelf_prepare_lifecycle', 'shelf_object_deletion_users',
+      'shelf_prepare_committed_upload'
     )
     and has_function_privilege('authenticated', p.oid, 'execute')),
   0::bigint, 'members cannot execute lifecycle RPCs directly');

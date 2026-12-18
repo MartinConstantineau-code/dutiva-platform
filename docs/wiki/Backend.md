@@ -120,11 +120,19 @@ and accounting length agree. Obsolete canonical duplicates left by an upload
 that raced a rewrite are object-only cleanup, never logical chunk deletion.
 
 `library-sweep` is the local internal lifecycle worker, not a member endpoint.
-It is secret-authenticated, prepares bounded expired-upload and 30-day
-Recently-deleted work, protects chunks still used by items or open uploads,
-refuses to let new upload batches depend on chunks already entering deletion,
-drains leased deletion rows through signed DELETEs, deletes drained cancelled
-rewrite generations, and finishes pending erasure receipts. Migration
+It is secret-authenticated, prepares bounded expired-open-upload, expired
+committed-but-unadmitted-upload and 30-day Recently-deleted work, protects
+chunks still used by items or open/still-useful committed uploads, refuses to
+let new upload batches depend on chunks already entering deletion, drains
+leased deletion rows through signed DELETEs, deletes drained cancelled rewrite
+generations, and finishes pending erasure receipts. Item sync admission treats
+the manifest's existing 24-hour `expires_at` as the end of its admission
+validity; an applied upsert marks the exact manifest `item_admitted_at` in the
+same transaction. An expired committed manifest without that evidence is marked
+`orphan_cleaned_at` only after the per-account admission serialization point,
+then its unreferenced objects enter the durable deletion outbox. This reuses
+the existing upload-session expiry; it does not create a separate retention
+policy. Migration
 `20261217090000_library_sweep_schedule.sql`
 installs a private pg_cron/pg_net caller scheduled every five minutes when the
 extensions are available; it reads only Vault names `library-sweep-url` and

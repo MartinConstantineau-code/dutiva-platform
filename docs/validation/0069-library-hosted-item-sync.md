@@ -100,11 +100,11 @@ to `device` even when that device has not downloaded every chunk, because the
 product rule for coordinated multi-device download-before-removal is not
 established. This implementation does not invent that policy.
 
-A committed upload manifest whose item metadata is never admitted still needs
-a backend lifecycle design for object reclamation. The client now preserves a
+A committed upload manifest whose item metadata is never admitted is reclaimed
+by the backend lifecycle added in [Validation
+0070](0070-library-committed-upload-lifecycle.md). The client preserves a
 tombstone when the person removes such an item and can rotate/re-upload after
-a definitive stale-manifest refusal, but server-side reclamation of
-committed-but-unadmitted objects is not claimed here. Non-destructive item
-conflict resolution UX and same-name collection conflict policy also remain
-unresolved product decisions; this implementation fails closed where silent
-resurrection or overwriting would otherwise be possible.
+a definitive stale-manifest refusal. Non-destructive item conflict resolution
+UX and same-name collection conflict policy remain unresolved product
+decisions; this implementation fails closed where silent resurrection or
+overwriting would otherwise be possible.

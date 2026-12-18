@@ -140,9 +140,12 @@ No skipped test was counted as passed.
   before URL issuance. It does not retroactively describe URLs signed before
   this migration; no production Library deployment exists that could contain
   such URLs.
-- A chunk referenced only by a committed upload whose ciphertext record was
-  never synced has no retention policy here. Choosing that grace period is a
-  product/founder policy decision and was not invented.
+- At this stage a chunk referenced only by a committed upload whose ciphertext
+  record was never synced still had no lifecycle. [Validation
+  0070](0070-library-committed-upload-lifecycle.md) later closes that technical
+  gap by enforcing the manifest's existing expiry and sweeping unreferenced
+  committed-but-unadmitted objects. Whether the product should instead use a
+  distinct founder-approved admission grace period remains unresolved.
 - Erasure Auth-user deletion, erasure-receipt retention/purge, recompaction,
   metadata-byte allowance policy, client Recently-deleted UI and hosted
   second-device key transfer remain open.
