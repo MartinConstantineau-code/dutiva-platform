@@ -8279,10 +8279,10 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     func libraryRegisterDevice(label: String) throws  -> String
     
     /**
-     * Synchronizes collection metadata with the hosted Library backend.
-     * Object/item synchronization is not claimed by this collection slice.
+     * Synchronizes collection and item metadata with the hosted Library backend.
+     * Object bytes for a dirty item must be committed before its item upsert.
      */
-    func librarySyncCollections() throws  -> LibraryCollectionSync
+    func librarySyncMetadata() throws  -> LibraryMetadataSync
     
     /**
      * Starts a sign-in code for the member's email.
@@ -9005,13 +9005,13 @@ open func libraryRegisterDevice(label: String)throws  -> String  {
 }
     
     /**
-     * Synchronizes collection metadata with the hosted Library backend.
-     * Object/item synchronization is not claimed by this collection slice.
+     * Synchronizes collection and item metadata with the hosted Library backend.
+     * Object bytes for a dirty item must be committed before its item upsert.
      */
-open func librarySyncCollections()throws  -> LibraryCollectionSync  {
-    return try  FfiConverterTypeLibraryCollectionSync_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+open func librarySyncMetadata()throws  -> LibraryMetadataSync  {
+    return try  FfiConverterTypeLibraryMetadataSync_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_method_librarycore_library_sync_collections(
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_sync_metadata(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
@@ -43313,88 +43313,6 @@ public func FfiConverterTypeLetter_lower(_ value: Letter) -> RustBuffer {
 
 
 /**
- * What one hosted collection-sync pass did. Server revisions, not device
- * clocks, decide the order these counts describe.
- */
-public struct LibraryCollectionSync: Equatable, Hashable {
-    /**
-     * Remote collection changes applied or reconciled locally.
-     */
-    public var pulled: UInt32
-    /**
-     * Local collection writes admitted by the server.
-     */
-    public var pushed: UInt32
-    /**
-     * Writes first refused because the server had newer state; each was
-     * reconciled by reading that state before any retry.
-     */
-    public var conflicts: UInt32
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * Remote collection changes applied or reconciled locally.
-         */pulled: UInt32, 
-        /**
-         * Local collection writes admitted by the server.
-         */pushed: UInt32, 
-        /**
-         * Writes first refused because the server had newer state; each was
-         * reconciled by reading that state before any retry.
-         */conflicts: UInt32) {
-        self.pulled = pulled
-        self.pushed = pushed
-        self.conflicts = conflicts
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension LibraryCollectionSync: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeLibraryCollectionSync: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LibraryCollectionSync {
-        return
-            try LibraryCollectionSync(
-                pulled: FfiConverterUInt32.read(from: &buf), 
-                pushed: FfiConverterUInt32.read(from: &buf), 
-                conflicts: FfiConverterUInt32.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: LibraryCollectionSync, into buf: inout [UInt8]) {
-        FfiConverterUInt32.write(value.pulled, into: &buf)
-        FfiConverterUInt32.write(value.pushed, into: &buf)
-        FfiConverterUInt32.write(value.conflicts, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeLibraryCollectionSync_lift(_ buf: RustBuffer) throws -> LibraryCollectionSync {
-    return try FfiConverterTypeLibraryCollectionSync.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeLibraryCollectionSync_lower(_ value: LibraryCollectionSync) -> RustBuffer {
-    return FfiConverterTypeLibraryCollectionSync.lower(value)
-}
-
-
-/**
  * A Library hosted sync device, after its ciphertext label opened on this
  * device. The server never receives the label or key in the clear.
  */
@@ -43551,6 +43469,88 @@ public func FfiConverterTypeLibraryHostedUpload_lift(_ buf: RustBuffer) throws -
 #endif
 public func FfiConverterTypeLibraryHostedUpload_lower(_ value: LibraryHostedUpload) -> RustBuffer {
     return FfiConverterTypeLibraryHostedUpload.lower(value)
+}
+
+
+/**
+ * What one hosted collection/item metadata-sync pass did. Server revisions,
+ * not device clocks, decide the order these counts describe.
+ */
+public struct LibraryMetadataSync: Equatable, Hashable {
+    /**
+     * Remote collection/item changes applied or reconciled locally.
+     */
+    public var pulled: UInt32
+    /**
+     * Local collection/item writes admitted by the server.
+     */
+    public var pushed: UInt32
+    /**
+     * Writes first refused because the server had newer state; each was
+     * reconciled by reading that state before any retry.
+     */
+    public var conflicts: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Remote collection/item changes applied or reconciled locally.
+         */pulled: UInt32, 
+        /**
+         * Local collection/item writes admitted by the server.
+         */pushed: UInt32, 
+        /**
+         * Writes first refused because the server had newer state; each was
+         * reconciled by reading that state before any retry.
+         */conflicts: UInt32) {
+        self.pulled = pulled
+        self.pushed = pushed
+        self.conflicts = conflicts
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LibraryMetadataSync: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLibraryMetadataSync: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LibraryMetadataSync {
+        return
+            try LibraryMetadataSync(
+                pulled: FfiConverterUInt32.read(from: &buf), 
+                pushed: FfiConverterUInt32.read(from: &buf), 
+                conflicts: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LibraryMetadataSync, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.pulled, into: &buf)
+        FfiConverterUInt32.write(value.pushed, into: &buf)
+        FfiConverterUInt32.write(value.conflicts, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLibraryMetadataSync_lift(_ buf: RustBuffer) throws -> LibraryMetadataSync {
+    return try FfiConverterTypeLibraryMetadataSync.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLibraryMetadataSync_lower(_ value: LibraryMetadataSync) -> RustBuffer {
+    return FfiConverterTypeLibraryMetadataSync.lower(value)
 }
 
 
@@ -81126,7 +81126,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device() != 58430) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_sync_collections() != 36230) {
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_sync_metadata() != 53878) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_request_code() != 27917) {

@@ -11896,7 +11896,7 @@ pub struct OpsWorkflowRun {
 
 #[cfg(feature = "library")]
 pub use dutiva_core::shelf::{
-    LibraryCollectionSync, LibraryDevice, LibraryHostedUpload, ShelfBox, ShelfChapter,
+    LibraryDevice, LibraryHostedUpload, LibraryMetadataSync, ShelfBox, ShelfChapter,
     ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport,
     ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
@@ -12084,14 +12084,14 @@ pub struct LibraryDevice {
     /// Whether the server has revoked it.
     pub revoked: bool,
 }
-/// What one hosted collection-sync pass did. Server revisions, not device
-/// clocks, decide the order these counts describe.
+/// What one hosted collection/item metadata-sync pass did. Server revisions,
+/// not device clocks, decide the order these counts describe.
 #[cfg(feature = "library")]
 #[uniffi::remote(Record)]
-pub struct LibraryCollectionSync {
-    /// Remote collection changes applied or reconciled locally.
+pub struct LibraryMetadataSync {
+    /// Remote collection/item changes applied or reconciled locally.
     pub pulled: u32,
-    /// Local collection writes admitted by the server.
+    /// Local collection/item writes admitted by the server.
     pub pushed: u32,
     /// Writes first refused because the server had newer state; each was
     /// reconciled by reading that state before any retry.
@@ -19434,10 +19434,10 @@ impl LibraryCore {
         Ok(self.0.library_devices()?)
     }
 
-    /// Synchronizes collection metadata with the hosted Library backend.
-    /// Object/item synchronization is not claimed by this collection slice.
-    pub fn library_sync_collections(&self) -> Result<LibraryCollectionSync> {
-        Ok(self.0.library_sync_collections()?)
+    /// Synchronizes collection and item metadata with the hosted Library backend.
+    /// Object bytes for a dirty item must be committed before its item upsert.
+    pub fn library_sync_metadata(&self) -> Result<LibraryMetadataSync> {
+        Ok(self.0.library_sync_metadata()?)
     }
 
     /// Prepares hosted object manifests and names the sealed chunk files the

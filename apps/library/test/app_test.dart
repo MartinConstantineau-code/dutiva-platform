@@ -5,7 +5,7 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
 import 'package:dutiva_library/app.dart';
 import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure;
-import 'package:dutiva_library/core_port.dart' show LibraryCollectionSync, LibraryHostedUpload;
+import 'package:dutiva_library/core_port.dart' show LibraryMetadataSync, LibraryHostedUpload;
 import 'package:dutiva_library/device_state.dart';
 import 'package:dutiva_library/files.dart';
 import 'package:dutiva_library/ui.dart' show formatBytes, formatClock;
@@ -605,7 +605,7 @@ void main() {
     expect(core.hostedPuts['a.chunk'], bytes);
   });
 
-  test('one hosted pass orders collection metadata before object transfer', () async {
+  test('one hosted pass commits object transfer before metadata sync', () async {
     final core = FakeCore()
       ..hostedCommits = 1
       ..hostedJobs = [
@@ -618,9 +618,9 @@ void main() {
 
     final (metadata, objects) = await w.hostedSync();
 
-    expect(metadata, const LibraryCollectionSync(pulled: 0, pushed: 0, conflicts: 0));
+    expect(metadata, const LibraryMetadataSync(pulled: 0, pushed: 0, conflicts: 0));
     expect(objects, 1);
-    expect(core.hostedCalls, ['collections', 'uploads', 'put:a.chunk', 'commit']);
+    expect(core.hostedCalls, ['uploads', 'put:a.chunk', 'commit', 'metadata']);
   });
 
   test('hosted chunk download writes then confirms the bytes actually stored', () async {

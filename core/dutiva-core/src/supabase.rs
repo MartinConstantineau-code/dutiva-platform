@@ -3895,7 +3895,7 @@ mod tests {
         assert!(!devices[0].revoked);
 
         let collection = core.shelf_save_collection(None, "Live sync shelf").unwrap();
-        let sync = core.library_sync_collections().unwrap();
+        let sync = core.library_sync_metadata().unwrap();
         assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (0, 1, 0));
 
         // A second encrypted vault holding the same library key is the closest
@@ -3931,7 +3931,7 @@ mod tests {
             .library_register_device("Live validation tablet")
             .unwrap();
         assert_ne!(device, second_device);
-        let sync = second.library_sync_collections().unwrap();
+        let sync = second.library_sync_metadata().unwrap();
         assert_eq!(sync.pulled, 1);
         let pulled = second.shelf_collections().unwrap();
         assert_eq!(pulled.len(), 1);
@@ -3941,16 +3941,16 @@ mod tests {
         second
             .shelf_save_collection(Some(&collection.id), "Live sync shelf renamed")
             .unwrap();
-        assert_eq!(second.library_sync_collections().unwrap().pushed, 1);
-        assert_eq!(core.library_sync_collections().unwrap().pulled, 1);
+        assert_eq!(second.library_sync_metadata().unwrap().pushed, 1);
+        assert_eq!(core.library_sync_metadata().unwrap().pulled, 1);
         assert_eq!(
             core.shelf_collections().unwrap()[0].name,
             "Live sync shelf renamed"
         );
 
         core.shelf_delete_collection(&collection.id).unwrap();
-        assert_eq!(core.library_sync_collections().unwrap().pushed, 1);
-        assert_eq!(second.library_sync_collections().unwrap().pulled, 1);
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
         assert_eq!(second.shelf_collections().unwrap().len(), 0);
 
         drop(second);
@@ -3961,6 +3961,37 @@ mod tests {
             let _ = std::fs::remove_file(format!("{text}-wal"));
             let _ = std::fs::remove_file(format!("{text}-shm"));
         }
+    }
+
+    #[cfg(feature = "shelf")]
+    fn library_live_import_item(
+        core: &crate::shelf::LibraryCore,
+        bytes: &[u8],
+    ) -> (
+        crate::shelf::ShelfItem,
+        std::collections::HashMap<String, Vec<u8>>,
+    ) {
+        let import = core
+            .shelf_import_begin(
+                "live-upload.bin",
+                bytes.len() as u64,
+                &bytes[..bytes.len().min(512)],
+            )
+            .unwrap();
+        let mut files = std::collections::HashMap::new();
+        for (index, slice) in bytes.chunks(import.slice_size as usize).enumerate() {
+            for file in core
+                .shelf_import_chunk(&import.id, u32::try_from(index).unwrap(), slice)
+                .unwrap()
+            {
+                files.insert(file.name, file.bytes);
+            }
+        }
+        for file in core.shelf_import_flush(&import.id).unwrap() {
+            files.insert(file.name, file.bytes);
+        }
+        let item = core.shelf_import_finish(&import.id).unwrap();
+        (item, files)
     }
 
     #[cfg(feature = "shelf")]
@@ -3989,32 +4020,14 @@ mod tests {
         )
         .unwrap();
         library_accept_next_sign_in_link(&core, &api, &anon, &mailpit, &email);
-        core.library_register_device("Live object upload laptop")
+        let first_device = core
+            .library_register_device("Live object upload laptop")
             .unwrap();
 
         let bytes: Vec<u8> = (0..150_000_u32)
             .map(|n| (n.wrapping_mul(37) % 251) as u8)
             .collect();
-        let import = core
-            .shelf_import_begin(
-                "live-upload.bin",
-                bytes.len() as u64,
-                &bytes[..bytes.len().min(512)],
-            )
-            .unwrap();
-        let mut files = std::collections::HashMap::new();
-        for (index, slice) in bytes.chunks(import.slice_size as usize).enumerate() {
-            for file in core
-                .shelf_import_chunk(&import.id, u32::try_from(index).unwrap(), slice)
-                .unwrap()
-            {
-                files.insert(file.name, file.bytes);
-            }
-        }
-        for file in core.shelf_import_flush(&import.id).unwrap() {
-            files.insert(file.name, file.bytes);
-        }
-        let item = core.shelf_import_finish(&import.id).unwrap();
+        let (item, files) = library_live_import_item(&core, &bytes);
         core.shelf_set_place(&item.id, "synced").unwrap();
 
         let jobs = core.library_hosted_uploads().unwrap();
@@ -4037,11 +4050,54 @@ mod tests {
         core.library_hosted_downloaded(&item.id, &first, &downloaded)
             .unwrap();
 
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (0, 1, 0));
+
+        // A second encrypted vault with the same library key is the truthful
+        // pre-recovery-envelope shape for a distinct device. It receives the
+        // item metadata through the real edge/PostgreSQL admission and feed,
+        // then proves the hosted object ciphertext independent of the first
+        // device's vault rows.
+        let second_db = std::env::temp_dir().join(format!(
+            "dutiva-library-upload-second-{}.db",
+            uuid::Uuid::new_v4().simple()
+        ));
+        let second_path = second_db.to_string_lossy().into_owned();
+        let second = crate::shelf::LibraryCore::open_hosted(
+            std::path::Path::new(&second_path),
+            &[2; 32],
+            &[9; 32],
+            &proxy,
+            &anon,
+        )
+        .unwrap();
+        let session = crate::api::load_session(&core.borrow().db())
+            .unwrap()
+            .unwrap();
+        crate::api::save_test_session(&second.borrow().db(), &session).unwrap();
+        let second_device = second
+            .library_register_device("Live object upload tablet")
+            .unwrap();
+        assert_ne!(second_device, first_device);
+        let sync = second.library_sync_metadata().unwrap();
+        assert_eq!(sync.pulled, 1);
+        let pulled = second.shelf_item(&item.id).unwrap().unwrap();
+        assert_eq!(pulled.place, "synced");
+        assert_eq!(pulled.title, item.title);
+        let second_download = second.library_hosted_download(&item.id, &first).unwrap();
+        assert_eq!(second_download, files[&first]);
+        second
+            .library_hosted_downloaded(&item.id, &first, &second_download)
+            .unwrap();
+
+        drop(second);
         drop(core);
-        let text = db.to_string_lossy().into_owned();
-        let _ = std::fs::remove_file(&db);
-        let _ = std::fs::remove_file(format!("{text}-wal"));
-        let _ = std::fs::remove_file(format!("{text}-shm"));
+        for path in [db, second_db] {
+            let text = path.to_string_lossy().into_owned();
+            let _ = std::fs::remove_file(&path);
+            let _ = std::fs::remove_file(format!("{text}-wal"));
+            let _ = std::fs::remove_file(format!("{text}-shm"));
+        }
     }
 
     #[test]

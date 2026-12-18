@@ -776,18 +776,18 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     }
   }
 
-  /// One serialized hosted pass: the core's collection metadata ordering,
-  /// then the object bytes those metadata records may already name. Item
-  /// metadata joins this same serialized sequence when its core sync exists;
-  /// it must never interleave object bytes with another hosted operation.
-  Future<(LibraryCollectionSync, int)> hostedSync() async {
+  /// One serialized hosted pass: object bytes first, because the server
+  /// admits an item metadata record only after the manifest that record names
+  /// is committed; then collection/item metadata in the core's dependency
+  /// order. Object bytes never interleave with another hosted operation.
+  Future<(LibraryMetadataSync, int)> hostedSync() async {
     final before = _hostedTurn;
     final turn = Completer<void>();
     _hostedTurn = turn.future;
     await before;
     try {
-      final metadata = await core.librarySyncCollections();
       final objects = await _hostedObjectSyncOnce();
+      final metadata = await core.librarySyncMetadata();
       return (metadata, objects);
     } finally {
       turn.complete();

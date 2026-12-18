@@ -67,7 +67,7 @@ class RustLibLibrary
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 719906232;
+  int get rustContentHash => 483461243;
 
   static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
     stem: 'dutiva_bridge',
@@ -191,7 +191,7 @@ abstract class RustLibLibraryApi extends BaseApi {
     required String label,
   });
 
-  Future<LibraryCollectionSync> crateApiLibraryLibraryCoreLibrarySyncCollections({
+  Future<LibraryMetadataSync> crateApiLibraryLibraryCoreLibrarySyncMetadata({
     required LibraryCore that,
   });
 
@@ -1224,7 +1224,7 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
       );
 
   @override
-  Future<LibraryCollectionSync> crateApiLibraryLibraryCoreLibrarySyncCollections({
+  Future<LibraryMetadataSync> crateApiLibraryLibraryCoreLibrarySyncMetadata({
     required LibraryCore that,
   }) {
     return handler.executeNormal(
@@ -1238,18 +1238,18 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
           pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 26, port: port_);
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_library_collection_sync,
+          decodeSuccessData: sse_decode_library_metadata_sync,
           decodeErrorData: sse_decode_failure,
         ),
-        constMeta: kCrateApiLibraryLibraryCoreLibrarySyncCollectionsConstMeta,
+        constMeta: kCrateApiLibraryLibraryCoreLibrarySyncMetadataConstMeta,
         argValues: [that],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLibraryLibraryCoreLibrarySyncCollectionsConstMeta =>
-      const TaskConstMeta(debugName: "LibraryCore_library_sync_collections", argNames: ["that"]);
+  TaskConstMeta get kCrateApiLibraryLibraryCoreLibrarySyncMetadataConstMeta =>
+      const TaskConstMeta(debugName: "LibraryCore_library_sync_metadata", argNames: ["that"]);
 
   @override
   Future<LibraryCore> crateApiLibraryLibraryCoreOpenHosted({
@@ -3168,18 +3168,6 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
   }
 
   @protected
-  LibraryCollectionSync dco_decode_library_collection_sync(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 3) throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
-    return LibraryCollectionSync(
-      pulled: dco_decode_u_32(arr[0]),
-      pushed: dco_decode_u_32(arr[1]),
-      conflicts: dco_decode_u_32(arr[2]),
-    );
-  }
-
-  @protected
   LibraryDevice dco_decode_library_device(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -3200,6 +3188,18 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
     return LibraryHostedUpload(
       itemId: dco_decode_String(arr[0]),
       chunks: dco_decode_list_String(arr[1]),
+    );
+  }
+
+  @protected
+  LibraryMetadataSync dco_decode_library_metadata_sync(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3) throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return LibraryMetadataSync(
+      pulled: dco_decode_u_32(arr[0]),
+      pushed: dco_decode_u_32(arr[1]),
+      conflicts: dco_decode_u_32(arr[2]),
     );
   }
 
@@ -3829,15 +3829,6 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
   }
 
   @protected
-  LibraryCollectionSync sse_decode_library_collection_sync(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_pulled = sse_decode_u_32(deserializer);
-    var var_pushed = sse_decode_u_32(deserializer);
-    var var_conflicts = sse_decode_u_32(deserializer);
-    return LibraryCollectionSync(pulled: var_pulled, pushed: var_pushed, conflicts: var_conflicts);
-  }
-
-  @protected
   LibraryDevice sse_decode_library_device(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
@@ -3858,6 +3849,15 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
     var var_itemId = sse_decode_String(deserializer);
     var var_chunks = sse_decode_list_String(deserializer);
     return LibraryHostedUpload(itemId: var_itemId, chunks: var_chunks);
+  }
+
+  @protected
+  LibraryMetadataSync sse_decode_library_metadata_sync(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_pulled = sse_decode_u_32(deserializer);
+    var var_pushed = sse_decode_u_32(deserializer);
+    var var_conflicts = sse_decode_u_32(deserializer);
+    return LibraryMetadataSync(pulled: var_pulled, pushed: var_pushed, conflicts: var_conflicts);
   }
 
   @protected
@@ -4570,14 +4570,6 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
   }
 
   @protected
-  void sse_encode_library_collection_sync(LibraryCollectionSync self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_u_32(self.pulled, serializer);
-    sse_encode_u_32(self.pushed, serializer);
-    sse_encode_u_32(self.conflicts, serializer);
-  }
-
-  @protected
   void sse_encode_library_device(LibraryDevice self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
@@ -4591,6 +4583,14 @@ class RustLibLibraryApiImpl extends RustLibLibraryApiImplPlatform implements Rus
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.itemId, serializer);
     sse_encode_list_String(self.chunks, serializer);
+  }
+
+  @protected
+  void sse_encode_library_metadata_sync(LibraryMetadataSync self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.pulled, serializer);
+    sse_encode_u_32(self.pushed, serializer);
+    sse_encode_u_32(self.conflicts, serializer);
   }
 
   @protected
@@ -5171,10 +5171,10 @@ class LibraryCoreImpl extends RustOpaque implements LibraryCore {
   Future<String> libraryRegisterDevice({required String label}) => RustLibLibrary.instance.api
       .crateApiLibraryLibraryCoreLibraryRegisterDevice(that: this, label: label);
 
-  /// Synchronizes collection metadata with the hosted Library backend.
-  /// Object/item synchronization is not claimed by this collection slice.
-  Future<LibraryCollectionSync> librarySyncCollections() =>
-      RustLibLibrary.instance.api.crateApiLibraryLibraryCoreLibrarySyncCollections(that: this);
+  /// Synchronizes collection and item metadata with the hosted Library backend.
+  /// Object bytes for a dirty item must be committed before its item upsert.
+  Future<LibraryMetadataSync> librarySyncMetadata() =>
+      RustLibLibrary.instance.api.crateApiLibraryLibraryCoreLibrarySyncMetadata(that: this);
 
   /// Starts a sign-in code for the member's email.
   Future<void> requestCode({required String email}) =>

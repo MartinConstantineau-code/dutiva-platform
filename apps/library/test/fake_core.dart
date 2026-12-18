@@ -38,7 +38,7 @@ class FakeCore implements CorePort {
   final hostedObjects = <String, Uint8List>{};
   final hostedDownloaded = <String, Uint8List>{};
   var hostedCommits = 0;
-  var hostedCollectionSyncs = 0;
+  var hostedMetadataSyncs = 0;
   final hostedCalls = <String>[];
   final _items = <String, _Rec>{};
   final _imports = <String, (String, String, String, int, BytesBuilder)>{};
@@ -570,10 +570,10 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<LibraryCollectionSync> librarySyncCollections() async {
-    hostedCollectionSyncs++;
-    hostedCalls.add('collections');
-    return const LibraryCollectionSync(pulled: 0, pushed: 0, conflicts: 0);
+  Future<LibraryMetadataSync> librarySyncMetadata() async {
+    hostedMetadataSyncs++;
+    hostedCalls.add('metadata');
+    return const LibraryMetadataSync(pulled: 0, pushed: 0, conflicts: 0);
   }
 
   @override

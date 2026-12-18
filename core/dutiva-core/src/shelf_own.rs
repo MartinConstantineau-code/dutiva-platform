@@ -741,7 +741,13 @@ impl crate::shelf::LibraryCoreRef<'_> {
     }
 
     fn own_apply_item(&self, rec: &ItemRecord) -> Result<()> {
-        self.apply_item_record(rec, "own")
+        let chunks = self.item_record_chunks(rec)?;
+        let db = self.db();
+        let tx = db.conn.unchecked_transaction()?;
+        crate::shelf_record::write_item_record(&tx, rec, "own", &chunks)?;
+        tx.commit()?;
+        lock(&self.shelf_state().manifests).remove(&rec.id);
+        Ok(())
     }
 
     fn own_pull_coll(

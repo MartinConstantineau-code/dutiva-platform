@@ -1,9 +1,9 @@
 //! Dutiva-hosted (`synced`) Library sync primitives. The server orders writes;
 //! the library key keeps every record and object sealed. This module currently
-//! implements collection metadata sync plus object upload/download building
-//! blocks. Item rows are deliberately not skipped: if one appears in the mixed
-//! server feed the sync fails closed until item application lands, rather than
-//! advancing the shared cursor past it.
+//! implements collection and item metadata sync plus object upload/download
+//! building blocks. The shared cursor may advance only after each mixed-feed
+//! row is applied or its conflict is durably preserved; unknown future rows
+//! still fail closed rather than being skipped.
 
 use std::collections::BTreeMap;
 
@@ -16,12 +16,14 @@ use crate::remote::{
     LibraryHostedChunkDecl, LibraryHostedFeedRow, LibraryHostedWrite, LibraryHostedWriteOutcome,
     Session,
 };
-use crate::shelf::LibraryCollectionSync;
+use crate::shelf::LibraryMetadataSync;
 use crate::shelf::{
     HOSTED_DEVICE_ID, LibraryCoreRef, LibraryHostedUpload, base64, chunk_file, invalid, lock,
     unbase64, unhex,
 };
-use crate::shelf_record::{CollRecord, record_json, record_opened};
+use crate::shelf_record::{
+    CollRecord, ItemRecord, ItemTombRecord, record_json, record_opened, write_item_record,
+};
 
 #[derive(Debug, Clone)]
 struct CollState {
@@ -62,6 +64,53 @@ fn coll_state(row: &rusqlite::Row<'_>) -> rusqlite::Result<CollState> {
 const COLL_STATE_SELECT: &str = "SELECT id, name, created_at, dirty, deleted, local_stamp, \
  mirror_stamp, server_revision, op_id, op_write_kind, op_base_revision, op_ciphertext, \
  op_updated_at FROM shelf_hosted_collections";
+
+#[derive(Debug, Clone)]
+struct ItemState {
+    id: String,
+    deleted: i64,
+    local_stamp: String,
+    server_revision: Option<u64>,
+    op_id: Option<String>,
+    op_write_kind: Option<String>,
+    op_base_revision: Option<u64>,
+    op_ciphertext: Option<String>,
+    op_updated_at: Option<String>,
+    op_manifest_id: Option<String>,
+}
+
+fn item_state(row: &rusqlite::Row<'_>) -> rusqlite::Result<ItemState> {
+    let revision = |index: usize| -> rusqlite::Result<Option<u64>> {
+        row.get::<_, Option<i64>>(index)?
+            .map(|v| u64::try_from(v).map_err(|_| rusqlite::Error::IntegralValueOutOfRange(0, v)))
+            .transpose()
+    };
+    Ok(ItemState {
+        id: row.get(0)?,
+        deleted: row.get(2)?,
+        local_stamp: row.get(3)?,
+        server_revision: revision(5)?,
+        op_id: row.get(6)?,
+        op_write_kind: row.get(7)?,
+        op_base_revision: revision(8)?,
+        op_ciphertext: row.get(9)?,
+        op_updated_at: row.get(10)?,
+        op_manifest_id: row.get(11)?,
+    })
+}
+
+const ITEM_STATE_SELECT: &str = "SELECT id, dirty, deleted, local_stamp, mirror_stamp, \
+ server_revision, op_id, op_write_kind, op_base_revision, op_ciphertext, op_updated_at, \
+ op_manifest_id FROM shelf_hosted_items";
+
+type ItemUpsert = (ItemRecord, Vec<(Vec<u8>, u32)>);
+
+struct ItemRowPlain {
+    stamp: String,
+    delete_mode: i64,
+    upsert: Option<ItemUpsert>,
+    erase: bool,
+}
 
 type UploadShape = (Vec<(String, u32)>, u32, u64);
 
@@ -191,21 +240,22 @@ impl LibraryCoreRef<'_> {
         if !valid_uuid(item_id) {
             return Err(invalid("not_found"));
         }
-        let row: Option<(i64, String, Option<String>)> = self
+        let row: Option<(i64, String)> = self
             .db()
             .conn
             .query_row(
-                "SELECT format, place, deleted_at FROM shelf_items WHERE id = ?1",
+                "SELECT format, place FROM shelf_items WHERE id = ?1",
                 [item_id],
-                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                |r| Ok((r.get(0)?, r.get(1)?)),
             )
             .optional()?;
-        let Some((format, place, deleted_at)) = row else {
+        let Some((format, place)) = row else {
             return Err(invalid("not_found"));
         };
-        if deleted_at.is_some() {
-            return Err(invalid("deleted"));
-        }
+        // Recently deleted is part of the item record, not a server tombstone:
+        // its bytes still have to be hosted while the retention window can
+        // restore it. Hard deletion removes the row entirely, and moving away
+        // changes `place`, so neither reaches upload work through here.
         if place != "synced" {
             return Err(invalid("not_synced"));
         }
@@ -280,8 +330,8 @@ impl LibraryCoreRef<'_> {
             [item_id],
         )?;
         tx.execute(
-            "UPDATE shelf_hosted_uploads SET operation_id = ?2, manifest_id = NULL, committed = 0 \
-             WHERE item_id = ?1",
+            "UPDATE shelf_hosted_uploads SET operation_id = ?2, manifest_id = NULL, committed = 0, \
+             commit_started = 0 WHERE item_id = ?1",
             params![item_id, operation_id],
         )?;
         tx.commit()?;
@@ -442,6 +492,7 @@ impl LibraryCoreRef<'_> {
     /// carries the bytes; the core performs every authenticated server step.
     pub(crate) fn library_hosted_uploads(&self) -> Result<Vec<LibraryHostedUpload>> {
         self.shelf_product()?;
+        let _hosted_sequence = lock(&self.shelf_state().hosted_sync);
         let _one_at_a_time = lock(&self.shelf_state().hosted_upload);
         let device_id = self.hosted_device_id()?;
         let mut session = self.core.fresh_session()?;
@@ -449,7 +500,7 @@ impl LibraryCoreRef<'_> {
             let db = self.db();
             let mut stmt = db.conn.prepare(
                 "SELECT id FROM shelf_items \
-                 WHERE place = 'synced' AND format = 2 AND deleted_at IS NULL \
+                 WHERE place = 'synced' AND format = 2 \
                  ORDER BY added_at, id",
             )?;
             stmt.query_map([], |r| r.get(0))?
@@ -460,7 +511,6 @@ impl LibraryCoreRef<'_> {
             match self.hosted_upload_job(&mut session, &device_id, &id) {
                 Ok(Some(job)) => out.push(job),
                 Ok(None) => {}
-                Err(CoreError::InvalidShelf(code)) if code == "deleted" => {}
                 Err(error) => return Err(error),
             }
         }
@@ -508,6 +558,7 @@ impl LibraryCoreRef<'_> {
     /// to the keyed chunk id their name claims.
     pub(crate) fn library_hosted_put(&self, item_id: &str, name: &str, bytes: &[u8]) -> Result<()> {
         self.shelf_product()?;
+        let _hosted_sequence = lock(&self.shelf_state().hosted_sync);
         let _one_at_a_time = lock(&self.shelf_state().hosted_upload);
         let device_id = self.hosted_device_id()?;
         let mut session = self.core.fresh_session()?;
@@ -554,13 +605,14 @@ impl LibraryCoreRef<'_> {
     /// idempotent, so a lost response can simply run this again.
     pub(crate) fn library_hosted_commit_uploads(&self) -> Result<u32> {
         self.shelf_product()?;
+        let _hosted_sequence = lock(&self.shelf_state().hosted_sync);
         let _one_at_a_time = lock(&self.shelf_state().hosted_upload);
         let device_id = self.hosted_device_id()?;
         let mut session = self.core.fresh_session()?;
         let ids: Vec<String> = {
             let db = self.db();
             let mut stmt = db.conn.prepare(
-                "SELECT u.item_id FROM shelf_hosted_uploads u                  JOIN shelf_items i ON i.id = u.item_id                  WHERE u.committed = 0 AND i.place = 'synced' AND i.format = 2                    AND i.deleted_at IS NULL                  ORDER BY u.item_id",
+                "SELECT u.item_id FROM shelf_hosted_uploads u                  JOIN shelf_items i ON i.id = u.item_id                  WHERE u.committed = 0 AND i.place = 'synced' AND i.format = 2                    ORDER BY u.item_id",
             )?;
             stmt.query_map([], |r| r.get(0))?
                 .collect::<rusqlite::Result<_>>()?
@@ -575,6 +627,13 @@ impl LibraryCoreRef<'_> {
                 .manifest_id
                 .clone()
                 .ok_or_else(|| CoreError::Store("sync_state".into()))?;
+            // Commit intent is durable before the first network call. If the
+            // response is lost, a later removal can no longer truthfully say
+            // the server has no committed ciphertext for this item.
+            self.db().conn.execute(
+                "UPDATE shelf_hosted_uploads SET commit_started = 1                 WHERE item_id = ?1 AND committed = 0",
+                [&item_id],
+            )?;
             match self.hosted_call(&mut session, |token| {
                 self.core
                     .remote
@@ -643,6 +702,7 @@ impl LibraryCoreRef<'_> {
     /// object credential reaches the app.
     pub(crate) fn library_hosted_download(&self, item_id: &str, name: &str) -> Result<Vec<u8>> {
         self.shelf_product()?;
+        let _hosted_sequence = lock(&self.shelf_state().hosted_sync);
         let _one_at_a_time = lock(&self.shelf_state().hosted_upload);
         let chunk = self.hosted_download_part(item_id, name)?;
         let chunk_hex = crate::shelf::hex(&chunk);
@@ -678,6 +738,7 @@ impl LibraryCoreRef<'_> {
         bytes: &[u8],
     ) -> Result<()> {
         self.shelf_product()?;
+        let _hosted_sequence = lock(&self.shelf_state().hosted_sync);
         let _one_at_a_time = lock(&self.shelf_state().hosted_upload);
         let chunk = self.hosted_download_part(item_id, name)?;
         if !(43..=262_186).contains(&bytes.len()) {
@@ -713,25 +774,34 @@ impl LibraryCoreRef<'_> {
         Ok(id)
     }
 
-    /// Synchronizes collections only. This is intentionally narrower than
-    /// full Library sync: item rows in the mixed feed fail closed until their
-    /// object/manifest client integration exists.
-    pub(crate) fn library_sync_collections(&self) -> Result<LibraryCollectionSync> {
+    /// Synchronizes collection and item metadata. Object bytes are a separate
+    /// dependency: an item upsert cannot prepare until the manifest it names
+    /// is committed, so the app runs object transfer before this pass.
+    pub(crate) fn library_sync_metadata(&self) -> Result<LibraryMetadataSync> {
         self.shelf_product()?;
         let _one_at_a_time = crate::shelf::lock(&self.shelf_state().hosted_sync);
         let device_id = self.hosted_device_id()?;
         let mut session = self.core.fresh_session()?;
-        let mut sync = LibraryCollectionSync::default();
+        let mut sync = LibraryMetadataSync::default();
         for _ in 0..200 {
             self.hosted_pull_collections(&mut session, &device_id, &mut sync)?;
-            match self.hosted_push_collection(&mut session, &device_id)? {
+            let step = match self.hosted_push_collection(&mut session, &device_id)? {
+                // Collection records land first because item records carry
+                // their memberships. Only a clean collection queue reaches items.
+                PushStep::Clean => self.hosted_push_item(&mut session, &device_id)?,
+                step => step,
+            };
+            match step {
                 PushStep::Clean => break,
+                PushStep::WaitingObjects => {
+                    return Err(CoreError::Server("upload_incomplete".into()));
+                }
                 PushStep::Pushed => sync.pushed += 1,
                 PushStep::ResolvedLocally => {}
                 PushStep::Conflict => sync.conflicts += 1,
             }
         }
-        if self.hosted_dirty_collection()?.is_some() {
+        if self.hosted_dirty_collection()?.is_some() || self.hosted_dirty_item()?.is_some() {
             return Err(CoreError::Server("sync_incomplete".into()));
         }
         Ok(sync)
@@ -761,11 +831,358 @@ impl LibraryCoreRef<'_> {
             .map_err(Into::into)
     }
 
+    fn hosted_dirty_item(&self) -> Result<Option<ItemState>> {
+        let db = self.db();
+        db.conn
+            .query_row(
+                &format!("{ITEM_STATE_SELECT} WHERE dirty = 1 ORDER BY local_stamp, id LIMIT 1"),
+                [],
+                item_state,
+            )
+            .optional()
+            .map_err(Into::into)
+    }
+
+    fn hosted_item_state(&self, id: &str) -> Result<Option<ItemState>> {
+        let db = self.db();
+        db.conn
+            .query_row(
+                &format!("{ITEM_STATE_SELECT} WHERE id = ?1"),
+                [id],
+                item_state,
+            )
+            .optional()
+            .map_err(Into::into)
+    }
+
+    /// Durably prepares one item write before its first network use. An
+    /// upsert may be prepared only after the object manifest it names is
+    /// committed; `Ok(None)` means object transfer must finish first.
+    fn hosted_prepare_item_op(&self, mut state: ItemState) -> Result<Option<ItemState>> {
+        if state.op_id.is_some() {
+            return Ok(Some(state));
+        }
+        let mut manifest_id = None;
+        let plain = if state.deleted == 0 {
+            let committed: Option<String> = self
+                .db()
+                .conn
+                .query_row(
+                    "SELECT manifest_id FROM shelf_hosted_uploads                      WHERE item_id = ?1 AND committed = 1",
+                    [&state.id],
+                    |r| r.get(0),
+                )
+                .optional()?;
+            let Some(committed) = committed else {
+                return Ok(None);
+            };
+            if !valid_uuid(&committed) {
+                return Err(CoreError::Store("bad_upload".into()));
+            }
+            let record = self.item_record(&state.id)?;
+            manifest_id = Some(committed);
+            record_json(&record)?
+        } else {
+            let mode = match state.deleted {
+                1 => "remove",
+                2 => "erase",
+                _ => return Err(CoreError::Store("sync_state".into())),
+            };
+            record_json(&ItemTombRecord {
+                v: 1,
+                id: state.id.clone(),
+                mode: mode.into(),
+                updated_at: state.local_stamp.clone(),
+            })?
+        };
+        let sealed = crate::shelf_seal::seal(&self.library_key()?, "shelf@own item", &plain)
+            .ok_or_else(|| CoreError::Store("random".into()))?;
+        let operation_id = Uuid::new_v4().hyphenated().to_string();
+        let write_kind = if state.deleted == 0 {
+            "upsert"
+        } else {
+            "delete"
+        };
+        self.db().conn.execute(
+            "UPDATE shelf_hosted_items SET                op_id = ?2, op_write_kind = ?3, op_base_revision = ?4,                op_ciphertext = ?5, op_updated_at = ?6, op_manifest_id = ?7              WHERE id = ?1 AND op_id IS NULL",
+            params![
+                state.id,
+                operation_id,
+                write_kind,
+                state
+                    .server_revision
+                    .map(|v| i64::try_from(v).unwrap_or(i64::MAX)),
+                base64(&sealed),
+                state.local_stamp,
+                manifest_id,
+            ],
+        )?;
+        state = self
+            .hosted_item_state(&state.id)?
+            .ok_or_else(|| CoreError::Store("sync_state".into()))?;
+        Ok(Some(state))
+    }
+
+    /// Prepares or reuses one dirty item's durable write envelope, then sends
+    /// it once. `Offline` leaves every byte unchanged for exact retry.
+    fn hosted_push_item(&self, session: &mut Session, device_id: &str) -> Result<PushStep> {
+        let Some(mut state) = self.hosted_dirty_item()? else {
+            return Ok(PushStep::Clean);
+        };
+        let committed_objects: bool = self.db().conn.query_row(
+            "SELECT EXISTS (SELECT 1 FROM shelf_hosted_uploads              WHERE item_id = ?1 AND (committed = 1 OR commit_started = 1))",
+            [&state.id],
+            |r| r.get(0),
+        )?;
+        if state.deleted != 0
+            && state.server_revision.is_none()
+            && state.op_id.is_none()
+            && !committed_objects
+        {
+            // An item removed before its first hosted admission never existed
+            // in the member's hosted library; no tombstone needs to leak timing.
+            // Once its upload manifest is committed, though, the server already
+            // has ciphertext bytes. The tombstone is the durable evidence that
+            // lifecycle cleanup needs; skipping it would orphan those objects.
+            self.db()
+                .conn
+                .execute("DELETE FROM shelf_hosted_items WHERE id = ?1", [&state.id])?;
+            return Ok(PushStep::ResolvedLocally);
+        }
+        let Some(prepared) = self.hosted_prepare_item_op(state)? else {
+            return Ok(PushStep::WaitingObjects);
+        };
+        state = prepared;
+
+        let operation_id = state
+            .op_id
+            .clone()
+            .ok_or_else(|| CoreError::Store("sync_state".into()))?;
+        let write_kind = state
+            .op_write_kind
+            .clone()
+            .ok_or_else(|| CoreError::Store("sync_state".into()))?;
+        let ciphertext = state
+            .op_ciphertext
+            .clone()
+            .ok_or_else(|| CoreError::Store("sync_state".into()))?;
+        let op_updated_at = state
+            .op_updated_at
+            .clone()
+            .ok_or_else(|| CoreError::Store("sync_state".into()))?;
+        let write = LibraryHostedWrite {
+            operation_id,
+            target_kind: "item".into(),
+            target_id: state.id.clone(),
+            write_kind: write_kind.clone(),
+            base_revision: state.op_base_revision,
+            ciphertext_base64: ciphertext,
+            manifest_id: state.op_manifest_id.clone(),
+        };
+        let outcome = match self.hosted_call(session, |token| {
+            self.core
+                .remote
+                .library_sync_write(token, device_id, &write)
+        }) {
+            Ok(outcome) => outcome,
+            Err(error) => {
+                let stale_upload = write_kind == "upsert"
+                    && matches!(
+                        &error,
+                        CoreError::Rejected(code)
+                            if matches!(
+                                code.as_str(),
+                                "upload_incomplete" | "manifest_not_found" | "chunk_deleting"
+                            )
+                    );
+                if !stale_upload {
+                    return Err(error);
+                }
+                // These refusals happen before admission: the server is telling
+                // us the manifest the prepared record names no longer proves
+                // hosted object possession (for example after lifecycle object
+                // cleanup). The refusal is terminal for that manifest, not for
+                // the item. Rotate object upload evidence and clear only this
+                // unadmitted metadata envelope; the next serialized pass puts
+                // the bytes back before preparing a fresh write.
+                self.hosted_reset_upload(&state.id)?;
+                self.db().conn.execute(
+                    "UPDATE shelf_hosted_items SET                      op_id = NULL, op_write_kind = NULL, op_base_revision = NULL,                      op_ciphertext = NULL, op_updated_at = NULL, op_manifest_id = NULL                      WHERE id = ?1",
+                    [&state.id],
+                )?;
+                return Err(error);
+            }
+        };
+        match outcome.outcome.as_str() {
+            "applied" => {
+                let revision = outcome
+                    .server_revision
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+                self.db().conn.execute(
+                    "UPDATE shelf_hosted_items SET                        mirror_stamp = ?2, server_revision = ?3,                        dirty = CASE WHEN local_stamp = ?4 THEN 0 ELSE 1 END,                        op_id = NULL, op_write_kind = NULL, op_base_revision = NULL,                        op_ciphertext = NULL, op_updated_at = NULL, op_manifest_id = NULL                      WHERE id = ?1",
+                    params![
+                        state.id,
+                        op_updated_at,
+                        i64::try_from(revision).unwrap_or(i64::MAX),
+                        op_updated_at,
+                    ],
+                )?;
+                Ok(PushStep::Pushed)
+            }
+            "conflict" => {
+                self.db().conn.execute(
+                    "UPDATE shelf_hosted_items SET                        op_id = NULL, op_write_kind = NULL, op_base_revision = NULL,                        op_ciphertext = NULL, op_updated_at = NULL, op_manifest_id = NULL                      WHERE id = ?1",
+                    [&state.id],
+                )?;
+                Ok(PushStep::Conflict)
+            }
+            _ => Err(CoreError::Server("bad_response".into())),
+        }
+    }
+
+    fn hosted_item_row_plain(
+        &self,
+        row: &LibraryHostedFeedRow,
+        plain: &[u8],
+    ) -> Result<ItemRowPlain> {
+        if row.tombstoned {
+            let record: ItemTombRecord =
+                serde_json::from_slice(plain).map_err(|_| invalid("unreadable"))?;
+            if record.v != 1 || record.id != row.target_id || record.updated_at.is_empty() {
+                return Err(invalid("unreadable"));
+            }
+            let mode = match record.mode.as_str() {
+                "remove" => 1,
+                "erase" => 2,
+                _ => return Err(invalid("unreadable")),
+            };
+            return Ok(ItemRowPlain {
+                stamp: record.updated_at,
+                delete_mode: mode,
+                upsert: None,
+                erase: mode == 2,
+            });
+        }
+        let record: ItemRecord =
+            serde_json::from_slice(plain).map_err(|_| invalid("unreadable"))?;
+        if record.id != row.target_id || record.updated_at.is_empty() {
+            return Err(invalid("unreadable"));
+        }
+        let chunks = self.item_record_chunks(&record)?;
+        Ok(ItemRowPlain {
+            stamp: record.updated_at.clone(),
+            delete_mode: 0,
+            upsert: Some((record, chunks)),
+            erase: false,
+        })
+    }
+
+    /// Applies one server-ordered item row and advances the shared cursor in
+    /// the same transaction. Dirty local state is not overwritten; the server
+    /// row becomes the base for its later non-blind retry.
+    fn hosted_apply_item_row(&self, row: &LibraryHostedFeedRow) -> Result<bool> {
+        if row.record_version != 2 {
+            return Err(invalid("unreadable"));
+        }
+        Uuid::parse_str(&row.target_id).map_err(|_| invalid("unreadable"))?;
+        let sealed = unbase64(&row.ciphertext_base64).ok_or_else(|| invalid("unreadable"))?;
+        let plain = crate::shelf_seal::open(&self.library_key()?, "shelf@own item", &sealed)
+            .ok_or_else(|| invalid("unreadable"))?;
+        let plain = record_opened(&plain)?;
+        let parsed = self.hosted_item_row_plain(row, &plain)?;
+        let stamp = parsed.stamp;
+        let delete_mode = parsed.delete_mode;
+        let upsert = parsed.upsert;
+        let erase = parsed.erase;
+
+        let db = self.db();
+        let tx = db.conn.unchecked_transaction()?;
+        let prior: Option<(bool, i64, Option<i64>)> = tx
+            .query_row(
+                "SELECT dirty, deleted, server_revision FROM shelf_hosted_items WHERE id = ?1",
+                [&row.target_id],
+                |r| Ok((r.get::<_, i64>(0)? != 0, r.get(1)?, r.get(2)?)),
+            )
+            .optional()?;
+        let already = prior
+            .as_ref()
+            .and_then(|(_, _, revision)| *revision)
+            .and_then(|revision| u64::try_from(revision).ok())
+            == Some(row.server_revision);
+        if !already {
+            let dirty = prior.as_ref().is_some_and(|(dirty, _, _)| *dirty);
+            let local_delete = prior.as_ref().is_some_and(|(_, deleted, _)| *deleted != 0);
+            if dirty && row.tombstoned && !local_delete {
+                // A hosted remove/erase must never silently resurrect or overwrite
+                // a dirty local item. Until the product has an explicit resolution
+                // flow, stop before the shared cursor can skip the tombstone.
+                return Err(invalid("sync_conflict"));
+            }
+            if dirty {
+                tx.execute(
+                    "UPDATE shelf_hosted_items SET mirror_stamp = ?2, server_revision = ?3                      WHERE id = ?1",
+                    params![
+                        row.target_id,
+                        stamp,
+                        i64::try_from(row.server_revision).unwrap_or(i64::MAX),
+                    ],
+                )?;
+            } else {
+                if let Some((record, chunks)) = upsert {
+                    for coll in &record.colls {
+                        let exists: bool = tx.query_row(
+                            "SELECT EXISTS (SELECT 1 FROM shelf_collections WHERE id = ?1)",
+                            [coll],
+                            |r| r.get(0),
+                        )?;
+                        if !exists {
+                            return Err(invalid("missing_collection"));
+                        }
+                    }
+                    write_item_record(&tx, &record, "synced", &chunks)?;
+                } else if delete_mode == 1 {
+                    tx.execute(
+                        "UPDATE shelf_items SET place = 'device'                          WHERE id = ?1 AND place = 'synced'",
+                        [&row.target_id],
+                    )?;
+                } else {
+                    tx.execute(
+                        "DELETE FROM shelf_text WHERE item_id = ?1",
+                        [&row.target_id],
+                    )?;
+                    tx.execute(
+                        "DELETE FROM shelf_members WHERE item_id = ?1",
+                        [&row.target_id],
+                    )?;
+                    tx.execute("DELETE FROM shelf_items WHERE id = ?1", [&row.target_id])?;
+                }
+                tx.execute(
+                    "INSERT INTO shelf_hosted_items                      (id, dirty, deleted, local_stamp, mirror_stamp, server_revision)                      VALUES (?1, 0, ?2, ?3, ?3, ?4)                      ON CONFLICT (id) DO UPDATE SET                        dirty = 0, deleted = excluded.deleted, local_stamp = excluded.local_stamp,                        mirror_stamp = excluded.mirror_stamp, server_revision = excluded.server_revision",
+                    params![
+                        row.target_id,
+                        delete_mode,
+                        stamp,
+                        i64::try_from(row.server_revision).unwrap_or(i64::MAX),
+                    ],
+                )?;
+            }
+        }
+        tx.execute(
+            "UPDATE shelf_hosted_cursor SET cursor = max(cursor, ?1) WHERE one = 1",
+            [i64::try_from(row.server_revision).unwrap_or(i64::MAX)],
+        )?;
+        tx.commit()?;
+        if erase {
+            lock(&self.shelf_state().manifests).remove(&row.target_id);
+        }
+        Ok(!already)
+    }
+
     fn hosted_pull_collections(
         &self,
         session: &mut Session,
         device_id: &str,
-        sync: &mut LibraryCollectionSync,
+        sync: &mut LibraryMetadataSync,
     ) -> Result<()> {
         for _ in 0..100 {
             let cursor: u64 = {
@@ -814,9 +1231,10 @@ impl LibraryCoreRef<'_> {
     /// overwritten: the server state is recorded as the new base for a later,
     /// non-blind retry of the local change.
     fn hosted_apply_feed_row(&self, row: &LibraryHostedFeedRow) -> Result<bool> {
+        if row.target_kind == "item" {
+            return self.hosted_apply_item_row(row);
+        }
         if row.target_kind != "collection" {
-            // The feed is mixed. Skipping an item while advancing the shared
-            // cursor would permanently lose it for the later item-sync slice.
             return Err(CoreError::Server("unsupported_sync_target".into()));
         }
         if row.record_version != 1 {
@@ -1042,6 +1460,7 @@ impl LibraryCoreRef<'_> {
 
 enum PushStep {
     Clean,
+    WaitingObjects,
     Pushed,
     ResolvedLocally,
     Conflict,

@@ -36,7 +36,7 @@ pub(crate) const SQLITE_NEW_UUID: &str = "lower(
 )";
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 62;
+const SCHEMA_VERSION: i64 = 63;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -208,6 +208,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0061_library_hosted_uploads.sql"),
     // 62 — durable hosted item metadata sync state
     include_str!("migrations/0062_library_hosted_item_sync.sql"),
+    // 63 — durable hosted upload commit intent before first network use
+    include_str!("migrations/0063_library_hosted_commit_intent.sql"),
 ];
 
 /// An open, unlocked database.
@@ -866,6 +868,26 @@ mod tests {
             )
             .unwrap();
         assert_eq!(soft_deleted_mode, 0);
+    }
+
+    #[test]
+    fn migration_63_keeps_prior_upload_evidence_and_defaults_commit_intent() {
+        let s = migrated_from(
+            62,
+            "INSERT INTO shelf_hosted_uploads              (item_id, operation_id, expected_chunks, total_sealed_bytes)              VALUES ('i1', '00000000-0000-4000-8000-000000000001', 1, 43)",
+        );
+        let row: (String, i64, i64) = s
+            .conn
+            .query_row(
+                "SELECT operation_id, committed, commit_started                  FROM shelf_hosted_uploads WHERE item_id = 'i1'",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!(
+            row,
+            ("00000000-0000-4000-8000-000000000001".to_owned(), 0, 0)
+        );
     }
 
     #[test]

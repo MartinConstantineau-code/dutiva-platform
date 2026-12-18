@@ -129,10 +129,11 @@ It starts empty; no app ships a demo in any build.
   (a bad address, a wrong key, no such bucket, no room, slow down).
 
   Dutiva-hosted sync is not active because no project exists. The byte-carrier
-  plumbing is nevertheless explicit: `Workspace.hostedSync` runs the core's
-  serialized collection-metadata pass before hosted object transfer, sharing one
-  app-side turn with chunk repair so hosted reads and writes never interleave.
-  Hosted item metadata sync remains unimplemented.
+  plumbing is nevertheless explicit: `Workspace.hostedSync` commits hosted
+  object transfer before the core's serialized collection/item metadata pass,
+  because the server admits an item record only after the manifest it names.
+  Both share one app-side turn with chunk repair so hosted reads and writes
+  never interleave.
 
 ## Places
 

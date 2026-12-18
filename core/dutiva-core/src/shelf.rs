@@ -55,7 +55,7 @@ use crate::shelf_pack::{self, Keys, Manifest, Packer, Transform};
 use crate::shelf_transform;
 
 pub use dutiva_types::shelf::{
-    LibraryCollectionSync, LibraryDevice, LibraryHostedUpload, ShelfChapter, ShelfCollection,
+    LibraryDevice, LibraryHostedUpload, LibraryMetadataSync, ShelfChapter, ShelfCollection,
     ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece,
     ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
@@ -635,9 +635,9 @@ pub(crate) struct Shelf {
     pub(crate) own_s3: Mutex<Option<std::sync::Arc<dyn crate::shelf_s3::S3>>>,
     #[cfg(feature = "shelf_own")]
     pub(crate) own_sync: Mutex<()>,
-    /// The Dutiva-hosted metadata sync allowed to run at a time. Hosted
-    /// pull/push is one server-ordered sequence; overlapping runs can observe
-    /// admissions in an order neither run wrote.
+    /// The Dutiva-hosted network sequence allowed to run at a time. Metadata
+    /// pull/push is server-ordered, and object-session mutation/download
+    /// confirmation must not race the metadata writes that depend on it.
     pub(crate) hosted_sync: Mutex<()>,
     /// Hosted object-session preparation/upload/commit steps. Each network
     /// step is idempotent, but one guard keeps manifest expiry replacement
@@ -735,7 +735,14 @@ fn hosted_item_dirty(
         [id],
         |r| Ok((r.get(0)?, r.get(1)?)),
     )?;
-    if !synced && !state_exists && !include_departed {
+    if server_delete == 0 {
+        // A hosted state row must never become a reason to re-upload a device
+        // copy. Only the item's current `synced` place (or an explicit move
+        // back, which updates the place before marking it) can dirty an upsert.
+        if !synced {
+            return Ok(());
+        }
+    } else if !synced && !state_exists && !include_departed {
         return Ok(());
     }
     conn.execute(
@@ -1244,8 +1251,8 @@ impl LibraryCore {
     /// would violate the local collection-name rule, `unreadable` for
     /// ciphertext that does not authenticate or decode, `Offline` for an
     /// uncertain network effect, or a store/server failure.
-    pub fn library_sync_collections(&self) -> Result<LibraryCollectionSync> {
-        self.borrow().library_sync_collections()
+    pub fn library_sync_metadata(&self) -> Result<LibraryMetadataSync> {
+        self.borrow().library_sync_metadata()
     }
 
     /// Prepares hosted object manifests for live `synced` items and names
@@ -2186,6 +2193,9 @@ impl LibraryCoreRef<'_> {
             "shelf_own_items",
             "shelf_own_tombs",
             "shelf_hosted_collections",
+            "shelf_hosted_items",
+            "shelf_hosted_uploads",
+            "shelf_hosted_upload_chunks",
         ] {
             let rows: i64 = db.conn.query_row(
                 &format!("SELECT EXISTS(SELECT 1 FROM {table} LIMIT 1)"),
@@ -3230,6 +3240,24 @@ impl LibraryCoreRef<'_> {
             crate::shelf_own::queue_forget(&tx, &format!("coll:{id}"), "[]")?;
         }
         hosted_collection_dirty(&tx, id, &name, &created, &tomb_at, true)?;
+        // Membership is part of each item record. Losing the collection row
+        // changes those records too; without the same atomic dirtying, a
+        // hosted item admitted after the collection delete could forever
+        // name a collection its replicas can no longer apply.
+        let item_ids: Vec<String> = {
+            let mut stmt =
+                tx.prepare("SELECT item_id FROM shelf_members WHERE collection_id = ?1")?;
+            stmt.query_map([id], |r| r.get(0))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        for item in &item_ids {
+            let item_at = next_at(&tx, "shelf_items", item);
+            tx.execute(
+                "UPDATE shelf_items SET updated_at = ?2 WHERE id = ?1",
+                params![item, item_at],
+            )?;
+            hosted_item_dirty(&tx, item, &item_at, 0, false)?;
+        }
         tx.execute("DELETE FROM shelf_collections WHERE id = ?1", [id])?;
         tx.commit()?;
         Ok(())
@@ -3812,7 +3840,7 @@ mod tests {
         offline_before_apply: usize,
         offline_after_apply: usize,
         signed_out_feeds: usize,
-        concurrent_write: Option<(String, String, bool)>,
+        concurrent_write: Option<(String, String, String, bool)>,
         uploads: std::collections::BTreeMap<String, HostedUpload>,
         upload_operations: HashMap<String, String>,
         objects: HashMap<String, Vec<u8>>,
@@ -3934,20 +3962,36 @@ mod tests {
             if let Some(receipt) = server.receipts.get(&write.operation_id) {
                 return Ok(receipt.outcome.clone());
             }
-            if write.target_kind != "collection" || write.manifest_id.is_some() {
-                return Err(CoreError::Server("bad_response".into()));
+            match write.target_kind.as_str() {
+                "collection" if write.manifest_id.is_none() => {}
+                "item" => {
+                    if write.write_kind == "upsert" {
+                        let Some(manifest_id) = write.manifest_id.as_deref() else {
+                            return Err(CoreError::Server("bad_response".into()));
+                        };
+                        let valid = server.uploads.get(manifest_id).is_some_and(|upload| {
+                            upload.committed && upload.item_id == write.target_id
+                        });
+                        if !valid {
+                            return Err(CoreError::Rejected("upload_incomplete".into()));
+                        }
+                    } else if write.write_kind != "delete" || write.manifest_id.is_some() {
+                        return Err(CoreError::Server("bad_response".into()));
+                    }
+                }
+                _ => return Err(CoreError::Server("bad_response".into())),
             }
             if server.offline_before_apply > 0 {
                 server.offline_before_apply -= 1;
                 return Err(CoreError::Offline);
             }
-            if let Some((id, ciphertext, tombstoned)) = server.concurrent_write.take() {
+            if let Some((id, kind, ciphertext, tombstoned)) = server.concurrent_write.take() {
                 server.revision += 1;
                 let revision = server.revision;
                 server.rows.insert(
                     id.clone(),
                     HostedRow {
-                        kind: "collection".into(),
+                        kind,
                         ciphertext,
                         tombstoned,
                         revision,
@@ -3961,7 +4005,7 @@ mod tests {
                 server.rows.insert(
                     write.target_id.clone(),
                     HostedRow {
-                        kind: "collection".into(),
+                        kind: write.target_kind.clone(),
                         ciphertext: write.ciphertext_base64.clone(),
                         tombstoned: write.write_kind == "delete",
                         revision,
@@ -4014,7 +4058,7 @@ mod tests {
                 .map(|(id, row)| crate::remote::LibraryHostedFeedRow {
                     target_kind: row.kind.clone(),
                     target_id: id.clone(),
-                    record_version: 1,
+                    record_version: if row.kind == "item" { 2 } else { 1 },
                     ciphertext_base64: row.ciphertext.clone(),
                     tombstoned: row.tombstoned,
                     server_revision: row.revision,
@@ -4500,13 +4544,13 @@ mod tests {
         lock(&hosted).offline_after_apply = 1;
 
         assert!(matches!(
-            core.library_sync_collections(),
+            core.library_sync_metadata(),
             Err(CoreError::Offline)
         ));
         let first = lock(&hosted).write_calls.clone();
         assert_eq!(first.len(), 1);
 
-        let sync = core.library_sync_collections().unwrap();
+        let sync = core.library_sync_metadata().unwrap();
         assert_eq!(sync.pushed, 1);
         assert_eq!(sync.conflicts, 0);
         let calls = lock(&hosted).write_calls.clone();
@@ -4535,13 +4579,13 @@ mod tests {
         let collection = core.shelf_save_collection(None, "First name").unwrap();
         lock(&hosted).offline_after_apply = 1;
         assert!(matches!(
-            core.library_sync_collections(),
+            core.library_sync_metadata(),
             Err(CoreError::Offline)
         ));
 
         core.shelf_save_collection(Some(&collection.id), "Second name")
             .unwrap();
-        let sync = core.library_sync_collections().unwrap();
+        let sync = core.library_sync_metadata().unwrap();
         assert_eq!((sync.pushed, sync.conflicts), (2, 0));
         assert_eq!(core.shelf_collections().unwrap()[0].name, "Second name");
 
@@ -4562,7 +4606,7 @@ mod tests {
         core.shelf_save_collection(None, "Letters").unwrap();
         lock(&hosted).signed_out_feeds = 1;
 
-        let sync = core.library_sync_collections().unwrap();
+        let sync = core.library_sync_metadata().unwrap();
         assert_eq!((sync.pushed, sync.conflicts), (1, 0));
     }
 
@@ -4579,12 +4623,12 @@ mod tests {
             false,
         );
 
-        let sync = core.library_sync_collections().unwrap();
+        let sync = core.library_sync_metadata().unwrap();
         assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (1, 0, 0));
         let collections = core.shelf_collections().unwrap();
         assert_eq!(collections.len(), 1);
         assert_eq!(collections[0].name, "Remote shelf");
-        assert_eq!(core.library_sync_collections().unwrap().pulled, 0);
+        assert_eq!(core.library_sync_metadata().unwrap().pulled, 0);
 
         insert_remote_collection(
             &core,
@@ -4594,10 +4638,10 @@ mod tests {
             "2026-12-18T00:00:02Z",
             true,
         );
-        let sync = core.library_sync_collections().unwrap();
+        let sync = core.library_sync_metadata().unwrap();
         assert_eq!(sync.pulled, 1);
         assert_eq!(core.shelf_collections().unwrap().len(), 0);
-        assert_eq!(core.library_sync_collections().unwrap().pulled, 0);
+        assert_eq!(core.library_sync_metadata().unwrap().pulled, 0);
     }
 
     #[test]
@@ -4606,9 +4650,14 @@ mod tests {
         let collection = core.shelf_save_collection(None, "Local name").unwrap();
         let concurrent =
             sealed_collection(&core, &collection.id, "Remote name", "2026-12-18T00:00:01Z");
-        lock(&hosted).concurrent_write = Some((collection.id.clone(), concurrent, false));
+        lock(&hosted).concurrent_write = Some((
+            collection.id.clone(),
+            "collection".into(),
+            concurrent,
+            false,
+        ));
 
-        let sync = core.library_sync_collections().unwrap();
+        let sync = core.library_sync_metadata().unwrap();
         assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (1, 1, 1));
         let collections = core.shelf_collections().unwrap();
         assert_eq!(collections.len(), 1);
@@ -4643,7 +4692,7 @@ mod tests {
         };
 
         assert_eq!(
-            code(core.library_sync_collections().unwrap_err()),
+            code(core.library_sync_metadata().unwrap_err()),
             "unreadable"
         );
         let cursor: i64 = core
@@ -4654,11 +4703,11 @@ mod tests {
             .unwrap();
         assert_eq!(cursor, 0);
         lock(&hosted).rows.get_mut(&id).unwrap().ciphertext = valid;
-        assert_eq!(core.library_sync_collections().unwrap().pulled, 1);
+        assert_eq!(core.library_sync_metadata().unwrap().pulled, 1);
     }
 
     #[test]
-    fn hosted_collection_sync_does_not_skip_an_item_feed_row() {
+    fn hosted_metadata_sync_fails_closed_on_a_malformed_item_feed_row() {
         let (core, hosted) = hosted_sync_core();
         let item = Uuid::new_v4().hyphenated().to_string();
         {
@@ -4675,10 +4724,10 @@ mod tests {
             );
         }
 
-        assert!(matches!(
-            core.library_sync_collections(),
-            Err(CoreError::Server(ref refusal)) if refusal == "unsupported_sync_target"
-        ));
+        assert_eq!(
+            code(core.library_sync_metadata().unwrap_err()),
+            "unreadable"
+        );
         let cursor: i64 = core
             .borrow()
             .db()
@@ -4694,12 +4743,12 @@ mod tests {
         let coll = core.shelf_save_collection(None, "Letters").unwrap();
         lock(&hosted).offline_before_apply = 1;
         assert!(matches!(
-            core.library_sync_collections(),
+            core.library_sync_metadata(),
             Err(CoreError::Offline)
         ));
         core.shelf_delete_collection(&coll.id).unwrap();
 
-        let sync = core.library_sync_collections().unwrap();
+        let sync = core.library_sync_metadata().unwrap();
         assert_eq!((sync.pushed, sync.conflicts), (2, 0));
         let calls = lock(&hosted).write_calls.clone();
         assert_eq!(calls.len(), 3);
@@ -4714,7 +4763,7 @@ mod tests {
         let collection = core.shelf_save_collection(None, "Temporary").unwrap();
         core.shelf_delete_collection(&collection.id).unwrap();
 
-        let sync = core.library_sync_collections().unwrap();
+        let sync = core.library_sync_metadata().unwrap();
         assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (0, 0, 0));
         assert_eq!(lock(&hosted).write_calls.len(), 0);
         let count: i64 = core
@@ -4760,6 +4809,582 @@ mod tests {
             core.library_hosted_put(&item.id, name, &files[name])
                 .unwrap();
         }
+    }
+
+    #[test]
+    fn hosted_item_sync_waits_for_committed_objects_then_pushes_exact_metadata() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Server(ref refusal)) if refusal == "upload_incomplete"
+        ));
+        assert_eq!(lock(&hosted).write_calls.len(), 0);
+
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (0, 1, 0));
+
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].target_kind, "item");
+        assert_eq!(calls[0].target_id, item.id);
+        assert_eq!(calls[0].write_kind, "upsert");
+        assert!(calls[0].manifest_id.is_some());
+        let dirty: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT dirty FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(dirty, 0);
+    }
+
+    #[test]
+    fn hosted_item_remove_after_committed_objects_still_leaves_cleanup_evidence() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        core.shelf_set_place(&item.id, "device").unwrap();
+
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!(sync.pushed, 1);
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].target_kind, "item");
+        assert_eq!(calls[0].write_kind, "delete");
+    }
+
+    #[test]
+    fn hosted_item_push_retries_the_exact_uncertain_write() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        lock(&hosted).offline_after_apply = 1;
+
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Offline)
+        ));
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!(sync.pushed, 1);
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 2);
+        assert_eq!(calls[0].operation_id, calls[1].operation_id);
+        assert_eq!(calls[0].ciphertext_base64, calls[1].ciphertext_base64);
+        assert_eq!(calls[0].manifest_id, calls[1].manifest_id);
+    }
+
+    fn push_one_hosted_item(
+        core: &LibraryCore,
+        hosted: &Mutex<HostedServer>,
+    ) -> (ShelfItem, crate::remote::LibraryHostedWrite) {
+        let (item, files, job) = hosted_prepare_item(core);
+        hosted_put_job(core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
+        let write = lock(hosted)
+            .write_calls
+            .iter()
+            .find(|write| write.target_kind == "item")
+            .cloned()
+            .unwrap();
+        (item, write)
+    }
+
+    fn insert_hosted_write_row(
+        hosted: &Mutex<HostedServer>,
+        write: &crate::remote::LibraryHostedWrite,
+    ) {
+        let mut server = lock(hosted);
+        server.revision += 1;
+        let revision = server.revision;
+        server.rows.insert(
+            write.target_id.clone(),
+            HostedRow {
+                kind: write.target_kind.clone(),
+                ciphertext: write.ciphertext_base64.clone(),
+                tombstoned: write.write_kind == "delete",
+                revision,
+            },
+        );
+    }
+
+    #[test]
+    fn hosted_item_pull_applies_a_sealed_record_without_object_bytes() {
+        let (first, first_hosted) = hosted_sync_core();
+        let (item, write) = push_one_hosted_item(&first, &first_hosted);
+        let (second, second_hosted) = hosted_sync_core();
+        insert_hosted_write_row(&second_hosted, &write);
+
+        let sync = second.library_sync_metadata().unwrap();
+        assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (1, 0, 0));
+        let pulled = second.shelf_item(&item.id).unwrap().unwrap();
+        assert_eq!(pulled.place, "synced");
+        assert_eq!(pulled.title, item.title);
+        let chunk_state: (i64, i64) = second
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT count(*), sum(remote) FROM shelf_chunks", [], |r| {
+                Ok((r.get(0)?, r.get(1)?))
+            })
+            .unwrap();
+        assert!(chunk_state.0 > 0);
+        assert_eq!(chunk_state.0, chunk_state.1);
+    }
+
+    #[test]
+    fn hosted_item_pull_preserves_a_valid_local_chunk_generation_length() {
+        let plain = vec![b'x'; 150_000];
+        let (first, first_hosted) = hosted_sync_core();
+        let (first_item, first_files) = keep(&first, "same.bin", &plain);
+        first.shelf_set_place(&first_item.id, "synced").unwrap();
+        let jobs = first.library_hosted_uploads().unwrap();
+        hosted_put_job(&first, &first_item, &first_files, &jobs[0]);
+        assert_eq!(first.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(first.library_sync_metadata().unwrap().pushed, 1);
+        let write = lock(&first_hosted)
+            .write_calls
+            .iter()
+            .find(|write| write.target_kind == "item")
+            .cloned()
+            .unwrap();
+
+        let (second, second_hosted) = hosted_sync_core();
+        let (_, second_files) = keep(&second, "same.bin", &plain);
+        let name = second_files
+            .keys()
+            .find(|name| name.strip_suffix(".chunk").is_some())
+            .cloned()
+            .unwrap();
+        let rewritten = second
+            .shelf_recompact_chunk(&name, &second_files[&name])
+            .unwrap()
+            .expect("the compressible fixture must have a smaller generation");
+        assert_ne!(rewritten.bytes.len(), second_files[&name].len());
+        second.shelf_recompact_kept(&name).unwrap();
+        let chunk_bytes = unhex(name.strip_suffix(".chunk").unwrap()).unwrap();
+        let local_len: i64 = second
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT sealed_len FROM shelf_chunks WHERE id = ?1",
+                [&chunk_bytes[..]],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(local_len, i64::try_from(rewritten.bytes.len()).unwrap());
+
+        insert_hosted_write_row(&second_hosted, &write);
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+        let after: i64 = second
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT sealed_len FROM shelf_chunks WHERE id = ?1",
+                [&chunk_bytes[..]],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(after, local_len);
+    }
+
+    #[test]
+    fn hosted_item_remove_moves_other_devices_back_to_device() {
+        let (first, first_hosted) = hosted_sync_core();
+        let (item, upsert) = push_one_hosted_item(&first, &first_hosted);
+        let (second, second_hosted) = hosted_sync_core();
+        insert_hosted_write_row(&second_hosted, &upsert);
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+
+        first.shelf_set_place(&item.id, "device").unwrap();
+        assert_eq!(first.library_sync_metadata().unwrap().pushed, 1);
+        let delete = lock(&first_hosted).write_calls.last().cloned().unwrap();
+        assert_eq!(delete.write_kind, "delete");
+        insert_hosted_write_row(&second_hosted, &delete);
+
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+        let moved = second.shelf_item(&item.id).unwrap().unwrap();
+        assert_eq!(moved.place, "device");
+    }
+
+    #[test]
+    fn hosted_item_device_copy_edits_do_not_silently_resync_after_removal() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, _) = push_one_hosted_item(&core, &hosted);
+        core.shelf_set_place(&item.id, "device").unwrap();
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
+
+        core.shelf_update(
+            &item.id,
+            dutiva_types::shelf::ShelfEdit {
+                title: "Device-only edit".into(),
+                tags: Vec::new(),
+                notes: String::new(),
+                author: None,
+            },
+        )
+        .unwrap();
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!((sync.pulled, sync.pushed), (0, 0));
+
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
+        let write = lock(&hosted).write_calls.last().cloned().unwrap();
+        assert_eq!(write.write_kind, "upsert");
+    }
+
+    #[test]
+    fn hosted_item_erase_removes_the_record_on_other_devices() {
+        let (first, first_hosted) = hosted_sync_core();
+        let (item, upsert) = push_one_hosted_item(&first, &first_hosted);
+        let (second, second_hosted) = hosted_sync_core();
+        insert_hosted_write_row(&second_hosted, &upsert);
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+
+        first.shelf_delete(&item.id).unwrap();
+        first.shelf_delete_forever(&item.id).unwrap();
+        assert_eq!(first.library_sync_metadata().unwrap().pushed, 1);
+        let delete = lock(&first_hosted).write_calls.last().cloned().unwrap();
+        assert_eq!(delete.write_kind, "delete");
+        insert_hosted_write_row(&second_hosted, &delete);
+
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+        assert!(second.shelf_item(&item.id).unwrap().is_none());
+    }
+
+    #[test]
+    fn hosted_metadata_push_orders_collections_before_dependent_items() {
+        let (core, hosted) = hosted_sync_core();
+        let collection = core.shelf_save_collection(None, "Hosted shelf").unwrap();
+        let (item, files, job) = hosted_prepare_item(&core);
+        core.shelf_set_in_collection(&item.id, &collection.id, true)
+            .unwrap();
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!(sync.pushed, 2);
+        let kinds: Vec<String> = lock(&hosted)
+            .write_calls
+            .iter()
+            .map(|write| write.target_kind.clone())
+            .collect();
+        assert_eq!(kinds, ["collection", "item"]);
+
+        let item_write = lock(&hosted)
+            .write_calls
+            .iter()
+            .find(|write| write.target_kind == "item")
+            .cloned()
+            .unwrap();
+        let collection_write = lock(&hosted)
+            .write_calls
+            .iter()
+            .find(|write| write.target_kind == "collection")
+            .cloned()
+            .unwrap();
+        let (second, second_hosted) = hosted_sync_core();
+        insert_hosted_write_row(&second_hosted, &collection_write);
+        insert_hosted_write_row(&second_hosted, &item_write);
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 2);
+        let members: i64 = second
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT count(*) FROM shelf_members WHERE collection_id = ?1 AND item_id = ?2",
+                [&collection.id, &item.id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(members, 1);
+    }
+
+    #[test]
+    fn hosted_item_conflict_rebases_with_a_new_operation() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        core.shelf_update(
+            &item.id,
+            dutiva_types::shelf::ShelfEdit {
+                title: "Local item".into(),
+                tags: Vec::new(),
+                notes: String::new(),
+                author: None,
+            },
+        )
+        .unwrap();
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        let record = core.borrow().item_record(&item.id).unwrap();
+        let plain = crate::shelf_record::record_json(&record).unwrap();
+        let sealed = crate::shelf_seal::seal(
+            &core.borrow().library_key().unwrap(),
+            "shelf@own item",
+            &plain,
+        )
+        .unwrap();
+        lock(&hosted).concurrent_write =
+            Some((item.id.clone(), "item".into(), base64(&sealed), false));
+
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (1, 1, 1));
+        let calls: Vec<crate::remote::LibraryHostedWrite> = lock(&hosted)
+            .write_calls
+            .iter()
+            .filter(|write| write.target_kind == "item")
+            .cloned()
+            .collect();
+        assert_eq!(calls.len(), 2);
+        assert_ne!(calls[0].operation_id, calls[1].operation_id);
+        assert_eq!(calls[0].base_revision, None);
+        assert_eq!(calls[1].base_revision, Some(1));
+        assert_eq!(
+            core.shelf_item(&item.id).unwrap().unwrap().title,
+            "Local item"
+        );
+    }
+
+    #[test]
+    fn hosted_item_newer_mutation_survives_an_uncertain_older_write() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        lock(&hosted).offline_after_apply = 1;
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Offline)
+        ));
+
+        core.shelf_update(
+            &item.id,
+            dutiva_types::shelf::ShelfEdit {
+                title: "Newer local title".into(),
+                tags: Vec::new(),
+                notes: String::new(),
+                author: None,
+            },
+        )
+        .unwrap();
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!(sync.pushed, 2);
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 3);
+        assert_eq!(calls[0].operation_id, calls[1].operation_id);
+        assert_eq!(calls[0].ciphertext_base64, calls[1].ciphertext_base64);
+        assert_ne!(calls[1].operation_id, calls[2].operation_id);
+        assert_ne!(calls[1].ciphertext_base64, calls[2].ciphertext_base64);
+    }
+
+    #[test]
+    fn hosted_item_recently_deleted_is_an_item_record_upsert() {
+        let (first, first_hosted) = hosted_sync_core();
+        let (item, upsert) = push_one_hosted_item(&first, &first_hosted);
+        let (second, second_hosted) = hosted_sync_core();
+        insert_hosted_write_row(&second_hosted, &upsert);
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+
+        first.shelf_delete(&item.id).unwrap();
+        assert_eq!(first.library_sync_metadata().unwrap().pushed, 1);
+        let write = lock(&first_hosted).write_calls.last().cloned().unwrap();
+        assert_eq!(write.write_kind, "upsert");
+        insert_hosted_write_row(&second_hosted, &write);
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+        let pulled = second.shelf_item(&item.id).unwrap().unwrap();
+        assert!(pulled.deleted_at.is_some());
+        assert_eq!(pulled.place, "synced");
+
+        first.shelf_restore(&item.id).unwrap();
+        assert_eq!(first.library_sync_metadata().unwrap().pushed, 1);
+        let restore = lock(&first_hosted).write_calls.last().cloned().unwrap();
+        assert_eq!(restore.write_kind, "upsert");
+    }
+
+    #[test]
+    fn hosted_item_rejected_stale_manifest_rotates_for_object_reupload() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        let (stale_manifest, first_operation): (String, String) = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT manifest_id, operation_id FROM shelf_hosted_uploads",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        lock(&hosted).uploads.remove(&stale_manifest);
+
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Rejected(ref refusal)) if refusal == "upload_incomplete"
+        ));
+        let (rotated_operation, manifest, committed, commit_started): (
+            String,
+            Option<String>,
+            i64,
+            i64,
+        ) = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT operation_id, manifest_id, committed, commit_started FROM shelf_hosted_uploads",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            )
+            .unwrap();
+        assert_ne!(rotated_operation, first_operation);
+        assert!(manifest.is_none());
+        assert_eq!(committed, 0);
+        assert_eq!(commit_started, 0);
+
+        let jobs = core.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 1);
+        hosted_put_job(&core, &item, &files, &jobs[0]);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
+        let (second_operation, second_manifest): (String, String) = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT operation_id, manifest_id FROM shelf_hosted_uploads",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(rotated_operation, second_operation);
+        assert_ne!(stale_manifest, second_manifest);
+    }
+
+    #[test]
+    fn hosted_item_recently_deleted_still_completes_its_first_object_upload() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        core.shelf_delete(&item.id).unwrap();
+
+        assert_eq!(core.library_hosted_uploads().unwrap()[0].chunks, job.chunks);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!(sync.pushed, 1);
+        let write = lock(&hosted).write_calls.last().cloned().unwrap();
+        assert_eq!(write.write_kind, "upsert");
+    }
+
+    #[test]
+    fn hosted_collection_delete_marks_member_items_for_metadata_resync() {
+        let (core, hosted) = hosted_sync_core();
+        let collection = core.shelf_save_collection(None, "Temporary shelf").unwrap();
+        let (item, files, job) = hosted_prepare_item(&core);
+        core.shelf_set_in_collection(&item.id, &collection.id, true)
+            .unwrap();
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 2);
+
+        core.shelf_delete_collection(&collection.id).unwrap();
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!(sync.pushed, 2);
+        let writes = lock(&hosted).write_calls.clone();
+        let delete_at = writes
+            .iter()
+            .position(|write| write.target_kind == "collection" && write.write_kind == "delete")
+            .unwrap();
+        let item_at = writes
+            .iter()
+            .position(|write| {
+                write.target_kind == "item"
+                    && write.write_kind == "upsert"
+                    && write.operation_id != writes[1].operation_id
+            })
+            .unwrap();
+        assert!(delete_at < item_at);
+        let item_write = &writes[item_at];
+        let sealed = unbase64(&item_write.ciphertext_base64).unwrap();
+        let plain = crate::shelf_seal::open(
+            &core.borrow().library_key().unwrap(),
+            "shelf@own item",
+            &sealed,
+        )
+        .unwrap();
+        let plain = crate::shelf_record::record_opened(&plain).unwrap();
+        let record: crate::shelf_record::ItemRecord = serde_json::from_slice(&plain).unwrap();
+        assert_eq!(record.colls, Vec::<String>::new());
+    }
+
+    #[test]
+    fn hosted_item_erase_cannot_silently_overwrite_a_dirty_replica() {
+        let (first, first_hosted) = hosted_sync_core();
+        let (item, upsert) = push_one_hosted_item(&first, &first_hosted);
+        let (second, second_hosted) = hosted_sync_core();
+        insert_hosted_write_row(&second_hosted, &upsert);
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+        second
+            .shelf_update(
+                &item.id,
+                dutiva_types::shelf::ShelfEdit {
+                    title: "Dirty local copy".into(),
+                    tags: Vec::new(),
+                    notes: String::new(),
+                    author: None,
+                },
+            )
+            .unwrap();
+
+        first.shelf_delete(&item.id).unwrap();
+        first.shelf_delete_forever(&item.id).unwrap();
+        assert_eq!(first.library_sync_metadata().unwrap().pushed, 1);
+        let erase = lock(&first_hosted).write_calls.last().cloned().unwrap();
+        insert_hosted_write_row(&second_hosted, &erase);
+        let before: i64 = second
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT cursor FROM shelf_hosted_cursor", [], |r| r.get(0))
+            .unwrap();
+
+        assert_eq!(
+            code(second.library_sync_metadata().unwrap_err()),
+            "sync_conflict"
+        );
+        let after: i64 = second
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT cursor FROM shelf_hosted_cursor", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(after, before);
+        assert_eq!(
+            second.shelf_item(&item.id).unwrap().unwrap().title,
+            "Dirty local copy"
+        );
+
+        // The person can still explicitly choose the destructive resolution.
+        // That delete is a new exact operation; it is not the erased server's
+        // write blindly overwriting the dirty replica.
+        second.shelf_delete(&item.id).unwrap();
+        second.shelf_delete_forever(&item.id).unwrap();
+        let sync = second.library_sync_metadata().unwrap();
+        assert_eq!(sync.pushed, 1);
+        assert!(second.shelf_item(&item.id).unwrap().is_none());
     }
 
     #[test]
@@ -4954,6 +5579,26 @@ mod tests {
 
         assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
         assert_eq!(lock(&hosted).commit_calls, 2);
+    }
+
+    #[test]
+    fn hosted_uncertain_commit_removal_still_leaves_cleanup_evidence() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        lock(&hosted).offline_after_commit = 1;
+        assert!(matches!(
+            core.library_hosted_commit_uploads(),
+            Err(CoreError::Offline)
+        ));
+        core.shelf_set_place(&item.id, "device").unwrap();
+
+        let sync = core.library_sync_metadata().unwrap();
+        assert_eq!(sync.pushed, 1);
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].target_kind, "item");
+        assert_eq!(calls[0].write_kind, "delete");
     }
 
     #[test]
@@ -5731,6 +6376,43 @@ mod tests {
             LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
         let coll = target.shelf_save_collection(None, "Letters").unwrap();
         target.shelf_delete_collection(&coll.id).unwrap();
+        assert_eq!(
+            code(target.shelf_adopt_recovery_code(&recovery).unwrap_err()),
+            "not_empty"
+        );
+    }
+
+    #[test]
+    fn hosted_item_and_upload_evidence_count_as_library_content_for_adoption() {
+        let source = library();
+        let recovery = source.shelf_recovery_code().unwrap();
+        let target =
+            LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
+        target
+            .core
+            .db()
+            .conn
+            .execute(
+                "INSERT INTO shelf_hosted_items (id, dirty, deleted, local_stamp)                 VALUES ('00000000-0000-4000-8000-000000000099', 1, 2, '2026-12-01T00:00:00Z')",
+                [],
+            )
+            .unwrap();
+        assert_eq!(
+            code(target.shelf_adopt_recovery_code(&recovery).unwrap_err()),
+            "not_empty"
+        );
+
+        let target =
+            LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
+        target
+            .core
+            .db()
+            .conn
+            .execute(
+                "INSERT INTO shelf_hosted_uploads                 (item_id, operation_id, expected_chunks, total_sealed_bytes)                 VALUES ('00000000-0000-4000-8000-000000000099',                 '00000000-0000-4000-8000-000000000001', 1, 43)",
+                [],
+            )
+            .unwrap();
         assert_eq!(
             code(target.shelf_adopt_recovery_code(&recovery).unwrap_err()),
             "not_empty"

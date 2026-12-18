@@ -1551,7 +1551,7 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device(
     ): Int
-    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_sync_collections(
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_sync_metadata(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_request_code(
     ): Int
@@ -3705,7 +3705,7 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_register_device(`ptr`: Long,`label`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_sync_collections(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_sync_metadata(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_request_code(`ptr`: Long,`email`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -6528,7 +6528,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device() and 0xFFFF) != 58430) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_sync_collections() and 0xFFFF) != 36230) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_sync_metadata() and 0xFFFF) != 53878) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_request_code() and 0xFFFF) != 27917) {
@@ -18911,10 +18911,10 @@ public interface LibraryCoreInterface {
     fun `libraryRegisterDevice`(`label`: kotlin.String): kotlin.String
     
     /**
-     * Synchronizes collection metadata with the hosted Library backend.
-     * Object/item synchronization is not claimed by this collection slice.
+     * Synchronizes collection and item metadata with the hosted Library backend.
+     * Object bytes for a dirty item must be committed before its item upsert.
      */
-    fun `librarySyncCollections`(): LibraryCollectionSync
+    fun `librarySyncMetadata`(): LibraryMetadataSync
     
     /**
      * Starts a sign-in code for the member's email.
@@ -19772,14 +19772,14 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
 
     
     /**
-     * Synchronizes collection metadata with the hosted Library backend.
-     * Object/item synchronization is not claimed by this collection slice.
+     * Synchronizes collection and item metadata with the hosted Library backend.
+     * Object bytes for a dirty item must be committed before its item upsert.
      */
-    @Throws(DutivaException::class)override fun `librarySyncCollections`(): LibraryCollectionSync {
-            return FfiConverterTypeLibraryCollectionSync.lift(
+    @Throws(DutivaException::class)override fun `librarySyncMetadata`(): LibraryMetadataSync {
+            return FfiConverterTypeLibraryMetadataSync.lift(
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
-    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_sync_collections(
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_sync_metadata(
         it,
         _status)
 }
@@ -54115,63 +54115,6 @@ public object FfiConverterTypeLetter: FfiConverterRustBuffer<Letter> {
 
 
 /**
- * What one hosted collection-sync pass did. Server revisions, not device
- * clocks, decide the order these counts describe.
- */
-data class LibraryCollectionSync (
-    /**
-     * Remote collection changes applied or reconciled locally.
-     */
-    var `pulled`: kotlin.UInt
-    , 
-    /**
-     * Local collection writes admitted by the server.
-     */
-    var `pushed`: kotlin.UInt
-    , 
-    /**
-     * Writes first refused because the server had newer state; each was
-     * reconciled by reading that state before any retry.
-     */
-    var `conflicts`: kotlin.UInt
-    
-){
-    
-
-    
-
-    
-    companion object
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeLibraryCollectionSync: FfiConverterRustBuffer<LibraryCollectionSync> {
-    override fun read(buf: ByteBuffer): LibraryCollectionSync {
-        return LibraryCollectionSync(
-            FfiConverterUInt.read(buf),
-            FfiConverterUInt.read(buf),
-            FfiConverterUInt.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: LibraryCollectionSync) = (
-            FfiConverterUInt.allocationSize(value.`pulled`) +
-            FfiConverterUInt.allocationSize(value.`pushed`) +
-            FfiConverterUInt.allocationSize(value.`conflicts`)
-    )
-
-    override fun write(value: LibraryCollectionSync, buf: ByteBuffer) {
-            FfiConverterUInt.write(value.`pulled`, buf)
-            FfiConverterUInt.write(value.`pushed`, buf)
-            FfiConverterUInt.write(value.`conflicts`, buf)
-    }
-}
-
-
-
-/**
  * A Library hosted sync device, after its ciphertext label opened on this
  * device. The server never receives the label or key in the clear.
  */
@@ -54278,6 +54221,63 @@ public object FfiConverterTypeLibraryHostedUpload: FfiConverterRustBuffer<Librar
     override fun write(value: LibraryHostedUpload, buf: ByteBuffer) {
             FfiConverterString.write(value.`itemId`, buf)
             FfiConverterSequenceString.write(value.`chunks`, buf)
+    }
+}
+
+
+
+/**
+ * What one hosted collection/item metadata-sync pass did. Server revisions,
+ * not device clocks, decide the order these counts describe.
+ */
+data class LibraryMetadataSync (
+    /**
+     * Remote collection/item changes applied or reconciled locally.
+     */
+    var `pulled`: kotlin.UInt
+    , 
+    /**
+     * Local collection/item writes admitted by the server.
+     */
+    var `pushed`: kotlin.UInt
+    , 
+    /**
+     * Writes first refused because the server had newer state; each was
+     * reconciled by reading that state before any retry.
+     */
+    var `conflicts`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeLibraryMetadataSync: FfiConverterRustBuffer<LibraryMetadataSync> {
+    override fun read(buf: ByteBuffer): LibraryMetadataSync {
+        return LibraryMetadataSync(
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: LibraryMetadataSync) = (
+            FfiConverterUInt.allocationSize(value.`pulled`) +
+            FfiConverterUInt.allocationSize(value.`pushed`) +
+            FfiConverterUInt.allocationSize(value.`conflicts`)
+    )
+
+    override fun write(value: LibraryMetadataSync, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`pulled`, buf)
+            FfiConverterUInt.write(value.`pushed`, buf)
+            FfiConverterUInt.write(value.`conflicts`, buf)
     }
 }
 

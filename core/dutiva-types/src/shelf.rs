@@ -178,13 +178,13 @@ pub struct LibraryDevice {
     pub revoked: bool,
 }
 
-/// What one hosted collection-sync pass did. Server revisions, not device
-/// clocks, decide the order these counts describe.
+/// What one hosted collection/item metadata-sync pass did. Server revisions,
+/// not device clocks, decide the order these counts describe.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct LibraryCollectionSync {
-    /// Remote collection changes applied or reconciled locally.
+pub struct LibraryMetadataSync {
+    /// Remote collection/item changes applied or reconciled locally.
     pub pulled: u32,
-    /// Local collection writes admitted by the server.
+    /// Local collection/item writes admitted by the server.
     pub pushed: u32,
     /// Writes first refused because the server had newer state; each was
     /// reconciled by reading that state before any retry.

@@ -16,7 +16,7 @@ use dutiva_core::LibraryCore as DutivaLibraryCore;
 pub use dutiva_core::agent::{AgentCap, AgentProposal, AgentRun, AgentSettings, AgentStep};
 
 pub use dutiva_core::shelf::{
-    LibraryCollectionSync, LibraryDevice, LibraryHostedUpload, ShelfBox, ShelfChapter,
+    LibraryDevice, LibraryHostedUpload, LibraryMetadataSync, ShelfBox, ShelfChapter,
     ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport,
     ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
@@ -125,8 +125,8 @@ pub struct _LibraryDevice {
     pub revoked: bool,
 }
 
-#[frb(mirror(LibraryCollectionSync))]
-pub struct _LibraryCollectionSync {
+#[frb(mirror(LibraryMetadataSync))]
+pub struct _LibraryMetadataSync {
     pub pulled: u32,
     pub pushed: u32,
     pub conflicts: u32,
@@ -269,10 +269,10 @@ impl LibraryCore {
         Ok(self.0.library_devices()?)
     }
 
-    /// Synchronizes collection metadata with the hosted Library backend.
-    /// Object/item synchronization is not claimed by this collection slice.
-    pub fn library_sync_collections(&self) -> Result<LibraryCollectionSync, Failure> {
-        Ok(self.0.library_sync_collections()?)
+    /// Synchronizes collection and item metadata with the hosted Library backend.
+    /// Object bytes for a dirty item must be committed before its item upsert.
+    pub fn library_sync_metadata(&self) -> Result<LibraryMetadataSync, Failure> {
+        Ok(self.0.library_sync_metadata()?)
     }
 
     /// Prepares hosted object manifests and names the sealed chunk files the

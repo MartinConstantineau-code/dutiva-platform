@@ -1,17 +1,14 @@
 //! Library's sealed collection metadata plaintext and compression envelope.
 //! The person-hosted (`own`) and Dutiva-hosted (`synced`) routes share this
 //! collection format under the library key; transport and ordering remain
-//! separate. The item record shape is shared here while hosted item sync remains
-//! unimplemented.
+//! separate. The item record shape is shared by person-hosted replication and
+//! Dutiva-hosted item metadata sync.
 
-#[cfg(feature = "shelf_own")]
 use rusqlite::params;
 use serde::{Deserialize, Serialize};
 
 use crate::error::{CoreError, Result};
 use crate::shelf::invalid;
-#[cfg(feature = "shelf_own")]
-use crate::shelf::lock;
 
 /// The sealed collection record: `v` pins the shape.
 #[derive(Serialize, Deserialize)]
@@ -25,7 +22,6 @@ pub(crate) struct CollRecord {
 
 /// The sealed item record: `v` pins the shape.
 #[derive(Serialize, Deserialize)]
-#[cfg(feature = "shelf_own")]
 pub(crate) struct ItemRecord {
     pub(crate) v: u8,
     pub(crate) id: String,
@@ -66,6 +62,17 @@ pub(crate) struct ItemRecord {
     pub(crate) colls: Vec<String>,
 }
 
+/// The sealed item delete record. `mode` distinguishes removing only the
+/// hosted copy (`remove`) from erasing the item on every device that shares
+/// the library key (`erase`); the server stores only this ciphertext.
+#[derive(Serialize, Deserialize)]
+pub(crate) struct ItemTombRecord {
+    pub(crate) v: u8,
+    pub(crate) id: String,
+    pub(crate) mode: String,
+    pub(crate) updated_at: String,
+}
+
 /// A record's plaintext before sealing. JSON is compressible, and the
 /// hex inside it carries only half its entropy in a byte, so a large
 /// film's manifest would otherwise cross the member-endpoint response
@@ -94,7 +101,6 @@ pub(crate) fn record_opened(plain: &[u8]) -> Result<Vec<u8>> {
 }
 
 impl crate::shelf::LibraryCoreRef<'_> {
-    #[cfg(feature = "shelf_own")]
     #[allow(clippy::too_many_lines)] // the record is one field list in storage order
     pub(crate) fn item_record(&self, id: &str) -> Result<ItemRecord> {
         // Manifest first: `db` is a mutex and `manifest` locks it too.
@@ -156,20 +162,22 @@ impl crate::shelf::LibraryCoreRef<'_> {
         // The record carries each chunk's sealed length, not the plaintext
         // length its manifest carries; a pulled device otherwise counts and
         // recompacts by the wrong size.
-        let chunk_lens: Vec<u32> = chunk_ids
-            .iter()
-            .map(|id| {
-                let len = db
-                    .conn
-                    .query_row(
-                        "SELECT sealed_len FROM shelf_chunks WHERE id = ?1",
-                        params![&id[..]],
-                        |r| r.get::<_, i64>(0),
-                    )
-                    .unwrap_or_default();
-                u32::try_from(len).unwrap_or_default()
-            })
-            .collect();
+        let mut chunk_lens = Vec::with_capacity(chunk_ids.len());
+        for id in &chunk_ids {
+            let len = db
+                .conn
+                .query_row(
+                    "SELECT sealed_len FROM shelf_chunks WHERE id = ?1",
+                    params![&id[..]],
+                    |r| r.get::<_, i64>(0),
+                )
+                .map_err(|_| invalid("unreadable"))?;
+            let len = u32::try_from(len).map_err(|_| invalid("unreadable"))?;
+            if !(43..=262_186).contains(&len) {
+                return Err(invalid("unreadable"));
+            }
+            chunk_lens.push(len);
+        }
         Ok(ItemRecord {
             v: 2,
             id: id.to_owned(),
@@ -203,85 +211,96 @@ impl crate::shelf::LibraryCoreRef<'_> {
             colls,
         })
     }
-    #[cfg(feature = "shelf_own")]
-    pub(crate) fn apply_item_record(&self, rec: &ItemRecord, place: &str) -> Result<()> {
+    /// Reads and validates the chunk identity/length pairs a record names.
+    /// Kept separate from the database write so a hosted feed row, the item
+    /// rows and the shared cursor can commit in one transaction.
+    pub(crate) fn item_record_chunks(&self, rec: &ItemRecord) -> Result<Vec<(Vec<u8>, u32)>> {
         if !(1..=2).contains(&rec.v) {
             return Err(invalid("unreadable"));
         }
         // Version 2 records name each chunk once, in the sealed manifest;
         // the list alongside it is only the sealed lengths in the same order.
-        // Read them before taking the database guard (`Manifest::open` is
-        // pure cryptography, while `self.manifest` would need the guard).
-        let chunks: Vec<(Vec<u8>, u32)> = if rec.v == 1 {
-            rec.chunks
-                .iter()
-                .filter_map(|(id, len)| crate::shelf::unhex(id).map(|id| (id, *len)))
-                .collect()
-        } else {
-            let sealed = rec
-                .manifest
-                .as_deref()
-                .and_then(crate::shelf::unhex)
-                .ok_or_else(|| invalid("unreadable"))?;
-            let wrapped = crate::shelf::unhex(&rec.wrapped_key).unwrap_or_default();
-            let item = uuid::Uuid::parse_str(&rec.id).map_err(|_| invalid("unreadable"))?;
-            let file_key = self.file_key(&rec.id, &wrapped)?;
-            let manifest = crate::shelf_pack::Manifest::open(&sealed, &file_key, &item)
-                .map_err(|_| invalid("unreadable"))?;
-            if manifest.chunks.len() != rec.chunk_lens.len() {
-                return Err(invalid("unreadable"));
+        if rec.v == 1 {
+            let mut out = Vec::with_capacity(rec.chunks.len());
+            for (hex, len) in &rec.chunks {
+                let id = crate::shelf::unhex(hex).ok_or_else(|| invalid("unreadable"))?;
+                if id.len() != 32 || !(43..=262_186).contains(len) {
+                    return Err(invalid("unreadable"));
+                }
+                out.push((id, *len));
             }
-            manifest
-                .chunks
-                .iter()
-                .zip(&rec.chunk_lens)
-                .map(|((id, _), len)| (id.to_vec(), *len))
-                .collect()
-        };
-        let db = self.db();
-        let tx = db.conn.unchecked_transaction()?;
-        tx.execute("DELETE FROM shelf_text WHERE item_id = ?1", [&rec.id])?;
-        tx.execute("DELETE FROM shelf_members WHERE item_id = ?1", [&rec.id])?;
-        tx.execute(
-            "INSERT OR REPLACE INTO shelf_items (id, kind, mime, playable, title, file_name, \
-             size, place, header, wrapped_key, tags, notes, author, pages, thumbnail, locator, \
-             fraction, left_at, added_at, updated_at, deleted_at, format, manifest, transform) \
-             VALUES (?1,?2,?3,?4,?5,?6,?7,?24,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,?21,?22,?23)",
-            params![
-                rec.id, rec.kind, rec.mime, i64::from(rec.playable), rec.title, rec.file_name,
-                i64::try_from(rec.size).unwrap_or(i64::MAX),
-                crate::shelf::unhex(&rec.header).unwrap_or_default(),
-                crate::shelf::unhex(&rec.wrapped_key).unwrap_or_default(),
-                rec.tags, rec.notes, rec.author, rec.pages.map(i64::from),
-                rec.thumbnail.as_deref().and_then(crate::shelf::unhex),
-                rec.locator, rec.fraction, rec.left_at, rec.added_at, rec.updated_at,
-                rec.deleted_at, i64::from(rec.format),
-                rec.manifest.as_deref().and_then(crate::shelf::unhex), rec.transform, place,
-            ],
-        )?;
-        tx.execute(
-            "INSERT INTO shelf_text (item_id, title, meta, body) VALUES (?1, ?2, ?3, ?4)",
-            params![rec.id, rec.text_title, rec.text_meta, rec.text_body],
-        )?;
-        for coll in &rec.colls {
-            // A collection deleted newer than this record stays deleted;
-            // its id is not a reason to reject the whole item.
-            tx.execute(
-                "INSERT OR IGNORE INTO shelf_members (collection_id, item_id) \
-                 SELECT ?1, ?2 WHERE EXISTS \
-                 (SELECT 1 FROM shelf_collections WHERE id = ?1)",
-                params![coll, rec.id],
-            )?;
+            return Ok(out);
         }
-        for (id, len) in chunks {
-            tx.execute(
-                "INSERT INTO shelf_chunks (id, sealed_len, remote) VALUES (?1, ?2, 1) \
-                 ON CONFLICT (id) DO UPDATE SET remote = 1, sealed_len = ?2",
-                params![id, i64::from(len)],
-            )?;
+        let sealed = rec
+            .manifest
+            .as_deref()
+            .and_then(crate::shelf::unhex)
+            .ok_or_else(|| invalid("unreadable"))?;
+        let wrapped = crate::shelf::unhex(&rec.wrapped_key).unwrap_or_default();
+        let item = uuid::Uuid::parse_str(&rec.id).map_err(|_| invalid("unreadable"))?;
+        let file_key = self.file_key(&rec.id, &wrapped)?;
+        let manifest = crate::shelf_pack::Manifest::open(&sealed, &file_key, &item)
+            .map_err(|_| invalid("unreadable"))?;
+        if manifest.chunks.len() != rec.chunk_lens.len() {
+            return Err(invalid("unreadable"));
         }
-        tx.commit()?;
-        lock(&self.shelf_state().manifests).remove(&rec.id);
-        Ok(())
+        let out: Vec<(Vec<u8>, u32)> = manifest
+            .chunks
+            .iter()
+            .zip(&rec.chunk_lens)
+            .map(|((id, _), len)| (id.to_vec(), *len))
+            .collect();
+        if out.iter().any(|(_, len)| !(43..=262_186).contains(len)) {
+            return Err(invalid("unreadable"));
+        }
+        Ok(out)
     }
+}
+
+/// Writes one validated item record inside the caller's transaction. The
+/// record is the whole metadata truth for its item: text, memberships and
+/// chunk identity replace prior mirrored state together. A record length is
+/// only the seed length for a chunk this device does not already hold; an
+/// existing local generation's length is authoritative for its local bytes.
+pub(crate) fn write_item_record(
+    conn: &rusqlite::Connection,
+    rec: &ItemRecord,
+    place: &str,
+    chunks: &[(Vec<u8>, u32)],
+) -> Result<()> {
+    conn.execute("DELETE FROM shelf_text WHERE item_id = ?1", [&rec.id])?;
+    conn.execute("DELETE FROM shelf_members WHERE item_id = ?1", [&rec.id])?;
+    conn.execute(
+        "INSERT OR REPLACE INTO shelf_items (id, kind, mime, playable, title, file_name,          size, place, header, wrapped_key, tags, notes, author, pages, thumbnail, locator,          fraction, left_at, added_at, updated_at, deleted_at, format, manifest, transform)          VALUES (?1,?2,?3,?4,?5,?6,?7,?24,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,?21,?22,?23)",
+        params![
+            rec.id, rec.kind, rec.mime, i64::from(rec.playable), rec.title, rec.file_name,
+            i64::try_from(rec.size).unwrap_or(i64::MAX),
+            crate::shelf::unhex(&rec.header).unwrap_or_default(),
+            crate::shelf::unhex(&rec.wrapped_key).unwrap_or_default(),
+            rec.tags, rec.notes, rec.author, rec.pages.map(i64::from),
+            rec.thumbnail.as_deref().and_then(crate::shelf::unhex),
+            rec.locator, rec.fraction, rec.left_at, rec.added_at, rec.updated_at,
+            rec.deleted_at, i64::from(rec.format),
+            rec.manifest.as_deref().and_then(crate::shelf::unhex), rec.transform, place,
+        ],
+    )?;
+    conn.execute(
+        "INSERT INTO shelf_text (item_id, title, meta, body) VALUES (?1, ?2, ?3, ?4)",
+        params![rec.id, rec.text_title, rec.text_meta, rec.text_body],
+    )?;
+    for coll in &rec.colls {
+        // A collection deleted newer than this record stays deleted;
+        // its id is not a reason to reject the whole item.
+        conn.execute(
+            "INSERT OR IGNORE INTO shelf_members (collection_id, item_id)              SELECT ?1, ?2 WHERE EXISTS              (SELECT 1 FROM shelf_collections WHERE id = ?1)",
+            params![coll, rec.id],
+        )?;
+    }
+    for (id, len) in chunks {
+        conn.execute(
+            "INSERT INTO shelf_chunks (id, sealed_len, remote) VALUES (?1, ?2, 1)              ON CONFLICT (id) DO UPDATE SET remote = 1",
+            params![id, i64::from(*len)],
+        )?;
+    }
+    Ok(())
 }

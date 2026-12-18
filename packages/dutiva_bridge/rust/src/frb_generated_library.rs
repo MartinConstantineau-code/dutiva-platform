@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 719906232;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 483461243;
 
 // Section: executor
 
@@ -1381,7 +1381,7 @@ fn wire__crate__api__library__LibraryCore_library_register_device_impl(
         },
     )
 }
-fn wire__crate__api__library__LibraryCore_library_sync_collections_impl(
+fn wire__crate__api__library__LibraryCore_library_sync_metadata_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1389,7 +1389,7 @@ fn wire__crate__api__library__LibraryCore_library_sync_collections_impl(
 ) {
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "LibraryCore_library_sync_collections",
+            debug_name: "LibraryCore_library_sync_metadata",
             port: Some(port_),
             mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
         },
@@ -1423,9 +1423,8 @@ fn wire__crate__api__library__LibraryCore_library_sync_collections_impl(
                         }
                     }
                     let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = crate::api::library::LibraryCore::library_sync_collections(
-                        &*api_that_guard,
-                    )?;
+                    let output_ok =
+                        crate::api::library::LibraryCore::library_sync_metadata(&*api_that_guard)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -4505,12 +4504,6 @@ const _: fn() = || {
         let _: Vec<String> = AgentStep.args;
     }
     {
-        let LibraryCollectionSync = None::<crate::api::library::LibraryCollectionSync>.unwrap();
-        let _: u32 = LibraryCollectionSync.pulled;
-        let _: u32 = LibraryCollectionSync.pushed;
-        let _: u32 = LibraryCollectionSync.conflicts;
-    }
-    {
         let LibraryDevice = None::<crate::api::library::LibraryDevice>.unwrap();
         let _: String = LibraryDevice.id;
         let _: String = LibraryDevice.label;
@@ -4521,6 +4514,12 @@ const _: fn() = || {
         let LibraryHostedUpload = None::<crate::api::library::LibraryHostedUpload>.unwrap();
         let _: String = LibraryHostedUpload.item_id;
         let _: Vec<String> = LibraryHostedUpload.chunks;
+    }
+    {
+        let LibraryMetadataSync = None::<crate::api::library::LibraryMetadataSync>.unwrap();
+        let _: u32 = LibraryMetadataSync.pulled;
+        let _: u32 = LibraryMetadataSync.pushed;
+        let _: u32 = LibraryMetadataSync.conflicts;
     }
     {
         let OwnSite = None::<crate::api::library::OwnSite>.unwrap();
@@ -4867,20 +4866,6 @@ impl SseDecode for i32 {
     }
 }
 
-impl SseDecode for crate::api::library::LibraryCollectionSync {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_pulled = <u32>::sse_decode(deserializer);
-        let mut var_pushed = <u32>::sse_decode(deserializer);
-        let mut var_conflicts = <u32>::sse_decode(deserializer);
-        return crate::api::library::LibraryCollectionSync {
-            pulled: var_pulled,
-            pushed: var_pushed,
-            conflicts: var_conflicts,
-        };
-    }
-}
-
 impl SseDecode for crate::api::library::LibraryDevice {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4905,6 +4890,20 @@ impl SseDecode for crate::api::library::LibraryHostedUpload {
         return crate::api::library::LibraryHostedUpload {
             item_id: var_itemId,
             chunks: var_chunks,
+        };
+    }
+}
+
+impl SseDecode for crate::api::library::LibraryMetadataSync {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_pulled = <u32>::sse_decode(deserializer);
+        let mut var_pushed = <u32>::sse_decode(deserializer);
+        let mut var_conflicts = <u32>::sse_decode(deserializer);
+        return crate::api::library::LibraryMetadataSync {
+            pulled: var_pulled,
+            pushed: var_pushed,
+            conflicts: var_conflicts,
         };
     }
 }
@@ -5669,7 +5668,7 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        26 => wire__crate__api__library__LibraryCore_library_sync_collections_impl(
+        26 => wire__crate__api__library__LibraryCore_library_sync_metadata_impl(
             port,
             ptr,
             rust_vec_len,
@@ -6241,28 +6240,6 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::FailureKind>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::LibraryCollectionSync> {
-    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
-        [
-            self.0.pulled.into_into_dart().into_dart(),
-            self.0.pushed.into_into_dart().into_dart(),
-            self.0.conflicts.into_into_dart().into_dart(),
-        ]
-        .into_dart()
-    }
-}
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for FrbWrapper<crate::api::library::LibraryCollectionSync>
-{
-}
-impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::LibraryCollectionSync>>
-    for crate::api::library::LibraryCollectionSync
-{
-    fn into_into_dart(self) -> FrbWrapper<crate::api::library::LibraryCollectionSync> {
-        self.into()
-    }
-}
-// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::LibraryDevice> {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -6303,6 +6280,28 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::LibraryHo
     for crate::api::library::LibraryHostedUpload
 {
     fn into_into_dart(self) -> FrbWrapper<crate::api::library::LibraryHostedUpload> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<crate::api::library::LibraryMetadataSync> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.0.pulled.into_into_dart().into_dart(),
+            self.0.pushed.into_into_dart().into_dart(),
+            self.0.conflicts.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<crate::api::library::LibraryMetadataSync>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<crate::api::library::LibraryMetadataSync>>
+    for crate::api::library::LibraryMetadataSync
+{
+    fn into_into_dart(self) -> FrbWrapper<crate::api::library::LibraryMetadataSync> {
         self.into()
     }
 }
@@ -6884,15 +6883,6 @@ impl SseEncode for i32 {
     }
 }
 
-impl SseEncode for crate::api::library::LibraryCollectionSync {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <u32>::sse_encode(self.pulled, serializer);
-        <u32>::sse_encode(self.pushed, serializer);
-        <u32>::sse_encode(self.conflicts, serializer);
-    }
-}
-
 impl SseEncode for crate::api::library::LibraryDevice {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -6908,6 +6898,15 @@ impl SseEncode for crate::api::library::LibraryHostedUpload {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.item_id, serializer);
         <Vec<String>>::sse_encode(self.chunks, serializer);
+    }
+}
+
+impl SseEncode for crate::api::library::LibraryMetadataSync {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u32>::sse_encode(self.pulled, serializer);
+        <u32>::sse_encode(self.pushed, serializer);
+        <u32>::sse_encode(self.conflicts, serializer);
     }
 }
 
