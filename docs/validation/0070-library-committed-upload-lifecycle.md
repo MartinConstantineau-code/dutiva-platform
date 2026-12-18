@@ -97,8 +97,9 @@ No skipped test was counted as passed.
   Canada East object evidence or production smoke.
 - VersityGW/local object evidence is S3-compatible validation, not Backblaze B2
   behavior.
-- Object deletion orchestration from the Library client, replacement-upload
-  garbage collection after an admitted item is updated, hosted recompaction
+- Object deletion orchestration from the Library client was closed after this
+  record in [Validation 0071](0071-library-object-cleanup-orchestration.md).
+  Replacement-upload garbage collection after an admitted item is updated, hosted recompaction
   client orchestration, hosted sign-in/sync UI, device revocation/rename UX,
   recovery-envelope/second-device UX, safe sign-out and physical-device/browser
   evidence remain open.

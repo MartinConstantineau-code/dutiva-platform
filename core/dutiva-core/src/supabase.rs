@@ -797,6 +797,39 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "shelf")]
+    fn library_delete_item_chunks(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        item_id: &str,
+    ) -> Result<crate::remote::LibraryHostedObjectCleanup> {
+        let (status, answer) = self.post(
+            "/functions/v1/library-storage",
+            Some(access_token),
+            &json!({
+                "action": "delete_item_chunks",
+                "deviceId": device_id,
+                "itemId": item_id,
+            }),
+        )?;
+        let answer = function_status(status, answer)?;
+        let bad = || CoreError::Server("bad_response".into());
+        if answer["ok"] != true {
+            return Err(bad());
+        }
+        let number = |name: &str| -> Result<u64> { answer[name].as_u64().ok_or_else(bad) };
+        // Validate the whole transport envelope even though orchestration only
+        // needs the exact per-item answer; the other counts are operational
+        // evidence for edge callers and their absence is malformed transport.
+        number("prepared")?;
+        number("deleted")?;
+        number("remaining")?;
+        Ok(crate::remote::LibraryHostedObjectCleanup {
+            item_remaining: number("itemRemaining")?,
+        })
+    }
+
+    #[cfg(feature = "shelf")]
     fn library_sign_download(
         &self,
         access_token: &str,
@@ -3995,6 +4028,67 @@ mod tests {
     }
 
     #[cfg(feature = "shelf")]
+    fn library_live_remove_hosted_copy(
+        core: &crate::shelf::LibraryCore,
+        item: &crate::shelf::ShelfItem,
+        first: &str,
+        database: &str,
+    ) {
+        // Removing the hosted copy pushes the tombstone first, then uses the
+        // same serialized pass to ask storage for exact item object cleanup.
+        // Signed PUT evidence is still inside its drain window, so the first
+        // answer must be pending rather than a false completion.
+        core.shelf_set_place(&item.id, "device").unwrap();
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
+        let done: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT object_cleanup_done FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(done, 0);
+        assert!(core.library_hosted_download(&item.id, first).is_err());
+
+        // The drain window is a security control, so disposable validation
+        // advances only the database clock evidence after proving it blocked
+        // immediate deletion. The next serialized pass retries the same item
+        // cleanup, deletes the due object, and stores exact completion.
+        let session = crate::api::load_session(&core.borrow().db())
+            .unwrap()
+            .unwrap();
+        let sql = format!(
+            "update public.shelf_manifest_chunks set last_signed_at = now() - interval '20 minutes' where user_id = '{}'; update public.shelf_object_deletions set not_before = now() - interval '1 second' where user_id = '{}'",
+            session.user_id, session.user_id
+        );
+        let output = std::process::Command::new("psql")
+            .arg(database)
+            .arg("-X")
+            .arg("-q")
+            .arg("-c")
+            .arg(sql)
+            .output()
+            .unwrap();
+        assert!(output.status.success());
+        core.library_sync_metadata().unwrap();
+        let done: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT object_cleanup_done FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(done, 1);
+        assert!(core.library_hosted_download(&item.id, first).is_err());
+    }
+
+    #[cfg(feature = "shelf")]
     #[test]
     #[ignore = "needs Library's disposable local Supabase/object-store evidence script"]
     fn library_hosted_object_upload_against_local_supabase() {
@@ -4002,6 +4096,7 @@ mod tests {
         let api = std::env::var("LIBRARY_AUTH_API_URL").expect("LIBRARY_AUTH_API_URL");
         let anon = std::env::var("LIBRARY_AUTH_ANON_KEY").expect("LIBRARY_AUTH_ANON_KEY");
         let mailpit = std::env::var("LIBRARY_AUTH_MAILPIT_URL").expect("LIBRARY_AUTH_MAILPIT_URL");
+        let database = std::env::var("LIBRARY_AUTH_DB_URL").expect("LIBRARY_AUTH_DB_URL");
         let email = format!(
             "library-upload-{}@example.ca",
             uuid::Uuid::new_v4().simple()
@@ -4089,6 +4184,8 @@ mod tests {
         second
             .library_hosted_downloaded(&item.id, &first, &second_download)
             .unwrap();
+
+        library_live_remove_hosted_copy(&core, &item, &first, &database);
 
         drop(second);
         drop(core);

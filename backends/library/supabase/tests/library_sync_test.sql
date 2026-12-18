@@ -15,6 +15,7 @@
 \ir ../migrations/20261217100000_library_recompaction.sql
 \ir ../migrations/20261217110000_library_item_chunk_generations.sql
 \ir ../migrations/20261217120000_library_committed_upload_lifecycle.sql
+\ir ../migrations/20261217130000_library_item_object_cleanup.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin

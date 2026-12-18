@@ -36,7 +36,7 @@ pub(crate) const SQLITE_NEW_UUID: &str = "lower(
 )";
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 63;
+const SCHEMA_VERSION: i64 = 64;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -210,6 +210,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0062_library_hosted_item_sync.sql"),
     // 63 — durable hosted upload commit intent before first network use
     include_str!("migrations/0063_library_hosted_commit_intent.sql"),
+    // 64 — durable hosted object-cleanup completion evidence
+    include_str!("migrations/0064_library_hosted_object_cleanup.sql"),
 ];
 
 /// An open, unlocked database.
@@ -888,6 +890,23 @@ mod tests {
             row,
             ("00000000-0000-4000-8000-000000000001".to_owned(), 0, 0)
         );
+    }
+
+    #[test]
+    fn migration_64_defaults_hosted_object_cleanup_pending() {
+        let s = migrated_from(
+            63,
+            "INSERT INTO shelf_hosted_items (id, dirty, deleted, local_stamp)              VALUES ('i1', 0, 1, '2026-12-01T00:00:00Z')",
+        );
+        let done: i64 = s
+            .conn
+            .query_row(
+                "SELECT object_cleanup_done FROM shelf_hosted_items WHERE id = 'i1'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(done, 0);
     }
 
     #[test]

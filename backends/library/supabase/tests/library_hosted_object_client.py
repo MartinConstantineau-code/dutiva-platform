@@ -228,6 +228,7 @@ def main():
             "LIBRARY_AUTH_API_URL": status["API_URL"],
             "LIBRARY_AUTH_ANON_KEY": status["ANON_KEY"],
             "LIBRARY_AUTH_MAILPIT_URL": status.get("MAILPIT_URL", "http://127.0.0.1:54324"),
+            "LIBRARY_AUTH_DB_URL": status["DB_URL"],
         })
         cargo = shutil.which("cargo") or "/home/ubuntu/.cargo/bin/cargo"
         result = run([

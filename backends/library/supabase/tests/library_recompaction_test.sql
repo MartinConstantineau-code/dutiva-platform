@@ -16,6 +16,7 @@
 \ir ../migrations/20261217100000_library_recompaction.sql
 \ir ../migrations/20261217110000_library_item_chunk_generations.sql
 \ir ../migrations/20261217120000_library_committed_upload_lifecycle.sql
+\ir ../migrations/20261217130000_library_item_object_cleanup.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -66,6 +67,9 @@ insert into public.shelf_items(user_id, item_id, record_version, ciphertext, ope
    decode(repeat('17', 40), 'hex'), '00000000-0000-0000-0000-000000000302');
 insert into public.shelf_item_chunks(user_id, item_id, chunk_id) values
   ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000201', repeat('a', 64));
+update public.shelf_manifests set item_admitted_at = now()
+where user_id = '00000000-0000-0000-0000-000000000001'
+  and item_id = '00000000-0000-0000-0000-000000000201';
 
 select pg_temp.eq((select stored_bytes from public.shelf_usage where user_id = '00000000-0000-0000-0000-000000000001'), 200::bigint, 'fixture stores 200 bytes');
 select pg_temp.eq(pg_temp.refused(
@@ -351,8 +355,26 @@ where user_id = '00000000-0000-0000-0000-000000000001'
   and item_id = '00000000-0000-0000-0000-000000000201';
 select public.shelf_prepare_item_chunk_deletion(
   '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000201');
+
+select pg_temp.eq((select count(*) from public.shelf_object_deletions where chunk_id = repeat('a', 64)), 2::bigint,
+  'a still-useful committed upload blocks premature logical object deletion');
+select pg_temp.eq(public.shelf_item_object_cleanup_pending(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000201'
+), 1, 'blocked logical deletion remains exact pending item cleanup');
+-- When the protecting committed upload expires unadmitted, its own lifecycle
+-- cleanup takes the deterministic handoff and queues the object generation.
+update public.shelf_manifests
+set created_at = now() - interval '2 minutes', expires_at = now() - interval '1 second'
+where user_id = '00000000-0000-0000-0000-000000000001'
+  and item_id = '00000000-0000-0000-0000-000000000203';
+select pg_temp.eq(public.shelf_prepare_committed_upload(
+  '00000000-0000-0000-0000-000000000001',
+  (select manifest_id from public.shelf_manifests
+   where user_id = '00000000-0000-0000-0000-000000000001'
+     and item_id = '00000000-0000-0000-0000-000000000203')
+), 2, 'expired protecting upload takes over object cleanup');
 select pg_temp.eq((select count(*) from public.shelf_object_deletions where chunk_id = repeat('a', 64)), 3::bigint,
-  'logical deletion adds the current object beside superseded generations');
+  'lifecycle handoff adds the current object beside superseded generations');
 select pg_temp.eq((select count(*) from public.shelf_object_deletions where chunk_id = repeat('a', 64) and delete_ledger), 1::bigint,
   'only the current object carries ledger deletion');
 update public.shelf_object_deletions set not_before = now() - interval '1 second'
@@ -386,6 +408,9 @@ select public.shelf_finish_object_deletion(
   '00000000-0000-0000-0000-000000000701');
 select pg_temp.eq((select count(*) from public.shelf_object_deletions where chunk_id = repeat('a', 64)), 0::bigint,
   'object finish exact retry is clean');
+select pg_temp.eq(public.shelf_item_object_cleanup_pending(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000201'
+), 0, 'finishing the handed-off object completes item cleanup');
 
 -- Erasure cancels active rewrite signing and cannot finish while either object
 -- rows or rewrite cleanup rows remain.

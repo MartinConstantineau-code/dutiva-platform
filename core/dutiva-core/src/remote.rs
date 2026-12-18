@@ -112,6 +112,15 @@ pub struct LibraryHostedUploadSign {
     pub(crate) sealed_bytes: u32,
 }
 
+/// The server's answer after draining one batch of hosted object cleanup for
+/// an item. `item_remaining` is exact durable evidence for that item, while
+/// user-wide `remaining` is only operational backlog information.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedObjectCleanup {
+    pub(crate) item_remaining: u64,
+}
+
 /// The server's answer when signing one chunk download.
 #[cfg(feature = "shelf")]
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -313,6 +322,23 @@ pub trait Remote: Send + Sync {
     #[cfg(feature = "shelf")]
     fn library_put_object(&self, url: &str, bytes: &[u8]) -> Result<()> {
         let _ = (url, bytes);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Prepares and drains one batch of hosted object cleanup for a tombstoned
+    /// item. Object keys and deletion rows are deterministic server evidence,
+    /// so a lost response is retried by repeating the same item-scoped call.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_delete_item_chunks(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        item_id: &str,
+    ) -> Result<LibraryHostedObjectCleanup> {
+        let _ = (access_token, device_id, item_id);
         Err(crate::CoreError::Offline)
     }
 

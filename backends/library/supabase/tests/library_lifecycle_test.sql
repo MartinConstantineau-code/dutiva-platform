@@ -15,6 +15,7 @@
 \ir ../migrations/20261217100000_library_recompaction.sql
 \ir ../migrations/20261217110000_library_item_chunk_generations.sql
 \ir ../migrations/20261217120000_library_committed_upload_lifecycle.sql
+\ir ../migrations/20261217130000_library_item_object_cleanup.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -96,6 +97,15 @@ select pg_temp.eq((select count(*) from public.shelf_item_chunks
 select pg_temp.eq((select count(*) from public.shelf_object_deletions
   where user_id = '00000000-0000-0000-0000-000000000001'), 0::bigint,
   'protected open-upload chunk is not queued for deletion');
+select pg_temp.eq(public.shelf_item_object_cleanup_pending(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000101'
+), 1, 'protected open-upload chunk remains exact pending item cleanup');
+select pg_temp.eq(public.shelf_prepare_item_chunk_deletion(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000101'
+), 0, 'protected item cleanup retry does not fabricate deletion work');
+select pg_temp.eq(public.shelf_item_object_cleanup_pending(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000101'
+), 1, 'protected item cleanup retry preserves pending evidence');
 
 -- Signing evidence is recorded atomically in the database before a URL is
 -- issued. This is what lets lifecycle cleanup know which object-removal rows
@@ -241,11 +251,11 @@ insert into public.shelf_item_chunks(user_id, item_id, chunk_id) values
   ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000114', repeat('9', 64));
 insert into public.shelf_manifests(
   user_id, manifest_id, item_id, shelf_format, operation_id,
-  expected_chunks, total_sealed_bytes, state, expires_at, committed_at
+  expected_chunks, total_sealed_bytes, state, expires_at, committed_at, item_admitted_at
 ) values (
   '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000313',
   '00000000-0000-0000-0000-000000000114', 2, '00000000-0000-0000-0000-000000000223',
-  1, 100, 'committed', now() + interval '1 hour', now()
+  1, 100, 'committed', now() + interval '1 hour', now(), now()
 );
 insert into public.shelf_manifest_chunks(user_id, manifest_id, chunk_id, sealed_bytes, last_signed_at) values
   ('00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000313', repeat('9', 64), 100, now());
@@ -471,6 +481,9 @@ select pg_temp.eq((select count(*) from public.shelf_claim_object_deletions(
 select public.shelf_finish_object_deletion(
   '00000000-0000-0000-0000-000000000001', chunk_id, object_key, '00000000-0000-0000-0000-000000000901'
 ) from public.shelf_object_deletions where user_id = '00000000-0000-0000-0000-000000000001';
+select pg_temp.eq(public.shelf_item_object_cleanup_pending(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000101'
+), 0, 'finishing object deletion completes captured item cleanup');
 select pg_temp.eq((select count(*) from public.shelf_claim_object_deletions(
   '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000902', 64, 300
 )), 2::bigint, 'second user deletion lease claims its objects');

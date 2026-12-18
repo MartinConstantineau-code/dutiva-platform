@@ -754,7 +754,14 @@ async function deleteItemChunks(
       deleted += 1
     }
     const remaining = await deps.backend.pendingDeletions(caller.userId)
-    return ok({ prepared, deleted, remaining })
+    const itemRemaining = await deps.backend.rpc<number>('shelf_item_object_cleanup_pending', {
+      p_user_id: caller.userId,
+      p_item_id: body.itemId,
+    })
+    if (!Number.isInteger(itemRemaining) || itemRemaining < 0) {
+      return fail('deletion_incomplete', 503, { prepared, deleted, retryable: true })
+    }
+    return ok({ prepared, deleted, remaining, itemRemaining })
   } catch (err) {
     return rpcFailure(err)
   }

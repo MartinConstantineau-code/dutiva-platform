@@ -86,6 +86,24 @@ ordinary chunk deletion, expired-upload cleanup and erasure; deletion workers
 cannot claim a row early. Without that boundary, an in-flight PUT could recreate
 an orphaned ciphertext object after it was deleted.
 
+Hosted item tombstone cleanup is exact per item rather than inferred from the
+user-wide outbox. Before `shelf_prepare_item_chunk_deletion` removes a
+tombstoned item's mutable chunk references, it captures the opaque chunk/object
+list in service-only `shelf_item_object_cleanup`. Cleanup rows stay pending
+behind a live item reference or a still-useful upload, object DELETE completion
+marks the matching rows complete, and `delete_item_chunks` returns the exact
+`itemRemaining` count beside its batch/backlog counts. A confirmed DELETE can
+retire references belonging only to tombstoned items; live references still
+block ledger deletion. Completed capture rows are history rather than permanent
+suppression: when the item returns with the same plaintext chunk and is
+tombstoned again, capture reopens, and a stale exact retry of the prior finish
+cannot complete that new evidence just because deterministic object-key reuse
+makes the key match. The core's serialized metadata pass retries admitted
+tombstones until that per-item count reaches zero, then records local
+`object_cleanup_done` evidence and drops the consumed upload session so a later
+return to synced storage must open a fresh manifest instead of reusing one
+whose objects may be gone.
+
 Library account-data erasure is exact-retry by operation id: the database first
 queues the union of ledgered chunks and chunks expected by upload manifests in
 the durable deletion outbox and atomically removes the member's product rows.

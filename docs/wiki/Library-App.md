@@ -132,8 +132,10 @@ It starts empty; no app ships a demo in any build.
   plumbing is nevertheless explicit: `Workspace.hostedSync` commits hosted
   object transfer before the core's serialized collection/item metadata pass,
   because the server admits an item record only after the manifest it names.
-  Both share one app-side turn with chunk repair so hosted reads and writes
-  never interleave.
+  That same serialized pass retries exact object cleanup for admitted item
+  tombstones; completion is the server's per-item answer, never a guess from
+  the user-wide deletion backlog. Both share one app-side turn with chunk
+  repair so hosted reads, writes and cleanup never interleave.
 
 ## Places
 

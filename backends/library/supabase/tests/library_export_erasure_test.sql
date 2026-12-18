@@ -11,6 +11,11 @@
 \ir ../migrations/20261217060000_library_erasure_reprovision.sql
 \ir ../migrations/20261217070000_library_lifecycle.sql
 \ir ../migrations/20261217080000_library_recovery_key.sql
+\ir ../migrations/20261217090000_library_sweep_schedule.sql
+\ir ../migrations/20261217100000_library_recompaction.sql
+\ir ../migrations/20261217110000_library_item_chunk_generations.sql
+\ir ../migrations/20261217120000_library_committed_upload_lifecycle.sql
+\ir ../migrations/20261217130000_library_item_object_cleanup.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -152,7 +157,7 @@ select pg_temp.eq((select bool_and(chunk_id <> repeat('e', 64)) from public.shel
   '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000909', 64, 300
 )), true, 'the not-yet-due signed upload object is not claimable');
 select public.shelf_finish_object_deletion(
-  '00000000-0000-0000-0000-000000000001', chunk_id, '00000000-0000-0000-0000-000000000909'
+  '00000000-0000-0000-0000-000000000001', chunk_id, object_key, '00000000-0000-0000-0000-000000000909'
 ) from public.shelf_object_deletions
 where user_id = '00000000-0000-0000-0000-000000000001'
   and chunk_id <> repeat('e', 64);
@@ -209,7 +214,7 @@ select pg_temp.eq((select count(*) from public.shelf_claim_object_deletions(
   '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000910', 64, 300
 )), 1::bigint, 'erasure deletion lease claims the delayed signed-upload object');
 select public.shelf_finish_object_deletion(
-  '00000000-0000-0000-0000-000000000001', chunk_id, '00000000-0000-0000-0000-000000000910'
+  '00000000-0000-0000-0000-000000000001', chunk_id, object_key, '00000000-0000-0000-0000-000000000910'
 ) from public.shelf_object_deletions
 where user_id = '00000000-0000-0000-0000-000000000001';
 select pg_temp.eq((select count(*) from public.shelf_object_deletions where user_id = '00000000-0000-0000-0000-000000000001'),

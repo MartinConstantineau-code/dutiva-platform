@@ -3853,6 +3853,8 @@ mod tests {
         commit_calls: usize,
         download_calls: usize,
         get_calls: usize,
+        delete_item_calls: Vec<String>,
+        delete_item_pending: HashMap<String, u64>,
         offline_after_open: usize,
         offline_after_add: usize,
         offline_after_put: usize,
@@ -4238,6 +4240,26 @@ mod tests {
                 return Err(CoreError::Offline);
             }
             Ok(())
+        }
+
+        fn library_delete_item_chunks(
+            &self,
+            _: &str,
+            _: &str,
+            item_id: &str,
+        ) -> Result<crate::remote::LibraryHostedObjectCleanup> {
+            let mut server = lock(&self.hosted);
+            server.delete_item_calls.push(item_id.to_owned());
+            let before = server
+                .delete_item_pending
+                .get(item_id)
+                .copied()
+                .unwrap_or(0);
+            let item_remaining = before.saturating_sub(1);
+            server
+                .delete_item_pending
+                .insert(item_id.to_owned(), item_remaining);
+            Ok(crate::remote::LibraryHostedObjectCleanup { item_remaining })
         }
 
         fn library_sign_download(
@@ -4860,6 +4882,95 @@ mod tests {
         assert_eq!(calls.len(), 1);
         assert_eq!(calls[0].target_kind, "item");
         assert_eq!(calls[0].write_kind, "delete");
+        assert_eq!(lock(&hosted).delete_item_calls, vec![item.id.clone()]);
+    }
+
+    #[test]
+    fn hosted_item_object_cleanup_retries_until_server_reports_item_complete() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        core.shelf_set_place(&item.id, "device").unwrap();
+        lock(&hosted).delete_item_pending.insert(item.id.clone(), 2);
+
+        core.library_sync_metadata().unwrap();
+        let state: (i64, usize) = (
+            core.borrow()
+                .db()
+                .conn
+                .query_row(
+                    "SELECT object_cleanup_done FROM shelf_hosted_items WHERE id = ?1",
+                    [&item.id],
+                    |r| r.get(0),
+                )
+                .unwrap(),
+            lock(&hosted).delete_item_calls.len(),
+        );
+        assert_eq!(state, (0, 1));
+
+        core.library_sync_metadata().unwrap();
+        let done: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT object_cleanup_done FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(done, 1);
+        assert_eq!(lock(&hosted).delete_item_calls.len(), 2);
+
+        core.library_sync_metadata().unwrap();
+        assert_eq!(lock(&hosted).delete_item_calls.len(), 2);
+    }
+
+    #[test]
+    fn hosted_item_return_after_cleanup_uses_a_fresh_upload_and_reopens_cleanup() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        core.library_sync_metadata().unwrap();
+
+        core.shelf_set_place(&item.id, "device").unwrap();
+        core.library_sync_metadata().unwrap();
+        assert_eq!(lock(&hosted).delete_item_calls.len(), 1);
+        let missing_uploads: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT count(*) FROM shelf_hosted_uploads WHERE item_id = ?1",
+                [&item.id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(missing_uploads, 0);
+
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        let jobs = core.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 1);
+        hosted_put_job(&core, &item, &files, &jobs[0]);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        core.library_sync_metadata().unwrap();
+        let done: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT object_cleanup_done FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(done, 0);
+
+        core.shelf_set_place(&item.id, "device").unwrap();
+        core.library_sync_metadata().unwrap();
+        assert_eq!(lock(&hosted).delete_item_calls.len(), 2);
     }
 
     #[test]
@@ -5022,7 +5133,10 @@ mod tests {
     #[test]
     fn hosted_item_device_copy_edits_do_not_silently_resync_after_removal() {
         let (core, hosted) = hosted_sync_core();
-        let (item, _) = push_one_hosted_item(&core, &hosted);
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
         core.shelf_set_place(&item.id, "device").unwrap();
         assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
 
@@ -5040,6 +5154,10 @@ mod tests {
         assert_eq!((sync.pulled, sync.pushed), (0, 0));
 
         core.shelf_set_place(&item.id, "synced").unwrap();
+        let jobs = core.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 1);
+        hosted_put_job(&core, &item, &files, &jobs[0]);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
         assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
         let write = lock(&hosted).write_calls.last().cloned().unwrap();
         assert_eq!(write.write_kind, "upsert");

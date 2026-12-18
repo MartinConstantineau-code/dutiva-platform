@@ -3,6 +3,18 @@
 \ir supabase_standin.sql
 \ir ../migrations/20261217000000_library_schema.sql
 \ir ../migrations/20261217010000_library_storage.sql
+\ir ../migrations/20261217020000_library_sync.sql
+\ir ../migrations/20261217030000_library_sync_base64.sql
+\ir ../migrations/20261217040000_library_devices.sql
+\ir ../migrations/20261217050000_library_export_erasure.sql
+\ir ../migrations/20261217060000_library_erasure_reprovision.sql
+\ir ../migrations/20261217070000_library_lifecycle.sql
+\ir ../migrations/20261217080000_library_recovery_key.sql
+\ir ../migrations/20261217090000_library_sweep_schedule.sql
+\ir ../migrations/20261217100000_library_recompaction.sql
+\ir ../migrations/20261217110000_library_item_chunk_generations.sql
+\ir ../migrations/20261217120000_library_committed_upload_lifecycle.sql
+\ir ../migrations/20261217130000_library_item_object_cleanup.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -129,15 +141,27 @@ select pg_temp.eq(pg_temp.refused(
   'select public.shelf_commit_manifest(''00000000-0000-0000-0000-000000000002'', ''00000000-0000-0000-0000-000000000503'')',
   'P0001'), 'refused', 'commit rejects a chunk byte total different from the manifest');
 
--- A chunk-size collision is visible rather than silently overwriting hosted
--- recompaction bytes before that protocol exists.
+-- A different sealed length for an already ledgered chunk id is a valid
+-- recompressed generation of the same plaintext. It dedupes to the existing
+-- hosted object instead of overwriting it or counting new bytes.
 insert into public.shelf_manifests(user_id, manifest_id, item_id, shelf_format, operation_id, expected_chunks, total_sealed_bytes, expires_at)
 values ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000502', '00000000-0000-0000-0000-000000000202', 2, '00000000-0000-0000-0000-000000000305', 1, 150, now() + interval '10 minutes');
 insert into public.shelf_manifest_chunks(user_id, manifest_id, chunk_id, sealed_bytes)
 values ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000502', repeat('a', 64), 150);
-select pg_temp.eq(pg_temp.refused(
-  format('select public.shelf_complete_chunk(''00000000-0000-0000-0000-000000000001'', ''00000000-0000-0000-0000-000000000502'', repeat(''a'', 64), 150)'),
-  'P0001'), 'refused', 'a different sealed size for a stored chunk conflicts');
+select public.shelf_complete_chunk(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000502', repeat('a', 64), 150);
+select public.shelf_commit_manifest(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000502');
+select pg_temp.eq((select sealed_bytes from public.shelf_chunks
+  where user_id = '00000000-0000-0000-0000-000000000001' and chunk_id = repeat('a', 64)), 100::bigint,
+  'cross-generation dedupe preserves the existing ledger length');
+select pg_temp.eq((select stored_bytes from public.shelf_usage where user_id = '00000000-0000-0000-0000-000000000001'), 300::bigint,
+  'cross-generation dedupe does not count duplicate bytes');
+-- Model that upload's later admission lifecycle finishing before the unrelated
+-- tombstone below; an admitted manifest is not independent object evidence.
+update public.shelf_manifests set item_admitted_at = now()
+where user_id = '00000000-0000-0000-0000-000000000001'
+  and manifest_id = '00000000-0000-0000-0000-000000000502';
 
 -- Tombstoned item deletion is prepared transactionally, leases are exact, and
 -- usage leaves only after the object deletion is confirmed.
@@ -146,6 +170,9 @@ insert into public.shelf_items(user_id, item_id, record_version, ciphertext, tom
 insert into public.shelf_item_chunks(user_id, item_id, chunk_id) values
   ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000201', repeat('a', 64)),
   ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000201', repeat('b', 64));
+update public.shelf_manifests set item_admitted_at = now()
+where user_id = '00000000-0000-0000-0000-000000000001'
+  and item_id = '00000000-0000-0000-0000-000000000201';
 select pg_temp.eq(pg_temp.refused(
   'select public.shelf_complete_chunk(''00000000-0000-0000-0000-000000000001'', (select manifest_id from opened)::text::uuid, repeat(''d'', 64), 43)',
   'P0001'), 'refused', 'completion still rejects an undeclared chunk before deletion');
@@ -167,18 +194,97 @@ select * from public.shelf_claim_object_deletions(
   '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000701', 2, 120);
 select pg_temp.eq((select count(*) from claimed), 2::bigint, 'the same deletion lease can continue before expiry');
 select pg_temp.eq(pg_temp.refused(
-  format('select public.shelf_finish_object_deletion(''00000000-0000-0000-0000-000000000001'', repeat(''a'', 64), ''00000000-0000-0000-0000-000000000702'')'),
+  format('select public.shelf_finish_object_deletion(''00000000-0000-0000-0000-000000000001'', repeat(''a'', 64), %L, ''00000000-0000-0000-0000-000000000702'')',
+    'owner/00000000-0000-0000-0000-000000000001/chunks/' || repeat('a', 64)),
   'P0001'), 'refused', 'the wrong deletion lease token cannot finish');
 select public.shelf_finish_object_deletion(
-  '00000000-0000-0000-0000-000000000001', repeat('a', 64), '00000000-0000-0000-0000-000000000701');
+  '00000000-0000-0000-0000-000000000001', repeat('a', 64),
+  (select object_key from claimed where chunk_id = repeat('a', 64)),
+  '00000000-0000-0000-0000-000000000701');
 select public.shelf_finish_object_deletion(
-  '00000000-0000-0000-0000-000000000001', repeat('a', 64), '00000000-0000-0000-0000-000000000701');
+  '00000000-0000-0000-0000-000000000001', repeat('a', 64),
+  (select object_key from claimed where chunk_id = repeat('a', 64)),
+  '00000000-0000-0000-0000-000000000701');
+select pg_temp.eq(public.shelf_item_object_cleanup_pending(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000201'
+), 1, 'finishing one object completes only its captured cleanup row');
 select pg_temp.eq((select count(*) from public.shelf_chunks where chunk_id = repeat('a', 64)), 0::bigint, 'confirmed deletion removes the chunk ledger');
 select pg_temp.eq((select count(*) from public.shelf_object_deletions where chunk_id = repeat('a', 64)), 0::bigint, 'confirmed deletion removes its outbox row');
 select pg_temp.eq((select stored_bytes from public.shelf_usage where user_id = '00000000-0000-0000-0000-000000000001'), 200::bigint, 'usage leaves only after confirmed deletion');
 select pg_temp.eq(pg_temp.refused(
   format('select public.shelf_complete_chunk(''00000000-0000-0000-0000-000000000001'', (select manifest_id from opened)::text::uuid, repeat(''a'', 64), 100)'),
   'P0001'), 'refused', 'completion cannot resurrect a deleted chunk after commit');
+
+-- Two tombstoned items may share one deduplicated chunk. The first confirmed
+-- object deletion retires the logically dead references instead of deadlocking
+-- behind cleanup for the other tombstone.
+begin;
+insert into public.shelf_chunks(user_id, chunk_id, object_key, sealed_bytes) values
+  ('00000000-0000-0000-0000-000000000001', repeat('8', 64),
+   'owner/00000000-0000-0000-0000-000000000001/chunks/' || repeat('8', 64), 100);
+insert into public.shelf_items(user_id, item_id, record_version, ciphertext, tombstoned_at, operation_id) values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000210', 2, decode(repeat('20', 40), 'hex'), now(), '00000000-0000-0000-0000-000000000310'),
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000211', 2, decode(repeat('21', 40), 'hex'), now(), '00000000-0000-0000-0000-000000000311');
+insert into public.shelf_item_chunks(user_id, item_id, chunk_id) values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000210', repeat('8', 64)),
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000211', repeat('8', 64));
+select public.shelf_prepare_item_chunk_deletion(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000210');
+update public.shelf_object_deletions
+set not_before = now() - interval '1 second',
+    lease_token = '00000000-0000-0000-0000-000000000703',
+    lease_expires_at = now() + interval '2 minutes'
+where user_id = '00000000-0000-0000-0000-000000000001'
+  and chunk_id = repeat('8', 64);
+select public.shelf_finish_object_deletion(
+  '00000000-0000-0000-0000-000000000001', repeat('8', 64),
+  'owner/00000000-0000-0000-0000-000000000001/chunks/' || repeat('8', 64),
+  '00000000-0000-0000-0000-000000000703');
+select pg_temp.eq((select count(*) from public.shelf_item_chunks where chunk_id = repeat('8', 64)), 0::bigint,
+  'confirmed deletion retires shared tombstoned references');
+select pg_temp.eq((select count(*) from public.shelf_chunks where chunk_id = repeat('8', 64)), 0::bigint,
+  'confirmed deletion removes the shared tombstoned ledger');
+select pg_temp.eq(public.shelf_item_object_cleanup_pending(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000210'
+), 0, 'the winning item cleanup completes');
+select pg_temp.eq(public.shelf_prepare_item_chunk_deletion(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000211'
+), 0, 'the second tombstone has no object left to clean');
+select pg_temp.eq(public.shelf_item_object_cleanup_pending(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000211'
+), 0, 'the second tombstone is exactly complete');
+-- A completed cleanup row is history, not a permanent suppression key. When
+-- the same item later returns with the same plaintext chunk and is tombstoned
+-- again, capture reopens so the new hosted object cannot leak.
+update public.shelf_items set tombstoned_at = null
+where user_id = '00000000-0000-0000-0000-000000000001'
+  and item_id = '00000000-0000-0000-0000-000000000210';
+insert into public.shelf_chunks(user_id, chunk_id, object_key, sealed_bytes) values
+  ('00000000-0000-0000-0000-000000000001', repeat('8', 64),
+   'owner/00000000-0000-0000-0000-000000000001/chunks/' || repeat('8', 64), 100);
+insert into public.shelf_item_chunks(user_id, item_id, chunk_id) values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000210', repeat('8', 64));
+update public.shelf_items set tombstoned_at = now()
+where user_id = '00000000-0000-0000-0000-000000000001'
+  and item_id = '00000000-0000-0000-0000-000000000210';
+select public.shelf_finish_object_deletion(
+  '00000000-0000-0000-0000-000000000001', repeat('8', 64),
+  'owner/00000000-0000-0000-0000-000000000001/chunks/' || repeat('8', 64),
+  '00000000-0000-0000-0000-000000000703');
+select pg_temp.eq(public.shelf_prepare_item_chunk_deletion(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000210'
+), 1, 'a returned item reopens cleanup for a repeated chunk');
+select pg_temp.eq(public.shelf_item_object_cleanup_pending(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000210'
+), 1, 'reopened cleanup is exactly pending again');
+select pg_temp.eq(pg_temp.refused(
+  format('select public.shelf_finish_object_deletion(''00000000-0000-0000-0000-000000000001'', repeat(''8'', 64), %L, ''00000000-0000-0000-0000-000000000703'')',
+    'owner/00000000-0000-0000-0000-000000000001/chunks/' || repeat('8', 64)),
+  'P0001'), 'refused', 'a stale finish lease cannot finish the reuploaded object');
+select pg_temp.eq(public.shelf_item_object_cleanup_pending(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000210'
+), 1, 'a stale finish retry cannot complete reuploaded object evidence');
+rollback;
 
 -- A live item cannot enter physical deletion.
 insert into public.shelf_items(user_id, item_id, record_version, ciphertext, operation_id) values
@@ -206,20 +312,20 @@ reset role;
 
 -- New tables are private service ledgers, with RLS and exact function grants.
 select pg_temp.eq((select count(*) from pg_tables
-  where schemaname = 'public' and tablename in ('shelf_rate_windows', 'shelf_object_deletions') and rowsecurity),
-  2::bigint, 'storage support tables have row security enabled');
+  where schemaname = 'public' and tablename in ('shelf_rate_windows', 'shelf_object_deletions', 'shelf_item_object_cleanup') and rowsecurity),
+  3::bigint, 'storage support tables have row security enabled');
 select pg_temp.eq((select count(*) from pg_tables
-  where schemaname = 'public' and tablename in ('shelf_rate_windows', 'shelf_object_deletions')
+  where schemaname = 'public' and tablename in ('shelf_rate_windows', 'shelf_object_deletions', 'shelf_item_object_cleanup')
     and (has_table_privilege('authenticated', format('%I.%I', schemaname, tablename), 'select')
       or has_table_privilege('anon', format('%I.%I', schemaname, tablename), 'select'))),
   0::bigint, 'members and anonymous callers cannot read storage support ledgers');
 select pg_temp.eq((select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.proname like 'shelf\_%' escape '\'
-    and p.proname in ('shelf_claim_storage_rate', 'shelf_open_upload', 'shelf_add_manifest_chunks', 'shelf_complete_chunk', 'shelf_commit_manifest', 'shelf_prepare_item_chunk_deletion', 'shelf_claim_object_deletions', 'shelf_finish_object_deletion')
+    and p.proname in ('shelf_claim_storage_rate', 'shelf_open_upload', 'shelf_add_manifest_chunks', 'shelf_complete_chunk', 'shelf_commit_manifest', 'shelf_prepare_item_chunk_deletion', 'shelf_claim_object_deletions', 'shelf_finish_object_deletion', 'shelf_item_object_cleanup_pending')
     and has_function_privilege('service_role', p.oid, 'execute')),
-  8::bigint, 'the service role can execute exactly the storage RPCs');
+  9::bigint, 'the service role can execute exactly the storage RPCs');
 select pg_temp.eq((select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname = 'public' and p.proname in ('shelf_claim_storage_rate', 'shelf_open_upload', 'shelf_add_manifest_chunks', 'shelf_complete_chunk', 'shelf_commit_manifest', 'shelf_prepare_item_chunk_deletion', 'shelf_claim_object_deletions', 'shelf_finish_object_deletion')
+  where n.nspname = 'public' and p.proname in ('shelf_claim_storage_rate', 'shelf_open_upload', 'shelf_add_manifest_chunks', 'shelf_complete_chunk', 'shelf_commit_manifest', 'shelf_prepare_item_chunk_deletion', 'shelf_claim_object_deletions', 'shelf_finish_object_deletion', 'shelf_item_object_cleanup_pending')
     and has_function_privilege('authenticated', p.oid, 'execute')),
   0::bigint, 'members cannot execute storage RPCs directly');
 

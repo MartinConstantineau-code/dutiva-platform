@@ -804,7 +804,55 @@ impl LibraryCoreRef<'_> {
         if self.hosted_dirty_collection()?.is_some() || self.hosted_dirty_item()?.is_some() {
             return Err(CoreError::Server("sync_incomplete".into()));
         }
+        self.hosted_cleanup_objects(&mut session, &device_id)?;
         Ok(sync)
+    }
+
+    /// Drains one bounded batch of hosted object cleanup for each admitted
+    /// tombstone currently known to this device. The server owns exact object
+    /// evidence; `object_cleanup_done` is only its confirmed per-item answer.
+    /// Rows left pending are retried by a later serialized pass rather than
+    /// being falsely reported complete.
+    fn hosted_cleanup_objects(&self, session: &mut Session, device_id: &str) -> Result<()> {
+        let ids: Vec<String> = {
+            let db = self.db();
+            let mut statement = db.conn.prepare(
+                "SELECT id FROM shelf_hosted_items                  WHERE deleted != 0 AND dirty = 0 AND server_revision IS NOT NULL                   AND object_cleanup_done = 0                  ORDER BY local_stamp, id LIMIT 200",
+            )?;
+            let rows = statement.query_map([], |row| row.get(0))?;
+            rows.collect::<rusqlite::Result<Vec<_>>>()?
+        };
+        for item_id in ids {
+            let cleanup = self.hosted_call(session, |token| {
+                self.core
+                    .remote
+                    .library_delete_item_chunks(token, device_id, &item_id)
+            })?;
+            if cleanup.item_remaining == 0 {
+                let db = self.db();
+                let tx = db.conn.unchecked_transaction()?;
+                tx.execute(
+                    "UPDATE shelf_hosted_items SET object_cleanup_done = 1 WHERE id = ?1",
+                    [&item_id],
+                )?;
+                // Completion means the consumed manifest no longer proves that
+                // hosted bytes exist. Evidence rows are not needed for an
+                // uncertain network effect at this point: the tombstone was
+                // admitted and the server has confirmed cleanup. Removing them
+                // forces any later return to synced storage through a fresh
+                // upload session instead of reusing a dead manifest.
+                tx.execute(
+                    "DELETE FROM shelf_hosted_upload_chunks WHERE item_id = ?1",
+                    [&item_id],
+                )?;
+                tx.execute(
+                    "DELETE FROM shelf_hosted_uploads WHERE item_id = ?1",
+                    [&item_id],
+                )?;
+                tx.commit()?;
+            }
+        }
+        Ok(())
     }
 
     fn hosted_dirty_collection(&self) -> Result<Option<CollState>> {
@@ -1019,7 +1067,7 @@ impl LibraryCoreRef<'_> {
                     .server_revision
                     .ok_or_else(|| CoreError::Server("bad_response".into()))?;
                 self.db().conn.execute(
-                    "UPDATE shelf_hosted_items SET                        mirror_stamp = ?2, server_revision = ?3,                        dirty = CASE WHEN local_stamp = ?4 THEN 0 ELSE 1 END,                        op_id = NULL, op_write_kind = NULL, op_base_revision = NULL,                        op_ciphertext = NULL, op_updated_at = NULL, op_manifest_id = NULL                      WHERE id = ?1",
+                    "UPDATE shelf_hosted_items SET                        mirror_stamp = ?2, server_revision = ?3,                        dirty = CASE WHEN local_stamp = ?4 THEN 0 ELSE 1 END,                        op_id = NULL, op_write_kind = NULL, op_base_revision = NULL,                        op_ciphertext = NULL, op_updated_at = NULL, op_manifest_id = NULL,                        object_cleanup_done = 0                      WHERE id = ?1",
                     params![
                         state.id,
                         op_updated_at,
@@ -1157,7 +1205,7 @@ impl LibraryCoreRef<'_> {
                     tx.execute("DELETE FROM shelf_items WHERE id = ?1", [&row.target_id])?;
                 }
                 tx.execute(
-                    "INSERT INTO shelf_hosted_items                      (id, dirty, deleted, local_stamp, mirror_stamp, server_revision)                      VALUES (?1, 0, ?2, ?3, ?3, ?4)                      ON CONFLICT (id) DO UPDATE SET                        dirty = 0, deleted = excluded.deleted, local_stamp = excluded.local_stamp,                        mirror_stamp = excluded.mirror_stamp, server_revision = excluded.server_revision",
+                    "INSERT INTO shelf_hosted_items                      (id, dirty, deleted, local_stamp, mirror_stamp, server_revision, object_cleanup_done)                      VALUES (?1, 0, ?2, ?3, ?3, ?4, 0)                      ON CONFLICT (id) DO UPDATE SET                        dirty = 0, deleted = excluded.deleted, local_stamp = excluded.local_stamp,                        mirror_stamp = excluded.mirror_stamp, server_revision = excluded.server_revision,                        object_cleanup_done = 0",
                     params![
                         row.target_id,
                         delete_mode,

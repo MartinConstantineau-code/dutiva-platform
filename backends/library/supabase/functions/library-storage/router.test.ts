@@ -409,10 +409,11 @@ Deno.test('deletion claims, deletes, finishes and reports remaining objects', as
   }]
   backend.rpcAnswers['shelf_finish_object_deletion'] = null
   backend.pending = 1
+  backend.rpcAnswers['shelf_item_object_cleanup_pending'] = 1
   const res = await handle(request({ action: 'delete_item_chunks', itemId: ITEM }), deps)
   assertEquals(res.status, 200)
   const body = await res.json()
-  assertEquals(body, { ok: true, prepared: 1, deleted: 1, remaining: 1 })
+  assertEquals(body, { ok: true, prepared: 1, deleted: 1, remaining: 1, itemRemaining: 1 })
   assertEquals(calls[0]?.method, 'DELETE')
   assertEquals(
     backend.rpcs.find((r) => r.name === 'shelf_finish_object_deletion')?.args.p_lease_token,
