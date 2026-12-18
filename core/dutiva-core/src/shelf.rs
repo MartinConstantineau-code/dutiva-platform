@@ -1265,6 +1265,33 @@ impl LibraryCore {
         self.borrow().library_hosted_commit_uploads()
     }
 
+    /// Downloads one hosted ciphertext chunk for a `synced` item and proves
+    /// it opens to the keyed chunk id its file name claims. The app writes
+    /// the returned bytes under the same name, then confirms them with
+    /// [`LibraryCore::library_hosted_downloaded`].
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `bad_name`, `not_found`, `not_synced`, `not_supported`
+    /// or `unreadable`; `SignedOut` when sign-in is needed;
+    /// `device_not_registered` before registration; `Offline` for an uncertain
+    /// object read; `Rejected` for the server's stable refusal; `Server` for
+    /// a malformed/substituted object answer or a server failure.
+    pub fn library_hosted_download(&self, item_id: &str, name: &str) -> Result<Vec<u8>> {
+        self.borrow().library_hosted_download(item_id, name)
+    }
+
+    /// Confirms ciphertext bytes the app wrote after
+    /// [`LibraryCore::library_hosted_download`]. The core proves them again
+    /// before updating the local generation length used by later uploads.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `bad_name`, `not_found`, `not_synced`, `not_supported`
+    /// or `unreadable`, or a store failure.
+    pub fn library_hosted_downloaded(&self, item_id: &str, name: &str, bytes: &[u8]) -> Result<()> {
+        self.borrow()
+            .library_hosted_downloaded(item_id, name, bytes)
+    }
+
     pub(crate) fn borrow(&self) -> LibraryCoreRef<'_> {
         LibraryCoreRef { core: &self.core }
     }
@@ -3744,6 +3771,8 @@ mod tests {
         put_calls: usize,
         complete_calls: usize,
         commit_calls: usize,
+        download_calls: usize,
+        get_calls: usize,
         offline_after_open: usize,
         offline_after_add: usize,
         offline_after_put: usize,
@@ -4113,6 +4142,39 @@ mod tests {
                 return Err(CoreError::Offline);
             }
             Ok(())
+        }
+
+        fn library_sign_download(
+            &self,
+            _: &str,
+            _: &str,
+            chunk_id: &str,
+        ) -> Result<crate::remote::LibraryHostedDownloadSign> {
+            let mut server = lock(&self.hosted);
+            server.download_calls += 1;
+            let bytes = server
+                .objects
+                .get(chunk_id)
+                .ok_or_else(|| CoreError::Rejected("chunk_not_found".into()))?;
+            Ok(crate::remote::LibraryHostedDownloadSign {
+                url: format!("https://objects.test/download/{chunk_id}?signature=test"),
+                sealed_bytes: bytes.len() as u32,
+            })
+        }
+
+        fn library_get_object(&self, url: &str) -> Result<Vec<u8>> {
+            let mut server = lock(&self.hosted);
+            server.get_calls += 1;
+            let chunk_id = url
+                .split('/')
+                .next_back()
+                .and_then(|tail| tail.split('?').next())
+                .ok_or_else(|| CoreError::Server("bad_object_url".into()))?;
+            server
+                .objects
+                .get(chunk_id)
+                .cloned()
+                .ok_or_else(|| CoreError::Server("object_http_404".into()))
         }
 
         fn library_complete_chunk(
@@ -4577,6 +4639,91 @@ mod tests {
         assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
         assert_eq!(core.library_hosted_commit_uploads().unwrap(), 0);
         assert_eq!(core.library_hosted_uploads().unwrap(), Vec::new());
+    }
+
+    #[test]
+    fn hosted_object_download_returns_only_authenticated_ciphertext() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        let first = job.chunks[0].clone();
+
+        let downloaded = core.library_hosted_download(&item.id, &first).unwrap();
+        assert_eq!(downloaded, files[&first]);
+        core.library_hosted_downloaded(&item.id, &first, &downloaded)
+            .unwrap();
+        assert_eq!(lock(&hosted).download_calls, 1);
+        assert_eq!(lock(&hosted).get_calls, 1);
+
+        let mut damaged = downloaded.clone();
+        let last = damaged.len() - 1;
+        damaged[last] ^= 1;
+        assert!(matches!(
+            core.library_hosted_downloaded(&item.id, &first, &damaged),
+            Err(CoreError::InvalidShelf(ref problem)) if problem == "unreadable"
+        ));
+    }
+
+    #[test]
+    fn hosted_downloaded_generation_updates_the_local_sealed_length() {
+        let (core, hosted) = hosted_sync_core();
+        let plain = vec![b'x'; 150_000];
+        let (item, files) = keep(&core, "generation.bin", &plain);
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        let jobs = core.library_hosted_uploads().unwrap();
+        hosted_put_job(&core, &item, &files, &jobs[0]);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        let first = jobs[0].chunks[0].clone();
+        let chunk_id = first.strip_suffix(".chunk").unwrap().to_owned();
+        let chunk_bytes = unhex(&chunk_id).unwrap();
+        let chunk = ChunkId::try_from(&chunk_bytes[..]).unwrap();
+        let rewritten = crate::shelf_pack::recompact(
+            &core.borrow().pack_keys().unwrap(),
+            &chunk,
+            &files[&first],
+        )
+        .unwrap()
+        .expect("the compressible fixture must have a smaller generation");
+        assert_ne!(rewritten.len(), files[&first].len());
+        lock(&hosted)
+            .objects
+            .insert(chunk_id.clone(), rewritten.clone());
+
+        let downloaded = core.library_hosted_download(&item.id, &first).unwrap();
+        assert_eq!(downloaded, rewritten);
+        core.library_hosted_downloaded(&item.id, &first, &downloaded)
+            .unwrap();
+        let len: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT sealed_len FROM shelf_chunks WHERE id = ?1",
+                [&chunk[..]],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(len, i64::try_from(rewritten.len()).unwrap());
+    }
+
+    #[test]
+    fn hosted_object_download_refuses_a_substituted_object() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        let first = job.chunks[0].clone();
+        let chunk_id = first.strip_suffix(".chunk").unwrap().to_owned();
+        let mut substituted = lock(&hosted).objects[&chunk_id].clone();
+        let last = substituted.len() - 1;
+        substituted[last] ^= 1;
+        lock(&hosted).objects.insert(chunk_id, substituted);
+
+        assert!(matches!(
+            core.library_hosted_download(&item.id, &first),
+            Err(CoreError::Server(ref problem)) if problem == "bad_response"
+        ));
     }
 
     #[test]

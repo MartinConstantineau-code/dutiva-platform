@@ -8252,6 +8252,16 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     func libraryHostedCommitUploads() throws  -> UInt32
     
     /**
+     * Downloads and authenticates one hosted sealed chunk for the client to write.
+     */
+    func libraryHostedDownload(itemId: String, name: String) throws  -> Data
+    
+    /**
+     * Confirms written hosted sealed bytes before their generation length is used again.
+     */
+    func libraryHostedDownloaded(itemId: String, name: String, bytes: Data) throws 
+    
+    /**
      * Uploads or completes one sealed chunk for a synced item.
      */
     func libraryHostedPut(itemId: String, name: String, bytes: Data) throws 
@@ -8923,6 +8933,34 @@ open func libraryHostedCommitUploads()throws  -> UInt32  {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Downloads and authenticates one hosted sealed chunk for the client to write.
+     */
+open func libraryHostedDownload(itemId: String, name: String)throws  -> Data  {
+    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_download(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(itemId),
+        FfiConverterString.lower(name),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Confirms written hosted sealed bytes before their generation length is used again.
+     */
+open func libraryHostedDownloaded(itemId: String, name: String, bytes: Data)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_downloaded(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(itemId),
+        FfiConverterString.lower(name),
+        FfiConverterData.lower(bytes),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -81071,6 +81109,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_commit_uploads() != 30451) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_download() != 16811) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_downloaded() != 8310) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_put() != 6483) {

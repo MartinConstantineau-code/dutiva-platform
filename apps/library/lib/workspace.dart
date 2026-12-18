@@ -754,6 +754,23 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     }
   }
 
+  /// Downloads one hosted sealed chunk the core names, writes it by that
+  /// name, then lets the core authenticate the bytes actually read back.
+  Future<void> hostedChunkDownload(String itemId, String name) async {
+    final before = _hostedTurn;
+    final turn = Completer<void>();
+    _hostedTurn = turn.future;
+    await before;
+    try {
+      final downloaded = await core.libraryHostedDownload(itemId, name);
+      await files.put(name, downloaded);
+      final stored = await files.read(name, 0, 0);
+      await core.libraryHostedDownloaded(itemId, name, stored);
+    } finally {
+      turn.complete();
+    }
+  }
+
   /// [ownSync] in the background, coalesced: a failure only means the
   /// next pass tries again — opening the app, adding a file, moving an
   /// item. The settings screen's own button surfaces the error instead.

@@ -1,8 +1,9 @@
-//! Dutiva-hosted (`synced`) Library metadata sync. The server orders writes;
-//! the library key keeps every record sealed. This module currently implements
-//! the collection vertical slice. Item rows are deliberately not skipped: if
-//! one appears in the mixed server feed the sync fails closed until item
-//! application lands, rather than advancing the shared cursor past it.
+//! Dutiva-hosted (`synced`) Library sync primitives. The server orders writes;
+//! the library key keeps every record and object sealed. This module currently
+//! implements collection metadata sync plus object upload/download building
+//! blocks. Item rows are deliberately not skipped: if one appears in the mixed
+//! server feed the sync fails closed until item application lands, rather than
+//! advancing the shared cursor past it.
 
 use std::collections::BTreeMap;
 
@@ -593,6 +594,102 @@ impl LibraryCoreRef<'_> {
             }
         }
         Ok(committed_count)
+    }
+
+    fn hosted_download_part(&self, item_id: &str, name: &str) -> Result<crate::shelf::ChunkId> {
+        let chunk_bytes = name
+            .strip_suffix(".chunk")
+            .and_then(unhex)
+            .ok_or_else(|| invalid("bad_name"))?;
+        let chunk =
+            crate::shelf::ChunkId::try_from(&chunk_bytes[..]).map_err(|_| invalid("bad_name"))?;
+        let (format, place): (i64, String) = self
+            .db()
+            .conn
+            .query_row(
+                "SELECT format, place FROM shelf_items WHERE id = ?1",
+                [item_id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .map_err(|_| invalid("not_found"))?;
+        if format != 2 {
+            return Err(invalid("not_supported"));
+        }
+        if place != "synced" {
+            return Err(invalid("not_synced"));
+        }
+        if !self
+            .manifest(item_id)?
+            .chunks
+            .iter()
+            .any(|(id, _)| id == &chunk)
+        {
+            return Err(invalid("not_found"));
+        }
+        let held: bool = self.db().conn.query_row(
+            "SELECT EXISTS (SELECT 1 FROM shelf_chunks WHERE id = ?1)",
+            [&chunk[..]],
+            |r| r.get(0),
+        )?;
+        if !held {
+            return Err(invalid("unreadable"));
+        }
+        Ok(chunk)
+    }
+
+    /// Downloads one hosted ciphertext chunk for a `synced` item and proves
+    /// it opens to the keyed chunk id its file name claims. The bytes are
+    /// returned for the app to write under that same name; no plaintext or
+    /// object credential reaches the app.
+    pub(crate) fn library_hosted_download(&self, item_id: &str, name: &str) -> Result<Vec<u8>> {
+        self.shelf_product()?;
+        let _one_at_a_time = lock(&self.shelf_state().hosted_upload);
+        let chunk = self.hosted_download_part(item_id, name)?;
+        let chunk_hex = crate::shelf::hex(&chunk);
+        let device_id = self.hosted_device_id()?;
+        let mut session = self.core.fresh_session()?;
+        let signed = self.hosted_call(&mut session, |token| {
+            self.core
+                .remote
+                .library_sign_download(token, &device_id, &chunk_hex)
+        })?;
+        if !(43..=262_186).contains(&signed.sealed_bytes)
+            || !valid_presigned_object_url(&signed.url)
+        {
+            return Err(CoreError::Server("bad_response".into()));
+        }
+        let bytes = self.core.remote.library_get_object(&signed.url)?;
+        if bytes.len() != usize::try_from(signed.sealed_bytes).unwrap_or(0) {
+            return Err(CoreError::Server("bad_response".into()));
+        }
+        crate::shelf_pack::open_chunk(&self.pack_keys()?, &chunk, &bytes)
+            .map_err(|_| CoreError::Server("bad_response".into()))?;
+        Ok(bytes)
+    }
+
+    /// Records ciphertext bytes the app has written after
+    /// [`LibraryCoreRef::library_hosted_download`]. The bytes are proved
+    /// again before the chunk's local generation length changes, so a failed
+    /// or substituted write cannot silently reshape upload declarations.
+    pub(crate) fn library_hosted_downloaded(
+        &self,
+        item_id: &str,
+        name: &str,
+        bytes: &[u8],
+    ) -> Result<()> {
+        self.shelf_product()?;
+        let _one_at_a_time = lock(&self.shelf_state().hosted_upload);
+        let chunk = self.hosted_download_part(item_id, name)?;
+        if !(43..=262_186).contains(&bytes.len()) {
+            return Err(invalid("unreadable"));
+        }
+        crate::shelf_pack::open_chunk(&self.pack_keys()?, &chunk, bytes)
+            .map_err(|_| invalid("unreadable"))?;
+        self.db().conn.execute(
+            "UPDATE shelf_chunks SET sealed_len = ?2 WHERE id = ?1",
+            params![&chunk[..], i64::try_from(bytes.len()).unwrap_or(i64::MAX)],
+        )?;
+        Ok(())
     }
 }
 

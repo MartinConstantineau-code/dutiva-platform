@@ -132,11 +132,13 @@ abstract interface class CorePort {
   Future<Uint8List> fetch(String id, int index);
   Future<OwnSync> ownSync();
 
-  // Dutiva-hosted object upload. The core prepares and certifies every
-  // server step; the app only reads the sealed chunk files it names.
+  // Dutiva-hosted object transfer. The core prepares and certifies every
+  // server step; the app only reads and writes the sealed chunk files it names.
   Future<List<LibraryHostedUpload>> libraryHostedUploads();
   Future<void> libraryHostedPut(String itemId, String name, Uint8List bytes);
   Future<int> libraryHostedCommitUploads();
+  Future<Uint8List> libraryHostedDownload(String itemId, String name);
+  Future<void> libraryHostedDownloaded(String itemId, String name, Uint8List bytes);
   Future<ShelfItem> setPlace(String id, String place);
 
   // How much Library's help may do (ADR-0034; the core's `agent.rs`).
@@ -346,6 +348,14 @@ class BridgeCore implements CorePort {
 
   @override
   Future<int> libraryHostedCommitUploads() => _core.libraryHostedCommitUploads();
+
+  @override
+  Future<Uint8List> libraryHostedDownload(String itemId, String name) =>
+      _core.libraryHostedDownload(itemId: itemId, name: name);
+
+  @override
+  Future<void> libraryHostedDownloaded(String itemId, String name, Uint8List bytes) =>
+      _core.libraryHostedDownloaded(itemId: itemId, name: name, bytes: bytes);
 
   @override
   Future<ShelfItem> setPlace(String id, String place) => _core.shelfSetPlace(id: id, place: place);

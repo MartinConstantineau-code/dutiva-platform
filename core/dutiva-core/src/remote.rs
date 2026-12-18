@@ -112,6 +112,14 @@ pub struct LibraryHostedUploadSign {
     pub(crate) sealed_bytes: u32,
 }
 
+/// The server's answer when signing one chunk download.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedDownloadSign {
+    pub(crate) url: String,
+    pub(crate) sealed_bytes: u32,
+}
+
 /// One bounded page of hosted sync rows.
 #[cfg(feature = "shelf")]
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -305,6 +313,34 @@ pub trait Remote: Send + Sync {
     #[cfg(feature = "shelf")]
     fn library_put_object(&self, url: &str, bytes: &[u8]) -> Result<()> {
         let _ = (url, bytes);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Signs one hosted ciphertext chunk download. Download signing is a
+    /// read capability, not a mutation, so it needs no exact operation id.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_sign_download(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        chunk_id: &str,
+    ) -> Result<LibraryHostedDownloadSign> {
+        let _ = (access_token, device_id, chunk_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Gets ciphertext bytes at one short-lived presigned object URL. The
+    /// response is bounded by Library's maximum sealed chunk size.
+    ///
+    /// # Errors
+    /// `Offline` when the object read is uncertain; `Server` for a definite
+    /// object-service refusal or an over-sized/malformed answer.
+    #[cfg(feature = "shelf")]
+    fn library_get_object(&self, url: &str) -> Result<Vec<u8>> {
+        let _ = url;
         Err(crate::CoreError::Offline)
     }
 

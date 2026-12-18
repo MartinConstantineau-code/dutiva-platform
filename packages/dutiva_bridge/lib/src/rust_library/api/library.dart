@@ -84,6 +84,16 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// Commits every fully uploaded hosted manifest.
   Future<int> libraryHostedCommitUploads();
 
+  /// Downloads and authenticates one hosted sealed chunk for the app to write.
+  Future<Uint8List> libraryHostedDownload({required String itemId, required String name});
+
+  /// Confirms written hosted sealed bytes before their generation length is used again.
+  Future<void> libraryHostedDownloaded({
+    required String itemId,
+    required String name,
+    required List<int> bytes,
+  });
+
   /// Uploads or completes one sealed chunk for a synced item.
   Future<void> libraryHostedPut({
     required String itemId,

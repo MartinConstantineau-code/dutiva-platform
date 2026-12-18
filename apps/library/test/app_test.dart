@@ -605,6 +605,17 @@ void main() {
     expect(core.hostedPuts['a.chunk'], bytes);
   });
 
+  test('hosted chunk download writes then confirms the bytes actually stored', () async {
+    final bytes = Uint8List.fromList([4, 5, 6]);
+    final core = FakeCore()..hostedObjects['a.chunk'] = bytes;
+    final files = MemoryFiles();
+    final w = Workspace(core, files, FakeOut());
+
+    await w.hostedChunkDownload('item-1', 'a.chunk');
+    expect(files.files['a.chunk'], bytes);
+    expect(core.hostedDownloaded['a.chunk'], bytes);
+  });
+
   group('your own storage (ADR-0028, decision 14)', () {
     /// The pushed screen's own list: its `Scaffold`'s outermost
     /// `Scrollable` — each `TextField` has an inner one too, unmounted

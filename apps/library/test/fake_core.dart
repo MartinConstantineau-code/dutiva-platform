@@ -35,6 +35,8 @@ class FakeCore implements CorePort {
   final keptAfterRecompaction = <String>[];
   var hostedJobs = <LibraryHostedUpload>[];
   final hostedPuts = <String, Uint8List>{};
+  final hostedObjects = <String, Uint8List>{};
+  final hostedDownloaded = <String, Uint8List>{};
   var hostedCommits = 0;
   final _items = <String, _Rec>{};
   final _imports = <String, (String, String, String, int, BytesBuilder)>{};
@@ -575,6 +577,18 @@ class FakeCore implements CorePort {
 
   @override
   Future<int> libraryHostedCommitUploads() async => hostedCommits;
+
+  @override
+  Future<Uint8List> libraryHostedDownload(String itemId, String name) async {
+    final bytes = hostedObjects[name];
+    if (bytes == null) _reject('not_found');
+    return bytes;
+  }
+
+  @override
+  Future<void> libraryHostedDownloaded(String itemId, String name, Uint8List bytes) async {
+    hostedDownloaded[name] = bytes;
+  }
 
   @override
   Future<ShelfItem> setPlace(String id, String place) async {

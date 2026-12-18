@@ -19456,6 +19456,21 @@ impl LibraryCore {
         Ok(self.0.library_hosted_commit_uploads()?)
     }
 
+    /// Downloads and authenticates one hosted sealed chunk for the client to write.
+    pub fn library_hosted_download(&self, item_id: String, name: String) -> Result<Vec<u8>> {
+        Ok(self.0.library_hosted_download(&item_id, &name)?)
+    }
+
+    /// Confirms written hosted sealed bytes before their generation length is used again.
+    pub fn library_hosted_downloaded(
+        &self,
+        item_id: String,
+        name: String,
+        bytes: Vec<u8>,
+    ) -> Result<()> {
+        Ok(self.0.library_hosted_downloaded(&item_id, &name, &bytes)?)
+    }
+
     /// The library key encoded as the person's recovery code.
     pub fn shelf_recovery_code(&self) -> Result<String> {
         Ok(self.0.shelf_recovery_code()?)

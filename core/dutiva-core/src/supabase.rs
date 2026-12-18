@@ -797,6 +797,54 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "shelf")]
+    fn library_sign_download(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        chunk_id: &str,
+    ) -> Result<crate::remote::LibraryHostedDownloadSign> {
+        let (status, answer) = self.post(
+            "/functions/v1/library-storage",
+            Some(access_token),
+            &json!({
+                "action": "sign_download",
+                "deviceId": device_id,
+                "chunkId": chunk_id,
+            }),
+        )?;
+        let answer = function_status(status, answer)?;
+        let bad = || CoreError::Server("bad_response".into());
+        if answer["ok"] != true {
+            return Err(bad());
+        }
+        let url = answer["url"].as_str().ok_or_else(bad)?.to_owned();
+        let sealed_bytes = answer["sealedBytes"]
+            .as_u64()
+            .and_then(|n| u32::try_from(n).ok())
+            .ok_or_else(bad)?;
+        if !(43..=262_186).contains(&sealed_bytes) {
+            return Err(bad());
+        }
+        Ok(crate::remote::LibraryHostedDownloadSign { url, sealed_bytes })
+    }
+
+    #[cfg(feature = "shelf")]
+    fn library_get_object(&self, url: &str) -> Result<Vec<u8>> {
+        let response = self
+            .agent
+            .send(Request::new(Method::Get, url))
+            .map_err(|()| CoreError::Offline)?;
+        let status = response.status;
+        if !(200..300).contains(&status) {
+            response.discard();
+            return Err(CoreError::Server(format!("object_http_{status}")));
+        }
+        response
+            .bytes(262_186)
+            .map_err(|()| CoreError::Server("bad_object_response".into()))
+    }
+
+    #[cfg(feature = "shelf")]
     fn library_sync_write(
         &self,
         access_token: &str,
@@ -3982,6 +4030,12 @@ mod tests {
         assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
         assert_eq!(core.library_hosted_commit_uploads().unwrap(), 0);
         assert_eq!(core.library_hosted_uploads().unwrap(), Vec::new());
+
+        let first = jobs[0].chunks[0].clone();
+        let downloaded = core.library_hosted_download(&item.id, &first).unwrap();
+        assert_eq!(downloaded, files[&first]);
+        core.library_hosted_downloaded(&item.id, &first, &downloaded)
+            .unwrap();
 
         drop(core);
         let text = db.to_string_lossy().into_owned();
