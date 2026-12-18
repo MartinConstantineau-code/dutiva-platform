@@ -648,6 +648,9 @@ pub(crate) struct Shelf {
     /// step is idempotent, but one guard keeps manifest expiry replacement
     /// from racing another use of the old manifest.
     pub(crate) hosted_upload: Mutex<()>,
+    /// Hosted device inventory mutations. A durable exact operation must not
+    /// race a second operation for the same device in this vault.
+    pub(crate) hosted_devices: Mutex<()>,
 }
 
 /// An item's format, `shelf@1` header, wrapped file key and sealed
@@ -705,7 +708,38 @@ pub(crate) const HOSTED_DEVICE_ID: &str = "library_hosted_device_id";
 const HOSTED_DEVICE_LABEL: &str = "library_hosted_device_label";
 const HOSTED_DEVICE_CIPHER: &str = "library_hosted_device_cipher";
 const HOSTED_DEVICE_REGISTERED: &str = "library_hosted_device_registered";
+const HOSTED_DEVICE_RENAME_PREFIX: &str = "library_hosted_device_rename:";
 const MAX_DEVICE_LABEL: usize = 80;
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct HostedDeviceRenameOp {
+    v: u8,
+    operation_id: String,
+    label: String,
+    ciphertext: String,
+}
+
+fn valid_device_label(label: &str) -> Result<&str> {
+    let label = label.trim();
+    if label.is_empty() {
+        return Err(invalid("bad_label"));
+    }
+    if chars(label) > MAX_DEVICE_LABEL {
+        return Err(invalid("too_long"));
+    }
+    Ok(label)
+}
+
+fn seal_hosted_device_label(key: &SecretKey, id: &str, label: &str) -> Result<String> {
+    let ad = format!("dutiva library hosted device v1:{id}");
+    let plain = serde_json::to_vec(&serde_json::json!({
+        "v": 1,
+        "label": label,
+    }))?;
+    let sealed = crate::shelf_seal::seal(key, &ad, &plain)
+        .ok_or_else(|| CoreError::Store("random".into()))?;
+    Ok(base64(&sealed))
+}
 
 /// Opens one durable hosted-device ciphertext and proves its versioned label.
 /// Registration never certifies stored bytes it cannot authenticate.
@@ -721,6 +755,22 @@ fn open_hosted_device_label(key: &SecretKey, id: &str, cipher: &str) -> Result<S
         .filter(|label| !label.is_empty() && chars(label) <= MAX_DEVICE_LABEL)
         .ok_or_else(|| invalid("unreadable"))?;
     Ok(label.to_owned())
+}
+
+fn parse_hosted_device_rename(
+    key: &SecretKey,
+    target_device_id: &str,
+    text: &str,
+) -> Result<HostedDeviceRenameOp> {
+    let op: HostedDeviceRenameOp = serde_json::from_str(text).map_err(|_| invalid("unreadable"))?;
+    if op.v != 1
+        || Uuid::parse_str(&op.operation_id).is_err()
+        || valid_device_label(&op.label).is_err()
+        || open_hosted_device_label(key, target_device_id, &op.ciphertext)? != op.label
+    {
+        return Err(invalid("unreadable"));
+    }
+    Ok(op)
 }
 
 fn hosted_collection_dirty(
@@ -1306,6 +1356,19 @@ impl LibraryCore {
     /// under this vault's key, or a store/server failure.
     pub fn library_devices(&self) -> Result<Vec<LibraryDevice>> {
         self.borrow().library_devices()
+    }
+
+    /// Replaces one active hosted device's label with ciphertext sealed under
+    /// this library key. The operation is durable before its first network
+    /// send and replayed byte-for-byte after an uncertain answer.
+    ///
+    /// # Errors
+    /// `SignedOut` when sign-in is needed, `device_not_registered` before this
+    /// device's completed registration, `busy` while another device mutation
+    /// runs, `bad_label`/`too_long` for a bad label, `invalid_device` for a
+    /// malformed target, and `Offline` while the server effect is uncertain.
+    pub fn library_rename_device(&self, device_id: &str, label: &str) -> Result<()> {
+        self.borrow().library_rename_device(device_id, label)
     }
 
     /// Synchronizes collection and item metadata with the hosted Library
@@ -2203,13 +2266,7 @@ impl LibraryCoreRef<'_> {
     /// byte-for-byte on retry; the server sees only its ciphertext.
     pub(crate) fn library_register_device(&self, label: &str) -> Result<String> {
         self.shelf_product()?;
-        let label = label.trim();
-        if label.is_empty() {
-            return Err(invalid("bad_label"));
-        }
-        if chars(label) > MAX_DEVICE_LABEL {
-            return Err(invalid("too_long"));
-        }
+        let label = valid_device_label(label)?;
 
         let (existing_id, existing_label, existing_cipher, existing_registered) = {
             let db = self.db();
@@ -2253,14 +2310,7 @@ impl LibraryCoreRef<'_> {
                 compatibility_proven = true;
                 let id = Uuid::new_v4().hyphenated().to_string();
                 let key = self.library_key()?;
-                let ad = format!("dutiva library hosted device v1:{id}");
-                let plain = serde_json::to_vec(&serde_json::json!({
-                    "v": 1,
-                    "label": label,
-                }))?;
-                let sealed = crate::shelf_seal::seal(&key, &ad, &plain)
-                    .ok_or_else(|| CoreError::Store("random".into()))?;
-                let cipher = base64(&sealed);
+                let cipher = seal_hosted_device_label(&key, &id, label)?;
                 let db = self.db();
                 let tx = db.conn.unchecked_transaction()?;
                 for (meta_key, value) in [
@@ -2295,6 +2345,13 @@ impl LibraryCoreRef<'_> {
         if !compatibility_proven {
             self.ensure_hosted_device_key_compatible()?;
         }
+        // Inventory itself is server evidence: a first registration whose
+        // answer was lost may already be present. If that read reconciled the
+        // durable marker (including an authenticated rename made meanwhile),
+        // no stale registration ciphertext may be sent again.
+        if self.db().meta_get(HOSTED_DEVICE_REGISTERED)?.as_deref() == Some("1") {
+            return Ok(device_id);
+        }
 
         let mut session = self.core.fresh_session()?;
         let sent = match self.core.remote.library_register_device(
@@ -2315,7 +2372,23 @@ impl LibraryCoreRef<'_> {
             }
             Err(err) => Err(err),
         };
-        sent?;
+        if let Err(err) = sent {
+            // A rename can land between the pre-write inventory proof and an
+            // exact registration retry, making that byte-for-byte retry a
+            // ciphertext conflict even though the original registration did
+            // land. Re-read server evidence before failing: authenticated
+            // inventory for this device is proof of registration, while an
+            // unreadable row remains an incompatibility rather than success.
+            if matches!(&err, CoreError::Rejected(code) if code == "device_conflict") {
+                let proven = self
+                    .library_devices()
+                    .is_ok_and(|rows| rows.iter().any(|row| row.id == device_id));
+                if proven {
+                    return Ok(device_id);
+                }
+            }
+            return Err(err);
+        }
         // A second device can race the first check. Re-read after the write
         // before marking registration complete; exact retry remains safe
         // because the ciphertext is unchanged when this proof cannot finish.
@@ -2358,11 +2431,143 @@ impl LibraryCoreRef<'_> {
         }))
     }
 
+    fn send_hosted_device_rename(
+        &self,
+        caller_device_id: &str,
+        target_device_id: &str,
+        op: &HostedDeviceRenameOp,
+    ) -> Result<()> {
+        let mut session = self.core.fresh_session()?;
+        match self.core.remote.library_rename_device(
+            &session.access_token,
+            caller_device_id,
+            &op.operation_id,
+            target_device_id,
+            &op.ciphertext,
+        ) {
+            Ok(()) => Ok(()),
+            Err(CoreError::SignedOut) => {
+                session = self.core.renew(&session)?;
+                self.core.remote.library_rename_device(
+                    &session.access_token,
+                    caller_device_id,
+                    &op.operation_id,
+                    target_device_id,
+                    &op.ciphertext,
+                )
+            }
+            Err(err) => Err(err),
+        }
+    }
+
+    fn finish_hosted_device_rename(
+        &self,
+        current_device_id: &str,
+        target_device_id: &str,
+        op: &HostedDeviceRenameOp,
+    ) -> Result<()> {
+        let meta_key = format!("{HOSTED_DEVICE_RENAME_PREFIX}{target_device_id}");
+        if target_device_id != current_device_id {
+            return self.db().meta_set(&meta_key, None);
+        }
+        let db = self.db();
+        let tx = db.conn.unchecked_transaction()?;
+        for (key, value) in [
+            (HOSTED_DEVICE_LABEL, op.label.as_str()),
+            (HOSTED_DEVICE_CIPHER, op.ciphertext.as_str()),
+        ] {
+            tx.execute(
+                "INSERT INTO meta (key, value) VALUES (?1, ?2)                  ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+                params![key, value],
+            )?;
+        }
+        tx.execute("DELETE FROM meta WHERE key = ?1", [meta_key])?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Renames one active hosted device through ciphertext-only exact retry.
+    /// If an earlier uncertain operation is durable, that operation is first
+    /// replayed byte-for-byte; only after it is reconciled can a newer label
+    /// become a second, explicitly ordered operation.
+    pub(crate) fn library_rename_device(&self, device_id: &str, label: &str) -> Result<()> {
+        self.shelf_product()?;
+        Uuid::parse_str(device_id).map_err(|_| invalid("invalid_device"))?;
+        let label = valid_device_label(label)?;
+        let registration = self
+            .library_device_registration()?
+            .filter(|registration| registration.registered)
+            .ok_or_else(|| invalid("device_not_registered"))?;
+        let _devices = match self.shelf_state().hosted_devices.try_lock() {
+            Ok(guard) => guard,
+            Err(std::sync::TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
+            Err(std::sync::TryLockError::WouldBlock) => return Err(invalid("busy")),
+        };
+        let key = self.library_key()?;
+        let meta_key = format!("{HOSTED_DEVICE_RENAME_PREFIX}{device_id}");
+
+        loop {
+            let pending = match self.db().meta_get(&meta_key)? {
+                Some(text) => Some(parse_hosted_device_rename(&key, device_id, &text)?),
+                None => None,
+            };
+            let op = if let Some(op) = pending {
+                op
+            } else {
+                let op = HostedDeviceRenameOp {
+                    v: 1,
+                    operation_id: Uuid::new_v4().hyphenated().to_string(),
+                    label: label.to_owned(),
+                    ciphertext: seal_hosted_device_label(&key, device_id, label)?,
+                };
+                let text = serde_json::to_string(&op)?;
+                self.db().meta_set(&meta_key, Some(&text))?;
+                op
+            };
+
+            let sent = self.send_hosted_device_rename(&registration.id, device_id, &op);
+            if let Err(err) = sent {
+                // A definite permanent refusal means this operation did not
+                // land. Keeping it would block every later correction even
+                // though there is no uncertain server effect left to reconcile.
+                if matches!(
+                    err,
+                    CoreError::Rejected(ref code)
+                        if matches!(
+                            code.as_str(),
+                            "device_revoked" | "device_not_registered" | "invalid_device"
+                        )
+                ) {
+                    self.db().meta_set(&meta_key, None)?;
+                }
+                return Err(err);
+            }
+
+            self.finish_hosted_device_rename(&registration.id, device_id, &op)?;
+            if op.label == label {
+                return Ok(());
+            }
+            // The recovered operation belonged to an earlier requested label.
+            // Its effect is now certain, so continue by creating the caller's
+            // newer operation in a strictly later network position.
+        }
+    }
+
     /// Reads hosted devices and opens each ciphertext label locally. One
     /// malformed or wrongly-keyed row fails closed rather than being shown
     /// as a trustworthy device.
     pub(crate) fn library_devices(&self) -> Result<Vec<LibraryDevice>> {
         self.shelf_product()?;
+        // Inventory normally only reads, but an authenticated remote rename of
+        // this device reconciles local registration state. Serialize that
+        // reconciliation with rename itself so an inventory snapshot taken
+        // just before a successful rename cannot later write the old label
+        // back over its local completion.
+        let _devices = self
+            .shelf_state()
+            .hosted_devices
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut session = self.core.fresh_session()?;
         let rows = match self.core.remote.library_devices(&session.access_token) {
             Ok(rows) => rows,
@@ -2373,33 +2578,68 @@ impl LibraryCoreRef<'_> {
             Err(err) => return Err(err),
         };
         let key = self.library_key()?;
-        rows.into_iter()
-            .map(|row| {
-                Uuid::parse_str(&row.device_id).map_err(|_| invalid("unreadable"))?;
-                let hex_text = row
-                    .label_ciphertext
-                    .strip_prefix("\\x")
-                    .or_else(|| row.label_ciphertext.strip_prefix("\\X"))
-                    .ok_or_else(|| invalid("unreadable"))?;
-                let sealed = unhex(hex_text).ok_or_else(|| invalid("unreadable"))?;
-                let ad = format!("dutiva library hosted device v1:{}", row.device_id);
-                let plain = crate::shelf_seal::open(&key, &ad, &sealed)
-                    .ok_or_else(|| invalid("unreadable"))?;
-                let record: serde_json::Value =
-                    serde_json::from_slice(&plain).map_err(|_| invalid("unreadable"))?;
-                let label = record["label"]
-                    .as_str()
-                    .filter(|_| record["v"] == 1)
-                    .filter(|label| !label.is_empty() && chars(label) <= MAX_DEVICE_LABEL)
-                    .ok_or_else(|| invalid("unreadable"))?;
-                Ok(LibraryDevice {
-                    id: row.device_id,
-                    label: label.to_owned(),
-                    registered_at: row.registered_at,
-                    revoked: row.revoked_at.is_some(),
-                })
-            })
-            .collect()
+        let registration = self.library_device_registration()?;
+        let mut current_server = None;
+        let mut devices = Vec::with_capacity(rows.len());
+        for row in rows {
+            Uuid::parse_str(&row.device_id).map_err(|_| invalid("unreadable"))?;
+            let hex_text = row
+                .label_ciphertext
+                .strip_prefix("\\x")
+                .or_else(|| row.label_ciphertext.strip_prefix("\\X"))
+                .ok_or_else(|| invalid("unreadable"))?;
+            let sealed = unhex(hex_text).ok_or_else(|| invalid("unreadable"))?;
+            let ad = format!("dutiva library hosted device v1:{}", row.device_id);
+            let plain =
+                crate::shelf_seal::open(&key, &ad, &sealed).ok_or_else(|| invalid("unreadable"))?;
+            let record: serde_json::Value =
+                serde_json::from_slice(&plain).map_err(|_| invalid("unreadable"))?;
+            let label = record["label"]
+                .as_str()
+                .filter(|_| record["v"] == 1)
+                .filter(|label| !label.is_empty() && chars(label) <= MAX_DEVICE_LABEL)
+                .ok_or_else(|| invalid("unreadable"))?;
+            if registration
+                .as_ref()
+                .is_some_and(|registration| registration.id == row.device_id)
+            {
+                current_server = Some((base64(&sealed), label.to_owned()));
+            }
+            devices.push(LibraryDevice {
+                id: row.device_id,
+                label: label.to_owned(),
+                registered_at: row.registered_at,
+                revoked: row.revoked_at.is_some(),
+            });
+        }
+
+        // A rename may have been made from another key-holding device. Once an
+        // inventory row authenticates under this library key it is the server
+        // evidence for this device's current registration ciphertext; adopt it
+        // locally so a later exact registration retry does not offer the stale
+        // pre-rename ciphertext as a conflict.
+        if let (Some(registration), Some((ciphertext, label))) = (registration, current_server) {
+            let saved_ciphertext = self.db().meta_get(HOSTED_DEVICE_CIPHER)?;
+            if saved_ciphertext.as_deref() != Some(ciphertext.as_str())
+                || registration.label != label
+                || !registration.registered
+            {
+                let db = self.db();
+                let tx = db.conn.unchecked_transaction()?;
+                for (key, value) in [
+                    (HOSTED_DEVICE_LABEL, label.as_str()),
+                    (HOSTED_DEVICE_CIPHER, ciphertext.as_str()),
+                    (HOSTED_DEVICE_REGISTERED, "1"),
+                ] {
+                    tx.execute(
+                        "INSERT INTO meta (key, value) VALUES (?1, ?2)                          ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+                        params![key, value],
+                    )?;
+                }
+                tx.commit()?;
+            }
+        }
+        Ok(devices)
     }
 
     // ── recovery and device transfer ─────────────────────────────────
@@ -4377,6 +4617,8 @@ mod tests {
         expired_manifests: HashSet<String>,
     }
 
+    type DeviceRenameCalls = std::sync::Arc<Mutex<Vec<(String, String, String, String)>>>;
+
     #[derive(Default)]
     struct AuthFake {
         requested: Mutex<Vec<String>>,
@@ -4384,6 +4626,10 @@ mod tests {
         registration_failures: std::sync::Arc<Mutex<usize>>,
         device_rows: std::sync::Arc<Mutex<Vec<crate::remote::LibraryDeviceRow>>>,
         registration_race_rows: std::sync::Arc<Mutex<Vec<crate::remote::LibraryDeviceRow>>>,
+        registration_conflicts: std::sync::Arc<Mutex<usize>>,
+        rename_calls: DeviceRenameCalls,
+        rename_failures: std::sync::Arc<Mutex<usize>>,
+        rename_after_apply_failures: std::sync::Arc<Mutex<usize>>,
         sign_out_calls: std::sync::Arc<Mutex<Vec<String>>>,
         sign_out_failures: std::sync::Arc<Mutex<usize>>,
         sign_out_refusals: std::sync::Arc<Mutex<usize>>,
@@ -4491,6 +4737,46 @@ mod tests {
             let raced = lock(&self.registration_race_rows).clone();
             if !raced.is_empty() {
                 lock(&self.device_rows).extend(raced);
+            }
+            let mut conflicts = lock(&self.registration_conflicts);
+            if *conflicts > 0 {
+                *conflicts -= 1;
+                return Err(CoreError::Rejected("device_conflict".into()));
+            }
+            Ok(())
+        }
+
+        fn library_rename_device(
+            &self,
+            _: &str,
+            caller_device_id: &str,
+            operation_id: &str,
+            target_device_id: &str,
+            label_ciphertext_base64: &str,
+        ) -> Result<()> {
+            lock(&self.rename_calls).push((
+                caller_device_id.to_owned(),
+                operation_id.to_owned(),
+                target_device_id.to_owned(),
+                label_ciphertext_base64.to_owned(),
+            ));
+            let mut failures = lock(&self.rename_failures);
+            if *failures > 0 {
+                *failures -= 1;
+                return Err(CoreError::Offline);
+            }
+            drop(failures);
+            if let Some(bytes) = unbase64(label_ciphertext_base64)
+                && let Some(row) = lock(&self.device_rows)
+                    .iter_mut()
+                    .find(|row| row.device_id == target_device_id)
+            {
+                row.label_ciphertext = format!("\\x{}", hex(&bytes));
+            }
+            let mut after = lock(&self.rename_after_apply_failures);
+            if *after > 0 {
+                *after -= 1;
+                return Err(CoreError::Offline);
             }
             Ok(())
         }
@@ -7139,6 +7425,238 @@ mod tests {
     }
 
     #[test]
+    fn hosted_device_rename_seals_and_updates_current_registration() {
+        let rename_calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            rename_calls: rename_calls.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let device = core.library_register_device("Ada’s hosted laptop").unwrap();
+
+        core.library_rename_device(&device, "Ada’s office laptop")
+            .unwrap();
+
+        let registration = core.library_device_registration().unwrap().unwrap();
+        assert_eq!(registration.id, device);
+        assert_eq!(registration.label, "Ada’s office laptop");
+        assert!(registration.registered);
+        let calls = lock(&rename_calls).clone();
+        assert_eq!(calls.len(), 1);
+        let (caller, operation, target, ciphertext) = &calls[0];
+        assert_eq!(caller, &device);
+        assert_eq!(target, &device);
+        Uuid::parse_str(operation).unwrap();
+        assert!(!ciphertext.contains("Ada"));
+        assert_eq!(
+            open_hosted_device_label(&core.borrow().library_key().unwrap(), &device, ciphertext)
+                .unwrap(),
+            "Ada’s office laptop"
+        );
+        assert!(
+            core.borrow()
+                .db()
+                .meta_get(&format!("{HOSTED_DEVICE_RENAME_PREFIX}{device}"))
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(
+            code(core.library_rename_device(&device, "   ").unwrap_err()),
+            "bad_label"
+        );
+        assert_eq!(lock(&rename_calls).len(), 1);
+    }
+
+    #[test]
+    fn hosted_device_registration_accepts_inventory_evidence_before_retry() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let failures = std::sync::Arc::new(Mutex::new(1usize));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            registration_calls: calls.clone(),
+            registration_failures: failures,
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        assert!(matches!(
+            core.library_register_device("Ada’s hosted laptop"),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(lock(&calls).len(), 1);
+        let device = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_ID)
+            .unwrap()
+            .unwrap();
+        let cipher = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_CIPHER)
+            .unwrap()
+            .unwrap();
+        // The first network effect landed although its answer was lost. When
+        // the compatibility read sees that row, it is already server evidence;
+        // registration must not send a duplicate mutation merely to learn it.
+        lock(&rows).push(crate::remote::LibraryDeviceRow {
+            device_id: device.clone(),
+            label_ciphertext: format!("\\x{}", hex(&unbase64(&cipher).unwrap())),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: None,
+        });
+
+        assert_eq!(
+            core.library_register_device("Ada’s hosted laptop").unwrap(),
+            device
+        );
+        assert_eq!(lock(&calls).len(), 1);
+        assert!(
+            core.library_device_registration()
+                .unwrap()
+                .unwrap()
+                .registered
+        );
+    }
+
+    #[test]
+    fn hosted_device_inventory_adopts_an_authenticated_remote_rename() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let device = core.library_register_device("Ada’s hosted laptop").unwrap();
+        let original = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_CIPHER)
+            .unwrap()
+            .unwrap();
+        lock(&rows).push(crate::remote::LibraryDeviceRow {
+            device_id: device.clone(),
+            label_ciphertext: format!("\\x{}", hex(&unbase64(&original).unwrap())),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: None,
+        });
+
+        let key = core.borrow().library_key().unwrap();
+        let renamed = seal_hosted_device_label(&key, &device, "Renamed elsewhere").unwrap();
+        lock(&rows)[0].label_ciphertext = format!("\\x{}", hex(&unbase64(&renamed).unwrap()));
+        let devices = core.library_devices().unwrap();
+        assert_eq!(devices.len(), 1);
+        assert_eq!(devices[0].label, "Renamed elsewhere");
+        let registration = core.library_device_registration().unwrap().unwrap();
+        assert_eq!(registration.label, "Renamed elsewhere");
+        assert!(registration.registered);
+        assert_eq!(
+            core.borrow()
+                .db()
+                .meta_get(HOSTED_DEVICE_CIPHER)
+                .unwrap()
+                .as_deref(),
+            Some(renamed.as_str())
+        );
+    }
+
+    #[test]
+    fn hosted_device_rename_recovers_before_a_newer_label_exactly() {
+        let path =
+            std::env::temp_dir().join(format!("dutiva-library-rename-{}.db", Uuid::new_v4()));
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let after_apply = std::sync::Arc::new(Mutex::new(1usize));
+        let fake = AuthFake {
+            rename_calls: calls.clone(),
+            rename_after_apply_failures: after_apply.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open(&path, &[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let device = core.library_register_device("Ada’s hosted laptop").unwrap();
+        assert!(matches!(
+            core.library_rename_device(&device, "First rename"),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(
+            core.library_device_registration().unwrap().unwrap().label,
+            "Ada’s hosted laptop"
+        );
+        drop(core);
+
+        let fake = AuthFake {
+            rename_calls: calls.clone(),
+            rename_after_apply_failures: after_apply,
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open(&path, &[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.library_rename_device(&device, "Final rename").unwrap();
+
+        let registration = core.library_device_registration().unwrap().unwrap();
+        assert_eq!(registration.label, "Final rename");
+        let calls = lock(&calls).clone();
+        assert_eq!(calls.len(), 3);
+        assert_eq!(
+            calls[0], calls[1],
+            "uncertain rename retry must be byte-for-byte"
+        );
+        assert_ne!(
+            calls[1].1, calls[2].1,
+            "the newer label is a later operation"
+        );
+        assert_ne!(
+            calls[1].3, calls[2].3,
+            "the newer label has its own ciphertext"
+        );
+        assert!(
+            calls
+                .iter()
+                .all(|call| call.0 == device && call.2 == device)
+        );
+        let key = core.borrow().library_key().unwrap();
+        assert_eq!(
+            open_hosted_device_label(&key, &device, &calls[0].3).unwrap(),
+            "First rename"
+        );
+        assert_eq!(
+            open_hosted_device_label(&key, &device, &calls[2].3).unwrap(),
+            "Final rename"
+        );
+        drop(core);
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(format!("{}-wal", path.display()));
+        let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
     fn library_sign_out_summary_distinguishes_places_and_waiting_work() {
         let core = LibraryCore::with_store_remote(
             Store::open_in_memory(&[1; 32]).unwrap(),
@@ -7406,6 +7924,66 @@ mod tests {
         core.shelf_adopt_recovery_code(&recovery).unwrap();
         assert!(core.library_register_device("This browser").is_ok());
         assert_eq!(lock(&calls).len(), 1);
+    }
+
+    #[test]
+    fn hosted_device_registration_conflict_accepts_authenticated_inventory_evidence() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let raced = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let conflicts = std::sync::Arc::new(Mutex::new(1usize));
+        let fake = AuthFake {
+            device_rows: rows,
+            registration_race_rows: raced.clone(),
+            registration_calls: calls.clone(),
+            registration_conflicts: conflicts.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        assert!(matches!(
+            core.library_register_device("Ada’s hosted laptop"),
+            Err(CoreError::Rejected(failure_code)) if failure_code == "device_conflict"
+        ));
+        let device = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_ID)
+            .unwrap()
+            .unwrap();
+        let cipher = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_CIPHER)
+            .unwrap()
+            .unwrap();
+        // A rename or same-key registration can land between the pre-write
+        // inventory proof and the byte-for-byte retry. The retry then
+        // conflicts, but the authenticated row itself proves registration.
+        lock(&raced).push(crate::remote::LibraryDeviceRow {
+            device_id: device.clone(),
+            label_ciphertext: format!("\\x{}", hex(&unbase64(&cipher).unwrap())),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: None,
+        });
+        *lock(&conflicts) = 1;
+
+        assert_eq!(
+            core.library_register_device("Ada’s hosted laptop").unwrap(),
+            device
+        );
+        assert_eq!(lock(&calls).len(), 2);
+        assert!(
+            core.library_device_registration()
+                .unwrap()
+                .unwrap()
+                .registered
+        );
     }
 
     #[test]

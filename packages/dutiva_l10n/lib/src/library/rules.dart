@@ -126,11 +126,19 @@ abstract final class LibraryRules {
       'Finish this device’s setup before syncing.',
       'Terminez la configuration de cet appareil avant la synchronisation.',
     ), // [FR self-authored]
+    'invalid_device': Msg(
+      'That device is no longer available. Sync again and try again.',
+      'Cet appareil n’est plus disponible. Synchronisez de nouveau et réessayez.',
+    ), // [FR self-authored]
   };
 
   /// The person's own server's refusals (`Rejected`, `shelf_s3.rs`) in
   /// words: what it answered, plainly.
   static const rejected = <String, Msg>{
+    'device_revoked': Msg(
+      'That device was removed. Sync again before changing it.',
+      'Cet appareil a été retiré. Synchronisez de nouveau avant de le modifier.',
+    ), // [FR self-authored]
     'bad_address': Msg(
       'That server setup isn’t valid — check the address, bucket and folder.',
       'Cette configuration de serveur n’est pas valide — vérifiez l’adresse, le compartiment et le dossier.',

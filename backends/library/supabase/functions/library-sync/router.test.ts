@@ -8,6 +8,7 @@ const COLLECTION = '00000000-0000-0000-0000-000000000401'
 const MANIFEST = '00000000-0000-0000-0000-000000000501'
 const OP = '00000000-0000-0000-0000-000000000601'
 const DEVICE = '00000000-0000-0000-0000-000000000101'
+const TARGET_DEVICE = '00000000-0000-0000-0000-000000000102'
 const CIPHER = 'eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eA=='
 const HASH = '5c231d1e4d00fd9e909d450289a3f4a6bcd6b5c43f62e8fcc0587a980e006e0a'
 
@@ -19,6 +20,7 @@ class FakeBackend implements SyncBackend {
   writeResult: Record<string, unknown> = { outcome: 'applied', serverRevision: 7 }
   registerResult: unknown = 'registered'
   recoveryResult: unknown = { outcome: 'inserted' }
+  renameResult: unknown = 'renamed'
   feedRows: Array<Record<string, unknown>> = []
   exportMetadata: unknown = null
   errors: Record<string, Error> = {}
@@ -39,6 +41,7 @@ class FakeBackend implements SyncBackend {
     if (name === 'shelf_apply_sync_write') return Promise.resolve(this.writeResult as T)
     if (name === 'shelf_register_device') return Promise.resolve(this.registerResult as T)
     if (name === 'shelf_put_recovery_key') return Promise.resolve(this.recoveryResult as T)
+    if (name === 'shelf_rename_device') return Promise.resolve(this.renameResult as T)
     if (name === 'shelf_sync_feed') return Promise.resolve(this.feedRows as T)
     if (name === 'shelf_export_metadata') return Promise.resolve(this.exportMetadata as T)
     return Promise.reject(new Error(`unexpected rpc ${name}`))
@@ -160,6 +163,73 @@ Deno.test('register_device validates and writes an exact ciphertext label', asyn
     p_device_id: DEVICE,
     p_label_ciphertext_base64: CIPHER,
   })
+})
+
+Deno.test('rename_device requires an active caller and writes an exact ciphertext operation', async () => {
+  const backend = new FakeBackend()
+  const bad = await handle(
+    request({
+      action: 'rename_device',
+      opId: OP,
+      targetDeviceId: TARGET_DEVICE,
+      labelCiphertext: 'not-base64',
+    }),
+    deps(backend),
+  )
+  assertEquals(bad.status, 400)
+  assertEquals((await bad.json()).error, 'invalid_request')
+  assertEquals(backend.calls, [])
+
+  const inactive = await handle(
+    request({
+      action: 'rename_device',
+      deviceId: '00000000-0000-0000-0000-000000000199',
+      opId: OP,
+      targetDeviceId: TARGET_DEVICE,
+      labelCiphertext: CIPHER,
+    }),
+    deps(backend),
+  )
+  assertEquals(inactive.status, 403)
+  assertEquals((await inactive.json()).error, 'device_not_registered')
+  assertEquals(backend.calls, [])
+
+  const res = await handle(
+    request({
+      action: 'rename_device',
+      opId: OP.toUpperCase(),
+      targetDeviceId: TARGET_DEVICE.toUpperCase(),
+      labelCiphertext: CIPHER,
+    }),
+    deps(backend),
+  )
+  assertEquals(res.status, 200)
+  assertEquals(await res.json(), { ok: true, renamed: true, outcome: 'renamed' })
+  assertEquals(backend.calls.map((c) => c.name), [
+    'shelf_claim_storage_rate',
+    'shelf_rename_device',
+  ])
+  assertEquals(backend.calls[0].args, { p_user_id: USER, p_action: 'rename_device' })
+  assertEquals(backend.calls[1].args, {
+    p_user_id: USER,
+    p_operation_id: OP,
+    p_device_id: TARGET_DEVICE,
+    p_label_ciphertext_base64: CIPHER,
+    p_payload_sha256: 'a859b1574864a99e571afc5701108ac4ef93a810e0b01f9aabed23fa7af0aaf5',
+  })
+
+  backend.errors.shelf_rename_device = new RpcError('operation_conflict')
+  const conflict = await handle(
+    request({
+      action: 'rename_device',
+      opId: OP,
+      targetDeviceId: TARGET_DEVICE,
+      labelCiphertext: CIPHER,
+    }),
+    deps(backend),
+  )
+  assertEquals(conflict.status, 409)
+  assertEquals((await conflict.json()).error, 'operation_conflict')
 })
 
 Deno.test('put_recovery_key writes only a canonical ciphertext envelope with exact retry evidence', async () => {

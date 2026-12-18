@@ -17,6 +17,7 @@
 \ir ../migrations/20261217120000_library_committed_upload_lifecycle.sql
 \ir ../migrations/20261217130000_library_item_object_cleanup.sql
 \ir ../migrations/20261217140000_library_replacement_object_cleanup.sql
+\ir ../migrations/20261218000000_library_device_rename.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -555,6 +556,64 @@ select pg_temp.eq(pg_temp.refused_error($q$
   )
 $q$, 'device_revoked'), 'refused', 'a revoked device id cannot be re-registered');
 
+-- Device rename stores only replacement ciphertext and exact-operation evidence.
+-- Replaying the same operation is stable; borrowing its id for another payload
+-- conflicts, and revoked/missing devices fail closed.
+select pg_temp.eq(public.shelf_claim_storage_rate(
+  '00000000-0000-0000-0000-000000000001', 'rename_device'
+), true, 'device rename has a reviewed rate action');
+select pg_temp.eq(public.shelf_rename_device(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000111',
+  '00000000-0000-0000-0000-000000000101',
+  encode(decode(repeat('46', 40), 'hex'), 'base64'), repeat('a1', 32)
+), 'renamed', 'first device rename applies');
+select pg_temp.eq((select encode(label_ciphertext, 'hex') from public.shelf_devices
+  where user_id = '00000000-0000-0000-0000-000000000001'
+    and device_id = '00000000-0000-0000-0000-000000000101'), repeat('46', 40),
+  'device rename replaces ciphertext only');
+select pg_temp.eq(public.shelf_rename_device(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000111',
+  '00000000-0000-0000-0000-000000000101',
+  encode(decode(repeat('46', 40), 'hex'), 'base64'), repeat('a1', 32)
+), 'replayed', 'exact device rename retry is replay evidence');
+select pg_temp.eq((select count(*) from public.shelf_device_operations), 1::bigint,
+  'exact device retry writes one operation receipt');
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_rename_device(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000111',
+    '00000000-0000-0000-0000-000000000101',
+    encode(decode(repeat('47', 40), 'hex'), 'base64'), repeat('a2', 32)
+  )
+$q$, 'operation_conflict'), 'refused', 'same device operation id with a different payload conflicts');
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_rename_device(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000112',
+    '00000000-0000-0000-0000-000000000101',
+    encode(decode(repeat('48', 39), 'hex'), 'base64'), repeat('a3', 32)
+  )
+$q$, 'invalid_device'), 'refused', 'rename label shorter than a sealed ciphertext is invalid');
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_rename_device(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000113',
+    '00000000-0000-0000-0000-000000000199',
+    encode(decode(repeat('49', 40), 'hex'), 'base64'), repeat('a4', 32)
+  )
+$q$, 'invalid_device'), 'refused', 'rename requires an existing device');
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_rename_device(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000114',
+    '00000000-0000-0000-0000-000000000104',
+    encode(decode(repeat('4a', 40), 'hex'), 'base64'), repeat('a5', 32)
+  )
+$q$, 'device_revoked'), 'refused', 'a revoked device cannot be renamed');
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_rename_device(
+    '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000115',
+    '00000000-0000-0000-0000-000000000101',
+    encode(decode(repeat('4b', 40), 'hex'), 'base64'), repeat('a6', 32)
+  )
+$q$, 'account_required'), 'refused', 'device rename requires a provisioned account');
+
 -- Service-only execution and account preconditions.
 select pg_temp.eq(pg_temp.refused_error($q$
   select public.shelf_apply_sync_write(
@@ -572,6 +631,13 @@ select pg_temp.eq(pg_temp.refused($q$
     encode(decode(repeat('35', 40), 'hex'), 'base64'), null, repeat('26', 32)
   )
 $q$, '42501'), 'refused', 'member cannot execute sync writer directly');
+select pg_temp.eq(pg_temp.refused($q$
+  select public.shelf_rename_device(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000116',
+    '00000000-0000-0000-0000-000000000101',
+    encode(decode(repeat('4c', 40), 'hex'), 'base64'), repeat('a7', 32)
+  )
+$q$, '42501'), 'refused', 'member cannot execute device rename directly');
 select pg_temp.eq(pg_temp.refused(
   'select * from public.shelf_sync_feed(''00000000-0000-0000-0000-000000000001'', 0, 1)',
   '42501'), 'refused', 'member cannot execute sync feed directly');

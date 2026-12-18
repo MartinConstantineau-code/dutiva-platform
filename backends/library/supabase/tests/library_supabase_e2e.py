@@ -32,6 +32,7 @@ SYNC_EDGE_PORT = 44191
 DEVICE_FIRST = "00000000-0000-0000-0000-000000000101"
 DEVICE_SECOND = "00000000-0000-0000-0000-000000000102"
 DEVICE_LABEL = base64.b64encode(b"\x41" * 40).decode()
+RENAMED_DEVICE_LABEL = base64.b64encode(b"\x42" * 40).decode()
 DENO = os.environ.get("DENO") or shutil.which("deno") or "/home/ubuntu/toolchain/deno/deno"
 VGW_IMAGE = os.environ.get(
     "LIBRARY_E2E_S3_IMAGE",
@@ -179,6 +180,7 @@ def main():
             "20261217120000_library_committed_upload_lifecycle.sql",
             "20261217130000_library_item_object_cleanup.sql",
             "20261217140000_library_replacement_object_cleanup.sql",
+            "20261218000000_library_device_rename.sql",
         ):
             if migration not in reset.stdout:
                 raise RuntimeError(f"supabase db reset did not apply {migration}\n{reset.stdout}")
@@ -276,6 +278,24 @@ def main():
             )
             assert status_code == 200 and retried_registration == registered, (status_code, retried_registration)
         print("LIBRARY SUPABASE DEVICE IDENTITIES PASSED")
+
+        rename_body = dict(
+            opId="00000000-0000-0000-0000-000000000304",
+            targetDeviceId=DEVICE_SECOND,
+            labelCiphertext=RENAMED_DEVICE_LABEL,
+        )
+        status_code, renamed = edge_request(SYNC_EDGE_PORT, "rename_device", member, **rename_body)
+        assert status_code == 200 and renamed["renamed"] and renamed["outcome"] == "renamed", (status_code, renamed)
+        status_code, rename_retry = edge_request(SYNC_EDGE_PORT, "rename_device", member, **rename_body)
+        assert status_code == 200 and rename_retry["renamed"] and rename_retry["outcome"] == "replayed", (status_code, rename_retry)
+        status_code, rename_conflict = edge_request(
+            SYNC_EDGE_PORT, "rename_device", member,
+            opId="00000000-0000-0000-0000-000000000304",
+            targetDeviceId=DEVICE_SECOND,
+            labelCiphertext=DEVICE_LABEL,
+        )
+        assert (status_code, rename_conflict.get("error")) == (409, "operation_conflict"), (status_code, rename_conflict)
+        print("LIBRARY SUPABASE DEVICE RENAME PASSED")
 
         recovery_ciphertext = base64.b64encode(b"\x51" * 100).decode()
         recovery_body = dict(
@@ -415,6 +435,8 @@ def main():
         assert exported["allowanceBytes"] == 5000000000, exported
         assert exported["storedBytes"] == total_sealed, exported
         assert len(exported["devices"]) == 2, exported
+        exported_labels = {row["deviceId"]: row["labelCiphertext"] for row in exported["devices"]}
+        assert exported_labels[DEVICE_SECOND] == RENAMED_DEVICE_LABEL, exported_labels
         assert exported["recoveryKey"]["format"] == 1, exported
         assert exported["recoveryKey"]["ciphertext"] == recovery_ciphertext, exported
         exported_chunks = {}

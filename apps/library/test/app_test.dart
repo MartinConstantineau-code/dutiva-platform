@@ -518,6 +518,77 @@ void main() {
     }
   }
 
+  testWidgets('active hosted devices can be renamed and the inventory refreshes', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    p.core.hostedDeviceRows.addAll([
+      const LibraryDevice(
+        id: 'device-2',
+        label: 'Ada’s tablet',
+        registeredAt: '2026-12-18T00:00:00Z',
+        revoked: false,
+      ),
+      const LibraryDevice(
+        id: 'device-3',
+        label: 'Ada’s old tablet',
+        registeredAt: '2026-12-17T00:00:00Z',
+        revoked: true,
+      ),
+    ]);
+    await activateHostedThroughUi(tester);
+
+    expect(find.byKey(const ValueKey('rename-device-device-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('rename-device-device-3')), findsNothing);
+    await tap(tester, 'rename-device-device-2');
+    expect(find.byKey(const ValueKey('rename-device-label')), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('rename-device-label')),
+      'Ada’s kitchen tablet',
+    );
+    await tap(tester, 'rename-device-save');
+
+    expect(p.core.renameCalls, [('device-2', 'Ada’s kitchen tablet')]);
+    expect(find.text('Ada’s kitchen tablet'), findsOneWidget);
+    expect(find.text('Ada’s tablet'), findsNothing);
+
+    await tap(tester, 'rename-device-device-1');
+    await tester.enterText(find.byKey(const ValueKey('rename-device-label')), 'Ada’s work laptop');
+    await tap(tester, 'rename-device-save');
+    expect(p.core.renameCalls.last, ('device-1', 'Ada’s work laptop'));
+    expect(p.workspace.hostedRegistration?.label, 'Ada’s work laptop');
+    expect(find.text('Ada’s work laptop'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the hosted device rename dialog reads in French, dark and wide', (tester) async {
+    final p = await pumpApp(
+      tester,
+      size: laptop,
+      french: true,
+      theme: ThemeMode.dark,
+      hosted: true,
+    );
+    p.core.hostedDeviceRows.add(
+      const LibraryDevice(
+        id: 'device-2',
+        label: 'Ada’s tablet',
+        registeredAt: '2026-12-18T00:00:00Z',
+        revoked: false,
+      ),
+    );
+    await activateHostedThroughUi(tester, french: true);
+
+    await tap(tester, 'rename-device-device-2');
+    expect(find.text(LibraryShelf.rename.fr), findsOneWidget);
+    expect(find.text(LibraryCommon.deviceName.fr), findsOneWidget);
+    expect(find.text(LibraryCommon.cancel.fr), findsOneWidget);
+    expect(find.text(LibraryCommon.save.fr), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('rename-device-label')), 'Tablette du salon');
+    await tap(tester, 'rename-device-save');
+    expect(p.core.renameCalls, [('device-2', 'Tablette du salon')]);
+    expect(find.text('Tablette du salon'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a hosted device-list failure is explained and retried with sync', (tester) async {
     final p = await pumpApp(tester, hosted: true);
     p.core.hostedDevicesFailure = const Failure(kind: FailureKind.offline, code: '');

@@ -888,6 +888,13 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   /// opened locally from ciphertext; the server never sees them clear.
   Future<List<LibraryDevice>> hostedDevices() => core.libraryDevices();
 
+  /// Renames one active hosted device. The core owns label rules,
+  /// ciphertext, exact retry and this vault's current-device consistency.
+  Future<void> renameHostedDevice(String deviceId, String label) async {
+    await core.libraryRenameDevice(deviceId, label);
+    await _ensureHostedRegistered();
+  }
+
   /// Counts what safe sign-out confirmation must distinguish. The core owns
   /// the local truth; nothing in the confirmation decides deletion.
   Future<LibrarySignOutSummary> hostedSignOutSummary() => core.librarySignOutSummary();

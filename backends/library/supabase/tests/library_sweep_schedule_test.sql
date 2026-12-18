@@ -19,6 +19,7 @@
 \ir ../migrations/20261217120000_library_committed_upload_lifecycle.sql
 \ir ../migrations/20261217130000_library_item_object_cleanup.sql
 \ir ../migrations/20261217140000_library_replacement_object_cleanup.sql
+\ir ../migrations/20261218000000_library_device_rename.sql
 -- Reapplication is part of the migration-runner rollback contract.
 \ir ../migrations/20261217090000_library_sweep_schedule.sql
 

@@ -155,17 +155,23 @@ It starts empty; no app ships a demo in any build.
   registration ciphertext is durable before the first registration call that
   carries it and is retried byte-for-byte after a lost answer; the vault's
   separate `registered` marker is written only after the server's success
-  answer and that key-consistency proof. Signing into another Library account is
+  answer or an authenticated inventory row proving that registration, plus that
+  key-consistency proof. Signing into another Library account is
   refused with
   `different_account` rather than erasing device-only or unsynced content.
-  Activation and every later mutation start a coalesced background pass; the
+  Activation and later hosted content mutations start a coalesced background pass; the
   active screen also has Sync now. Manual sync says it is up to date only
   when no hosted upload work remains; the core's stable `upload_incomplete`
   answer or a remaining upload queue instead leaves the person with an honest
   still-waiting message. When active, the screen reads the account's device
   inventory through the core and shows each locally decrypted label, marking
   this device and any revoked device; manual Sync now also refreshes that list.
-  The labels remain ciphertext on the server. Whenever the vault is signed
+  An active device row has Rename. The core seals the new label under the
+  library key before the first network send, keeps that exact operation for an
+  uncertain retry, updates this vault atomically when it is the renamed device,
+  and adopts an authenticated rename made by another key-holding device when
+  inventory next reads it. Revoked rows have no rename action. The labels
+  remain ciphertext on the server. Whenever the vault is signed
   in, active or still waiting for device setup, its Sign out action first asks
   with the core's local counts: items only on this device, items in the person's
   own storage, items chosen for encrypted Dutiva sync, and how many sync or
@@ -174,8 +180,8 @@ It starts empty; no app ships a demo in any build.
   library, device registration and owed sync work stay on the device; an
   uncertain revocation keeps the session so the person can retry, and an
   already absent session is already the terminal state. Device
-  rename/revocation actions and the hosted recovery-envelope second-device flow
-  remain open.
+  revocation/replacement actions and the founder-decided hosted recovery-envelope
+  flow remain open.
 
   The byte-carrier plumbing is explicit: `Workspace.hostedSync` commits hosted
   object transfer before the core's serialized collection/item metadata pass,

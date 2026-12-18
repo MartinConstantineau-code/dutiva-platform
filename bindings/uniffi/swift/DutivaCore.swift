@@ -8284,6 +8284,11 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     func libraryRegisterDevice(label: String) throws  -> String
     
     /**
+     * Renames one active hosted device through ciphertext-only exact retry.
+     */
+    func libraryRenameDevice(deviceId: String, label: String) throws
+
+    /**
      * Ends this hosted sign-in without erasing the library.
      */
     func librarySignOut() throws
@@ -9030,6 +9035,19 @@ open func libraryRegisterDevice(label: String)throws  -> String  {
         FfiConverterString.lower(label),uniffiCallStatus
     )
 })
+}
+
+    /**
+     * Renames one active hosted device through ciphertext-only exact retry.
+     */
+open func libraryRenameDevice(deviceId: String, label: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_rename_device(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(deviceId),
+        FfiConverterString.lower(label),uniffiCallStatus
+    )
+}
 }
 
     /**
@@ -81375,6 +81393,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device() != 58430) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_rename_device() != 55035) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_sign_out() != 49948) {

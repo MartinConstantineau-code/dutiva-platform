@@ -178,6 +178,16 @@ function validRecoveryKeyCiphertext(value: unknown): value is string {
   return bytes >= 32 && bytes <= 4096
 }
 
+async function renamePayloadHash(targetDeviceId: string, ciphertext: string): Promise<string> {
+  const ciphertextDigest = await sha256Hex(decodeCanonicalBase64(ciphertext))
+  const canonical = JSON.stringify({
+    v: 1,
+    targetDeviceId,
+    ciphertextSha256: ciphertextDigest,
+  })
+  return await sha256Hex(new TextEncoder().encode(canonical))
+}
+
 async function registerDevice(
   body: Record<string, unknown>,
   caller: Caller,
@@ -212,6 +222,34 @@ async function requireActiveDevice(
     return rpcFailure(err, false)
   }
   return active ? null : fail('device_not_registered', 403)
+}
+
+async function renameDevice(
+  body: Record<string, unknown>,
+  caller: Caller,
+  deps: SyncDeps,
+): Promise<Response> {
+  if (
+    !isUuid(body.opId) || !isUuid(body.targetDeviceId) ||
+    !validDeviceLabel(body.labelCiphertext)
+  ) return invalid()
+  const rateLimited = await limited(deps, caller.userId, 'rename_device')
+  if (rateLimited) return rateLimited
+  const targetDeviceId = (body.targetDeviceId as string).toLowerCase()
+  const payloadHash = await renamePayloadHash(targetDeviceId, body.labelCiphertext as string)
+  try {
+    const result = await deps.backend.rpc<string>('shelf_rename_device', {
+      p_user_id: caller.userId,
+      p_operation_id: (body.opId as string).toLowerCase(),
+      p_device_id: targetDeviceId,
+      p_label_ciphertext_base64: body.labelCiphertext,
+      p_payload_sha256: payloadHash,
+    })
+    if (result !== 'renamed' && result !== 'replayed') return fail('sync_write_failed', 503)
+    return ok({ renamed: true, outcome: result })
+  } catch (err) {
+    return rpcFailure(err, true)
+  }
 }
 
 async function putRecoveryKey(
@@ -451,11 +489,13 @@ export async function handle(req: Request, deps: SyncDeps): Promise<Response> {
   if (read.value.action === 'register_device') return await registerDevice(read.value, caller, deps)
   if (
     read.value.action !== 'write' && read.value.action !== 'feed' &&
-    read.value.action !== 'export' && read.value.action !== 'put_recovery_key'
+    read.value.action !== 'export' && read.value.action !== 'put_recovery_key' &&
+    read.value.action !== 'rename_device'
   ) return invalid()
   const deviceFailure = await requireActiveDevice(read.value, caller, deps)
   if (deviceFailure) return deviceFailure
   if (read.value.action === 'write') return await write(read.value, caller, deps)
+  if (read.value.action === 'rename_device') return await renameDevice(read.value, caller, deps)
   if (read.value.action === 'put_recovery_key') {
     return await putRecoveryKey(read.value, caller, deps)
   }

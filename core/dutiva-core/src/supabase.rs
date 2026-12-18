@@ -628,6 +628,38 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "shelf")]
+    fn library_rename_device(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        operation_id: &str,
+        target_device_id: &str,
+        label_ciphertext_base64: &str,
+    ) -> Result<()> {
+        let (status, answer) = self.post(
+            "/functions/v1/library-sync",
+            Some(access_token),
+            &json!({
+                "action": "rename_device",
+                "deviceId": device_id,
+                "opId": operation_id,
+                "targetDeviceId": target_device_id,
+                "labelCiphertext": label_ciphertext_base64,
+            }),
+        )?;
+        let answer = function_status(status, answer)?;
+        let outcome = answer["outcome"].as_str();
+        if answer["ok"] == true
+            && answer["renamed"] == true
+            && matches!(outcome, Some("renamed" | "replayed"))
+        {
+            Ok(())
+        } else {
+            Err(CoreError::Server("bad_response".into()))
+        }
+    }
+
+    #[cfg(feature = "shelf")]
     fn library_devices(&self, access_token: &str) -> Result<Vec<crate::remote::LibraryDeviceRow>> {
         self.get(
             "/rest/v1/shelf_devices?select=device_id,label_ciphertext,registered_at,revoked_at&order=registered_at.asc,device_id.asc",
@@ -4078,6 +4110,52 @@ mod tests {
     }
 
     #[cfg(feature = "shelf")]
+    fn library_live_rename_second_device(
+        first: &crate::shelf::LibraryCore,
+        second: &crate::shelf::LibraryCore,
+        second_device: &str,
+    ) {
+        // One key-holding device can rename another; the target vault adopts
+        // that authenticated server ciphertext when it next reads inventory,
+        // then can rename itself without replaying the stale first ciphertext.
+        first
+            .library_rename_device(second_device, "Live validation tablet renamed")
+            .unwrap();
+        assert!(
+            first
+                .library_devices()
+                .unwrap()
+                .iter()
+                .any(|row| row.id == second_device && row.label == "Live validation tablet renamed")
+        );
+        assert!(
+            second
+                .library_devices()
+                .unwrap()
+                .iter()
+                .any(|row| row.id == second_device && row.label == "Live validation tablet renamed")
+        );
+        assert_eq!(
+            second.library_device_registration().unwrap().unwrap().label,
+            "Live validation tablet renamed"
+        );
+        second
+            .library_rename_device(second_device, "Live validation tablet final")
+            .unwrap();
+        assert_eq!(
+            second.library_device_registration().unwrap().unwrap().label,
+            "Live validation tablet final"
+        );
+        assert!(
+            first
+                .library_devices()
+                .unwrap()
+                .iter()
+                .any(|row| row.id == second_device && row.label == "Live validation tablet final")
+        );
+    }
+
+    #[cfg(feature = "shelf")]
     #[test]
     #[ignore = "needs Library's disposable local Supabase stack; run tool evidence script"]
     fn library_hosted_sign_in_code_against_local_supabase() {
@@ -4172,6 +4250,9 @@ mod tests {
             .library_register_device("Live validation tablet")
             .unwrap();
         assert_ne!(device, second_device);
+
+        library_live_rename_second_device(&core, &second, &second_device);
+
         let sync = second.library_sync_metadata().unwrap();
         assert_eq!(sync.pulled, 1);
         let pulled = second.shelf_collections().unwrap();

@@ -302,6 +302,11 @@ impl LibraryCore {
         Ok(self.0.library_devices()?)
     }
 
+    /// Renames one active hosted device through ciphertext-only exact retry.
+    pub fn library_rename_device(&self, device_id: String, label: String) -> Result<(), Failure> {
+        Ok(self.0.library_rename_device(&device_id, &label)?)
+    }
+
     /// Synchronizes collection and item metadata with the hosted Library backend.
     /// Object bytes for a dirty item must be committed before its item upsert.
     pub fn library_sync_metadata(&self) -> Result<LibraryMetadataSync, Failure> {

@@ -4,7 +4,7 @@ Library's hosted backend source is local preparation only. No Supabase project, 
 bucket, deployed edge function, production migration or scheduler exists yet; only disposable local end-to-end client validation exists.
 Do not create or mutate production resources merely because this source is present.
 
-The local backend is ciphertext-only. `library-sync` handles device inventory, wrapped recovery
+The local backend is ciphertext-only. `library-sync` handles device inventory/rename, wrapped recovery
 envelopes, sync rows, export and erasure metadata; `library-storage` signs per-chunk object
 operations; `library-sweep` is the internal object-lifecycle worker primitive. Migration
 `20261217090000_library_sweep_schedule.sql` installs a private pg_cron/pg_net caller that posts to it
@@ -233,6 +233,6 @@ measurements.
 The founder actions above do not authorize production migration, deployment, hosted AI, member-data
 access, object-provider substitution, paid-plan activation or client release. Hosted sign-in/device
 activation UI and hosted client object/recompaction orchestration now have local disposable evidence,
-but hosted recovery-envelope/second-device integration, safe sign-out, device rename/revocation,
+but the founder-decided recovery-envelope format/rotation, device revocation/replacement,
 Auth-user deletion and erasure-receipt retention/purge remain separate engineering or
 founder-decision work.

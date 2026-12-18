@@ -38,6 +38,7 @@ Msg failureWords(Object e) => switch (e) {
     LibraryRules.codes[code] ?? LibraryCommon.failed,
   Failure(kind: FailureKind.rejected, :final code) =>
     LibraryRules.rejected[code] ??
+        LibraryRules.codes[code] ??
         (code.startsWith('remote_') ? LibraryRules.rejectedRemote : LibraryCommon.failed),
   Failure(kind: FailureKind.offline) => LibraryCommon.offline,
   Failure(kind: FailureKind.signedOut) => LibraryCommon.sessionEnded,

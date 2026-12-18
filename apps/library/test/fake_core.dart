@@ -43,6 +43,7 @@ class FakeCore implements CorePort {
   final hostedCalls = <String>[];
   final requestedCodes = <String>[];
   final hostedDeviceRows = <LibraryDevice>[];
+  final renameCalls = <(String, String)>[];
   Object? hostedDevicesFailure;
   String? email;
   String? deviceLabel;
@@ -187,6 +188,36 @@ class FakeCore implements CorePort {
     }
     deviceRegistered = true;
     return 'device-1';
+  }
+
+  @override
+  Future<void> libraryRenameDevice(String deviceId, String label) async {
+    if (email == null) throw const Failure(kind: FailureKind.signedOut, code: '');
+    if (!deviceRegistered) {
+      throw const Failure(kind: FailureKind.server, code: 'device_not_registered');
+    }
+    if (label.trim().isEmpty) _refuse('bad_label');
+    renameCalls.add((deviceId, label.trim()));
+    var found = false;
+    if (deviceId == 'device-1') {
+      deviceLabel = label.trim();
+      found = true;
+    }
+    for (var i = 0; i < hostedDeviceRows.length; i++) {
+      final row = hostedDeviceRows[i];
+      if (row.id != deviceId) continue;
+      if (row.revoked) {
+        throw const Failure(kind: FailureKind.rejected, code: 'device_revoked');
+      }
+      hostedDeviceRows[i] = LibraryDevice(
+        id: row.id,
+        label: label.trim(),
+        registeredAt: row.registeredAt,
+        revoked: row.revoked,
+      );
+      found = true;
+    }
+    if (!found) _refuse('invalid_device');
   }
 
   @override

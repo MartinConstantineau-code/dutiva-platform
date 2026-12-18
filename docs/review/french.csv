@@ -5911,6 +5911,8 @@ Les publications qui enfreignent les règles peuvent être retenues, retirées o
 "Dutiva Library","LibraryRules.codes['bad_label']","Name this device first.","Nommez d’abord cet appareil.","",,
 "Dutiva Library","LibraryRules.codes['device_conflict']","This device already has another name in Library.","Cet appareil porte déjà un autre nom dans la bibliothèque.","",,
 "Dutiva Library","LibraryRules.codes['device_not_registered']","Finish this device’s setup before syncing.","Terminez la configuration de cet appareil avant la synchronisation.","",,
+"Dutiva Library","LibraryRules.codes['invalid_device']","That device is no longer available. Sync again and try again.","Cet appareil n’est plus disponible. Synchronisez de nouveau et réessayez.","",,
+"Dutiva Library","LibraryRules.rejected['device_revoked']","That device was removed. Sync again before changing it.","Cet appareil a été retiré. Synchronisez de nouveau avant de le modifier.","",,
 "Dutiva Library","LibraryRules.rejected['bad_address']","That server setup isn’t valid — check the address, bucket and folder.","Cette configuration de serveur n’est pas valide — vérifiez l’adresse, le compartiment et le dossier.","",,
 "Dutiva Library","LibraryRules.rejected['not_private']","http:// only reaches a server on your own network. Use https:// anywhere else.","http:// n’atteint qu’un serveur de votre propre réseau. Ailleurs, utilisez https://.","",,
 "Dutiva Library","LibraryRules.rejected['empty_key']","Enter both the access key and the secret key.","Entrez la clé d’accès et la clé secrète.","",,
