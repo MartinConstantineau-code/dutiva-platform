@@ -203,7 +203,7 @@ measurements.
 ## Current non-goals
 
 The founder actions above do not authorize production migration, deployment, hosted AI, member-data
-access, object-provider substitution, paid-plan activation or client release. Hosted app sign-in/registration UI,
+access, object-provider substitution, paid-plan activation or client release. Hosted app sign-in/registration/device UI,
 metadata/object sync client integration, second-device transfer integration,
 hosted client recompaction orchestration, Auth-user deletion and erasure-receipt retention/purge
 remain separate engineering or founder-decision work.

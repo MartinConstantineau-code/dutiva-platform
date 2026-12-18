@@ -16,9 +16,9 @@ use dutiva_core::LibraryCore as DutivaLibraryCore;
 pub use dutiva_core::agent::{AgentCap, AgentProposal, AgentRun, AgentSettings, AgentStep};
 
 pub use dutiva_core::shelf::{
-    ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment,
-    ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan,
-    ShelfStream, ShelfUsage,
+    LibraryDevice, ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter,
+    ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings,
+    ShelfSpan, ShelfStream, ShelfUsage,
 };
 pub use dutiva_core::shelf_own::{OwnSite, OwnSync};
 
@@ -115,6 +115,14 @@ pub struct _ShelfCollection {
     pub id: String,
     pub name: String,
     pub items: u32,
+}
+
+#[frb(mirror(LibraryDevice))]
+pub struct _LibraryDevice {
+    pub id: String,
+    pub label: String,
+    pub registered_at: String,
+    pub revoked: bool,
 }
 
 #[frb(mirror(ShelfBox))]
@@ -241,6 +249,11 @@ impl LibraryCore {
     /// Registers this device for Library's hosted ciphertext sync.
     pub fn library_register_device(&self, label: String) -> Result<String, Failure> {
         Ok(self.0.library_register_device(&label)?)
+    }
+
+    /// Reads hosted devices with their ciphertext labels opened locally.
+    pub fn library_devices(&self) -> Result<Vec<LibraryDevice>, Failure> {
+        Ok(self.0.library_devices()?)
     }
 
     /// The library key encoded as the person's recovery code.

@@ -37,6 +37,21 @@ pub struct Session {
     pub email: String,
 }
 
+/// A Library device row exactly as the backend transports it. Its label is
+/// still ciphertext; only the product core opens it with the library key.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct LibraryDeviceRow {
+    /// Client-generated device id.
+    pub(crate) device_id: String,
+    /// PostgreSQL `bytea` hex text as `PostgREST` returns it.
+    pub(crate) label_ciphertext: String,
+    /// Server registration time.
+    pub(crate) registered_at: String,
+    /// Server revocation time, when revoked.
+    pub(crate) revoked_at: Option<String>,
+}
+
 /// The backend, as the core sees it.
 ///
 /// Error contract: [`crate::CoreError::Offline`] for anything where the
@@ -96,6 +111,17 @@ pub trait Remote: Send + Sync {
         label_ciphertext_base64: &str,
     ) -> Result<()> {
         let _ = (access_token, user_id, device_id, label_ciphertext_base64);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Reads Library's registered devices for the signed-in member. RLS is
+    /// the visibility boundary; ciphertext labels stay opaque here.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_devices(&self, access_token: &str) -> Result<Vec<LibraryDeviceRow>> {
+        let _ = access_token;
         Err(crate::CoreError::Offline)
     }
 

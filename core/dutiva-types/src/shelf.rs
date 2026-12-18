@@ -164,6 +164,20 @@ pub struct ShelfCollection {
     pub items: u32,
 }
 
+/// A Library hosted sync device, after its ciphertext label opened on this
+/// device. The server never receives the label or key in the clear.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryDevice {
+    /// Its stable client-generated id (a UUID).
+    pub id: String,
+    /// The member-facing device label.
+    pub label: String,
+    /// When the server first registered it, RFC 3339.
+    pub registered_at: String,
+    /// Whether the server has revoked it.
+    pub revoked: bool,
+}
+
 /// A top-level box of an MP4 file, as its header says.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ShelfBox {

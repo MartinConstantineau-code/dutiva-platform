@@ -26,7 +26,6 @@ pub(crate) fn seal(key: &SecretKey, ad: &str, plain: &[u8]) -> Option<Vec<u8>> {
 }
 
 /// Opens [`seal`]; `None` means the bytes are not that key/context's envelope.
-#[cfg(feature = "shelf_own")]
 pub(crate) fn open(key: &SecretKey, ad: &str, sealed: &[u8]) -> Option<Vec<u8>> {
     let (nonce, ct) = sealed.split_at(24.min(sealed.len()));
     let nonce: &[u8; 24] = nonce.try_into().ok()?;

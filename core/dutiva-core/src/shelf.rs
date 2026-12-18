@@ -55,9 +55,9 @@ use crate::shelf_pack::{self, Keys, Manifest, Packer, Transform};
 use crate::shelf_transform;
 
 pub use dutiva_types::shelf::{
-    ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment, ShelfHit,
-    ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream,
-    ShelfUsage,
+    LibraryDevice, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment,
+    ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan,
+    ShelfStream, ShelfUsage,
 };
 
 /// `shelf@2` names its chunks by it; `shelf_own` reuses it in keys.
@@ -1114,6 +1114,17 @@ impl LibraryCore {
         self.borrow().library_register_device(label)
     }
 
+    /// Reads the member's hosted devices and opens their ciphertext labels
+    /// with this vault's library key. The server transports ciphertext only.
+    ///
+    /// # Errors
+    /// `SignedOut` when sign-in is needed, `Offline` for an uncertain network
+    /// effect, `unreadable` when a row's ciphertext does not authenticate
+    /// under this vault's key, or a store/server failure.
+    pub fn library_devices(&self) -> Result<Vec<LibraryDevice>> {
+        self.borrow().library_devices()
+    }
+
     pub(crate) fn borrow(&self) -> LibraryCoreRef<'_> {
         LibraryCoreRef { core: &self.core }
     }
@@ -1925,6 +1936,50 @@ impl LibraryCoreRef<'_> {
             }
             Err(err) => Err(err),
         }
+    }
+
+    /// Reads hosted devices and opens each ciphertext label locally. One
+    /// malformed or wrongly-keyed row fails closed rather than being shown
+    /// as a trustworthy device.
+    pub(crate) fn library_devices(&self) -> Result<Vec<LibraryDevice>> {
+        self.shelf_product()?;
+        let mut session = self.core.fresh_session()?;
+        let rows = match self.core.remote.library_devices(&session.access_token) {
+            Ok(rows) => rows,
+            Err(CoreError::SignedOut) => {
+                session = self.core.renew(&session)?;
+                self.core.remote.library_devices(&session.access_token)?
+            }
+            Err(err) => return Err(err),
+        };
+        let key = self.library_key()?;
+        rows.into_iter()
+            .map(|row| {
+                Uuid::parse_str(&row.device_id).map_err(|_| invalid("unreadable"))?;
+                let hex_text = row
+                    .label_ciphertext
+                    .strip_prefix("\\x")
+                    .or_else(|| row.label_ciphertext.strip_prefix("\\X"))
+                    .ok_or_else(|| invalid("unreadable"))?;
+                let sealed = unhex(hex_text).ok_or_else(|| invalid("unreadable"))?;
+                let ad = format!("dutiva library hosted device v1:{}", row.device_id);
+                let plain = crate::shelf_seal::open(&key, &ad, &sealed)
+                    .ok_or_else(|| invalid("unreadable"))?;
+                let record: serde_json::Value =
+                    serde_json::from_slice(&plain).map_err(|_| invalid("unreadable"))?;
+                let label = record["label"]
+                    .as_str()
+                    .filter(|_| record["v"] == 1)
+                    .filter(|label| !label.is_empty() && chars(label) <= MAX_DEVICE_LABEL)
+                    .ok_or_else(|| invalid("unreadable"))?;
+                Ok(LibraryDevice {
+                    id: row.device_id,
+                    label: label.to_owned(),
+                    registered_at: row.registered_at,
+                    revoked: row.revoked_at.is_some(),
+                })
+            })
+            .collect()
     }
 
     // ── recovery and device transfer ─────────────────────────────────
@@ -3450,6 +3505,7 @@ mod tests {
         requested: Mutex<Vec<String>>,
         registration_calls: std::sync::Arc<Mutex<Vec<(String, String)>>>,
         registration_failures: std::sync::Arc<Mutex<usize>>,
+        device_rows: std::sync::Arc<Mutex<Vec<crate::remote::LibraryDeviceRow>>>,
     }
 
     impl crate::remote::Remote for AuthFake {
@@ -3519,6 +3575,10 @@ mod tests {
                 return Err(CoreError::Offline);
             }
             Ok(())
+        }
+
+        fn library_devices(&self, _: &str) -> Result<Vec<crate::remote::LibraryDeviceRow>> {
+            Ok(lock(&self.device_rows).clone())
         }
 
         #[cfg(feature = "memory")]
@@ -3655,6 +3715,55 @@ mod tests {
         let _ = std::fs::remove_file(&path);
         let _ = std::fs::remove_file(format!("{}-wal", path.display()));
         let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
+    fn hosted_devices_open_only_authenticated_ciphertext_labels() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+
+        let id = Uuid::new_v4().hyphenated().to_string();
+        let key = SecretKey::from_bytes(LIB);
+        let ad = format!("dutiva library hosted device v1:{id}");
+        let sealed = crate::shelf_seal::seal(
+            &key,
+            &ad,
+            &serde_json::to_vec(&serde_json::json!({
+                "v": 1,
+                "label": "Ada’s hosted laptop",
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        lock(&rows).push(crate::remote::LibraryDeviceRow {
+            device_id: id.clone(),
+            label_ciphertext: format!("\\x{}", hex(&sealed)),
+            registered_at: "2026-12-17T12:00:00+00:00".into(),
+            revoked_at: None,
+        });
+        let devices = core.library_devices().unwrap();
+        assert_eq!(
+            devices,
+            vec![LibraryDevice {
+                id: id.clone(),
+                label: "Ada’s hosted laptop".into(),
+                registered_at: "2026-12-17T12:00:00+00:00".into(),
+                revoked: false,
+            }]
+        );
+
+        lock(&rows)[0].label_ciphertext = format!("\\x{}00", hex(&sealed));
+        assert_eq!(code(core.library_devices().unwrap_err()), "unreadable");
     }
 
     /// A zip with stored entries, in the order given.

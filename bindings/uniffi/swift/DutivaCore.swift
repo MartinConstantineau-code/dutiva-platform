@@ -8242,6 +8242,11 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     func agentUnmute(action: String) throws  -> AgentSettings
     
     /**
+     * Reads hosted devices with their ciphertext labels opened locally.
+     */
+    func libraryDevices() throws  -> [LibraryDevice]
+    
+    /**
      * Registers this device for Library's hosted ciphertext sync and
      * returns its stable opaque device id.
      */
@@ -8870,6 +8875,18 @@ open func agentUnmute(action: String)throws  -> AgentSettings  {
     uniffi_dutiva_uniffi_fn_method_librarycore_agent_unmute(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(action),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Reads hosted devices with their ciphertext labels opened locally.
+     */
+open func libraryDevices()throws  -> [LibraryDevice]  {
+    return try  FfiConverterSequenceTypeLibraryDevice.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_devices(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -43184,6 +43201,96 @@ public func FfiConverterTypeLetter_lower(_ value: Letter) -> RustBuffer {
 
 
 /**
+ * A Library hosted sync device, after its ciphertext label opened on this
+ * device. The server never receives the label or key in the clear.
+ */
+public struct LibraryDevice: Equatable, Hashable {
+    /**
+     * Its stable client-generated id (a UUID).
+     */
+    public var id: String
+    /**
+     * The member-facing device label.
+     */
+    public var label: String
+    /**
+     * When the server first registered it, RFC 3339.
+     */
+    public var registeredAt: String
+    /**
+     * Whether the server has revoked it.
+     */
+    public var revoked: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its stable client-generated id (a UUID).
+         */id: String, 
+        /**
+         * The member-facing device label.
+         */label: String, 
+        /**
+         * When the server first registered it, RFC 3339.
+         */registeredAt: String, 
+        /**
+         * Whether the server has revoked it.
+         */revoked: Bool) {
+        self.id = id
+        self.label = label
+        self.registeredAt = registeredAt
+        self.revoked = revoked
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LibraryDevice: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLibraryDevice: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LibraryDevice {
+        return
+            try LibraryDevice(
+                id: FfiConverterString.read(from: &buf), 
+                label: FfiConverterString.read(from: &buf), 
+                registeredAt: FfiConverterString.read(from: &buf), 
+                revoked: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LibraryDevice, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.label, into: &buf)
+        FfiConverterString.write(value.registeredAt, into: &buf)
+        FfiConverterBool.write(value.revoked, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLibraryDevice_lift(_ buf: RustBuffer) throws -> LibraryDevice {
+    return try FfiConverterTypeLibraryDevice.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLibraryDevice_lower(_ value: LibraryDevice) -> RustBuffer {
+    return FfiConverterTypeLibraryDevice.lower(value)
+}
+
+
+/**
  * One read on the library's shelf.
  */
 public struct LibraryRead: Equatable, Hashable {
@@ -75032,6 +75139,31 @@ fileprivate struct FfiConverterSequenceTypeKnowledgeTopic: FfiConverterRustBuffe
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeLibraryDevice: FfiConverterRustBuffer {
+    typealias SwiftType = [LibraryDevice]
+
+    public static func write(_ value: [LibraryDevice], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeLibraryDevice.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [LibraryDevice] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [LibraryDevice]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeLibraryDevice.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeLibraryRead: FfiConverterRustBuffer {
     typealias SwiftType = [LibraryRead]
 
@@ -80682,6 +80814,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_agent_unmute() != 20562) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_devices() != 45747) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device() != 58430) {

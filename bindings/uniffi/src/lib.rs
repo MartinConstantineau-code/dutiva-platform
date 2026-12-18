@@ -11896,9 +11896,9 @@ pub struct OpsWorkflowRun {
 
 #[cfg(feature = "library")]
 pub use dutiva_core::shelf::{
-    ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment,
-    ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan,
-    ShelfStream, ShelfUsage,
+    LibraryDevice, ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter,
+    ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings,
+    ShelfSpan, ShelfStream, ShelfUsage,
 };
 #[cfg(feature = "library")]
 pub use dutiva_core::shelf_own::{OwnSite, OwnSync};
@@ -12069,6 +12069,20 @@ pub struct ShelfCollection {
     pub name: String,
     /// How many items it holds.
     pub items: u32,
+}
+/// A Library hosted sync device, after its ciphertext label opened on this
+/// device. The server never receives the label or key in the clear.
+#[cfg(feature = "library")]
+#[uniffi::remote(Record)]
+pub struct LibraryDevice {
+    /// Its stable client-generated id (a UUID).
+    pub id: String,
+    /// The member-facing device label.
+    pub label: String,
+    /// When the server first registered it, RFC 3339.
+    pub registered_at: String,
+    /// Whether the server has revoked it.
+    pub revoked: bool,
 }
 /// A top-level box of an MP4 file, as its header says.
 #[cfg(feature = "library")]
@@ -19390,6 +19404,11 @@ impl LibraryCore {
     /// returns its stable opaque device id.
     pub fn library_register_device(&self, label: String) -> Result<String> {
         Ok(self.0.library_register_device(&label)?)
+    }
+
+    /// Reads hosted devices with their ciphertext labels opened locally.
+    pub fn library_devices(&self) -> Result<Vec<LibraryDevice>> {
+        Ok(self.0.library_devices()?)
     }
 
     /// The library key encoded as the person's recovery code.

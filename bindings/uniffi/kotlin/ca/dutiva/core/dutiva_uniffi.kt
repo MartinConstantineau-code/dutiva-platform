@@ -1537,6 +1537,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_agent_unmute(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_devices(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_request_code(
@@ -3676,6 +3678,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_agent_undo(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_agent_unmute(`ptr`: Long,`action`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_devices(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_register_device(`ptr`: Long,`label`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -6477,6 +6481,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_agent_unmute() and 0xFFFF) != 20562) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_devices() and 0xFFFF) != 45747) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device() and 0xFFFF) != 58430) {
@@ -18825,6 +18832,11 @@ public interface LibraryCoreInterface {
     fun `agentUnmute`(`action`: kotlin.String): AgentSettings
     
     /**
+     * Reads hosted devices with their ciphertext labels opened locally.
+     */
+    fun `libraryDevices`(): List<LibraryDevice>
+    
+    /**
      * Registers this device for Library's hosted ciphertext sync and
      * returns its stable opaque device id.
      */
@@ -19550,6 +19562,23 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
         it,
         
         FfiConverterString.lower(`action`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Reads hosted devices with their ciphertext labels opened locally.
+     */
+    @Throws(DutivaException::class)override fun `libraryDevices`(): List<LibraryDevice> {
+            return FfiConverterSequenceTypeLibraryDevice.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_devices(
+        it,
+        _status)
 }
     }
     )
@@ -53902,6 +53931,70 @@ public object FfiConverterTypeLetter: FfiConverterRustBuffer<Letter> {
 
 
 /**
+ * A Library hosted sync device, after its ciphertext label opened on this
+ * device. The server never receives the label or key in the clear.
+ */
+data class LibraryDevice (
+    /**
+     * Its stable client-generated id (a UUID).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The member-facing device label.
+     */
+    var `label`: kotlin.String
+    , 
+    /**
+     * When the server first registered it, RFC 3339.
+     */
+    var `registeredAt`: kotlin.String
+    , 
+    /**
+     * Whether the server has revoked it.
+     */
+    var `revoked`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeLibraryDevice: FfiConverterRustBuffer<LibraryDevice> {
+    override fun read(buf: ByteBuffer): LibraryDevice {
+        return LibraryDevice(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: LibraryDevice) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`label`) +
+            FfiConverterString.allocationSize(value.`registeredAt`) +
+            FfiConverterBoolean.allocationSize(value.`revoked`)
+    )
+
+    override fun write(value: LibraryDevice, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`label`, buf)
+            FfiConverterString.write(value.`registeredAt`, buf)
+            FfiConverterBoolean.write(value.`revoked`, buf)
+    }
+}
+
+
+
+/**
  * One read on the library's shelf.
  */
 data class LibraryRead (
@@ -79668,6 +79761,34 @@ public object FfiConverterSequenceTypeKnowledgeTopic: FfiConverterRustBuffer<Lis
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeKnowledgeTopic.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeLibraryDevice: FfiConverterRustBuffer<List<LibraryDevice>> {
+    override fun read(buf: ByteBuffer): List<LibraryDevice> {
+        val len = buf.getInt()
+        return List<LibraryDevice>(len) {
+            FfiConverterTypeLibraryDevice.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<LibraryDevice>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeLibraryDevice.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<LibraryDevice>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeLibraryDevice.write(it, buf)
         }
     }
 }

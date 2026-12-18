@@ -78,6 +78,9 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// Suggests that kind (an action) again.
   Future<AgentSettings> agentUnmute({required String action});
 
+  /// Reads hosted devices with their ciphertext labels opened locally.
+  Future<List<LibraryDevice>> libraryDevices();
+
   /// Registers this device for Library's hosted ciphertext sync.
   Future<String> libraryRegisterDevice({required String label});
 
@@ -339,6 +342,33 @@ abstract class LibraryCore implements RustOpaqueInterface {
 
   /// Verifies the emailed sign-in code.
   Future<void> verifyCode({required String email, required String code});
+}
+
+class LibraryDevice {
+  final String id;
+  final String label;
+  final String registeredAt;
+  final bool revoked;
+
+  const LibraryDevice({
+    required this.id,
+    required this.label,
+    required this.registeredAt,
+    required this.revoked,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ label.hashCode ^ registeredAt.hashCode ^ revoked.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LibraryDevice &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          label == other.label &&
+          registeredAt == other.registeredAt &&
+          revoked == other.revoked;
 }
 
 class OwnSite {

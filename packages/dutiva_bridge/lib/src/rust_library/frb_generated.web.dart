@@ -105,6 +105,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   int dco_decode_i_32(dynamic raw);
 
   @protected
+  LibraryDevice dco_decode_library_device(dynamic raw);
+
+  @protected
   List<int> dco_decode_list_CastedPrimitive_u_64(dynamic raw);
 
   @protected
@@ -118,6 +121,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   List<AgentStep> dco_decode_list_agent_step(dynamic raw);
+
+  @protected
+  List<LibraryDevice> dco_decode_list_library_device(dynamic raw);
 
   @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
@@ -317,6 +323,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
+  LibraryDevice sse_decode_library_device(SseDeserializer deserializer);
+
+  @protected
   List<int> sse_decode_list_CastedPrimitive_u_64(SseDeserializer deserializer);
 
   @protected
@@ -330,6 +339,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   List<AgentStep> sse_decode_list_agent_step(SseDeserializer deserializer);
+
+  @protected
+  List<LibraryDevice> sse_decode_list_library_device(SseDeserializer deserializer);
 
   @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
@@ -532,6 +544,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_library_device(LibraryDevice self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_CastedPrimitive_u_64(List<int> self, SseSerializer serializer);
 
   @protected
@@ -545,6 +560,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   void sse_encode_list_agent_step(List<AgentStep> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_library_device(List<LibraryDevice> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);

@@ -604,6 +604,14 @@ impl Remote for Supabase {
         }
     }
 
+    #[cfg(feature = "shelf")]
+    fn library_devices(&self, access_token: &str) -> Result<Vec<crate::remote::LibraryDeviceRow>> {
+        self.get(
+            "/rest/v1/shelf_devices?select=device_id,label_ciphertext,registered_at,revoked_at&order=registered_at.asc,device_id.asc",
+            access_token,
+        )
+    }
+
     fn record_cash(&self, access_token: &str, op: &PendingCash) -> Result<()> {
         let (status, body) = self.post(
             "/functions/v1/invest-bot",
@@ -3553,6 +3561,12 @@ mod tests {
                 .unwrap(),
             device
         );
+        let devices = core.library_devices().unwrap();
+        assert_eq!(devices.len(), 1);
+        assert_eq!(devices[0].id, device);
+        assert_eq!(devices[0].label, "Live validation laptop");
+        assert_ne!(devices[0].registered_at, "");
+        assert!(!devices[0].revoked);
         drop(core);
         let _ = std::fs::remove_file(&db);
         let _ = std::fs::remove_file(format!("{db_path}-wal"));
