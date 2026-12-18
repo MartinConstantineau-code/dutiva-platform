@@ -5,7 +5,7 @@
 //! row is applied or its conflict is durably preserved; unknown future rows
 //! still fail closed rather than being skipped.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 use rusqlite::{OptionalExtension, params};
 use uuid::Uuid;
@@ -795,29 +795,42 @@ impl LibraryCoreRef<'_> {
         let device_id = self.hosted_device_id()?;
         let mut session = self.core.fresh_session()?;
         let mut sync = LibraryMetadataSync::default();
+        // An item whose ciphertext bytes are not yet committed is pending
+        // work, not a reason to strand unrelated items behind it. Skip it only
+        // for this serialized pass; a later object pass or pass retry takes it
+        // in the same deterministic order.
+        let mut waiting_items = HashSet::new();
         for _ in 0..200 {
             self.hosted_pull_collections(&mut session, &device_id, &mut sync)?;
             let step = match self.hosted_push_collection(&mut session, &device_id)? {
                 // Collection records land first because item records carry
                 // their memberships. Only a clean collection queue reaches items.
-                PushStep::Clean => self.hosted_push_item(&mut session, &device_id)?,
+                PushStep::Clean => {
+                    self.hosted_push_item(&mut session, &device_id, &waiting_items)?
+                }
                 step => step,
             };
             match step {
                 PushStep::Clean => break,
-                PushStep::WaitingObjects => {
-                    return Err(CoreError::Server("upload_incomplete".into()));
+                PushStep::WaitingObjects(id) => {
+                    waiting_items.insert(id);
                 }
                 PushStep::Pushed => sync.pushed += 1,
                 PushStep::ResolvedLocally => {}
                 PushStep::Conflict => sync.conflicts += 1,
             }
         }
-        if self.hosted_dirty_collection()?.is_some() || self.hosted_dirty_item()?.is_some() {
+        if self.hosted_dirty_collection()?.is_some()
+            || self.hosted_dirty_item(&waiting_items)?.is_some()
+        {
             return Err(CoreError::Server("sync_incomplete".into()));
         }
         self.hosted_cleanup_objects(&mut session, &device_id)?;
-        Ok(sync)
+        if waiting_items.is_empty() {
+            Ok(sync)
+        } else {
+            Err(CoreError::Server("upload_incomplete".into()))
+        }
     }
 
     /// Drains one bounded batch of hosted object cleanup for each admitted
@@ -949,14 +962,15 @@ impl LibraryCoreRef<'_> {
             .map_err(Into::into)
     }
 
-    fn hosted_dirty_item(&self) -> Result<Option<ItemState>> {
+    fn hosted_dirty_item(&self, skipped: &HashSet<String>) -> Result<Option<ItemState>> {
         let db = self.db();
+        let mut sql = format!("{ITEM_STATE_SELECT} WHERE dirty = 1");
+        for _ in skipped {
+            sql.push_str(" AND id <> ?");
+        }
+        sql.push_str(" ORDER BY local_stamp, id LIMIT 1");
         db.conn
-            .query_row(
-                &format!("{ITEM_STATE_SELECT} WHERE dirty = 1 ORDER BY local_stamp, id LIMIT 1"),
-                [],
-                item_state,
-            )
+            .query_row(&sql, rusqlite::params_from_iter(skipped.iter()), item_state)
             .optional()
             .map_err(Into::into)
     }
@@ -1043,8 +1057,13 @@ impl LibraryCoreRef<'_> {
 
     /// Prepares or reuses one dirty item's durable write envelope, then sends
     /// it once. `Offline` leaves every byte unchanged for exact retry.
-    fn hosted_push_item(&self, session: &mut Session, device_id: &str) -> Result<PushStep> {
-        let Some(mut state) = self.hosted_dirty_item()? else {
+    fn hosted_push_item(
+        &self,
+        session: &mut Session,
+        device_id: &str,
+        skipped: &HashSet<String>,
+    ) -> Result<PushStep> {
+        let Some(mut state) = self.hosted_dirty_item(skipped)? else {
             return Ok(PushStep::Clean);
         };
         let committed_objects: bool = self.db().conn.query_row(
@@ -1067,8 +1086,9 @@ impl LibraryCoreRef<'_> {
                 .execute("DELETE FROM shelf_hosted_items WHERE id = ?1", [&state.id])?;
             return Ok(PushStep::ResolvedLocally);
         }
+        let waiting_id = state.id.clone();
         let Some(prepared) = self.hosted_prepare_item_op(state)? else {
-            return Ok(PushStep::WaitingObjects);
+            return Ok(PushStep::WaitingObjects(waiting_id));
         };
         state = prepared;
 
@@ -1595,7 +1615,7 @@ impl LibraryCoreRef<'_> {
 
 enum PushStep {
     Clean,
-    WaitingObjects,
+    WaitingObjects(String),
     Pushed,
     ResolvedLocally,
     Conflict,

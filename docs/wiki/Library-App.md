@@ -186,6 +186,8 @@ It starts empty; no app ships a demo in any build.
   The byte-carrier plumbing is explicit: `Workspace.hostedSync` commits hosted
   object transfer before the core's serialized collection/item metadata pass,
   because the server admits an item record only after the manifest it names.
+  An item still waiting for object bytes is pending work, not a blocker for
+  unrelated item records in that pass.
   That same serialized pass retries exact object cleanup for admitted item
   replacements and tombstones; live rows first use one bounded batched exact
   status read so ordinary first admissions do not each cost a mutation-shaped

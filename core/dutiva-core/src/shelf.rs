@@ -5846,6 +5846,59 @@ mod tests {
     }
 
     #[test]
+    fn hosted_item_waiting_objects_does_not_block_an_independent_item() {
+        let (core, hosted) = hosted_sync_core();
+        let (waiting, _, _) = hosted_prepare_item(&core);
+        let (ready, files) = keep(
+            &core,
+            "ready-independent.txt",
+            b"ready independent hosted item bytes",
+        );
+        core.shelf_set_place(&ready.id, "synced").unwrap();
+        let jobs = core.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 2);
+        let ready_job = jobs
+            .into_iter()
+            .find(|job| job.item_id == ready.id)
+            .unwrap();
+        hosted_put_job(&core, &ready, &files, &ready_job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Server(ref refusal)) if refusal == "upload_incomplete"
+        ));
+        let calls = lock(&hosted).write_calls.clone();
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].target_id, ready.id);
+        let states: Vec<(String, i64)> = core
+            .borrow()
+            .db()
+            .conn
+            .prepare("SELECT id, dirty FROM shelf_hosted_items ORDER BY id")
+            .unwrap()
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        assert_eq!(states.len(), 2);
+        assert_eq!(
+            states
+                .iter()
+                .find(|(id, _)| id == &waiting.id)
+                .map(|(_, dirty)| *dirty),
+            Some(1)
+        );
+        assert_eq!(
+            states
+                .iter()
+                .find(|(id, _)| id == &ready.id)
+                .map(|(_, dirty)| *dirty),
+            Some(0)
+        );
+    }
+
+    #[test]
     fn hosted_pulled_live_item_without_cleanup_evidence_makes_no_cleanup_call() {
         let (first, hosted) = hosted_sync_core();
         let (item, files, job) = hosted_prepare_item(&first);
