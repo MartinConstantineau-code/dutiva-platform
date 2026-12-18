@@ -178,6 +178,19 @@ pub struct LibraryDevice {
     pub revoked: bool,
 }
 
+/// This vault's durable hosted device registration state. `registered` is
+/// false while the first ciphertext may still need its exact network retry;
+/// the id and label are local recovery state, not proof the server saw them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryDeviceRegistration {
+    /// Its stable client-generated id (a UUID).
+    pub id: String,
+    /// The member-facing device label, opened locally.
+    pub label: String,
+    /// Whether the server has answered this exact registration successfully.
+    pub registered: bool,
+}
+
 /// What one hosted collection/item metadata-sync pass did. Server revisions,
 /// not device clocks, decide the order these counts describe.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

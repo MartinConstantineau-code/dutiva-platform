@@ -40,6 +40,7 @@ Msg failureWords(Object e) => switch (e) {
     LibraryRules.rejected[code] ??
         (code.startsWith('remote_') ? LibraryRules.rejectedRemote : LibraryCommon.failed),
   Failure(kind: FailureKind.offline) => LibraryCommon.offline,
+  Failure(kind: FailureKind.signedOut) => LibraryCommon.sessionEnded,
   ShelfFileDeleteFailure() => LibraryCommon.fileCleanupFailedBody,
   _ => LibraryCommon.failed,
 };
@@ -280,12 +281,16 @@ class EmptyState extends StatelessWidget {
 /// nobody takes what they keep here for synced storage. Its colour is a
 /// status's, its words always there.
 class TestingNotice extends StatelessWidget {
-  const TestingNotice({super.key, required this.child});
+  const TestingNotice({super.key, required this.child, this.hosted = false});
 
   final Widget child;
 
+  /// A hosted build no longer carries the no-account testing notice.
+  final bool hosted;
+
   @override
   Widget build(BuildContext context) {
+    if (hosted) return child;
     final t = DutivaTokens.of(context);
     final c = t.status('partial');
     final pad = MediaQuery.paddingOf(context);

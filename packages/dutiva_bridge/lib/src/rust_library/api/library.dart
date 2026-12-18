@@ -78,6 +78,9 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// Suggests that kind (an action) again.
   Future<AgentSettings> agentUnmute({required String action});
 
+  /// This vault's durable hosted device registration state. Works offline.
+  Future<LibraryDeviceRegistration?> libraryDeviceRegistration();
+
   /// Reads hosted devices with their ciphertext labels opened locally.
   Future<List<LibraryDevice>> libraryDevices();
 
@@ -397,6 +400,30 @@ class LibraryDevice {
           label == other.label &&
           registeredAt == other.registeredAt &&
           revoked == other.revoked;
+}
+
+class LibraryDeviceRegistration {
+  final String id;
+  final String label;
+  final bool registered;
+
+  const LibraryDeviceRegistration({
+    required this.id,
+    required this.label,
+    required this.registered,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ label.hashCode ^ registered.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LibraryDeviceRegistration &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          label == other.label &&
+          registered == other.registered;
 }
 
 class LibraryHostedUpload {

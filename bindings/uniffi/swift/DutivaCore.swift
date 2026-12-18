@@ -8242,6 +8242,11 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     func agentUnmute(action: String) throws  -> AgentSettings
     
     /**
+     * This vault's durable hosted device registration state. Works offline.
+     */
+    func libraryDeviceRegistration() throws  -> LibraryDeviceRegistration?
+
+    /**
      * Reads hosted devices with their ciphertext labels opened locally.
      */
     func libraryDevices() throws  -> [LibraryDevice]
@@ -8907,6 +8912,18 @@ open func agentUnmute(action: String)throws  -> AgentSettings  {
     uniffi_dutiva_uniffi_fn_method_librarycore_agent_unmute(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(action),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * This vault's durable hosted device registration state. Works offline.
+     */
+open func libraryDeviceRegistration()throws  -> LibraryDeviceRegistration?  {
+    return try  FfiConverterOptionTypeLibraryDeviceRegistration.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_device_registration(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -43403,6 +43420,86 @@ public func FfiConverterTypeLibraryDevice_lower(_ value: LibraryDevice) -> RustB
 
 
 /**
+ * This vault's durable hosted device registration state. `registered` is
+ * false while the first ciphertext may still need its exact network retry.
+ */
+public struct LibraryDeviceRegistration: Equatable, Hashable {
+    /**
+     * Its stable client-generated id (a UUID).
+     */
+    public var id: String
+    /**
+     * The member-facing device label, opened locally.
+     */
+    public var label: String
+    /**
+     * Whether the server has answered this exact registration successfully.
+     */
+    public var registered: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its stable client-generated id (a UUID).
+         */id: String,
+        /**
+         * The member-facing device label, opened locally.
+         */label: String,
+        /**
+         * Whether the server has answered this exact registration successfully.
+         */registered: Bool) {
+        self.id = id
+        self.label = label
+        self.registered = registered
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension LibraryDeviceRegistration: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLibraryDeviceRegistration: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LibraryDeviceRegistration {
+        return
+            try LibraryDeviceRegistration(
+                id: FfiConverterString.read(from: &buf),
+                label: FfiConverterString.read(from: &buf),
+                registered: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LibraryDeviceRegistration, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.label, into: &buf)
+        FfiConverterBool.write(value.registered, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLibraryDeviceRegistration_lift(_ buf: RustBuffer) throws -> LibraryDeviceRegistration {
+    return try FfiConverterTypeLibraryDeviceRegistration.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLibraryDeviceRegistration_lower(_ value: LibraryDeviceRegistration) -> RustBuffer {
+    return FfiConverterTypeLibraryDeviceRegistration.lower(value)
+}
+
+
+/**
  * One hosted item upload waiting on object work. Empty `chunks` means the
  * manifest is ready to commit.
  */
@@ -71749,6 +71846,30 @@ fileprivate struct FfiConverterOptionTypeLetter: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeLibraryDeviceRegistration: FfiConverterRustBuffer {
+    typealias SwiftType = LibraryDeviceRegistration?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeLibraryDeviceRegistration.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeLibraryDeviceRegistration.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeLinkCandidate: FfiConverterRustBuffer {
     typealias SwiftType = LinkCandidate?
 
@@ -81103,6 +81224,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_agent_unmute() != 20562) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_device_registration() != 14944) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_devices() != 45747) {

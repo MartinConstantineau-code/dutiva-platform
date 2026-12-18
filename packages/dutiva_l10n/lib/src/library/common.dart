@@ -176,6 +176,95 @@ abstract final class LibraryCommon {
     'Cet appareil utilise maintenant la même clé de bibliothèque.',
   ); // [FR self-authored]
 
+  // Dutiva-hosted encrypted sync. It is optional; local-only use and the
+  // person's own server remain first-class (ADR-0028).
+  static const hostedSync = Msg('Dutiva sync', 'Synchronisation Dutiva'); // [FR self-authored]
+  static const hostedSyncHint = Msg(
+    'Sign in to keep encrypted copies on your other devices',
+    'Connectez-vous pour garder des copies chiffrées sur vos autres appareils',
+  ); // [FR self-authored]
+  static const hostedIntro = Msg(
+    'Files are encrypted on this device before they sync. Dutiva cannot open them or reset your library key.',
+    'Les fichiers sont chiffrés sur cet appareil avant la synchronisation. Dutiva ne peut ni les ouvrir ni réinitialiser votre clé de bibliothèque.',
+  ); // [FR self-authored]
+  static const hostedChoice = Msg(
+    'Nothing uploads by itself. Choose Dutiva sync only for each item you want on your other devices.',
+    'Aucun fichier n’est téléversé automatiquement. Choisissez la synchronisation Dutiva seulement pour chaque élément voulu sur vos autres appareils.',
+  ); // [FR self-authored]
+  static const email = Msg('Email', 'Courriel'); // [FR self-authored]
+  static const sendCode = Msg('Email me a code', 'M’envoyer un code'); // [FR self-authored]
+  static const codeTitle = Msg(
+    'Check your email',
+    'Consultez votre courriel',
+  ); // [FR self-authored]
+  static const codeIntro = Msg(
+    'Enter the 6-digit code sent to {email}.',
+    'Entrez le code à 6 chiffres envoyé à {email}.',
+  ); // [FR self-authored]
+  static const code = Msg('Code', 'Code'); // [FR self-authored]
+  static const otherEmail = Msg(
+    'Use another email',
+    'Utiliser un autre courriel',
+  ); // [FR self-authored]
+  static const deviceName = Msg('This device’s name', 'Nom de cet appareil'); // [FR self-authored]
+  static const deviceNameHint = Msg(
+    'Shown only to you on your devices',
+    'Montré seulement à vous sur vos appareils',
+  ); // [FR self-authored]
+  static const thisDevice = Msg('This device', 'Cet appareil'); // [FR self-authored]
+  static const activateHosted = Msg(
+    'Turn on encrypted sync',
+    'Activer la synchronisation chiffrée',
+  ); // [FR self-authored]
+  static const finishHostedSetup = Msg(
+    'Finish this device’s setup',
+    'Terminer la configuration de cet appareil',
+  ); // [FR self-authored]
+  static const hostedOn = Msg(
+    'Encrypted sync is on',
+    'La synchronisation chiffrée est active',
+  ); // [FR self-authored]
+  static const hostedSignedIn = Msg(
+    'Signed in as {email}',
+    'Session ouverte avec {email}',
+  ); // [FR self-authored]
+  static const hostedDeviceLine = Msg(
+    'This device: {label}',
+    'Cet appareil : {label}',
+  ); // [FR self-authored]
+  static const hostedPending = Msg(
+    'This device’s setup is not finished yet',
+    'La configuration de cet appareil n’est pas encore terminée',
+  ); // [FR self-authored]
+  static const hostedPendingBody = Msg(
+    'Library will finish it with the same encrypted device registration. Nothing is registered twice.',
+    'La bibliothèque la terminera avec le même enregistrement chiffré de l’appareil. Rien n’est enregistré deux fois.',
+  ); // [FR self-authored]
+  static const hostedSyncDone = Msg(
+    'Encrypted sync is up to date.',
+    'La synchronisation chiffrée est à jour.',
+  ); // [FR self-authored]
+  static const hostedSyncWaiting = Msg(
+    'Some encrypted files are still waiting to sync.',
+    'Certains fichiers chiffrés attendent encore la synchronisation.',
+  ); // [FR self-authored]
+  static const badEmail = Msg(
+    'Enter a valid email.',
+    'Entrez un courriel valide.',
+  ); // [FR self-authored]
+  static const badSignInCode = Msg(
+    'That code didn’t work. Check it, or ask for a new one.',
+    'Ce code n’a pas fonctionné. Vérifiez-le ou demandez-en un nouveau.',
+  ); // [FR self-authored]
+  static const tooMany = Msg(
+    'Too many tries. Wait a little, then try again.',
+    'Trop d’essais. Attendez un peu, puis réessayez.',
+  ); // [FR self-authored]
+  static const sessionEnded = Msg(
+    'Your session has ended — sign in again.',
+    'Votre session est terminée — connectez-vous à nouveau.',
+  ); // [FR self-authored]
+
   // Settings.
   static const appearance = Msg('Appearance', 'Apparence'); // [FR self-authored]
   static const themeSystem = Msg('Device', 'Appareil'); // [FR self-authored]

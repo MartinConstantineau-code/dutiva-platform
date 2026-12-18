@@ -69,6 +69,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  LibraryDeviceRegistration dco_decode_box_autoadd_library_device_registration(dynamic raw);
+
+  @protected
   OwnSite dco_decode_box_autoadd_own_site(dynamic raw);
 
   @protected
@@ -106,6 +109,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   LibraryDevice dco_decode_library_device(dynamic raw);
+
+  @protected
+  LibraryDeviceRegistration dco_decode_library_device_registration(dynamic raw);
 
   @protected
   LibraryHostedUpload dco_decode_library_hosted_upload(dynamic raw);
@@ -163,6 +169,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  LibraryDeviceRegistration? dco_decode_opt_box_autoadd_library_device_registration(dynamic raw);
 
   @protected
   OwnSite? dco_decode_opt_box_autoadd_own_site(dynamic raw);
@@ -296,6 +305,11 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  LibraryDeviceRegistration sse_decode_box_autoadd_library_device_registration(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   OwnSite sse_decode_box_autoadd_own_site(SseDeserializer deserializer);
 
   @protected
@@ -333,6 +347,9 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   LibraryDevice sse_decode_library_device(SseDeserializer deserializer);
+
+  @protected
+  LibraryDeviceRegistration sse_decode_library_device_registration(SseDeserializer deserializer);
 
   @protected
   LibraryHostedUpload sse_decode_library_hosted_upload(SseDeserializer deserializer);
@@ -390,6 +407,11 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  LibraryDeviceRegistration? sse_decode_opt_box_autoadd_library_device_registration(
+    SseDeserializer deserializer,
+  );
 
   @protected
   OwnSite? sse_decode_opt_box_autoadd_own_site(SseDeserializer deserializer);
@@ -526,6 +548,12 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_library_device_registration(
+    LibraryDeviceRegistration self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_own_site(OwnSite self, SseSerializer serializer);
 
   @protected
@@ -563,6 +591,12 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   void sse_encode_library_device(LibraryDevice self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_library_device_registration(
+    LibraryDeviceRegistration self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_library_hosted_upload(LibraryHostedUpload self, SseSerializer serializer);
@@ -623,6 +657,12 @@ abstract class RustLibLibraryApiImplPlatform extends BaseApiImpl<RustLibLibraryW
 
   @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_library_device_registration(
+    LibraryDeviceRegistration? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_own_site(OwnSite? self, SseSerializer serializer);

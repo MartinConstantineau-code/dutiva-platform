@@ -9,13 +9,20 @@ import 'package:dutiva_web/web_vault.dart';
 export 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
 
 /// Opens Library's core in the browser.
-Future<LibraryCore> openWebCore() async {
+Future<LibraryCore> openWebCore({String? supabaseUrl, String? anonKey}) async {
   final libraryKey = await webVaultKey('library-items');
   return openProductWebVault<LibraryCore>(
     name: 'library',
     dbPath: '/library.db',
-    open: (dbPath, key) =>
-        LibraryCore.openLibrary(dbPath: dbPath, key: key, libraryKey: libraryKey),
+    open: (dbPath, key) => supabaseUrl == null || anonKey == null
+        ? LibraryCore.openLibrary(dbPath: dbPath, key: key, libraryKey: libraryKey)
+        : LibraryCore.openHosted(
+            dbPath: dbPath,
+            key: key,
+            libraryKey: libraryKey,
+            url: supabaseUrl,
+            anonKey: anonKey,
+          ),
     restore: (dbPath, bytes) => LibraryCore.restoreVaultSnapshot(dbPath: dbPath, bytes: bytes),
     snapshot: (core) => core.vaultSnapshot(),
     changes: (core) => core.vaultChanges(),

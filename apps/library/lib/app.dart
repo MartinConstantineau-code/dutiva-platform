@@ -1,9 +1,10 @@
 // Dutiva Library (ADR-0028): a private vault for a person's own files, on
 // the shared look (ADR-0017) with its own mark, in both languages and both
-// themes. Until its project exists every build is a testing build: no
+// themes. A build without hosted configuration is the testing build: no
 // sign-in, items encrypted on this device unless the person sets up their
-// own storage server, and a notice that says so on every screen. It starts
-// empty; no app ships a demo in any build.
+// own storage server, and a notice that says so on every screen. A
+// compile-time configured build offers Dutiva sync, still without making
+// upload automatic. It starts empty; no app ships a demo in any build.
 
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:flutter/foundation.dart';
@@ -115,6 +116,7 @@ class LibraryApp extends StatefulWidget {
     this.reboot,
     this.writeLibraryKey,
     this.web = false,
+    this.hosted = false,
     this.places,
   });
 
@@ -131,6 +133,10 @@ class LibraryApp extends StatefulWidget {
   /// In a browser: the key's notice adds the browser's limits.
   final bool web;
 
+  /// Whether this build has Library's hosted backend configured. A build
+  /// without it keeps ADR-0028's standing testing notice.
+  final bool hosted;
+
   /// Where the person is, in the browser's address bar and tab title; a
   /// test may hand in its own.
   final Places? places;
@@ -145,6 +151,7 @@ class _LibraryAppState extends State<LibraryApp> {
   late final ValueNotifier<Future<Workspace>> _bootFuture = ValueNotifier(widget.boot);
   Prefs get prefs => widget.prefs;
   bool get web => widget.web;
+  bool get hosted => widget.hosted;
 
   Future<void> _recoverKey(BuildContext context) async {
     final write = widget.writeLibraryKey;
@@ -222,7 +229,9 @@ class _LibraryAppState extends State<LibraryApp> {
               child: AnnotatedRegion<SystemUiOverlayStyle>(
                 value: systemBarsFor(Theme.of(context).brightness),
                 child: HighContrastTheme(
-                  child: VaultSaveWarning(child: TestingNotice(child: child!)),
+                  child: VaultSaveWarning(
+                    child: TestingNotice(hosted: hosted, child: child!),
+                  ),
                 ),
               ),
             ),

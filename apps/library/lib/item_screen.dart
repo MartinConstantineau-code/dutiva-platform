@@ -67,10 +67,10 @@ class _ItemScreenState extends State<ItemScreen> {
     }
   }
 
-  Future<void> _movePlace(ShelfItem item) async {
+  Future<void> _movePlace(ShelfItem item, String place) async {
     setState(() => _saving = true);
     try {
-      await widget.workspace.setPlace(item, item.place == 'own' ? 'device' : 'own');
+      await widget.workspace.setPlace(item, place);
       if (mounted) {
         Feel.commit();
         say(context, context.t(LibraryShelf.movedPlace));
@@ -141,6 +141,16 @@ class _ItemScreenState extends State<ItemScreen> {
         ],
       ),
     );
+    Widget moveButton(String key, String place, Msg label, IconData icon) => Padding(
+      padding: const EdgeInsets.only(bottom: Space.sm),
+      child: OutlinedButton.icon(
+        key: ValueKey(key),
+        onPressed: _saving ? null : () => _movePlace(item, place),
+        icon: Icon(icon),
+        label: Text(context.t(label)),
+      ),
+    );
+
     if (item.deletedAt != null) {
       return LibraryScreen(
         title: item.title,
@@ -227,17 +237,32 @@ class _ItemScreenState extends State<ItemScreen> {
               : const Icon(LucideIcons.download),
           label: Text(context.t(LibraryShelf.saveCopy)),
         ),
-        // Moving between `device` and `own` (ADR-0028, decision 14),
-        // offered only once an own server is set up.
-        if (widget.workspace.own != null) ...[
+        // Where this item is kept (ADR-0028, decisions 7 and 14). Dutiva
+        // sync is offered only after this device's hosted activation; moving
+        // back remains visible if a synced item is already here.
+        if (widget.workspace.hostedActive) ...[
           const SizedBox(height: Space.sm),
-          OutlinedButton.icon(
-            key: const ValueKey('move-place'),
-            onPressed: _saving ? null : () => _movePlace(item),
-            icon: Icon(item.place == 'own' ? LucideIcons.hardDrive : LucideIcons.server),
-            label: Text(
-              context.t(item.place == 'own' ? LibraryShelf.moveToDevice : LibraryShelf.moveToOwn),
-            ),
+          if (item.place != 'synced')
+            moveButton('move-synced', 'synced', LibraryShelf.moveToSynced, LucideIcons.cloud),
+          if (widget.workspace.own != null && item.place != 'own')
+            moveButton('move-own', 'own', LibraryShelf.moveToOwn, LucideIcons.server),
+          if (item.place != 'device')
+            moveButton('move-device', 'device', LibraryShelf.moveToDevice, LucideIcons.hardDrive),
+        ] else if (item.place == 'synced') ...[
+          const SizedBox(height: Space.sm),
+          // Hosted activation can be interrupted after an item is synced.
+          // Taking it home must never depend on first detouring through the
+          // person's separate server.
+          moveButton('move-device', 'device', LibraryShelf.moveToDevice, LucideIcons.hardDrive),
+          if (widget.workspace.own != null)
+            moveButton('move-own', 'own', LibraryShelf.moveToOwn, LucideIcons.server),
+        ] else if (widget.workspace.own != null) ...[
+          const SizedBox(height: Space.sm),
+          moveButton(
+            'move-place',
+            item.place == 'own' ? 'device' : 'own',
+            item.place == 'own' ? LibraryShelf.moveToDevice : LibraryShelf.moveToOwn,
+            item.place == 'own' ? LucideIcons.hardDrive : LucideIcons.server,
           ),
         ],
         const SizedBox(height: Space.xl),
@@ -251,7 +276,11 @@ class _ItemScreenState extends State<ItemScreen> {
         fact(LibraryShelf.added, formatWhen(item.addedAt, french: fr)),
         fact(
           LibraryShelf.kept,
-          context.t(item.place == 'own' ? LibraryShelf.keptOwn : LibraryShelf.keptDevice),
+          context.t(switch (item.place) {
+            'own' => LibraryShelf.keptOwn,
+            'synced' => LibraryShelf.keptSynced,
+            _ => LibraryShelf.keptDevice,
+          }),
         ),
         if (item.leftOff case final l? when l.fraction > 0)
           Padding(

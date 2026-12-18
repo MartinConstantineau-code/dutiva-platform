@@ -1537,6 +1537,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_agent_unmute(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_device_registration(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_devices(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_commit_uploads(
@@ -3690,6 +3692,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_agent_undo(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_agent_unmute(`ptr`: Long,`action`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_device_registration(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_devices(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -6505,6 +6509,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_agent_unmute() and 0xFFFF) != 20562) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_device_registration() and 0xFFFF) != 14944) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_devices() and 0xFFFF) != 45747) {
@@ -18874,6 +18881,11 @@ public interface LibraryCoreInterface {
     fun `agentUnmute`(`action`: kotlin.String): AgentSettings
     
     /**
+     * This vault's durable hosted device registration state. Works offline.
+     */
+    fun `libraryDeviceRegistration`(): LibraryDeviceRegistration?
+
+    /**
      * Reads hosted devices with their ciphertext labels opened locally.
      */
     fun `libraryDevices`(): List<LibraryDevice>
@@ -19636,6 +19648,23 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
         it,
         
         FfiConverterString.lower(`action`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * This vault's durable hosted device registration state. Works offline.
+     */
+    @Throws(DutivaException::class)override fun `libraryDeviceRegistration`(): LibraryDeviceRegistration? {
+            return FfiConverterOptionalTypeLibraryDeviceRegistration.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_device_registration(
+        it,
+        _status)
 }
     }
     )
@@ -54179,6 +54208,62 @@ public object FfiConverterTypeLibraryDevice: FfiConverterRustBuffer<LibraryDevic
 
 
 /**
+ * This vault's durable hosted device registration state. `registered` is
+ * false while the first ciphertext may still need its exact network retry.
+ */
+data class LibraryDeviceRegistration (
+    /**
+     * Its stable client-generated id (a UUID).
+     */
+    var `id`: kotlin.String
+    ,
+    /**
+     * The member-facing device label, opened locally.
+     */
+    var `label`: kotlin.String
+    ,
+    /**
+     * Whether the server has answered this exact registration successfully.
+     */
+    var `registered`: kotlin.Boolean
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeLibraryDeviceRegistration: FfiConverterRustBuffer<LibraryDeviceRegistration> {
+    override fun read(buf: ByteBuffer): LibraryDeviceRegistration {
+        return LibraryDeviceRegistration(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: LibraryDeviceRegistration) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`label`) +
+            FfiConverterBoolean.allocationSize(value.`registered`)
+    )
+
+    override fun write(value: LibraryDeviceRegistration, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`label`, buf)
+            FfiConverterBoolean.write(value.`registered`, buf)
+    }
+}
+
+
+
+/**
  * One hosted item upload waiting on object work. Empty `chunks` means the
  * manifest is ready to commit.
  */
@@ -75850,6 +75935,38 @@ public object FfiConverterOptionalTypeLetter: FfiConverterRustBuffer<Letter?> {
         } else {
             buf.put(1)
             FfiConverterTypeLetter.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeLibraryDeviceRegistration: FfiConverterRustBuffer<LibraryDeviceRegistration?> {
+    override fun read(buf: ByteBuffer): LibraryDeviceRegistration? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeLibraryDeviceRegistration.read(buf)
+    }
+
+    override fun allocationSize(value: LibraryDeviceRegistration?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeLibraryDeviceRegistration.allocationSize(value)
+        }
+    }
+
+    override fun write(value: LibraryDeviceRegistration?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeLibraryDeviceRegistration.write(value, buf)
         }
     }
 }

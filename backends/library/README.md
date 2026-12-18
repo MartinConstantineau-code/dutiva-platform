@@ -164,16 +164,26 @@ request. A queued pg_net request id is not execution evidence. Do not dump `net.
 or response rows into evidence because request metadata can carry the shared secret; record only
 non-secret counts/statuses and the endpoint/object evidence.
 
-### 6. Configure Auth redirect addresses
+### 6. Configure Auth sign-in addresses
+
+Library's sign-in email is the committed bilingual copied-code template
+`supabase/templates/magic_link.html`; it deliberately does not use a browser-only
+magic link because the same activation path must work in the web app and native
+shells. Review the exact remote difference first, then push only the declared
+configuration:
+
+```sh
+supabase config diff --remote="$PROJECT_REF" --workdir backends/library
+supabase config push --remote="$PROJECT_REF" --workdir backends/library --yes
+```
 
 In the Supabase project's **Authentication → URL Configuration** page:
 
 - set Site URL to `https://library.dutiva.ca/app`;
-- add exactly `https://library.dutiva.ca/app` to Redirect URLs;
-- do not add a broad wildcard. If the client later needs a deeper callback path, add the narrowest
-  exact path or narrowly scoped wildcard in the same commit/deploy evidence as that client change.
-
-This does not implement hosted sign-in in Library; it only prepares the required allow-list entry.
+- do not add a broad wildcard. The current copied-code core request names no redirect destination,
+  so no Redirect URLs entry is needed for this flow. If a future client reintroduces a browser-link
+  callback, add only the narrowest exact path or narrowly scoped wildcard in the same commit/deploy
+  evidence as that client change.
 
 ### 7. Complete the production smoke before release
 
@@ -185,6 +195,8 @@ After the authorized deployment, and before any member use, record synthetic-fix
   CORS preflight from `https://library.dutiva.ca`;
 - deployed edge-function behavior for auth refusal, quota refusal, exact retry, sync, export,
   erasure and object cleanup;
+- a synthetic hosted sign-in email carrying the bilingual copied code, followed by real code
+  verification, exact-retry device registration and a hosted encrypted sync pass;
 - repeated production scheduling of `library-sweep`: the active `cron.job` row exists, pg_net
   responses show recent non-secret request status/count evidence, and endpoint/object cleanup
   evidence proves actual execution;
@@ -192,7 +204,23 @@ After the authorized deployment, and before any member use, record synthetic-fix
 
 A successful local VersityGW drill is not a substitute for any of these checks.
 
-### 8. Finish legal/commercial review before launch
+### 8. Browser-shaped local object validation
+
+The browser uploads chunks directly to the object store after `library-storage` signs them. A
+local drill therefore needs two non-production accommodations in addition to the edge-function
+environment:
+
+- publish the disposable object endpoint where both the browser and the edge runtime can reach it
+  (when the edge runtime is in Docker, host-only loopback is not enough; use the reviewed
+  disposable Docker-bridge binding/proxy);
+- configure that disposable bucket with an exact loopback-origin CORS rule for the app origin,
+  allowing only the object operations/headers the signed flow needs. Never use a wildcard origin
+  or treat this local rule as production evidence.
+
+Without the second rule, signing can succeed while the browser PUT fails before any bytes travel.
+Production evidence still requires the exact B2 rule and browser preflight above.
+
+### 9. Finish legal/commercial review before launch
 
 ADR-0028 requires legal review before launch covering what a provider of private encrypted storage
 must do in Canada, including mandatory reporting. That review must also consider the B2 versioning
@@ -203,7 +231,8 @@ measurements.
 ## Current non-goals
 
 The founder actions above do not authorize production migration, deployment, hosted AI, member-data
-access, object-provider substitution, paid-plan activation or client release. Hosted app sign-in/registration/device UI,
-second-device transfer integration,
-hosted client recompaction orchestration, Auth-user deletion and erasure-receipt retention/purge
-remain separate engineering or founder-decision work.
+access, object-provider substitution, paid-plan activation or client release. Hosted sign-in/device
+activation UI and hosted client object/recompaction orchestration now have local disposable evidence,
+but hosted recovery-envelope/second-device integration, safe sign-out, device rename/revocation,
+Auth-user deletion and erasure-receipt retention/purge remain separate engineering or
+founder-decision work.

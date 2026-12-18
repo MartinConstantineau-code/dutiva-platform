@@ -84,6 +84,18 @@ class BackendEdgeConfigTest(unittest.TestCase):
                 stale = sorted(name for name in sections if name not in actual)
                 self.assertEqual([], stale)
 
+    def test_library_sign_in_email_carries_a_bilingual_code(self):
+        root = ROOT / "backends" / "library" / "supabase"
+        config = (root / "config.toml").read_text(encoding="utf-8")
+        self.assertIn("[auth.email.template.magic_link]", config)
+        self.assertIn('content_path = "./supabase/templates/magic_link.html"', config)
+        template = (root / "templates" / "magic_link.html").read_text(encoding="utf-8")
+        self.assertIn("{{ .Token }}", template)
+        self.assertNotIn("{{ .ConfirmationURL }}", template)
+        self.assertNotIn("<a", template.lower())
+        self.assertIn("Your sign-in code is:", template)
+        self.assertIn("Votre code de connexion est :", template)
+
 
 if __name__ == "__main__":
     unittest.main()

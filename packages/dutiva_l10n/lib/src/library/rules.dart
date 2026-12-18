@@ -109,6 +109,18 @@ abstract final class LibraryRules {
       'Library is finishing other work. Try again in a moment.',
       'La bibliothèque termine un autre travail. Réessayez dans un instant.',
     ), // [FR self-authored]
+    'bad_label': Msg(
+      'Name this device first.',
+      'Nommez d’abord cet appareil.',
+    ), // [FR self-authored]
+    'device_conflict': Msg(
+      'This device already has another name in Library.',
+      'Cet appareil porte déjà un autre nom dans la bibliothèque.',
+    ), // [FR self-authored]
+    'device_not_registered': Msg(
+      'Finish this device’s setup before syncing.',
+      'Terminez la configuration de cet appareil avant la synchronisation.',
+    ), // [FR self-authored]
   };
 
   /// The person's own server's refusals (`Rejected`, `shelf_s3.rs`) in
@@ -147,6 +159,10 @@ abstract final class LibraryRules {
       'Le serveur a demandé de ralentir — réessayez dans un moment.',
     ), // [FR self-authored]
     'no_space': Msg('The server is full.', 'Le serveur est plein.'), // [FR self-authored]
+    'different_account': Msg(
+      'This library belongs to another Dutiva account. Nothing was erased or changed.',
+      'Cette bibliothèque appartient à un autre compte Dutiva. Rien n’a été effacé ni modifié.',
+    ), // [FR self-authored]
   };
 
   /// A refusal with a status the app doesn't name (`remote_<status>`).

@@ -71,7 +71,7 @@ value wrapped by a key from the Android Keystore; the on-device check
 of 2026-11-10 confirmed the database has no readable SQLite header and
 the key is never stored raw ([Roadmap](Roadmap.md)).
 
-## Schema (version 63)
+## Schema (version 66)
 
 Two kinds of rows live here and never mix:
 
@@ -85,7 +85,7 @@ Two kinds of rows live here and never mix:
 | `accounts` | `id`, `name`, `kind`, `base_currency`, `cash_balance`, `status` | Server rows. Balances stored as decimal text. |
 | `cash_events` | `id`, `account_id`, `kind`, `amount`, `currency`, `balance_after`, `note`, `created_at` | Server rows; indexed by `(account_id, created_at DESC)`. |
 | `outbox` | `op_id`, `op`, `account_id`, `cash_kind`, `amount`, `note`, `created_at`, `state`, `error`, `attempts` | `state` is `pending` or `rejected` (a `CHECK`). `attempts` counts sends tried. |
-| `meta` | `key`, `value` | The session, the owner's user id, the last sync time, the memory pull cursor (`memory_cursor_seq`) and the acknowledged product-local memory consent epoch. |
+| `meta` | `key`, `value` | The session, the owner's user id, the last sync time, the memory pull cursor (`memory_cursor_seq`), the acknowledged product-local memory consent epoch, and Library's durable hosted device id/plaintext-local label/ciphertext/`registered` marker (`library_hosted_device_*`). The ciphertext is written before first network use; the marker means only that the server answered that exact registration successfully. |
 | `memories` | The memory record's fields, plus `consent_revision`, `change_seq`, `embedding` and `embedding_model` | Migration 2 (`src/migrations/0002_memory.sql`); migration 42 adds the acknowledged consent revision and server change sequence. Constraints hold the record's invariants; a tombstone has no text. See [Core](Core.md#memory). |
 | `memory_outbox` | `seq`, `memory_id`, `op`, `payload`, `created_at`, `state`, `error`, `attempts`, `operation_id`, `expected_epoch`, `expected_revision` | Memory changes not yet confirmed by the server, in order. `state` is `pending`, `rejected` or `held` (a legacy positive/content operation awaiting an explicit fresh choice); every row has a durable operation UUID. |
 | `guide_lines` | `id`, `section`, `kind`, `body`, `mode`, `sort_order`, `source`, `affirmed_at`, `created_at`, `updated_at`, `archived_at`, `revision`, `sent`, `error`, `link_type`, `link_ref`, `pair_id`, `provider_include`, `sync_op_id` | Migration 4 (`src/migrations/0004_guide.sql`); the link and the pair in migration 5 (`0005_guide_links.sql`), the provider flag in migration 7 (`0007_guide_provider.sql`), the durable operation UUID in migration 55 (`0055_guide_sync_operation_ids.sql`). The field guide's lines; `CHECK`s hold the sections, kinds, length, and no Mira line on the hard-day card. See [Core](Core.md#the-field-guide). |
@@ -104,6 +104,7 @@ Two kinds of rows live here and never mix:
 | `shelf_hosted_collections`, `shelf_hosted_cursor` | Dirty hosted collection state, its mirror/server revision, a durable prepared operation id/base revision/random-nonce ciphertext, and the shared server-feed cursor | Migration 60 (`src/migrations/0060_library_hosted_collection_sync.sql`). Hosted Library collection sync state inside the encrypted vault. Operation envelopes are written before first network use so uncertain retries are byte-for-byte identical. See [Core](Core.md#library). |
 | `shelf_hosted_uploads`, `shelf_hosted_upload_chunks` | Durable hosted object-upload operation/session state and per-chunk completion evidence | Migration 61 (`src/migrations/0061_library_hosted_uploads.sql`), with commit intent added by migration 63 (`0063_library_hosted_commit_intent.sql`). Operation ids are written before `open_upload` can first reach the network, and `commit_started` is written before `commit_upload` can first reach it; rows intentionally survive item deletion because deleting local mutable state must not erase evidence of an uncertain network effect. Chunk rows are local completion evidence only, while the server manifest/object ledger remains authority. See [Core](Core.md#library). |
 | `shelf_hosted_items` | Dirty hosted item state, its mirror/server revision, and durable prepared operation id/base revision/random-nonce ciphertext/manifest id | Migration 62 (`src/migrations/0062_library_hosted_item_sync.sql`). Mutations of `synced` items mark dirty state atomically in the encrypted vault. `deleted` is local removal-mode state: 0 for an item-record upsert, 1 for removal from hosted storage while device copies remain, and 2 for erase-everywhere. Recently deleted remains part of the item record upsert. See [Core](Core.md#library). |
+| `shelf_hosted_items.object_cleanup_done` | Durable local evidence that exact item-scoped hosted object cleanup has drained | Migration 64 (`0064_library_hosted_object_cleanup.sql`) adds the flag; migration 65 (`0065_library_replacement_cleanup.sql`) marks pre-replacement-capture live rows complete because they had no captured replacement rows to drain, while tombstones remain pending exact evidence. See [Core](Core.md#library). |
 | `shelf_hosted_rewrites` | Durable hosted rewrite operation id and exact replacement ciphertext for one chunk | Migration 66 (`src/migrations/0066_library_hosted_rewrites.sql`). The row is written before the replacement file is handed out or any rewrite network call, so crash recovery can exact-retry the same server operation and can repair a missing local chunk file. It is deleted only after server completion and the local chunk length update commit together; definitive terminal server evidence rotates only the operation id, and forgetting the chunk itself cascades the rewrite ciphertext away. See [Core](Core.md#library). |
 | `shelf_chunks` | `id`, `sealed_len` | Migration 29 (`src/migrations/0029_shelf_pack.sql`), with `shelf_items.format` and `manifest`; migration 30 (`0030_shelf_transform.sql`) adds `shelf_items.transform` (0 none, 1 `jpeg_jxl`, 2 `png_jxl_pixels`); migration 31 (`0031_shelf_recompact.sql`) adds `shelf_chunks.packed` (recompaction has tried the chunk). The `shelf@2` chunks this device holds for the library, each once however many items list it; the bytes are the app's files. `sealed_len` describes the generation of the local ciphertext bytes, so applying a pulled record does not overwrite it with a different valid hosted generation; a pulled record's length only seeds a chunk row this device does not already have. See [Core](Core.md#library). |
 | `mira_unsent` | `thread_id`, `text`, `lang`, `self_harm`, `others`, `held_at` | Migration 9 (`src/migrations/0009_mira_unsent.sql`). A crisis turn held unsent, one per thread (`thread_id` the key, a new hold replacing the old); local only, never synced. See [Core](Core.md#mira). |
@@ -128,10 +129,13 @@ To change the schema: append a batch to `MIGRATIONS`, bump
 
 ## Wipe
 
-`Store::wipe` deletes every row of every table. It runs on sign-out and
-when a different person signs in on the same device, so the next person
-starts from nothing. Because `secure_delete` is on, the deleted content
-is overwritten in the file.
+`Store::wipe` deletes every row of every table. It runs on sign-out and,
+for products whose server copy can be restored, when a different person signs
+in on the same device, so the next person starts from nothing. Library refuses
+that different-account sign-in instead because device-only or unsynced records
+can be the only copy; erasing them is never a sign-in side effect. Because
+`secure_delete` is on, rows deleted by an explicit wipe are overwritten in the
+file.
 
 ## What is on disk
 

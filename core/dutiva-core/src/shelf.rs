@@ -59,9 +59,10 @@ use crate::shelf_pack::{self, Keys, Manifest, Packer, Transform};
 use crate::shelf_transform;
 
 pub use dutiva_types::shelf::{
-    LibraryDevice, LibraryHostedUpload, LibraryMetadataSync, ShelfChapter, ShelfCollection,
-    ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece,
-    ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
+    LibraryDevice, LibraryDeviceRegistration, LibraryHostedUpload, LibraryMetadataSync,
+    ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment, ShelfHit,
+    ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream,
+    ShelfUsage,
 };
 
 /// `shelf@2` names its chunks by it; `shelf_own` reuses it in keys.
@@ -703,7 +704,24 @@ const PNG_PIXELS: &str = "shelf_png_pixels";
 pub(crate) const HOSTED_DEVICE_ID: &str = "library_hosted_device_id";
 const HOSTED_DEVICE_LABEL: &str = "library_hosted_device_label";
 const HOSTED_DEVICE_CIPHER: &str = "library_hosted_device_cipher";
+const HOSTED_DEVICE_REGISTERED: &str = "library_hosted_device_registered";
 const MAX_DEVICE_LABEL: usize = 80;
+
+/// Opens one durable hosted-device ciphertext and proves its versioned label.
+/// Registration never certifies stored bytes it cannot authenticate.
+fn open_hosted_device_label(key: &SecretKey, id: &str, cipher: &str) -> Result<String> {
+    let sealed = unbase64(cipher).ok_or_else(|| invalid("unreadable"))?;
+    let ad = format!("dutiva library hosted device v1:{id}");
+    let plain = crate::shelf_seal::open(key, &ad, &sealed).ok_or_else(|| invalid("unreadable"))?;
+    let record: serde_json::Value =
+        serde_json::from_slice(&plain).map_err(|_| invalid("unreadable"))?;
+    let label = record["label"]
+        .as_str()
+        .filter(|_| record["v"] == 1)
+        .filter(|label| !label.is_empty() && chars(label) <= MAX_DEVICE_LABEL)
+        .ok_or_else(|| invalid("unreadable"))?;
+    Ok(label.to_owned())
+}
 
 fn hosted_collection_dirty(
     conn: &rusqlite::Connection,
@@ -1160,7 +1178,11 @@ impl LibraryCore {
     ) -> Result<Self> {
         let key = SecretKey::from_bytes(*library_key);
         Self::validate_library_key(&store, &key)?;
-        let core = Core::with_store(store, remote);
+        let mut core = Core::with_store(store, remote);
+        // A Library vault can hold the only copy of `device` items and of
+        // chunks still waiting to sync. Another account must never make
+        // sign-in erase them; safe sign-out is an explicit later flow.
+        core.protect_local_data_on_owner_change();
         *lock(&core.shelf.pack) = Some(Keys::derive(&key));
         *lock(&core.shelf.key) = Some(key);
         Ok(Self { core })
@@ -1238,6 +1260,18 @@ impl LibraryCore {
         self.borrow().library_register_device(label)
     }
 
+    /// This vault's durable hosted device registration state, including a
+    /// registration whose first exact network retry is still owed. Works
+    /// offline; `registered` distinguishes that owed retry from server
+    /// evidence. The label never leaves the device in clear text.
+    ///
+    /// # Errors
+    /// `unreadable` when the encrypted registration state does not
+    /// authenticate or decode, or a store failure.
+    pub fn library_device_registration(&self) -> Result<Option<LibraryDeviceRegistration>> {
+        self.borrow().library_device_registration()
+    }
+
     /// Reads the member's hosted devices and opens their ciphertext labels
     /// with this vault's library key. The server transports ciphertext only.
     ///
@@ -1249,19 +1283,21 @@ impl LibraryCore {
         self.borrow().library_devices()
     }
 
-    /// Synchronizes collection metadata with the hosted Library backend.
-    ///
-    /// This is intentionally only the collection vertical slice: object and
-    /// item synchronization remain separate. If the server feed contains an
-    /// item row, the call fails closed rather than advancing the shared feed
-    /// cursor past a change this client cannot yet apply.
+    /// Synchronizes collection and item metadata with the hosted Library
+    /// backend. Collections go before items because item records carry
+    /// memberships; an item upsert waits for its committed object manifest.
+    /// Recently deleted is carried in the item upsert, moving away is an
+    /// encrypted remove tomb state, and deleting for good is an encrypted
+    /// erase tomb state.
     ///
     /// # Errors
     /// `SignedOut` when sign-in is needed, `device_not_registered` before
     /// hosted device registration, `name_taken` when applying a remote row
-    /// would violate the local collection-name rule, `unreadable` for
-    /// ciphertext that does not authenticate or decode, `Offline` for an
-    /// uncertain network effect, or a store/server failure.
+    /// would violate the local collection-name rule, `missing_collection`
+    /// or `sync_conflict` when the feed names state this vault cannot safely
+    /// resolve, `unreadable` for ciphertext that does not authenticate or
+    /// decode, `Offline` for an uncertain network effect, or a store/server
+    /// failure.
     pub fn library_sync_metadata(&self) -> Result<LibraryMetadataSync> {
         self.borrow().library_sync_metadata()
     }
@@ -2093,7 +2129,7 @@ impl LibraryCoreRef<'_> {
             return Err(invalid("too_long"));
         }
 
-        let (device_id, ciphertext) = {
+        let (device_id, ciphertext, already_registered) = {
             let db = self.db();
             let existing_id = db.meta_get(HOSTED_DEVICE_ID)?;
             let existing_label = db.meta_get(HOSTED_DEVICE_LABEL)?;
@@ -2105,10 +2141,16 @@ impl LibraryCoreRef<'_> {
                 if saved_label != label {
                     return Err(invalid("device_conflict"));
                 }
-                (id, cipher)
+                if open_hosted_device_label(&self.library_key()?, &id, &cipher)? != label {
+                    return Err(invalid("unreadable"));
+                }
+                let registered = db.meta_get(HOSTED_DEVICE_REGISTERED)?.as_deref() == Some("1");
+                (id, cipher, registered)
             } else {
-                // A partial pair cannot represent a sent registration: the
-                // complete ciphertext is always written before networking.
+                // A partial triplet cannot represent a sent registration:
+                // the complete ciphertext is always written before networking.
+                // The three writes are one transaction, so a crash cannot
+                // turn half of a replacement into recovery evidence.
                 let id = Uuid::new_v4().hyphenated().to_string();
                 let key = self.library_key()?;
                 let ad = format!("dutiva library hosted device v1:{id}");
@@ -2119,21 +2161,38 @@ impl LibraryCoreRef<'_> {
                 let sealed = crate::shelf_seal::seal(&key, &ad, &plain)
                     .ok_or_else(|| CoreError::Store("random".into()))?;
                 let cipher = base64(&sealed);
-                db.meta_set(HOSTED_DEVICE_ID, Some(&id))?;
-                db.meta_set(HOSTED_DEVICE_LABEL, Some(label))?;
-                db.meta_set(HOSTED_DEVICE_CIPHER, Some(&cipher))?;
-                (id, cipher)
+                let tx = db.conn.unchecked_transaction()?;
+                for (meta_key, value) in [
+                    (HOSTED_DEVICE_ID, id.as_str()),
+                    (HOSTED_DEVICE_LABEL, label),
+                    (HOSTED_DEVICE_CIPHER, cipher.as_str()),
+                ] {
+                    tx.execute(
+                        "INSERT INTO meta (key, value) VALUES (?1, ?2) \
+                         ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+                        params![meta_key, value],
+                    )?;
+                }
+                tx.execute(
+                    "DELETE FROM meta WHERE key = ?1",
+                    [HOSTED_DEVICE_REGISTERED],
+                )?;
+                tx.commit()?;
+                (id, cipher, false)
             }
         };
+        if already_registered {
+            return Ok(device_id);
+        }
 
         let mut session = self.core.fresh_session()?;
-        match self.core.remote.library_register_device(
+        let sent = match self.core.remote.library_register_device(
             &session.access_token,
             &session.user_id,
             &device_id,
             &ciphertext,
         ) {
-            Ok(()) => Ok(device_id),
+            Ok(()) => Ok(()),
             Err(CoreError::SignedOut) => {
                 session = self.core.renew(&session)?;
                 self.core.remote.library_register_device(
@@ -2141,11 +2200,47 @@ impl LibraryCoreRef<'_> {
                     &session.user_id,
                     &device_id,
                     &ciphertext,
-                )?;
-                Ok(device_id)
+                )
             }
             Err(err) => Err(err),
+        };
+        sent?;
+        self.db().meta_set(HOSTED_DEVICE_REGISTERED, Some("1"))?;
+        Ok(device_id)
+    }
+
+    /// This vault's durable registration state. A complete ciphertext can be
+    /// owed its first exact retry, so presence alone is not server evidence;
+    /// the separate completion marker is. Partial state never represents a
+    /// network send and is replaced by registration.
+    pub(crate) fn library_device_registration(&self) -> Result<Option<LibraryDeviceRegistration>> {
+        self.shelf_product()?;
+        let (id, saved_label, cipher, registered) = {
+            let db = self.db();
+            let (Some(id), Some(saved_label), Some(cipher)) = (
+                db.meta_get(HOSTED_DEVICE_ID)?,
+                db.meta_get(HOSTED_DEVICE_LABEL)?,
+                db.meta_get(HOSTED_DEVICE_CIPHER)?,
+            ) else {
+                return Ok(None);
+            };
+            (
+                id,
+                saved_label,
+                cipher,
+                db.meta_get(HOSTED_DEVICE_REGISTERED)?.as_deref() == Some("1"),
+            )
+        };
+        Uuid::parse_str(&id).map_err(|_| invalid("unreadable"))?;
+        let label = open_hosted_device_label(&self.library_key()?, &id, &cipher)?;
+        if label != saved_label {
+            return Err(invalid("unreadable"));
         }
+        Ok(Some(LibraryDeviceRegistration {
+            id,
+            label,
+            registered,
+        }))
     }
 
     /// Reads hosted devices and opens each ciphertext label locally. One
@@ -4171,7 +4266,12 @@ mod tests {
                 access_token: "access".into(),
                 refresh_token: "refresh".into(),
                 expires_at: OffsetDateTime::now_utc().unix_timestamp() + 3600,
-                user_id: "user".into(),
+                user_id: if email.starts_with("other") {
+                    "other-user"
+                } else {
+                    "user"
+                }
+                .into(),
                 email: email.into(),
             })
         }
@@ -6687,6 +6787,40 @@ mod tests {
     }
 
     #[test]
+    fn another_library_account_is_refused_without_erasing_this_vault() {
+        let fake = AuthFake::default();
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        let (item, files) = keep(&core, "only-copy.txt", b"the only copy stays");
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+
+        assert!(matches!(
+            core.verify_code("other@maple.ca", "123456"),
+            Err(CoreError::Rejected(reason)) if reason == "different_account"
+        ));
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("ada@maple.ca")
+        );
+        assert_eq!(
+            core.shelf_item(&item.id).unwrap().unwrap().file_name,
+            "only-copy.txt"
+        );
+        assert_eq!(read_back(&core, &item, &files), b"the only copy stays");
+
+        // The same person can still return after their session expires.
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        assert_eq!(
+            core.shelf_item(&item.id).unwrap().unwrap().file_name,
+            "only-copy.txt"
+        );
+    }
+
+    #[test]
     fn hosted_base64_is_the_canonical_padded_form() {
         assert_eq!(base64(b""), "");
         assert_eq!(base64(b"f"), "Zg==");
@@ -6732,7 +6866,10 @@ mod tests {
             core.library_register_device("Ada’s hosted laptop"),
             Err(CoreError::Offline)
         ));
-        let device = core.library_register_device("Ada’s hosted laptop").unwrap();
+        let pending = core.library_device_registration().unwrap().unwrap();
+        assert!(!pending.registered);
+        assert_eq!(pending.label, "Ada’s hosted laptop");
+        let device = pending.id;
         drop(core);
 
         // Reopening the vault must recover the exact pre-network ciphertext,
@@ -6752,10 +6889,20 @@ mod tests {
             core.library_register_device("Ada’s hosted laptop").unwrap(),
             device
         );
+        let recovered = core.library_device_registration().unwrap().unwrap();
+        assert!(recovered.registered);
+        assert_eq!(recovered.id, device);
+        assert_eq!(recovered.label, "Ada’s hosted laptop");
+        // Server evidence is durable too: asking again does not register the
+        // same device twice or spend another network call.
+        assert_eq!(
+            core.library_register_device("Ada’s hosted laptop").unwrap(),
+            device
+        );
         Uuid::parse_str(&device).unwrap();
         assert!(device.contains('-'));
         let calls = lock(&calls).clone();
-        assert_eq!(calls.len(), 3);
+        assert_eq!(calls.len(), 2);
         assert!(calls.iter().all(|call| call == &calls[0]));
         assert_eq!(calls[0].0, device);
         let ciphertext = &calls[0].1;
@@ -6773,6 +6920,53 @@ mod tests {
             ),
             "device_conflict"
         );
+        drop(core);
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(format!("{}-wal", path.display()));
+        let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
+    fn hosted_registration_refuses_a_tampered_saved_ciphertext() {
+        let path =
+            std::env::temp_dir().join(format!("dutiva-library-device-bad-{}.db", Uuid::new_v4()));
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            registration_calls: calls.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open(&path, &[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let device = core.library_register_device("Validation laptop").unwrap();
+        assert_eq!(lock(&calls).len(), 1);
+
+        {
+            let db = core.core.db();
+            let mut cipher = db.meta_get(HOSTED_DEVICE_CIPHER).unwrap().unwrap();
+            let replacement = if cipher.starts_with('A') { 'B' } else { 'A' };
+            cipher.replace_range(..1, &replacement.to_string());
+            db.meta_set(HOSTED_DEVICE_CIPHER, Some(&cipher)).unwrap();
+            db.meta_set(HOSTED_DEVICE_REGISTERED, None).unwrap();
+        }
+
+        assert_eq!(
+            code(
+                core.library_register_device("Validation laptop")
+                    .unwrap_err()
+            ),
+            "unreadable"
+        );
+        assert_eq!(
+            code(core.library_device_registration().unwrap_err()),
+            "unreadable"
+        );
+        assert_eq!(lock(&calls).len(), 1);
+        Uuid::parse_str(&device).unwrap();
         drop(core);
         let _ = std::fs::remove_file(&path);
         let _ = std::fs::remove_file(format!("{}-wal", path.display()));

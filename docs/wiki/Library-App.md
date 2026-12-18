@@ -11,13 +11,19 @@ exists.
 
 ## A testing build that keeps real files
 
-Library has no Supabase project yet, so every build is a testing build
-(ADR-0028, decision 1): no sign-in, a standing notice on every screen
-(`TestingNotice`), and every item kept on this device only. Unlike Press,
-Ops and Sentinel's testing builds (ADR-0027, decision 5), it runs the
-real core and keeps what is added: a vault that forgot its files on
-reload would test nothing. `LibraryCore::open` opens it with an
+Library has no production Supabase project yet, so an ordinary build is
+still a testing build (ADR-0028, decision 1): no sign-in, a standing notice
+on every screen (`TestingNotice`), and every item kept on this device only.
+Unlike Press, Ops and Sentinel's testing builds (ADR-0027, decision 5), it
+runs the real core and keeps what is added: a vault that forgot its files
+on reload would test nothing. `LibraryCore::open` opens it with an
 always-offline backend ([Core](Core.md#library)).
+
+A build given `SUPABASE_URL` and `SUPABASE_ANON_KEY` at compile time opens
+`LibraryCore::open_hosted` instead and drops the no-account testing notice:
+Settings then offers Dutiva sync. Because no production project exists, such
+a build is still local/disposable validation evidence, not a release. The
+compile-time values are build configuration, never member input.
 
 It starts empty; no app ships a demo in any build.
 
@@ -132,8 +138,26 @@ It starts empty; no app ships a demo in any build.
   forget the item. The words for the server's refusals are `LibraryRules.rejected`
   (a bad address, a wrong key, no such bucket, no room, slow down).
 
-  Dutiva-hosted sync is not active because no project exists. The byte-carrier
-  plumbing is nevertheless explicit: `Workspace.hostedSync` commits hosted
+  **Dutiva-hosted encrypted sync** (`hosted.dart`, in a compile-time-configured
+  build): Settings offers Dutiva sync. The screen says that files are encrypted
+  on this device first, that Dutiva cannot open them or reset the library key,
+  and that nothing uploads by itself. The person enters an email, receives a
+  bilingual one-time code from the project's configured email template, enters
+  that code, and names this device. The core keeps the session in the encrypted
+  vault; the device label leaves only as ciphertext in a stable client-generated
+  device registration. The complete registration ciphertext is durable before
+  its first network call and is retried byte-for-byte after a lost answer; the
+  vault's separate `registered` marker is written only after the server's
+  success answer. Signing into another Library account is refused with
+  `different_account` rather than erasing device-only or unsynced content.
+  Activation and every later mutation start a coalesced background pass; the
+  active screen also has Sync now. Manual sync says it is up to date only
+  when no hosted upload work remains; the core's stable `upload_incomplete`
+  answer or a remaining upload queue instead leaves the person with an honest
+  still-waiting message. Safe sign-out, device rename/revocation and the
+  hosted recovery-envelope second-device flow remain open.
+
+  The byte-carrier plumbing is explicit: `Workspace.hostedSync` commits hosted
   object transfer before the core's serialized collection/item metadata pass,
   because the server admits an item record only after the manifest it names.
   That same serialized pass retries exact object cleanup for admitted item
@@ -170,11 +194,14 @@ On a computer each place has an address and a tab title
   `cross_file`'s `openRead` fetches the whole file again for every range.
 - **An item** (`item_screen.dart`): Open (or "This device can't open this
   file" and why), Save a copy, its details (author, type, file, size,
-  pages, added, where it is kept — this device or your own storage —
-  where it was left off, tags, notes), its collections as chips, Edit
-  (title, author, tags, notes; the core's refusals in words), a move
-  between places where one is set up, and Delete, to Recently deleted
-  with Undo.
+  pages, added, where it is kept — this device, Dutiva sync or your own
+  storage — where it was left off, tags, notes), its collections as chips,
+  Edit (title, author, tags, notes; the core's refusals in words), a move
+  between places where one is set up, and Delete, to Recently deleted with
+  Undo. New items still start on this device (or the person's own storage
+  when that default was chosen): choosing Dutiva sync is explicit for each
+  item. Moving a hosted item back downloads every missing sealed chunk before
+  the place changes.
 - **Viewers and players** (`viewer.dart`): pictures (zoom), text and
   subtitles, books chapter by chapter from the core's EPUB reading (where
   it was left off kept as `chapter:N`), PDFs in the browser's own viewer
@@ -197,9 +224,10 @@ On a computer each place has an address and a tab title
 - **Settings** (`settings.dart`): what the device holds ("5 items ·
   6.6 MB", "5 éléments · 6,6 Mo"), Recently deleted (restore, or delete
   for good after one question), Your own storage (the setup and manage
-  screen above), the key's notice and the key screen (recovery and
-  adding a device), theme, language, and the
-  sensory and access settings every app has. Under what the device holds
+  screen above), Dutiva sync in a configured hosted build (the sign-in,
+  activation state and Sync now screen above), the key's notice and the key
+  screen (recovery and adding a device), theme, language, and the sensory and
+  access settings every app has. Under what the device holds
   it says what that takes after compression and duplicates kept once
   (`ShelfUsage.stored`, the core's count). Where the build repacks
   images (`ShelfSettings.canTransform`: a device's, not a browser's), a

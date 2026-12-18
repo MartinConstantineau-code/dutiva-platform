@@ -41,6 +41,12 @@ class FakeCore implements CorePort {
   var hostedCommits = 0;
   var hostedMetadataSyncs = 0;
   final hostedCalls = <String>[];
+  final requestedCodes = <String>[];
+  String? email;
+  String? deviceLabel;
+  var deviceRegistered = false;
+  var registrationCalls = 0;
+  var registrationFailures = 0;
   final _items = <String, _Rec>{};
   final _imports = <String, (String, String, String, int, BytesBuilder)>{};
   final _collections = <String, String>{};
@@ -143,6 +149,46 @@ class FakeCore implements CorePort {
   var keyAdoptions = 0;
 
   bool get _libraryEmpty => _items.isEmpty && _collections.isEmpty;
+
+  @override
+  Future<void> requestCode(String address) async {
+    if (!address.contains('@')) {
+      throw const Failure(kind: FailureKind.rejected, code: 'bad_email');
+    }
+    requestedCodes.add(address);
+  }
+
+  @override
+  Future<void> verifyCode(String address, String code) async {
+    if (code != '123456') {
+      throw const Failure(kind: FailureKind.rejected, code: 'bad_code');
+    }
+    email = address;
+  }
+
+  @override
+  Future<String?> signedInEmail() async => email;
+
+  @override
+  Future<String> libraryRegisterDevice(String label) async {
+    if (email == null) throw const Failure(kind: FailureKind.signedOut, code: '');
+    if (deviceLabel != null && deviceLabel != label) _refuse('device_conflict');
+    deviceLabel ??= label;
+    registrationCalls++;
+    if (registrationFailures > 0) {
+      registrationFailures--;
+      throw const Failure(kind: FailureKind.offline, code: '');
+    }
+    deviceRegistered = true;
+    return 'device-1';
+  }
+
+  @override
+  Future<LibraryDeviceRegistration?> libraryDeviceRegistration() async {
+    final label = deviceLabel;
+    if (label == null) return null;
+    return LibraryDeviceRegistration(id: 'device-1', label: label, registered: deviceRegistered);
+  }
 
   @override
   Future<String> recoveryCode() async => fakeRecoveryCode;
@@ -579,6 +625,9 @@ class FakeCore implements CorePort {
   Future<LibraryMetadataSync> librarySyncMetadata() async {
     hostedMetadataSyncs++;
     hostedCalls.add('metadata');
+    if (hostedJobs.isNotEmpty) {
+      throw const Failure(kind: FailureKind.server, code: 'upload_incomplete');
+    }
     return const LibraryMetadataSync(pulled: 0, pushed: 0, conflicts: 0);
   }
 
@@ -592,11 +641,27 @@ class FakeCore implements CorePort {
   Future<void> libraryHostedPut(String itemId, String name, Uint8List bytes) async {
     hostedCalls.add('put:$name');
     hostedPuts[name] = bytes;
+    hostedJobs = [
+      for (final job in hostedJobs)
+        job.itemId == itemId
+            ? LibraryHostedUpload(
+                itemId: job.itemId,
+                chunks: [
+                  for (final chunk in job.chunks)
+                    if (chunk != name) chunk,
+                ],
+              )
+            : job,
+    ];
   }
 
   @override
   Future<int> libraryHostedCommitUploads() async {
     hostedCalls.add('commit');
+    hostedJobs = [
+      for (final job in hostedJobs)
+        if (job.chunks.isNotEmpty) job,
+    ];
     return hostedCommits;
   }
 

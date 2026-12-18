@@ -38,6 +38,11 @@ pub struct SyncReport {
 pub struct Core {
     store: Mutex<Store>,
     pub(crate) remote: Box<dyn Remote>,
+    /// Server-copied products can start a different person from an empty
+    /// database. A product whose local-only records are the only copy
+    /// instead refuses that sign-in; erasing them is never a sign-in side
+    /// effect.
+    wipe_on_owner_change: bool,
     /// The op a sync is sending right now. Set and cleared only while the
     /// store lock is held, so a cancel never races the network call.
     sending: Mutex<Option<String>>,
@@ -88,12 +93,19 @@ impl Core {
         Self {
             store: Mutex::new(store),
             remote,
+            wipe_on_owner_change: true,
             sending: Mutex::new(None),
             #[cfg(feature = "hr_workspace")]
             hr_tray: crate::hr_attach::Tray::default(),
             #[cfg(feature = "shelf")]
             shelf: crate::shelf::Shelf::default(),
         }
+    }
+
+    /// Keeps this device's records when a different account tries to sign
+    /// in: the attempt is refused instead of erasing local-only data.
+    pub(crate) fn protect_local_data_on_owner_change(&mut self) {
+        self.wipe_on_owner_change = false;
     }
 
     /// [`Core::open`] against a Supabase project.
@@ -285,8 +297,10 @@ impl Core {
         self.remote.request_code(email.trim())
     }
 
-    /// Signs in with the emailed code. A different person signing in on
-    /// this device starts from an empty database.
+    /// Signs in with the emailed code. In a server-restorable product a
+    /// different person signing in on this device starts from an empty
+    /// database; a product protecting the only local copy instead refuses
+    /// `different_account`.
     ///
     /// # Errors
     /// [`CoreError::Rejected`] for a wrong or expired code.
@@ -316,13 +330,17 @@ impl Core {
         })
     }
 
-    /// A new person signing in starts from an empty database.
+    /// A new person signing in starts from an empty database only where the
+    /// server copy can restore what was local.
     fn adopt_session(&self, session: &Session) -> Result<()> {
         let db = self.db();
         if db
             .meta_get(OWNER_KEY)?
             .is_some_and(|owner| owner != session.user_id)
         {
+            if !self.wipe_on_owner_change {
+                return Err(CoreError::Rejected("different_account".into()));
+            }
             db.wipe()?;
         }
         db.meta_set(OWNER_KEY, Some(&session.user_id))?;

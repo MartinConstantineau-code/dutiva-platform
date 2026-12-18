@@ -55,6 +55,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     this.kept = _deviceKept,
     this.saveLibraryKey = _keepNoLibraryKey,
     this.device = const UnknownDevice(),
+    this.hostedOffered = false,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now {
     _lastInput = _clock();
@@ -75,6 +76,11 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   Future<void> _hostedTurn = Future<void>.value();
   var _ownWanted = 0;
   var _ownLooping = false;
+  var _hostedWanted = 0;
+  var _hostedLooping = false;
+
+  /// Whether this build has Library's hosted backend configured.
+  final bool hostedOffered;
 
   /// Whether the platform keeps the library (`storageKept`).
   final Future<bool?> Function() kept;
@@ -90,6 +96,13 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   /// The person's own storage, when it's set up (`own` items sync
   /// through it; ADR-0028, decision 14).
   OwnSite? own;
+
+  /// The hosted account/device state as this vault last proved it.
+  String? hostedEmail;
+  LibraryDeviceRegistration? hostedRegistration;
+
+  /// Signed in and this device's exact registration has server evidence.
+  bool get hostedActive => hostedEmail != null && hostedRegistration?.registered == true;
 
   /// How much Library's help may do (ADR-0034), and what it suggests now.
   @override
@@ -122,8 +135,9 @@ class Workspace extends ChangeNotifier implements AssistantHost {
       // Cleanup is still owed, but it must not lock the person out of the
       // encrypted library. Settings carries the honest incomplete state.
     }
-    await _ownQuiet();
+    await _syncQuiet();
     await _agentQuiet();
+    await _readHosted();
     await refresh();
   }
 
@@ -289,7 +303,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
       if (rewritten > 0) {
         usage = await core.usage();
         notifyListeners();
-        unawaited(_ownQuiet());
+        unawaited(_syncQuiet());
       }
     }
     return rewritten;
@@ -365,7 +379,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
       await core.importFinish(im.id);
       // An `own` import queues its chunks for the server; the quiet pass
       // sends what it can now.
-      unawaited(_ownQuiet());
+      unawaited(_syncQuiet());
     } on Object {
       try {
         await core.importCancel(im.id);
@@ -613,27 +627,27 @@ class Workspace extends ChangeNotifier implements AssistantHost {
 
   Future<void> leftOff(ShelfItem item, String locator, double fraction) async {
     await core.setLeftOff(item.id, locator, fraction);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
   }
 
   // ── changing ──────────────────────────────────────────────────────
 
   Future<ShelfItem> update(ShelfItem item, ShelfEdit edit) async {
     final done = await core.update(item.id, edit);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
     return done;
   }
 
   Future<void> delete(ShelfItem item) async {
     await core.delete(item.id);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
   }
 
   Future<void> restore(String id) async {
     await core.restore(id);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
   }
 
@@ -650,27 +664,27 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     }
     _pieces.remove(id);
     _thumbs.remove(id);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
     if (cleanupFailure != null) throw cleanupFailure;
   }
 
   Future<ShelfCollection> saveCollection(String? id, String name) async {
     final c = await core.saveCollection(id, name);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
     return c;
   }
 
   Future<void> deleteCollection(String id) async {
     await core.deleteCollection(id);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
   }
 
   Future<void> setInCollection(ShelfItem item, String collection, bool member) async {
     await core.setInCollection(item.id, collection, member);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
   }
 
@@ -787,16 +801,31 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   /// One serialized hosted pass: object bytes first, because the server
   /// admits an item metadata record only after the manifest that record names
   /// is committed; then collection/item metadata in the core's dependency
-  /// order. Object bytes never interleave with another hosted operation.
-  Future<(LibraryMetadataSync, int)> hostedSync() async {
+  /// order. Object bytes never interleave with another hosted operation. The
+  /// answer is complete only when no upload work remains queued afterward.
+  Future<({LibraryMetadataSync metadata, int objects, bool complete})> hostedSync() async {
     final before = _hostedTurn;
     final turn = Completer<void>();
     _hostedTurn = turn.future;
     await before;
     try {
-      final objects = await _hostedObjectSyncOnce();
-      final metadata = await core.librarySyncMetadata();
-      return (metadata, objects);
+      var objects = 0;
+      var metadata = const LibraryMetadataSync(pulled: 0, pushed: 0, conflicts: 0);
+      var uploadIncomplete = false;
+      try {
+        objects = await _hostedObjectSyncOnce();
+        metadata = await core.librarySyncMetadata();
+      } on Failure catch (e) {
+        // The core uses this stable answer when a dirty synced item is
+        // still waiting for ciphertext pieces this device does not hold.
+        // That is pending work, not a server malfunction or a successful
+        // up-to-date pass.
+        if (e.kind != FailureKind.server || e.code != 'upload_incomplete') rethrow;
+        uploadIncomplete = true;
+      }
+      final remaining = uploadIncomplete ? null : await core.libraryHostedUploads();
+      final complete = !uploadIncomplete && remaining != null && remaining.isEmpty;
+      return (metadata: metadata, objects: objects, complete: complete);
     } finally {
       turn.complete();
     }
@@ -819,10 +848,115 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     }
   }
 
-  /// [ownSync] in the background, coalesced: a failure only means the
-  /// next pass tries again — opening the app, adding a file, moving an
-  /// item. The settings screen's own button surfaces the error instead.
-  Future<void> _ownQuiet() {
+  /// Reads the hosted sign-in/registration state the encrypted vault holds.
+  Future<void> _readHosted() async {
+    final email = await core.signedInEmail();
+    final registration = await core.libraryDeviceRegistration();
+    if (email == hostedEmail && registration == hostedRegistration) return;
+    hostedEmail = email;
+    hostedRegistration = registration;
+    notifyListeners();
+  }
+
+  /// Completes this device's durable registration when its exact first send
+  /// is still owed. Returns false before sign-in or before a first label.
+  Future<bool> _ensureHostedRegistered([String? firstLabel]) async {
+    final email = await core.signedInEmail();
+    var registration = await core.libraryDeviceRegistration();
+    if (email != null && registration == null && firstLabel != null) {
+      await core.libraryRegisterDevice(firstLabel);
+      registration = await core.libraryDeviceRegistration();
+    }
+    if (email == null || registration == null) {
+      await _readHosted();
+      return false;
+    }
+    if (!registration.registered) {
+      // The core reuses the first id/ciphertext byte-for-byte; calling this
+      // after a lost answer never creates a second device generation.
+      await core.libraryRegisterDevice(registration.label);
+      registration = await core.libraryDeviceRegistration();
+    }
+    final active = email == hostedEmail && registration == hostedRegistration;
+    hostedEmail = email;
+    hostedRegistration = registration;
+    if (!active) notifyListeners();
+    return registration?.registered == true;
+  }
+
+  /// Starts the emailed sign-in code for Library's own account.
+  Future<void> requestHostedCode(String email) => core.requestCode(email);
+
+  /// Verifies the code and registers this device with its first label. If
+  /// registration fails after sign-in, the screen can finish that exact
+  /// durable registration without making the person sign in again.
+  Future<void> activateHosted(String email, String code, String label) async {
+    try {
+      await core.verifyCode(email, code);
+      final existing = await core.libraryDeviceRegistration();
+      await core.libraryRegisterDevice(existing?.label ?? label);
+    } finally {
+      await _readHosted();
+    }
+    unawaited(_hostedQuiet());
+  }
+
+  /// Finishes registration after activation was interrupted. The core owns
+  /// the label's immutability and the exact ciphertext retry.
+  Future<void> finishHostedRegistration([String? firstLabel]) async {
+    if (!await _ensureHostedRegistered(firstLabel)) {
+      throw StateError('hosted device is not ready');
+    }
+    unawaited(_hostedQuiet());
+  }
+
+  /// A manual hosted pass whose error the screen may show.
+  Future<({LibraryMetadataSync metadata, int objects, bool complete})> hostedSyncNow() async {
+    if (!await _ensureHostedRegistered()) {
+      throw StateError('hosted device is not ready');
+    }
+    final result = await hostedSync();
+    await refresh();
+    return result;
+  }
+
+  /// Hosted sync in the background, coalesced. Registration uses the
+  /// vault's durable exact ciphertext first; server evidence, not merely
+  /// the presence of that row, lets object/metadata sync start.
+  Future<void> _hostedQuiet() {
+    _hostedWanted++;
+    if (_hostedLooping) return Future<void>.value();
+    _hostedLooping = true;
+    unawaited(() async {
+      try {
+        while (_hostedWanted > 0) {
+          _hostedWanted = 0;
+          try {
+            if (await _ensureHostedRegistered()) {
+              final pass = await hostedSync();
+              final metadata = pass.metadata;
+              if (metadata.pulled + metadata.pushed + metadata.conflicts + pass.objects > 0) {
+                await refresh();
+              }
+            }
+          } on Object {
+            // Offline, a revoked/expired session and server refusals all
+            // keep their durable work for the next pass.
+          }
+        }
+      } finally {
+        _hostedLooping = false;
+        if (_hostedWanted > 0) unawaited(_hostedQuiet());
+      }
+    }());
+    return Future<void>.value();
+  }
+
+  /// Sync in the background, coalesced: a failure only means the next pass
+  /// tries again — opening the app, adding a file, moving an item. Manual
+  /// buttons surface their errors instead.
+  Future<void> _syncQuiet() {
+    unawaited(_hostedQuiet());
     _ownWanted++;
     if (_ownLooping) return Future<void>.value();
     _ownLooping = true;
@@ -849,7 +983,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
         _ownLooping = false;
         // A change can land after the loop's last check but before the
         // flag drops. Don't erase that signal: run one more pass.
-        if (_ownWanted > 0) unawaited(_ownQuiet());
+        if (_ownWanted > 0) unawaited(_syncQuiet());
       }
     }());
     return Future<void>.value();
@@ -861,7 +995,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   Future<ShelfItem> setPlace(ShelfItem item, String place) async {
     if (place == 'device' && item.place != 'device') await _download(item);
     final done = await core.setPlace(item.id, place);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
     return done;
   }
@@ -878,7 +1012,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   ) async {
     own = await core.ownSet(url, bucket, prefix, region, keyId, secret, byDefault);
     notifyListeners();
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
   }
 
   /// "Test the connection": the core's own check, its plain refusal
@@ -900,7 +1034,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   Future<void> _agentQuiet() async {
     try {
       await core.agentRun();
-      unawaited(_ownQuiet());
+      unawaited(_syncQuiet());
     } on Object {
       // Kept for the next time the shelf is read.
     }
@@ -939,7 +1073,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   @override
   Future<AgentProposal> approve(String id) async {
     final p = await core.agentApprove(id);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
     return p;
   }
@@ -977,7 +1111,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   @override
   Future<AgentProposal> undo(String id) async {
     final p = await core.agentUndo(id);
-    unawaited(_ownQuiet());
+    unawaited(_syncQuiet());
     await refresh();
     return p;
   }

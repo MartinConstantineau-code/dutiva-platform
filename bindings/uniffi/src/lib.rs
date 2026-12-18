@@ -11896,9 +11896,10 @@ pub struct OpsWorkflowRun {
 
 #[cfg(feature = "library")]
 pub use dutiva_core::shelf::{
-    LibraryDevice, LibraryHostedUpload, LibraryMetadataSync, ShelfBox, ShelfChapter,
-    ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport,
-    ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
+    LibraryDevice, LibraryDeviceRegistration, LibraryHostedUpload, LibraryMetadataSync, ShelfBox,
+    ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment, ShelfHit,
+    ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream,
+    ShelfUsage,
 };
 #[cfg(feature = "library")]
 pub use dutiva_core::shelf_own::{OwnSite, OwnSync};
@@ -12084,6 +12085,19 @@ pub struct LibraryDevice {
     /// Whether the server has revoked it.
     pub revoked: bool,
 }
+/// This vault's durable hosted device registration state. `registered` is
+/// false while the first ciphertext may still need its exact network retry.
+#[cfg(feature = "library")]
+#[uniffi::remote(Record)]
+pub struct LibraryDeviceRegistration {
+    /// Its stable client-generated id (a UUID).
+    pub id: String,
+    /// The member-facing device label, opened locally.
+    pub label: String,
+    /// Whether the server has answered this exact registration successfully.
+    pub registered: bool,
+}
+
 /// What one hosted collection/item metadata-sync pass did. Server revisions,
 /// not device clocks, decide the order these counts describe.
 #[cfg(feature = "library")]
@@ -19427,6 +19441,11 @@ impl LibraryCore {
     /// returns its stable opaque device id.
     pub fn library_register_device(&self, label: String) -> Result<String> {
         Ok(self.0.library_register_device(&label)?)
+    }
+
+    /// This vault's durable hosted device registration state. Works offline.
+    pub fn library_device_registration(&self) -> Result<Option<LibraryDeviceRegistration>> {
+        Ok(self.0.library_device_registration()?)
     }
 
     /// Reads hosted devices with their ciphertext labels opened locally.

@@ -15,6 +15,7 @@ import 'key.dart';
 import 'app.dart';
 import 'assistant.dart';
 import 'deleted.dart';
+import 'hosted.dart';
 import 'own.dart';
 import 'ui.dart';
 import 'workspace.dart';
@@ -105,6 +106,25 @@ class SettingsScreen extends StatelessWidget {
                     Feel.selection();
                     workspace.setPngPixels(v);
                   },
+                ),
+              if (workspace.hostedOffered)
+                ListTile(
+                  key: const ValueKey('hosted-sync'),
+                  leading: const Icon(LucideIcons.cloud),
+                  title: Text(context.t(LibraryCommon.hostedSync)),
+                  subtitle: Text(
+                    workspace.hostedActive
+                        ? context.tf(LibraryCommon.hostedSignedIn, {
+                            'email': workspace.hostedEmail!,
+                          })
+                        : workspace.hostedEmail != null
+                        ? context.t(LibraryCommon.hostedPending)
+                        : context.t(LibraryCommon.hostedSyncHint),
+                  ),
+                  trailing: const Icon(LucideIcons.chevronRight),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => HostedScreen(workspace: workspace)),
+                  ),
                 ),
               // The `own` place: a server the person runs (ADR-0028,
               // decision 14). Set up, tested, synced or forgotten here.

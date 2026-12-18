@@ -495,16 +495,16 @@ impl Remote for Supabase {
     }
 
     fn request_code(&self, email: &str) -> Result<()> {
-        /* The emailed link lands back in the app, not the marketing site:
-        redirect_to beats the project's site_url. GoTrue reads it from the
-        query string only (a JSON body field is ignored), and drops back
-        to site_url when the URL is not on the project's allow list, so
-        Invest and Careers name their own app addresses. */
+        /* Products whose email still carries a browser magic link land back
+        in the app, not the marketing site: redirect_to beats the project's
+        site_url. GoTrue reads it from the query string only (a JSON body
+        field is ignored), and drops back to site_url when the URL is not on
+        the project's allow list. Library names no destination because its
+        email carries only the copied code verified below. */
         let path = match self.domain {
             "invest" => "/auth/v1/otp?redirect_to=https%3A%2F%2Finvest.dutiva.ca%2Fapp",
             "careers" => "/auth/v1/otp?redirect_to=https%3A%2F%2Fcareers.dutiva.ca%2Fapp",
             "sentinel" => "/auth/v1/otp?redirect_to=https%3A%2F%2Fsentinel.dutiva.ca%2Fapp",
-            "library" => "/auth/v1/otp?redirect_to=https%3A%2F%2Flibrary.dutiva.ca%2Fapp",
             _ => "/auth/v1/otp",
         };
         let mut body = json!({ "email": email, "create_user": self.open_signup() });
@@ -3445,7 +3445,7 @@ mod tests {
 
     #[cfg(feature = "shelf")]
     #[test]
-    fn a_library_sign_in_email_lands_in_the_library_app_with_open_signup() {
+    fn a_library_sign_in_code_requests_open_signup_without_a_browser_redirect() {
         let (url, rx) = serve_once(200, &json!({}));
         let remote = Supabase::library(&url, "anon");
         assert!(remote.open_signup());
@@ -3453,9 +3453,7 @@ mod tests {
         crate::remote::Remote::request_code(&remote, "ada@maple.ca").unwrap();
         let (request, body) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
         assert!(
-            request.starts_with(
-                "POST /auth/v1/otp?redirect_to=https%3A%2F%2Flibrary.dutiva.ca%2Fapp HTTP/1.1"
-            ),
+            request.starts_with("POST /auth/v1/otp HTTP/1.1"),
             "{request}"
         );
         assert_eq!(body["create_user"], Value::Bool(true));
@@ -3937,7 +3935,7 @@ mod tests {
     }
 
     #[cfg(feature = "shelf")]
-    fn library_accept_next_sign_in_link(
+    fn library_accept_next_sign_in_code(
         core: &crate::shelf::LibraryCore,
         api: &str,
         anon: &str,
@@ -3951,7 +3949,7 @@ mod tests {
         }
 
         crate::remote::Remote::request_code(&Supabase::library(api, anon), email).unwrap();
-        let mut verify = None;
+        let mut sign_in_code = None;
         for _ in 0..30 {
             let list: Value = get(&format!("{mailpit}/api/v1/messages"))
                 .read_json()
@@ -3968,22 +3966,18 @@ mod tests {
                     .read_json()
                     .unwrap();
                 let text = detail["Text"].as_str().unwrap_or_default();
-                if let Some(start) = text.find(&format!("{api}/auth/v1/verify?")) {
-                    let tail = &text[start..];
-                    let end = tail
-                        .find(|c: char| c.is_whitespace() || c == ')')
-                        .unwrap_or(tail.len());
-                    verify = Some(tail[..end].replace("&amp;", "&"));
+                sign_in_code = text
+                    .split(|c: char| !c.is_ascii_digit())
+                    .find(|part| part.len() == 6)
+                    .map(str::to_owned);
+                if sign_in_code.is_some() {
                     break;
                 }
             }
             std::thread::sleep(Duration::from_millis(200));
         }
-        let verify = verify.expect("sign-in link did not reach Mailpit");
-        let answer = get(&verify);
-        assert_eq!(answer.status, 303);
-        let landing = answer.header("location").expect("auth redirect").to_owned();
-        core.accept_link(&landing).unwrap();
+        let sign_in_code = sign_in_code.expect("six-digit sign-in code did not reach Mailpit");
+        core.verify_code(email, &sign_in_code).unwrap();
         let cleanup = crate::http::Client::new(Duration::from_secs(5))
             .send(crate::http::Request::new(
                 crate::http::Method::Delete,
@@ -3996,7 +3990,7 @@ mod tests {
     #[cfg(feature = "shelf")]
     #[test]
     #[ignore = "needs Library's disposable local Supabase stack; run tool evidence script"]
-    fn library_hosted_sign_in_link_against_local_supabase() {
+    fn library_hosted_sign_in_code_against_local_supabase() {
         let api = std::env::var("LIBRARY_AUTH_API_URL").expect("LIBRARY_AUTH_API_URL");
         let anon = std::env::var("LIBRARY_AUTH_ANON_KEY").expect("LIBRARY_AUTH_ANON_KEY");
         let mailpit = std::env::var("LIBRARY_AUTH_MAILPIT_URL").expect("LIBRARY_AUTH_MAILPIT_URL");
@@ -4014,7 +4008,7 @@ mod tests {
             &anon,
         )
         .unwrap();
-        library_accept_next_sign_in_link(&core, &api, &anon, &mailpit, &email);
+        library_accept_next_sign_in_code(&core, &api, &anon, &mailpit, &email);
         assert_eq!(
             core.signed_in_email().unwrap().as_deref(),
             Some(email.as_str())
@@ -4022,6 +4016,10 @@ mod tests {
         let device = core
             .library_register_device("Live validation laptop")
             .unwrap();
+        let registration = core.library_device_registration().unwrap().unwrap();
+        assert_eq!(registration.id, device);
+        assert_eq!(registration.label, "Live validation laptop");
+        assert!(registration.registered);
         assert_eq!(
             core.library_register_device("Live validation laptop")
                 .unwrap(),
@@ -4250,7 +4248,7 @@ mod tests {
             &anon,
         )
         .unwrap();
-        library_accept_next_sign_in_link(&core, &api, &anon, &mailpit, &email);
+        library_accept_next_sign_in_code(&core, &api, &anon, &mailpit, &email);
         let first_device = core
             .library_register_device("Live object upload laptop")
             .unwrap();

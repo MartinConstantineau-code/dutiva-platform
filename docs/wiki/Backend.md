@@ -76,6 +76,10 @@ pages, verifying landed sizes or committing deletion. Neither endpoint receives
 plaintext titles, file names, notes, search text, thumbnails, unwrapped
 library keys, recovery codes or pairing keys. Registration is
 inventory/enforcement, not the ADR-0028 invitation/check-code key transfer.
+The committed Auth template sends one bilingual copied sign-in code rather
+than a browser-only magic link, so the same activation path works in the web
+app and future native shells; the compiled client verifies that code through
+Supabase Auth before registration.
 
 Before `library-storage` signs a chunk PUT, `shelf_mark_chunk_sign` records
 database-side issuance evidence under the per-user lifecycle lock. The signed

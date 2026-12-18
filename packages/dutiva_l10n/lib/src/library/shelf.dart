@@ -75,6 +75,15 @@ abstract final class LibraryShelf {
     'On this device only, encrypted',
     'Sur cet appareil seulement, chiffré',
   ); // [FR self-authored]
+  // Dutiva-hosted encrypted sync (ADR-0028, decision 7).
+  static const keptSynced = Msg(
+    'With Dutiva sync, encrypted',
+    'Avec la synchronisation Dutiva, chiffré',
+  ); // [FR self-authored]
+  static const moveToSynced = Msg(
+    'Keep with Dutiva sync',
+    'Garder avec la synchronisation Dutiva',
+  ); // [FR self-authored]
   // The `own` place (ADR-0028, decision 14): the person's own server.
   static const keptOwn = Msg(
     'On your own server, encrypted',

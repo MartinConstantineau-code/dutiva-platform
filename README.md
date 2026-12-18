@@ -22,7 +22,7 @@ apps/invest-wear/            Dutiva Invest for Wear OS — Kotlin + Compose over
 apps/wellness/               Dutiva Wellness — Flutter (iOS, Android, Googlebook OS, Linux): its own account and vault
 apps/hr/                     Dutiva HR (ADR-0019, ADR-0020) — Flutter, phone first; served in the browser today
 apps/careers/                Dutiva Careers (ADR-0026): the candidate's app, on HR's project — Flutter, in the browser today
-apps/library/                Dutiva Library (ADR-0028): a private, encrypted vault for a person's own files — a local/testing build with no hosted project yet
+apps/library/                Dutiva Library (ADR-0028): a private, encrypted vault for a person's own files — local/testing by default, compile-time hosted sync capable, with no hosted project yet
 apps/ops/                    Dutiva Ops (ADR-0023) — Flutter; a testing build, backend source staged in backends/ops
 apps/press/                  Dutiva Press (ADR-0022) — Flutter; its backend lives in backends/press
 apps/sentinel/               Dutiva Sentinel (ADR-0024) — Flutter; a testing build, backend source staged in backends/sentinel

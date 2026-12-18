@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs Library's core sign-in link and hosted device-registration flow against
+# Runs Library's core sign-in code and hosted device-registration flow against
 # the disposable local Supabase stack. The anon key stays in the child process
 # environment and is never printed.
 set -euo pipefail
@@ -34,4 +34,4 @@ env \
   LIBRARY_AUTH_ANON_KEY="$anon_key" \
   LIBRARY_AUTH_MAILPIT_URL="$mailpit_url" \
   cargo test -q -p dutiva-core --no-default-features --features library \
-    library_hosted_sign_in_link_against_local_supabase -- --ignored --nocapture
+    library_hosted_sign_in_code_against_local_supabase -- --ignored --nocapture

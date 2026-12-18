@@ -16,9 +16,10 @@ use dutiva_core::LibraryCore as DutivaLibraryCore;
 pub use dutiva_core::agent::{AgentCap, AgentProposal, AgentRun, AgentSettings, AgentStep};
 
 pub use dutiva_core::shelf::{
-    LibraryDevice, LibraryHostedUpload, LibraryMetadataSync, ShelfBox, ShelfChapter,
-    ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport,
-    ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
+    LibraryDevice, LibraryDeviceRegistration, LibraryHostedUpload, LibraryMetadataSync, ShelfBox,
+    ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment, ShelfHit,
+    ShelfImport, ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream,
+    ShelfUsage,
 };
 pub use dutiva_core::shelf_own::{OwnSite, OwnSync};
 
@@ -123,6 +124,13 @@ pub struct _LibraryDevice {
     pub label: String,
     pub registered_at: String,
     pub revoked: bool,
+}
+
+#[frb(mirror(LibraryDeviceRegistration))]
+pub struct _LibraryDeviceRegistration {
+    pub id: String,
+    pub label: String,
+    pub registered: bool,
 }
 
 #[frb(mirror(LibraryMetadataSync))]
@@ -262,6 +270,13 @@ impl LibraryCore {
     /// Registers this device for Library's hosted ciphertext sync.
     pub fn library_register_device(&self, label: String) -> Result<String, Failure> {
         Ok(self.0.library_register_device(&label)?)
+    }
+
+    /// This vault's durable hosted device registration state. Works offline.
+    pub fn library_device_registration(
+        &self,
+    ) -> Result<Option<LibraryDeviceRegistration>, Failure> {
+        Ok(self.0.library_device_registration()?)
     }
 
     /// Reads hosted devices with their ciphertext labels opened locally.

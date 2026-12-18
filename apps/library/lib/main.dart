@@ -31,6 +31,11 @@ import 'workspace.dart';
 const _storeKeyName = 'dutiva.library.db_key.v1';
 const _libraryKeyName = 'dutiva.library.items_key.v1';
 
+/// Library's own Supabase project, from the build, never from source:
+/// `flutter run --dart-define=SUPABASE_URL=… --dart-define=SUPABASE_ANON_KEY=…`.
+const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const _anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+
 Future<void> main() async {
   GlideBinding.ensureInitialized();
   // Each page its own address under /app, and the page's text readable by
@@ -80,6 +85,7 @@ Future<void> main() async {
           : (bytes) => _writeDeviceKey(_libraryKeyName, bytes),
       prefs: prefs,
       web: kIsWeb,
+      hosted: _supabaseUrl.isNotEmpty && _anonKey.isNotEmpty,
     ),
   );
 }
@@ -101,22 +107,31 @@ Future<void> _initRust() async {
   }
 }
 
-/// Opens the shelf. No project yet (ADR-0028, decision 1): the core opens
-/// with no backend, every item on this device.
+/// Opens the shelf. Without a configured project the core opens with no
+/// backend, every item on this device; a configured build uses Library's own.
 Future<Workspace> _boot() async {
   await _initRust();
   final LibraryCore core;
   if (kIsWeb) {
     // The browser keeps the store snapshot and its keys its own way
     // (ADR-0008); the store key itself is only migration input now.
-    core = await openWebCore();
+    core = _supabaseUrl.isEmpty || _anonKey.isEmpty
+        ? await openWebCore()
+        : await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey);
   } else {
     final dir = await getApplicationSupportDirectory();
-    core = await LibraryCore.openLibrary(
-      dbPath: '${dir.path}/library.db',
-      key: await _legacyStoreKey(),
-      libraryKey: await _deviceKey(_libraryKeyName),
-    );
+    final dbPath = '${dir.path}/library.db';
+    final key = await _legacyStoreKey();
+    final libraryKey = await _deviceKey(_libraryKeyName);
+    core = _supabaseUrl.isEmpty || _anonKey.isEmpty
+        ? await LibraryCore.openLibrary(dbPath: dbPath, key: key, libraryKey: libraryKey)
+        : await LibraryCore.openHosted(
+            dbPath: dbPath,
+            key: key,
+            libraryKey: libraryKey,
+            url: _supabaseUrl,
+            anonKey: _anonKey,
+          );
   }
   final workspace = Workspace(
     BridgeCore(core),
@@ -127,6 +142,7 @@ Future<Workspace> _boot() async {
     saveLibraryKey: kIsWeb
         ? (bytes) => replaceWebVaultKey('library-items', bytes)
         : (bytes) => _writeDeviceKey(_libraryKeyName, bytes),
+    hostedOffered: _supabaseUrl.isNotEmpty && _anonKey.isNotEmpty,
   );
   await workspace.load();
   workspace.startRecompaction();

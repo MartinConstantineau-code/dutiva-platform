@@ -16,6 +16,7 @@ export 'package:dutiva_bridge/library.dart'
         AgentSettings,
         AgentStep,
         LibraryCore,
+        LibraryDeviceRegistration,
         LibraryMetadataSync,
         LibraryHostedUpload,
         Failure,
@@ -132,6 +133,15 @@ abstract interface class CorePort {
   Future<void> ownPut(String name, Uint8List bytes);
   Future<Uint8List> fetch(String id, int index);
   Future<OwnSync> ownSync();
+
+  // Dutiva-hosted sign-in and this device's exact registration state. The
+  // session lives in the encrypted vault; labels leave the device only as
+  // ciphertext.
+  Future<void> requestCode(String email);
+  Future<void> verifyCode(String email, String code);
+  Future<String?> signedInEmail();
+  Future<String> libraryRegisterDevice(String label);
+  Future<LibraryDeviceRegistration?> libraryDeviceRegistration();
 
   // Dutiva-hosted metadata/object transfer. The core prepares and certifies
   // every server step; the app only reads and writes the sealed chunk files
@@ -341,6 +351,22 @@ class BridgeCore implements CorePort {
 
   @override
   Future<OwnSync> ownSync() => _core.shelfOwnSync();
+
+  @override
+  Future<void> requestCode(String email) => _core.requestCode(email: email);
+
+  @override
+  Future<void> verifyCode(String email, String code) => _core.verifyCode(email: email, code: code);
+
+  @override
+  Future<String?> signedInEmail() => _core.signedInEmail();
+
+  @override
+  Future<String> libraryRegisterDevice(String label) => _core.libraryRegisterDevice(label: label);
+
+  @override
+  Future<LibraryDeviceRegistration?> libraryDeviceRegistration() =>
+      _core.libraryDeviceRegistration();
 
   @override
   Future<LibraryMetadataSync> librarySyncMetadata() => _core.librarySyncMetadata();

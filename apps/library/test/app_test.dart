@@ -5,10 +5,11 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
 import 'package:dutiva_library/app.dart';
 import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure;
-import 'package:dutiva_library/core_port.dart' show LibraryMetadataSync, LibraryHostedUpload;
+import 'package:dutiva_library/core_port.dart'
+    show Failure, FailureKind, LibraryMetadataSync, LibraryHostedUpload;
 import 'package:dutiva_library/device_state.dart';
 import 'package:dutiva_library/files.dart';
-import 'package:dutiva_library/ui.dart' show formatBytes, formatClock;
+import 'package:dutiva_library/ui.dart' show failureWords, formatBytes, formatClock;
 import 'package:dutiva_library/workspace.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +40,7 @@ Future<Pumped> pumpApp(
   bool canTransform = false,
   bool agentAsked = true,
   LibraryKeyWriter? saveLibraryKey,
+  bool hosted = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -56,6 +58,7 @@ Future<Pumped> pumpApp(
     out,
     kept: () async => kept,
     saveLibraryKey: saveLibraryKey ?? (_) async {},
+    hostedOffered: hosted,
   );
   await workspace.load();
   if (files.isNotEmpty) {
@@ -69,7 +72,7 @@ Future<Pumped> pumpApp(
     themeMode: theme,
     keyNoticeRead: keyRead,
   );
-  await tester.pumpWidget(LibraryApp(boot: Future.value(workspace), prefs: prefs));
+  await tester.pumpWidget(LibraryApp(boot: Future.value(workspace), prefs: prefs, hosted: hosted));
   await tester.pumpAndSettle();
   return Pumped(core, workspace, prefs, out, mem);
 }
@@ -101,6 +104,22 @@ List<int> text(String s) => utf8.encode(s);
 Future<void> back(WidgetTester tester) async {
   await tester.tap(find.byType(BackButton).last);
   await tester.pumpAndSettle();
+}
+
+Future<void> activateHostedThroughUi(
+  WidgetTester tester, {
+  String email = 'ada@maple.ca',
+  String code = '123456',
+  String label = 'Ada’s laptop',
+}) async {
+  await tester.tap(find.text(LibraryCommon.settings.en).last);
+  await tester.pumpAndSettle();
+  await tap(tester, 'hosted-sync');
+  await tester.enterText(find.byKey(const ValueKey('hosted-email')), email);
+  await tap(tester, 'send-hosted-code');
+  await tester.enterText(find.byKey(const ValueKey('hosted-code')), code);
+  await tester.enterText(find.byKey(const ValueKey('device-label')), label);
+  await tap(tester, 'activate-hosted');
 }
 
 void main() {
@@ -387,6 +406,166 @@ void main() {
     expect(p.files.files.keys, ['item-1-0.piece']);
   });
 
+  testWidgets('a hosted build offers Dutiva sync in settings', (tester) async {
+    await pumpApp(tester, hosted: true);
+    await tester.tap(find.text(LibraryCommon.settings.en).last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('hosted-sync')), findsOneWidget);
+  });
+
+  for (final size in [phone, laptop]) {
+    for (final french in [false, true]) {
+      for (final theme in [ThemeMode.light, ThemeMode.dark]) {
+        final name =
+            '${size == phone ? 'phone' : 'laptop'}, ${french ? 'FR' : 'EN'}, ${theme.name}';
+        testWidgets('the hosted sign-in screen opens: $name', (tester) async {
+          await pumpApp(tester, size: size, french: french, theme: theme, hosted: true);
+          await tester.tap(find.text(w(LibraryCommon.settings, french: french)).last);
+          await tester.pumpAndSettle();
+          await tap(tester, 'hosted-sync');
+          expect(find.text(w(LibraryCommon.hostedIntro, french: french)), findsOneWidget);
+          expect(find.text(w(LibraryCommon.hostedChoice, french: french)), findsOneWidget);
+          expect(find.text(w(LibraryCommon.sendCode, french: french)), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  }
+
+  testWidgets('hosted sign-in activates this device and starts encrypted sync', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    expect(find.byKey(const ValueKey('testing-notice')), findsNothing);
+
+    await activateHostedThroughUi(tester);
+
+    expect(find.byKey(const ValueKey('hosted-active')), findsOneWidget);
+    expect(p.workspace.hostedActive, isTrue);
+    expect(p.workspace.hostedEmail, 'ada@maple.ca');
+    expect(p.workspace.hostedRegistration?.label, 'Ada’s laptop');
+    expect(p.core.requestedCodes, ['ada@maple.ca']);
+    expect(p.core.registrationCalls, 1);
+    expect(p.core.deviceRegistered, isTrue);
+    final uploads = p.core.hostedCalls.indexOf('uploads');
+    final commit = p.core.hostedCalls.indexOf('commit');
+    final metadata = p.core.hostedCalls.indexOf('metadata');
+    expect(uploads, isNonNegative);
+    expect(commit, greaterThan(uploads));
+    expect(metadata, greaterThan(commit));
+
+    final before = p.core.hostedCalls.length;
+    await tap(tester, 'hosted-sync-now');
+    expect(p.core.hostedCalls.length, greaterThan(before));
+    expect(find.text(LibraryCommon.hostedSyncDone.en), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('hosted sign-in explains a bad email and a bad code', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    await tester.tap(find.text(LibraryCommon.settings.en).last);
+    await tester.pumpAndSettle();
+    await tap(tester, 'hosted-sync');
+
+    await tester.enterText(find.byKey(const ValueKey('hosted-email')), 'not-an-email');
+    await tap(tester, 'send-hosted-code');
+    expect(find.text(LibraryCommon.badEmail.en), findsOneWidget);
+    expect(p.core.requestedCodes, isEmpty);
+
+    await tester.enterText(find.byKey(const ValueKey('hosted-email')), 'ada@maple.ca');
+    await tap(tester, 'send-hosted-code');
+    await tester.enterText(find.byKey(const ValueKey('hosted-code')), '000000');
+    await tap(tester, 'activate-hosted');
+    expect(find.text(LibraryCommon.badSignInCode.en), findsOneWidget);
+    expect(p.workspace.hostedEmail, isNull);
+    expect(p.core.registrationCalls, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('manual hosted sync says when ciphertext is still waiting', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    await activateHostedThroughUi(tester);
+    p.core.hostedJobs = [
+      const LibraryHostedUpload(itemId: 'item-1', chunks: ['missing.chunk']),
+    ];
+
+    await tap(tester, 'hosted-sync-now');
+
+    expect(find.text(LibraryCommon.hostedSyncWaiting.en), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedSyncDone.en), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an interrupted hosted activation finishes the same device registration', (
+    tester,
+  ) async {
+    final p = await pumpApp(tester, hosted: true);
+    p.core.registrationFailures = 1;
+
+    await activateHostedThroughUi(tester);
+
+    expect(find.byKey(const ValueKey('hosted-pending')), findsOneWidget);
+    expect(find.text(LibraryCommon.offline.en), findsOneWidget);
+    expect(p.workspace.hostedActive, isFalse);
+    expect(p.core.registrationCalls, 1);
+
+    await tap(tester, 'finish-hosted');
+
+    expect(find.byKey(const ValueKey('hosted-active')), findsOneWidget);
+    expect(p.workspace.hostedActive, isTrue);
+    expect(p.core.registrationCalls, 2);
+    expect(p.core.deviceLabel, 'Ada’s laptop');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an activated device moves an item to Dutiva sync and back', (tester) async {
+    final p = await pumpApp(
+      tester,
+      hosted: true,
+      files: [('letter.txt', text('The notary confirmed the estate.'))],
+    );
+    await activateHostedThroughUi(tester);
+    await back(tester);
+    await tester.tap(find.text(LibraryCommon.library.en).last);
+    await tester.pumpAndSettle();
+
+    await tap(tester, 'item-item-1');
+    await tester.scrollUntilVisible(
+      find.text(LibraryShelf.keptDevice.en),
+      200,
+      scrollable: screenScrollable(),
+    );
+    await tap(tester, 'move-synced');
+    expect(find.text(LibraryShelf.keptSynced.en), findsOneWidget);
+    expect(p.workspace.items.single.place, 'synced');
+
+    await tap(tester, 'move-device');
+    expect(find.text(LibraryShelf.keptDevice.en), findsOneWidget);
+    expect(p.workspace.items.single.place, 'device');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a synced item can return to device while hosted setup is interrupted', (
+    tester,
+  ) async {
+    final p = await pumpApp(
+      tester,
+      hosted: true,
+      files: [('letter.txt', text('The notary confirmed the estate.'))],
+    );
+    await p.workspace.ownSave('https://minio.example.com', 'shelf', '', '', 'K', 's', false);
+    final item = p.workspace.items.single;
+    await p.workspace.setPlace(item, 'synced');
+    await tester.pumpAndSettle();
+
+    await tap(tester, 'item-item-1');
+
+    expect(find.byKey(const ValueKey('move-device')), findsOneWidget);
+    expect(find.byKey(const ValueKey('move-own')), findsOneWidget);
+    await tap(tester, 'move-device');
+    expect(find.text(LibraryShelf.keptDevice.en), findsOneWidget);
+    expect(p.workspace.items.single.place, 'device');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('settings show what the device holds, and change theme and language', (tester) async {
     final p = await pumpApp(tester, files: [('a.txt', text('hello'))]);
     await tester.tap(find.text(LibraryCommon.settings.en).last);
@@ -629,11 +808,12 @@ void main() {
     await files.put('a.chunk', bytes);
     final w = Workspace(core, files, FakeOut());
 
-    final (metadata, objects) = await w.hostedSync();
+    final pass = await w.hostedSync();
 
-    expect(metadata, const LibraryMetadataSync(pulled: 0, pushed: 0, conflicts: 0));
-    expect(objects, 1);
-    expect(core.hostedCalls, ['uploads', 'put:a.chunk', 'commit', 'metadata']);
+    expect(pass.metadata, const LibraryMetadataSync(pulled: 0, pushed: 0, conflicts: 0));
+    expect(pass.objects, 1);
+    expect(pass.complete, isTrue);
+    expect(core.hostedCalls, ['uploads', 'put:a.chunk', 'commit', 'metadata', 'uploads']);
   });
 
   test('hosted chunk download writes then confirms the bytes actually stored', () async {
@@ -855,6 +1035,14 @@ void main() {
       await press(tester, 'own-sync-now');
       await see(tester, LibraryRules.rejected['no_space']!.en);
     });
+  });
+
+  test('a different hosted account is refused without threatening this library', () {
+    final words = failureWords(
+      const Failure(kind: FailureKind.rejected, code: 'different_account'),
+    );
+    expect(words.en, contains('Nothing was erased or changed'));
+    expect(words.fr, contains('Rien n’a été effacé ni modifié'));
   });
 
   test('sizes and times read the person\'s way', () {
