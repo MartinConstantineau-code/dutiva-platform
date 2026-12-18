@@ -255,6 +255,8 @@ pub mod shelf_pack;
 #[cfg(feature = "shelf_own")]
 pub(crate) mod shelf_s3;
 #[cfg(feature = "shelf")]
+pub(crate) mod shelf_seal;
+#[cfg(feature = "shelf")]
 pub mod shelf_transform;
 #[cfg(feature = "sync")]
 pub mod snapshot;

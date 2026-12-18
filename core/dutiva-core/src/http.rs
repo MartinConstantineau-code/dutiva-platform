@@ -453,6 +453,7 @@ impl Client {
             agent: ureq::Agent::config_builder()
                 .timeout_global(Some(timeout))
                 .http_status_as_error(false)
+                .max_redirects(0)
                 .user_agent(concat!("dutiva-core/", env!("CARGO_PKG_VERSION")))
                 .build()
                 .into(),
@@ -463,11 +464,12 @@ impl Client {
         }
     }
 
-    /// Credential-bearing streaming and member-selected endpoints must not
+    /// Credential-bearing product and member-selected endpoints must not
     /// redirect credentials or private request content to another address.
-    /// Native ureq returns the original 3xx rather than following it. The
-    /// browser ordinary XHR follows redirects automatically and buffers the
-    /// body, so these requests use the isolated asynchronous Fetch worker.
+    /// Native ureq is configured to return the original 3xx rather than
+    /// following it. The browser ordinary XHR follows redirects automatically
+    /// and buffers the body, so these requests use the isolated asynchronous
+    /// Fetch worker.
     #[allow(dead_code)] // selected product builds can omit own providers
     pub(crate) fn new_own(timeout: Duration) -> Self {
         Self {
@@ -843,6 +845,46 @@ mod own_redirect_tests {
                 matches!(target.accept(), Err(e) if e.kind() == std::io::ErrorKind::WouldBlock)
             );
         }
+    }
+
+    #[test]
+    fn ordinary_requests_do_not_follow_redirects() {
+        let source = TcpListener::bind("127.0.0.1:0").unwrap();
+        let target = TcpListener::bind("127.0.0.1:0").unwrap();
+        let source_addr = source.local_addr().unwrap();
+        let target_addr = target.local_addr().unwrap();
+        target.set_nonblocking(true).unwrap();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = source.accept().unwrap();
+            stream
+                .set_read_timeout(Some(Duration::from_secs(2)))
+                .unwrap();
+            // Read the request before closing with the response. Closing a
+            // socket while request bytes remain unread can reset the
+            // connection instead, making this regression flaky for a reason
+            // unrelated to redirect handling.
+            let mut bytes = Vec::new();
+            let mut buf = [0u8; 1024];
+            while !bytes.windows(4).any(|w| w == b"\r\n\r\n") {
+                let n = stream.read(&mut buf).unwrap();
+                assert!(n > 0, "request ended before headers");
+                bytes.extend_from_slice(&buf[..n]);
+            }
+            write!(
+                stream,
+                "HTTP/1.1 303 Redirect\r\nLocation: http://{target_addr}/other\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            )
+            .unwrap();
+        });
+        let response = Client::new(Duration::from_secs(3))
+            .send(Request::new(
+                Method::Get,
+                format!("http://{source_addr}/original"),
+            ))
+            .unwrap();
+        server.join().unwrap();
+        assert_eq!(response.status, 303);
+        assert!(matches!(target.accept(), Err(e) if e.kind() == std::io::ErrorKind::WouldBlock));
     }
 
     #[test]

@@ -19338,6 +19338,60 @@ impl LibraryCore {
         Ok(Arc::new(Self(core)))
     }
 
+    /// Opens Dutiva Library against its Supabase project. Until a
+    /// founder-authorized project exists, callers use a disposable local
+    /// project's URL and anon key.
+    ///
+    /// # Errors
+    /// As [`LibraryCore::open`].
+    #[uniffi::constructor]
+    pub fn open_hosted(
+        db_path: String,
+        key: Vec<u8>,
+        library_key: Vec<u8>,
+        url: String,
+        anon_key: String,
+    ) -> Result<Arc<Self>> {
+        let key: [u8; 32] = key.try_into().map_err(|_| DutivaError::StoreLocked)?;
+        let library_key: [u8; 32] = library_key
+            .try_into()
+            .map_err(|_| DutivaError::StoreLocked)?;
+        let core = dutiva_core::LibraryCore::open_hosted(
+            Path::new(&db_path),
+            &key,
+            &library_key,
+            &url,
+            &anon_key,
+        )?;
+        Ok(Arc::new(Self(core)))
+    }
+
+    /// Starts a sign-in code for the member's email.
+    pub fn request_code(&self, email: String) -> Result<()> {
+        Ok(self.0.request_code(&email)?)
+    }
+
+    /// Verifies the emailed sign-in code.
+    pub fn verify_code(&self, email: String, code: String) -> Result<()> {
+        Ok(self.0.verify_code(&email, &code)?)
+    }
+
+    /// Accepts the emailed sign-in link's landing URL.
+    pub fn accept_link(&self, url: String) -> Result<()> {
+        Ok(self.0.accept_link(&url)?)
+    }
+
+    /// The signed-in email, if there is one. Works offline.
+    pub fn signed_in_email(&self) -> Result<Option<String>> {
+        Ok(self.0.signed_in_email()?)
+    }
+
+    /// Registers this device for Library's hosted ciphertext sync and
+    /// returns its stable opaque device id.
+    pub fn library_register_device(&self, label: String) -> Result<String> {
+        Ok(self.0.library_register_device(&label)?)
+    }
+
     /// The library key encoded as the person's recovery code.
     pub fn shelf_recovery_code(&self) -> Result<String> {
         Ok(self.0.shelf_recovery_code()?)

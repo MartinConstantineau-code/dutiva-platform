@@ -10,6 +10,9 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LibraryCore>>
 abstract class LibraryCore implements RustOpaqueInterface {
+  /// Accepts the emailed sign-in link's landing URL.
+  Future<void> acceptLink({required String url});
+
   /// Applies a pending proposal, as the person. `Rejected` (`not_found`,
   /// `not_pending`); a refusal from the product's rules comes back on
   /// the proposal (`failed`, with its code).
@@ -75,6 +78,26 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// Suggests that kind (an action) again.
   Future<AgentSettings> agentUnmute({required String action});
 
+  /// Registers this device for Library's hosted ciphertext sync.
+  Future<String> libraryRegisterDevice({required String label});
+
+  /// Opens Dutiva Library against its Supabase project. Until a
+  /// founder-authorized project exists, callers use a disposable local
+  /// project's URL and anon key.
+  static Future<LibraryCore> openHosted({
+    required String dbPath,
+    required List<int> key,
+    required List<int> libraryKey,
+    required String url,
+    required String anonKey,
+  }) => RustLibLibrary.instance.api.crateApiLibraryLibraryCoreOpenHosted(
+    dbPath: dbPath,
+    key: key,
+    libraryKey: libraryKey,
+    url: url,
+    anonKey: anonKey,
+  );
+
   /// Opens Dutiva Library with its store key and item key.
   static Future<LibraryCore> openLibrary({
     required String dbPath,
@@ -85,6 +108,9 @@ abstract class LibraryCore implements RustOpaqueInterface {
     key: key,
     libraryKey: libraryKey,
   );
+
+  /// Starts a sign-in code for the member's email.
+  Future<void> requestCode({required String email});
 
   /// Puts a vault's saved bytes back before it is opened (the browser).
   static Future<void> restoreVaultSnapshot({required String dbPath, required List<int> bytes}) =>
@@ -300,6 +326,9 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// What the library holds on this device.
   Future<ShelfUsage> shelfUsage();
 
+  /// The signed-in email, if there is one.
+  Future<String?> signedInEmail();
+
   /// How many changes the vault has taken since it opened; a new
   /// snapshot is worth keeping when this moves.
   Future<int> vaultChanges();
@@ -307,6 +336,9 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// The vault's bytes at rest, still encrypted, every change in them,
   /// for the browser to keep between visits (ADR-0008).
   Future<Uint8List> vaultSnapshot();
+
+  /// Verifies the emailed sign-in code.
+  Future<void> verifyCode({required String email, required String code});
 }
 
 class OwnSite {

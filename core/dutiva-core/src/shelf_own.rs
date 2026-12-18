@@ -39,9 +39,6 @@
 
 use std::sync::Arc;
 
-use chacha20poly1305::KeyInit;
-use chacha20poly1305::aead::{Aead, Payload};
-use chacha20poly1305::{Key, XChaCha20Poly1305, XNonce};
 use rusqlite::params;
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
@@ -1358,32 +1355,11 @@ fn record_opened(plain: &[u8]) -> Result<Vec<u8>> {
 /// XChaCha20-Poly1305 with `ad` bound — the same construction `shelf@2`
 /// uses, for the records `own` keeps.
 fn seal(key: &SecretKey, ad: &str, plain: &[u8]) -> Result<Vec<u8>> {
-    let mut nonce = [0u8; 24];
-    getrandom::fill(&mut nonce).map_err(|_| CoreError::Store("random".into()))?;
-    let ct = XChaCha20Poly1305::new(&Key::from(*key.expose()))
-        .encrypt(
-            &XNonce::from(nonce),
-            Payload {
-                msg: plain,
-                aad: ad.as_bytes(),
-            },
-        )
-        .map_err(|_| invalid("unreadable"))?;
-    Ok([nonce.as_slice(), &ct].concat())
+    crate::shelf_seal::seal(key, ad, plain).ok_or_else(|| CoreError::Store("random".into()))
 }
 
 fn open(key: &SecretKey, ad: &str, sealed: &[u8]) -> Result<Vec<u8>> {
-    let (nonce, ct) = sealed.split_at(24.min(sealed.len()));
-    let nonce: &[u8; 24] = nonce.try_into().map_err(|_| invalid("unreadable"))?;
-    XChaCha20Poly1305::new(&Key::from(*key.expose()))
-        .decrypt(
-            &XNonce::from(*nonce),
-            Payload {
-                msg: ct,
-                aad: ad.as_bytes(),
-            },
-        )
-        .map_err(|_| invalid("unreadable"))
+    crate::shelf_seal::open(key, ad, sealed).ok_or_else(|| invalid("unreadable"))
 }
 
 /// `updated_at` as the sortable, URL-safe stamp a key carries. Seconds

@@ -1501,6 +1501,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_investcore_withdraw_charter(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_accept_link(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_agent_approve(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_agent_ask(
@@ -1534,6 +1536,10 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_agent_undo(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_agent_unmute(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_request_code(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_adopt_recovery_code(
     ): Int
@@ -1632,6 +1638,10 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_update(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_usage(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_signed_in_email(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_verify_code(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_lipsyncline_add_part(
     ): Int
@@ -2899,6 +2909,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_librarycore_open(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_hosted(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_device(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_exact(
@@ -3627,6 +3639,10 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_constructor_librarycore_open(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`libraryKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
+    external fun uniffi_dutiva_uniffi_fn_constructor_librarycore_open_hosted(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`libraryKey`: RustBuffer.ByValue,`url`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_accept_link(`ptr`: Long,`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_agent_approve(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_agent_ask(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -3661,6 +3677,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_agent_unmute(`ptr`: Long,`action`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_register_device(`ptr`: Long,`label`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_request_code(`ptr`: Long,`email`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_adopt_recovery_code(`ptr`: Long,`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_book_chapters(`ptr`: Long,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -3759,6 +3779,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_shelf_usage(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_signed_in_email(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_verify_code(`ptr`: Long,`email`: RustBuffer.ByValue,`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_clone_lipsyncline(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_free_lipsyncline(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -6401,6 +6425,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_investcore_withdraw_charter() and 0xFFFF) != 60055) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_accept_link() and 0xFFFF) != 11157) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_agent_approve() and 0xFFFF) != 12190) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -6450,6 +6477,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_agent_unmute() and 0xFFFF) != 20562) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device() and 0xFFFF) != 58430) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_request_code() and 0xFFFF) != 27917) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_adopt_recovery_code() and 0xFFFF) != 3605) {
@@ -6597,6 +6630,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_usage() and 0xFFFF) != 57585) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_signed_in_email() and 0xFFFF) != 39624) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_verify_code() and 0xFFFF) != 4126) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_lipsyncline_add_part() and 0xFFFF) != 2669) {
@@ -8496,6 +8535,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_librarycore_open() and 0xFFFF) != 38799) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_hosted() and 0xFFFF) != 61638) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_device() and 0xFFFF) != 22297) {
@@ -18679,6 +18721,11 @@ public object FfiConverterTypeInvestCore: FfiConverter<InvestCore, Long> {
 public interface LibraryCoreInterface {
     
     /**
+     * Accepts the emailed sign-in link's landing URL.
+     */
+    fun `acceptLink`(`url`: kotlin.String)
+    
+    /**
      * Applies a pending proposal, as the person. `rejected` (`not_found`,
      * `not_pending`); a refusal from the product's rules comes back on
      * the proposal (`failed`, with its code).
@@ -18776,6 +18823,17 @@ public interface LibraryCoreInterface {
      * Suggests that kind (an action) again.
      */
     fun `agentUnmute`(`action`: kotlin.String): AgentSettings
+    
+    /**
+     * Registers this device for Library's hosted ciphertext sync and
+     * returns its stable opaque device id.
+     */
+    fun `libraryRegisterDevice`(`label`: kotlin.String): kotlin.String
+    
+    /**
+     * Starts a sign-in code for the member's email.
+     */
+    fun `requestCode`(`email`: kotlin.String)
     
     /**
      * Adopts a recovery code's key in this empty vault.
@@ -19045,6 +19103,16 @@ public interface LibraryCoreInterface {
      */
     fun `shelfUsage`(): ShelfUsage
     
+    /**
+     * The signed-in email, if there is one. Works offline.
+     */
+    fun `signedInEmail`(): kotlin.String?
+    
+    /**
+     * Verifies the emailed sign-in code.
+     */
+    fun `verifyCode`(`email`: kotlin.String, `code`: kotlin.String)
+    
     companion object
 }
 
@@ -19152,6 +19220,23 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
             UniffiLib.uniffi_dutiva_uniffi_fn_clone_librarycore(handle, status)
         }
     }
+
+    
+    /**
+     * Accepts the emailed sign-in link's landing URL.
+     */
+    @Throws(DutivaException::class)override fun `acceptLink`(`url`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_accept_link(
+        it,
+        
+        FfiConverterString.lower(`url`),_status)
+}
+    }
+    
+    
 
     
     /**
@@ -19469,6 +19554,42 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Registers this device for Library's hosted ciphertext sync and
+     * returns its stable opaque device id.
+     */
+    @Throws(DutivaException::class)override fun `libraryRegisterDevice`(`label`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_register_device(
+        it,
+        
+        FfiConverterString.lower(`label`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Starts a sign-in code for the member's email.
+     */
+    @Throws(DutivaException::class)override fun `requestCode`(`email`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_request_code(
+        it,
+        
+        FfiConverterString.lower(`email`),_status)
+}
+    }
+    
     
 
     
@@ -20376,6 +20497,41 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
     
 
     
+    /**
+     * The signed-in email, if there is one. Works offline.
+     */
+    @Throws(DutivaException::class)override fun `signedInEmail`(): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_signed_in_email(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Verifies the emailed sign-in code.
+     */
+    @Throws(DutivaException::class)override fun `verifyCode`(`email`: kotlin.String, `code`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_verify_code(
+        it,
+        
+        FfiConverterString.lower(`email`),
+        FfiConverterString.lower(`code`),_status)
+}
+    }
+    
+    
+
+    
 
     
 
@@ -20401,6 +20557,31 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
         FfiConverterString.lower(`dbPath`),
         FfiConverterByteArray.lower(`key`),
         FfiConverterByteArray.lower(`libraryKey`),_status)
+}
+    )
+    }
+    
+
+        
+    /**
+     * Opens Dutiva Library against its Supabase project. Until a
+     * founder-authorized project exists, callers use a disposable local
+     * project's URL and anon key.
+     *
+     * # Errors
+     * As [`LibraryCore::open`].
+     */
+    @Throws(DutivaException::class) fun `openHosted`(`dbPath`: kotlin.String, `key`: kotlin.ByteArray, `libraryKey`: kotlin.ByteArray, `url`: kotlin.String, `anonKey`: kotlin.String): LibraryCore {
+            return FfiConverterTypeLibraryCore.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_constructor_librarycore_open_hosted(
+    
+        
+        FfiConverterString.lower(`dbPath`),
+        FfiConverterByteArray.lower(`key`),
+        FfiConverterByteArray.lower(`libraryKey`),
+        FfiConverterString.lower(`url`),
+        FfiConverterString.lower(`anonKey`),_status)
 }
     )
     }

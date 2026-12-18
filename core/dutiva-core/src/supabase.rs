@@ -123,14 +123,22 @@ impl Supabase {
         Self::for_domain(base_url, anon_key, "careers")
     }
 
+    /// Dutiva Library's project (ADR-0028): its own account and ciphertext
+    /// sync, never another product's tables or key material.
+    #[must_use]
+    pub fn library(base_url: &str, anon_key: &str) -> Self {
+        Self::for_domain(base_url, anon_key, "library")
+    }
+
     /// Whether a new email may make an account by asking for a code.
     /// Wellness is open (ADR-0011: anyone signs up; its cloud AI stays
-    /// invite-only, decided by its server), and so is HR (self-serve: an
-    /// organization signs itself up, AGENTS.md); Invest stays invite-only.
+    /// invite-only, decided by its server), HR and the organizational
+    /// products are self-serve, and Library's free encrypted tier is
+    /// self-serve; Invest stays invite-only.
     fn open_signup(&self) -> bool {
         matches!(
             self.domain,
-            "wellness" | "hr" | "press" | "ops" | "sentinel" | "careers"
+            "wellness" | "hr" | "press" | "ops" | "sentinel" | "careers" | "library"
         )
     }
 
@@ -200,7 +208,8 @@ impl Supabase {
         feature = "ops_workspace",
         feature = "sentinel_workspace",
         feature = "hr_workspace",
-        feature = "careers_core"
+        feature = "careers_core",
+        feature = "shelf"
     ))]
     fn write(
         &self,
@@ -495,6 +504,7 @@ impl Remote for Supabase {
             "invest" => "/auth/v1/otp?redirect_to=https%3A%2F%2Finvest.dutiva.ca%2Fapp",
             "careers" => "/auth/v1/otp?redirect_to=https%3A%2F%2Fcareers.dutiva.ca%2Fapp",
             "sentinel" => "/auth/v1/otp?redirect_to=https%3A%2F%2Fsentinel.dutiva.ca%2Fapp",
+            "library" => "/auth/v1/otp?redirect_to=https%3A%2F%2Flibrary.dutiva.ca%2Fapp",
             _ => "/auth/v1/otp",
         };
         let mut body = json!({ "email": email, "create_user": self.open_signup() });
@@ -554,6 +564,43 @@ impl Remote for Supabase {
             200..=299 => Self::session_from(&body),
             400..=499 => Err(CoreError::SignedOut),
             s => Err(CoreError::Server(format!("http_{s}"))),
+        }
+    }
+
+    #[cfg(feature = "shelf")]
+    fn library_register_device(
+        &self,
+        access_token: &str,
+        user_id: &str,
+        device_id: &str,
+        label_ciphertext_base64: &str,
+    ) -> Result<()> {
+        // The account row is self-serve and fixed at its default allowance.
+        // `ignore-duplicates` makes an uncertain first provisioning retry
+        // exact without letting the client rewrite entitlements.
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/shelf_accounts",
+            access_token,
+            &json!({ "user_id": user_id }),
+            Some("resolution=ignore-duplicates,return=minimal"),
+        )?;
+        write_status_any(status, &body)?;
+
+        let (status, answer) = self.post(
+            "/functions/v1/library-sync",
+            Some(access_token),
+            &json!({
+                "action": "register_device",
+                "deviceId": device_id,
+                "labelCiphertext": label_ciphertext_base64,
+            }),
+        )?;
+        let answer = function_status(status, answer)?;
+        if answer["ok"] == true && answer["registered"] == true {
+            Ok(())
+        } else {
+            Err(CoreError::Server("bad_response".into()))
         }
     }
 
@@ -2744,7 +2791,8 @@ impl Remote for Supabase {
     feature = "press_workspace",
     feature = "ops_workspace",
     feature = "sentinel_workspace",
-    feature = "careers_core"
+    feature = "careers_core",
+    feature = "shelf"
 ))]
 fn function_status(status: u16, answer: Value) -> Result<Value> {
     match status {
@@ -2782,7 +2830,8 @@ fn function_status(status: u16, answer: Value) -> Result<Value> {
     feature = "press_workspace",
     feature = "ops_workspace",
     feature = "sentinel_workspace",
-    feature = "careers_core"
+    feature = "careers_core",
+    feature = "shelf"
 ))]
 fn function_code(value: &Value) -> Option<String> {
     let is_code = |c: &&str| {
@@ -2831,7 +2880,8 @@ fn write_status(status: u16, body: &Value) -> Result<()> {
     feature = "press_workspace",
     feature = "ops_workspace",
     feature = "sentinel_workspace",
-    feature = "careers_core"
+    feature = "careers_core",
+    feature = "shelf"
 ))]
 fn write_status_any(status: u16, body: &Value) -> Result<()> {
     match status {
@@ -2870,7 +2920,8 @@ mod tests {
         feature = "memory",
         feature = "sentinel_workspace",
         feature = "trades",
-        feature = "voice"
+        feature = "voice",
+        feature = "shelf"
     ))]
     fn serve_raw_once(
         status: u16,
@@ -2924,13 +2975,32 @@ mod tests {
         feature = "memory",
         feature = "sentinel_workspace",
         feature = "trades",
-        feature = "voice"
+        feature = "voice",
+        feature = "shelf"
     ))]
     fn serve_once(
         status: u16,
         response: &Value,
     ) -> (String, std::sync::mpsc::Receiver<(String, Value)>) {
         serve_raw_once(status, response.to_string(), "application/json")
+    }
+
+    #[cfg(feature = "shelf")]
+    #[test]
+    fn a_library_sign_in_email_lands_in_the_library_app_with_open_signup() {
+        let (url, rx) = serve_once(200, &json!({}));
+        let remote = Supabase::library(&url, "anon");
+        assert!(remote.open_signup());
+        assert_eq!(remote.domain(), "library");
+        crate::remote::Remote::request_code(&remote, "ada@maple.ca").unwrap();
+        let (request, body) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert!(
+            request.starts_with(
+                "POST /auth/v1/otp?redirect_to=https%3A%2F%2Flibrary.dutiva.ca%2Fapp HTTP/1.1"
+            ),
+            "{request}"
+        );
+        assert_eq!(body["create_user"], Value::Bool(true));
     }
 
     #[cfg(feature = "sentinel_workspace")]
@@ -3406,6 +3476,87 @@ mod tests {
         assert!(Supabase::wellness("https://x", "k").open_signup());
         assert!(!Supabase::new("https://x", "k").open_signup());
         assert_eq!(Supabase::wellness("https://x", "k").domain(), "wellness");
+    }
+
+    #[cfg(feature = "shelf")]
+    #[test]
+    #[ignore = "needs Library's disposable local Supabase stack; run tool evidence script"]
+    fn library_hosted_sign_in_link_against_local_supabase() {
+        fn get(url: &str) -> crate::http::Response {
+            crate::http::Client::new(Duration::from_secs(5))
+                .send(crate::http::Request::new(crate::http::Method::Get, url))
+                .unwrap()
+        }
+
+        let api = std::env::var("LIBRARY_AUTH_API_URL").expect("LIBRARY_AUTH_API_URL");
+        let anon = std::env::var("LIBRARY_AUTH_ANON_KEY").expect("LIBRARY_AUTH_ANON_KEY");
+        let mailpit = std::env::var("LIBRARY_AUTH_MAILPIT_URL").expect("LIBRARY_AUTH_MAILPIT_URL");
+        let email = format!("library-auth-{}@example.ca", uuid::Uuid::new_v4().simple());
+        let db = std::env::temp_dir().join(format!(
+            "dutiva-library-auth-{}.db",
+            uuid::Uuid::new_v4().simple()
+        ));
+        let db_path = db.to_string_lossy().into_owned();
+        let core = crate::shelf::LibraryCore::open_hosted(
+            std::path::Path::new(&db_path),
+            &[1; 32],
+            &[9; 32],
+            &api,
+            &anon,
+        )
+        .unwrap();
+        crate::remote::Remote::request_code(&Supabase::library(&api, &anon), &email).unwrap();
+
+        let mut verify = None;
+        for _ in 0..30 {
+            let list: Value = get(&format!("{mailpit}/api/v1/messages"))
+                .read_json()
+                .unwrap();
+            if let Some(row) = list["messages"].as_array().and_then(|messages| {
+                messages.iter().find(|row| {
+                    row["To"].as_array().is_some_and(|to| {
+                        to.iter()
+                            .any(|one| one["Address"].as_str() == Some(email.as_str()))
+                    })
+                })
+            }) {
+                let id = row["ID"].as_str().unwrap();
+                let detail: Value = get(&format!("{mailpit}/api/v1/message/{id}"))
+                    .read_json()
+                    .unwrap();
+                let text = detail["Text"].as_str().unwrap_or_default();
+                if let Some(start) = text.find(&format!("{api}/auth/v1/verify?")) {
+                    let tail = &text[start..];
+                    let end = tail
+                        .find(|c: char| c.is_whitespace() || c == ')')
+                        .unwrap_or(tail.len());
+                    verify = Some(tail[..end].replace("&amp;", "&"));
+                    break;
+                }
+            }
+            std::thread::sleep(Duration::from_millis(200));
+        }
+        let verify = verify.expect("sign-in link did not reach Mailpit");
+        let answer = get(&verify);
+        assert_eq!(answer.status, 303);
+        let landing = answer.header("location").expect("auth redirect").to_owned();
+        core.accept_link(&landing).unwrap();
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some(email.as_str())
+        );
+        let device = core
+            .library_register_device("Live validation laptop")
+            .unwrap();
+        assert_eq!(
+            core.library_register_device("Live validation laptop")
+                .unwrap(),
+            device
+        );
+        drop(core);
+        let _ = std::fs::remove_file(&db);
+        let _ = std::fs::remove_file(format!("{db_path}-wal"));
+        let _ = std::fs::remove_file(format!("{db_path}-shm"));
     }
 
     #[test]

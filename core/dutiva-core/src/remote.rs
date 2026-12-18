@@ -79,6 +79,26 @@ pub trait Remote: Send + Sync {
     /// See the trait's error contract.
     fn refresh(&self, refresh_token: &str) -> Result<Session>;
 
+    /// Registers Library's stable device id under ciphertext the client
+    /// durably generated before the first send. Replaying the same pair is
+    /// exact; the pair is opaque here and the server never sees its label.
+    /// Implementations also make the member's self-serve account row before
+    /// the device write, with duplicate provisioning treated as already done.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_register_device(
+        &self,
+        access_token: &str,
+        user_id: &str,
+        device_id: &str,
+        label_ciphertext_base64: &str,
+    ) -> Result<()> {
+        let _ = (access_token, user_id, device_id, label_ciphertext_base64);
+        Err(crate::CoreError::Offline)
+    }
+
     /// Posts one queued cash entry. The server applies each `op_id` once,
     /// so sending the same op again is safe.
     ///

@@ -197,6 +197,52 @@ impl LibraryCore {
             .map(Self)
             .map_err(Into::into)
     }
+    /// Opens Dutiva Library against its Supabase project. Until a
+    /// founder-authorized project exists, callers use a disposable local
+    /// project's URL and anon key.
+    pub fn open_hosted(
+        db_path: String,
+        key: Vec<u8>,
+        library_key: Vec<u8>,
+        url: String,
+        anon_key: String,
+    ) -> Result<Self, Failure> {
+        let key: [u8; 32] = key
+            .try_into()
+            .map_err(|_| Failure::of(crate::api::core::FailureKind::StoreLocked))?;
+        let library_key: [u8; 32] = library_key
+            .try_into()
+            .map_err(|_| Failure::of(crate::api::core::FailureKind::StoreLocked))?;
+        DutivaLibraryCore::open_hosted(Path::new(&db_path), &key, &library_key, &url, &anon_key)
+            .map(Self)
+            .map_err(Into::into)
+    }
+
+    /// Starts a sign-in code for the member's email.
+    pub fn request_code(&self, email: String) -> Result<(), Failure> {
+        Ok(self.0.request_code(&email)?)
+    }
+
+    /// Verifies the emailed sign-in code.
+    pub fn verify_code(&self, email: String, code: String) -> Result<(), Failure> {
+        Ok(self.0.verify_code(&email, &code)?)
+    }
+
+    /// Accepts the emailed sign-in link's landing URL.
+    pub fn accept_link(&self, url: String) -> Result<(), Failure> {
+        Ok(self.0.accept_link(&url)?)
+    }
+
+    /// The signed-in email, if there is one.
+    pub fn signed_in_email(&self) -> Result<Option<String>, Failure> {
+        Ok(self.0.signed_in_email()?)
+    }
+
+    /// Registers this device for Library's hosted ciphertext sync.
+    pub fn library_register_device(&self, label: String) -> Result<String, Failure> {
+        Ok(self.0.library_register_device(&label)?)
+    }
+
     /// The library key encoded as the person's recovery code.
     pub fn shelf_recovery_code(&self) -> Result<String, Failure> {
         Ok(self.0.shelf_recovery_code()?)

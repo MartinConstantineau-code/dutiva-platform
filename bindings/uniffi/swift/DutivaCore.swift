@@ -8138,6 +8138,11 @@ public func FfiConverterTypeInvestCore_lower(_ value: InvestCore) -> UInt64 {
 public protocol LibraryCoreProtocol: AnyObject, Sendable {
     
     /**
+     * Accepts the emailed sign-in link's landing URL.
+     */
+    func acceptLink(url: String) throws 
+    
+    /**
      * Applies a pending proposal, as the person. `rejected` (`not_found`,
      * `not_pending`); a refusal from the product's rules comes back on
      * the proposal (`failed`, with its code).
@@ -8235,6 +8240,17 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
      * Suggests that kind (an action) again.
      */
     func agentUnmute(action: String) throws  -> AgentSettings
+    
+    /**
+     * Registers this device for Library's hosted ciphertext sync and
+     * returns its stable opaque device id.
+     */
+    func libraryRegisterDevice(label: String) throws  -> String
+    
+    /**
+     * Starts a sign-in code for the member's email.
+     */
+    func requestCode(email: String) throws 
     
     /**
      * Adopts a recovery code's key in this empty vault.
@@ -8504,6 +8520,16 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
      */
     func shelfUsage() throws  -> ShelfUsage
     
+    /**
+     * The signed-in email, if there is one. Works offline.
+     */
+    func signedInEmail() throws  -> String?
+    
+    /**
+     * Verifies the emailed sign-in code.
+     */
+    func verifyCode(email: String, code: String) throws 
+    
 }
 /**
  * Library's product core (ADR-0031). Thread-safe; hold one for the app's
@@ -8580,7 +8606,40 @@ public static func `open`(dbPath: String, key: Data, libraryKey: Data)throws  ->
 })
 }
     
+    /**
+     * Opens Dutiva Library against its Supabase project. Until a
+     * founder-authorized project exists, callers use a disposable local
+     * project's URL and anon key.
+     *
+     * # Errors
+     * As [`LibraryCore::open`].
+     */
+public static func openHosted(dbPath: String, key: Data, libraryKey: Data, url: String, anonKey: String)throws  -> LibraryCore  {
+    return try  FfiConverterTypeLibraryCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_constructor_librarycore_open_hosted(
+        FfiConverterString.lower(dbPath),
+        FfiConverterData.lower(key),
+        FfiConverterData.lower(libraryKey),
+        FfiConverterString.lower(url),
+        FfiConverterString.lower(anonKey),uniffiCallStatus
+    )
+})
+}
+    
 
+    
+    /**
+     * Accepts the emailed sign-in link's landing URL.
+     */
+open func acceptLink(url: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_accept_link(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),uniffiCallStatus
+    )
+}
+}
     
     /**
      * Applies a pending proposal, as the person. `rejected` (`not_found`,
@@ -8813,6 +8872,32 @@ open func agentUnmute(action: String)throws  -> AgentSettings  {
         FfiConverterString.lower(action),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Registers this device for Library's hosted ciphertext sync and
+     * returns its stable opaque device id.
+     */
+open func libraryRegisterDevice(label: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_register_device(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(label),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Starts a sign-in code for the member's email.
+     */
+open func requestCode(email: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_request_code(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(email),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -9474,6 +9559,31 @@ open func shelfUsage()throws  -> ShelfUsage  {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * The signed-in email, if there is one. Works offline.
+     */
+open func signedInEmail()throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_signed_in_email(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Verifies the emailed sign-in code.
+     */
+open func verifyCode(email: String, code: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_verify_code(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(email),
+        FfiConverterString.lower(code),uniffiCallStatus
+    )
+}
 }
     
 
@@ -80520,6 +80630,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_investcore_withdraw_charter() != 60055) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_accept_link() != 11157) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_agent_approve() != 12190) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -80569,6 +80682,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_agent_unmute() != 20562) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device() != 58430) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_request_code() != 27917) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_adopt_recovery_code() != 3605) {
@@ -80716,6 +80835,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_shelf_usage() != 57585) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_signed_in_email() != 39624) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_verify_code() != 4126) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_lipsyncline_add_part() != 2669) {
@@ -82615,6 +82740,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_librarycore_open() != 38799) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_constructor_librarycore_open_hosted() != 61638) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_device() != 22297) {

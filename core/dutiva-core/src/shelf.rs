@@ -685,6 +685,14 @@ const KEY_CHECK_PENDING: &str = "shelf_key_check_pending";
 /// The meta row that says the person agreed to keep PNGs as pixels.
 const PNG_PIXELS: &str = "shelf_png_pixels";
 
+/// Hosted registration's durable exact-retry state. The ciphertext is made
+/// once before the first network call: a random nonce regenerated on retry
+/// would look like a different device to the server.
+const HOSTED_DEVICE_ID: &str = "library_hosted_device_id";
+const HOSTED_DEVICE_LABEL: &str = "library_hosted_device_label";
+const HOSTED_DEVICE_CIPHER: &str = "library_hosted_device_cipher";
+const MAX_DEVICE_LABEL: usize = 80;
+
 fn parse_id(id: &str) -> Result<Uuid> {
     Uuid::parse_str(id).map_err(|_| invalid("not_found"))
 }
@@ -703,6 +711,31 @@ pub(crate) fn unhex(s: &str) -> Option<Vec<u8>> {
         .step_by(2)
         .map(|i| s.get(i..i + 2).and_then(|h| u8::from_str_radix(h, 16).ok()))
         .collect()
+}
+
+/// Standard base64, padded, for Library's hosted ciphertext transport.
+fn base64(bytes: &[u8]) -> String {
+    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let a = u32::from(chunk[0]);
+        let b = u32::from(*chunk.get(1).unwrap_or(&0));
+        let c = u32::from(*chunk.get(2).unwrap_or(&0));
+        let bits = (a << 16) | (b << 8) | c;
+        out.push(ALPHABET[(bits >> 18) as usize & 63] as char);
+        out.push(ALPHABET[(bits >> 12) as usize & 63] as char);
+        out.push(if chunk.len() > 1 {
+            ALPHABET[(bits >> 6) as usize & 63] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            ALPHABET[bits as usize & 63] as char
+        } else {
+            '='
+        });
+    }
+    out
 }
 
 fn chars(s: &str) -> usize {
@@ -906,6 +939,15 @@ impl LibraryCore {
     /// As [`Core::open`]; `InvalidShelf("wrong_key")` when the library key
     /// is not the one this library's items were sealed under.
     pub fn open(db_path: &std::path::Path, key: &[u8; 32], library_key: &[u8; 32]) -> Result<Self> {
+        let (store, library_key) = Self::open_store(db_path, key, library_key)?;
+        Self::with_store(store, library_key.expose())
+    }
+
+    fn open_store(
+        db_path: &std::path::Path,
+        key: &[u8; 32],
+        library_key: &[u8; 32],
+    ) -> Result<(crate::store::Store, SecretKey)> {
         let library_key = SecretKey::from_bytes(*library_key);
         let derived = crate::shelf_key::store_key(&library_key);
         let store = match crate::store::Store::open(db_path, &derived) {
@@ -925,7 +967,7 @@ impl LibraryCore {
             }
             Err(e) => return Err(e),
         };
-        Self::with_store(store, library_key.expose())
+        Ok((store, library_key))
     }
 
     fn probe_matches(key: &SecretKey, check: &str) -> bool {
@@ -980,12 +1022,96 @@ impl LibraryCore {
     }
 
     pub(crate) fn with_store(store: crate::store::Store, library_key: &[u8; 32]) -> Result<Self> {
+        Self::with_store_remote(
+            store,
+            library_key,
+            Box::new(crate::offline::Offline("library")),
+        )
+    }
+
+    pub(crate) fn with_store_remote(
+        store: crate::store::Store,
+        library_key: &[u8; 32],
+        remote: Box<dyn crate::remote::Remote>,
+    ) -> Result<Self> {
         let key = SecretKey::from_bytes(*library_key);
         Self::validate_library_key(&store, &key)?;
-        let core = Core::with_store(store, Box::new(crate::offline::Offline("library")));
+        let core = Core::with_store(store, remote);
         *lock(&core.shelf.pack) = Some(Keys::derive(&key));
         *lock(&core.shelf.key) = Some(key);
         Ok(Self { core })
+    }
+
+    /// Opens Dutiva Library against its Supabase project. The project holds
+    /// ciphertext sync state only; the unwrapped library key never leaves
+    /// this device. Until a founder-authorized project exists, callers pass
+    /// a disposable local project's URL and anon key.
+    ///
+    /// # Errors
+    /// As [`LibraryCore::open`].
+    pub fn open_hosted(
+        db_path: &std::path::Path,
+        key: &[u8; 32],
+        library_key: &[u8; 32],
+        url: &str,
+        anon_key: &str,
+    ) -> Result<Self> {
+        let (store, library_key) = Self::open_store(db_path, key, library_key)?;
+        Self::with_store_remote(
+            store,
+            library_key.expose(),
+            Box::new(crate::supabase::Supabase::library(url, anon_key)),
+        )
+    }
+
+    /// Starts a sign-in code for the member's email. Library sign-up is
+    /// self-serve; storage quota and ciphertext sync remain server-enforced.
+    ///
+    /// # Errors
+    /// `Offline` or `Rejected` as the auth server answers.
+    pub fn request_code(&self, email: &str) -> Result<()> {
+        self.core.request_code(email)
+    }
+
+    /// Verifies the emailed sign-in code and keeps its session in this
+    /// product's encrypted vault.
+    ///
+    /// # Errors
+    /// `Rejected` for a wrong or expired code; a store or network failure.
+    pub fn verify_code(&self, email: &str, code: &str) -> Result<()> {
+        self.core.verify_code(email, code)
+    }
+
+    /// Accepts the emailed sign-in link's landing URL.
+    ///
+    /// # Errors
+    /// `Rejected` when the URL carries no usable session or the server
+    /// refuses it.
+    pub fn accept_link(&self, url: &str) -> Result<()> {
+        self.core.accept_link(url)
+    }
+
+    /// The signed-in email, if there is one. Works offline.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn signed_in_email(&self) -> Result<Option<String>> {
+        self.core.signed_in_email()
+    }
+
+    /// Registers this device for Library's hosted ciphertext sync and
+    /// returns its stable opaque device id. `label` is encrypted under the
+    /// library key before it leaves the device; the first ciphertext is
+    /// kept in the encrypted vault so an uncertain network retry is exact.
+    ///
+    /// # Errors
+    /// `bad_label` for an empty label, `too_long` past 80 characters,
+    /// `device_conflict` when a different label is offered for this vault's
+    /// registered device, `SignedOut` when sign-in is needed, `Offline` for
+    /// an uncertain network effect, `Rejected` for the server's stable
+    /// refusal, or a store/server failure.
+    pub fn library_register_device(&self, label: &str) -> Result<String> {
+        self.borrow().library_register_device(label)
     }
 
     pub(crate) fn borrow(&self) -> LibraryCoreRef<'_> {
@@ -1731,6 +1857,74 @@ impl LibraryCoreRef<'_> {
         lock(&self.shelf_state().key)
             .clone()
             .ok_or_else(|| invalid("not_library"))
+    }
+
+    /// Registers this vault's stable hosted device id. The encrypted label
+    /// is generated before the first network call and reused byte-for-byte
+    /// on retry; the server sees only its ciphertext.
+    pub(crate) fn library_register_device(&self, label: &str) -> Result<String> {
+        self.shelf_product()?;
+        let label = label.trim();
+        if label.is_empty() {
+            return Err(invalid("bad_label"));
+        }
+        if chars(label) > MAX_DEVICE_LABEL {
+            return Err(invalid("too_long"));
+        }
+
+        let (device_id, ciphertext) = {
+            let db = self.db();
+            let existing_id = db.meta_get(HOSTED_DEVICE_ID)?;
+            let existing_label = db.meta_get(HOSTED_DEVICE_LABEL)?;
+            let existing_cipher = db.meta_get(HOSTED_DEVICE_CIPHER)?;
+            if let (Some(id), Some(saved_label), Some(cipher)) =
+                (existing_id, existing_label, existing_cipher)
+            {
+                Uuid::parse_str(&id).map_err(|_| invalid("unreadable"))?;
+                if saved_label != label {
+                    return Err(invalid("device_conflict"));
+                }
+                (id, cipher)
+            } else {
+                // A partial pair cannot represent a sent registration: the
+                // complete ciphertext is always written before networking.
+                let id = Uuid::new_v4().hyphenated().to_string();
+                let key = self.library_key()?;
+                let ad = format!("dutiva library hosted device v1:{id}");
+                let plain = serde_json::to_vec(&serde_json::json!({
+                    "v": 1,
+                    "label": label,
+                }))?;
+                let sealed = crate::shelf_seal::seal(&key, &ad, &plain)
+                    .ok_or_else(|| CoreError::Store("random".into()))?;
+                let cipher = base64(&sealed);
+                db.meta_set(HOSTED_DEVICE_ID, Some(&id))?;
+                db.meta_set(HOSTED_DEVICE_LABEL, Some(label))?;
+                db.meta_set(HOSTED_DEVICE_CIPHER, Some(&cipher))?;
+                (id, cipher)
+            }
+        };
+
+        let mut session = self.core.fresh_session()?;
+        match self.core.remote.library_register_device(
+            &session.access_token,
+            &session.user_id,
+            &device_id,
+            &ciphertext,
+        ) {
+            Ok(()) => Ok(device_id),
+            Err(CoreError::SignedOut) => {
+                session = self.core.renew(&session)?;
+                self.core.remote.library_register_device(
+                    &session.access_token,
+                    &session.user_id,
+                    &device_id,
+                    &ciphertext,
+                )?;
+                Ok(device_id)
+            }
+            Err(err) => Err(err),
+        }
     }
 
     // ── recovery and device transfer ─────────────────────────────────
@@ -3249,6 +3443,218 @@ mod tests {
             CoreError::InvalidShelf(c) => c,
             other => panic!("not a shelf refusal: {other:?}"),
         }
+    }
+
+    #[derive(Default)]
+    struct AuthFake {
+        requested: Mutex<Vec<String>>,
+        registration_calls: std::sync::Arc<Mutex<Vec<(String, String)>>>,
+        registration_failures: std::sync::Arc<Mutex<usize>>,
+    }
+
+    impl crate::remote::Remote for AuthFake {
+        fn domain(&self) -> &'static str {
+            "library"
+        }
+
+        fn request_code(&self, email: &str) -> Result<()> {
+            lock(&self.requested).push(email.to_owned());
+            Ok(())
+        }
+
+        fn verify_code(&self, email: &str, code: &str) -> Result<crate::remote::Session> {
+            if code != "123456" {
+                return Err(CoreError::Rejected("otp_expired".into()));
+            }
+            Ok(crate::remote::Session {
+                access_token: "access".into(),
+                refresh_token: "refresh".into(),
+                expires_at: OffsetDateTime::now_utc().unix_timestamp() + 3600,
+                user_id: "user".into(),
+                email: email.into(),
+            })
+        }
+
+        fn get_user(&self, access_token: &str) -> Result<crate::remote::AuthUser> {
+            (access_token == "access")
+                .then(|| crate::remote::AuthUser {
+                    id: "user".into(),
+                    email: "ada@maple.ca".into(),
+                })
+                .ok_or(CoreError::SignedOut)
+        }
+
+        fn refresh(&self, _: &str) -> Result<crate::remote::Session> {
+            Err(CoreError::Offline)
+        }
+
+        fn record_cash(&self, _: &str, _: &crate::ledger::PendingCash) -> Result<()> {
+            Err(CoreError::Offline)
+        }
+
+        fn fetch_accounts(&self, _: &str) -> Result<Vec<crate::ledger::ServerAccount>> {
+            Err(CoreError::Offline)
+        }
+
+        fn fetch_cash_events(
+            &self,
+            _: &str,
+            _: u32,
+        ) -> Result<Vec<crate::ledger::ServerCashEvent>> {
+            Err(CoreError::Offline)
+        }
+
+        fn library_register_device(
+            &self,
+            _: &str,
+            _: &str,
+            device_id: &str,
+            label_ciphertext_base64: &str,
+        ) -> Result<()> {
+            lock(&self.registration_calls)
+                .push((device_id.to_owned(), label_ciphertext_base64.to_owned()));
+            let mut failures = lock(&self.registration_failures);
+            if *failures > 0 {
+                *failures -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(())
+        }
+
+        #[cfg(feature = "memory")]
+        fn push_memory(
+            &self,
+            _: &str,
+            _: &crate::memory::MemoryOp,
+        ) -> Result<Option<crate::memory::MemoryReceipt>> {
+            Err(CoreError::Offline)
+        }
+
+        #[cfg(feature = "memory")]
+        fn fetch_memory_changes(
+            &self,
+            _: &str,
+            _: i64,
+            _: u32,
+        ) -> Result<crate::memory::MemoryPull> {
+            Err(CoreError::Offline)
+        }
+
+        #[cfg(feature = "checkin")]
+        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()> {
+            Err(CoreError::Offline)
+        }
+
+        #[cfg(feature = "checkin")]
+        fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
+            Err(CoreError::Offline)
+        }
+    }
+
+    #[test]
+    fn hosted_sign_in_is_library_scoped_and_kept_in_the_vault() {
+        let fake = AuthFake::default();
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        assert_eq!(core.signed_in_email().unwrap(), None);
+        core.request_code("ada@maple.ca").unwrap();
+        assert!(core.verify_code("ada@maple.ca", "000000").is_err());
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("ada@maple.ca")
+        );
+        core.accept_link(
+            "https://library.dutiva.ca/app#access_token=access&refresh_token=refresh&expires_in=3600",
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn hosted_base64_is_the_canonical_padded_form() {
+        assert_eq!(base64(b""), "");
+        assert_eq!(base64(b"f"), "Zg==");
+        assert_eq!(base64(b"fo"), "Zm8=");
+        assert_eq!(base64(b"foo"), "Zm9v");
+        assert_eq!(base64(&[0xff, 0xfe, 0x80]), "//6A");
+    }
+
+    #[test]
+    fn hosted_device_registration_reuses_its_first_ciphertext_exactly() {
+        let path =
+            std::env::temp_dir().join(format!("dutiva-library-device-{}.db", Uuid::new_v4()));
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let failures = std::sync::Arc::new(Mutex::new(0usize));
+        let fake = AuthFake {
+            registration_calls: calls.clone(),
+            registration_failures: failures.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open(&path, &[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        assert_eq!(
+            code(core.library_register_device("   ").unwrap_err()),
+            "bad_label"
+        );
+        *lock(&failures) = 1;
+        assert!(matches!(
+            core.library_register_device("Ada’s hosted laptop"),
+            Err(CoreError::Offline)
+        ));
+        let device = core.library_register_device("Ada’s hosted laptop").unwrap();
+        drop(core);
+
+        // Reopening the vault must recover the exact pre-network ciphertext,
+        // not encrypt the same label under a fresh random nonce.
+        let fake = AuthFake {
+            registration_calls: calls.clone(),
+            registration_failures: failures.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open(&path, &[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        assert_eq!(
+            core.library_register_device("Ada’s hosted laptop").unwrap(),
+            device
+        );
+        Uuid::parse_str(&device).unwrap();
+        assert!(device.contains('-'));
+        let calls = lock(&calls).clone();
+        assert_eq!(calls.len(), 3);
+        assert!(calls.iter().all(|call| call == &calls[0]));
+        assert_eq!(calls[0].0, device);
+        let ciphertext = &calls[0].1;
+        assert_eq!(ciphertext.len() % 4, 0);
+        assert!(
+            ciphertext
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/' | b'='))
+        );
+        assert!(!ciphertext.contains("Ada"));
+        assert_eq!(
+            code(
+                core.library_register_device("A different laptop")
+                    .unwrap_err()
+            ),
+            "device_conflict"
+        );
+        drop(core);
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(format!("{}-wal", path.display()));
+        let _ = std::fs::remove_file(format!("{}-shm", path.display()));
     }
 
     /// A zip with stored entries, in the order given.
