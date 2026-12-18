@@ -36,7 +36,7 @@ pub(crate) const SQLITE_NEW_UUID: &str = "lower(
 )";
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 61;
+const SCHEMA_VERSION: i64 = 62;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -206,6 +206,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0060_library_hosted_collection_sync.sql"),
     // 61 — durable hosted object-upload sessions and per-chunk completion
     include_str!("migrations/0061_library_hosted_uploads.sql"),
+    // 62 — durable hosted item metadata sync state
+    include_str!("migrations/0062_library_hosted_item_sync.sql"),
 ];
 
 /// An open, unlocked database.
@@ -820,6 +822,50 @@ mod tests {
             )
             .unwrap();
         assert_eq!(rows, (1, 1));
+    }
+
+    #[test]
+    fn migration_62_marks_existing_synced_items_dirty_without_sending_them() {
+        let s = migrated_from(
+            61,
+            "INSERT INTO shelf_items \
+             (id, kind, mime, playable, title, file_name, size, place, header, wrapped_key, \
+              added_at, updated_at, deleted_at) \
+             VALUES \
+             ('i1', 'document', 'text/plain', 0, 'T', 't.txt', 1, 'synced', x'00', x'00', \
+              '2026-12-01T00:00:00Z', '2026-12-02T00:00:00Z', NULL), \
+             ('i2', 'document', 'text/plain', 0, 'D', 'd.txt', 1, 'device', x'00', x'00', \
+              '2026-12-01T00:00:00Z', '2026-12-02T00:00:00Z', NULL), \
+             ('i3', 'document', 'text/plain', 0, 'T3', 't3.txt', 1, 'synced', x'00', x'00', \
+              '2026-12-01T00:00:00Z', '2026-12-02T00:00:00Z', '2026-12-03T00:00:00Z');",
+        );
+        let row: (i64, i64, String) = s
+            .conn
+            .query_row(
+                "SELECT dirty, deleted, local_stamp FROM shelf_hosted_items WHERE id = 'i1'",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!(row, (1, 0, "2026-12-02T00:00:00Z".to_owned()));
+        let device_rows: i64 = s
+            .conn
+            .query_row(
+                "SELECT count(*) FROM shelf_hosted_items WHERE id = 'i2'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(device_rows, 0);
+        let soft_deleted_mode: i64 = s
+            .conn
+            .query_row(
+                "SELECT deleted FROM shelf_hosted_items WHERE id = 'i3'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(soft_deleted_mode, 0);
     }
 
     #[test]

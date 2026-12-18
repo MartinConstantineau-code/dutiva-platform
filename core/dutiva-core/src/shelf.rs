@@ -721,6 +721,30 @@ fn hosted_collection_dirty(
     Ok(())
 }
 
+fn hosted_item_dirty(
+    conn: &rusqlite::Connection,
+    id: &str,
+    stamp: &str,
+    server_delete: i64,
+    include_departed: bool,
+) -> Result<()> {
+    let (synced, state_exists): (bool, bool) = conn.query_row(
+        "SELECT \
+           EXISTS (SELECT 1 FROM shelf_items WHERE id = ?1 AND place = 'synced'), \
+           EXISTS (SELECT 1 FROM shelf_hosted_items WHERE id = ?1)",
+        [id],
+        |r| Ok((r.get(0)?, r.get(1)?)),
+    )?;
+    if !synced && !state_exists && !include_departed {
+        return Ok(());
+    }
+    conn.execute(
+        "INSERT INTO shelf_hosted_items (id, dirty, deleted, local_stamp)          VALUES (?1, 1, ?2, ?3)          ON CONFLICT (id) DO UPDATE SET            dirty = 1, deleted = excluded.deleted, local_stamp = excluded.local_stamp",
+        params![id, server_delete, stamp],
+    )?;
+    Ok(())
+}
+
 fn parse_id(id: &str) -> Result<Uuid> {
     Uuid::parse_str(id).map_err(|_| invalid("not_found"))
 }
@@ -2729,6 +2753,7 @@ impl LibraryCoreRef<'_> {
                 "UPDATE shelf_text SET title = ?2, meta = ?3 WHERE item_id = ?1",
                 params![id, title, meta],
             )?;
+            hosted_item_dirty(&tx, id, &at, 0, false)?;
             tx.commit()?;
         }
         self.shelf_item(id)?.ok_or_else(|| invalid("not_found"))
@@ -2745,7 +2770,9 @@ impl LibraryCoreRef<'_> {
             0.0
         };
         let at = next_at(&self.db().conn, "shelf_items", id);
-        let n = self.db().conn.execute(
+        let db = self.db();
+        let tx = db.conn.unchecked_transaction()?;
+        let n = tx.execute(
             "UPDATE shelf_items SET locator = ?2, fraction = ?3, left_at = ?4, \
              updated_at = ?4 WHERE id = ?1",
             params![id, locator, fraction, at],
@@ -2753,6 +2780,8 @@ impl LibraryCoreRef<'_> {
         if n == 0 {
             return Err(invalid("not_found"));
         }
+        hosted_item_dirty(&tx, id, &at, 0, false)?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -2792,12 +2821,22 @@ impl LibraryCoreRef<'_> {
         {
             let db = self.db();
             let tx = db.conn.unchecked_transaction()?;
+            let old_place: Option<String> = tx
+                .query_row("SELECT place FROM shelf_items WHERE id = ?1", [id], |r| {
+                    r.get(0)
+                })
+                .optional()?;
             let n = tx.execute(
                 "UPDATE shelf_items SET place = ?2, updated_at = ?3 WHERE id = ?1",
                 params![id, place, at],
             )?;
             if n == 0 {
                 return Err(invalid("not_found"));
+            }
+            if place == "synced" {
+                hosted_item_dirty(&tx, id, &at, 0, false)?;
+            } else if old_place.as_deref() == Some("synced") {
+                hosted_item_dirty(&tx, id, &at, 1, true)?;
             }
             #[cfg(feature = "shelf_own")]
             if mirror {
@@ -2814,7 +2853,9 @@ impl LibraryCoreRef<'_> {
     pub(crate) fn shelf_delete(&self, id: &str) -> Result<()> {
         self.shelf_product()?;
         let at = next_at(&self.db().conn, "shelf_items", id);
-        let n = self.db().conn.execute(
+        let db = self.db();
+        let tx = db.conn.unchecked_transaction()?;
+        let n = tx.execute(
             "UPDATE shelf_items SET deleted_at = ?2, updated_at = ?2 \
              WHERE id = ?1 AND deleted_at IS NULL",
             params![id, at],
@@ -2822,6 +2863,8 @@ impl LibraryCoreRef<'_> {
         if n == 0 {
             return Err(invalid("not_found"));
         }
+        hosted_item_dirty(&tx, id, &at, 0, false)?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -2829,10 +2872,14 @@ impl LibraryCoreRef<'_> {
         self.shelf_product()?;
         self.deleted_only(id)?;
         let at = next_at(&self.db().conn, "shelf_items", id);
-        self.db().conn.execute(
+        let db = self.db();
+        let tx = db.conn.unchecked_transaction()?;
+        tx.execute(
             "UPDATE shelf_items SET deleted_at = NULL, updated_at = ?2 WHERE id = ?1",
             params![id, at],
         )?;
+        hosted_item_dirty(&tx, id, &at, 0, false)?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -2974,6 +3021,7 @@ impl LibraryCoreRef<'_> {
                         own_chunks.get(id).map_or("[]", String::as_str),
                     ],
                 )?;
+                hosted_item_dirty(&tx, id, &next_at(&tx, "shelf_items", id), 2, false)?;
                 tx.execute("DELETE FROM shelf_text WHERE item_id = ?1", [id])?;
                 tx.execute("DELETE FROM shelf_items WHERE id = ?1", [id])?;
             }
@@ -3204,22 +3252,26 @@ impl LibraryCoreRef<'_> {
         if !both {
             return Err(invalid("not_found"));
         }
+        let at = next_at(&db.conn, "shelf_items", item);
+        let tx = db.conn.unchecked_transaction()?;
         if member {
-            db.conn.execute(
+            tx.execute(
                 "INSERT OR IGNORE INTO shelf_members (collection_id, item_id) VALUES (?1, ?2)",
                 params![collection, item],
             )?;
         } else {
-            db.conn.execute(
+            tx.execute(
                 "DELETE FROM shelf_members WHERE collection_id = ?1 AND item_id = ?2",
                 params![collection, item],
             )?;
         }
         // The item's collections are part of its record: it is news.
-        db.conn.execute(
+        tx.execute(
             "UPDATE shelf_items SET updated_at = ?2 WHERE id = ?1",
-            params![item, next_at(&db.conn, "shelf_items", item)],
+            params![item, at],
         )?;
+        hosted_item_dirty(&tx, item, &at, 0, false)?;
+        tx.commit()?;
         Ok(())
     }
 
@@ -4348,6 +4400,97 @@ mod tests {
             },
         );
         revision
+    }
+
+    #[test]
+    fn hosted_item_mutations_mark_sync_state_atomically() {
+        let core = library();
+        let (item, _) = keep(&core, "note.txt", b"hosted dirty state");
+        let count: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT count(*) FROM shelf_hosted_items", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(count, 0);
+
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        let first: (i64, i64, String) = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT dirty, deleted, local_stamp FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!((first.0, first.1), (1, 0));
+
+        core.shelf_update(
+            &item.id,
+            dutiva_types::shelf::ShelfEdit {
+                title: "Renamed".into(),
+                tags: Vec::new(),
+                notes: String::new(),
+                author: None,
+            },
+        )
+        .unwrap();
+        let second: String = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT local_stamp FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert!(second >= first.2);
+
+        let coll = core.shelf_save_collection(None, "Hosted").unwrap();
+        core.shelf_set_in_collection(&item.id, &coll.id, true)
+            .unwrap();
+        core.shelf_set_left_off(&item.id, "chapter:1", 0.5).unwrap();
+        core.shelf_delete(&item.id).unwrap();
+        let soft: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT deleted FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(soft, 0, "Recently deleted remains an item-record upsert");
+
+        core.shelf_set_place(&item.id, "device").unwrap();
+        let departed: (i64, i64) = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT dirty, deleted FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(departed, (1, 1));
+
+        core.shelf_delete_forever(&item.id).unwrap();
+        let erased: (i64, i64) = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT dirty, deleted FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(erased, (1, 2));
     }
 
     #[test]
