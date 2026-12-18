@@ -59,6 +59,7 @@ function errorCode(err: unknown): string | null {
     'erasure_incomplete',
     'deletion_incomplete',
     'invalid_rewrite',
+    'invalid_cleanup_status',
     'chunk_not_found',
     'rewrite_not_referenced',
     'rewrite_in_progress',
@@ -81,7 +82,8 @@ function rpcFailure(err: unknown): Response {
       ? 404
       : code === 'invalid_manifest' || code === 'invalid_chunk_batch' ||
           code === 'invalid_deletion_claim' || code === 'invalid_export' ||
-          code === 'invalid_erasure' || code === 'invalid_rewrite'
+          code === 'invalid_erasure' || code === 'invalid_rewrite' ||
+          code === 'invalid_cleanup_status'
       ? 400
       : 409
     return fail(code, status)
@@ -700,6 +702,57 @@ async function eraseAccount(
   }
 }
 
+async function cleanupStatus(
+  body: Record<string, unknown>,
+  caller: Caller,
+  deps: StorageDeps,
+): Promise<Response> {
+  if (!Array.isArray(body.itemIds) || body.itemIds.length < 1 || body.itemIds.length > 200) {
+    return invalid()
+  }
+  const itemIds: string[] = []
+  const seen = new Set<string>()
+  for (const value of body.itemIds) {
+    if (!isUuid(value)) return invalid()
+    const itemId = (value as string).toLowerCase()
+    if (seen.has(itemId)) return invalid()
+    seen.add(itemId)
+    itemIds.push(itemId)
+  }
+  const rateLimited = await limited(deps, caller.userId, 'cleanup_status')
+  if (rateLimited) return rateLimited
+  try {
+    const rows = await deps.backend.rpc<Array<{ item_id: string; item_remaining: number }>>(
+      'shelf_item_object_cleanup_pending_many',
+      {
+        p_user_id: caller.userId,
+        p_item_ids: itemIds,
+      },
+    )
+    if (!Array.isArray(rows)) return fail('storage_write_failed', 503)
+    const byItem = new Map<string, number>()
+    for (const row of rows) {
+      if (
+        !row || typeof row !== 'object' || !isUuid(row.item_id) ||
+        !Number.isInteger(row.item_remaining) || row.item_remaining < 0 ||
+        byItem.has(row.item_id.toLowerCase())
+      ) {
+        return fail('storage_write_failed', 503)
+      }
+      byItem.set(row.item_id.toLowerCase(), row.item_remaining)
+    }
+    const items = []
+    for (const itemId of itemIds) {
+      const itemRemaining = byItem.get(itemId)
+      if (itemRemaining === undefined) return fail('storage_write_failed', 503)
+      items.push({ itemId, itemRemaining })
+    }
+    return ok({ items })
+  } catch (err) {
+    return rpcFailure(err)
+  }
+}
+
 async function deleteItemChunks(
   body: Record<string, unknown>,
   caller: Caller,
@@ -822,6 +875,8 @@ export async function handle(req: Request, deps: StorageDeps): Promise<Response>
       return await exportChunks(body, caller, deps, config)
     case 'erase_account':
       return await eraseAccount(body, caller, deps, config)
+    case 'cleanup_status':
+      return await cleanupStatus(body, caller, deps)
     case 'delete_item_chunks':
       return await deleteItemChunks(body, caller, deps, config)
     default:

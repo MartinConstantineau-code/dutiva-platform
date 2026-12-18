@@ -16,6 +16,7 @@
 \ir ../migrations/20261217110000_library_item_chunk_generations.sql
 \ir ../migrations/20261217120000_library_committed_upload_lifecycle.sql
 \ir ../migrations/20261217130000_library_item_object_cleanup.sql
+\ir ../migrations/20261217140000_library_replacement_object_cleanup.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -139,6 +140,96 @@ select pg_temp.eq((
     '00000000-0000-0000-0000-000000000501', repeat('14', 32)
   ) ->> 'serverRevision'
 ), '2', 'correct base revision admits an item update');
+
+-- Replacing an item's chunk set must capture the removed opaque references in
+-- the same admission transaction. Otherwise the new record is correct while
+-- the old ciphertext objects leak forever. Sequence allocation is deliberately
+-- non-transactional, so the isolated fixture restores the sequence before
+-- rolling back its rows.
+create temporary table change_seq_before(value bigint);
+insert into change_seq_before select last_value from public.shelf_change_seq;
+begin;
+insert into public.shelf_chunks(user_id, chunk_id, object_key, sealed_bytes) values
+  ('00000000-0000-0000-0000-000000000001', repeat('c', 64),
+   'owner/00000000-0000-0000-0000-000000000001/chunks/' || repeat('c', 64), 150);
+insert into public.shelf_manifests(
+  user_id, manifest_id, item_id, shelf_format, operation_id, expected_chunks,
+  total_sealed_bytes, state, expires_at, committed_at
+) values (
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000502',
+  '00000000-0000-0000-0000-000000000201', 2, '00000000-0000-0000-0000-000000000302',
+  1, 150, 'committed', now() + interval '10 minutes', now()
+);
+insert into public.shelf_manifest_chunks(user_id, manifest_id, chunk_id, sealed_bytes) values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000502', repeat('c', 64), 150);
+select pg_temp.eq((
+  select public.shelf_apply_sync_write(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000390',
+    'item', '00000000-0000-0000-0000-000000000201', 'upsert', 2,
+    encode(decode(repeat('32', 40), 'hex'), 'base64'),
+    '00000000-0000-0000-0000-000000000502', repeat('18', 32)
+  ) ->> 'outcome'
+), 'applied', 'replacement item sync write applies');
+select pg_temp.eq(public.shelf_item_object_cleanup_pending(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000201'
+), 2, 'replacement admission captures both removed chunk objects');
+select pg_temp.eq((select count(*) from public.shelf_item_object_cleanup
+  where user_id = '00000000-0000-0000-0000-000000000001'
+    and item_id = '00000000-0000-0000-0000-000000000201'
+    and chunk_id = repeat('c', 64)), 0::bigint,
+  'replacement capture never treats retained live content as cleanup');
+select pg_temp.eq((select count(*) from public.shelf_item_object_cleanup_pending_many(
+  '00000000-0000-0000-0000-000000000001', array[
+    '00000000-0000-0000-0000-000000000201',
+    '00000000-0000-0000-0000-000000000299'
+  ]::uuid[]
+)), 2::bigint, 'batched cleanup status returns every requested item');
+select pg_temp.eq((select item_remaining from public.shelf_item_object_cleanup_pending_many(
+  '00000000-0000-0000-0000-000000000001', array[
+    '00000000-0000-0000-0000-000000000201',
+    '00000000-0000-0000-0000-000000000299'
+  ]::uuid[]
+) where item_id = '00000000-0000-0000-0000-000000000201'), 2::bigint,
+  'batched cleanup status reports exact replacement evidence');
+select pg_temp.eq((select item_remaining from public.shelf_item_object_cleanup_pending_many(
+  '00000000-0000-0000-0000-000000000001', array[
+    '00000000-0000-0000-0000-000000000201',
+    '00000000-0000-0000-0000-000000000299'
+  ]::uuid[]
+) where item_id = '00000000-0000-0000-0000-000000000299'), 0::bigint,
+  'batched cleanup status reports a clean live item without a mutation call');
+select pg_temp.eq(public.shelf_prepare_item_chunk_deletion(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000201'
+), 2, 'live replacement cleanup queues only captured removed objects');
+select pg_temp.eq((select count(*) from public.shelf_item_chunks
+  where user_id = '00000000-0000-0000-0000-000000000001'
+    and item_id = '00000000-0000-0000-0000-000000000201'
+    and chunk_id = repeat('c', 64)), 1::bigint,
+  'live replacement cleanup keeps the current item reference');
+update public.shelf_object_deletions
+set not_before = now() - interval '1 second',
+    lease_token = '00000000-0000-0000-0000-000000000790',
+    lease_expires_at = now() + interval '2 minutes'
+where user_id = '00000000-0000-0000-0000-000000000001'
+  and chunk_id in (repeat('a', 64), repeat('b', 64));
+select public.shelf_finish_object_deletion(
+  '00000000-0000-0000-0000-000000000001', repeat('a', 64),
+  'owner/00000000-0000-0000-0000-000000000001/chunks/' || repeat('a', 64),
+  '00000000-0000-0000-0000-000000000790');
+select pg_temp.eq(public.shelf_item_object_cleanup_pending(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000201'
+), 1, 'replacement object finish completes exactly one captured row');
+select public.shelf_finish_object_deletion(
+  '00000000-0000-0000-0000-000000000001', repeat('b', 64),
+  'owner/00000000-0000-0000-0000-000000000001/chunks/' || repeat('b', 64),
+  '00000000-0000-0000-0000-000000000790');
+select pg_temp.eq(public.shelf_item_object_cleanup_pending(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000201'
+), 0, 'replacement object cleanup reaches exact completion');
+select setval('public.shelf_change_seq'::regclass, value, true) from change_seq_before;
+rollback;
+drop table change_seq_before;
+
 select pg_temp.eq((
   select public.shelf_apply_sync_write(
     '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000314',

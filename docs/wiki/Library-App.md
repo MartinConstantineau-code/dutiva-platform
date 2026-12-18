@@ -133,7 +133,9 @@ It starts empty; no app ships a demo in any build.
   object transfer before the core's serialized collection/item metadata pass,
   because the server admits an item record only after the manifest it names.
   That same serialized pass retries exact object cleanup for admitted item
-  tombstones; completion is the server's per-item answer, never a guess from
+  replacements and tombstones; live rows first use one bounded batched exact
+  status read so ordinary first admissions do not each cost a mutation-shaped
+  cleanup call. Completion is the server's per-item answer, never a guess from
   the user-wide deletion backlog. Both share one app-side turn with chunk
   repair so hosted reads, writes and cleanup never interleave.
 

@@ -175,6 +175,10 @@ def main():
             "20261217080000_library_recovery_key.sql",
             "20261217090000_library_sweep_schedule.sql",
             "20261217100000_library_recompaction.sql",
+            "20261217110000_library_item_chunk_generations.sql",
+            "20261217120000_library_committed_upload_lifecycle.sql",
+            "20261217130000_library_item_object_cleanup.sql",
+            "20261217140000_library_replacement_object_cleanup.sql",
         ):
             if migration not in reset.stdout:
                 raise RuntimeError(f"supabase db reset did not apply {migration}\n{reset.stdout}")

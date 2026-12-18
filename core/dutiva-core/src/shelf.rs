@@ -3855,6 +3855,7 @@ mod tests {
         get_calls: usize,
         delete_item_calls: Vec<String>,
         delete_item_pending: HashMap<String, u64>,
+        cleanup_status_calls: Vec<Vec<String>>,
         offline_after_open: usize,
         offline_after_add: usize,
         offline_after_put: usize,
@@ -4242,6 +4243,27 @@ mod tests {
             Ok(())
         }
 
+        fn library_item_cleanup_status(
+            &self,
+            _: &str,
+            _: &str,
+            item_ids: &[String],
+        ) -> Result<Vec<crate::remote::LibraryHostedItemCleanupStatus>> {
+            let mut server = lock(&self.hosted);
+            server.cleanup_status_calls.push(item_ids.to_vec());
+            Ok(item_ids
+                .iter()
+                .map(|item_id| crate::remote::LibraryHostedItemCleanupStatus {
+                    item_id: item_id.clone(),
+                    item_remaining: server
+                        .delete_item_pending
+                        .get(item_id)
+                        .copied()
+                        .unwrap_or(0),
+                })
+                .collect())
+        }
+
         fn library_delete_item_chunks(
             &self,
             _: &str,
@@ -4409,10 +4431,9 @@ mod tests {
         }
     }
 
-    fn hosted_sync_core() -> (LibraryCore, std::sync::Arc<Mutex<HostedServer>>) {
-        let hosted = std::sync::Arc::new(Mutex::new(HostedServer::default()));
+    fn hosted_core_with_server(hosted: std::sync::Arc<Mutex<HostedServer>>) -> LibraryCore {
         let fake = AuthFake {
-            hosted: hosted.clone(),
+            hosted,
             ..AuthFake::default()
         };
         let core = LibraryCore::with_store_remote(
@@ -4423,6 +4444,12 @@ mod tests {
         .unwrap();
         core.verify_code("ada@maple.ca", "123456").unwrap();
         core.library_register_device("Ada’s hosted laptop").unwrap();
+        core
+    }
+
+    fn hosted_sync_core() -> (LibraryCore, std::sync::Arc<Mutex<HostedServer>>) {
+        let hosted = std::sync::Arc::new(Mutex::new(HostedServer::default()));
+        let core = hosted_core_with_server(hosted.clone());
         (core, hosted)
     }
 
@@ -4869,6 +4896,90 @@ mod tests {
     }
 
     #[test]
+    fn hosted_pulled_live_item_without_cleanup_evidence_makes_no_cleanup_call() {
+        let (first, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&first);
+        hosted_put_job(&first, &item, &files, &job);
+        assert_eq!(first.library_hosted_commit_uploads().unwrap(), 1);
+        first.library_sync_metadata().unwrap();
+        assert_eq!(lock(&hosted).delete_item_calls.len(), 0);
+
+        let second = hosted_core_with_server(hosted.clone());
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+        assert_eq!(
+            lock(&hosted).cleanup_status_calls,
+            vec![vec![item.id.clone()]]
+        );
+        assert_eq!(lock(&hosted).delete_item_calls.len(), 0);
+    }
+
+    #[test]
+    fn hosted_pulled_live_item_with_cleanup_evidence_calls_cleanup() {
+        let (first, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&first);
+        hosted_put_job(&first, &item, &files, &job);
+        assert_eq!(first.library_hosted_commit_uploads().unwrap(), 1);
+        first.library_sync_metadata().unwrap();
+
+        lock(&hosted).delete_item_pending.insert(item.id.clone(), 1);
+        let second = hosted_core_with_server(hosted.clone());
+        assert_eq!(second.library_sync_metadata().unwrap().pulled, 1);
+        assert_eq!(
+            lock(&hosted).cleanup_status_calls,
+            vec![vec![item.id.clone()]]
+        );
+        assert_eq!(lock(&hosted).delete_item_calls, vec![item.id.clone()]);
+        let done: i64 = second
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT object_cleanup_done FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(done, 1);
+    }
+
+    #[test]
+    fn hosted_live_item_cleanup_completion_keeps_upload_evidence() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+
+        core.library_sync_metadata().unwrap();
+        assert_eq!(lock(&hosted).delete_item_calls.len(), 0);
+        core.borrow()
+            .db()
+            .conn
+            .execute(
+                "UPDATE shelf_hosted_items SET object_cleanup_done = 0 WHERE id = ?1",
+                [&item.id],
+            )
+            .unwrap();
+
+        lock(&hosted).delete_item_pending.insert(item.id.clone(), 1);
+        core.library_sync_metadata().unwrap();
+        assert_eq!(lock(&hosted).delete_item_calls, vec![item.id.clone()]);
+        let state: (i64, i64) = core
+            .borrow()
+            .db()
+            .conn
+            .query_row(
+                "SELECT object_cleanup_done,                   (SELECT count(*) FROM shelf_hosted_uploads WHERE item_id = ?1)                   FROM shelf_hosted_items WHERE id = ?1",
+                [&item.id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(state, (1, 1));
+
+        core.library_sync_metadata().unwrap();
+        assert_eq!(lock(&hosted).delete_item_calls.len(), 1);
+    }
+
+    #[test]
     fn hosted_item_remove_after_committed_objects_still_leaves_cleanup_evidence() {
         let (core, hosted) = hosted_sync_core();
         let (item, files, job) = hosted_prepare_item(&core);
@@ -4966,7 +5077,8 @@ mod tests {
                 |r| r.get(0),
             )
             .unwrap();
-        assert_eq!(done, 0);
+        assert_eq!(done, 1);
+        assert_eq!(lock(&hosted).delete_item_calls.len(), 1);
 
         core.shelf_set_place(&item.id, "device").unwrap();
         core.library_sync_metadata().unwrap();

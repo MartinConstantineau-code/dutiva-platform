@@ -36,7 +36,7 @@ pub(crate) const SQLITE_NEW_UUID: &str = "lower(
 )";
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 64;
+const SCHEMA_VERSION: i64 = 65;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -212,6 +212,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0063_library_hosted_commit_intent.sql"),
     // 64 — durable hosted object-cleanup completion evidence
     include_str!("migrations/0064_library_hosted_object_cleanup.sql"),
+    // 65 — pre-existing live hosted items have no replacement cleanup evidence
+    include_str!("migrations/0065_library_replacement_cleanup.sql"),
 ];
 
 /// An open, unlocked database.
@@ -907,6 +909,23 @@ mod tests {
             )
             .unwrap();
         assert_eq!(done, 0);
+    }
+
+    #[test]
+    fn migration_65_marks_existing_live_rows_without_replacement_evidence_complete() {
+        let s = migrated_from(
+            64,
+            "INSERT INTO shelf_hosted_items (id, dirty, deleted, local_stamp, object_cleanup_done)              VALUES ('live', 0, 0, '2026-12-01T00:00:00Z', 0),              ('gone', 0, 1, '2026-12-01T00:00:00Z', 0)",
+        );
+        let rows: Vec<(String, i64)> = s
+            .conn
+            .prepare("SELECT id, object_cleanup_done FROM shelf_hosted_items ORDER BY id")
+            .unwrap()
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        assert_eq!(rows, vec![("gone".to_owned(), 0), ("live".to_owned(), 1)]);
     }
 
     #[test]

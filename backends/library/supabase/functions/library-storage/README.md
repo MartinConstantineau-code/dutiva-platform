@@ -106,23 +106,34 @@ Body: `chunkId`.
 Returns a presigned GET URL valid for 900 seconds when the caller's ledger contains the chunk. A
 chunk with pending deletion evidence is `chunk_deleting`.
 
+### `cleanup_status`
+
+Body: `itemIds`, one to 200 distinct item UUIDs.
+
+Returns exact service-side `itemRemaining` cleanup evidence for each requested item without
+preparing or deleting objects. Hosted clients batch this read for live items pulled from another
+device so an ordinary first admission does not cost one mutation-shaped cleanup call per item.
+
 ### `delete_item_chunks`
 
 Body: `itemId`.
 
-The item must already be tombstoned in the sync ledger. The function writes durable deletion outbox
-rows, removes the item's references, claims a bounded batch of at most 16 objects, issues signed
-DELETEs, and removes chunk ledger rows only after object deletion succeeds or the object is already
-absent. `remaining` is the truthful pending count; a client erasing an item with more chunks must
-repeat the action until it is zero. External failure is retryable `deletion_incomplete`; usage
-remains counted until confirmed removal.
+For a tombstoned item, the function first captures and removes the item's references; for a live
+item it uses only replacement references already captured by sync admission and never captures the
+item's current content. It writes durable deletion outbox rows, claims a bounded batch of at most 16
+objects, issues signed DELETEs, and removes chunk ledger rows only after object deletion succeeds or
+the object is already absent. `remaining` is the user-wide pending count and `itemRemaining` the
+exact per-item count; a client with pending evidence must repeat the action until the per-item count
+is zero. External failure is retryable `deletion_incomplete`; usage remains counted until confirmed
+removal.
 
 ## Refusal codes
 
 - `bad_json` (400), `invalid_request` (400), `method_not_allowed` (405), `too_large` (413)
 - `not_signed_in` (401), `account_required` (403)
 - `manifest_not_found` (404), `item_not_found` (404), `chunk_not_found` (404)
-- `invalid_manifest` (400), `invalid_chunk_batch` (400), `invalid_deletion_claim` (400)
+- `invalid_manifest` (400), `invalid_chunk_batch` (400), `invalid_deletion_claim` (400),
+  `invalid_cleanup_status` (400)
 - `operation_conflict` (409), `manifest_not_open` (409), `manifest_expired` (409),
   `manifest_overflow` (409)
 - `unexpected_chunk` (409), `upload_incomplete` (409), `quota_exceeded` (409), `chunk_deleting`
@@ -138,8 +149,8 @@ remains counted until confirmed removal.
 ## Fixed hourly abuse ceilings
 
 Per member: 60 open uploads, 600 chunk batches, 5,000 upload signatures, 5,000 completions, 5,000
-rewrite signatures, 5,000 rewrite completions, 120 commits, 10,000 download signatures and 120
-deletion actions per hour. These are abuse ceilings, not
+rewrite signatures, 5,000 rewrite completions, 120 commits, 10,000 download signatures, 120
+deletion actions and 600 batched cleanup-status reads per hour. These are abuse ceilings, not
 product plan limits; stored bytes remain governed by the fixed 5 GB allowance.
 
 ## Deliberate boundaries

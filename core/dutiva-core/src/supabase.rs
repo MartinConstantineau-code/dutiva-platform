@@ -797,6 +797,38 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "shelf")]
+    fn library_item_cleanup_status(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        item_ids: &[String],
+    ) -> Result<Vec<crate::remote::LibraryHostedItemCleanupStatus>> {
+        let (status, answer) = self.post(
+            "/functions/v1/library-storage",
+            Some(access_token),
+            &json!({
+                "action": "cleanup_status",
+                "deviceId": device_id,
+                "itemIds": item_ids,
+            }),
+        )?;
+        let answer = function_status(status, answer)?;
+        let bad = || CoreError::Server("bad_response".into());
+        if answer["ok"] != true {
+            return Err(bad());
+        }
+        let rows = answer["items"].as_array().ok_or_else(bad)?;
+        let mut out = Vec::with_capacity(rows.len());
+        for row in rows {
+            out.push(crate::remote::LibraryHostedItemCleanupStatus {
+                item_id: row["itemId"].as_str().ok_or_else(bad)?.to_owned(),
+                item_remaining: row["itemRemaining"].as_u64().ok_or_else(bad)?,
+            });
+        }
+        Ok(out)
+    }
+
+    #[cfg(feature = "shelf")]
     fn library_delete_item_chunks(
         &self,
         access_token: &str,

@@ -15,6 +15,7 @@
 \ir ../migrations/20261217110000_library_item_chunk_generations.sql
 \ir ../migrations/20261217120000_library_committed_upload_lifecycle.sql
 \ir ../migrations/20261217130000_library_item_object_cleanup.sql
+\ir ../migrations/20261217140000_library_replacement_object_cleanup.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -289,9 +290,23 @@ rollback;
 -- A live item cannot enter physical deletion.
 insert into public.shelf_items(user_id, item_id, record_version, ciphertext, operation_id) values
   ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000203', 2, decode(repeat('18', 40), 'hex'), '00000000-0000-0000-0000-000000000307');
-select pg_temp.eq(pg_temp.refused(
-  'select public.shelf_prepare_item_chunk_deletion(''00000000-0000-0000-0000-000000000001'', ''00000000-0000-0000-0000-000000000203'')',
-  'P0001'), 'refused', 'live item chunks cannot be physically deleted');
+insert into public.shelf_chunks(user_id, chunk_id, object_key, sealed_bytes) values
+  ('00000000-0000-0000-0000-000000000001', repeat('f', 64),
+   'owner/00000000-0000-0000-0000-000000000001/chunks/' || repeat('f', 64), 60);
+insert into public.shelf_item_chunks(user_id, item_id, chunk_id) values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000203', repeat('f', 64));
+select pg_temp.eq(public.shelf_prepare_item_chunk_deletion(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000203'
+), 0, 'live item cleanup without replacement evidence is a no-op');
+select pg_temp.eq((select count(*) from public.shelf_item_chunks
+  where user_id = '00000000-0000-0000-0000-000000000001'
+    and item_id = '00000000-0000-0000-0000-000000000203'
+    and chunk_id = repeat('f', 64)), 1::bigint,
+  'live item cleanup never removes current content');
+select pg_temp.eq((select count(*) from public.shelf_object_deletions
+  where user_id = '00000000-0000-0000-0000-000000000001'
+    and chunk_id = repeat('f', 64)), 0::bigint,
+  'live item cleanup never queues current content');
 select pg_temp.eq(pg_temp.refused(
   'select public.shelf_prepare_item_chunk_deletion(''00000000-0000-0000-0000-000000000001'', ''00000000-0000-0000-0000-000000000299'')',
   'P0001'), 'refused', 'missing item deletion is not falsely successful');
@@ -300,6 +315,29 @@ select pg_temp.eq(pg_temp.refused(
 -- the 61st inside the same hour is refused.
 select pg_temp.eq((select bool_and(public.shelf_claim_storage_rate('00000000-0000-0000-0000-000000000002', 'open_upload')) from generate_series(1, 60)), true, 'sixty open-upload claims pass');
 select pg_temp.eq(public.shelf_claim_storage_rate('00000000-0000-0000-0000-000000000002', 'open_upload'), false, 'the sixty-first open-upload claim is refused');
+select pg_temp.eq(public.shelf_claim_storage_rate('00000000-0000-0000-0000-000000000002', 'cleanup_status'), true, 'batched cleanup status has a fixed rate action');
+select pg_temp.eq(pg_temp.refused($q$
+  select * from public.shelf_item_object_cleanup_pending_many(
+    '00000000-0000-0000-0000-000000000001', array[]::uuid[]
+  )
+$q$, 'P0001'), 'refused', 'an empty cleanup-status batch is invalid');
+select pg_temp.eq(pg_temp.refused($q$
+  select * from public.shelf_item_object_cleanup_pending_many(
+    '00000000-0000-0000-0000-000000000001', array[null]::uuid[]
+  )
+$q$, 'P0001'), 'refused', 'a null cleanup-status item is invalid');
+select pg_temp.eq(pg_temp.refused($q$
+  select * from public.shelf_item_object_cleanup_pending_many(
+    '00000000-0000-0000-0000-000000000001', (
+      select array_agg('00000000-0000-0000-0000-000000000201'::uuid) from generate_series(1, 201)
+    )
+  )
+$q$, 'P0001'), 'refused', 'cleanup-status batches over 200 items are invalid');
+select pg_temp.eq(pg_temp.refused($q$
+  select * from public.shelf_item_object_cleanup_pending_many(
+    '00000000-0000-0000-0000-000000000099', array['00000000-0000-0000-0000-000000000201']::uuid[]
+  )
+$q$, 'P0001'), 'refused', 'cleanup status requires a provisioned account');
 select pg_temp.eq(public.shelf_claim_storage_rate('00000000-0000-0000-0000-000000000002', 'not_an_action'), false, 'unknown rate actions fail closed');
 select pg_temp.eq(pg_temp.refused(
   'select public.shelf_claim_storage_rate(''00000000-0000-0000-0000-000000000099'', ''sign_download'')',
@@ -321,11 +359,11 @@ select pg_temp.eq((select count(*) from pg_tables
   0::bigint, 'members and anonymous callers cannot read storage support ledgers');
 select pg_temp.eq((select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.proname like 'shelf\_%' escape '\'
-    and p.proname in ('shelf_claim_storage_rate', 'shelf_open_upload', 'shelf_add_manifest_chunks', 'shelf_complete_chunk', 'shelf_commit_manifest', 'shelf_prepare_item_chunk_deletion', 'shelf_claim_object_deletions', 'shelf_finish_object_deletion', 'shelf_item_object_cleanup_pending')
+    and p.proname in ('shelf_claim_storage_rate', 'shelf_open_upload', 'shelf_add_manifest_chunks', 'shelf_complete_chunk', 'shelf_commit_manifest', 'shelf_prepare_item_chunk_deletion', 'shelf_claim_object_deletions', 'shelf_finish_object_deletion', 'shelf_item_object_cleanup_pending', 'shelf_item_object_cleanup_pending_many')
     and has_function_privilege('service_role', p.oid, 'execute')),
-  9::bigint, 'the service role can execute exactly the storage RPCs');
+  10::bigint, 'the service role can execute exactly the storage RPCs');
 select pg_temp.eq((select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname = 'public' and p.proname in ('shelf_claim_storage_rate', 'shelf_open_upload', 'shelf_add_manifest_chunks', 'shelf_complete_chunk', 'shelf_commit_manifest', 'shelf_prepare_item_chunk_deletion', 'shelf_claim_object_deletions', 'shelf_finish_object_deletion', 'shelf_item_object_cleanup_pending')
+  where n.nspname = 'public' and p.proname in ('shelf_claim_storage_rate', 'shelf_open_upload', 'shelf_add_manifest_chunks', 'shelf_complete_chunk', 'shelf_commit_manifest', 'shelf_prepare_item_chunk_deletion', 'shelf_claim_object_deletions', 'shelf_finish_object_deletion', 'shelf_item_object_cleanup_pending', 'shelf_item_object_cleanup_pending_many')
     and has_function_privilege('authenticated', p.oid, 'execute')),
   0::bigint, 'members cannot execute storage RPCs directly');
 

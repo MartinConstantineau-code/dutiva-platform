@@ -38,7 +38,7 @@ DENO = os.environ.get("DENO") or shutil.which("deno") or "/home/ubuntu/toolchain
 class SupabaseShapeProxy(BaseHTTPRequestHandler):
     """Local test-only `/rest/v1` adapter in front of bare PostgREST."""
 
-    member_token = ""
+    member_tokens = {}
 
     def do_POST(self):
         self.forward()
@@ -54,12 +54,12 @@ class SupabaseShapeProxy(BaseHTTPRequestHandler):
 
     def auth_user(self):
         token = (self.headers.get("authorization") or "").removeprefix("Bearer ")
-        if token != self.member_token:
+        if token not in self.member_tokens:
             payload = json.dumps({"message": "invalid JWT"}).encode()
             self.send_response(401)
         else:
             payload = json.dumps({
-                "id": "00000000-0000-0000-0000-000000000001",
+                "id": self.member_tokens[token],
                 "aud": "authenticated",
                 "role": "authenticated",
                 "email": "live@example.test",
@@ -445,7 +445,7 @@ def main():
             raise RuntimeError("live backend completion marker absent")
 
         member = jwt("authenticated", "00000000-0000-0000-0000-000000000001")
-        SupabaseShapeProxy.member_token = member
+        SupabaseShapeProxy.member_tokens[member] = "00000000-0000-0000-0000-000000000001"
         objects = ThreadingHTTPServer(("127.0.0.1", OBJECT_PORT), ObjectStore)
         object_thread = threading.Thread(target=objects.serve_forever, daemon=True)
         object_thread.start()
@@ -749,6 +749,101 @@ def main():
             ], cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             assert verify.returncode == 0 and "CRYPTO VERIFY PASSED" in verify.stdout, verify.stdout
 
+            # Replacement admission on a second disposable member captures only
+            # the removed opaque chunk object, drains it through the real edge
+            # and object server, and never treats the live replacement chunk as
+            # deletion evidence. A following tombstone then cleans the current
+            # generation through the same exact path.
+            replacement_user = "00000000-0000-0000-0000-000000000002"
+            replacement_member = jwt("authenticated", replacement_user)
+            SupabaseShapeProxy.member_tokens[replacement_member] = replacement_user
+            replacement_item = "00000000-0000-0000-0000-000000000220"
+            replaced_chunk = "4" * 64
+            current_chunk = "5" * 64
+            replacement_manifest = "00000000-0000-0000-0000-000000000520"
+            owner2_root = f"/library-live/owner/{replacement_user}/chunks/"
+            ObjectStore.objects[owner2_root + replaced_chunk] = b"o" * 100
+            ObjectStore.objects[owner2_root + current_chunk] = b"n" * 120
+            psql_execute(pg_port, f"""
+              insert into auth.users values ('{replacement_user}', 'replacement@example.test');
+              insert into public.shelf_accounts(user_id) values ('{replacement_user}');
+              insert into public.shelf_chunks(user_id, chunk_id, object_key, sealed_bytes) values
+                ('{replacement_user}', '{replaced_chunk}',
+                 'owner/{replacement_user}/chunks/{replaced_chunk}', 100),
+                ('{replacement_user}', '{current_chunk}',
+                 'owner/{replacement_user}/chunks/{current_chunk}', 120);
+              insert into public.shelf_items(user_id, item_id, record_version, ciphertext, operation_id)
+              values ('{replacement_user}', '{replacement_item}', 2,
+                decode(repeat('22', 40), 'hex'), '00000000-0000-0000-0000-000000000320');
+              insert into public.shelf_item_chunks(user_id, item_id, chunk_id)
+              values ('{replacement_user}', '{replacement_item}', '{replaced_chunk}');
+              insert into public.shelf_manifests(
+                user_id, manifest_id, item_id, shelf_format, operation_id,
+                expected_chunks, total_sealed_bytes, state, expires_at, committed_at
+              ) values (
+                '{replacement_user}', '{replacement_manifest}', '{replacement_item}', 2,
+                '00000000-0000-0000-0000-000000000321', 1, 120, 'committed',
+                now() + interval '10 minutes', now()
+              );
+              insert into public.shelf_manifest_chunks(user_id, manifest_id, chunk_id, sealed_bytes)
+              values ('{replacement_user}', '{replacement_manifest}', '{current_chunk}', 120);
+            """)
+            status, registered_replacement = edge_request(
+                "register_device", replacement_member, SYNC_EDGE_PORT,
+                deviceId=DEVICE_FIRST, labelCiphertext=DEVICE_LABEL,
+            )
+            assert status == 200 and registered_replacement["registered"], (status, registered_replacement)
+            replacement_base = int(psql_scalar(pg_port, f"""
+              select server_revision from public.shelf_items
+              where user_id = '{replacement_user}' and item_id = '{replacement_item}'
+            """))
+            replacement_ciphertext = base64.b64encode(b"a" * 40).decode()
+            replacement_write = dict(
+                opId="00000000-0000-0000-0000-000000000720", targetKind="item",
+                targetId=replacement_item, writeKind="upsert", baseRevision=replacement_base,
+                ciphertext=replacement_ciphertext, manifestId=replacement_manifest,
+            )
+            status, replacement_written = edge_request("write", replacement_member, SYNC_EDGE_PORT, **replacement_write)
+            assert status == 200 and replacement_written["outcome"] == "applied", (status, replacement_written)
+            pending = int(psql_scalar(pg_port, f"""
+              select public.shelf_item_object_cleanup_pending('{replacement_user}', '{replacement_item}')
+            """))
+            assert pending == 1, pending
+            status, cleanup_status = edge_request(
+                "cleanup_status", replacement_member, itemIds=[replacement_item],
+            )
+            assert status == 200 and cleanup_status["items"] == [
+                {"itemId": replacement_item, "itemRemaining": 1},
+            ], (status, cleanup_status)
+            status, replacement_cleanup = edge_request(
+                "delete_item_chunks", replacement_member, itemId=replacement_item,
+            )
+            assert status == 200 and replacement_cleanup["itemRemaining"] == 0, (status, replacement_cleanup)
+            assert owner2_root + replaced_chunk not in ObjectStore.objects, "replaced object remains"
+            assert ObjectStore.objects[owner2_root + current_chunk] == b"n" * 120, "live replacement object was deleted"
+            current_refs = int(psql_scalar(pg_port, f"""
+              select count(*) from public.shelf_item_chunks
+              where user_id = '{replacement_user}' and item_id = '{replacement_item}'
+                and chunk_id = '{current_chunk}'
+            """))
+            assert current_refs == 1, current_refs
+
+            replacement_tombstone = dict(replacement_write)
+            replacement_tombstone.update(
+                opId="00000000-0000-0000-0000-000000000721", writeKind="delete",
+                baseRevision=replacement_written["serverRevision"], manifestId=None,
+            )
+            status, replacement_tombed = edge_request(
+                "write", replacement_member, SYNC_EDGE_PORT, **replacement_tombstone,
+            )
+            assert status == 200 and replacement_tombed["outcome"] == "applied", (status, replacement_tombed)
+            status, replacement_tomb_cleanup = edge_request(
+                "delete_item_chunks", replacement_member, itemId=replacement_item,
+            )
+            assert status == 200 and replacement_tomb_cleanup["itemRemaining"] == 0, (status, replacement_tomb_cleanup)
+            assert owner2_root + current_chunk not in ObjectStore.objects, "current replacement tombstone object remains"
+            print("LIBRARY LIVE REPLACEMENT CLEANUP PASSED")
+
             # Lifecycle sweep: a 30-day tombstone and an expired upload are
             # prepared in SQL, including one object that was never ledgered.
             # The internal sweep endpoint—not a member credential—must delete
@@ -916,6 +1011,7 @@ def main():
                 + (select count(*) from public.shelf_usage where user_id = '{erased_user}')
                 + (select count(*) from public.shelf_rate_windows where user_id = '{erased_user}')
                 + (select count(*) from public.shelf_object_deletions where user_id = '{erased_user}')
+                + (select count(*) from public.shelf_item_object_cleanup where user_id = '{erased_user}')
                 + (select count(*) from public.shelf_chunk_rewrites where user_id = '{erased_user}')
             """)
             assert remaining_rows == "0", remaining_rows

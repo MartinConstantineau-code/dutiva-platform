@@ -400,6 +400,57 @@ Deno.test('download signing requires a ledgered non-deleting chunk', async () =>
   assertEquals(await errorOf(deleting), 'chunk_deleting')
 })
 
+Deno.test('cleanup_status returns exact batched per-item evidence', async () => {
+  const { deps, backend } = harness()
+  const second = '00000000-0000-0000-0000-000000000202'
+  backend.rpcAnswers['shelf_item_object_cleanup_pending_many'] = [
+    { item_id: second, item_remaining: 2 },
+    { item_id: ITEM, item_remaining: 0 },
+  ]
+  const res = await handle(
+    request({ action: 'cleanup_status', itemIds: [ITEM, second] }),
+    deps,
+  )
+  assertEquals(res.status, 200)
+  assertEquals(await res.json(), {
+    ok: true,
+    items: [
+      { itemId: ITEM, itemRemaining: 0 },
+      { itemId: second, itemRemaining: 2 },
+    ],
+  })
+  assertEquals(
+    backend.rpcs.find((r) => r.name === 'shelf_claim_storage_rate')?.args.p_action,
+    'cleanup_status',
+  )
+  assertEquals(
+    backend.rpcs.find((r) => r.name === 'shelf_item_object_cleanup_pending_many')?.args.p_item_ids,
+    [ITEM, second],
+  )
+})
+
+Deno.test('cleanup_status rejects malformed batches and malformed database rows', async () => {
+  const { deps, backend } = harness()
+  const duplicate = await handle(
+    request({ action: 'cleanup_status', itemIds: [ITEM, ITEM] }),
+    deps,
+  )
+  assertEquals(duplicate.status, 400)
+  assertEquals(backend.rpcs.some((r) => r.name === 'shelf_item_object_cleanup_pending_many'), false)
+
+  backend.rpcAnswers['shelf_item_object_cleanup_pending_many'] = [
+    { item_id: ITEM, item_remaining: 0 },
+  ]
+  const missing = await handle(
+    request({
+      action: 'cleanup_status',
+      itemIds: [ITEM, '00000000-0000-0000-0000-000000000202'],
+    }),
+    deps,
+  )
+  assertEquals(missing.status, 503)
+})
+
 Deno.test('deletion claims, deletes, finishes and reports remaining objects', async () => {
   const { deps, backend, calls } = harness()
   backend.rpcAnswers['shelf_prepare_item_chunk_deletion'] = 1

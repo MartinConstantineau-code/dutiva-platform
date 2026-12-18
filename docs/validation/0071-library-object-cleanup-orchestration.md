@@ -121,8 +121,9 @@ No skipped test was counted as passed.
   behavior. The signed-PUT drain was advanced only inside disposable database
   evidence after proving it blocked immediate deletion; production timing was
   not weakened.
-- Replacement-upload garbage collection after an admitted item is updated,
-  hosted recompaction client orchestration, hosted sign-in/sync UI,
+- Replacement-upload garbage collection after an admitted item is updated was
+  still open at this point and is closed in [Validation
+  0072](0072-library-replacement-object-cleanup.md); hosted recompaction client orchestration, hosted sign-in/sync UI,
   recovery-envelope/second-device UX, device revocation/rename UX, safe
   sign-out, Auth-user deletion, erasure-receipt retention/purge and
   physical-device/browser evidence remain open.

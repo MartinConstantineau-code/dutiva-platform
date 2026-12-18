@@ -809,49 +809,107 @@ impl LibraryCoreRef<'_> {
     }
 
     /// Drains one bounded batch of hosted object cleanup for each admitted
-    /// tombstone currently known to this device. The server owns exact object
-    /// evidence; `object_cleanup_done` is only its confirmed per-item answer.
-    /// Rows left pending are retried by a later serialized pass rather than
-    /// being falsely reported complete.
+    /// item with unfinished server-visible cleanup evidence. Tombstones are
+    /// first because they remove hosted access; live rows can carry exact
+    /// replacement-upload cleanup without making their current chunks deletion
+    /// candidates. The server owns exact object evidence; `object_cleanup_done`
+    /// is only its confirmed per-item answer. Rows left pending are retried by
+    /// a later serialized pass rather than being falsely reported complete.
     fn hosted_cleanup_objects(&self, session: &mut Session, device_id: &str) -> Result<()> {
-        let ids: Vec<String> = {
+        let ids: Vec<(String, i64, String, i64)> = {
             let db = self.db();
             let mut statement = db.conn.prepare(
-                "SELECT id FROM shelf_hosted_items                  WHERE deleted != 0 AND dirty = 0 AND server_revision IS NOT NULL                   AND object_cleanup_done = 0                  ORDER BY local_stamp, id LIMIT 200",
+                "SELECT id, deleted, local_stamp, server_revision FROM shelf_hosted_items                  WHERE dirty = 0 AND server_revision IS NOT NULL                   AND object_cleanup_done = 0                  ORDER BY deleted DESC, local_stamp, id LIMIT 200",
             )?;
-            let rows = statement.query_map([], |row| row.get(0))?;
+            let rows = statement.query_map([], |row| {
+                Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
+            })?;
             rows.collect::<rusqlite::Result<Vec<_>>>()?
         };
-        for item_id in ids {
-            let cleanup = self.hosted_call(session, |token| {
+        let live_ids: Vec<String> = ids
+            .iter()
+            .filter(|(_, deleted, _, _)| *deleted == 0)
+            .map(|(id, _, _, _)| id.clone())
+            .collect();
+        let mut statuses = BTreeMap::<String, u64>::new();
+        if !live_ids.is_empty() {
+            let rows = self.hosted_call(session, |token| {
                 self.core
                     .remote
-                    .library_delete_item_chunks(token, device_id, &item_id)
+                    .library_item_cleanup_status(token, device_id, &live_ids)
             })?;
-            if cleanup.item_remaining == 0 {
-                let db = self.db();
-                let tx = db.conn.unchecked_transaction()?;
-                tx.execute(
-                    "UPDATE shelf_hosted_items SET object_cleanup_done = 1 WHERE id = ?1",
-                    [&item_id],
-                )?;
-                // Completion means the consumed manifest no longer proves that
-                // hosted bytes exist. Evidence rows are not needed for an
-                // uncertain network effect at this point: the tombstone was
-                // admitted and the server has confirmed cleanup. Removing them
-                // forces any later return to synced storage through a fresh
-                // upload session instead of reusing a dead manifest.
-                tx.execute(
-                    "DELETE FROM shelf_hosted_upload_chunks WHERE item_id = ?1",
-                    [&item_id],
-                )?;
-                tx.execute(
-                    "DELETE FROM shelf_hosted_uploads WHERE item_id = ?1",
-                    [&item_id],
-                )?;
-                tx.commit()?;
+            if rows.len() != live_ids.len() {
+                return Err(CoreError::Server("bad_response".into()));
+            }
+            for row in rows {
+                if !live_ids.iter().any(|id| id == &row.item_id)
+                    || statuses.insert(row.item_id, row.item_remaining).is_some()
+                {
+                    return Err(CoreError::Server("bad_response".into()));
+                }
+            }
+            if statuses.len() != live_ids.len() {
+                return Err(CoreError::Server("bad_response".into()));
             }
         }
+        for (item_id, deleted, local_stamp, server_revision) in ids {
+            let mut item_remaining = statuses.get(&item_id).copied().unwrap_or(0);
+            if deleted != 0 || item_remaining != 0 {
+                let cleanup = self.hosted_call(session, |token| {
+                    self.core
+                        .remote
+                        .library_delete_item_chunks(token, device_id, &item_id)
+                })?;
+                item_remaining = cleanup.item_remaining;
+            }
+            if item_remaining == 0 {
+                self.hosted_mark_cleanup_complete(
+                    &item_id,
+                    deleted,
+                    &local_stamp,
+                    server_revision,
+                )?;
+            }
+        }
+        Ok(())
+    }
+
+    fn hosted_mark_cleanup_complete(
+        &self,
+        item_id: &str,
+        deleted: i64,
+        local_stamp: &str,
+        server_revision: i64,
+    ) -> Result<()> {
+        let db = self.db();
+        let tx = db.conn.unchecked_transaction()?;
+        // Completion is valid only for the exact clean row the server answered
+        // about. If a caller changed that row while the network answer was in
+        // flight, the later admission/pull must ask again. The guard also
+        // prevents a tombstone answer from consuming upload rows belonging to a
+        // replacement upload started during the call.
+        let marked = tx.execute(
+            "UPDATE shelf_hosted_items SET object_cleanup_done = 1              WHERE id = ?1 AND dirty = 0 AND deleted = ?2              AND local_stamp = ?3 AND server_revision = ?4              AND object_cleanup_done = 0",
+            params![item_id, deleted, local_stamp, server_revision],
+        )?;
+        if marked == 1 && deleted != 0 {
+            // For a tombstone, completion means the consumed manifest no longer
+            // proves that hosted bytes exist. Evidence rows are not needed for
+            // an uncertain network effect at this point: the tombstone was
+            // admitted and the server has confirmed cleanup. Removing them
+            // forces any later return to synced storage through a fresh upload
+            // session instead of reusing a dead manifest. A live item's current
+            // upload evidence remains valid object-possession evidence.
+            tx.execute(
+                "DELETE FROM shelf_hosted_upload_chunks WHERE item_id = ?1",
+                [item_id],
+            )?;
+            tx.execute(
+                "DELETE FROM shelf_hosted_uploads WHERE item_id = ?1",
+                [item_id],
+            )?;
+        }
+        tx.commit()?;
         Ok(())
     }
 
@@ -1066,15 +1124,7 @@ impl LibraryCoreRef<'_> {
                 let revision = outcome
                     .server_revision
                     .ok_or_else(|| CoreError::Server("bad_response".into()))?;
-                self.db().conn.execute(
-                    "UPDATE shelf_hosted_items SET                        mirror_stamp = ?2, server_revision = ?3,                        dirty = CASE WHEN local_stamp = ?4 THEN 0 ELSE 1 END,                        op_id = NULL, op_write_kind = NULL, op_base_revision = NULL,                        op_ciphertext = NULL, op_updated_at = NULL, op_manifest_id = NULL,                        object_cleanup_done = 0                      WHERE id = ?1",
-                    params![
-                        state.id,
-                        op_updated_at,
-                        i64::try_from(revision).unwrap_or(i64::MAX),
-                        op_updated_at,
-                    ],
-                )?;
+                self.hosted_mark_item_applied(&state, &write_kind, revision, &op_updated_at)?;
                 Ok(PushStep::Pushed)
             }
             "conflict" => {
@@ -1086,6 +1136,31 @@ impl LibraryCoreRef<'_> {
             }
             _ => Err(CoreError::Server("bad_response".into())),
         }
+    }
+
+    fn hosted_mark_item_applied(
+        &self,
+        state: &ItemState,
+        write_kind: &str,
+        revision: u64,
+        op_updated_at: &str,
+    ) -> Result<()> {
+        // A first admission cannot have replaced any server-side chunk
+        // references. Updates and tombstones can have object cleanup evidence,
+        // so those rows start pending and the serialized cleanup pass asks the
+        // server for its exact per-item answer.
+        let cleanup_done = i64::from(write_kind == "upsert" && state.op_base_revision.is_none());
+        self.db().conn.execute(
+            "UPDATE shelf_hosted_items SET                mirror_stamp = ?2, server_revision = ?3,                dirty = CASE WHEN local_stamp = ?4 THEN 0 ELSE 1 END,                op_id = NULL, op_write_kind = NULL, op_base_revision = NULL,                op_ciphertext = NULL, op_updated_at = NULL, op_manifest_id = NULL,                object_cleanup_done = ?5              WHERE id = ?1",
+            params![
+                state.id,
+                op_updated_at,
+                i64::try_from(revision).unwrap_or(i64::MAX),
+                op_updated_at,
+                cleanup_done,
+            ],
+        )?;
+        Ok(())
     }
 
     fn hosted_item_row_plain(

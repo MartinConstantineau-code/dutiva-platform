@@ -112,6 +112,14 @@ pub struct LibraryHostedUploadSign {
     pub(crate) sealed_bytes: u32,
 }
 
+/// Exact cleanup evidence for one item before any object mutation is attempted.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedItemCleanupStatus {
+    pub(crate) item_id: String,
+    pub(crate) item_remaining: u64,
+}
+
 /// The server's answer after draining one batch of hosted object cleanup for
 /// an item. `item_remaining` is exact durable evidence for that item, while
 /// user-wide `remaining` is only operational backlog information.
@@ -325,8 +333,26 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// Reads exact cleanup evidence for a bounded batch of live items. This
+    /// lets a device avoid one mutation-shaped endpoint call for every clean
+    /// first admission pulled from another device.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_item_cleanup_status(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        item_ids: &[String],
+    ) -> Result<Vec<LibraryHostedItemCleanupStatus>> {
+        let _ = (access_token, device_id, item_ids);
+        Err(crate::CoreError::Offline)
+    }
+
     /// Prepares and drains one batch of hosted object cleanup for a tombstoned
-    /// item. Object keys and deletion rows are deterministic server evidence,
+    /// or replacement-updated item. Object keys and deletion rows are
+    /// deterministic server evidence,
     /// so a lost response is retried by repeating the same item-scoped call.
     ///
     /// # Errors
