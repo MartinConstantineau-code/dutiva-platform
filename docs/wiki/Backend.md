@@ -109,7 +109,11 @@ chunk ledger key/size and queues only the superseded object. The object outbox
 is keyed by object key rather than chunk id because several superseded
 generations can exist for one logical chunk; only the current generation may
 carry ledger deletion. Ordinary uploads deduplicate an already-hosted chunk id
-across compression generations instead of overwriting it. Different-sized
+across compression generations instead of overwriting it. Item metadata
+admission likewise treats the keyed chunk id, not one generation's sealed byte
+length, as chunk identity; migration
+`20261217110000_library_item_chunk_generations.sql` corrected that boundary
+after the defect was reproduced. Different-sized
 first uploads cannot race the canonical object across open upload manifests;
 same-length concurrent first uploads may share it because the plaintext chunk id
 and accounting length agree. Obsolete canonical duplicates left by an upload

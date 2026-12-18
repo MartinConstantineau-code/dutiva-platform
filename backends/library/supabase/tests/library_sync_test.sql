@@ -11,6 +11,9 @@
 \ir ../migrations/20261217060000_library_erasure_reprovision.sql
 \ir ../migrations/20261217070000_library_lifecycle.sql
 \ir ../migrations/20261217080000_library_recovery_key.sql
+\ir ../migrations/20261217090000_library_sweep_schedule.sql
+\ir ../migrations/20261217100000_library_recompaction.sql
+\ir ../migrations/20261217110000_library_item_chunk_generations.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -376,6 +379,35 @@ insert into public.shelf_manifest_chunks(user_id, manifest_id, chunk_id, sealed_
   ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000503', repeat('a', 64), 100),
   ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000503', repeat('b', 64), 200);
 
+-- Recompaction deduplicates by chunk id, not sealed length. A manifest whose
+-- declaration still carries the pre-rewrite byte length must remain admissible
+-- when the ledger now points at that valid rewrite generation.
+insert into public.shelf_chunks(user_id, chunk_id, object_key, sealed_bytes) values
+  ('00000000-0000-0000-0000-000000000001', repeat('c', 64),
+   'owner/00000000-0000-0000-0000-000000000001/chunks/' || repeat('c', 64) ||
+     '/rewrite/00000000-0000-4000-8000-000000000001', 333);
+insert into public.shelf_manifests(
+  user_id, manifest_id, item_id, shelf_format, operation_id, expected_chunks,
+  total_sealed_bytes, state, expires_at, committed_at
+) values (
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000504',
+  '00000000-0000-0000-0000-000000000204', 2, '00000000-0000-0000-0000-000000000329',
+  1, 300, 'committed', now() + interval '10 minutes', now()
+);
+insert into public.shelf_manifest_chunks(user_id, manifest_id, chunk_id, sealed_bytes) values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000504', repeat('c', 64), 300);
+select pg_temp.eq((
+  select public.shelf_apply_sync_write(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000325',
+    'item', '00000000-0000-0000-0000-000000000204', 'upsert', null,
+    encode(decode(repeat('34', 40), 'hex'), 'base64'),
+    '00000000-0000-0000-0000-000000000504', repeat('25', 32)
+  ) ->> 'outcome'
+), 'applied', 'recompacted generation satisfies item chunk admission');
+select pg_temp.eq((select count(*) from public.shelf_item_chunks
+  where item_id = '00000000-0000-0000-0000-000000000204'), 1::bigint,
+  'recompacted generation item copies its chunk reference');
+
 -- A chunk already in the deletion outbox cannot be resurrected into a new live item.
 insert into public.shelf_object_deletions(user_id, chunk_id, object_key) values
   ('00000000-0000-0000-0000-000000000001', repeat('a', 64),
@@ -465,5 +497,5 @@ select pg_temp.eq((select count(*)
     and has_function_privilege('authenticated', p.oid, 'execute')),
   0::bigint, 'members cannot execute sync RPCs or their helper directly');
 
-select pg_temp.eq((select count(*) from public.shelf_sync_operations), 7::bigint, 'every admitted/conflicting valid operation has exactly one receipt');
+select pg_temp.eq((select count(*) from public.shelf_sync_operations), 8::bigint, 'every admitted/conflicting valid operation has exactly one receipt');
 select pg_temp.eq(1, 1, 'LIBRARY SYNC PASSED');
