@@ -16,9 +16,9 @@ use dutiva_core::LibraryCore as DutivaLibraryCore;
 pub use dutiva_core::agent::{AgentCap, AgentProposal, AgentRun, AgentSettings, AgentStep};
 
 pub use dutiva_core::shelf::{
-    LibraryCollectionSync, LibraryDevice, ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit,
-    ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece,
-    ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
+    LibraryCollectionSync, LibraryDevice, LibraryHostedUpload, ShelfBox, ShelfChapter,
+    ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport,
+    ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
 pub use dutiva_core::shelf_own::{OwnSite, OwnSync};
 
@@ -130,6 +130,12 @@ pub struct _LibraryCollectionSync {
     pub pulled: u32,
     pub pushed: u32,
     pub conflicts: u32,
+}
+
+#[frb(mirror(LibraryHostedUpload))]
+pub struct _LibraryHostedUpload {
+    pub item_id: String,
+    pub chunks: Vec<String>,
 }
 
 #[frb(mirror(ShelfBox))]
@@ -267,6 +273,27 @@ impl LibraryCore {
     /// Object/item synchronization is not claimed by this collection slice.
     pub fn library_sync_collections(&self) -> Result<LibraryCollectionSync, Failure> {
         Ok(self.0.library_sync_collections()?)
+    }
+
+    /// Prepares hosted object manifests and names the sealed chunk files the
+    /// app still needs to hand to `library_hosted_put`.
+    pub fn library_hosted_uploads(&self) -> Result<Vec<LibraryHostedUpload>, Failure> {
+        Ok(self.0.library_hosted_uploads()?)
+    }
+
+    /// Uploads or completes one sealed chunk for a synced item.
+    pub fn library_hosted_put(
+        &self,
+        item_id: String,
+        name: String,
+        bytes: Vec<u8>,
+    ) -> Result<(), Failure> {
+        Ok(self.0.library_hosted_put(&item_id, &name, &bytes)?)
+    }
+
+    /// Commits every fully uploaded hosted manifest.
+    pub fn library_hosted_commit_uploads(&self) -> Result<u32, Failure> {
+        Ok(self.0.library_hosted_commit_uploads()?)
     }
 
     /// The library key encoded as the person's recovery code.

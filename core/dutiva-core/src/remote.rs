@@ -87,6 +87,31 @@ pub struct LibraryHostedFeedRow {
     pub(crate) server_updated_at: String,
 }
 
+/// A hosted upload manifest opened under an exact operation id.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedManifest {
+    pub(crate) manifest_id: String,
+    pub(crate) state: String,
+}
+
+/// One chunk declaration in a hosted upload manifest.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedChunkDecl {
+    pub(crate) chunk_id: String,
+    pub(crate) sealed_bytes: u32,
+}
+
+/// The server's answer when signing one chunk upload.
+#[cfg(feature = "shelf")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedUploadSign {
+    pub(crate) already_present: bool,
+    pub(crate) url: Option<String>,
+    pub(crate) sealed_bytes: u32,
+}
+
 /// One bounded page of hosted sync rows.
 #[cfg(feature = "shelf")]
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -181,6 +206,105 @@ pub trait Remote: Send + Sync {
         write: &LibraryHostedWrite,
     ) -> Result<LibraryHostedWriteOutcome> {
         let _ = (access_token, device_id, write);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Opens or exactly retries one hosted upload manifest.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_open_upload(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        operation_id: &str,
+        item_id: &str,
+        expected_chunks: u32,
+        total_sealed_bytes: u64,
+    ) -> Result<LibraryHostedManifest> {
+        let _ = (
+            access_token,
+            device_id,
+            operation_id,
+            item_id,
+            expected_chunks,
+            total_sealed_bytes,
+        );
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Declares one deterministic batch of chunks in a hosted manifest.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_add_manifest_chunks(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        manifest_id: &str,
+        chunks: &[LibraryHostedChunkDecl],
+    ) -> Result<u32> {
+        let _ = (access_token, device_id, manifest_id, chunks);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Signs one chunk upload, or reports hosted deduplication.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_sign_upload(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        manifest_id: &str,
+        chunk_id: &str,
+    ) -> Result<LibraryHostedUploadSign> {
+        let _ = (access_token, device_id, manifest_id, chunk_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Completes one chunk after object evidence or deduplication.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_complete_chunk(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        manifest_id: &str,
+        chunk_id: &str,
+    ) -> Result<u32> {
+        let _ = (access_token, device_id, manifest_id, chunk_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Commits one fully uploaded manifest. The call is idempotent.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_commit_upload(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        manifest_id: &str,
+    ) -> Result<()> {
+        let _ = (access_token, device_id, manifest_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Puts ciphertext bytes at one short-lived presigned object URL.
+    ///
+    /// # Errors
+    /// `Offline` when the external effect is uncertain; `Server` for a
+    /// definite object-service refusal.
+    #[cfg(feature = "shelf")]
+    fn library_put_object(&self, url: &str, bytes: &[u8]) -> Result<()> {
+        let _ = (url, bytes);
         Err(crate::CoreError::Offline)
     }
 

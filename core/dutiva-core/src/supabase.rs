@@ -613,6 +613,190 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "shelf")]
+    fn library_open_upload(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        operation_id: &str,
+        item_id: &str,
+        expected_chunks: u32,
+        total_sealed_bytes: u64,
+    ) -> Result<crate::remote::LibraryHostedManifest> {
+        let (status, answer) = self.post(
+            "/functions/v1/library-storage",
+            Some(access_token),
+            &json!({
+                "action": "open_upload",
+                "deviceId": device_id,
+                "opId": operation_id,
+                "itemId": item_id,
+                "expectedChunks": expected_chunks,
+                "totalSealedBytes": total_sealed_bytes,
+            }),
+        )?;
+        let answer = function_status(status, answer)?;
+        let bad = || CoreError::Server("bad_response".into());
+        if answer["ok"] != true {
+            return Err(bad());
+        }
+        let manifest_id = answer["manifestId"].as_str().ok_or_else(bad)?.to_owned();
+        let state = answer["state"].as_str().ok_or_else(bad)?.to_owned();
+        if uuid::Uuid::parse_str(&manifest_id).is_err()
+            || !matches!(state.as_str(), "open" | "committed" | "aborted")
+        {
+            return Err(bad());
+        }
+        Ok(crate::remote::LibraryHostedManifest { manifest_id, state })
+    }
+
+    #[cfg(feature = "shelf")]
+    fn library_add_manifest_chunks(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        manifest_id: &str,
+        chunks: &[crate::remote::LibraryHostedChunkDecl],
+    ) -> Result<u32> {
+        let (status, answer) = self.post(
+            "/functions/v1/library-storage",
+            Some(access_token),
+            &json!({
+                "action": "add_chunks",
+                "deviceId": device_id,
+                "manifestId": manifest_id,
+                "chunks": chunks.iter().map(|chunk| json!({
+                    "chunkId": chunk.chunk_id,
+                    "sealedBytes": chunk.sealed_bytes,
+                })).collect::<Vec<_>>(),
+            }),
+        )?;
+        let answer = function_status(status, answer)?;
+        if answer["ok"] == true {
+            answer["inserted"]
+                .as_u64()
+                .and_then(|n| u32::try_from(n).ok())
+                .ok_or_else(|| CoreError::Server("bad_response".into()))
+        } else {
+            Err(CoreError::Server("bad_response".into()))
+        }
+    }
+
+    #[cfg(feature = "shelf")]
+    fn library_sign_upload(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        manifest_id: &str,
+        chunk_id: &str,
+    ) -> Result<crate::remote::LibraryHostedUploadSign> {
+        let (status, answer) = self.post(
+            "/functions/v1/library-storage",
+            Some(access_token),
+            &json!({
+                "action": "sign_upload",
+                "deviceId": device_id,
+                "manifestId": manifest_id,
+                "chunkId": chunk_id,
+            }),
+        )?;
+        let answer = function_status(status, answer)?;
+        let bad = || CoreError::Server("bad_response".into());
+        if answer["ok"] != true {
+            return Err(bad());
+        }
+        let already_present = answer["alreadyPresent"].as_bool().ok_or_else(bad)?;
+        let url = answer["url"].as_str().map(str::to_owned);
+        let sealed_bytes = answer["sealedBytes"]
+            .as_u64()
+            .and_then(|n| u32::try_from(n).ok());
+        if already_present {
+            let sealed_bytes = sealed_bytes.ok_or_else(bad)?;
+            return Ok(crate::remote::LibraryHostedUploadSign {
+                already_present,
+                url: None,
+                sealed_bytes,
+            });
+        }
+        Ok(crate::remote::LibraryHostedUploadSign {
+            already_present,
+            url: Some(url.ok_or_else(bad)?),
+            sealed_bytes: 0,
+        })
+    }
+
+    #[cfg(feature = "shelf")]
+    fn library_complete_chunk(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        manifest_id: &str,
+        chunk_id: &str,
+    ) -> Result<u32> {
+        let (status, answer) = self.post(
+            "/functions/v1/library-storage",
+            Some(access_token),
+            &json!({
+                "action": "complete_chunk",
+                "deviceId": device_id,
+                "manifestId": manifest_id,
+                "chunkId": chunk_id,
+            }),
+        )?;
+        let answer = function_status(status, answer)?;
+        if answer["ok"] == true && answer["completed"] == true {
+            answer["sealedBytes"]
+                .as_u64()
+                .and_then(|n| u32::try_from(n).ok())
+                .ok_or_else(|| CoreError::Server("bad_response".into()))
+        } else {
+            Err(CoreError::Server("bad_response".into()))
+        }
+    }
+
+    #[cfg(feature = "shelf")]
+    fn library_commit_upload(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        manifest_id: &str,
+    ) -> Result<()> {
+        let (status, answer) = self.post(
+            "/functions/v1/library-storage",
+            Some(access_token),
+            &json!({
+                "action": "commit_upload",
+                "deviceId": device_id,
+                "manifestId": manifest_id,
+            }),
+        )?;
+        let answer = function_status(status, answer)?;
+        if answer["ok"] == true && answer["committed"] == true {
+            Ok(())
+        } else {
+            Err(CoreError::Server("bad_response".into()))
+        }
+    }
+
+    #[cfg(feature = "shelf")]
+    fn library_put_object(&self, url: &str, bytes: &[u8]) -> Result<()> {
+        let response = self
+            .agent
+            .send(
+                Request::new(Method::Put, url)
+                    .header("Content-Type", "application/octet-stream")
+                    .bytes(bytes),
+            )
+            .map_err(|()| CoreError::Offline)?;
+        let status = response.status;
+        response.discard();
+        if (200..300).contains(&status) {
+            Ok(())
+        } else {
+            Err(CoreError::Server(format!("object_http_{status}")))
+        }
+    }
+
+    #[cfg(feature = "shelf")]
     fn library_sync_write(
         &self,
         access_token: &str,
@@ -3729,6 +3913,81 @@ mod tests {
             let _ = std::fs::remove_file(format!("{text}-wal"));
             let _ = std::fs::remove_file(format!("{text}-shm"));
         }
+    }
+
+    #[cfg(feature = "shelf")]
+    #[test]
+    #[ignore = "needs Library's disposable local Supabase/object-store evidence script"]
+    fn library_hosted_object_upload_against_local_supabase() {
+        let proxy = std::env::var("LIBRARY_PROXY_API_URL").expect("LIBRARY_PROXY_API_URL");
+        let api = std::env::var("LIBRARY_AUTH_API_URL").expect("LIBRARY_AUTH_API_URL");
+        let anon = std::env::var("LIBRARY_AUTH_ANON_KEY").expect("LIBRARY_AUTH_ANON_KEY");
+        let mailpit = std::env::var("LIBRARY_AUTH_MAILPIT_URL").expect("LIBRARY_AUTH_MAILPIT_URL");
+        let email = format!(
+            "library-upload-{}@example.ca",
+            uuid::Uuid::new_v4().simple()
+        );
+        let db = std::env::temp_dir().join(format!(
+            "dutiva-library-upload-{}.db",
+            uuid::Uuid::new_v4().simple()
+        ));
+        let db_path = db.to_string_lossy().into_owned();
+        let core = crate::shelf::LibraryCore::open_hosted(
+            std::path::Path::new(&db_path),
+            &[1; 32],
+            &[9; 32],
+            &proxy,
+            &anon,
+        )
+        .unwrap();
+        library_accept_next_sign_in_link(&core, &api, &anon, &mailpit, &email);
+        core.library_register_device("Live object upload laptop")
+            .unwrap();
+
+        let bytes: Vec<u8> = (0..150_000_u32)
+            .map(|n| (n.wrapping_mul(37) % 251) as u8)
+            .collect();
+        let import = core
+            .shelf_import_begin(
+                "live-upload.bin",
+                bytes.len() as u64,
+                &bytes[..bytes.len().min(512)],
+            )
+            .unwrap();
+        let mut files = std::collections::HashMap::new();
+        for (index, slice) in bytes.chunks(import.slice_size as usize).enumerate() {
+            for file in core
+                .shelf_import_chunk(&import.id, u32::try_from(index).unwrap(), slice)
+                .unwrap()
+            {
+                files.insert(file.name, file.bytes);
+            }
+        }
+        for file in core.shelf_import_flush(&import.id).unwrap() {
+            files.insert(file.name, file.bytes);
+        }
+        let item = core.shelf_import_finish(&import.id).unwrap();
+        core.shelf_set_place(&item.id, "synced").unwrap();
+
+        let jobs = core.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 1);
+        assert_ne!(jobs[0].chunks.len(), 0);
+        for name in &jobs[0].chunks {
+            core.library_hosted_put(&item.id, name, &files[name])
+                .unwrap();
+        }
+        let ready = core.library_hosted_uploads().unwrap();
+        assert_eq!(ready.len(), 1);
+        assert_eq!(ready[0].chunks, Vec::<String>::new());
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 0);
+        assert_eq!(core.library_hosted_uploads().unwrap(), Vec::new());
+
+        drop(core);
+        let text = db.to_string_lossy().into_owned();
+        let _ = std::fs::remove_file(&db);
+        let _ = std::fs::remove_file(format!("{text}-wal"));
+        let _ = std::fs::remove_file(format!("{text}-shm"));
     }
 
     #[test]

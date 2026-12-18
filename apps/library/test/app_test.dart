@@ -5,6 +5,7 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/library.dart';
 import 'package:dutiva_library/app.dart';
 import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure;
+import 'package:dutiva_library/core_port.dart' show LibraryHostedUpload;
 import 'package:dutiva_library/device_state.dart';
 import 'package:dutiva_library/files.dart';
 import 'package:dutiva_library/ui.dart' show formatBytes, formatClock;
@@ -586,6 +587,22 @@ void main() {
     await files.put('half-written.chunk', Uint8List(10));
     await Workspace(core, files, FakeOut()).load();
     expect(files.files.keys, ['item-1-0.piece']);
+  });
+
+  test('hosted object sync carries only the sealed chunks the core names', () async {
+    final core = FakeCore()
+      ..hostedCommits = 2
+      ..hostedJobs = [
+        const LibraryHostedUpload(itemId: 'item-1', chunks: ['a.chunk', 'missing.chunk']),
+      ];
+    final files = MemoryFiles();
+    final bytes = Uint8List.fromList([1, 2, 3]);
+    await files.put('a.chunk', bytes);
+    final w = Workspace(core, files, FakeOut());
+
+    expect(await w.hostedObjectSync(), 2);
+    expect(core.hostedPuts.keys, ['a.chunk']);
+    expect(core.hostedPuts['a.chunk'], bytes);
   });
 
   group('your own storage (ADR-0028, decision 14)', () {

@@ -4,14 +4,22 @@
 //! one appears in the mixed server feed the sync fails closed until item
 //! application lands, rather than advancing the shared cursor past it.
 
+use std::collections::BTreeMap;
+
 use rusqlite::{OptionalExtension, params};
 use uuid::Uuid;
 
 use crate::CoreError;
 use crate::error::Result;
-use crate::remote::{LibraryHostedFeedRow, LibraryHostedWrite, LibraryHostedWriteOutcome, Session};
+use crate::remote::{
+    LibraryHostedChunkDecl, LibraryHostedFeedRow, LibraryHostedWrite, LibraryHostedWriteOutcome,
+    Session,
+};
 use crate::shelf::LibraryCollectionSync;
-use crate::shelf::{HOSTED_DEVICE_ID, LibraryCoreRef, base64, invalid, unbase64};
+use crate::shelf::{
+    HOSTED_DEVICE_ID, LibraryCoreRef, LibraryHostedUpload, base64, chunk_file, invalid, lock,
+    unbase64, unhex,
+};
 use crate::shelf_record::{CollRecord, record_json, record_opened};
 
 #[derive(Debug, Clone)]
@@ -53,6 +61,540 @@ fn coll_state(row: &rusqlite::Row<'_>) -> rusqlite::Result<CollState> {
 const COLL_STATE_SELECT: &str = "SELECT id, name, created_at, dirty, deleted, local_stamp, \
  mirror_stamp, server_revision, op_id, op_write_kind, op_base_revision, op_ciphertext, \
  op_updated_at FROM shelf_hosted_collections";
+
+type UploadShape = (Vec<(String, u32)>, u32, u64);
+
+#[derive(Debug, Clone)]
+struct UploadState {
+    item_id: String,
+    operation_id: String,
+    manifest_id: Option<String>,
+    expected_chunks: u32,
+    total_sealed_bytes: u64,
+    committed: bool,
+    chunks: Vec<(String, u32)>,
+}
+
+fn valid_uuid(value: &str) -> bool {
+    Uuid::parse_str(value).is_ok() && value.contains('-')
+}
+
+fn terminal_manifest(error: &CoreError) -> bool {
+    matches!(
+        error,
+        CoreError::Rejected(code)
+            if code == "manifest_expired" || code == "manifest_not_open"
+    )
+}
+
+/// A presigned object URL is an external capability. The core accepts only
+/// HTTPS, or plaintext HTTP at the loopback/private addresses used by the
+/// reviewed disposable object service; it never sends ciphertext to another
+/// scheme, a credentialed authority, or a malformed host.
+fn valid_presigned_object_url(url: &str) -> bool {
+    if url.is_empty() || !url.is_ascii() || url.bytes().any(|b| !b.is_ascii_graphic()) {
+        return false;
+    }
+    let Some((scheme, rest)) = url.split_once("://") else {
+        return false;
+    };
+    if scheme != "https" && scheme != "http" {
+        return false;
+    }
+    let authority_end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    let authority = &rest[..authority_end];
+    if authority.is_empty() || authority.contains('@') || rest.contains('#') {
+        return false;
+    }
+    let (host, port) = if let Some(v6) = authority.strip_prefix('[') {
+        let Some((host, after)) = v6.split_once(']') else {
+            return false;
+        };
+        if host.parse::<std::net::Ipv6Addr>().is_err() {
+            return false;
+        }
+        (host.to_owned(), after.strip_prefix(':'))
+    } else {
+        if authority.matches(':').count() > 1 {
+            return false;
+        }
+        match authority.split_once(':') {
+            Some((host, port)) => (host.to_owned(), Some(port)),
+            None => (authority.to_owned(), None),
+        }
+    };
+    let valid_name = host.parse::<std::net::Ipv4Addr>().is_ok()
+        || (!host.is_empty()
+            && host.len() <= 253
+            && host.split('.').all(|label| {
+                !label.is_empty()
+                    && label.len() <= 63
+                    && label
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b == b'-')
+                    && !label.starts_with('-')
+                    && !label.ends_with('-')
+            }));
+    if !valid_name
+        || port.is_some_and(|port| {
+            port.is_empty()
+                || !port.bytes().all(|b| b.is_ascii_digit())
+                || port.parse::<u16>().is_err()
+        })
+    {
+        return false;
+    }
+    scheme == "https" || crate::host::private_host(&host.to_ascii_lowercase())
+}
+
+impl LibraryCoreRef<'_> {
+    fn hosted_upload_shape(&self, item_id: &str) -> Result<UploadShape> {
+        let manifest = self.manifest(item_id)?;
+        let mut deduped = BTreeMap::<String, u32>::new();
+        {
+            let db = self.db();
+            for (chunk, _) in &manifest.chunks {
+                let hex = crate::shelf::hex(chunk);
+                let len: i64 = db
+                    .conn
+                    .query_row(
+                        "SELECT sealed_len FROM shelf_chunks WHERE id = ?1",
+                        params![&chunk[..]],
+                        |r| r.get(0),
+                    )
+                    .map_err(|_| invalid("unreadable"))?;
+                let len = u32::try_from(len).map_err(|_| invalid("unreadable"))?;
+                if !(43..=262_186).contains(&len) {
+                    return Err(invalid("unreadable"));
+                }
+                if deduped.insert(hex, len).is_some_and(|prior| prior != len) {
+                    return Err(invalid("unreadable"));
+                }
+            }
+        }
+        let chunks: Vec<(String, u32)> = deduped.into_iter().collect();
+        let expected_chunks = u32::try_from(chunks.len()).map_err(|_| invalid("too_large"))?;
+        if expected_chunks > 1_048_576 {
+            return Err(invalid("too_large"));
+        }
+        let total_sealed_bytes = chunks
+            .iter()
+            .fold(0_u64, |sum, (_, len)| sum + u64::from(*len));
+        if total_sealed_bytes > 17_223_909_376 {
+            return Err(invalid("too_large"));
+        }
+        Ok((chunks, expected_chunks, total_sealed_bytes))
+    }
+
+    fn hosted_upload_state(&self, item_id: &str) -> Result<UploadState> {
+        if !valid_uuid(item_id) {
+            return Err(invalid("not_found"));
+        }
+        let row: Option<(i64, String, Option<String>)> = self
+            .db()
+            .conn
+            .query_row(
+                "SELECT format, place, deleted_at FROM shelf_items WHERE id = ?1",
+                [item_id],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .optional()?;
+        let Some((format, place, deleted_at)) = row else {
+            return Err(invalid("not_found"));
+        };
+        if deleted_at.is_some() {
+            return Err(invalid("deleted"));
+        }
+        if place != "synced" {
+            return Err(invalid("not_synced"));
+        }
+        if format != 2 {
+            return Err(invalid("not_supported"));
+        }
+        let (chunks, expected_chunks, total_sealed_bytes) = self.hosted_upload_shape(item_id)?;
+
+        let existing: Option<(String, Option<String>, i64, i64, i64)> = self
+            .db()
+            .conn
+            .query_row(
+                "SELECT operation_id, manifest_id, expected_chunks, total_sealed_bytes, committed \
+                 FROM shelf_hosted_uploads WHERE item_id = ?1",
+                [item_id],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+            )
+            .optional()?;
+        let state = if let Some((operation_id, manifest_id, expected, total, committed)) = existing
+        {
+            let expected =
+                u32::try_from(expected).map_err(|_| CoreError::Store("bad_upload".into()))?;
+            let total = u64::try_from(total).map_err(|_| CoreError::Store("bad_upload".into()))?;
+            if !valid_uuid(&operation_id)
+                || manifest_id.as_deref().is_some_and(|id| !valid_uuid(id))
+                || expected != expected_chunks
+                || total != total_sealed_bytes
+            {
+                return Err(CoreError::Store("bad_upload".into()));
+            }
+            UploadState {
+                item_id: item_id.to_owned(),
+                operation_id,
+                manifest_id,
+                expected_chunks,
+                total_sealed_bytes,
+                committed: committed != 0,
+                chunks,
+            }
+        } else {
+            let operation_id = Uuid::new_v4().hyphenated().to_string();
+            self.db().conn.execute(
+                "INSERT INTO shelf_hosted_uploads \
+                 (item_id, operation_id, expected_chunks, total_sealed_bytes, committed) \
+                 VALUES (?1, ?2, ?3, ?4, 0)",
+                params![
+                    item_id,
+                    operation_id,
+                    i64::from(expected_chunks),
+                    i64::try_from(total_sealed_bytes).unwrap_or(i64::MAX),
+                ],
+            )?;
+            UploadState {
+                item_id: item_id.to_owned(),
+                operation_id,
+                manifest_id: None,
+                expected_chunks,
+                total_sealed_bytes,
+                committed: false,
+                chunks,
+            }
+        };
+        Ok(state)
+    }
+
+    fn hosted_reset_upload(&self, item_id: &str) -> Result<()> {
+        let operation_id = Uuid::new_v4().hyphenated().to_string();
+        let db = self.db();
+        let tx = db.conn.unchecked_transaction()?;
+        tx.execute(
+            "DELETE FROM shelf_hosted_upload_chunks WHERE item_id = ?1",
+            [item_id],
+        )?;
+        tx.execute(
+            "UPDATE shelf_hosted_uploads SET operation_id = ?2, manifest_id = NULL, committed = 0 \
+             WHERE item_id = ?1",
+            params![item_id, operation_id],
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    fn hosted_declare_chunks(
+        &self,
+        session: &mut Session,
+        device_id: &str,
+        state: &UploadState,
+        manifest_id: &str,
+    ) -> Result<()> {
+        let declarations: Vec<LibraryHostedChunkDecl> = state
+            .chunks
+            .iter()
+            .map(|(chunk_id, sealed_bytes)| LibraryHostedChunkDecl {
+                chunk_id: chunk_id.clone(),
+                sealed_bytes: *sealed_bytes,
+            })
+            .collect();
+        for batch in declarations.chunks(512) {
+            self.hosted_call(session, |token| {
+                self.core
+                    .remote
+                    .library_add_manifest_chunks(token, device_id, manifest_id, batch)
+            })?;
+        }
+        let db = self.db();
+        let tx = db.conn.unchecked_transaction()?;
+        for (chunk_id, sealed_bytes) in &state.chunks {
+            tx.execute(
+                "INSERT OR IGNORE INTO shelf_hosted_upload_chunks \
+                 (item_id, chunk_id, sealed_bytes, completed) VALUES (?1, ?2, ?3, 0)",
+                params![state.item_id, chunk_id, i64::from(*sealed_bytes)],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Opens and declares one durable upload session. Exact retry reuses the
+    /// operation id; only a server's terminal expired/aborted answer permits
+    /// replacement under a new operation id.
+    fn hosted_prepare_upload(
+        &self,
+        session: &mut Session,
+        device_id: &str,
+        item_id: &str,
+    ) -> Result<UploadState> {
+        for attempt in 0..2 {
+            let mut state = self.hosted_upload_state(item_id)?;
+            if state.committed {
+                return Ok(state);
+            }
+            if state.manifest_id.is_none() {
+                let opened = self.hosted_call(session, |token| {
+                    self.core.remote.library_open_upload(
+                        token,
+                        device_id,
+                        &state.operation_id,
+                        &state.item_id,
+                        state.expected_chunks,
+                        state.total_sealed_bytes,
+                    )
+                })?;
+                if opened.state == "aborted" {
+                    // A swept expired upload is terminal evidence. Exact retry
+                    // of its operation can never make it writable again, so
+                    // only now may the session rotate to a fresh operation id.
+                    if attempt == 0 {
+                        self.hosted_reset_upload(&state.item_id)?;
+                        continue;
+                    }
+                    return Err(CoreError::Server("upload_incomplete".into()));
+                }
+                if opened.state == "committed" {
+                    self.db().conn.execute(
+                        "UPDATE shelf_hosted_uploads SET manifest_id = ?2, committed = 1 \
+                         WHERE item_id = ?1",
+                        params![state.item_id, opened.manifest_id],
+                    )?;
+                    state.committed = true;
+                    state.manifest_id = Some(opened.manifest_id);
+                    return Ok(state);
+                }
+                self.db().conn.execute(
+                    "UPDATE shelf_hosted_uploads SET manifest_id = ?2 WHERE item_id = ?1",
+                    params![state.item_id, opened.manifest_id],
+                )?;
+                state.manifest_id = Some(opened.manifest_id);
+            }
+            let manifest_id = state
+                .manifest_id
+                .clone()
+                .ok_or_else(|| CoreError::Store("sync_state".into()))?;
+            // Declaration rows are written in one transaction only after the
+            // server's deterministic batches succeed. Their full presence is
+            // therefore durable declaration evidence; a lost commit response
+            // must not be "prepared" again because the server correctly
+            // refuses declarations on its already-committed manifest.
+            let declared_rows: i64 = self.db().conn.query_row(
+                "SELECT count(*) FROM shelf_hosted_upload_chunks WHERE item_id = ?1",
+                [&state.item_id],
+                |r| r.get(0),
+            )?;
+            if declared_rows == i64::from(state.expected_chunks) {
+                return Ok(state);
+            }
+            match self.hosted_declare_chunks(session, device_id, &state, &manifest_id) {
+                Ok(()) => return Ok(state),
+                Err(error) if terminal_manifest(&error) && attempt == 0 => {
+                    self.hosted_reset_upload(&state.item_id)?;
+                }
+                Err(error) => return Err(error),
+            }
+        }
+        Err(CoreError::Server("upload_incomplete".into()))
+    }
+
+    fn hosted_incomplete_chunks(&self, item_id: &str) -> Result<Vec<String>> {
+        let db = self.db();
+        let mut stmt = db.conn.prepare(
+            "SELECT chunk_id FROM shelf_hosted_upload_chunks \
+             WHERE item_id = ?1 AND completed = 0 ORDER BY chunk_id",
+        )?;
+        let rows = stmt
+            .query_map([item_id], |r| r.get::<_, String>(0))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        rows.into_iter()
+            .map(|hex| {
+                let bytes = unhex(&hex).ok_or_else(|| CoreError::Store("bad_upload".into()))?;
+                let id = crate::shelf::ChunkId::try_from(&bytes[..])
+                    .map_err(|_| CoreError::Store("bad_upload".into()))?;
+                Ok(chunk_file(&id))
+            })
+            .collect()
+    }
+
+    fn hosted_upload_job(
+        &self,
+        session: &mut Session,
+        device_id: &str,
+        item_id: &str,
+    ) -> Result<Option<LibraryHostedUpload>> {
+        let state = self.hosted_prepare_upload(session, device_id, item_id)?;
+        if state.committed {
+            return Ok(None);
+        }
+        Ok(Some(LibraryHostedUpload {
+            item_id: item_id.to_owned(),
+            chunks: self.hosted_incomplete_chunks(item_id)?,
+        }))
+    }
+
+    /// Prepares every live `synced` item's object manifest and names the
+    /// sealed chunk files still needing upload/completion evidence. The app
+    /// carries the bytes; the core performs every authenticated server step.
+    pub(crate) fn library_hosted_uploads(&self) -> Result<Vec<LibraryHostedUpload>> {
+        self.shelf_product()?;
+        let _one_at_a_time = lock(&self.shelf_state().hosted_upload);
+        let device_id = self.hosted_device_id()?;
+        let mut session = self.core.fresh_session()?;
+        let ids: Vec<String> = {
+            let db = self.db();
+            let mut stmt = db.conn.prepare(
+                "SELECT id FROM shelf_items \
+                 WHERE place = 'synced' AND format = 2 AND deleted_at IS NULL \
+                 ORDER BY added_at, id",
+            )?;
+            stmt.query_map([], |r| r.get(0))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        let mut out = Vec::new();
+        for id in ids {
+            match self.hosted_upload_job(&mut session, &device_id, &id) {
+                Ok(Some(job)) => out.push(job),
+                Ok(None) => {}
+                Err(CoreError::InvalidShelf(code)) if code == "deleted" => {}
+                Err(error) => return Err(error),
+            }
+        }
+        Ok(out)
+    }
+
+    fn hosted_put_once(
+        &self,
+        session: &mut Session,
+        device_id: &str,
+        state: &UploadState,
+        chunk_id: &str,
+        bytes: &[u8],
+    ) -> Result<()> {
+        let manifest_id = state
+            .manifest_id
+            .as_deref()
+            .ok_or_else(|| CoreError::Store("sync_state".into()))?;
+        let signed = self.hosted_call(session, |token| {
+            self.core
+                .remote
+                .library_sign_upload(token, device_id, manifest_id, chunk_id)
+        })?;
+        if !signed.already_present {
+            let url = signed
+                .url
+                .as_deref()
+                .filter(|url| valid_presigned_object_url(url))
+                .ok_or_else(|| CoreError::Server("bad_response".into()))?;
+            self.core.remote.library_put_object(url, bytes)?;
+        }
+        let completed = self.hosted_call(session, |token| {
+            self.core
+                .remote
+                .library_complete_chunk(token, device_id, manifest_id, chunk_id)
+        })?;
+        if !(43..=262_186).contains(&completed) {
+            return Err(CoreError::Server("bad_response".into()));
+        }
+        Ok(())
+    }
+
+    /// Uploads or completes one sealed chunk for `item_id`. The plaintext
+    /// never leaves the device: the core first proves the sealed bytes open
+    /// to the keyed chunk id their name claims.
+    pub(crate) fn library_hosted_put(&self, item_id: &str, name: &str, bytes: &[u8]) -> Result<()> {
+        self.shelf_product()?;
+        let _one_at_a_time = lock(&self.shelf_state().hosted_upload);
+        let device_id = self.hosted_device_id()?;
+        let mut session = self.core.fresh_session()?;
+        let chunk_bytes = name
+            .strip_suffix(".chunk")
+            .and_then(unhex)
+            .ok_or_else(|| invalid("bad_name"))?;
+        let chunk =
+            crate::shelf::ChunkId::try_from(&chunk_bytes[..]).map_err(|_| invalid("bad_name"))?;
+        let chunk_hex = crate::shelf::hex(&chunk);
+        let initial = self.hosted_upload_state(item_id)?;
+        let Some((_, declared)) = initial.chunks.iter().find(|(id, _)| id == &chunk_hex) else {
+            return Err(invalid("not_found"));
+        };
+        if bytes.len() != usize::try_from(*declared).unwrap_or(0) {
+            return Err(invalid("unreadable"));
+        }
+        crate::shelf_pack::open_chunk(&self.pack_keys()?, &chunk, bytes)
+            .map_err(|_| invalid("unreadable"))?;
+
+        let mut state = self.hosted_prepare_upload(&mut session, &device_id, item_id)?;
+        for attempt in 0..2 {
+            match self.hosted_put_once(&mut session, &device_id, &state, &chunk_hex, bytes) {
+                Ok(()) => {
+                    self.db().conn.execute(
+                        "INSERT INTO shelf_hosted_upload_chunks \
+                         (item_id, chunk_id, sealed_bytes, completed) VALUES (?1, ?2, ?3, 1) \
+                         ON CONFLICT (item_id, chunk_id) DO UPDATE SET completed = 1",
+                        params![item_id, chunk_hex, i64::from(*declared)],
+                    )?;
+                    return Ok(());
+                }
+                Err(error) if terminal_manifest(&error) && attempt == 0 => {
+                    self.hosted_reset_upload(item_id)?;
+                    state = self.hosted_prepare_upload(&mut session, &device_id, item_id)?;
+                }
+                Err(error) => return Err(error),
+            }
+        }
+        Err(CoreError::Server("upload_incomplete".into()))
+    }
+
+    /// Commits each fully completed hosted upload manifest. Server commit is
+    /// idempotent, so a lost response can simply run this again.
+    pub(crate) fn library_hosted_commit_uploads(&self) -> Result<u32> {
+        self.shelf_product()?;
+        let _one_at_a_time = lock(&self.shelf_state().hosted_upload);
+        let device_id = self.hosted_device_id()?;
+        let mut session = self.core.fresh_session()?;
+        let ids: Vec<String> = {
+            let db = self.db();
+            let mut stmt = db.conn.prepare(
+                "SELECT u.item_id FROM shelf_hosted_uploads u                  JOIN shelf_items i ON i.id = u.item_id                  WHERE u.committed = 0 AND i.place = 'synced' AND i.format = 2                    AND i.deleted_at IS NULL                  ORDER BY u.item_id",
+            )?;
+            stmt.query_map([], |r| r.get(0))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        let mut committed_count = 0;
+        for item_id in ids {
+            let state = self.hosted_prepare_upload(&mut session, &device_id, &item_id)?;
+            if state.committed || !self.hosted_incomplete_chunks(&item_id)?.is_empty() {
+                continue;
+            }
+            let manifest_id = state
+                .manifest_id
+                .clone()
+                .ok_or_else(|| CoreError::Store("sync_state".into()))?;
+            match self.hosted_call(&mut session, |token| {
+                self.core
+                    .remote
+                    .library_commit_upload(token, &device_id, &manifest_id)
+            }) {
+                Ok(()) => {
+                    self.db().conn.execute(
+                        "UPDATE shelf_hosted_uploads SET committed = 1 WHERE item_id = ?1",
+                        [&item_id],
+                    )?;
+                    committed_count += 1;
+                }
+                Err(error) if terminal_manifest(&error) => {
+                    self.hosted_reset_upload(&item_id)?;
+                }
+                Err(error) => return Err(error),
+            }
+        }
+        Ok(committed_count)
+    }
+}
 
 impl LibraryCoreRef<'_> {
     fn hosted_call<T>(&self, session: &mut Session, call: impl Fn(&str) -> Result<T>) -> Result<T> {
@@ -406,4 +948,33 @@ enum PushStep {
     Pushed,
     ResolvedLocally,
     Conflict,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::valid_presigned_object_url;
+
+    #[test]
+    fn presigned_object_urls_are_confined_to_https_or_private_http() {
+        assert!(valid_presigned_object_url(
+            "https://s3.ca-east-1.backblazeb2.com/bucket/key?X-Amz-Signature=abc%2Fdef"
+        ));
+        assert!(valid_presigned_object_url(
+            "http://127.0.0.1:9000/bucket/key?signature=test"
+        ));
+        assert!(!valid_presigned_object_url(
+            "http://objects.test/bucket/key"
+        ));
+        assert!(!valid_presigned_object_url("javascript:alert(1)"));
+        assert!(!valid_presigned_object_url(
+            "https://user@objects.test/bucket/key"
+        ));
+        assert!(!valid_presigned_object_url(
+            "https://objects.test/bucket/key#fragment"
+        ));
+        assert!(!valid_presigned_object_url("https://::1/bucket/key"));
+        assert!(!valid_presigned_object_url(
+            "https://objects.test:99999/bucket/key"
+        ));
+    }
 }

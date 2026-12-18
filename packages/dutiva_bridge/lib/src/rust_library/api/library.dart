@@ -81,6 +81,20 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// Reads hosted devices with their ciphertext labels opened locally.
   Future<List<LibraryDevice>> libraryDevices();
 
+  /// Commits every fully uploaded hosted manifest.
+  Future<int> libraryHostedCommitUploads();
+
+  /// Uploads or completes one sealed chunk for a synced item.
+  Future<void> libraryHostedPut({
+    required String itemId,
+    required String name,
+    required List<int> bytes,
+  });
+
+  /// Prepares hosted object manifests and names the sealed chunk files the
+  /// app still needs to hand to `library_hosted_put`.
+  Future<List<LibraryHostedUpload>> libraryHostedUploads();
+
   /// Registers this device for Library's hosted ciphertext sync.
   Future<String> libraryRegisterDevice({required String label});
 
@@ -397,6 +411,24 @@ class LibraryDevice {
           label == other.label &&
           registeredAt == other.registeredAt &&
           revoked == other.revoked;
+}
+
+class LibraryHostedUpload {
+  final String itemId;
+  final List<String> chunks;
+
+  const LibraryHostedUpload({required this.itemId, required this.chunks});
+
+  @override
+  int get hashCode => itemId.hashCode ^ chunks.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LibraryHostedUpload &&
+          runtimeType == other.runtimeType &&
+          itemId == other.itemId &&
+          chunks == other.chunks;
 }
 
 class OwnSite {

@@ -1539,6 +1539,12 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_devices(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_commit_uploads(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_put(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_uploads(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_sync_collections(
@@ -3682,6 +3688,12 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_agent_unmute(`ptr`: Long,`action`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_devices(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_commit_uploads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_put(`ptr`: Long,`itemId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_uploads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_register_device(`ptr`: Long,`label`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -6488,6 +6500,15 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_devices() and 0xFFFF) != 45747) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_commit_uploads() and 0xFFFF) != 30451) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_put() and 0xFFFF) != 6483) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_uploads() and 0xFFFF) != 8016) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device() and 0xFFFF) != 58430) {
@@ -18844,6 +18865,22 @@ public interface LibraryCoreInterface {
     fun `libraryDevices`(): List<LibraryDevice>
     
     /**
+     * Commits every fully uploaded hosted manifest.
+     */
+    fun `libraryHostedCommitUploads`(): kotlin.UInt
+    
+    /**
+     * Uploads or completes one sealed chunk for a synced item.
+     */
+    fun `libraryHostedPut`(`itemId`: kotlin.String, `name`: kotlin.String, `bytes`: kotlin.ByteArray)
+    
+    /**
+     * Prepares hosted object manifests and names the sealed chunk files the
+     * client still needs to hand to `library_hosted_put`.
+     */
+    fun `libraryHostedUploads`(): List<LibraryHostedUpload>
+    
+    /**
      * Registers this device for Library's hosted ciphertext sync and
      * returns its stable opaque device id.
      */
@@ -19590,6 +19627,60 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_devices(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Commits every fully uploaded hosted manifest.
+     */
+    @Throws(DutivaException::class)override fun `libraryHostedCommitUploads`(): kotlin.UInt {
+            return FfiConverterUInt.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_commit_uploads(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Uploads or completes one sealed chunk for a synced item.
+     */
+    @Throws(DutivaException::class)override fun `libraryHostedPut`(`itemId`: kotlin.String, `name`: kotlin.String, `bytes`: kotlin.ByteArray)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_put(
+        it,
+        
+        FfiConverterString.lower(`itemId`),
+        FfiConverterString.lower(`name`),
+        FfiConverterByteArray.lower(`bytes`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Prepares hosted object manifests and names the sealed chunk files the
+     * client still needs to hand to `library_hosted_put`.
+     */
+    @Throws(DutivaException::class)override fun `libraryHostedUploads`(): List<LibraryHostedUpload> {
+            return FfiConverterSequenceTypeLibraryHostedUpload.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_uploads(
         it,
         _status)
 }
@@ -54083,6 +54174,54 @@ public object FfiConverterTypeLibraryDevice: FfiConverterRustBuffer<LibraryDevic
 
 
 /**
+ * One hosted item upload waiting on object work. Empty `chunks` means the
+ * manifest is ready to commit.
+ */
+data class LibraryHostedUpload (
+    /**
+     * The item whose chunks are uploading.
+     */
+    var `itemId`: kotlin.String
+    , 
+    /**
+     * Sealed chunk file names, each `<chunk id>.chunk`.
+     */
+    var `chunks`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeLibraryHostedUpload: FfiConverterRustBuffer<LibraryHostedUpload> {
+    override fun read(buf: ByteBuffer): LibraryHostedUpload {
+        return LibraryHostedUpload(
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: LibraryHostedUpload) = (
+            FfiConverterString.allocationSize(value.`itemId`) +
+            FfiConverterSequenceString.allocationSize(value.`chunks`)
+    )
+
+    override fun write(value: LibraryHostedUpload, buf: ByteBuffer) {
+            FfiConverterString.write(value.`itemId`, buf)
+            FfiConverterSequenceString.write(value.`chunks`, buf)
+    }
+}
+
+
+
+/**
  * One read on the library's shelf.
  */
 data class LibraryRead (
@@ -79877,6 +80016,34 @@ public object FfiConverterSequenceTypeLibraryDevice: FfiConverterRustBuffer<List
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeLibraryDevice.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeLibraryHostedUpload: FfiConverterRustBuffer<List<LibraryHostedUpload>> {
+    override fun read(buf: ByteBuffer): List<LibraryHostedUpload> {
+        val len = buf.getInt()
+        return List<LibraryHostedUpload>(len) {
+            FfiConverterTypeLibraryHostedUpload.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<LibraryHostedUpload>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeLibraryHostedUpload.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<LibraryHostedUpload>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeLibraryHostedUpload.write(it, buf)
         }
     }
 }

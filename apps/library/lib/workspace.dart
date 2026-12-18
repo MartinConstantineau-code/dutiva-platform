@@ -72,6 +72,7 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   bool _recompactBusy = false;
   final _recompactUnreadable = <String>{};
   Future<void> _ownTurn = Future<void>.value();
+  Future<void> _hostedTurn = Future<void>.value();
   var _ownWanted = 0;
   var _ownLooping = false;
 
@@ -716,6 +717,41 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     await refresh();
     if (unreadableUpload case final e?) throw e;
     return s;
+  }
+
+  /// One hosted object-upload pass. The core owns the manifest, signing,
+  /// exact retry and commit decisions; this only reads the sealed chunk
+  /// files it names and carries their ciphertext bytes back to it. A chunk
+  /// another device holds is left queued, as in `own` sync.
+  Future<int> hostedObjectSync() async {
+    final before = _hostedTurn;
+    final turn = Completer<void>();
+    _hostedTurn = turn.future;
+    await before;
+    try {
+      Object? unreadableUpload;
+      for (final job in await core.libraryHostedUploads()) {
+        for (final name in job.chunks) {
+          final Uint8List bytes;
+          try {
+            bytes = await files.read(name, 0, 0);
+          } on Object {
+            continue;
+          }
+          try {
+            await core.libraryHostedPut(job.itemId, name, bytes);
+          } on Failure catch (e) {
+            if (e.kind != FailureKind.invalidShelf || e.code != 'unreadable') rethrow;
+            unreadableUpload ??= e;
+          }
+        }
+      }
+      final committed = await core.libraryHostedCommitUploads();
+      if (unreadableUpload case final e?) throw e;
+      return committed;
+    } finally {
+      turn.complete();
+    }
   }
 
   /// [ownSync] in the background, coalesced: a failure only means the

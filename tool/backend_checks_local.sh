@@ -28,6 +28,7 @@ case "$mode" in
     require deno
     require cargo
     clean python3 backends/library/supabase/tests/library_supabase_e2e.py
+    clean python3 backends/library/supabase/tests/library_hosted_object_client.py
     ;;
   hr-legacy-boundary)
     require python3

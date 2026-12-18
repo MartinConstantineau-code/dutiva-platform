@@ -55,9 +55,9 @@ use crate::shelf_pack::{self, Keys, Manifest, Packer, Transform};
 use crate::shelf_transform;
 
 pub use dutiva_types::shelf::{
-    LibraryCollectionSync, LibraryDevice, ShelfChapter, ShelfCollection, ShelfEdit, ShelfFile,
-    ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece, ShelfPosition,
-    ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
+    LibraryCollectionSync, LibraryDevice, LibraryHostedUpload, ShelfChapter, ShelfCollection,
+    ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece,
+    ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
 
 /// `shelf@2` names its chunks by it; `shelf_own` reuses it in keys.
@@ -639,6 +639,10 @@ pub(crate) struct Shelf {
     /// pull/push is one server-ordered sequence; overlapping runs can observe
     /// admissions in an order neither run wrote.
     pub(crate) hosted_sync: Mutex<()>,
+    /// Hosted object-session preparation/upload/commit steps. Each network
+    /// step is idempotent, but one guard keeps manifest expiry replacement
+    /// from racing another use of the old manifest.
+    pub(crate) hosted_upload: Mutex<()>,
 }
 
 /// An item's format, `shelf@1` header, wrapped file key and sealed
@@ -1220,6 +1224,47 @@ impl LibraryCore {
         self.borrow().library_sync_collections()
     }
 
+    /// Prepares hosted object manifests for live `synced` items and names
+    /// each sealed chunk file the app still needs to hand to
+    /// [`LibraryCore::library_hosted_put`]. An item with an empty chunk list
+    /// is ready for [`LibraryCore::library_hosted_commit_uploads`]. The app
+    /// carries ciphertext bytes only; every authenticated hosted-storage
+    /// decision stays here.
+    ///
+    /// # Errors
+    /// `SignedOut` when sign-in is needed, `device_not_registered` before
+    /// hosted device registration, `Offline` for an uncertain network effect,
+    /// `Rejected` for the server's stable refusal, `InvalidShelf` for corrupt
+    /// local shelf state, or a store/server failure.
+    pub fn library_hosted_uploads(&self) -> Result<Vec<LibraryHostedUpload>> {
+        self.borrow().library_hosted_uploads()
+    }
+
+    /// Uploads or completes one sealed chunk for a `synced` item. The bytes
+    /// are first proven to open to the keyed chunk id their file name claims;
+    /// corrupt local bytes are never certified to the hosted ledger.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `bad_name`, `not_found`, `not_synced`, `not_supported`,
+    /// `deleted` or `unreadable`; `SignedOut` when sign-in is needed;
+    /// `device_not_registered` before registration; `Offline` for an uncertain
+    /// network/object effect; `Rejected` for the server's stable refusal; or a
+    /// store/server failure.
+    pub fn library_hosted_put(&self, item_id: &str, name: &str, bytes: &[u8]) -> Result<()> {
+        self.borrow().library_hosted_put(item_id, name, bytes)
+    }
+
+    /// Commits every fully uploaded hosted manifest. Commit is idempotent;
+    /// the number returned is only manifests newly confirmed in this pass.
+    ///
+    /// # Errors
+    /// `SignedOut` when sign-in is needed, `device_not_registered` before
+    /// hosted device registration, `Offline` for an uncertain network effect,
+    /// `Rejected` for the server's stable refusal, or a store/server failure.
+    pub fn library_hosted_commit_uploads(&self) -> Result<u32> {
+        self.borrow().library_hosted_commit_uploads()
+    }
+
     pub(crate) fn borrow(&self) -> LibraryCoreRef<'_> {
         LibraryCoreRef { core: &self.core }
     }
@@ -1629,10 +1674,11 @@ impl LibraryCore {
     /// server to forget it.
     ///
     /// # Errors
-    /// `InvalidShelf`: `not_found`, `bad_place`, `not_supported` (`synced`,
-    /// or a `shelf@1` item, whose one file has no remote upload path).
-    /// `Rejected("not_set")` when `own` isn't set up.
-    #[cfg(feature = "shelf_own")]
+    /// `InvalidShelf`: `not_found`, `bad_place`, `not_supported` (`own` in a
+    /// core built without that client, or a `shelf@1` item, whose one file
+    /// has no remote chunk upload path). `Rejected("not_set")` when `own`
+    /// isn't set up.
+    #[cfg(feature = "shelf")]
     pub fn shelf_set_place(&self, id: &str, place: &str) -> Result<ShelfItem> {
         self.borrow().shelf_set_place(id, place)
     }
@@ -2683,19 +2729,23 @@ impl LibraryCoreRef<'_> {
         Ok(())
     }
 
-    #[cfg(feature = "shelf_own")]
+    #[cfg(feature = "shelf")]
     pub(crate) fn shelf_set_place(&self, id: &str, place: &str) -> Result<ShelfItem> {
         self.shelf_product()?;
         match place {
-            "device" | "own" => {}
-            "synced" => return Err(invalid("not_supported")),
+            "device" | "own" | "synced" => {}
             _ => return Err(invalid("bad_place")),
         }
         if place == "own" {
+            #[cfg(feature = "shelf_own")]
             self.shelf_own()?
                 .ok_or_else(|| CoreError::Rejected("not_set".into()))?;
+            #[cfg(not(feature = "shelf_own"))]
+            return Err(invalid("not_supported"));
+        }
+        if matches!(place, "own" | "synced") {
             // Only `shelf@2` items: a `shelf@1` item's one sealed file
-            // has no remote upload path (`shelf@2` chunks have).
+            // has no remote chunk upload path.
             let format: Option<i64> = self
                 .db()
                 .conn
@@ -3214,18 +3264,51 @@ impl LibraryCoreRef<'_> {
         if !(charging && unmetered && idle_secs >= RECOMPACT_IDLE_SECS) {
             return Ok(Vec::new());
         }
-        let db = self.db();
-        let mut stmt = db
-            .conn
-            .prepare("SELECT id FROM shelf_chunks WHERE packed = 0 ORDER BY id LIMIT ?1")?;
-        let ids: Vec<Vec<u8>> = stmt
-            .query_map([RECOMPACT_BATCH], |r| r.get(0))?
-            .collect::<rusqlite::Result<_>>()?;
+        let ids: Vec<Vec<u8>> = {
+            let db = self.db();
+            let mut stmt = db
+                .conn
+                .prepare("SELECT id FROM shelf_chunks WHERE packed = 0 ORDER BY id LIMIT ?1")?;
+            stmt.query_map([RECOMPACT_BATCH], |r| r.get(0))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        // Hosted object upload declarations are byte-length exact, and the
+        // hosted rewrite orchestration does not exist yet. Until it does,
+        // rewriting any chunk a synced item references could make a pending
+        // upload certify the wrong generation or skip the hosted rewrite the
+        // server needs.
+        let mut protected = HashSet::new();
+        for id in ids.iter().filter_map(|id| ChunkId::try_from(&id[..]).ok()) {
+            if self.synced_chunk_protected(&id)? {
+                protected.insert(id);
+            }
+        }
         Ok(ids
             .iter()
             .filter_map(|id| ChunkId::try_from(&id[..]).ok())
+            .filter(|id| !protected.contains(id))
             .map(|id| chunk_file(&id))
             .collect())
+    }
+
+    fn synced_chunk_protected(&self, id: &ChunkId) -> Result<bool> {
+        let items: Vec<String> = {
+            let db = self.db();
+            let mut stmt = db
+                .conn
+                .prepare("SELECT id FROM shelf_items WHERE place = 'synced' AND format = 2")?;
+            stmt.query_map([], |r| r.get(0))?
+                .collect::<rusqlite::Result<_>>()?
+        };
+        for item in items {
+            if self
+                .manifest(&item)
+                .is_ok_and(|manifest| manifest.chunks.iter().any(|(chunk, _)| chunk == id))
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     pub(crate) fn shelf_recompact_chunk(
@@ -3235,6 +3318,9 @@ impl LibraryCoreRef<'_> {
     ) -> Result<Option<ShelfFile>> {
         self.shelf_product()?;
         let id = self.held_chunk(name)?;
+        if self.synced_chunk_protected(&id)? {
+            return Err(invalid("not_supported"));
+        }
         let better = shelf_pack::recompact(&self.pack_keys()?, &id, sealed)
             .map_err(|_| invalid("unreadable"))?;
         let Some(bytes) = better else {
@@ -3629,6 +3715,15 @@ mod tests {
         outcome: crate::remote::LibraryHostedWriteOutcome,
     }
 
+    struct HostedUpload {
+        item_id: String,
+        expected_chunks: u32,
+        total_sealed_bytes: u64,
+        manifest_id: String,
+        committed: bool,
+        declarations: std::collections::BTreeMap<String, u32>,
+    }
+
     #[derive(Default)]
     struct HostedServer {
         revision: u64,
@@ -3639,6 +3734,22 @@ mod tests {
         offline_after_apply: usize,
         signed_out_feeds: usize,
         concurrent_write: Option<(String, String, bool)>,
+        uploads: std::collections::BTreeMap<String, HostedUpload>,
+        upload_operations: HashMap<String, String>,
+        objects: HashMap<String, Vec<u8>>,
+        pending_objects: HashMap<String, Vec<u8>>,
+        open_calls: usize,
+        add_calls: usize,
+        sign_calls: usize,
+        put_calls: usize,
+        complete_calls: usize,
+        commit_calls: usize,
+        offline_after_open: usize,
+        offline_after_add: usize,
+        offline_after_put: usize,
+        offline_after_complete: usize,
+        offline_after_commit: usize,
+        expired_manifests: HashSet<String>,
     }
 
     #[derive(Default)]
@@ -3835,6 +3946,257 @@ mod tests {
                 rows,
                 cursor: next,
             })
+        }
+
+        fn library_open_upload(
+            &self,
+            _: &str,
+            _: &str,
+            operation_id: &str,
+            item_id: &str,
+            expected_chunks: u32,
+            total_sealed_bytes: u64,
+        ) -> Result<crate::remote::LibraryHostedManifest> {
+            let mut server = lock(&self.hosted);
+            server.open_calls += 1;
+            if let Some(manifest_id) = server.upload_operations.get(operation_id) {
+                let existing = &server.uploads[manifest_id];
+                if existing.item_id != item_id
+                    || existing.expected_chunks != expected_chunks
+                    || existing.total_sealed_bytes != total_sealed_bytes
+                {
+                    return Err(CoreError::Rejected("operation_conflict".into()));
+                }
+                return Ok(crate::remote::LibraryHostedManifest {
+                    manifest_id: existing.manifest_id.clone(),
+                    state: if existing.committed {
+                        "committed"
+                    } else if server.expired_manifests.contains(&existing.manifest_id) {
+                        "aborted"
+                    } else {
+                        "open"
+                    }
+                    .into(),
+                });
+            }
+            let manifest_id = uuid::Uuid::new_v5(
+                &uuid::Uuid::NAMESPACE_URL,
+                format!("hosted-upload-test-{operation_id}").as_bytes(),
+            )
+            .hyphenated()
+            .to_string();
+            server.uploads.insert(
+                manifest_id.clone(),
+                HostedUpload {
+                    item_id: item_id.into(),
+                    expected_chunks,
+                    total_sealed_bytes,
+                    manifest_id: manifest_id.clone(),
+                    committed: false,
+                    declarations: std::collections::BTreeMap::new(),
+                },
+            );
+            server
+                .upload_operations
+                .insert(operation_id.into(), manifest_id.clone());
+            if server.offline_after_open > 0 {
+                server.offline_after_open -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(crate::remote::LibraryHostedManifest {
+                manifest_id,
+                state: "open".into(),
+            })
+        }
+
+        fn library_add_manifest_chunks(
+            &self,
+            _: &str,
+            _: &str,
+            manifest_id: &str,
+            chunks: &[crate::remote::LibraryHostedChunkDecl],
+        ) -> Result<u32> {
+            let mut server = lock(&self.hosted);
+            server.add_calls += 1;
+            let expired = server.expired_manifests.contains(manifest_id);
+            let upload = server
+                .uploads
+                .get_mut(manifest_id)
+                .ok_or_else(|| CoreError::Rejected("manifest_expired".into()))?;
+            if upload.committed || expired {
+                return Err(CoreError::Rejected(
+                    if upload.committed {
+                        "manifest_not_open"
+                    } else {
+                        "manifest_expired"
+                    }
+                    .into(),
+                ));
+            }
+            let mut inserted = 0;
+            for chunk in chunks {
+                match upload.declarations.get(&chunk.chunk_id) {
+                    Some(prior) if *prior != chunk.sealed_bytes => {
+                        return Err(CoreError::Rejected("shape_changed".into()));
+                    }
+                    Some(_) => {}
+                    None => {
+                        upload
+                            .declarations
+                            .insert(chunk.chunk_id.clone(), chunk.sealed_bytes);
+                        inserted += 1;
+                    }
+                }
+            }
+            if server.offline_after_add > 0 {
+                server.offline_after_add -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(inserted)
+        }
+
+        fn library_sign_upload(
+            &self,
+            _: &str,
+            _: &str,
+            manifest_id: &str,
+            chunk_id: &str,
+        ) -> Result<crate::remote::LibraryHostedUploadSign> {
+            let mut server = lock(&self.hosted);
+            server.sign_calls += 1;
+            let upload = server
+                .uploads
+                .get(manifest_id)
+                .ok_or_else(|| CoreError::Rejected("manifest_expired".into()))?;
+            if upload.committed || server.expired_manifests.contains(manifest_id) {
+                return Err(CoreError::Rejected(
+                    if upload.committed {
+                        "manifest_not_open"
+                    } else {
+                        "manifest_expired"
+                    }
+                    .into(),
+                ));
+            }
+            if !upload.declarations.contains_key(chunk_id) {
+                return Err(CoreError::Rejected("chunk_not_declared".into()));
+            }
+            if let Some(bytes) = server.objects.get(chunk_id) {
+                return Ok(crate::remote::LibraryHostedUploadSign {
+                    already_present: true,
+                    url: None,
+                    sealed_bytes: bytes.len() as u32,
+                });
+            }
+            Ok(crate::remote::LibraryHostedUploadSign {
+                already_present: false,
+                url: Some(format!(
+                    "https://objects.test/upload/{manifest_id}/{chunk_id}?signature=test"
+                )),
+                sealed_bytes: 0,
+            })
+        }
+
+        fn library_put_object(&self, url: &str, bytes: &[u8]) -> Result<()> {
+            let mut server = lock(&self.hosted);
+            server.put_calls += 1;
+            let chunk_id = url
+                .split('/')
+                .next_back()
+                .and_then(|tail| tail.split('?').next())
+                .ok_or_else(|| CoreError::Server("bad_object_url".into()))?;
+            server
+                .pending_objects
+                .insert(chunk_id.to_owned(), bytes.to_vec());
+            if server.offline_after_put > 0 {
+                server.offline_after_put -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(())
+        }
+
+        fn library_complete_chunk(
+            &self,
+            _: &str,
+            _: &str,
+            manifest_id: &str,
+            chunk_id: &str,
+        ) -> Result<u32> {
+            let mut server = lock(&self.hosted);
+            server.complete_calls += 1;
+            let upload = server
+                .uploads
+                .get(manifest_id)
+                .ok_or_else(|| CoreError::Rejected("manifest_expired".into()))?;
+            if server.expired_manifests.contains(manifest_id) {
+                return Err(CoreError::Rejected("manifest_expired".into()));
+            }
+            let declared = *upload
+                .declarations
+                .get(chunk_id)
+                .ok_or_else(|| CoreError::Rejected("chunk_not_declared".into()))?;
+            if let Some(bytes) = server.objects.get(chunk_id) {
+                if server.offline_after_complete > 0 {
+                    server.offline_after_complete -= 1;
+                    return Err(CoreError::Offline);
+                }
+                return Ok(bytes.len() as u32);
+            }
+            if upload.committed {
+                return Err(CoreError::Rejected("manifest_not_open".into()));
+            }
+            let bytes = server
+                .pending_objects
+                .get(chunk_id)
+                .ok_or_else(|| CoreError::Rejected("object_missing".into()))?
+                .clone();
+            if bytes.len() as u32 != declared {
+                return Err(CoreError::Rejected("sealed_bytes_changed".into()));
+            }
+            server.objects.insert(chunk_id.into(), bytes.clone());
+            if server.offline_after_complete > 0 {
+                server.offline_after_complete -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(bytes.len() as u32)
+        }
+
+        fn library_commit_upload(&self, _: &str, _: &str, manifest_id: &str) -> Result<()> {
+            let mut server = lock(&self.hosted);
+            server.commit_calls += 1;
+            let expired = server.expired_manifests.contains(manifest_id);
+            let (already_committed, complete) = {
+                let upload = server
+                    .uploads
+                    .get(manifest_id)
+                    .ok_or_else(|| CoreError::Rejected("manifest_expired".into()))?;
+                (
+                    upload.committed,
+                    upload
+                        .declarations
+                        .keys()
+                        .all(|chunk| server.objects.contains_key(chunk))
+                        && upload.declarations.len() == upload.expected_chunks as usize,
+                )
+            };
+            if !already_committed {
+                if expired {
+                    return Err(CoreError::Rejected("manifest_expired".into()));
+                }
+                if !complete {
+                    return Err(CoreError::Rejected("upload_incomplete".into()));
+                }
+                server
+                    .uploads
+                    .get_mut(manifest_id)
+                    .ok_or_else(|| CoreError::Server("bad_response".into()))?
+                    .committed = true;
+            }
+            if server.offline_after_commit > 0 {
+                server.offline_after_commit -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(())
         }
 
         #[cfg(feature = "memory")]
@@ -4159,6 +4521,246 @@ mod tests {
             })
             .unwrap();
         assert_eq!(count, 0);
+    }
+
+    fn hosted_prepare_item(
+        core: &LibraryCore,
+    ) -> (ShelfItem, Files, crate::shelf::LibraryHostedUpload) {
+        let (item, files) = keep(
+            core,
+            "hosted.txt",
+            b"hosted ciphertext object upload test bytes",
+        );
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        let jobs = core.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 1);
+        assert_eq!(jobs[0].item_id, item.id);
+        let mut expected: Vec<String> = files
+            .keys()
+            .filter_map(|name| name.strip_suffix(".chunk").map(|_| name.clone()))
+            .collect();
+        expected.sort();
+        assert_eq!(jobs[0].chunks, expected);
+        assert_ne!(jobs[0].chunks.len(), 0);
+        (item, files, jobs.into_iter().next().unwrap())
+    }
+
+    fn hosted_put_job(
+        core: &LibraryCore,
+        item: &ShelfItem,
+        files: &Files,
+        job: &crate::shelf::LibraryHostedUpload,
+    ) {
+        for name in &job.chunks {
+            core.library_hosted_put(&item.id, name, &files[name])
+                .unwrap();
+        }
+    }
+
+    #[test]
+    fn hosted_object_upload_declares_uploads_and_commits_idempotently() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        let unique = lock(&hosted)
+            .uploads
+            .values()
+            .next()
+            .unwrap()
+            .declarations
+            .len();
+        assert_eq!(unique, job.chunks.len());
+
+        hosted_put_job(&core, &item, &files, &job);
+        let ready = core.library_hosted_uploads().unwrap();
+        assert_eq!(ready.len(), 1);
+        assert_eq!(ready[0].chunks, Vec::<String>::new());
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 0);
+        assert_eq!(core.library_hosted_uploads().unwrap(), Vec::new());
+    }
+
+    #[test]
+    fn hosted_open_upload_exact_retry_reuses_the_operation() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, _files) = keep(&core, "retry.txt", b"open upload exact retry bytes");
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        lock(&hosted).offline_after_open = 1;
+        assert!(matches!(
+            core.library_hosted_uploads(),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(lock(&hosted).open_calls, 1);
+        assert_eq!(lock(&hosted).uploads.len(), 1);
+
+        let jobs = core.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 1);
+        let server = lock(&hosted);
+        assert_eq!(server.open_calls, 2);
+        assert_eq!(server.uploads.len(), 1);
+        let operation_count: i64 = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT count(*) FROM shelf_hosted_uploads", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(operation_count, 1);
+    }
+
+    #[test]
+    fn hosted_uncertain_object_put_retries_deterministically() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        let first = job.chunks[0].clone();
+        lock(&hosted).offline_after_put = 1;
+        assert!(matches!(
+            core.library_hosted_put(&item.id, &first, &files[&first]),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(lock(&hosted).put_calls, 1);
+
+        core.library_hosted_put(&item.id, &first, &files[&first])
+            .unwrap();
+        assert_eq!(lock(&hosted).put_calls, 2);
+    }
+
+    #[test]
+    fn hosted_uncertain_chunk_completion_deduplicates_the_retry() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        let first = job.chunks[0].clone();
+        lock(&hosted).offline_after_complete = 1;
+        assert!(matches!(
+            core.library_hosted_put(&item.id, &first, &files[&first]),
+            Err(CoreError::Offline)
+        ));
+        let chunk_id = first.strip_suffix(".chunk").unwrap().to_owned();
+        assert!(lock(&hosted).objects.contains_key(&chunk_id));
+
+        core.library_hosted_put(&item.id, &first, &files[&first])
+            .unwrap();
+        let server = lock(&hosted);
+        assert_eq!(server.put_calls, 1);
+        assert!(server.complete_calls >= 2);
+    }
+
+    #[test]
+    fn hosted_uncertain_commit_retries_the_same_manifest() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        hosted_put_job(&core, &item, &files, &job);
+        lock(&hosted).offline_after_commit = 1;
+        assert!(matches!(
+            core.library_hosted_commit_uploads(),
+            Err(CoreError::Offline)
+        ));
+        assert!(
+            lock(&hosted)
+                .uploads
+                .values()
+                .all(|upload| upload.committed)
+        );
+
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(lock(&hosted).commit_calls, 2);
+    }
+
+    #[test]
+    fn hosted_manifest_expiry_rotates_to_a_new_operation() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        let manifest_id: String = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT manifest_id FROM shelf_hosted_uploads", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        lock(&hosted).expired_manifests.insert(manifest_id);
+        let first = job.chunks[0].clone();
+
+        core.library_hosted_put(&item.id, &first, &files[&first])
+            .unwrap();
+        assert_eq!(lock(&hosted).uploads.len(), 2);
+        let operation_ids: Vec<String> = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT operation_id FROM shelf_hosted_uploads", [], |r| {
+                r.get(0)
+            })
+            .map(|one| vec![one])
+            .unwrap();
+        assert_eq!(operation_ids.len(), 1);
+    }
+
+    #[test]
+    fn hosted_open_of_a_swept_upload_rotates_the_operation() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files) = keep(&core, "swept.txt", b"swept open upload exact retry bytes");
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        lock(&hosted).offline_after_open = 1;
+        assert!(matches!(
+            core.library_hosted_uploads(),
+            Err(CoreError::Offline)
+        ));
+        let first_operation: String = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT operation_id FROM shelf_hosted_uploads", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        let swept_manifest = lock(&hosted).uploads.keys().next().unwrap().clone();
+        lock(&hosted).expired_manifests.insert(swept_manifest);
+
+        let jobs = core.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 1);
+        let second_operation: String = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT operation_id FROM shelf_hosted_uploads", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_ne!(first_operation, second_operation);
+        assert_eq!(lock(&hosted).uploads.len(), 2);
+        let first = jobs[0].chunks[0].clone();
+        core.library_hosted_put(&item.id, &first, &files[&first])
+            .unwrap();
+    }
+
+    #[test]
+    fn hosted_upload_refuses_corrupt_chunk_bytes_before_network() {
+        let (core, hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        let first = job.chunks[0].clone();
+        let mut damaged = files[&first].clone();
+        let last = damaged.len() - 1;
+        damaged[last] ^= 1;
+        let before = lock(&hosted).sign_calls;
+
+        assert!(matches!(
+            core.library_hosted_put(&item.id, &first, &damaged),
+            Err(CoreError::InvalidShelf(error_code)) if error_code == "unreadable"
+        ));
+        assert_eq!(lock(&hosted).sign_calls, before);
+    }
+
+    #[test]
+    fn synced_chunks_are_not_recompacted_before_hosted_rewrite_sync() {
+        let (core, _hosted) = hosted_sync_core();
+        let (item, files) = keep(&core, "packed.txt", b"chunks must stay stable while hosted");
+        let before = core.shelf_recompact_due(true, true, u32::MAX).unwrap();
+        assert!(before.iter().any(|name| files.contains_key(name)));
+
+        core.shelf_set_place(&item.id, "synced").unwrap();
+        let after = core.shelf_recompact_due(true, true, u32::MAX).unwrap();
+        assert!(after.iter().all(|name| !files.contains_key(name)));
     }
 
     #[test]

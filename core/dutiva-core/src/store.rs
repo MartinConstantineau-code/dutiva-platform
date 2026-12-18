@@ -36,7 +36,7 @@ pub(crate) const SQLITE_NEW_UUID: &str = "lower(
 )";
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 60;
+const SCHEMA_VERSION: i64 = 61;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -204,6 +204,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0059_agent_apply_attempts.sql"),
     // 60 — durable hosted collection-sync state and exact operation envelopes
     include_str!("migrations/0060_library_hosted_collection_sync.sql"),
+    // 61 — durable hosted object-upload sessions and per-chunk completion
+    include_str!("migrations/0061_library_hosted_uploads.sql"),
 ];
 
 /// An open, unlocked database.
@@ -793,6 +795,31 @@ mod tests {
             .query_row("SELECT cursor FROM shelf_hosted_cursor", [], |r| r.get(0))
             .unwrap();
         assert_eq!(cursor, 0);
+    }
+
+    #[test]
+    fn migration_61_upload_evidence_survives_item_deletion() {
+        let s = migrated_from(
+            60,
+            "INSERT INTO shelf_items                (id, kind, mime, playable, title, file_name, size, place, header, wrapped_key, added_at, updated_at)              VALUES                ('i1', 'document', 'text/plain', 0, 'T', 't.txt', 1, 'synced', x'00', x'00',                 '2026-12-01T00:00:00Z', '2026-12-01T00:00:00Z');",
+        );
+        s.conn
+            .execute_batch(
+                "INSERT INTO shelf_hosted_uploads                    (item_id, operation_id, expected_chunks, total_sealed_bytes)                  VALUES ('i1', '00000000-0000-4000-8000-000000000001', 1, 43);                  INSERT INTO shelf_hosted_upload_chunks                    (item_id, chunk_id, sealed_bytes)                  VALUES ('i1', 'aa', 43);",
+            )
+            .unwrap();
+        s.conn
+            .execute("DELETE FROM shelf_items WHERE id = 'i1'", [])
+            .unwrap();
+        let rows: (i64, i64) = s
+            .conn
+            .query_row(
+                "SELECT                    (SELECT count(*) FROM shelf_hosted_uploads WHERE item_id = 'i1'),                    (SELECT count(*) FROM shelf_hosted_upload_chunks WHERE item_id = 'i1')",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!(rows, (1, 1));
     }
 
     #[test]

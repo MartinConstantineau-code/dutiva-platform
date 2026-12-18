@@ -33,6 +33,9 @@ class FakeCore implements CorePort {
   /// two minutes idle, each piece tried once; a "rewrite" is the same bytes.
   final tried = <String>{};
   final keptAfterRecompaction = <String>[];
+  var hostedJobs = <LibraryHostedUpload>[];
+  final hostedPuts = <String, Uint8List>{};
+  var hostedCommits = 0;
   final _items = <String, _Rec>{};
   final _imports = <String, (String, String, String, int, BytesBuilder)>{};
   final _collections = <String, String>{};
@@ -561,6 +564,17 @@ class FakeCore implements CorePort {
     if (site == null) _reject('not_set');
     return OwnSync(pushed: sent.length, pulled: 0, removed: 0);
   }
+
+  @override
+  Future<List<LibraryHostedUpload>> libraryHostedUploads() async => hostedJobs;
+
+  @override
+  Future<void> libraryHostedPut(String itemId, String name, Uint8List bytes) async {
+    hostedPuts[name] = bytes;
+  }
+
+  @override
+  Future<int> libraryHostedCommitUploads() async => hostedCommits;
 
   @override
   Future<ShelfItem> setPlace(String id, String place) async {

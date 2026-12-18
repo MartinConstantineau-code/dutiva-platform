@@ -8247,6 +8247,22 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     func libraryDevices() throws  -> [LibraryDevice]
     
     /**
+     * Commits every fully uploaded hosted manifest.
+     */
+    func libraryHostedCommitUploads() throws  -> UInt32
+    
+    /**
+     * Uploads or completes one sealed chunk for a synced item.
+     */
+    func libraryHostedPut(itemId: String, name: String, bytes: Data) throws 
+    
+    /**
+     * Prepares hosted object manifests and names the sealed chunk files the
+     * client still needs to hand to `library_hosted_put`.
+     */
+    func libraryHostedUploads() throws  -> [LibraryHostedUpload]
+    
+    /**
      * Registers this device for Library's hosted ciphertext sync and
      * returns its stable opaque device id.
      */
@@ -8892,6 +8908,45 @@ open func libraryDevices()throws  -> [LibraryDevice]  {
     return try  FfiConverterSequenceTypeLibraryDevice.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_librarycore_library_devices(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Commits every fully uploaded hosted manifest.
+     */
+open func libraryHostedCommitUploads()throws  -> UInt32  {
+    return try  FfiConverterUInt32.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_commit_uploads(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Uploads or completes one sealed chunk for a synced item.
+     */
+open func libraryHostedPut(itemId: String, name: String, bytes: Data)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_put(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(itemId),
+        FfiConverterString.lower(name),
+        FfiConverterData.lower(bytes),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Prepares hosted object manifests and names the sealed chunk files the
+     * client still needs to hand to `library_hosted_put`.
+     */
+open func libraryHostedUploads()throws  -> [LibraryHostedUpload]  {
+    return try  FfiConverterSequenceTypeLibraryHostedUpload.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_uploads(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
@@ -43392,6 +43447,76 @@ public func FfiConverterTypeLibraryDevice_lower(_ value: LibraryDevice) -> RustB
 
 
 /**
+ * One hosted item upload waiting on object work. Empty `chunks` means the
+ * manifest is ready to commit.
+ */
+public struct LibraryHostedUpload: Equatable, Hashable {
+    /**
+     * The item whose chunks are uploading.
+     */
+    public var itemId: String
+    /**
+     * Sealed chunk file names, each `<chunk id>.chunk`.
+     */
+    public var chunks: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The item whose chunks are uploading.
+         */itemId: String, 
+        /**
+         * Sealed chunk file names, each `<chunk id>.chunk`.
+         */chunks: [String]) {
+        self.itemId = itemId
+        self.chunks = chunks
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LibraryHostedUpload: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLibraryHostedUpload: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LibraryHostedUpload {
+        return
+            try LibraryHostedUpload(
+                itemId: FfiConverterString.read(from: &buf), 
+                chunks: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LibraryHostedUpload, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.itemId, into: &buf)
+        FfiConverterSequenceString.write(value.chunks, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLibraryHostedUpload_lift(_ buf: RustBuffer) throws -> LibraryHostedUpload {
+    return try FfiConverterTypeLibraryHostedUpload.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLibraryHostedUpload_lower(_ value: LibraryHostedUpload) -> RustBuffer {
+    return FfiConverterTypeLibraryHostedUpload.lower(value)
+}
+
+
+/**
  * One read on the library's shelf.
  */
 public struct LibraryRead: Equatable, Hashable {
@@ -75265,6 +75390,31 @@ fileprivate struct FfiConverterSequenceTypeLibraryDevice: FfiConverterRustBuffer
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeLibraryHostedUpload: FfiConverterRustBuffer {
+    typealias SwiftType = [LibraryHostedUpload]
+
+    public static func write(_ value: [LibraryHostedUpload], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeLibraryHostedUpload.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [LibraryHostedUpload] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [LibraryHostedUpload]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeLibraryHostedUpload.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeLibraryRead: FfiConverterRustBuffer {
     typealias SwiftType = [LibraryRead]
 
@@ -80918,6 +81068,15 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_devices() != 45747) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_commit_uploads() != 30451) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_put() != 6483) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_uploads() != 8016) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_register_device() != 58430) {

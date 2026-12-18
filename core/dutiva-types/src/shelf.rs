@@ -191,6 +191,18 @@ pub struct LibraryCollectionSync {
     pub conflicts: u32,
 }
 
+/// One hosted item upload waiting on object work. `chunks` are the app's
+/// sealed chunk file names still needing upload/completion evidence for the
+/// item's current manifest; an empty list means the manifest is ready to
+/// commit.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibraryHostedUpload {
+    /// The item whose chunks are uploading.
+    pub item_id: String,
+    /// Sealed chunk file names, each `<chunk id>.chunk`.
+    pub chunks: Vec<String>,
+}
+
 /// A top-level box of an MP4 file, as its header says.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ShelfBox {

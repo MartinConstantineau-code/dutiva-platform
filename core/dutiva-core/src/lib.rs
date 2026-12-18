@@ -28,7 +28,8 @@ mod error;
     feature = "ops_workspace",
     feature = "sentinel_workspace",
     feature = "careers_core",
-    feature = "shelf_own"
+    feature = "shelf_own",
+    feature = "shelf"
 ))]
 pub(crate) mod host;
 #[cfg(feature = "lipsync")]

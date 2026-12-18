@@ -16,6 +16,7 @@ export 'package:dutiva_bridge/library.dart'
         AgentSettings,
         AgentStep,
         LibraryCore,
+        LibraryHostedUpload,
         Failure,
         FailureKind,
         OwnSite,
@@ -130,6 +131,12 @@ abstract interface class CorePort {
   Future<void> ownPut(String name, Uint8List bytes);
   Future<Uint8List> fetch(String id, int index);
   Future<OwnSync> ownSync();
+
+  // Dutiva-hosted object upload. The core prepares and certifies every
+  // server step; the app only reads the sealed chunk files it names.
+  Future<List<LibraryHostedUpload>> libraryHostedUploads();
+  Future<void> libraryHostedPut(String itemId, String name, Uint8List bytes);
+  Future<int> libraryHostedCommitUploads();
   Future<ShelfItem> setPlace(String id, String place);
 
   // How much Library's help may do (ADR-0034; the core's `agent.rs`).
@@ -329,6 +336,16 @@ class BridgeCore implements CorePort {
 
   @override
   Future<OwnSync> ownSync() => _core.shelfOwnSync();
+
+  @override
+  Future<List<LibraryHostedUpload>> libraryHostedUploads() => _core.libraryHostedUploads();
+
+  @override
+  Future<void> libraryHostedPut(String itemId, String name, Uint8List bytes) =>
+      _core.libraryHostedPut(itemId: itemId, name: name, bytes: bytes);
+
+  @override
+  Future<int> libraryHostedCommitUploads() => _core.libraryHostedCommitUploads();
 
   @override
   Future<ShelfItem> setPlace(String id, String place) => _core.shelfSetPlace(id: id, place: place);

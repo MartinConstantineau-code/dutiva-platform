@@ -11896,9 +11896,9 @@ pub struct OpsWorkflowRun {
 
 #[cfg(feature = "library")]
 pub use dutiva_core::shelf::{
-    LibraryCollectionSync, LibraryDevice, ShelfBox, ShelfChapter, ShelfCollection, ShelfEdit,
-    ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport, ShelfItem, ShelfPiece,
-    ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
+    LibraryCollectionSync, LibraryDevice, LibraryHostedUpload, ShelfBox, ShelfChapter,
+    ShelfCollection, ShelfEdit, ShelfFile, ShelfFilter, ShelfFragment, ShelfHit, ShelfImport,
+    ShelfItem, ShelfPiece, ShelfPosition, ShelfSettings, ShelfSpan, ShelfStream, ShelfUsage,
 };
 #[cfg(feature = "library")]
 pub use dutiva_core::shelf_own::{OwnSite, OwnSync};
@@ -12096,6 +12096,16 @@ pub struct LibraryCollectionSync {
     /// Writes first refused because the server had newer state; each was
     /// reconciled by reading that state before any retry.
     pub conflicts: u32,
+}
+/// One hosted item upload waiting on object work. Empty `chunks` means the
+/// manifest is ready to commit.
+#[cfg(feature = "library")]
+#[uniffi::remote(Record)]
+pub struct LibraryHostedUpload {
+    /// The item whose chunks are uploading.
+    pub item_id: String,
+    /// Sealed chunk file names, each `<chunk id>.chunk`.
+    pub chunks: Vec<String>,
 }
 /// A top-level box of an MP4 file, as its header says.
 #[cfg(feature = "library")]
@@ -19428,6 +19438,22 @@ impl LibraryCore {
     /// Object/item synchronization is not claimed by this collection slice.
     pub fn library_sync_collections(&self) -> Result<LibraryCollectionSync> {
         Ok(self.0.library_sync_collections()?)
+    }
+
+    /// Prepares hosted object manifests and names the sealed chunk files the
+    /// client still needs to hand to `library_hosted_put`.
+    pub fn library_hosted_uploads(&self) -> Result<Vec<LibraryHostedUpload>> {
+        Ok(self.0.library_hosted_uploads()?)
+    }
+
+    /// Uploads or completes one sealed chunk for a synced item.
+    pub fn library_hosted_put(&self, item_id: String, name: String, bytes: Vec<u8>) -> Result<()> {
+        Ok(self.0.library_hosted_put(&item_id, &name, &bytes)?)
+    }
+
+    /// Commits every fully uploaded hosted manifest.
+    pub fn library_hosted_commit_uploads(&self) -> Result<u32> {
+        Ok(self.0.library_hosted_commit_uploads()?)
     }
 
     /// The library key encoded as the person's recovery code.

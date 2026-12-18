@@ -21,7 +21,7 @@ pub(crate) enum Method {
     Post,
     Patch,
     Delete,
-    #[cfg(feature = "shelf_own")]
+    #[cfg(feature = "shelf")]
     Put,
 }
 
@@ -32,7 +32,7 @@ impl Method {
             Self::Post => "POST",
             Self::Patch => "PATCH",
             Self::Delete => "DELETE",
-            #[cfg(feature = "shelf_own")]
+            #[cfg(feature = "shelf")]
             Self::Put => "PUT",
         }
     }
