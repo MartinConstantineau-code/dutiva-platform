@@ -54,7 +54,10 @@ It starts empty; no app ships a demo in any build.
   The code is the library key itself in grouped, versioned base32 with a
   checksum (`DLR1`), so anyone who reads it can open the library. It can
   be adopted only in an entirely empty vault: the core never rewrites
-  files another key made. When the platform key no longer opens the
+  files another key made. For hosted sync, empty also means no durable
+  device registration, hosted sync content/exact-retry state or advanced
+  sync cursor; signing in by itself does not block adoption because the
+  auth state is not sealed under the library key. When the platform key no longer opens the
   vault, the opening error offers the recovery code, validates its form
   in the core, writes it back to the platform key store and opens again (a
   browser reloads so the failed window's vault lock is released).

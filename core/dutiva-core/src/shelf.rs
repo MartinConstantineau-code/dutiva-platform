@@ -2220,6 +2220,7 @@ impl LibraryCoreRef<'_> {
                 db.meta_get(HOSTED_DEVICE_REGISTERED)?,
             )
         };
+        let mut key_lifecycle = None;
         let mut compatibility_proven = false;
         let (device_id, ciphertext, already_registered) =
             if let (Some(id), Some(saved_label), Some(cipher)) =
@@ -2239,7 +2240,15 @@ impl LibraryCoreRef<'_> {
                 // registration network use. Prove key compatibility before
                 // creating that durable identity, since
                 // adopting the right key later must not inherit ciphertext sealed
-                // under the wrong one.
+                // under the wrong one. The key lifecycle is serialized only
+                // until that evidence exists: once the triplet is durable,
+                // adoption itself fails closed, so the network registration
+                // need not hold up key recovery or transfer work.
+                key_lifecycle = Some(match self.shelf_state().key_lifecycle.try_lock() {
+                    Ok(guard) => guard,
+                    Err(std::sync::TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
+                    Err(std::sync::TryLockError::WouldBlock) => return Err(invalid("busy")),
+                });
                 self.ensure_hosted_device_key_compatible()?;
                 compatibility_proven = true;
                 let id = Uuid::new_v4().hyphenated().to_string();
@@ -2272,6 +2281,7 @@ impl LibraryCoreRef<'_> {
                 tx.commit()?;
                 (id, cipher, false)
             };
+        drop(key_lifecycle);
         if already_registered {
             return Ok(device_id);
         }
@@ -2407,6 +2417,7 @@ impl LibraryCoreRef<'_> {
             "shelf_hosted_items",
             "shelf_hosted_uploads",
             "shelf_hosted_upload_chunks",
+            "shelf_hosted_rewrites",
         ] {
             let rows: i64 = db.conn.query_row(
                 &format!("SELECT EXISTS(SELECT 1 FROM {table} LIMIT 1)"),
@@ -2417,7 +2428,29 @@ impl LibraryCoreRef<'_> {
                 return Ok(false);
             }
         }
-        Ok(true)
+        let cursor: i64 = db.conn.query_row(
+            "SELECT cursor FROM shelf_hosted_cursor WHERE one = 1",
+            [],
+            |r| r.get(0),
+        )?;
+        if cursor != 0 {
+            return Ok(false);
+        }
+        // Device registration ciphertext is key-bound network evidence even
+        // before its completion marker: rekeying would orphan an exact retry
+        // or make a sent row unreadable. Signing in alone does not count;
+        // the owner marker is not sealed under the library key.
+        let registration: i64 = db.conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM meta WHERE key IN (?1, ?2, ?3, ?4))",
+            params![
+                HOSTED_DEVICE_ID,
+                HOSTED_DEVICE_LABEL,
+                HOSTED_DEVICE_CIPHER,
+                HOSTED_DEVICE_REGISTERED
+            ],
+            |r| r.get(0),
+        )?;
+        Ok(registration == 0)
     }
 
     fn shelf_adopt_key(&self, key: SecretKey) -> Result<()> {
@@ -7982,6 +8015,75 @@ mod tests {
         assert_eq!(
             code(target.shelf_adopt_recovery_code(&recovery).unwrap_err()),
             "busy"
+        );
+    }
+
+    #[test]
+    fn hosted_sign_in_alone_does_not_block_key_adoption() {
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &[7; 32],
+            Box::new(AuthFake::default()),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let recovery = crate::shelf_key::recovery_code(&SecretKey::from_bytes([8; 32]));
+
+        core.shelf_adopt_recovery_code(&recovery).unwrap();
+
+        assert_eq!(core.shelf_recovery_code().unwrap(), recovery);
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("ada@maple.ca")
+        );
+    }
+
+    #[test]
+    fn hosted_registration_refuses_to_race_key_adoption() {
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &[7; 32],
+            Box::new(AuthFake::default()),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let _key_lifecycle = lock(&core.core.shelf.key_lifecycle);
+
+        assert_eq!(
+            code(
+                core.library_register_device("Ada’s hosted laptop")
+                    .unwrap_err()
+            ),
+            "busy"
+        );
+    }
+
+    #[test]
+    fn hosted_device_registration_counts_as_library_content_for_adoption() {
+        let (core, _hosted) = hosted_sync_core();
+        let recovery = crate::shelf_key::recovery_code(&SecretKey::from_bytes([8; 32]));
+
+        assert_eq!(
+            code(core.shelf_adopt_recovery_code(&recovery).unwrap_err()),
+            "not_empty"
+        );
+    }
+
+    #[test]
+    fn hosted_sync_cursor_counts_as_library_content_for_adoption() {
+        let target =
+            LibraryCore::with_store(Store::open_in_memory(&[1; 32]).unwrap(), &[7; 32]).unwrap();
+        target
+            .core
+            .db()
+            .conn
+            .execute("UPDATE shelf_hosted_cursor SET cursor = 1", [])
+            .unwrap();
+        let recovery = crate::shelf_key::recovery_code(&SecretKey::from_bytes([8; 32]));
+
+        assert_eq!(
+            code(target.shelf_adopt_recovery_code(&recovery).unwrap_err()),
+            "not_empty"
         );
     }
 

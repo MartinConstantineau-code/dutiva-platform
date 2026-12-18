@@ -4064,6 +4064,20 @@ mod tests {
     }
 
     #[cfg(feature = "shelf")]
+    fn library_live_transfer_key_to_second(
+        first: &crate::shelf::LibraryCore,
+        second: &crate::shelf::LibraryCore,
+    ) {
+        let invitation = second.shelf_transfer_begin().unwrap();
+        let offer = first.shelf_transfer_offer(&invitation).unwrap();
+        second.shelf_transfer_accept(&offer).unwrap();
+        assert_eq!(
+            second.shelf_recovery_code().unwrap(),
+            first.shelf_recovery_code().unwrap()
+        );
+    }
+
+    #[cfg(feature = "shelf")]
     #[test]
     #[ignore = "needs Library's disposable local Supabase stack; run tool evidence script"]
     fn library_hosted_sign_in_code_against_local_supabase() {
@@ -4123,9 +4137,10 @@ mod tests {
         let sync = core.library_sync_metadata().unwrap();
         assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (0, 1, 0));
 
-        // A second encrypted vault holding the same library key is the closest
-        // truthful shape available before the hosted recovery-envelope client
-        // flow exists: it is a distinct device and vault, not a database copy.
+        // A second encrypted vault starts with a different library key, then
+        // receives the real key through Library's serverless transfer codes.
+        // This is a distinct device and vault, not a database copy. The
+        // founder-decision recovery-envelope format is still not involved.
         let second_db = std::env::temp_dir().join(format!(
             "dutiva-library-auth-second-{}.db",
             uuid::Uuid::new_v4().simple()
@@ -4134,7 +4149,7 @@ mod tests {
         let second = crate::shelf::LibraryCore::open_hosted(
             std::path::Path::new(&second_path),
             &[2; 32],
-            &[9; 32],
+            &[7; 32],
             &api,
             &anon,
         )
@@ -4149,6 +4164,10 @@ mod tests {
             second.signed_in_email().unwrap().as_deref(),
             Some(email.as_str())
         );
+        // Signing in does not block key adoption: the encrypted vault is
+        // still empty and has no hosted registration. The invitation/offer
+        // are the real DLT1/DLT2 transfer codes; no plaintext key crosses.
+        library_live_transfer_key_to_second(&core, &second);
         let second_device = second
             .library_register_device("Live validation tablet")
             .unwrap();

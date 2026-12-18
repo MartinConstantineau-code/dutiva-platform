@@ -190,9 +190,12 @@ ADR-0028 step 4 has local schema, object-session and ciphertext-sync foundations
 [Validation 0059](0059-library-hosted-sign-in.md) and
 [Validation 0060](0060-library-hosted-device-registration.md) and
 [Validation 0061](0061-library-hosted-device-inventory.md) and
-[Validation 0062](0062-library-hosted-collection-sync.md). The hosted `synced` backend
-still has no project, bucket, edge deployment, app sign-in UI,
-item/object sync client integration, interactive hosted
-transfer flow, hosted client recompaction orchestration, Auth identity erasure
-or production evidence. The exact unauthorized founder actions are listed in
+[Validation 0062](0062-library-hosted-collection-sync.md), with later hosted
+client object/item/recompaction, activation, inventory and safe-sign-out
+evidence in validations 0063 through 0076 and second-device key-adoption
+hardening in [Validation 0077](0077-library-hosted-key-adoption.md). The hosted
+`synced` backend still has no project, bucket, edge deployment, founder-decided
+recovery-envelope integration, browser/UI two-device hosted transfer evidence,
+device rename/revocation, Auth identity erasure or production evidence. The
+exact unauthorized founder actions are listed in
 [`backends/library/README.md`](../../backends/library/README.md).
