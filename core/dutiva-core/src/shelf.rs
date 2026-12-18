@@ -1253,7 +1253,9 @@ impl LibraryCore {
     /// # Errors
     /// `bad_label` for an empty label, `too_long` past 80 characters,
     /// `device_conflict` when a different label is offered for this vault's
-    /// registered device, `SignedOut` when sign-in is needed, `Offline` for
+    /// registered device, `incompatible_devices` when the account's device
+    /// ciphertext does not authenticate under this vault's key, `SignedOut`
+    /// when sign-in is needed, `Offline` for
     /// an uncertain network effect, `Rejected` for the server's stable
     /// refusal, or a store/server failure.
     pub fn library_register_device(&self, label: &str) -> Result<String> {
@@ -2116,9 +2118,24 @@ impl LibraryCoreRef<'_> {
             .ok_or_else(|| invalid("not_library"))
     }
 
+    /// Proves the account's existing device ciphertext belongs to this
+    /// vault's library key before hosted registration may write. A network
+    /// or session failure stays retryable; ciphertext that does not open is
+    /// a distinct incompatibility because the row may belong to an
+    /// independently keyed vault or be damaged.
+    fn ensure_hosted_device_key_compatible(&self) -> Result<()> {
+        if let Err(err) = self.library_devices() {
+            if matches!(&err, CoreError::InvalidShelf(code) if code == "unreadable") {
+                return Err(invalid("incompatible_devices"));
+            }
+            return Err(err);
+        }
+        Ok(())
+    }
+
     /// Registers this vault's stable hosted device id. The encrypted label
-    /// is generated before the first network call and reused byte-for-byte
-    /// on retry; the server sees only its ciphertext.
+    /// is generated before the first network call that carries it and reused
+    /// byte-for-byte on retry; the server sees only its ciphertext.
     pub(crate) fn library_register_device(&self, label: &str) -> Result<String> {
         self.shelf_product()?;
         let label = label.trim();
@@ -2129,11 +2146,17 @@ impl LibraryCoreRef<'_> {
             return Err(invalid("too_long"));
         }
 
-        let (device_id, ciphertext, already_registered) = {
+        let (existing_id, existing_label, existing_cipher, existing_registered) = {
             let db = self.db();
-            let existing_id = db.meta_get(HOSTED_DEVICE_ID)?;
-            let existing_label = db.meta_get(HOSTED_DEVICE_LABEL)?;
-            let existing_cipher = db.meta_get(HOSTED_DEVICE_CIPHER)?;
+            (
+                db.meta_get(HOSTED_DEVICE_ID)?,
+                db.meta_get(HOSTED_DEVICE_LABEL)?,
+                db.meta_get(HOSTED_DEVICE_CIPHER)?,
+                db.meta_get(HOSTED_DEVICE_REGISTERED)?,
+            )
+        };
+        let mut compatibility_proven = false;
+        let (device_id, ciphertext, already_registered) =
             if let (Some(id), Some(saved_label), Some(cipher)) =
                 (existing_id, existing_label, existing_cipher)
             {
@@ -2144,13 +2167,16 @@ impl LibraryCoreRef<'_> {
                 if open_hosted_device_label(&self.library_key()?, &id, &cipher)? != label {
                     return Err(invalid("unreadable"));
                 }
-                let registered = db.meta_get(HOSTED_DEVICE_REGISTERED)?.as_deref() == Some("1");
-                (id, cipher, registered)
+                (id, cipher, existing_registered.as_deref() == Some("1"))
             } else {
-                // A partial triplet cannot represent a sent registration:
-                // the complete ciphertext is always written before networking.
-                // The three writes are one transaction, so a crash cannot
-                // turn half of a replacement into recovery evidence.
+                // A partial triplet cannot represent a sent registration: the
+                // complete ciphertext is always written before its first
+                // registration network use. Prove key compatibility before
+                // creating that durable identity, since
+                // adopting the right key later must not inherit ciphertext sealed
+                // under the wrong one.
+                self.ensure_hosted_device_key_compatible()?;
+                compatibility_proven = true;
                 let id = Uuid::new_v4().hyphenated().to_string();
                 let key = self.library_key()?;
                 let ad = format!("dutiva library hosted device v1:{id}");
@@ -2161,6 +2187,7 @@ impl LibraryCoreRef<'_> {
                 let sealed = crate::shelf_seal::seal(&key, &ad, &plain)
                     .ok_or_else(|| CoreError::Store("random".into()))?;
                 let cipher = base64(&sealed);
+                let db = self.db();
                 let tx = db.conn.unchecked_transaction()?;
                 for (meta_key, value) in [
                     (HOSTED_DEVICE_ID, id.as_str()),
@@ -2179,10 +2206,19 @@ impl LibraryCoreRef<'_> {
                 )?;
                 tx.commit()?;
                 (id, cipher, false)
-            }
-        };
+            };
         if already_registered {
             return Ok(device_id);
+        }
+
+        // Before a first successful registration, prove every device row
+        // already on the account opens under this vault's library key. An
+        // independently keyed fresh vault must never become another hosted
+        // writer merely because it can sign in: its later labels/metadata
+        // would be unreadable to the library's real devices. Rows sealed
+        // under the same key do not block a distinct transferred device.
+        if !compatibility_proven {
+            self.ensure_hosted_device_key_compatible()?;
         }
 
         let mut session = self.core.fresh_session()?;
@@ -2205,6 +2241,10 @@ impl LibraryCoreRef<'_> {
             Err(err) => Err(err),
         };
         sent?;
+        // A second device can race the first check. Re-read after the write
+        // before marking registration complete; exact retry remains safe
+        // because the ciphertext is unchanged when this proof cannot finish.
+        self.ensure_hosted_device_key_compatible()?;
         self.db().meta_set(HOSTED_DEVICE_REGISTERED, Some("1"))?;
         Ok(device_id)
     }
@@ -4245,6 +4285,7 @@ mod tests {
         registration_calls: std::sync::Arc<Mutex<Vec<(String, String)>>>,
         registration_failures: std::sync::Arc<Mutex<usize>>,
         device_rows: std::sync::Arc<Mutex<Vec<crate::remote::LibraryDeviceRow>>>,
+        registration_race_rows: std::sync::Arc<Mutex<Vec<crate::remote::LibraryDeviceRow>>>,
         hosted: std::sync::Arc<Mutex<HostedServer>>,
     }
 
@@ -4326,6 +4367,10 @@ mod tests {
             if *failures > 0 {
                 *failures -= 1;
                 return Err(CoreError::Offline);
+            }
+            let raced = lock(&self.registration_race_rows).clone();
+            if !raced.is_empty() {
+                lock(&self.device_rows).extend(raced);
             }
             Ok(())
         }
@@ -6971,6 +7016,115 @@ mod tests {
         let _ = std::fs::remove_file(&path);
         let _ = std::fs::remove_file(format!("{}-wal", path.display()));
         let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
+    fn hosted_registration_refuses_an_independently_keyed_device_inventory() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            registration_calls: calls.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+
+        let foreign_id = Uuid::new_v4().hyphenated().to_string();
+        let foreign_key = SecretKey::from_bytes([8; 32]);
+        let label_ad = format!("dutiva library hosted device v1:{foreign_id}");
+        let sealed_label = crate::shelf_seal::seal(
+            &foreign_key,
+            &label_ad,
+            &serde_json::to_vec(&serde_json::json!({
+                "v": 1,
+                "label": "A differently keyed tablet",
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        lock(&rows).push(crate::remote::LibraryDeviceRow {
+            device_id: foreign_id,
+            label_ciphertext: format!("\\x{}", hex(&sealed_label)),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: None,
+        });
+
+        assert_eq!(
+            code(core.library_register_device("This browser").unwrap_err()),
+            "incompatible_devices"
+        );
+        assert!(lock(&calls).is_empty());
+        assert!(core.library_device_registration().unwrap().is_none());
+
+        // Because no wrongly keyed durable registration was written first,
+        // adopting the account library's real recovery key leaves this empty
+        // vault able to activate as a distinct compatible device.
+        let recovery = crate::shelf_key::recovery_code(&SecretKey::from_bytes([8; 32]));
+        core.shelf_adopt_recovery_code(&recovery).unwrap();
+        assert!(core.library_register_device("This browser").is_ok());
+        assert_eq!(lock(&calls).len(), 1);
+    }
+
+    #[test]
+    fn hosted_registration_rechecks_device_keys_after_a_racing_registration() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let raced = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            device_rows: rows,
+            registration_race_rows: raced.clone(),
+            registration_calls: calls.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+
+        let foreign_id = Uuid::new_v4().hyphenated().to_string();
+        let foreign_key = SecretKey::from_bytes([8; 32]);
+        let label_ad = format!("dutiva library hosted device v1:{foreign_id}");
+        let sealed_label = crate::shelf_seal::seal(
+            &foreign_key,
+            &label_ad,
+            &serde_json::to_vec(&serde_json::json!({
+                "v": 1,
+                "label": "A racing differently keyed tablet",
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        lock(&raced).push(crate::remote::LibraryDeviceRow {
+            device_id: foreign_id,
+            label_ciphertext: format!("\\x{}", hex(&sealed_label)),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: None,
+        });
+
+        assert_eq!(
+            code(core.library_register_device("This browser").unwrap_err()),
+            "incompatible_devices"
+        );
+        let registration = core.library_device_registration().unwrap().unwrap();
+        assert!(!registration.registered);
+        assert_eq!(lock(&calls).len(), 1);
+
+        // The owed exact retry must not continue into an inventory this key
+        // cannot read; it fails before another network registration call.
+        assert_eq!(
+            code(core.library_register_device("This browser").unwrap_err()),
+            "incompatible_devices"
+        );
+        assert_eq!(lock(&calls).len(), 1);
     }
 
     #[test]

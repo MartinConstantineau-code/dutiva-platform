@@ -3988,6 +3988,37 @@ mod tests {
     }
 
     #[cfg(feature = "shelf")]
+    fn library_wrong_key_registration_is_refused(
+        first: &crate::shelf::LibraryCore,
+        session: &crate::remote::Session,
+        api: &str,
+        anon: &str,
+    ) {
+        let wrong_db = std::env::temp_dir().join(format!(
+            "dutiva-library-auth-wrong-key-{}.db",
+            uuid::Uuid::new_v4().simple()
+        ));
+        let wrong_path = wrong_db.to_string_lossy().into_owned();
+        let wrong = crate::shelf::LibraryCore::open_hosted(
+            std::path::Path::new(&wrong_path),
+            &[3; 32],
+            &[8; 32],
+            api,
+            anon,
+        )
+        .unwrap();
+        crate::api::save_test_session(&wrong.borrow().db(), session).unwrap();
+        let wrong_answer = wrong
+            .library_register_device("Wrongly keyed browser")
+            .unwrap_err();
+        assert!(
+            matches!(wrong_answer, crate::CoreError::InvalidShelf(ref refusal) if refusal == "incompatible_devices"),
+            "{wrong_answer:?}"
+        );
+        assert_eq!(first.library_devices().unwrap().len(), 1);
+    }
+
+    #[cfg(feature = "shelf")]
     #[test]
     #[ignore = "needs Library's disposable local Supabase stack; run tool evidence script"]
     fn library_hosted_sign_in_code_against_local_supabase() {
@@ -4032,6 +4063,17 @@ mod tests {
         assert_ne!(devices[0].registered_at, "");
         assert!(!devices[0].revoked);
 
+        // A fresh independently keyed vault signing into the same account is
+        // not a second Library device: it cannot open the registered labels,
+        // so registration must fail closed before it writes another hosted
+        // device. The same account session is copied only to avoid GoTrue's
+        // correct repeated-email rate limit; the key mismatch is the real
+        // boundary under test.
+        let session = crate::api::load_session(&core.borrow().db())
+            .unwrap()
+            .unwrap();
+        library_wrong_key_registration_is_refused(&core, &session, &api, &anon);
+
         let collection = core.shelf_save_collection(None, "Live sync shelf").unwrap();
         let sync = core.library_sync_metadata().unwrap();
         assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (0, 1, 0));
@@ -4057,9 +4099,6 @@ mod tests {
         // sync validation the second vault carries the same account session,
         // then registers as its own device. The hosted recovery-envelope flow
         // remains the missing production way to arrive here on a new device.
-        let session = crate::api::load_session(&core.borrow().db())
-            .unwrap()
-            .unwrap();
         crate::api::save_test_session(&second.borrow().db(), &session).unwrap();
         assert_eq!(
             second.signed_in_email().unwrap().as_deref(),

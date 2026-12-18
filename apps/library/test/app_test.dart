@@ -6,7 +6,7 @@ import 'package:dutiva_l10n/library.dart';
 import 'package:dutiva_library/app.dart';
 import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure;
 import 'package:dutiva_library/core_port.dart'
-    show Failure, FailureKind, LibraryMetadataSync, LibraryHostedUpload;
+    show Failure, FailureKind, LibraryDevice, LibraryMetadataSync, LibraryHostedUpload;
 import 'package:dutiva_library/device_state.dart';
 import 'package:dutiva_library/files.dart';
 import 'package:dutiva_library/ui.dart' show failureWords, formatBytes, formatClock;
@@ -111,8 +111,9 @@ Future<void> activateHostedThroughUi(
   String email = 'ada@maple.ca',
   String code = '123456',
   String label = 'Ada’s laptop',
+  bool french = false,
 }) async {
-  await tester.tap(find.text(LibraryCommon.settings.en).last);
+  await tester.tap(find.text(w(LibraryCommon.settings, french: french)).last);
   await tester.pumpAndSettle();
   await tap(tester, 'hosted-sync');
   await tester.enterText(find.byKey(const ValueKey('hosted-email')), email);
@@ -457,6 +458,97 @@ void main() {
     expect(p.core.hostedCalls.length, greaterThan(before));
     expect(find.text(LibraryCommon.hostedSyncDone.en), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('active hosted sync lists this and its other devices', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    p.core.hostedDeviceRows.addAll([
+      const LibraryDevice(
+        id: 'device-2',
+        label: 'Ada’s tablet',
+        registeredAt: '2026-12-18T00:00:00Z',
+        revoked: false,
+      ),
+      const LibraryDevice(
+        id: 'device-3',
+        label: 'Old phone',
+        registeredAt: '2026-12-17T00:00:00Z',
+        revoked: true,
+      ),
+    ]);
+    await activateHostedThroughUi(tester);
+
+    expect(find.text(LibraryCommon.hostedDevicesTitle.en), findsOneWidget);
+    expect(find.text('Ada’s laptop'), findsWidgets);
+    expect(find.text('Ada’s tablet'), findsOneWidget);
+    expect(find.text('Old phone'), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedDeviceRevoked.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('hosted-device-device-2')), findsOneWidget);
+  });
+
+  for (final size in [phone, laptop]) {
+    for (final french in [false, true]) {
+      for (final theme in [ThemeMode.light, ThemeMode.dark]) {
+        final name =
+            '${size == phone ? 'phone' : 'laptop'}, ${french ? 'FR' : 'EN'}, ${theme.name}';
+        testWidgets('the active hosted device list renders: $name', (tester) async {
+          final p = await pumpApp(tester, size: size, french: french, theme: theme, hosted: true);
+          p.core.hostedDeviceRows.add(
+            const LibraryDevice(
+              id: 'device-2',
+              label:
+                  'Ada’s tablet with a very long name that still stays readable on a small phone',
+              registeredAt: '2026-12-18T00:00:00Z',
+              revoked: true,
+            ),
+          );
+          await activateHostedThroughUi(tester, french: french);
+
+          expect(find.text(w(LibraryCommon.hostedDevicesTitle, french: french)), findsOneWidget);
+          expect(
+            find.text(
+              'Ada’s tablet with a very long name that still stays readable on a small phone',
+            ),
+            findsOneWidget,
+          );
+          expect(find.text(w(LibraryCommon.hostedDeviceRevoked, french: french)), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  }
+
+  testWidgets('a hosted device-list failure is explained and retried with sync', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    p.core.hostedDevicesFailure = const Failure(kind: FailureKind.offline, code: '');
+    await activateHostedThroughUi(tester);
+
+    expect(find.byKey(const ValueKey('hosted-active')), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedDevicesError.en), findsOneWidget);
+
+    p.core.hostedDevicesFailure = null;
+    p.core.hostedDeviceRows.add(
+      const LibraryDevice(
+        id: 'device-2',
+        label: 'Ada’s tablet',
+        registeredAt: '2026-12-18T00:00:00Z',
+        revoked: false,
+      ),
+    );
+    await tap(tester, 'hosted-sync-now');
+    expect(find.text(LibraryCommon.hostedDevicesError.en), findsNothing);
+    expect(find.text('Ada’s tablet'), findsOneWidget);
+  });
+
+  testWidgets('hosted activation explains an incompatible device key', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    p.core.registrationRefusal = 'incompatible_devices';
+    await activateHostedThroughUi(tester);
+
+    expect(find.byKey(const ValueKey('hosted-pending')), findsOneWidget);
+    expect(find.text(LibraryRules.codes['incompatible_devices']!.en), findsOneWidget);
+    expect(p.core.deviceRegistered, isFalse);
+    expect(p.workspace.hostedActive, isFalse);
   });
 
   testWidgets('hosted sign-in explains a bad email and a bad code', (tester) async {

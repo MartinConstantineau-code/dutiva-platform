@@ -30,6 +30,11 @@ abstract final class LibraryRules {
       'This file’s encrypted copy doesn’t open. It may have been changed or removed outside the app.',
       'La copie chiffrée de ce fichier ne s’ouvre pas. Elle a peut-être été modifiée ou supprimée hors de l’application.',
     ),
+    'incompatible_devices': Msg(
+      // [FR self-authored]
+      'This library’s key does not match every registered device, or a device registration is damaged. On a new device, use your recovery code or transfer the library from a device that already has it before turning on sync.',
+      'La clé de cette bibliothèque ne correspond pas à tous les appareils enregistrés, ou l’enregistrement d’un appareil est endommagé. Sur un nouvel appareil, utilisez votre code de récupération ou transférez la bibliothèque depuis un appareil qui l’a déjà avant d’activer la synchronisation.',
+    ),
     'wrong_key': Msg(
       // [FR self-authored]
       'This device’s key no longer opens your library. Nothing was changed.',

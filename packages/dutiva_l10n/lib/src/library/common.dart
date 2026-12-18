@@ -248,6 +248,15 @@ abstract final class LibraryCommon {
     'Some encrypted files are still waiting to sync.',
     'Certains fichiers chiffrés attendent encore la synchronisation.',
   ); // [FR self-authored]
+  static const hostedDevicesTitle = Msg(
+    'Devices with this library',
+    'Appareils avec cette bibliothèque',
+  ); // [FR self-authored]
+  static const hostedDeviceRevoked = Msg('Revoked', 'Retiré'); // [FR self-authored]
+  static const hostedDevicesError = Msg(
+    'The device list could not be read.',
+    'La liste des appareils n’a pas pu être lue.',
+  ); // [FR self-authored]
   static const badEmail = Msg(
     'Enter a valid email.',
     'Entrez un courriel valide.',

@@ -28,6 +28,8 @@ class _HostedScreenState extends State<HostedScreen> {
   var _sent = false;
   var _busy = false;
   var _seeded = false;
+  Future<List<LibraryDevice>>? _devices;
+  String? _devicesFor;
   Msg? _error;
 
   @override
@@ -99,6 +101,9 @@ class _HostedScreenState extends State<HostedScreen> {
   Future<void> _sync() => _run(() async {
     final pass = await widget.workspace.hostedSyncNow();
     if (mounted) {
+      // Manual sync is also the person-visible retry for this account's
+      // device inventory; revocation or a second device may have changed it.
+      setState(() => _devicesFor = null);
       say(
         context,
         context.t(pass.complete ? LibraryCommon.hostedSyncDone : LibraryCommon.hostedSyncWaiting),
@@ -111,6 +116,51 @@ class _HostedScreenState extends State<HostedScreen> {
     helperText: hint == null ? null : context.t(hint),
   );
 
+  Widget _deviceList(BuildContext context, String currentId) => FutureBuilder<List<LibraryDevice>>(
+    future: _devices,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return Text(
+          context.t(LibraryCommon.hostedDevicesError),
+          key: const ValueKey('hosted-devices-error'),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: DutivaTokens.of(context).neg),
+        );
+      }
+      final devices = snapshot.data;
+      if (devices == null) {
+        return const Padding(
+          padding: EdgeInsets.all(Space.md),
+          child: Center(child: CircularProgressIndicator.adaptive(strokeWidth: 2)),
+        );
+      }
+      return Column(
+        children: [
+          for (final device in devices)
+            ListTile(
+              key: ValueKey('hosted-device-${device.id}'),
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                LucideIcons.monitorSmartphone,
+                color: device.revoked
+                    ? DutivaTokens.of(context).text3
+                    : DutivaTokens.of(context).text2,
+              ),
+              title: Text(device.label),
+              subtitle: switch ((device.id == currentId, device.revoked)) {
+                (true, true) => Text(
+                  '${context.t(LibraryCommon.thisDevice)} · ${context.t(LibraryCommon.hostedDeviceRevoked)}',
+                ),
+                (true, false) => Text(context.t(LibraryCommon.thisDevice)),
+                (false, true) => Text(context.t(LibraryCommon.hostedDeviceRevoked)),
+                (false, false) => null,
+              },
+            ),
+        ],
+      );
+    },
+  );
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.workspace,
@@ -119,6 +169,16 @@ class _HostedScreenState extends State<HostedScreen> {
       final email = w.hostedEmail;
       final registration = w.hostedRegistration;
       final active = w.hostedActive;
+      if (active && registration != null) {
+        final id = registration.id;
+        if (_devicesFor != id) {
+          _devicesFor = id;
+          _devices = w.hostedDevices();
+        }
+      } else {
+        _devicesFor = null;
+        _devices = null;
+      }
       return LibraryScreen(
         title: context.t(LibraryCommon.hostedSync),
         children: [
@@ -126,14 +186,14 @@ class _HostedScreenState extends State<HostedScreen> {
           const SizedBox(height: Space.sm),
           Quiet(context.t(LibraryCommon.hostedChoice)),
           const SizedBox(height: Space.lg),
-          if (active) ...[
+          if (active && registration != null) ...[
             ListTile(
               key: const ValueKey('hosted-active'),
               leading: Icon(LucideIcons.cloud, color: DutivaTokens.of(context).status('good')),
               title: Text(context.t(LibraryCommon.hostedOn)),
               subtitle: Text(
                 '${context.tf(LibraryCommon.hostedSignedIn, {'email': email!})}\n'
-                '${context.tf(LibraryCommon.hostedDeviceLine, {'label': registration!.label})}',
+                '${context.tf(LibraryCommon.hostedDeviceLine, {'label': registration.label})}',
               ),
             ),
             const SizedBox(height: Space.md),
@@ -143,6 +203,12 @@ class _HostedScreenState extends State<HostedScreen> {
               icon: const Icon(LucideIcons.refreshCw),
               label: Text(context.t(LibraryCommon.ownSyncNow)),
             ),
+            const SizedBox(height: Space.xl),
+            Text(
+              context.t(LibraryCommon.hostedDevicesTitle),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            _deviceList(context, registration.id),
           ] else if (email != null) ...[
             ListTile(
               key: const ValueKey('hosted-pending'),

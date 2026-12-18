@@ -884,6 +884,10 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     return registration?.registered == true;
   }
 
+  /// Reads this account's device inventory through the core. Labels are
+  /// opened locally from ciphertext; the server never sees them clear.
+  Future<List<LibraryDevice>> hostedDevices() => core.libraryDevices();
+
   /// Starts the emailed sign-in code for Library's own account.
   Future<void> requestHostedCode(String email) => core.requestCode(email);
 

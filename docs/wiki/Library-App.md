@@ -145,17 +145,25 @@ It starts empty; no app ships a demo in any build.
   bilingual one-time code from the project's configured email template, enters
   that code, and names this device. The core keeps the session in the encrypted
   vault; the device label leaves only as ciphertext in a stable client-generated
-  device registration. The complete registration ciphertext is durable before
-  its first network call and is retried byte-for-byte after a lost answer; the
-  vault's separate `registered` marker is written only after the server's
-  success answer. Signing into another Library account is refused with
+  device registration. Before a new registration identity is written, before
+  an owed exact retry, and again before completion is accepted, the core proves
+  the account's existing device ciphertext opens under this vault's library key;
+  otherwise activation fails closed as `incompatible_devices`. The complete
+  registration ciphertext is durable before the first registration call that
+  carries it and is retried byte-for-byte after a lost answer; the vault's
+  separate `registered` marker is written only after the server's success
+  answer and that key-consistency proof. Signing into another Library account is
+  refused with
   `different_account` rather than erasing device-only or unsynced content.
   Activation and every later mutation start a coalesced background pass; the
   active screen also has Sync now. Manual sync says it is up to date only
   when no hosted upload work remains; the core's stable `upload_incomplete`
   answer or a remaining upload queue instead leaves the person with an honest
-  still-waiting message. Safe sign-out, device rename/revocation and the
-  hosted recovery-envelope second-device flow remain open.
+  still-waiting message. When active, the screen reads the account's device
+  inventory through the core and shows each locally decrypted label, marking
+  this device and any revoked device; manual Sync now also refreshes that list.
+  The labels remain ciphertext on the server. Device rename/revocation actions,
+  safe sign-out and the hosted recovery-envelope second-device flow remain open.
 
   The byte-carrier plumbing is explicit: `Workspace.hostedSync` commits hosted
   object transfer before the core's serialized collection/item metadata pass,

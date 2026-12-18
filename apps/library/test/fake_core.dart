@@ -42,11 +42,14 @@ class FakeCore implements CorePort {
   var hostedMetadataSyncs = 0;
   final hostedCalls = <String>[];
   final requestedCodes = <String>[];
+  final hostedDeviceRows = <LibraryDevice>[];
+  Object? hostedDevicesFailure;
   String? email;
   String? deviceLabel;
   var deviceRegistered = false;
   var registrationCalls = 0;
   var registrationFailures = 0;
+  String? registrationRefusal;
   final _items = <String, _Rec>{};
   final _imports = <String, (String, String, String, int, BytesBuilder)>{};
   final _collections = <String, String>{};
@@ -175,6 +178,7 @@ class FakeCore implements CorePort {
     if (deviceLabel != null && deviceLabel != label) _refuse('device_conflict');
     deviceLabel ??= label;
     registrationCalls++;
+    if (registrationRefusal case final code?) _refuse(code);
     if (registrationFailures > 0) {
       registrationFailures--;
       throw const Failure(kind: FailureKind.offline, code: '');
@@ -188,6 +192,25 @@ class FakeCore implements CorePort {
     final label = deviceLabel;
     if (label == null) return null;
     return LibraryDeviceRegistration(id: 'device-1', label: label, registered: deviceRegistered);
+  }
+
+  @override
+  Future<List<LibraryDevice>> libraryDevices() async {
+    if (hostedDevicesFailure case final failure?) throw failure;
+    if (email == null) throw const Failure(kind: FailureKind.signedOut, code: '');
+    if (!deviceRegistered) {
+      throw const Failure(kind: FailureKind.server, code: 'device_not_registered');
+    }
+    return [
+      if (deviceLabel case final label?)
+        LibraryDevice(
+          id: 'device-1',
+          label: label,
+          registeredAt: '2026-12-18T00:00:00Z',
+          revoked: false,
+        ),
+      ...hostedDeviceRows,
+    ];
   }
 
   @override
