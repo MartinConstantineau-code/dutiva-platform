@@ -801,7 +801,10 @@ Phase 6 (`S.yourData`). Under the account on Your plan:
   history, chat attachments' records, live calls and their measured
   scores, research themes, the holder's profile, access, row-sync and
   AI usage records, and the money check-ins kept only on this device.
-  In the browser, from memory.
+  On a native desktop the temporary file is created owner-only (`0600`)
+  before any byte is written and atomically replaces a same-day copy; a
+  filesystem that cannot enforce that fails closed with the bilingual
+  save/share error. In the browser, from memory.
 - **Erase my account** asks first in the platform's dialog (the
   destructive action in red on iOS), then the server deletes
   everything and the app returns to sign-in. Other Dutiva apps are not

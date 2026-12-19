@@ -2,6 +2,7 @@
 // erasing the account after the platform's question, then sign-in again.
 
 import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_files/dutiva_files.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_invest/book.dart';
 import 'package:dutiva_invest/strings.dart';
@@ -38,6 +39,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(saved.single.$1, contains('invest_orders'));
     expect(saved.single.$2, matches(RegExp(r'^dutiva-invest-export-\d{4}-\d{2}-\d{2}\.json$')));
+  });
+
+  testWidgets('a copy that cannot be saved is said instead of thrown away silently', (
+    tester,
+  ) async {
+    final book = Book(FakeCore());
+    await book.load();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: dutivaTheme(DutivaTokens.light, Brightness.light),
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: Scaffold(
+          body: YourData(book: book, save: (_, _, _) async => throw const OwnerOnlyFileFailure()),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('export')));
+    await tester.pumpAndSettle();
+    expect(find.text(S.exportFailed.en), findsOneWidget);
   });
 
   testWidgets('incomplete erasure signs out and says the server is finishing', (tester) async {

@@ -23,6 +23,9 @@ dependencies:
     path: ../../packages/dutiva_notice
   dutiva_design:
     path: ../../packages/dutiva_design
+  # Owner-only sealed chunk files on shared desktop filesystems.
+  dutiva_files:
+    path: ../../packages/dutiva_files
   dutiva_l10n:
     path: ../../packages/dutiva_l10n
   # The browser's copy of the store and its keys (ADR-0008): window lock,

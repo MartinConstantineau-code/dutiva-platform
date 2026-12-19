@@ -456,7 +456,10 @@ check-ins Mira may read ("2 entries shared with Mira.") with "Stop sharing
 everything"; "Let Mira use services outside Canada", off by default and
 disabled while it cannot be read; "Download my data", a JSON copy handed
 to the platform's share sheet (on Linux, saved in Downloads; the file in
-the app's cache is cleared by the next copy); and "Delete account",
+the app's cache is cleared by the next copy). On a native desktop the
+copy is created owner-only (`0600`) before any byte is written and
+atomically replaces a same-day copy; a filesystem that cannot enforce
+that fails closed. Finally, "Delete account" is
 asked once in the platform's dialog ("Yes, delete everything"), after
 which the app is back at sign-in. The preview shows it too, with no
 account: the count and stopping it work on the sample vault; consent,

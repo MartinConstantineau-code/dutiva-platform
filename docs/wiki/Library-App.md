@@ -86,7 +86,11 @@ It starts empty; no app ships a demo in any build.
   a closed writable stream in a browser) before finishing. A chunk two
   items share is one file. An item kept by an earlier build is one
   `<item>.shelf` file. On a device they live in `library/` in the app's
-  support folder; in a browser, in the same folder of the site's private
+  support folder; on desktop Linux and macOS that folder is `0700`, every
+  new sealed temporary file is created `0600` before bytes are written,
+  pre-existing loose sealed files are tightened before use, and a
+  filesystem that cannot enforce that fails closed. In a browser, they
+  live in the same folder of the site's private
   file system (OPFS). Reading asks the core for the item's pieces and opens
   each; an item the core kept as JPEG XL (`ShelfItem.transform`, a device
   build's JPEG or agreed PNG) is read whole and handed back by the core as
@@ -120,8 +124,11 @@ It starts empty; no app ships a demo in any build.
   copy the platform's player can read, dropped on close: in a browser a
   Blob behind a `blob:` address (each chunk its own part, so the bytes
   leave the app's memory as they come; Chrome keeps large Blobs on disk),
-  on a device a file in the app's cache. "Save a copy" decrypts to the
-  browser's download or a save dialog. No server runs on the device
+  on a device a file in the app's cache. On desktop Linux and macOS the
+  cache folder is `0700`, the copy itself is created `0600` before bytes
+  are written, and failure refuses the copy. "Save a copy" decrypts to the
+  browser's download or a save dialog, owner-only on those desktop
+  filesystems too. No server runs on the device
   (ADR-0018, amendment 1).
 - **A place of your own** (ADR-0028, decision 14; `own.dart`, the core's
   `shelf_own` feature): an item can be kept on an S3-compatible server

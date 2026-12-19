@@ -373,6 +373,10 @@ abstract final class S {
     'Une copie de tout ce que Dutiva Placements garde pour vous, en un fichier : votre portefeuille, vos opérations, vos suivis et leurs réponses, votre charte, les conversations avec Tally et ce qui reste sur cet appareil.',
   ); // [FR self-authored]
   static const exportAction = Msg('Get a copy', 'Obtenir une copie'); // [FR self-authored]
+  static const exportFailed = Msg(
+    'The copy couldn’t be saved or shared. Try again.',
+    'La copie n’a pu être ni enregistrée ni partagée. Réessayez.',
+  ); // [FR self-authored]
   static const eraseHint = Msg(
     'Erasing your account deletes it and everything in it from Dutiva Invest. Your other Dutiva apps aren’t touched.',
     'Effacer votre compte le supprime de Dutiva Placements, avec tout son contenu. Vos autres applications Dutiva ne sont pas touchées.',

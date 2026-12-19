@@ -4,9 +4,9 @@
 // - The core seals and opens; the app only keeps the files it is handed,
 //   by the names the core gives: a `shelf@2` chunk the library stores once
 //   (`<id>.chunk`), or an older item's one file (`<item>.shelf`). On a
-//   device they are files in the app's own folder; in a browser, files in
-//   the site's private file system (OPFS). None holds a key or a readable
-//   byte.
+//   device they are owner-only files in the app's own folder on desktop
+//   filesystems; in a browser, files in the site's private file system
+//   (OPFS). None holds a key or a readable byte.
 // - A video, a song or a PDF is opened from a decrypted copy the player
 //   can read: in a browser a Blob the page holds (the browser keeps large
 //   ones on disk) behind a `blob:` address, revoked on close; on a device

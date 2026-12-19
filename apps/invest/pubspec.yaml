@@ -25,6 +25,9 @@ dependencies:
     path: ../../packages/dutiva_carry
   dutiva_design:
     path: ../../packages/dutiva_design
+  # Owner-only export files on shared desktop filesystems.
+  dutiva_files:
+    path: ../../packages/dutiva_files
   # Tally on a model on this device (ADR-0015).
   dutiva_device_ai:
     path: ../../packages/dutiva_device_ai
