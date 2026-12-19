@@ -13,6 +13,12 @@ only from `draft`/`queued`, charter writes forced to `draft`, verdict
 columns a client can never set, the memory vault's invariants, and the
 usage RPCs staying service-only.
 
+The same run validates the annual realized-fill export as one exact JSON
+array at 0, 1, 500, 1,000 and 2,002 rows; enforces the 100,000/100,001
+server ceiling; and races a committed concurrent write against an active
+100,000-row export so both internal passes prove they share the calling
+query's stable snapshot.
+
 Run it with `npm run test:rls`:
 
 - **CI** — the `test:rls` job runs it against a `postgres:18` service.

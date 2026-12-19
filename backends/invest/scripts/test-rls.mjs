@@ -11,8 +11,8 @@
  *
  * Nothing here touches a real project.
  */
-import { execFile, execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { execFile, execFileSync, spawn } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -89,6 +89,47 @@ function psqlFileAsync(file) {
   );
 }
 
+function psqlDeferred(file) {
+  const child = spawn(
+    bin("psql"),
+    [
+      "-h",
+      env.PGHOST ?? "127.0.0.1",
+      "-p",
+      String(port),
+      "-U",
+      env.PGUSER ?? "postgres",
+      "-tAX",
+      "-v",
+      "ON_ERROR_STOP=1",
+    ],
+    { env, stdio: ["pipe", "pipe", "inherit"] },
+  );
+  let stdout = "";
+  child.stdout.setEncoding("utf8");
+  child.stdout.on("data", (part) => {
+    stdout += part;
+  });
+  const done = new Promise((resolve, reject) => {
+    child.on("error", reject);
+    child.on("close", (code) => {
+      if (code === 0) resolve({ stdout });
+      else reject(new Error(`deferred psql exited ${code}: ${file}`));
+    });
+  });
+  return {
+    run() {
+      child.stdin.write(readFileSync(file, "utf8"));
+      child.stdin.end();
+      return done;
+    },
+    stop() {
+      child.stdin.destroy();
+      child.kill("SIGTERM");
+    },
+  };
+}
+
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -153,9 +194,45 @@ try {
   process.stdout.write("realized export regression passed\n");
 
   // 6a. The same RPC refuses the 100,001st matching fill inside the database
-  // while exactly 100,000 rows still export.
-  psql(join(testsDir, "realized_export_cap_test.sql"));
-  process.stdout.write("realized export cap regression passed\n");
+  // while exactly 100,000 rows still export. Between those boundary checks a
+  // concurrent writer commits only after a second export is active. Because
+  // the function is stable, both of its internal passes must keep the calling
+  // query's snapshot: the active export returns exactly the original 100,000
+  // rows even though the committed write is visible to later queries.
+  psql(join(testsDir, "realized_export_cap_setup.sql"));
+  psql(join(testsDir, "realized_export_cap_boundary.sql"));
+  const deferredWriter = psqlDeferred(
+    join(testsDir, "realized_export_snapshot_writer.sql"),
+  );
+  const exportQuery = psqlFileAsync(
+    join(testsDir, "realized_export_snapshot_query.sql"),
+  );
+  let exportActive = "0";
+  for (let attempt = 0; attempt < 100 && exportActive !== "1"; attempt++) {
+    exportActive = psqlQuiet(
+      "select case when count(*) > 0 then 1 else 0 end from pg_stat_activity " +
+        "where pid <> pg_backend_pid() and state = 'active' " +
+        "and query ilike '%invest_realized_fills_export%'",
+    );
+    if (exportActive !== "1") await wait(25);
+  }
+  if (exportActive !== "1") {
+    deferredWriter.stop();
+    throw new Error("realized export snapshot query did not start");
+  }
+  const writerDone = deferredWriter.run();
+  const [exportResult] = await Promise.all([exportQuery, writerDone]);
+  const exportCounts = exportResult.stdout
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => /^\d+$/.test(line));
+  if (exportCounts.length !== 1 || exportCounts[0] !== "100000") {
+    throw new Error(
+      `concurrent realized export was not snapshot-consistent: ${exportResult.stdout}`,
+    );
+  }
+  psql(join(testsDir, "realized_export_cap_refusal.sql"));
+  process.stdout.write("realized export cap/snapshot concurrency regression passed\n");
 
   // 7. Server-ordered row replication: replay, atomic tombstones, caller-clock
   // rejection, malformed-write atomicity, tenant isolation and access gates.

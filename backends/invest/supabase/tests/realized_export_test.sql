@@ -31,6 +31,49 @@ select
 from generate_series(1, 2001) as g
 on conflict do nothing;
 
+insert into auth.users (id, email, email_confirmed_at) values
+  ('55555555-5555-4555-8555-555555555561', 'export-matrix-zero@test.dev', now()),
+  ('55555555-5555-4555-8555-555555555562', 'export-matrix-one@test.dev', now()),
+  ('55555555-5555-4555-8555-555555555563', 'export-matrix-five-hundred@test.dev', now()),
+  ('55555555-5555-4555-8555-555555555564', 'export-matrix-thousand@test.dev', now())
+on conflict (id) do nothing;
+
+insert into public.invest_access (user_id, role, granted_by)
+values ('55555555-5555-4555-8555-555555555561', 'client', 'test'),
+       ('55555555-5555-4555-8555-555555555562', 'client', 'test'),
+       ('55555555-5555-4555-8555-555555555563', 'client', 'test'),
+       ('55555555-5555-4555-8555-555555555564', 'client', 'test')
+on conflict (user_id) do nothing;
+
+insert into public.invest_order_fills (
+  user_id, side, quantity, price, avg_cost_at_fill, filled_at
+) values
+  ('55555555-5555-4555-8555-555555555562', 'sell', 1, 25, 20, '2026-03-01T00:00:00Z');
+
+insert into public.invest_order_fills (
+  user_id, side, quantity, price, avg_cost_at_fill, filled_at
+)
+select
+  '55555555-5555-4555-8555-555555555563',
+  'sell',
+  1,
+  25,
+  20,
+  '2026-01-01T00:00:00Z'::timestamptz + g * interval '1 microsecond'
+from generate_series(1, 500) as g;
+
+insert into public.invest_order_fills (
+  user_id, side, quantity, price, avg_cost_at_fill, filled_at
+)
+select
+  '55555555-5555-4555-8555-555555555564',
+  'sell',
+  1,
+  25,
+  20,
+  '2026-01-01T00:00:00Z'::timestamptz + g * interval '1 microsecond'
+from generate_series(1, 1000) as g;
+
 insert into public.invest_order_fills (
   user_id, side, quantity, price, avg_cost_at_fill, filled_at
 ) values
@@ -158,6 +201,37 @@ begin
   if not denied then
     raise exception 'anon caller was not denied the realized export RPC';
   end if;
+end $$;
+reset role;
+
+-- The acceptance boundary is exact at empty, one and the historical page-size
+-- neighbourhoods, not merely beyond 2,001 rows. Zero fills is still one valid
+-- empty JSON array, not null or an error.
+set role authenticated;
+do $$
+declare
+  member uuid;
+  expected integer;
+  actual integer;
+begin
+  for member, expected in
+    select * from (values
+      ('55555555-5555-4555-8555-555555555561'::uuid, 0),
+      ('55555555-5555-4555-8555-555555555562'::uuid, 1),
+      ('55555555-5555-4555-8555-555555555563'::uuid, 500),
+      ('55555555-5555-4555-8555-555555555564'::uuid, 1000)
+    ) cases(member, expected)
+  loop
+    perform set_config('request.jwt.claims',
+      format('{"role":"authenticated","sub":"%s","email":"export-matrix@test.dev"}', member), false);
+    actual := json_array_length(public.invest_realized_fills_export(
+      '2026-01-01T00:00:00Z'::timestamptz,
+      '2027-01-01T00:00:00Z'::timestamptz
+    ));
+    if actual is distinct from expected then
+      raise exception 'realized export count for % expected %, got %', member, expected, actual;
+    end if;
+  end loop;
 end $$;
 reset role;
 
