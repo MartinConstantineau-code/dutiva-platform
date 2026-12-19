@@ -591,6 +591,32 @@ void main() {
       expect(find.textContaining('Reserved for review'), findsWidgets);
     });
 
+    testWidgets('managed plan approval and withdrawal act only after confirmation', (tester) async {
+      final core = busy();
+      core.assetList.add(hostAsset('h1'));
+      core.managedPlanRows['h1'] = [managedPlan('h1', 0)];
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'asset-h1');
+      final plan = core.managedPlanRows['h1']!.first;
+      await tap(tester, 'managed-plan-approve-${plan.planId}');
+      expect(find.text(SentinelEstate.managedPlanApproveBody.en), findsOneWidget);
+      await tap(tester, 'confirm-cancel');
+      expect(core.calls, isNot(contains('managed-plan-approve')));
+      await tap(tester, 'managed-plan-approve-${plan.planId}');
+      await tap(tester, 'confirm-yes');
+      expect(core.calls, contains('managed-plan-approve'));
+      expect(find.text(SentinelEstate.managedPlanStates['approved']!.en), findsOneWidget);
+      await tap(tester, 'managed-plan-withdraw-${plan.planId}');
+      expect(find.text(SentinelEstate.managedPlanWithdrawBody.en), findsOneWidget);
+      await tap(tester, 'confirm-cancel');
+      expect(core.calls, isNot(contains('managed-plan-withdraw')));
+      await tap(tester, 'managed-plan-withdraw-${plan.planId}');
+      await tap(tester, 'confirm-yes');
+      expect(core.calls, contains('managed-plan-withdraw'));
+      expect(find.text(SentinelEstate.managedPlanStates['withdrawn']!.en), findsOneWidget);
+    });
+
     testWidgets('a changed managed state refreshes instead of staying actionable', (tester) async {
       final core = busy();
       core.assetList.add(hostAsset('h1'));

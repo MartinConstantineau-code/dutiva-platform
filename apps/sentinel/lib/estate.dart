@@ -613,6 +613,63 @@ class _AssetScreenState extends State<AssetScreen> {
     return whenExact(context, at);
   }
 
+  Future<void> _approveManagedPlan(SentinelManagedPlan row) async {
+    final core = widget.workspace.core;
+    final messenger = ScaffoldMessenger.of(context);
+    final words = context.t;
+    if (!await confirm(
+      context,
+      SentinelEstate.managedPlanApprove,
+      SentinelEstate.managedPlanApproveBody,
+      SentinelEstate.managedPlanApprove,
+      destructive: false,
+    )) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _managedBusy = true);
+    try {
+      await core.approveManagedPlan(row);
+      Feel.commit();
+      await _read();
+    } on Failure catch (f) {
+      await _read();
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(words(failureWords(f)))));
+    } finally {
+      if (mounted) setState(() => _managedBusy = false);
+    }
+  }
+
+  Future<void> _withdrawManagedPlanApproval(SentinelManagedPlan row) async {
+    final core = widget.workspace.core;
+    final messenger = ScaffoldMessenger.of(context);
+    final words = context.t;
+    if (!await confirm(
+      context,
+      SentinelEstate.managedPlanWithdraw,
+      SentinelEstate.managedPlanWithdrawBody,
+      SentinelEstate.managedPlanWithdraw,
+    )) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _managedBusy = true);
+    try {
+      await core.withdrawManagedPlanApproval(row);
+      Feel.commit();
+      await _read();
+    } on Failure catch (f) {
+      await _read();
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(words(failureWords(f)))));
+    } finally {
+      if (mounted) setState(() => _managedBusy = false);
+    }
+  }
+
   Widget _managedPlanTile(SentinelManagedPlan row) {
     final state = row.approvalWithdrawnAtEpochMicroseconds != null
         ? 'withdrawn'
@@ -680,6 +737,19 @@ class _AssetScreenState extends State<AssetScreen> {
           if (row.grantRevokedAtEpochMicroseconds case final at?)
             Quiet(context.tf(SentinelEstate.managedPlanGrantRevoked, {'when': _epochWhen(at)})),
           const SizedBox(height: Space.xs),
+          if (state == 'pending')
+            OutlinedButton(
+              key: ValueKey('managed-plan-approve-${row.planId}'),
+              onPressed: _managedBusy ? null : () => _approveManagedPlan(row),
+              child: Text(context.t(SentinelEstate.managedPlanApprove)),
+            )
+          else if (state == 'approved')
+            OutlinedButton(
+              key: ValueKey('managed-plan-withdraw-${row.planId}'),
+              onPressed: _managedBusy ? null : () => _withdrawManagedPlanApproval(row),
+              child: Text(context.t(SentinelEstate.managedPlanWithdraw)),
+            ),
+          if (state != 'withdrawn') const SizedBox(height: Space.xs),
           Text(context.t(SentinelEstate.managedPlanId)),
           SelectableText(row.planId, style: Theme.of(context).textTheme.bodySmall),
           Text(context.t(SentinelEstate.managedPlanDigest)),

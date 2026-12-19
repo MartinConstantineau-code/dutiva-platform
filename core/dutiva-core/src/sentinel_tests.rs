@@ -46,6 +46,9 @@ struct Server {
     managed_audit_export_response: Option<Value>,
     /// A managed-plan review answer when a test injects one.
     managed_plan_page_response: Option<Value>,
+    /// Managed-plan approval answers when a test injects them.
+    managed_approve_response: Option<Value>,
+    managed_withdraw_response: Option<Value>,
     /// The fake server's monotonic row revision.
     next_sync_revision: i64,
 }
@@ -193,6 +196,7 @@ fn row_sync_write(s: &mut Server, args: &Value) -> Result<Value> {
     Ok(result)
 }
 
+#[allow(clippy::too_many_lines)] // the fake server mirrors each managed RPC explicitly
 fn managed_rpc(s: &mut Server, name: &str, args: &Value) -> Option<Result<Value>> {
     match name {
         "sentinel_managed_enrollment_status" => {
@@ -239,6 +243,14 @@ fn managed_rpc(s: &mut Server, name: &str, args: &Value) -> Option<Result<Value>
             .managed_plan_page_response
             .clone()
             .unwrap_or(Value::Null))),
+        "sentinel_managed_approve_plan" => Some(Ok(s
+            .managed_approve_response
+            .clone()
+            .unwrap_or(json!("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")))),
+        "sentinel_managed_withdraw_approval" => Some(Ok(s
+            .managed_withdraw_response
+            .clone()
+            .unwrap_or(json!(true)))),
         "sentinel_managed_audit_export" => {
             if let Some(response) = &s.managed_audit_export_response {
                 return Some(Ok(response.clone()));
@@ -3521,6 +3533,88 @@ fn managed_plan_review_cursor_and_ordering_are_exact() {
                     .sentinel_managed_plan_page(asset, None, None, 20)
             ),
             "bad_managed_plan_page"
+        );
+    }
+}
+
+#[test]
+fn managed_plan_approval_actions_bind_exact_retry_facts() {
+    let (fake, core, _org) = member("owner");
+    let plan = "11111111-1111-4111-8111-111111111111";
+    let digest = "ab".repeat(32);
+    let expiry = 1_800_000_600_123_456_i64;
+    let approval = core
+        .sentinel()
+        .sentinel_managed_approve_plan(plan, &digest, expiry)
+        .unwrap();
+    assert_eq!(approval, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
+    let call = fake
+        .0
+        .lock()
+        .unwrap()
+        .calls
+        .iter()
+        .rfind(|(name, _)| name == "sentinel_managed_approve_plan")
+        .unwrap()
+        .1
+        .clone();
+    assert_eq!(call["p_plan"], json!(plan));
+    assert_eq!(call["p_parameters_digest"], json!(digest));
+    assert_eq!(call["p_expires_at"], json!("2027-01-15T08:10:00.123456Z"));
+
+    core.sentinel()
+        .sentinel_managed_withdraw_approval(plan)
+        .unwrap();
+    let call = fake
+        .0
+        .lock()
+        .unwrap()
+        .calls
+        .iter()
+        .rfind(|(name, _)| name == "sentinel_managed_withdraw_approval")
+        .unwrap()
+        .1
+        .clone();
+    assert_eq!(call["p_plan"], json!(plan));
+}
+
+#[test]
+fn managed_plan_approval_actions_fail_closed() {
+    let (fake, core, _org) = member("owner");
+    let plan = "11111111-1111-4111-8111-111111111111";
+    let digest = "ab".repeat(32);
+    let expiry = 1_800_000_600_123_456_i64;
+    for (case, value) in [
+        (1, Value::Null),
+        (2, json!("not-a-uuid")),
+        (3, json!("AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA")),
+    ] {
+        fake.0.lock().unwrap().managed_approve_response = Some(value);
+        let result = core
+            .sentinel()
+            .sentinel_managed_approve_plan(plan, &digest, expiry);
+        assert!(result.is_err(), "approval case {case} unexpectedly passed");
+    }
+    for (case, value) in [(1, Value::Null), (2, json!(false)), (3, json!("true"))] {
+        fake.0.lock().unwrap().managed_withdraw_response = Some(value);
+        let result = core.sentinel().sentinel_managed_withdraw_approval(plan);
+        assert!(
+            result.is_err(),
+            "withdrawal case {case} unexpectedly passed"
+        );
+    }
+    for (case, id, digest, expiry) in [
+        (1, "not-a-uuid", digest.as_str(), expiry),
+        (2, plan, "AB", expiry),
+        (3, plan, digest.as_str(), 0),
+    ] {
+        assert_eq!(
+            refused(
+                core.sentinel()
+                    .sentinel_managed_approve_plan(id, digest, expiry)
+            ),
+            "bad_managed_plan_page",
+            "input case {case}"
         );
     }
 }

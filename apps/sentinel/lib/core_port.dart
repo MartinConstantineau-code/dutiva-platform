@@ -116,6 +116,15 @@ abstract interface class CorePort {
     int limit = 20,
   });
 
+  /// Approves one exactly reviewed managed plan (online). The expiry is the
+  /// plan's immutable expiry, making a lost response exactly retryable.
+  /// Database authority evidence only, never dispatch or execution proof.
+  Future<String> approveManagedPlan(SentinelManagedPlan plan);
+
+  /// Withdraws one managed-plan approval (online). Exact retry is safe.
+  /// Database-authority reduction only, never command recall or rollback proof.
+  Future<void> withdrawManagedPlanApproval(SentinelManagedPlan plan);
+
   /// Verified managed-audit evidence pages as JSON (online). Database evidence
   /// only, never network, device, rollback or execution proof.
   Future<String> managedAuditExportJson();
@@ -318,6 +327,15 @@ class BridgeCore implements CorePort {
     beforeId: beforeId,
     limit: limit,
   );
+  @override
+  Future<String> approveManagedPlan(SentinelManagedPlan plan) => _core.sentinelManagedApprovePlan(
+    planId: plan.planId,
+    parametersDigest: plan.parametersDigest,
+    expiresAtEpochMicroseconds: plan.expiresAtEpochMicroseconds,
+  );
+  @override
+  Future<void> withdrawManagedPlanApproval(SentinelManagedPlan plan) =>
+      _core.sentinelManagedWithdrawApproval(planId: plan.planId);
   @override
   Future<String> managedAuditExportJson() => _core.sentinelManagedAuditExportJson();
   @override

@@ -228,6 +228,13 @@ abstract class SentinelCore implements RustOpaqueInterface {
   /// Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
   Future<SentinelDoor> sentinelLeaveOrganization();
 
+  /// Approves one reviewed managed plan exactly (online, owner/admin). Deterministic plan-expiry binding makes retry exact; evidence only, never dispatch or execution proof.
+  Future<String> sentinelManagedApprovePlan({
+    required String planId,
+    required String parametersDigest,
+    required int expiresAtEpochMicroseconds,
+  });
+
   /// Exports this organization's managed-audit evidence from genesis as one JSON array of exact server pages (online, owner/admin). Every hash and chain link is verified first; evidence only, never network or execution proof.
   Future<String> sentinelManagedAuditExportJson();
 
@@ -255,6 +262,9 @@ abstract class SentinelCore implements RustOpaqueInterface {
     required String assetId,
     required String enrollmentId,
   });
+
+  /// Withdraws one managed plan approval exactly (online, owner/admin). Database-authority reduction only, never command recall, network or rollback proof.
+  Future<void> sentinelManagedWithdrawApproval({required String planId});
 
   /// Cancels an outstanding managed-enrollment invitation (online).
   Future<void> sentinelManagedWithdrawInvitation({

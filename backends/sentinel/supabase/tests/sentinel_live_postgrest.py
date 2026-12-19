@@ -390,7 +390,9 @@ def main():
         assert second_row["approved_by_membership_id"], second_row
         assert second_row["approval_withdrawn_at_epoch_microseconds"] is None, second_row
         assert isinstance(second_row["review_reserved_at_epoch_microseconds"], int), second_row
-        assert first_row["approval_id"] is None, first_row
+        assert isinstance(first_row["approval_id"], str), first_row
+        assert first_row["approval_id"] != APPROVAL, first_row
+        assert isinstance(first_row["approval_withdrawn_at_epoch_microseconds"], int), first_row
         assert first_row["parameters_hex"] == pending_hex, first_row
         forbidden = {"auth_user_id", "user_id", "token", "token_digest", "private_key", "public_key_hex", "key_fingerprint"}
         assert not forbidden.intersection(first_row), first_row

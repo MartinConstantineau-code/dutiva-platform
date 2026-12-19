@@ -416,6 +416,97 @@ class FakeCore extends LocalCore {
     );
   }
 
+  @override
+  Future<String> approveManagedPlan(SentinelManagedPlan plan) async {
+    online();
+    calls.add('managed-plan-approve');
+    if (!manages) throw refuse('admin_only');
+    if (plan.approvalWithdrawnAtEpochMicroseconds != null) throw refuse('managed_state_changed');
+    final rows = managedPlanRows[plan.assetId] ?? const [];
+    final index = rows.indexWhere((row) => row.planId == plan.planId);
+    if (index < 0) throw refuse('managed_state_changed');
+    final row = rows[index];
+    if (row.parametersDigest != plan.parametersDigest ||
+        row.expiresAtEpochMicroseconds != plan.expiresAtEpochMicroseconds) {
+      throw refuse('managed_state_changed');
+    }
+    final approval = row.approvalId ?? 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    rows[index] = SentinelManagedPlan(
+      planId: row.planId,
+      assetId: row.assetId,
+      enrollmentId: row.enrollmentId,
+      grantId: row.grantId,
+      actorMembershipId: row.actorMembershipId,
+      enrolledByMembershipId: row.enrolledByMembershipId,
+      grantedByMembershipId: row.grantedByMembershipId,
+      enrollmentExpiresAtEpochMicroseconds: row.enrollmentExpiresAtEpochMicroseconds,
+      enrollmentRevokedAtEpochMicroseconds: row.enrollmentRevokedAtEpochMicroseconds,
+      grantExpiresAtEpochMicroseconds: row.grantExpiresAtEpochMicroseconds,
+      grantRevokedAtEpochMicroseconds: row.grantRevokedAtEpochMicroseconds,
+      capability: row.capability,
+      policyVersion: row.policyVersion,
+      parameterFormat: row.parameterFormat,
+      operation: row.operation,
+      servicePort: row.servicePort,
+      managementPort: row.managementPort,
+      parametersHex: row.parametersHex,
+      parametersDigest: row.parametersDigest,
+      createdAtEpochMicroseconds: row.createdAtEpochMicroseconds,
+      expiresAtEpochMicroseconds: row.expiresAtEpochMicroseconds,
+      approvalId: approval,
+      approvedByMembershipId: row.approvedByMembershipId ?? '99999999-9999-4999-8999-999999999999',
+      approvalCreatedAtEpochMicroseconds:
+          row.approvalCreatedAtEpochMicroseconds ?? row.createdAtEpochMicroseconds + 100,
+      approvalExpiresAtEpochMicroseconds:
+          row.approvalExpiresAtEpochMicroseconds ?? plan.expiresAtEpochMicroseconds,
+      approvalWithdrawnAtEpochMicroseconds: null,
+      reviewReservedAtEpochMicroseconds: row.reviewReservedAtEpochMicroseconds,
+    );
+    return approval;
+  }
+
+  @override
+  Future<void> withdrawManagedPlanApproval(SentinelManagedPlan plan) async {
+    online();
+    calls.add('managed-plan-withdraw');
+    if (!manages) throw refuse('admin_only');
+    final rows = managedPlanRows[plan.assetId] ?? const [];
+    final index = rows.indexWhere((row) => row.planId == plan.planId);
+    if (index < 0 || rows[index].approvalId == null) throw refuse('managed_state_changed');
+    final row = rows[index];
+    rows[index] = SentinelManagedPlan(
+      planId: row.planId,
+      assetId: row.assetId,
+      enrollmentId: row.enrollmentId,
+      grantId: row.grantId,
+      actorMembershipId: row.actorMembershipId,
+      enrolledByMembershipId: row.enrolledByMembershipId,
+      grantedByMembershipId: row.grantedByMembershipId,
+      enrollmentExpiresAtEpochMicroseconds: row.enrollmentExpiresAtEpochMicroseconds,
+      enrollmentRevokedAtEpochMicroseconds: row.enrollmentRevokedAtEpochMicroseconds,
+      grantExpiresAtEpochMicroseconds: row.grantExpiresAtEpochMicroseconds,
+      grantRevokedAtEpochMicroseconds: row.grantRevokedAtEpochMicroseconds,
+      capability: row.capability,
+      policyVersion: row.policyVersion,
+      parameterFormat: row.parameterFormat,
+      operation: row.operation,
+      servicePort: row.servicePort,
+      managementPort: row.managementPort,
+      parametersHex: row.parametersHex,
+      parametersDigest: row.parametersDigest,
+      createdAtEpochMicroseconds: row.createdAtEpochMicroseconds,
+      expiresAtEpochMicroseconds: row.expiresAtEpochMicroseconds,
+      approvalId: row.approvalId,
+      approvedByMembershipId: row.approvedByMembershipId,
+      approvalCreatedAtEpochMicroseconds: row.approvalCreatedAtEpochMicroseconds,
+      approvalExpiresAtEpochMicroseconds: row.approvalExpiresAtEpochMicroseconds,
+      approvalWithdrawnAtEpochMicroseconds: row.approvalCreatedAtEpochMicroseconds == null
+          ? row.createdAtEpochMicroseconds + 200
+          : row.approvalCreatedAtEpochMicroseconds! + 100,
+      reviewReservedAtEpochMicroseconds: row.reviewReservedAtEpochMicroseconds,
+    );
+  }
+
   String managedAuditExport = '[]';
   bool failManagedAuditExport = false;
 

@@ -15975,6 +15975,13 @@ public protocol SentinelCoreProtocol: AnyObject, Sendable {
     func sentinelLeaveOrganization() throws  -> SentinelDoor
     
     /**
+     * Approves one reviewed managed plan exactly (online, owner/admin).
+     * Deterministic plan-expiry binding makes retry exact; evidence only,
+     * never dispatch or execution proof.
+     */
+    func sentinelManagedApprovePlan(planId: String, parametersDigest: String, expiresAtEpochMicroseconds: Int64) throws  -> String
+
+    /**
      * Exports this organization's managed-audit evidence from genesis as one
      * JSON array of exact server pages (online, owner/admin). Every hash and
      * chain link is verified first; evidence only, never network or execution proof.
@@ -16012,6 +16019,13 @@ public protocol SentinelCoreProtocol: AnyObject, Sendable {
      * only; never uninstall, rollback or device evidence.
      */
     func sentinelManagedRevokeEnrollment(assetId: String, enrollmentId: String) throws
+
+    /**
+     * Withdraws one managed plan approval exactly (online, owner/admin).
+     * Database-authority reduction only, never command recall, network or
+     * rollback proof.
+     */
+    func sentinelManagedWithdrawApproval(planId: String) throws
 
     /**
      * Cancels an outstanding managed-enrollment invitation (online).
@@ -17036,6 +17050,23 @@ open func sentinelLeaveOrganization()throws  -> SentinelDoor  {
 }
 
     /**
+     * Approves one reviewed managed plan exactly (online, owner/admin).
+     * Deterministic plan-expiry binding makes retry exact; evidence only,
+     * never dispatch or execution proof.
+     */
+open func sentinelManagedApprovePlan(planId: String, parametersDigest: String, expiresAtEpochMicroseconds: Int64)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_approve_plan(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(planId),
+        FfiConverterString.lower(parametersDigest),
+        FfiConverterInt64.lower(expiresAtEpochMicroseconds),uniffiCallStatus
+    )
+})
+}
+
+    /**
      * Exports this organization's managed-audit evidence from genesis as one
      * JSON array of exact server pages (online, owner/admin). Every hash and
      * chain link is verified first; evidence only, never network or execution proof.
@@ -17119,6 +17150,20 @@ open func sentinelManagedRevokeEnrollment(assetId: String, enrollmentId: String)
             self.uniffiCloneHandle(),
         FfiConverterString.lower(assetId),
         FfiConverterString.lower(enrollmentId),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Withdraws one managed plan approval exactly (online, owner/admin).
+     * Database-authority reduction only, never command recall, network or
+     * rollback proof.
+     */
+open func sentinelManagedWithdrawApproval(planId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_withdraw_approval(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(planId),uniffiCallStatus
     )
 }
 }
@@ -83523,6 +83568,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_leave_organization() != 18813) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_approve_plan() != 13671) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_audit_export_json() != 8943) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -83539,6 +83587,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_revoke_enrollment() != 38999) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_withdraw_approval() != 2134) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_withdraw_invitation() != 35424) {

@@ -339,6 +339,22 @@ abstract final class SentinelEstate {
     'Parameter digest',
     'Empreinte des paramètres',
   ); // [FR self-authored]
+  static const managedPlanApprove = Msg(
+    'Approve this exact plan',
+    'Approuver ce plan exact',
+  ); // [FR self-authored]
+  static const managedPlanApproveBody = Msg(
+    'This binds the shown plan identifier, parameter digest and expiry as approval evidence. It is not command admission, network delivery, device execution or rollback proof.',
+    'Ceci lie l’identifiant du plan, l’empreinte des paramètres et l’expiration montrés comme preuve d’approbation. Ce n’est ni une admission de commande, ni une livraison réseau, ni une exécution sur l’appareil, ni une preuve de restauration.',
+  ); // [FR self-authored]
+  static const managedPlanWithdraw = Msg(
+    'Withdraw approval',
+    'Retirer l’approbation',
+  ); // [FR self-authored]
+  static const managedPlanWithdrawBody = Msg(
+    'This withdraws the approval database authority for the shown plan. It does not prove that a command was recalled, reached a device, stopped execution or was rolled back.',
+    'Ceci retire l’autorisation d’approbation en base pour le plan montré. Cela ne prouve ni le rappel d’une commande, ni son arrivée sur un appareil, ni l’arrêt d’une exécution, ni une restauration.',
+  ); // [FR self-authored]
   static const managedPlanMore = Msg(
     'Show earlier plans',
     'Montrer les plans précédents',

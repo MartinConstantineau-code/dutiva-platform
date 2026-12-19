@@ -4329,6 +4329,37 @@ mod tests {
         );
         assert!(approved.approval_withdrawn_at_epoch_microseconds.is_none());
         assert!(approved.review_reserved_at_epoch_microseconds.is_some());
+
+        let approval_id = core
+            .sentinel_managed_approve_plan(
+                &pending.plan_id,
+                &pending.parameters_digest,
+                pending.expires_at_epoch_microseconds,
+            )
+            .unwrap();
+        uuid::Uuid::parse_str(&approval_id).unwrap();
+        let approved_page = core
+            .sentinel_managed_plan_page(&asset_id, None, None, 1)
+            .unwrap();
+        assert_eq!(
+            approved_page.rows[0].approval_id.as_deref(),
+            Some(approval_id.as_str())
+        );
+        assert!(
+            approved_page.rows[0]
+                .approval_withdrawn_at_epoch_microseconds
+                .is_none()
+        );
+        core.sentinel_managed_withdraw_approval(&pending.plan_id)
+            .unwrap();
+        let withdrawn_page = core
+            .sentinel_managed_plan_page(&asset_id, None, None, 1)
+            .unwrap();
+        assert!(
+            withdrawn_page.rows[0]
+                .approval_withdrawn_at_epoch_microseconds
+                .is_some()
+        );
         println!("SENTINEL_LIVE_PLAN_PAGE_CORE_PASSED");
     }
 

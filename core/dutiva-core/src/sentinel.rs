@@ -632,6 +632,28 @@ fn managed_plan_page_value(
     })
 }
 
+fn epoch_microseconds_rfc3339(epoch: i64) -> Result<String> {
+    if epoch <= 0 {
+        return Err(bad_plan_page());
+    }
+    OffsetDateTime::from_unix_timestamp_nanos(i128::from(epoch) * 1000)
+        .map_err(|_| bad_plan_page())?
+        .format(&Rfc3339)
+        .map_err(|_| bad_plan_page())
+}
+
+fn managed_plan_digest_input(value: &str) -> Result<()> {
+    if value.len() == 64
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
+        Ok(())
+    } else {
+        Err(bad_plan_page())
+    }
+}
+
 fn bad_audit_export() -> CoreError {
     invalid("bad_managed_audit_export")
 }
@@ -2725,6 +2747,65 @@ impl SentinelCoreRef<'_> {
             before_id,
             limit,
         )
+    }
+
+    /// Approves one reviewed managed plan exactly as presented (online,
+    /// owner/admin). The client sends the reviewed plan id, digest and its
+    /// immutable plan expiry as the deterministic approval expiry, so a lost
+    /// response can be retried exactly. Exact reconciliation is not fresh
+    /// authority; admission and execution revalidate current state separately.
+    /// This is database authority evidence only, never dispatch or execution.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`,
+    /// `managed_state_changed`, `bad_managed_plan_page`); the remote's errors.
+    pub(crate) fn sentinel_managed_approve_plan(
+        &self,
+        plan_id: &str,
+        parameters_digest: &str,
+        expires_at_epoch_microseconds: i64,
+    ) -> Result<String> {
+        let m = self.sentinel_admin()?;
+        let plan_id = plan_uuid(plan_id)?;
+        managed_plan_digest_input(parameters_digest)?;
+        let expires_at = epoch_microseconds_rfc3339(expires_at_epoch_microseconds)?;
+        let out = self.sentinel_rpc(
+            "sentinel_managed_approve_plan",
+            &json!({
+                "p_org": m.organization_id,
+                "p_plan": plan_id,
+                "p_parameters_digest": parameters_digest,
+                "p_expires_at": expires_at,
+            }),
+        )?;
+        if out.is_null() {
+            return Err(invalid("managed_state_changed"));
+        }
+        plan_uuid(out.as_str().ok_or_else(bad_plan_page)?)
+    }
+
+    /// Withdraws one managed plan's approval (online, owner/admin). A repeated
+    /// withdrawal is exact. Database-authority reduction only; not command
+    /// recall, network delivery, device execution or rollback proof.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`,
+    /// `managed_state_changed`, `bad_managed_plan_page`); the remote's errors.
+    pub(crate) fn sentinel_managed_withdraw_approval(&self, plan_id: &str) -> Result<()> {
+        let m = self.sentinel_admin()?;
+        let plan_id = plan_uuid(plan_id)?;
+        let out = self.sentinel_rpc(
+            "sentinel_managed_withdraw_approval",
+            &json!({
+                "p_org": m.organization_id,
+                "p_plan": plan_id,
+            }),
+        )?;
+        match out.as_bool() {
+            Some(true) => Ok(()),
+            Some(false) => Err(invalid("managed_state_changed")),
+            None => Err(bad_plan_page()),
+        }
     }
 
     /// Exports this organization's managed-audit evidence from its genesis

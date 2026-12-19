@@ -13792,6 +13792,27 @@ impl SentinelCore {
             )?,
         ))
     }
+    /// Approves one reviewed managed plan exactly (online, owner/admin).
+    /// Deterministic plan-expiry binding makes retry exact; evidence only,
+    /// never dispatch or execution proof.
+    pub fn sentinel_managed_approve_plan(
+        &self,
+        plan_id: String,
+        parameters_digest: String,
+        expires_at_epoch_microseconds: i64,
+    ) -> Result<String> {
+        Ok(self.0.sentinel_managed_approve_plan(
+            &plan_id,
+            &parameters_digest,
+            expires_at_epoch_microseconds,
+        )?)
+    }
+    /// Withdraws one managed plan approval exactly (online, owner/admin).
+    /// Database-authority reduction only, never command recall, network or
+    /// rollback proof.
+    pub fn sentinel_managed_withdraw_approval(&self, plan_id: String) -> Result<()> {
+        Ok(self.0.sentinel_managed_withdraw_approval(&plan_id)?)
+    }
     /// Exports this organization's managed-audit evidence from genesis as one
     /// JSON array of exact server pages (online, owner/admin). Every hash and
     /// chain link is verified first; evidence only, never network or execution proof.

@@ -122,8 +122,14 @@ currently defined typed parameter format before any row reaches the screen; a
 tampered or unknown shape is refused as `bad_managed_plan_page`. Earlier pages
 load only through the exact server cursor. The copy states that these are
 database review records: not command admission, network delivery, device
-execution or rollback proof. Ordinary members, unsupported asset kinds and
-assets still waiting for first server admission do not see the card. Generated
+execution or rollback proof. For a pending row the owner/admin may confirm
+approval of that exact identifier, digest and immutable plan expiry; for an
+approved row they may confirm withdrawal. The core sends the digest and plan
+expiry, making a lost approval response exactly retryable. Approval or
+withdrawal is only database authority evidence: never command admission or
+recall, network delivery, device execution or rollback proof. Ordinary members,
+unsupported asset kinds and assets still waiting for first server admission do
+not see the card. Generated
 Flutter bridge and UniFFI surfaces carry the same product methods under the
 binding-parity rule.
 

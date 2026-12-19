@@ -255,6 +255,28 @@ delegate_product! {
         before_id: Option<&str>,
         limit: u32,
     ) -> Result<SentinelManagedPlanPage>;
+    /// Approves one reviewed managed plan exactly as presented (online,
+    /// owner/admin). The deterministic expiry is the immutable plan expiry,
+    /// making a lost response exactly retryable. Database authority evidence
+    /// only; never dispatch or execution proof.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`,
+    /// `managed_state_changed`, `bad_managed_plan_page`); the remote's errors.
+    pub fn sentinel_managed_approve_plan(
+        &self,
+        plan_id: &str,
+        parameters_digest: &str,
+        expires_at_epoch_microseconds: i64,
+    ) -> Result<String>;
+    /// Withdraws one managed plan's approval (online, owner/admin). Exact
+    /// retry is safe. Database-authority reduction only; never command recall,
+    /// network delivery, device execution or rollback proof.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`,
+    /// `managed_state_changed`, `bad_managed_plan_page`); the remote's errors.
+    pub fn sentinel_managed_withdraw_approval(&self, plan_id: &str) -> Result<()>;
     /// Exports this organization's managed-audit evidence from its genesis
     /// row as one JSON array of exact server pages (online, owner/admin).
     /// Every page shape, cursor, row hash and hash-chain link is verified in

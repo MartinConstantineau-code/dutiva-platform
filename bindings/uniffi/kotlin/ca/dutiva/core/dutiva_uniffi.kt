@@ -2363,6 +2363,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_leave_organization(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_approve_plan(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_audit_export_json(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_enrollment_status(
@@ -2374,6 +2376,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_plan_page(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_revoke_enrollment(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_withdraw_approval(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_withdraw_invitation(
     ): Int
@@ -4593,6 +4597,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_leave_organization(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_approve_plan(`ptr`: Long,`planId`: RustBuffer.ByValue,`parametersDigest`: RustBuffer.ByValue,`expiresAtEpochMicroseconds`: Long,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_audit_export_json(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_enrollment_status(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
@@ -4604,6 +4610,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_plan_page(`ptr`: Long,`assetId`: RustBuffer.ByValue,`beforeEpoch`: RustBuffer.ByValue,`beforeId`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: UniffiRustCallStatus,
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_revoke_enrollment(`ptr`: Long,`assetId`: RustBuffer.ByValue,`enrollmentId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_withdraw_approval(`ptr`: Long,`planId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_withdraw_invitation(`ptr`: Long,`assetId`: RustBuffer.ByValue,`invitationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
@@ -7806,6 +7814,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_leave_organization() and 0xFFFF) != 18813) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_approve_plan() and 0xFFFF) != 13671) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_audit_export_json() and 0xFFFF) != 8943) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -7822,6 +7833,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_revoke_enrollment() and 0xFFFF) != 38999) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_withdraw_approval() and 0xFFFF) != 2134) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_withdraw_invitation() and 0xFFFF) != 35424) {
@@ -29484,6 +29498,13 @@ public interface SentinelCoreInterface {
     fun `sentinelLeaveOrganization`(): SentinelDoor
     
     /**
+     * Approves one reviewed managed plan exactly (online, owner/admin).
+     * Deterministic plan-expiry binding makes retry exact; evidence only,
+     * never dispatch or execution proof.
+     */
+    fun `sentinelManagedApprovePlan`(`planId`: kotlin.String, `parametersDigest`: kotlin.String, `expiresAtEpochMicroseconds`: kotlin.Long): kotlin.String
+
+    /**
      * Exports this organization's managed-audit evidence from genesis as one
      * JSON array of exact server pages (online, owner/admin). Every hash and
      * chain link is verified first; evidence only, never network or execution proof.
@@ -29521,6 +29542,13 @@ public interface SentinelCoreInterface {
      * only; never uninstall, rollback or device evidence.
      */
     fun `sentinelManagedRevokeEnrollment`(`assetId`: kotlin.String, `enrollmentId`: kotlin.String)
+
+    /**
+     * Withdraws one managed plan approval exactly (online, owner/admin).
+     * Database-authority reduction only, never command recall, network or
+     * rollback proof.
+     */
+    fun `sentinelManagedWithdrawApproval`(`planId`: kotlin.String)
 
     /**
      * Cancels an outstanding managed-enrollment invitation (online).
@@ -30853,6 +30881,28 @@ open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
 
 
     /**
+     * Approves one reviewed managed plan exactly (online, owner/admin).
+     * Deterministic plan-expiry binding makes retry exact; evidence only,
+     * never dispatch or execution proof.
+     */
+    @Throws(DutivaException::class)override fun `sentinelManagedApprovePlan`(`planId`: kotlin.String, `parametersDigest`: kotlin.String, `expiresAtEpochMicroseconds`: kotlin.Long): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_approve_plan(
+        it,
+
+        FfiConverterString.lower(`planId`),
+        FfiConverterString.lower(`parametersDigest`),
+        FfiConverterLong.lower(`expiresAtEpochMicroseconds`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
      * Exports this organization's managed-audit evidence from genesis as one
      * JSON array of exact server pages (online, owner/admin). Every hash and
      * chain link is verified first; evidence only, never network or execution proof.
@@ -30964,6 +31014,25 @@ open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
 
         FfiConverterString.lower(`assetId`),
         FfiConverterString.lower(`enrollmentId`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Withdraws one managed plan approval exactly (online, owner/admin).
+     * Database-authority reduction only, never command recall, network or
+     * rollback proof.
+     */
+    @Throws(DutivaException::class)override fun `sentinelManagedWithdrawApproval`(`planId`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_withdraw_approval(
+        it,
+
+        FfiConverterString.lower(`planId`),_status)
 }
     }
 
