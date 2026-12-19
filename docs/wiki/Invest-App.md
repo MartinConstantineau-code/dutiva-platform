@@ -1006,4 +1006,9 @@ the 100,000-fill export ceiling before materializing the JSON answer, refusing
 `realized_export_too_large`; offline, unavailable-zone or incomplete reads fail
 rather than sharing the local cache or a partial CSV. A header-only year says
 there is nothing to export instead of opening the share sheet. The seeded
-preview remains local-only. CSV fields are escaped.
+preview remains local-only. CSV fields are escaped. Every server row must keep
+its contracted shape before export: exact fixed-precision decimal text, a
+positive quantity, nonnegative price/basis, a UTC RFC 3339 timestamp and a
+realized gain representable exactly in the core's decimal type. Malformed or
+unrepresentable rows fail closed as `bad_realized_fill` rather than producing
+a blank or silently wrong money cell.

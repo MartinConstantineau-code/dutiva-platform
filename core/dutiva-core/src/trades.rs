@@ -37,7 +37,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use time::format_description::well_known::Rfc3339;
 use time::macros::format_description;
-use time::{Date, Duration, OffsetDateTime};
+use time::{Date, Duration, OffsetDateTime, UtcOffset};
 use uuid::Uuid;
 
 use crate::api::{load_session, now_rfc3339};
@@ -606,35 +606,52 @@ fn refusal(body: &Value) -> CoreError {
     )
 }
 
+/// One timestamp in the export RPC's contracted UTC RFC 3339 shape. The
+/// shared loose `instant` helper also accepts bare dates for other server
+/// rows; a financial export must not silently turn that malformed shape into
+/// midnight UTC.
+fn export_instant(s: &str) -> Option<OffsetDateTime> {
+    let parsed = OffsetDateTime::parse(s, &Rfc3339).ok()?;
+    (parsed.offset() == UtcOffset::UTC).then_some(parsed)
+}
+
 /// The year's realized gains on sales as the web's CSV
 /// (`PortfolioTools.tsx`, `exportCsv`): sells only, each against what a
 /// unit had cost before it, in the holder's IANA calendar year.
-fn realized_csv(fills: &[ServerFill], year: i32, zone: &jiff::tz::TimeZone) -> String {
+fn realized_csv(fills: &[ServerFill], year: i32, zone: &jiff::tz::TimeZone) -> Result<String> {
     let mut rows =
         vec!["order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at".to_string()];
     let mut sells: Vec<&ServerFill> = fills
         .iter()
         .filter(|f| f.side.as_deref() == Some("sell") && f.avg_cost_at_fill.is_some())
-        .filter(|f| {
-            instant(&f.filled_at).is_some_and(|t| {
-                crate::member_zone::year_at_unix_nanos(t.unix_timestamp_nanos(), zone) == Some(year)
-            })
-        })
         .collect();
     sells.sort_by(|a, b| a.filled_at.cmp(&b.filled_at).then_with(|| a.id.cmp(&b.id)));
     for f in sells {
-        let avg = f.avg_cost_at_fill.as_deref().unwrap_or_default();
-        let pnl = dec(&f.price)
-            .zip(dec(avg))
-            .zip(dec(&f.quantity))
-            .and_then(|((p, a), q)| p.checked_sub(a)?.checked_mul(q))
-            .map_or_default(money);
+        let filled = export_instant(&f.filled_at)
+            .ok_or_else(|| CoreError::Server("bad_realized_fill".into()))?;
+        if crate::member_zone::year_at_unix_nanos(filled.unix_timestamp_nanos(), zone) != Some(year)
+        {
+            continue;
+        }
+        let avg_text = f.avg_cost_at_fill.as_deref().unwrap_or_default();
+        let quantity =
+            dec(&f.quantity).ok_or_else(|| CoreError::Server("bad_realized_fill".into()))?;
+        let price = dec(&f.price).ok_or_else(|| CoreError::Server("bad_realized_fill".into()))?;
+        let avg = dec(avg_text).ok_or_else(|| CoreError::Server("bad_realized_fill".into()))?;
+        if quantity <= Decimal::ZERO || price < Decimal::ZERO || avg < Decimal::ZERO {
+            return Err(CoreError::Server("bad_realized_fill".into()));
+        }
+        let pnl = price
+            .checked_sub(avg)
+            .and_then(|difference| difference.checked_mul(quantity))
+            .map(money)
+            .ok_or_else(|| CoreError::Server("bad_realized_fill".into()))?;
         rows.push(
             [
                 f.order_id.as_deref().unwrap_or_default(),
                 f.quantity.trim(),
                 f.price.trim(),
-                avg.trim(),
+                avg_text.trim(),
                 &pnl,
                 &f.filled_at,
             ]
@@ -644,7 +661,7 @@ fn realized_csv(fills: &[ServerFill], year: i32, zone: &jiff::tz::TimeZone) -> S
     }
     let mut csv = rows.join("\r\n");
     csv.push_str("\r\n");
-    csv
+    Ok(csv)
 }
 
 fn csv_field(value: &str) -> String {
@@ -1905,7 +1922,7 @@ impl InvestCoreRef<'_> {
         // Only the explicitly seeded preview may export local sample rows.
         #[cfg(feature = "preview")]
         if self.db().meta_get("invest.preview")?.as_deref() == Some("1") {
-            return Ok(realized_csv(&self.db().fills()?, year, &zone));
+            return realized_csv(&self.db().fills()?, year, &zone);
         }
         let (start, end) =
             crate::member_zone::year_bounds(year, &zone).ok_or(CoreError::InvalidMessage)?;
@@ -1919,12 +1936,12 @@ impl InvestCoreRef<'_> {
                 || dec(&f.quantity).is_none()
                 || dec(&f.price).is_none()
                 || f.avg_cost_at_fill.as_deref().and_then(dec).is_none()
-                || instant(&f.filled_at).is_none()
+                || export_instant(&f.filled_at).is_none()
             {
                 return Err(CoreError::Server("bad_realized_fill".into()));
             }
         }
-        Ok(realized_csv(&fills, year, &zone))
+        realized_csv(&fills, year, &zone)
     }
 }
 
@@ -2312,7 +2329,7 @@ mod tests {
             fill("f4", "o4", "sell", "1", "10", "5", "2025-06-01T10:00:00Z"),
         ];
         let zone = jiff::tz::TimeZone::get("America/Toronto").unwrap();
-        let csv = realized_csv(&fills, 2026, &zone);
+        let csv = realized_csv(&fills, 2026, &zone).unwrap();
         assert_eq!(
             csv,
             "order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at\r\n\
@@ -2338,9 +2355,86 @@ mod tests {
             ),
         ];
         let zone = jiff::tz::TimeZone::get("Australia/Sydney").unwrap();
-        let csv = realized_csv(&fills, 2026, &zone);
+        let csv = realized_csv(&fills, 2026, &zone).unwrap();
         assert!(csv.contains("\no1,"), "{csv}");
         assert!(!csv.contains("\no2,"), "{csv}");
+    }
+
+    #[test]
+    fn an_unrepresentable_export_gain_is_not_a_blank_cell() {
+        let fills = vec![fill(
+            "f1",
+            "o1",
+            "sell",
+            "79228162514264337593543950335",
+            "3",
+            "1",
+            "2026-03-01T10:00:00Z",
+        )];
+        let zone = jiff::tz::TimeZone::get("America/Toronto").unwrap();
+        let error = realized_csv(&fills, 2026, &zone).unwrap_err();
+        assert!(matches!(
+            error,
+            CoreError::Server(ref code) if code == "bad_realized_fill"
+        ));
+    }
+
+    #[test]
+    fn an_exactly_representable_maximum_export_gain_still_exports() {
+        let fills = vec![fill(
+            "f1",
+            "o1",
+            "sell",
+            "79228162514264337593543950335",
+            "2",
+            "1",
+            "2026-03-01T10:00:00Z",
+        )];
+        let zone = jiff::tz::TimeZone::get("America/Toronto").unwrap();
+        let csv = realized_csv(&fills, 2026, &zone).unwrap();
+        assert!(csv.contains("\no1,"), "{csv}");
+        assert!(!csv.contains(",,"), "{csv}");
+    }
+
+    #[test]
+    fn a_bare_or_non_utc_export_date_is_not_accepted_as_a_timestamp() {
+        for at in ["2026-03-01", "2026-03-01T10:00:00+01:00"] {
+            let fills = vec![fill("f1", "o1", "sell", "1", "3", "1", at)];
+            let zone = jiff::tz::TimeZone::get("America/Toronto").unwrap();
+            let error = realized_csv(&fills, 2026, &zone).unwrap_err();
+            assert!(
+                matches!(
+                    error,
+                    CoreError::Server(ref code) if code == "bad_realized_fill"
+                ),
+                "accepted {at:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn negative_or_zero_export_quantities_and_negative_amounts_are_refused() {
+        for (quantity, price, avg) in [
+            ("0", "3", "1"),
+            ("-1", "3", "1"),
+            ("1", "-3", "1"),
+            ("1", "3", "-1"),
+        ] {
+            let fills = vec![fill(
+                "f1",
+                "o1",
+                "sell",
+                quantity,
+                price,
+                avg,
+                "2026-03-01T10:00:00Z",
+            )];
+            let zone = jiff::tz::TimeZone::get("America/Toronto").unwrap();
+            assert!(
+                realized_csv(&fills, 2026, &zone).is_err(),
+                "accepted quantity={quantity} price={price} avg={avg}"
+            );
+        }
     }
 
     #[test]
@@ -2673,6 +2767,7 @@ mod row_sync_tests {
         operations: Arc<Mutex<HashSet<String>>>,
         upserts: Arc<Mutex<Vec<(String, String)>>>,
         deletes: Arc<Mutex<Vec<(String, String)>>>,
+        realized_fills: Arc<Mutex<Vec<ServerFill>>>,
         fail_next_upsert: Arc<Mutex<Option<CoreError>>>,
         drop_next_response: Arc<Mutex<bool>>,
     }
@@ -2743,6 +2838,10 @@ mod row_sync_tests {
         #[cfg(feature = "checkin")]
         fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
             Ok(Vec::new())
+        }
+
+        fn fetch_realized_fills(&self, _: &str, _: &str, _: &str) -> Result<Vec<ServerFill>> {
+            Ok(self.realized_fills.lock().unwrap().clone())
         }
 
         fn write_sync_row(
@@ -2827,6 +2926,38 @@ mod row_sync_tests {
         let ops = core.db().pending_row_ops().unwrap();
         assert_eq!(ops.len(), 1);
         ops[0].clone()
+    }
+
+    #[test]
+    fn malformed_server_realized_fills_fail_closed_before_csv() {
+        let (core, fake, _session) = row_core();
+        let fill = |quantity: &str, at: &str| ServerFill {
+            id: "10000000-0000-4000-8000-000000000001".into(),
+            order_id: Some("10000000-0000-4000-8000-000000000002".into()),
+            account_id: Some("10000000-0000-4000-8000-000000000003".into()),
+            asset_class: Some("etf".into()),
+            symbol: Some("XEQT".into()),
+            side: Some("sell".into()),
+            quantity: quantity.into(),
+            price: "3".into(),
+            avg_cost_at_fill: Some("1".into()),
+            filled_at: at.into(),
+        };
+        for bad in [
+            fill("79228162514264337593543950335", "2026-03-01T10:00:00Z"),
+            fill("1", "2026-03-01"),
+            fill("-1", "2026-03-01T10:00:00Z"),
+        ] {
+            *fake.realized_fills.lock().unwrap() = vec![bad];
+            let error = core
+                .invest()
+                .realized_csv("2026-06-01T12:00:00Z")
+                .unwrap_err();
+            assert!(matches!(
+                error,
+                CoreError::Server(ref failure_code) if failure_code == "bad_realized_fill"
+            ));
+        }
     }
 
     #[test]
