@@ -2768,6 +2768,10 @@ mod row_sync_tests {
         upserts: Arc<Mutex<Vec<(String, String)>>>,
         deletes: Arc<Mutex<Vec<(String, String)>>>,
         realized_fills: Arc<Mutex<Vec<ServerFill>>>,
+        realized_tokens: Arc<Mutex<Vec<String>>>,
+        realized_offline: Arc<Mutex<bool>>,
+        refreshes: Arc<Mutex<u32>>,
+        refresh_fails: Arc<Mutex<bool>>,
         fail_next_upsert: Arc<Mutex<Option<CoreError>>>,
         drop_next_response: Arc<Mutex<bool>>,
     }
@@ -2789,7 +2793,17 @@ mod row_sync_tests {
         }
 
         fn refresh(&self, _: &str) -> Result<Session> {
-            Err(CoreError::SignedOut)
+            *self.refreshes.lock().unwrap() += 1;
+            if *self.refresh_fails.lock().unwrap() {
+                return Err(CoreError::SignedOut);
+            }
+            Ok(Session {
+                access_token: "rotated".into(),
+                refresh_token: "next-refresh".into(),
+                expires_at: OffsetDateTime::now_utc().unix_timestamp() + 3600,
+                user_id: "user".into(),
+                email: "member@example.com".into(),
+            })
         }
 
         fn record_cash(&self, _: &str, _: &crate::ledger::PendingCash) -> Result<()> {
@@ -2840,7 +2854,11 @@ mod row_sync_tests {
             Ok(Vec::new())
         }
 
-        fn fetch_realized_fills(&self, _: &str, _: &str, _: &str) -> Result<Vec<ServerFill>> {
+        fn fetch_realized_fills(&self, token: &str, _: &str, _: &str) -> Result<Vec<ServerFill>> {
+            self.realized_tokens.lock().unwrap().push(token.into());
+            if *self.realized_offline.lock().unwrap() {
+                return Err(CoreError::Offline);
+            }
             Ok(self.realized_fills.lock().unwrap().clone())
         }
 
@@ -2926,6 +2944,69 @@ mod row_sync_tests {
         let ops = core.db().pending_row_ops().unwrap();
         assert_eq!(ops.len(), 1);
         ops[0].clone()
+    }
+
+    fn export_fill() -> ServerFill {
+        ServerFill {
+            id: "10000000-0000-4000-8000-000000000001".into(),
+            order_id: Some("10000000-0000-4000-8000-000000000002".into()),
+            account_id: Some("10000000-0000-4000-8000-000000000003".into()),
+            asset_class: Some("etf".into()),
+            symbol: Some("XEQT".into()),
+            side: Some("sell".into()),
+            quantity: "1".into(),
+            price: "3".into(),
+            avg_cost_at_fill: Some("1".into()),
+            filled_at: "2026-03-01T10:00:00Z".into(),
+        }
+    }
+
+    fn expire_saved_session(core: &crate::Core, mut session: Session) {
+        session.expires_at = OffsetDateTime::now_utc().unix_timestamp() - 1;
+        core.db()
+            .meta_set("session", Some(&serde_json::to_string(&session).unwrap()))
+            .unwrap();
+    }
+
+    #[test]
+    fn an_expired_export_token_is_renewed_before_rows_are_read() {
+        let (core, fake, session) = row_core();
+        expire_saved_session(&core, session);
+        *fake.realized_fills.lock().unwrap() = vec![export_fill()];
+        let csv = core.invest().realized_csv("2026-06-01T12:00:00Z").unwrap();
+        assert!(
+            csv.lines()
+                .any(|row| row.starts_with("10000000-0000-4000-8000-000000000002,")),
+            "{csv}"
+        );
+        assert_eq!(*fake.refreshes.lock().unwrap(), 1);
+        assert_eq!(fake.realized_tokens.lock().unwrap().as_slice(), ["rotated"]);
+    }
+
+    #[test]
+    fn an_offline_export_answer_shares_no_partial_csv() {
+        let (core, fake, _session) = row_core();
+        *fake.realized_offline.lock().unwrap() = true;
+        *fake.realized_fills.lock().unwrap() = vec![export_fill()];
+        let error = core
+            .invest()
+            .realized_csv("2026-06-01T12:00:00Z")
+            .unwrap_err();
+        assert!(matches!(error, CoreError::Offline));
+    }
+
+    #[test]
+    fn a_failed_export_token_renewal_shares_no_partial_csv() {
+        let (core, fake, session) = row_core();
+        expire_saved_session(&core, session);
+        *fake.refresh_fails.lock().unwrap() = true;
+        *fake.realized_fills.lock().unwrap() = vec![export_fill()];
+        let error = core
+            .invest()
+            .realized_csv("2026-06-01T12:00:00Z")
+            .unwrap_err();
+        assert!(matches!(error, CoreError::SignedOut));
+        assert!(fake.realized_tokens.lock().unwrap().is_empty());
     }
 
     #[test]

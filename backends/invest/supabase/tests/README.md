@@ -19,6 +19,11 @@ server ceiling; and races a committed concurrent write against an active
 100,000-row export so both internal passes prove they share the calling
 query's stable snapshot.
 
+`realized_export_postgrest_auth.py` is a separate loopback-only live
+transport check. It starts disposable PostgreSQL/PostgREST containers,
+proves a valid bearer exports one synthetic row, and proves an expired
+bearer is refused as `401 JWT expired` before any row is returned.
+
 Run it with `npm run test:rls`:
 
 - **CI** — the `test:rls` job runs it against a `postgres:18` service.
