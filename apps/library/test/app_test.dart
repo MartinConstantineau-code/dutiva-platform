@@ -1333,6 +1333,22 @@ void main() {
     expect(core.hostedPuts['a.chunk'], bytes);
   });
 
+  test('hosted object sync completes a missing chunk already ledgered by another device', () async {
+    final core = FakeCore()
+      ..hostedCommits = 1
+      ..hostedObjects['missing.chunk'] = Uint8List.fromList([9])
+      ..hostedJobs = [
+        const LibraryHostedUpload(itemId: 'item-1', chunks: ['missing.chunk']),
+      ];
+    final w = Workspace(core, MemoryFiles(), FakeOut());
+
+    final pass = await w.hostedSync();
+
+    expect(pass.complete, isTrue);
+    expect(core.hostedPuts, isEmpty);
+    expect(core.hostedCalls, ['uploads', 'present:missing.chunk', 'commit', 'metadata', 'uploads']);
+  });
+
   test('a large hosted upload waits on a metered network without blocking a small item', () async {
     final core = FakeCore()
       ..hostedLargeItems.add('item-large')

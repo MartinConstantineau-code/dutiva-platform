@@ -331,6 +331,15 @@ impl LibraryCore {
         Ok(self.0.library_hosted_uploads()?)
     }
 
+    /// Marks one declared chunk complete when the hosted server already ledgers its object.
+    pub fn library_hosted_complete_present(
+        &self,
+        item_id: String,
+        name: String,
+    ) -> Result<bool, Failure> {
+        Ok(self.0.library_hosted_complete_present(&item_id, &name)?)
+    }
+
     /// Uploads or completes one sealed chunk for a synced item.
     pub fn library_hosted_put(
         &self,

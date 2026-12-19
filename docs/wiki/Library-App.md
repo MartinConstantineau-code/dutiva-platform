@@ -161,8 +161,11 @@ It starts empty; no app ships a demo in any build.
   `different_account` rather than erasing device-only or unsynced content.
   Activation and later hosted content mutations start a coalesced background pass; the
   active screen also has Sync now. Manual sync says it is up to date only
-  when no hosted upload work remains; the core's stable `upload_incomplete`
-  answer or a remaining upload queue instead leaves the person with an honest
+  when no hosted upload work remains. A chunk absent from this device is first
+  checked against the hosted server ledger, so ciphertext another device
+  already uploaded completes without a needless download or reupload; a chunk
+  still absent there stays waiting. The core's stable `upload_incomplete`
+  answer or a remaining upload queue leaves the person with an honest
   still-waiting message. When active, the screen reads the account's device
   inventory through the core and shows each locally decrypted label, marking
   this device and any revoked device; manual Sync now also refreshes that list.
@@ -244,8 +247,12 @@ It starts empty; no app ships a demo in any build.
   upload when the network becomes unmetered. The rule applies to Dutiva-hosted
   encrypted sync; the person's own S3-compatible storage remains their own
   network/policy choice.
-  That same serialized pass retries exact object cleanup for admitted item
-  replacements and tombstones; live rows first use one bounded batched exact
+  Server object-deletion evidence is generation-specific: retiring a
+  superseded rewrite generation does not make the chunk's current live
+  generation unavailable, while deletion of that current generation still
+  blocks admission. That same serialized pass retries exact object cleanup for
+  admitted item replacements and tombstones; live rows first use one bounded
+  batched exact
   status read so ordinary first admissions do not each cost a mutation-shaped
   cleanup call. Completion is the server's per-item answer, never a guess from
   the user-wide deletion backlog. Both share one app-side turn with chunk

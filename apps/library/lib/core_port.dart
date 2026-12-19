@@ -157,6 +157,7 @@ abstract interface class CorePort {
   // it names.
   Future<LibraryMetadataSync> librarySyncMetadata();
   Future<List<LibraryHostedUpload>> libraryHostedUploads();
+  Future<bool> libraryHostedCompletePresent(String itemId, String name);
   Future<void> libraryHostedPut(String itemId, String name, Uint8List bytes, bool unmetered);
   Future<int> libraryHostedCommitUploads();
   Future<Uint8List> libraryHostedDownload(String itemId, String name);
@@ -406,6 +407,10 @@ class BridgeCore implements CorePort {
 
   @override
   Future<List<LibraryHostedUpload>> libraryHostedUploads() => _core.libraryHostedUploads();
+
+  @override
+  Future<bool> libraryHostedCompletePresent(String itemId, String name) =>
+      _core.libraryHostedCompletePresent(itemId: itemId, name: name);
 
   @override
   Future<void> libraryHostedPut(String itemId, String name, Uint8List bytes, bool unmetered) =>

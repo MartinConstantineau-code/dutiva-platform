@@ -36,7 +36,7 @@ pub(crate) const SQLITE_NEW_UUID: &str = "lower(
 )";
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 66;
+const SCHEMA_VERSION: i64 = 67;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -216,6 +216,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0065_library_replacement_cleanup.sql"),
     // 66 — durable hosted rewrite operation ids and replacement ciphertext
     include_str!("migrations/0066_library_hosted_rewrites.sql"),
+    // 67 — retire clean pulled items' uncommitted duplicate upload sessions
+    include_str!("migrations/0067_library_clean_upload_sessions.sql"),
 ];
 
 /// An open, unlocked database.
@@ -966,6 +968,55 @@ mod tests {
             .collect::<rusqlite::Result<Vec<_>>>()
             .unwrap();
         assert_eq!(rows, vec![("gone".to_owned(), 0), ("live".to_owned(), 1)]);
+    }
+
+    #[test]
+    fn migration_67_retires_clean_uncommitted_upload_sessions_without_commit_intent() {
+        let s = migrated_from(
+            66,
+            "INSERT INTO shelf_hosted_items (id, dirty, deleted, local_stamp) VALUES
+             ('clean', 0, 0, '2026-12-01T00:00:00Z'),
+             ('dirty', 1, 0, '2026-12-01T00:00:00Z'),
+             ('intent', 0, 0, '2026-12-01T00:00:00Z'),
+             ('done', 0, 0, '2026-12-01T00:00:00Z');
+             INSERT INTO shelf_hosted_uploads
+             (item_id, operation_id, expected_chunks, total_sealed_bytes, committed, commit_started)
+             VALUES
+             ('clean', '00000000-0000-4000-8000-000000000001', 1, 43, 0, 0),
+             ('dirty', '00000000-0000-4000-8000-000000000002', 1, 43, 0, 0),
+             ('intent', '00000000-0000-4000-8000-000000000003', 1, 43, 0, 1),
+             ('done', '00000000-0000-4000-8000-000000000004', 1, 43, 1, 1);
+             INSERT INTO shelf_hosted_upload_chunks (item_id, chunk_id, sealed_bytes, completed) VALUES
+             ('clean', 'aa', 43, 0), ('dirty', 'bb', 43, 0),
+             ('intent', 'cc', 43, 0), ('done', 'dd', 43, 1)",
+        );
+        let rows: Vec<(String, i64, i64)> = s
+            .conn
+            .prepare(
+                "SELECT item_id, committed, commit_started FROM shelf_hosted_uploads ORDER BY item_id",
+            )
+            .unwrap()
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        assert_eq!(
+            rows,
+            vec![
+                ("dirty".to_owned(), 0, 0),
+                ("done".to_owned(), 1, 1),
+                ("intent".to_owned(), 0, 1),
+            ]
+        );
+        let chunk_rows: Vec<String> = s
+            .conn
+            .prepare("SELECT item_id FROM shelf_hosted_upload_chunks ORDER BY item_id")
+            .unwrap()
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        assert_eq!(chunk_rows, vec!["dirty", "done", "intent"]);
     }
 
     #[test]

@@ -8263,6 +8263,11 @@ public protocol LibraryCoreProtocol: AnyObject, Sendable {
     func libraryHostedCommitUploads() throws  -> UInt32
     
     /**
+     * Marks one declared chunk complete when the hosted server already ledgers its object.
+     */
+    func libraryHostedCompletePresent(itemId: String, name: String) throws  -> Bool
+
+    /**
      * Downloads and authenticates one hosted sealed chunk for the client to write.
      */
     func libraryHostedDownload(itemId: String, name: String) throws  -> Data
@@ -8996,6 +9001,20 @@ open func libraryHostedCommitUploads()throws  -> UInt32  {
 })
 }
     
+    /**
+     * Marks one declared chunk complete when the hosted server already ledgers its object.
+     */
+open func libraryHostedCompletePresent(itemId: String, name: String)throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_complete_present(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(itemId),
+        FfiConverterString.lower(name),uniffiCallStatus
+    )
+})
+}
+
     /**
      * Downloads and authenticates one hosted sealed chunk for the client to write.
      */
@@ -81447,6 +81466,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_commit_uploads() != 30451) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_complete_present() != 57761) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_download() != 16811) {

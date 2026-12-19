@@ -814,6 +814,11 @@ class Workspace extends ChangeNotifier implements AssistantHost {
         try {
           bytes = await files.read(name, 0, 0);
         } on Object {
+          // A pulled item can name ciphertext another device already
+          // uploaded. The server ledger, not local possession, is object
+          // completion evidence; the core still authenticates those bytes if
+          // they are ever downloaded for use.
+          await core.libraryHostedCompletePresent(job.itemId, name);
           continue;
         }
         try {

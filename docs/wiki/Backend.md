@@ -167,7 +167,11 @@ across compression generations instead of overwriting it. Item metadata
 admission likewise treats the keyed chunk id, not one generation's sealed byte
 length, as chunk identity; migration
 `20261217110000_library_item_chunk_generations.sql` corrected that boundary
-after the defect was reproduced. Different-sized
+after the defect was reproduced. Its deletion refusal is also
+generation-specific: migration `20261219010000_library_generation_deletion.sql`
+aligned admission with the storage path so a superseded generation's pending
+cleanup cannot block the live rewrite generation, while deletion of the current
+generation still refuses as `chunk_deleting`. Different-sized
 first uploads cannot race the canonical object across open upload manifests;
 same-length concurrent first uploads may share it because the plaintext chunk id
 and accounting length agree. Obsolete canonical duplicates left by an upload

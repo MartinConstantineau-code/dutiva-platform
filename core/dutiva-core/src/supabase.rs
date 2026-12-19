@@ -4603,6 +4603,33 @@ mod tests {
     }
 
     #[cfg(feature = "shelf")]
+    fn library_live_complete_missing_hosted_upload(
+        core: &crate::shelf::LibraryCore,
+        item_id: &str,
+    ) {
+        assert_eq!(core.library_hosted_uploads().unwrap(), Vec::new());
+        core.shelf_update(
+            item_id,
+            dutiva_types::shelf::ShelfEdit {
+                title: "Live receiving-device edit".into(),
+                tags: Vec::new(),
+                notes: String::new(),
+                author: None,
+            },
+        )
+        .unwrap();
+        let jobs = core.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 1);
+        assert_ne!(jobs[0].chunks.len(), 0);
+        for name in &jobs[0].chunks {
+            assert!(core.library_hosted_complete_present(item_id, name).unwrap());
+        }
+        assert_eq!(core.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(core.library_hosted_uploads().unwrap(), Vec::new());
+        assert_eq!(core.library_sync_metadata().unwrap().pushed, 1);
+    }
+
+    #[cfg(feature = "shelf")]
     #[test]
     #[ignore = "needs Library's disposable local Supabase/object-store evidence script"]
     fn library_hosted_object_upload_against_local_supabase() {
@@ -4695,6 +4722,7 @@ mod tests {
         let pulled = second.shelf_item(&item.id).unwrap().unwrap();
         assert_eq!(pulled.place, "synced");
         assert_eq!(pulled.title, item.title);
+        library_live_complete_missing_hosted_upload(&second, &item.id);
         let second_download = second.library_hosted_download(&item.id, &first).unwrap();
         assert_eq!(second_download, rewritten.bytes);
         second

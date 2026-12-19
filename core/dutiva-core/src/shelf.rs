@@ -1447,9 +1447,12 @@ impl LibraryCore {
         self.borrow().library_sync_metadata()
     }
 
-    /// Prepares hosted object manifests for live `synced` items and names
-    /// each sealed chunk file the app still needs to hand to
-    /// [`LibraryCore::library_hosted_put`]. An item with an empty chunk list
+    /// Prepares hosted object manifests for `synced` items with local
+    /// metadata work or unfinished upload evidence, then names each sealed
+    /// chunk file the app still needs to hand to
+    /// [`LibraryCore::library_hosted_put`]. A clean item pulled from the feed
+    /// is not re-admitted merely because this device received it. An item
+    /// with an empty chunk list
     /// is ready for [`LibraryCore::library_hosted_commit_uploads`]. The app
     /// carries ciphertext bytes only; every authenticated hosted-storage
     /// decision stays here.
@@ -1461,6 +1464,23 @@ impl LibraryCore {
     /// local shelf state, or a store/server failure.
     pub fn library_hosted_uploads(&self) -> Result<Vec<LibraryHostedUpload>> {
         self.borrow().library_hosted_uploads()
+    }
+
+    /// Marks one declared chunk complete when the hosted server's ledger
+    /// already has its object. This is the receiving-device path for ciphertext
+    /// another device uploaded: no plaintext or ciphertext bytes are needed
+    /// here, and a later download still authenticates the object under this
+    /// library key before use. Returns `false` when the server does not yet
+    /// have the object.
+    ///
+    /// # Errors
+    /// `InvalidShelf`: `bad_name`, `not_found`, `not_synced`, `not_supported`
+    /// or corrupt local upload state; `SignedOut` when sign-in is needed;
+    /// `device_not_registered` before registration; `Offline` for an uncertain
+    /// network effect; `Rejected` for the server's stable refusal; or a
+    /// store/server failure.
+    pub fn library_hosted_complete_present(&self, item_id: &str, name: &str) -> Result<bool> {
+        self.borrow().library_hosted_complete_present(item_id, name)
     }
 
     /// Uploads or completes one sealed chunk for a `synced` item. The bytes
@@ -5713,10 +5733,10 @@ mod tests {
             let bytes = server
                 .pending_objects
                 .get(chunk_id)
-                .ok_or_else(|| CoreError::Rejected("object_missing".into()))?
+                .ok_or_else(|| CoreError::Rejected("upload_incomplete".into()))?
                 .clone();
             if bytes.len() as u32 != declared {
-                return Err(CoreError::Rejected("sealed_bytes_changed".into()));
+                return Err(CoreError::Rejected("upload_incomplete".into()));
             }
             server.objects.insert(chunk_id.into(), bytes.clone());
             if server.offline_after_complete > 0 {
@@ -6876,11 +6896,30 @@ mod tests {
     }
 
     #[test]
+    fn hosted_complete_present_is_false_until_the_server_ledgers_the_chunk() {
+        let (core, _hosted) = hosted_sync_core();
+        let (item, files, job) = hosted_prepare_item(&core);
+        let name = job.chunks[0].clone();
+
+        assert!(
+            !core
+                .library_hosted_complete_present(&item.id, &name)
+                .unwrap()
+        );
+        core.library_hosted_put(&item.id, &name, &files[&name], true)
+            .unwrap();
+        assert!(
+            core.library_hosted_complete_present(&item.id, &name)
+                .unwrap()
+        );
+    }
+
+    #[test]
     fn hosted_item_pull_applies_a_sealed_record_without_object_bytes() {
-        let (first, first_hosted) = hosted_sync_core();
-        let (item, write) = push_one_hosted_item(&first, &first_hosted);
-        let (second, second_hosted) = hosted_sync_core();
-        insert_hosted_write_row(&second_hosted, &write);
+        let hosted = std::sync::Arc::new(Mutex::new(HostedServer::default()));
+        let first = hosted_core_with_server(hosted.clone());
+        let (item, _write) = push_one_hosted_item(&first, &hosted);
+        let second = hosted_core_with_server(hosted.clone());
 
         let sync = second.library_sync_metadata().unwrap();
         assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (1, 0, 0));
@@ -6897,6 +6936,41 @@ mod tests {
             .unwrap();
         assert!(chunk_state.0 > 0);
         assert_eq!(chunk_state.0, chunk_state.1);
+
+        // Clean pulled metadata already has server-committed ciphertext, so
+        // receiving it must not create a duplicate upload session at all.
+        assert_eq!(second.library_hosted_uploads().unwrap(), Vec::new());
+
+        // When this device later changes the record, however, its metadata
+        // write needs a committed manifest it may name. The byte-less
+        // completion path uses the server ledger for ciphertext another device
+        // already uploaded, without downloading or reuploading those bytes.
+        second
+            .shelf_update(
+                &item.id,
+                dutiva_types::shelf::ShelfEdit {
+                    title: "Edited on the receiving device".into(),
+                    tags: Vec::new(),
+                    notes: String::new(),
+                    author: None,
+                },
+            )
+            .unwrap();
+        let jobs = second.library_hosted_uploads().unwrap();
+        assert_eq!(jobs.len(), 1);
+        assert_ne!(jobs[0].chunks.len(), 0);
+        let puts_before = lock(&hosted).put_calls;
+        for name in &jobs[0].chunks {
+            assert!(
+                second
+                    .library_hosted_complete_present(&item.id, name)
+                    .unwrap()
+            );
+        }
+        assert_eq!(second.library_hosted_commit_uploads().unwrap(), 1);
+        assert_eq!(second.library_hosted_uploads().unwrap(), Vec::new());
+        assert_eq!(lock(&hosted).put_calls, puts_before);
+        assert_eq!(second.library_sync_metadata().unwrap().pushed, 1);
     }
 
     #[test]
@@ -7806,7 +7880,27 @@ mod tests {
     fn hosted_rewrite_blocks_object_upload_shape_until_completed() {
         let (core, _hosted, _files, _name, _rewritten, _chunk_hex, _operation_id) =
             hosted_rewrite_fixture();
+        let item_id: String = core
+            .borrow()
+            .db()
+            .conn
+            .query_row("SELECT id FROM shelf_items", [], |r| r.get(0))
+            .unwrap();
 
+        // A clean admitted item is not re-admitted just because it is synced.
+        // Once local metadata work does need an object manifest, the pending
+        // rewrite still blocks byte-length certification until it completes.
+        assert_eq!(core.library_hosted_uploads().unwrap(), Vec::new());
+        core.shelf_update(
+            &item_id,
+            dutiva_types::shelf::ShelfEdit {
+                title: "Rewrite pending edit".into(),
+                tags: Vec::new(),
+                notes: String::new(),
+                author: None,
+            },
+        )
+        .unwrap();
         assert!(matches!(
             core.library_hosted_uploads(),
             Err(CoreError::InvalidShelf(ref error_code)) if error_code == "not_supported"

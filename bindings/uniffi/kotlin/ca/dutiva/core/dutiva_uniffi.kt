@@ -1545,6 +1545,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_commit_uploads(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_complete_present(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_download(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_downloaded(
@@ -3713,6 +3715,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_commit_uploads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Int
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_complete_present(`ptr`: Long,`itemId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_download(`ptr`: Long,`itemId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_downloaded(`ptr`: Long,`itemId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -6545,6 +6549,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_commit_uploads() and 0xFFFF) != 30451) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_complete_present() and 0xFFFF) != 57761) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_hosted_download() and 0xFFFF) != 16811) {
@@ -18944,6 +18951,11 @@ public interface LibraryCoreInterface {
     fun `libraryHostedCommitUploads`(): kotlin.UInt
     
     /**
+     * Marks one declared chunk complete when the hosted server already ledgers its object.
+     */
+    fun `libraryHostedCompletePresent`(`itemId`: kotlin.String, `name`: kotlin.String): kotlin.Boolean
+
+    /**
      * Downloads and authenticates one hosted sealed chunk for the client to write.
      */
     fun `libraryHostedDownload`(`itemId`: kotlin.String, `name`: kotlin.String): kotlin.ByteArray
@@ -19797,6 +19809,25 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
     
 
     
+    /**
+     * Marks one declared chunk complete when the hosted server already ledgers its object.
+     */
+    @Throws(DutivaException::class)override fun `libraryHostedCompletePresent`(`itemId`: kotlin.String, `name`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_hosted_complete_present(
+        it,
+
+        FfiConverterString.lower(`itemId`),
+        FfiConverterString.lower(`name`),_status)
+}
+    }
+    )
+    }
+
+
+
     /**
      * Downloads and authenticates one hosted sealed chunk for the client to write.
      */

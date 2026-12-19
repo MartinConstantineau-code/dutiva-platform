@@ -499,9 +499,12 @@ impl LibraryCoreRef<'_> {
         }))
     }
 
-    /// Prepares every live `synced` item's object manifest and names the
-    /// sealed chunk files still needing upload/completion evidence. The app
-    /// carries the bytes; the core performs every authenticated server step.
+    /// Prepares object manifests for `synced` items with local metadata work
+    /// or unfinished upload evidence, then names the sealed chunk files still
+    /// needing upload/completion evidence. A clean item pulled from the feed
+    /// already has server-committed ciphertext and is not re-admitted merely
+    /// because this device received it. The app carries the bytes; the core
+    /// performs every authenticated server step.
     pub(crate) fn library_hosted_uploads(&self) -> Result<Vec<LibraryHostedUpload>> {
         self.shelf_product()?;
         let _hosted_sequence = lock(&self.shelf_state().hosted_sync);
@@ -511,9 +514,12 @@ impl LibraryCoreRef<'_> {
         let ids: Vec<String> = {
             let db = self.db();
             let mut stmt = db.conn.prepare(
-                "SELECT id FROM shelf_items \
-                 WHERE place = 'synced' AND format = 2 \
-                 ORDER BY added_at, id",
+                "SELECT i.id FROM shelf_items i \
+                 JOIN shelf_hosted_items h ON h.id = i.id \
+                 LEFT JOIN shelf_hosted_uploads u ON u.item_id = i.id \
+                 WHERE i.place = 'synced' AND i.format = 2 \
+                   AND (h.dirty = 1 OR u.committed = 0) \
+                 ORDER BY i.added_at, i.id",
             )?;
             stmt.query_map([], |r| r.get(0))?
                 .collect::<rusqlite::Result<_>>()?
@@ -563,6 +569,84 @@ impl LibraryCoreRef<'_> {
             return Err(CoreError::Server("bad_response".into()));
         }
         Ok(())
+    }
+
+    /// Completes one declared chunk already ledgered on the hosted server,
+    /// without requiring this device to hold its sealed bytes. The server is
+    /// the object ledger's authority; a later download still authenticates
+    /// the ciphertext under this library key before use.
+    fn hosted_complete_present_once(
+        &self,
+        session: &mut Session,
+        device_id: &str,
+        state: &UploadState,
+        chunk_id: &str,
+    ) -> Result<bool> {
+        let manifest_id = state
+            .manifest_id
+            .as_deref()
+            .ok_or_else(|| CoreError::Store("sync_state".into()))?;
+        match self.hosted_call(session, |token| {
+            self.core
+                .remote
+                .library_complete_chunk(token, device_id, manifest_id, chunk_id)
+        }) {
+            Ok(completed) if (43..=262_186).contains(&completed) => Ok(true),
+            Ok(_) => Err(CoreError::Server("bad_response".into())),
+            Err(CoreError::Rejected(code)) if code == "upload_incomplete" => Ok(false),
+            Err(error) => Err(error),
+        }
+    }
+
+    /// Marks one declared chunk complete when the hosted server already has
+    /// its object. Returns `false` when the server does not yet have it; the
+    /// app can then supply local bytes through `library_hosted_put` when it
+    /// holds them. This is how a receiving device finishes a manifest whose
+    /// ciphertext another device already uploaded.
+    pub(crate) fn library_hosted_complete_present(
+        &self,
+        item_id: &str,
+        name: &str,
+    ) -> Result<bool> {
+        self.shelf_product()?;
+        let _hosted_sequence = lock(&self.shelf_state().hosted_sync);
+        let _one_at_a_time = lock(&self.shelf_state().hosted_upload);
+        let device_id = self.hosted_device_id()?;
+        let mut session = self.core.fresh_session()?;
+        let chunk_bytes = name
+            .strip_suffix(".chunk")
+            .and_then(unhex)
+            .ok_or_else(|| invalid("bad_name"))?;
+        let chunk =
+            crate::shelf::ChunkId::try_from(&chunk_bytes[..]).map_err(|_| invalid("bad_name"))?;
+        let chunk_hex = crate::shelf::hex(&chunk);
+        let initial = self.hosted_upload_state(item_id)?;
+        let Some((_, declared)) = initial.chunks.iter().find(|(id, _)| id == &chunk_hex) else {
+            return Err(invalid("not_found"));
+        };
+        let mut state = self.hosted_prepare_upload(&mut session, &device_id, item_id)?;
+        if state.committed {
+            return Ok(true);
+        }
+        for attempt in 0..2 {
+            match self.hosted_complete_present_once(&mut session, &device_id, &state, &chunk_hex) {
+                Ok(present) => {
+                    if present {
+                        self.db().conn.execute(
+                            "INSERT INTO shelf_hosted_upload_chunks                              (item_id, chunk_id, sealed_bytes, completed) VALUES (?1, ?2, ?3, 1)                              ON CONFLICT (item_id, chunk_id) DO UPDATE SET completed = 1",
+                            params![item_id, chunk_hex, i64::from(*declared)],
+                        )?;
+                    }
+                    return Ok(present);
+                }
+                Err(error) if terminal_manifest(&error) && attempt == 0 => {
+                    self.hosted_reset_upload(item_id)?;
+                    state = self.hosted_prepare_upload(&mut session, &device_id, item_id)?;
+                }
+                Err(error) => return Err(error),
+            }
+        }
+        Err(CoreError::Server("upload_incomplete".into()))
     }
 
     /// Uploads or completes one sealed chunk for `item_id`. The plaintext

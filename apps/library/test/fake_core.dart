@@ -821,6 +821,25 @@ class FakeCore implements CorePort {
   }
 
   @override
+  Future<bool> libraryHostedCompletePresent(String itemId, String name) async {
+    hostedCalls.add('present:$name');
+    if (!hostedObjects.containsKey(name)) return false;
+    hostedJobs = [
+      for (final job in hostedJobs)
+        job.itemId == itemId
+            ? LibraryHostedUpload(
+                itemId: job.itemId,
+                chunks: [
+                  for (final chunk in job.chunks)
+                    if (chunk != name) chunk,
+                ],
+              )
+            : job,
+    ];
+    return true;
+  }
+
+  @override
   Future<void> libraryHostedPut(String itemId, String name, Uint8List bytes, bool unmetered) async {
     hostedCalls.add('put:$name');
     if (!unmetered && !largeUploadsOnMetered && hostedLargeItems.contains(itemId)) {

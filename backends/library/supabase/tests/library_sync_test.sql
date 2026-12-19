@@ -20,6 +20,7 @@
 \ir ../migrations/20261218000000_library_device_rename.sql
 \ir ../migrations/20261218010000_library_auth_erasure.sql
 \ir ../migrations/20261219000000_library_device_revocation.sql
+\ir ../migrations/20261219010000_library_generation_deletion.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -504,6 +505,57 @@ select pg_temp.eq((select count(*) from public.shelf_item_chunks
   where item_id = '00000000-0000-0000-0000-000000000204'), 1::bigint,
   'recompacted generation item copies its chunk reference');
 
+-- Deletion evidence is object-generation-specific. Retiring the superseded
+-- canonical generation of a recompacted chunk must not make its live rewrite
+-- generation unusable by a receiving device; retiring the current generation
+-- still must.
+insert into public.shelf_object_deletions(user_id, chunk_id, object_key) values
+  ('00000000-0000-0000-0000-000000000001', repeat('c', 64),
+   'owner/00000000-0000-0000-0000-000000000001/chunks/' || repeat('c', 64));
+insert into public.shelf_manifests(
+  user_id, manifest_id, item_id, shelf_format, operation_id, expected_chunks,
+  total_sealed_bytes, state, expires_at, committed_at
+) values (
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000505',
+  '00000000-0000-0000-0000-000000000205', 2, '00000000-0000-0000-0000-000000000330',
+  1, 300, 'committed', now() + interval '10 minutes', now()
+);
+insert into public.shelf_manifest_chunks(user_id, manifest_id, chunk_id, sealed_bytes) values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000505', repeat('c', 64), 300);
+select pg_temp.eq((
+  select public.shelf_apply_sync_write(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000330',
+    'item', '00000000-0000-0000-0000-000000000205', 'upsert', null,
+    encode(decode(repeat('35', 40), 'hex'), 'base64'),
+    '00000000-0000-0000-0000-000000000505', repeat('26', 32)
+  ) ->> 'outcome'
+), 'applied', 'obsolete generation deletion does not block the live rewrite generation');
+delete from public.shelf_object_deletions where user_id = '00000000-0000-0000-0000-000000000001';
+
+insert into public.shelf_object_deletions(user_id, chunk_id, object_key) values
+  ('00000000-0000-0000-0000-000000000001', repeat('c', 64),
+   'owner/00000000-0000-0000-0000-000000000001/chunks/' || repeat('c', 64) ||
+     '/rewrite/00000000-0000-4000-8000-000000000001');
+insert into public.shelf_manifests(
+  user_id, manifest_id, item_id, shelf_format, operation_id, expected_chunks,
+  total_sealed_bytes, state, expires_at, committed_at
+) values (
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000506',
+  '00000000-0000-0000-0000-000000000206', 2, '00000000-0000-0000-0000-000000000331',
+  1, 300, 'committed', now() + interval '10 minutes', now()
+);
+insert into public.shelf_manifest_chunks(user_id, manifest_id, chunk_id, sealed_bytes) values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000506', repeat('c', 64), 300);
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_apply_sync_write(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000331',
+    'item', '00000000-0000-0000-0000-000000000206', 'upsert', null,
+    encode(decode(repeat('36', 40), 'hex'), 'base64'),
+    '00000000-0000-0000-0000-000000000506', repeat('27', 32)
+  )
+$q$, 'chunk_deleting'), 'refused', 'current generation deletion blocks item admission');
+delete from public.shelf_object_deletions where user_id = '00000000-0000-0000-0000-000000000001';
+
 -- A chunk already in the deletion outbox cannot be resurrected into a new live item.
 insert into public.shelf_object_deletions(user_id, chunk_id, object_key) values
   ('00000000-0000-0000-0000-000000000001', repeat('a', 64),
@@ -712,5 +764,5 @@ select pg_temp.eq((select count(*)
     and has_function_privilege('authenticated', p.oid, 'execute')),
   0::bigint, 'members cannot execute sync RPCs or their helper directly');
 
-select pg_temp.eq((select count(*) from public.shelf_sync_operations), 8::bigint, 'every admitted/conflicting valid operation has exactly one receipt');
+select pg_temp.eq((select count(*) from public.shelf_sync_operations), 9::bigint, 'every admitted/conflicting valid operation has exactly one receipt');
 select pg_temp.eq(1, 1, 'LIBRARY SYNC PASSED');

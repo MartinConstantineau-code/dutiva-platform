@@ -18,6 +18,7 @@
 \ir ../migrations/20261218000000_library_device_rename.sql
 \ir ../migrations/20261218010000_library_auth_erasure.sql
 \ir ../migrations/20261219000000_library_device_revocation.sql
+\ir ../migrations/20261219010000_library_generation_deletion.sql
 
 do $$ begin
   create role authenticator login password 'postgrest-local' noinherit;
