@@ -113,6 +113,115 @@ class FakeCore extends LocalCore {
     return const SentinelVerifyOutcome(verified: false, result: 'not_found', provenAddresses: []);
   }
 
+  /// The server-side managed-authority states the test has established.
+  final managedStatuses = <String, SentinelManagedEnrollmentStatus>{};
+
+  /// Make the post-invitation reread fail, after the one-time secret exists.
+  bool failManagedStatusAfterInvite = false;
+  bool _managedStatusFails = false;
+
+  /// Let a test restore connectivity after the injected reread failure.
+  void healManagedStatus() {
+    _managedStatusFails = false;
+  }
+
+  SentinelManagedEnrollmentStatus _managedEmpty(String assetId) {
+    final asset = assetList.where((x) => x.id == assetId).firstOrNull;
+    return SentinelManagedEnrollmentStatus(
+      enrollable:
+          asset != null &&
+          (asset.kind == 'host' || asset.kind == 'device') &&
+          asset.archivedAt == null,
+      enrollmentState: 'none',
+      invitationState: 'none',
+    );
+  }
+
+  SentinelManagedEnrollmentStatus _managedCopy(
+    SentinelManagedEnrollmentStatus before, {
+    String? enrollmentState,
+    String? enrollmentId,
+    String? enrollmentExpiresAt,
+    String? invitationState,
+    String? invitationId,
+    String? invitationExpiresAt,
+  }) => SentinelManagedEnrollmentStatus(
+    enrollable: before.enrollable,
+    enrollmentState: enrollmentState ?? before.enrollmentState,
+    enrollmentId: enrollmentId,
+    enrollmentExpiresAt: enrollmentExpiresAt,
+    invitationState: invitationState ?? before.invitationState,
+    invitationId: invitationId,
+    invitationExpiresAt: invitationExpiresAt,
+  );
+
+  @override
+  Future<SentinelManagedEnrollmentStatus> managedEnrollmentStatus(String assetId) async {
+    online();
+    if (!manages) throw refuse('admin_only');
+    if (_managedStatusFails) throw const Failure(kind: FailureKind.offline, code: '');
+    return managedStatuses[assetId] ?? _managedEmpty(assetId);
+  }
+
+  @override
+  Future<SentinelManagedInvitation> managedInvite(String assetId) async {
+    online();
+    if (!manages) throw refuse('admin_only');
+    final before = managedStatuses[assetId] ?? _managedEmpty(assetId);
+    if (!before.enrollable) throw refuse('not_found');
+    final id = newId();
+    final expires = DateTime.parse(nowIso())
+        .toUtc()
+        .add(const Duration(minutes: 10))
+        .toIso8601String();
+    managedStatuses[assetId] = _managedCopy(
+      before,
+      enrollmentState: before.enrollmentState,
+      enrollmentId: before.enrollmentId,
+      enrollmentExpiresAt: before.enrollmentExpiresAt,
+      invitationState: 'outstanding',
+      invitationId: id,
+      invitationExpiresAt: expires,
+    );
+    if (failManagedStatusAfterInvite) _managedStatusFails = true;
+    return SentinelManagedInvitation(id: id, token: 'ab' * 32);
+  }
+
+  @override
+  Future<void> withdrawManagedInvitation(String assetId, String invitationId) async {
+    online();
+    if (!manages) throw refuse('admin_only');
+    final before = managedStatuses[assetId] ?? _managedEmpty(assetId);
+    if (before.invitationState != 'outstanding' || before.invitationId != invitationId) {
+      throw refuse('managed_state_changed');
+    }
+    managedStatuses[assetId] = _managedCopy(
+      before,
+      enrollmentState: before.enrollmentState,
+      enrollmentId: before.enrollmentId,
+      enrollmentExpiresAt: before.enrollmentExpiresAt,
+      invitationState: 'withdrawn',
+    );
+  }
+
+  @override
+  Future<void> revokeManagedEnrollment(String assetId, String enrollmentId) async {
+    online();
+    if (!manages) throw refuse('admin_only');
+    final before = managedStatuses[assetId] ?? _managedEmpty(assetId);
+    if (before.enrollmentState != 'active' || before.enrollmentId != enrollmentId) {
+      throw refuse('managed_state_changed');
+    }
+    final invitationWithdrawn = before.invitationState == 'outstanding';
+    managedStatuses[assetId] = SentinelManagedEnrollmentStatus(
+      enrollable: before.enrollable,
+      enrollmentState: 'revoked',
+      invitationState: invitationWithdrawn ? 'withdrawn' : before.invitationState,
+      invitationId: invitationWithdrawn ? null : before.invitationId,
+      invitationExpiresAt: invitationWithdrawn ? null : before.invitationExpiresAt,
+    );
+  }
+
   @override
   Future<void> triage(String id, String status, String note) async {
     final f = findingList.firstWhere((x) => x.id == id);

@@ -754,6 +754,17 @@ select pg_temp.eq(public.sentinel_managed_enrollment_status(:'maple',:'host'),
   'an unmanaged host starts with exact empty enrollment status');
 select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'dom'))->>'enrollable',
   'false', 'a domain is not enrollable as a managed host');
+
+reset role;
+update public.organizations set deletion_requested_at=now() where id=:'maple';
+set role authenticated;
+select pg_temp.as_user(:'ada');
+select pg_temp.eq((public.sentinel_managed_enrollment_status(:'maple',:'host'))->>'enrollable',
+  'false', 'an organization pending deletion is not enrollable');
+reset role;
+update public.organizations set deletion_requested_at=null where id=:'maple';
+set role authenticated;
+select pg_temp.as_user(:'ada');
 select pg_temp.eq((select count(*)::int from jsonb_each(
     public.sentinel_managed_enrollment_status(:'maple',:'host'))), 7,
   'managed enrollment status has exactly its reviewed fields');

@@ -97,6 +97,8 @@ abstract final class SentinelCommon {
   // Shared words.
   static const save = Msg('Save', 'Enregistrer'); // [FR self-authored]
   static const cancel = Msg('Cancel', 'Annuler'); // [FR self-authored]
+  static const copyWhat = Msg('Copy {what}', 'Copier {what}'); // [FR self-authored]
+  static const copied = Msg('Copied', 'Copié'); // [FR self-authored]
   static const add = Msg('Add', 'Ajouter'); // [FR self-authored]
   static const delete = Msg('Delete', 'Supprimer'); // [FR self-authored]
   static const failed = Msg(

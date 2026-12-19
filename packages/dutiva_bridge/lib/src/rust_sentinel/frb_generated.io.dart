@@ -263,6 +263,12 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
   SentinelInvite dco_decode_sentinel_invite(dynamic raw);
 
   @protected
+  SentinelManagedEnrollmentStatus dco_decode_sentinel_managed_enrollment_status(dynamic raw);
+
+  @protected
+  SentinelManagedInvitation dco_decode_sentinel_managed_invitation(dynamic raw);
+
+  @protected
   SentinelMembership dco_decode_sentinel_membership(dynamic raw);
 
   @protected
@@ -575,6 +581,14 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
 
   @protected
   SentinelInvite sse_decode_sentinel_invite(SseDeserializer deserializer);
+
+  @protected
+  SentinelManagedEnrollmentStatus sse_decode_sentinel_managed_enrollment_status(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SentinelManagedInvitation sse_decode_sentinel_managed_invitation(SseDeserializer deserializer);
 
   @protected
   SentinelMembership sse_decode_sentinel_membership(SseDeserializer deserializer);
@@ -934,6 +948,18 @@ abstract class RustLibSentinelApiImplPlatform extends BaseApiImpl<RustLibSentine
 
   @protected
   void sse_encode_sentinel_invite(SentinelInvite self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_sentinel_managed_enrollment_status(
+    SentinelManagedEnrollmentStatus self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_sentinel_managed_invitation(
+    SentinelManagedInvitation self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_sentinel_membership(SentinelMembership self, SseSerializer serializer);

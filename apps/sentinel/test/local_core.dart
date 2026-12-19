@@ -245,6 +245,18 @@ class LocalCore implements CorePort {
   Future<SentinelVerifyOutcome> checkVerification(String assetId) async => throw notInThisBuild;
 
   @override
+  Future<SentinelManagedEnrollmentStatus> managedEnrollmentStatus(String assetId) async =>
+      throw notInThisBuild;
+  @override
+  Future<SentinelManagedInvitation> managedInvite(String assetId) async => throw notInThisBuild;
+  @override
+  Future<void> withdrawManagedInvitation(String assetId, String invitationId) async =>
+      throw notInThisBuild;
+  @override
+  Future<void> revokeManagedEnrollment(String assetId, String enrollmentId) async =>
+      throw notInThisBuild;
+
+  @override
   Future<SentinelGate> gate(String assetId, String checkKind) async =>
       const SentinelGate(allowed: true, tier: 0, allowedTier: 1);
 

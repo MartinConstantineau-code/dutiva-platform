@@ -133,6 +133,14 @@ abstract final class SentinelRules {
       'Name your organization first.',
       'Nommez d’abord votre organisation.',
     ), // [FR self-authored]
+    'bad_managed_status': Msg(
+      'The server sent managed-protection state Sentinel can’t read. Try again later.',
+      'Le serveur a envoyé un état de protection gérée que Sentinel ne peut pas lire. Réessayez plus tard.',
+    ), // [FR self-authored]
+    'managed_state_changed': Msg(
+      'That managed-protection state already changed. Check it again.',
+      'Cet état de protection gérée a déjà changé. Vérifiez-le de nouveau.',
+    ), // [FR self-authored]
     'rate_limited': Msg(
       'Too soon. Try again in a few minutes.',
       'Trop tôt. Réessayez dans quelques minutes.',

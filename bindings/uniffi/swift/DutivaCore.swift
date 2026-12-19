@@ -15975,6 +15975,29 @@ public protocol SentinelCoreProtocol: AnyObject, Sendable {
     func sentinelLeaveOrganization() throws  -> SentinelDoor
     
     /**
+     * One asset's managed enrollment and invitation authority (online).
+     * Database authority state only, never device or execution proof.
+     */
+    func sentinelManagedEnrollmentStatus(assetId: String) throws  -> SentinelManagedEnrollmentStatus
+
+    /**
+     * Mints a one-use managed-enrollment invitation (online). Its secret is
+     * returned once and never persisted.
+     */
+    func sentinelManagedInvite(assetId: String) throws  -> SentinelManagedInvitation
+
+    /**
+     * Revokes an active managed enrollment (online). Authority reduction
+     * only; never uninstall, rollback or device evidence.
+     */
+    func sentinelManagedRevokeEnrollment(assetId: String, enrollmentId: String) throws
+
+    /**
+     * Cancels an outstanding managed-enrollment invitation (online).
+     */
+    func sentinelManagedWithdrawInvitation(assetId: String, invitationId: String) throws
+
+    /**
      * The organizations this member belongs to, as last read (offline).
      */
     func sentinelMemberships() throws  -> [SentinelMembership]
@@ -16989,6 +17012,61 @@ open func sentinelLeaveOrganization()throws  -> SentinelDoor  {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
+}
+
+    /**
+     * One asset's managed enrollment and invitation authority (online).
+     * Database authority state only, never device or execution proof.
+     */
+open func sentinelManagedEnrollmentStatus(assetId: String)throws  -> SentinelManagedEnrollmentStatus  {
+    return try  FfiConverterTypeSentinelManagedEnrollmentStatus_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_enrollment_status(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(assetId),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Mints a one-use managed-enrollment invitation (online). Its secret is
+     * returned once and never persisted.
+     */
+open func sentinelManagedInvite(assetId: String)throws  -> SentinelManagedInvitation  {
+    return try  FfiConverterTypeSentinelManagedInvitation_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_invite(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(assetId),uniffiCallStatus
+    )
+})
+}
+
+    /**
+     * Revokes an active managed enrollment (online). Authority reduction
+     * only; never uninstall, rollback or device evidence.
+     */
+open func sentinelManagedRevokeEnrollment(assetId: String, enrollmentId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_revoke_enrollment(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(assetId),
+        FfiConverterString.lower(enrollmentId),uniffiCallStatus
+    )
+}
+}
+
+    /**
+     * Cancels an outstanding managed-enrollment invitation (online).
+     */
+open func sentinelManagedWithdrawInvitation(assetId: String, invitationId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_withdraw_invitation(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(assetId),
+        FfiConverterString.lower(invitationId),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -64129,6 +64207,195 @@ public func FfiConverterTypeSentinelInvite_lower(_ value: SentinelInvite) -> Rus
 
 
 /**
+ * Managed enrollment and invitation authority for one asset. Database
+ * authority state only: never device, network or execution proof.
+ */
+public struct SentinelManagedEnrollmentStatus: Equatable, Hashable {
+    /**
+     * Whether this asset may enroll now.
+     */
+    public var enrollable: Bool
+    /**
+     * `none`, `active`, `expired` or `revoked`.
+     */
+    public var enrollmentState: String
+    /**
+     * The active enrollment withdrawal identifier, when one may be withdrawn.
+     */
+    public var enrollmentId: String?
+    /**
+     * The active enrollment expiry (RFC 3339), when active.
+     */
+    public var enrollmentExpiresAt: String?
+    /**
+     * `none`, `outstanding`, `expired`, `withdrawn` or `consumed`.
+     */
+    public var invitationState: String
+    /**
+     * The outstanding invitation cancellation identifier, when one may be cancelled.
+     */
+    public var invitationId: String?
+    /**
+     * The outstanding invitation expiry (RFC 3339), when outstanding.
+     */
+    public var invitationExpiresAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Whether this asset may enroll now.
+         */enrollable: Bool,
+        /**
+         * `none`, `active`, `expired` or `revoked`.
+         */enrollmentState: String,
+        /**
+         * The active enrollment withdrawal identifier, when one may be withdrawn.
+         */enrollmentId: String?,
+        /**
+         * The active enrollment expiry (RFC 3339), when active.
+         */enrollmentExpiresAt: String?,
+        /**
+         * `none`, `outstanding`, `expired`, `withdrawn` or `consumed`.
+         */invitationState: String,
+        /**
+         * The outstanding invitation cancellation identifier, when one may be cancelled.
+         */invitationId: String?,
+        /**
+         * The outstanding invitation expiry (RFC 3339), when outstanding.
+         */invitationExpiresAt: String?) {
+        self.enrollable = enrollable
+        self.enrollmentState = enrollmentState
+        self.enrollmentId = enrollmentId
+        self.enrollmentExpiresAt = enrollmentExpiresAt
+        self.invitationState = invitationState
+        self.invitationId = invitationId
+        self.invitationExpiresAt = invitationExpiresAt
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension SentinelManagedEnrollmentStatus: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelManagedEnrollmentStatus: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelManagedEnrollmentStatus {
+        return
+            try SentinelManagedEnrollmentStatus(
+                enrollable: FfiConverterBool.read(from: &buf),
+                enrollmentState: FfiConverterString.read(from: &buf),
+                enrollmentId: FfiConverterOptionString.read(from: &buf),
+                enrollmentExpiresAt: FfiConverterOptionString.read(from: &buf),
+                invitationState: FfiConverterString.read(from: &buf),
+                invitationId: FfiConverterOptionString.read(from: &buf),
+                invitationExpiresAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelManagedEnrollmentStatus, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.enrollable, into: &buf)
+        FfiConverterString.write(value.enrollmentState, into: &buf)
+        FfiConverterOptionString.write(value.enrollmentId, into: &buf)
+        FfiConverterOptionString.write(value.enrollmentExpiresAt, into: &buf)
+        FfiConverterString.write(value.invitationState, into: &buf)
+        FfiConverterOptionString.write(value.invitationId, into: &buf)
+        FfiConverterOptionString.write(value.invitationExpiresAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelManagedEnrollmentStatus_lift(_ buf: RustBuffer) throws -> SentinelManagedEnrollmentStatus {
+    return try FfiConverterTypeSentinelManagedEnrollmentStatus.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelManagedEnrollmentStatus_lower(_ value: SentinelManagedEnrollmentStatus) -> RustBuffer {
+    return FfiConverterTypeSentinelManagedEnrollmentStatus.lower(value)
+}
+
+
+/**
+ * A one-use managed-enrollment invitation returned once. Never persisted.
+ */
+public struct SentinelManagedInvitation: Equatable, Hashable {
+    /**
+     * The invitation's cancellation identifier.
+     */
+    public var id: String
+    /**
+     * The one-use secret to give the enrolling device.
+     */
+    public var token: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The invitation's cancellation identifier.
+         */id: String,
+        /**
+         * The one-use secret to give the enrolling device.
+         */token: String) {
+        self.id = id
+        self.token = token
+    }
+
+
+
+
+}
+
+#if compiler(>=6)
+extension SentinelManagedInvitation: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSentinelManagedInvitation: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SentinelManagedInvitation {
+        return
+            try SentinelManagedInvitation(
+                id: FfiConverterString.read(from: &buf),
+                token: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SentinelManagedInvitation, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.token, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelManagedInvitation_lift(_ buf: RustBuffer) throws -> SentinelManagedInvitation {
+    return try FfiConverterTypeSentinelManagedInvitation.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSentinelManagedInvitation_lower(_ value: SentinelManagedInvitation) -> RustBuffer {
+    return FfiConverterTypeSentinelManagedInvitation.lower(value)
+}
+
+
+/**
  * One of the member's organizations, as last read.
  */
 public struct SentinelMembership: Equatable, Hashable {
@@ -82693,6 +82960,18 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_leave_organization() != 18813) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_enrollment_status() != 26753) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_invite() != 30700) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_revoke_enrollment() != 38999) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_withdraw_invitation() != 35424) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_memberships() != 56010) {

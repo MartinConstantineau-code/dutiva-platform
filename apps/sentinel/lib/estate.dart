@@ -251,8 +251,12 @@ class _AssetScreenState extends State<AssetScreen> {
   SentinelChallenge? _challenge;
   List<SentinelAddressProof> _proofs = const [];
   List<SentinelProbeRun> _probes = const [];
+  SentinelManagedEnrollmentStatus? _managed;
+  SentinelManagedInvitation? _managedToken;
+  Msg? _managedError;
   Msg? _result;
   bool _busy = false;
+  bool _managedBusy = false;
 
   @override
   void initState() {
@@ -265,10 +269,27 @@ class _AssetScreenState extends State<AssetScreen> {
     final proofs = await core.addressProofs(widget.id);
     final probes = await core.probeRuns(assetId: widget.id);
     final open = (await core.verifications(widget.id)).where((v) => v.verifiedAt == null);
+    SentinelManagedEnrollmentStatus? managed;
+    Msg? managedError;
+    if (_showsManaged) {
+      try {
+        managed = await core.managedEnrollmentStatus(widget.id);
+      } on Failure catch (f) {
+        managedError = failureWords(f);
+      }
+    }
+    final token = _managedToken;
+    final tokenSpent =
+        token != null &&
+        managed != null &&
+        (managed.invitationState != 'outstanding' || managed.invitationId != token.id);
     if (!mounted) return;
     setState(() {
       _proofs = proofs;
       _probes = probes;
+      _managed = managed;
+      _managedError = managedError;
+      if (tokenSpent) _managedToken = null;
       final v = open.firstOrNull;
       if (_challenge == null && v != null) {
         _challenge = SentinelChallenge(
@@ -281,6 +302,212 @@ class _AssetScreenState extends State<AssetScreen> {
         );
       }
     });
+  }
+
+  bool get _showsManaged {
+    final asset = _asset;
+    final kind = asset?.kind;
+    return widget.workspace.manages &&
+        asset != null &&
+        !asset.pendingSync &&
+        (kind == 'host' || kind == 'device');
+  }
+
+  Future<void> _refreshManaged() async {
+    if (_managedBusy) return;
+    setState(() => _managedBusy = true);
+    try {
+      await _read();
+    } finally {
+      if (mounted) setState(() => _managedBusy = false);
+    }
+  }
+
+  Future<void> _startManaged() async {
+    final core = widget.workspace.core;
+    final messenger = ScaffoldMessenger.of(context);
+    final words = context.t;
+    if (!await confirm(
+      context,
+      SentinelEstate.managedStart,
+      SentinelEstate.managedStartBody,
+      SentinelEstate.managedStart,
+      destructive: false,
+    )) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _managedBusy = true);
+    try {
+      final invitation = await core.managedInvite(widget.id);
+      Feel.commit();
+      if (mounted) setState(() => _managedToken = invitation);
+      await _read();
+    } on Failure catch (f) {
+      await _read();
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(words(failureWords(f)))));
+    } finally {
+      if (mounted) setState(() => _managedBusy = false);
+    }
+  }
+
+  Future<void> _withdrawManaged() async {
+    final core = widget.workspace.core;
+    final messenger = ScaffoldMessenger.of(context);
+    final words = context.t;
+    final invitationId = _managed?.invitationId;
+    if (invitationId == null ||
+        !await confirm(
+          context,
+          SentinelEstate.managedCancel,
+          SentinelEstate.managedCancelBody,
+          SentinelEstate.managedCancel,
+        )) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _managedBusy = true);
+    try {
+      await core.withdrawManagedInvitation(widget.id, invitationId);
+      Feel.commit();
+      if (_managedToken?.id == invitationId && mounted) {
+        setState(() => _managedToken = null);
+      }
+      await _read();
+    } on Failure catch (f) {
+      await _read();
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(words(failureWords(f)))));
+    } finally {
+      if (mounted) setState(() => _managedBusy = false);
+    }
+  }
+
+  Future<void> _revokeManaged() async {
+    final core = widget.workspace.core;
+    final messenger = ScaffoldMessenger.of(context);
+    final words = context.t;
+    final enrollmentId = _managed?.enrollmentId;
+    if (enrollmentId == null ||
+        !await confirm(
+          context,
+          SentinelEstate.managedRevoke,
+          SentinelEstate.managedRevokeBody,
+          SentinelEstate.managedRevoke,
+        )) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _managedBusy = true);
+    try {
+      await core.revokeManagedEnrollment(widget.id, enrollmentId);
+      Feel.commit();
+      await _read();
+    } on Failure catch (f) {
+      await _read();
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(words(failureWords(f)))));
+    } finally {
+      if (mounted) setState(() => _managedBusy = false);
+    }
+  }
+
+  Widget _managedStatusLine(Msg label, String state, String? expiresAt, Map<String, Msg> states) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(context.t(label))),
+              StatusChip(state, states[state] ?? SentinelCommon.none),
+            ],
+          ),
+          if (expiresAt case final at?)
+            Quiet(context.tf(SentinelEstate.expires, {'when': whenExact(context, at)})),
+        ],
+      );
+
+  Widget _managedCard() {
+    final status = _managed;
+    return SentinelCard(
+      title: context.t(SentinelEstate.managedProtection),
+      children: [
+        Quiet(context.t(SentinelEstate.managedIntro)),
+        if (_managedToken case final invitation?) ...[
+          const SizedBox(height: Space.sm),
+          Quiet(context.t(SentinelEstate.managedTokenOnce)),
+          _copyRow('managed-token', SentinelEstate.managedInvitationSecret, invitation.token),
+          if (status?.invitationId == invitation.id && status?.invitationExpiresAt != null)
+            Quiet(
+              context.tf(SentinelEstate.managedTokenExpires, {
+                'when': whenExact(context, status!.invitationExpiresAt),
+              }),
+            ),
+        ],
+        if (_managedError case final error?) ...[
+          const SizedBox(height: Space.sm),
+          FormError(context.t(error)),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              key: const ValueKey('managed-check-again'),
+              onPressed: _managedBusy ? null : _refreshManaged,
+              child: Text(context.t(SentinelEstate.managedCheckAgain)),
+            ),
+          ),
+        ] else if (status != null) ...[
+          const SizedBox(height: Space.sm),
+          _managedStatusLine(
+            SentinelEstate.managedEnrollment,
+            status.enrollmentState,
+            status.enrollmentExpiresAt,
+            SentinelEstate.managedEnrollmentStates,
+          ),
+          const SizedBox(height: Space.sm),
+          _managedStatusLine(
+            SentinelEstate.managedInvitation,
+            status.invitationState,
+            status.invitationExpiresAt,
+            SentinelEstate.managedInvitationStates,
+          ),
+          if (!status.enrollable) ...[
+            const SizedBox(height: Space.sm),
+            Quiet(context.t(SentinelEstate.managedNotEnrollable)),
+          ],
+          const SizedBox(height: Space.sm),
+          Wrap(
+            spacing: Space.sm,
+            runSpacing: Space.sm,
+            children: [
+              if (status.enrollable &&
+                  status.enrollmentState != 'active' &&
+                  status.invitationState != 'outstanding')
+                FilledButton.tonal(
+                  key: const ValueKey('managed-start'),
+                  onPressed: _managedBusy ? null : _startManaged,
+                  child: Text(context.t(SentinelEstate.managedStart)),
+                ),
+              if (status.invitationId != null)
+                OutlinedButton(
+                  key: const ValueKey('managed-cancel'),
+                  onPressed: _managedBusy ? null : _withdrawManaged,
+                  child: Text(context.t(SentinelEstate.managedCancel)),
+                ),
+              if (status.enrollmentId != null)
+                OutlinedButton(
+                  key: const ValueKey('managed-revoke'),
+                  onPressed: _managedBusy ? null : _revokeManaged,
+                  child: Text(context.t(SentinelEstate.managedRevoke)),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
   }
 
   SentinelAsset? get _asset => widget.workspace.asset(widget.id);
@@ -327,11 +554,19 @@ class _AssetScreenState extends State<AssetScreen> {
     title: Text(context.t(label)),
     subtitle: SelectableText(value),
     trailing: IconButton(
+      key: ValueKey('$key-copy'),
       icon: const Icon(LucideIcons.copy),
-      tooltip: context.t(label),
-      onPressed: () {
-        Clipboard.setData(ClipboardData(text: value));
+      tooltip: context.tf(SentinelCommon.copyWhat, {'what': context.t(label)}),
+      onPressed: () async {
+        try {
+          await Clipboard.setData(ClipboardData(text: value));
+        } on Object {
+          if (mounted) say(context, SentinelCommon.failed);
+          return;
+        }
+        if (!mounted) return;
         Feel.selection();
+        say(context, SentinelCommon.copied);
       },
     ),
   );
@@ -459,6 +694,7 @@ class _AssetScreenState extends State<AssetScreen> {
               ],
             ],
           ),
+          if (_showsManaged) ...[_managedCard()],
           SentinelCard(
             title: context.t(SentinelEstate.policy),
             children: [

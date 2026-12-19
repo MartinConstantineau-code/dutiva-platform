@@ -444,6 +444,13 @@ String when(BuildContext context, String? at) {
   return formatDay(at.substring(0, 10), french: context.isFrench);
 }
 
+/// A timestamp as a local day and clock time for expiry-bearing authority.
+String whenExact(BuildContext context, String? at) {
+  if (at == null) return when(context, at);
+  final exact = formatWhen(at, french: context.isFrench);
+  return exact.isEmpty ? when(context, at) : exact;
+}
+
 /// A short word in a snackbar; it replaces the one showing.
 void say(BuildContext context, Msg m) => ScaffoldMessenger.of(context)
   ..hideCurrentSnackBar()
@@ -467,8 +474,14 @@ Future<bool> attempt(BuildContext context, Workspace w, Future<void> Function() 
   }
 }
 
-/// Asks before a conflict resolution; true when confirmed.
-Future<bool> confirm(BuildContext context, Msg title, Msg body, Msg yes) async =>
+/// Asks before a destructive or authority-changing act; true when confirmed.
+Future<bool> confirm(
+  BuildContext context,
+  Msg title,
+  Msg body,
+  Msg yes, {
+  bool destructive = true,
+}) async =>
     await showAdaptiveDialog<bool>(
       context: context,
       animationStyle: motionStyle(context),
@@ -483,7 +496,9 @@ Future<bool> confirm(BuildContext context, Msg title, Msg body, Msg yes) async =
           ),
           TextButton(
             key: const ValueKey('confirm-yes'),
-            style: TextButton.styleFrom(foregroundColor: DutivaTokens.of(c).neg),
+            style: destructive
+                ? TextButton.styleFrom(foregroundColor: DutivaTokens.of(c).neg)
+                : null,
             onPressed: () => Navigator.of(c).pop(true),
             child: Text(c.t(yes)),
           ),

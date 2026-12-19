@@ -35,6 +35,8 @@ export 'package:dutiva_bridge/sentinel.dart'
         SentinelImport,
         SentinelIntelItem,
         SentinelInvite,
+        SentinelManagedEnrollmentStatus,
+        SentinelManagedInvitation,
         SentinelMembership,
         SentinelMemory,
         SentinelOwnModel,
@@ -90,6 +92,13 @@ abstract interface class CorePort {
   Future<List<SentinelAddressProof>> addressProofs(String assetId);
   Future<SentinelChallenge> startVerification(String assetId, String method);
   Future<SentinelVerifyOutcome> checkVerification(String assetId);
+
+  /// Managed enrollment authority (online). Database state only, never
+  /// device, network or execution proof.
+  Future<SentinelManagedEnrollmentStatus> managedEnrollmentStatus(String assetId);
+  Future<SentinelManagedInvitation> managedInvite(String assetId);
+  Future<void> withdrawManagedInvitation(String assetId, String invitationId);
+  Future<void> revokeManagedEnrollment(String assetId, String enrollmentId);
   Future<SentinelGate> gate(String assetId, String checkKind);
 
   Future<List<SentinelCheck>> checks();
@@ -261,6 +270,19 @@ class BridgeCore implements CorePort {
   @override
   Future<SentinelVerifyOutcome> checkVerification(String assetId) =>
       _core.sentinelCheckVerification(assetId: assetId);
+
+  @override
+  Future<SentinelManagedEnrollmentStatus> managedEnrollmentStatus(String assetId) =>
+      _core.sentinelManagedEnrollmentStatus(assetId: assetId);
+  @override
+  Future<SentinelManagedInvitation> managedInvite(String assetId) =>
+      _core.sentinelManagedInvite(assetId: assetId);
+  @override
+  Future<void> withdrawManagedInvitation(String assetId, String invitationId) =>
+      _core.sentinelManagedWithdrawInvitation(assetId: assetId, invitationId: invitationId);
+  @override
+  Future<void> revokeManagedEnrollment(String assetId, String enrollmentId) =>
+      _core.sentinelManagedRevokeEnrollment(assetId: assetId, enrollmentId: enrollmentId);
   @override
   Future<SentinelGate> gate(String assetId, String checkKind) =>
       _core.sentinelGate(assetId: assetId, checkKind: checkKind);

@@ -12,9 +12,9 @@ use crate::error::Result;
 use crate::sentinel::{
     SentinelAddressProof, SentinelAsset, SentinelAttestation, SentinelCheck, SentinelControl,
     SentinelCoreRef, SentinelDoor, SentinelFinding, SentinelFindingEvent, SentinelGate,
-    SentinelImport, SentinelIntelItem, SentinelMembership, SentinelMemory, SentinelPostureMark,
-    SentinelProbeRun, SentinelRiskAccept, SentinelSuggestion, SentinelSweepRun,
-    SentinelVerification, SentinelWatchItem,
+    SentinelImport, SentinelIntelItem, SentinelManagedEnrollmentStatus, SentinelManagedInvitation,
+    SentinelMembership, SentinelMemory, SentinelPostureMark, SentinelProbeRun, SentinelRiskAccept,
+    SentinelSuggestion, SentinelSweepRun, SentinelVerification, SentinelWatchItem,
 };
 use crate::sentinel_book::{
     SentinelChallenge, SentinelInvite, SentinelTeamMember, SentinelVerifyOutcome,
@@ -192,6 +192,44 @@ delegate_product! {
     /// # Errors
     /// `InvalidSentinel` (`admin_only`, `not_found`).
     pub fn sentinel_delete_asset(&self, id: &str) -> Result<()>;
+    /// One asset's managed enrollment and invitation authority (online).
+    /// Database authority state only, never device or execution proof.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `bad_managed_status`); the remote's errors.
+    pub fn sentinel_managed_enrollment_status(
+        &self,
+        asset_id: &str,
+    ) -> Result<SentinelManagedEnrollmentStatus>;
+    /// Mints a one-use managed-enrollment invitation (online). Its secret is
+    /// returned once and never persisted by the core.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `bad_managed_status`); the remote's errors.
+    pub fn sentinel_managed_invite(&self, asset_id: &str) -> Result<SentinelManagedInvitation>;
+    /// Cancels an outstanding managed-enrollment invitation (online).
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `managed_state_changed`); the remote's errors.
+    pub fn sentinel_managed_withdraw_invitation(
+        &self,
+        asset_id: &str,
+        invitation_id: &str,
+    ) -> Result<()>;
+    /// Revokes an active managed enrollment (online). Authority reduction
+    /// only; never uninstall, rollback or device evidence.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `managed_state_changed`); the remote's errors.
+    pub fn sentinel_managed_revoke_enrollment(
+        &self,
+        asset_id: &str,
+        enrollment_id: &str,
+    ) -> Result<()>;
     /// An asset's verification challenges, newest first (offline).
     ///
     /// # Errors

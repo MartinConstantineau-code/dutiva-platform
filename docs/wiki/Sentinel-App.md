@@ -25,7 +25,7 @@ enforcement. Those capabilities require implementation, verification and
 client grants before use; they are not shipped today.
 
 The backend now carries the inert managed-authority boundary
-(migrations 0015–0060): one-use enrollment invitations, exact-retry enrollment
+(migrations 0015–0061): one-use enrollment invitations, exact-retry enrollment
 reconciliation bound to the consuming invitation, device public-key binding,
 authenticated individual grants, exact parameter-bearing digest-bound plans,
 an immutable policy registry whose sole inert schema is the disposable
@@ -82,6 +82,29 @@ closed. Public RPCs are narrow security-invoker wrappers over private
 implementations; neither clients nor the broad service role can directly write
 those authority tables, consume proof-bearing invitations, admit commands or
 record receipts.
+
+The asset screen now exposes that authority boundary to owners and admins for
+host and device assets. Through the product core it reads the exact
+enrollment/invitation lifecycle state and actionable withdrawal or
+cancellation identifier, mints a one-use enrollment invitation, cancels an
+outstanding invitation, or revokes an active enrollment. The screen never
+silently replaces an outstanding invitation: it must be cancelled first, then
+a fresh one issued. Each mutation asks first; the invitation secret is shown
+once for copying and is never saved by the app or core; the copy action says
+so only after the platform clipboard accepts it. It remains visible
+even if the follow-up authority reread fails, because the server keeps only
+its digest and the secret cannot be recovered later. That failure has an
+explicit check-again action rather than leaving stale authority state
+actionable. The copy states plainly that these acts change only Sentinel's
+authority record: they install nothing, change nothing on the
+server or device, and do not prove network reachability, device health,
+rollback or execution. Ordinary members, unsupported asset kinds and assets
+still waiting for their first server admission do not see the control surface;
+a state changed underneath the screen is reread instead of remaining
+actionable. An asset is enrollable only when its organization is
+not pending deletion and the asset is an unarchived host or device. Generated
+Flutter bridge and UniFFI surfaces carry the same product methods under the
+binding-parity rule.
 
 The source tree also has non-deployed verifier endpoint implementations for
 enrollment, enrollment renewal, administrator-authorized key rotation,
@@ -175,10 +198,13 @@ side effects without embedding auth user identifiers. Migration 0060 adds an
 administrator-only read-only enrollment/invitation status snapshot for real
 product control surfaces: exact lifecycle state, the active enrollment or
 outstanding invitation identifier needed for revocation/cancellation, and its
-expiry. It carries no invitation secret, token digest, public/private key,
-parameters or execution capability, and it is never device, network or
-execution proof.
-They remain inert prerequisites, not production integration. Still absent are
+expiry. Migration 0061 keeps `enrollable` false while the organization is
+pending deletion, matching invitation issuance. The snapshot carries no
+invitation secret, token digest, public/private key, parameters or execution
+capability, and it is never device, network or execution proof.
+
+The execution-side capabilities remain inert prerequisites, not production
+integration. Still absent are
 a deployed verifier or dispatcher credential/JWT, production credential
 provisioning, custody or a reviewed rotation procedure, verified production
 TLS termination/deployment configuration, a reviewed production

@@ -2363,6 +2363,14 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_leave_organization(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_enrollment_status(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_invite(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_revoke_enrollment(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_withdraw_invitation(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_memberships(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_memories(
@@ -4579,6 +4587,14 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_leave_organization(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_enrollment_status(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_invite(`ptr`: Long,`assetId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_revoke_enrollment(`ptr`: Long,`assetId`: RustBuffer.ByValue,`enrollmentId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_withdraw_invitation(`ptr`: Long,`assetId`: RustBuffer.ByValue,`invitationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_memberships(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_memories(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -7776,6 +7792,18 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_leave_organization() and 0xFFFF) != 18813) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_enrollment_status() and 0xFFFF) != 26753) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_invite() and 0xFFFF) != 30700) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_revoke_enrollment() and 0xFFFF) != 38999) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_managed_withdraw_invitation() and 0xFFFF) != 35424) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_sentinelcore_sentinel_memberships() and 0xFFFF) != 56010) {
@@ -29435,6 +29463,29 @@ public interface SentinelCoreInterface {
     fun `sentinelLeaveOrganization`(): SentinelDoor
     
     /**
+     * One asset's managed enrollment and invitation authority (online).
+     * Database authority state only, never device or execution proof.
+     */
+    fun `sentinelManagedEnrollmentStatus`(`assetId`: kotlin.String): SentinelManagedEnrollmentStatus
+
+    /**
+     * Mints a one-use managed-enrollment invitation (online). Its secret is
+     * returned once and never persisted.
+     */
+    fun `sentinelManagedInvite`(`assetId`: kotlin.String): SentinelManagedInvitation
+
+    /**
+     * Revokes an active managed enrollment (online). Authority reduction
+     * only; never uninstall, rollback or device evidence.
+     */
+    fun `sentinelManagedRevokeEnrollment`(`assetId`: kotlin.String, `enrollmentId`: kotlin.String)
+
+    /**
+     * Cancels an outstanding managed-enrollment invitation (online).
+     */
+    fun `sentinelManagedWithdrawInvitation`(`assetId`: kotlin.String, `invitationId`: kotlin.String)
+
+    /**
      * The organizations this member belongs to, as last read (offline).
      */
     fun `sentinelMemberships`(): List<SentinelMembership>
@@ -30759,6 +30810,81 @@ open class SentinelCore: Disposable, AutoCloseable, SentinelCoreInterface
     
 
     
+    /**
+     * One asset's managed enrollment and invitation authority (online).
+     * Database authority state only, never device or execution proof.
+     */
+    @Throws(DutivaException::class)override fun `sentinelManagedEnrollmentStatus`(`assetId`: kotlin.String): SentinelManagedEnrollmentStatus {
+            return FfiConverterTypeSentinelManagedEnrollmentStatus.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_enrollment_status(
+        it,
+
+        FfiConverterString.lower(`assetId`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Mints a one-use managed-enrollment invitation (online). Its secret is
+     * returned once and never persisted.
+     */
+    @Throws(DutivaException::class)override fun `sentinelManagedInvite`(`assetId`: kotlin.String): SentinelManagedInvitation {
+            return FfiConverterTypeSentinelManagedInvitation.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_invite(
+        it,
+
+        FfiConverterString.lower(`assetId`),_status)
+}
+    }
+    )
+    }
+
+
+
+    /**
+     * Revokes an active managed enrollment (online). Authority reduction
+     * only; never uninstall, rollback or device evidence.
+     */
+    @Throws(DutivaException::class)override fun `sentinelManagedRevokeEnrollment`(`assetId`: kotlin.String, `enrollmentId`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_revoke_enrollment(
+        it,
+
+        FfiConverterString.lower(`assetId`),
+        FfiConverterString.lower(`enrollmentId`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Cancels an outstanding managed-enrollment invitation (online).
+     */
+    @Throws(DutivaException::class)override fun `sentinelManagedWithdrawInvitation`(`assetId`: kotlin.String, `invitationId`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_sentinelcore_sentinel_managed_withdraw_invitation(
+        it,
+
+        FfiConverterString.lower(`assetId`),
+        FfiConverterString.lower(`invitationId`),_status)
+}
+    }
+
+
+
+
     /**
      * The organizations this member belongs to, as last read (offline).
      */
@@ -69689,6 +69815,141 @@ public object FfiConverterTypeSentinelInvite: FfiConverterRustBuffer<SentinelInv
             FfiConverterString.write(value.`email`, buf)
             FfiConverterString.write(value.`role`, buf)
             FfiConverterOptionalString.write(value.`expiresAt`, buf)
+    }
+}
+
+
+
+/**
+ * Managed enrollment and invitation authority for one asset. Database
+ * authority state only: never device, network or execution proof.
+ */
+data class SentinelManagedEnrollmentStatus (
+    /**
+     * Whether this asset may enroll now.
+     */
+    var `enrollable`: kotlin.Boolean
+    ,
+    /**
+     * `none`, `active`, `expired` or `revoked`.
+     */
+    var `enrollmentState`: kotlin.String
+    ,
+    /**
+     * The active enrollment withdrawal identifier, when one may be withdrawn.
+     */
+    var `enrollmentId`: kotlin.String?
+    ,
+    /**
+     * The active enrollment expiry (RFC 3339), when active.
+     */
+    var `enrollmentExpiresAt`: kotlin.String?
+    ,
+    /**
+     * `none`, `outstanding`, `expired`, `withdrawn` or `consumed`.
+     */
+    var `invitationState`: kotlin.String
+    ,
+    /**
+     * The outstanding invitation cancellation identifier, when one may be cancelled.
+     */
+    var `invitationId`: kotlin.String?
+    ,
+    /**
+     * The outstanding invitation expiry (RFC 3339), when outstanding.
+     */
+    var `invitationExpiresAt`: kotlin.String?
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelManagedEnrollmentStatus: FfiConverterRustBuffer<SentinelManagedEnrollmentStatus> {
+    override fun read(buf: ByteBuffer): SentinelManagedEnrollmentStatus {
+        return SentinelManagedEnrollmentStatus(
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelManagedEnrollmentStatus) = (
+            FfiConverterBoolean.allocationSize(value.`enrollable`) +
+            FfiConverterString.allocationSize(value.`enrollmentState`) +
+            FfiConverterOptionalString.allocationSize(value.`enrollmentId`) +
+            FfiConverterOptionalString.allocationSize(value.`enrollmentExpiresAt`) +
+            FfiConverterString.allocationSize(value.`invitationState`) +
+            FfiConverterOptionalString.allocationSize(value.`invitationId`) +
+            FfiConverterOptionalString.allocationSize(value.`invitationExpiresAt`)
+    )
+
+    override fun write(value: SentinelManagedEnrollmentStatus, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`enrollable`, buf)
+            FfiConverterString.write(value.`enrollmentState`, buf)
+            FfiConverterOptionalString.write(value.`enrollmentId`, buf)
+            FfiConverterOptionalString.write(value.`enrollmentExpiresAt`, buf)
+            FfiConverterString.write(value.`invitationState`, buf)
+            FfiConverterOptionalString.write(value.`invitationId`, buf)
+            FfiConverterOptionalString.write(value.`invitationExpiresAt`, buf)
+    }
+}
+
+
+
+/**
+ * A one-use managed-enrollment invitation returned once. Never persisted.
+ */
+data class SentinelManagedInvitation (
+    /**
+     * The invitation's cancellation identifier.
+     */
+    var `id`: kotlin.String
+    ,
+    /**
+     * The one-use secret to give the enrolling device.
+     */
+    var `token`: kotlin.String
+
+){
+
+
+
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSentinelManagedInvitation: FfiConverterRustBuffer<SentinelManagedInvitation> {
+    override fun read(buf: ByteBuffer): SentinelManagedInvitation {
+        return SentinelManagedInvitation(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SentinelManagedInvitation) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`token`)
+    )
+
+    override fun write(value: SentinelManagedInvitation, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`token`, buf)
     }
 }
 

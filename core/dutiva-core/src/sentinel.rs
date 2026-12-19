@@ -79,6 +79,136 @@ pub(crate) fn is_deleted(v: &Value) -> bool {
     v.get(DELETED).and_then(Value::as_bool) == Some(true)
 }
 
+fn bad_managed_status() -> CoreError {
+    invalid("bad_managed_status")
+}
+
+fn managed_string<'a>(obj: &'a serde_json::Map<String, Value>, key: &str) -> Result<&'a str> {
+    obj.get(key)
+        .and_then(Value::as_str)
+        .ok_or_else(bad_managed_status)
+}
+
+fn managed_optional_string(
+    obj: &serde_json::Map<String, Value>,
+    key: &str,
+) -> Result<Option<String>> {
+    match obj.get(key) {
+        Some(Value::String(value)) => Ok(Some(value.clone())),
+        Some(Value::Null) => Ok(None),
+        _ => Err(bad_managed_status()),
+    }
+}
+
+fn managed_uuid(value: String) -> Result<String> {
+    if Uuid::parse_str(&value).is_ok_and(|id| id.to_string() == value) {
+        Ok(value)
+    } else {
+        Err(bad_managed_status())
+    }
+}
+
+fn managed_time(value: Option<String>) -> Result<Option<String>> {
+    match value {
+        Some(value) if OffsetDateTime::parse(&value, &Rfc3339).is_ok() => Ok(Some(value)),
+        None => Ok(None),
+        _ => Err(bad_managed_status()),
+    }
+}
+
+const MANAGED_STATUS_KEYS: [&str; 7] = [
+    "enrollable",
+    "enrollment_state",
+    "enrollment_id",
+    "enrollment_expires_at",
+    "invitation_state",
+    "invitation_id",
+    "invitation_expires_at",
+];
+
+fn managed_enrollment_status_value(value: &Value) -> Result<SentinelManagedEnrollmentStatus> {
+    let obj = value.as_object().ok_or_else(bad_managed_status)?;
+    if obj.len() != MANAGED_STATUS_KEYS.len()
+        || MANAGED_STATUS_KEYS
+            .iter()
+            .any(|key| !obj.contains_key(*key))
+    {
+        return Err(bad_managed_status());
+    }
+    let enrollable = obj
+        .get("enrollable")
+        .and_then(Value::as_bool)
+        .ok_or_else(bad_managed_status)?;
+    let enrollment_state = managed_string(obj, "enrollment_state")?.to_owned();
+    if !matches!(
+        enrollment_state.as_str(),
+        "none" | "active" | "expired" | "revoked"
+    ) {
+        return Err(bad_managed_status());
+    }
+    let invitation_state = managed_string(obj, "invitation_state")?.to_owned();
+    if !matches!(
+        invitation_state.as_str(),
+        "none" | "outstanding" | "expired" | "withdrawn" | "consumed"
+    ) {
+        return Err(bad_managed_status());
+    }
+    let enrollment_id = managed_optional_string(obj, "enrollment_id")?;
+    let enrollment_expires_at =
+        managed_time(managed_optional_string(obj, "enrollment_expires_at")?)?;
+    let invitation_id = managed_optional_string(obj, "invitation_id")?;
+    let invitation_expires_at =
+        managed_time(managed_optional_string(obj, "invitation_expires_at")?)?;
+    if enrollment_state == "active" {
+        if enrollment_id.is_none() || enrollment_expires_at.is_none() {
+            return Err(bad_managed_status());
+        }
+    } else if enrollment_id.is_some() || enrollment_expires_at.is_some() {
+        return Err(bad_managed_status());
+    }
+    if invitation_state == "outstanding" {
+        if invitation_id.is_none() || invitation_expires_at.is_none() {
+            return Err(bad_managed_status());
+        }
+    } else if invitation_id.is_some() || invitation_expires_at.is_some() {
+        return Err(bad_managed_status());
+    }
+    Ok(SentinelManagedEnrollmentStatus {
+        enrollable,
+        enrollment_state,
+        enrollment_id: enrollment_id.map(managed_uuid).transpose()?,
+        enrollment_expires_at,
+        invitation_state,
+        invitation_id: invitation_id.map(managed_uuid).transpose()?,
+        invitation_expires_at,
+    })
+}
+
+fn managed_input_uuid(value: &str) -> Result<&str> {
+    if Uuid::parse_str(value).is_ok() {
+        Ok(value)
+    } else {
+        Err(invalid("not_found"))
+    }
+}
+
+fn managed_invitation_value(value: &Value) -> Result<SentinelManagedInvitation> {
+    let obj = value.as_object().ok_or_else(bad_managed_status)?;
+    if obj.len() != 2 || !obj.contains_key("invitation") || !obj.contains_key("token") {
+        return Err(bad_managed_status());
+    }
+    let id = managed_uuid(managed_string(obj, "invitation")?.to_owned())?;
+    let token = managed_string(obj, "token")?.to_owned();
+    if token.len() != 64
+        || !token
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
+        return Err(bad_managed_status());
+    }
+    Ok(SentinelManagedInvitation { id, token })
+}
+
 // ------------------------------------------------------------------ types
 
 /// One of the member's organizations, as last read.
@@ -103,6 +233,37 @@ impl SentinelMembership {
     pub fn manages(&self) -> bool {
         matches!(self.role.as_str(), "owner" | "admin")
     }
+}
+
+/// Managed enrollment and invitation authority for one asset, read from the
+/// server. This is database authority state only: never device health,
+/// network reachability, dispatch or execution proof.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelManagedEnrollmentStatus {
+    /// Whether this asset may enroll now (a live host or device).
+    pub enrollable: bool,
+    /// `none`, `active`, `expired` or `revoked`.
+    pub enrollment_state: String,
+    /// The active enrollment withdrawal identifier, when one may be withdrawn.
+    pub enrollment_id: Option<String>,
+    /// The active enrollment expiry (RFC 3339), when active.
+    pub enrollment_expires_at: Option<String>,
+    /// `none`, `outstanding`, `expired`, `withdrawn` or `consumed`.
+    pub invitation_state: String,
+    /// The outstanding invitation cancellation identifier, when one may be cancelled.
+    pub invitation_id: Option<String>,
+    /// The outstanding invitation expiry (RFC 3339), when outstanding.
+    pub invitation_expires_at: Option<String>,
+}
+
+/// A managed-enrollment invitation secret returned once. The server stores
+/// only its digest; the core never persists this value.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelManagedInvitation {
+    /// The invitation's cancellation identifier.
+    pub id: String,
+    /// The one-use secret to give the enrolling device.
+    pub token: String,
 }
 
 /// Where the member stands after signing in.
@@ -1637,6 +1798,111 @@ impl SentinelCoreRef<'_> {
             Ok(m)
         } else {
             Err(invalid("admin_only"))
+        }
+    }
+
+    /// Reads one asset's managed enrollment and invitation authority (online).
+    /// The answer is database authority state only, never device or execution
+    /// proof. The server deliberately returns null for a missing, foreign or
+    /// unauthorized asset; the member-facing code stays `not_found`.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `bad_managed_status`); the remote's errors.
+    pub(crate) fn sentinel_managed_enrollment_status(
+        &self,
+        asset_id: &str,
+    ) -> Result<SentinelManagedEnrollmentStatus> {
+        let m = self.sentinel_admin()?;
+        let asset_id = managed_input_uuid(asset_id)?;
+        let out = self.sentinel_rpc(
+            "sentinel_managed_enrollment_status",
+            &json!({ "p_org": m.organization_id, "p_asset": asset_id }),
+        )?;
+        if out.is_null() {
+            return Err(invalid("not_found"));
+        }
+        managed_enrollment_status_value(&out)
+    }
+
+    /// Mints a one-use managed-enrollment invitation (online). Its secret is
+    /// returned once and never persisted by the core.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `bad_managed_status`); the remote's errors.
+    pub(crate) fn sentinel_managed_invite(
+        &self,
+        asset_id: &str,
+    ) -> Result<SentinelManagedInvitation> {
+        let m = self.sentinel_admin()?;
+        let asset_id = managed_input_uuid(asset_id)?;
+        let out = self.sentinel_rpc(
+            "sentinel_managed_invite",
+            &json!({ "p_org": m.organization_id, "p_asset": asset_id }),
+        )?;
+        if out.is_null() {
+            return Err(invalid("not_found"));
+        }
+        managed_invitation_value(&out)
+    }
+
+    /// Cancels an outstanding managed-enrollment invitation (online). A
+    /// repeated cancellation is exact; a consumed or missing invitation is
+    /// reported as changed state rather than enumerated.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `managed_state_changed`); the remote's errors.
+    pub(crate) fn sentinel_managed_withdraw_invitation(
+        &self,
+        asset_id: &str,
+        invitation_id: &str,
+    ) -> Result<()> {
+        let m = self.sentinel_admin()?;
+        let asset_id = managed_input_uuid(asset_id)?;
+        let invitation_id = managed_input_uuid(invitation_id)?;
+        let out = self.sentinel_rpc(
+            "sentinel_managed_withdraw_invitation",
+            &json!({
+                "p_org": m.organization_id,
+                "p_asset": asset_id,
+                "p_invitation": invitation_id,
+            }),
+        )?;
+        if out.as_bool() == Some(true) {
+            Ok(())
+        } else {
+            Err(invalid("managed_state_changed"))
+        }
+    }
+
+    /// Revokes an active managed enrollment (online). This reduces database
+    /// authority only; it is not uninstall, rollback or device evidence.
+    ///
+    /// # Errors
+    /// `InvalidSentinel` (`no_organization`, `admin_only`, `not_found`,
+    /// `managed_state_changed`); the remote's errors.
+    pub(crate) fn sentinel_managed_revoke_enrollment(
+        &self,
+        asset_id: &str,
+        enrollment_id: &str,
+    ) -> Result<()> {
+        let m = self.sentinel_admin()?;
+        let asset_id = managed_input_uuid(asset_id)?;
+        let enrollment_id = managed_input_uuid(enrollment_id)?;
+        let out = self.sentinel_rpc(
+            "sentinel_managed_revoke_enrollment",
+            &json!({
+                "p_org": m.organization_id,
+                "p_asset": asset_id,
+                "p_enrollment": enrollment_id,
+            }),
+        )?;
+        if out.as_bool() == Some(true) {
+            Ok(())
+        } else {
+            Err(invalid("managed_state_changed"))
         }
     }
 

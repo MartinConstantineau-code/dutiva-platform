@@ -11,6 +11,7 @@ import 'package:dutiva_sentinel/vigil.dart' show pickVigilFiles, vigilFilePicker
 import 'package:dutiva_sentinel/workspace.dart';
 import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, WebVaultOpenFailure;
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -188,6 +189,24 @@ FakeCore busy({String role = 'owner'}) {
   return c;
 }
 
+SentinelAsset hostAsset(String id, {bool pendingSync = false}) => SentinelAsset(
+  id: id,
+  kind: 'host',
+  identifier: 'https://core-1.maple.ca',
+  verification: 'verified',
+  verificationMethod: 'file_challenge',
+  verifiedAt: '2026-11-20T10:00:00Z',
+  criticality: 'high',
+  stack: const [],
+  probeMaxTier: 1,
+  probePorts: Uint32List(0),
+  internal: false,
+  tags: const [],
+  note: '',
+  source: 'manual',
+  pendingSync: pendingSync,
+);
+
 void main() {
   group('the shell', () {
     testWidgets('a phone has the bottom bar with the five destinations, each empty', (
@@ -362,6 +381,163 @@ void main() {
       expect(find.text('_sentinel-verify.maple.ca'), findsOneWidget);
       await tap(tester, 'check-proof');
       expect(find.text(SentinelEstate.results['not_found']!.en), findsOneWidget);
+    });
+
+    testWidgets('managed enrollment starts once, shows its invitation once, then cancels it', (
+      tester,
+    ) async {
+      final core = busy();
+      core.assetList.add(hostAsset('h1'));
+      await pumpApp(tester, core: core, size: laptop, theme: ThemeMode.dark);
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'asset-h1');
+      expect(find.text(SentinelEstate.managedProtection.en), findsOneWidget);
+      expect(find.textContaining('install nothing'), findsOneWidget);
+      expect(find.text(SentinelEstate.managedEnrollmentStates['none']!.en), findsOneWidget);
+      expect(find.text(SentinelEstate.managedInvitationStates['none']!.en), findsOneWidget);
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+        call,
+      ) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await tap(tester, 'managed-start');
+      expect(find.text(SentinelEstate.managedStartBody.en), findsOneWidget);
+      await tap(tester, 'confirm-yes');
+      expect(find.text('ab' * 32), findsOneWidget);
+      expect(find.text(SentinelEstate.managedTokenOnce.en), findsOneWidget);
+      await tap(tester, 'managed-token-copy');
+      expect(copied, 'ab' * 32);
+      expect(find.text(SentinelCommon.copied.en), findsOneWidget);
+      expect(find.textContaining('Good until'), findsWidgets);
+      expect(find.textContaining('It expires'), findsOneWidget);
+      expect(find.text(SentinelEstate.managedInvitationStates['outstanding']!.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('managed-cancel')), findsOneWidget);
+      expect(find.byKey(const ValueKey('managed-start')), findsNothing);
+      expect(core.managedStatuses['h1']!.invitationId, isNotNull);
+      await tap(tester, 'managed-cancel');
+      expect(find.text(SentinelEstate.managedCancelBody.en), findsOneWidget);
+      await tap(tester, 'confirm-yes');
+      expect(find.text('ab' * 32), findsNothing);
+      expect(find.text(SentinelEstate.managedInvitationStates['withdrawn']!.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('managed-cancel')), findsNothing);
+      expect(find.byKey(const ValueKey('managed-start')), findsOneWidget);
+      expect(core.managedStatuses['h1']!.invitationId, isNull);
+    });
+
+    testWidgets('a one-time invitation stays visible when its status reread fails', (tester) async {
+      final core = busy()..failManagedStatusAfterInvite = true;
+      core.assetList.add(hostAsset('h1'));
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'asset-h1');
+      await tap(tester, 'managed-start');
+      await tap(tester, 'confirm-yes');
+      expect(find.text(SentinelCommon.offline.en), findsOneWidget);
+      expect(find.text('ab' * 32), findsOneWidget);
+      expect(find.text(SentinelEstate.managedTokenOnce.en), findsOneWidget);
+      core.healManagedStatus();
+      await tap(tester, 'managed-check-again');
+      expect(find.text(SentinelCommon.offline.en), findsNothing);
+      expect(find.text(SentinelEstate.managedInvitationStates['outstanding']!.en), findsOneWidget);
+      expect(find.text('ab' * 32), findsOneWidget);
+    });
+
+    testWidgets('an active managed enrollment revokes only after confirmation', (tester) async {
+      final core = busy();
+      core.assetList.add(hostAsset('h1'));
+      core.managedStatuses['h1'] = const SentinelManagedEnrollmentStatus(
+        enrollable: true,
+        enrollmentState: 'active',
+        enrollmentId: '44444444-4444-4444-8444-444444444444',
+        enrollmentExpiresAt: '2027-01-18T12:00:00Z',
+        invitationState: 'none',
+      );
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'asset-h1');
+      expect(find.text(SentinelEstate.managedEnrollmentStates['active']!.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('managed-start')), findsNothing);
+      await tap(tester, 'managed-revoke');
+      expect(find.text(SentinelEstate.managedRevokeBody.en), findsOneWidget);
+      await tap(tester, 'confirm-cancel');
+      expect(core.managedStatuses['h1']!.enrollmentState, 'active');
+      await tap(tester, 'managed-revoke');
+      await tap(tester, 'confirm-yes');
+      expect(find.text(SentinelEstate.managedEnrollmentStates['revoked']!.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('managed-revoke')), findsNothing);
+      expect(find.byKey(const ValueKey('managed-start')), findsOneWidget);
+    });
+
+    testWidgets('a changed managed state refreshes instead of staying actionable', (tester) async {
+      final core = busy();
+      core.assetList.add(hostAsset('h1'));
+      core.managedStatuses['h1'] = const SentinelManagedEnrollmentStatus(
+        enrollable: true,
+        enrollmentState: 'active',
+        enrollmentId: '44444444-4444-4444-8444-444444444444',
+        enrollmentExpiresAt: '2027-01-18T12:00:00Z',
+        invitationState: 'none',
+      );
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'asset-h1');
+      core.managedStatuses['h1'] = const SentinelManagedEnrollmentStatus(
+        enrollable: true,
+        enrollmentState: 'revoked',
+        invitationState: 'none',
+      );
+      await tap(tester, 'managed-revoke');
+      await tap(tester, 'confirm-yes');
+      expect(find.text(SentinelRules.codes['managed_state_changed']!.en), findsOneWidget);
+      expect(find.text(SentinelEstate.managedEnrollmentStates['revoked']!.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('managed-revoke')), findsNothing);
+    });
+
+    testWidgets('managed enrollment is bilingual', (tester) async {
+      final core = busy();
+      core.assetList.add(hostAsset('h1'));
+      await pumpApp(tester, core: core, french: true);
+      await goTo(tester, SentinelCommon.estate, french: true);
+      await tap(tester, 'asset-h1');
+      expect(find.text(SentinelEstate.managedProtection.fr), findsOneWidget);
+      expect(find.text(SentinelEstate.managedStart.fr), findsOneWidget);
+      expect(find.text(SentinelEstate.managedEnrollmentStates['none']!.fr), findsOneWidget);
+    });
+
+    testWidgets('managed enrollment is hidden from an ordinary member', (tester) async {
+      final core = busy(role: 'member');
+      core.assetList.add(hostAsset('h1'));
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'asset-h1');
+      expect(find.text(SentinelEstate.managedProtection.en), findsNothing);
+    });
+
+    testWidgets('managed enrollment is hidden for an unsupported asset kind', (tester) async {
+      final core = busy();
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'asset-a1');
+      expect(find.text(SentinelEstate.managedProtection.en), findsNothing);
+    });
+
+    testWidgets('managed enrollment waits until the asset exists on the server', (tester) async {
+      final core = busy()..offline = true;
+      core.assetList.add(hostAsset('h1', pendingSync: true));
+      await pumpApp(tester, core: core);
+      await goTo(tester, SentinelCommon.estate);
+      await tap(tester, 'asset-h1');
+      expect(find.text(SentinelEstate.managedProtection.en), findsNothing);
     });
 
     testWidgets('a member cannot widen a probe policy; the core says why', (tester) async {

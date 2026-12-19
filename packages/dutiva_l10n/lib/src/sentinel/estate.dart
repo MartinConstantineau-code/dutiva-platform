@@ -183,6 +183,78 @@ abstract final class SentinelEstate {
     ), // [FR self-authored]
   };
 
+  // Managed enrollment authority (ADR-0037): database state, never device proof.
+  static const managedProtection = Msg(
+    'Managed protection',
+    'Protection gérée',
+  ); // [FR self-authored]
+  static const managedIntro = Msg(
+    // [FR self-authored]
+    'Enrollment is the organization’s authority record for a server or device. Actions here change only that record: they install nothing and change nothing on the server or device.',
+    'L’inscription est le registre d’autorisation de l’organisation pour un serveur ou un appareil. Les actions ici ne changent que ce registre : elles n’installent rien et ne changent rien sur le serveur ou l’appareil.',
+  );
+  static const managedEnrollment = Msg('Enrollment', 'Inscription'); // [FR self-authored]
+  static const managedInvitation = Msg('Invitation', 'Invitation'); // [FR self-authored]
+  static const managedInvitationSecret = Msg(
+    'Invitation secret',
+    'Secret d’invitation',
+  ); // [FR self-authored]
+  static const managedEnrollmentStates = {
+    'none': Msg('No enrollment', 'Aucune inscription'), // [FR self-authored]
+    'active': Msg('Enrollment active', 'Inscription active'), // [FR self-authored]
+    'expired': Msg('Enrollment expired', 'Inscription échue'), // [FR self-authored]
+    'revoked': Msg('Enrollment revoked', 'Inscription révoquée'), // [FR self-authored]
+  };
+  static const managedInvitationStates = {
+    'none': Msg('No invitation', 'Aucune invitation'), // [FR self-authored]
+    'outstanding': Msg('Invitation waiting', 'Invitation en attente'), // [FR self-authored]
+    'expired': Msg('Invitation expired', 'Invitation échue'), // [FR self-authored]
+    'withdrawn': Msg('Invitation cancelled', 'Invitation annulée'), // [FR self-authored]
+    'consumed': Msg('Invitation used', 'Invitation utilisée'), // [FR self-authored]
+  };
+  static const managedStart = Msg(
+    'Start enrollment',
+    'Commencer l’inscription',
+  ); // [FR self-authored]
+  static const managedStartBody = Msg(
+    // [FR self-authored]
+    'Start enrollment for this asset? The new invitation is a one-use authority secret with a short expiry. This changes only Sentinel’s authority record.',
+    'Commencer l’inscription de cet actif? La nouvelle invitation est un secret d’autorisation à usage unique qui expire rapidement. Cela ne change que le registre d’autorisation de Sentinel.',
+  );
+  static const managedCancel = Msg(
+    'Cancel invitation',
+    'Annuler l’invitation',
+  ); // [FR self-authored]
+  static const managedCancelBody = Msg(
+    // [FR self-authored]
+    'Cancel this invitation? Sentinel’s authority record will refuse it. This changes only that record.',
+    'Annuler cette invitation? Le registre d’autorisation de Sentinel la refusera. Cela ne change que ce registre.',
+  );
+  static const managedRevoke = Msg(
+    'Revoke enrollment',
+    'Révoquer l’inscription',
+  ); // [FR self-authored]
+  static const managedRevokeBody = Msg(
+    // [FR self-authored]
+    'Revoke this enrollment? Sentinel’s authority record will refuse its future use and withdraw waiting invitations. This does not uninstall anything or undo anything already done.',
+    'Révoquer cette inscription? Le registre d’autorisation de Sentinel refusera son utilisation future et retirera les invitations en attente. Cela ne désinstalle rien et n’annule rien de ce qui a déjà été fait.',
+  );
+  static const managedTokenOnce = Msg(
+    // [FR self-authored]
+    'Copy this invitation secret now for a device enrollment client. It is shown once and is never saved by this app.',
+    'Copiez maintenant ce secret d’invitation pour un client d’inscription d’appareil. Il est montré une fois et n’est jamais enregistré par cette application.',
+  );
+  static const managedTokenExpires = Msg(
+    'It expires {when}.',
+    'Il expire {when}.',
+  ); // [FR self-authored]
+  static const managedCheckAgain = Msg('Check again', 'Vérifier de nouveau'); // [FR self-authored]
+  static const managedNotEnrollable = Msg(
+    // [FR self-authored]
+    'This asset cannot enroll now. The organization must not be pending deletion, and the asset must be an unarchived server or device.',
+    'Cet actif ne peut pas s’inscrire maintenant. L’organisation ne doit pas être en attente de suppression, et l’actif doit être un serveur ou un appareil non archivé.',
+  );
+
   // Checks.
   static const checks = Msg('Checks', 'Vérifications'); // [FR self-authored]
   static const checksEmpty = Msg(

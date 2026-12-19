@@ -35,6 +35,10 @@ struct Server {
     drop_row_sync_response: bool,
     /// Operation receipts keyed by organization and operation id: exact facts and result.
     sync_ops: BTreeMap<String, (String, Value)>,
+    /// Managed-enrollment status answers by asset id.
+    managed_status: BTreeMap<String, Value>,
+    /// A malformed invitation answer when a test injects one.
+    managed_invite_response: Option<Value>,
     /// The fake server's monotonic row revision.
     next_sync_revision: i64,
 }
@@ -182,6 +186,34 @@ fn row_sync_write(s: &mut Server, args: &Value) -> Result<Value> {
     Ok(result)
 }
 
+fn managed_rpc(s: &mut Server, name: &str, args: &Value) -> Option<Result<Value>> {
+    match name {
+        "sentinel_managed_enrollment_status" => {
+            let asset = args["p_asset"].as_str().unwrap_or_default();
+            Some(Ok(s
+                .managed_status
+                .get(asset)
+                .cloned()
+                .unwrap_or(Value::Null)))
+        }
+        "sentinel_managed_invite" => {
+            Some(Ok(s.managed_invite_response.clone().unwrap_or_else(|| {
+                json!({
+                    "invitation": "22222222-2222-4222-8222-222222222222",
+                    "token": "ab".repeat(32),
+                })
+            })))
+        }
+        "sentinel_managed_withdraw_invitation" => Some(Ok(json!(
+            args["p_invitation"].as_str() != Some("00000000-0000-4000-8000-000000000bad")
+        ))),
+        "sentinel_managed_revoke_enrollment" => Some(Ok(json!(
+            args["p_enrollment"].as_str() != Some("00000000-0000-4000-8000-000000000bad")
+        ))),
+        _ => None,
+    }
+}
+
 impl Remote for Fake {
     fn domain(&self) -> &'static str {
         "sentinel"
@@ -241,6 +273,9 @@ impl Remote for Fake {
     fn rpc(&self, _: &str, name: &str, args: &Value) -> Result<Value> {
         let mut s = self.0.lock().unwrap();
         s.calls.push((name.to_owned(), args.clone()));
+        if let Some(out) = managed_rpc(&mut s, name, args) {
+            return out;
+        }
         match name {
             "sentinel_claim_invitations" => Ok(json!(0)),
             "sentinel_memberships" => Ok(Value::Array(
@@ -547,6 +582,248 @@ fn the_door_makes_an_organization_and_its_creator_owns_it() {
     assert_eq!(
         core.sentinel().sentinel_team().unwrap()[0].email,
         "ada@maple.ca"
+    );
+}
+
+fn empty_managed_status() -> Value {
+    json!({
+        "enrollable": true,
+        "enrollment_state": "none",
+        "enrollment_id": null,
+        "enrollment_expires_at": null,
+        "invitation_state": "none",
+        "invitation_id": null,
+        "invitation_expires_at": null,
+    })
+}
+
+fn assert_bad_managed_status_shapes(fake: &Fake, core: &Core, asset: &str, invitation: &str) {
+    for bad in [
+        json!({"enrollable": true}),
+        json!({
+            "enrollable": true,
+            "enrollment_state": "active",
+            "enrollment_id": null,
+            "enrollment_expires_at": null,
+            "invitation_state": "none",
+            "invitation_id": null,
+            "invitation_expires_at": null,
+        }),
+        json!({
+            "enrollable": true,
+            "enrollment_state": "unknown",
+            "enrollment_id": null,
+            "enrollment_expires_at": null,
+            "invitation_state": "none",
+            "invitation_id": null,
+            "invitation_expires_at": null,
+        }),
+        json!({
+            "enrollable": true,
+            "enrollment_state": "none",
+            "enrollment_id": null,
+            "enrollment_expires_at": null,
+            "invitation_state": "none",
+            "invitation_id": null,
+            "invitation_expires_at": null,
+            "token": "must not appear",
+        }),
+        json!({
+            "enrollable": true,
+            "enrollment_state": "none",
+            "enrollment_id": null,
+            "enrollment_expires_at": null,
+            "invitation_state": "outstanding",
+            "invitation_id": invitation,
+            "invitation_expires_at": "not a time",
+        }),
+    ] {
+        fake.0
+            .lock()
+            .unwrap()
+            .managed_status
+            .insert(asset.into(), bad);
+        assert_eq!(
+            refused(core.sentinel().sentinel_managed_enrollment_status(asset)),
+            "bad_managed_status"
+        );
+    }
+}
+
+#[test]
+fn managed_enrollment_control_is_exact_and_fail_closed() {
+    let (fake, core, org) = member("owner");
+    let asset = "33333333-3333-4333-8333-333333333333";
+    let enrollment = "44444444-4444-4444-8444-444444444444";
+    let invitation = "22222222-2222-4222-8222-222222222222";
+    let mut status = empty_managed_status();
+    status["enrollment_state"] = json!("active");
+    status["enrollment_id"] = json!(enrollment);
+    status["enrollment_expires_at"] = json!("2027-01-18T12:00:00Z");
+    status["invitation_state"] = json!("outstanding");
+    status["invitation_id"] = json!(invitation);
+    status["invitation_expires_at"] = json!("2026-12-19T20:01:02.123456+00:00");
+    fake.0
+        .lock()
+        .unwrap()
+        .managed_status
+        .insert(asset.into(), status);
+
+    let read = core
+        .sentinel()
+        .sentinel_managed_enrollment_status(asset)
+        .unwrap();
+    assert!(read.enrollable);
+    assert_eq!(read.enrollment_state, "active");
+    assert_eq!(read.enrollment_id.as_deref(), Some(enrollment));
+    assert_eq!(
+        read.enrollment_expires_at.as_deref(),
+        Some("2027-01-18T12:00:00Z")
+    );
+    assert_eq!(read.invitation_state, "outstanding");
+    assert_eq!(read.invitation_id.as_deref(), Some(invitation));
+    assert_eq!(
+        read.invitation_expires_at.as_deref(),
+        Some("2026-12-19T20:01:02.123456+00:00")
+    );
+
+    assert_bad_managed_status_shapes(&fake, &core, asset, invitation);
+    fake.0.lock().unwrap().managed_status.remove(asset);
+    assert_eq!(
+        refused(core.sentinel().sentinel_managed_enrollment_status(asset)),
+        "not_found"
+    );
+    assert_eq!(
+        refused(
+            core.sentinel()
+                .sentinel_managed_enrollment_status("not-a-uuid")
+        ),
+        "not_found"
+    );
+
+    let minted = core.sentinel().sentinel_managed_invite(asset).unwrap();
+    assert_eq!(minted.id, invitation);
+    assert_eq!(minted.token, "ab".repeat(32));
+    core.sentinel()
+        .sentinel_managed_withdraw_invitation(asset, invitation)
+        .unwrap();
+    core.sentinel()
+        .sentinel_managed_revoke_enrollment(asset, enrollment)
+        .unwrap();
+    let bad = "00000000-0000-4000-8000-000000000bad";
+    assert_eq!(
+        refused(
+            core.sentinel()
+                .sentinel_managed_withdraw_invitation(asset, bad)
+        ),
+        "managed_state_changed"
+    );
+    assert_eq!(
+        refused(
+            core.sentinel()
+                .sentinel_managed_revoke_enrollment(asset, bad)
+        ),
+        "managed_state_changed"
+    );
+
+    let calls = fake.0.lock().unwrap().calls.clone();
+    let status_call = calls
+        .iter()
+        .find(|(name, _)| name == "sentinel_managed_enrollment_status")
+        .unwrap();
+    assert_eq!(status_call.1["p_org"], json!(org));
+    assert_eq!(status_call.1["p_asset"], json!(asset));
+    for (name, key, id) in [
+        ("sentinel_managed_invite", "p_asset", asset),
+        (
+            "sentinel_managed_withdraw_invitation",
+            "p_invitation",
+            invitation,
+        ),
+        (
+            "sentinel_managed_revoke_enrollment",
+            "p_enrollment",
+            enrollment,
+        ),
+    ] {
+        let call = calls.iter().find(|(n, _)| n == name).unwrap();
+        assert_eq!(call.1[key], json!(id), "{name}");
+    }
+}
+
+#[test]
+fn managed_invitation_shape_is_fail_closed() {
+    let (fake, core, _) = member("owner");
+    let asset = "33333333-3333-4333-8333-333333333333";
+    fake.0.lock().unwrap().managed_invite_response = Some(Value::Null);
+    assert_eq!(
+        refused(core.sentinel().sentinel_managed_invite(asset)),
+        "not_found"
+    );
+    for bad in [
+        json!({"invitation": "22222222-2222-4222-8222-222222222222"}),
+        json!({
+            "invitation": "not-a-uuid",
+            "token": "ab".repeat(32),
+        }),
+        json!({
+            "invitation": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa".to_uppercase(),
+            "token": "ab".repeat(32),
+        }),
+        json!({
+            "invitation": "22222222-2222-4222-8222-222222222222",
+            "token": "AB".repeat(32),
+        }),
+        json!({
+            "invitation": "22222222-2222-4222-8222-222222222222",
+            "token": "ab".repeat(32),
+            "extra": true,
+        }),
+    ] {
+        fake.0.lock().unwrap().managed_invite_response = Some(bad);
+        assert_eq!(
+            refused(core.sentinel().sentinel_managed_invite(asset)),
+            "bad_managed_status"
+        );
+    }
+}
+
+#[test]
+fn managed_enrollment_control_is_admin_only_before_the_network() {
+    let (fake, core, _) = member("member");
+    let asset = "33333333-3333-4333-8333-333333333333";
+    assert_eq!(
+        refused(core.sentinel().sentinel_managed_enrollment_status(asset)),
+        "admin_only"
+    );
+    assert_eq!(
+        refused(core.sentinel().sentinel_managed_invite(asset)),
+        "admin_only"
+    );
+    assert_eq!(
+        refused(
+            core.sentinel().sentinel_managed_withdraw_invitation(
+                asset,
+                "22222222-2222-4222-8222-222222222222"
+            )
+        ),
+        "admin_only"
+    );
+    assert_eq!(
+        refused(
+            core.sentinel()
+                .sentinel_managed_revoke_enrollment(asset, "44444444-4444-4444-8444-444444444444")
+        ),
+        "admin_only"
+    );
+    assert!(
+        !fake
+            .0
+            .lock()
+            .unwrap()
+            .calls
+            .iter()
+            .any(|(name, _)| name.starts_with("sentinel_managed"))
     );
 }
 

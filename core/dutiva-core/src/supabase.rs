@@ -4171,6 +4171,159 @@ mod tests {
         assert_eq!(Supabase::wellness("https://x", "k").domain(), "wellness");
     }
 
+    #[cfg(feature = "sentinel")]
+    fn sentinel_live_core() -> crate::sentinel_facade::SentinelCore {
+        let api = std::env::var("SENTINEL_LIVE_API_URL").expect("SENTINEL_LIVE_API_URL");
+        let anon = std::env::var("SENTINEL_LIVE_ANON_KEY").expect("SENTINEL_LIVE_ANON_KEY");
+        let access =
+            std::env::var("SENTINEL_LIVE_ACCESS_TOKEN").expect("SENTINEL_LIVE_ACCESS_TOKEN");
+        let user = std::env::var("SENTINEL_LIVE_USER_ID").expect("SENTINEL_LIVE_USER_ID");
+        let db = std::env::var("SENTINEL_LIVE_DB").expect("SENTINEL_LIVE_DB");
+        let core = crate::sentinel_facade::SentinelCore::open(
+            std::path::Path::new(&db),
+            &[6; 32],
+            &api,
+            &anon,
+        )
+        .unwrap();
+        crate::api::save_test_session(
+            &core.borrow().db(),
+            &Session {
+                access_token: access,
+                refresh_token: "sentinel-live-refresh".into(),
+                expires_at: 1_899_000_000,
+                user_id: user,
+                email: "sentinel-live@example.test".into(),
+            },
+        )
+        .unwrap();
+        core
+    }
+
+    #[cfg(feature = "sentinel")]
+    fn sentinel_live_invalid<T>(answer: Result<T>, want: &str) {
+        assert!(
+            matches!(answer, Err(CoreError::InvalidSentinel(code)) if code == want),
+            "wanted {want}"
+        );
+    }
+
+    #[cfg(feature = "sentinel")]
+    #[test]
+    #[ignore = "needs Sentinel's disposable PostgreSQL/PostgREST harness"]
+    fn sentinel_live_managed_invitation_round_trip() {
+        let core = sentinel_live_core();
+        core.sentinel_create_organization("Live managed").unwrap();
+        let org = core
+            .sentinel_active_membership()
+            .unwrap()
+            .unwrap()
+            .organization_id;
+        let asset = crate::sentinel::SentinelAsset {
+            kind: "host".into(),
+            identifier: "203.0.113.7".into(),
+            criticality: "standard".into(),
+            ..Default::default()
+        };
+        let asset_id = core.sentinel_save_asset(&asset).unwrap();
+        let sync = core.sync().unwrap();
+        assert_eq!(sync.rejected, 0);
+        assert!(sync.pushed >= 1, "{sync:?}");
+
+        let empty = core.sentinel_managed_enrollment_status(&asset_id).unwrap();
+        assert!(empty.enrollable);
+        assert_eq!(empty.enrollment_state, "none");
+        assert_eq!(empty.invitation_state, "none");
+        assert_eq!(empty.enrollment_id, None);
+        assert_eq!(empty.invitation_id, None);
+
+        let invitation = core.sentinel_managed_invite(&asset_id).unwrap();
+        assert_eq!(invitation.token.len(), 64);
+        assert!(
+            invitation
+                .token
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        );
+        let outstanding = core.sentinel_managed_enrollment_status(&asset_id).unwrap();
+        assert_eq!(outstanding.invitation_state, "outstanding");
+        assert_eq!(
+            outstanding.invitation_id.as_deref(),
+            Some(invitation.id.as_str())
+        );
+        assert!(outstanding.invitation_expires_at.is_some());
+        core.sentinel_managed_withdraw_invitation(&asset_id, &invitation.id)
+            .unwrap();
+        // Withdrawal is exact: the server treats an already withdrawn row as
+        // the same terminal outcome rather than a conflict.
+        core.sentinel_managed_withdraw_invitation(&asset_id, &invitation.id)
+            .unwrap();
+        let withdrawn = core.sentinel_managed_enrollment_status(&asset_id).unwrap();
+        assert_eq!(withdrawn.invitation_state, "withdrawn");
+        assert_eq!(withdrawn.invitation_id, None);
+        sentinel_live_invalid(
+            core.sentinel_managed_withdraw_invitation(
+                &asset_id,
+                "00000000-0000-4000-8000-000000000bad",
+            ),
+            "managed_state_changed",
+        );
+        // Leave one real outstanding invitation for the revocation phase: its
+        // withdrawal must be part of enrollment revocation's terminal
+        // authority reduction.
+        let second = core.sentinel_managed_invite(&asset_id).unwrap();
+        let waiting = core.sentinel_managed_enrollment_status(&asset_id).unwrap();
+        assert_eq!(waiting.invitation_state, "outstanding");
+        assert_eq!(waiting.invitation_id.as_deref(), Some(second.id.as_str()));
+        if let Ok(foreign) = std::env::var("SENTINEL_LIVE_FOREIGN_ASSET") {
+            sentinel_live_invalid(
+                core.sentinel_managed_enrollment_status(&foreign),
+                "not_found",
+            );
+            sentinel_live_invalid(core.sentinel_managed_invite(&foreign), "not_found");
+        }
+        println!("SENTINEL_LIVE_ORG={org}");
+        println!("SENTINEL_LIVE_ASSET={asset_id}");
+        println!("SENTINEL_LIVE_INVITATION_PASSED");
+    }
+
+    #[cfg(feature = "sentinel")]
+    #[test]
+    #[ignore = "needs Sentinel's disposable PostgreSQL/PostgREST harness"]
+    fn sentinel_live_managed_enrollment_revocation() {
+        let core = sentinel_live_core();
+        let asset_id = std::env::var("SENTINEL_LIVE_ASSET").expect("SENTINEL_LIVE_ASSET");
+        let enrollment_id =
+            std::env::var("SENTINEL_LIVE_ENROLLMENT").expect("SENTINEL_LIVE_ENROLLMENT");
+        let active = core.sentinel_managed_enrollment_status(&asset_id).unwrap();
+        assert_eq!(active.enrollment_state, "active");
+        assert_eq!(
+            active.enrollment_id.as_deref(),
+            Some(enrollment_id.as_str())
+        );
+        assert!(active.enrollment_expires_at.is_some());
+        core.sentinel_managed_revoke_enrollment(&asset_id, &enrollment_id)
+            .unwrap();
+        // Revocation is exact under retry: an already revoked enrollment is
+        // the same terminal authority reduction, while outstanding invitations
+        // are withdrawn with it.
+        core.sentinel_managed_revoke_enrollment(&asset_id, &enrollment_id)
+            .unwrap();
+        let revoked = core.sentinel_managed_enrollment_status(&asset_id).unwrap();
+        assert_eq!(revoked.enrollment_state, "revoked");
+        assert_eq!(revoked.enrollment_id, None);
+        assert_eq!(revoked.invitation_state, "withdrawn");
+        assert_eq!(revoked.invitation_id, None);
+        sentinel_live_invalid(
+            core.sentinel_managed_revoke_enrollment(
+                &asset_id,
+                "00000000-0000-4000-8000-000000000bad",
+            ),
+            "managed_state_changed",
+        );
+        println!("SENTINEL_LIVE_REVOCATION_PASSED");
+    }
+
     #[cfg(feature = "shelf")]
     fn library_accept_next_sign_in_code(
         core: &crate::shelf::LibraryCore,

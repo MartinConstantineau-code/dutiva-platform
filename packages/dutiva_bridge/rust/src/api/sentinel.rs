@@ -1,5 +1,6 @@
-//! Sentinel's product surface (ADR-0031): the estate, verification, findings,
-//! controls, review queue, team and Vigil, plus shared account/sync/assistant
+//! Sentinel's product surface (ADR-0031): the estate, verification,
+//! managed enrollment control, findings, controls, review queue, team and Vigil,
+//! plus shared account/sync/assistant
 //! services. It adapts the owned `dutiva_core::SentinelCore`; no rule lives here.
 
 use crate::api::core::{
@@ -62,6 +63,50 @@ pub(crate) fn sentinel_membership_out(
         scan_max_tier: x.scan_max_tier,
         deletion_requested_at: x.deletion_requested_at,
     }
+}
+
+/// Managed enrollment and invitation authority for one asset. Database
+/// authority state only: never device, network or execution proof.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelManagedEnrollmentStatus {
+    /// Whether this asset may enroll now.
+    pub enrollable: bool,
+    /// `none`, `active`, `expired` or `revoked`.
+    pub enrollment_state: String,
+    /// The active enrollment withdrawal identifier, when one may be withdrawn.
+    pub enrollment_id: Option<String>,
+    /// The active enrollment expiry (RFC 3339), when active.
+    pub enrollment_expires_at: Option<String>,
+    /// `none`, `outstanding`, `expired`, `withdrawn` or `consumed`.
+    pub invitation_state: String,
+    /// The outstanding invitation cancellation identifier, when one may be cancelled.
+    pub invitation_id: Option<String>,
+    /// The outstanding invitation expiry (RFC 3339), when outstanding.
+    pub invitation_expires_at: Option<String>,
+}
+
+#[cfg(feature = "sentinel")]
+pub(crate) fn sentinel_managed_status_out(
+    x: dutiva_core::sentinel::SentinelManagedEnrollmentStatus,
+) -> SentinelManagedEnrollmentStatus {
+    SentinelManagedEnrollmentStatus {
+        enrollable: x.enrollable,
+        enrollment_state: x.enrollment_state,
+        enrollment_id: x.enrollment_id,
+        enrollment_expires_at: x.enrollment_expires_at,
+        invitation_state: x.invitation_state,
+        invitation_id: x.invitation_id,
+        invitation_expires_at: x.invitation_expires_at,
+    }
+}
+
+/// A one-use managed-enrollment invitation returned once. Never persisted.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SentinelManagedInvitation {
+    /// The invitation's cancellation identifier.
+    pub id: String,
+    /// The one-use secret to give the enrolling device.
+    pub token: String,
 }
 
 /// An asset in the register (`sentinel_assets`).
@@ -1300,6 +1345,46 @@ impl SentinelCore {
     /// Deletes an asset and everything filed about it (offline, queued): an owner's or admin's.
     pub fn sentinel_delete_asset(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.sentinel_delete_asset(&id)?)
+    }
+    /// One asset's managed enrollment and invitation authority (online). Database authority state only, never device or execution proof.
+    pub fn sentinel_managed_enrollment_status(
+        &self,
+        asset_id: String,
+    ) -> Result<SentinelManagedEnrollmentStatus, Failure> {
+        Ok(sentinel_managed_status_out(
+            self.0.sentinel_managed_enrollment_status(&asset_id)?,
+        ))
+    }
+    /// Mints a one-use managed-enrollment invitation (online). Its secret is returned once and never persisted.
+    pub fn sentinel_managed_invite(
+        &self,
+        asset_id: String,
+    ) -> Result<SentinelManagedInvitation, Failure> {
+        let x = self.0.sentinel_managed_invite(&asset_id)?;
+        Ok(SentinelManagedInvitation {
+            id: x.id,
+            token: x.token,
+        })
+    }
+    /// Cancels an outstanding managed-enrollment invitation (online).
+    pub fn sentinel_managed_withdraw_invitation(
+        &self,
+        asset_id: String,
+        invitation_id: String,
+    ) -> Result<(), Failure> {
+        Ok(self
+            .0
+            .sentinel_managed_withdraw_invitation(&asset_id, &invitation_id)?)
+    }
+    /// Revokes an active managed enrollment (online). Authority reduction only; never uninstall, rollback or device evidence.
+    pub fn sentinel_managed_revoke_enrollment(
+        &self,
+        asset_id: String,
+        enrollment_id: String,
+    ) -> Result<(), Failure> {
+        Ok(self
+            .0
+            .sentinel_managed_revoke_enrollment(&asset_id, &enrollment_id)?)
     }
     /// An asset's verification challenges, newest first (offline).
     pub fn sentinel_verifications(

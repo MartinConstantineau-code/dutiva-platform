@@ -837,7 +837,7 @@ fn save_session(db: &Store, session: Option<&Session>) -> Result<()> {
     db.meta_set(SESSION_KEY, json.as_deref())
 }
 
-#[cfg(all(test, feature = "shelf"))]
+#[cfg(all(test, any(feature = "shelf", feature = "sentinel")))]
 pub(crate) fn save_test_session(db: &Store, session: &Session) -> Result<()> {
     save_session(db, Some(session))
 }

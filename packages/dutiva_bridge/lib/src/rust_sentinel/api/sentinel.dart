@@ -8,8 +8,8 @@ import 'core.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `sentinel_asset_in`, `sentinel_asset_out`, `sentinel_attestation_in`, `sentinel_attestation_out`, `sentinel_check_in`, `sentinel_check_out`, `sentinel_control_out`, `sentinel_door_out`, `sentinel_finding_out`, `sentinel_membership_out`, `sentinel_memory_in`, `sentinel_memory_out`, `sentinel_risk_accept_out`, `sentinel_suggestion_out`, `sentinel_watch_item_in`, `sentinel_watch_item_out`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These functions are ignored because they are not marked as `pub`: `sentinel_asset_in`, `sentinel_asset_out`, `sentinel_attestation_in`, `sentinel_attestation_out`, `sentinel_check_in`, `sentinel_check_out`, `sentinel_control_out`, `sentinel_door_out`, `sentinel_finding_out`, `sentinel_managed_status_out`, `sentinel_membership_out`, `sentinel_memory_in`, `sentinel_memory_out`, `sentinel_risk_accept_out`, `sentinel_suggestion_out`, `sentinel_watch_item_in`, `sentinel_watch_item_out`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// An asset's identifier in the canonical form the server keeps (ADR-0024).
 String sentinelCanonicalIdentifier({required String kind, required String input}) => RustLibSentinel
@@ -227,6 +227,26 @@ abstract class SentinelCore implements RustOpaqueInterface {
 
   /// Leaves the active organization (online); its estate leaves this device, with the member's own memories and conversations in it.
   Future<SentinelDoor> sentinelLeaveOrganization();
+
+  /// One asset's managed enrollment and invitation authority (online). Database authority state only, never device or execution proof.
+  Future<SentinelManagedEnrollmentStatus> sentinelManagedEnrollmentStatus({
+    required String assetId,
+  });
+
+  /// Mints a one-use managed-enrollment invitation (online). Its secret is returned once and never persisted.
+  Future<SentinelManagedInvitation> sentinelManagedInvite({required String assetId});
+
+  /// Revokes an active managed enrollment (online). Authority reduction only; never uninstall, rollback or device evidence.
+  Future<void> sentinelManagedRevokeEnrollment({
+    required String assetId,
+    required String enrollmentId,
+  });
+
+  /// Cancels an outstanding managed-enrollment invitation (online).
+  Future<void> sentinelManagedWithdrawInvitation({
+    required String assetId,
+    required String invitationId,
+  });
 
   /// The organizations this member belongs to, as last read (offline).
   Future<List<SentinelMembership>> sentinelMemberships();
@@ -1503,6 +1523,86 @@ class SentinelInvite {
           email == other.email &&
           role == other.role &&
           expiresAt == other.expiresAt;
+}
+
+/// Managed enrollment and invitation authority for one asset. Database
+/// authority state only: never device, network or execution proof.
+class SentinelManagedEnrollmentStatus {
+  /// Whether this asset may enroll now.
+  final bool enrollable;
+
+  /// `none`, `active`, `expired` or `revoked`.
+  final String enrollmentState;
+
+  /// The active enrollment withdrawal identifier, when one may be withdrawn.
+  final String? enrollmentId;
+
+  /// The active enrollment expiry (RFC 3339), when active.
+  final String? enrollmentExpiresAt;
+
+  /// `none`, `outstanding`, `expired`, `withdrawn` or `consumed`.
+  final String invitationState;
+
+  /// The outstanding invitation cancellation identifier, when one may be cancelled.
+  final String? invitationId;
+
+  /// The outstanding invitation expiry (RFC 3339), when outstanding.
+  final String? invitationExpiresAt;
+
+  const SentinelManagedEnrollmentStatus({
+    required this.enrollable,
+    required this.enrollmentState,
+    this.enrollmentId,
+    this.enrollmentExpiresAt,
+    required this.invitationState,
+    this.invitationId,
+    this.invitationExpiresAt,
+  });
+
+  @override
+  int get hashCode =>
+      enrollable.hashCode ^
+      enrollmentState.hashCode ^
+      enrollmentId.hashCode ^
+      enrollmentExpiresAt.hashCode ^
+      invitationState.hashCode ^
+      invitationId.hashCode ^
+      invitationExpiresAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelManagedEnrollmentStatus &&
+          runtimeType == other.runtimeType &&
+          enrollable == other.enrollable &&
+          enrollmentState == other.enrollmentState &&
+          enrollmentId == other.enrollmentId &&
+          enrollmentExpiresAt == other.enrollmentExpiresAt &&
+          invitationState == other.invitationState &&
+          invitationId == other.invitationId &&
+          invitationExpiresAt == other.invitationExpiresAt;
+}
+
+/// A one-use managed-enrollment invitation returned once. Never persisted.
+class SentinelManagedInvitation {
+  /// The invitation's cancellation identifier.
+  final String id;
+
+  /// The one-use secret to give the enrolling device.
+  final String token;
+
+  const SentinelManagedInvitation({required this.id, required this.token});
+
+  @override
+  int get hashCode => id.hashCode ^ token.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SentinelManagedInvitation &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          token == other.token;
 }
 
 /// One of the member's organizations, as last read.

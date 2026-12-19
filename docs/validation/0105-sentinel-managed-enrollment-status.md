@@ -3,6 +3,11 @@
 Date: 2026-12-19
 Status: disposable PostgreSQL validation; no production migration, deployment, device agent, execution or merge
 
+> Later correction: validation 0106 reproduced one boundary error in this
+> read model. A deletion-pending organization's live host still read
+> `enrollable: true`; migration 0061 corrected it. Read this document as the
+> migration-0060 evidence record, not the final status semantics.
+
 ## Evidence gap and reproduced failure
 
 ADR-0037 Gate E requires real enrollment and managed-control status surfaces

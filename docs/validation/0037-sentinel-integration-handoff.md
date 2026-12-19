@@ -1828,7 +1828,7 @@ invitation identifier needed for withdrawal or cancellation plus its exact
 expiry. Ordinary members, foreign callers, signed-out callers, the broad
 service role and the internal verifier/dispatcher/exporter principals receive
 no access. Missing assets are hidden rather than enumerable; direct
-foreign-asset isolation remains a product-integration test requirement.
+foreign-asset isolation is now product-integration evidence in validation 0106.
 
 The read model deliberately omits invitation secrets, token digests, public
 or private keys, command parameters and execution capability. It is database
@@ -1837,7 +1837,24 @@ agent installation, dispatch, rollback or execution. Asset, enrollment and
 invitation facts are read in one SQL statement inside explicitly stable
 wrapper/implementation functions, so they share one read-committed snapshot
 rather than being assembled from different committed instants. Expiry values
-remain RFC 3339 JSON text for client parsers.
+remain RFC 3339 JSON text for client parsers. Migration 0061 corrects
+`enrollable` so an organization pending deletion is not offered as enrollable,
+matching invitation issuance.
+
+## 2026-12-19 managed product-control integration
+
+Validation 0106 adds the first end-to-end product slice over that read model:
+Sentinel core methods, both binding surfaces, owner/admin asset-screen
+status/actions, bilingual copy and disposable live PostgreSQL/PostgREST proof.
+The real core mints, reads, cancels and reissues invitations and revokes an
+active enrollment with exact retry; a foreign tenant's asset is not
+enumerable. The one-time secret is never persisted and stays visible if the
+post-mint status reread fails. The active enrollment in that drill is still a
+direct disposable SQL fixture because the proof-bearing enrollment endpoint
+and device agent remain non-deployed. This slice does not prove device key
+generation, agent installation, network delivery, dispatch, rollback,
+execution, offboarding uninstall, production credentials/TLS/WAF or physical
+devices.
 
 ## Gate A — repositories and runners
 
@@ -1865,7 +1882,7 @@ A green fixture run does not permit native release.
 ## Gate B — backend transfer and validation
 
 The candidate transfer is complete in `backends/sentinel` as migrations
-0015–0060; no separate candidate SQL copy remains the source of truth. The
+0015–0061; no separate candidate SQL copy remains the source of truth. The
 complete-chain test is `backends/sentinel/supabase/tests/managed_protection_test.sql`,
 included by `sentinel_test.sql`, and `managed_race.sh` is run by the local
 `sentinel-sql` backend check. Keep validating on a fresh disposable database
@@ -1878,7 +1895,7 @@ enrollment withdrawal. Migration transaction rollback/failure behavior is
 covered by the static migration contract and `managed_migration_rollback.sh`.
 Role inheritance, security-definer ownership/search paths, privileges,
 foreign-key lock behavior and Supabase API exposure are reviewed and pinned by
-catalog assertions through migration 0060. Gate B's disposable backend-transfer
+catalog assertions through migration 0061. Gate B's disposable backend-transfer
 review is therefore complete; it is not production migration, deployment or
 execution approval. Existing enrollment rows must never be silently migrated
 across incompatible key or proof formats.
@@ -1982,13 +1999,17 @@ dependency order, not a blanket release.
 
 Add real enrollment and managed-control status surfaces to Sentinel with
 bilingual accessible strings, clear approval, revocation and recovery
-states; never show fixtures as customer data. Connect independent
-verification to existing finding rules without changing the read-only
-probe path or model verdict restrictions. Test tenant isolation, operator
-and client offboarding, export, absence/error handling and signed updates.
-Run normal product/backend CI, native platform tests and documented smoke
-checks; review evidence against ADR-0037. Merge reviewed code through the
-normal MRs only after relevant checks pass. Keep all execution feature
+states; never show fixtures as customer data. Validation 0106 completes the
+first managed enrollment/invitation status, cancellation and revocation
+slice, including disposable tenant-isolation evidence; it does not complete
+managed enrollment execution, plan approval surfaces, operator/client
+offboarding, export, signed updates or the physical/browser matrix. Connect
+independent verification to existing finding rules without changing the
+read-only probe path or model verdict restrictions. Test tenant isolation,
+operator and client offboarding, export, absence/error handling and signed
+updates. Run normal product/backend CI, native platform tests and documented
+smoke checks; review evidence against ADR-0037. Merge reviewed code through
+the normal MRs only after relevant checks pass. Keep all execution feature
 flags off until the corresponding capability's release evidence exists.
 No actual client changes are authorized by an architecture decision or
 this handoff alone.
