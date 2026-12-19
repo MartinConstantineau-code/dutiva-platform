@@ -742,7 +742,14 @@ After the guide, a Wellness sync sends and pulls, in order
   applying the write a second time. When sharing changed (or a shared page
   was edited) the push then calls `portal-embed` to index or revoke it. A
   delete revokes before admission. Pull: every page. Rows written before
-  `local_day` existed keep it null rather than inventing a date.
+  `local_day` existed keep it null rather than inventing a date. Journal
+  and record tombstones are checked before and after an insert/update:
+  PostgreSQL can perform the pre-insert check before waiting behind a
+  concurrent delete, so the after-write check rolls a would-be resurrected
+  row back inside its own transaction. The server-ordered RPCs also
+  serialize independent operations for the same member row before writing,
+  covering the case where a delete reaches the server before that row is
+  present there at all.
 - **Record items:** `portal_record_sync_write` admits the kind, name, note
   (stored as `detail.note`), optional date and Mira switch with a durable
   operation UUID. The server assigns `updated_at` and `sync_revision`; a

@@ -22,6 +22,12 @@ case "$mode" in
     require deno
     clean python3 backends/library/supabase/tests/library_live_postgrest.py
     ;;
+  wellness-postgrest)
+    require python3
+    require docker
+    require psql
+    clean python3 backends/wellness/supabase/tests/member_row_sync_postgrest.py
+    ;;
   library-supabase)
     require python3
     require docker
@@ -172,7 +178,7 @@ case "$mode" in
     fi
     ;;
   *)
-    echo "Usage: bash tool/backend_checks_local.sh {integrity|library-live|library-supabase|hr-legacy-boundary|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|library-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|hr-vitest|hr-scanner|hr-deno|invest-deno|wellness-deno|ops-deno|press-deno|sentinel-deno|library-deno}" >&2
+    echo "Usage: bash tool/backend_checks_local.sh {integrity|library-live|wellness-postgrest|library-supabase|hr-legacy-boundary|hr-node|invest-sql|wellness-sql|ops-sql|press-sql|sentinel-sql|library-sql|hr-proposal-sql|hr-full-sql|hr-candidate-sql|hr-vitest|hr-scanner|hr-deno|invest-deno|wellness-deno|ops-deno|press-deno|sentinel-deno|library-deno}" >&2
     exit 2
     ;;
 esac

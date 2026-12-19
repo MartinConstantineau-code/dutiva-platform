@@ -50,6 +50,12 @@ is installed. Older local PostgreSQL cannot replay the current migration
 syntax, so `tool/backend_checks_local.sh` instead starts a loopback-only
 `postgres:18` Docker container and removes it at exit. Both paths use a fresh
 synthetic database; neither touches a real project.
+`tool/backend_checks_local.sh wellness-postgrest` additionally replays
+Wellness's migration chain in disposable PostgreSQL behind real PostgREST,
+then races authenticated journal/record operations over HTTP to prove the
+member-row exact-retry and delete/tombstone barriers at the transport a
+client uses. It is still loopback-only synthetic evidence, not a Supabase
+project or deployment proof.
 The contract also rejects statements that cannot run inside the runner's
 transaction, such as concurrent indexes, `VACUUM` and database-level role or
 system operations. These static deployment-auth and migration contracts run in
