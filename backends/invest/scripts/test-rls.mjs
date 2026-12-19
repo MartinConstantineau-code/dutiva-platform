@@ -152,6 +152,11 @@ try {
   psql(join(testsDir, "realized_export_test.sql"));
   process.stdout.write("realized export regression passed\n");
 
+  // 6a. The same RPC refuses the 100,001st matching fill inside the database
+  // while exactly 100,000 rows still export.
+  psql(join(testsDir, "realized_export_cap_test.sql"));
+  process.stdout.write("realized export cap regression passed\n");
+
   // 7. Server-ordered row replication: replay, atomic tombstones, caller-clock
   // rejection, malformed-write atomicity, tenant isolation and access gates.
   psql(join(testsDir, "row_sync_server_order_test.sql"));

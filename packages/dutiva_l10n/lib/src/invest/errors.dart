@@ -136,6 +136,22 @@ const investErrors = <String, Msg>{
     'Enter a fill price — there’s no current price to use.',
     'Entrez un prix d’exécution — aucun cours actuel n’est disponible.',
   ),
+  'invalid_quantity': Msg(
+    'Enter a valid quantity above zero.',
+    'Entrez une quantité valide supérieure à zéro.', // [FR self-authored]
+  ),
+  'invalid_price': Msg(
+    'Enter a valid price above zero.',
+    'Entrez un prix valide supérieur à zéro.', // [FR self-authored]
+  ),
+  'limit_price_required': Msg(
+    'Enter a price limit for this order.',
+    'Entrez une limite de prix pour cet ordre.', // [FR self-authored]
+  ),
+  'realized_export_too_large': Msg(
+    'This year has too many rows to export in one file.',
+    'Cette année contient trop de lignes pour être exportées dans un seul fichier.', // [FR self-authored]
+  ),
   'bad_filled_at': Msg('The fill date isn’t valid.', 'La date d’exécution n’est pas valide.'),
   'no_mark': Msg(
     'No price mark for this symbol yet.',

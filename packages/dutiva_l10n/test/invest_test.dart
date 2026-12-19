@@ -146,6 +146,15 @@ void main() {
     expect(investErrorMessage('over_email_send_rate_limit'), investErrors['rate_limited']);
     expect(investErrorMessage('PGRST301'), investErrors['unauthorized']);
     expect(investErrorMessage('incomplete_thesis'), investErrors['incomplete']);
+    expect(investErrorMessage('invalid_quantity'), investErrors['invalid_quantity']);
+    expect(investErrorMessage('invalid_price'), investErrors['invalid_price']);
+    expect(investErrorMessage('limit_price_required'), investErrors['limit_price_required']);
+    expect(
+      investErrorMessage('realized_export_too_large'),
+      investErrors['realized_export_too_large'],
+    );
+    expect(investErrors['invalid_quantity']!.fr, isNot(investErrors['invalid_quantity']!.en));
+    expect(investErrors['realized_export_too_large']!.fr, isNotEmpty);
     expect(investErrorMessage('a server said something odd'), investGenericError);
     expect(investErrorMessage(null), investGenericError);
   });

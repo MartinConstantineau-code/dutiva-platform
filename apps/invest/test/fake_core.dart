@@ -1708,7 +1708,7 @@ class FakeCore implements CorePort {
 
   @override
   Future<String> realizedCsv(String now) async =>
-      'order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at';
+      'order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at\r\n';
 
   @override
   int reasonWords(String text) => text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;

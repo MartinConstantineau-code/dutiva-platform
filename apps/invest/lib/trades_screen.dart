@@ -1887,7 +1887,7 @@ class _Gains extends StatelessWidget {
     try {
       final csv = await book.realizedCsv();
       if (!context.mounted) return;
-      if (!csv.contains('\n')) {
+      if (!csv.trim().contains('\n')) {
         _say(context, context.t(InvestTrades.gainsNone));
         return;
       }

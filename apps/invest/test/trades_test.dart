@@ -210,6 +210,16 @@ void main() {
     expect(find.byKey(const ValueKey('rejected-row-writes')), findsNothing);
   });
 
+  testWidgets('a year with no realized sales says so instead of sharing a header-only file', (
+    tester,
+  ) async {
+    final core = FakeCore();
+    await pumpApp(tester, core: core, language: 'fr');
+    await openTradesTab(tester, french: true);
+    await tapKey(tester, 'gains-share');
+    expect(find.text(InvestTrades.gainsNone.fr), findsOneWidget);
+  });
+
   test('every trades string has French', () {
     for (final m in [
       InvestTrades.title,

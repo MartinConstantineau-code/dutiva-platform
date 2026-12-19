@@ -1001,6 +1001,9 @@ intent explicit. No malformed grouping is silently rewritten.
 Annual realized-gains exports require a server read of the requested year's
 sales, bounded by the member's IANA calendar year rather than a fixed current
 offset. The RPC returns one JSON array assembled in one SQL snapshot, so a
-PostgREST `max-rows` page cannot silently truncate a year; offline,
-unavailable-zone or incomplete reads fail rather than sharing the local cache.
-The seeded preview remains local-only. CSV fields are escaped.
+PostgREST `max-rows` page cannot silently truncate a year. The server enforces
+the 100,000-fill export ceiling before materializing the JSON answer, refusing
+`realized_export_too_large`; offline, unavailable-zone or incomplete reads fail
+rather than sharing the local cache or a partial CSV. A header-only year says
+there is nothing to export instead of opening the share sheet. The seeded
+preview remains local-only. CSV fields are escaped.

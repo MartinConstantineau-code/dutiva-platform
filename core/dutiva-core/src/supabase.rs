@@ -3748,6 +3748,25 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "trades")]
+    #[test]
+    fn realized_export_server_cap_is_a_stable_refusal() {
+        let (url, _rx) = serve_once(
+            400,
+            &json!({ "code": "P0001", "message": "realized_export_too_large" }),
+        );
+        let remote = Supabase::new(&url, "anon");
+        assert!(matches!(
+            crate::remote::Remote::fetch_realized_fills(
+                &remote,
+                "token",
+                "2026-01-01T00:00:00Z",
+                "2027-01-01T00:00:00Z",
+            ),
+            Err(CoreError::Rejected(ref code)) if code == "realized_export_too_large"
+        ));
+    }
+
     #[cfg(feature = "memory")]
     #[test]
     fn versioned_create_uses_the_rpc_and_sends_exact_versions_and_intent() {
