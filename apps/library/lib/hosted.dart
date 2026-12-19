@@ -353,6 +353,15 @@ class _HostedScreenState extends State<HostedScreen> {
               onPressed: _busy ? null : _signOut,
               child: Text(context.t(LibraryCommon.hostedSignOut)),
             ),
+            const SizedBox(height: Space.sm),
+            TextButton(
+              key: const ValueKey('hosted-erase-account'),
+              onPressed: _busy ? null : _erase,
+              child: Text(
+                context.t(LibraryCommon.hostedErase),
+                style: TextStyle(color: DutivaTokens.of(context).neg),
+              ),
+            ),
           ] else if (!_sent) ...[
             TextField(
               key: const ValueKey('hosted-email'),

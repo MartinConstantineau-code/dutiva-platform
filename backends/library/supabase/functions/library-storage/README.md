@@ -118,7 +118,7 @@ device so an ordinary first admission does not cost one mutation-shaped cleanup 
 
 Body: `operationId`.
 
-The first call requires a verified member JWT and an active registered device. The database moves
+The first call requires only a verified member JWT: this is the leave path and must remain available when the device is missing, revoked, incompatible or unable to open the library key. The database moves
 the union of ledgered and upload-expected ciphertext objects into the durable deletion outbox and
 removes the member's product rows in one transaction. The function verifies every claimed row as
 that member/chunk's canonical or rewrite object key before mutation, confirms due signed object

@@ -183,8 +183,11 @@ It starts empty; no app ships a demo in any build.
   revocation/replacement actions and the founder-decided hosted recovery-envelope
   flow remain open.
 
-  The active screen also has Delete account and library, after the device list
-  and behind a bilingual destructive confirmation. The confirmation counts the
+  The active screen (after the device list) and the signed-in device-setup
+  pending screen both have Delete account and library behind a bilingual
+  destructive confirmation. Pending activation does not strand the leave path:
+  the server needs only the verified member session because erasure deletes
+  every device row and never needs to open library ciphertext. The confirmation counts the
   same local places and says that copies already in the person's own storage,
   on another device, exported, or opened outside Library are not deleted there.
   Confirming calls the core's exact

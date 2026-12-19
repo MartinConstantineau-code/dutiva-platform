@@ -493,13 +493,8 @@ pub trait Remote: Send + Sync {
     /// See the trait's error contract. `Server("erasure_incomplete")` is a
     /// post-commit cleanup failure, not uncertainty about whether erasure began.
     #[cfg(feature = "shelf")]
-    fn library_erase_account(
-        &self,
-        access_token: &str,
-        device_id: &str,
-        operation_id: &str,
-    ) -> Result<bool> {
-        let _ = (access_token, device_id, operation_id);
+    fn library_erase_account(&self, access_token: &str, operation_id: &str) -> Result<bool> {
+        let _ = (access_token, operation_id);
         Err(crate::CoreError::Offline)
     }
 

@@ -853,20 +853,12 @@ export async function handle(req: Request, deps: StorageDeps): Promise<Response>
   }
   const caller = await authenticate(req, deps)
   if (caller instanceof Response) return caller
-  if (!isUuid(body.deviceId)) return invalid()
-  // Erasure removes device rows atomically before object cleanup. An exact
-  // retry of that already-admitted operation must still be able to finish the
-  // cleanup; it cannot widen the operation because the receipt is checked again
-  // inside eraseAccount.
-  let skipDeviceForErasureRetry = false
-  if (body.action === 'erase_account') {
-    try {
-      skipDeviceForErasureRetry = await deps.backend.erasureOperation(caller.userId) !== null
-    } catch (err) {
-      return rpcFailure(err)
-    }
-  }
-  if (!skipDeviceForErasureRetry) {
+  // Account erasure is the leave path and needs only the verified member
+  // session: requiring a still-active device would strand exactly the person
+  // whose device is missing, revoked, incompatible or unable to open the
+  // library key. Every storage object action still requires one.
+  if (body.action !== 'erase_account') {
+    if (!isUuid(body.deviceId)) return invalid()
     try {
       if (
         !await deps.backend.deviceActive(caller.userId, (body.deviceId as string).toLowerCase())

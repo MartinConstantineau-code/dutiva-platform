@@ -123,9 +123,11 @@ project, B2 bucket, deployment, production migration or merge. Physical B2
 hidden-version/lifecycle behavior and physical-device keystore behavior remain
 unproven.
 
-The current flow still requires an active registered device. A signed-in but
-unregistered, incompatible or key-lost vault cannot yet self-serve erasure;
-that remains the next Library remediation item. Copies already in the person's
+At the commit this record validated, the flow still required an active
+registered device; that boundary was a defect corrected after this record. A
+signed-in unregistered, incompatible or key-lost vault now keeps the same
+self-serve erasure path, with only the verified member session required.
+Copies already in the person's
 own storage, on other devices, exported or opened outside Library are not
 deleted and are disclosed in the confirmation.
 

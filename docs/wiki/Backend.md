@@ -72,7 +72,10 @@ ciphertext-only account metadata, and requires an active registered `deviceId`
 for those member actions. `library-storage` requires the
 same device identity before opening resumable chunk manifests, signing
 per-chunk PUT/GET/DELETE object operations, exporting bounded chunk-object
-pages, verifying landed sizes or committing deletion. Neither endpoint receives
+pages, verifying landed sizes or committing deletion. Account erasure is the
+one exception: with a verified member session it needs no device identity,
+because the leave path must remain available when that device is missing,
+revoked, incompatible or unable to open the library key. Neither endpoint receives
 plaintext titles, file names, notes, search text, thumbnails, unwrapped
 library keys, recovery codes or pairing keys. Registration is
 inventory/enforcement, not the ADR-0028 invitation/check-code key transfer.

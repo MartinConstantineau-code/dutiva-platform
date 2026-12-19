@@ -142,6 +142,14 @@ function request(body: unknown, token = 'member-token'): Request {
   })
 }
 
+function requestWithoutDevice(body: unknown, token = 'member-token'): Request {
+  return new Request('https://fn.example/library-storage', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
 async function errorOf(res: Response): Promise<string> {
   return (await res.json()).error
 }
@@ -558,6 +566,31 @@ Deno.test('export_chunks fails closed for malformed input or ledger rows', async
   const res = await handle(request({ action: 'export_chunks' }), deps)
   assertEquals(res.status, 503)
   assertEquals(await errorOf(res), 'storage_read_failed')
+})
+
+Deno.test('erase_account first call needs only a verified member session', async () => {
+  const { deps, backend } = harness()
+  backend.devices.clear()
+  backend.rpcAnswers['shelf_begin_account_erasure'] = {
+    stage: 'objects_pending',
+    chunkCount: 0,
+    sealedBytes: 0,
+  }
+  backend.rpcQueues['shelf_claim_object_deletions'] = [[]]
+  backend.rpcAnswers['shelf_finish_account_erasure'] = {
+    stage: 'finished',
+    chunkCount: 0,
+    sealedBytes: 0,
+  }
+
+  const res = await handle(
+    requestWithoutDevice({ action: 'erase_account', operationId: OP }),
+    deps,
+  )
+
+  assertEquals(res.status, 200)
+  assertEquals((await res.json()).erased, true)
+  assertEquals(backend.rpcs.some((r) => r.name === 'shelf_begin_account_erasure'), true)
 })
 
 Deno.test('erase_account removes every claimed object and finishes exactly', async () => {

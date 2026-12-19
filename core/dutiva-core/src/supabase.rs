@@ -1074,18 +1074,12 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "shelf")]
-    fn library_erase_account(
-        &self,
-        access_token: &str,
-        device_id: &str,
-        operation_id: &str,
-    ) -> Result<bool> {
+    fn library_erase_account(&self, access_token: &str, operation_id: &str) -> Result<bool> {
         let (status, answer) = self.post(
             "/functions/v1/library-storage",
             Some(access_token),
             &json!({
                 "action": "erase_account",
-                "deviceId": device_id,
                 "operationId": operation_id,
             }),
         )?;

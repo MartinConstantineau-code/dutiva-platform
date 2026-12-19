@@ -1338,9 +1338,9 @@ impl LibraryCore {
     /// deleted by this call.
     ///
     /// # Errors
-    /// `SignedOut` when sign-in is needed, `InvalidShelf` when this device is
-    /// not registered, `Offline` for an uncertain network effect, `Rejected`
-    /// for the server's stable refusal or post-commit incomplete cleanup, or
+    /// `SignedOut` when sign-in is needed, `InvalidShelf` when the vault is not
+    /// Library's or erasure is busy, `Offline` for an uncertain network effect,
+    /// `Rejected` for the server's stable refusal or post-commit incomplete cleanup, or
     /// a store/server failure.
     pub fn library_erase_account(&self) -> Result<()> {
         self.borrow().library_erase_account()
@@ -2298,10 +2298,6 @@ impl LibraryCoreRef<'_> {
     /// caller receives the platform's stable `delete_incomplete` state.
     pub(crate) fn library_erase_account(&self) -> Result<()> {
         self.shelf_product()?;
-        let registration = self
-            .library_device_registration()?
-            .filter(|registration| registration.registered)
-            .ok_or_else(|| invalid("device_not_registered"))?;
         let operation = self.core.erasure_operation_id()?;
         // Hold the hosted sequences for the whole server operation and local
         // wipe. Otherwise a background metadata/object/device completion could
@@ -2332,11 +2328,9 @@ impl LibraryCoreRef<'_> {
         if !imports.is_empty() || !streams.is_empty() {
             return Err(invalid("busy"));
         }
-        let erased = self.core.erasure_call(|token| {
-            self.core
-                .remote
-                .library_erase_account(token, &registration.id, &operation)
-        });
+        let erased = self
+            .core
+            .erasure_call(|token| self.core.remote.library_erase_account(token, &operation));
         let mut wipe = |core: &Self| -> Result<()> {
             core.core.sign_out()?;
             transfer.take();
@@ -4761,7 +4755,7 @@ mod tests {
         offline_after_complete: usize,
         offline_after_commit: usize,
         expired_manifests: HashSet<String>,
-        erasure_calls: Vec<(String, String, String)>,
+        erasure_calls: Vec<(String, String)>,
         erasure_operations: HashSet<String>,
         erasure_finished: bool,
         erasure_incomplete_failures: usize,
@@ -4941,18 +4935,11 @@ mod tests {
             Ok(lock(&self.device_rows).clone())
         }
 
-        fn library_erase_account(
-            &self,
-            access_token: &str,
-            device_id: &str,
-            operation_id: &str,
-        ) -> Result<bool> {
+        fn library_erase_account(&self, access_token: &str, operation_id: &str) -> Result<bool> {
             let mut server = lock(&self.hosted);
-            server.erasure_calls.push((
-                access_token.to_owned(),
-                device_id.to_owned(),
-                operation_id.to_owned(),
-            ));
+            server
+                .erasure_calls
+                .push((access_token.to_owned(), operation_id.to_owned()));
             if access_token.is_empty() && !server.erasure_operations.contains(operation_id) {
                 return Err(CoreError::SignedOut);
             }
@@ -5641,6 +5628,29 @@ mod tests {
     }
 
     #[test]
+    fn hosted_signed_in_unregistered_erasure_wipes_the_device_vault() {
+        let hosted = std::sync::Arc::new(Mutex::new(HostedServer::default()));
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(AuthFake {
+                hosted: hosted.clone(),
+                ..AuthFake::default()
+            }),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let (_item, _files) = keep(&core, "erase.txt", b"erase me");
+        lock(&hosted).erasure_finished = true;
+
+        core.library_erase_account().unwrap();
+
+        assert_eq!(hosted_shelf_row_count(&core), 0);
+        assert_eq!(core.signed_in_email().unwrap(), None);
+        assert_eq!(lock(&hosted).erasure_calls.len(), 1);
+    }
+
+    #[test]
     fn hosted_finished_erasure_wipes_the_device_vault() {
         let (core, hosted) = hosted_sync_core();
         let (item, _files) = keep(&core, "erase.txt", b"erase me");
@@ -5661,7 +5671,6 @@ mod tests {
         assert_eq!(calls.len(), 1);
         assert_eq!(calls[0].0, "access");
         Uuid::parse_str(&calls[0].1).unwrap();
-        Uuid::parse_str(&calls[0].2).unwrap();
     }
 
     #[cfg(feature = "shelf_own")]
@@ -5801,7 +5810,7 @@ mod tests {
         assert_eq!(hosted_shelf_row_count(&core), 0);
         let calls = &lock(&hosted).erasure_calls;
         assert_eq!(calls.len(), 2);
-        assert_eq!(calls[0].2, calls[1].2);
+        assert_eq!(calls[0].1, calls[1].1);
     }
 
     #[test]
@@ -5829,7 +5838,7 @@ mod tests {
         assert_eq!(calls.len(), 2);
         assert_eq!(calls[0].0, "access");
         assert_eq!(calls[1].0, "");
-        assert_eq!(calls[0].2, calls[1].2);
+        assert_eq!(calls[0].1, calls[1].1);
         assert_eq!(hosted_shelf_row_count(&core), 0);
     }
 

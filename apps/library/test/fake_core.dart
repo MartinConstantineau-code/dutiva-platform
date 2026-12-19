@@ -299,9 +299,7 @@ class FakeCore implements CorePort {
       eraseFailures--;
       throw const Failure(kind: FailureKind.offline, code: '');
     }
-    if (email == null || !deviceRegistered) {
-      throw const Failure(kind: FailureKind.invalidShelf, code: 'device_not_registered');
-    }
+    if (email == null) throw const Failure(kind: FailureKind.signedOut, code: '');
     _items.clear();
     _collections.clear();
     _members.clear();

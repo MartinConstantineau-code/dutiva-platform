@@ -846,6 +846,23 @@ void main() {
     expect(find.byKey(const ValueKey('hosted-email')), findsOneWidget);
   });
 
+  testWidgets('a signed-in unregistered hosted device can erase the account', (tester) async {
+    final p = await pumpApp(tester, hosted: true, files: [('erase.txt', text('erase me'))]);
+    p.core.registrationRefusal = 'incompatible_devices';
+    await activateHostedThroughUi(tester);
+    expect(find.byKey(const ValueKey('hosted-pending')), findsOneWidget);
+
+    await tap(tester, 'hosted-erase-account');
+    await tester.tap(find.byKey(const ValueKey('confirm-yes')));
+    await tester.pumpAndSettle();
+
+    expect(p.core.eraseCalls, 1);
+    expect(p.files.files, isEmpty);
+    expect(p.workspace.hostedEmail, isNull);
+    expect(find.byKey(const ValueKey('hosted-email')), findsOneWidget);
+    expect(find.text(LibraryCommon.hostedEraseDone.en), findsOneWidget);
+  });
+
   testWidgets('hosted sign-in explains a bad email and a bad code', (tester) async {
     final p = await pumpApp(tester, hosted: true);
     await tester.tap(find.text(LibraryCommon.settings.en).last);
