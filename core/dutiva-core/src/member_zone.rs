@@ -15,6 +15,12 @@ pub(crate) fn system_zone() -> Option<TimeZone> {
     TimeZone::try_system().ok()
 }
 
+/// The device zone's IANA name, when the platform exposes one.
+#[cfg(feature = "mira")]
+pub(crate) fn system_zone_name() -> Option<String> {
+    system_zone()?.iana_name().map(str::to_owned)
+}
+
 /// Today's member-local calendar date in the device's zone.
 #[cfg(feature = "journal")]
 pub(crate) fn local_day_now() -> Option<String> {

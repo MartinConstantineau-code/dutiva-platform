@@ -40,6 +40,13 @@ const RETRYABLE: &[&str] = &["ledger_write_failed", "rate_limited"];
 /// (Sync, A project behind the client).
 pub(crate) const SCHEMA_ABSENT: &[&str] = &["PGRST202", "PGRST204", "PGRST205", "42703", "42P01"];
 
+/// The device calendar zone Mira's server context should interpret dates
+/// against. Fixed-offset platforms do not invent an IANA rule.
+#[cfg(feature = "mira")]
+fn mira_time_zone() -> Option<String> {
+    crate::member_zone::system_zone_name()
+}
+
 /// A member write's 4xx code, as the core reads it: a retryable code or a
 /// schema the project lacks waits in the queue; anything else is the
 /// server's refusal.
@@ -2531,11 +2538,15 @@ impl Remote for Supabase {
 
     #[cfg(feature = "journal")]
     fn write_letter(&self, access_token: &str, lang: &str) -> Result<String> {
+        let mut payload = json!({ "kind": "letter", "lang": lang });
+        if let Some(zone) = mira_time_zone() {
+            payload["timeZone"] = json!(zone);
+        }
         let (status, body) = self.write(
             false,
             "/functions/v1/mira-chat",
             access_token,
-            &json!({ "kind": "letter", "lang": lang }),
+            &payload,
             None,
         )?;
         match status {
@@ -3103,11 +3114,15 @@ impl Remote for Supabase {
 
     #[cfg(feature = "mira")]
     fn mira_greeting(&self, access_token: &str, lang: &str) -> Result<String> {
+        let mut payload = json!({ "kind": "greeting", "lang": lang });
+        if let Some(zone) = mira_time_zone() {
+            payload["timeZone"] = json!(zone);
+        }
         let (status, body) = self.write(
             false,
             "/functions/v1/mira-chat",
             access_token,
-            &json!({ "kind": "greeting", "lang": lang }),
+            &payload,
             None,
         )?;
         match status {
@@ -3133,18 +3148,22 @@ impl Remote for Supabase {
         note: &str,
         lang: &str,
     ) -> Result<String> {
+        let mut payload = json!({
+            "kind": "checkin_reflection",
+            "lang": lang,
+            "mood": mood,
+            "energy": energy,
+            "sensoryLoad": sensory_load,
+            "note": note,
+        });
+        if let Some(zone) = mira_time_zone() {
+            payload["timeZone"] = json!(zone);
+        }
         let (status, body) = self.write(
             false,
             "/functions/v1/mira-chat",
             access_token,
-            &json!({
-                "kind": "checkin_reflection",
-                "lang": lang,
-                "mood": mood,
-                "energy": energy,
-                "sensoryLoad": sensory_load,
-                "note": note,
-            }),
+            &payload,
             None,
         )?;
         match status {
@@ -3230,6 +3249,9 @@ impl Remote for Supabase {
             "threadId": thread_id,
             "message": message,
         });
+        if let Some(zone) = mira_time_zone() {
+            body["timeZone"] = json!(zone);
+        }
         if !images.is_empty() {
             body["images"] = json!(images);
         }
@@ -3489,7 +3511,9 @@ mod tests {
         feature = "sentinel_workspace",
         feature = "trades",
         feature = "voice",
-        feature = "shelf"
+        feature = "shelf",
+        feature = "journal",
+        feature = "mira"
     ))]
     fn serve_raw_once(
         status: u16,
@@ -3544,7 +3568,9 @@ mod tests {
         feature = "sentinel_workspace",
         feature = "trades",
         feature = "voice",
-        feature = "shelf"
+        feature = "shelf",
+        feature = "journal",
+        feature = "mira"
     ))]
     fn serve_once(
         status: u16,
@@ -3706,6 +3732,88 @@ mod tests {
             request.starts_with("POST /functions/v1/portal-voice?action=status HTTP/1.1"),
             "{request}"
         );
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn letter_requests_carry_the_device_iana_zone() {
+        let (url, rx) = serve_once(200, &json!({ "text": "A letter." }));
+        let remote = Supabase::wellness(&url, "anon");
+        assert_eq!(
+            crate::remote::Remote::write_letter(&remote, "token", "en").unwrap(),
+            "A letter."
+        );
+        let (request, body) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert!(
+            request.starts_with("POST /functions/v1/mira-chat HTTP/1.1"),
+            "{request}"
+        );
+        assert_eq!(body["kind"], "letter");
+        let zone = mira_time_zone().expect("test host must expose an IANA zone");
+        assert_eq!(body["timeZone"], zone);
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn greeting_and_reflection_requests_carry_the_device_iana_zone() {
+        let zone = mira_time_zone().expect("test host must expose an IANA zone");
+
+        let (url, rx) = serve_once(200, &json!({ "text": "Hello." }));
+        let remote = Supabase::wellness(&url, "anon");
+        assert_eq!(
+            crate::remote::Remote::mira_greeting(&remote, "token", "en").unwrap(),
+            "Hello."
+        );
+        let (_, body) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert_eq!(body["kind"], "greeting");
+        assert_eq!(body["timeZone"], zone);
+
+        let (url, rx) = serve_once(200, &json!({ "text": "Noted." }));
+        let remote = Supabase::wellness(&url, "anon");
+        assert_eq!(
+            crate::remote::Remote::mira_checkin_reflection(
+                &remote,
+                "token",
+                Some(4),
+                None,
+                None,
+                "A note",
+                "en",
+            )
+            .unwrap(),
+            "Noted."
+        );
+        let (_, body) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert_eq!(body["kind"], "checkin_reflection");
+        assert_eq!(body["timeZone"], zone);
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn chat_requests_carry_the_device_iana_zone() {
+        let (url, rx) = serve_raw_once(
+            200,
+            "data: {\"type\":\"done\",\"messageId\":\"m1\"}\n\n".to_owned(),
+            "text/event-stream",
+        );
+        let remote = Supabase::wellness(&url, "anon");
+        let mut report = crate::mira::SendReport::default();
+        let end = crate::remote::Remote::mira_send(
+            &remote,
+            "token",
+            "thread-1",
+            "hello",
+            &[],
+            "en",
+            &mut report,
+            &mut |_| true,
+        )
+        .unwrap();
+        assert_eq!(end, crate::mira::SendEnd::Done);
+        let (_, body) = rx.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
+        assert_eq!(body["kind"], "chat");
+        let zone = mira_time_zone().expect("test host must expose an IANA zone");
+        assert_eq!(body["timeZone"], zone);
     }
 
     #[cfg(feature = "trades")]

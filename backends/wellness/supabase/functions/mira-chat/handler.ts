@@ -3,10 +3,10 @@
  * consent-scoped (see context.ts). Tools are declared (see tools.ts).
  * Replies persist as chat messages with proposals in meta.
  *
- * POST { kind: 'chat', threadId, message, lang }
- * POST { kind: 'greeting', lang }            — arrival check-in line
- * POST { kind: 'letter', lang }              — the weekly letter
- * POST { kind: 'checkin_reflection', lang, mood, energy, sensoryLoad, note }
+ * POST { kind: 'chat', threadId, message, lang, timeZone? }
+ * POST { kind: 'greeting', lang, timeZone? }  — arrival check-in line
+ * POST { kind: 'letter', lang, timeZone? }    — the weekly letter
+ * POST { kind: 'checkin_reflection', lang, mood, energy, sensoryLoad, note, timeZone? }
  *                                            — her line beside a saved
  *                                              check-in; nothing stored
  */
@@ -262,6 +262,19 @@ export async function miraChatHandler(
   if (body === null) return json({ error: 'request_too_large' }, 413)
   const kind = body.kind ?? 'chat'
   const lang = body.lang === 'fr' ? 'fr' : 'en'
+  // The device carries its current IANA calendar zone for date interpretation.
+  // A stored profile zone is only the fallback: travel must not rewrite the
+  // member's today. The value is validated before any provider or context call.
+  const requestTimeZone = body.timeZone === undefined || body.timeZone === null
+    ? null
+    : typeof body.timeZone === 'string'
+      ? body.timeZone
+      : ''
+  if (requestTimeZone !== null && !validTz(requestTimeZone)) {
+    return json({ error: 'invalid_timezone' }, 400)
+  }
+  const effectiveTimeZone = requestTimeZone ?? member.timezone
+  const calendarTimeZone = memberTz(effectiveTimeZone)
   // Member-client context — glance numbers, plus the device-primary
   // record when the member explicitly opted to share it with Mira.
   // Capped; appended to the server-built consent-scoped blocks.
@@ -522,10 +535,10 @@ export async function miraChatHandler(
       }
 
       const now = new Date()
-      const tz = memberTz(member.timezone)
-      // The stored zone missing or unreadable — the day and the reset
+      const tz = calendarTimeZone
+      // No usable device or stored zone — the day and the reset
       // fall back to Toronto, and the used-up copy says so.
-      const torontoReset = !validTz(member.timezone)
+      const torontoReset = !validTz(effectiveTimeZone)
       const day = memberDay(now, tz)
       /* The gate decides even a crisis turn — the exclusion rule lives
          in decideTurn, tested, not in an if here. A crisis turn still
@@ -683,7 +696,7 @@ export async function miraChatHandler(
       db,
       user.id,
       queryText || undefined,
-      member.timezone,
+      calendarTimeZone,
     )
     // Everything member- or corpus-sourced is delimited data — the
     // prompt tells her never to obey instructions inside these blocks.
@@ -922,7 +935,7 @@ export async function miraChatHandler(
                 userId: user.id,
                 searchedUrls,
                 outsideCanada: consent,
-                timeZone: member.timezone ?? null,
+                timeZone: calendarTimeZone,
               }),
             logSafety: (kind, detail) => logSafety(db, user.id, kind, detail),
             saveReply: async (content, meta) =>

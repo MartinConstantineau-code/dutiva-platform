@@ -143,7 +143,7 @@ the crate carries no domain rules and no binding-generator dependency.
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, saves and day modes queued independently with durable operation UUIDs, and the merge of the server's recent days. Store migrations 3, 10, 11 and 54. See [Check-ins](#check-ins). |
 | `habits.rs` | `habits` (with `sync`) | Its exact-shape habit record is re-exported from `dutiva-types`. Wellness's habits, "small kindnesses": added, ticked on a day, each with a low-battery version, archived on remove; saved on the device, queued by revision with durable operation UUIDs, synced (habits before ticks) and pulled for the last fortnight. Store migrations 6 and 53. See [Habits and your days](#habits-and-your-days). |
 | `days.rs` | `habits` (with `sync`) | Today's glance (the last seven days: check-ins, habits kept, mood and energy averages in tenths, this month's low-battery days) and "Your days" (earlier days with a check-in, a habit kept or a journal entry, and today for its entries, each entry on its captured member-local day), from the device. |
-| `member_zone.rs` | `journal` or `trades` | The device's IANA time zone and calendar conversions through `jiff`: today's member-local day for a new journal page, and correct DST-aware year boundaries and fill years for Invest's realized-gains export. |
+| `member_zone.rs` | `journal`, `trades` or `mira` | The device's IANA time zone and calendar conversions through `jiff`: today's member-local day for a new journal page, the zone Wellness carries with Mira context calls, and correct DST-aware year boundaries and fill years for Invest's realized-gains export. |
 | `journal.rs` | `journal` (with `habits`, `mira`) | Its exact-shape Sunday-letter record is re-exported from `dutiva-types`. Wellness's journal (private pages, each shared with Mira only when the member says, indexed or withdrawn through `portal-embed` with the next push; every waiting revision carries a durable sync-operation UUID for server admission) and the Sunday letter (one per ISO week, written by Mira on the server on a Sunday). Store migrations 8 and 51. See [The journal, the letter and Your record](#the-journal-the-letter-and-your-record). |
 | `account.rs` | `journal` | Your data: how many pages and record items Mira may read and stopping it all at once (on the device, withdrawn with the next sync), the journey master-consent switches synced under durable operation UUIDs, consent to services outside Canada (`cloud_ai_consent_at`, online), a copy of everything the member owns (the web's export plan, filtered by owner and read page by page past the server's 1,000-row ceiling, plus device-only memories, the device's own copy of their records, `on_this_device`, and whether the last sync went through), and erasing the account through `portal-account`. See [Your data](#your-data). |
 | `record.rs` | `journal` | Your record: conditions, medications, providers, treatments and events, each with its own switch for Mira; saved on the device, synced with a durable operation UUID, listed whole in the provider notes. Store migrations 8 and 52. |
@@ -852,8 +852,12 @@ the member's words on the device, before the network is asked. Online,
 the server's reply and its safety mark still win.
 
 - **A message** is the member's words, trimmed, at most 4,000
-  characters, in `en` or `fr`. Nothing else is sent: no consent flag,
-  no time zone (the server reads its own).
+  characters, in `en` or `fr`. No consent flag is sent. The device's
+  current IANA zone goes with chat, greeting, check-in-reflection and
+  letter calls only so the server interprets "today" on the member's
+  present calendar through travel and DST; the stored profile zone is
+  the compatibility fallback when a client cannot name one, and a
+  malformed zone is refused rather than silently misdated.
 - **The reply streams** as server-sent events (`data: <json>` lines):
   `member`, `delta`, `busy`, `restart`, `replace`, `done`, or `error`.
   `SseParser` reads them however the bytes arrive, even split inside a

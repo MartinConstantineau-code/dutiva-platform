@@ -34,7 +34,7 @@ mod error;
 pub(crate) mod host;
 #[cfg(feature = "lipsync")]
 pub mod lipsync;
-#[cfg(any(feature = "journal", feature = "trades"))]
+#[cfg(any(feature = "journal", feature = "trades", feature = "mira"))]
 pub(crate) mod member_zone;
 pub mod money;
 
