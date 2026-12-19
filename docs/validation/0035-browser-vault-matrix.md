@@ -30,8 +30,10 @@ test across Chromium, Firefox and WebKit. In each engine it verifies:
 2. the wrapped vault key is created with 32 bytes;
 3. deterministic vault bytes save and reload exactly after navigation;
 4. the same wrapped key survives reload;
-5. `forget` removes the vault bytes;
-6. a replacement key differs from the forgotten key.
+5. `forget` removes the vault bytes and the IndexedDB wrapped-key record;
+6. after another navigation the bytes and key record are still absent, so
+   nothing silently resurrects them;
+7. a replacement key differs from the forgotten key.
 
 The scoped shared-runner `browser-vault` job now executes both the existing
 WebAuthn/passkey suite and this matrix smoke whenever the vault surface or its
@@ -43,9 +45,11 @@ Inside the pinned `mcr.microsoft.com/playwright/python:v1.65.3-noble` image,
 with synthetic loopback content only:
 
 - `python3 apps/invest/test/browser_vault.py`: 22/22 tests passed in
-  3.761 seconds.
+  3.862 seconds.
 - `python3 apps/invest/test/browser_vault_matrix.py`: 1/1 test passed in
-  3.643 seconds, covering Chromium, Firefox and WebKit subtests without skips.
+  27.926 seconds, covering Chromium, Firefox and WebKit subtests without skips.
+  The longer elapsed time includes first browser launches in the fresh
+  disposable container; every engine completed.
 
 No production service, member data or deployment was involved.
 

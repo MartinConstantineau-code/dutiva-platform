@@ -36,6 +36,29 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
+def key_record_exists(page):
+    return page.evaluate(
+        """async () => {
+            const db = await new Promise((resolve, reject) => {
+                const open = indexedDB.open('dutiva-invest', 1);
+                open.onupgradeneeded = () => open.result.createObjectStore('keys');
+                open.onsuccess = () => resolve(open.result);
+                open.onerror = () => reject(open.error);
+            });
+            try {
+                return await new Promise((resolve, reject) => {
+                    const tx = db.transaction('keys', 'readonly');
+                    const read = tx.objectStore('keys').get('db');
+                    read.onsuccess = () => resolve(read.result !== undefined);
+                    read.onerror = () => reject(read.error);
+                });
+            } finally {
+                db.close();
+            }
+        }"""
+    )
+
+
 class BrowserVaultMatrixTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -84,6 +107,13 @@ class BrowserVaultMatrixTests(unittest.TestCase):
 
                 page.evaluate("async () => await dutivaVault('invest').forget()")
                 self.assertIsNone(page.evaluate("dutivaVault('invest').load()"))
+                self.assertFalse(key_record_exists(page), "forget removes the wrapped key")
+
+                page.goto(self.url)
+                self.assertIsNone(page.evaluate("dutivaVault('invest').load()"))
+                self.assertFalse(
+                    key_record_exists(page), "erasure survives reload without resurrection"
+                )
                 replacement_key = page.evaluate("async () => [...await dutivaVault('invest').key()]")
                 self.assertEqual(len(replacement_key), 32)
                 self.assertNotEqual(replacement_key, first_key)
