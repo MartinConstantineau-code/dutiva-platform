@@ -148,9 +148,12 @@ overwritten in the file.
 
 The Invest app keeps its database at `invest.db` in the platform's
 application-support directory, with `-wal` and `-shm` beside it, all
-readable only by the app. The plaintext never reaches the disk: the
-store test `a_wrong_key_does_not_open_the_file` checks the file has no
-`SQLite format 3` header and does not contain a value written into it.
+readable only by the app. On Unix the core pre-creates a missing database
+`0600`, tightens an existing loose database/WAL/SHM before opening it, and
+SQLite gives new sidecars the database's owner-only mode. The plaintext never
+reaches the disk: the store test `a_wrong_key_does_not_open_the_file` checks
+the file has no `SQLite format 3` header and does not contain a value written
+into it.
 
 ### Snapshot and recovery safeguards
 

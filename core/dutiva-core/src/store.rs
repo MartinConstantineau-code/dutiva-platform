@@ -261,12 +261,56 @@ DELETE FROM shelf_chunks; DELETE FROM shelf_members; DELETE FROM shelf_text;
 DELETE FROM shelf_collections; DELETE FROM shelf_items;
 INSERT INTO shelf_hosted_cursor (one, cursor) VALUES (1, 0);";
 
+/// Make a native Unix vault and its SQLite sidecars owner-only before SQLite
+/// opens them. Pre-creating a missing database avoids even a brief world-readable
+/// first file; SQLite then gives a new WAL/SHM pair the database's mode. An
+/// existing loose file is tightened before opening rather than left exposed.
+#[cfg(all(unix, not(target_arch = "wasm32")))]
+fn prepare_private_vault(path: &Path) -> Result<()> {
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+
+    if !path
+        .try_exists()
+        .map_err(|e| CoreError::Store(e.kind().to_string()))?
+    {
+        let mut open = std::fs::OpenOptions::new();
+        open.write(true).create_new(true).mode(0o600);
+        match open.open(path) {
+            Ok(file) => drop(file),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(CoreError::Store(e.kind().to_string())),
+        }
+    }
+
+    for suffix in ["", "-wal", "-shm"] {
+        let candidate = if suffix.is_empty() {
+            path.to_path_buf()
+        } else {
+            let mut name = path.as_os_str().to_os_string();
+            name.push(suffix);
+            std::path::PathBuf::from(name)
+        };
+        let metadata = match std::fs::metadata(&candidate) {
+            Ok(metadata) => metadata,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(e) => return Err(CoreError::Store(e.kind().to_string())),
+        };
+        if metadata.permissions().mode() & 0o777 != 0o600 {
+            std::fs::set_permissions(&candidate, std::fs::Permissions::from_mode(0o600))
+                .map_err(|e| CoreError::Store(e.kind().to_string()))?;
+        }
+    }
+    Ok(())
+}
+
 impl Store {
     /// Opens (or creates) the database at `path` with a 32-byte key.
     ///
     /// # Errors
     /// [`CoreError::StoreLocked`] when the key does not open an existing file.
     pub fn open(path: &Path, key: &[u8; 32]) -> Result<Self> {
+        #[cfg(all(unix, not(target_arch = "wasm32")))]
+        prepare_private_vault(path)?;
         Self::init(Connection::open(path)?, key)
     }
 
@@ -690,6 +734,42 @@ mod tests {
         assert!(!raw.windows(5).any(|w| w == b"hello"));
         assert!(!raw.starts_with(b"SQLite format 3"));
         drop(s);
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[cfg(unix)]
+    fn unix_mode(path: &Path) -> u32 {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::metadata(path).unwrap().permissions().mode() & 0o777
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn native_vault_files_are_owner_only_even_when_a_loose_file_exists() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("dutiva-core-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("private.db");
+        {
+            let store = Store::open(&path, &[7; 32]).unwrap();
+            assert_eq!(unix_mode(&path), 0o600);
+            for ext in ["wal", "shm"] {
+                let sidecar = dir.join(format!("private.db-{ext}"));
+                assert!(sidecar.exists(), "missing live {ext} sidecar");
+                assert_eq!(unix_mode(&sidecar), 0o600);
+            }
+            drop(store);
+        }
+
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+        let store = Store::open(&path, &[7; 32]).unwrap();
+        assert_eq!(unix_mode(&path), 0o600);
+        for ext in ["wal", "shm"] {
+            let sidecar = dir.join(format!("private.db-{ext}"));
+            assert!(sidecar.exists(), "missing reopened {ext} sidecar");
+            assert_eq!(unix_mode(&sidecar), 0o600);
+        }
+        drop(store);
         let _ = std::fs::remove_dir_all(dir);
     }
 
