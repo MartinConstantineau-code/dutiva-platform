@@ -5,6 +5,7 @@ import 'package:dutiva_web/web_vault.dart' show WebVaultOpenFailure;
 import 'package:dutiva_careers/core_port.dart';
 import 'package:dutiva_careers/profile.dart' show resumePicker;
 import 'package:dutiva_careers/settings.dart' show saveExport;
+import 'package:dutiva_files/dutiva_files.dart';
 import 'package:dutiva_careers/ui.dart';
 import 'package:dutiva_careers/workspace.dart';
 import 'package:dutiva_l10n/careers.dart';
@@ -711,6 +712,23 @@ void main() {
     await goTo(tester, CareersCommon.profile);
     await tap(tester, 'open-settings');
     await tap(tester, 'export');
+    expect(find.text(CareersCommon.exported.en), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a copy that cannot be saved is said instead of thrown away silently', (
+    tester,
+  ) async {
+    final c = FakeCore(signedIn: 'jane@example.com');
+    withProfile(c);
+    await pumpApp(tester, core: c);
+    final realSaver = saveExport;
+    addTearDown(() => saveExport = realSaver);
+    saveExport = (name, json) async => throw const OwnerOnlyFileFailure();
+    await goTo(tester, CareersCommon.profile);
+    await tap(tester, 'open-settings');
+    await tap(tester, 'export');
+    expect(find.text(CareersCommon.failed.en), findsOneWidget);
     expect(find.text(CareersCommon.exported.en), findsNothing);
     expect(tester.takeException(), isNull);
   });

@@ -4,7 +4,9 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/sentinel.dart';
 import 'package:dutiva_sentinel/app.dart';
+import 'package:dutiva_files/dutiva_files.dart';
 import 'package:dutiva_sentinel/core_port.dart';
+import 'package:dutiva_sentinel/settings.dart' as settings;
 import 'package:dutiva_sentinel/vigil.dart' show pickVigilFiles, vigilFilePicker;
 import 'package:dutiva_sentinel/workspace.dart';
 import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, WebVaultOpenFailure;
@@ -593,6 +595,20 @@ void main() {
       await tap(tester, 'leave');
       await tap(tester, 'leave-confirm');
       expect(find.text(SentinelRules.codes['last_owner']!.en), findsOneWidget);
+    });
+
+    testWidgets('a copy that cannot be saved is said instead of thrown away silently', (
+      tester,
+    ) async {
+      final before = settings.saveExport;
+      settings.saveExport = (name, json) async => throw const OwnerOnlyFileFailure();
+      addTearDown(() => settings.saveExport = before);
+      await pumpApp(tester, core: busy());
+      await tap(tester, 'open-settings');
+      await tap(tester, 'export');
+      expect(find.text(SentinelCommon.failed.en), findsOneWidget);
+      expect(find.text(SentinelSettings.exported.en), findsNothing);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('a member cannot raise the ceiling or invite', (tester) async {

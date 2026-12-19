@@ -125,7 +125,9 @@ set says so.
   sweep purges its rows and stored files after 30 days unless an owner
   keeps it first; sign out (which erases the device's copy);
   **export** everything the member may read in the active organization
-  as one JSON copy of the device's records; **delete the Press account**
+  as one JSON copy of the device's records, created owner-only (`0600`)
+  on desktop Linux and macOS before bytes are written and atomically replacing
+  the chosen copy, with save failure said in the app; **delete the Press account**
   online after a plain warning, with the device wiped only after the
   server succeeds; help by email at support@dutiva.ca, offered but never
   required; language, theme, and the shared sensory and access settings.

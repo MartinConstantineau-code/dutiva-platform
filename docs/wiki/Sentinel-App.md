@@ -262,7 +262,9 @@ endpoint implementations do not authorize or perform any client change.
   and invitations (leaving or removal takes the member's own memories and
   conversations), what Vigil remembers (the member's own; it never hides
   a finding), language, theme, sensory and access, export (the
-  estate as JSON), deleting one's own account (the server checks and deletes it in one serialized transaction, never as a last owner), deleting the organization (an owner, by its name, 30
+  estate as JSON, created owner-only (`0600`) on desktop Linux and macOS
+  before bytes are written and atomically replacing the chosen copy, with save
+  failure said in the app), deleting one's own account (the server checks and deletes it in one serialized transaction, never as a last owner), deleting the organization (an owner, by its name, 30
   days on, taken back with Keep it), leaving (the last owner stays) and
   signing out.
 

@@ -26,6 +26,9 @@ dependencies:
     path: ../../packages/dutiva_device_ai
   dutiva_design:
     path: ../../packages/dutiva_design
+  # Owner-only plaintext export files on shared desktop filesystems.
+  dutiva_files:
+    path: ../../packages/dutiva_files
   dutiva_l10n:
     path: ../../packages/dutiva_l10n
   # The browser's copy of the estate (ADR-0008): window lock, OPFS bytes,
@@ -48,6 +51,7 @@ dependencies:
   url_launcher: ^6.3.3
 
 dev_dependencies:
+  file_selector_platform_interface: ^2.7.0
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

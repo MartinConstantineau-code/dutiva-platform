@@ -801,7 +801,7 @@ Phase 6 (`S.yourData`). Under the account on Your plan:
   history, chat attachments' records, live calls and their measured
   scores, research themes, the holder's profile, access, row-sync and
   AI usage records, and the money check-ins kept only on this device.
-  On a native desktop the temporary file is created owner-only (`0600`)
+  On desktop Linux and macOS the temporary file is created owner-only (`0600`)
   before any byte is written and atomically replaces a same-day copy; a
   filesystem that cannot enforce that fails closed with the bilingual
   save/share error. In the browser, from memory.

@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_assistant/dutiva_assistant.dart' show AgentLogScreen;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_files/dutiva_files.dart';
 import 'package:dutiva_l10n/press.dart';
 import 'package:dutiva_press/app.dart';
 import 'package:dutiva_press/assistant.dart';
@@ -477,6 +478,20 @@ void main() {
       await reach(tester, find.byKey(const ValueKey('support-email')));
       expect(find.text(PressCommon.helpBody.en), findsOneWidget);
       expect(find.text(PressCommon.emailSupport.en), findsOneWidget);
+    });
+
+    testWidgets('a copy that cannot be saved is said instead of thrown away silently', (
+      tester,
+    ) async {
+      final before = settings.saveExport;
+      settings.saveExport = (name, json) async => throw const OwnerOnlyFileFailure();
+      addTearDown(() => settings.saveExport = before);
+      await pumpApp(tester);
+      await tap(tester, 'open-settings');
+      await tap(tester, 'export-data');
+      expect(find.text(PressCommon.failed.en), findsOneWidget);
+      expect(find.text(PressCommon.exported.en), findsNothing);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('the data export is saved, and account deletion asks first', (tester) async {

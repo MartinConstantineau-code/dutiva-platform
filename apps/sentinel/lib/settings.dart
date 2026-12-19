@@ -8,9 +8,11 @@ import 'dart:convert';
 
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_files/dutiva_files.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/sentinel.dart';
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +24,22 @@ import 'assistant.dart';
 import 'core_port.dart';
 import 'ui.dart';
 import 'workspace.dart';
+
+/// Where the export is saved; a test swaps it.
+@visibleForTesting
+Future<bool> Function(String name, String json) saveExport = _saveExport;
+
+Future<bool> _saveExport(String name, String json) async {
+  final where = await getSaveLocation(suggestedName: name);
+  if (where == null) return false;
+  final bytes = Uint8List.fromList(utf8.encode(json));
+  if (!kIsWeb) {
+    await writeOwnerOnlyBytes(where.path, bytes, flush: true, replace: true);
+    return true;
+  }
+  await XFile.fromData(bytes, mimeType: 'application/json', name: name).saveTo(where.path);
+  return true;
+}
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.workspace, required this.prefs});
@@ -80,15 +98,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _export() async {
     final w = widget.workspace;
-    final json = await w.core.exportJson();
-    final where = await getSaveLocation(suggestedName: 'sentinel-${dayOf(w.clock)}.json');
-    if (where == null) return;
-    await XFile.fromData(
-      Uint8List.fromList(utf8.encode(json)),
-      mimeType: 'application/json',
-      name: 'sentinel-${dayOf(w.clock)}.json',
-    ).saveTo(where.path);
-    if (mounted) say(context, SentinelSettings.exported);
+    final name = 'sentinel-${dayOf(w.clock)}.json';
+    try {
+      final json = await w.core.exportJson();
+      final saved = await saveExport(name, json);
+      if (saved && mounted) say(context, SentinelSettings.exported);
+    } on Failure catch (f) {
+      if (mounted) say(context, failureWords(f));
+    } on Object {
+      if (mounted) say(context, SentinelCommon.failed);
+    }
   }
 
   Future<void> _leave() async {
