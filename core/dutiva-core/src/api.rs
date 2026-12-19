@@ -5445,6 +5445,36 @@ mod tests {
 
     #[cfg(feature = "journal")]
     #[test]
+    fn the_sunday_letter_uses_the_journal_member_day_not_the_utc_prefix() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let page = phone
+            .wellness()
+            .add_journal_entry("A late-night page")
+            .unwrap();
+        phone.wellness().share_journal_entry(&page, true).unwrap();
+        {
+            let store = phone.store.lock().unwrap();
+            store
+                .conn
+                .execute(
+                    "UPDATE journal_entries SET created_at = '2026-11-10T02:30:00Z',
+                       local_day = '2026-11-09' WHERE id = ?1",
+                    [&page],
+                )
+                .unwrap();
+        }
+        let ask = phone
+            .wellness()
+            .letter_ask("2026-11-15", "en")
+            .unwrap()
+            .unwrap();
+        assert!(ask.contains("2026-11-09 — journal page"), "{ask}");
+        assert!(!ask.contains("2026-11-10 — journal page"), "{ask}");
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
     fn your_record_syncs_and_fills_the_provider_notes_by_kind() {
         let fake = Fake::new();
         let phone = wellness_device(&fake);

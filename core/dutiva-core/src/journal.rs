@@ -578,9 +578,11 @@ Write Mira's weekly letter: three short paragraphs — what the week held (name 
             }
             if open("journal")? {
                 let mut stmt = db.conn.prepare(
-                    "SELECT substr(created_at, 1, 10), body FROM journal_entries
+                    "SELECT coalesce(local_day, substr(created_at, 1, 10)), body
+                     FROM journal_entries
                      WHERE deleted = 0 AND shared_at IS NOT NULL
-                       AND substr(created_at, 1, 10) BETWEEN ?1 AND ?2 ORDER BY created_at",
+                       AND coalesce(local_day, substr(created_at, 1, 10)) BETWEEN ?1 AND ?2
+                     ORDER BY coalesce(local_day, substr(created_at, 1, 10)), created_at",
                 )?;
                 let rows = stmt.query_map(params![from, to], |r| {
                     Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))

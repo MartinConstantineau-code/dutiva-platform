@@ -746,7 +746,10 @@ Sunday (`journal::letter_week_key`). With the letter on (a preference on
 the device, as on the web), the first time the app opens on a Sunday Mira
 writes it on the server (`mira-chat`, `kind: letter`) and the core keeps
 it; the week after shows it on every device. A Sunday missed is not
-caught up, and any failure is quiet.
+caught up, and any failure is quiet. Whether the week is assembled on the
+device for a local/own-model letter or in `mira-chat`'s server context, a
+shared page is dated by its immutable captured `local_day`; only a legacy
+`null` falls back to the UTC `created_at` compatibility date.
 
 `record.rs` keeps Your record (`portal_health_items`): five kinds, a
 name, an optional note (the web's `detail.note`) and date. Its switch is
