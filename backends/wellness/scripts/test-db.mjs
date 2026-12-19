@@ -249,6 +249,57 @@ try {
     )
   }
   process.stdout.write('voice permit concurrency passed\n')
+
+  // Two independent database sessions act as two devices. A test-only pause
+  // trigger widens the admission window without changing facts. First they
+  // retry exactly the same operation in flight; then distinct edits race with
+  // skewed caller stamps; finally a delete races an update. The assertions
+  // are ordering-independent but forbid resurrection or a partial tombstone.
+  psql(join(testsDir, 'journal_sync_race_setup.sql'))
+  const journalA = psqlFileAsync(join(testsDir, 'journal_sync_race_a.sql'))
+  const journalB = psqlFileAsync(join(testsDir, 'journal_sync_race_b.sql'))
+  const [journalAOut, journalBOut] = await Promise.all([journalA, journalB])
+  const sameA = journalAOut.stdout.trim().split(/\n/).find((line) => line.startsWith('{'))
+  const sameB = journalBOut.stdout.trim().split(/\n/).find((line) => line.startsWith('{'))
+  if (!sameA || sameA !== sameB) {
+    throw new Error(`journal same-operation race returned different receipts: ${sameA} vs ${sameB}`)
+  }
+  const sameState = psqlQuiet(
+    "select (select count(*) from public.portal_journal_entries where id = '00000000-0000-4000-8000-000000000311' and body = 'race-same-operation') || '|' || " +
+      "(select count(*) from public.portal_member_sync_operations where user_id = '00000000-0000-4000-8000-0000000000c1' and operation_id = '10000000-0000-4000-8000-0000000003a1')",
+  )
+  if (sameState !== '1|1') {
+    throw new Error(`journal same-operation race state failed: ${sameState}`)
+  }
+
+  const distinctState = psqlQuiet(
+    "select (select body || '|' || sync_revision from public.portal_journal_entries where id = '00000000-0000-4000-8000-000000000312') || '|' || " +
+      "(select count(*) from public.portal_member_sync_operations where user_id = '00000000-0000-4000-8000-0000000000c1' and row_id = '00000000-0000-4000-8000-000000000312') || '|' || " +
+      "(select max((result->>'revision')::bigint) from public.portal_member_sync_operations where user_id = '00000000-0000-4000-8000-0000000000c1' and row_id = '00000000-0000-4000-8000-000000000312')",
+  )
+  const distinctMatch = /^(race-device-[ab])\|(\d+)\|2\|(\d+)$/.exec(distinctState)
+  if (!distinctMatch || distinctMatch[2] !== distinctMatch[3]) {
+    throw new Error(`journal concurrent-device ordering failed: ${distinctState}`)
+  }
+
+  const deleteState = psqlQuiet(
+    "select (select count(*) from public.portal_journal_entries where id = '00000000-0000-4000-8000-000000000313') || '|' || " +
+      "(select count(*) from public.portal_sync_tombstones where user_id = '00000000-0000-4000-8000-0000000000c1' and row_id = '00000000-0000-4000-8000-000000000313') || '|' || " +
+      "(select count(*) from public.portal_member_sync_operations where user_id = '00000000-0000-4000-8000-0000000000c1' and operation_id = '10000000-0000-4000-8000-0000000003a3') || '|' || " +
+      "(select coalesce(max((result->>'revision')::bigint), 0) from public.portal_member_sync_operations where user_id = '00000000-0000-4000-8000-0000000000c1' and operation_id = '10000000-0000-4000-8000-0000000003a3') || '|' || " +
+      "(select coalesce(max((result->>'revision')::bigint), 0) from public.portal_member_sync_operations where user_id = '00000000-0000-4000-8000-0000000000c1' and operation_id = '10000000-0000-4000-8000-0000000003b3')",
+  )
+  const deleteMatch = /^(\d+)\|(\d+)\|(\d+)\|(\d+)\|(\d+)$/.exec(deleteState)
+  if (
+    !deleteMatch ||
+    deleteMatch[1] !== '0' ||
+    deleteMatch[2] !== '1' ||
+    deleteMatch[3] !== '1' ||
+    BigInt(deleteMatch[4]) <= BigInt(deleteMatch[5])
+  ) {
+    throw new Error(`journal delete/update atomicity failed: ${deleteState}`)
+  }
+  process.stdout.write('journal server-ordered sync concurrency passed\n')
   process.stdout.write('test:db passed\n')
 } finally {
   if (ownServer) {
