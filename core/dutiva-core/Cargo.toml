@@ -15,6 +15,11 @@ name = "library-hosted-e2e-crypto"
 path = "examples/library_hosted_e2e_crypto.rs"
 required-features = ["library"]
 
+[[example]]
+name = "snapshot-restore-probe"
+path = "examples/snapshot_restore_probe.rs"
+required-features = ["careers"]
+
 [features]
 # Every device class picks only what fits it. A watch build is
 # `--no-default-features --features store,sync`. Each feature pulls in

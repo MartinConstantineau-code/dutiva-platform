@@ -130,9 +130,14 @@ fn write_file_once(path: &Path, bytes: &[u8]) -> Result<()> {
     // Write beside the target, then publish with an atomic no-replace link.
     // A filesystem without hard-link support fails safely, without a partial vault.
     let temp = path.with_extension(format!("restore-{}.tmp", uuid::Uuid::new_v4()));
-    let mut file = std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
+    let mut open = std::fs::OpenOptions::new();
+    open.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        open.mode(0o600);
+    }
+    let mut file = open
         .open(&temp)
         .map_err(|e| CoreError::Store(e.kind().to_string()))?;
     let written = file.write_all(bytes).and_then(|()| file.sync_all());
@@ -245,6 +250,14 @@ mod tests {
         let again_dir = TestDir::new("again");
         let again = again_dir.path();
         Core::restore_vault_snapshot(&again, &bytes).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                std::fs::metadata(&again).unwrap().permissions().mode() & 0o777,
+                0o600
+            );
+        }
         let back = Store::open(&again, &KEY).unwrap();
         let v: String = back
             .conn

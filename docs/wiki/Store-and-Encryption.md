@@ -163,12 +163,17 @@ automatically and never treats an unrelated startup failure as permission to
 erase. An unexpected erasure failure is caught and shown beside the action in
 the member's language instead of disappearing as an unhandled asynchronous
 error, without claiming whether the copy was erased, and the action can be
-tried again. Native snapshot restore writes to a sibling temporary file,
-fsyncs it, publishes it without replacing an existing vault, and fsyncs the containing
-directory. Native snapshot export uses SQLite's online backup API so committed
-transactions stay atomic while WAL readers and writers continue; browser
-snapshot export still refuses an incomplete checkpoint. A failed browser save
-is retried and shown as a persistent bilingual warning until a write succeeds.
+tried again. Native snapshot restore writes to a sibling temporary file with
+owner-only Unix permissions (`0600`), fsyncs it, publishes it without
+replacing an existing vault, and fsyncs the containing directory. Disposable
+loop-device regression proves exact restored bytes and mode on ext4,
+fail-closed behavior without a partial vault on vfat (no hard links) or a
+full ext4 filesystem, and that a killed restore leaves no target and does not
+block a later retry. Native snapshot export uses SQLite's online backup API
+so committed transactions stay atomic while WAL readers and writers continue;
+browser snapshot export still refuses an incomplete checkpoint. A failed
+browser save is retried and shown as a persistent bilingual warning until a
+write succeeds.
 Real Chromium regression overrides the origin's storage quota, observes the
 over-quota write fail as `QuotaExceededError`, verifies the prior vault bytes
 remain intact, verifies a small replacement still writes under the same quota,
