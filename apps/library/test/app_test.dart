@@ -591,6 +591,22 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a revoked hosted registration returns to device setup', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    await activateHostedThroughUi(tester);
+    expect(find.byKey(const ValueKey('hosted-active')), findsOneWidget);
+
+    p.core.currentDeviceRevoked = true;
+    await tap(tester, 'hosted-sync-now');
+
+    expect(p.workspace.hostedRegistration, isNull);
+    expect(p.workspace.hostedActive, isFalse);
+    expect(find.byKey(const ValueKey('hosted-active')), findsNothing);
+    expect(find.byKey(const ValueKey('hosted-pending')), findsOneWidget);
+    expect(find.byKey(const ValueKey('finish-hosted')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a failed hosted device revocation stays in its dialog and can retry', (
     tester,
   ) async {

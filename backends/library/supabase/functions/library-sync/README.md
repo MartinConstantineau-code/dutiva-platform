@@ -63,7 +63,9 @@ actions.
 Marks the target's current device registration revoked exactly once. Exact retry returns
 `replayed`; reusing the operation id for another target/payload is `operation_conflict`, and a
 distinct operation for an already revoked target is `device_revoked`. Afterward the revoked device
-identity fails active-device checks for sync, export and storage.
+identity fails active-device checks for sync, export and storage. The id itself can never be
+re-registered; client recovery is a fresh replacement device id under the unchanged library key,
+not key rotation.
 
 This is access control and inventory housekeeping for that registration only. It does not erase
 files already on the device, delete ciphertext objects, revoke a Supabase Auth session or change

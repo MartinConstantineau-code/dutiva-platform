@@ -784,13 +784,24 @@ impl LibraryCoreRef<'_> {
         session: &mut Session,
         call: impl Fn(&str) -> Result<T>,
     ) -> Result<T> {
-        match call(&session.access_token) {
+        let result = match call(&session.access_token) {
             Err(CoreError::SignedOut) => {
                 *session = self.core.renew(session)?;
                 call(&session.access_token)
             }
             other => other,
+        };
+        // This rejection is authoritative evidence that the presented
+        // registration cannot act. Inventory distinguishes a revoked row
+        // (whose id can never be registered again) from an absent first
+        // registration; reconciliation belongs here because object transfer
+        // can hit the boundary before metadata sync. It applies just as much
+        // when the rejection follows a session renewal. A failed inventory
+        // read leaves the original rejection and its durable work retryable.
+        if matches!(&result, Err(CoreError::Rejected(code)) if code == "device_not_registered") {
+            let _ = self.library_devices();
         }
+        result
     }
 
     pub(crate) fn hosted_device_id(&self) -> Result<String> {

@@ -179,7 +179,18 @@ It starts empty; no app ships a demo in any build.
   operation after an uncertain answer; a definite pre-commit refusal is not
   mistaken for an uncertain effect. Revoked rows remain visible in inventory and
   have no rename or revoke action. The labels remain ciphertext on the server.
-  Whenever the vault is signed
+  When a hosted object or metadata call is rejected because the presented device
+  is not active, the core reads authoritative inventory. If this vault's row is
+  revoked, it deletes only the local registration triplet: that id can never be
+  registered again. The account session, library key, hosted content state and
+  user-scoped exact operation ids stay. The workspace reads the vault after
+  every hosted pass, so the screen returns to device setup; finishing setup
+  creates a fresh client-generated replacement id under the same unchanged key
+  and can sync again. Registration treats authenticated revoked inventory
+  before or after its network write as a restart boundary, so an uncertain
+  first exact retry cannot resurrect a revoked id. This is continuity after
+  access revocation, not key
+  rotation or compromise remediation. Whenever the vault is signed
   in, active or still waiting for device setup, its Sign out action first asks
   with the core's local counts: items only on this device, items in the person's
   own storage, items chosen for encrypted Dutiva sync, and how many sync or
@@ -190,8 +201,8 @@ It starts empty; no app ships a demo in any build.
   already absent session is already the terminal state. Device revocation is
   access-control/inventory housekeeping only, not key-compromise remediation:
   device ids are client-generated, Supabase sessions are account-level and
-  hosted devices share the library key. Device replacement/key-rotation
-  semantics and the founder-decided hosted recovery-envelope flow remain open.
+  hosted devices share the library key. Key-rotation semantics and the
+  founder-decided hosted recovery-envelope flow remain open.
 
   The active screen (after the device list) and the signed-in device-setup
   pending screen both have Delete account and library behind a bilingual

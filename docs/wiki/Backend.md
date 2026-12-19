@@ -73,7 +73,13 @@ ciphertext-only account metadata, and requires an active registered `deviceId`
 for those member actions. Revocation stops that current registration's active
 access and remains visible in inventory/export, but it does not erase local
 files, revoke the Supabase Auth session or change the shared library key; it is
-not key-compromise remediation. `library-storage` requires the
+not key-compromise remediation. A revoked id can never be registered again. The
+core reconciles authoritative inventory after an active-device rejection,
+retires only that local registration triplet, and lets the member finish setup
+as a fresh client-generated replacement id under the unchanged key. Registration
+treats authenticated revoked inventory before or after its network write as a
+replacement boundary, never as evidence that the revoked id recovered; that is
+continuity, not key rotation. `library-storage` requires the
 same device identity before opening resumable chunk manifests, signing
 per-chunk PUT/GET/DELETE object operations, exporting bounded chunk-object
 pages, verifying landed sizes or committing deletion. Account erasure is the

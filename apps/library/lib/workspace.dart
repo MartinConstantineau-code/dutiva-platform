@@ -880,6 +880,14 @@ class Workspace extends ChangeNotifier implements AssistantHost {
       final complete = !uploadIncomplete && remaining != null && remaining.isEmpty;
       return (metadata: metadata, objects: objects, complete: complete);
     } finally {
+      // A server rejection may have reconciled registration inside the core
+      // even though the pass itself failed. Keep the screen's cached sign-in
+      // state with the vault without masking the pass's own result.
+      try {
+        await _readHosted();
+      } on Object {
+        // Local cache reconciliation is not evidence about the hosted pass.
+      }
       turn.complete();
     }
   }
@@ -938,8 +946,15 @@ class Workspace extends ChangeNotifier implements AssistantHost {
   }
 
   /// Reads this account's device inventory through the core. Labels are
-  /// opened locally from ciphertext; the server never sees them clear.
-  Future<List<LibraryDevice>> hostedDevices() => core.libraryDevices();
+  /// opened locally from ciphertext; the server never sees them clear. The
+  /// core may reconcile this vault's registration while reading (a rename
+  /// elsewhere, or retirement of a revoked id), so the workspace state is
+  /// read back before the rows are published.
+  Future<List<LibraryDevice>> hostedDevices() async {
+    final devices = await core.libraryDevices();
+    await _readHosted();
+    return devices;
+  }
 
   /// Renames one active hosted device. The core owns label rules,
   /// ciphertext, exact retry and this vault's current-device consistency.

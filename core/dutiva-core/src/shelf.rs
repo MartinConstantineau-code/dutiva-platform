@@ -2409,10 +2409,16 @@ impl LibraryCoreRef<'_> {
         Ok(())
     }
 
-    /// Registers this vault's stable hosted device id. The encrypted label
+    /// Registers this vault's durable hosted device id. The encrypted label
     /// is generated before the first network call that carries it and reused
-    /// byte-for-byte on retry; the server sees only its ciphertext.
+    /// byte-for-byte on retry; the server sees only its ciphertext. Only
+    /// authoritative revocation evidence retires that exact retry and starts a
+    /// fresh replacement identity.
     pub(crate) fn library_register_device(&self, label: &str) -> Result<String> {
+        self.library_register_device_inner(label, 0)
+    }
+
+    fn library_register_device_inner(&self, label: &str, recovery_attempts: u8) -> Result<String> {
         self.shelf_product()?;
         let label = valid_device_label(label)?;
 
@@ -2500,13 +2506,26 @@ impl LibraryCoreRef<'_> {
         if self.db().meta_get(HOSTED_DEVICE_REGISTERED)?.as_deref() == Some("1") {
             return Ok(device_id);
         }
+        if !self.registration_matches(&device_id, &ciphertext)? {
+            return self.restart_device_registration(label, recovery_attempts);
+        }
 
+        self.send_hosted_device_registration(label, &device_id, &ciphertext, recovery_attempts)
+    }
+
+    fn send_hosted_device_registration(
+        &self,
+        label: &str,
+        device_id: &str,
+        ciphertext: &str,
+        recovery_attempts: u8,
+    ) -> Result<String> {
         let mut session = self.core.fresh_session()?;
         let sent = match self.core.remote.library_register_device(
             &session.access_token,
             &session.user_id,
-            &device_id,
-            &ciphertext,
+            device_id,
+            ciphertext,
         ) {
             Ok(()) => Ok(()),
             Err(CoreError::SignedOut) => {
@@ -2514,8 +2533,8 @@ impl LibraryCoreRef<'_> {
                 self.core.remote.library_register_device(
                     &session.access_token,
                     &session.user_id,
-                    &device_id,
-                    &ciphertext,
+                    device_id,
+                    ciphertext,
                 )
             }
             Err(err) => Err(err),
@@ -2530,19 +2549,43 @@ impl LibraryCoreRef<'_> {
             if matches!(&err, CoreError::Rejected(code) if code == "device_conflict") {
                 let proven = self
                     .library_devices()
-                    .is_ok_and(|rows| rows.iter().any(|row| row.id == device_id));
+                    .is_ok_and(|rows| rows.iter().any(|row| row.id == device_id && !row.revoked));
                 if proven {
-                    return Ok(device_id);
+                    return Ok(device_id.to_owned());
                 }
+            }
+            if matches!(&err, CoreError::Rejected(code) if code == "device_revoked")
+                && self.library_devices().is_ok()
+                && !self.registration_matches(device_id, ciphertext)?
+            {
+                return self.restart_device_registration(label, recovery_attempts);
             }
             return Err(err);
         }
         // A second device can race the first check. Re-read after the write
-        // before marking registration complete; exact retry remains safe
-        // because the ciphertext is unchanged when this proof cannot finish.
+        // before marking registration complete. When this proof cannot finish,
+        // exact retry remains safe because the ciphertext is unchanged; when it
+        // proves revocation, the revoked id is already a terminal registration
+        // identity and only a replacement may continue.
         self.ensure_hosted_device_key_compatible()?;
+        if !self.registration_matches(device_id, ciphertext)? {
+            return self.restart_device_registration(label, recovery_attempts);
+        }
         self.db().meta_set(HOSTED_DEVICE_REGISTERED, Some("1"))?;
-        Ok(device_id)
+        Ok(device_id.to_owned())
+    }
+
+    fn registration_matches(&self, device_id: &str, ciphertext: &str) -> Result<bool> {
+        let db = self.db();
+        Ok(db.meta_get(HOSTED_DEVICE_ID)?.as_deref() == Some(device_id)
+            && db.meta_get(HOSTED_DEVICE_CIPHER)?.as_deref() == Some(ciphertext))
+    }
+
+    fn restart_device_registration(&self, label: &str, recovery_attempts: u8) -> Result<String> {
+        if recovery_attempts >= 8 {
+            return Err(invalid("busy"));
+        }
+        self.library_register_device_inner(label, recovery_attempts + 1)
     }
 
     /// This vault's durable registration state. A complete ciphertext can be
@@ -2838,7 +2881,8 @@ impl LibraryCoreRef<'_> {
                 .as_ref()
                 .is_some_and(|registration| registration.id == row.device_id)
             {
-                current_server = Some((base64(&sealed), label.to_owned()));
+                current_server =
+                    Some((base64(&sealed), label.to_owned(), row.revoked_at.is_some()));
             }
             devices.push(LibraryDevice {
                 id: row.device_id,
@@ -2848,30 +2892,51 @@ impl LibraryCoreRef<'_> {
             });
         }
 
-        // A rename may have been made from another key-holding device. Once an
-        // inventory row authenticates under this library key it is the server
-        // evidence for this device's current registration ciphertext; adopt it
-        // locally so a later exact registration retry does not offer the stale
-        // pre-rename ciphertext as a conflict.
-        if let (Some(registration), Some((ciphertext, label))) = (registration, current_server) {
-            let saved_ciphertext = self.db().meta_get(HOSTED_DEVICE_CIPHER)?;
-            if saved_ciphertext.as_deref() != Some(ciphertext.as_str())
-                || registration.label != label
-                || !registration.registered
-            {
+        // A rename or revocation may have been made from another key-holding
+        // device. Once an inventory row authenticates under this library key it
+        // is the server evidence for this device's registration state. An
+        // active row's ciphertext is adopted locally so a later exact
+        // registration retry does not offer stale pre-rename ciphertext as a
+        // conflict; a revoked row retires the registration triplet because the
+        // server will never re-register that revoked id. Hosted content state
+        // and durable exact operation ids deliberately stay: the library key
+        // and account did not change, and receipts remain user-scoped exact
+        // retry evidence for a replacement registration.
+        if let (Some(registration), Some((ciphertext, label, revoked))) =
+            (registration, current_server)
+        {
+            if revoked {
                 let db = self.db();
                 let tx = db.conn.unchecked_transaction()?;
-                for (key, value) in [
-                    (HOSTED_DEVICE_LABEL, label.as_str()),
-                    (HOSTED_DEVICE_CIPHER, ciphertext.as_str()),
-                    (HOSTED_DEVICE_REGISTERED, "1"),
+                for key in [
+                    HOSTED_DEVICE_ID,
+                    HOSTED_DEVICE_LABEL,
+                    HOSTED_DEVICE_CIPHER,
+                    HOSTED_DEVICE_REGISTERED,
                 ] {
-                    tx.execute(
-                        "INSERT INTO meta (key, value) VALUES (?1, ?2)                          ON CONFLICT (key) DO UPDATE SET value = excluded.value",
-                        params![key, value],
-                    )?;
+                    tx.execute("DELETE FROM meta WHERE key = ?1", [key])?;
                 }
                 tx.commit()?;
+            } else {
+                let saved_ciphertext = self.db().meta_get(HOSTED_DEVICE_CIPHER)?;
+                if saved_ciphertext.as_deref() != Some(ciphertext.as_str())
+                    || registration.label != label
+                    || !registration.registered
+                {
+                    let db = self.db();
+                    let tx = db.conn.unchecked_transaction()?;
+                    for (key, value) in [
+                        (HOSTED_DEVICE_LABEL, label.as_str()),
+                        (HOSTED_DEVICE_CIPHER, ciphertext.as_str()),
+                        (HOSTED_DEVICE_REGISTERED, "1"),
+                    ] {
+                        tx.execute(
+                            "INSERT INTO meta (key, value) VALUES (?1, ?2)                              ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+                            params![key, value],
+                        )?;
+                    }
+                    tx.commit()?;
+                }
             }
         }
         Ok(devices)
@@ -4843,6 +4908,7 @@ mod tests {
         offline_before_apply: usize,
         offline_after_apply: usize,
         signed_out_feeds: usize,
+        device_rejections: usize,
         concurrent_write: Option<(String, String, String, bool)>,
         uploads: std::collections::BTreeMap<String, HostedUpload>,
         upload_operations: HashMap<String, String>,
@@ -4891,6 +4957,7 @@ mod tests {
         device_rows: std::sync::Arc<Mutex<Vec<crate::remote::LibraryDeviceRow>>>,
         registration_race_rows: std::sync::Arc<Mutex<Vec<crate::remote::LibraryDeviceRow>>>,
         registration_conflicts: std::sync::Arc<Mutex<usize>>,
+        registration_revoked_refusals: std::sync::Arc<Mutex<usize>>,
         rename_calls: DeviceRenameCalls,
         rename_failures: std::sync::Arc<Mutex<usize>>,
         rename_after_apply_failures: std::sync::Arc<Mutex<usize>>,
@@ -5005,6 +5072,21 @@ mod tests {
                 *failures -= 1;
                 return Err(CoreError::Offline);
             }
+            let mut revoked_refusals = lock(&self.registration_revoked_refusals);
+            if *revoked_refusals > 0 {
+                *revoked_refusals -= 1;
+                drop(revoked_refusals);
+                if let Some(bytes) = unbase64(label_ciphertext_base64) {
+                    lock(&self.device_rows).push(crate::remote::LibraryDeviceRow {
+                        device_id: device_id.to_owned(),
+                        label_ciphertext: format!("\\x{}", hex(&bytes)),
+                        registered_at: "2026-12-18T12:00:00+00:00".into(),
+                        revoked_at: Some("2026-12-19T12:00:00+00:00".into()),
+                    });
+                }
+                return Err(CoreError::Rejected("device_revoked".into()));
+            }
+            drop(revoked_refusals);
             let raced = lock(&self.registration_race_rows).clone();
             if !raced.is_empty() {
                 lock(&self.device_rows).extend(raced);
@@ -5206,6 +5288,10 @@ mod tests {
             if server.signed_out_feeds > 0 {
                 server.signed_out_feeds -= 1;
                 return Err(CoreError::SignedOut);
+            }
+            if server.device_rejections > 0 {
+                server.device_rejections -= 1;
+                return Err(CoreError::Rejected("device_not_registered".into()));
             }
             let mut ordered: Vec<(&String, &HostedRow)> = server
                 .rows
@@ -8408,6 +8494,352 @@ mod tests {
                 .as_deref(),
             Some(renamed.as_str())
         );
+    }
+
+    #[test]
+    fn hosted_device_inventory_retires_revoked_registration_for_replacement() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let registration_calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            registration_calls: registration_calls.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let device = core.library_register_device("Ada’s hosted laptop").unwrap();
+        let original = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_CIPHER)
+            .unwrap()
+            .unwrap();
+        lock(&rows).push(crate::remote::LibraryDeviceRow {
+            device_id: device.clone(),
+            label_ciphertext: format!("\\x{}", hex(&unbase64(&original).unwrap())),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: None,
+        });
+        assert!(
+            core.library_device_registration()
+                .unwrap()
+                .unwrap()
+                .registered
+        );
+
+        lock(&rows)[0].revoked_at = Some("2026-12-19T12:00:00+00:00".into());
+        let devices = core.library_devices().unwrap();
+        assert_eq!(devices.len(), 1);
+        assert!(devices[0].revoked);
+        assert!(core.library_device_registration().unwrap().is_none());
+        assert_eq!(
+            code(core.library_sync_metadata().unwrap_err()),
+            "device_not_registered"
+        );
+
+        let replacement = core
+            .library_register_device("Ada’s replacement laptop")
+            .unwrap();
+        assert_ne!(replacement, device);
+        assert!(
+            core.library_device_registration()
+                .unwrap()
+                .unwrap()
+                .registered
+        );
+        let calls = lock(&registration_calls).clone();
+        assert_eq!(calls.len(), 2);
+        assert_eq!(calls[1].0, replacement);
+    }
+
+    #[test]
+    fn revoked_exact_registration_is_replaced_before_network_retry() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let registration_calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            registration_calls: registration_calls.clone(),
+            registration_failures: std::sync::Arc::new(Mutex::new(1)),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        assert!(matches!(
+            core.library_register_device("Ada’s hosted laptop"),
+            Err(CoreError::Offline)
+        ));
+        let device = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_ID)
+            .unwrap()
+            .unwrap();
+        let original = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_CIPHER)
+            .unwrap()
+            .unwrap();
+        lock(&rows).push(crate::remote::LibraryDeviceRow {
+            device_id: device.clone(),
+            label_ciphertext: format!("\\x{}", hex(&unbase64(&original).unwrap())),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: Some("2026-12-19T12:00:00+00:00".into()),
+        });
+
+        let replacement = core.library_register_device("Ada’s hosted laptop").unwrap();
+        assert_ne!(replacement, device);
+        assert!(
+            core.library_device_registration()
+                .unwrap()
+                .unwrap()
+                .registered
+        );
+        let calls = lock(&registration_calls).clone();
+        assert_eq!(calls.len(), 2);
+        assert_eq!(calls[1].0, replacement);
+    }
+
+    #[test]
+    fn registration_device_revoked_rejection_recovers_with_replacement() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let registration_calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let registration_revoked_refusals = std::sync::Arc::new(Mutex::new(1usize));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            registration_calls: registration_calls.clone(),
+            registration_failures: std::sync::Arc::new(Mutex::new(1)),
+            registration_revoked_refusals,
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        assert!(matches!(
+            core.library_register_device("Ada’s hosted laptop"),
+            Err(CoreError::Offline)
+        ));
+        let device = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_ID)
+            .unwrap()
+            .unwrap();
+
+        let replacement = core.library_register_device("Ada’s hosted laptop").unwrap();
+        assert_ne!(replacement, device);
+        assert!(
+            core.library_device_registration()
+                .unwrap()
+                .unwrap()
+                .registered
+        );
+        assert!(
+            lock(&rows)
+                .iter()
+                .any(|row| row.device_id == device && row.revoked_at.is_some())
+        );
+        let calls = lock(&registration_calls).clone();
+        assert_eq!(calls.len(), 3);
+        assert_eq!(calls[1].0, device);
+        assert_eq!(calls[2].0, replacement);
+    }
+
+    #[test]
+    fn registration_revoked_after_write_recovers_with_replacement() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let race_rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let registration_calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            registration_race_rows: race_rows.clone(),
+            registration_calls: registration_calls.clone(),
+            registration_failures: std::sync::Arc::new(Mutex::new(1)),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        assert!(matches!(
+            core.library_register_device("Ada’s hosted laptop"),
+            Err(CoreError::Offline)
+        ));
+        let device = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_ID)
+            .unwrap()
+            .unwrap();
+        let original = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_CIPHER)
+            .unwrap()
+            .unwrap();
+        lock(&race_rows).push(crate::remote::LibraryDeviceRow {
+            device_id: device.clone(),
+            label_ciphertext: format!("\\x{}", hex(&unbase64(&original).unwrap())),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: Some("2026-12-19T12:00:00+00:00".into()),
+        });
+
+        let replacement = core.library_register_device("Ada’s hosted laptop").unwrap();
+        assert_ne!(replacement, device);
+        assert!(
+            core.library_device_registration()
+                .unwrap()
+                .unwrap()
+                .registered
+        );
+        let calls = lock(&registration_calls).clone();
+        assert_eq!(calls.len(), 3);
+        assert_eq!(calls[1].0, device);
+        assert_eq!(calls[2].0, replacement);
+    }
+
+    #[test]
+    fn hosted_device_rejection_reconciles_revoked_inventory() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let hosted = std::sync::Arc::new(Mutex::new(HostedServer {
+            device_rejections: 1,
+            ..HostedServer::default()
+        }));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            hosted,
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let device = core.library_register_device("Ada’s hosted laptop").unwrap();
+        let original = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_CIPHER)
+            .unwrap()
+            .unwrap();
+        lock(&rows).push(crate::remote::LibraryDeviceRow {
+            device_id: device,
+            label_ciphertext: format!("\\x{}", hex(&unbase64(&original).unwrap())),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: Some("2026-12-19T12:00:00+00:00".into()),
+        });
+
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Rejected(ref rejection)) if rejection == "device_not_registered"
+        ));
+        assert!(core.library_device_registration().unwrap().is_none());
+        assert_eq!(
+            code(core.library_sync_metadata().unwrap_err()),
+            "device_not_registered"
+        );
+    }
+
+    #[test]
+    fn renewed_hosted_device_rejection_reconciles_revoked_inventory() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let hosted = std::sync::Arc::new(Mutex::new(HostedServer {
+            signed_out_feeds: 1,
+            device_rejections: 1,
+            ..HostedServer::default()
+        }));
+        let fake = AuthFake {
+            device_rows: rows.clone(),
+            hosted,
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let device = core.library_register_device("Ada’s hosted laptop").unwrap();
+        let original = core
+            .borrow()
+            .db()
+            .meta_get(HOSTED_DEVICE_CIPHER)
+            .unwrap()
+            .unwrap();
+        lock(&rows).push(crate::remote::LibraryDeviceRow {
+            device_id: device,
+            label_ciphertext: format!("\\x{}", hex(&unbase64(&original).unwrap())),
+            registered_at: "2026-12-18T12:00:00+00:00".into(),
+            revoked_at: Some("2026-12-19T12:00:00+00:00".into()),
+        });
+
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Rejected(ref rejection)) if rejection == "device_not_registered"
+        ));
+        assert!(core.library_device_registration().unwrap().is_none());
+    }
+
+    #[test]
+    fn hosted_device_rejection_without_inventory_row_preserves_exact_registration() {
+        let rows = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let hosted = std::sync::Arc::new(Mutex::new(HostedServer {
+            device_rejections: 1,
+            ..HostedServer::default()
+        }));
+        let registration_failures = std::sync::Arc::new(Mutex::new(1usize));
+        let fake = AuthFake {
+            device_rows: rows,
+            hosted,
+            registration_failures: registration_failures.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        assert!(matches!(
+            core.library_register_device("Ada’s hosted laptop"),
+            Err(CoreError::Offline)
+        ));
+        assert!(
+            !core
+                .library_device_registration()
+                .unwrap()
+                .unwrap()
+                .registered
+        );
+
+        assert!(matches!(
+            core.library_sync_metadata(),
+            Err(CoreError::Rejected(ref rejection)) if rejection == "device_not_registered"
+        ));
+        let registration = core.library_device_registration().unwrap().unwrap();
+        assert!(!registration.registered);
+        assert_eq!(registration.label, "Ada’s hosted laptop");
     }
 
     #[test]

@@ -32,6 +32,7 @@ SYNC_EDGE_PORT = 44191
 DEVICE_FIRST = "00000000-0000-0000-0000-000000000101"
 DEVICE_SECOND = "00000000-0000-0000-0000-000000000102"
 DEVICE_THIRD = "00000000-0000-0000-0000-000000000103"
+DEVICE_REPLACEMENT = "00000000-0000-0000-0000-000000000104"
 DEVICE_LABEL = base64.b64encode(b"\x41" * 40).decode()
 RENAMED_DEVICE_LABEL = base64.b64encode(b"\x42" * 40).decode()
 DENO = os.environ.get("DENO") or shutil.which("deno") or "/home/ubuntu/toolchain/deno/deno"
@@ -323,6 +324,15 @@ def main():
             SYNC_EDGE_PORT, "feed", member, deviceId=DEVICE_THIRD, cursor=0,
         )
         assert (status_code, revoked_feed.get("error")) == (403, "device_not_registered"), (status_code, revoked_feed)
+        status_code, replacement_registered = edge_request(
+            SYNC_EDGE_PORT, "register_device", member,
+            deviceId=DEVICE_REPLACEMENT, labelCiphertext=DEVICE_LABEL,
+        )
+        assert status_code == 200 and replacement_registered["registered"], (status_code, replacement_registered)
+        status_code, replacement_feed = edge_request(
+            SYNC_EDGE_PORT, "feed", member, deviceId=DEVICE_REPLACEMENT, cursor=0,
+        )
+        assert status_code == 200 and replacement_feed["ok"], (status_code, replacement_feed)
         print("LIBRARY SUPABASE DEVICE REVOCATION PASSED")
 
         recovery_ciphertext = base64.b64encode(b"\x51" * 100).decode()
@@ -462,12 +472,16 @@ def main():
         assert exported["rows"][0]["ciphertext"] == record_ciphertext, exported
         assert exported["allowanceBytes"] == 5000000000, exported
         assert exported["storedBytes"] == total_sealed, exported
-        assert len(exported["devices"]) == 3, exported
+        assert len(exported["devices"]) == 4, exported
         exported_labels = {row["deviceId"]: row["labelCiphertext"] for row in exported["devices"]}
         assert exported_labels[DEVICE_SECOND] == RENAMED_DEVICE_LABEL, exported_labels
         revoked_rows = {row["deviceId"]: row["revokedAt"] for row in exported["devices"]}
         assert revoked_rows[DEVICE_THIRD] is not None, revoked_rows
-        assert revoked_rows[DEVICE_FIRST] is None and revoked_rows[DEVICE_SECOND] is None, revoked_rows
+        assert (
+            revoked_rows[DEVICE_FIRST] is None
+            and revoked_rows[DEVICE_SECOND] is None
+            and revoked_rows[DEVICE_REPLACEMENT] is None
+        ), revoked_rows
         assert exported["recoveryKey"]["format"] == 1, exported
         assert exported["recoveryKey"]["ciphertext"] == recovery_ciphertext, exported
         exported_chunks = {}

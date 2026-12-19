@@ -51,6 +51,8 @@ class FakeCore implements CorePort {
   Object? hostedDevicesFailure;
   String? email;
   String? deviceLabel;
+  String? currentDeviceServerLabel;
+  var currentDeviceRevoked = false;
   var deviceRegistered = false;
   var registrationCalls = 0;
   var registrationFailures = 0;
@@ -196,6 +198,8 @@ class FakeCore implements CorePort {
       throw const Failure(kind: FailureKind.offline, code: '');
     }
     deviceRegistered = true;
+    currentDeviceServerLabel = deviceLabel;
+    currentDeviceRevoked = false;
     return 'device-1';
   }
 
@@ -210,6 +214,7 @@ class FakeCore implements CorePort {
     var found = false;
     if (deviceId == 'device-1') {
       deviceLabel = label.trim();
+      currentDeviceServerLabel = deviceLabel;
       found = true;
     }
     for (var i = 0; i < hostedDeviceRows.length; i++) {
@@ -269,19 +274,24 @@ class FakeCore implements CorePort {
   Future<List<LibraryDevice>> libraryDevices() async {
     if (hostedDevicesFailure case final failure?) throw failure;
     if (email == null) throw const Failure(kind: FailureKind.signedOut, code: '');
-    if (!deviceRegistered) {
-      throw const Failure(kind: FailureKind.server, code: 'device_not_registered');
-    }
-    return [
-      if (deviceLabel case final label?)
+    final rows = [
+      if (currentDeviceServerLabel case final label?)
         LibraryDevice(
           id: 'device-1',
           label: label,
           registeredAt: '2026-12-18T00:00:00Z',
-          revoked: false,
+          revoked: currentDeviceRevoked,
         ),
       ...hostedDeviceRows,
     ];
+    if (currentDeviceRevoked) {
+      // The real core reconciles authoritative inventory before returning it:
+      // a revoked id can never be registered again, so the local triplet is
+      // retired and a later activation creates a replacement identity.
+      deviceRegistered = false;
+      deviceLabel = null;
+    }
+    return rows;
   }
 
   @override
@@ -792,6 +802,12 @@ class FakeCore implements CorePort {
   Future<LibraryMetadataSync> librarySyncMetadata() async {
     hostedMetadataSyncs++;
     hostedCalls.add('metadata');
+    if (currentDeviceRevoked) {
+      // The real core reconciles authoritative inventory when the server
+      // rejects the presented device, then still returns that rejection.
+      await libraryDevices();
+      throw const Failure(kind: FailureKind.server, code: 'device_not_registered');
+    }
     if (hostedJobs.isNotEmpty) {
       throw const Failure(kind: FailureKind.server, code: 'upload_incomplete');
     }

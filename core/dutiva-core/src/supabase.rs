@@ -4498,6 +4498,48 @@ mod tests {
             second_core.library_sync_metadata(),
             Err(CoreError::Rejected(ref rejection)) if rejection == "device_not_registered"
         ));
+        assert!(second_core.library_device_registration().unwrap().is_none());
+
+        // The revoked vault cannot repair itself by keeping the revoked id.
+        // Authoritative inventory retires that registration; a replacement is a
+        // fresh client-generated device id under the same unchanged library key,
+        // after which ordinary metadata sync is active again.
+        assert!(
+            second_core
+                .library_devices()
+                .unwrap()
+                .iter()
+                .any(|row| row.id == second_device && row.revoked)
+        );
+        assert!(second_core.library_device_registration().unwrap().is_none());
+        assert!(matches!(
+            second_core.library_sync_metadata(),
+            Err(CoreError::InvalidShelf(ref rejection)) if rejection == "device_not_registered"
+        ));
+        let replacement = second_core
+            .library_register_device("Live replacement tablet")
+            .unwrap();
+        assert_ne!(replacement, second_device);
+        assert!(
+            second_core
+                .library_device_registration()
+                .unwrap()
+                .unwrap()
+                .registered
+        );
+        let replacement_inventory = first_core.library_devices().unwrap();
+        assert!(
+            replacement_inventory
+                .iter()
+                .any(|row| row.id == second_device && row.revoked)
+        );
+        assert!(
+            replacement_inventory
+                .iter()
+                .any(|row| row.id == replacement && !row.revoked)
+        );
+        let sync = second_core.library_sync_metadata().unwrap();
+        assert_eq!((sync.pulled, sync.pushed, sync.conflicts), (0, 0, 0));
     }
 
     #[cfg(feature = "shelf")]
