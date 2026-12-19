@@ -314,6 +314,11 @@ impl LibraryCore {
         Ok(self.0.library_rename_device(&device_id, &label)?)
     }
 
+    /// Revokes another active hosted device's current registration through exact retry.
+    pub fn library_revoke_device(&self, device_id: String) -> Result<(), Failure> {
+        Ok(self.0.library_revoke_device(&device_id)?)
+    }
+
     /// Synchronizes collection and item metadata with the hosted Library backend.
     /// Object bytes for a dirty item must be committed before its item upsert.
     pub fn library_sync_metadata(&self) -> Result<LibraryMetadataSync, Failure> {

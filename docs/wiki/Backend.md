@@ -65,11 +65,15 @@ account, and nothing queries, replicates or keys across projects
 ## Library's local hosted ciphertext path
 
 Library's hosted `synced` backend is local source only. `library-sync`
-registers ciphertext-labelled device ids exactly once, stores wrapped
+registers ciphertext-labelled device ids exactly once, renames or revokes
+those registrations through exact-retry device operations, stores wrapped
 recovery-code envelopes once per `opId`, admits sealed item/collection writes
 once per `opId`, exposes a server-revision feed, exports ciphertext rows plus
 ciphertext-only account metadata, and requires an active registered `deviceId`
-for those member actions. `library-storage` requires the
+for those member actions. Revocation stops that current registration's active
+access and remains visible in inventory/export, but it does not erase local
+files, revoke the Supabase Auth session or change the shared library key; it is
+not key-compromise remediation. `library-storage` requires the
 same device identity before opening resumable chunk manifests, signing
 per-chunk PUT/GET/DELETE object operations, exporting bounded chunk-object
 pages, verifying landed sizes or committing deletion. Account erasure is the

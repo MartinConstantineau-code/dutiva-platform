@@ -660,6 +660,36 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "shelf")]
+    fn library_revoke_device(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        operation_id: &str,
+        target_device_id: &str,
+    ) -> Result<()> {
+        let (status, answer) = self.post(
+            "/functions/v1/library-sync",
+            Some(access_token),
+            &json!({
+                "action": "revoke_device",
+                "deviceId": device_id,
+                "opId": operation_id,
+                "targetDeviceId": target_device_id,
+            }),
+        )?;
+        let answer = function_status(status, answer)?;
+        let outcome = answer["outcome"].as_str();
+        if answer["ok"] == true
+            && answer["revoked"] == true
+            && matches!(outcome, Some("revoked" | "replayed"))
+        {
+            Ok(())
+        } else {
+            Err(CoreError::Server("bad_response".into()))
+        }
+    }
+
+    #[cfg(feature = "shelf")]
     fn library_devices(&self, access_token: &str) -> Result<Vec<crate::remote::LibraryDeviceRow>> {
         self.get(
             "/rest/v1/shelf_devices?select=device_id,label_ciphertext,registered_at,revoked_at&order=registered_at.asc,device_id.asc",
@@ -4447,6 +4477,30 @@ mod tests {
     }
 
     #[cfg(feature = "shelf")]
+    fn library_live_prove_revocation(
+        first_core: &crate::shelf::LibraryCore,
+        second_core: &crate::shelf::LibraryCore,
+        second_device: &str,
+    ) {
+        // Revocation is live access-control/inventory housekeeping for that
+        // registration only. The first device applies it through the real edge;
+        // the revoked identity then fails the active-device boundary. This is
+        // deliberately not evidence of key replacement, session revocation or
+        // remote erasure.
+        first_core.library_revoke_device(second_device).unwrap();
+        let inventory = first_core.library_devices().unwrap();
+        assert!(
+            inventory
+                .iter()
+                .any(|row| row.id == second_device && row.revoked)
+        );
+        assert!(matches!(
+            second_core.library_sync_metadata(),
+            Err(CoreError::Rejected(ref rejection)) if rejection == "device_not_registered"
+        ));
+    }
+
+    #[cfg(feature = "shelf")]
     fn library_live_prove_erasure_crypto_shredding(
         core: &crate::shelf::LibraryCore,
         item_id: &str,
@@ -4585,6 +4639,8 @@ mod tests {
         second
             .library_hosted_downloaded(&item.id, &first, &second_download)
             .unwrap();
+
+        library_live_prove_revocation(&core, &second, &second_device);
 
         library_live_remove_hosted_copy(&core, &item, &first, &database);
 

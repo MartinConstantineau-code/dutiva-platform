@@ -948,6 +948,12 @@ class Workspace extends ChangeNotifier implements AssistantHost {
     await _ensureHostedRegistered();
   }
 
+  /// Revokes another hosted device's current registration. This is access
+  /// housekeeping, not key replacement or remote erasure.
+  Future<void> revokeHostedDevice(String deviceId) async {
+    await core.libraryRevokeDevice(deviceId);
+  }
+
   /// Counts what safe sign-out confirmation must distinguish. The core owns
   /// the local truth; nothing in the confirmation decides deletion.
   Future<LibrarySignOutSummary> hostedSignOutSummary() => core.librarySignOutSummary();

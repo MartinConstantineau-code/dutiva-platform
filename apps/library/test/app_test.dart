@@ -559,6 +559,95 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('another active hosted device can be revoked with truthful limits', (tester) async {
+    final p = await pumpApp(tester, hosted: true);
+    p.core.hostedDeviceRows.add(
+      const LibraryDevice(
+        id: 'device-2',
+        label: 'Ada’s tablet',
+        registeredAt: '2026-12-18T00:00:00Z',
+        revoked: false,
+      ),
+    );
+    await activateHostedThroughUi(tester);
+
+    expect(find.byKey(const ValueKey('revoke-device-device-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('revoke-device-device-1')), findsNothing);
+    await tap(tester, 'revoke-device-device-2');
+    expect(find.text('Revoke Ada’s tablet?'), findsOneWidget);
+    expect(find.textContaining('Files already on the device are not erased'), findsOneWidget);
+    expect(find.textContaining('shared library key does not change'), findsOneWidget);
+
+    await tap(tester, 'revoke-device-cancel');
+    expect(p.core.revokeCalls, isEmpty);
+    expect(find.text(LibraryCommon.hostedDeviceRevoked.en), findsNothing);
+
+    await tap(tester, 'revoke-device-device-2');
+    await tap(tester, 'revoke-device-confirm');
+    expect(p.core.revokeCalls, ['device-2']);
+    expect(find.text(LibraryCommon.hostedDeviceRevoked.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('revoke-device-device-2')), findsNothing);
+    expect(find.text(LibraryShelf.deviceRegistrationRevoked.en), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a failed hosted device revocation stays in its dialog and can retry', (
+    tester,
+  ) async {
+    final p = await pumpApp(tester, hosted: true);
+    p.core.revokeFailures = 1;
+    p.core.hostedDeviceRows.add(
+      const LibraryDevice(
+        id: 'device-2',
+        label: 'Ada’s tablet',
+        registeredAt: '2026-12-18T00:00:00Z',
+        revoked: false,
+      ),
+    );
+    await activateHostedThroughUi(tester);
+
+    await tap(tester, 'revoke-device-device-2');
+    await tap(tester, 'revoke-device-confirm');
+    expect(find.byKey(const ValueKey('revoke-device-error')), findsOneWidget);
+    expect(p.core.revokeCalls, ['device-2']);
+
+    await tap(tester, 'revoke-device-confirm');
+    expect(p.core.revokeCalls, ['device-2', 'device-2']);
+    expect(find.text(LibraryCommon.hostedDeviceRevoked.en), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the hosted device revocation dialog reads in French, dark and wide', (tester) async {
+    final p = await pumpApp(
+      tester,
+      size: laptop,
+      french: true,
+      theme: ThemeMode.dark,
+      hosted: true,
+    );
+    p.core.hostedDeviceRows.add(
+      const LibraryDevice(
+        id: 'device-2',
+        label: 'Ada’s tablet',
+        registeredAt: '2026-12-18T00:00:00Z',
+        revoked: false,
+      ),
+    );
+    await activateHostedThroughUi(tester, french: true);
+
+    await tap(tester, 'revoke-device-device-2');
+    expect(find.text('Révoquer Ada’s tablet?'), findsOneWidget);
+    expect(
+      find.textContaining('Les fichiers déjà présents sur l’appareil ne sont pas effacés'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('la clé partagée de la bibliothèque ne change pas'), findsOneWidget);
+    expect(find.text(LibraryShelf.revokeDeviceConfirm.fr), findsOneWidget);
+    await tap(tester, 'revoke-device-confirm');
+    expect(p.core.revokeCalls, ['device-2']);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the hosted device rename dialog reads in French, dark and wide', (tester) async {
     final p = await pumpApp(
       tester,

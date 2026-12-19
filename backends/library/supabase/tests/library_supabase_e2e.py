@@ -31,6 +31,7 @@ STORAGE_EDGE_PORT = 44189
 SYNC_EDGE_PORT = 44191
 DEVICE_FIRST = "00000000-0000-0000-0000-000000000101"
 DEVICE_SECOND = "00000000-0000-0000-0000-000000000102"
+DEVICE_THIRD = "00000000-0000-0000-0000-000000000103"
 DEVICE_LABEL = base64.b64encode(b"\x41" * 40).decode()
 RENAMED_DEVICE_LABEL = base64.b64encode(b"\x42" * 40).decode()
 DENO = os.environ.get("DENO") or shutil.which("deno") or "/home/ubuntu/toolchain/deno/deno"
@@ -182,6 +183,7 @@ def main():
             "20261217140000_library_replacement_object_cleanup.sql",
             "20261218000000_library_device_rename.sql",
             "20261218010000_library_auth_erasure.sql",
+            "20261219000000_library_device_revocation.sql",
         ):
             if migration not in reset.stdout:
                 raise RuntimeError(f"supabase db reset did not apply {migration}\n{reset.stdout}")
@@ -297,6 +299,31 @@ def main():
         )
         assert (status_code, rename_conflict.get("error")) == (409, "operation_conflict"), (status_code, rename_conflict)
         print("LIBRARY SUPABASE DEVICE RENAME PASSED")
+
+        status_code, third_registered = edge_request(
+            SYNC_EDGE_PORT, "register_device", member,
+            deviceId=DEVICE_THIRD, labelCiphertext=DEVICE_LABEL,
+        )
+        assert status_code == 200 and third_registered["registered"], (status_code, third_registered)
+        revoke_body = dict(
+            opId="00000000-0000-0000-0000-000000000306",
+            targetDeviceId=DEVICE_THIRD,
+        )
+        status_code, revoked = edge_request(SYNC_EDGE_PORT, "revoke_device", member, **revoke_body)
+        assert status_code == 200 and revoked["revoked"] and revoked["outcome"] == "revoked", (status_code, revoked)
+        status_code, revoke_retry = edge_request(SYNC_EDGE_PORT, "revoke_device", member, **revoke_body)
+        assert status_code == 200 and revoke_retry["revoked"] and revoke_retry["outcome"] == "replayed", (status_code, revoke_retry)
+        status_code, revoke_conflict = edge_request(
+            SYNC_EDGE_PORT, "revoke_device", member,
+            opId="00000000-0000-0000-0000-000000000306",
+            targetDeviceId=DEVICE_SECOND,
+        )
+        assert (status_code, revoke_conflict.get("error")) == (409, "operation_conflict"), (status_code, revoke_conflict)
+        status_code, revoked_feed = edge_request(
+            SYNC_EDGE_PORT, "feed", member, deviceId=DEVICE_THIRD, cursor=0,
+        )
+        assert (status_code, revoked_feed.get("error")) == (403, "device_not_registered"), (status_code, revoked_feed)
+        print("LIBRARY SUPABASE DEVICE REVOCATION PASSED")
 
         recovery_ciphertext = base64.b64encode(b"\x51" * 100).decode()
         recovery_body = dict(
@@ -435,9 +462,12 @@ def main():
         assert exported["rows"][0]["ciphertext"] == record_ciphertext, exported
         assert exported["allowanceBytes"] == 5000000000, exported
         assert exported["storedBytes"] == total_sealed, exported
-        assert len(exported["devices"]) == 2, exported
+        assert len(exported["devices"]) == 3, exported
         exported_labels = {row["deviceId"]: row["labelCiphertext"] for row in exported["devices"]}
         assert exported_labels[DEVICE_SECOND] == RENAMED_DEVICE_LABEL, exported_labels
+        revoked_rows = {row["deviceId"]: row["revokedAt"] for row in exported["devices"]}
+        assert revoked_rows[DEVICE_THIRD] is not None, revoked_rows
+        assert revoked_rows[DEVICE_FIRST] is None and revoked_rows[DEVICE_SECOND] is None, revoked_rows
         assert exported["recoveryKey"]["format"] == 1, exported
         assert exported["recoveryKey"]["ciphertext"] == recovery_ciphertext, exported
         exported_chunks = {}

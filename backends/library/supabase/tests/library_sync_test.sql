@@ -19,6 +19,7 @@
 \ir ../migrations/20261217140000_library_replacement_object_cleanup.sql
 \ir ../migrations/20261218000000_library_device_rename.sql
 \ir ../migrations/20261218010000_library_auth_erasure.sql
+\ir ../migrations/20261219000000_library_device_revocation.sql
 
 create function pg_temp.eq(got anyelement, want anyelement, what text) returns void language plpgsql as $$
 begin
@@ -615,6 +616,54 @@ select pg_temp.eq(pg_temp.refused_error($q$
   )
 $q$, 'account_required'), 'refused', 'device rename requires a provisioned account');
 
+-- Device revocation is exact-retry access control for the current registration.
+-- It writes no key material, cannot be replayed into a second logical effect,
+-- and leaves the revoked row visible in ciphertext-only inventory/export.
+insert into public.shelf_devices(user_id, device_id, label_ciphertext) values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000105',
+   decode(repeat('4d', 40), 'hex'));
+select pg_temp.eq(public.shelf_claim_storage_rate(
+  '00000000-0000-0000-0000-000000000001', 'revoke_device'
+), true, 'device revocation has a reviewed rate action');
+select pg_temp.eq(public.shelf_revoke_device(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000121',
+  '00000000-0000-0000-0000-000000000105', repeat('b1', 32)
+), 'revoked', 'first device revocation applies');
+select pg_temp.eq((select revoked_at is not null from public.shelf_devices
+  where user_id = '00000000-0000-0000-0000-000000000001'
+    and device_id = '00000000-0000-0000-0000-000000000105'), true,
+  'device revocation marks the same row revoked');
+select pg_temp.eq(public.shelf_revoke_device(
+  '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000121',
+  '00000000-0000-0000-0000-000000000105', repeat('b1', 32)
+), 'replayed', 'exact device revocation retry is replay evidence');
+select pg_temp.eq((select count(*) from public.shelf_device_operations), 2::bigint,
+  'rename and revocation each write one operation receipt');
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_revoke_device(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000121',
+    '00000000-0000-0000-0000-000000000105', repeat('b2', 32)
+  )
+$q$, 'operation_conflict'), 'refused', 'same revocation operation id with a different payload conflicts');
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_revoke_device(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000122',
+    '00000000-0000-0000-0000-000000000105', repeat('b3', 32)
+  )
+$q$, 'device_revoked'), 'refused', 'a distinct operation cannot revoke an already revoked device');
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_revoke_device(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000123',
+    '00000000-0000-0000-0000-000000000199', repeat('b4', 32)
+  )
+$q$, 'invalid_device'), 'refused', 'revocation requires an existing device');
+select pg_temp.eq(pg_temp.refused_error($q$
+  select public.shelf_revoke_device(
+    '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000124',
+    '00000000-0000-0000-0000-000000000105', repeat('b5', 32)
+  )
+$q$, 'account_required'), 'refused', 'device revocation requires a provisioned account');
+
 -- Service-only execution and account preconditions.
 select pg_temp.eq(pg_temp.refused_error($q$
   select public.shelf_apply_sync_write(
@@ -639,6 +688,12 @@ select pg_temp.eq(pg_temp.refused($q$
     encode(decode(repeat('4c', 40), 'hex'), 'base64'), repeat('a7', 32)
   )
 $q$, '42501'), 'refused', 'member cannot execute device rename directly');
+select pg_temp.eq(pg_temp.refused($q$
+  select public.shelf_revoke_device(
+    '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000125',
+    '00000000-0000-0000-0000-000000000101', repeat('b6', 32)
+  )
+$q$, '42501'), 'refused', 'member cannot execute device revocation directly');
 select pg_temp.eq(pg_temp.refused(
   'select * from public.shelf_sync_feed(''00000000-0000-0000-0000-000000000001'', 0, 1)',
   '42501'), 'refused', 'member cannot execute sync feed directly');
@@ -647,13 +702,13 @@ reset role;
 select pg_temp.eq((select count(*)
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public'
-    and p.proname in ('shelf_valid_ciphertext', 'shelf_apply_sync_write', 'shelf_sync_feed', 'shelf_register_device')
+    and p.proname in ('shelf_valid_ciphertext', 'shelf_apply_sync_write', 'shelf_sync_feed', 'shelf_register_device', 'shelf_rename_device', 'shelf_revoke_device')
     and has_function_privilege('service_role', p.oid, 'execute')),
-  4::bigint, 'service can execute exactly the sync helper/writer/feed/device functions');
+  6::bigint, 'service can execute exactly the sync helper/writer/feed/device functions');
 select pg_temp.eq((select count(*)
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public'
-    and p.proname in ('shelf_valid_ciphertext', 'shelf_apply_sync_write', 'shelf_sync_feed', 'shelf_register_device')
+    and p.proname in ('shelf_valid_ciphertext', 'shelf_apply_sync_write', 'shelf_sync_feed', 'shelf_register_device', 'shelf_rename_device', 'shelf_revoke_device')
     and has_function_privilege('authenticated', p.oid, 'execute')),
   0::bigint, 'members cannot execute sync RPCs or their helper directly');
 

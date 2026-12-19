@@ -11,6 +11,7 @@ const DEVICE = '00000000-0000-0000-0000-000000000101'
 const TARGET_DEVICE = '00000000-0000-0000-0000-000000000102'
 const CIPHER = 'eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eA=='
 const HASH = '5c231d1e4d00fd9e909d450289a3f4a6bcd6b5c43f62e8fcc0587a980e006e0a'
+const REVOKE_HASH = 'cbef9b7c79e76829b636c65f16e98b9a46f7e8b6e30e11cd088316c6b09df2c8'
 
 class FakeBackend implements SyncBackend {
   calls: Array<{ name: string; args: Record<string, unknown> }> = []
@@ -21,6 +22,7 @@ class FakeBackend implements SyncBackend {
   registerResult: unknown = 'registered'
   recoveryResult: unknown = { outcome: 'inserted' }
   renameResult: unknown = 'renamed'
+  revokeResult: unknown = 'revoked'
   feedRows: Array<Record<string, unknown>> = []
   exportMetadata: unknown = null
   errors: Record<string, Error> = {}
@@ -42,6 +44,7 @@ class FakeBackend implements SyncBackend {
     if (name === 'shelf_register_device') return Promise.resolve(this.registerResult as T)
     if (name === 'shelf_put_recovery_key') return Promise.resolve(this.recoveryResult as T)
     if (name === 'shelf_rename_device') return Promise.resolve(this.renameResult as T)
+    if (name === 'shelf_revoke_device') return Promise.resolve(this.revokeResult as T)
     if (name === 'shelf_sync_feed') return Promise.resolve(this.feedRows as T)
     if (name === 'shelf_export_metadata') return Promise.resolve(this.exportMetadata as T)
     return Promise.reject(new Error(`unexpected rpc ${name}`))
@@ -230,6 +233,45 @@ Deno.test('rename_device requires an active caller and writes an exact ciphertex
   )
   assertEquals(conflict.status, 409)
   assertEquals((await conflict.json()).error, 'operation_conflict')
+})
+
+Deno.test('revoke_device revokes the target through exact retry evidence', async () => {
+  const backend = new FakeBackend()
+  const res = await handle(
+    request({ action: 'revoke_device', opId: OP, targetDeviceId: TARGET_DEVICE.toUpperCase() }),
+    deps(backend),
+  )
+
+  assertEquals(res.status, 200)
+  assertEquals(await res.json(), { ok: true, revoked: true, outcome: 'revoked' })
+  const rate = backend.calls.find((call) => call.name === 'shelf_claim_storage_rate')
+  assertEquals(rate?.args.p_action, 'revoke_device')
+  const rpc = backend.calls.find((call) => call.name === 'shelf_revoke_device')
+  assertEquals(rpc?.args.p_user_id, USER)
+  assertEquals(rpc?.args.p_operation_id, OP)
+  assertEquals(rpc?.args.p_device_id, TARGET_DEVICE)
+  assertEquals(rpc?.args.p_payload_sha256, REVOKE_HASH)
+})
+
+Deno.test('revoke_device requires an active caller and accepts exact replay', async () => {
+  const backend = new FakeBackend()
+  backend.devices.clear()
+  const inactive = await handle(
+    request({ action: 'revoke_device', opId: OP, targetDeviceId: TARGET_DEVICE }),
+    deps(backend),
+  )
+  assertEquals(inactive.status, 403)
+  assertEquals((await inactive.json()).error, 'device_not_registered')
+  assertEquals(backend.calls.some((call) => call.name === 'shelf_revoke_device'), false)
+
+  backend.devices.add(`${USER}:${DEVICE}`)
+  backend.revokeResult = 'replayed'
+  const replayed = await handle(
+    request({ action: 'revoke_device', opId: OP, targetDeviceId: TARGET_DEVICE }),
+    deps(backend),
+  )
+  assertEquals(replayed.status, 200)
+  assertEquals((await replayed.json()).outcome, 'replayed')
 })
 
 Deno.test('put_recovery_key writes only a canonical ciphertext envelope with exact retry evidence', async () => {

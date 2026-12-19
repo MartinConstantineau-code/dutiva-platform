@@ -188,6 +188,15 @@ async function renamePayloadHash(targetDeviceId: string, ciphertext: string): Pr
   return await sha256Hex(new TextEncoder().encode(canonical))
 }
 
+async function revocationPayloadHash(targetDeviceId: string): Promise<string> {
+  const canonical = JSON.stringify({
+    v: 1,
+    action: 'revoke_device',
+    targetDeviceId,
+  })
+  return await sha256Hex(new TextEncoder().encode(canonical))
+}
+
 async function registerDevice(
   body: Record<string, unknown>,
   caller: Caller,
@@ -247,6 +256,30 @@ async function renameDevice(
     })
     if (result !== 'renamed' && result !== 'replayed') return fail('sync_write_failed', 503)
     return ok({ renamed: true, outcome: result })
+  } catch (err) {
+    return rpcFailure(err, true)
+  }
+}
+
+async function revokeDevice(
+  body: Record<string, unknown>,
+  caller: Caller,
+  deps: SyncDeps,
+): Promise<Response> {
+  if (!isUuid(body.opId) || !isUuid(body.targetDeviceId)) return invalid()
+  const rateLimited = await limited(deps, caller.userId, 'revoke_device')
+  if (rateLimited) return rateLimited
+  const targetDeviceId = (body.targetDeviceId as string).toLowerCase()
+  const payloadHash = await revocationPayloadHash(targetDeviceId)
+  try {
+    const result = await deps.backend.rpc<string>('shelf_revoke_device', {
+      p_user_id: caller.userId,
+      p_operation_id: (body.opId as string).toLowerCase(),
+      p_device_id: targetDeviceId,
+      p_payload_sha256: payloadHash,
+    })
+    if (result !== 'revoked' && result !== 'replayed') return fail('sync_write_failed', 503)
+    return ok({ revoked: true, outcome: result })
   } catch (err) {
     return rpcFailure(err, true)
   }
@@ -490,12 +523,13 @@ export async function handle(req: Request, deps: SyncDeps): Promise<Response> {
   if (
     read.value.action !== 'write' && read.value.action !== 'feed' &&
     read.value.action !== 'export' && read.value.action !== 'put_recovery_key' &&
-    read.value.action !== 'rename_device'
+    read.value.action !== 'rename_device' && read.value.action !== 'revoke_device'
   ) return invalid()
   const deviceFailure = await requireActiveDevice(read.value, caller, deps)
   if (deviceFailure) return deviceFailure
   if (read.value.action === 'write') return await write(read.value, caller, deps)
   if (read.value.action === 'rename_device') return await renameDevice(read.value, caller, deps)
+  if (read.value.action === 'revoke_device') return await revokeDevice(read.value, caller, deps)
   if (read.value.action === 'put_recovery_key') {
     return await putRecoveryKey(read.value, caller, deps)
   }

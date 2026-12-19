@@ -1557,6 +1557,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_rename_device(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_revoke_device(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_sign_out(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_librarycore_library_sign_out_summary(
@@ -3722,6 +3724,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_register_device(`ptr`: Long,`label`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_rename_device(`ptr`: Long,`deviceId`: RustBuffer.ByValue,`label`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_revoke_device(`ptr`: Long,`deviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_librarycore_library_sign_out(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus,
     ): Unit
@@ -6559,6 +6563,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_rename_device() and 0xFFFF) != 55035) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_revoke_device() and 0xFFFF) != 39129) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_librarycore_library_sign_out() and 0xFFFF) != 49948) {
@@ -18969,6 +18976,11 @@ public interface LibraryCoreInterface {
     fun `libraryRenameDevice`(`deviceId`: kotlin.String, `label`: kotlin.String)
 
     /**
+     * Revokes another active hosted device's current registration through exact retry.
+     */
+    fun `libraryRevokeDevice`(`deviceId`: kotlin.String)
+
+    /**
      * Ends this hosted sign-in without erasing the library.
      */
     fun `librarySignOut`()
@@ -19892,6 +19904,23 @@ open class LibraryCore: Disposable, AutoCloseable, LibraryCoreInterface
 
         FfiConverterString.lower(`deviceId`),
         FfiConverterString.lower(`label`),_status)
+}
+    }
+
+
+
+
+    /**
+     * Revokes another active hosted device's current registration through exact retry.
+     */
+    @Throws(DutivaException::class)override fun `libraryRevokeDevice`(`deviceId`: kotlin.String)
+        =
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_librarycore_library_revoke_device(
+        it,
+
+        FfiConverterString.lower(`deviceId`),_status)
 }
     }
 

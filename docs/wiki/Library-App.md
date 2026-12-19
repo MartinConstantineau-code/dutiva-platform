@@ -170,8 +170,16 @@ It starts empty; no app ships a demo in any build.
   library key before the first network send, keeps that exact operation for an
   uncertain retry, updates this vault atomically when it is the renamed device,
   and adopts an authenticated rename made by another key-holding device when
-  inventory next reads it. Revoked rows have no rename action. The labels
-  remain ciphertext on the server. Whenever the vault is signed
+  inventory next reads it. Another active device row also has Revoke; this
+  device does not offer that action to itself. The destructive confirmation is
+  explicit that revocation stops only that registration's sync/storage access:
+  files already on the device are not erased, its sign-in is not revoked, and
+  the shared library key does not change. The core stores a random operation id
+  in the encrypted vault before the first revocation send and replays that exact
+  operation after an uncertain answer; a definite pre-commit refusal is not
+  mistaken for an uncertain effect. Revoked rows remain visible in inventory and
+  have no rename or revoke action. The labels remain ciphertext on the server.
+  Whenever the vault is signed
   in, active or still waiting for device setup, its Sign out action first asks
   with the core's local counts: items only on this device, items in the person's
   own storage, items chosen for encrypted Dutiva sync, and how many sync or
@@ -179,9 +187,11 @@ It starts empty; no app ships a demo in any build.
   server-side and then removes that session from the encrypted vault. The
   library, device registration and owed sync work stay on the device; an
   uncertain revocation keeps the session so the person can retry, and an
-  already absent session is already the terminal state. Device
-  revocation/replacement actions and the founder-decided hosted recovery-envelope
-  flow remain open.
+  already absent session is already the terminal state. Device revocation is
+  access-control/inventory housekeeping only, not key-compromise remediation:
+  device ids are client-generated, Supabase sessions are account-level and
+  hosted devices share the library key. Device replacement/key-rotation
+  semantics and the founder-decided hosted recovery-envelope flow remain open.
 
   The active screen (after the device list) and the signed-in device-setup
   pending screen both have Delete account and library behind a bilingual

@@ -46,6 +46,8 @@ class FakeCore implements CorePort {
   final requestedCodes = <String>[];
   final hostedDeviceRows = <LibraryDevice>[];
   final renameCalls = <(String, String)>[];
+  final revokeCalls = <String>[];
+  var revokeFailures = 0;
   Object? hostedDevicesFailure;
   String? email;
   String? deviceLabel;
@@ -225,6 +227,35 @@ class FakeCore implements CorePort {
       found = true;
     }
     if (!found) _refuse('invalid_device');
+  }
+
+  @override
+  Future<void> libraryRevokeDevice(String deviceId) async {
+    if (email == null) throw const Failure(kind: FailureKind.signedOut, code: '');
+    if (!deviceRegistered) {
+      throw const Failure(kind: FailureKind.server, code: 'device_not_registered');
+    }
+    if (deviceId == 'device-1') _refuse('invalid_device');
+    revokeCalls.add(deviceId);
+    if (revokeFailures > 0) {
+      revokeFailures--;
+      throw const Failure(kind: FailureKind.offline, code: '');
+    }
+    for (var i = 0; i < hostedDeviceRows.length; i++) {
+      final row = hostedDeviceRows[i];
+      if (row.id != deviceId) continue;
+      if (row.revoked) {
+        throw const Failure(kind: FailureKind.rejected, code: 'device_revoked');
+      }
+      hostedDeviceRows[i] = LibraryDevice(
+        id: row.id,
+        label: row.label,
+        registeredAt: row.registeredAt,
+        revoked: true,
+      );
+      return;
+    }
+    _refuse('invalid_device');
   }
 
   @override

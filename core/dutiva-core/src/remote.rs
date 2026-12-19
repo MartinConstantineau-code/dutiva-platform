@@ -255,6 +255,25 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// Revokes one Library device registration through exact retry.
+    /// `device_id` is the active caller identity required by the edge. This is
+    /// access control for the current registration only; it is not key
+    /// replacement and carries no key material.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "shelf")]
+    fn library_revoke_device(
+        &self,
+        access_token: &str,
+        device_id: &str,
+        operation_id: &str,
+        target_device_id: &str,
+    ) -> Result<()> {
+        let _ = (access_token, device_id, operation_id, target_device_id);
+        Err(crate::CoreError::Offline)
+    }
+
     /// Reads Library's registered devices for the signed-in member. RLS is
     /// the visibility boundary; ciphertext labels stay opaque here.
     ///

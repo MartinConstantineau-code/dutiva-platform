@@ -1,7 +1,7 @@
 # `library-sync`
 
-Library's server-ordered ciphertext sync edge function. This source is local-only: there is no
-Supabase project, deployment or client integration yet.
+Library's server-ordered ciphertext sync edge function. There is no production Supabase
+project or deployment; validation uses disposable local stacks.
 
 The member never sends plaintext metadata. Item and collection records stay sealed exactly as the
 device wrote them; device labels and recovery envelopes are ciphertext too. The endpoint sees only
@@ -44,6 +44,32 @@ receipt. Retrying the same `opId` and ciphertext returns the original `inserted`
 outcome without another logical write, even after a later replacement. Reusing the operation id
 with different ciphertext is `operation_conflict`. A later distinct operation may replace the
 envelope; whether client rotation is exposed is a separate product decision, not evidence here.
+
+### `rename_device`
+
+Body: `opId`, `targetDeviceId` and replacement `labelCiphertext` (canonical base64, 40 through
+1,024 decoded bytes), plus the active caller `deviceId` required of non-registration actions.
+
+Replaces one active device label ciphertext exactly once. The endpoint never sees the plaintext
+label. Retrying the same operation and ciphertext is durable replay evidence (`replayed`); reusing
+the operation id for another payload is `operation_conflict`. Missing or already revoked target
+devices fail closed.
+
+### `revoke_device`
+
+Body: `opId` and `targetDeviceId`, plus the active caller `deviceId` required of non-registration
+actions.
+
+Marks the target's current device registration revoked exactly once. Exact retry returns
+`replayed`; reusing the operation id for another target/payload is `operation_conflict`, and a
+distinct operation for an already revoked target is `device_revoked`. Afterward the revoked device
+identity fails active-device checks for sync, export and storage.
+
+This is access control and inventory housekeeping for that registration only. It does not erase
+files already on the device, delete ciphertext objects, revoke a Supabase Auth session or change
+the library key. Because device ids are client-generated and hosted devices share the library key,
+it is not key-compromise remediation; real key replacement/rotation semantics remain a separate
+product decision.
 
 ### `write`
 
@@ -140,8 +166,9 @@ URLs.
 
 ## Fixed hourly abuse ceilings
 
-Per member: 60 device registrations, 60 recovery-envelope writes, 300 sync writes, 600 feed reads
-and 120 export pages per hour. These are abuse ceilings, not product plan limits.
+Per member: 60 device registrations, 120 device renames, 120 device revocations, 60
+recovery-envelope writes, 300 sync writes, 600 feed reads and 120 export pages per hour. These are
+abuse ceilings, not product plan limits.
 
 ## Deliberate boundaries
 

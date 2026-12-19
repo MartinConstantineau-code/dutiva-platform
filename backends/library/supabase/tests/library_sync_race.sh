@@ -23,6 +23,9 @@ insert into auth.users(id, email) values
   ('00000000-0000-0000-0000-000000000001', 'sync-race@example.test');
 insert into public.shelf_accounts(user_id) values
   ('00000000-0000-0000-0000-000000000001');
+insert into public.shelf_devices(user_id, device_id, label_ciphertext) values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000101',
+   decode(repeat('42', 40), 'hex'));
 SQL
 
 write_collection() {
@@ -109,6 +112,53 @@ fi
 if ! grep -q '"serverRevision": 3' "$tmp/retry-a.out" || ! grep -q '"serverRevision": 3' "$tmp/retry-b.out"; then
   echo "sync exact-retry race did not return the same revision to both racers" >&2
   cat "$tmp/retry-a.out" "$tmp/retry-b.out" >&2
+  exit 1
+fi
+
+# Overlapping revocation retries also serialize on the account row: one
+# revocation, one device receipt, and no second logical effect even though both
+# callers receive stable evidence.
+revoke_op='00000000-0000-0000-0000-000000000714'
+revoke_target='00000000-0000-0000-0000-000000000101'
+write_revoke() {
+  local file="$1" sleep_seconds="$2"
+  cat >"$file" <<SQL
+begin;
+/* revoke-race */
+select public.shelf_revoke_device(
+  '00000000-0000-0000-0000-000000000001', '$revoke_op', '$revoke_target', repeat('b1', 32)
+);
+select /* revoke-race */ pg_sleep($sleep_seconds);
+commit;
+SQL
+}
+write_revoke "$tmp/revoke-a.sql" 0.4
+write_revoke "$tmp/revoke-b.sql" 0
+psql -X -qAt -d "$scratch" -v ON_ERROR_STOP=1 -f "$tmp/revoke-a.sql" >"$tmp/revoke-a.out" 2>&1 &
+revoke_a_pid=$!
+sleep 0.15
+psql -X -qAt -d "$scratch" -v ON_ERROR_STOP=1 -f "$tmp/revoke-b.sql" >"$tmp/revoke-b.out" 2>&1 &
+revoke_b_pid=$!
+set +e
+wait "$revoke_a_pid"
+revoke_a_rc=$?
+wait "$revoke_b_pid"
+revoke_b_rc=$?
+set -e
+if [ "$revoke_a_rc" -ne 0 ] || [ "$revoke_b_rc" -ne 0 ]; then
+  echo "device revocation exact-retry race failed" >&2
+  cat "$tmp/revoke-a.out" "$tmp/revoke-b.out" >&2
+  exit 1
+fi
+revoked_rows=$(psql -X -qAt -d "$scratch" -c "select count(*) from public.shelf_devices where device_id = '$revoke_target' and revoked_at is not null")
+revoke_receipts=$(psql -X -qAt -d "$scratch" -c "select count(*) from public.shelf_device_operations where operation_id = '$revoke_op' and action = 'revoke_device'")
+if [ "$revoked_rows" != "1" ] || [ "$revoke_receipts" != "1" ]; then
+  echo "device revocation exact-retry race wrote incorrect evidence: rows=$revoked_rows receipts=$revoke_receipts" >&2
+  exit 1
+fi
+if ! grep -q '^revoked$' "$tmp/revoke-a.out" || ! grep -q '^replayed$' "$tmp/revoke-b.out"; then
+  echo "device revocation exact-retry race did not return revoked/replayed evidence" >&2
+  cat "$tmp/revoke-a.out" "$tmp/revoke-b.out" >&2
   exit 1
 fi
 

@@ -119,6 +119,9 @@ abstract class LibraryCore implements RustOpaqueInterface {
   /// Renames one active hosted device through ciphertext-only exact retry.
   Future<void> libraryRenameDevice({required String deviceId, required String label});
 
+  /// Revokes another active hosted device's current registration through exact retry.
+  Future<void> libraryRevokeDevice({required String deviceId});
+
   /// Ends this hosted sign-in without erasing the library.
   Future<void> librarySignOut();
 

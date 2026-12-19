@@ -206,6 +206,21 @@ class _HostedScreenState extends State<HostedScreen> {
     }
   }
 
+  Future<void> _revokeDevice(LibraryDevice device) async {
+    final revoked = await showAdaptiveDialog<bool>(
+      context: context,
+      animationStyle: motionStyle(context),
+      builder: (_) => _RevokeDeviceDialog(workspace: widget.workspace, device: device),
+    );
+    if (revoked == true && mounted) {
+      setState(() {
+        _devicesFor = null;
+        _devices = null;
+      });
+      say(context, context.t(LibraryShelf.deviceRegistrationRevoked));
+    }
+  }
+
   Widget _deviceList(BuildContext context, String currentId) => FutureBuilder<List<LibraryDevice>>(
     future: _devices,
     builder: (context, snapshot) {
@@ -247,11 +262,23 @@ class _HostedScreenState extends State<HostedScreen> {
               },
               trailing: device.revoked
                   ? null
-                  : IconButton(
-                      key: ValueKey('rename-device-${device.id}'),
-                      tooltip: context.t(LibraryShelf.rename),
-                      onPressed: () => _renameDevice(device),
-                      icon: const Icon(LucideIcons.pencil),
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          key: ValueKey('rename-device-${device.id}'),
+                          tooltip: context.t(LibraryShelf.rename),
+                          onPressed: () => _renameDevice(device),
+                          icon: const Icon(LucideIcons.pencil),
+                        ),
+                        if (device.id != currentId)
+                          IconButton(
+                            key: ValueKey('revoke-device-${device.id}'),
+                            tooltip: context.t(LibraryShelf.revokeDevice),
+                            onPressed: () => _revokeDevice(device),
+                            icon: Icon(LucideIcons.ban, color: DutivaTokens.of(context).neg),
+                          ),
+                      ],
                     ),
             ),
         ],
@@ -433,6 +460,77 @@ class _HostedScreenState extends State<HostedScreen> {
         ],
       );
     },
+  );
+}
+
+class _RevokeDeviceDialog extends StatefulWidget {
+  const _RevokeDeviceDialog({required this.workspace, required this.device});
+  final Workspace workspace;
+  final LibraryDevice device;
+
+  @override
+  State<_RevokeDeviceDialog> createState() => _RevokeDeviceDialogState();
+}
+
+class _RevokeDeviceDialogState extends State<_RevokeDeviceDialog> {
+  var _busy = false;
+  Msg? _error;
+
+  Future<void> _revoke() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.workspace.revokeHostedDevice(widget.device.id);
+      Feel.commit();
+      if (mounted) Navigator.pop(context, true);
+    } on Object catch (e) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = failureWords(e);
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog.adaptive(
+    title: Text(context.tf(LibraryShelf.revokeDeviceTitle, {'name': widget.device.label})),
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(context.t(LibraryShelf.revokeDeviceBody)),
+        if (_error != null) ...[
+          const SizedBox(height: Space.sm),
+          Text(
+            context.t(_error!),
+            key: const ValueKey('revoke-device-error'),
+            style: TextStyle(color: DutivaTokens.of(context).neg),
+          ),
+        ],
+      ],
+    ),
+    actions: [
+      TextButton(
+        key: const ValueKey('revoke-device-cancel'),
+        onPressed: _busy ? null : () => Navigator.pop(context, false),
+        child: Text(context.t(LibraryCommon.cancel)),
+      ),
+      FilledButton(
+        key: const ValueKey('revoke-device-confirm'),
+        onPressed: _busy ? null : _revoke,
+        child: _busy
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+              )
+            : Text(context.t(LibraryShelf.revokeDeviceConfirm)),
+      ),
+    ],
   );
 }
 

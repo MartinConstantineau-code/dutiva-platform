@@ -715,6 +715,7 @@ const HOSTED_DEVICE_LABEL: &str = "library_hosted_device_label";
 const HOSTED_DEVICE_CIPHER: &str = "library_hosted_device_cipher";
 const HOSTED_DEVICE_REGISTERED: &str = "library_hosted_device_registered";
 const HOSTED_DEVICE_RENAME_PREFIX: &str = "library_hosted_device_rename:";
+const HOSTED_DEVICE_REVOKE_PREFIX: &str = "library_hosted_device_revoke:";
 const MAX_DEVICE_LABEL: usize = 80;
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -723,6 +724,12 @@ struct HostedDeviceRenameOp {
     operation_id: String,
     label: String,
     ciphertext: String,
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct HostedDeviceRevokeOp {
+    v: u8,
+    operation_id: String,
 }
 
 fn valid_device_label(label: &str) -> Result<&str> {
@@ -774,6 +781,14 @@ fn parse_hosted_device_rename(
         || valid_device_label(&op.label).is_err()
         || open_hosted_device_label(key, target_device_id, &op.ciphertext)? != op.label
     {
+        return Err(invalid("unreadable"));
+    }
+    Ok(op)
+}
+
+fn parse_hosted_device_revoke(text: &str) -> Result<HostedDeviceRevokeOp> {
+    let op: HostedDeviceRevokeOp = serde_json::from_str(text).map_err(|_| invalid("unreadable"))?;
+    if op.v != 1 || Uuid::parse_str(&op.operation_id).is_err() {
         return Err(invalid("unreadable"));
     }
     Ok(op)
@@ -1397,6 +1412,20 @@ impl LibraryCore {
     /// malformed target, and `Offline` while the server effect is uncertain.
     pub fn library_rename_device(&self, device_id: &str, label: &str) -> Result<()> {
         self.borrow().library_rename_device(device_id, label)
+    }
+
+    /// Revokes another active hosted device's current registration through
+    /// exact retry. This is inventory/access housekeeping only: it does not
+    /// erase that device's files, revoke its auth session or change the
+    /// library key shared by hosted devices.
+    ///
+    /// # Errors
+    /// `SignedOut` when sign-in is needed, `device_not_registered` before this
+    /// device's completed registration, `busy` while another device mutation
+    /// runs, `invalid_device` for a malformed target or this device itself,
+    /// and `Offline` while the server effect is uncertain.
+    pub fn library_revoke_device(&self, device_id: &str) -> Result<()> {
+        self.borrow().library_revoke_device(device_id)
     }
 
     /// Synchronizes collection and item metadata with the hosted Library
@@ -2605,6 +2634,89 @@ impl LibraryCoreRef<'_> {
         Ok(())
     }
 
+    fn send_hosted_device_revoke(
+        &self,
+        caller_device_id: &str,
+        target_device_id: &str,
+        op: &HostedDeviceRevokeOp,
+    ) -> Result<()> {
+        let mut session = self.core.fresh_session()?;
+        match self.core.remote.library_revoke_device(
+            &session.access_token,
+            caller_device_id,
+            &op.operation_id,
+            target_device_id,
+        ) {
+            Ok(()) => Ok(()),
+            Err(CoreError::SignedOut) => {
+                session = self.core.renew(&session)?;
+                self.core.remote.library_revoke_device(
+                    &session.access_token,
+                    caller_device_id,
+                    &op.operation_id,
+                    target_device_id,
+                )
+            }
+            Err(err) => Err(err),
+        }
+    }
+
+    /// Revokes another active hosted device through exact retry. Revocation is
+    /// deliberately access housekeeping, not key-compromise remediation:
+    /// device ids are client-generated, Auth sessions are account-level and
+    /// hosted devices share the library key.
+    pub(crate) fn library_revoke_device(&self, device_id: &str) -> Result<()> {
+        self.shelf_product()?;
+        Uuid::parse_str(device_id).map_err(|_| invalid("invalid_device"))?;
+        let registration = self
+            .library_device_registration()?
+            .filter(|registration| registration.registered)
+            .ok_or_else(|| invalid("device_not_registered"))?;
+        if device_id == registration.id {
+            return Err(invalid("invalid_device"));
+        }
+        let _devices = match self.shelf_state().hosted_devices.try_lock() {
+            Ok(guard) => guard,
+            Err(std::sync::TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
+            Err(std::sync::TryLockError::WouldBlock) => return Err(invalid("busy")),
+        };
+        let meta_key = format!("{HOSTED_DEVICE_REVOKE_PREFIX}{device_id}");
+        let existing = {
+            let db = self.db();
+            db.meta_get(&meta_key)?
+        };
+        let op = if let Some(text) = existing {
+            parse_hosted_device_revoke(&text)?
+        } else {
+            let op = HostedDeviceRevokeOp {
+                v: 1,
+                operation_id: Uuid::new_v4().hyphenated().to_string(),
+            };
+            let text = serde_json::to_string(&op)?;
+            self.db().meta_set(&meta_key, Some(&text))?;
+            op
+        };
+
+        let sent = self.send_hosted_device_revoke(&registration.id, device_id, &op);
+        if let Err(err) = sent {
+            // A definite permanent refusal means this operation did not land.
+            // Keeping it would block later access housekeeping even though no
+            // uncertain server effect remains to reconcile.
+            if matches!(
+                err,
+                CoreError::Rejected(ref code)
+                    if matches!(
+                        code.as_str(),
+                        "device_revoked" | "device_not_registered" | "invalid_device"
+                    )
+            ) {
+                self.db().meta_set(&meta_key, None)?;
+            }
+            return Err(err);
+        }
+        self.db().meta_set(&meta_key, None)
+    }
+
     /// Renames one active hosted device through ciphertext-only exact retry.
     /// If an earlier uncertain operation is durable, that operation is first
     /// replayed byte-for-byte; only after it is reconciled can a newer label
@@ -2626,7 +2738,11 @@ impl LibraryCoreRef<'_> {
         let meta_key = format!("{HOSTED_DEVICE_RENAME_PREFIX}{device_id}");
 
         loop {
-            let pending = match self.db().meta_get(&meta_key)? {
+            let existing = {
+                let db = self.db();
+                db.meta_get(&meta_key)?
+            };
+            let pending = match existing {
                 Some(text) => Some(parse_hosted_device_rename(&key, device_id, &text)?),
                 None => None,
             };
@@ -4765,6 +4881,7 @@ mod tests {
     }
 
     type DeviceRenameCalls = std::sync::Arc<Mutex<Vec<(String, String, String, String)>>>;
+    type DeviceRevokeCalls = std::sync::Arc<Mutex<Vec<(String, String, String)>>>;
 
     #[derive(Default)]
     struct AuthFake {
@@ -4777,6 +4894,10 @@ mod tests {
         rename_calls: DeviceRenameCalls,
         rename_failures: std::sync::Arc<Mutex<usize>>,
         rename_after_apply_failures: std::sync::Arc<Mutex<usize>>,
+        revoke_calls: DeviceRevokeCalls,
+        revoke_failures: std::sync::Arc<Mutex<usize>>,
+        revoke_after_apply_failures: std::sync::Arc<Mutex<usize>>,
+        revoke_refusals: std::sync::Arc<Mutex<usize>>,
         sign_out_calls: std::sync::Arc<Mutex<Vec<String>>>,
         sign_out_failures: std::sync::Arc<Mutex<usize>>,
         sign_out_refusals: std::sync::Arc<Mutex<usize>>,
@@ -4924,6 +5045,38 @@ mod tests {
                 row.label_ciphertext = format!("\\x{}", hex(&bytes));
             }
             let mut after = lock(&self.rename_after_apply_failures);
+            if *after > 0 {
+                *after -= 1;
+                return Err(CoreError::Offline);
+            }
+            Ok(())
+        }
+
+        fn library_revoke_device(
+            &self,
+            _: &str,
+            caller_device_id: &str,
+            operation_id: &str,
+            target_device_id: &str,
+        ) -> Result<()> {
+            lock(&self.revoke_calls).push((
+                caller_device_id.to_owned(),
+                operation_id.to_owned(),
+                target_device_id.to_owned(),
+            ));
+            let mut failures = lock(&self.revoke_failures);
+            if *failures > 0 {
+                *failures -= 1;
+                return Err(CoreError::Offline);
+            }
+            drop(failures);
+            let mut refusals = lock(&self.revoke_refusals);
+            if *refusals > 0 {
+                *refusals -= 1;
+                return Err(CoreError::Rejected("device_revoked".into()));
+            }
+            drop(refusals);
+            let mut after = lock(&self.revoke_after_apply_failures);
             if *after > 0 {
                 *after -= 1;
                 return Err(CoreError::Offline);
@@ -8073,6 +8226,140 @@ mod tests {
                 .unwrap()
                 .unwrap()
                 .registered
+        );
+    }
+
+    #[test]
+    fn hosted_device_revocation_uses_one_durable_exact_operation() {
+        let revoke_calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(AuthFake {
+                revoke_calls: revoke_calls.clone(),
+                ..AuthFake::default()
+            }),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        let device = core.library_register_device("Ada’s hosted laptop").unwrap();
+        let target = "00000000-0000-0000-0000-000000000102";
+
+        core.library_revoke_device(target).unwrap();
+
+        let calls = lock(&revoke_calls).clone();
+        assert_eq!(calls.len(), 1);
+        assert_eq!(calls[0].0, device);
+        Uuid::parse_str(&calls[0].1).unwrap();
+        assert_eq!(calls[0].2, target);
+        assert!(
+            core.borrow()
+                .db()
+                .meta_get(&format!("{HOSTED_DEVICE_REVOKE_PREFIX}{target}"))
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(
+            code(core.library_revoke_device(&device).unwrap_err()),
+            "invalid_device"
+        );
+        assert_eq!(lock(&revoke_calls).len(), 1);
+    }
+
+    #[test]
+    fn hosted_device_revocation_recovers_uncertain_effect_exactly() {
+        let path =
+            std::env::temp_dir().join(format!("dutiva-library-revoke-{}.db", Uuid::new_v4()));
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let after_apply = std::sync::Arc::new(Mutex::new(1usize));
+        let fake = AuthFake {
+            revoke_calls: calls.clone(),
+            revoke_after_apply_failures: after_apply.clone(),
+            ..AuthFake::default()
+        };
+        let core = LibraryCore::with_store_remote(
+            Store::open(&path, &[1; 32]).unwrap(),
+            &LIB,
+            Box::new(fake),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        core.library_register_device("Ada’s hosted laptop").unwrap();
+        let target = "00000000-0000-0000-0000-000000000102";
+        assert!(matches!(
+            core.library_revoke_device(target),
+            Err(CoreError::Offline)
+        ));
+        assert!(
+            core.borrow()
+                .db()
+                .meta_get(&format!("{HOSTED_DEVICE_REVOKE_PREFIX}{target}"))
+                .unwrap()
+                .is_some()
+        );
+        drop(core);
+
+        let core = LibraryCore::with_store_remote(
+            Store::open(&path, &[1; 32]).unwrap(),
+            &LIB,
+            Box::new(AuthFake {
+                revoke_calls: calls.clone(),
+                revoke_after_apply_failures: after_apply,
+                ..AuthFake::default()
+            }),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        core.library_revoke_device(target).unwrap();
+
+        let calls = lock(&calls).clone();
+        assert_eq!(calls.len(), 2);
+        assert_eq!(
+            calls[0], calls[1],
+            "uncertain revocation retry must be exact"
+        );
+        assert!(
+            core.borrow()
+                .db()
+                .meta_get(&format!("{HOSTED_DEVICE_REVOKE_PREFIX}{target}"))
+                .unwrap()
+                .is_none()
+        );
+        drop(core);
+        let _ = std::fs::remove_file(&path);
+        let _ = std::fs::remove_file(format!("{}-wal", path.display()));
+        let _ = std::fs::remove_file(format!("{}-shm", path.display()));
+    }
+
+    #[test]
+    fn hosted_device_revocation_definite_refusal_does_not_block_later_cleanup() {
+        let calls = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let refusals = std::sync::Arc::new(Mutex::new(1usize));
+        let core = LibraryCore::with_store_remote(
+            Store::open_in_memory(&[1; 32]).unwrap(),
+            &LIB,
+            Box::new(AuthFake {
+                revoke_calls: calls.clone(),
+                revoke_refusals: refusals,
+                ..AuthFake::default()
+            }),
+        )
+        .unwrap();
+        core.verify_code("ada@maple.ca", "123456").unwrap();
+        core.library_register_device("Ada’s hosted laptop").unwrap();
+        let target = "00000000-0000-0000-0000-000000000102";
+
+        assert!(matches!(
+            core.library_revoke_device(target),
+            Err(CoreError::Rejected(ref rejection)) if rejection == "device_revoked"
+        ));
+        core.library_revoke_device(target).unwrap();
+
+        let calls = lock(&calls).clone();
+        assert_eq!(calls.len(), 2);
+        assert_ne!(
+            calls[0].1, calls[1].1,
+            "a definite pre-commit refusal is not replayed as if uncertain"
         );
     }
 
